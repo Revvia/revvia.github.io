@@ -14,7 +14,7 @@ export const enUS: LanguageData = {
         <p>
             Have a suggestion, bug report, or other way that this software can
             be better? Go to the project page on
-            <a href="https://github.com/fidian/revvia/">GitHub</a> and create an
+            <a href="https://github.com/Revvia/revvia/">GitHub</a> and create an
             issue. You can also contact the author directly
             <a href="mailto:fidian@rumkin.com">through email</a>.
         </p>
@@ -158,7 +158,7 @@ export const enUS: LanguageData = {
         <p>
             Please send your bug reports, feature suggestions, and improvements
             to the
-            <a href="https://github.com/fidian/revvia/">GitHub page</a> or by
+            <a href="https://github.com/Revvia/revvia/">GitHub page</a> or by
             contacting
             <a href="mailto:fidian@rumkin.com">the author directly</a>.
         </p>
