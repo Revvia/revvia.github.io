@@ -1,5 +1,4 @@
 import { defineConfig } from 'vite';
-import { literalsHtmlCssMinifier } from '@literals/rollup-plugin-html-css-minifier';
 import { resolve } from 'node:path';
 import simpleHtmlPlugin from 'vite-plugin-simple-html';
 import { vitePluginVersionMark } from 'vite-plugin-version-mark';
@@ -12,8 +11,8 @@ export default defineConfig({
         outDir: '../dist',
         rollupOptions: {
             input: {
-                index: resolve(__dirname, 'site/index.html'),
-                404: resolve(__dirname, 'site/404.html'),
+                index: resolve(import.meta.dirname, 'site/index.html'),
+                404: resolve(import.meta.dirname, 'site/404.html'),
             },
         },
         target: 'es6',
@@ -28,7 +27,7 @@ export default defineConfig({
         __NODE_VERSION__: JSON.stringify(process.version),
         __HOST_PLATFORM__: JSON.stringify(process.platform),
         __HOST_ARCH__: JSON.stringify(process.arch),
-        __WEBSITE__: "'https://revvia.js/'",
+        __WEBSITE__: "'https://revvia.github.io/'",
     },
     plugins: [
         vitePluginVersionMark({
@@ -37,7 +36,6 @@ export default defineConfig({
             ifGlobal: true,
             ifMeta: false,
         }),
-        literalsHtmlCssMinifier(),
         simpleHtmlPlugin({
             minify: true,
         }),

@@ -14,27 +14,21 @@
         "@types/w3c-web-serial": "^1.0.9",
         "@types/web-bluetooth": "^0.0.22",
         "@vite-pwa/assets-generator": "^2.0.0",
+        "esbuild": "^0.28.2",
         "fudgel": "^4.2.0",
         "rxjs": "^7.8.2",
+        "tsx": "^4.23.16",
         "typescript": "^7.1.2",
         "vite": "^8.0.10",
         "vite-plugin-pwa": "^2.0.0",
         "vite-plugin-simple-html": "^1.1.0",
         "vite-plugin-version-mark": "^0.2.2"
     },
-    "dependencies": {
-        "@literals/rollup-plugin-html-css-minifier": "^4.0.1",
-        "tsx": "^4.23.16"
-    },
     "overrides": {
         "vite-plugin-pwa": {
             "vite": "$vite"
         },
-        "css-select": "^7.0.0",
-        "css-what": "^8.1.0",
-        "domutils": "^4.1.2",
         "glob": "^15.0.10",
-        "minimatch": "^11.0.22",
-        "html-minifier-next": "^9.1.4"
+        "minimatch": "^11.0.22"
     }
 }

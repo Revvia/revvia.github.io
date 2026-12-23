@@ -74,6 +74,10 @@ export class UpdatePwaComponent {
         this._callDrawer('hide');
     }
 
+    skip() {
+        this._callDrawer('hide');
+    }
+
     private _callDrawer(action: 'show' | 'hide') {
         if (this.drawer) {
             (this.drawer as any)[action]();
