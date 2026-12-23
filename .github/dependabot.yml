@@ -1,0 +1,22 @@
+version: 2
+updates:
+    - package-ecosystem: github-actions
+      directory: /
+      schedule:
+          interval: monthly
+      groups:
+          github-actions:
+              patterns:
+                  - "*"
+
+    - package-ecosystem: npm
+      directory: /
+      schedule:
+          interval: monthly
+      # No version updates until the pending upgrade to Vite 8 and TypeScript 6
+      # is pushed. Remove this line after that.
+      open-pull-requests-limit: 0
+      groups:
+          npm:
+              patterns:
+                  - "*"

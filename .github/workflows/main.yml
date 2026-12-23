@@ -1,55 +1,66 @@
 name: Build and Deploy
 
 on:
-    # Runs on pushes targeting the default branch
     push:
         branches:
             - master
-
-    # Allows you to run this workflow manually from the Actions tab
+    pull_request:
     workflow_dispatch:
 
-# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
-permissions:
-    contents: write
+permissions: {}
 
-# Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
-# Cancel in-progress runs as we only want newest code to build and be deployed.
+# Only the newest commit needs to be built and deployed.
 concurrency:
-    group: "pages"
+    group: ${{ github.workflow }}-${{ github.ref }}
     cancel-in-progress: true
 
-# A workflow run is made up of one or more jobs that can run sequentially or in
-# parallel
 jobs:
-    build-and-deploy:
-        environment:
-            name: github-pages
-            url: ${{ steps.deployment.outputs.page_url }}
-
+    build:
         runs-on: ubuntu-latest
-
+        permissions:
+            contents: read
         steps:
-            # Checks out your repository under $GITHUB_WORKSPACE, so your job
-            # can access it If you're using actions/checkout@v2 you must set
-            # persist-credentials to false in most cases for the deployment to
-            # work correctly.
-            - name: Checkout 🛎️
-              uses: actions/checkout@v4
+            - uses: actions/checkout@v7
               with:
-                  fetch-depth: 0
+                  persist-credentials: false
 
-            # This example project is built using npm and outputs the result to
-            # the 'build' folder. Replace with the commands required to build
-            # your project, or remove this step entirely if your site is
-            # pre-built.
-            - name: Install and Build 🔧
-              run: |
-                  npm ci
-                  npm run build
-
-            - name: Deploy 🚀
-              uses: JamesIves/github-pages-deploy-action@v4
+            - uses: actions/setup-node@v7
               with:
-                  folder: dist # The folder the action should deploy.
+                  node-version: lts/*
+                  cache: npm
+
+            - run: npm ci
+
+            # Type-checks before building
+            - run: npm run build
+
+            - name: Test
+              run: node --import tsx --import ./test/setup.ts --test test/*.test.ts
+
+            - uses: actions/upload-artifact@v7
+              with:
+                  name: site
+                  path: dist
+                  if-no-files-found: error
+                  # .nojekyll
+                  include-hidden-files: true
+
+    # Pushes the site to the gh-pages branch, which GitHub Pages serves.
+    deploy:
+        needs: build
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write
+        steps:
+            - uses: actions/checkout@v7
+
+            - uses: actions/download-artifact@v8
+              with:
+                  name: site
+                  path: dist
+
+            - uses: JamesIves/github-pages-deploy-action@v4
+              with:
+                  folder: dist
                   single-commit: true
