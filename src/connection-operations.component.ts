@@ -13,4 +13,8 @@ component('connection-operations', {
     `,
 }, class {
     _messageService = di(MessageService);
+
+    close() {
+        this._messageService.close();
+    }
 });

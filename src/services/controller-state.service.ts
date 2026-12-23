@@ -11,15 +11,19 @@ export class ControllerStateService {
     fromHex(hex: string) {
         const numbers = [];
 
+        if (hex.length % 2) {
+            throw new Error('REV_5203 Hex data has an odd number of digits');
+        }
+
         for (let i = 0; i < hex.length; i += 2) {
             const byte = hex.substr(i, 2);
-            const number = parseInt(byte, 16);
 
-            if (isNaN(number)) {
+            // parseInt() would accept "1g" as 1.
+            if (!/^[0-9a-f]{2}$/i.test(byte)) {
                 throw new Error(`REV_9762 Invalid hex byte: ${byte}`);
             }
 
-            numbers.push(number);
+            numbers.push(parseInt(byte, 16));
         }
 
         this._setState(numbers);
@@ -31,7 +35,14 @@ export class ControllerStateService {
         const numbers = lines
             .map((line) => line.trim())
             .filter((line) => line.length > 0)
-            .map((line) => parseInt(line, 10));
+            .map((line) => {
+                // parseInt() would accept "12.5" and "12abc" as 12.
+                if (!/^\d+$/.test(line)) {
+                    throw new Error(`REV_7315 Invalid number: ${line}`);
+                }
+
+                return parseInt(line, 10);
+            });
 
         this._setState(numbers);
     }

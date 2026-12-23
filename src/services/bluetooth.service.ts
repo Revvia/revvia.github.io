@@ -17,7 +17,7 @@ export class BluetoothService implements MessageInterface {
     private _device: any | null = null;
     private _disconnectListener: (() => void) | null = null;
     private _logService = di(LogService);
-    private _notificationsListener: (() => void) | null = null;
+    private _notificationsListener: ((event: Event) => void) | null = null;
     private _receive = new Subject<Uint8Array>();
     private _sendPromise = Promise.resolve();
     private _state = new BehaviorSubject(BluetoothState.CLOSED);
@@ -44,7 +44,6 @@ export class BluetoothService implements MessageInterface {
             this._logService.log(`Device selected: ${this._device.name}`);
             this._state.next(BluetoothState.CONNECTING);
             await this._connectToDevice();
-            this._setupNotificationsListener();
             this._state.next(BluetoothState.CONNECTED);
         } catch (error) {
             this._logService.log(`Error connecting to Bluetooth device: ${error}`);
@@ -58,6 +57,7 @@ export class BluetoothService implements MessageInterface {
     async disconnect() {
         if (this._device) {
             this._removeDisconnectListener();
+            this._removeNotificationsListener();
 
             if (!this._device.gatt.connected) {
                 this._logService.log('Device already disconnected');
@@ -85,7 +85,8 @@ export class BluetoothService implements MessageInterface {
             throw new Error('REV_3159 Not connected to a device');
         }
 
-        // Can only send 20 bytes at a time.
+        // Can only send 20 bytes at a time. After a failure, everything that is
+        // still queued also fails. Sending starts again with a new connection.
         for (let i = 0; i < data.length; i += 20) {
             const chunk = data.slice(i, i + 20);
             this._sendPromise = this._sendPromise.then(() => this._send(chunk));
@@ -103,20 +104,27 @@ export class BluetoothService implements MessageInterface {
     }
 
     async _connectToDevice() {
-        if (this._device.gatt.connected && this._characteristic) {
-            this._logService.log('Already connected to device');
-
-            return this._characteristic;
-        }
-
-        this._logService.log('Connecting to Bluetooth device');
-        this._setupDisconnectListener();
+        const device = this._device;
         this._logService.log('Connecting to GATT server');
-        const server = await this._device.gatt.connect();
+        const server = await device.gatt.connect();
         this._logService.log('Getting service');
         const service = await server.getPrimaryService(0xffe0);
         this._logService.log('Getting characteristic');
-        this._characteristic = await service.getCharacteristic(0xffe1);
+        const characteristic = await service.getCharacteristic(0xffe1);
+        this._logService.log('Starting notifications');
+        await characteristic.startNotifications();
+
+        if (this._device !== device) {
+            // disconnect() was called while waiting.
+            device.gatt.disconnect();
+            throw new Error('REV_4418 Disconnected while connecting');
+        }
+
+        this._removeNotificationsListener();
+        this._characteristic = characteristic;
+        this._sendPromise = Promise.resolve();
+        this._setupNotificationsListener();
+        this._setupDisconnectListener();
     }
 
     _removeDisconnectListener() {
@@ -144,13 +152,16 @@ export class BluetoothService implements MessageInterface {
     }
 
     _setupDisconnectListener() {
+        this._removeDisconnectListener();
         this._logService.log('Setting up disconnect listener');
         this._disconnectListener = async () => {
+            // Only one reconnect at a time. Connecting adds the listener again.
+            this._removeDisconnectListener();
+
             try {
                 this._logService.log('Bluetooth device disconnected, trying to reconnect');
                 this._state.next(BluetoothState.RECONNECTING);
                 await this._connectToDevice();
-                this._setupNotificationsListener();
                 this._state.next(BluetoothState.CONNECTED);
             } catch (error) {
                 this._logService.log(`Error reconnecting to Bluetooth device: ${error}`);
@@ -161,18 +172,21 @@ export class BluetoothService implements MessageInterface {
     }
 
     _setupNotificationsListener() {
-        this._removeNotificationsListener();
-        this._logService.log('Starting notifications');
-        this._characteristic.startNotifications();
         this._logService.log('Setting up notifications listener');
         const listener = (event: Event) => {
-            const value = (event.target as any).getValue() as DataView;
+            const value = (event.target as any).value as DataView | undefined;
 
             if (value) {
-                const bytes = new Uint8Array(value.buffer);
-                this._receive.next(bytes);
+                this._receive.next(
+                    new Uint8Array(
+                        value.buffer as ArrayBuffer,
+                        value.byteOffset,
+                        value.byteLength
+                    )
+                );
             }
         };
+        this._notificationsListener = listener;
         this._characteristic.addEventListener('characteristicvaluechanged', listener);
     }
 }

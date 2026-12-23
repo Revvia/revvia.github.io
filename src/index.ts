@@ -6,6 +6,7 @@ export * from './app-settings.component';
 export * from './app-welcome.component';
 export * from './check-or-x.component';
 export * from './color-scheme.component';
+export * from './connection-operations.component';
 export * from './flyout-menu.component';
 export * from './i18n/i18n.module';
 export * from './menu-item.component';

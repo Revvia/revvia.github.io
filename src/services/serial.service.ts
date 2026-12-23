@@ -14,6 +14,8 @@ export enum SerialState {
 export class SerialService implements MessageInterface {
     private _logService = di(LogService);
     private _port: SerialPort | null = null;
+    private _reader: ReadableStreamDefaultReader<Uint8Array> | null = null;
+    private _readerDone: Promise<void> = Promise.resolve();
     private _receive = new Subject<Uint8Array>();
     private _sendPromise = Promise.resolve();
     private _state = new BehaviorSubject(SerialState.CLOSED);
@@ -21,13 +23,17 @@ export class SerialService implements MessageInterface {
 
     constructor() {
         if (this.supported()) {
+            // These events are about adapters being plugged in and unplugged.
+            // They do not say that a port was opened.
             navigator.serial.addEventListener('connect', () => {
-                this._logService.log('Serial port connected');
-                this._state.next(SerialState.CONNECTED);
+                this._logService.log('Serial port plugged in');
             });
-            navigator.serial.addEventListener('disconnect', () => {
-                this._logService.log('Serial port disconnected');
-                this._state.next(SerialState.OPEN);
+            navigator.serial.addEventListener('disconnect', (event) => {
+                this._logService.log('Serial port unplugged');
+
+                if (this._port && event.target === this._port) {
+                    this.disconnect();
+                }
             });
         } else {
             this._logService.log('Serial not supported');
@@ -47,38 +53,51 @@ export class SerialService implements MessageInterface {
             this._logService.log('Opening serial port');
             await port.open({ baudRate: 115200 });
             this._logService.log('Serial port opened');
-            if (!port.writable) {
-                this._logService.log('Port is not writable');
-                return;
-            }
             this._port = port;
-            this._setupReader(port);
+            this._sendPromise = Promise.resolve();
             this._setupWriter(port);
+            this._readerDone = this._setupReader(port);
+            this._state.next(SerialState.CONNECTED);
         } catch (error) {
             this._logService.log(`Error connecting to serial port: ${error}`);
-            this.disconnect();
+            await this.disconnect();
             throw error;
         }
     }
 
     async disconnect() {
-        if (this._port) {
+        const port = this._port;
+
+        if (port) {
+            // Clearing the port first makes the reader loop stop.
+            this._port = null;
+
             if (this._writer) {
                 this._logService.log('Releasing writer lock');
                 this._writer.releaseLock();
                 this._writer = null;
             }
 
-            this._logService.log('Closing serial port');
-            await this._port.close();
-            this._port = null;
+            try {
+                // A port can't be closed while a reader has it locked.
+                await this._reader?.cancel().catch(() => {});
+                await this._readerDone;
+                this._logService.log('Closing serial port');
+                await port.close();
+            } catch (error) {
+                // Expected when the adapter was unplugged.
+                this._logService.log(`Error closing serial port: ${error}`);
+            }
+        } else if (this._state.getValue() === SerialState.CONNECTED) {
+            // Another call is already closing the port.
+            return;
         }
 
         this._state.next(SerialState.CLOSED);
     }
 
     ready() {
-        return this._state.asObservable().pipe(map((state => state === SerialState.OPEN)));
+        return this._state.asObservable().pipe(map((state => state === SerialState.CONNECTED)));
     }
 
     receive() {
@@ -87,9 +106,7 @@ export class SerialService implements MessageInterface {
 
     async sendBytes(data: Uint8Array) {
         if (!this._port?.writable) {
-            this._logService.log('Serial port is not open');
-
-            return;
+            throw new Error('REV_6127 Serial port is not open');
         }
 
         this._sendPromise = this._sendPromise.then(() => this._send(data));
@@ -117,6 +134,7 @@ export class SerialService implements MessageInterface {
         this._logService.log('Setting up reader');
         while (this._port === port && port.readable) {
             const reader = port.readable.getReader();
+            this._reader = reader;
             try {
                 while (this._port === port) {
                     const { value, done } = await reader.read();
@@ -128,14 +146,15 @@ export class SerialService implements MessageInterface {
                     this._receive.next(value);
                 }
             } catch (error) {
-                console.error('Error reading from port:', error);
+                this._logService.log(`Error reading from port: ${error}`);
             } finally {
                 reader.releaseLock();
+                this._reader = null;
             }
         }
     }
 
-    async _setupWriter(port: SerialPort) {
+    _setupWriter(port: SerialPort) {
         this._logService.log('Setting up writer');
 
         if (!port.writable) {

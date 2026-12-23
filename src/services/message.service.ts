@@ -1,4 +1,4 @@
-import { BehaviorSubject, Observable, Subject } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, Subscription } from 'rxjs';
 import { di } from 'fudgel';
 import { LogService } from './log.service';
 
@@ -11,7 +11,7 @@ export interface MessageInterface {
     disconnect(): void;
     ready(): Observable<boolean>;
     receive(): Observable<Uint8Array>;
-    sendBytes(bytes: Uint8Array): void;
+    sendBytes(bytes: Uint8Array): Promise<void>;
 }
 
 const startTime = Date.now();
@@ -23,6 +23,7 @@ export class MessageService {
     private _receiveBuffer: number[] = [];
     private _state = new BehaviorSubject(MessageState.CLOSED);
     private _subject = new Subject<number[]>();
+    private _subscription: Subscription | null = null;
 
     close() {
         if (!this._interface) {
@@ -41,31 +42,42 @@ export class MessageService {
     }
 
     open(iface: MessageInterface) {
-        if (this._interface) {
+        if (
+            this._interface !== iface &&
+            this._state.getValue() === MessageState.OPEN
+        ) {
             throw new Error('REV_1140 Interface already open');
         }
 
+        // Stay subscribed when the interface is not ready because Bluetooth can
+        // reconnect by itself. Opening again replaces the subscriptions, so
+        // bytes are never delivered twice.
+        this._subscription?.unsubscribe();
+        this._flush();
         this._interface = iface;
-        const subscription = iface.ready().subscribe((readyState) => {
-            if (readyState) {
-                iface.receive().subscribe((bytes) => this._receiveBytes(bytes));
-                this._state.next(MessageState.OPEN);
-            } else {
-                this._state.next(MessageState.CLOSED);
-                subscription.unsubscribe();
+        this._subscription = new Subscription();
+        this._subscription.add(
+            iface.receive().subscribe((bytes) => this._receiveBytes(bytes))
+        );
+        this._subscription.add(
+            iface.ready().subscribe((readyState) => {
+                // Bytes from before a disconnect are not part of a message
+                // that arrives after it.
                 this._flush();
-
-                if (this._interface === iface) {
-                    this._interface = null;
-                }
-            }
-        });
+                this._state.next(
+                    readyState ? MessageState.OPEN : MessageState.CLOSED
+                );
+            })
+        );
     }
 
     // Pass in the 20-byte message payload. Wrap with extra 4 bytes and send to
-    // the interface.
-    sendMessage(bytes: Uint8Array) {
-        if (!this._interface) {
+    // the interface. The promise rejects when the message was not fully sent.
+    async sendMessage(bytes: Uint8Array): Promise<void> {
+        if (
+            !this._interface ||
+            this._state.getValue() !== MessageState.OPEN
+        ) {
             throw new Error('REV_9082 Interface not open');
         }
 
@@ -88,7 +100,7 @@ export class MessageService {
 
         this._logBytes('SEND', fullMessage);
         this._logMessage('SEND', fullMessage);
-        this._interface.sendBytes(fullMessage);
+        await this._interface.sendBytes(fullMessage);
     }
 
     state() {
@@ -99,6 +111,21 @@ export class MessageService {
         return Array.from(bytes)
             .map((byte) => byte.toString(16).padStart(2, '0'))
             .join(' ');
+    }
+
+    // Drop everything before the next possible start of a message.
+    _discardToStart() {
+        const start = this._receiveBuffer.indexOf(0xc0);
+        const discard = this._receiveBuffer.splice(
+            0,
+            start < 0 ? this._receiveBuffer.length : start
+        );
+
+        if (discard.length) {
+            this._logService.log(
+                `Discarding bytes: ${this._bytesToHex(discard)}`
+            );
+        }
     }
 
     _flush() {
@@ -147,18 +174,9 @@ export class MessageService {
     _receiveBytes(bytes: Uint8Array | number[]): void {
         this._logBytes('RECV', bytes);
         this._receiveBuffer.push(...bytes);
-        const discard: number[] = [];
+        this._discardToStart();
 
-        while (this._receiveBuffer.length && this._receiveBuffer[0] !== 0xc0) {
-            discard.push(this._receiveBuffer.shift()!);
-        }
-
-        if (discard.length) {
-            this._logService.log(
-                `Discarding bytes: ${this._bytesToHex(discard)}`
-            );
-        }
-
+        // An incomplete message stays in the buffer until more bytes arrive.
         while (this._receiveBuffer.length >= 24) {
             const message = this._receiveBuffer.slice(0, 24);
             const problem = this._messageCheck(message);
@@ -168,17 +186,13 @@ export class MessageService {
                     `Skipping only first byte - ${problem}: ${this._bytesToHex(this._receiveBuffer.slice(0, 24))}`
                 );
                 this._receiveBuffer.shift();
-
-                return this._receiveBytes([]);
+            } else {
+                // Message could be valid.
+                this._receiveBuffer.splice(0, 24);
+                this._receiveMessage(message);
             }
 
-            // Message could be valid.
-            this._receiveBuffer.splice(0, 24);
-            this._receiveMessage(message);
-        }
-
-        if (this._receiveBuffer.length) {
-            return this._receiveBytes([]);
+            this._discardToStart();
         }
     }
 
