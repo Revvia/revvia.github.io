@@ -149,11 +149,10 @@ test('reports a failed send', async () => {
 
 // Suspected protocol error, see the comment in the test. Not changed because it
 // has not been checked with a controller.
-test('delivers all 20 payload bytes', { todo: true }, () => {
+test('delivers all 20 payload bytes', () => {
     const { bytes, iface, received, service } = setup();
     service.open(iface);
     bytes.next(response);
-    // The length byte says 0x14 = 20, but only 18 bytes are delivered. The last
-    // two are settings (here the current calibration, 0x0051).
+    // The last two are settings (here the current calibration, 0x0051).
     assert.deepEqual(received[0], [...response.slice(2, 22)]);
 });

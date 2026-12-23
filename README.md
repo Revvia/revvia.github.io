@@ -36,7 +36,9 @@ The server is started at `http://localhost:8080/` and is exposed to everyone on 
 node --import tsx --import ./test/setup.ts --test test/*.test.ts
 ```
 
-Tests marked `todo` show suspected errors in how settings are encoded. They need to be checked with a real controller before the code changes.
+Tests marked `todo` show known errors in how settings are written. They need to be fixed before anything can be written to a controller.
+
+**Controller test page:** `/controller-test` isn't linked from the menu. It reads the settings and live data from a controller and records every byte in a file, which helps to check the protocol. It only sends `LDGET` and `SHOW`, never a command that changes the controller.
 
 **Deploying:** Every push to `master` is type-checked, built and tested by GitHub Actions. When that succeeds, the result is pushed to the `gh-pages` branch, which GitHub Pages serves.
 

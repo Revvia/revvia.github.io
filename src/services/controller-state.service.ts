@@ -69,7 +69,7 @@ export class ControllerStateService {
 
         if (fieldDef.signed) {
             if (byte > mask >> 1) {
-                byte = 1 + mask - byte;
+                byte -= mask + 1;
             }
         }
 

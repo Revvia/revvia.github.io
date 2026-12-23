@@ -81,6 +81,10 @@ component(
                 <app-router>
                     <div path="/about" component="app-about"></div>
                     <div path="/connect" component="app-connect"></div>
+                    <div
+                        path="/controller-test"
+                        component="app-controller-test"
+                    ></div>
                     <div path="/settings" component="app-settings"></div>
                     <div path="**" component="app-redirect"></div>
                 </app-router>

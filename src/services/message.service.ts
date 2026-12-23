@@ -200,7 +200,7 @@ export class MessageService {
         this._logMessage('RECV', message);
 
         // Remove envelope
-        const payload = message.slice(2, 20);
+        const payload = message.slice(2, 22);
         this._subject.next(payload);
     }
 }

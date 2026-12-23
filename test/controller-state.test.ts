@@ -35,9 +35,6 @@ const roundTrip = (field: FieldDef) => {
 // Suspected errors that are reported but not changed, because they affect the
 // values written to a controller and have not been checked with one.
 const suspected: Record<string, string> = {
-    voltageCalibration: 'negative values lose their sign',
-    currentCalibration: 'negative values lose their sign',
-    hallShiftAngle: 'negative values lose their sign',
     softwareVersion: 'decimals are truncated: 0.29 * 100 = 28.999',
     hardwareVersion: 'decimals are truncated: 0.29 * 100 = 28.999',
 };
@@ -50,9 +47,8 @@ for (const [name, field] of Object.entries(fields)) {
     });
 }
 
-test('port mode (F/U/D) does not share bits with LA', { todo: true }, () => {
-    // Documented bits: 01 = SW, 02 and 04 = F/U/D, 08 = LA. The mask is applied
-    // after the shift, so 0x06 selects bits 04 and 08.
+test('port mode (F/U/D) does not share bits with LA', () => {
+    // Documented bits: 01 = SW, 02 = U, 04 = D, 08 = LA. Neither 02 nor 04 is F.
     const state = zeros();
     state[fields.portPd0La.byte] = 0x08;
     assert.equal(load(state).getField(fields.portPd0Fud), 0);
@@ -109,4 +105,39 @@ test('hex rejects bad digits and half bytes', () => {
     assert.throws(() => service.fromHex(`${good}1g`), /REV_9762/);
     assert.throws(() => service.fromHex(`${good} 1`), /REV_9762/);
     assert.throws(() => service.fromHex(`${good}1`), /REV_5203/);
+});
+
+// The settings a 2021 Metacycle leaves the factory with, from
+// https://metacyclopedia.github.io/ (Factory 2021 Metacycle Settings.ini)
+const FACTORY = [
+    20, 2, 3, 92, 2, 58, 10, 0, 120, 34, 96, 2, 38, 5, 210, 0, 81,
+    0, 220, 80, 75, 100, 11, 184, 46, 224, 23, 112, 132, 37, 8, 120, 30, 10,
+    0, 120, 140, 175, 180, 0, 105, 36, 84, 36, 212, 10, 112, 16, 25, 232, 113,
+    6, 12, 204, 3, 232, 4, 176, 81, 68, 20, 1, 44, 19, 136, 0, 40, 10,
+    192, 0, 192, 0, 200, 128, 192, 11, 192, 37, 195, 17, 192, 0, 200, 0, 10,
+    192, 0, 192, 15, 192, 138, 194, 9, 193, 16, 194, 7, 192, 0, 203, 146, 32,
+    58, 199, 15, 223, 82, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+];
+
+test('reads known values', () => {
+    const service = load(FACTORY);
+    const value = (name: string) => service.getField(fields[name]);
+    assert.equal(value('overvoltage'), 86);
+    assert.equal(value('underVoltage'), 55);
+    assert.equal(value('hallShiftAngle'), 120);
+    assert.equal(value('voltageCalibration'), 1490);
+    assert.equal(value('currentCalibration'), 81);
+    assert.equal(value('softwareVersion'), 2.32);
+    // c3 11 is SW and U
+    assert.equal(value('portPd1Sw'), 1);
+    assert.equal(value('portPd1Fud'), 1);
+    assert.equal(value('portPd1La'), 0);
+    assert.equal(value('portPd1Program'), 0x11);
+});
+
+test('reads negative angles', () => {
+    const state = zeros();
+    state[34] = 0xff;
+    state[35] = 0x88;
+    assert.equal(load(state).getField(fields.hallShiftAngle), -120);
 });

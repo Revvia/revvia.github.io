@@ -1,5 +1,6 @@
 export * from './app-about.component';
 export * from './app-connect.component';
+export * from './app-controller-test.component';
 export * from './app-redirect.component';
 export * from './app-root.component';
 export * from './app-settings.component';
