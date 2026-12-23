@@ -45,4 +45,4 @@ Tests marked `todo` show known errors in how settings are written. They need to 
 
 ## License
 
-See [LICENSE.md](LICENSE.md).
+[MIT](LICENSE.md)
