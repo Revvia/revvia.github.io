@@ -19,7 +19,7 @@ component(
                 <li>{{buildDate}}</li>
                 <li>
                     <a
-                        href="https://github.com/Revvia/revvia/commit/{{version}}"
+                        href="https://github.com/Revvia/revvia.github.io/commit/{{version}}"
                         target="_blank"
                         >{{shortVersion}}</a
                     >

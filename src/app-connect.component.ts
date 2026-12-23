@@ -211,7 +211,7 @@ export class AppConnectComponent {
         try {
             await this._serialService.connect();
             this._logService.log('Connected to serial port');
-            this._messageService.open(this._bluetoothService);
+            this._messageService.open(this._serialService);
         } catch (error) {
             this.showConnect = true;
             this._logService.log(`Failed to connect to serial port: ${error}`);

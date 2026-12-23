@@ -13,9 +13,6 @@ updates:
       directory: /
       schedule:
           interval: monthly
-      # No version updates until the pending upgrade to Vite 8 and TypeScript 6
-      # is pushed. Remove this line after that.
-      open-pull-requests-limit: 0
       groups:
           npm:
               patterns:
