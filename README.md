@@ -1,8 +1,12 @@
 # Revvia - Software to program a Votol controller
 
-A Chromium-based (Chrome and Edge) programmer and data logger using Web Serial API. Used to program your Votol controller if it supports CAN bus. A browser-based clone of the EM_v3-40 tool, with several enhancements.
+A browser-based programmer and data logger for Votol motor controllers that support CAN bus. It connects through a USB to serial adapter (Web Serial API) or a Bluetooth adapter (Web Bluetooth API) and is meant to replace the EM_v3-40 tool.
 
-This is also a PWA, so you could install it and use the software offline.
+Use it at **<https://revvia.github.io/>** with a Chromium-based browser, such as Chrome or Edge. This is also a PWA, so you can install it and use the software offline.
+
+**Status:** This is a work in progress. The app can open a connection, but it does not read, change, write or log controller settings yet. There is code for the message envelope and for decoding settings; the screens that use it are not written.
+
+The [serial protocol](https://metacyclopedia.github.io/serial-protocol/) is documented at Metacyclopedia.
 
 
 ## For Developers
@@ -10,8 +14,8 @@ This is also a PWA, so you could install it and use the software offline.
 This project runs like most other typical Node.js projects. First clone or download the repository, then install packages, and finally serve content.
 
 ```bash
-git clone https://github.com/fidian/revvia.git
-cd revvia
+git clone https://github.com/Revvia/revvia.github.io.git
+cd revvia.github.io
 npm install
 npm run start
 ```
@@ -24,4 +28,19 @@ The server is started at `http://localhost:8080/` and is exposed to everyone on 
 
 ![Chrome Flags Screenshot](chrome-flags.jpg)
 
-**Debugging:** [Eruda](https://github.com/liriliri/eruda), a console for mobile browsers, can be loaded two different ways. One is to add "?eruda" to the end of the URL and the other is to tap the "Build Information" header on the info screen ten times. Disabling Eruda will happen automatically with a new session (close the app and open it again), or by tapping the "Build Information" header 10 more times. Turning on and off the console will trigger a page refresh. Eruda will be configured to fully initialize before the application starts, allowing all messages and errors to get logged appropriately. This is extremely useful.
+**Debugging:** [Eruda](https://github.com/liriliri/eruda), a console for mobile browsers, is loaded when the URL contains "eruda", such as `http://localhost:8080/?eruda`. It is fully initialized before the application starts, allowing all messages and errors to get logged appropriately. This is extremely useful. It comes from a CDN, so don't use it while connected to a controller unless you trust that.
+
+**Tests:** The tests cover the message envelope, settings encoding and the connection services. They use Node's test runner and simulated devices.
+
+```bash
+node --import tsx --import ./test/setup.ts --test test/*.test.ts
+```
+
+Tests marked `todo` show suspected errors in how settings are encoded. They need to be checked with a real controller before the code changes.
+
+**Deploying:** Every push to `master` is type-checked, built and tested by GitHub Actions. When that succeeds, the result is pushed to the `gh-pages` branch, which GitHub Pages serves.
+
+
+## License
+
+See [LICENSE.md](LICENSE.md).
