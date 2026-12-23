@@ -11,20 +11,20 @@
     },
     "type": "module",
     "devDependencies": {
-        "@types/w3c-web-serial": "^1.0.8",
-        "@types/web-bluetooth": "^0.0.21",
-        "@vite-pwa/assets-generator": "^1.0.2",
+        "@types/w3c-web-serial": "^1.0.9",
+        "@types/web-bluetooth": "^0.0.22",
+        "@vite-pwa/assets-generator": "^2.0.0",
         "fudgel": "^4.2.0",
         "rxjs": "^7.8.2",
-        "typescript": "^6.0.3",
+        "typescript": "^7.1.2",
         "vite": "^8.0.10",
-        "vite-plugin-pwa": "^1.2.0",
+        "vite-plugin-pwa": "^2.0.0",
         "vite-plugin-simple-html": "^1.1.0",
         "vite-plugin-version-mark": "^0.2.2"
     },
     "dependencies": {
         "@literals/rollup-plugin-html-css-minifier": "^4.0.1",
-        "tsx": "^4.21.0"
+        "tsx": "^4.23.16"
     },
     "overrides": {
         "vite-plugin-pwa": {
