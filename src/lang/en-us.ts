@@ -14,8 +14,8 @@ export const enUS: LanguageData = {
         <p>
             Have a suggestion, bug report, or other way that this software can
             be better? Go to the project page on
-            <a href="https://github.com/Revvia/revvia/">GitHub</a> and create an
-            issue. You can also contact the author directly
+            <a href="https://github.com/Revvia/revvia.github.io/">GitHub</a> and
+            create an issue. You can also contact the author directly
             <a href="mailto:fidian@rumkin.com">through email</a>.
         </p>
     `,
@@ -53,7 +53,8 @@ export const enUS: LanguageData = {
         </p>
         <ul>
             <li>
-                EM50 (EM50S), EM100, EM100-4P, EM150 (EM150SP), EM200 (EM200SP).
+                EM50 (EM50S), EM100 (EM100S), EM100-4P, EM150 (EM150SP), EM200
+                (EM200SP).
             </li>
         </ul>
     `,
@@ -74,7 +75,8 @@ export const enUS: LanguageData = {
     'connect.oldBlueSerialImageAlt': 'USB to Serial Adapter (Blue)',
     'connect.selectConnection':
         'Select the type of connection you want to use:',
-    'connect.serialConnect': 'Connect to Serial Port (CAN)',
+    'connect.serialConnect': 'Connect to Serial Port',
+    'connect.serialConnectTry': 'Try to Connect to Serial Port',
     'connect.serialDescriptionHtml': html`
         <ul>
             <li>
@@ -158,8 +160,10 @@ export const enUS: LanguageData = {
         <p>
             Please send your bug reports, feature suggestions, and improvements
             to the
-            <a href="https://github.com/Revvia/revvia/">GitHub page</a> or by
-            contacting
+            <a href="https://github.com/Revvia/revvia.github.io/"
+                >GitHub page</a
+            >
+            or by contacting
             <a href="mailto:fidian@rumkin.com">the author directly</a>.
         </p>
     `,
@@ -171,11 +175,6 @@ export const enUS: LanguageData = {
             to the following terms:
         </p>
         <ul>
-            <li>
-                <b>GOODNESS:</b> The user agrees to perform any unprompted act
-                of kindness for someone else, without expecting anything in
-                return, within one week.
-            </li>
             <li>
                 <b>RISK:</b> This software is provided "as is", without
                 warranties of any kind. The author and contributors are not
@@ -195,6 +194,11 @@ export const enUS: LanguageData = {
                 apply to both the individual user and the entity.
             </li>
         </ul>
+        <p>
+            Please also consider performing an unprompted act of kindness for
+            someone else, without expecting anything in return. Together, we can
+            make the world a kinder place.
+        </p>
     `,
     'welcome.title': 'Revvia',
 };

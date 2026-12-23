@@ -90,25 +90,41 @@ import { takeUntil } from 'rxjs/operators';
             </div>
             <div class="option">
                 <img
-                    src="/votol-usb-serial-black.png"
-                    #i18n-alt="connect.oldBlackSerialImageAlt"
-                />
-
-                <div>
-                    <i18n-html
-                        id="connect.oldBlackSerialDescriptionHtml"
-                    ></i18n-html>
-                </div>
-            </div>
-            <div class="option">
-                <img
                     src="/votol-usb-serial-blue.png"
                     #i18n-alt="connect.oldBlueSerialImageAlt"
                 />
 
                 <div>
+                    <button *if="serialSupported" @click="serialConnect()">
+                        <i18n-label id="connect.serialConnectTry"></i18n-label>
+                    </button>
+
+                    <div class="unsupported" *if="!serialSupported">
+                        <i18n-label id="connect.serialUnsupported"></i18n-label>
+                    </div>
+
                     <i18n-html
                         id="connect.oldBlueSerialDescriptionHtml"
+                    ></i18n-html>
+                </div>
+            </div>
+            <div class="option">
+                <img
+                    src="/votol-usb-serial-black.png"
+                    #i18n-alt="connect.oldBlackSerialImageAlt"
+                />
+
+                <div>
+                    <button *if="serialSupported" @click="serialConnect()">
+                        <i18n-label id="connect.serialConnectTry"></i18n-label>
+                    </button>
+
+                    <div class="unsupported" *if="!serialSupported">
+                        <i18n-label id="connect.serialUnsupported"></i18n-label>
+                    </div>
+
+                    <i18n-html
+                        id="connect.oldBlackSerialDescriptionHtml"
                     ></i18n-html>
                 </div>
             </div>

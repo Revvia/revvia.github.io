@@ -1,4 +1,4 @@
-import { Component, controllerToElement, css, html } from 'fudgel';
+import { Component, ControllerMetadata, css, html, metadata } from 'fudgel';
 
 let lock = Promise.resolve();
 
@@ -35,6 +35,7 @@ let lock = Promise.resolve();
 export class BottomDrawerComponent {
     private _lockRelease = () => {};
     private _timeout?: ReturnType<typeof setTimeout>;
+    [metadata]!: ControllerMetadata;
 
     onInit() {
         const element = this._element() as any;
@@ -84,7 +85,7 @@ export class BottomDrawerComponent {
     }
 
     private _element() {
-        return controllerToElement(this)!;
+        return this[metadata].host;
     }
 
     private _height() {
