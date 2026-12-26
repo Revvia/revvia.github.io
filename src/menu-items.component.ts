@@ -22,6 +22,11 @@ component('menu-items', {
 }, class {
     items: MenuItemInfo[] = [
         { id: 'menu.connect', href: '/connect', active: false },
+        {
+            id: 'menu.controllerTest',
+            href: '/controller-test',
+            active: false,
+        },
         { id: 'menu.settings', href: '/settings', active: false },
         { id: 'menu.about', href: '/about', active: false },
     ];

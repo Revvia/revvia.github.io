@@ -109,6 +109,7 @@ export const enUS: LanguageData = {
     // Menu - Navigation between pages
     'menu.about': 'About',
     'menu.connect': 'Connection',
+    'menu.controllerTest': 'Controller Test',
     'menu.settings': 'Settings',
 
     // Shared components

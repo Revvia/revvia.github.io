@@ -8,13 +8,29 @@ import {
 
 class Characteristic extends EventTarget {
     failWrites = false;
+    uuid: string;
     value?: DataView;
     writes: number[][] = [];
+
+    constructor(
+        id = 'ffe1',
+        public properties: Record<string, boolean> = {
+            notify: true,
+            writeWithoutResponse: true,
+        }
+    ) {
+        super();
+        this.uuid = `0000${id}-0000-1000-8000-00805f9b34fb`;
+    }
 
     async startNotifications() {}
 
     async writeValue(chunk: Uint8Array) {
-        if (this.failWrites) {
+        // Android refuses to write to a characteristic that isn't writable.
+        if (
+            this.failWrites ||
+            !(this.properties.write || this.properties.writeWithoutResponse)
+        ) {
             throw new Error('write failed');
         }
 
@@ -29,6 +45,8 @@ class Characteristic extends EventTarget {
 
 class Device extends EventTarget {
     characteristic = new Characteristic();
+    characteristics = [this.characteristic];
+    describable = true;
     connects = 0;
     hold: Promise<void> | null = null;
     name = 'fake';
@@ -39,10 +57,20 @@ class Device extends EventTarget {
             await this.hold;
             this.gatt.connected = true;
 
+            const service = {
+                getCharacteristics: async () => this.characteristics,
+                uuid: '0000ffe0-0000-1000-8000-00805f9b34fb',
+            };
+
             return {
-                getPrimaryService: async () => ({
-                    getCharacteristic: async () => this.characteristic,
-                }),
+                getPrimaryService: async () => service,
+                getPrimaryServices: async () => {
+                    if (!this.describable) {
+                        throw new Error('no list');
+                    }
+
+                    return [service];
+                },
             };
         },
         disconnect: () => {
@@ -125,4 +153,53 @@ test('sends 20 bytes at a time and stops after a failure', async () => {
     await service.connect();
     await service.sendBytes(message);
     assert.equal(device.characteristic.writes.length, 4);
+});
+
+test('writes to another characteristic when the first only notifies', async () => {
+    const { device, received, service } = setup();
+    const writable = new Characteristic('ffe2', { write: true });
+    device.characteristic.properties = { notify: true };
+    device.characteristics = [writable, device.characteristic];
+    await service.connect();
+    await service.sendBytes(Uint8Array.of(1, 2));
+    assert.deepEqual(writable.writes, [[1, 2]]);
+    device.characteristic.notify(new DataView(Uint8Array.of(7).buffer));
+    assert.deepEqual(received, [[7]]);
+    assert.deepEqual(service.describe(), [
+        'Adapter fake',
+        'Service ffe0: ffe2 (write), ffe1 (notify)',
+    ]);
+});
+
+test('never writes to an unknown characteristic', async () => {
+    const { device, service, states } = setup();
+    const unknown = new Characteristic('ffe9', { write: true });
+    device.characteristic.properties = { notify: true };
+    device.characteristics = [device.characteristic, unknown];
+    await assert.rejects(
+        service.connect(),
+        /REV_1006 .*can't send.*ffe1 \(notify\), ffe9 \(write\)/
+    );
+    assert.equal(states.at(-1), BluetoothState.CLOSED);
+    assert.equal(device.gatt.connected, false);
+    assert.equal(service.describe().length, 2);
+    assert.deepEqual(unknown.writes, []);
+});
+
+test('a failed write says where it was sent', async () => {
+    const { device, service } = setup();
+    await service.connect();
+    device.characteristic.failWrites = true;
+    await assert.rejects(
+        service.sendBytes(Uint8Array.of(1)),
+        /REV_1007 .*1 bytes to ffe1 \(writeWithoutResponse, notify\).*write failed/
+    );
+});
+
+test('connects when the services can not be listed', async () => {
+    const { device, service, states } = setup();
+    device.describable = false;
+    await service.connect();
+    assert.equal(states.at(-1), BluetoothState.CONNECTED);
+    assert.match(service.describe()[1], /no list/);
 });

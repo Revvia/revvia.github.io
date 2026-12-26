@@ -38,7 +38,7 @@ node --import tsx --import ./test/setup.ts --test test/*.test.ts
 
 Tests marked `todo` show known errors in how settings are written. They need to be fixed before anything can be written to a controller.
 
-**Controller test page:** `/controller-test` isn't linked from the menu. It reads the settings and live data from a controller and records every byte in a file, which helps to check the protocol. It only sends `LDGET` and `SHOW`, never a command that changes the controller.
+**Controller test page:** This is in the menu. It reads the settings and live data from a controller and records every byte in a file, which helps to check the protocol. It only sends `LDGET` and `SHOW`, never a command that changes the controller.
 
 **Deploying:** Every push to `master` is type-checked, built and tested by GitHub Actions. When that succeeds, the result is pushed to the `gh-pages` branch, which GitHub Pages serves.
 

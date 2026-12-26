@@ -29,8 +29,8 @@ const SHOWN = [
     'hardwareVersion',
 ];
 
-// Not linked from the menu. This page records what the controller says, to
-// check the protocol. It is only for developers, so it isn't translated.
+// This page records what the controller says, to check the protocol. It will be
+// replaced by real settings pages, so it isn't translated.
 @Component('app-controller-test', {
     style: css`
         :host {
@@ -189,7 +189,9 @@ export class AppControllerTestComponent {
     }
 
     connectBluetooth() {
-        return this._connect('Bluetooth', this._bluetoothService);
+        return this._connect('Bluetooth', this._bluetoothService, () =>
+            this._bluetoothService.describe()
+        );
     }
 
     connectSerial() {
@@ -221,15 +223,25 @@ export class AppControllerTestComponent {
 
     _connect(
         name: string,
-        service: MessageInterface & { connect(): Promise<void> }
+        service: MessageInterface & { connect(): Promise<void> },
+        describe: () => string[] = () => []
     ) {
         return this._run('Connected', async () => {
             this._setStatus(`Connecting to ${name}`);
-            await service.connect();
-            this._messageService.open(service);
             this._captureService.note(
-                `Connected with ${name}, app ${__REVVIA_VERSION__.substr(0, 7)}, ${navigator.userAgent}`
+                `Connecting with ${name}, app ${__REVVIA_VERSION__.substr(0, 7)}, ${navigator.userAgent}`
             );
+
+            try {
+                await service.connect();
+                this._messageService.open(service);
+                this._captureService.note('Connected');
+            } catch (error) {
+                this._captureService.note(`FAILED ${error}`);
+                throw error;
+            } finally {
+                describe().forEach((line) => this._captureService.note(line));
+            }
         });
     }
 
