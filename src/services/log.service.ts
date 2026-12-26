@@ -1,6 +1,7 @@
 import { Subject } from 'rxjs';
 
 export class LogService {
+    private _events = new Subject<string>();
     private _logs = new Subject<string>();
     private _recentLogs: string[] = [];
     private _startTime: number = Date.now();
@@ -14,6 +15,16 @@ export class LogService {
                 this._recentLogs.shift();
             }
         });
+    }
+
+    // What happens to a connection, apart from the data. Captures include these.
+    events() {
+        return this._events.asObservable();
+    }
+
+    event(message: string) {
+        this.log(message);
+        this._events.next(message);
     }
 
     log(message: string) {

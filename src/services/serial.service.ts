@@ -20,7 +20,6 @@ const useWebUsb = () =>
 
 export class SerialService implements MessageInterface {
     private _logService = di(LogService);
-    private _description: string[] = [];
     private _port: SerialPort | UsbSerialPort | null = null;
     private _reader: ReadableStreamDefaultReader<Uint8Array> | null = null;
     private _readerDone: Promise<void> = Promise.resolve();
@@ -32,7 +31,7 @@ export class SerialService implements MessageInterface {
     constructor() {
         if (useWebUsb()) {
             navigator.usb.addEventListener('disconnect', (event) => {
-                this._logService.log('USB device unplugged');
+                this._logService.event('USB device unplugged');
 
                 if (
                     this._port instanceof UsbSerialPort &&
@@ -45,17 +44,17 @@ export class SerialService implements MessageInterface {
             // These events are about adapters being plugged in and unplugged.
             // They do not say that a port was opened.
             navigator.serial.addEventListener('connect', () => {
-                this._logService.log('Serial port plugged in');
+                this._logService.event('Serial port plugged in');
             });
             navigator.serial.addEventListener('disconnect', (event) => {
-                this._logService.log('Serial port unplugged');
+                this._logService.event('Serial port unplugged');
 
                 if (this._port && event.target === this._port) {
                     this.disconnect();
                 }
             });
         } else {
-            this._logService.log('Serial not supported');
+            this._logService.event('Serial not supported');
         }
     }
 
@@ -65,29 +64,25 @@ export class SerialService implements MessageInterface {
         }
 
         this._state.next(SerialState.PENDING);
-        this._description = [];
 
         try {
-            this._logService.log('Requesting serial port');
+            this._logService.event(
+                `Requesting serial port using ${useWebUsb() ? 'WebUSB' : 'Web Serial'}`
+            );
             const port = await this._requestPort();
-            this._logService.log('Opening serial port');
+            this._logService.event('Opening serial port');
             await port.open({ baudRate: 115200 });
-            this._logService.log('Serial port opened');
+            this._logService.event('Serial port opened');
             this._port = port;
             this._sendPromise = Promise.resolve();
             this._setupWriter(port);
             this._readerDone = this._setupReader(port);
             this._state.next(SerialState.CONNECTED);
         } catch (error) {
-            this._logService.log(`Error connecting to serial port: ${error}`);
+            this._logService.event(`Error connecting to serial port: ${error}`);
             await this.disconnect();
             throw error;
         }
-    }
-
-    // Says which adapter was chosen, for the capture file.
-    describe() {
-        return this._description;
     }
 
     async disconnect() {
@@ -98,7 +93,7 @@ export class SerialService implements MessageInterface {
             this._port = null;
 
             if (this._writer) {
-                this._logService.log('Releasing writer lock');
+                this._logService.event('Releasing writer lock');
                 this._writer.releaseLock();
                 this._writer = null;
             }
@@ -107,11 +102,11 @@ export class SerialService implements MessageInterface {
                 // A port can't be closed while a reader has it locked.
                 await this._reader?.cancel().catch(() => {});
                 await this._readerDone;
-                this._logService.log('Closing serial port');
+                this._logService.event('Closing serial port');
                 await port.close();
             } catch (error) {
                 // Expected when the adapter was unplugged.
-                this._logService.log(`Error closing serial port: ${error}`);
+                this._logService.event(`Error closing serial port: ${error}`);
             }
         } else if (this._state.getValue() === SerialState.CONNECTED) {
             // Another call is already closing the port.
@@ -149,15 +144,16 @@ export class SerialService implements MessageInterface {
 
     async _requestPort() {
         if (useWebUsb()) {
-            const port = await UsbSerialPort.request();
-            this._description = [`WebUSB: ${port.describe()}`];
-
-            return port;
+            return UsbSerialPort.request((message) =>
+                this._logService.event(message)
+            );
         }
 
         const port = await navigator.serial.requestPort();
         const { usbProductId, usbVendorId } = port.getInfo();
-        this._description = [`Web Serial: ${usbId(usbVendorId, usbProductId)}`];
+        this._logService.event(
+            `Web Serial port chosen: ${usbId(usbVendorId, usbProductId)}`
+        );
 
         return port;
     }
@@ -171,7 +167,7 @@ export class SerialService implements MessageInterface {
     }
 
     async _setupReader(port: SerialPort | UsbSerialPort) {
-        this._logService.log('Setting up reader');
+        this._logService.event('Setting up reader');
         while (this._port === port && port.readable) {
             const reader = port.readable.getReader();
             this._reader = reader;
@@ -186,7 +182,7 @@ export class SerialService implements MessageInterface {
                     this._receive.next(value);
                 }
             } catch (error) {
-                this._logService.log(`Error reading from port: ${error}`);
+                this._logService.event(`Error reading from port: ${error}`);
             } finally {
                 reader.releaseLock();
                 this._reader = null;
@@ -195,14 +191,14 @@ export class SerialService implements MessageInterface {
     }
 
     _setupWriter(port: SerialPort | UsbSerialPort) {
-        this._logService.log('Setting up writer');
+        this._logService.event('Setting up writer');
 
         if (!port.writable) {
             throw new Error('REV_4072 Port is not writable');
         }
 
         if (this._writer) {
-            this._logService.log('Writer already exists');
+            this._logService.event('Writer already exists');
 
             return;
         }

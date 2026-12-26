@@ -1,7 +1,15 @@
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { beforeEach, test } from 'node:test';
+import { di } from 'fudgel';
+import { LogService } from '../src/services/log.service';
 import { setImmediate as settle } from 'node:timers/promises';
 import { SerialService, SerialState } from '../src/services/serial.service';
+
+const events: string[] = [];
+di(LogService)
+    .events()
+    .subscribe((message) => events.push(message));
+beforeEach(() => void events.splice(0));
 
 class Port extends EventTarget {
     closed = 0;
@@ -115,8 +123,8 @@ class Device {
         interfaces: [
             iface(0, 2),
             iface(1, 10, [
-                { direction: 'out', endpointNumber: 3 },
-                { direction: 'in', endpointNumber: 2 },
+                { direction: 'out', endpointNumber: 3, type: 'bulk' },
+                { direction: 'in', endpointNumber: 2, type: 'bulk' },
             ]),
         ],
     };
@@ -212,7 +220,16 @@ test('Android sets up the cable over WebUSB, then reads and writes', async () =>
         ['control', 0x20, 0, 0, [0x00, 0xc2, 0x01, 0, 0, 0, 8]],
         ['control', 0x22, 3, 0, []],
     ]);
-    assert.match(service.describe()[0], /WebUSB: USB 1a86:55d8 Cable.* 2 10$/);
+    assert.deepEqual(events.slice(1, -2), [
+        'USB device chosen: USB 1a86:55d8, "" "Cable", interface 0 class 2 (), interface 1 class 10 (bulk out 3, bulk in 2)',
+        'Opening serial port',
+        'Opening the USB device',
+        'Claiming interface 0',
+        'Claiming interface 1',
+        'Setting the speed to 115200',
+        'Turning on DTR and RTS',
+        'Serial port opened',
+    ]);
     device.receive();
     await settle();
     device.receive(1, 2);
@@ -250,7 +267,7 @@ test('unplugging the WebUSB cable disconnects, others are ignored', async () => 
 test('an unsupported USB chip is named and released', async () => {
     const { device, service, states } = setupUsb();
     device.configuration.interfaces = [iface(0, 255)];
-    await assert.rejects(service.connect(), /REV_3318.*1a86:55d8.*255/);
+    await assert.rejects(service.connect(), /REV_3318.*1a86:55d8.*class 255/);
     assert.equal(device.calls.at(-1)[0], 'close');
     assert.equal(states.at(-1), SerialState.CLOSED);
 });
@@ -258,7 +275,10 @@ test('an unsupported USB chip is named and released', async () => {
 test('a refused setup or write is an error', async () => {
     const { device, service } = setupUsb();
     device.status = 'stall';
-    await assert.rejects(service.connect(), /REV_3320/);
+    await assert.rejects(
+        service.connect(),
+        /REV_3322 Setting the speed to 115200 failed.*REV_3320.*stall/
+    );
     device.status = 'ok';
     await service.connect();
     device.status = 'stall';
@@ -269,7 +289,7 @@ test('a refused setup or write is an error', async () => {
 test('computers keep using Web Serial', async () => {
     const { device, service } = setupUsb('X11; Linux x86_64');
     await service.connect();
-    assert.deepEqual(service.describe(), ['Web Serial: USB 1a86:55d8']);
+    assert.ok(events.includes('Web Serial port chosen: USB 1a86:55d8'));
     assert.deepEqual(device.calls, []);
     await service.disconnect();
 });

@@ -8,7 +8,6 @@ const CLASS_DATA = 10;
 const SET_LINE_CODING = 0x20;
 const SET_CONTROL_LINE_STATE = 0x22;
 const READ_SIZE = 512;
-const WCH_VENDOR = 0x1a86;
 
 const hex = (value: number) => value.toString(16).padStart(4, '0');
 
@@ -27,30 +26,46 @@ export class UsbSerialPort {
     readable: ReadableStream<Uint8Array> | null = null;
     writable: WritableStream<Uint8Array> | null = null;
 
-    constructor(readonly device: USBDevice) {}
+    constructor(
+        readonly device: USBDevice,
+        private readonly _log: (message: string) => void
+    ) {}
 
-    static async request() {
-        return new UsbSerialPort(
-            await navigator.usb.requestDevice({
-                filters: [
-                    { classCode: CLASS_CONTROL },
-                    { vendorId: WCH_VENDOR },
-                ],
-            })
+    static async request(log: (message: string) => void) {
+        // Lists every device. One that can't be used is then reported with its
+        // details, which says more than an empty list.
+        const port = new UsbSerialPort(
+            await navigator.usb.requestDevice({ filters: [] }),
+            log
         );
+        log(`USB device chosen: ${port.describe()}`);
+
+        return port;
     }
 
     describe() {
-        const { configuration, productId, productName, vendorId } = this.device;
-        const classes = (configuration?.interfaces || []).map(
-            (item) => item.alternates[0]?.interfaceClass
-        );
+        const { configuration, configurations, manufacturerName } = this.device;
+        const { productId, productName, vendorId } = this.device;
+        const interfaces = (configuration || configurations?.[0])?.interfaces;
+        const details = (interfaces || []).map((item) => {
+            const { endpoints = [], interfaceClass } = item.alternates[0] || {};
+            const names = endpoints.map(
+                ({ direction, endpointNumber, type }) =>
+                    `${type} ${direction} ${endpointNumber}`
+            );
 
-        return `${usbId(vendorId, productId)} ${productName || ''}, interface classes ${classes.join(' ') || 'unknown'}`;
+            return `interface ${item.interfaceNumber} class ${interfaceClass} (${names.join(', ')})`;
+        });
+
+        return [
+            usbId(vendorId, productId),
+            `"${manufacturerName || ''}" "${productName || ''}"`,
+            ...details,
+        ].join(', ');
     }
 
     async open({ baudRate }: { baudRate: number }) {
-        await this.device.open();
+        await this._step('Opening the USB device', () => this.device.open());
 
         try {
             await this._start(baudRate);
@@ -71,7 +86,9 @@ export class UsbSerialPort {
         const device = this.device;
 
         if (!device.configuration) {
-            await device.selectConfiguration(1);
+            await this._step('Selecting configuration 1', () =>
+                device.selectConfiguration(1)
+            );
         }
 
         const control = findInterface(device, CLASS_CONTROL);
@@ -86,16 +103,23 @@ export class UsbSerialPort {
             );
         }
 
-        await device.claimInterface(control.interfaceNumber);
-        await device.claimInterface(data.interfaceNumber);
+        for (const { interfaceNumber } of [control, data]) {
+            await this._step(`Claiming interface ${interfaceNumber}`, () =>
+                device.claimInterface(interfaceNumber)
+            );
+        }
 
         // The speed, then 1 stop bit, no parity and 8 data bits.
         const coding = new DataView(new ArrayBuffer(7));
         coding.setUint32(0, baudRate, true);
         coding.setUint8(6, 8);
-        await this._control(control, SET_LINE_CODING, 0, coding.buffer);
+        await this._step(`Setting the speed to ${baudRate}`, () =>
+            this._control(control, SET_LINE_CODING, 0, coding.buffer)
+        );
         // Says that a program is listening (DTR and RTS), as other systems do.
-        await this._control(control, SET_CONTROL_LINE_STATE, 3);
+        await this._step('Turning on DTR and RTS', () =>
+            this._control(control, SET_CONTROL_LINE_STATE, 3)
+        );
 
         this.readable = new ReadableStream<Uint8Array>({
             pull: async (controller) => {
@@ -120,6 +144,17 @@ export class UsbSerialPort {
                 }
             },
         });
+    }
+
+    // The browser's own errors don't say which part of connecting failed.
+    async _step(name: string, action: () => Promise<void>) {
+        this._log(name);
+
+        try {
+            await action();
+        } catch (error) {
+            throw new Error(`REV_3322 ${name} failed: ${error}`);
+        }
     }
 
     async _control(

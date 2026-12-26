@@ -1,10 +1,18 @@
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { beforeEach, test } from 'node:test';
+import { di } from 'fudgel';
+import { LogService } from '../src/services/log.service';
 import { setImmediate as settle } from 'node:timers/promises';
 import {
     BluetoothService,
     BluetoothState,
 } from '../src/services/bluetooth.service';
+
+const events: string[] = [];
+di(LogService)
+    .events()
+    .subscribe((message) => events.push(message));
+beforeEach(() => void events.splice(0));
 
 class Characteristic extends EventTarget {
     failWrites = false;
@@ -165,10 +173,8 @@ test('writes to another characteristic when the first only notifies', async () =
     assert.deepEqual(writable.writes, [[1, 2]]);
     device.characteristic.notify(new DataView(Uint8Array.of(7).buffer));
     assert.deepEqual(received, [[7]]);
-    assert.deepEqual(service.describe(), [
-        'Adapter fake',
-        'Service ffe0: ffe2 (write), ffe1 (notify)',
-    ]);
+    assert.ok(events.includes('Adapter fake'));
+    assert.ok(events.includes('Service ffe0: ffe2 (write), ffe1 (notify)'));
 });
 
 test('never writes to an unknown characteristic', async () => {
@@ -182,7 +188,7 @@ test('never writes to an unknown characteristic', async () => {
     );
     assert.equal(states.at(-1), BluetoothState.CLOSED);
     assert.equal(device.gatt.connected, false);
-    assert.equal(service.describe().length, 2);
+    assert.ok(events.includes('Service ffe0: ffe1 (notify), ffe9 (write)'));
     assert.deepEqual(unknown.writes, []);
 });
 
@@ -201,5 +207,5 @@ test('connects when the services can not be listed', async () => {
     device.describable = false;
     await service.connect();
     assert.equal(states.at(-1), BluetoothState.CONNECTED);
-    assert.match(service.describe()[1], /no list/);
+    assert.match(events.join('\n'), /Listing services failed.*no list/);
 });

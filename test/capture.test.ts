@@ -110,3 +110,33 @@ test('never sends SHOW without settings from this controller', async () => {
     assert.deepEqual(sent, ['LDGE', 'LDGE', 'LDGE']);
     assert.match(service.text(), /FAILED/);
 });
+
+test('says when the times start over after the page is loaded again', () => {
+    const items = new Map<string, string>();
+    Object.defineProperty(globalThis, 'localStorage', {
+        configurable: true,
+        value: {
+            getItem: (key: string) => items.get(key) ?? null,
+            setItem: (key: string, value: string) => items.set(key, value),
+        },
+    });
+
+    try {
+        new CaptureService().note('before');
+        const service = new CaptureService();
+        service.note('after');
+        service.note('more');
+        assert.deepEqual(
+            service.text().split('\n').map((line) => line.replace(/\d.*(NOTE|Z)/, '')),
+            [
+                '# Revvia capture, times in ms since ',
+                ' before',
+                '# Revvia capture, times in ms since ',
+                ' after',
+                ' more',
+            ]
+        );
+    } finally {
+        delete (globalThis as any).localStorage;
+    }
+});

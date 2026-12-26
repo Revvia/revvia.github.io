@@ -20,7 +20,8 @@ const NOTIFY_CHARACTERISTICS = [0xffe1];
 const WRITE_CHARACTERISTICS = [0xffe1, 0xffe2];
 
 // Never written to. The browser only reveals services that are listed when the
-// device is requested, so these are here to be reported by describe().
+// device is requested, so these are here to be reported by
+// _describeServices().
 const OTHER_SERIAL_SERVICES = [
     0xff00,
     0xffe5,
@@ -67,7 +68,6 @@ const findCharacteristic = (
 
 export class BluetoothService implements MessageInterface {
     private _characteristic: any | null = null;
-    private _description: string[] = [];
     private _device: any | null = null;
     private _disconnectListener: (() => void) | null = null;
     private _logService = di(LogService);
@@ -79,7 +79,7 @@ export class BluetoothService implements MessageInterface {
 
     constructor() {
         if (!this.supported()) {
-            this._logService.log('Bluetooth not supported');
+            this._logService.event('Bluetooth not supported');
             return;
         }
     }
@@ -90,10 +90,9 @@ export class BluetoothService implements MessageInterface {
         }
 
         this._state.next(BluetoothState.PENDING);
-        this._description = [];
 
         try {
-            this._logService.log('Requesting Bluetooth device');
+            this._logService.event('Requesting Bluetooth device');
             // Show every nearby BLE device rather than filtering on the serial
             // service UUID. Many of these HM-10 / CC2541-class adapters do not
             // advertise the 0xffe0 service in their advertising packet (they
@@ -107,23 +106,17 @@ export class BluetoothService implements MessageInterface {
                 acceptAllDevices: true,
                 optionalServices: [SERIAL_SERVICE, ...OTHER_SERIAL_SERVICES],
             });
-            this._logService.log(`Device selected: ${this._device.name}`);
+            this._logService.event(`Device selected: ${this._device.name}`);
             this._state.next(BluetoothState.CONNECTING);
             await this._connectToDevice();
             this._state.next(BluetoothState.CONNECTED);
         } catch (error) {
-            this._logService.log(`Error connecting to Bluetooth device: ${error}`);
+            this._logService.event(`Error connecting to Bluetooth device: ${error}`);
             this.disconnect();
             this._state.next(BluetoothState.CLOSED);
 
             throw this._friendlyError(error);
         }
-    }
-
-    // What the most recently selected adapter offers, also when connecting to
-    // it failed. Used to diagnose adapters that are not at hand.
-    describe() {
-        return [...this._description];
     }
 
     async disconnect() {
@@ -132,9 +125,9 @@ export class BluetoothService implements MessageInterface {
             this._removeNotificationsListener();
 
             if (!this._device.gatt.connected) {
-                this._logService.log('Device already disconnected');
+                this._logService.event('Device already disconnected');
             } else {
-                this._logService.log('Disconnecting from GATT server');
+                this._logService.event('Disconnecting from GATT server');
                 this._device.gatt.disconnect();
             }
 
@@ -178,18 +171,18 @@ export class BluetoothService implements MessageInterface {
 
     async _connectToDevice() {
         const device = this._device;
-        this._logService.log('Connecting to GATT server');
+        this._logService.event('Connecting to GATT server');
         const server = await device.gatt.connect();
-        this._logService.log('Getting service');
+        this._logService.event('Getting service');
         let characteristics: any[];
 
         try {
             await this._describeServices(device, server);
             const service = await server.getPrimaryService(SERIAL_SERVICE);
-            this._logService.log('Getting characteristics');
+            this._logService.event('Getting characteristics');
             characteristics = await service.getCharacteristics();
         } catch (error) {
-            this._logService.log(`Could not reach the serial service: ${error}`);
+            this._logService.event(`Could not reach the serial service: ${error}`);
             device.gatt.disconnect();
 
             if (this._device !== device) {
@@ -228,7 +221,7 @@ export class BluetoothService implements MessageInterface {
             );
         }
 
-        this._logService.log('Starting notifications');
+        this._logService.event('Starting notifications');
         await characteristic.startNotifications();
 
         if (this._device !== device) {
@@ -245,6 +238,7 @@ export class BluetoothService implements MessageInterface {
         this._setupDisconnectListener();
     }
 
+    // Reports what the adapter offers, to diagnose adapters that aren't at hand.
     async _describeServices(device: any, server: any) {
         const lines = [`Adapter ${device.name}`];
 
@@ -260,8 +254,7 @@ export class BluetoothService implements MessageInterface {
             lines.push(`Listing services failed: ${error}`);
         }
 
-        this._description = lines;
-        lines.forEach((line) => this._logService.log(line));
+        lines.forEach((line) => this._logService.event(line));
     }
 
     // Translate the Web Bluetooth DOMExceptions into messages that tell the
@@ -294,7 +287,7 @@ export class BluetoothService implements MessageInterface {
 
     _removeDisconnectListener() {
         if (this._disconnectListener) {
-            this._logService.log('Removing disconnect listener');
+            this._logService.event('Removing disconnect listener');
             this._device.removeEventListener('gattserverdisconnected', this._disconnectListener);
             this._disconnectListener = null;
         }
@@ -302,7 +295,7 @@ export class BluetoothService implements MessageInterface {
 
     _removeNotificationsListener() {
         if (this._notificationsListener) {
-            this._logService.log('Removing notifications listener');
+            this._logService.event('Removing notifications listener');
             this._characteristic.removeEventListener('characteristicvaluechanged', this._notificationsListener);
             this._notificationsListener = null;
         }
@@ -327,18 +320,18 @@ export class BluetoothService implements MessageInterface {
 
     _setupDisconnectListener() {
         this._removeDisconnectListener();
-        this._logService.log('Setting up disconnect listener');
+        this._logService.event('Setting up disconnect listener');
         this._disconnectListener = async () => {
             // Only one reconnect at a time. Connecting adds the listener again.
             this._removeDisconnectListener();
 
             try {
-                this._logService.log('Bluetooth device disconnected, trying to reconnect');
+                this._logService.event('Bluetooth device disconnected, trying to reconnect');
                 this._state.next(BluetoothState.RECONNECTING);
                 await this._connectToDevice();
                 this._state.next(BluetoothState.CONNECTED);
             } catch (error) {
-                this._logService.log(`Error reconnecting to Bluetooth device: ${error}`);
+                this._logService.event(`Error reconnecting to Bluetooth device: ${error}`);
                 this.disconnect();
             }
         };
@@ -346,7 +339,7 @@ export class BluetoothService implements MessageInterface {
     }
 
     _setupNotificationsListener() {
-        this._logService.log('Setting up notifications listener');
+        this._logService.event('Setting up notifications listener');
         const listener = (event: Event) => {
             const value = (event.target as any).value as DataView | undefined;
 

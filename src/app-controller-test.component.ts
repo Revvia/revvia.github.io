@@ -7,6 +7,7 @@ import {
 import { Component, css, di, html } from 'fudgel';
 import { fields } from './fields';
 import { merge, Subject } from 'rxjs';
+import { LogService } from './services/log.service';
 import {
     MessageInterface,
     MessageService,
@@ -28,6 +29,18 @@ const SHOWN = [
     'softwareVersion',
     'hardwareVersion',
 ];
+
+// The user agent hides the real Android version, which decides what works.
+const describeBrowser = async () => {
+    const apis = ['bluetooth', 'serial', 'usb'].filter((x) => x in navigator);
+    const data = (navigator as any).userAgentData;
+    const { model, platform, platformVersion } =
+        (await data
+            ?.getHighEntropyValues(['model', 'platformVersion'])
+            .catch(() => null)) || {};
+
+    return `Browser offers ${apis.join(', ') || 'no connections'}; ${platform || 'unknown system'} ${platformVersion || ''} ${model || ''}`.trim();
+};
 
 // This page records what the controller says, to check the protocol. It will be
 // replaced by real settings pages, so it isn't translated.
@@ -125,6 +138,7 @@ export class AppControllerTestComponent {
     text = '';
     private readonly _bluetoothService = di(BluetoothService);
     private readonly _captureService = di(CaptureService);
+    private readonly _logService = di(LogService);
     private readonly _messageService = di(MessageService);
     private readonly _serialService = di(SerialService);
     private readonly _terminationSubject = new Subject<void>();
@@ -140,6 +154,17 @@ export class AppControllerTestComponent {
     constructor() {
         this.bluetoothSupported = this._bluetoothService.supported();
         this.serialSupported = this._serialService.supported();
+        this._logService
+            .events()
+            .pipe(takeUntil(this._terminationSubject))
+            .subscribe((message) => {
+                this._captureService.note(message);
+
+                if (!this.busy) {
+                    // Such as when the adapter is unplugged.
+                    this._showText();
+                }
+            });
         this._messageService
             .state()
             .pipe(takeUntil(this._terminationSubject))
@@ -189,15 +214,11 @@ export class AppControllerTestComponent {
     }
 
     connectBluetooth() {
-        return this._connect('Bluetooth', this._bluetoothService, () =>
-            this._bluetoothService.describe()
-        );
+        return this._connect('Bluetooth', this._bluetoothService);
     }
 
     connectSerial() {
-        return this._connect('USB', this._serialService, () =>
-            this._serialService.describe()
-        );
+        return this._connect('USB', this._serialService);
     }
 
     controls() {
@@ -225,14 +246,17 @@ export class AppControllerTestComponent {
 
     _connect(
         name: string,
-        service: MessageInterface & { connect(): Promise<void> },
-        describe: () => string[]
+        service: MessageInterface & { connect(): Promise<void> }
     ) {
         return this._run('Connected', async () => {
             this._setStatus(`Connecting to ${name}`);
             this._captureService.note(
                 `Connecting with ${name}, app ${__REVVIA_VERSION__.substr(0, 7)}, ${navigator.userAgent}`
             );
+
+            // Not awaited. The browser only shows its list of devices right after
+            // a tap.
+            describeBrowser().then((line) => this._captureService.note(line));
 
             try {
                 await service.connect();
@@ -241,8 +265,6 @@ export class AppControllerTestComponent {
             } catch (error) {
                 this._captureService.note(`FAILED ${error}`);
                 throw error;
-            } finally {
-                describe().forEach((line) => this._captureService.note(line));
             }
         });
     }

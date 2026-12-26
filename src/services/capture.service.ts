@@ -65,7 +65,8 @@ export class CaptureService {
     };
     private _lines: string[] = [];
     private _settings: number[] | null = null;
-    private _startTime = Date.now();
+    private _started = false;
+    private _startTime = 0;
 
     constructor() {
         try {
@@ -164,7 +165,9 @@ export class CaptureService {
     }
 
     _add(kind: string, text: string) {
-        if (!this._lines.length) {
+        // Also after the page is loaded again, because the times start over.
+        if (!this._started || !this._lines.length) {
+            this._started = true;
             this._startTime = Date.now();
             this._lines.push(
                 `# Revvia capture, times in ms since ${new Date().toISOString()}`
