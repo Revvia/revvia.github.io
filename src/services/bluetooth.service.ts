@@ -147,7 +147,7 @@ export class BluetoothService implements MessageInterface {
             // (transient GATT/network error) is reported as-is.
             if ((error as { name?: string })?.name === 'NotFoundError') {
                 throw new Error(
-                    'REV_1005 That device is not a Revvia Bluetooth adapter (no serial service). Disconnect and pick the adapter instead.'
+                    'REV_1005 That device does not have the Bluetooth serial service. Disconnect and pick the serial adapter instead.'
                 );
             }
 
