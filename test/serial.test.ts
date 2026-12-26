@@ -3,7 +3,11 @@ import { beforeEach, test } from 'node:test';
 import { di } from 'fudgel';
 import { LogService } from '../src/services/log.service';
 import { setImmediate as settle } from 'node:timers/promises';
-import { SerialService, SerialState } from '../src/services/serial.service';
+import {
+    SerialMethod,
+    SerialService,
+    SerialState,
+} from '../src/services/serial.service';
 
 const events: string[] = [];
 di(LogService)
@@ -292,4 +296,37 @@ test('computers keep using Web Serial', async () => {
     assert.ok(events.includes('Web Serial port chosen: USB 1a86:55d8'));
     assert.deepEqual(device.calls, []);
     await service.disconnect();
+});
+
+test('either method can be used, and either cable can be unplugged', async () => {
+    const { device, listeners, service, states } = setupUsb('X11; Linux x86_64');
+    assert.deepEqual(service.methods(), [
+        SerialMethod.WEB_SERIAL,
+        SerialMethod.WEB_USB,
+    ]);
+    await service.connect(SerialMethod.WEB_USB);
+    assert.equal(states.at(-1), SerialState.CONNECTED);
+    assert.deepEqual(device.calls[0], ['open']);
+    listeners.disconnect({ device });
+    await settle();
+    assert.equal(states.at(-1), SerialState.CLOSED);
+});
+
+test('Android starts with WebUSB and still offers Web Serial', async () => {
+    const { device, service } = setupUsb();
+    assert.deepEqual(service.methods(), [
+        SerialMethod.WEB_USB,
+        SerialMethod.WEB_SERIAL,
+    ]);
+    await service.connect(SerialMethod.WEB_SERIAL);
+    assert.deepEqual(device.calls, []);
+    await service.disconnect();
+});
+
+test('a browser with one method offers only that', () => {
+    setupUsb();
+    delete (navigator as any).serial;
+    assert.deepEqual(new SerialService().methods(), [SerialMethod.WEB_USB]);
+    delete (navigator as any).usb;
+    assert.equal(new SerialService().supported(), false);
 });

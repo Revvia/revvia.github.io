@@ -76,6 +76,7 @@ export const enUS: LanguageData = {
     'connect.selectConnection':
         'Select the type of connection you want to use:',
     'connect.serialConnect': 'Connect to Serial Port',
+    'connect.serialConnectOther': 'Not Working? Connect Another Way',
     'connect.serialConnectTry': 'Try to Connect to Serial Port',
     'connect.serialDescriptionHtml': html`
         <ul>
@@ -151,9 +152,9 @@ export const enUS: LanguageData = {
         </p>
 
         <p>
-            To use this, you must have Web Serial API or Web Bluetooth API
-            support in your browser. Chrome, Edge, and Chromium-based browsers
-            are required. You will also need an adapter cable or a Bluetooth
+            To use this, you must have Web Serial API, WebUSB API or Web
+            Bluetooth API support in your browser. Chrome, Edge, and
+            Chromium-based browsers are known to work. You will also need an adapter cable or a Bluetooth
             adapter for communication to the controller.
         </p>
     `,

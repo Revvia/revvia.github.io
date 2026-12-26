@@ -13,7 +13,7 @@ import {
     MessageService,
     MessageState,
 } from './services/message.service';
-import { SerialService } from './services/serial.service';
+import { SerialMethod, SerialService } from './services/serial.service';
 import { takeUntil } from 'rxjs/operators';
 
 const SHOWN = [
@@ -96,6 +96,9 @@ const describeBrowser = async () => {
             <button *if="serialSupported" .disabled="busy" @click="connectSerial()">
                 1. Connect USB
             </button>
+            <button *if="otherMethod" .disabled="busy" @click="connectSerialOther()">
+                1. Connect USB another way ({{otherMethod}})
+            </button>
             <button *if="bluetoothSupported" .disabled="busy" @click="connectBluetooth()">
                 1. Connect Bluetooth
             </button>
@@ -131,6 +134,7 @@ export class AppControllerTestComponent {
     clearLabel = 'Erase capture';
     connected = false;
     hasText = false;
+    otherMethod?: SerialMethod;
     rows: string[] = [];
     serialSupported = false;
     status = 'Not connected';
@@ -154,6 +158,7 @@ export class AppControllerTestComponent {
     constructor() {
         this.bluetoothSupported = this._bluetoothService.supported();
         this.serialSupported = this._serialService.supported();
+        this.otherMethod = this._serialService.methods()[1];
         this._logService
             .events()
             .pipe(takeUntil(this._terminationSubject))
@@ -221,6 +226,12 @@ export class AppControllerTestComponent {
         return this._connect('USB', this._serialService);
     }
 
+    connectSerialOther() {
+        return this._connect('USB another way', this._serialService, () =>
+            this._serialService.connect(this.otherMethod)
+        );
+    }
+
     controls() {
         return this._run('DONE. The controls are saved.', () =>
             this._captureService.captureControls(this._connection, (message) =>
@@ -246,7 +257,8 @@ export class AppControllerTestComponent {
 
     _connect(
         name: string,
-        service: MessageInterface & { connect(): Promise<void> }
+        service: MessageInterface & { connect(): Promise<void> },
+        connect = () => service.connect()
     ) {
         return this._run('Connected', async () => {
             this._setStatus(`Connecting to ${name}`);
@@ -259,7 +271,7 @@ export class AppControllerTestComponent {
             describeBrowser().then((line) => this._captureService.note(line));
 
             try {
-                await service.connect();
+                await connect();
                 this._messageService.open(service);
                 this._captureService.note('Connected');
             } catch (error) {

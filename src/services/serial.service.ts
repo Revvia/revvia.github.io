@@ -12,11 +12,10 @@ export enum SerialState {
     PENDING = 'PENDING',
 }
 
-// Android's own support for serial cables is new and often missing, so talk to
-// the cable directly there.
-const useWebUsb = () =>
-    'usb' in navigator &&
-    (!('serial' in navigator) || /Android/.test(navigator.userAgent));
+export enum SerialMethod {
+    WEB_SERIAL = 'Web Serial',
+    WEB_USB = 'WebUSB',
+}
 
 export class SerialService implements MessageInterface {
     private _logService = di(LogService);
@@ -29,7 +28,7 @@ export class SerialService implements MessageInterface {
     private _writer: WritableStreamDefaultWriter<Uint8Array> | null = null;
 
     constructor() {
-        if (useWebUsb()) {
+        if ('usb' in navigator) {
             navigator.usb.addEventListener('disconnect', (event) => {
                 this._logService.event('USB device unplugged');
 
@@ -40,7 +39,9 @@ export class SerialService implements MessageInterface {
                     this.disconnect();
                 }
             });
-        } else if (this.supported()) {
+        }
+
+        if ('serial' in navigator) {
             // These events are about adapters being plugged in and unplugged.
             // They do not say that a port was opened.
             navigator.serial.addEventListener('connect', () => {
@@ -53,12 +54,14 @@ export class SerialService implements MessageInterface {
                     this.disconnect();
                 }
             });
-        } else {
+        }
+
+        if (!this.supported()) {
             this._logService.event('Serial not supported');
         }
     }
 
-    async connect() {
+    async connect(method = this.methods()[0]) {
         if (this._port || this._state.getValue() !== SerialState.CLOSED) {
             throw new Error('REV_8514 Already using a serial port');
         }
@@ -67,9 +70,9 @@ export class SerialService implements MessageInterface {
 
         try {
             this._logService.event(
-                `Requesting serial port using ${useWebUsb() ? 'WebUSB' : 'Web Serial'}`
+                `Requesting serial port using ${method}`
             );
-            const port = await this._requestPort();
+            const port = await this._requestPort(method);
             this._logService.event('Opening serial port');
             await port.open({ baudRate: 115200 });
             this._logService.event('Serial port opened');
@@ -116,6 +119,25 @@ export class SerialService implements MessageInterface {
         this._state.next(SerialState.CLOSED);
     }
 
+    // What this browser offers, starting with the one that likely works. The
+    // others are worth trying, because browsers don't say if a cable will work.
+    methods() {
+        const methods: SerialMethod[] = [];
+
+        if ('serial' in navigator) {
+            methods.push(SerialMethod.WEB_SERIAL);
+        }
+
+        if ('usb' in navigator) {
+            methods.push(SerialMethod.WEB_USB);
+        }
+
+        // Android's own support for serial cables is new and often missing.
+        return /Android/.test(navigator.userAgent)
+            ? methods.reverse()
+            : methods;
+    }
+
     ready() {
         return this._state.asObservable().pipe(map((state => state === SerialState.CONNECTED)));
     }
@@ -139,11 +161,11 @@ export class SerialService implements MessageInterface {
     }
 
     supported() {
-        return 'serial' in navigator || 'usb' in navigator;
+        return this.methods().length > 0;
     }
 
-    async _requestPort() {
-        if (useWebUsb()) {
+    async _requestPort(method: SerialMethod) {
+        if (method === SerialMethod.WEB_USB) {
             return UsbSerialPort.request((message) =>
                 this._logService.event(message)
             );

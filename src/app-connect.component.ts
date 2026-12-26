@@ -2,7 +2,11 @@ import { BluetoothService, BluetoothState } from './services/bluetooth.service';
 import { Component, css, di, html } from 'fudgel';
 import { LogService } from './services/log.service';
 import { MessageService } from './services/message.service';
-import { SerialService, SerialState } from './services/serial.service';
+import {
+    SerialMethod,
+    SerialService,
+    SerialState,
+} from './services/serial.service';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
@@ -80,6 +84,9 @@ import { takeUntil } from 'rxjs/operators';
                     <button *if="serialSupported" @click="serialConnect()">
                         <i18n-label id="connect.serialConnect"></i18n-label>
                     </button>
+                    <button *if="serialOtherMethod" @click="serialConnectOther()">
+                        <i18n-label id="connect.serialConnectOther"></i18n-label>
+                    </button>
 
                     <div class="unsupported" *if="!serialSupported">
                         <i18n-label id="connect.serialUnsupported"></i18n-label>
@@ -97,6 +104,9 @@ import { takeUntil } from 'rxjs/operators';
                 <div>
                     <button *if="serialSupported" @click="serialConnect()">
                         <i18n-label id="connect.serialConnectTry"></i18n-label>
+                    </button>
+                    <button *if="serialOtherMethod" @click="serialConnectOther()">
+                        <i18n-label id="connect.serialConnectOther"></i18n-label>
                     </button>
 
                     <div class="unsupported" *if="!serialSupported">
@@ -117,6 +127,9 @@ import { takeUntil } from 'rxjs/operators';
                 <div>
                     <button *if="serialSupported" @click="serialConnect()">
                         <i18n-label id="connect.serialConnectTry"></i18n-label>
+                    </button>
+                    <button *if="serialOtherMethod" @click="serialConnectOther()">
+                        <i18n-label id="connect.serialConnectOther"></i18n-label>
                     </button>
 
                     <div class="unsupported" *if="!serialSupported">
@@ -155,6 +168,7 @@ export class AppConnectComponent {
     bluetoothSupported = false;
     SerialState = SerialState;
     serialState = SerialState.CLOSED;
+    serialOtherMethod?: SerialMethod;
     serialSupported = false;
     showConnect = true;
     private readonly _bluetoothService = di(BluetoothService);
@@ -173,6 +187,7 @@ export class AppConnectComponent {
                 this._updateButtons();
             });
         this.serialSupported = this._serialService.supported();
+        this.serialOtherMethod = this._serialService.methods()[1];
         this._serialService
             .state()
             .pipe(takeUntil(this._terminationSubject))
@@ -205,17 +220,21 @@ export class AppConnectComponent {
         this._logService.log('Manually disconnected from Bluetooth');
     }
 
-    async serialConnect() {
+    async serialConnect(method?: SerialMethod) {
         this.showConnect = false;
 
         try {
-            await this._serialService.connect();
+            await this._serialService.connect(method);
             this._logService.log('Connected to serial port');
             this._messageService.open(this._serialService);
         } catch (error) {
             this.showConnect = true;
             this._logService.log(`Failed to connect to serial port: ${error}`);
         }
+    }
+
+    serialConnectOther() {
+        return this.serialConnect(this.serialOtherMethod);
     }
 
     serialDisconnect() {
