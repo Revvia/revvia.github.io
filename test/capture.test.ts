@@ -91,6 +91,32 @@ test('captures settings and live data, and only sends read requests', async () =
     assert.equal(new CaptureService().text(), service.text());
 });
 
+// A page 7 with one changed byte, answered to the second read.
+const changedPage = (index: number) => {
+    const payload = [0x05, 0x52, 7, ...settings.slice(102, 119)];
+    payload[3 + index] ^= 0xff;
+
+    return envelope(payload);
+};
+
+for (const [index, expected] of [
+    [9, /THE TWO READS ARE DIFFERENT/],
+    [10, /Both reads are the same/],
+] as [number, RegExp][]) {
+    test(`compares reads, byte ${index} of page 7`, async () => {
+        const all = settings.slice(0, 7).map((_ignore, i) => page(i));
+        const { connection, service } = setup((command, count) => {
+            if (command !== 'LDGE') {
+                return [showReply];
+            }
+
+            return count === 1 ? all : [...all.slice(0, 6), changedPage(index)];
+        });
+        await service.captureAll(connection, () => {});
+        assert.match(service.text(), expected);
+    });
+}
+
 test('retries when pages are missing', async () => {
     const all = settings.slice(0, 7).map((_ignore, i) => page(i));
     const { connection, service } = setup((command, count) =>

@@ -24,6 +24,8 @@ export const SHOW_AXIS_VOLTAGE = 0x10;
 const STORAGE_KEY = 'controllerCapture';
 const PAGES = 7;
 const PAGE_BYTES = 17;
+// The rest of the last page isn't used. The controller leaves other data there.
+const SETTINGS_BYTES = 112;
 const READ_ATTEMPTS = 3;
 const ascii = (text: string) => [...text].map((c) => c.charCodeAt(0));
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -105,7 +107,8 @@ export class CaptureService {
             this._settings = second;
             this.note(`SETTINGS ${toHex(second)}`);
             this.note(
-                toHex(first) === toHex(second)
+                toHex(first.slice(0, SETTINGS_BYTES)) ===
+                    toHex(second.slice(0, SETTINGS_BYTES))
                     ? 'Both reads are the same'
                     : 'THE TWO READS ARE DIFFERENT'
             );
