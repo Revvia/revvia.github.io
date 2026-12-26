@@ -133,11 +133,25 @@ export class BluetoothService implements MessageInterface {
                 SERIAL_CHARACTERISTIC
             );
         } catch (error) {
-            this._logService.log(`Serial service not found: ${error}`);
+            this._logService.log(`Could not reach the serial service: ${error}`);
             device.gatt.disconnect();
-            throw new Error(
-                'REV_1005 That device is not a Revvia Bluetooth adapter (no serial service). Disconnect and pick the adapter instead.'
-            );
+
+            if (this._device !== device) {
+                // disconnect() tore down the GATT server while we were looking
+                // up the service, so the lookup failed for that reason.
+                throw new Error('REV_4418 Disconnected while connecting');
+            }
+
+            // A NotFoundError means the service genuinely is not present, so the
+            // user picked something that is not the adapter. Any other failure
+            // (transient GATT/network error) is reported as-is.
+            if ((error as { name?: string })?.name === 'NotFoundError') {
+                throw new Error(
+                    'REV_1005 That device is not a Revvia Bluetooth adapter (no serial service). Disconnect and pick the adapter instead.'
+                );
+            }
+
+            throw error;
         }
         this._logService.log('Starting notifications');
         await characteristic.startNotifications();
