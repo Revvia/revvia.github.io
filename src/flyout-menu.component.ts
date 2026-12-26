@@ -6,37 +6,61 @@ import { Component, ControllerMetadata, css, html, metadata } from 'fudgel';
             background: var(--menu-bg-color);
             color: var(--fg-color);
             display: none;
-            left: calc(-1 * var(--menu-width) - var(--menu-handle-size));
+            left: 0;
             padding: 8px;
             position: fixed;
             top: 0;
-            transition: left 0.5s;
-            transition-timing-function: ease-in-out;
+            /* Slide with a transform for a smoother, GPU-friendly animation. */
+            transform: translateX(
+                calc(-1 * (var(--menu-width) + var(--menu-handle-size)))
+            );
+            transition: transform 0.3s cubic-bezier(0.77, 0.2, 0.05, 1);
             width: calc(var(--menu-width) + var(--menu-handle-size));
             border-right: var(--menu-border);
             border-bottom: var(--menu-border);
+            border-bottom-right-radius: 10px;
             box-sizing: border-box;
         }
 
         :host.open {
-            left: 0;
+            transform: translateX(0);
         }
 
         .toggle {
             background: var(--menu-bg-color);
             border-bottom: var(--menu-border);
             border-right: var(--menu-border);
-            display: block;
+            border-bottom-right-radius: 10px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            gap: 5.5px;
+            height: var(--menu-handle-size);
             left: 100%;
-            padding: 8px;
+            padding: 12px 8px;
             position: absolute;
             top: 0;
+            width: var(--menu-handle-size);
         }
 
-        svg {
-            fill: var(--fg-color);
-            width: var(--menu-handle-size);
-            height: var(--menu-handle-size);
+        /* Hamburger bars that morph into an X while the drawer is open. */
+        .bar {
+            background: var(--fg-color);
+            border-radius: 3px;
+            height: 100%;
+            transition: all 0.2s ease-in-out;
+        }
+
+        :host.open .bar-top {
+            transform: translateY(10.3px) rotate(135deg);
+        }
+
+        :host.open .bar-mid {
+            transform: scale(0);
+        }
+
+        :host.open .bar-bot {
+            transform: translateY(-10.3px) rotate(-135deg);
         }
 
         @media (max-width: 600px) {
@@ -47,11 +71,9 @@ import { Component, ControllerMetadata, css, html, metadata } from 'fudgel';
     `,
     template: html`
         <a href="#" class="toggle" @click.stop.prevent="toggle()">
-            <svg viewBox="0 0 100 100">
-                <rect x="5" y="14" width="90" height="16" rx="10"></rect>
-                <rect x="5" y="42" width="90" height="16" rx="10"></rect>
-                <rect x="5" y="70" width="90" height="16" rx="10"></rect>
-            </svg>
+            <span class="bar bar-top"></span>
+            <span class="bar bar-mid"></span>
+            <span class="bar bar-bot"></span>
         </a>
         <menu-items class="menu"></menu-items>
     `,
