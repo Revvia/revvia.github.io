@@ -12,6 +12,11 @@ export enum BluetoothState {
     RECONNECTING = 'RECONNECTING',
 }
 
+// The Bluetooth adapter is a UART-over-BLE bridge (HM-10 / CC2541-class
+// module) that exposes a serial service with one read/write characteristic.
+const SERIAL_SERVICE = 0xffe0;
+const SERIAL_CHARACTERISTIC = 0xffe1;
+
 export class BluetoothService implements MessageInterface {
     private _characteristic: any | null = null;
     private _device: any | null = null;
@@ -38,8 +43,18 @@ export class BluetoothService implements MessageInterface {
 
         try {
             this._logService.log('Requesting Bluetooth device');
+            // Show every nearby BLE device rather than filtering on the serial
+            // service UUID. Many of these HM-10 / CC2541-class adapters do not
+            // advertise the 0xffe0 service in their advertising packet (they
+            // only expose it in the GATT table after connecting). Android
+            // Chrome filters the chooser strictly on advertised data, so a
+            // `filters: [{services: [0xffe0]}]` request hides the adapter
+            // entirely and it never appears for the user to pick. acceptAllDevices
+            // keeps it visible; optionalServices still grants access to the
+            // serial service after connecting, which Android requires.
             this._device = await (navigator as any).bluetooth.requestDevice({
-                filters: [{services: [0xffe0]}],
+                acceptAllDevices: true,
+                optionalServices: [SERIAL_SERVICE],
             });
             this._logService.log(`Device selected: ${this._device.name}`);
             this._state.next(BluetoothState.CONNECTING);
@@ -50,7 +65,7 @@ export class BluetoothService implements MessageInterface {
             this.disconnect();
             this._state.next(BluetoothState.CLOSED);
 
-            throw error;
+            throw this._friendlyError(error);
         }
     }
 
@@ -108,9 +123,22 @@ export class BluetoothService implements MessageInterface {
         this._logService.log('Connecting to GATT server');
         const server = await device.gatt.connect();
         this._logService.log('Getting service');
-        const service = await server.getPrimaryService(0xffe0);
-        this._logService.log('Getting characteristic');
-        const characteristic = await service.getCharacteristic(0xffe1);
+        let service;
+        let characteristic;
+
+        try {
+            service = await server.getPrimaryService(SERIAL_SERVICE);
+            this._logService.log('Getting characteristic');
+            characteristic = await service.getCharacteristic(
+                SERIAL_CHARACTERISTIC
+            );
+        } catch (error) {
+            this._logService.log(`Serial service not found: ${error}`);
+            device.gatt.disconnect();
+            throw new Error(
+                'REV_1005 That device is not a Revvia Bluetooth adapter (no serial service). Disconnect and pick the adapter instead.'
+            );
+        }
         this._logService.log('Starting notifications');
         await characteristic.startNotifications();
 
@@ -125,6 +153,34 @@ export class BluetoothService implements MessageInterface {
         this._sendPromise = Promise.resolve();
         this._setupNotificationsListener();
         this._setupDisconnectListener();
+    }
+
+    // Translate the Web Bluetooth DOMExceptions into messages that tell the
+    // user what to do next. The chooser and GATT errors are otherwise opaque,
+    // especially on Android where this is the only supported transport.
+    _friendlyError(error: unknown) {
+        const name = (error as { name?: string })?.name;
+
+        if (name === 'NotFoundError') {
+            // Either the user dismissed the chooser or no device was picked.
+            return new Error(
+                'REV_1002 No Bluetooth device was selected. Pick the adapter from the list; if it is missing, make sure it is powered and in range.'
+            );
+        }
+
+        if (name === 'SecurityError') {
+            return new Error(
+                'REV_1003 The browser blocked access to the adapter. Reload the page over HTTPS and try again.'
+            );
+        }
+
+        if (name === 'NetworkError') {
+            return new Error(
+                'REV_1004 Could not open a connection to the adapter. Move closer, power-cycle the adapter, then try again.'
+            );
+        }
+
+        return error instanceof Error ? error : new Error(String(error));
     }
 
     _removeDisconnectListener() {
