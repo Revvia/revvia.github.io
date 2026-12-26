@@ -9,6 +9,7 @@
         "types": [
             "vite-plugin-pwa/client",
             "@types/w3c-web-serial",
+            "@types/w3c-web-usb",
         ],
 
         /* Bundler mode */

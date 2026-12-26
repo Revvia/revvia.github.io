@@ -195,7 +195,9 @@ export class AppControllerTestComponent {
     }
 
     connectSerial() {
-        return this._connect('USB', this._serialService);
+        return this._connect('USB', this._serialService, () =>
+            this._serialService.describe()
+        );
     }
 
     controls() {
@@ -224,7 +226,7 @@ export class AppControllerTestComponent {
     _connect(
         name: string,
         service: MessageInterface & { connect(): Promise<void> },
-        describe: () => string[] = () => []
+        describe: () => string[]
     ) {
         return this._run('Connected', async () => {
             this._setStatus(`Connecting to ${name}`);

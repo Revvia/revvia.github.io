@@ -3,6 +3,7 @@ import { di } from 'fudgel';
 import { LogService } from './log.service';
 import { MessageInterface } from './message.service';
 import { map } from 'rxjs/operators';
+import { usbId, UsbSerialPort } from './usb-serial-port';
 
 export enum SerialState {
     CLOSED = 'CLOSED',
@@ -11,9 +12,16 @@ export enum SerialState {
     PENDING = 'PENDING',
 }
 
+// Android's own support for serial cables is new and often missing, so talk to
+// the cable directly there.
+const useWebUsb = () =>
+    'usb' in navigator &&
+    (!('serial' in navigator) || /Android/.test(navigator.userAgent));
+
 export class SerialService implements MessageInterface {
     private _logService = di(LogService);
-    private _port: SerialPort | null = null;
+    private _description: string[] = [];
+    private _port: SerialPort | UsbSerialPort | null = null;
     private _reader: ReadableStreamDefaultReader<Uint8Array> | null = null;
     private _readerDone: Promise<void> = Promise.resolve();
     private _receive = new Subject<Uint8Array>();
@@ -22,7 +30,18 @@ export class SerialService implements MessageInterface {
     private _writer: WritableStreamDefaultWriter<Uint8Array> | null = null;
 
     constructor() {
-        if (this.supported()) {
+        if (useWebUsb()) {
+            navigator.usb.addEventListener('disconnect', (event) => {
+                this._logService.log('USB device unplugged');
+
+                if (
+                    this._port instanceof UsbSerialPort &&
+                    event.device === this._port.device
+                ) {
+                    this.disconnect();
+                }
+            });
+        } else if (this.supported()) {
             // These events are about adapters being plugged in and unplugged.
             // They do not say that a port was opened.
             navigator.serial.addEventListener('connect', () => {
@@ -46,10 +65,11 @@ export class SerialService implements MessageInterface {
         }
 
         this._state.next(SerialState.PENDING);
+        this._description = [];
 
         try {
             this._logService.log('Requesting serial port');
-            const port = await navigator.serial.requestPort();
+            const port = await this._requestPort();
             this._logService.log('Opening serial port');
             await port.open({ baudRate: 115200 });
             this._logService.log('Serial port opened');
@@ -63,6 +83,11 @@ export class SerialService implements MessageInterface {
             await this.disconnect();
             throw error;
         }
+    }
+
+    // Says which adapter was chosen, for the capture file.
+    describe() {
+        return this._description;
     }
 
     async disconnect() {
@@ -119,7 +144,22 @@ export class SerialService implements MessageInterface {
     }
 
     supported() {
-        return 'serial' in navigator;
+        return 'serial' in navigator || 'usb' in navigator;
+    }
+
+    async _requestPort() {
+        if (useWebUsb()) {
+            const port = await UsbSerialPort.request();
+            this._description = [`WebUSB: ${port.describe()}`];
+
+            return port;
+        }
+
+        const port = await navigator.serial.requestPort();
+        const { usbProductId, usbVendorId } = port.getInfo();
+        this._description = [`Web Serial: ${usbId(usbVendorId, usbProductId)}`];
+
+        return port;
     }
 
     async _send(data: Uint8Array) {
@@ -130,7 +170,7 @@ export class SerialService implements MessageInterface {
         await this._writer.write(data);
     }
 
-    async _setupReader(port: SerialPort) {
+    async _setupReader(port: SerialPort | UsbSerialPort) {
         this._logService.log('Setting up reader');
         while (this._port === port && port.readable) {
             const reader = port.readable.getReader();
@@ -154,7 +194,7 @@ export class SerialService implements MessageInterface {
         }
     }
 
-    _setupWriter(port: SerialPort) {
+    _setupWriter(port: SerialPort | UsbSerialPort) {
         this._logService.log('Setting up writer');
 
         if (!port.writable) {
