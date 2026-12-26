@@ -3,12 +3,6 @@ import { UpdatePwaService } from './update-pwa.service';
 
 @Component('update-pwa', {
     style: css`
-        .load-svg-wrapper {
-            padding: 0 3%;
-            width: 5em;
-            background-color: var(--bg-color);
-        }
-
         .update-text {
             display: flex;
             justify-content: center;

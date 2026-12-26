@@ -1,4 +1,5 @@
 import { registerSW } from 'virtual:pwa-register';
+import { scheduleUpdateChecks } from './update-check';
 
 export class UpdatePwaService {
     private _updateSW: ReturnType<typeof registerSW> | null = null;
@@ -18,6 +19,11 @@ export class UpdatePwaService {
         this._updateSW = registerSW({
             onNeedRefresh: () => {
                 this._showCustomUi();
+            },
+            onRegisteredSW: (_url, registration) => {
+                if (registration) {
+                    scheduleUpdateChecks(registration);
+                }
             },
         });
     }
