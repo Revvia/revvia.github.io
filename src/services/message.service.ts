@@ -9,7 +9,6 @@ export enum MessageState {
 }
 
 export interface MessageInterface {
-    disconnect(): void;
     ready(): Observable<boolean>;
     receive(): Observable<Uint8Array>;
     sendBytes(bytes: Uint8Array): Promise<void>;
@@ -22,14 +21,6 @@ export class MessageService {
     private _state = new BehaviorSubject(MessageState.CLOSED);
     private _subject = new Subject<number[]>();
     private _subscription: Subscription | null = null;
-
-    close() {
-        if (!this._interface) {
-            throw new Error('REV_7636 Interface already closed');
-        }
-
-        this._interface.disconnect();
-    }
 
     listen() {
         return this._subject.asObservable();

@@ -15,13 +15,6 @@ export class PreferenceService {
     private _temperatureUnit: TemperatureUnit;
 
     constructor(language = globalThis.navigator?.language || '') {
-        const preferenceVersion =
-            LocalStorageService.number('preferenceVersion');
-
-        if (preferenceVersion.getItem() !== 1) {
-            preferenceVersion.setItem(1);
-        }
-
         this.lightDarkMode = LocalStorageService.enum<LightDarkMode>(
             'lightDarkMode',
             LightDarkMode

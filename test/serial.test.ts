@@ -140,7 +140,7 @@ test('nothing can be sent while the port closes', async () => {
     messages.open(service);
     let state!: MessageState;
     messages.state().subscribe((x) => (state = x));
-    messages.close();
+    service.disconnect();
     assert.equal(state, MessageState.CLOSED);
     assert.equal(states.at(-1), SerialState.CLOSING);
     await settle();

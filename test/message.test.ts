@@ -18,9 +18,7 @@ const setup = () => {
     const ready = new BehaviorSubject(true);
     const bytes = new Subject<Uint8Array>();
     const sent: Uint8Array[] = [];
-    let disconnects = 0;
     const iface = {
-        disconnect: () => void (disconnects += 1),
         ready: () => ready.asObservable(),
         receive: () => bytes.asObservable(),
         sendBytes: async (data: Uint8Array) => void sent.push(data),
@@ -33,7 +31,6 @@ const setup = () => {
 
     return {
         bytes,
-        disconnects: () => disconnects,
         iface,
         ready,
         received,

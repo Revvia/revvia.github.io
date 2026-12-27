@@ -45,7 +45,7 @@ export class LocalStorageService {
         };
     }
 
-    static _get<T>(
+    private static _get<T>(
         key: string,
         version: number,
         validator: (value: T) => boolean
@@ -63,7 +63,7 @@ export class LocalStorageService {
         return null;
     }
 
-    static _remove(key: string) {
+    private static _remove(key: string) {
         try {
             localStorage.removeItem(key);
         } catch (_ignore) {
@@ -71,7 +71,7 @@ export class LocalStorageService {
         }
     }
 
-    static _set(key: string, value: any, version: number) {
+    private static _set(key: string, value: any, version: number) {
         try {
             localStorage.setItem(key, JSON.stringify([version, value]));
         } catch (_ignore) {

@@ -84,7 +84,7 @@ export class UsbSerialPort {
         await this.device.close();
     }
 
-    async _start(baudRate: number) {
+    private async _start(baudRate: number) {
         const device = this.device;
 
         if (!device.configuration) {
@@ -150,7 +150,7 @@ export class UsbSerialPort {
     }
 
     // The browser's own errors don't say which part of connecting failed.
-    async _step(name: string, action: () => Promise<void>) {
+    private async _step(name: string, action: () => Promise<void>) {
         this._log(name);
 
         try {
@@ -160,7 +160,7 @@ export class UsbSerialPort {
         }
     }
 
-    async _control(
+    private async _control(
         control: USBInterface,
         request: number,
         value: number,
@@ -183,7 +183,7 @@ export class UsbSerialPort {
     }
 
     // Waits for data. Adapters may send empty packets, which are skipped.
-    async _read(endpoint: number) {
+    private async _read(endpoint: number) {
         for (;;) {
             const { data, status } = await this.device.transferIn(
                 endpoint,
