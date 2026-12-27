@@ -41,7 +41,7 @@ In Revvia, all settings are in the layout for reading: on the screen, in files, 
 
 - **Compared after a write:** the calibration has to be back at byte 84, with the new value.
 - **Not compared:** byte 67 and 112 to 118. What byte 67 is after a write isn't known, so the problem report has what it was, what was sent, and what it is.
-- **Files:** Revvia writes what was read, or would be read. The original software saves what it would write, so byte 67 has the calibration, and byte 84 has it too, unless the user changed it before saving. When it opens a file, it takes byte 84 and ignores 67 (`447290`, `450ab0`). Revvia does the same with every file. So for a file that was saved by the original software after changing this value, both use the old one.
+- **Files:** Revvia writes what was read, or would be read. The original software saves what it would write, so byte 67 has the calibration, and byte 84 has it too, unless the user changed it before saving. When it opens a file, it takes byte 84 and ignores 67 (`447290`, `450ab0`). Revvia does the same with every file. So for a file that was saved by the original software after changing this value, both use the old one. Files that Revvia itself saved before it could write have the shown "Weak flux coefficient" at byte 67. If somebody changed it there, that change is ignored as well.
 
 ## What the original software does
 
@@ -85,44 +85,56 @@ The controller has to be restarted after writing. Documented.
 | The controller accepts pages 100 ms apart also through Bluetooth or a slow CAN cable | `timing` of `WriteService`                                                              |
 | 3 seconds are enough for the answer                                                  | `timing` of `WriteService`. Without it, the app says that it wasn't confirmed           |
 | Fault bit 9 means that storing failed. It is documented as "EEPROM writing"          | `MEMORY_FAULT` in `write-order.ts`. With it, or when it isn't known, nothing is green   |
-| Some seconds without an answer were probably a restart                               | `gone` in the `timing` of `WriteService`. The app says it, and asks if that was so      |
+| Some seconds without an answer were probably a restart                               | `gone` in the `timing` of `WriteService`. The app says so, and shows the time           |
 
 Some controllers don't accept every setting, such as the battery current. Then the value stays the same, and the app lists it.
 
-## After a write
+## What is known about a controller
 
-`WriteJournal` stores what was there, what was sent, and the last comparison. `writeVerdict()` in `src/controller/write-verdict.ts` works out from only that what the app says. So it is the same after a reload, and there is no other place that can say something else.
+`src/controller/write-state.ts` has one record for each controller that was written to, not one for each write:
 
-| Verdict     | When                                                                                    | Until when it is shown                 |
-| ----------- | --------------------------------------------------------------------------------------- | -------------------------------------- |
-| `unknown`   | Something was sent, and nothing was read back                                           | Compared, closed, or solved by a write |
-| `partly`    | Something is different                                                                  | The same                               |
-| `other`     | Settings are different that were not written, some time later. Maybe another controller | The same                               |
-| `memory`    | Everything is as sent, but the controller reports a memory fault                        | The same                               |
-| `unchecked` | Everything is as sent, but the controller didn't say if it has a memory fault           | Compared again, then like `stored`     |
-| `stored`    | Everything is as sent                                                                   | Compared after a restart, or closed    |
-| `old`       | Everything is as before the write                                                       | Compared after a restart, or closed    |
-| `kept`      | `stored`, and the same after the controller was gone for some seconds                   | Closed. Other pages don't mention it   |
-| `learned`   | Self-learning was on, and only what it finds out is different                           | The port is set back                   |
+- **`wanted`** is what it should have. It starts with what was read before the first write. A write changes only the settings that it was to change in it. A file changes all that it has in common with the controller too, because the user wants the whole file. Then there are the user, who can keep what the controller has, and self-learning.
+- **`now`** is what was read last, and when. `fault` is what the controller said about its memory by then. `isUnread` means that something was sent since then.
+- **`base`** is what it should have had before the last write. When the controller has exactly that, the write did not arrive, and `base` counts again.
 
-Only `stored` and `kept` are green, and not while self-learning is on or right after something failed.
+`writeVerdict()` compares these, and nothing else decides what the app says. So a wrong value stays a problem, whatever else is written, until it is right, or the user keeps it. One comparison that finds everything right solves everything at once. The backups are only a list.
 
-When the controller doesn't take a value, the user can keep what it has instead. From then on that is what is compared, and the page always names these settings.
+| Verdict     | When                                                                                  | What is left to do                  |
+| ----------- | ------------------------------------------------------------------------------------- | ----------------------------------- |
+| `unknown`   | Something was sent, and nothing was read back                                         | Compare                             |
+| `partly`    | Something is not as it should be                                                      | Write it again, keep it, or go back |
+| `other`     | Something else was read, but maybe from another controller. It isn't in the record    | Say which controller it was         |
+| `memory`    | Everything is as it should be, but the controller reports a memory fault              | Compare after a restart             |
+| `unchecked` | Everything is as it should be, but the controller didn't say if it has a memory fault | The same                            |
+| `stored`    | Everything is as it should be                                                         | The same                            |
+| `old`       | The write did not arrive, and everything is as it should have been before it          | The same                            |
+| `kept`      | `stored`, and the same after a restart                                                | Nothing                             |
+| `learned`   | Self-learning was on, and found something out                                         | Set the port back                   |
+
+- **Green** is only `stored` and `kept`. Never while self-learning is on, next to something that failed, or when it could not be stored on this device.
+- **A restart** is a silence of at least 3 seconds that this page saw after the last reading, without a single byte (a controller that sends damaged answers isn't off), or the user says that there was one. A new page doesn't know it. Disconnecting is none.
+- **Which controller it is:** they have no number of their own, and two of the same kind look the same. It is certainly the same one as long as it goes on answering. After that, the page asks before it compares or writes, as long as anything is left to do for a controller that it knows. The answer is only for this connection. Without anything left to do, it counts as the same when it still has all the same settings. When it has others then, it is treated as a new one, so what changed after the user closed the message isn't reported. As long as the controller of a problem isn't the connected one, the page offers nothing to write for it.
+- **Storing:** the record is in `localStorage` before the first byte is sent, and otherwise nothing is sent. When a later change of it can't be stored, the old one is removed, and the page says so.
 
 ## Without reading first
 
 A wrong CAN ID can keep the controller from answering. For that, the user can send all settings of a file, or the last known ones, without reading. This also replaces the calibration, the CAN bus settings and everything without a known meaning, and there is no backup.
 
-This is only for a controller that says nothing. It is offered while the controller is connected and doesn't answer, and not on the next connection. Right before sending, Revvia tries to read three times, and asks for live data. When anything arrives, whatever it is, nothing is sent. Then the settings can be read, and the normal way stores them as a backup. When the live data says that the motor turns, that is the reason that is shown.
+This is only for a controller that says nothing. It is offered while the controller is connected and doesn't answer. On the next connection it has to be chosen again. Right before sending, Revvia tries to read three times, and asks for live data. When anything arrives, nothing is sent:
+
+- A message: the controller answers. Then the settings can be read, and the normal way stores them as a backup. When the live data says that the motor turns, that is the reason that is shown.
+- Only bytes that are no message: the connection is bad, or the adapter repeats what is sent, as some adapters for a single wire do. Then nobody knows if the controller is silent. Revvia doesn't try to recognize such an echo, because a damaged one looks like an answer.
+
+No answer after sending is normal here. So that is no error, and the page says what to do next.
 
 ## The first write
 
 What a careful first write to a real controller looks like. Steps 1 and 2 don't need Revvia to write.
 
 1. Read the settings with Revvia and save them as a file, on two devices. Open the original software, read, and compare "weak flux" on its advanced panel with "Weak flux coefficient" in Revvia. Both have to be the same number.
-2. If possible, change one harmless setting with the original software, while a recording or a serial monitor runs. Read before it, after it, and after a restart. This shows if byte 67 of the write comes back as byte 84, and what byte 67 is then.
+2. If possible, change one harmless setting with the original software, while a recording or a serial monitor runs. Read before it, after it, and after a restart. This shows what byte 67 is after a write. It can't show which byte the controller uses, because the original software sends the same number at 67 and 84 then. Only a change of the calibration itself can prove that, for example from 10 to 11 with the original software: it sends 11 at byte 67 and 10 at byte 84, and the next reading shows which one counts. Without that, it stays open until step 7.
 3. Lift the driven wheel, and keep the original software ready with the saved file. Change one harmless setting with Revvia, such as the soft start, and write it.
-4. Whatever the page says, save the problem report. Then turn the vehicle off for 10 seconds, turn it on, and compare.
+4. Save the problem report. If the page is green, turn the vehicle off for 10 seconds, turn it on, and compare. Otherwise do what the page says.
 5. Compare the files from before and after, all 119 numbers. Only the changed setting, maybe line 68 (byte 67), and the last 7 lines may be different. Lines 85 (byte 84) and 102 (byte 101) must be the same.
 6. Test the brakes and the throttle with the wheel off the ground. Write the old value back, and compare again.
-7. Only after that, change a second setting, and later the calibration. If all of this worked, remove `write.untested` from the language file and the page.
+7. Only after that, change a second setting, and later the calibration. If all of this worked, remove `write.untested` from the language file and the page, its line in `test/templates.test.ts`, and the sentences about it in `README.md` and at the top of this file.
