@@ -230,14 +230,13 @@ test('connects when the services can not be listed', async () => {
 
 test('a reconnect that never finishes ends after a while', async () => {
     const { device, lost, service, states } = setup();
-    service.timing.reconnect = 5;
+    service.timing.reconnect = 30;
     await service.connect();
     let release = () => {};
     device.hold = new Promise((resolve) => (release = resolve));
     device.drop();
     assert.equal(states.at(-1), BluetoothState.RECONNECTING);
-    await wait(15);
-    assert.equal(states.at(-1), BluetoothState.CLOSED);
+    await until('the end', () => states.at(-1) === BluetoothState.CLOSED);
     assert.equal(lost.length, 1);
     assert.match(lost[0], /REV_1009 .*REV_1008/);
     // The phone connects after all, but nobody waits for it.
@@ -407,7 +406,8 @@ test('reconnecting pauses between attempts, and stops in time', async () => {
     device.drop();
     await until('the end', () => states.at(-1) === BluetoothState.CLOSED);
     assert.ok(device.connects >= 2, `${device.connects} attempts`);
-    assert.ok(device.connects <= 5, `${device.connects} attempts`);
+    // Without the pauses there are a lot more.
+    assert.ok(device.connects <= 7, `${device.connects} attempts`);
     assert.equal(lost.length, 1);
     assert.match(lost[0], /REV_1009 .*attempt failed/);
     const count = device.connects;

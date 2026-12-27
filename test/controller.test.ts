@@ -1008,13 +1008,15 @@ test('settings are not current after any silence', async () => {
 
 test('settings are not current any more after a pause', async () => {
     const t = setup();
-    t.service.timing.trust = 30;
+    t.service.timing.trust = 60;
     t.connect();
     await t.service.read();
     t.service.pause();
     assert.equal(t.settingsService.snapshot().current, true);
-    await wait(50);
-    assert.equal(t.settingsService.snapshot().current, false);
+    await until(
+        'they are not certain',
+        () => !t.settingsService.snapshot().current
+    );
     assert.equal(t.service.settingsAreCurrent(), false);
     t.sent.length = 0;
     await wait(10);

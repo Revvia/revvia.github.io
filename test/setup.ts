@@ -54,3 +54,11 @@ globals.localStorage = { getItem: () => null, removeItem: noop, setItem: noop };
 
 // The log service writes everything to the console.
 console.log = noop;
+
+// Every file has its own process, and it only ends when nothing runs any more.
+// So something that a failed test left behind would keep it open forever. The
+// option --test-force-exit isn't used, because it can lose results.
+setTimeout(() => {
+    console.error('This file did not end by itself.');
+    process.exit(1);
+}, 60000).unref();
