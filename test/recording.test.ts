@@ -50,8 +50,8 @@ class TestStore extends RecordingStore {
     override async append(part: RecordingPart) {
         await this._before();
         await super.append(part);
-        this.writes += 1;
         await this._look(part.info.id);
+        this.writes += 1;
     }
 
     override async create(info: Omit<RecordingInfo, 'id'>) {
