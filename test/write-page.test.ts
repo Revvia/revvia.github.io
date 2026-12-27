@@ -17,6 +17,7 @@ globalThis.localStorage = {
 } as any;
 (document as any).querySelector = () => null;
 const { AppWriteComponent } = await import('../src/app-write.component');
+const { ChangesBarComponent } = await import('../src/changes-bar.component');
 const { ConfirmService } = await import('../src/services/confirm.service');
 const { ControllerService } =
     await import('../src/services/controller.service');
@@ -777,5 +778,29 @@ test('comparing is not called writing', () => {
         );
     } finally {
         notices.onDestroy();
+    }
+});
+
+test('the bar does not say where changes are when nobody knows it', () => {
+    const globals = globalThis as any;
+    globals.location = { pathname: '/write' };
+    const bar = new ChangesBarComponent();
+
+    try {
+        settings.setText('polePairs', '17');
+        assert.equal(bar.label, '1 change, not in the controller');
+        // This page is the review.
+        assert.deepEqual([bar.canReview, bar.canDiscard], [false, true]);
+        setRecords(record());
+        assert.equal(bar.label, '1 change, may be in the controller');
+        // Another set of settings is shown.
+        settings.load(SENT, { file: 'x', time: new Date() });
+        assert.equal(bar.label, text('changes.inControllerMaybe'));
+        assert.equal(bar.hidden, 'controller');
+        setRecords(record({ isUnread: false }));
+        assert.equal(bar.label, text('changes.inController'));
+    } finally {
+        bar.onDestroy();
+        delete globals.location;
     }
 });

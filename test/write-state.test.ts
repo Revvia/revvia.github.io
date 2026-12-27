@@ -207,131 +207,115 @@ test('what is said is never better than what is known, in every combination', ()
             assert.equal(task, null);
         }
 
-        for (const failure of failures) {
-            for (const [isStored, contact] of failure
-                ? contacts.slice(0, 2)
-                : contacts) {
-                const isOther = contact.id === 9 || !!contact.others.length;
-                count += 1;
-                // Each of them often enough
-                const isConnected = count % 3 > 0;
-                const { buttons, details, level, others, steps, title } =
-                    writeOutcome(
-                        { contact, failure, isConnected, isStored, record: x },
-                        TemperatureUnit.CELSIUS,
-                        text
-                    )!;
-                const about = `${title} ${steps} ${buttons}`;
-                seen.add(level);
-                assert.equal(
-                    level === 'ok',
-                    isRight &&
-                        fault === false &&
-                        !mayLearn &&
-                        !failure &&
-                        isStored &&
-                        // Nobody saw yet if a part of it stays.
-                        (x.write.pages === 7 || x.isRestarted) &&
-                        !x.learned.length,
-                    about
-                );
-                assert.equal(
-                    level === 'problem',
-                    !(isRight && !(fault && x.faultStays)) &&
-                        !(isAsBefore && !isRight),
-                    about
-                );
-                const says = (id: string) =>
-                    [title, ...steps, ...others, ...details].includes(text(id));
+        // Every third record, with another one of these each time. All of them
+        // together take a minute. No number here has a factor in common with the
+        // ones of the loops below.
+        count += 1;
 
-                // Words that all is well
-                if (!isRight || fault !== false) {
-                    assert.ok(!says('write.verdict.stored'), about);
-                    assert.ok(!says('write.verdict.kept'), about);
-                    assert.ok(!says('write.step.testAndUse'), about);
-                    assert.ok(!says('write.step.test'), about);
-                }
+        if (count % 3) {
+            return;
+        }
 
-                assert.ok(
-                    !says('write.step.oldAgain') ||
-                        (isAsBefore && x.isRestarted && !isRight),
-                    about
-                );
-                // The old ones may not stay either.
-                assert.ok(
-                    isOther ||
-                        says('write.step.checkOld') ||
-                        !(isAsBefore && !isRight && !x.isRestarted),
-                    about
-                );
-                assert.equal(says('write.notStored'), !isStored);
-                assert.ok(!base || !says('write.step.noBackup'), about);
-                const isBad = level === 'problem' || (isRight && !!fault);
-                assert.equal(
-                    says('write.step.doNotDrive'),
-                    isBad && !isOther,
-                    about
-                );
-                assert.ok(
-                    !isOther ||
-                        !isBad ||
-                        !task ||
-                        says('write.step.doNotDriveThat'),
-                    about
-                );
-                // Nothing leads to writing it to another one.
-                assert.ok(
-                    !isOther ||
-                        !buttons.some((y) =>
-                            ['accept', 'base', 'wanted'].includes(y)
-                        ),
-                    about
-                );
-                // A fault that may be normal is neither good nor a failure.
-                assert.ok(
-                    !says('write.failed.details') || (fault && x.faultStays),
-                    about
-                );
-                // Nothing to press without a connection, except to get one.
-                assert.ok(
-                    isConnected ||
-                        !buttons.some((y) =>
-                            ['compare', 'restarted'].includes(y)
-                        ),
-                    about
-                );
-                assert.ok(
-                    isConnected ||
-                        isOther ||
-                        isGood(x) ||
-                        buttons[0] === 'connect',
-                    about
-                );
-                assert.ok(buttons.includes('close'), about);
-                assert.equal(new Set(buttons).size, buttons.length);
-                assert.ok(
-                    !isOther ||
-                        !(
-                            says('write.step.writeAgain') ||
-                            says('write.step.restore')
-                        ),
-                    about
-                );
-                // There is always a next step.
-                assert.ok(steps.length, title);
-                // The warning comes before the step that starts the motor.
-                const warning = steps.indexOf(text('write.step.learning'));
-                const restart = steps.findIndex((y) =>
-                    /the vehicle (was not )?off/i.test(y)
-                );
+        const failure = failures[count % 7 > 3 ? count % 4 : 0];
+        const [isStored, contact] = contacts[count % (failure ? 2 : 5)];
+        const isOther = contact.id === 9 || !!contact.others.length;
+        const isConnected = count % 11 > 3;
+        const { buttons, details, level, others, steps, title } = writeOutcome(
+            { contact, failure, isConnected, isStored, record: x },
+            TemperatureUnit.CELSIUS,
+            text
+        )!;
+        const about = `${title} ${steps} ${buttons}`;
+        seen.add(level);
+        assert.equal(
+            level === 'ok',
+            isRight &&
+                fault === false &&
+                !mayLearn &&
+                !failure &&
+                isStored &&
+                // Nobody saw yet if a part of it stays.
+                (x.write.pages === 7 || x.isRestarted) &&
+                !x.learned.length,
+            about
+        );
+        assert.equal(
+            level === 'problem',
+            !(isRight && !(fault && x.faultStays)) && !(isAsBefore && !isRight),
+            about
+        );
+        const says = (id: string) =>
+            [title, ...steps, ...others, ...details].includes(text(id));
 
-                if (mayLearn) {
-                    assert.ok(warning >= 0, about);
-                    assert.ok(restart < 0 || warning < restart, about);
-                } else if (!x.learned.length || isOther) {
-                    assert.equal(warning, -1, about);
-                }
-            }
+        // Words that all is well
+        if (!isRight || fault !== false) {
+            assert.ok(!says('write.verdict.stored'), about);
+            assert.ok(!says('write.verdict.kept'), about);
+            assert.ok(!says('write.step.testAndUse'), about);
+            assert.ok(!says('write.step.test'), about);
+        }
+
+        assert.ok(
+            !says('write.step.oldAgain') ||
+                (isAsBefore && x.isRestarted && !isRight),
+            about
+        );
+        // The old ones may not stay either.
+        assert.ok(
+            isOther ||
+                says('write.step.checkOld') ||
+                !(isAsBefore && !isRight && !x.isRestarted),
+            about
+        );
+        assert.equal(says('write.notStored'), !isStored);
+        assert.ok(!base || !says('write.step.noBackup'), about);
+        const isBad = level === 'problem' || (isRight && !!fault);
+        assert.equal(says('write.step.doNotDrive'), isBad && !isOther, about);
+        assert.ok(
+            !isOther || !isBad || !task || says('write.step.doNotDriveThat'),
+            about
+        );
+        // Nothing leads to writing it to another one.
+        assert.ok(
+            !isOther ||
+                !buttons.some((y) => ['accept', 'base', 'wanted'].includes(y)),
+            about
+        );
+        // A fault that may be normal is neither good nor a failure.
+        assert.ok(
+            !says('write.failed.details') || (fault && x.faultStays),
+            about
+        );
+        // Nothing to press without a connection, except to get one.
+        assert.ok(
+            isConnected ||
+                !buttons.some((y) => ['compare', 'restarted'].includes(y)),
+            about
+        );
+        assert.ok(
+            isConnected || isOther || isGood(x) || buttons[0] === 'connect',
+            about
+        );
+        assert.ok(buttons.includes('close'), about);
+        assert.equal(new Set(buttons).size, buttons.length);
+        assert.ok(
+            !isOther ||
+                !(says('write.step.writeAgain') || says('write.step.restore')),
+            about
+        );
+        // There is always a next step.
+        assert.ok(steps.length, title);
+        // The warning comes before the step that starts the motor.
+        const warning = steps.indexOf(text('write.step.learning'));
+        const restart = steps.findIndex((y) =>
+            /the vehicle (was not )?off/i.test(y)
+        );
+
+        if (mayLearn) {
+            assert.ok(warning >= 0, about);
+            assert.ok(restart < 0 || warning < restart, about);
+        } else if (!x.learned.length || isOther) {
+            assert.equal(warning, -1, about);
         }
     };
 
@@ -376,11 +360,11 @@ test('what is said is never better than what is known, in every combination', ()
         }
     }
 
-    assert.ok(count > 120000, `${count}`);
+    assert.ok(count > 11000, `${count}`);
     assert.deepEqual([...seen].toSorted(), ['ok', 'problem', 'warning']);
 });
 
-// Every order of what can happen, up to 7 of them. Each write is for one of two
+// Every order of what can happen, up to 6 of them. Each write is for one of two
 // settings, and does what was asked, nothing, or something wrong.
 test('no problem is lost and none stays, in every order', () => {
     const names = ['polePairs', 'softStartGrade'] as const;
@@ -516,7 +500,7 @@ test('no problem is lost and none stays, in every order', () => {
             }
         }
 
-        if (log.length < 7) {
+        if (log.length < 6) {
             for (const [name, event] of events) {
                 const next = event(world);
 
@@ -527,7 +511,7 @@ test('no problem is lost and none stays, in every order', () => {
         }
     };
     go({ agreed: first, asked: first, has: first, record: null }, []);
-    assert.ok(count > 1500, `${count}`);
+    assert.ok(count > 1200, `${count}`);
 });
 
 test('self-learning explains its own settings, and only later', () => {

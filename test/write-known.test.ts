@@ -7,14 +7,15 @@ import {
     openTab,
     outcomeOf,
     start,
+    storage,
     stored,
     verdictOf,
 } from './write-tab';
 import { deviations } from '../src/controller/write-state';
 import { fields } from '../src/fields';
 import { SimulatedController } from './write-controller';
-import { text, until, wait } from './helpers';
-import { WriteStore } from '../src/services/write-store';
+import { text, tick, until, wait } from './helpers';
+import { STATE_KEY, WriteStore } from '../src/services/write-store';
 import { readField, writeField } from '../src/controller/field-values';
 
 // What is known about a controller, from writes and comparisons with a
@@ -631,4 +632,132 @@ test('what self-learning found counts after a confirmed restart', async () => {
     await write.check(true);
     assert.equal(verdictOf(write), 'learned');
     assert.match(outcomeOf(write)!.details.join(' '), /77/);
+});
+
+// Ends the connection between the backup and the first page.
+const endsBeforeFirstPage = ({
+    unplug,
+    write,
+}: Pick<Awaited<ReturnType<typeof start>>, 'unplug' | 'write'>) => {
+    write.timing.pause = 20;
+    const subscription = write.state().subscribe(({ phase }) => {
+        if (phase === 'sending') {
+            setTimeout(() => {
+                subscription.unsubscribe();
+                unplug();
+            });
+        }
+    });
+};
+
+test('nothing is sent when only the backup can be stored', async () => {
+    const { device, plan, settings, write } = await start();
+    settings.setText('polePairs', '17');
+    globalThis.localStorage = {
+        ...storage,
+        setItem: (key: string, value: string) => {
+            if (key === STATE_KEY) {
+                throw new Error('It is full');
+            }
+
+            stored.set(key, value);
+        },
+    };
+    await write.write(plan());
+    assert.deepEqual(device.pages, []);
+    assert.match(write.snapshot().failure!.text, /REV_4712/);
+});
+
+test('a write that ends before the first page is no restart', async () => {
+    const tab = await start();
+    const { device, plan, settings, write } = tab;
+    settings.setText('polePairs', '17');
+    await write.write(plan());
+    settings.setText('polePairs', '18');
+    const { length } = device.pages;
+    endsBeforeFirstPage(tab);
+    await write.write(plan());
+    assert.equal(device.pages.length, length);
+    assert.equal(verdictOf(write), 'stored');
+    assert.equal(write.snapshot().task, 'compare');
+});
+
+test('a write that ends before the first page forgets no problem', async () => {
+    const tab = await start();
+    const { device, plan, settings, write } = tab;
+    settings.setText('polePairs', '17');
+    device.stores = (next) => next.with(47, 5);
+    await write.write(plan());
+    assert.equal(verdictOf(write), 'partly');
+    settings.setText('softStartGrade', '9');
+    endsBeforeFirstPage(tab);
+    await write.write(plan());
+    assert.equal(write.snapshot().failure!.id, 'refused');
+    assert.equal(verdictOf(write), 'partly');
+    assert.equal(write.snapshot().task, 'problem');
+});
+
+test('two equal readings, and then another one', async () => {
+    const { device, plan, settings, write } = await start();
+    settings.setText('polePairs', '17');
+    let isSent = false;
+    let reads = 0;
+    device.before = (_count, command) => {
+        isSent ||= command.startsWith('P');
+
+        if (isSent && command === 'LDGET') {
+            reads += 1;
+            device.running =
+                reads === 3 ? device.running.with(47, 5) : device.running;
+        }
+    };
+    // No live data until the third reading
+    device.loss = (_way, x) =>
+        isSent && reads < 3 && x[3] === 0x59 ? 'lost' : 'ok';
+    await write.write(plan());
+    assert.equal(verdictOf(write), 'partly');
+});
+
+// Otherwise another tab could write while this one still does something.
+test('a write that breaks off keeps the lock until it is done', async () => {
+    const { controller, device, plan, settings, tabLock, unplug, write } =
+        await start();
+    settings.setText('polePairs', '17');
+    let end = () => {};
+    const whileWriting = controller.whileWriting.bind(controller);
+    controller.whileWriting = (task, state) =>
+        whileWriting(
+            (session) =>
+                task({
+                    ...session,
+                    sendPage: async (order) => {
+                        try {
+                            await session.sendPage(order);
+                        } catch (error) {
+                            await new Promise<void>((x) => (end = x));
+                            throw error;
+                        }
+                    },
+                }),
+            state
+        );
+    device.before = (_count, command) => {
+        if (command.startsWith('P\u0003')) {
+            unplug();
+        }
+    };
+    const done = write.write(plan());
+    await until(
+        'the end of the connection',
+        () => controller.snapshot().state === 'notConnected'
+    );
+
+    for (let i = 0; i < 9; i += 1) {
+        await tick();
+    }
+
+    assert.equal(await tabLock.isOtherWriting(), true);
+    end();
+    await done;
+    assert.equal(await tabLock.isOtherWriting(), false);
 });

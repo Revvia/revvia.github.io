@@ -53,6 +53,8 @@ const realImmediate = setImmediate;
 const drain = () => new Promise<void>((resolve) => realImmediate(resolve));
 
 const world = {
+    // Tabs in the background get their events later.
+    isLate: false,
     limit: Infinity,
     listeners: [] as {
         name: string;
@@ -170,7 +172,7 @@ const tell = (
 const tellOthers = (key: string) => {
     const from = running.getStore();
     tell('storage', (tab, run) => {
-        if (tab !== from) {
+        if (tab !== from && !world.isLate) {
             running.run(tab, () => setTimeout(() => run({ key }), 1));
         }
     });
@@ -321,6 +323,13 @@ class Vehicle {
         const isOff = this.offs > Math.max(this.offsAtRead, this.offsAtWrite);
         this.hasFailed = isFaulty && (this.hasFailed || isOff);
         this.offsAtRead = this.offs;
+    }
+
+    // The user goes on with what it has.
+    isAccepted() {
+        this.wanted = [...this.read!];
+        this.isKept = true;
+        this.settled.add(seen(this.read!));
     }
 
     // Nobody knows any more what was written.
@@ -588,6 +597,7 @@ class Game {
             file: [3, () => this._writesFile()],
             full: [1, () => this._fillsStorage()],
             hides: [2, () => this._hidesPage()],
+            late: [3, () => this._usesLateTab()],
             learning: [2, () => this._startsLearning()],
             other: [1, () => this._usesOtherSoftware()],
             pause: [1, () => this._pauses()],
@@ -620,9 +630,7 @@ class Game {
             return 'changed meanwhile';
         }
 
-        vehicle.wanted = [...vehicle.read!];
-        vehicle.isKept = true;
-        vehicle.settled.add(seen(vehicle.read!));
+        vehicle.isAccepted();
 
         return 'done';
     }
@@ -944,6 +952,46 @@ class Game {
         const { device } = this._vehicle;
         device.running[MODEL] = 5;
         device.memory[MODEL] = 5;
+    }
+
+    // The other tab still shows what was known before this one wrote something.
+    private async _usesLateTab() {
+        const [, other] = this._tabs;
+
+        if (!other) {
+            return this._usesOtherTab();
+        }
+
+        const { record } = factsOf(other);
+        world.isLate = true;
+        await this._edits();
+        const result = await this._writes();
+        const { write } = other.app;
+        const press = this._pick(['accept', 'close'] as const);
+
+        if (record && pageOf(other)!.buttons.includes(press)) {
+            const now = factsOf(this._tab).records.find(
+                (x) => x.id === record.id
+            );
+            // What this tab shows about another one can still be right.
+            const isRight =
+                same(now!.wanted, record.wanted) &&
+                now!.write.time === record.write.time &&
+                now!.readTime === record.readTime;
+            await ends(inTab(other, async () => write[press]()));
+            const owner = this._owners.get(record.id);
+
+            if (isRight && owner && press === 'close') {
+                owner.isClosed = true;
+            } else if (isRight && owner) {
+                owner.isAccepted();
+            }
+        }
+
+        world.isLate = false;
+        tellOthers('writeState');
+
+        return `${press} ${result}`;
     }
 
     private async _usesOtherTab() {
