@@ -23,6 +23,10 @@ export interface Fix {
     derived: boolean;
 }
 
+// What shows where somebody was. The user has to choose it for each file.
+export const RIDE_PLACES = ['hills', 'positions'] as const;
+export type RidePlace = (typeof RIDE_PLACES)[number];
+
 export interface RideRows {
     fixes: Fix[];
     samples: Sample[];
@@ -69,6 +73,9 @@ export interface RideInfo extends RideTotals {
     id: number;
     // From a file, not recorded here
     imported: boolean;
+    // What the user who saved the file left out of it. Missing when nobody knows,
+    // and for a ride that was recorded here.
+    leftOut?: RidePlace[];
     note: string;
     // Of both kinds
     rows: number;

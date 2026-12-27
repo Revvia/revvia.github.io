@@ -64,10 +64,14 @@ export const showRide = (
     details: [
         rideDuration(info),
         info.distance === null
-            ? text('ride.noGps')
+            ? text(info.fixes ? 'ride.distanceUnknown' : 'ride.noGps')
             : inUnit(info.distance, units[speedUnit].distance, 1),
         info.positive === null
-            ? text('ride.noController')
+            ? text(
+                  info.rows > info.fixes
+                      ? 'ride.energyUnknown'
+                      : 'ride.noController'
+              )
             : energy(info.positive),
         megabytes(rideBytes(info), text),
         ...(info.imported ? [text('ride.imported')] : []),
@@ -104,7 +108,13 @@ export const rideSpace = (
 // What the user has to know about the values
 export const rideWarnings = (
     { events, fixes, info, samples }: Ride,
-    { distance, distanceTime, energyTime, positive }: RideAnalysis,
+    {
+        distance,
+        distanceTime,
+        energyTime,
+        highestSpeed,
+        positive,
+    }: RideAnalysis,
     text: GetText
 ) => {
     const duration = (info.ended ?? info.saved) - info.started;
@@ -126,19 +136,26 @@ export const rideWarnings = (
     return [
         ...(info.unfinished ? [text('ride.warning.cutOff')] : []),
         ...(info.hidden
-            ? [text('ride.warning.hidden', { count: info.hidden })]
+            ? [
+                  info.hidden === 1
+                      ? text('ride.warning.hiddenOnce')
+                      : text('ride.warning.hidden', { count: info.hidden }),
+              ]
             : []),
         ...(info.clockJumps ? [text('ride.warning.clock')] : []),
         ...partly('ride.warning.distance', distanceTime),
         ...(fixes.length && distance === null
             ? [text('ride.warning.noDistance')]
             : []),
+        ...(distance !== null && highestSpeed === null
+            ? [text('ride.warning.calculated')]
+            : []),
         ...partly('ride.warning.energy', energyTime),
         ...(samples.length && positive === null
             ? [text('ride.warning.noEnergy')]
             : []),
         ...(settings.size > 1 ? [text('ride.warning.settings')] : []),
-        ...(info.imported && fixes.length && !hasHills(fixes)
+        ...(info.leftOut?.includes('hills') && !hasHills(fixes)
             ? [text('ride.warning.noHills')]
             : []),
     ];

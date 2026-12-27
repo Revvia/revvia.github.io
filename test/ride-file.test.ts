@@ -96,6 +96,7 @@ test('a file has everything of the ride when positions are included', () => {
         hidden: 1,
         id: 0,
         imported: true,
+        leftOut: [],
         note: ride.info.note,
         rows: ride.info.rows,
         saved: ride.info.ended,
@@ -131,7 +132,7 @@ test('by itself, nothing in the file says where it was', () => {
     assert.equal(
         Object.keys(file).join(),
         'format,version,description,app,started,seconds,cutOff,note,weightKg,' +
-            'positions,hills,elevationFrom,summary,settings,events,controller,gps'
+            'positions,hills,leftOut,elevationFrom,summary,settings,events,controller,gps'
     );
     // The same ride somewhere else
     const other = makeRide();
@@ -150,6 +151,7 @@ test('by itself, nothing in the file says where it was', () => {
     // It can't come back, also when somebody asks for it.
     const again = JSON.parse(rideToText(read, ALL));
     assert.deepEqual([again.positions, again.hills], [false, false]);
+    assert.deepEqual(again.leftOut, ['hills', 'positions']);
     assert.deepEqual(again.gps, file.gps);
 });
 
@@ -157,6 +159,10 @@ test('hills and positions are two choices', () => {
     const ride = makeRide();
     const columns = (hills: boolean, positions: boolean) => {
         const file = JSON.parse(rideToText(ride, { hills, positions }));
+        assert.deepEqual(file.leftOut, [
+            ...(hills ? [] : ['hills']),
+            ...(positions ? [] : ['positions']),
+        ]);
         assert.deepEqual([file.hills, file.positions], [hills, positions]);
 
         return [file.gps.columns.slice(1, -3), file.elevationFrom, file];
@@ -214,13 +220,41 @@ test('a file without hills opens and says what is missing', () => {
     const own = simulateRide({ seconds: 60 });
     own.fixes.forEach((x) => (x.altitude = null));
     assert.deepEqual(rideWarnings(own, analyzeRide(own), text), []);
+    const saved = JSON.parse(rideToText(own, NOTHING));
+    assert.deepEqual([saved.hills, saved.leftOut], [false, ['positions']]);
+    const warnings = (file: unknown) => {
+        const ride = parseRide(JSON.stringify(file));
+
+        return rideWarnings(ride, analyzeRide(ride), text);
+    };
+    assert.deepEqual(warnings(saved), []);
+    // Nobody knows, so nothing is claimed. Also not in the next file.
+    delete saved.leftOut;
+    assert.deepEqual(warnings(saved), []);
+    const next = JSON.parse(
+        rideToText(parseRide(JSON.stringify(saved)), NOTHING)
+    );
+    assert.equal(next.leftOut, null);
+    // A ride with only the controller has nothing to leave out.
+    const noGps = simulateRide({ noGps: () => true, seconds: 60 });
+    const file = JSON.parse(rideToText(noGps, NOTHING));
+    assert.deepEqual(file.leftOut, []);
+    assert.deepEqual(warnings(file), []);
+    // Only what this app knows
+    file.leftOut = ['x', 'hills', 5];
+    assert.deepEqual(parseRide(JSON.stringify(file)).info.leftOut, ['hills']);
+    // Somebody added the elevations again.
+    const added = JSON.parse(rideToText(makeRide(), ALL));
+    added.leftOut = ['hills'];
+    assert.ok(!warnings(added).includes(text('ride.warning.noHills')));
 });
 
 test('the summary, worked out by hand', () => {
     const ride = simulateRide({ seconds: 600 });
-    // 36 km/h for 6 km. 10 % up for 3 km, and down again.
+    // 36 km/h for 6 km. 1 % up for 1.5 km, 10 % up to 240 m, and down to 15 m.
     ride.fixes.forEach((x, i) => {
-        x.altitude = 200 + (i <= 300 ? i : 600 - i);
+        const up = i <= 150 ? i / 10 : i - 135;
+        x.altitude = 200 + (i <= 375 ? up : 615 - i);
         x.altitudeAccuracy = null;
         x.speed = 10;
     });
@@ -232,7 +266,9 @@ test('the summary, worked out by hand', () => {
         // 100 parts, each with another speed of the motor
         x.rpm = 1000 + 10 * Math.floor(i / 6);
     });
-    const { summary } = JSON.parse(rideToText(ride, NOTHING));
+    const { summary } = JSON.parse(
+        rideToText(ride, { hills: true, positions: false })
+    );
     assert.deepEqual(summary, {
         distanceMeters: 6000,
         distanceSeconds: 600,
@@ -244,18 +280,34 @@ test('the summary, worked out by hand', () => {
         energySeconds: 600,
         positiveCurrentWhPerKm: 50.06,
         negativeCurrentWhPerKm: 16.62,
-        // The pieces of 50 m have 2, 7, 12 ... 297, 298, 293 ... 8, 3 and 0 m. The
-        // averages go from 7 m to 293.6 m and to 3.7 m. That is 286.6 m up and
-        // 289.9 m down, and 30 m less or more.
-        climbLowMeters: 257,
-        climbHighMeters: 317,
-        descentLowMeters: 260,
-        descentHighMeters: 320,
+        // The pieces of 50 m have 0.25 (without the first position), 0.7, 1.2 ...
+        // 237, 238, 233 ... 23, 18 and 15 m. The averages go from 0.72 m to 233.6 m
+        // and to 18.67 m. That is 232.88 m up and 214.93 m down, and 30 m less or
+        // more. Without the first 120 s, it begins with 12.25, 12.7 and 13.2 m, so
+        // the average is 12.72 m, and it goes up by only 220.88 m.
+        climbLowMeters: 191,
+        climbHighMeters: 263,
+        descentLowMeters: 185,
+        descentHighMeters: 245,
         // 1500, 1100 and 1890 RPM at 36 km/h
         rpmPerKmh: 41.667,
         rpmPerKmhLow: 30.556,
         rpmPerKmhHigh: 52.5,
     });
+    // Without hills, their totals are left out too, and everything else stays.
+    for (const positions of [false, true]) {
+        assert.deepEqual(
+            JSON.parse(rideToText(ride, { hills: false, positions })).summary,
+            {
+                ...summary,
+                climbHighMeters: null,
+                climbLowMeters: null,
+                descentHighMeters: null,
+                descentLowMeters: null,
+            }
+        );
+    }
+
     // When less is known, the times say so.
     const gap = JSON.parse(
         rideToText(

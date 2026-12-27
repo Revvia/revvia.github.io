@@ -86,7 +86,9 @@ export const enUSRide = {
     'ride.none': 'There are no rides yet.',
     'ride.title': '{date}, {time}',
     'ride.noGps': 'no GPS',
+    'ride.distanceUnknown': 'distance unknown',
     'ride.noController': 'no controller',
+    'ride.energyUnknown': 'energy unknown',
     'ride.imported': 'from a file',
     'ride.cutOff': 'the end is missing',
     'ride.inOtherTab': 'Being recorded in another tab',
@@ -108,6 +110,8 @@ export const enUSRide = {
     'ride.notePlaceholder': 'What was special? For example, a changed setting',
     'ride.warning.cutOff':
         'The end is missing, because the page was closed or nothing more could be stored.',
+    'ride.warning.hiddenOnce':
+        'Revvia was in the background once. There is a gap, because browsers stop the data then.',
     'ride.warning.hidden':
         'Revvia was in the background {count} times. There are gaps, because browsers stop the data then.',
     'ride.warning.clock':
@@ -116,6 +120,8 @@ export const enUSRide = {
         'The distance is only known for {known} of {all}. The rest had no good GPS signal and is not counted.',
     'ride.warning.noDistance':
         'The distance is not known. The GPS gave positions, but too rarely, not exact enough or without a speed.',
+    'ride.warning.calculated':
+        'Speeds were calculated from positions, because this device did not give all of them. The highest speed would be too inexact, so it is missing.',
     'ride.warning.energy':
         'The energy is only known for {known} of {all}. The rest had no data from the controller and is not counted.',
     'ride.warning.noEnergy':
@@ -123,7 +129,7 @@ export const enUSRide = {
     'ride.warning.settings':
         'The settings or the controller changed during this ride.',
     'ride.warning.noHills':
-        'This file came without hills, so there is no elevation. Whoever saved it can include them.',
+        'Hills were left out when this file was saved, so there is no elevation. Whoever saved it can include them.',
     'ride.group.ride': 'Ride',
     'ride.group.energy': 'Battery energy',
     'ride.group.heat': 'Heat',
@@ -165,9 +171,9 @@ export const enUSRide = {
     'ride.help.rpmMissing':
         'This needs at least 5 parts of 5 seconds with a steady speed of at least 20 km/h (12 mph), a good GPS signal, and the controller.',
     'ride.help.hills':
-        'The elevation from a phone is often wrong by 10 m (33 ft), and the error changes slowly, which looks like hills. So a phone can not show small hills. The first number only has hills of at least {threshold}. The second one has every small change, errors too. The real value is most likely between them, but very short hills can be missing in both. When the two are too far apart, or there is no large hill, there is no number. The energy is only weight times height. The battery gives more than that, because some is lost as heat. Going down also moves the vehicle, so do not subtract this from the energy used to compare rides.',
+        'The elevation from a phone is often wrong by 10 m (33 ft), and the error changes slowly, which looks like hills. So a phone can not show small hills. The first number only has hills of at least {threshold}. The second one has every small change, errors too. The real value is most likely between them, but very short hills can be missing in both. The first elevations of a ride are often wrong, so a hill that is only in the first 2 minutes does not count. When the two are too far apart, or there is no large hill, there is no number. The energy is only weight times height. The battery gives more than that, because some is lost as heat. Going down also moves the vehicle, so do not subtract this from the energy used to compare rides.',
     'ride.help.hillsMissing':
-        'This needs elevations from the GPS for nearly the whole ride, and at least 500 m (0.3 mi).',
+        'This needs elevations and a good GPS signal for nearly the whole ride, and at least 500 m (0.3 mi). When the phone repeats the same elevation for more than a minute of driving, it is not used.',
     'ride.weight': 'Total weight in {unit}: vehicle, rider and load',
     'ride.weightInvalid': 'Enter a weight from {min} to {max} {unit}.',
     'ride.charts': 'Graphs',
@@ -182,11 +188,11 @@ export const enUSRide = {
     // File
     'ride.file': 'Save as a file',
     'ride.fileHelp':
-        'For a backup, another device, or somebody who helps you, including an AI. The file has all values, your note, the weight, the date and time, and the settings of the controller. Hills and positions are only in it when you choose them below. The time in the name of the file is UTC, so it does not show your time zone. Nothing is uploaded.',
+        'For a backup, another device, or somebody who helps you, including an AI. The file always has all other values, your note, the weight, the date and time, and the settings of the controller. Positions, elevations and how much it went up and down are only in it when you choose them below. The time in the name of the file is UTC, so it does not show your time zone. Nothing is uploaded.',
     'ride.includeHills': 'Include hills',
     'ride.includePositions': 'Include positions',
     'ride.placesHelp':
-        'Only share this file with people you trust. It always has speed and distance. With a map, a program can sometimes work out your route from them, and so where you live. With hills, that is much easier. Positions show it directly. For a backup, include both.',
+        'Only share this file with people you trust. It always has your note, the weight, speed, distance and, with the controller, power. Power also shows roughly where it went uphill. With a map, a program can sometimes work out your route from these, and so where you live. With hills, that is much easier. Positions show it directly. For a backup, include both.',
     'ride.save': 'Save Ride File',
 
     // Comparing

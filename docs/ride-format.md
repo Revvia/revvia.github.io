@@ -1,6 +1,6 @@
 # Format of Ride Files
 
-"Save Ride File" on the Ride page of Revvia saves everything about one ride as a JSON file. This describes the file for people and for programs, including AI models, that analyze it. Revvia can open it again.
+"Save Ride File" on the Ride page of Revvia saves one ride as a JSON file. Hills and positions are left out, unless the user includes them. This describes the file for people and for programs, including AI models, that analyze it. Revvia can open it again.
 
 The values are what the controller and the GPS of the phone said. Nothing is made up: when something wasn't known, there is no row, or the value is `null`.
 
@@ -19,6 +19,7 @@ The values are what the controller and the GPS of the phone said. Nothing is mad
     "weightKg": 205,
     "positions": false,
     "hills": true,
+    "leftOut": ["positions"],
     "elevationFrom": "first value",
     "summary": { "distanceMeters": 12034, "distanceSeconds": 1795, "positiveCurrentWh": 480.2 },
     "settings": [{ "connection": 1, "bytes": [20, 2], "values": { "busCurrentLimit": 100 } }],
@@ -43,6 +44,7 @@ The values are made up, and lists are shortened.
 - `weightKg`: Vehicle, rider and load, as the user entered it, or `null`.
 - `positions`: If latitude and longitude are in the file.
 - `hills`: If elevations are in the file.
+- `leftOut`: What somebody chose to leave out, when this file or an earlier one of the same ride was saved: `hills`, `positions`, both or nothing. When something is neither in the file nor in this list, the phone never gave it. `null` when that isn't known, because the ride came from a file without this list.
 - `elevationFrom`: `null` without hills. With them, it is `sea level`, or `first value` when positions are left out. Then the first known elevation is 0. What a phone calls sea level can be off by up to 100 m, depending on the phone.
 - `summary`: What Revvia calculated, see below. When the file is opened, this isn't used.
 - `settings`: The settings that each controller had when its first values came. `connection` is the number that is also in the rows. `bytes` are the 119 bytes that the controller sent, and `values` are the same with names, in the units of the controller. The names are in `src/fields.ts`, and `src/lang/en-us-controller.ts` explains them. The list is empty when nothing was read.
@@ -87,20 +89,21 @@ About 1 row each second. A pause of more than 5 seconds is a gap, such as a tunn
 
 - **Positions** show where somebody was. The user has to include them for each file.
 - **Hills** (elevations) are nearly as good as positions for a program that has a map with heights. The user has to include them for each file. Without positions, they are only differences to the first one.
+- **Power** is always in the file when there was a controller, as voltage and current. Going uphill needs power, so together with the speed it also shows roughly where it went uphill. In 20 simulated rides with hills of 30 m up and down, the elevations that were worked out from it were much like the real ones, with a correlation of 0.89 in the middle case.
 - **Speed and distance** are always in the file. The places where the vehicle slowed down fit together with the roads of a map. That is much weaker, but it works sometimes, above all when somebody knows the town or where the ride started.
 
-This was tried with simulated rides of about 7 km in made-up towns of about 7.5 x 7.5 km. With hills, a program found the start and the end of 8 of 8 rides in hilly and in gentle areas, and of 1 in a flat one, although it only knew the town. Without hills, a simple program found 0 of 8, and one that searched harder found 3 of 8. When it knew the start, that was 1 and 4 of 8. Real maps and rides are messier, so this shows that it is possible, not how often it works.
+This was tried with simulated rides of about 7 km in made-up towns of about 7.5 x 7.5 km. With hills, a program found the start and the end of 8 of 8 rides in hilly and in gentle areas, and of 1 in a flat one, although it only knew the town. Without hills, a simple program found 0 of 8, and one that searched harder found 3 of 8. When it knew the start, that was 1 and 4 of 8. Neither program used the power, which can make it easier. Real maps and rides are messier, so this shows that it is possible, not how often it works.
 
-The totals of the climbing stay in `summary`. The note, the weight and the date are in the file too. All times are in UTC, also in the name of the file, so they don't show the time zone.
+Without hills, the totals of the climbing in `summary` are `null` too. The note, the weight and the date are always in the file. All times are in UTC, also in the name of the file, so they don't show the time zone.
 
 ## Calculations
 
-`summary` has the results, and `null` for what isn't known. It is made from the whole ride, so it can have the climbing when the file has no hills. `src/ride` has the code.
+`summary` has the results, and `null` for what isn't known. The climbing is only in it when the file has hills. `src/ride` has the code.
 
 - **Distance** (`distanceMeters`): the average of both speeds times the time between two rows. Not over a gap of more than 5 seconds, and not with an `accuracy` worse than 50 m. Below 1 m/s counts as standing. `distanceSeconds` is how long it is known, to compare with `seconds`.
 - **Energy** (`positiveCurrentWh`, `negativeCurrentWh`): the power is `voltage` times `current`. Between two rows that have both, it goes straight from one value to the next. Where it crosses zero, the triangle before that and the one after it are counted apart. Positive and negative power are added up apart. Rows without a voltage are skipped. Not over a gap of more than 3 seconds or to another `connection`. `energySeconds` is how long it is known. No source says for certain that negative current charges the battery. The example of the serial protocol has it together with the flag for regeneration.
 - **Energy for a distance** (`positiveCurrentWhPerKm`, `negativeCurrentWhPerKm`): from the steps between two rows of `gps` where the distance is known, and the energy for at least 95 % of the time. Between two rows of `controller`, the energy so far goes straight. It needs at least 500 m of such steps.
-- **Highest speed** (`highestMetersPerSecond`): only with an `accuracy` of 50 m or better.
+- **Highest speed** (`highestMetersPerSecond`): only with an `accuracy` of 50 m or better. `null` when a speed with `calculated` 1 is higher than all others, because the errors of the positions make it too high.
 - **Motor speed for a speed** (`rpmPerKmh`, `rpmPerKmhLow`, `rpmPerKmhHigh`): from parts of at least 5 seconds. In each, all speeds are at least 20 km/h, with an `accuracy` of 20 m or better and `calculated` 0. The highest speed is at most 4 % above the lowest, and the same is true for `rpm`. Rows of `gps` are at most 2 seconds apart, and rows of `controller` at most 1.5 seconds, also from the start and to the end of the part, all with the same `connection`. The value of a part is its average `rpm` by its average speed. No row is in two parts. It needs at least 5 parts. Sorted by value, the results are the ones 10 %, 50 % and 90 % of the way from the first to the last part, so 80 % of the parts are between low and high. Rows of `gps` less than 0.1 seconds after the one before are left out, and rows of `controller` less than 0.05 seconds.
 - **Hills** (`climbLowMeters`, `climbHighMeters`, `descentLowMeters`, `descentHighMeters`): see below.
 - **Energy for hills**, only on the screen: weight times 9.80665 m/s² times height, divided by 3600 for Wh. It has no losses in it.
@@ -110,12 +113,14 @@ The totals of the climbing stay in `summary`. The note, the weight and the date 
 
 The elevation of a phone is off by several meters, and the error wanders slowly, so it looks like hills. How large it is isn't known: Android gives no `elevationAccuracy` to web pages. So there are two values that the real one is most likely between, or `null` when they are too far apart to say anything.
 
-1. This needs elevations for at least 95 % of the time of the ride (not counting gaps of more than 5 seconds), over at least 500 m.
-2. The way is cut into pieces of 50 m. Each has the average of its elevations, and then the average of itself and of up to 2 pieces on each side.
-3. The error is the median of `elevationAccuracy`, but at least 10 m. This is an assumption. A phone that says that it is better isn't believed.
-4. Large ups and downs are those between turning points that are at least 6 times the error apart, so 60 m or more. In simulated flat rides of an hour, errors of up to 10 m never looked like that.
-5. The low value is the sum of the large ones, less 3 times the error for each of them, because both ends can be off.
-6. The high value is the sum of every change from one piece to the next, errors too, and 3 times the error for each of the large ones.
-7. Both are `null` when there is no large one, or when the high value is more than twice the low one.
+1. An elevation only counts where the distance since the row before is known. When exactly the same elevation comes again and again for more than 60 seconds of moving, none of these count, because the phone has no new ones.
+2. This needs elevations that count for at least 95 % of the time of the ride (not counting gaps of more than 5 seconds), over at least 500 m.
+3. The way is cut into pieces of 50 m. Each has the average of its elevations, and then the average of itself and of up to 2 pieces on each side.
+4. The error is the median of `elevationAccuracy`, but at least 10 m. This is an assumption. A phone that says that it is better isn't believed.
+5. Large ups and downs are those between turning points that are at least 6 times the error apart, so 60 m or more. In simulated flat rides of an hour, errors of up to 10 m never looked like that.
+6. The low value is the sum of the large ones, less 3 times the error for each of them, because both ends can be off.
+7. The high value is the sum of every change from one piece to the next, errors too, and 3 times the error for each of the large ones.
+8. The first elevations of a phone can be off by 100 m or more. So steps 3 to 7 are done twice, with all elevations and without the ones of the first 120 seconds. The lower low value and the higher high value count.
+9. Both are `null` when there is no large one in one of them, or when the high value is more than twice the low one.
 
 Hills that are shorter than about 500 m are partly lost in the averages, also in the high value. A phone can't show small hills at all.

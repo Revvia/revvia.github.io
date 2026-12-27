@@ -19,7 +19,8 @@ export interface RideAnalysis extends RideTotals {
     distanceTime: number;
     energyTime: number;
     heat: Heat[];
-    // In m/s
+    // In m/s. Null also when the highest one is calculated from positions, because
+    // their errors make it too high.
     highestSpeed: number | null;
     hills: Hills | null;
     // For the distance where the energy is known. In Wh per m.
@@ -83,7 +84,7 @@ export const analyzeRide = (ride: Ride): RideAnalysis => {
 
     const both = { distance: 0, negative: 0, positive: 0 };
     let before = { negative: 0, positive: 0, time: 0 };
-    let highestSpeed: number | null = null;
+    const highest = { calculated: 0, measured: -1 };
     const isKnown: boolean[] = [];
     const distances = fixes.map((fix, i) => {
         const distance = counter.addFix(fix);
@@ -97,7 +98,8 @@ export const analyzeRide = (ride: Ride): RideAnalysis => {
         const known = now.time - before.time;
 
         if (speed !== null) {
-            highestSpeed = Math.max(highestSpeed ?? 0, speed);
+            const kind = fix.derived ? 'calculated' : 'measured';
+            highest[kind] = Math.max(highest[kind], speed);
         }
 
         // Only where both are known, or the energy for the distance is wrong.
@@ -122,10 +124,12 @@ export const analyzeRide = (ride: Ride): RideAnalysis => {
         distanceTime,
         energyTime,
         heat: findHeat(samples, rideSettings(events)),
-        highestSpeed,
+        highestSpeed:
+            highest.measured >= highest.calculated ? highest.measured : null,
         hills: findHills(
             fixes,
             distances,
+            isKnown,
             (info.ended ?? info.saved) - info.started
         ),
         isKnown,

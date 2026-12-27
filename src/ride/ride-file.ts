@@ -5,6 +5,8 @@ import {
     Ride,
     RideEvent,
     RideInfo,
+    RIDE_PLACES,
+    RidePlace,
     rideSettings,
 } from './ride';
 import { analyzeRide } from './analysis';
@@ -213,11 +215,19 @@ export const hasPositions = (fixes: Fix[]) =>
 export const hasHills = (fixes: Fix[]) =>
     fixes.some((x) => x.altitude !== null);
 
-// What shows where somebody was. The user has to choose it for each file.
-export interface RidePlaces {
-    hills: boolean;
-    positions: boolean;
-}
+export type RidePlaces = Record<RidePlace, boolean>;
+
+// What isn't in the file because somebody chose that, now or when the ride was
+// saved before. Null when nobody knows.
+const leftOut = ({ fixes, info }: Ride, places: RidePlaces) => {
+    const has = { hills: hasHills(fixes), positions: hasPositions(fixes) };
+
+    return info.imported && !info.leftOut
+        ? null
+        : RIDE_PLACES.filter((x) =>
+              has[x] ? !places[x] : info.leftOut?.includes(x)
+          );
+};
 
 export const rideToText = (ride: Ride, places: RidePlaces) => {
     const { events, info, samples } = ride;
@@ -240,9 +250,15 @@ export const rideToText = (ride: Ride, places: RidePlaces) => {
         weightKg: info.weight === null ? null : round(info.weight, 2),
         positions: isExact,
         hills,
+        leftOut: leftOut(ride, places),
         elevationFrom: hills ? (isExact ? 'sea level' : 'first value') : null,
-        // The same wherever it was
-        summary: summary({ ...ride, fixes: relative }),
+        // The same wherever it was, and without hills when they are left out
+        summary: summary({
+            ...ride,
+            fixes: hills
+                ? relative
+                : relative.map((x) => ({ ...x, altitude: null })),
+        }),
         settings: [...rideSettings(events)].map(([connection, bytes]) => ({
             connection,
             bytes,
@@ -472,6 +488,11 @@ export const parseRide = (text: string): Ride => {
         hidden: count('hidden'),
         id: 0,
         imported: true,
+        ...(Array.isArray(file.leftOut) && {
+            leftOut: RIDE_PLACES.filter((x) =>
+                (file.leftOut as unknown[]).includes(x)
+            ),
+        }),
         negative: null,
         note: checkText(file.note, NOTE_LENGTH, 'note'),
         positive: null,

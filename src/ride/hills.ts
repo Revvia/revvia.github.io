@@ -30,6 +30,11 @@ const MIN_DISTANCE = 500;
 const MIN_KNOWN = 0.95;
 // In ms. Longer than this without an elevation is a gap.
 const MAX_STEP = 5000;
+// In ms while moving. When the phone gives exactly the same elevation for longer,
+// it has no new ones.
+const MAX_REPEATS = 60000;
+// In ms. The first elevations of a phone can be off by 100 m or more.
+const SETTLING = 120000;
 const GRAVITY = 9.80665;
 
 // In m
@@ -89,66 +94,140 @@ export const upsAndDowns = (elevations: number[], threshold: number) => {
     return steps;
 };
 
-// "large" are the ones that can't be errors, and "all" is every one.
-const range = (large: number[], all: number[], ends: number) => {
-    const sum = (values: number[]) => values.reduce((total, x) => total + x, 0);
-    const off = ends * large.length;
-    const low = sum(large) - off;
-    const high = sum(all) + off;
-
-    return large.length && high <= low * MAX_RATIO ? { high, low } : null;
-};
-
-// "distances" has the distance from the start in m for each position, and
-// "duration" is of the whole ride in ms. Null when there are too few elevations,
-// or the vehicle hardly moved.
-export const findHills = (
+// An elevation of each position, or null where it says nothing: where the way
+// since the last position isn't known, or where the phone only repeats itself.
+const usableElevations = (
     fixes: Fix[],
     distances: number[],
-    duration: number
-): Hills | null => {
-    const bins = new Map<number, number[]>();
-    const errors: number[] = [];
-    let [first, last] = [Infinity, 0];
-    let known = 0;
-    let before = -Infinity;
-
-    fixes.forEach(({ altitude, altitudeAccuracy, time }, i) => {
-        if (altitude === null) {
-            return;
+    isKnown: boolean[]
+) => {
+    const usable = fixes.map(({ altitude }, i) =>
+        isKnown[i] ? altitude : null
+    );
+    let last: number | null = null;
+    let start = 0;
+    // While it is the same, in ms
+    let moving = 0;
+    const endRepeats = (end: number) => {
+        if (moving > MAX_REPEATS) {
+            usable.fill(null, start, end);
         }
+    };
 
-        const place = Math.floor(distances[i] / BIN);
+    usable.forEach((altitude, i) => {
+        if (altitude !== null && altitude !== last) {
+            endRepeats(i);
+            last = altitude;
+            start = i;
+            moving = 0;
+        } else if (i && distances[i] > distances[i - 1]) {
+            moving += fixes[i].time - fixes[i - 1].time;
+        }
+    });
+    endRepeats(usable.length);
+
+    return usable;
+};
+
+interface Row {
+    altitude: number;
+    distance: number;
+    time: number;
+}
+
+// The elevation along the way, without what changes quickly
+const smoothed = (rows: Row[]) => {
+    const bins = new Map<number, number[]>();
+
+    for (const { altitude, distance } of rows) {
+        const place = Math.floor(distance / BIN);
         const bin = bins.get(place) ?? [];
         bin.push(altitude);
         bins.set(place, bin);
-        errors.push(altitudeAccuracy ?? 0);
-        first = Math.min(first, distances[i]);
-        last = distances[i];
-        known += time - before <= MAX_STEP ? time - before : 0;
-        before = time;
-    });
-
-    if (last - first < MIN_DISTANCE || known < MIN_KNOWN * duration) {
-        return null;
     }
 
     const places = [...bins.values()].map(mean);
-    const smooth = places.map((_x, i) =>
+
+    return places.map((_x, i) =>
         mean(places.slice(Math.max(0, i - NEIGHBORS), i + NEIGHBORS + 1))
     );
-    const error = Math.max(USUAL_ERROR, middle(errors));
-    const threshold = THRESHOLD_FACTOR * error;
-    const large = upsAndDowns(smooth, threshold);
-    const all = smooth.slice(1).map((x, i) => x - smooth[i]);
-    const rangeOf = (sign: number) => {
-        const only = (steps: number[]) =>
-            steps.map((x) => x * sign).filter((x) => x > 0);
+};
 
-        return range(only(large), only(all), ENDS_FACTOR * error);
+// Up with a sign of 1, and down with -1. Null when nothing is large enough.
+const rangeOf = (smooth: number[], sign: number, error: number) => {
+    const sum = (values: number[]) => values.reduce((total, x) => total + x, 0);
+    const only = (steps: number[]) =>
+        steps.map((x) => x * sign).filter((x) => x > 0);
+    const large = only(upsAndDowns(smooth, THRESHOLD_FACTOR * error));
+    const all = only(smooth.slice(1).map((x, i) => x - smooth[i]));
+    const off = ENDS_FACTOR * error * large.length;
+
+    return large.length
+        ? { high: sum(all) + off, low: sum(large) - off }
+        : null;
+};
+
+// "distances" has the distance from the start in m for each position, "isKnown"
+// if the one since the position before is known, and "duration" is of the whole
+// ride in ms. Null when there are too few elevations, or the vehicle hardly moved.
+export const findHills = (
+    fixes: Fix[],
+    distances: number[],
+    isKnown: boolean[],
+    duration: number
+): Hills | null => {
+    const rows: Row[] = [];
+    const errors: number[] = [];
+    let known = 0;
+    let before = -Infinity;
+
+    usableElevations(fixes, distances, isKnown).forEach((altitude, i) => {
+        const { altitudeAccuracy, time } = fixes[i];
+
+        if (altitude !== null) {
+            rows.push({ altitude, distance: distances[i], time });
+            errors.push(altitudeAccuracy ?? 0);
+            known += time - before <= MAX_STEP ? time - before : 0;
+        }
+
+        // The way from here on can be known again.
+        if (altitude !== null || !isKnown[i]) {
+            before = time;
+        }
+    });
+
+    if (
+        !rows.length ||
+        rows[rows.length - 1].distance - rows[0].distance < MIN_DISTANCE ||
+        known < MIN_KNOWN * duration
+    ) {
+        return null;
+    }
+
+    const error = Math.max(USUAL_ERROR, middle(errors));
+    const all = smoothed(rows);
+    const later = smoothed(
+        rows.filter((x) => x.time - rows[0].time >= SETTLING)
+    );
+    // Nobody knows if the start is right, so both have to fit.
+    const both = (sign: number) => {
+        const [a, b] = [all, later].map((x) => rangeOf(x, sign, error));
+
+        if (!a || !b) {
+            return null;
+        }
+
+        const high = Math.max(a.high, b.high);
+        const low = Math.min(a.low, b.low);
+
+        return high <= low * MAX_RATIO ? { high, low } : null;
     };
 
-    return { climb: rangeOf(1), descent: rangeOf(-1), threshold };
+    return {
+        climb: both(1),
+        descent: both(-1),
+        threshold: THRESHOLD_FACTOR * error,
+    };
 };
 
 // In Wh, to lift this many kg by so many m
