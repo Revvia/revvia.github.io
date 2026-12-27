@@ -130,7 +130,7 @@ Revvia notices nearly every start of the adapter. When it starts twice within ab
 The line `missing` has all reasons for gaps:
 
 - `counted`: frames that are certainly missing. The homemade adapter numbers its frames, so this is reliable there.
-- `times an unknown number`: the adapter said that it lost some, it started again or may have, or another program closed the bus or cleared the memory. If another program cleared the memory before the recording, there can also be one at the first frame although nothing is missing.
+- `times an unknown number`: the adapter said that it lost some, it started again or may have, or another program closed the bus or cleared the memory. If another program cleared the memory before the recording, there can also be one at the first frame or at the end although nothing is missing.
 - `interruptions`, `damaged messages`, `times in the background`: frames can be missing, but do not have to be.
 
 When the recording is stopped, Revvia first gets what the homemade adapter still has in its memory, for at most 10 seconds. What does not come is in a `lost` event at the end, unless the adapter was disconnected then. In that case there is only an `interrupted` without `resumed`, and everything after it can be missing.

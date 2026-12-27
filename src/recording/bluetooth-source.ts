@@ -411,7 +411,7 @@ export class BluetoothSource implements RecordingSource {
             if (
                 last &&
                 (this._numbers.newest >= last.time ||
-                    (isSilent && !this._waiting(last)))
+                    (isSilent && this._waiting(last) === 0))
             ) {
                 return true;
             }
@@ -797,12 +797,14 @@ export class BluetoothSource implements RecordingSource {
         this._startingAgain = false;
     }
 
-    // At least this many frames got a number and did not arrive.
+    // At least this many frames got a number and did not arrive. Null when nobody
+    // knows: another program cleared the memory, so the count began again and the
+    // numbers did not.
     private _waiting({ stored }: AdapterStatus) {
         const { next } = this._numbers;
         const arrived = next ?? this._storedBefore ?? stored;
 
-        return Math.max(0, stored - arrived);
+        return stored < arrived ? null : stored - arrived;
     }
 
     // Writes one command and waits for its answer. Rejects when it isn't ok.

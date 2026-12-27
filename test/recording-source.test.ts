@@ -743,6 +743,8 @@ test('a question that never ends does not keep it from coming back', async () =>
     try {
         await source.start(250, sink);
         source.timing.answer = NEVER;
+        // This one would end the question as well.
+        source.timing.pairing = NEVER;
         adapter.isDead = true;
         const { length } = adapter.commands;
         // The second one has the new limit for certain.
@@ -757,7 +759,41 @@ test('a question that never ends does not keep it from coming back', async () =>
     } finally {
         globalThis.setTimeout = setTimeout;
         source.timing.answer = 3000;
+        source.timing.pairing = 3000;
     }
+});
+
+test('silence is not the end after the memory was cleared', async () => {
+    const { adapter, events, sink, source } = bluetooth();
+    await source.start(250, sink);
+    adapter.receive([frame(1), frame(2)]);
+    adapter.sendStatus();
+    adapter.command([5]);
+    adapter.sendStatus();
+    assert.deepEqual(events, ['1', '2', 'lost null']);
+    // Bluetooth stands still, and the count is lower than the numbers.
+    adapter.receive([frame(3)], 1);
+    source.timing.drain = 100;
+    await source.finish();
+    assert.deepEqual(events, ['1', '2', 'lost null', 'lost null']);
+});
+
+test('a newer frame is the end after the memory was cleared', async () => {
+    const { adapter, events, sink, source } = bluetooth();
+    await source.start(250, sink);
+    adapter.receive([frame(1), frame(2)]);
+    adapter.sendStatus();
+    adapter.command([5]);
+    adapter.sendStatus();
+    const timer = setInterval(() => adapter.receive([frame(3)]), 5);
+
+    try {
+        await source.finish();
+    } finally {
+        clearInterval(timer);
+    }
+
+    assert.equal(events.filter((x) => x.startsWith('lost')).length, 1);
 });
 
 test('at the end, it gets what the adapter still has', async () => {
