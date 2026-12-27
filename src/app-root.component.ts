@@ -23,14 +23,26 @@ import { TermsService } from './services/terms.service';
 
         .title {
             align-self: center;
+            container-type: inline-size;
             flex: 1;
-            /* Large text still fits next to the state on a phone. */
+            /* Large text still fits next to most states on a phone. */
             font-size: min(1.4em, 10vw);
             min-width: 0;
-            overflow: hidden;
             padding: 0 0.4em;
+        }
+
+        .name {
+            display: block;
+            overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
+        }
+
+        /* No title is better than "R...". The state is more important. */
+        @container (max-width: 3.2em) {
+            .name {
+                visibility: hidden;
+            }
         }
 
         .content {
@@ -66,8 +78,10 @@ import { TermsService } from './services/terms.service';
         <header>
             <flyout-menu *if="accepted"></flyout-menu>
             <span class="title"
-                >{{text('app.title')}}<span class="extended"
-                    >{{text('app.subtitle')}}</span
+                ><span class="name"
+                    >{{text('app.title')}}<span class="extended"
+                        >{{text('app.subtitle')}}</span
+                    ></span
                 ></span
             >
             <connection-state *if="accepted"></connection-state>
