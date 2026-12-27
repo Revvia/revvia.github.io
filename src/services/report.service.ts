@@ -1,4 +1,5 @@
 import { steadyNow } from '../controller/clock';
+import { Subject } from 'rxjs';
 
 const STORAGE_KEY = 'controllerCapture';
 const MAX_LINES = 5000;
@@ -15,11 +16,18 @@ const oneLine = (text: string) =>
             (x) => `\\u${x.charCodeAt(0).toString(16).padStart(4, '0')}`
         );
 
-// Keeps what is said to and by the controller as text, to find out what went
-// wrong. It survives loading the page again.
-export class CaptureService {
+export interface ReportedMessage {
+    bytes: string;
+    kind: 'RX' | 'TX';
+}
+
+// The problem report: keeps what is said to and by the controller as text, to
+// find out what went wrong. It survives loading the page again. This has nothing
+// to do with recordings of the CAN bus, which are in src/recording.
+export class ReportService {
     private _lastSave = 0;
     private _lines: string[] = [];
+    private _messages = new Subject<ReportedMessage>();
     private _started = false;
     private _startTime = 0;
 
@@ -28,7 +36,7 @@ export class CaptureService {
             const saved = localStorage.getItem(STORAGE_KEY);
             this._lines = saved ? saved.split('\n') : [];
         } catch (_ignore) {
-            // Not available. The capture is only kept in memory.
+            // Not available. The report is only kept in memory.
         }
     }
 
@@ -38,12 +46,18 @@ export class CaptureService {
     }
 
     // Live data is sent several times per second, so this doesn't always save.
-    data(kind: 'RX' | 'TX', text: string) {
-        this._add(kind, text);
+    data(kind: ReportedMessage['kind'], bytes: string) {
+        this._messages.next({ bytes, kind });
+        this._add(kind, bytes);
 
         if (steadyNow() - this._lastSave > SAVE_INTERVAL) {
             this._save();
         }
+    }
+
+    // What is sent and received from now on, without the notes
+    messages() {
+        return this._messages.asObservable();
     }
 
     note(text: string) {
@@ -61,7 +75,7 @@ export class CaptureService {
             this._started = true;
             this._startTime = steadyNow();
             this._lines.push(
-                `# Revvia capture, times in ms since ${new Date().toISOString()}`
+                `# Revvia problem report, times in ms since ${new Date().toISOString()}`
             );
         }
 
@@ -92,7 +106,7 @@ export class CaptureService {
         try {
             localStorage.setItem(STORAGE_KEY, this.text());
         } catch (_ignore) {
-            // Not available or full. The capture is still in memory.
+            // Not available or full. The report is still in memory.
         }
     }
 }

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
+import { ReportService } from '../src/services/report.service';
 import { test } from 'node:test';
 import { di } from 'fudgel';
-import { CaptureService } from '../src/services/capture.service';
 import { EXAMPLE_PAGES } from './helpers';
 import { HistoryService } from '../src/services/history.service';
 import { ShowKind } from '../src/controller/protocol';
@@ -96,7 +96,10 @@ test('saving says what is in the file and what is not', () => {
         );
         assert.ok(blob.size > 0);
         saved(() => di(FileService).saveReport());
-        assert.match(message, /^Saved revvia-capture-\S+ to your downloads$/);
+        assert.match(
+            message,
+            /^Saved revvia-problem-report-\S+ to your downloads$/
+        );
     } finally {
         toasts.pop = pop;
         service.revert();
@@ -139,9 +142,9 @@ test('the live data is a table', async () => {
 });
 
 test('the problem report has the messages', async () => {
-    di(CaptureService).note('something odd');
+    di(ReportService).note('something odd');
     const { blob, name } = saved(() => di(FileService).saveReport());
-    assert.match(name, /^revvia-capture-[\dT-]+\.txt$/);
+    assert.match(name, /^revvia-problem-report-[\dT-]+\.txt$/);
     assert.equal(blob.type, 'text/plain');
     assert.match(await blob.text(), /something odd/);
 });

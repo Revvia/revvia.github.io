@@ -24,7 +24,7 @@ const { AppControllerComponent } =
 const { AppRootComponent } = await import('../src/app-root.component');
 const { AppSettingsComponent } = await import('../src/app-settings.component');
 const { BusyService } = await import('../src/pwa/busy.service');
-const { CaptureService } = await import('../src/services/capture.service');
+const { ReportService } = await import('../src/services/report.service');
 const { ChangesBarComponent } = await import('../src/changes-bar.component');
 const { ConfirmButtonComponent } =
     await import('../src/shared/confirm-button.component');
@@ -463,14 +463,14 @@ test('erasing the report keeps the live data, and the other way round', () => {
     const { history } = di(HistoryService);
     const page = make(ControllerFileComponent);
     history.add(sample(1));
-    di(CaptureService).note('something odd');
+    di(ReportService).note('something odd');
     page.eraseReport();
-    assert.doesNotMatch(di(CaptureService).text(), /something odd/);
+    assert.doesNotMatch(di(ReportService).text(), /something odd/);
     assert.equal(history.samples.length, 1);
-    di(CaptureService).note('something odd');
+    di(ReportService).note('something odd');
     page.clearHistory();
     assert.equal(history.samples.length, 0);
-    assert.match(di(CaptureService).text(), /something odd/);
+    assert.match(di(ReportService).text(), /something odd/);
 });
 
 test('another page has its title, and the focus is on its heading', async () => {

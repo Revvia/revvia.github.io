@@ -35,7 +35,6 @@ export class HistoryService {
             this._updateFaults();
         });
 
-        // A phone that goes to sleep stops recording.
         _controllerService.status().subscribe(({ connection, state }) => {
             const recording = ![
                 'notConnected',
@@ -56,15 +55,10 @@ export class HistoryService {
                 this._recording = recording;
 
                 if (recording) {
-                    this._wakeLockService.request();
+                    this._wakeLockService.request('live data');
                 } else {
-                    this._wakeLockService.release();
+                    this._wakeLockService.release('live data');
                 }
-            }
-        });
-        document.addEventListener('visibilitychange', () => {
-            if (this._recording && document.visibilityState === 'visible') {
-                this._wakeLockService.request();
             }
         });
     }

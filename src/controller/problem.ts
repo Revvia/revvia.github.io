@@ -1,7 +1,7 @@
 import { GetText, TextValues } from '../i18n/fill-text';
 
 // Something that went wrong and that the user should know about. The language
-// file has "problem.<id>" in plain language. The message is for captures, and
+// file has "problem.<id>" in plain language. The message is for reports, and
 // starts with a code that is also shown, to find the place in the program.
 export class Problem extends Error {
     constructor(

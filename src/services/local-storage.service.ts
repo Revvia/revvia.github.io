@@ -76,7 +76,7 @@ export class LocalStorageService {
             localStorage.setItem(key, JSON.stringify([version, value]));
         } catch (_ignore) {
             // Not available or full. It only applies until the app is closed.
-            // Never make room, because the capture is also in here.
+            // Never make room, because the problem report is also in here.
         }
     }
 }

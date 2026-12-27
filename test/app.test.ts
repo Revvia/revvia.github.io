@@ -99,7 +99,7 @@ Object.defineProperty(globalThis, 'navigator', {
 (globalThis as any).localStorage = { getItem: () => null, setItem: () => {} };
 
 const { BluetoothService } = await import('../src/services/bluetooth.service');
-const { CaptureService } = await import('../src/services/capture.service');
+const { ReportService } = await import('../src/services/report.service');
 const { ControllerService } =
     await import('../src/services/controller.service');
 const { HistoryService } = await import('../src/services/history.service');
@@ -112,7 +112,7 @@ di(ToastService).popI18n = () => {};
 // It keeps running after a failed test, and then the tests never end.
 after(() => di(ControllerService).disconnect());
 
-test('from connecting to the history, with everything in the capture', async () => {
+test('from connecting to the history, with everything in the report', async () => {
     // Like bootstrap.ts
     const controllerService = di(ControllerService);
     const historyService = di(HistoryService);
@@ -190,7 +190,7 @@ test('from connecting to the history, with everything in the capture', async () 
         new Set([LDGET_MESSAGE, SHOW_MESSAGE])
     );
 
-    const text = di(CaptureService).text();
+    const text = di(ReportService).text();
     // Everything that was sent and received, as it was
     assert.match(text, /^\d+ TX 02 4c 44 47 45 54( 00){14}$/m);
     assert.match(

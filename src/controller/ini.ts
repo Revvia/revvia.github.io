@@ -13,7 +13,7 @@ export const parseIni = (contents: string): Settings => {
         const text = line.trim();
 
         // The line itself isn't reported. It may be from a private file that
-        // was opened by accident, and problems are in the capture.
+        // was opened by accident, and problems are in the report.
         if (text && (!/^\d{1,3}$/.test(text) || +text > 255)) {
             throw new Problem(
                 'fileLine',

@@ -72,7 +72,7 @@ Object.defineProperty(globalThis, 'navigator', {
 });
 (globalThis as any).__REVVIA_VERSION__ = 'test';
 
-const { CaptureService } = await import('../src/services/capture.service');
+const { ReportService } = await import('../src/services/report.service');
 const { ConnectService } = await import('../src/services/connect.service');
 const { ControllerService } =
     await import('../src/services/controller.service');
@@ -114,7 +114,7 @@ test('a cable has settings and live data, until it is disconnected', async () =>
         new Set([LDGET_MESSAGE, SHOW_MESSAGE])
     );
     // The problem report has what arrived too.
-    assert.match(di(CaptureService).text(), /RX.*c0 14 05 52 01/);
+    assert.match(di(ReportService).text(), /RX.*c0 14 05 52 01/);
     service.disconnect();
     assert.equal(service.snapshot().state, 'notConnected');
     await until('the port is closed', () => port.closed === 1);

@@ -46,10 +46,10 @@ const held = (locks: Lock[]) => locks.filter((x) => x.held).length;
 
 test('keeps the screen on until released', async () => {
     const { grant, locks, service } = setup();
-    service.request();
+    service.request('a');
     await grant();
     assert.equal(held(locks), 1);
-    service.release();
+    service.release('a');
     assert.equal(held(locks), 0);
     assert.deepEqual(toasts, [
         'service.wakeLock.obtained',
@@ -59,38 +59,77 @@ test('keeps the screen on until released', async () => {
 
 test('a lock that arrives too late is given back', async () => {
     const { grant, locks, service } = setup();
-    service.request();
-    service.release();
+    service.request('a');
+    service.release('a');
     await grant();
     assert.equal(locks.length, 1);
     assert.equal(held(locks), 0);
     assert.deepEqual(toasts, []);
     // Wanted again while waiting
-    service.request();
-    service.release();
-    service.request();
+    service.request('a');
+    service.release('a');
+    service.request('a');
     await grant();
     assert.equal(held(locks), 1);
 });
 
 test('asking twice gets one lock', async () => {
     const { grant, locks, service, waiting } = setup();
-    service.request();
-    service.request();
+    service.request('a');
+    service.request('a');
     assert.equal(waiting.length, 1);
     await grant();
-    service.request();
+    service.request('a');
     assert.equal(waiting.length, 0);
-    service.release();
+    service.release('a');
     assert.equal(held(locks), 0);
 });
 
 test('gets another lock after the browser released it', async () => {
     const { grant, locks, service } = setup();
-    service.request();
+    service.request('a');
     await grant();
     await locks[0].release();
-    service.request();
+    service.request('a');
     await grant();
     assert.equal(held(locks), 1);
+});
+
+test('one user that is done does not turn it off for another', async () => {
+    const { grant, locks, service } = setup();
+    service.request('a');
+    service.request('b');
+    await grant();
+    service.release('a');
+    service.release('a');
+    assert.equal(held(locks), 1);
+    service.release('b');
+    assert.equal(held(locks), 0);
+});
+
+test('comes back with the page, but only when it is needed', async () => {
+    const { grant, locks, service, waiting } = setup();
+    const show = (visibilityState: string) => {
+        (document as any).visibilityState = visibilityState;
+        document.dispatchEvent(new Event('visibilitychange'));
+    };
+
+    try {
+        show('visible');
+        assert.equal(waiting.length, 0);
+        service.request('a');
+        await grant();
+        // The browser turns it off when another app is used.
+        show('hidden');
+        await locks[0].release();
+        assert.equal(waiting.length, 0);
+        show('visible');
+        await grant();
+        assert.equal(held(locks), 1);
+        service.release('a');
+        show('visible');
+        assert.equal(waiting.length, 0);
+    } finally {
+        (document as any).visibilityState = 'visible';
+    }
 });

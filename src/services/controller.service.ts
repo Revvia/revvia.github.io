@@ -6,7 +6,6 @@ import {
     Subject,
 } from 'rxjs';
 import { BluetoothService, BluetoothState } from './bluetooth.service';
-import { CaptureService } from './capture.service';
 import { changedFields, Settings } from '../controller/field-values';
 import { ControllerLink, LinkSession } from '../controller/controller-link';
 import { di } from 'fudgel';
@@ -25,6 +24,7 @@ import {
 import { LogService } from './log.service';
 import { MessageService, MessageState } from './message.service';
 import { Problem, problemText } from '../controller/problem';
+import { ReportService } from './report.service';
 import { SerialService, SerialState } from './serial.service';
 import { SettingsService } from './settings.service';
 import { steadyNow } from '../controller/clock';
@@ -33,7 +33,7 @@ export type TransportState = 'closed' | 'connecting' | 'open' | 'reconnecting';
 
 export interface ControllerConnection {
     close(): void;
-    // What happens to the connection, to add to the capture
+    // What happens to the connection, to add to the problem report
     events: Observable<string>;
     // Why a connection ended, if the user didn't ask for it
     lost: Observable<Error>;
@@ -147,7 +147,7 @@ export class ControllerService {
     // The settings that the connected controller sent. Null when that isn't
     // certain. Never from a file, and without the changes of the user.
     private _calibration: Settings | null = null;
-    private _captureService = di(CaptureService);
+    private _reportService = di(ReportService);
     private _i18nService = di(I18nService);
     // Pages of the last read may still come, even on the next connection.
     private _incomplete = false;
@@ -174,13 +174,13 @@ export class ControllerService {
         private _settingsService = di(SettingsService)
     ) {
         this._link = new ControllerLink(_connection, (payload) =>
-            this._captureService.data('TX', toHex(payload))
+            this._reportService.data('TX', toHex(payload))
         );
         _connection.events.subscribe((message) =>
-            this._captureService.note(message)
+            this._reportService.note(message)
         );
         _connection.raw.subscribe((bytes) =>
-            this._captureService.data('RX', toHex(bytes))
+            this._reportService.data('RX', toHex(bytes))
         );
         _connection.state.subscribe((state) => this._connectionChanged(state));
         _connection.lost.subscribe((error) => this._fail(error));
@@ -265,7 +265,7 @@ export class ControllerService {
         this._settingsService.dropController();
 
         if (wasConnected) {
-            this._captureService.note('Disconnected');
+            this._reportService.note('Disconnected');
         }
 
         if (transport === 'closed') {
@@ -274,7 +274,7 @@ export class ControllerService {
             this._paused = false;
             this._update({ state: 'notConnected' });
         } else if (transport === 'open') {
-            this._captureService.note('Connected');
+            this._reportService.note('Connected');
             this._slow = false;
             this._unanswered = false;
             const signal = this._link.begin();
@@ -294,7 +294,7 @@ export class ControllerService {
     }
 
     private _fail(error: unknown) {
-        this._captureService.note(
+        this._reportService.note(
             `FAILED ${error instanceof Error ? error.message : error}`
         );
         this._update({
@@ -335,7 +335,7 @@ export class ControllerService {
         if (collector.settings) {
             this._incomplete = false;
         } else {
-            this._captureService.note(
+            this._reportService.note(
                 `Reading failed: got pages ${collector.seen.join(', ') || 'none'}`
             );
         }
@@ -413,7 +413,7 @@ export class ControllerService {
             if (!signal.aborted) {
                 // It isn't known what was sent, so start over.
                 if (error instanceof Problem && this._connection.restart()) {
-                    this._captureService.note(`FAILED ${error}`);
+                    this._reportService.note(`FAILED ${error}`);
                 } else {
                     this._connection.close();
                     this._fail(error);
@@ -443,7 +443,7 @@ export class ControllerService {
             this._distrust();
             this._slow = true;
             this._unanswered = true;
-            this._captureService.note('No answer to the request for live data');
+            this._reportService.note('No answer to the request for live data');
 
             if (!this._asked) {
                 this._update({ state: 'noAnswer' });
@@ -546,7 +546,7 @@ export class ControllerService {
     private _useSettings(settings: number[]) {
         this._calibration = Object.freeze(settings);
         this._lastAnswer = steadyNow();
-        this._captureService.note(`SETTINGS ${toHex(settings)}`);
+        this._reportService.note(`SETTINGS ${toHex(settings)}`);
 
         // Without a last one, this is the first read of a new connection.
         const isSame = !!this._lastRead;

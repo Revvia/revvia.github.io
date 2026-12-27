@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { CaptureService } from '../src/services/capture.service';
 import { di } from 'fudgel';
 import { FieldName } from '../src/fields';
 import { HistoryService } from '../src/services/history.service';
@@ -21,6 +20,7 @@ import {
     TransportState,
 } from '../src/services/controller.service';
 import { Problem } from '../src/controller/problem';
+import { ReportService } from '../src/services/report.service';
 import { SettingsService } from '../src/services/settings.service';
 import { until, valueOf, wait } from './helpers';
 
@@ -891,9 +891,9 @@ test('requests for live data are not faster than the interval', () => {
     assert.ok(timing.trust > timing.liveInterval + timing.liveTimeout);
 });
 
-test('the capture has what was sent, the settings and the silence', async () => {
-    const capture = di(CaptureService);
-    capture.clear();
+test('the report has what was sent, the settings and the silence', async () => {
+    const report = di(ReportService);
+    report.clear();
     const t = setup();
     t.connect();
     await t.service.read();
@@ -901,7 +901,7 @@ test('the capture has what was sent, the settings and the silence', async () => 
     t.device.answer = () => [];
     await until('silence', () => t.status().state === 'noAnswer');
     t.disconnect();
-    const text = capture.text();
+    const text = report.text();
     assert.match(text, /NOTE Connected$/m);
     assert.match(text, /TX 02 4c 44 47 45 54( 00){14}$/m);
     assert.match(text, /TX 02 53 48 4f 57 .* 05 d2 00 51$/m);
@@ -1145,13 +1145,13 @@ test('a problem with sending starts over when the connection can', async () => {
         t.connect();
         await until('live data', () => t.live.length > 0);
         t.states.length = 0;
-        di(CaptureService).clear();
+        di(ReportService).clear();
         t.device.send = send;
         await until('the restart', () => t.status().state === 'reconnecting');
         assert.equal(t.device.closed, 0);
         assert.equal(t.status().error, null);
         await until('a line in the problem report', () =>
-            /NOTE FAILED .*REV_404[34]/.test(di(CaptureService).text())
+            /NOTE FAILED .*REV_404[34]/.test(di(ReportService).text())
         );
         const count = t.sent.length;
         await wait(30);

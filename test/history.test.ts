@@ -433,31 +433,13 @@ test('faults of another controller are gone', () => {
     );
 });
 
-test('the screen stays on while recording', () => {
+test('the screen stays on while there is live data', () => {
     const t = recorder();
     t.state('connecting');
     assert.deepEqual(t.calls, [], 'not while choosing an adapter');
-    const show = (visibilityState: string) => {
-        (document as any).visibilityState = visibilityState;
-        document.dispatchEvent(new Event('visibilitychange'));
-    };
-
-    try {
-        show('visible');
-        assert.deepEqual(t.calls, []);
-        t.state('reading');
-        t.state('live');
-        assert.deepEqual(t.calls, ['request']);
-        // The browser turns it off when another app is used.
-        show('hidden');
-        assert.deepEqual(t.calls, ['request']);
-        show('visible');
-        assert.deepEqual(t.calls, ['request', 'request']);
-        t.state('paused');
-        assert.deepEqual(t.calls, ['request', 'request', 'release']);
-        show('visible');
-        assert.equal(t.calls.length, 3);
-    } finally {
-        (document as any).visibilityState = 'visible';
-    }
+    t.state('reading');
+    t.state('live');
+    assert.deepEqual(t.calls, ['request']);
+    t.state('paused');
+    assert.deepEqual(t.calls, ['request', 'release']);
 });

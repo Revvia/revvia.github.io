@@ -1,33 +1,37 @@
 import { di } from 'fudgel';
 import { ToastService } from './toast.service';
 
+// Keeps the screen on for as long as something needs it. A phone that goes to
+// sleep stops recording. The users have names, so that one that is done doesn't
+// turn it off for another one.
 export class WakeLockService {
     private _currentLock: WakeLockSentinel | null = null;
     private _pending: Promise<void> | null = null;
     private _toastService = di(ToastService);
-    // The browser answers later. By then it may not be needed any more.
-    private _wanted = false;
+    private _users = new Set<string>();
 
-    release() {
-        this._wanted = false;
+    constructor() {
+        // The browser takes it back when the page is hidden.
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') {
+                this._update();
+            }
+        });
+    }
 
-        if (this._currentLock) {
+    release(user: string) {
+        this._users.delete(user);
+
+        if (this._currentLock && !this._users.size) {
             this._currentLock.release().catch(() => {});
             this._currentLock = null;
             this._toastService.popI18n('service.wakeLock.released');
         }
     }
 
-    request(): Promise<void> {
-        this._wanted = true;
-
-        if (!window.navigator.wakeLock || this._currentLock) {
-            return Promise.resolve();
-        }
-
-        this._pending ??= this._obtain().finally(() => (this._pending = null));
-
-        return this._pending;
+    request(user: string) {
+        this._users.add(user);
+        this._update();
     }
 
     private async _obtain() {
@@ -39,7 +43,8 @@ export class WakeLockService {
             return;
         }
 
-        if (!this._wanted) {
+        // It took a moment. By now it may not be needed any more.
+        if (!this._users.size) {
             lock.release().catch(() => {});
 
             return;
@@ -53,5 +58,17 @@ export class WakeLockService {
             }
         });
         this._toastService.popI18n('service.wakeLock.obtained');
+    }
+
+    private _update() {
+        if (
+            this._users.size &&
+            window.navigator.wakeLock &&
+            !this._currentLock
+        ) {
+            this._pending ??= this._obtain().finally(
+                () => (this._pending = null)
+            );
+        }
     }
 }

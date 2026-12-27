@@ -1,10 +1,10 @@
 import { BaseComponent } from './shared/base-component';
-import { CaptureService } from './services/capture.service';
 import { Component, css, di, html } from 'fudgel';
 import { ControllerService, isConnected } from './services/controller.service';
 import { fileChangesText } from './controller/show-fields';
 import { FileService } from './services/file.service';
 import { HistoryService } from './services/history.service';
+import { ReportService } from './services/report.service';
 import { SettingsService } from './services/settings.service';
 import { sourceText } from './controller/show';
 import { ToastService } from './services/toast.service';
@@ -98,7 +98,7 @@ export class ControllerFileComponent extends BaseComponent {
     hasSettings = false;
     reading = false;
     source = '';
-    private readonly _captureService = di(CaptureService);
+    private readonly _reportService = di(ReportService);
     private readonly _controllerService = di(ControllerService);
     private readonly _fileService = di(FileService);
     private readonly _historyService = di(HistoryService);
@@ -132,7 +132,7 @@ export class ControllerFileComponent extends BaseComponent {
     }
 
     eraseReport() {
-        this._captureService.clear();
+        this._reportService.clear();
         this._toastService.popI18n('file.reportErased');
     }
 

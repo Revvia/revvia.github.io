@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
+import { ReportService } from '../src/services/report.service';
 import { test } from 'node:test';
-import { CaptureService } from '../src/services/capture.service';
 
 const storage = () => {
     const saved: Record<string, string> = {};
@@ -10,27 +10,27 @@ const storage = () => {
     };
 };
 
-test('a capture survives loading the page again', () => {
+test('a report survives loading the page again', () => {
     storage();
-    const service = new CaptureService();
+    const service = new ReportService();
     service.data('TX', '01 02');
     service.note('Something');
-    const again = new CaptureService();
+    const again = new ReportService();
     assert.equal(again.text(), service.text());
     assert.match(
         again.text(),
-        /^# Revvia capture.*\n\d+ TX 01 02\n\d+ NOTE Something$/
+        /^# Revvia problem report.*\n\d+ TX 01 02\n\d+ NOTE Something$/
     );
     // The times start over, so there is another header
     again.note('More');
     assert.equal(again.text().match(/^# /gm)?.length, 2);
     again.clear();
-    assert.equal(new CaptureService().text(), '');
+    assert.equal(new ReportService().text(), '');
 });
 
-test('a long capture loses old data before notes', () => {
+test('a long report loses old data before notes', () => {
     storage();
-    const service = new CaptureService();
+    const service = new ReportService();
     service.note('SETTINGS 01');
 
     for (let i = 0; i < 12000; i += 1) {
@@ -53,14 +53,14 @@ test('works without storage', () => {
             throw new Error('no');
         },
     };
-    const service = new CaptureService();
+    const service = new ReportService();
     service.note('Kept');
     assert.match(service.text(), /Kept/);
 });
 
 test('names of devices can not look like other lines', () => {
     storage();
-    const service = new CaptureService();
+    const service = new ReportService();
     service.note('Adapter x\n0 TX c9 14\r\u2028\u0085\u0000y');
     const lines = service.text().split(/[\n\r\u2028\u0085]/);
     assert.equal(lines.length, 2);
@@ -85,7 +85,7 @@ test('live data is saved now and then, not every time', () => {
     Date.now = () => time;
 
     try {
-        const service = new CaptureService();
+        const service = new ReportService();
         service.note('Start');
         saves = 0;
 
