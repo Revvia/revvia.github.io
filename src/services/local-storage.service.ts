@@ -4,34 +4,15 @@ export interface LocalStorageInterface<T> {
     setItem: (value: T) => void;
 }
 
+// Browsers can block all access or be out of space. Then nothing is saved, and
+// everything else keeps working.
 export class LocalStorageService {
-    static boolean(key: string, version = 1): LocalStorageInterface<boolean> {
-        return {
-            getItem: () =>
-                this._get(key, version, (value) => typeof value === 'boolean'),
-            reset: () => localStorage.removeItem(key),
-            setItem: (value: boolean) => this._set(key, value, version),
-        };
-    }
-
     static enum<T>(
         key: string,
         enumObject: { [key: string]: T },
         version = 1
     ): LocalStorageInterface<T> {
         return this.list(key, [...Object.values(enumObject)], version);
-    }
-
-    static json<T>(
-        key: string,
-        version = 1,
-        validator: (value: T) => boolean
-    ): LocalStorageInterface<T> {
-        return {
-            getItem: () => this._get(key, version, validator),
-            reset: () => localStorage.removeItem(key),
-            setItem: (value: T) => this._set(key, value, version),
-        };
     }
 
     static list<T>(
@@ -47,11 +28,11 @@ export class LocalStorageService {
 
                 return allowedValues.includes(value as T) ? (value as T) : null;
             },
-            reset: () => localStorage.removeItem(key),
+            reset: () => this._remove(key),
             setItem: (value: T) =>
                 allowedValues.includes(value)
                     ? this._set(key, value, version)
-                    : localStorage.removeItem(key),
+                    : this._remove(key),
         };
     }
 
@@ -59,17 +40,8 @@ export class LocalStorageService {
         return {
             getItem: () =>
                 this._get(key, version, (value) => typeof value === 'number'),
-            reset: () => localStorage.removeItem(key),
+            reset: () => this._remove(key),
             setItem: (value: number) => this._set(key, value, version),
-        };
-    }
-
-    static string(key: string, version = 1): LocalStorageInterface<string> {
-        return {
-            getItem: () =>
-                this._get(key, version, (value) => typeof value === 'string'),
-            reset: () => localStorage.removeItem(key),
-            setItem: (value: string) => this._set(key, value, version),
         };
     }
 
@@ -78,29 +50,33 @@ export class LocalStorageService {
         version: number,
         validator: (value: T) => boolean
     ): T | null {
-        const encoded = localStorage.getItem(key);
-
-        if (!encoded) {
-            return null;
-        }
-
         try {
-            const parsed = JSON.parse(encoded);
+            const parsed = JSON.parse(localStorage.getItem(key) ?? 'null');
 
-            if (parsed[0] === version && validator(parsed[1])) {
+            if (parsed?.[0] === version && validator(parsed[1])) {
                 return parsed[1];
             }
-        } catch (_ignore) {}
+        } catch (_ignore) {
+            // Not available, or not saved by this program.
+        }
 
         return null;
+    }
+
+    static _remove(key: string) {
+        try {
+            localStorage.removeItem(key);
+        } catch (_ignore) {
+            // Not available, so there is nothing to remove.
+        }
     }
 
     static _set(key: string, value: any, version: number) {
         try {
             localStorage.setItem(key, JSON.stringify([version, value]));
         } catch (_ignore) {
-            // On error, clear the storage. There was a value that ran away.
-            localStorage.clear();
+            // Not available or full. It only applies until the app is closed.
+            // Never make room, because the capture is also in here.
         }
     }
 }

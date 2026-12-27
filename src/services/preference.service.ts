@@ -1,4 +1,3 @@
-import { DistanceSystem } from '../datatypes/distance-system';
 import { LightDarkMode } from '../datatypes/light-dark-mode';
 import {
     LocalStorageInterface,
@@ -6,8 +5,7 @@ import {
 } from './local-storage.service';
 
 export class PreferenceService {
-    distanceSystem: LocalStorageInterface<DistanceSystem>;
-    lightDarkMode: LocalStorageInterface<LightDarkMode>
+    lightDarkMode: LocalStorageInterface<LightDarkMode>;
 
     constructor() {
         const preferenceVersion =
@@ -17,10 +15,6 @@ export class PreferenceService {
             preferenceVersion.setItem(1);
         }
 
-        this.distanceSystem = LocalStorageService.enum<DistanceSystem>(
-            'distanceSystem',
-            DistanceSystem
-        );
         this.lightDarkMode = LocalStorageService.enum<LightDarkMode>(
             'lightDarkMode',
             LightDarkMode

@@ -1,7 +1,7 @@
 import { languages, LanguageData } from './languages';
 
 export class I18nService {
-    private _data: LanguageData = languages.enUS;
+    private _data: LanguageData = languages[''];
 
     get(str: string) {
         return this._data[str] || str;
@@ -27,12 +27,6 @@ export class I18nService {
 
                 return;
             }
-        }
-    }
-
-    update(obj: { [key: string]: string }) {
-        for (const key of Object.keys(obj)) {
-            obj[key] = this.get(key);
         }
     }
 }

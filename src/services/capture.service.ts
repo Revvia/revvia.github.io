@@ -1,6 +1,19 @@
+import { steadyNow } from '../controller/clock';
+
 const STORAGE_KEY = 'controllerCapture';
 const MAX_LINES = 5000;
 const SAVE_INTERVAL = 5000;
+// More than a full USB packet or all settings
+const MAX_LENGTH = 2000;
+
+// Names of devices come from the devices. They must not look like other lines.
+const oneLine = (text: string) =>
+    text
+        .slice(0, MAX_LENGTH)
+        .replace(
+            /[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g,
+            (x) => `\\u${x.charCodeAt(0).toString(16).padStart(4, '0')}`
+        );
 
 // Keeps what is said to and by the controller as text, to find out what went
 // wrong. It survives loading the page again.
@@ -28,7 +41,7 @@ export class CaptureService {
     data(kind: 'RX' | 'TX', text: string) {
         this._add(kind, text);
 
-        if (Date.now() - this._lastSave > SAVE_INTERVAL) {
+        if (steadyNow() - this._lastSave > SAVE_INTERVAL) {
             this._save();
         }
     }
@@ -42,17 +55,19 @@ export class CaptureService {
         return this._lines.join('\n');
     }
 
-    _add(kind: string, text: string) {
+    private _add(kind: string, text: string) {
         // Also after the page is loaded again, because the times start over.
         if (!this._started || !this._lines.length) {
             this._started = true;
-            this._startTime = Date.now();
+            this._startTime = steadyNow();
             this._lines.push(
                 `# Revvia capture, times in ms since ${new Date().toISOString()}`
             );
         }
 
-        this._lines.push(`${Date.now() - this._startTime} ${kind} ${text}`);
+        this._lines.push(
+            `${steadyNow() - this._startTime} ${kind} ${oneLine(text)}`
+        );
 
         if (this._lines.length > MAX_LINES) {
             this._trim();
@@ -60,7 +75,7 @@ export class CaptureService {
     }
 
     // Removes the oldest data first. The notes have the settings and errors.
-    _trim() {
+    private _trim() {
         let excess = this._lines.length - MAX_LINES * 0.8;
         this._lines = this._lines.filter(
             (line) => excess <= 0 || !/^\d+ [RT]X /.test(line) || !excess--
@@ -71,8 +86,8 @@ export class CaptureService {
         }
     }
 
-    _save() {
-        this._lastSave = Date.now();
+    private _save() {
+        this._lastSave = steadyNow();
 
         try {
             localStorage.setItem(STORAGE_KEY, this.text());

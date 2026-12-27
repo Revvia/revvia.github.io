@@ -14,10 +14,10 @@ export class SessionStorageService {
     private readonly _subject = new Subject<SessionStorageChangeEvent>();
 
     observe(key: string): Observable<any> {
-        let value = sessionStorage.getItem(key);
+        let value = null;
 
         try {
-            value = JSON.parse(value ?? '');
+            value = JSON.parse(sessionStorage.getItem(key) ?? '');
         } catch (_ignore) {
             value = null;
         }
@@ -29,7 +29,12 @@ export class SessionStorageService {
     }
 
     set(key: string, value: any): void {
-        sessionStorage.setItem(key, JSON.stringify(value));
+        try {
+            sessionStorage.setItem(key, JSON.stringify(value));
+        } catch (_ignore) {
+            // Not available or full. It is only forgotten after a reload.
+        }
+
         this._subject.next({ key, newValue: value });
     }
 }
