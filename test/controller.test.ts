@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { afterEach, test } from 'node:test';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { CaptureService } from '../src/services/capture.service';
 import { di } from 'fudgel';
@@ -20,21 +20,8 @@ import {
 } from '../src/services/controller.service';
 import { Problem } from '../src/controller/problem';
 import { SettingsService } from '../src/services/settings.service';
+import { until, wait } from './helpers';
 
-(globalThis as any).localStorage = { getItem: () => null, setItem: () => {} };
-
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-const until = async (what: string, condition: () => boolean) => {
-    for (let i = 0; i < 1000; i += 1) {
-        if (condition()) {
-            return;
-        }
-
-        await wait(1);
-    }
-
-    assert.fail(`Never happened: ${what}`);
-};
 // 119 settings with the calibration bytes from the documented example
 const settings = Array.from({ length: 119 }, (_ignore, i) => i);
 settings.splice(13, 4, 0x05, 0xd2, 0x00, 0x51);
@@ -52,6 +39,10 @@ const pages = (from: number[]) =>
 const showReply = [0x0d, 0x59, 0x42, 3, 0x46, ...new Array(15).fill(0)];
 const commandOf = (payload: Uint8Array) =>
     String.fromCharCode(...payload.slice(1, 5));
+
+// Live data keeps running after a failed test, and then the tests never end.
+const running: (() => void)[] = [];
+afterEach(() => running.splice(0).forEach((stop) => stop()));
 
 type Answer = (command: string, payload: Uint8Array) => number[][];
 const answerWith =
@@ -115,6 +106,7 @@ const setup = (answer: Answer = goodAnswer) => {
         retryInterval: 5,
         trust: 200,
     };
+    running.push(() => transport.next('closed'));
     const live: LiveData[] = [];
     service.live().subscribe((x) => live.push(x));
     const states: ControllerState[] = [];

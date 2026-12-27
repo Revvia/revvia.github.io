@@ -3,7 +3,6 @@ import { test } from 'node:test';
 import { enUS } from '../src/lang/en-us';
 import { duration, fileTime, shortTime } from '../src/controller/time-text';
 import { fields } from '../src/fields';
-import { fillText, GetText } from '../src/i18n/fill-text';
 import { History, metrics, toSample } from '../src/controller/history';
 import { settingsTabs } from '../src/controller/layout';
 import { ShowKind } from '../src/controller/protocol';
@@ -19,14 +18,10 @@ import {
 } from '../src/controller/show';
 import { TemperatureUnit } from '../src/controller/temperature';
 import { versionText } from '../src/controller/version';
+import { text, zeros } from './helpers';
 import { writeField } from '../src/controller/field-values';
 
-const text: GetText = (id, values = {}) => {
-    assert.ok(enUS[id], `no text for ${id}`);
-
-    return fillText(enUS[id], values);
-};
-const zeros: readonly number[] = new Array<number>(119).fill(0);
+const EMPTY: readonly number[] = zeros();
 const live = {
     controllerTemp: 20,
     faults: 0,
@@ -49,7 +44,7 @@ const rows = (settings: readonly number[], unit = TemperatureUnit.CELSIUS) =>
     );
 
 test('settings have their name, unit and choice', () => {
-    let settings = writeField(zeros, fields.overvoltage, 86);
+    let settings = writeField(EMPTY, fields.overvoltage, 86);
     settings = writeField(settings, fields.voltage, 2);
     settings = writeField(settings, fields.throttleStart, 58);
     const shown = rows(settings);
@@ -61,13 +56,13 @@ test('settings have their name, unit and choice', () => {
     assert.equal(shown.get('throttleStart')!.raw, 'Stored as 58');
     assert.equal(shown.get('polePairs')!.value, '0');
     // A choice that isn't known
-    const odd = [...zeros];
+    const odd = [...EMPTY];
     odd[1] = 9;
     assert.equal(rows(odd).get('voltage')!.value, 'Unknown (9)');
 });
 
 test('only temperatures change with the unit', () => {
-    let settings = writeField(zeros, fields.motorMaxTemp, 175);
+    let settings = writeField(EMPTY, fields.motorMaxTemp, 175);
     settings = writeField(settings, fields.hallShiftAngle, -120);
     const celsius = rows(settings);
     const fahrenheit = rows(settings, TemperatureUnit.FAHRENHEIT);
@@ -87,7 +82,7 @@ test('only temperatures change with the unit', () => {
 });
 
 test('ports that are used come first, in plain words', () => {
-    let settings = writeField(zeros, fields.portPd15Program, 16);
+    let settings = writeField(EMPTY, fields.portPd15Program, 16);
     settings = writeField(settings, fields.portPa0Program, 18);
     settings = writeField(settings, fields.portPa0Io, 1);
     settings = writeField(settings, fields.portPa0Sw, 1);
@@ -105,14 +100,14 @@ test('ports that are used come first, in plain words', () => {
     assert.equal(ports[0].options, 'Output (IO), momentary (SW), variant F');
     assert.equal(ports[1].options, 'Input, variant F');
     // One that this program doesn't have a name for
-    const odd = [...zeros];
+    const odd = [...EMPTY];
     odd[69] = 100;
     assert.equal(showPorts(odd, text)[0].label, 'Unknown function (101)');
 });
 
 test('the port that selects the CAN ID', () => {
-    assert.match(showCanId(zeros, text), /default \(A\)/);
-    const settings = writeField(zeros, fields.portPb3Program, 126);
+    assert.match(showCanId(EMPTY, text), /default \(A\)/);
+    const settings = writeField(EMPTY, fields.portPb3Program, 126);
     assert.equal(showCanId(settings, text), 'B: selected by port PB3');
 });
 
@@ -187,8 +182,8 @@ test('statistics are for the period and for everything, with labels', () => {
 
 test('where settings come from', () => {
     const viewed = {
-        current: zeros,
-        original: zeros,
+        current: EMPTY,
+        original: EMPTY,
         source: { file: 'my.ini', time: new Date() },
     };
     const state = {

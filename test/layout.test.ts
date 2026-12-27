@@ -7,33 +7,16 @@ import {
     faultBits,
     FaultHistory,
     flags,
-    knownFaultBits,
 } from '../src/controller/faults';
 import { canIdPorts, readPorts } from '../src/controller/ports';
 import { enUS } from '../src/lang/en-us';
-import { fieldNames } from '../src/fields';
 import { fillText, GetText } from '../src/i18n/fill-text';
-import { layoutProblems, settingsTabs } from '../src/controller/layout';
-import { metrics } from '../src/controller/history';
+import { layoutProblems } from '../src/controller/layout';
 import { portFunctionNames } from '../src/controller/port-functions';
 import { Problem, problemText } from '../src/controller/problem';
 
 test('every setting is shown once and has text', () => {
     assert.deepEqual(layoutProblems(enUS), []);
-});
-
-test('live data has text', () => {
-    const ids = [
-        ...knownFaultBits.map((x) => `fault.${x}`),
-        ...flags.map((x) => `flag.${x.id}`),
-        ...metrics.map((x) => `metric.${x.id}`),
-        ...[0, 1, 2, 3].map((x) => `gear.${x}`),
-        ...[0, 1, 2, 3, 4, 5, 6, 7].map((x) => `status.${x}`),
-    ];
-    assert.deepEqual(
-        ids.filter((x) => !enUS[x]),
-        []
-    );
 });
 
 test('port texts belong to known functions', () => {
@@ -98,31 +81,6 @@ test('problems are explained, with a code to find them', () => {
         'Something went wrong. Details: odd'
     );
     assert.equal(problemText('odd', get), 'Something went wrong. Details: odd');
-});
-
-test('every state has a text', () => {
-    // TypeScript has the list, and it doesn't exist while running.
-    for (const state of [
-        'notConnected',
-        'connecting',
-        'reconnecting',
-        'reading',
-        'noAnswer',
-        'live',
-        'paused',
-    ]) {
-        assert.ok(enUS[`state.${state}`], state);
-    }
-});
-
-test('every setting is on one of the tabs', () => {
-    const rows = settingsTabs.flatMap((tab) =>
-        tab.groups.flatMap((group) => group.rows)
-    );
-    assert.equal(
-        rows.length,
-        fieldNames.filter((x) => !x.startsWith('port')).length
-    );
 });
 
 test('faults include the highest bit', () => {

@@ -4,15 +4,10 @@ import { canPin, tabForKey, tabIds } from '../src/controller/tabs';
 import { ControllerState } from '../src/services/controller.service';
 import { emptyText, NoticeInput, notices } from '../src/controller/notices';
 import { enUS } from '../src/lang/en-us';
-import { fillText, GetText } from '../src/i18n/fill-text';
 import { shortTime } from '../src/controller/time-text';
 import { TabService } from '../src/services/tab.service';
+import { text } from './helpers';
 
-const text: GetText = (id, values = {}) => {
-    assert.ok(enUS[id], `no text for ${id}`);
-
-    return fillText(enUS[id], values);
-};
 const loaded = (file: string | null) => ({
     current: [],
     original: [],

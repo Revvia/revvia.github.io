@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { zeros } from './helpers';
 import {
     LoadedSettings,
     SettingsService,
@@ -7,7 +8,6 @@ import {
 import { parseIni, toIni } from '../src/controller/ini';
 
 const COUNT = 119;
-const zeros = () => new Array<number>(COUNT).fill(0);
 const fromController = () => ({ file: null, time: new Date() });
 const file = (contents: string, name = 'my.ini', size = contents.length) => ({
     name,

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { zeros } from './helpers';
 import {
     changedFields,
     checkField,
@@ -15,7 +16,6 @@ import { FieldName, fieldNames, fields } from '../src/fields';
 import { Problem } from '../src/controller/problem';
 
 const COUNT = 119;
-const zeros = () => new Array<number>(COUNT).fill(0);
 // Much faster than deepEqual()
 const same = (a: readonly number[], b: readonly number[]) =>
     a.length === b.length && a.every((x, i) => x === b[i]);

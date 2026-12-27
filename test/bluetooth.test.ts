@@ -4,6 +4,7 @@ import { di } from 'fudgel';
 import { LogService } from '../src/services/log.service';
 import { problemText } from '../src/controller/problem';
 import { setImmediate as settle } from 'node:timers/promises';
+import { wait } from './helpers';
 import {
     BluetoothService,
     BluetoothState,
@@ -212,8 +213,6 @@ test('connects when the services can not be listed', async () => {
     assert.equal(states.at(-1), BluetoothState.CONNECTED);
     assert.match(events.join('\n'), /Listing services failed.*no list/);
 });
-
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 test('a reconnect that never finishes ends after a while', async () => {
     const { device, lost, service, states } = setup();

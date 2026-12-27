@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Subject } from 'rxjs';
 import { ControllerLink } from '../src/controller/controller-link';
+import { wait } from './helpers';
 
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const payload = Uint8Array.of(1);
 
 const setup = () => {

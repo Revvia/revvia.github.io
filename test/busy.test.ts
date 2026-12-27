@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { tick } from './helpers';
 import { BusyService } from '../src/pwa/busy.service';
 
 // A small Web Locks implementation. Every BusyService that shares one acts as
@@ -48,8 +49,6 @@ class FakeLocks {
         }
     }
 }
-
-const tick = () => new Promise((resolve) => setImmediate(resolve));
 
 function tabs() {
     const locks = new FakeLocks() as unknown as LockManager;

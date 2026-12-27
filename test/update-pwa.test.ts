@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { tick } from './helpers';
 import { registerHooks } from 'node:module';
 import { after, before, beforeEach, test } from 'node:test';
 import { di } from 'fudgel';
@@ -17,7 +18,6 @@ const hooks = registerHooks({
             : nextResolve(specifier, context),
 });
 
-const tick = () => new Promise((resolve) => setImmediate(resolve));
 let options: { onNeedReload: () => void };
 let activated = 0;
 let reloads = 0;

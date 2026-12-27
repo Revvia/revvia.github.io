@@ -1,50 +1,23 @@
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { di } from 'fudgel';
+import {
+    envelope,
+    EXAMPLE_PAGES,
+    fromHex,
+    LDGET_MESSAGE,
+    SHOW_MESSAGE,
+    until,
+    wait,
+} from './helpers';
 
 // The services as the app uses them, connected to each other, with a pretend
 // Bluetooth adapter and controller at the end.
 
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-const until = async (what: string, condition: () => boolean) => {
-    for (let i = 0; i < 2000; i += 1) {
-        if (condition()) {
-            return;
-        }
-
-        await wait(1);
-    }
-
-    assert.fail(`Never happened: ${what}`);
-};
-const bytes = (text: string) =>
-    text
-        .trim()
-        .split(/\s+/)
-        .map((x) => parseInt(x, 16));
-const envelope = (payload: number[]) => {
-    const message = [0xc0, 0x14, ...payload];
-
-    return [...message, message.reduce((a, b) => a ^ b), 0x0d];
-};
-// From the protocol page
-const PAGES = [
-    '14 02 03 5c 02 3a 0a 00 78 22 60 02 26 05 d2 00 51',
-    '00 dc 50 4b 64 0b b8 2e e0 17 70 04 25 08 78 1e 0a',
-    '00 78 8c af b4 00 69 24 54 24 d4 0a 70 10 19 e8 71',
-    '04 0c cc 03 e8 04 b0 51 44 14 01 2c 13 88 00 28 03',
-    'c0 00 c0 00 c8 80 c0 0b c0 25 c3 11 c0 00 58 00 0a',
-    'c0 00 c0 0f c0 8a c2 09 c1 10 c2 07 c0 00 cb 92 20',
-    '3a c7 0f df 52 14 00 00 00 00 00 00 00 00 00 00 00',
-].map(bytes);
 // The faults 0 (the brake) and 2
-const SHOW = bytes(
+const SHOW = fromHex(
     '0d 59 42 03 46 ff f8 01 00 00 00 05 02 b8 5d 4b 22 d6 80 03'
 );
-const LDGET_MESSAGE =
-    'c9 14 02 4c 44 47 45 54 00 00 00 00 00 00 00 00 00 00 00 00 00 00 81 0d';
-const SHOW_MESSAGE =
-    'c9 14 02 53 48 4f 57 00 00 00 00 00 aa 00 00 00 0a aa 05 d2 00 51 50 0d';
 const toHex = (data: number[]) =>
     data.map((x) => x.toString(16).padStart(2, '0')).join(' ');
 
@@ -74,7 +47,7 @@ class Characteristic extends EventTarget {
 
         if (message === LDGET_MESSAGE) {
             for (let page = 7; page > 0; page -= 1) {
-                this.reply([0x05, 0x52, page, ...PAGES[page - 1]]);
+                this.reply([0x05, 0x52, page, ...EXAMPLE_PAGES[page - 1]]);
             }
         } else if (message === SHOW_MESSAGE) {
             this.reply(SHOW);
