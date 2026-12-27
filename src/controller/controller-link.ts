@@ -32,6 +32,14 @@ export interface LinkSession {
     sendPage(order: WriteOrder, timeout: number): Promise<void>;
 }
 
+// Runs a task while other tabs don't send, or not at the same time when it has to
+// be alone. Rejects when the signal ends before it started.
+export type LinkGuard = <T>(
+    alone: boolean,
+    signal: AbortSignal,
+    task: () => Promise<T>
+) => Promise<T>;
+
 const failed = (error: unknown) =>
     new Problem('sendFailed', `REV_4044 Sending failed: ${error}`);
 const stuck = () =>
@@ -63,7 +71,8 @@ export class ControllerLink {
 
     constructor(
         private _transport: LinkTransport,
-        private _sending: (payload: Uint8Array) => void
+        private _sending: (payload: Uint8Array) => void,
+        private _guard: LinkGuard = (_alone, _signal, task) => task()
     ) {
         this._abort.abort(new Error('REV_4041 Not connected'));
     }
@@ -80,12 +89,23 @@ export class ControllerLink {
         this._abort.abort(new Problem('disconnected', 'REV_4042 Disconnected'));
     }
 
-    exclusive<T>(task: (session: LinkSession) => Promise<T>): Promise<T> {
+    // "alone" is for writing settings: other tabs don't send either until then.
+    exclusive<T>(
+        task: (session: LinkSession) => Promise<T>,
+        alone = false
+    ): Promise<T> {
         const { signal } = this._abort;
         const run = () => {
             signal.throwIfAborted();
 
-            return unlessAborted(signal, task(this._session(signal)));
+            return unlessAborted(
+                signal,
+                this._guard(alone, signal, async () => {
+                    signal.throwIfAborted();
+
+                    return task(this._session(signal));
+                })
+            );
         };
         const result = this._queue.then(run);
         this._queue = result.catch(() => {});

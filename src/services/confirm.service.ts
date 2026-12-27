@@ -8,6 +8,8 @@ export interface Question {
     // Can have more than one line
     question: string;
     title: string;
+    // Above everything else, for what can hurt somebody
+    warning?: string;
 }
 
 // Asks before something that is dangerous or can't be undone. One question at a

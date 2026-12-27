@@ -1,56 +1,65 @@
 import { FieldName, fieldNames } from '../fields';
-import { PAGE_BYTES, PAGES } from '../controller/protocol';
 import { Problem } from '../controller/problem';
-import { Settings } from '../controller/field-values';
+import { isSettings, Settings } from '../controller/field-values';
 import { steadyNow } from '../controller/clock';
+import { Comparison, writeTask } from '../controller/write-verdict';
 
 export const JOURNAL_KEY = 'writes';
 const VERSION = 1;
-// The ones that aren't finished are always kept.
+// The ones with a problem that isn't solved are always kept.
 const MAX_RECORDS = 20;
 
-const STATES = [
-    // Bytes may have been sent, and what the controller has isn't known.
-    'open',
-    // Read back twice, and everything is what was sent
-    'stored',
-    // Read back twice, but something is different
-    'partly',
-    // The user closed the message about an open one.
-    'closed',
-] as const;
-
-// One write to a controller, and at the same time the backup of what it had
+// One write to a controller, and at the same time the backup of what it had.
+// write-verdict.ts says what that means. All settings are in the layout of what
+// is read.
 export interface WriteRecord {
+    // The controller didn't take these, and the user goes on with what it has
+    // instead. "sent" has that by then, because it is what is compared.
+    accepted: FieldName[];
     // What it had right before. Null when that wasn't read.
     before: Settings | null;
+    // The last comparison. Until there is one, bytes may have been sent, and
+    // what the controller has isn't known.
+    check: Comparison | null;
+    // The controller confirmed it. It can also store something without that.
+    confirmed: boolean;
     // What was to be changed. Null when that was everything.
     fields: FieldName[] | null;
     id: number;
+    // The user closed the message, or a later write solved it.
+    isClosed: boolean;
     // How many of the 7 pages were sent completely
     pages: number;
     sent: Settings;
-    state: (typeof STATES)[number];
-    // The controller confirmed it. It can also store something without that.
-    confirmed: boolean;
     time: number;
 }
 
-const isSettings = (x: unknown) =>
-    Array.isArray(x) &&
-    x.length === PAGES * PAGE_BYTES &&
-    x.every((y) => Number.isInteger(y) && y >= 0 && y <= 255);
+type Changes = Partial<
+    Pick<
+        WriteRecord,
+        'accepted' | 'check' | 'confirmed' | 'isClosed' | 'pages' | 'sent'
+    >
+>;
+
+const isCheck = (x: any): x is Comparison =>
+    !!x &&
+    [x.isKept, x.isLater].every((y) => typeof y === 'boolean') &&
+    [true, false, null].includes(x.memoryFault) &&
+    isSettings(x.now) &&
+    Number.isFinite(x.time);
+
+const isNames = (x: any): x is FieldName[] =>
+    Array.isArray(x) && x.every((y) => fieldNames.includes(y));
 
 const isRecord = (x: any): x is WriteRecord =>
     !!x &&
+    isNames(x.accepted) &&
     (x.before === null || isSettings(x.before)) &&
-    (x.fields === null ||
-        (Array.isArray(x.fields) &&
-            x.fields.every((y: any) => fieldNames.includes(y)))) &&
+    (x.check === null || isCheck(x.check)) &&
+    (x.fields === null || isNames(x.fields)) &&
     [x.id, x.pages, x.time].every(Number.isFinite) &&
     isSettings(x.sent) &&
-    STATES.includes(x.state) &&
-    typeof x.confirmed === 'boolean';
+    [x.confirmed, x.isClosed].every((y) => typeof y === 'boolean');
 
 // Remembers every write on this device, so that a crash or an empty battery
 // doesn't lose the settings that were there, or that something went wrong. In
@@ -64,10 +73,12 @@ export class WriteJournal {
         this._save([
             {
                 ...record,
+                accepted: [],
+                check: null,
                 confirmed: false,
                 id,
+                isClosed: false,
                 pages: 0,
-                state: 'open',
                 time: steadyNow(),
             },
             ...others,
@@ -106,10 +117,7 @@ export class WriteJournal {
         this._save(this.records().filter((x) => x.id !== id));
     }
 
-    update(
-        id: number,
-        changes: Partial<Pick<WriteRecord, 'confirmed' | 'pages' | 'state'>>
-    ) {
+    update(id: number, changes: Changes) {
         this._save(
             this.records().map((x) => (x.id === id ? { ...x, ...changes } : x))
         );
@@ -117,7 +125,7 @@ export class WriteJournal {
 
     private _save(records: WriteRecord[]) {
         const kept = records.filter(
-            (x, i) => i < MAX_RECORDS || x.state === 'open'
+            (x, i) => i < MAX_RECORDS || writeTask(x) === 'problem'
         );
 
         try {

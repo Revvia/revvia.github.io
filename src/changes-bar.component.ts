@@ -1,6 +1,7 @@
 import { BaseComponent } from './shared/base-component';
-import { Component, css, di, html } from 'fudgel';
 import { barText } from './controller/show-fields';
+import { combineLatest } from 'rxjs';
+import { Component, css, di, html } from 'fudgel';
 import { editedFields } from './controller/edits';
 import { EditService } from './services/edit.service';
 import { focusHeading } from './shared/focus-heading';
@@ -9,6 +10,8 @@ import {
     SettingsService,
     SettingsView,
 } from './services/settings.service';
+import { WriteService } from './services/write.service';
+import { writeVerdict } from './controller/write-verdict';
 
 const REVIEW_PATH = '/changes';
 
@@ -50,7 +53,7 @@ const REVIEW_PATH = '/changes';
             <a *if="canReview" class="button primary action" href="/changes"
                 >{{text('changes.review')}}</a
             >
-            <button *if="count" class="action" @click="discard()">
+            <button *if="canDiscard" class="action" @click="discard()">
                 {{text('changes.discard')}}
             </button>
             <button *if="hidden" class="action" @click="show()">
@@ -60,6 +63,7 @@ const REVIEW_PATH = '/changes';
     `,
 })
 export class ChangesBarComponent extends BaseComponent {
+    canDiscard = false;
     canReview = false;
     count = 0;
     // Only when what is shown has no changes
@@ -68,29 +72,42 @@ export class ChangesBarComponent extends BaseComponent {
     private readonly _editService = di(EditService);
     // Not on the page that it leads to
     private readonly _showReview = () => {
-        this.canReview = this.count > 0 && location.pathname !== REVIEW_PATH;
+        this.canReview = this.canDiscard && location.pathname !== REVIEW_PATH;
     };
     private readonly _settingsService = di(SettingsService);
 
     constructor() {
         super();
-        this._watch(this._settingsService.state(), (state) => {
-            this.count = editedFields(state.viewed).length;
-            this.hidden = this.count ? null : hiddenEdits(state);
-            this.label = this.count
-                ? barText(this.count, state.view === 'file', this._text)
-                : '';
+        this._watch(
+            combineLatest([
+                this._settingsService.state(),
+                di(WriteService).state(),
+            ]),
+            ([state, { phase, record }]) => {
+                this.count = editedFields(state.viewed).length;
+                // While they are written, it is too late for these.
+                this.canDiscard = this.count > 0 && phase === 'idle';
+                this.hidden = this.count ? null : hiddenEdits(state);
+                this.label = this.count
+                    ? barText(
+                          this.count,
+                          state.view === 'file',
+                          !!record && writeVerdict(record) === 'unknown',
+                          this._text
+                      )
+                    : '';
 
-            if (this.hidden) {
-                this.label = this.text(
-                    this.hidden === 'file'
-                        ? 'changes.inFile'
-                        : 'changes.inController'
-                );
+                if (this.hidden) {
+                    this.label = this.text(
+                        this.hidden === 'file'
+                            ? 'changes.inFile'
+                            : 'changes.inController'
+                    );
+                }
+
+                this._showReview();
             }
-
-            this._showReview();
-        });
+        );
         document.body.addEventListener('routeChange', this._showReview);
     }
 

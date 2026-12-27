@@ -99,7 +99,7 @@ const POSITIONS: Record<string, [page: number, byte: number, bits: number]> = {
     fluxWeakeningKI: [4, 10, 0xffff],
     phaseLimitCurrent: [4, 12, 0xffff],
     phaseLimitTime: [4, 14, 0xffff],
-    weakFluxCalibration: [4, 16, 0xff],
+    weakFluxCalibration: [5, 16, 0xff],
     // Config Settings 7: 3a c7 0f df 52 14 0000 0000 and 7 unused bytes
     throttleStart: [7, 0, 0xff],
     throttleEnd: [7, 1, 0xff],
@@ -216,7 +216,7 @@ const VALUES: Record<string, [value: number, text: string, unit?: string]> = {
     fluxWeakeningKI: [300, '300'],
     phaseLimitCurrent: [5000, '5000'],
     phaseLimitTime: [40, '40'],
-    weakFluxCalibration: [3, '3'],
+    weakFluxCalibration: [10, '10'],
     throttleStart: [58, '1.27', 'V'],
     throttleEnd: [199, '4.31', 'V'],
     throttleLowProtect: [15, '0.34', 'V'],
@@ -319,10 +319,11 @@ test('no two fields share a bit, and only the unknown bits have no field', () =>
     const unused: Record<number, number> = {};
     used.forEach((bits, i) => bits !== 0xff && (unused[i] = ~bits & 0xff));
     const expected: Record<number, number> = {
-        // Page 3 bits 01, 02 and 04. Page 4 bit 80. The last of pages 5 and 6.
+        // Page 3 bits 01, 02 and 04. Page 4 bit 80. The last of
+        // page 4, and of page 6: CAN bus settings.
         46: 0x07,
         51: 0x80,
-        84: 0xff,
+        67: 0xff,
         101: 0xff,
     };
     PORTS.forEach(([page, byte]) => (expected[(page - 1) * 17 + byte] = 0xf0));

@@ -319,7 +319,14 @@ test('saving says which changes are in the file', () => {
         fileChangesText(change({}, { polePairs: '20' }), text),
         text('file.unfinished', { fields: 'Pole pairs' })
     );
-    assert.equal(barText(2, false, text), '2 changes, not in the controller');
-    assert.equal(barText(1, true, text), '1 change');
+    assert.equal(
+        barText(2, false, false, text),
+        '2 changes, not in the controller'
+    );
+    assert.equal(
+        barText(2, false, true, text),
+        '2 changes, may be in the controller'
+    );
+    assert.equal(barText(1, true, true, text), '1 change');
     assert.equal(countText(1, text), '1 change');
 });

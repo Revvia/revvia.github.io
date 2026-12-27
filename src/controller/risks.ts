@@ -76,6 +76,8 @@ const RISKS: Partial<Record<FieldName, Risk>> = {
     // "No need to change"
     currentCalibration: ['calibration', 'any'],
     voltageCalibration: ['calibration', 'any'],
+    // The original software only has it on the panel for debugging.
+    weakFluxCalibration: ['calibration', 'any'],
     // "brake signal high and low brake, high brake as default, check low brake".
     // Other software calls it noise reduction, see windows-software of
     // Metacyclopedia.
@@ -144,6 +146,15 @@ const portRisks = (from: Settings, to: Settings, name: FieldName): RiskId[] => {
     }
 
     return risks;
+};
+
+// What is dangerous whatever was there before, for when that isn't known
+export const limitRisks = (to: Settings, name: FieldName): RiskId[] => {
+    const [risk, , limit] = RISKS[name] ?? [];
+
+    return risk && limit && readField(to, fields[name]) > limit(to)
+        ? [risk]
+        : [];
 };
 
 // More than one only for ports, such as a brake that becomes a CAN ID

@@ -20,6 +20,7 @@ const { AppWriteComponent } = await import('../src/app-write.component');
 const { ConfirmService } = await import('../src/services/confirm.service');
 const { ControllerService } =
     await import('../src/services/controller.service');
+const { HistoryService } = await import('../src/services/history.service');
 const { FileService } = await import('../src/services/file.service');
 const { PageNoticesComponent } = await import('../src/page-notices.component');
 const { SettingsService } = await import('../src/services/settings.service');
@@ -38,6 +39,8 @@ const setState = (state: string) => {
     const status = (di(ControllerService) as any)._status;
     status.next({ ...status.getValue(), state });
 };
+const setFaults = (faults: number[]) =>
+    (di(HistoryService) as any)._activeFaults.next(faults);
 const setWrite = (changes: object) => service._update(changes);
 const readController = (bytes: readonly number[] = EXAMPLE) =>
     settings.load(bytes, { file: null, time: new Date() });
@@ -60,13 +63,15 @@ beforeEach(() => {
     settings.closeFile();
     settings.revert();
     setState('live');
+    setFaults([]);
     setWrite({
-        canBeBlind: false,
-        error: null,
+        attempt: 0,
+        failure: null,
+        page: 0,
         phase: 'idle',
         record: null,
         records: [],
-        result: null,
+        task: null,
     });
     page = new AppWriteComponent();
 });
@@ -74,12 +79,14 @@ afterEach(() => page.onDestroy());
 const tickAll = () => page.form.ticks.forEach((x) => page.tick(x, true));
 const record = (changes: object = {}) => ({
     before: EXAMPLE,
+    accepted: [],
+    check: null,
     confirmed: true,
     fields: ['polePairs'],
     id: 3,
+    isClosed: false,
     pages: 7,
     sent: writeField(EXAMPLE, fields.polePairs, 17),
-    state: 'open',
     time: 1e12,
     ...changes,
 });
@@ -105,7 +112,7 @@ test('the button only works after everything was ticked', async () => {
     tickAll();
     await page.write();
     assert.equal(questions[0].details, '2 changes');
-    assert.equal(questions[0].note, '');
+    assert.equal(questions[0].warning, '');
     assert.equal(written.length, 1);
     assert.equal(written[0][0], 'plan');
     assert.deepEqual((written[0][1] as any).fields.toSorted(), [
@@ -175,23 +182,31 @@ test('writing without reading is only there when it can help', async () => {
     ]);
     setState('live');
     assert.equal(page.blind, false);
-    setWrite({ canBeBlind: true });
-    assert.equal(page.canBeBlind, true);
-    setWrite({
-        canBeBlind: false,
-        result: { missing: [], otherBytes: [68], unexpected: [] },
-    });
-    assert.equal(page.canBeBlind, true);
-    setState('notConnected');
     assert.equal(page.canBeBlind, false);
+    // The offer ends with the connection, and when the message is closed. It is
+    // never still chosen on the next one.
+    for (const end of [
+        () => setState('notConnected'),
+        () => setState('reading'),
+        () => page.close(),
+    ]) {
+        setState('noAnswer');
+        assert.equal(page.blind, false);
+        page.setBlind(true);
+        assert.equal(page.blind, true);
+        end();
+        assert.equal(page.blind, false);
+        setState('noAnswer');
+        assert.equal(page.blind, false);
+    }
 });
 
 test('self-learning is in the last question too', async () => {
     settings.setText('portPa11Program' as any, '21');
-    assert.ok(page.form.checks.includes('learning'));
+    assert.ok(page.form.checks.some((x) => x.id === 'learning'));
     tickAll();
     await page.write();
-    assert.equal(questions[0].note, text('write.learningNote'));
+    assert.equal(questions[0].warning, text('write.learningNote'));
 });
 
 test('calibration of a file is only written when it is wanted', () => {
@@ -210,7 +225,7 @@ test('a backup can be opened, saved, and written back', () => {
     setWrite({ record: record(), records: [record()] });
     assert.equal(page.hasBackup, true);
     assert.equal(page.backups.length, 1);
-    assert.equal(page.outcome!.title, text('write.unknown'));
+    assert.equal(page.outcome!.title, text('write.verdict.unknown'));
     readController(writeField(EXAMPLE, fields.polePairs, 17));
     page.save(3);
     page.saveNow();
@@ -255,18 +270,136 @@ test('the other pages say that a write did not end well', () => {
         setWrite({ phase: 'sending' });
         assert.deepEqual(shown(), [text('notice.write.running')]);
 
-        for (const state of ['open', 'partly']) {
-            setWrite({ phase: 'idle', record: record({ state }) });
-            assert.deepEqual(shown(), [text('notice.write.unknown')]);
+        for (const task of ['problem', 'compare', 'learning']) {
+            setWrite({ phase: 'idle', task });
+            assert.deepEqual(shown(), [text(`notice.write.${task}`)]);
         }
 
-        setWrite({ record: record({ state: 'stored' }) });
-        assert.deepEqual(shown(), []);
-        setWrite({ record: record() });
+        // The page for writing says more about it.
         notices.page = 'write';
         setWrite({});
+        assert.deepEqual(shown(), []);
+        setWrite({ phase: 'sending' });
         assert.deepEqual(shown(), []);
     } finally {
         notices.onDestroy();
     }
+});
+
+const good = {
+    isKept: false,
+    isLater: false,
+    memoryFault: false,
+    now: writeField(EXAMPLE, fields.polePairs, 17),
+    time: 1e12,
+};
+
+test('how many boxes are left, and which', () => {
+    settings.setText('polePairs', '17');
+    settings.setText('overvoltage', '87');
+    assert.equal(page.summary, '2 changes. Boxes to tick in this list: 1.');
+    assert.equal(page.missing, '2 boxes are not ticked.');
+    page.tick('field:overvoltage', true);
+    assert.equal(page.missing, '1 box is not ticked.');
+    tickAll();
+    assert.equal(page.missing, '');
+});
+
+test('after a short silence only the vehicle is asked about again', () => {
+    settings.setText('polePairs', '17');
+    settings.setText('overvoltage', '87');
+    tickAll();
+    settings.expire();
+    assert.equal(page.isReady, false);
+    readController();
+    assert.deepEqual(page.ticked, ['field:overvoltage']);
+    assert.equal(page.isTickedAgain, true);
+    assert.equal(page.isReady, false);
+    page.tick('check:standing', true);
+    assert.equal(page.isReady, true);
+    // Something else needs everything again.
+    settings.setText('overvoltage', '88');
+    assert.deepEqual(page.ticked, []);
+    assert.equal(page.isTickedAgain, false);
+});
+
+test('a fault that forbids writing has its own box', () => {
+    settings.setText('polePairs', '17');
+    tickAll();
+    assert.equal(page.isReady, true);
+    // Overvoltage and such can be the reason for writing.
+    setFaults([1, 2]);
+    assert.equal(page.isReady, true);
+    setFaults([1, 9]);
+    assert.equal(page.isReady, false);
+    assert.equal(page.form.checks[0].id, 'fault');
+    assert.ok(page.form.checks[0].text.includes(text('fault.9')));
+    assert.ok(!page.form.checks[0].text.includes(text('fault.1')));
+    assert.deepEqual((page.form.work as any).plan.faults, [9]);
+    tickAll();
+    setFaults([5, 9]);
+    assert.equal(page.isReady, false);
+});
+
+test('stopped live data can be started here', () => {
+    settings.setText('polePairs', '17');
+    settings.expire();
+    setState('paused');
+    assert.equal(page.isPaused, true);
+    let started = 0;
+    di(ControllerService).startLive = () => void (started += 1);
+    page.startLive();
+    assert.equal(started, 1);
+    setState('live');
+    assert.equal(page.isPaused, false);
+});
+
+test('new changes are more important than what is done', () => {
+    setWrite({ record: record({ check: good }), task: 'compare' });
+    assert.equal(page.outcome!.level, 'ok');
+    assert.equal(page.isFolded, false);
+    settings.setText('softStartGrade', '9');
+    assert.equal(page.isFolded, true);
+    page.unfold();
+    assert.equal(page.isFolded, false);
+    // A problem is never folded.
+    setWrite({ record: record({ id: 4 }), task: 'problem' });
+    assert.equal(page.isFolded, false);
+    assert.equal(page.isEarlierOpen, false);
+    setWrite({ record: record({ check: good, id: 5 }) });
+    assert.equal(page.isEarlierOpen, true);
+});
+
+test('what it does now, and how long that takes', () => {
+    setWrite({ page: 3, phase: 'sending' });
+    assert.equal(page.progress, 'Parts that were sent: 3 of 7.');
+    assert.equal(page.outcome, null);
+    setWrite({ attempt: 1, phase: 'verifying' });
+    assert.equal(page.progress, '');
+    setWrite({ attempt: 2 });
+    assert.match(page.progress, /^Try 2 of 6\./);
+});
+
+test('backups say what was changed after them', () => {
+    const many = EXAMPLE.map((x, i) => (i > 1 && i < 5 ? x + 1 : x));
+    setWrite({
+        records: [
+            record({ id: 3 }),
+            record({ id: 2, time: 1e12 + 1000 }),
+            record({
+                fields: ['polePairs', 'overvoltage', 'undervoltage'],
+                id: 1,
+                time: 2e12,
+            }),
+            record({ before: null, id: 0, sent: many }),
+        ],
+    });
+    const labels = page.backups.map((x) => x.label);
+    assert.equal(labels.length, 3);
+    assert.match(labels[0], /, before changing: Pole pairs$/);
+    assert.match(labels[2], /, before changing: 3 changes$/);
+    // Two in the same minute have seconds.
+    assert.notEqual(labels[0], labels[1]);
+    assert.match(labels[0], /\d:\d\d:\d\d/);
+    assert.doesNotMatch(labels[2], /\d:\d\d:\d\d/);
 });

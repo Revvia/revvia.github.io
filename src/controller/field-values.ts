@@ -1,4 +1,5 @@
 import { FieldDef, FieldName, fieldNames, fields, formats } from '../fields';
+import { PAGE_BYTES, PAGES } from './protocol';
 import { Problem } from './problem';
 
 // Reads, checks, shows and changes values of fields. Everything here is a pure
@@ -6,6 +7,11 @@ import { Problem } from './problem';
 // so 860 with 1 decimal is 86. Values with a format are only converted to text.
 
 export type Settings = readonly number[];
+
+export const isSettings = (x: unknown): x is Settings =>
+    Array.isArray(x) &&
+    x.length === PAGES * PAGE_BYTES &&
+    x.every((y) => Number.isInteger(y) && y >= 0 && y <= 255);
 
 export interface FieldText {
     // The ID of the text in the language file, for a choice from a list
@@ -264,8 +270,9 @@ export const fieldBits = (names: readonly FieldName[], count: number) => {
     return bits;
 };
 
-// The fields that are different. Ignores bytes that no field uses, because the
-// controller sends leftovers from its memory there.
+// The fields that are different. Ignores bytes that no field uses, because some of
+// them are leftovers from the memory of the controller. When settings are
+// written, differentBytes() finds the others.
 export const changedFields = (from: Settings, to: Settings): FieldName[] =>
     fieldNames.filter(
         (name) => readRaw(from, fields[name]) !== readRaw(to, fields[name])

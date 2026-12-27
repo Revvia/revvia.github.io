@@ -2,7 +2,9 @@ import { PAGE_BYTES, PAGES } from './protocol';
 import { Problem } from './problem';
 import { Settings } from './field-values';
 
-// Settings files of the original software have one number for each byte.
+// Settings files of the original software have one number for each byte, in the
+// layout for writing. Revvia reads them like the original software does, so only
+// one value can be different, see docs/writing.md.
 
 const COUNT = PAGES * PAGE_BYTES;
 

@@ -56,7 +56,9 @@ const composed = [
     ...union('CannotWrite').map((x) => `write.cannot.${x}`),
     ...union('WriteCheck').map((x) => `write.check.${x}`),
     ...['reading', 'sending', 'verifying'].map((x) => `write.phase.${x}`),
-    ...['running', 'unknown'].map((x) => `notice.write.${x}`),
+    ...['running', ...union('WriteTask')].map((x) => `notice.write.${x}`),
+    ...union('WriteVerdict').map((x) => `write.verdict.${x}`),
+    ...['compare', 'refused'].map((x) => `write.failed.${x}`),
     ...['Fud', 'Io', 'La', 'Program', 'Sw'].flatMap((x) => [
         `portPart.${x}`,
         `portPartHelp.${x}`,

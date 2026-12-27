@@ -27,7 +27,7 @@ import {
 } from '../src/controller/write-plan';
 import { REAL_ANSWERS } from './write-controller';
 import { SettingsState } from '../src/services/settings.service';
-import { writeForm, writeOutcome } from '../src/controller/show-write';
+import { writeForm } from '../src/controller/show-write';
 
 const EXAMPLE = EXAMPLE_PAGES.flat();
 const program = fieldNames.find((x) => x.endsWith('Program'))!;
@@ -37,12 +37,19 @@ const change = (bytes: readonly number[], name: FieldName, stored: number) =>
 const planFor = (
     desired: readonly number[],
     names: FieldName[]
-): WritePlan => ({ before: EXAMPLE, desired, fields: names });
+): WritePlan => ({
+    before: EXAMPLE,
+    desired,
+    faults: [],
+    fields: names,
+    withCan: false,
+});
+const silence = { answers: 0, live: null };
 const evidence = { live, reads: [EXAMPLE, EXAMPLE] };
 
 // Written by hand from the protocol page: a request with the first page
 test('the messages are the documented ones', () => {
-    const order = approveBlindWrite(EXAMPLE);
+    const order = approveBlindWrite(EXAMPLE, silence);
     assert.equal(order.isStarted, false);
     assert.deepEqual(
         [...WriteOrder.take(order)],
@@ -50,9 +57,11 @@ test('the messages are the documented ones', () => {
     );
     assert.equal(order.isStarted, true);
     const rest = [2, 3, 4, 5, 6, 7].map(() => [...WriteOrder.take(order)]);
+    // Page 4 ends with the calibration, which page 5 ends with when it is read.
+    const pages = EXAMPLE_PAGES.with(3, EXAMPLE_PAGES[3].with(16, 0x0a));
     assert.deepEqual(
         rest,
-        EXAMPLE_PAGES.slice(1).map((x, i) => [0x02, 0x50, i + 2, ...x])
+        pages.slice(1).map((x, i) => [0x02, 0x50, i + 2, ...x])
     );
     assert.throws(() => WriteOrder.take(order), /REV_4710/);
 });
@@ -75,12 +84,12 @@ test('nobody else can make an order', () => {
         EXAMPLE.with(5, 1.5),
         EXAMPLE.with(5, NaN),
     ]) {
-        assert.throws(() => approveBlindWrite(bad), /REV_4709/);
+        assert.throws(() => approveBlindWrite(bad, silence), /REV_4709/);
     }
 
     // Changing the list afterwards changes nothing.
     const bytes = [...EXAMPLE];
-    const order = approveBlindWrite(bytes);
+    const order = approveBlindWrite(bytes, silence);
     bytes[0] = 99;
     assert.equal(WriteOrder.take(order)[3], 20);
 });
@@ -114,7 +123,10 @@ test('the bits of fields are right for a few that were written by hand', () => {
     assert.equal(all[46], 0xf8);
     assert.equal(all[51], 0x7f);
     assert.equal(all[68], 0x0f);
-    assert.deepEqual([all[84], all[101], all[112], all[118]], [0, 0, 0, 0]);
+    assert.deepEqual(
+        [all[67], all[84], all[101], all[112], all[118]],
+        [0, 0xff, 0, 0, 0]
+    );
 });
 
 test('a plan that says something else than it does is refused', () => {
@@ -153,7 +165,9 @@ test('the last check sees every bit that nobody asked for', () => {
         [46, 0x01],
         [51, 0x80],
         [68, 0x10],
+        [67, 0x01],
         [84, 0x01],
+        [101, 0x01],
         [118, 0x80],
         [3, 0x01],
     ]) {
@@ -208,17 +222,17 @@ test('bytes that are always different are ignored, and only these', () => {
     const ignored = EXAMPLE.flatMap((x, i) =>
         isSameSettings(EXAMPLE, EXAMPLE.with(i, x ^ 1)) ? [i] : []
     );
-    assert.deepEqual(ignored, [84, 101, 112, 113, 114, 115, 116, 117, 118]);
+    assert.deepEqual(ignored, [67, 112, 113, 114, 115, 116, 117, 118]);
     assert.equal(isSameSettings(EXAMPLE, EXAMPLE.slice(0, 118)), false);
 });
 
 test('they are sent as the last read had them', () => {
-    const second = EXAMPLE.with(84, 200).with(118, 201);
+    const second = EXAMPLE.with(67, 200).with(118, 201);
     const bytes = checkWrite(
         planFor(change(EXAMPLE, 'polePairs', 17), ['polePairs']),
         { live, reads: [EXAMPLE, second] }
     );
-    assert.deepEqual([bytes[84], bytes[118]], [200, 201]);
+    assert.deepEqual([bytes[67], bytes[118]], [200, 201]);
 });
 
 test('comparing says which fields and bytes are different', () => {
@@ -281,7 +295,7 @@ const stateOf = (
 const form = (state: SettingsState, blind = false) =>
     writeForm(
         state,
-        { blind, withCalibration: true },
+        { blind, faults: [], withCalibration: true, withCan: false },
         TemperatureUnit.CELSIUS,
         text
     );
@@ -330,32 +344,27 @@ test('self-learning and CAN IDs are noticed', () => {
         false,
         true,
     ]);
-    assert.deepEqual(form(stateOf(EXAMPLE, learning)).checks, [
-        'learning',
-        'standing',
-    ]);
-    // It is there already, and stays.
     assert.deepEqual(
-        form(stateOf(learning, change(learning, 'polePairs', 17))).checks,
+        form(stateOf(EXAMPLE, learning)).checks.map((x) => x.id),
         ['learning', 'standing']
     );
-    assert.deepEqual(form(stateOf(null, canId), true).checks, [
-        'unknown',
-        'sameController',
-        'backup',
-        'canId',
-        'standing',
-    ]);
+    // It is there already, and stays.
     assert.deepEqual(
-        writeOutcome(
-            {
-                memoryFault: false,
-                record: { confirmed: true, sent: learning, state: 'stored' },
-                result: null,
-            } as any,
-            text
-        )!.steps.includes(text('write.step.learning')),
-        true
+        form(stateOf(learning, change(learning, 'polePairs', 17))).checks.map(
+            (x) => x.id
+        ),
+        ['learning', 'standing']
+    );
+    assert.deepEqual(
+        form(stateOf(null, canId), true).checks.map((x) => x.id),
+        [
+            'unknown',
+            'sameController',
+            'backup',
+            'canSetting',
+            'canId',
+            'standing',
+        ]
     );
 });
 
@@ -415,4 +424,115 @@ test('settings that may be old are not written', () => {
         form({ ...stateOf(EXAMPLE), viewed: null }).cannot,
         'noSettings'
     );
+});
+
+test('without a backup only when nothing at all was heard', () => {
+    for (const [evidence, error] of [
+        [{ answers: 1, live: null }, /REV_4714/],
+        [{ answers: 0, live }, /REV_4714/],
+        [{ answers: 5, live: { ...live, rpm: 1 } }, /REV_4713/],
+        [{ answers: 0, live: { ...live, rpm: -1 } }, /REV_4713/],
+    ] as const) {
+        assert.throws(() => approveBlindWrite(EXAMPLE, evidence), error);
+    }
+});
+
+test('CAN bus settings are only in the plan when they are confirmed', () => {
+    const desired = change(EXAMPLE, 'polePairs', 17).map((x, i) =>
+        i === 101 ? 0x11 : x
+    );
+    const plan = planFor(desired, ['polePairs']);
+    assert.equal(checkWrite(plan, evidence)[101], 0x20);
+    assert.equal(checkWrite({ ...plan, withCan: true }, evidence)[101], 0x11);
+    // Without a difference, somebody confirmed something else.
+    assert.throws(
+        () =>
+            checkWrite(
+                { ...plan, desired: desired.with(101, 0x20), withCan: true },
+                evidence
+            ),
+        /REV_4701/
+    );
+    const only = { ...planFor(desired, []), withCan: true };
+    assert.deepEqual(checkWrite(only, evidence), EXAMPLE.with(101, 0x11));
+    // Other changes than the CAN bus settings are not covered by it.
+    assert.throws(() => assertOnly(EXAMPLE, desired, [], true), /REV_4701/);
+});
+
+test('each calibration and each version is noticed on its own', () => {
+    const names = [
+        'voltageCalibration',
+        'currentCalibration',
+        'weakFluxCalibration',
+    ] as const;
+    const formOf = (bytes: readonly number[], withCalibration: boolean) =>
+        writeForm(
+            stateOf(EXAMPLE, bytes),
+            { blind: false, faults: [], withCalibration, withCan: false },
+            TemperatureUnit.CELSIUS,
+            text
+        );
+
+    for (const name of names) {
+        const bytes = change(
+            EXAMPLE,
+            name,
+            readField(EXAMPLE, fields[name]) + 1
+        );
+        assert.equal(formOf(bytes, false).cannot, 'noChanges');
+        assert.equal(formOf(bytes, false).calibration, text(`field.${name}`));
+        const { ticks, work } = formOf(bytes, true);
+        assert.ok(ticks.includes(`field:${name}`));
+        assert.deepEqual((work as any).plan.fields, [name]);
+    }
+
+    for (const byte of [49, 50]) {
+        const bytes = change(EXAMPLE, 'polePairs', 17).map((x, i) =>
+            i === byte ? x + 1 : x
+        );
+        const ids = (blind: boolean) =>
+            form(stateOf(EXAMPLE, bytes), blind).checks.map((x) => x.id);
+        assert.ok(ids(false).includes('otherVersion'), `${byte}`);
+        assert.ok(ids(true).includes('otherVersion'), `${byte}`);
+    }
+
+    assert.ok(
+        form(stateOf(EXAMPLE, change(EXAMPLE, program, 21)), true).checks.some(
+            (x) => x.id === 'learning'
+        )
+    );
+});
+
+test('a CAN box that is ticked for another file writes nothing', () => {
+    const { work } = writeForm(
+        stateOf(EXAMPLE, change(EXAMPLE, 'polePairs', 17)),
+        { blind: false, faults: [], withCalibration: false, withCan: true },
+        TemperatureUnit.CELSIUS,
+        text
+    );
+    assert.equal((work as any).plan.withCan, false);
+});
+
+test('different numbers with the same percentage are shown as numbers', () => {
+    const name = 'movingVehicleBoosterSpeed';
+    const [from, to] = [16383, 16384];
+    const { tabs } = form(
+        stateOf(change(EXAMPLE, name, from), change(EXAMPLE, name, to))
+    );
+    const row = tabs.flatMap((x) => x.rows).find((x) => x.id === name)!;
+    assert.match(row.from, /16383/);
+    assert.match(row.to, /16384/);
+});
+
+test('only what was known last is used without reading', () => {
+    const changed = change(EXAMPLE, 'polePairs', 17);
+    const state = stateOf(null, changed);
+    const last = {
+        current: EXAMPLE,
+        entries: {},
+        original: EXAMPLE,
+        source: { file: null, time: new Date(0) },
+    };
+    assert.equal(prepareBlindWrite(state).before, null);
+    assert.equal(prepareBlindWrite({ ...state, last }).before, EXAMPLE);
 });

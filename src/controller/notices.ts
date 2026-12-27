@@ -4,6 +4,8 @@ import { GetText } from '../i18n/fill-text';
 import { SettingsState } from '../services/settings.service';
 import { shortTime } from './time-text';
 import { showFieldNames } from './show-fields';
+import { changedFields } from './field-values';
+import type { WriteTask } from './write-verdict';
 
 // What is above the tabs of the controller page, whichever tab is open.
 
@@ -58,9 +60,16 @@ export interface NoticeInput {
     showsSettings: boolean;
     status: ControllerStatus;
     tab: string;
-    // Settings are written now, or it isn't known what the controller has.
-    write: 'running' | 'unknown' | null;
+    // Settings are written now, or the user has to do something about a write.
+    write: 'running' | WriteTask | null;
 }
+
+const WRITE_LEVELS = {
+    compare: 'warning',
+    learning: 'warning',
+    problem: 'error',
+    running: 'info',
+} as const;
 
 export const notices = (
     {
@@ -105,7 +114,7 @@ export const notices = (
     if (write) {
         add(
             'write',
-            write === 'running' ? 'info' : 'error',
+            WRITE_LEVELS[write],
             text(`notice.write.${write}`),
             'showWrite'
         );
@@ -174,10 +183,17 @@ export const notices = (
     }
 
     if (view === 'file' && file) {
+        // Such as after a file or a backup was written
+        const isInController =
+            current &&
+            !!settings.controller &&
+            !changedFields(settings.controller.original, file.current).length;
         add(
             'file',
-            'warning',
-            text('notice.file', { name: file.source.file ?? '' }),
+            isInController ? 'info' : 'warning',
+            text(isInController ? 'notice.fileSame' : 'notice.file', {
+                name: file.source.file ?? '',
+            }),
             settings.controller || last ? 'showVehicle' : 'closeFile'
         );
     }

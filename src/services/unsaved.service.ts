@@ -9,9 +9,10 @@ import { WriteService } from './write.service';
 // Why the page should stay. The language file has "updatePwa.waiting.<id>".
 export type UnsavedReason = 'edits' | 'recording' | 'writing';
 
-// Settings that are being written must be read back, the changes of the user are only in memory, and a recording or a ride ends with
-// the page. As long as there is one of them, the browser asks before the page is
-// left, and updates of the app wait.
+// Settings that are being written must be read back, the changes of the user are
+// only in memory, and a recording or a ride ends with the page. As long as there
+// is one of them, the browser asks before the page is left, and updates of the
+// app wait.
 export class UnsavedService {
     reason: UnsavedReason | null = null;
     private readonly _busyService = di(BusyService);

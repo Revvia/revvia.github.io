@@ -8,6 +8,8 @@ import {
     isConnected,
 } from './services/controller.service';
 import { FileService } from './services/file.service';
+import { forbiddenFaults } from './controller/write-order';
+import { HistoryService } from './services/history.service';
 import { PAGES } from './controller/protocol';
 import { PreferenceService } from './services/preference.service';
 import { Settings } from './controller/field-values';
@@ -15,17 +17,21 @@ import { SettingsService, SettingsState } from './services/settings.service';
 import { shortTime } from './controller/time-text';
 import { showTop } from './shared/focus-heading';
 import {
+    showBackups,
+    ShownBackup,
     writeForm,
     WriteForm,
     writeOutcome,
     WriteOutcome,
 } from './controller/show-write';
-import { WritePhase, WriteService, WriteState } from './services/write.service';
-
-interface ShownBackup {
-    id: number;
-    label: string;
-}
+import { TabLockService } from './services/tab-lock.service';
+import {
+    WriteFailure,
+    WritePhase,
+    WriteService,
+    WriteState,
+} from './services/write.service';
+import { writeTask } from './controller/write-verdict';
 
 // The last step before settings are written to the controller, and what happened
 // to them. It shows every setting that changes. WriteService does the rest.
@@ -105,6 +111,11 @@ interface ShownBackup {
             width: 1.4rem;
         }
 
+        .untested {
+            border: 2px solid var(--warning);
+            padding: 0.25rem 0.5rem;
+        }
+
         .buttons {
             display: flex;
             flex-wrap: wrap;
@@ -114,36 +125,50 @@ interface ShownBackup {
     `,
     template: html`
         <page-title id="write.title"></page-title>
+        <p class="warning untested">{{text('write.untested')}}</p>
         <page-notices page="write"></page-notices>
-        <div role="status">
-            <section *if="phase !== 'idle'" class="warning">
+        <section *if="phase !== 'idle'" class="warning">
+            <div role="status">
                 <h2>{{text('write.phase.' + phase)}}</h2>
-                <div class="body">
-                    <p *if="phase === 'sending'">{{progress}}</p>
-                    <p>{{text('write.keepOpen')}}</p>
-                </div>
-            </section>
-        </div>
+                <p class="body">{{text('write.keepOpen')}}</p>
+            </div>
+            <p *if="progress" class="body">{{progress}}</p>
+        </section>
         <div role="alert">
-            <section *if="error" class="problem">
-                <h2>
-                    {{text(isSent ? 'write.interrupted' : 'write.nothing')}}
-                </h2>
-                <p class="body">{{error}}</p>
+            <section
+                *if="failure && failure.id !== 'interrupted'"
+                class="problem"
+            >
+                <h2>{{text('write.failed.' + failure.id)}}</h2>
+                <div class="body">
+                    <p>{{failure.text}}</p>
+                    <p *if="failure.id === 'compare'">
+                        {{text('write.notCompared')}}
+                    </p>
+                </div>
             </section>
             <section *if="outcome" class="{{outcome.level}}">
                 <h2>{{outcome.title}}</h2>
                 <div class="body">
+                    <p *if="isEarlierOpen">
+                        <b>{{text('write.earlierOpen')}}</b>
+                    </p>
                     <p *for="detail of outcome.details">{{detail}}</p>
-                    <ol>
+                    <ol *if="!isFolded">
                         <li *for="step of outcome.steps">{{step}}</li>
                     </ol>
+                    <button *if="isFolded" @click="unfold()">
+                        {{text('write.showSteps')}}
+                    </button>
                 </div>
             </section>
         </div>
-        <div *if="outcome && phase === 'idle'" class="buttons">
+        <div *if="outcome" class="buttons">
             <button .disabled="!connected" @click="check()">
                 {{text('write.compare')}}
+            </button>
+            <button *if="outcome.canAccept" @click="accept()">
+                {{text('write.accept')}}
             </button>
             <button *if="hasBackup" @click="openBackup()">
                 {{text('write.openBackup')}}
@@ -163,6 +188,9 @@ interface ShownBackup {
                 />{{text('write.blind')}}</label
             >
             <p *if="blind" class="risk">{{text('write.blindHelp')}}</p>
+            <p *if="form.source">
+                {{text('write.source', {source: form.source})}}
+            </p>
             <p *if="form.work && !blind">{{text('write.help')}}</p>
             <label *if="form.calibration" class="check"
                 ><input
@@ -172,15 +200,35 @@ interface ShownBackup {
                 />{{text('write.calibration', {fields:
                 form.calibration})}}</label
             >
-            <p *if="form.cannot">{{text('write.cannot.' + form.cannot)}}</p>
+            <label *if="form.can" class="check"
+                ><input
+                    type="checkbox"
+                    .checked="withCan"
+                    @change="setCan($event.target.checked)"
+                />{{text('write.can', {can: form.can})}}</label
+            >
+            <div *if="isPaused" class="warning body">
+                <p>{{text('write.paused')}}</p>
+                <button @click="startLive()">
+                    {{text('dashboard.start')}}
+                </button>
+            </div>
+            <p *if="form.cannot && !isPaused">
+                {{text('write.cannot.' + form.cannot)}}
+            </p>
+            <p *if="summary">
+                <b>{{summary}}</b>
+            </p>
             <section *for="tab of form.tabs track tab.id">
                 <h2>{{tab.label}}</h2>
                 <div *for="row of tab.rows track row.id" class="row">
                     <div>{{row.label}}</div>
                     <div>
-                        {{row.from}} <span aria-hidden="true">→</span
-                        ><span class="visually-hidden"
-                            >{{text('changes.to')}}</span
+                        <span *if="row.from"
+                            >{{row.from}} <span aria-hidden="true">→</span
+                            ><span class="visually-hidden"
+                                >{{text('changes.to')}}</span
+                            ></span
                         >
                         <b>{{row.to}}</b>
                     </div>
@@ -205,16 +253,30 @@ interface ShownBackup {
             <section *if="form.work">
                 <h2>{{text('write.checks')}}</h2>
                 <div class="body">
-                    <label *for="id of form.checks track id" class="check"
+                    <p *if="isTickedAgain" class="warning">
+                        {{text('write.tickedAgain')}}
+                    </p>
+                    <label
+                        *for="check of form.checks track check.id"
+                        class="check"
                         ><input
                             type="checkbox"
                             class="tick"
-                            .checked="ticked.includes('check:' + id)"
-                            @change="tick('check:' + id, $event.target.checked)"
-                        />{{text('write.check.' + id)}}</label
+                            .checked="ticked.includes('check:' + check.id)"
+                            @change="tick('check:' + check.id, $event.target.checked)"
+                        />{{check.text}}</label
                     >
+                    <p>{{text('write.tabs')}}</p>
+                    <p *if="!hasLocks" class="warning">
+                        {{text('write.noLocks')}}
+                    </p>
                     <p *if="!blind">{{text('write.backupHelp')}}</p>
-                    <p *if="!isReady">{{text('write.tickAll')}}</p>
+                    <div *if="missing" class="buttons">
+                        <span class="check">{{missing}}</span>
+                        <button @click="showMissing()">
+                            {{text('write.showMissing')}}
+                        </button>
+                    </div>
                     <div class="buttons">
                         <button
                             class="danger"
@@ -230,7 +292,7 @@ interface ShownBackup {
                 </div>
             </section>
         </div>
-        <section *if="backups.length">
+        <section *if="backups.length && phase === 'idle'">
             <h2>{{text('write.backups')}}</h2>
             <div class="body">
                 <p>{{text('write.backupsHelp')}}</p>
@@ -260,22 +322,37 @@ export class AppWriteComponent extends BaseComponent {
     blind = false;
     canBeBlind = false;
     connected = false;
-    error = '';
+    failure: WriteFailure | null = null;
     form: WriteForm;
     hasBackup = false;
+    readonly hasLocks = di(TabLockService).isSupported;
+    // An earlier write has a problem, and this is about a later one.
+    isEarlierOpen = false;
+    // There is something new to write, so that is more important.
+    isFolded = false;
+    isPaused = false;
     isReady = false;
-    isSent = false;
+    // The settings were read again, and are the same.
+    isTickedAgain = false;
+    // How many boxes are left
+    missing = '';
     outcome: WriteOutcome | null = null;
     phase: WritePhase = 'idle';
     progress = '';
+    summary = '';
     ticked: string[] = [];
     withCalibration = false;
+    withCan = false;
     [metadata]!: ControllerMetadata;
     private readonly _confirmService = di(ConfirmService);
     private readonly _controllerService = di(ControllerService);
+    private _faults: number[] = [];
     private readonly _fileService = di(FileService);
+    // What the boxes were ticked for
+    private _key = '';
     private readonly _settingsService = di(SettingsService);
     private readonly _temperatureUnit = di(PreferenceService).temperatureUnit();
+    private _unfolded = 0;
     private readonly _writeService = di(WriteService);
 
     constructor() {
@@ -284,18 +361,29 @@ export class AppWriteComponent extends BaseComponent {
         this._watch(
             combineLatest([
                 this._controllerService.status(),
+                di(HistoryService).activeFaults(),
                 this._settingsService.state(),
                 this._writeService.state(),
             ]),
-            ([{ state }, settings, write]) => this._show(state, settings, write)
+            ([{ state }, faults, settings, write]) => {
+                this._faults = forbiddenFaults(faults);
+                this._show(state, settings, write);
+            }
         );
+    }
+
+    accept() {
+        this._writeService.accept();
+        showTop();
     }
 
     check() {
         this._writeService.check();
     }
 
+    // The offer to write without reading also ends with this.
     close() {
+        this.blind = false;
         this._writeService.close();
         showTop();
     }
@@ -304,7 +392,11 @@ export class AppWriteComponent extends BaseComponent {
         const record = this._record(id);
 
         if (record?.before) {
-            this._openSettings(record.before, record.time, 'write.backupName');
+            this._openSettings(
+                record.before,
+                record.time,
+                this.backups.find((x) => x.id === id)!.label
+            );
         }
     }
 
@@ -316,7 +408,13 @@ export class AppWriteComponent extends BaseComponent {
         const { record } = this._writeService.snapshot();
 
         if (record) {
-            this._openSettings(record.sent, record.time, 'write.sentName');
+            this._openSettings(
+                record.sent,
+                record.time,
+                this.text('write.sentName', {
+                    time: this._time(new Date(record.time)),
+                })
+            );
         }
     }
 
@@ -350,10 +448,33 @@ export class AppWriteComponent extends BaseComponent {
         this._refresh();
     }
 
+    setCan(withCan: boolean) {
+        this.withCan = withCan;
+        this._refresh();
+    }
+
+    // Goes to the first box that isn't ticked.
+    showMissing() {
+        const box = [
+            ...this[metadata].host.querySelectorAll<HTMLInputElement>('.tick'),
+        ].find((x) => !x.checked);
+        box?.focus();
+        box?.scrollIntoView({ block: 'center' });
+    }
+
+    startLive() {
+        this._controllerService.startLive();
+    }
+
     tick(id: string, isTicked: boolean) {
         const others = this.ticked.filter((x) => x !== id);
         this.ticked = isTicked ? [...others, id] : others;
         this._updateReady();
+    }
+
+    unfold() {
+        this._unfolded = this._writeService.snapshot().record?.id ?? 0;
+        this._refresh();
     }
 
     async write() {
@@ -364,14 +485,14 @@ export class AppWriteComponent extends BaseComponent {
         }
 
         const isSame = () => this.isReady && this.form.key === key;
-        const isLearning = this.form.checks.includes('learning');
+        const isLearning = this.form.checks.some((x) => x.id === 'learning');
         const isSure = await this._confirmService.ask(
             {
                 action: this.text('write.start'),
                 details: this.blind ? this.text('write.everything') : count,
-                note: isLearning ? this.text('write.learningNote') : '',
                 question: this.text('write.question'),
                 title: this.text('write.questionTitle'),
+                warning: isLearning ? this.text('write.learningNote') : '',
             },
             isSame
         );
@@ -393,19 +514,33 @@ export class AppWriteComponent extends BaseComponent {
     private _makeForm(state: SettingsState) {
         return writeForm(
             state,
-            { blind: this.blind, withCalibration: this.withCalibration },
+            {
+                blind: this.blind,
+                faults: this._faults,
+                withCalibration: this.withCalibration,
+                withCan: this.withCan,
+            },
             this._temperatureUnit,
             this._text
         );
     }
 
     private _openSettings(bytes: Settings, time: number, name: string) {
-        const date = new Date(time);
-        this._settingsService.load(bytes, {
-            file: this.text(name, { time: this._time(date) }),
-            time: date,
-        });
+        this._settingsService.load(bytes, { file: name, time: new Date(time) });
         showTop();
+    }
+
+    private _progress({ attempt, page, phase }: WriteState) {
+        if (phase === 'sending') {
+            return this.text('write.pages', { count: page, total: PAGES });
+        }
+
+        return phase === 'verifying' && attempt > 1
+            ? this.text('write.attempt', {
+                  count: attempt,
+                  total: this._writeService.timing.reads,
+              })
+            : '';
     }
 
     private _record(id: number) {
@@ -425,42 +560,40 @@ export class AppWriteComponent extends BaseComponent {
         settings: SettingsState,
         write: WriteState
     ) {
-        const { error, page, phase, record, records, result } = write;
+        const { failure, phase, record, records, task } = write;
         this.connected = isConnected(state);
-        this.canBeBlind =
-            this.connected &&
-            (state === 'noAnswer' ||
-                write.canBeBlind ||
-                !!result?.otherBytes.length);
+        this.canBeBlind = state === 'noAnswer';
         this.blind = this.blind && this.canBeBlind;
-        this.error = error ?? '';
-        this.isSent = write.isSent;
+        this.failure = failure;
         this.phase = phase;
-        this.progress = this.text('write.pages', { count: page, total: PAGES });
+        this.progress = this._progress(write);
         this.hasBackup = !!record?.before;
         this.outcome =
-            phase === 'idle' ? writeOutcome(write, this._text) : null;
-        this.backups = records
-            .filter((x) => x.before)
-            .map((x) => ({
-                id: x.id,
-                label: this.text('write.backupName', {
-                    time: this._time(new Date(x.time)),
-                }),
-            }));
-        const { key } = this.form;
+            phase === 'idle'
+                ? writeOutcome(write, this._temperatureUnit, this._text)
+                : null;
+        this.isEarlierOpen =
+            task === 'problem' && !!record && writeTask(record) !== 'problem';
+        this.backups = showBackups(records, this._text);
         const form = this._makeForm(settings);
 
-        // Everything has to be confirmed again when it is about something else,
-        // and after every write. Without a change, the page keeps the focus.
-        if (form.key !== key || phase !== 'idle') {
-            this.ticked = [];
-        }
-
+        // Without a change, the page keeps the focus.
         if (JSON.stringify(form) !== JSON.stringify(this.form)) {
+            this._updateTicks(form.key);
             this.form = form;
         }
 
+        // Everything has to be confirmed again after every write.
+        if (phase !== 'idle') {
+            this.ticked = [];
+            this.isTickedAgain = false;
+        }
+
+        this.isFolded =
+            this.outcome?.level === 'ok' &&
+            !!form.work &&
+            this._unfolded !== record?.id;
+        this.isPaused = state === 'paused' && form.cannot === 'noController';
         this._updateReady();
     }
 
@@ -469,10 +602,36 @@ export class AppWriteComponent extends BaseComponent {
     }
 
     private _updateReady() {
+        const { ticks, work } = this.form;
+        const missing = ticks.filter((x) => !this.ticked.includes(x)).length;
         this.isReady =
-            this.connected &&
-            this.phase === 'idle' &&
-            !!this.form.work &&
-            this.form.ticks.every((x) => this.ticked.includes(x));
+            this.connected && this.phase === 'idle' && !!work && !missing;
+        this.missing = missing
+            ? this.text(
+                  missing === 1 ? 'write.missingOne' : 'write.missingMany',
+                  { count: missing }
+              )
+            : '';
+        const needed = ticks.filter((x) => x.startsWith('field:')).length;
+        this.summary =
+            work && needed
+                ? this.text('write.summary', { count: this.form.count, needed })
+                : this.form.count;
+    }
+
+    // The boxes are only for these settings. When the controller was silent for a
+    // moment, the list is gone until it was read again. If it is the same then,
+    // only what is about the vehicle has to be confirmed again.
+    private _updateTicks(key: string) {
+        if (key && key === this._key) {
+            const kept = this.ticked.filter((x) => x.startsWith('field:'));
+            this.isTickedAgain = kept.length < this.ticked.length;
+            this.ticked = kept;
+        } else if (key) {
+            this.isTickedAgain = false;
+            this.ticked = [];
+        }
+
+        this._key = key || this._key;
     }
 }

@@ -52,13 +52,15 @@ import { ToastService } from './services/toast.service';
                 <button *if="connected" .disabled="reading" @click="read()">
                     {{text('file.read')}}
                 </button>
-                <a *if="canWrite" class="button" href="/write"
-                    >{{text('changes.write')}}</a
-                >
                 <button *if="canShowFile" @click="showFile()">
                     {{text('file.showFile')}}
                 </button>
             </div>
+        </section>
+        <section>
+            <h2>{{text('file.writing')}}</h2>
+            <p>{{text('file.writingHelp')}}</p>
+            <a class="button" href="/write">{{text('file.backups')}}</a>
         </section>
         <section>
             <h2>{{text('file.live')}}</h2>
@@ -95,7 +97,6 @@ import { ToastService } from './services/toast.service';
 })
 export class ControllerFileComponent extends BaseComponent {
     canShowFile = false;
-    canWrite = false;
     changes = '';
     connected = false;
     hasData = false;
@@ -121,8 +122,6 @@ export class ControllerFileComponent extends BaseComponent {
         });
         this._watch(this._settingsService.state(), (state) => {
             this.canShowFile = !!state.file && state.view !== 'file';
-            // A file can be written as it is, without changes.
-            this.canWrite = state.view === 'file';
             this.hasSettings = !!state.viewed;
             this.changes = state.viewed
                 ? fileChangesText(state.viewed, this._text)

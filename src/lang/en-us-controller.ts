@@ -60,6 +60,7 @@ export const enUSController: LanguageData = {
         'You also have changes to the settings of the controller. They are not in the controller.',
     'changes.inFile': 'You also have changes to the opened file.',
     'changes.many': '{count} changes',
+    'changes.maybeInController': '{changes}, may be in the controller',
     'changes.none': 'There are no changes.',
     'changes.notWritten':
         'These changes are only in the app. The next page writes them to the controller, after you confirmed them. You can also save them as a file.',
@@ -75,8 +76,15 @@ export const enUSController: LanguageData = {
 
     // Writing to the controller
     'write.title': 'Write to the Controller',
+    'write.untested':
+        'Writing has not been tried on a real controller yet, only on a simulated one. It is made from what is known about the original software. Do not rely on it.',
     'write.help':
         'These settings change in the controller. All others stay as they are. Revvia first reads the settings again and stores a backup, then writes, and reads them back to compare.',
+    'write.paused':
+        'The live data is stopped, so the settings are not read now. Start it to go on.',
+    'write.source': 'These settings are from a controller with: {source}',
+    'write.summary': '{count}. Boxes to tick in this list: {needed}.',
+    'write.values': '{count} settings',
     'write.offline': 'Connect to the controller to write to it.',
     'write.cannot.noChanges':
         'There is nothing to write. The controller already has these settings.',
@@ -89,12 +97,28 @@ export const enUSController: LanguageData = {
         'Something that you entered can not be used. Finish or undo it first.',
     'write.calibration':
         'Also write the calibration from the file: {fields}. It belongs to one controller, so only do this if the file is from this one.',
+    'write.can':
+        'Also write the CAN bus settings from the file: {can}. With a wrong one, no CAN adapter may reach the controller any more.',
+    'can.setting': 'channel {id}, {speed} (number {raw})',
+    'can.automatic': 'channel {id}, automatic speed (number {raw})',
     'write.unusual':
         'This value can not be chosen in Revvia. Nobody knows what it does.',
     'write.tick': 'I want this change',
     'write.tickField': 'I want this change: {field}',
-    'write.tickAll': 'Tick every box to go on.',
     'write.checks': 'Before writing',
+    'write.tickedAgain':
+        'The settings were read again and are the same. Please confirm only these again.',
+    'write.tabs':
+        'Close all other tabs and windows of Revvia. One with an older version does not know that it has to wait while this one writes.',
+    'write.noLocks':
+        'This browser can not stop other tabs of Revvia from sending while this one writes. So it is important that they are closed.',
+    'write.missingOne': '1 box is not ticked.',
+    'write.missingMany': '{count} boxes are not ticked.',
+    'write.showMissing': 'Go to the First',
+    'write.check.canSetting':
+        'The CAN bus settings change from {from} to {to}. The controller may not be reachable with a CAN adapter after that.',
+    'write.check.fault':
+        'The controller reports: {faults}. With this fault, it may store the settings wrong or not at all, or the motor may turn when it should not. I want to write anyway.',
     'write.check.backup':
         'There is no new backup, so what the controller has now can be lost for good.',
     'write.check.canId':
@@ -108,47 +132,84 @@ export const enUSController: LanguageData = {
     'write.check.standing':
         'The vehicle is parked and can not fall or roll away. The driven wheel is off the ground or can turn freely. Nobody touches the throttle.',
     'write.check.unknown':
-        'What the controller has now is not known, so Revvia can not show what changes or what is dangerous. I checked all settings.',
+        'What the controller has now is not known, so Revvia can not show what changes. I checked all settings in the list above.',
     'write.backupHelp':
         'The settings that are in the controller now are stored on this device before writing. Also save them as a file, in case this device breaks.',
     'write.saveNow': 'Save Present Settings',
     'write.start': 'Write to the Controller',
     'write.blind': 'Write without reading first',
     'write.blindHelp':
-        'Only do this when the controller does not answer, such as after a wrong CAN ID. This sends all settings that are shown in Revvia and replaces everything in the controller, also its calibration and what nobody knows the meaning of. Revvia can not check that the motor stands still, that it is the right controller, or that anything arrived.',
+        'This is only for a controller that does not answer at all, such as after a wrong CAN ID. Revvia tries to read it once more. If it answers, nothing is written, and you can write in the normal way with a backup. If not, all settings that are shown in Revvia are sent, not only the changes. They replace everything in the controller, also its calibration and what nobody knows the meaning of. Nobody can check then that the motor stands still, that it is the right controller, or that anything arrived.',
     'write.everything': 'All settings are replaced',
     'write.question':
-        'Leave the vehicle and the adapter on until this is done. It takes a few seconds. What an interrupted write leaves in the controller is not known.',
+        'Leave the vehicle and the adapter on until this is done. It takes a few seconds, or up to a minute with a bad connection. What an interrupted write leaves in the controller is not known.',
     'write.questionTitle': 'Write to the controller now?',
     'write.learningNote':
-        '⚠ Self-learning is on. The motor may turn after the next start. Set the port back to its old function after that, and write again.',
+        '⚠ Self-learning is on. The motor may turn by itself at the next start. Mount it firmly and keep everybody away from the wheel.',
     'write.phase.reading': 'Reading and checking the controller',
     'write.phase.sending': 'Writing',
     'write.phase.verifying': 'Reading back and comparing',
+    'write.attempt':
+        'Try {count} of {total}. This can take up to half a minute.',
     'write.keepOpen':
         'Do not turn the vehicle off, unplug anything, or close this page.',
     'write.pages': 'Parts that were sent: {count} of {total}.',
-    'write.nothing': 'Nothing was changed in the controller',
-    'write.interrupted': 'Writing did not finish',
-    'write.stored': 'The controller has the new settings',
+    'write.failed.refused': 'Nothing was sent this time',
+    'write.failed.compare': 'Comparing did not work',
+    'write.notCompared':
+        'So this says nothing new about what the controller has. Check the connection, and compare again.',
+    'write.earlier': 'The write at {time} was fine',
+    'write.earlier.details':
+        'This is from the last comparison, at {time}. It is not about what just failed.',
+    'write.earlierOpen':
+        'An earlier write still has a problem. Close this message to see it.',
+    'write.written': 'Written at {time}: {what}.',
+    'write.started': 'Started at {time}: {what}.',
+    'write.canSettings': 'CAN bus settings',
+    'write.verdict.stored': 'The controller has the new settings',
+    'write.verdict.kept': 'The controller kept the new settings',
+    'write.verdict.learned': 'Self-learning changed the settings',
+    'write.verdict.memory': 'The controller could not store the settings',
+    'write.verdict.old': 'The controller still has the old settings',
+    'write.verdict.other': 'This is not what was written',
+    'write.verdict.partly': 'Not everything is as it was sent',
+    'write.verdict.unchecked':
+        'The settings were read back, but one check is missing',
+    'write.verdict.unknown': 'It is not known what the controller has now',
     'write.stored.details':
         'They were read back twice, and everything is as it was sent.',
+    'write.accepted.details':
+        'They were read back twice. Everything is as it was sent, except what you kept from before: {fields}.',
+    'write.accepted.kept':
+        'The controller did not take these, and you kept what it had before: {fields}.',
+    'write.kept.details':
+        'They were compared again at {time}, after the controller did not answer for some time, and are still the same.',
+    'write.learned.details':
+        'Self-learning can change the Hall angle, the pole pairs and the direction of the motor.',
+    'write.old.details':
+        'They were read back twice, and are the same as before. Nothing that was sent is in use.',
+    'write.old.kept':
+        'They were compared again after the controller did not answer for some time, and are the same as before the write.',
+    'write.old.refused':
+        'Everything was sent, so the controller did not accept it. Some do not allow their settings to be changed.',
+    'write.count': 'As it was sent: {count} of {total}.',
+    'write.stillOld': '{field}: still {now}. Sent was {sent}.',
+    'write.isOther': '{field}: now {now}. Sent was {sent}.',
+    'write.alsoOther': 'Also different: {fields}.',
+    'write.canOther': 'CAN bus settings: now {now}. Sent was {sent}.',
+    'write.noMemoryState':
+        'The controller did not say if writing to its memory worked.',
     'write.notConfirmed':
         'The controller did not confirm that it stored them. That may be normal for this version, but check them again after a restart.',
-    'write.partly': 'Not everything was stored',
-    'write.missing': 'The controller has other values for: {fields}.',
-    'write.unexpected':
-        'These have changed, although they should not: {fields}.',
+    'write.unexpected': 'These should not have changed:',
     'write.otherBytes':
         'Data without a known meaning has changed, at: {bytes}.',
     'write.memoryFault':
         'The controller reports that writing to its memory failed.',
-    'write.other': 'This is not what was written',
     'write.other.details':
         'Settings are different that should not have changed. Either this is another controller, or writing went wrong.',
-    'write.unknown': 'It is not known what the controller has now',
     'write.unknown.details':
-        'Settings were sent, but not read back. The controller may have all, some or none of them.',
+        'Settings were sent, but could not be read back. The controller may have all, some or none of them.',
     'write.step.doNotDrive':
         'Do not use the vehicle, and keep the driven wheel off the ground.',
     'write.step.keepOn': 'If you can, leave the vehicle on for now.',
@@ -156,15 +217,36 @@ export const enUSController: LanguageData = {
     'write.step.compare':
         'Read the controller and compare. That changes nothing.',
     'write.step.restart':
-        'Turn the vehicle off and on. Some settings may only be used after that.',
+        'Turn the vehicle off, wait 10 seconds, and turn it on. Some settings may only be used after that.',
     'write.step.learning':
-        'Self-learning is on, so the motor may turn after that. Then set the port back to its old function, and write again.',
+        '⚠ Before the next start: self-learning is on, so the motor may turn by itself. Mount it firmly, lift the driven wheel, and keep everybody away.',
+    'write.step.learningRestart':
+        'Turn the vehicle off, wait 10 seconds, and turn it on. Let the motor finish.',
+    'write.step.learningPort':
+        'Then connect, set this port back to its old function, and write that: {ports}. Do not write the whole backup, because it would undo what was learned.',
     'write.step.checkAgain':
         'Connect again, and compare once more. Only that shows that the settings were kept.',
+    'write.step.checkOld':
+        'Connect again, and compare once more. Only that shows that the old settings stay.',
     'write.step.test':
         'Test the brakes and the throttle with the driven wheel off the ground.',
-    'write.step.writeAgain':
-        'Write again. Some controllers do not allow every setting to be changed, and then it stays the same.',
+    'write.step.wasOff':
+        'If the vehicle was not off since the write, turn it off and on, and compare once more.',
+    'write.step.testAndUse':
+        'Test the brakes and the throttle with the driven wheel off the ground before you ride. Then this is done.',
+    'write.step.canId':
+        'If the controller does not answer after the start, its CAN ID or CAN bus settings may be different now. Connect with the serial connector instead, or write the old settings without reading first.',
+    'write.step.power':
+        'If it does not answer, turn the vehicle off, wait 10 seconds, turn it on, and connect again.',
+    'write.step.oldAgain':
+        'You can use the vehicle as before, or try to write once more.',
+    'write.step.memoryStays':
+        'If this message comes back, the controller can not store settings. It may need to be repaired.',
+    'write.step.accept':
+        'If the controller never takes these values, you can keep what it has. Tap the button for that below.',
+    'write.step.otherStays':
+        'If it is the right controller, do not use it until its settings are right again.',
+    'write.step.writeAgain': 'Write again.',
     'write.step.restore':
         'To go back, open the backup and write it to the controller.',
     'write.step.noBackup':
@@ -172,15 +254,17 @@ export const enUSController: LanguageData = {
     'write.step.sameController':
         'Connect to the controller that was written, and compare again.',
     'write.step.blind':
-        'If the controller never answers, open the backup and write it without reading first.',
+        'If the controller never answers, open the backup or what was sent, and choose to write it without reading first. That is offered here while the controller is connected and silent.',
     'write.compare': 'Read and Compare',
+    'write.accept': 'Keep What the Controller Has',
+    'write.showSteps': 'Show What to Do Next',
     'write.openBackup': 'Open the Backup',
     'write.openSent': 'Open What Was Sent',
     'write.close': 'Close This Message',
     'write.backups': 'Backups on this device',
     'write.backupsHelp':
         'What a controller had before each write. Open one to write it back. The oldest are deleted after 20 writes, and all when the data of this page is cleared.',
-    'write.backupName': 'Backup from {time}',
+    'write.backupLabel': '{time}, before changing: {what}',
     'write.sentName': 'Written on {time}',
     'write.open': 'Open',
     'write.openLabel': 'Open: {name}',
@@ -255,6 +339,8 @@ export const enUSController: LanguageData = {
         'Connecting. If the browser shows a list, choose your adapter in it.',
     'notice.file':
         'Viewing the file {name}. This is not what is in the controller.',
+    'notice.fileSame':
+        'Viewing the file {name}. The controller has the same settings.',
     'notice.last':
         'These settings were read at {time}. They are not live, and may be different now.',
     'notice.noAnswer':
@@ -263,8 +349,12 @@ export const enUSController: LanguageData = {
         'The usual Bluetooth adapter needs the serial connector of the controller. It gets no answer from CAN bus, such as on the USB port of a Sondors Metacycle.',
     'notice.write.running':
         'Settings are being written to the controller. Leave the vehicle on.',
-    'notice.write.unknown':
+    'notice.write.problem':
         'Writing to the controller did not end well. Do not use the vehicle until that is solved.',
+    'notice.write.compare':
+        'The new settings were not compared after a restart yet. Turn the vehicle off and on, connect, and compare.',
+    'notice.write.learning':
+        'A port is still set to self-learning. The motor may turn by itself at the next start. Set the port back when it is done.',
     'notice.reconnecting': 'The Bluetooth connection dropped. Reconnecting ...',
 
     // What happened to changes that were not stored in the controller
@@ -297,6 +387,10 @@ export const enUSController: LanguageData = {
         'A saved file has {changes}. Saving does not change the controller.',
     'file.read': 'Read Again',
     'file.showFile': 'Show the Opened File',
+    'file.writing': 'Backups and writing',
+    'file.writingHelp':
+        'Every write to the controller first stores a backup on this device. Here you can write settings, and find the backups.',
+    'file.backups': 'Backups and Writing',
     'file.live': 'Live data',
     'file.liveHelp':
         'Everything since the app was opened, for a spreadsheet. It is gone when the app is closed.',
@@ -323,8 +417,7 @@ export const enUSController: LanguageData = {
     'source.controller': 'Shown now: read from the controller at {time}.',
     'source.expired':
         'Shown now: read from the controller at {time}. It did not answer all the time since then, so this may be different now.',
-    'source.file':
-        'Shown now: the file {name}. This is not what is in the controller.',
+    'source.file': 'Shown now: the file {name}, not the controller.',
     'source.last':
         'Shown now: read from the controller at {time}, before it was disconnected. Not live.',
 
@@ -408,15 +501,19 @@ export const enUSController: LanguageData = {
     'problem.writeMotor':
         'The motor is turning. Wait until it stands still, and do not touch the throttle.',
     'problem.writeFault':
-        'The controller reports a fault with itself, its memory, or a motor that ran away. Turn the vehicle off and on, and look at the dashboard.',
+        'The controller reports a fault with itself, its memory, or a motor that ran away, that was not there when you confirmed. Turn the vehicle off and on. If the fault stays, the page asks if you want to write anyway.',
     'problem.writeNoBackup':
         'The backup could not be stored on this device. Private windows and full devices can be the reason.',
     'problem.writeSlept':
         'This device was asleep or too slow, so it stopped. Keep the screen on.',
     'problem.writeNotRead':
-        'Everything was sent, but the controller did not send its settings back.',
+        'The controller did not send its settings, or not two times the same.',
     'problem.writeOtherTab':
         'Another tab of Revvia is writing. Go to that one.',
+    'problem.writeTabBusy':
+        'Another tab of Revvia uses the connection and does not stop. Close all other tabs, and try again.',
+    'problem.writeAnswers':
+        'The controller answers after all, so nothing was written without a backup. Wait until its settings are shown, and write in the normal way. If they never appear, check the plugs.',
     'problem.fileSize':
         'This file is too big for a settings file. Choose an .ini file from this or the original software.',
     'problem.fileRead': 'The file could not be read. Choose it again.',

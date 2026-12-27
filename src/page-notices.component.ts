@@ -8,8 +8,7 @@ import { HistoryService } from './services/history.service';
 import { Notice, NoticeAction, NoticeId, notices } from './controller/notices';
 import { SettingsService } from './services/settings.service';
 import { TabService } from './services/tab.service';
-import { WritePhase, WriteService } from './services/write.service';
-import { WriteRecord } from './services/write-journal';
+import { WriteService } from './services/write.service';
 
 // Shows what must not be missed, whichever tab is open. See notices.ts.
 @Component('page-notices', {
@@ -103,7 +102,7 @@ export class PageNoticesComponent extends BaseComponent {
                 settings,
                 status,
                 tab,
-                { phase, record },
+                { phase, task },
             ]) => {
                 this.notices = notices(
                     {
@@ -117,7 +116,12 @@ export class PageNoticesComponent extends BaseComponent {
                         showsSettings: this.page === '',
                         status,
                         tab,
-                        write: this._writeNotice(phase, record),
+                        write:
+                            this.page === 'write'
+                                ? null
+                                : phase === 'idle'
+                                  ? task
+                                  : 'running',
                     },
                     this._text
                 );
@@ -151,19 +155,5 @@ export class PageNoticesComponent extends BaseComponent {
         } else {
             this._connectService.clear();
         }
-    }
-
-    private _writeNotice(phase: WritePhase, record: WriteRecord | null) {
-        if (this.page === 'write') {
-            return null;
-        }
-
-        if (phase !== 'idle') {
-            return 'running';
-        }
-
-        return record?.state === 'open' || record?.state === 'partly'
-            ? 'unknown'
-            : null;
     }
 }

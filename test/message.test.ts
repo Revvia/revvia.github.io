@@ -205,7 +205,10 @@ test('pages of settings are only sent with an order, and once', async () => {
     const payloads: Uint8Array[] = [];
     const send = (order: any) =>
         service.sendPage(order, (x) => void payloads.push(x));
-    const order = approveBlindWrite(EXAMPLE_PAGES.flat());
+    const order = approveBlindWrite(EXAMPLE_PAGES.flat(), {
+        answers: 0,
+        live: null,
+    });
     // Not open yet. The page isn't used up by that.
     await assert.rejects(send(order), /REV_9082/);
     service.open(iface);
@@ -228,6 +231,12 @@ test('pages of settings are only sent with an order, and once', async () => {
     for (let page = 1; page <= 7; page += 1) {
         await send(order);
         const bytes = [0xc9, 0x14, 2, 0x50, page, ...EXAMPLE_PAGES[page - 1]];
+
+        // The calibration for flux weakening, see docs/writing.md
+        if (page === 4) {
+            bytes[21] = 0x0a;
+        }
+
         assert.deepEqual(
             [...sent[page - 1]],
             [...bytes, bytes.reduce((a, b) => a ^ b), 0x0d]

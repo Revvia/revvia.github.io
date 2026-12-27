@@ -27,7 +27,7 @@ import { until, valueOf, wait } from './helpers';
 // 119 settings with the calibration bytes from the documented example
 const settings = Array.from({ length: 119 }, (_ignore, i) => i);
 settings.splice(13, 4, 0x05, 0xd2, 0x00, 0x51);
-settings[33] = 0x0a;
+settings[84] = 0x0a;
 // Another controller
 const other = [...settings];
 other[14] = 0xd3;

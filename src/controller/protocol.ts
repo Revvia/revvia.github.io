@@ -1,3 +1,5 @@
+import { WEAK_FLUX_BYTE } from './write-layout';
+
 // The messages are described at https://metacyclopedia.github.io/serial-protocol/
 
 export const PAGES = 7;
@@ -43,6 +45,9 @@ export const ldgetPayload = () => {
 // throttle and gear in the request are ignored. The second one means that the
 // calibration isn't saved: in the program code of EM_V3-40, only the button
 // "Calibration" changes it, to "55" in the next two requests.
+//
+// The protocol page says that the first number of the calibration is from page 2,
+// byte 33. It is from page 5, see write-layout.ts. Both are 10 in all examples.
 export const showPayload = (settings: readonly number[], kind: ShowKind) =>
     Uint8Array.from([
         0x02,
@@ -51,7 +56,7 @@ export const showPayload = (settings: readonly number[], kind: ShowKind) =>
         0xaa,
         ...[0, 0],
         kind,
-        settings[33],
+        settings[WEAK_FLUX_BYTE],
         0xaa,
         ...settings.slice(13, 17),
     ]);
@@ -62,7 +67,7 @@ export const showPayload = (settings: readonly number[], kind: ShowKind) =>
 export const isReadRequest = (payload: Uint8Array) => {
     // Only these bytes of SHOW may vary: the kind, and 5 for the calibration.
     const settings = new Array<number>(PAGES * PAGE_BYTES).fill(0);
-    settings[33] = payload[14];
+    settings[WEAK_FLUX_BYTE] = payload[14];
     settings.splice(13, 4, ...payload.slice(16, 20));
     const kinds = [
         ShowKind.BATTERY,
@@ -76,18 +81,19 @@ export const isReadRequest = (payload: Uint8Array) => {
     ].some((allowed) => toHex(allowed) === toHex(payload));
 };
 
-// One of the 7 messages that store settings, with the same bytes as the page of
-// the answer to LDGET. Only write-order.ts and tests need this.
-export const programPayload = (settings: readonly number[], page: number) =>
+// One of the 7 messages that store settings. The bytes are in the layout for
+// writing, see write-layout.ts. Only write-order.ts and tests need this.
+export const programPayload = (bytes: readonly number[], page: number) =>
     Uint8Array.from([
         0x02,
         ...ascii('P'),
         page,
-        ...settings.slice((page - 1) * PAGE_BYTES, page * PAGE_BYTES),
+        ...bytes.slice((page - 1) * PAGE_BYTES, page * PAGE_BYTES),
     ]);
 
-// "PN" comes after all 7 pages. Nobody knows what the rest of it is, or if there
-// is an answer for a write that failed.
+// "PN" comes after all 7 pages. The rest of it is probably live data, as in the
+// answer to SHOW. It is not known if page 7 alone is enough for it, or if there
+// is an answer for a write that failed. So it proves nothing.
 export const isProgramReply = (payload: number[]) =>
     payload[0] === 0x0d && payload[1] === 0x50 && payload[2] === 0x4e;
 

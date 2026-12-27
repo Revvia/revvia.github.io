@@ -261,9 +261,12 @@ const settings = {
     },
     phaseLimitCurrent: { byte: 63, word: true, type: 'number' },
     phaseLimitTime: { byte: 65, word: true, type: 'number' },
-    weakFluxCalibration: { byte: 67, type: 'number' },
+    // unknown: { byte: 67, type: 'number' }, see write-layout.ts
 
-    // Settings 5 and 6, byte indexes 68 - 101, are the ports
+    // Settings 5 and 6, byte indexes 68 - 101, are the ports, except two bytes.
+    // The protocol page has this at byte 67, but that is only right for writing.
+    weakFluxCalibration: { byte: 84, type: 'number' },
+    // CAN bus: { byte: 101 }, see can-setting.ts
 
     // Settings 7, byte indexes 102 - 118
     throttleStart: { byte: 102, type: 'number', unit: 'V', format: 'throttle' },
@@ -328,7 +331,7 @@ const portParts = {
 
 type PortFieldName = `port${PortId}${keyof typeof portParts}`;
 
-// Every port has 2 bytes. Bytes 84 and 101 are at the end of a page and unknown.
+// Every port has 2 bytes. Bytes 84 and 101 are something else, see above.
 const portFields = Object.fromEntries(
     portIds.flatMap((id, i) =>
         Object.entries(portParts).map(([part, { offset, ...field }]) => [

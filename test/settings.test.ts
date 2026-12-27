@@ -245,7 +245,7 @@ test('changes survive a short drop when the settings are the same', () => {
         assert.equal(service.changes().length, 1, 'still shown');
         // Bytes without a field are different every time.
         const again = [...FACTORY];
-        again[84] = 99;
+        again[118] = 99;
         service.load(again, fromController());
         const { controller, editsNews, last, view, viewed } =
             service.snapshot();
@@ -253,12 +253,22 @@ test('changes survive a short drop when the settings are the same', () => {
         assert.equal(view, 'controller');
         assert.equal(viewed, controller);
         assert.deepEqual(controller!.original, again);
-        assert.equal(controller!.current[84], 99);
+        assert.equal(controller!.current[118], 99);
         assert.deepEqual(service.changes(), [
             { field: 'polePairs', from: 16, to: 4 },
         ]);
         assert.equal(editsNews, null, 'nothing to tell');
     }
+});
+
+test('changes that were written are not kept for a new connection', () => {
+    const service = loaded();
+    service.setText('polePairs', '4');
+    service.expectWritten(['polePairs']);
+    service.dropController();
+    service.load(FACTORY.with(47, 4), fromController(), false);
+    assert.deepEqual(service.changes(), []);
+    assert.equal(service.snapshot().controller!.kept, false);
 });
 
 test('changes that are kept for a new connection are reported', () => {
@@ -432,14 +442,14 @@ test('reading the same settings again keeps the changes', () => {
     service.setText('polePairs', '4');
     const again = [...FACTORY];
     // Bytes without a field are different every time.
-    again[84] = 99;
+    again[112] = 99;
     again[118] = 7;
     service.load(again, fromController());
     assert.deepEqual(service.changes(), [
         { field: 'polePairs', from: 16, to: 4 },
     ]);
     const { current } = service.snapshot().viewed!;
-    assert.equal(current[84], 99);
+    assert.equal(current[112], 99);
     assert.equal(current[118], 7);
 });
 

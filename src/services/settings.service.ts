@@ -3,6 +3,7 @@ import {
     changedFields,
     copyField,
     describeField,
+    isSettings,
     readField,
     Settings,
 } from '../controller/field-values';
@@ -66,8 +67,9 @@ export interface SettingsState {
     // Why the last file could not be opened
     fileError: string | null;
     // From the controller that was connected before, until the next one is
-    // read. Never send these, because the next controller may be another one.
-    // Changes of the user are used again if it has the same settings.
+    // read. The next controller may be another one, so these are only sent when
+    // the user wants to write without reading first. Changes of the user are used
+    // again if it has the same settings.
     last: LoadedSettings | null;
     // Which one is shown, and the only one that can be changed
     view: SettingsView | null;
@@ -193,10 +195,7 @@ export class SettingsService {
         sameConnection = true,
         isWritten = false
     ) {
-        if (
-            settings.length !== COUNT ||
-            settings.some((x) => !Number.isInteger(x) || x < 0 || x > 255)
-        ) {
+        if (!isSettings(settings)) {
             throw new Error(`REV_1793 Expected ${COUNT} bytes`);
         }
 
@@ -226,15 +225,20 @@ export class SettingsService {
 
         // From now on, it is known what the controller has.
         this._written = [];
+        const kept = isSame && {
+            ...loaded,
+            current: this._copyChanges(before, original),
+            entries: before.entries,
+        };
 
         this._update({
-            controller: isSame
+            controller: kept
                 ? {
-                      ...loaded,
-                      current: this._copyChanges(before, original),
-                      entries: before.entries,
+                      ...kept,
+                      // Some of them may have been written.
                       kept:
-                          edited.length > 0 && (!sameConnection || before.kept),
+                          editedFields(kept).length > 0 &&
+                          (!sameConnection || before.kept),
                   }
                 : loaded,
             current: true,

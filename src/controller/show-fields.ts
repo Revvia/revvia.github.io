@@ -1,8 +1,8 @@
 import { changedFields, describeField, fieldOptions } from './field-values';
-import { changeRisks, RiskId } from './risks';
+import { changeRisks, limitRisks, RiskId } from './risks';
 import { displayUnit, TemperatureUnit } from './temperature';
 import { Edited, editedFields, entryProblem, unusedFields } from './edits';
-import { FieldDef, FieldName, fields } from '../fields';
+import { FieldDef, FieldName, fieldNames, fields } from '../fields';
 import { fieldRange, parseNumber, readField, Settings } from './field-values';
 import { GetText } from '../i18n/fill-text';
 import { LayoutTab, settingsTabs } from './layout';
@@ -372,18 +372,41 @@ export const showPorts = (
     });
 };
 
+// Such as "Overvoltage" or "PA11: Function"
+export const fieldLabel = (name: FieldName, text: GetText) => {
+    const port = splitPortField(name);
+
+    return port
+        ? `${port.port}: ${text(`portPart.${port.part}`)}`
+        : text(`field.${name}`);
+};
+
 export const countText = (count: number, text: GetText) =>
     text(count === 1 ? 'changes.one' : 'changes.many', { count });
 
 // For the bar below every page, where nothing else says it. The original of a
-// file isn't in the controller either, so there this would be misleading.
-export const barText = (count: number, isFile: boolean, text: GetText) => {
+// file isn't in the controller either, so there this would be misleading. After a
+// write that was interrupted, nobody knows.
+export const barText = (
+    count: number,
+    isFile: boolean,
+    isUnknown: boolean,
+    text: GetText
+) => {
     const changes = countText(count, text);
 
-    return isFile ? changes : text('changes.notInController', { changes });
+    return isFile
+        ? changes
+        : text(
+              isUnknown
+                  ? 'changes.maybeInController'
+                  : 'changes.notInController',
+              { changes }
+          );
 };
 
 export interface ShownChange {
+    // Empty when it isn't known
     from: string;
     id: FieldName;
     label: string;
@@ -411,48 +434,80 @@ const showChange = (
 ): ShownChange => {
     const { current, entries, original } = edited;
     const entry = entries[name];
-    const port = splitPortField(name);
+    const from = showValue(original, name, temperatureUnit, text);
+    const to = showValue(current, name, temperatureUnit, text);
+    // Different numbers can be the same percentage. Then the numbers are needed.
+    const withNumber = (shown: string, settings: Settings) =>
+        from === to && changedFields(original, current).includes(name)
+            ? `${shown} [${readField(settings, fields[name])}]`
+            : shown;
 
     return {
-        from: showValue(original, name, temperatureUnit, text),
+        from: withNumber(from, original),
         id: name,
-        label: port
-            ? `${port.port}: ${text(`portPart.${port.part}`)}`
-            : text(`field.${name}`),
+        label: fieldLabel(name, text),
         problem:
             entry === undefined
                 ? ''
                 : `${text('changes.unused')} ${errorText(edited, name, text)}`.trim(),
         risk: riskText(changeRisks(original, current, name), text),
-        to: entry ?? showValue(current, name, temperatureUnit, text),
+        to: entry ?? withNumber(to, current),
     };
 };
 
-// Everything that is different, by tab, in the order of the tabs
-export const showChanges = (
-    edited: Edited,
-    temperatureUnit: TemperatureUnit,
+// These fields by tab, in the order of the tabs
+const byTab = (
+    wanted: FieldName[],
+    show: (name: FieldName) => ShownChange,
     text: GetText
 ): ShownChanges[] => {
-    const edits = editedFields(edited);
     const tabs = [
         ...settingsTabs.map(({ groups, id }) => ({
             id,
             names: groups.flatMap((x) => x.rows.map((row) => row.field)),
         })),
-        { id: 'ports', names: edits.filter((x) => x.startsWith('port')) },
+        { id: 'ports', names: wanted.filter((x) => x.startsWith('port')) },
     ];
 
     return tabs
         .map(({ id, names }) => ({
             id,
             label: text(`tab.${id}`),
-            rows: names
-                .filter((x) => edits.includes(x))
-                .map((x) => showChange(edited, x, temperatureUnit, text)),
+            rows: names.filter((x) => wanted.includes(x)).map(show),
         }))
         .filter((x) => x.rows.length);
 };
+
+// Everything that is different
+export const showChanges = (
+    edited: Edited,
+    temperatureUnit: TemperatureUnit,
+    text: GetText
+) =>
+    byTab(
+        editedFields(edited),
+        (x) => showChange(edited, x, temperatureUnit, text),
+        text
+    );
+
+// Everything that can be written, for when nobody knows what is different
+export const showAllValues = (
+    settings: Settings,
+    temperatureUnit: TemperatureUnit,
+    text: GetText
+) =>
+    byTab(
+        fieldNames.filter((x) => !fields[x].readOnly),
+        (x) => ({
+            from: '',
+            id: x,
+            label: fieldLabel(x, text),
+            problem: '',
+            risk: riskText(limitRisks(settings, x), text),
+            to: showValue(settings, x, temperatureUnit, text),
+        }),
+        text
+    );
 
 // The question before a change that can be dangerous
 export const riskQuestion = (

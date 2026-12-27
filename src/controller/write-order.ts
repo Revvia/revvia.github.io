@@ -1,8 +1,16 @@
-import { changedFields, copyField, fieldBits, Settings } from './field-values';
+import { CAN_BYTE } from './can-setting';
+import {
+    changedFields,
+    copyField,
+    fieldBits,
+    isSettings,
+    Settings,
+} from './field-values';
 import { faultBits } from './faults';
-import { FieldName, fields } from '../fields';
+import { FieldName, fieldNames, fields } from '../fields';
 import { LiveData, PAGE_BYTES, PAGES, programPayload } from './protocol';
 import { Problem } from './problem';
+import { toWriteLayout, WRITTEN_WEAK_FLUX_BYTE } from './write-layout';
 
 // Decides what may be written to a controller. Everything here is a pure
 // function, except that a WriteOrder can only be used once.
@@ -10,13 +18,22 @@ import { Problem } from './problem';
 // What is known about writing, and what is only assumed, is in docs/writing.md.
 
 const COUNT = PAGES * PAGE_BYTES;
-// The last bytes of pages 5, 6 and 7. The controller has no settings there, and
-// sends leftovers from its memory, which are different each time.
-const LEFTOVERS = [84, 101, 112, 113, 114, 115, 116, 117, 118];
+// These don't count when settings are compared. The last bytes of page 7 are
+// leftovers from the memory of the controller, which are different each time.
+// The other one is never sent as it was read, see write-layout.ts, and nobody
+// knows what the controller has there after a write.
+const NOT_COMPARED = [
+    WRITTEN_WEAK_FLUX_BYTE,
+    ...[112, 113, 114, 115, 116, 117, 118],
+];
 // The controller has a problem with itself, the motor turned when it should not,
 // or its memory or chip failed. Others can be the reason for writing, such as a
-// wrong limit for the voltage.
+// wrong limit for the voltage. The original software writes with any fault. This
+// is Revvia's own choice, and the user can accept them one by one.
 const FORBIDDEN_FAULTS = [5, 8, 9, 23];
+
+export const forbiddenFaults = (faults: readonly number[]) =>
+    faults.filter((x) => FORBIDDEN_FAULTS.includes(x));
 
 export const MEMORY_FAULT = 9;
 
@@ -26,7 +43,11 @@ export interface WritePlan {
     before: Settings;
     // Where the new values are from
     desired: Settings;
+    // The faults that the user wants to write with
+    faults: readonly number[];
     fields: readonly FieldName[];
+    // Also write the CAN bus settings
+    withCan: boolean;
 }
 
 // What was found out right before sending
@@ -38,26 +59,41 @@ export interface WriteEvidence {
 // The bytes with something else in them. Not only settings: some bits belong to
 // no field, and nobody knows what they do.
 export const differentBytes = (a: Settings, b: Settings) =>
-    a.flatMap((x, i) => (x === b[i] || LEFTOVERS.includes(i) ? [] : [i]));
+    a.flatMap((x, i) => (x === b[i] || NOT_COMPARED.includes(i) ? [] : [i]));
 
 export const isSameSettings = (a: Settings, b: Settings) =>
     a.length === b.length && !differentBytes(a, b).length;
 
-const isSettings = (x: Settings) =>
-    x.length === COUNT &&
-    x.every((y) => Number.isInteger(y) && y >= 0 && y <= 255);
+// What the controller will have, without the bytes that it changes by itself. This
+// starts with "from", so everything that isn't in the plan stays.
+export const applyPlan = (
+    from: Settings,
+    { desired, fields: names, withCan }: WritePlan
+): Settings => {
+    const result = names.reduce<Settings>(
+        (bytes, name) => copyField(desired, bytes, fields[name]),
+        from
+    );
+
+    return withCan
+        ? result.map((x, i) => (i === CAN_BYTE ? desired[i] : x))
+        : result;
+};
 
 // Fails unless the bits of these fields are the only ones that change.
 export const assertOnly = (
     from: Settings,
     to: Settings,
-    names: readonly FieldName[]
+    names: readonly FieldName[],
+    withCan = false
 ) => {
     const allowed = fieldBits(names, COUNT);
+    allowed[CAN_BYTE] = withCan ? 0xff : 0;
     const isExact =
         isSettings(from) &&
         isSettings(to) &&
         from.every((x, i) => !((x ^ to[i]) & ~allowed[i])) &&
+        (from[CAN_BYTE] !== to[CAN_BYTE]) === withCan &&
         changedFields(from, to).join() === [...names].join();
 
     if (!isExact) {
@@ -65,12 +101,13 @@ export const assertOnly = (
     }
 };
 
-// The bytes to send, or a Problem that says why not. This starts with the bytes
-// that were just read, so everything that isn't in the plan stays.
+// The settings to write, or a Problem that says why not
 export const checkWrite = (
-    { before, desired, fields: names }: WritePlan,
+    plan: WritePlan,
     { live, reads: [first, second] }: WriteEvidence
 ): Settings => {
+    const { before, faults, fields: names, withCan } = plan;
+
     if (!first || !second) {
         throw new Problem('writeNoRead', 'REV_4702 No settings before writing');
     }
@@ -91,23 +128,20 @@ export const checkWrite = (
         throw new Problem('writeMotor', `REV_4706 Motor at ${live.rpm} RPM`);
     }
 
-    const fault = faultBits(live.faults).find((x) =>
-        FORBIDDEN_FAULTS.includes(x)
+    const fault = forbiddenFaults(faultBits(live.faults)).find(
+        (x) => !faults.includes(x)
     );
 
     if (fault !== undefined) {
         throw new Problem('writeFault', `REV_4707 Fault ${fault}`);
     }
 
-    if (names.some((x) => fields[x].readOnly) || !names.length) {
+    if (names.some((x) => fields[x].readOnly) || !(names.length || withCan)) {
         throw new Error('REV_4708 Nothing that can be written');
     }
 
-    const bytes = names.reduce(
-        (result, name) => copyField(desired, result, fields[name]),
-        second
-    );
-    assertOnly(second, bytes, names);
+    const bytes = applyPlan(second, plan);
+    assertOnly(second, bytes, names, withCan);
 
     return bytes;
 };
@@ -117,15 +151,17 @@ const KEY = Symbol('approved');
 // The permission to send exactly these settings, once. Only the two functions
 // below make one, and MessageService sends nothing else that changes anything.
 export class WriteOrder {
-    readonly #settings: Settings;
+    // In the layout for writing. Nothing else converts settings to it.
+    readonly #bytes: readonly number[];
     #page = 1;
 
-    constructor(key: symbol, settings: Settings) {
+    // "before" is what the controller has, or null when nobody knows.
+    constructor(key: symbol, settings: Settings, before: Settings | null) {
         if (key !== KEY || !isSettings(settings)) {
             throw new Error('REV_4709 Not approved');
         }
 
-        this.#settings = Object.freeze([...settings]);
+        this.#bytes = Object.freeze(toWriteLayout(settings, before));
     }
 
     // A part of the first page may have been sent.
@@ -141,11 +177,11 @@ export class WriteOrder {
 
         order.#page += 1;
 
-        return programPayload(order.#settings, order.#page - 1);
+        return programPayload(order.#bytes, order.#page - 1);
     }
 }
 
-// "backup" and "bytes" are what is stored on this device by now.
+// "before" and "sent" are what is stored on this device by now.
 export const approveWrite = (
     plan: WritePlan,
     evidence: WriteEvidence,
@@ -160,17 +196,37 @@ export const approveWrite = (
         throw new Problem('writeNoBackup', 'REV_4711 The backup is not right');
     }
 
-    return new WriteOrder(KEY, bytes);
+    return new WriteOrder(KEY, bytes, before);
 };
 
-// Nothing is known about the controller, and the user wants it anyway.
-export const approveBlindWrite = (settings: Settings) =>
-    new WriteOrder(KEY, settings);
+// What was found out when nothing could be read
+export interface SilenceEvidence {
+    // The number of messages of the controller, whatever they were
+    answers: number;
+    live: LiveData | null;
+}
+
+// Without a backup, and without knowing what is there. Only for a controller that
+// doesn't say anything, because everything else can be written after reading.
+export const approveBlindWrite = (
+    settings: Settings,
+    { answers, live }: SilenceEvidence
+) => {
+    if (live && live.rpm !== 0) {
+        throw new Problem('writeMotor', `REV_4713 Motor at ${live.rpm} RPM`);
+    }
+
+    if (live || answers) {
+        throw new Problem('writeAnswers', `REV_4714 ${answers} answers`);
+    }
+
+    return new WriteOrder(KEY, settings, null);
+};
 
 export interface WriteResult {
     // Fields that don't have what was sent
     missing: FieldName[];
-    // Bytes without a field that are different
+    // Bytes without a field that are different, also the CAN bus settings
     otherBytes: number[];
     // Fields that are different and weren't to be changed
     unexpected: FieldName[];
@@ -184,7 +240,7 @@ export const compareWrite = (
     names: readonly FieldName[] | null
 ): WriteResult => {
     const different = changedFields(sent, now);
-    const used = fieldBits(Object.keys(fields) as FieldName[], COUNT);
+    const used = fieldBits(fieldNames, COUNT);
 
     return {
         missing: different.filter((x) => !names || names.includes(x)),

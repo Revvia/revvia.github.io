@@ -5,14 +5,20 @@ import { fromHex } from './helpers';
 // (docs/writing.md and the protocol page), and uses nothing of the app's code for
 // messages, so that a mistake there is noticed here. Everything that no source
 // says can be chosen: when it stores, what it answers, and what it refuses.
+//
+// "memory" and "running" are what LDGET answers. The pages for writing have the
+// calibration for flux weakening in another place, so they are converted here.
 
 const SETTINGS = 119;
 const PAGE = 17;
 // It has no settings there, and sends something else each time.
-export const LEFT = [84, 101, 112, 113, 114, 115, 116, 117, 118];
+const LEFT = [112, 113, 114, 115, 116, 117, 118];
+// The calibration for flux weakening, when reading and when writing
+const FLUX_READ = 84;
+const FLUX_WRITTEN = 67;
 
 export const without = (settings: readonly number[]) =>
-    settings.map((x, i) => (LEFT.includes(i) ? 0 : x));
+    settings.map((x, i) => (LEFT.includes(i) || i === FLUX_WRITTEN ? 0 : x));
 
 // Two real frames from recordings of other people
 export const REAL_ANSWERS = [
@@ -37,6 +43,10 @@ export class SimulatedController {
     chunk = 24;
     delay = 0;
     faults = 0;
+    // What it has at byte 67 after a write. No source says it. This is as before.
+    flux: (written: number, now: number) => number = (_written, now) => now;
+    // The least time between two pages, in ms. The original software waits 100.
+    gap = 0;
     // What happens to a frame. Both directions.
     loss: (direction: 'in' | 'out', bytes: number[]) => Loss = () => 'ok';
     memory: number[];
@@ -44,7 +54,7 @@ export class SimulatedController {
     running: number[];
     ready = new BehaviorSubject(true);
     rpm = 0;
-    // Null after each page. Otherwise after the last one.
+    // After the last page. Otherwise after each one.
     storesAtEnd = true;
     // It only keeps what this returns.
     stores: (next: number[], now: number[]) => number[] = (next) => next;
@@ -59,6 +69,7 @@ export class SimulatedController {
     wrong: string[] = [];
     private _bytes = new Subject<Uint8Array>();
     private _draft = new Map<number, number[]>();
+    private _lastPage = -Infinity;
     private _noise = 1;
 
     constructor(settings: readonly number[]) {
@@ -87,7 +98,13 @@ export class SimulatedController {
     private _receive(bytes: number[]) {
         this.received.push(bytes);
         const text = String.fromCharCode(...bytes.slice(3, 8));
-        this.before(this.received.length, text);
+        // An error here would only look like a broken adapter.
+        try {
+            this.before(this.received.length, text);
+        } catch (error) {
+            this.wrong.push(String(error));
+        }
+
         const isValid =
             bytes.length === 24 &&
             bytes[0] === 0xc9 &&
@@ -105,6 +122,10 @@ export class SimulatedController {
         }
 
         if (text === 'LDGET') {
+            if (bytes.slice(8, 22).some(Boolean)) {
+                this.wrong.push(`LDGET with something else: ${bytes}`);
+            }
+
             for (let i = 0; i < 7; i += 1) {
                 const page = Array.from({ length: PAGE }, (_ignore, j) => {
                     const at = i * PAGE + j;
@@ -120,6 +141,17 @@ export class SimulatedController {
             // Remote control, and storing the calibration
             if (bytes[12] !== 0xaa || bytes[17] !== 0xaa) {
                 this.wrong.push(`SHOW that changes something: ${bytes}`);
+            }
+
+            // It may use the calibration in it. Without an answer to LDGET, the
+            // app can't know the right one.
+            const own = [FLUX_READ, 13, 14, 15, 16].map((x) => this.running[x]);
+
+            if (
+                !this.silent &&
+                [16, 18, 19, 20, 21].some((x, i) => bytes[x] !== own[i])
+            ) {
+                this.wrong.push(`SHOW with other calibration: ${bytes}`);
             }
 
             const data = new Array<number>(20).fill(0);
@@ -140,6 +172,14 @@ export class SimulatedController {
     }
 
     private _program(page: number, bytes: number[]) {
+        const now = performance.now();
+
+        // A timer can be early by a part of a millisecond.
+        if (now - this._lastPage < this.gap - 2) {
+            this.wrong.push(`Page ${page} came too early`);
+        }
+
+        this._lastPage = now;
         this.pages.push({ bytes, page });
         this._draft.set(page, bytes);
 
@@ -150,7 +190,16 @@ export class SimulatedController {
         const next = [...this.running];
 
         for (const [number, part] of this._draft) {
-            next.splice((number - 1) * PAGE, PAGE, ...part);
+            for (const [i, x] of part.entries()) {
+                const at = (number - 1) * PAGE + i;
+
+                if (at === FLUX_WRITTEN) {
+                    next[FLUX_READ] = x;
+                    next[FLUX_WRITTEN] = this.flux(x, next[FLUX_WRITTEN]);
+                } else if (at !== FLUX_READ) {
+                    next[at] = x;
+                }
+            }
         }
 
         const isDone = page === 7 && this._draft.size === 7;

@@ -1,12 +1,7 @@
-import {
-    changedFields,
-    checkField,
-    copyField,
-    readField,
-    Settings,
-} from './field-values';
+import { changedFields, checkField, readField, Settings } from './field-values';
 import { FieldName, fieldNames, fields } from '../fields';
 import { SettingsState } from '../services/settings.service';
+import { CAN_BYTE } from './can-setting';
 import { WritePlan } from './write-order';
 
 // Works out what a write would change: everything that is different between the
@@ -21,6 +16,8 @@ export interface PreparedWrite {
     // Calibration in the file that is different. Only in the plan when the user
     // wants that.
     calibration: FieldName[];
+    // The CAN bus settings in the file are different. The same as above.
+    canDiffers: boolean;
     cannot: CannotWrite | null;
     // The file is from other software or hardware.
     otherVersion: boolean;
@@ -41,10 +38,15 @@ const differs = (a: Settings, b: Settings, names: FieldName[]) =>
 
 export const prepareWrite = (
     { controller, current, view, viewed }: SettingsState,
-    withCalibration: boolean
+    {
+        faults,
+        withCalibration,
+        withCan,
+    }: Pick<WritePlan, 'faults' | 'withCan'> & { withCalibration: boolean }
 ): PreparedWrite => {
     const nothing = (cannot: CannotWrite): PreparedWrite => ({
         calibration: [],
+        canDiffers: false,
         cannot,
         otherVersion: false,
         plan: null,
@@ -79,15 +81,26 @@ export const prepareWrite = (
     const names = withCalibration
         ? different
         : different.filter((x) => !calibration.includes(x));
+    // Only a file can have others. They can't be edited.
+    const canDiffers = before[CAN_BYTE] !== desired[CAN_BYTE];
+    const plan = {
+        before,
+        desired,
+        faults,
+        fields: names,
+        withCan: withCan && canDiffers,
+    };
+    const isPlan = names.length > 0 || plan.withCan;
 
     return {
         calibration,
-        cannot: names.length ? null : 'noChanges',
+        canDiffers,
+        cannot: isPlan ? null : 'noChanges',
         otherVersion: differs(before, desired, [
             'hardwareVersion',
             'softwareVersion',
         ]),
-        plan: names.length ? { before, desired, fields: names } : null,
+        plan: isPlan ? plan : null,
     };
 };
 
@@ -139,17 +152,6 @@ export const prepareBlindWrite = ({
     };
 };
 
-// What the controller will have, without the bytes that it changes by itself
-export const plannedSettings = ({
-    before,
-    desired,
-    fields: names,
-}: WritePlan) =>
-    names.reduce<Settings>(
-        (result, name) => copyField(desired, result, fields[name]),
-        before
-    );
-
 // Values that can't be chosen in this app, but files can have them.
 export const unusualFields = (desired: Settings) =>
     fieldNames.filter((name) => {
@@ -170,6 +172,13 @@ const hasFunction = (settings: Settings, matches: (x: number) => boolean) =>
 // The motor may turn by itself after the next start.
 export const startsLearning = (settings: Settings) =>
     hasFunction(settings, (x) => x === SELF_LEARNING);
+
+export const learningPorts = (settings: Settings) =>
+    fieldNames.filter(
+        (x) =>
+            x.endsWith('Program') &&
+            readField(settings, fields[x]) === SELF_LEARNING
+    );
 
 // The controller may listen to another CAN ID than the adapter uses.
 export const selectsCanId = (settings: Settings) =>

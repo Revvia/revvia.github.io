@@ -51,6 +51,12 @@ const isTyping = ({ altKey, ctrlKey, key, metaKey }: KeyboardEvent) =>
             margin: 0 0 1rem;
         }
 
+        .warning {
+            background-color: var(--warning-bg);
+            border-left: 6px solid var(--warning);
+            padding: 0.25rem 0.5rem;
+        }
+
         .question {
             white-space: pre-line;
         }
@@ -66,7 +72,7 @@ const isTyping = ({ altKey, ctrlKey, key, metaKey }: KeyboardEvent) =>
         <dialog
             #ref="dialog"
             aria-labelledby="confirm-title"
-            aria-describedby="confirm-details confirm-question confirm-note"
+            aria-describedby="confirm-warning confirm-details confirm-question confirm-note"
             @cancel.prevent="cancel()"
             @close="cancel()"
             @keydown="key($event)"
@@ -74,6 +80,9 @@ const isTyping = ({ altKey, ctrlKey, key, metaKey }: KeyboardEvent) =>
             <h2 #ref="heading" id="confirm-title" tabindex="-1" autofocus>
                 {{question.title}}
             </h2>
+            <p *if="question.warning" id="confirm-warning" class="warning">
+                {{question.warning}}
+            </p>
             <p *if="question.details" id="confirm-details">
                 <b>{{question.details}}</b>
             </p>

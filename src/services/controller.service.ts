@@ -28,6 +28,7 @@ import { ReportService } from './report.service';
 import { SerialService, SerialState } from './serial.service';
 import { SettingsService } from './settings.service';
 import { steadyNow } from '../controller/clock';
+import { TabLockService } from './tab-lock.service';
 import { WriteOrder } from '../controller/write-order';
 
 export type TransportState = 'closed' | 'connecting' | 'open' | 'reconnecting';
@@ -91,10 +92,14 @@ export const isConnected = (state: ControllerState) =>
 export interface WriteSession {
     // The controller has these now, because of the write.
     finish(settings: Settings): void;
-    // Null without an answer
+    // Null without an answer. Only right after read().
     live(): Promise<LiveData | null>;
     messages: Observable<number[]>;
     pause(ms: number): Promise<void>;
+    // The same for a controller that couldn't be read. The request has the
+    // calibration of these settings, which are the ones that would be written
+    // next.
+    probe(settings: Settings): Promise<LiveData | null>;
     // Null without a complete answer. Never one to an earlier request.
     read(): Promise<Settings | null>;
     sendPage(order: WriteOrder): Promise<void>;
@@ -199,10 +204,13 @@ export class ControllerService {
 
     constructor(
         private _connection: ControllerConnection = defaultConnection(),
-        private _settingsService = di(SettingsService)
+        private _settingsService = di(SettingsService),
+        tabLock = di(TabLockService)
     ) {
-        this._link = new ControllerLink(_connection, (payload) =>
-            this._reportService.data('TX', toHex(payload))
+        this._link = new ControllerLink(
+            _connection,
+            (payload) => this._reportService.data('TX', toHex(payload)),
+            (alone, signal, task) => tabLock.send(alone, signal, task)
         );
         _connection.events.subscribe((message) =>
             this._reportService.note(message)
@@ -284,8 +292,9 @@ export class ControllerService {
         return this._isTrusted() && this._settingsService.snapshot().current;
     }
 
-    // Only for WriteService. Nothing else is sent until the task ends, and the
-    // live data stops. When the connection ends, this rejects right away.
+    // Only for WriteService. Nothing else is sent until the task ends, also not by
+    // other tabs, and the live data stops. When the connection ends, this rejects
+    // right away.
     async whileWriting(
         task: (session: WriteSession) => Promise<void>
     ): Promise<void> {
@@ -298,13 +307,18 @@ export class ControllerService {
         this._update({});
 
         try {
-            await this._link.exclusive((session) =>
-                task(
-                    this._writeSession(session, (settings) => {
-                        isFinished = true;
-                        this._useSettings(settings, true);
-                    })
-                )
+            await this._link.exclusive(
+                (session) =>
+                    task(
+                        this._writeSession(session, (settings) => {
+                            isFinished = true;
+                            // Only live data shows when the vehicle is turned
+                            // off, which is needed next.
+                            this._paused = false;
+                            this._useSettings(settings, true);
+                        })
+                    ),
+                true
             );
         } catch (error) {
             if (
@@ -322,7 +336,7 @@ export class ControllerService {
                 this._isWriting = false;
 
                 if (isFinished && this._isTrusted()) {
-                    this._update({ state: this._paused ? 'paused' : 'live' });
+                    this._update({ state: 'live' });
                 } else {
                     this._update({ state: 'reading' });
                     this.read();
@@ -410,6 +424,7 @@ export class ControllerService {
 
         if (collector.settings) {
             this._incomplete = false;
+            this._lastAnswer = steadyNow();
         } else {
             this._reportService.note(
                 `Reading failed: got pages ${collector.seen.join(', ') || 'none'}`
@@ -568,16 +583,25 @@ export class ControllerService {
         }
     }
 
-    private async _show({ request }: LinkSession, kind: ShowKind) {
+    private async _show(
+        session: LinkSession,
+        kind: ShowKind
+    ): Promise<number[] | 'untrusted' | null> {
         // Something else could have used the link for a long time.
-        if (!this._calibration || !this._isTrusted()) {
-            return 'untrusted';
-        }
+        return this._calibration && this._isTrusted()
+            ? this._requestLive(session, kind, this._calibration)
+            : 'untrusted';
+    }
 
+    private async _requestLive(
+        { request }: LinkSession,
+        kind: ShowKind,
+        calibration: Settings
+    ) {
         const sent = steadyNow();
         let reply: number[] | null = null;
         await request(
-            showPayload(this._calibration, kind),
+            showPayload(calibration, kind),
             this._slow ? this.timing.readTimeout : this.timing.liveTimeout,
             (payload) => {
                 if (isShowReply(payload)) {
@@ -630,7 +654,6 @@ export class ControllerService {
     // "isWritten" is for what was read back after writing.
     private _useSettings(settings: Settings, isWritten = false) {
         this._calibration = Object.freeze(settings);
-        this._lastAnswer = steadyNow();
         this._reportService.note(`SETTINGS ${toHex(settings)}`);
 
         // Without a last one, this is the first read of a new connection.
@@ -677,6 +700,18 @@ export class ControllerService {
             },
             messages: this._connection.messages,
             pause: (ms) => session.pause(ms),
+            probe: async (settings) => {
+                // An answer says nothing about settings that were read before.
+                this._distrust();
+                const reply = await this._requestLive(
+                    session,
+                    ShowKind.BATTERY,
+                    settings
+                );
+                last = steadyNow();
+
+                return reply && parseShowReply(reply, ShowKind.BATTERY);
+            },
             read: async () => {
                 // Not a late answer to another request
                 this._incomplete = true;
@@ -684,7 +719,6 @@ export class ControllerService {
 
                 if (settings) {
                     this._calibration = Object.freeze(settings);
-                    this._lastAnswer = steadyNow();
                     last = this._lastAnswer;
                 }
 
@@ -692,6 +726,8 @@ export class ControllerService {
             },
             sendPage: async (order) => {
                 checkAwake();
+                // What was read before may not be true any more.
+                this._distrust();
                 await session.sendPage(order, this.timing.writeTimeout);
                 checkAwake();
                 last = steadyNow();
