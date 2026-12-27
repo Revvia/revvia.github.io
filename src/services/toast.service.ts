@@ -5,6 +5,10 @@ import { I18nService } from '../i18n/i18n.service';
 // https://www.youtube.com/watch?v=EWveKYaX-P0
 // https://codepen.io/Coding-in-Public/pen/ZEaKENX
 
+// How long a message stays. Long ones take longer to read.
+export const toastSeconds = (text: string) =>
+    Math.min(Math.max(4, text.length / 12), 20);
+
 export class ToastService {
     private _i18nService = di(I18nService);
     private _toastContainer: HTMLElement | null = null;
@@ -14,8 +18,14 @@ export class ToastService {
         toast.className = 'toast';
         // Not as HTML: the text may come from a device or an error.
         toast.textContent = text;
+        // It comes in, and goes after that.
+        toast.style.animationDelay = `0s, ${toastSeconds(text)}s`;
         this._getContainer().append(toast);
-        toast.addEventListener('animationend', () => {
+        toast.addEventListener('animationend', ({ animationName }) => {
+            if (animationName !== 'toastOut') {
+                return;
+            }
+
             toast.remove();
 
             if (this._toastContainer && !this._toastContainer.children.length) {
@@ -58,20 +68,22 @@ export class ToastService {
                         background-color: var(--toast-bg-color);
                         border: var(--toast-border);
                         border-radius: 0.5rem;
-                        animation: toastIt 4000ms
-                            cubic-bezier(0.785, 0.135, 0.15, 0.86) forwards;
+                        animation:
+                            toastIn 400ms ease-out,
+                            toastOut 400ms ease-in forwards;
                     }
 
-                    @keyframes toastIt {
-                        0%,
-                        100% {
+                    @keyframes toastIn {
+                        from {
                             transform: translateY(-150%);
                             opacity: 0;
                         }
-                        10%,
-                        90% {
-                            transform: translateY(0);
-                            opacity: 1;
+                    }
+
+                    @keyframes toastOut {
+                        to {
+                            transform: translateY(-150%);
+                            opacity: 0;
                         }
                     }
                 </style>`
