@@ -263,12 +263,23 @@ export class WriteService {
     }
 
     // The user doesn't want to know about it any more. It is still known for the
-    // next write, and the backups stay.
-    close() {
-        this._changeShown((record) => ({ ...record, isClosed: true }));
-        this._shownId = null;
-        this._update({ record: null });
-        this._refresh();
+    // next write, and the backups stay. While another tab writes, nobody can know
+    // yet what there is to close.
+    async close() {
+        const { record } = this.snapshot();
+        const isOtherWriting = await this._tabLock.isOtherWriting();
+
+        if (
+            this._changeShown(
+                (x) => ({ ...x, isClosed: true }),
+                record,
+                !isOtherWriting
+            )
+        ) {
+            this._shownId = null;
+            this._update({ record: null });
+            this._refresh();
+        }
     }
 
     // Reads the settings, to find out what the controller has. "wasOff" is when
@@ -400,23 +411,34 @@ export class WriteService {
         });
     }
 
-    // Changes what is shown, after the user pressed a button.
-    private _changeShown(change: (x: ControllerRecord) => ControllerRecord) {
-        const { phase, record } = this.snapshot();
-
-        if (phase !== 'idle') {
-            return;
+    // Changes what is shown, after the user pressed a button. That is only about
+    // "seen", what this tab showed then. Another tab may have changed it since, and
+    // then the user has to see that first. Returns false when nothing was changed.
+    private _changeShown(
+        change: (x: ControllerRecord) => ControllerRecord,
+        seen = this.snapshot().record,
+        isAllowed = true
+    ) {
+        if (this.snapshot().phase !== 'idle') {
+            return false;
         }
 
-        // Another tab may have changed it.
-        const now = record && this._store.get(record.id);
+        const isSame = isAllowed && (!seen || this._store.has(seen));
 
-        if (now) {
-            this._store.put(change(now));
+        if (seen && isSame) {
+            this._store.put(change(seen));
         }
 
         this._update({ failure: null });
+
+        if (!isSame) {
+            const now = seen && this._store.get(seen.id);
+            this._update({ record: now?.isClosed ? null : now });
+        }
+
         this._refresh();
+
+        return isSame;
     }
 
     private _checkContact() {
@@ -625,6 +647,8 @@ export class WriteService {
                 if (this.snapshot().contact.id === id) {
                     this._update({ contact });
                 }
+            } else {
+                this._changeWrite(id, {});
             }
 
             throw error;
@@ -645,6 +669,8 @@ export class WriteService {
                 reads: before ? this.timing.reads : this.timing.silentReads,
             });
         } catch (error) {
+            this._changeWrite(id, {});
+
             // It was silent before, and often still is until it was restarted.
             if (
                 before ||
@@ -741,12 +767,18 @@ export class WriteService {
         }
     }
 
+    // A tab without locks may have closed it meanwhile, but nobody has seen yet how
+    // this write ends.
     private _changeWrite(
         id: number,
         changes: Partial<ControllerRecord['write']>
     ) {
         const record = this._store.get(id)!;
-        const next = { ...record, write: { ...record.write, ...changes } };
+        const next = {
+            ...record,
+            isClosed: false,
+            write: { ...record.write, ...changes },
+        };
         this._store.put(next);
         this._update({ record: next });
     }

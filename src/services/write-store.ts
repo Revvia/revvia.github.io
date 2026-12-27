@@ -139,6 +139,15 @@ export class WriteStore {
         return this.records().find((x) => x.id === id) ?? null;
     }
 
+    // If this is still what is known. It was read from here.
+    has(record: ControllerRecord) {
+        const { revision } = record as Stored;
+
+        return this._all().some(
+            (x) => x.id === record.id && x.revision === revision
+        );
+    }
+
     nextId() {
         return Math.max(0, ...this._all().map((x) => x.id)) + 1;
     }

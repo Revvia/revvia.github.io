@@ -1,9 +1,19 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, test } from 'node:test';
-import { beginTest, endTest, EXAMPLE, openTab, verdictOf } from './write-tab';
+import {
+    beginTest,
+    endTest,
+    EXAMPLE,
+    openTab,
+    outcomeOf,
+    start,
+    verdictOf,
+} from './write-tab';
+import { fields } from '../src/fields';
 import { SimulatedController } from './write-controller';
 import { TabLockService } from '../src/services/tab-lock.service';
 import { until, wait } from './helpers';
+import { WriteStore } from '../src/services/write-store';
 
 // Two tabs with a connection to the same controller, such as over Bluetooth
 
@@ -202,4 +212,115 @@ test('a tab that is writing is known to the others', async () => {
         );
     });
     assert.equal(await two.isOtherWriting(), false);
+});
+
+// One tab wrote, and the other one shows that. Then the first one writes again,
+// and "during" is called before a page of that arrives.
+const writeAgain = async (
+    during: (
+        page: number,
+        tabs: Record<'device' | 'next' | 'tab', any>
+    ) => void,
+    locks: LockManager | null = navigator.locks
+) => {
+    const tab = await start(EXAMPLE, locks);
+    const { device, plan, settings, write } = tab;
+    settings.setText('polePairs', '17');
+    await write.write(plan());
+    const next = openTab(locks);
+    await until('the record', () => !!next.write.snapshot().record);
+    assert.equal(verdictOf(next.write), 'stored');
+    settings.setText('softStartGrade', '9');
+    device.before = (_count, command) => {
+        if (command.startsWith('P')) {
+            during(command.charCodeAt(1), { device, next, tab });
+        }
+    };
+    await write.write(plan());
+
+    return { ...tab, next };
+};
+const isShown = async (tab: ReturnType<typeof openTab>) => {
+    await until('news', () => tab.write.snapshot().task === 'problem');
+    assert.equal(verdictOf(tab.write), 'unknown');
+    assert.equal(outcomeOf(tab.write)!.level, 'problem');
+    assert.equal(tab.write.snapshot().record!.isClosed, false);
+};
+
+for (const [name, locks] of [
+    ['', navigator.locks],
+    [' without locks', null],
+] as const) {
+    test(`closing an old message hides no write that breaks off${name}`, async () => {
+        let closing = Promise.resolve();
+        const { next, write } = await writeAgain((page, tabs) => {
+            if (page === 3) {
+                closing = tabs.next.write.close();
+            } else if (page === 5) {
+                tabs.device.ready.next(false);
+            }
+        }, locks);
+        await closing;
+        assert.equal(write.snapshot().failure!.id, 'interrupted');
+        assert.equal(new WriteStore().records()[0].isClosed, false);
+        next.write.show(write.snapshot().record!.id);
+
+        for (const tab of [next, { ...next, write }, openTab(locks)]) {
+            await isShown(tab);
+        }
+    });
+
+    test(`closing it hides no write that can not be read back${name}`, async () => {
+        const closing: Promise<void>[] = [];
+        const { next, write } = await writeAgain((page, tabs) => {
+            // Also what it shows after the first time
+            closing.push(tabs.next.write.close());
+
+            if (page === 7) {
+                tabs.device.silent = true;
+
+                // The second one is about what the first one showed.
+                for (const time of [40, 80]) {
+                    setTimeout(
+                        () => closing.push(tabs.next.write.close()),
+                        time
+                    );
+                }
+            }
+        }, locks);
+        await Promise.all(closing);
+        assert.equal(write.snapshot().failure!.id, 'interrupted');
+        await isShown({ ...next, write });
+        await isShown(openTab(locks));
+    });
+}
+
+test('only what is shown is closed or accepted', async () => {
+    const { device, next, write } = await writeAgain(() => {});
+    const { byte } = fields.softStartGrade;
+    const { id } = write.snapshot().record!;
+    const old = next.write.snapshot().record!;
+    // It doesn't know the second write yet.
+    assert.deepEqual(old.write.fields, ['polePairs']);
+    await next.write.close();
+    assert.equal(new WriteStore().records()[0].isClosed, false);
+    assert.deepEqual(next.write.snapshot().record!.write.fields, [
+        'softStartGrade',
+    ]);
+    await until('news', () => next.write.snapshot().task === 'compare');
+    // The same for a problem
+    device.running = device.running.with(byte, 5);
+    await write.check();
+    next.write.show(id);
+    await until('news', () => verdictOf(next.write) === 'partly');
+    device.running = device.running.with(byte, 6);
+    await write.check();
+    next.write.accept();
+    assert.equal(verdictOf(next.write), 'partly');
+    assert.equal(next.write.snapshot().record!.now![byte], 6);
+    await until('news', () => next.write.snapshot().task === 'problem');
+    // Now it was seen.
+    await next.write.close();
+    await until('nothing', () => !next.write.snapshot().task);
+    assert.equal(new WriteStore().records()[0].isClosed, true);
 });

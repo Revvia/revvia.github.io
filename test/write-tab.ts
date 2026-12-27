@@ -177,9 +177,12 @@ export const openTab = (locks: LockManager | null = navigator.locks) => {
     };
 };
 
-export const start = async (memory = EXAMPLE) => {
+export const start = async (
+    memory = EXAMPLE,
+    locks: LockManager | null = navigator.locks
+) => {
     const device = new SimulatedController(memory);
-    const tab = openTab();
+    const tab = openTab(locks);
     // Checked at the end of every test
     whenDone(() => assert.deepEqual(device.wrong, []));
     await tab.connect(device);

@@ -979,7 +979,7 @@ test('a message can not be closed while writing', async () => {
     };
     await write.write(plan());
     assert.equal(verdictOf(write), 'stored');
-    write.close();
+    await write.close();
     assert.equal(write.snapshot().record, null);
     assert.equal(writeVerdict(new WriteStore().records()[0]), 'stored');
     assert.equal(new WriteStore().records()[0].isClosed, true);
