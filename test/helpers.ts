@@ -12,18 +12,43 @@ export const wait = (ms: number) =>
 
 export const tick = () => new Promise((resolve) => setImmediate(resolve));
 
+// Some tests change the clock.
+const realTime = performance.now.bind(performance);
+
 // Fails when the condition isn't true after some seconds. Then the test ends,
 // and says what it was waiting for.
 export const until = async (what: string, condition: () => boolean) => {
-    const end = performance.now() + 4000;
+    const end = realTime() + 4000;
 
     while (!condition()) {
-        if (performance.now() > end) {
+        if (realTime() > end) {
             assert.fail(`Never happened: ${what}`);
         }
 
         await wait(1);
     }
+};
+
+// Stops both clocks. Time only passes with pass(), so nothing depends on how fast
+// the computer is. When a phone sleeps or its clock is set, only one of them goes
+// on. The timers are not changed.
+export const stopClocks = () => {
+    const { now } = Date;
+    let date = now();
+    let passed = realTime();
+    Date.now = () => date;
+    performance.now = () => passed;
+
+    return {
+        pass: (ms: number, both = true) => {
+            date += ms;
+            passed += both ? ms : 0;
+        },
+        restore: () => {
+            Date.now = now;
+            performance.now = realTime;
+        },
+    };
 };
 
 // The English text. Fails when there is none.

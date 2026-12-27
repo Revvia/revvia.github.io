@@ -65,7 +65,12 @@ describe('bindings', () => {
             /\.details="cut\.deleteDetails"/,
             /\.details="item\.deleteDetails"/,
             /<i18n-html id="capture\.safetyHtml">/,
-            /\{\{text\('capture\.private'\)\}\}/,
+            // Next to what asks to share it, in the result and in the list
+            /<p \*if="!result\.isEmpty">\{\{text\('capture\.share'\)\}\}<\/p>\s*<p \*if="!result\.isEmpty">\{\{text\('capture\.private'\)\}\}/,
+            /isShareShown" class="notice">\s*<p>\{\{text\('capture\.share'\)\}\}<\/p>\s*<p>\{\{text\('capture\.private'\)\}\}/,
+            /\*if="!result\.isEmpty && marks\.length">\s*\{\{text\('capture\.notesFirst'\)/,
+            /class="result \{\{result\.isEmpty \? 'empty' : ''\}\}"/,
+            /<div \*if="!result\.isEmpty" class="buttons">/,
             /\.value="mark\.note"/,
             /@click="setUndone\(mark\.id, !mark\.undone\)"/,
             /@confirm="remove\(item\.id\)"/,

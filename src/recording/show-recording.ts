@@ -25,7 +25,6 @@ export interface ShownMark {
     undone: boolean;
 }
 
-// More space than this isn't interesting, and browsers make it up.
 const megabytes = (bytes: number, text: GetText) =>
     text('capture.megabytes', {
         count: (bytes / 1e6).toLocaleString([], {
@@ -58,7 +57,10 @@ export const resultTitle = (
     info: RecordingInfo,
     result: 'stored' | 'short',
     text: GetText
-) => text(`capture.result.${result}`, durationAndFrames(info));
+) =>
+    result === 'stored' && !info.frames
+        ? text('capture.result.empty')
+        : text(`capture.result.${result}`, durationAndFrames(info));
 
 // Which one it is, for the question before it is deleted
 export const deleteDetails = (info: RecordingInfo, text: GetText) =>
@@ -67,7 +69,15 @@ export const deleteDetails = (info: RecordingInfo, text: GetText) =>
             ...recordingTime(info.started),
             ...durationAndFrames(info),
         }),
-        ...(info.exported ? [] : [text('capture.notExported')]),
+        ...(info.exported
+            ? []
+            : [
+                  text(
+                      info.exported === undefined
+                          ? 'capture.notExported'
+                          : 'capture.changedSinceExport'
+                  ),
+              ]),
     ].join('. ');
 
 export const showRecording = (

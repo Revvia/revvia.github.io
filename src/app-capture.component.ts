@@ -28,7 +28,7 @@ import {
     warningTexts,
 } from './recording/show-recording';
 import { problemText } from './controller/problem';
-import { showTop } from './shared/focus-heading';
+import { focusHeading, showTop } from './shared/focus-heading';
 import { steadyNow } from './controller/clock';
 
 const SOURCES: SourceKind[] = ['bluetooth', 'usb'];
@@ -129,6 +129,10 @@ interface ShownStep {
             padding: 0.25rem 0.5rem;
         }
 
+        .empty {
+            background-color: var(--warning-bg);
+        }
+
         .result h2 {
             margin-top: 0.25rem;
         }
@@ -197,10 +201,14 @@ interface ShownStep {
                 ></confirm-button>
             </div>
         </div>
-        <div *if="result" class="result">
+        <div *if="result" class="result {{result.isEmpty ? 'empty' : ''}}">
             <h2>{{result.title}}</h2>
             <p *for="warning of result.warnings track warning">⚠ {{warning}}</p>
-            <div class="buttons">
+            <p *if="result.isEmpty">{{text('capture.emptyHelp')}}</p>
+            <p *if="!result.isEmpty && marks.length">
+                {{text('capture.notesFirst')}}
+            </p>
+            <div *if="!result.isEmpty" class="buttons">
                 <button
                     class="primary main"
                     .disabled="saving"
@@ -213,7 +221,8 @@ interface ShownStep {
             <p *if="saveError" class="notice error" role="alert">
                 {{saveError}}
             </p>
-            <p>{{text('capture.share')}}</p>
+            <p *if="!result.isEmpty">{{text('capture.share')}}</p>
+            <p *if="!result.isEmpty">{{text('capture.private')}}</p>
         </div>
         <div *if="phase === 'connecting'">
             <p role="status">{{text('capture.connecting')}}</p>
@@ -351,8 +360,8 @@ interface ShownStep {
         </p>
         <p *if="isEmpty">{{text('capture.noRecordings')}}</p>
         <p *if="space">{{space}}</p>
-        <div *if="recordings.length" class="notice">
-            <p *if="!result">{{text('capture.share')}}</p>
+        <div *if="recordings.length && !isShareShown" class="notice">
+            <p>{{text('capture.share')}}</p>
             <p>{{text('capture.private')}}</p>
         </div>
         <div
@@ -403,6 +412,8 @@ export class AppCaptureComponent extends BaseComponent {
     }));
     error = '';
     isEmpty = false;
+    // With the result, so the list doesn't need to say it again
+    isShareShown = false;
     listError = '';
     marks: ShownMark[] = [];
     // Set by the template
@@ -416,7 +427,12 @@ export class AppCaptureComponent extends BaseComponent {
     progress = '';
     recordings: ShownRecording[] = [];
     // The recording that just ended
-    result: { id: number; title: string; warnings: string[] } | null = null;
+    result: {
+        id: number;
+        isEmpty: boolean;
+        title: string;
+        warnings: string[];
+    } | null = null;
     saveError = '';
     // The recording that is being made into a file
     saving = 0;
@@ -501,6 +517,8 @@ export class AppCaptureComponent extends BaseComponent {
 
     clearError() {
         this._recordingService.clearError();
+        // The button is gone.
+        focusHeading();
     }
 
     async keep(id: number) {
@@ -613,10 +631,12 @@ export class AppCaptureComponent extends BaseComponent {
             info && result
                 ? {
                       id: info.id,
+                      isEmpty: !info.frames,
                       title: resultTitle(info, result, this._text),
                       warnings: warningTexts(info, this._text),
                   }
                 : null;
+        this.isShareShown = !!this.result && !this.result.isEmpty;
 
         if (isNews && this._isReady) {
             // It isn't there yet.
@@ -685,7 +705,11 @@ export class AppCaptureComponent extends BaseComponent {
     // What is wrong now, and then what stays wrong with this recording
     private _problems(state: RecordingState) {
         const info = state.info!;
-        const problems = warningTexts(info, this._text);
+        const problems = warningTexts(
+            // While it lasts, there is another text for it.
+            state.interrupted ? { ...info, interrupted: 0 } : info,
+            this._text
+        );
 
         if (state.lowSpace) {
             problems.unshift(this.text('capture.lowSpace'));

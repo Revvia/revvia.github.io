@@ -67,6 +67,7 @@ export const enUSCapture = {
     'capture.bar.show': 'Show',
     // For screen readers
     'capture.announce.stored': 'Recording stored',
+    'capture.announce.empty': 'Nothing was received. The recording is empty.',
     'capture.announce.short': 'The recording ended because of a problem.',
     'capture.time': 'Time',
     'capture.frames': 'Frames',
@@ -75,7 +76,8 @@ export const enUSCapture = {
     'capture.missingUnknown': '{count}, maybe more',
     'capture.neverReceived':
         'Nothing is received. Is the vehicle on? Are CAN H and CAN L connected, and not swapped? If that is right, try another speed.',
-    'capture.nothingNow': 'Nothing is received at the moment.',
+    'capture.nothingNow':
+        'Nothing is received at the moment. Is the vehicle still on? If it is, stop, plug the adapter in again while the vehicle is parked, and start another recording.',
     'capture.busErrors':
         'Only errors are received. The speed is probably wrong. Stop, and try another one.',
     'capture.interrupted':
@@ -148,6 +150,11 @@ export const enUSCapture = {
     'capture.result.stored': 'Recording stored: {duration}, {frames} frames',
     'capture.result.short':
         'The recording ended too early. Stored: {duration}, {frames} frames',
+    'capture.result.empty': 'Nothing was received, so this recording is empty.',
+    'capture.emptyHelp':
+        'Check that the vehicle is on and the wires are connected, or try another speed.',
+    'capture.notesFirst':
+        'Write what happened at each mark below, then save the file.',
     'capture.share':
         'Recordings stay on this device. Revvia does not upload them. To help, save the file and send it to the author (see About).',
     'capture.another': 'Another recording',
@@ -177,6 +184,8 @@ export const enUSCapture = {
         'Delete this recording from this device? This can not be undone. Files that you saved stay.',
     'capture.deleteDetails': '{date}, {time}, {duration}, {frames} frames',
     'capture.notExported': 'You have not saved it as a file.',
+    'capture.changedSinceExport':
+        'You have not saved it as a file since the last change.',
     'capture.private':
         'Before you share a file: it has everything that the vehicle sent on the CAN bus, and your notes. With the controller connected, it also has its settings. If a firmware upload was recorded, the file can contain the firmware.',
 

@@ -217,15 +217,17 @@ export class RecordingBarComponent extends BaseComponent {
     private _announce(text: string) {
         const time = steadyNow();
         const last = this._announced.get(text) ?? -Infinity;
-        // Whoever heard that it is gone wants to know that it is back.
-        const isBack =
-            this.announcement === this.text('capture.bar.disconnected');
+        // Each time that the adapter is gone counts, and whoever heard that wants to
+        // know that it is back.
+        const isConnection = [text, this.announcement].includes(
+            this.text('capture.bar.disconnected')
+        );
 
         if (text === this.announcement) {
             return;
         }
 
-        if (isBack || time - last >= REPEAT_TIME) {
+        if (isConnection || time - last >= REPEAT_TIME) {
             this._announced.set(text, time);
             this.announcement = text;
         } else {
@@ -294,7 +296,14 @@ export class RecordingBarComponent extends BaseComponent {
                 this.missing ? `${this.label}. ${this.missing}` : this.label
             );
         } else if (phase === 'idle' && result) {
-            this._announce(this.text(`capture.announce.${result}`));
+            const isEmpty = result === 'stored' && !info?.frames;
+            this._announce(
+                this.text(
+                    isEmpty
+                        ? 'capture.announce.empty'
+                        : `capture.announce.${result}`
+                )
+            );
         } else {
             // So that the next one is announced again
             this._announced.clear();

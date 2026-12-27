@@ -4,7 +4,7 @@ import { BehaviorSubject } from 'rxjs';
 import { di } from 'fudgel';
 import type { Mark, RecordingInfo } from '../src/recording/recording';
 import { steadyNow } from '../src/controller/clock';
-import { until, wait } from './helpers';
+import { stopClocks, until, wait } from './helpers';
 
 Object.assign(globalThis, {
     __BUILD_DATE__: '2026-12-26',
@@ -82,6 +82,13 @@ beforeEach(() => {
     tops.splice(0);
 });
 
+// It began 65 seconds ago, whatever happens.
+const since65 = () => {
+    const time = stopClocks();
+
+    return { ...time, info: { ...info, started: steadyNow() - 65000 } };
+};
+
 test('starts with what was chosen, and says what is wrong', () => {
     const page = new AppCaptureComponent();
     page.chooseSource('usb');
@@ -93,7 +100,9 @@ test('starts with what was chosen, and says what is wrong', () => {
         ['start', 'usb', 1000],
     ]);
 
-    state.next(recording);
+    const time = since65();
+    state.next({ ...recording, info: time.info });
+    time.restore();
     assert.equal(page.problems.length, 0);
     assert.deepEqual(
         page.numbers.map((x) => x.value),
@@ -111,6 +120,11 @@ test('starts with what was chosen, and says what is wrong', () => {
     );
     assert.match(first({ busErrors: true, quiet: true }), /^Only errors/);
     assert.match(first({ interrupted: true, quiet: true }), /disconnected/);
+    // One message for it, and the other one when it is back
+    const wasAway = { info: { ...info, interrupted: 1 } };
+    first({ ...wasAway, interrupted: true });
+    assert.equal(page.problems.length, 1);
+    assert.match(first(wasAway), /was interrupted for a while/);
     first({ info: { ...info, background: 1, lost: 2 }, lowSpace: true });
     assert.deepEqual(
         page.problems.map((x) => x.slice(0, 14)),
@@ -126,12 +140,14 @@ test('starts with what was chosen, and says what is wrong', () => {
 
 test('steps for the controller need it', () => {
     const page = new AppCaptureComponent();
+    const time = stopClocks();
     const needed = () =>
         page.steps.filter((x) => x.needsConnection).map((x) => x.id);
     state.next({
         ...recording,
         step: { ends: steadyNow() + 30000, id: 'quiet' },
     });
+    time.restore();
     assert.deepEqual(needed(), ['settings', 'live']);
     assert.deepEqual(
         page.steps.map((x) => x.left),
@@ -199,11 +215,12 @@ test('lists the recordings, without the current one', () => {
     page.onDestroy();
 });
 
-test('the bar marks when the button went down', async () => {
+test('the bar marks when the button went down', () => {
     const bar = new RecordingBarComponent();
     calls.splice(0);
     assert.equal(bar.active, false);
-    state.next({ ...recording, marks: [mark] });
+    const time = since65();
+    state.next({ ...recording, info: time.info, marks: [mark] });
     assert.deepEqual(
         [bar.active, bar.label, bar.missing, bar.time],
         [true, 'Recording', '', '1:05']
@@ -216,13 +233,13 @@ test('the bar marks when the button went down', async () => {
 
     const pressed = steadyNow();
     bar.press({ timeStamp: performance.now() } as PointerEvent);
-    await wait(60);
+    time.pass(60);
     bar.mark({ detail: 1, timeStamp: performance.now() } as MouseEvent);
     // The keyboard
     bar.mark({ detail: 0, timeStamp: performance.now() - 20 } as MouseEvent);
     const times = calls.map((x) => (x[2] as number) - pressed);
-    assert.ok(Math.abs(times[0]) < 50, `${times}`);
-    assert.ok(times[1] - times[0] >= 35 && times[1] < 1000, `${times}`);
+    time.restore();
+    assert.deepEqual(times, [0, 40]);
     calls.splice(0);
 
     const key = (values: object) =>
@@ -378,12 +395,20 @@ test('screen readers are not told every change', () => {
         next({ ...recording, interrupted: true });
         next(recording);
         assert.deepEqual(heard.slice(1), ['Adapter disconnected', 'Recording']);
+        // Each time
+        heard.splice(1);
+        next({ ...recording, interrupted: true });
+        next(recording);
+        assert.deepEqual(heard.slice(1), ['Adapter disconnected', 'Recording']);
         next({ ...recording, info: { ...info, lost: 1 } });
         assert.equal(heard.at(-1), 'Recording. Frames missing');
         next({ ...recording, quiet: true }, 90);
         assert.equal(heard.at(-1), 'Nothing received');
         next({ ...idle, info, result: 'stored' });
         assert.equal(heard.at(-1), 'Recording stored');
+        next(recording);
+        next({ ...idle, info: { ...info, frames: 0 }, result: 'stored' });
+        assert.match(heard.at(-1)!, /^Nothing was received/);
         // Another one, right after a problem
         next({ ...idle, failed: 'recording', info, result: 'short' });
         next({ ...idle, phase: 'connecting' });
@@ -482,6 +507,17 @@ test('what is new is at the top of the page', async () => {
     );
     assert.equal(page.result!.id, 3);
     assert.match(page.result!.title, /^Recording stored: .* 5 frames$/);
+    assert.deepEqual([page.result!.isEmpty, page.isShareShown], [false, true]);
+    // Without frames, there is nothing to share.
+    state.next({ ...idle, info: { ...info, frames: 0 }, result: 'stored' });
+    assert.match(page.result!.title, /^Nothing was received/);
+    assert.deepEqual([page.result!.isEmpty, page.isShareShown], [true, false]);
+    state.next(idle);
+    assert.equal(page.isShareShown, false);
+    // The button to close an error is gone after that.
+    tops.splice(0);
+    page.clearError();
+    assert.deepEqual(tops, ['focus']);
     page.onDestroy();
 });
 
