@@ -99,7 +99,7 @@ Some controllers don't accept every setting, such as the battery current. Then t
 | `partly`    | Something is different                                                                  | The same                               |
 | `other`     | Settings are different that were not written, some time later. Maybe another controller | The same                               |
 | `memory`    | Everything is as sent, but the controller reports a memory fault                        | The same                               |
-| `unchecked` | Everything is as sent, but the controller didn't say if it has a memory fault           | Compared after a restart, or closed    |
+| `unchecked` | Everything is as sent, but the controller didn't say if it has a memory fault           | Compared again, then like `stored`     |
 | `stored`    | Everything is as sent                                                                   | Compared after a restart, or closed    |
 | `old`       | Everything is as before the write                                                       | Compared after a restart, or closed    |
 | `kept`      | `stored`, and the same after the controller was gone for some seconds                   | Closed. Other pages don't mention it   |

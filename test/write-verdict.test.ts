@@ -377,7 +377,7 @@ test('a problem stays after a reload and a refused attempt', async () => {
 });
 
 test('a memory fault that could not be checked is no success', async () => {
-    const { device, plan, settings, write } = await start();
+    const { device, plan, settings, unplug, write } = await start();
     settings.setText('polePairs', '17');
     device.answer = null;
     let isSent = false;
@@ -389,10 +389,16 @@ test('a memory fault that could not be checked is no success', async () => {
     assert.equal(verdictOf(write), 'unchecked');
     assert.equal(outcomeOf(write)!.level, 'warning');
     assert.ok(outcomeOf(write)!.details.includes(text('write.noMemoryState')));
+    // A silence that may have hidden a fault isn't taken as a restart. So this
+    // is only what the next restart is compared with.
     device.loss = () => 'ok';
-    await write.check();
-    // What was known before isn't enough for "kept".
-    assert.equal(verdictOf(write), 'stored');
+    unplug();
+    const next = openTab();
+    await until('the record', () => !!next.write.snapshot().record);
+    await next.connect(device);
+    await next.write.check();
+    assert.equal(verdictOf(next.write), 'stored');
+    assert.equal(next.write.snapshot().task, 'compare');
 });
 
 test('one lost answer after the write does not matter', async () => {
