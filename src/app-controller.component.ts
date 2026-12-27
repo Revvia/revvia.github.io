@@ -257,7 +257,8 @@ export class AppControllerComponent {
         downloadFile(
             `revvia-settings-${fileTime()}.ini`,
             `${ini}\r\n`,
-            'text/plain'
+            // Android adds ".txt" to the name when this is plain text.
+            'application/octet-stream'
         );
     }
 
