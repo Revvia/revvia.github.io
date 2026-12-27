@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { enUS } from '../src/lang/en-us';
 import { test } from 'node:test';
 import { LightDarkMode } from '../src/datatypes/light-dark-mode';
 import { PreferenceService } from '../src/services/preference.service';
-import { SessionStorageService } from '../src/services/session-storage.service';
+import { TemperatureUnit } from '../src/controller/temperature';
+import { TERMS_VERSION, TermsService } from '../src/services/terms.service';
 
 const globals = globalThis as any;
 const fail = () => {
@@ -17,16 +20,18 @@ test('the app starts when storage is blocked', () => {
         setItem: fail,
     };
     globals.localStorage = blocked;
-    globals.sessionStorage = blocked;
     const { lightDarkMode } = new PreferenceService();
     assert.equal(lightDarkMode.getItem(), null);
     lightDarkMode.setItem(LightDarkMode.DARK);
     lightDarkMode.reset();
-    const service = new SessionStorageService();
-    const seen: unknown[] = [];
-    service.observe('x').subscribe((value) => seen.push(value));
-    service.set('x', true);
-    assert.deepEqual(seen, [null, true]);
+    const preferences = new PreferenceService('de');
+    preferences.setTemperatureUnit(TemperatureUnit.FAHRENHEIT);
+    assert.equal(preferences.temperatureUnit(), TemperatureUnit.FAHRENHEIT);
+    const service = new TermsService();
+    const seen: boolean[] = [];
+    service.accepted().subscribe((value) => seen.push(value));
+    service.accept();
+    assert.deepEqual(seen, [false, true]);
 });
 
 test('full storage keeps what is there', () => {
@@ -59,4 +64,50 @@ test('values from another version or program are ignored', () => {
         globals.localStorage = { getItem: () => value, setItem: () => {} };
         assert.equal(new PreferenceService().lightDarkMode.getItem(), null);
     }
+});
+
+test('the terms are only asked again when they changed', () => {
+    const saved: Record<string, string> = {};
+    globals.localStorage = {
+        getItem: (key: string) => saved[key] ?? null,
+        setItem: (key: string, value: string) => void (saved[key] = value),
+    };
+    const accepted = () => {
+        let result = false;
+        new TermsService().accepted().subscribe((x) => (result = x));
+
+        return result;
+    };
+    assert.equal(accepted(), false);
+    new TermsService().accept();
+    assert.equal(accepted(), true);
+    saved.termsAccepted = saved.termsAccepted.replace(
+        `${TERMS_VERSION}]`,
+        `${TERMS_VERSION - 1}]`
+    );
+    assert.equal(accepted(), false, 'another version');
+});
+
+test('a change of the terms needs a new version', () => {
+    // If this fails, increase TERMS_VERSION and put the new hash here.
+    const words = enUS['welcome.termsOfUseHtml'].replace(/\s+/g, ' ').trim();
+    const hash = createHash('sha256').update(words).digest('hex').slice(0, 16);
+    assert.deepEqual([TERMS_VERSION, hash], [1, '207fdedca475dad6']);
+});
+
+test('the unit for temperatures comes from the country, until it is chosen', () => {
+    const saved: Record<string, string> = {};
+    globals.localStorage = {
+        getItem: (key: string) => saved[key] ?? null,
+        setItem: (key: string, value: string) => void (saved[key] = value),
+    };
+    const unit = (language: string) =>
+        new PreferenceService(language).temperatureUnit();
+    assert.equal(unit('en-US'), 'F');
+    assert.equal(unit('es-us'), 'F');
+    assert.equal(unit('en-GB'), 'C');
+    assert.equal(unit('de'), 'C');
+    assert.equal(unit(''), 'C');
+    new PreferenceService('en-US').setTemperatureUnit(TemperatureUnit.CELSIUS);
+    assert.equal(unit('en-US'), 'C');
 });

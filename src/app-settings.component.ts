@@ -1,36 +1,82 @@
-import { component, css, html } from 'fudgel';
+import { BaseComponent } from './shared/base-component';
+import { Component, css, di, html } from 'fudgel';
+import { LightDarkMode, showLightDarkMode } from './datatypes/light-dark-mode';
+import { PreferenceService } from './services/preference.service';
+import { TemperatureUnit } from './controller/temperature';
 
-component('app-settings', {
+const SYSTEM = 'SYSTEM';
+
+@Component('app-settings', {
     style: css`
         :host {
-            box-sizing: border-box;
             display: block;
-            padding: 0.5em;
-            width: 100%;
+            padding: 0.5rem;
         }
 
-        .option {
-            display: flex;
-            align-items: top;
-            gap: 1em;
+        h2 {
+            font-size: 1.1em;
+            margin: 1rem 0 0.25rem;
         }
 
-        .setting {
-            width: 100px;
-            flex-shrink: 0
-        }
-
-        .description {
-            flex: 1;
+        p {
+            margin: 0.25rem 0 0;
         }
     `,
     template: html`
-    <page-title id="settings.title"></page-title>
-    <div class="option">
-        <div class="setting">
-            <color-scheme></color-scheme>
-        </div>
-        <div class="description"><i18n-label id="settings.colorScheme"></i18n-label></div>
-    </div>
+        <page-title id="settings.title"></page-title>
+        <h2>{{text('settings.colors')}}</h2>
+        <choice-buttons
+            label="{{text('settings.colors')}}"
+            .choices="modes"
+            .selected="mode"
+            @choose="chooseMode($event.detail)"
+        ></choice-buttons>
+        <p>{{text('settings.colorsHelp')}}</p>
+        <h2>{{text('settings.temperature')}}</h2>
+        <choice-buttons
+            label="{{text('settings.temperature')}}"
+            .choices="units"
+            .selected="unit"
+            @choose="chooseUnit($event.detail)"
+        ></choice-buttons>
+        <p>{{text('settings.temperatureHelp')}}</p>
     `,
-});
+})
+export class AppSettingsComponent extends BaseComponent {
+    mode: string;
+    modes = [
+        { id: SYSTEM, label: this.text('settings.colors.system') },
+        { id: LightDarkMode.LIGHT, label: this.text('settings.colors.light') },
+        { id: LightDarkMode.DARK, label: this.text('settings.colors.dark') },
+    ];
+    unit: TemperatureUnit;
+    units = [
+        { id: TemperatureUnit.CELSIUS, label: '°C' },
+        { id: TemperatureUnit.FAHRENHEIT, label: '°F' },
+    ];
+    private readonly _preferenceService = di(PreferenceService);
+
+    constructor() {
+        super();
+        this.mode = this._preferenceService.lightDarkMode.getItem() ?? SYSTEM;
+        this.unit = this._preferenceService.temperatureUnit();
+    }
+
+    chooseMode(id: string) {
+        const { lightDarkMode } = this._preferenceService;
+        const mode = id === SYSTEM ? null : (id as LightDarkMode);
+        this.mode = id;
+        showLightDarkMode(mode);
+
+        if (mode) {
+            lightDarkMode.setItem(mode);
+        } else {
+            lightDarkMode.reset();
+        }
+    }
+
+    chooseUnit(unit: TemperatureUnit) {
+        this.unit = unit;
+        this._preferenceService.setTemperatureUnit(unit);
+    }
+}

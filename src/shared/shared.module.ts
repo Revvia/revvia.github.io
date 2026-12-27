@@ -1,3 +1,3 @@
 export * from './bottom-drawer.component';
-export * from './grow-to-fit-font-size.component';
-import './styled-link.component';
+export * from './choice-buttons.component';
+export * from './confirm-button.component';

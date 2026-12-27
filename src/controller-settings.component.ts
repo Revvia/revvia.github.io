@@ -1,20 +1,9 @@
+import { BaseComponent } from './shared/base-component';
 import { Component, css, di, html } from 'fudgel';
-import { describeField, readField, Settings } from './controller/field-values';
-import { fields } from './fields';
-import { I18nService } from './i18n/i18n.service';
-import { LayoutRow, LayoutTab } from './controller/layout';
+import { LayoutTab } from './controller/layout';
+import { PreferenceService } from './services/preference.service';
 import { SettingsService } from './services/settings.service';
-import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
-
-interface ShownRow {
-    help: string;
-    label: string;
-    original: string;
-    raw: string;
-    unit: string;
-    value: string;
-}
+import { showGroups, ShownGroup } from './controller/show';
 
 // Shows the groups of settings of one tab. Everything comes from the layout.
 @Component('controller-settings', {
@@ -25,22 +14,23 @@ interface ShownRow {
         }
 
         .groups {
-            columns: 22em;
-            column-gap: 1em;
+            column-gap: 1rem;
+            columns: 22rem;
         }
 
         section {
             border: var(--table-border);
-            border-radius: 0.5em;
+            border-radius: 0.5rem;
             break-inside: avoid;
-            margin-bottom: 1em;
+            margin-bottom: 1rem;
         }
 
-        h3 {
+        h2 {
             background-color: var(--active-background-color);
-            border-radius: 0.5em 0.5em 0 0;
+            border-radius: 0.5rem 0.5rem 0 0;
+            font-size: 1.1em;
             margin: 0;
-            padding: 0.25em 0.5em;
+            padding: 0.25rem 0.5rem;
         }
 
         details {
@@ -49,112 +39,77 @@ interface ShownRow {
 
         summary {
             align-items: center;
-            cursor: pointer;
             display: flex;
-            gap: 1em;
-            justify-content: space-between;
-            min-height: 2.5em;
-            padding: 0 0.5em;
+            gap: 0.5rem;
+            min-height: 44px;
+            padding: 0 0.5rem;
         }
 
         summary:hover {
             background-color: var(--hover-background-color);
         }
 
+        .label {
+            flex: 1;
+            min-width: 0;
+        }
+
         .value {
-            flex: none;
             font-weight: bold;
             max-width: 50%;
+            overflow-wrap: anywhere;
             text-align: right;
         }
 
         .help {
-            padding: 0 0.5em 0.5em;
+            padding: 0 0.5rem 0.5rem;
+        }
+
+        .note {
+            margin: 0 0 0.5rem;
         }
 
         .original {
             font-size: 0.9em;
-            opacity: 0.75;
         }
     `,
     template: html`
+        <p class="note">{{text('controller.readOnly')}}</p>
         <div class="groups">
-            <section *for="group of groups">
-                <h3>{{group.label}}</h3>
-                <details *for="row of group.rows">
+            <section *for="group of groups track group.id">
+                <h2>{{group.label}}</h2>
+                <details *for="row of group.rows track row.id">
                     <summary>
-                        <span>{{row.label}}</span>
-                        <span class="value">{{row.value}} {{row.unit}}</span>
+                        <span class="label">{{row.label}}</span>
+                        <span class="value">{{row.value}}</span>
                     </summary>
                     <div class="help">
                         <div>{{row.help}}</div>
-                        <div class="original">{{row.original}}</div>
-                        <div class="original">{{row.raw}}</div>
+                        <div class="note original">{{row.original}}</div>
+                        <div class="note original">{{row.raw}}</div>
                     </div>
                 </details>
             </section>
         </div>
     `,
 })
-export class ControllerSettingsComponent {
-    groups: { label: string; rows: ShownRow[] }[] = [];
+export class ControllerSettingsComponent extends BaseComponent {
+    groups: ShownGroup[] = [];
     layout: LayoutTab | null = null;
-    private readonly _i18nService = di(I18nService);
+    private readonly _temperatureUnit = di(PreferenceService).temperatureUnit();
     private readonly _settingsService = di(SettingsService);
-    private readonly _terminationSubject = new Subject<void>();
 
     onInit() {
-        this._settingsService
-            .state()
-            .pipe(takeUntil(this._terminationSubject))
-            .subscribe(() => this._show());
-    }
-
-    onChange() {
-        this._show();
-    }
-
-    onDestroy() {
-        this._terminationSubject.next();
-        this._terminationSubject.complete();
-    }
-
-    _row(settings: Settings, { field, original }: LayoutRow): ShownRow {
-        const definition = fields[field];
-        const text = (id: string) => this._i18nService.get(id);
-        const shown = describeField(
-            definition,
-            readField(settings, definition)
-        );
-        let value = shown.text;
-
-        if (shown.option) {
-            value = text(shown.option);
-        } else if (definition.type !== 'number') {
-            value = `${text('controller.unknownValue')} (${shown.text})`;
-        }
-
-        return {
-            help: text(`fieldHelp.${field}`),
-            label: text(`field.${field}`),
-            original: `${text('controller.original')} ${original}`,
-            raw:
-                shown.stored === null
-                    ? ''
-                    : `${text('controller.raw')} ${shown.stored}`,
-            unit: shown.unit,
-            value,
-        };
-    }
-
-    _show() {
-        const settings = this._settingsService.snapshot().viewed?.current;
-        this.groups =
-            settings && this.layout
-                ? this.layout.groups.map((group) => ({
-                      label: this._i18nService.get(`group.${group.id}`),
-                      rows: group.rows.map((row) => this._row(settings, row)),
-                  }))
-                : [];
+        this._watch(this._settingsService.state(), ({ viewed }) => {
+            this.groups =
+                viewed && this.layout
+                    ? showGroups(
+                          viewed.current,
+                          this.layout,
+                          this._temperatureUnit,
+                          this._text
+                      )
+                    : [];
+        });
     }
 }

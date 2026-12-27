@@ -1,40 +1,39 @@
+import { BaseComponent } from './shared/base-component';
 import {
     Chart,
     chartRange,
+    DRAW_INTERVAL_MS,
     drawChart,
     drawInterval,
 } from './controller/chart';
 import { Component, css, di, html } from 'fudgel';
-import {
-    ControllerService,
-    ControllerState,
-    isConnected,
-} from './services/controller.service';
-import { downloadFile, fileTime } from './controller/download-file';
-import { activeFlags, alarmBits } from './controller/faults';
+import { ControllerService } from './services/controller.service';
+import { displayUnit } from './controller/temperature';
+import { duration, longTime } from './controller/time-text';
 import { HistoryService } from './services/history.service';
-import { I18nService } from './i18n/i18n.service';
-import { metrics, Sample } from './controller/history';
+import { Metric, metrics, Sample } from './controller/history';
+import { PreferenceService } from './services/preference.service';
+import {
+    showAxes,
+    showFaults,
+    showFlags,
+    ShownFault,
+    ShownStatistics,
+    showStatistics,
+} from './controller/show';
 import { steadyNow } from './controller/clock';
-import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
 
 interface Card {
     chart: Chart | null;
-    decimals: number;
+    floating: string;
+    format: (value: number) => string;
     id: string;
     label: string;
     last: string;
-    statistics: { label: string; value: string }[];
-    unit: string;
+    lowest: boolean;
+    statistics: ShownStatistics[];
 }
 
-const AXES = [
-    { id: 'qCurrent', unit: 'A' },
-    { id: 'dCurrent', unit: 'A' },
-    { id: 'qVoltage', unit: 'V' },
-    { id: 'dVoltage', unit: 'V' },
-] as const;
 const RANGES = ['1', '5', '30', '0'];
 
 @Component('controller-dashboard', {
@@ -47,26 +46,8 @@ const RANGES = ['1', '5', '30', '0'];
             align-items: center;
             display: flex;
             flex-wrap: wrap;
-            gap: 0.5em;
-            margin-bottom: 0.5em;
-        }
-
-        button {
-            font-size: 1em;
-            min-height: 2.5em;
-            padding: 0.25em 0.75em;
-        }
-
-        .selected {
-            font-weight: bold;
-            outline: 3px solid var(--link-color);
-        }
-
-        label {
-            align-items: center;
-            display: inline-flex;
-            gap: 0.25em;
-            min-height: 2.5em;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
         }
 
         .flag {
@@ -75,109 +56,210 @@ const RANGES = ['1', '5', '30', '0'];
             padding: 0 0.75em;
         }
 
+        .stale {
+            background-color: var(--warning-bg);
+            border-left: 6px solid var(--warning);
+            margin: 0 0 0.5rem;
+            padding: 0.25rem 0.5rem;
+        }
+
+        .faults {
+            border: 2px solid var(--danger);
+            border-radius: 0.5rem;
+            margin-bottom: 0.75rem;
+            padding: 0.5rem;
+        }
+
+        h2 {
+            font-size: 1.1em;
+            margin: 0;
+        }
+
         .fault {
-            border: 2px solid #dc3c3d;
-            font-weight: bold;
+            border-bottom: var(--table-border);
+            margin-bottom: 0.5rem;
+            padding-bottom: 0.5rem;
         }
 
         .cards {
             display: grid;
-            gap: 0.75em;
-            grid-template-columns: repeat(auto-fill, minmax(min(20em, 100%), 1fr));
+            gap: 0.75rem;
+            grid-template-columns: repeat(
+                auto-fill,
+                minmax(min(20rem, 100%), 1fr)
+            );
         }
 
         .card {
             border: var(--table-border);
-            border-radius: 0.5em;
+            border-radius: 0.5rem;
             min-width: 0;
-            padding: 0.5em;
+            padding: 0.5rem;
+        }
+
+        .numbers {
+            align-items: baseline;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0 1rem;
         }
 
         .last {
             font-size: 2em;
+            font-variant-numeric: tabular-nums;
             font-weight: bold;
             line-height: 1.2;
         }
 
-        .statistics {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0 1em;
-            margin-bottom: 0.25em;
+        /* Old data must not look like it is from now. */
+        .old .last,
+        .old .flag {
+            color: var(--muted);
+            font-weight: normal;
         }
 
-        .statistic b {
+        table {
+            border-collapse: collapse;
             font-variant-numeric: tabular-nums;
+            margin-bottom: 0.25rem;
+            width: 100%;
         }
 
-        .note {
-            opacity: 0.75;
+        th {
+            font-weight: normal;
+            text-align: left;
+        }
+
+        thead th {
+            color: var(--muted);
+        }
+
+        td,
+        th {
+            padding: 0;
+        }
+
+        th + th,
+        th + td,
+        td + td {
+            padding-left: 0.4rem;
+        }
+
+        /* Large text on a small phone. */
+        .statistics {
+            overflow-x: auto;
+        }
+
+        td {
+            font-weight: bold;
+        }
+
+        .axes {
+            align-items: center;
+            display: inline-flex;
+            gap: 0.5rem;
+            min-height: 44px;
+        }
+
+        .axes input {
+            height: 1.4rem;
+            width: 1.4rem;
         }
     `,
     template: html`
+        <div *if="hasData" class="{{live ? '' : 'old'}}">
+            <p *if="!live" class="stale" role="status">{{lastData}}</p>
+            <div class="bar">
+                <span *for="flag of flags" class="flag">{{flag}}</span>
+                <span *if="!faults.length"
+                    >{{text(live ? 'faults.none' : 'faults.noneThen')}}</span
+                >
+            </div>
+            <section *if="faults.length" class="faults">
+                <h2>{{text('faults.title')}}</h2>
+                <div *for="fault of faults track fault.bit" class="fault">
+                    <b>{{fault.active ? '⚠ ' : ''}}{{fault.name}}</b>
+                    <div>{{fault.time}}</div>
+                    <div>{{fault.help}}</div>
+                </div>
+                <confirm-button
+                    label="faults.clear"
+                    question="faults.clearQuestion"
+                    action="faults.clear"
+                    @confirm="clearFaults()"
+                ></confirm-button>
+            </section>
+        </div>
+        <controller-empty *if="!hasData"></controller-empty>
         <div class="bar">
-            <button *if="connected && !live" .disabled="state === 'reading'" @click="start()">
-                {{text('dashboard.start')}}
-            </button>
             <button *if="live" @click="pause()">
                 {{text('dashboard.pause')}}
             </button>
-            <button .disabled="!hasData" @click="saveHistory()">
-                {{text('dashboard.csv')}}
+            <button *if="paused" class="primary" @click="start()">
+                {{text('dashboard.start')}}
             </button>
-            <button .disabled="!hasData" @click="clear()">
-                {{text(clearLabel)}}
-            </button>
-            <label
+            <choice-buttons
+                *if="hasData"
+                label="{{text('dashboard.range')}}"
+                .choices="ranges"
+                .selected="range"
+                @choose="selectRange($event.detail)"
+            ></choice-buttons>
+        </div>
+        <div *if="hasData" class="{{live ? '' : 'old'}}">
+            <div class="cards">
+                <section *for="card of cards track card.id" class="card">
+                    <h2>{{card.label}}</h2>
+                    <div class="numbers">
+                        <span class="last">{{card.last}}</span>
+                        <span
+                            >{{text('dashboard.floating')}}
+                            <b>{{card.floating}}</b></span
+                        >
+                    </div>
+                    <div class="statistics">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>{{text('dashboard.period')}}</th>
+                                    <th>{{text('dashboard.highest')}}</th>
+                                    <th *if="card.lowest">
+                                        {{text('dashboard.lowest')}}
+                                    </th>
+                                    <th>{{text('dashboard.average')}}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *for="row of card.statistics">
+                                    <th scope="row">{{row.label}}</th>
+                                    <td>{{row.highest}}</td>
+                                    <td *if="card.lowest">{{row.lowest}}</td>
+                                    <td>{{row.average}}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <history-chart
+                        .chart="card.chart"
+                        .format="card.format"
+                        .last="card.last"
+                        .label="card.label"
+                        .from-text="fromText"
+                        .to-text="toText"
+                    ></history-chart>
+                </section>
+            </div>
+            <label class="axes"
                 ><input
                     type="checkbox"
                     .checked="showAxes"
                     @change="toggleAxes()"
                 />{{text('dashboard.axes')}}</label
             >
-        </div>
-        <p *if="!hasData">{{text('dashboard.empty')}}</p>
-        <div *if="hasData">
-            <div class="bar">
-                <span class="flag">{{gear}}</span>
-                <span class="flag">{{status}}</span>
-                <span *for="flag of activeFlags" class="flag">{{flag}}</span>
-                <span *if="!faults.length">{{text('dashboard.noFaults')}}</span>
-                <span *for="fault of faults" class="flag fault">⚠ {{fault}}</span>
-            </div>
-            <div class="bar" *if="showAxes">
+            <div *if="showAxes" class="bar">
                 <span *for="axis of axes"
                     >{{axis.label}}: <b>{{axis.value}}</b></span
                 >
-            </div>
-            <div class="bar">
-                <button
-                    *for="id of ranges"
-                    class="{{id === range ? 'selected' : ''}}"
-                    aria-pressed="{{id === range ? 'true' : 'false'}}"
-                    @click="selectRange(id)"
-                >
-                    {{text('dashboard.range.' + id)}}
-                </button>
-            </div>
-            <div class="cards">
-                <div *for="card of cards" class="card">
-                    <div>{{card.label}}</div>
-                    <div class="last">{{card.last}} {{card.unit}}</div>
-                    <div class="statistics">
-                        <span *for="item of card.statistics" class="statistic"
-                            >{{item.label}} <b>{{item.value}}</b></span
-                        >
-                    </div>
-                    <history-chart
-                        .chart="card.chart"
-                        .decimals="card.decimals"
-                        .unit="card.unit"
-                        .label="card.label"
-                        .from-text="fromText"
-                        .to-text="toText"
-                    ></history-chart>
-                </div>
             </div>
             <p class="note">
                 {{text('dashboard.legend')}} {{text('dashboard.historyNote')}}
@@ -185,89 +267,66 @@ const RANGES = ['1', '5', '30', '0'];
         </div>
     `,
 })
-export class ControllerDashboardComponent {
-    activeFlags: string[] = [];
+export class ControllerDashboardComponent extends BaseComponent {
     axes: { label: string; value: string }[] = [];
     cards: Card[] = [];
-    clearLabel = 'dashboard.clear';
-    connected = false;
-    faults: string[] = [];
+    faults: ShownFault[] = [];
+    flags: string[] = [];
     fromText = '';
-    gear = '';
     hasData = false;
+    lastData = '';
     live = false;
+    paused = false;
     range = RANGES[1];
-    ranges = RANGES;
+    ranges = RANGES.map((id) => ({
+        id,
+        label: +id
+            ? this.text('time.minutes', { count: id })
+            : this.text('dashboard.all'),
+    }));
     showAxes = false;
-    state: ControllerState = 'notConnected';
-    status = '';
     toText = '';
     private readonly _controllerService = di(ControllerService);
     private readonly _historyService = di(HistoryService);
-    private readonly _i18nService = di(I18nService);
-    private readonly _terminationSubject = new Subject<void>();
+    private readonly _formats = metrics.map((metric) => {
+        const { convert, unit } = displayUnit(
+            metric.unit,
+            di(PreferenceService).temperatureUnit()
+        );
+
+        return (value: number) =>
+            `${convert(value).toFixed(metric.decimals)} ${unit}`;
+    });
     private _lastDraw = 0;
 
     constructor() {
+        super();
         this.showAxes = this._controllerService.showAxes;
-        this._controllerService
-            .status()
-            .pipe(takeUntil(this._terminationSubject))
-            .subscribe(({ state }) => {
-                this.connected = isConnected(state);
-                this.live = state === 'live';
-                this.state = state;
-            });
         // The history service listens first, so it already has this data.
-        this._controllerService
-            .live()
-            .pipe(takeUntil(this._terminationSubject))
-            .subscribe(() => this._show());
-        this._show();
+        this._watch(this._controllerService.status(), ({ state }) => {
+            this.live = state === 'live';
+            this.paused = state === 'paused';
+            this._redraw();
+        });
+        this._watch(this._controllerService.live(), () => this._show());
     }
 
-    onDestroy() {
-        this._terminationSubject.next();
-        this._terminationSubject.complete();
-    }
-
-    clear() {
-        if (this.clearLabel === 'dashboard.clear') {
-            this.clearLabel = 'dashboard.clearConfirm';
-
-            return;
-        }
-
-        this.clearLabel = 'dashboard.clear';
-        this._historyService.clear();
-        this._lastDraw = 0;
-        this._show();
+    clearFaults() {
+        this._historyService.clearFaults();
+        this._redraw();
     }
 
     pause() {
         this._controllerService.pause();
     }
 
-    saveHistory() {
-        downloadFile(
-            `revvia-history-${fileTime()}.csv`,
-            this._historyService.history.toCsv(),
-            'text/csv'
-        );
-    }
-
     selectRange(range: string) {
         this.range = range;
-        this._lastDraw = 0;
-        this._show();
+        this._redraw();
     }
 
     start() {
         this._controllerService.startLive();
-    }
-
-    text(id: string) {
-        return this._i18nService.get(id);
     }
 
     toggleAxes() {
@@ -275,90 +334,96 @@ export class ControllerDashboardComponent {
         this._controllerService.showAxes = this.showAxes;
     }
 
-    _show() {
-        const { samples } = this._historyService.history;
-        const latest = samples[samples.length - 1];
-        this.hasData = !!latest;
+    // A number that is higher than its maximum would look wrong.
+    private _hasNewExtreme() {
+        return metrics.some((metric, i) => {
+            const current = this._historyService.history.current(metric);
+            const { chart } = this.cards[i];
 
-        if (latest) {
-            this._showState(latest, samples);
-            this._showCards(samples);
-        }
+            return (
+                !!current &&
+                !!chart &&
+                (current.last > chart.highest || current.last < chart.lowest)
+            );
+        });
     }
 
-    _showCards(samples: Sample[]) {
+    // Also the graphs, which are not always drawn otherwise
+    private _redraw() {
+        this._lastDraw = 0;
+        this._show();
+    }
+
+    private _show() {
+        const { faults, history, latest } = this._historyService;
+
+        if (latest) {
+            this.axes = showAxes(history.samples, this._text);
+            this.faults = showFaults(faults.records(), this._text);
+            this.flags = showFlags(latest, this._text);
+            this.lastData = this.text('dashboard.lastData', {
+                time: longTime(latest.time),
+            });
+            this._showCards(history.samples);
+        }
+
+        this.hasData = !!latest;
+    }
+
+    private _showCards(samples: Sample[]) {
+        const { history } = this._historyService;
         const range = chartRange(samples, +this.range);
-        const { from, to } = range;
-        // The graphs are more work than the numbers.
-        const draw = steadyNow() - this._lastDraw >= drawInterval(range);
+        // The graphs and long statistics are more work than the numbers.
+        const age = steadyNow() - this._lastDraw;
+        const draw =
+            age >= drawInterval(range) ||
+            (age >= DRAW_INTERVAL_MS && this._hasNewExtreme());
 
         if (draw) {
             this._lastDraw = steadyNow();
-            const seconds = Math.round((to - from) / 1000);
-            this.fromText =
-                (seconds < 120
-                    ? `${seconds} s `
-                    : `${Math.round(seconds / 60)} min `) +
-                this.text('dashboard.ago');
+            this.fromText = this.text('dashboard.ago', {
+                time: duration(range.to - range.from, this._text),
+            });
             // The last data is old when it's paused or disconnected.
             this.toText = this.live
                 ? this.text('dashboard.now')
-                : new Date(to).toLocaleTimeString();
+                : longTime(range.to);
         }
 
         this.cards = metrics.map((metric, i) => {
-            const values = this._historyService.history.statistics(metric);
-            const show = (value?: number) =>
-                value === undefined ? '-' : value.toFixed(metric.decimals);
+            const current = history.current(metric);
+            const format = this._formats[i];
 
             return {
-                chart: draw
-                    ? drawChart(samples, metric, from, to)
-                    : this.cards[i]?.chart || null,
-                decimals: metric.decimals,
-                id: metric.id,
-                label: this.text(`metric.${metric.id}`),
-                last: show(values?.last),
-                statistics: [
-                    { id: 'highest', value: values?.highest },
-                    ...(metric.lowest
-                        ? [{ id: 'lowest', value: values?.lowest }]
-                        : []),
-                    { id: 'average', value: values?.average },
-                    { id: 'floating', value: values?.floating },
-                ].map(({ id, value }) => ({
-                    label: this.text(`dashboard.${id}`),
-                    value: show(value),
-                })),
-                unit: metric.unit,
+                ...(draw || !this.cards[i]
+                    ? this._drawCard(metric, samples, range, format)
+                    : this.cards[i]),
+                floating: current ? format(current.floating) : '-',
+                last: current ? format(current.last) : '-',
             };
         });
     }
 
-    _showState(latest: Sample, samples: Sample[]) {
-        this.gear = `${this.text('dashboard.gear')}: ${this.text(`gear.${latest.gear}`)}`;
-        const statusId = `status.${latest.status}`;
-        const status = this.text(statusId);
-        this.status = `${this.text('dashboard.status')}: ${status === statusId ? latest.status : status}`;
-        this.activeFlags = activeFlags(latest.flags).map((id) =>
-            this.text(`flag.${id}`)
-        );
-        this.faults = alarmBits(latest.faults).map((bit) => {
-            const id = `fault.${bit}`;
-            const label = this.text(id);
-
-            return label === id ? `${this.text('fault.unknown')} ${bit}` : label;
-        });
-        this.axes = AXES.map(({ id, unit }) => {
-            // Each of these is only in one of four replies.
-            const sample = [...samples.slice(-8)]
-                .reverse()
-                .find((x) => x[id] !== null);
-
-            return {
-                label: this.text(`metric.${id}`),
-                value: sample ? `${sample[id]!.toFixed(1)} ${unit}` : '-',
-            };
-        });
+    private _drawCard(
+        metric: Metric,
+        samples: Sample[],
+        { from, to }: { from: number; to: number },
+        format: Card['format']
+    ) {
+        return {
+            chart: drawChart(samples, metric, from, to),
+            format,
+            id: metric.id,
+            label: this.text(`metric.${metric.id}`),
+            lowest: !!metric.lowest,
+            statistics: showStatistics(
+                this._historyService.history,
+                metric,
+                +this.range,
+                from,
+                format,
+                this._text
+            ),
+        };
     }
 }

@@ -1,0 +1,82 @@
+import { CaptureService } from './capture.service';
+import { di } from 'fudgel';
+import { fileTime } from '../controller/time-text';
+import { HistoryService } from './history.service';
+import { I18nService } from '../i18n/i18n.service';
+import { PreferenceService } from './preference.service';
+import { SettingsService } from './settings.service';
+import { ToastService } from './toast.service';
+
+const download = (name: string, contents: string, type: string) => {
+    const url = URL.createObjectURL(new Blob([contents], { type }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+};
+
+const chooseFile = () =>
+    new Promise<File>((resolve) => {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.addEventListener('change', () => {
+            const file = input.files?.[0];
+
+            if (file) {
+                resolve(file);
+            }
+        });
+        input.click();
+    });
+
+// Opens and saves files on the device of the user.
+export class FileService {
+    private _captureService = di(CaptureService);
+    private _historyService = di(HistoryService);
+    private _i18nService = di(I18nService);
+    private _preferenceService = di(PreferenceService);
+    private _settingsService = di(SettingsService);
+    private _toastService = di(ToastService);
+
+    async openSettings() {
+        await this._settingsService.openFile(await chooseFile());
+    }
+
+    saveHistory() {
+        this._save(
+            'history',
+            'csv',
+            this._historyService.history.toCsv(
+                this._preferenceService.temperatureUnit()
+            ),
+            'text/csv'
+        );
+    }
+
+    // What was sent and received, to find out what went wrong
+    saveReport() {
+        this._save('capture', 'txt', this._captureService.text(), 'text/plain');
+    }
+
+    saveSettings() {
+        this._save(
+            'settings',
+            'ini',
+            this._settingsService.toIni(),
+            // Android adds ".txt" to the name when this is plain text.
+            'application/octet-stream'
+        );
+    }
+
+    private _save(
+        kind: string,
+        extension: string,
+        contents: string,
+        type: string
+    ) {
+        const name = `revvia-${kind}-${fileTime(new Date())}.${extension}`;
+        download(name, contents, type);
+        this._toastService.pop(this._i18nService.get('file.saved', { name }));
+    }
+}

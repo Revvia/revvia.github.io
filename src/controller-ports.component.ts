@@ -1,10 +1,7 @@
+import { BaseComponent } from './shared/base-component';
 import { Component, css, di, html } from 'fudgel';
-import { I18nService } from './i18n/i18n.service';
-import { portFunctionNames } from './controller/port-functions';
-import { readPorts } from './controller/ports';
 import { SettingsService } from './services/settings.service';
-import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { ShownPort, showPorts } from './controller/show';
 
 @Component('controller-ports', {
     style: css`
@@ -14,98 +11,60 @@ import { takeUntil } from 'rxjs/operators';
 
         .ports {
             display: grid;
-            gap: 0.5em;
-            grid-template-columns: repeat(auto-fill, minmax(17em, 1fr));
+            gap: 0.5rem;
+            grid-template-columns: repeat(
+                auto-fill,
+                minmax(min(17rem, 100%), 1fr)
+            );
         }
 
         .port {
             border: var(--table-border);
-            border-radius: 0.5em;
-            padding: 0.5em;
-        }
-
-        .unused {
-            opacity: 0.65;
-        }
-
-        .name {
-            font-weight: bold;
+            border-radius: 0.5rem;
+            padding: 0.5rem;
         }
 
         .function {
-            font-size: 1.15em;
+            font-weight: bold;
         }
 
         .original {
             font-size: 0.9em;
             overflow-wrap: anywhere;
         }
+
+        .unused .function {
+            color: var(--muted);
+            font-weight: normal;
+        }
+
+        p {
+            margin: 0 0 0.5rem;
+        }
     `,
     template: html`
-        <p>{{text('ports.intro')}} {{text('ports.legend')}}</p>
+        <p class="note">{{text('ports.intro')}}</p>
         <div class="ports">
-            <div *for="port of ports" class="port {{port.unused ? 'unused' : ''}}">
-                <div class="name">{{port.name}}</div>
-                <div class="function">{{port.label}}</div>
-                <div class="original">{{port.original}}</div>
-                <div>
-                    {{text('ports.mode')}} {{port.mode}} · {{text('ports.input')}}:
-                    {{port.options}}
+            <div
+                *for="port of ports track port.name"
+                class="port {{port.used ? '' : 'unused'}}"
+            >
+                <div class="function">{{port.name}}: {{port.label}}</div>
+                <div>{{port.options}}</div>
+                <div class="note original">
+                    {{text('controller.original')}} {{port.original}}
                 </div>
             </div>
         </div>
     `,
 })
-export class ControllerPortsComponent {
-    ports: {
-        label: string;
-        mode: string;
-        name: string;
-        options: string;
-        original: string;
-        unused: boolean;
-    }[] = [];
-    private readonly _i18nService = di(I18nService);
-    private readonly _settingsService = di(SettingsService);
-    private readonly _terminationSubject = new Subject<void>();
+export class ControllerPortsComponent extends BaseComponent {
+    ports: ShownPort[] = [];
 
     constructor() {
-        this._settingsService
-            .state()
-            .pipe(takeUntil(this._terminationSubject))
-            .subscribe(({ viewed }) => {
-                this.ports = (viewed ? readPorts(viewed.current) : []).map(
-                    (port) => {
-                        const number = port.function;
-                        const name = portFunctionNames[number];
-                        const options = [
-                            port.io && 'IO',
-                            port.sw && 'SW',
-                            port.la && 'LA',
-                        ].filter(Boolean);
-
-                        return {
-                            label: name
-                                ? this.text(`portFunction.${number}`)
-                                : this.text('controller.unknownValue'),
-                            mode: port.mode,
-                            name: port.name,
-                            options:
-                                options.join(', ') || this.text('ports.none'),
-                            original: `${number + 1}: ${name || 'empty_func'}`,
-                            unused: number === 0,
-                        };
-                    }
-                );
-            });
-    }
-
-    onDestroy() {
-        this._terminationSubject.next();
-        this._terminationSubject.complete();
-    }
-
-    text(id: string) {
-        return this._i18nService.get(id);
+        super();
+        this._watch(di(SettingsService).state(), ({ viewed }) => {
+            this.ports = viewed ? showPorts(viewed.current, this._text) : [];
+        });
     }
 }

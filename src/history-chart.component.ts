@@ -1,9 +1,11 @@
+import { BaseComponent } from './shared/base-component';
 import { Chart, CHART_HEIGHT, CHART_WIDTH, ChartPoint } from './controller/chart';
 import { Component, css, html } from 'fudgel';
+import { longTime } from './controller/time-text';
 
 // One graph. The numbers next to it belong to the dashboard.
 @Component('history-chart', {
-    prop: ['chart', 'decimals', 'unit', 'fromText', 'toText', 'label'],
+    prop: ['format', 'label', 'last', 'fromText', 'toText', 'chart'],
     style: css`
         :host {
             display: block;
@@ -14,7 +16,7 @@ import { Component, css, html } from 'fudgel';
         }
 
         svg {
-            border-bottom: 1px solid light-dark(#d9d9d9, #444444);
+            border-bottom: 1px solid var(--grid);
             display: block;
             height: 90px;
             touch-action: pan-y;
@@ -23,7 +25,7 @@ import { Component, css, html } from 'fudgel';
 
         .line {
             fill: none;
-            stroke: light-dark(#257de0, #338ced);
+            stroke: var(--chart);
             stroke-linecap: round;
             stroke-linejoin: round;
             stroke-width: 2px;
@@ -31,18 +33,18 @@ import { Component, css, html } from 'fudgel';
         }
 
         .band {
-            fill: light-dark(#257de0, #338ced);
-            opacity: 0.2;
+            fill: var(--chart);
+            opacity: 0.35;
         }
 
         .cross {
-            stroke: light-dark(#666666, #9c9c9c);
+            stroke: var(--muted);
             stroke-width: 1px;
             vector-effect: non-scaling-stroke;
         }
 
         .axis {
-            color: light-dark(#666666, #9c9c9c);
+            color: var(--muted);
             display: flex;
             font-size: 0.8em;
             justify-content: space-between;
@@ -50,8 +52,8 @@ import { Component, css, html } from 'fudgel';
 
         .high,
         .low {
-            background-color: light-dark(#ffffffb0, #000000b0);
-            color: light-dark(#666666, #9c9c9c);
+            background-color: var(--chart-label-bg);
+            color: var(--muted);
             font-size: 0.8em;
             left: 0;
             line-height: 1.2;
@@ -74,7 +76,7 @@ import { Component, css, html } from 'fudgel';
                 preserveAspectRatio="none"
                 role="img"
                 tabindex="0"
-                aria-label="{{label}}"
+                aria-label="{{description}}"
                 #ref="svg"
                 @pointermove="point($event)"
                 @pointerdown="point($event)"
@@ -91,34 +93,46 @@ import { Component, css, html } from 'fudgel';
         </div>
         <div class="axis">
             <span>{{fromText}}</span>
-            <span>{{readout}}</span>
+            <span aria-live="polite">{{readout}}</span>
             <span>{{toText}}</span>
         </div>
     `,
 })
-export class HistoryChartComponent {
+export class HistoryChartComponent extends BaseComponent {
     band = '';
     chart: Chart | null = null;
     cross = '';
-    decimals = 0;
+    description = '';
+    format = (value: number) => String(value);
     fromText = '';
     high = '';
     label = '';
+    last = '';
     line = '';
     low = '';
     readout = '';
     svg: SVGSVGElement | null = null;
     toText = '';
-    unit = '';
     // The time of the selected point, because points move while recording
     private _selected: number | null = null;
 
     onChange(name: string) {
+        const { chart, format } = this;
+
+        // This one is last, so the others are up to date.
         if (name === 'chart') {
-            this.band = this.chart?.band || '';
-            this.line = this.chart?.line || '';
-            this.high = this.chart ? this._format(this.chart.high) : '';
-            this.low = this.chart ? this._format(this.chart.low) : '';
+            this.band = chart?.band || '';
+            this.line = chart?.line || '';
+            this.high = chart ? format(chart.high) : '';
+            this.low = chart ? format(chart.low) : '';
+            this.description = chart
+                ? this.text('chart.description', {
+                      highest: format(chart.highest),
+                      label: this.label,
+                      last: this.last,
+                      lowest: format(chart.lowest),
+                  })
+                : this.label;
             this._showSelected();
         }
     }
@@ -155,11 +169,7 @@ export class HistoryChartComponent {
         }
     }
 
-    _format(value: number) {
-        return value.toFixed(this.decimals);
-    }
-
-    _selectedPoint(): ChartPoint | null {
+    private _selectedPoint(): ChartPoint | null {
         const time = this._selected;
         const points = this.chart?.points || [];
 
@@ -172,11 +182,11 @@ export class HistoryChartComponent {
               );
     }
 
-    _showSelected() {
+    private _showSelected() {
         const point = this._selectedPoint();
         this.cross = point ? `M${point.x} 0V${CHART_HEIGHT}` : '';
         this.readout = point
-            ? `${this._format(point.average)} ${this.unit}, ${new Date(point.time).toLocaleTimeString()}`
+            ? `${this.format(point.average)}, ${longTime(point.time)}`
             : '';
     }
 }

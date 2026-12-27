@@ -75,6 +75,7 @@ export class BluetoothService implements MessageInterface {
     private _characteristic: any | null = null;
     private _device: any | null = null;
     private _disconnectListener: (() => void) | null = null;
+    private _lastDevice: any | null = null;
     private _logService = di(LogService);
     private _lost = new Subject<Error>();
     private _notificationsListener: ((event: Event) => void) | null = null;
@@ -90,8 +91,9 @@ export class BluetoothService implements MessageInterface {
         }
     }
 
-    // Returns false when the user cancelled this. Rejects with a Problem.
-    async connect(): Promise<boolean> {
+    // Returns false when the user cancelled this. Rejects with a Problem. Can use
+    // the last device again without asking.
+    async connect(again = false): Promise<boolean> {
         if (this._state.getValue() !== BluetoothState.CLOSED) {
             throw new Problem(
                 'alreadyConnected',
@@ -106,8 +108,13 @@ export class BluetoothService implements MessageInterface {
         this._state.next(BluetoothState.PENDING);
 
         try {
-            this._logService.event('Requesting Bluetooth device');
-            const device = await this._requestDevice();
+            this._logService.event(
+                again
+                    ? 'Using the last Bluetooth device'
+                    : 'Requesting Bluetooth device'
+            );
+            const device =
+                (again && this._lastDevice) || (await this._requestDevice());
 
             if (cancelled()) {
                 return false;
@@ -124,6 +131,7 @@ export class BluetoothService implements MessageInterface {
             this._logService.event(`Device selected: ${device.name}`);
             this._state.next(BluetoothState.CONNECTING);
             await this._connectInTime(this.timing.connect, cancelled);
+            this._lastDevice = device;
             this._state.next(BluetoothState.CONNECTED);
 
             return true;

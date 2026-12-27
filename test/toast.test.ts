@@ -8,7 +8,7 @@ test('shows text as text, never as HTML', (t) => {
     const element = { addEventListener: () => {} };
     t.mock.method(document, 'createElement', () => element as any);
     const service = new ToastService();
-    t.mock.method(service, '_getContainer', () => container as any);
+    t.mock.method(service as any, '_getContainer', () => container as any);
 
     const text = '<img src=x onerror=alert(1)>';
     service.pop(text);

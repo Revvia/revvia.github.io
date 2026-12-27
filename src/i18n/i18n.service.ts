@@ -1,10 +1,13 @@
+import { fillText, TextValues } from './fill-text';
 import { languages, LanguageData } from './languages';
 
 export class I18nService {
     private _data: LanguageData = languages[''];
 
-    get(str: string) {
-        return this._data[str] || str;
+    get(id: string, values?: TextValues) {
+        const text = this._data[id] || id;
+
+        return values ? fillText(text, values) : text;
     }
 
     set(language: string) {

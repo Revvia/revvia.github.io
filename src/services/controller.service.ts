@@ -278,7 +278,9 @@ export class ControllerService {
             `FAILED ${error instanceof Error ? error.message : error}`
         );
         this._update({
-            error: problemText(error, (id) => this._i18nService.get(id)),
+            error: problemText(error, (id, values) =>
+                this._i18nService.get(id, values)
+            ),
             errorTime: new Date(),
         });
     }

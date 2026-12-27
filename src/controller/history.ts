@@ -1,3 +1,4 @@
+import { displayUnit, TemperatureUnit } from './temperature';
 import { LiveData, ShowKind } from './protocol';
 
 export interface Sample {
@@ -22,6 +23,7 @@ export interface Sample {
 
 export interface Metric {
     id: string;
+    // The controller's. Temperatures may be shown in another one.
     unit: string;
     decimals: number;
     // Show the lowest value too, because it means something
@@ -84,11 +86,34 @@ const MAX_SAMPLES = 60000;
 
 export interface Statistics {
     average: number;
-    floating: number;
     highest: number;
-    last: number;
     lowest: number;
+    // The time of the first value
+    since: number;
 }
+
+interface Total {
+    count: number;
+    highest: number;
+    lowest: number;
+    since: number;
+    sum: number;
+}
+
+const newTotal = (since: number): Total => ({
+    count: 0,
+    highest: -Infinity,
+    lowest: Infinity,
+    since,
+    sum: 0,
+});
+
+const addToTotal = (total: Total, value: number) => {
+    total.count += 1;
+    total.sum += value;
+    total.highest = Math.max(total.highest, value);
+    total.lowest = Math.min(total.lowest, value);
+};
 
 export const toSample = (
     live: LiveData,
@@ -123,10 +148,7 @@ export const toSample = (
 
 export class History {
     samples: Sample[] = [];
-    private _totals = new Map<
-        string,
-        { count: number; highest: number; lowest: number; sum: number }
-    >();
+    private _totals = new Map<string, Total>();
 
     constructor(private _maxSamples = MAX_SAMPLES) {}
 
@@ -149,16 +171,9 @@ export class History {
             const value = metric.value(sample);
 
             if (value !== null) {
-                const total = this._totals.get(metric.id) || {
-                    count: 0,
-                    highest: -Infinity,
-                    lowest: Infinity,
-                    sum: 0,
-                };
-                total.count += 1;
-                total.sum += value;
-                total.highest = Math.max(total.highest, value);
-                total.lowest = Math.min(total.lowest, value);
+                const total =
+                    this._totals.get(metric.id) || newTotal(sample.time);
+                addToTotal(total, value);
                 this._totals.set(metric.id, total);
             }
         }
@@ -169,63 +184,112 @@ export class History {
         this._totals.clear();
     }
 
-    statistics(metric: Metric): Statistics | null {
-        const total = this._totals.get(metric.id);
-
-        if (!total) {
-            return null;
-        }
-
+    // The newest value, and the average of the last 5 seconds before it
+    current(metric: Metric): { floating: number; last: number } | null {
         let last: number | null = null;
-        let start = 0;
+        let from = -Infinity;
         let sum = 0;
         let count = 0;
 
-        const newest = this.samples[this.samples.length - 1];
+        for (const { time, value } of this._newest(metric)) {
+            if (last === null) {
+                last = value;
+                from = time - FLOATING_MS;
+            }
 
-        for (let i = this.samples.length - 1; i >= 0; i -= 1) {
-            const value = metric.value(this.samples[i]);
-            const { connection, time } = this.samples[i];
-
-            if (
-                connection !== newest.connection ||
-                (last !== null && time <= start)
-            ) {
+            if (time <= from) {
                 break;
             }
 
-            if (value !== null) {
-                if (last === null) {
-                    last = value;
-                    start = time - FLOATING_MS;
-                }
-
-                sum += value;
-                count += 1;
-            }
+            sum += value;
+            count += 1;
         }
 
-        return {
-            average: total.sum / total.count,
-            floating: sum / count,
-            highest: total.highest,
-            last: last ?? 0,
-            lowest: total.lowest,
-        };
+        return last === null ? null : { floating: sum / count, last };
     }
 
-    toCsv() {
-        const names = Object.keys(this.samples[0] || {}) as (keyof Sample)[];
-        const rows = this.samples.map((sample) =>
-            names
-                .map((name) =>
-                    name === 'time'
-                        ? new Date(sample.time).toISOString()
-                        : (sample[name] ?? '')
-                )
-                .join(',')
-        );
+    // About the controller that sent the newest data. Without a start, this has
+    // everything since it was connected, also samples that are no longer kept.
+    statistics(metric: Metric, from = -Infinity): Statistics | null {
+        let total = this._totals.get(metric.id);
 
-        return [names.join(','), ...rows].join('\r\n') + '\r\n';
+        if (total && total.since < from) {
+            const part = newTotal(from);
+
+            for (const { time, value } of this._newest(metric)) {
+                if (time < from) {
+                    break;
+                }
+
+                addToTotal(part, value);
+                part.since = time;
+            }
+
+            total = part;
+        }
+
+        if (!total?.count) {
+            return null;
+        }
+
+        const { count, highest, lowest, since, sum } = total;
+
+        return { average: sum / count, highest, lowest, since };
+    }
+
+    // Temperatures are in the unit of the user, which the header says.
+    toCsv(temperatureUnit: TemperatureUnit) {
+        const names = Object.keys(this.samples[0] || {}) as (keyof Sample)[];
+        const temperatures = ['controllerTemp', 'motorTemp'];
+        const { convert } = displayUnit('°C', temperatureUnit);
+        const cell = (sample: Sample, name: keyof Sample) => {
+            const value = sample[name];
+
+            if (value === null) {
+                return '';
+            }
+
+            if (name === 'time') {
+                return new Date(value).toISOString();
+            }
+
+            return temperatures.includes(name)
+                ? // Without the noise of 1.8 not being exact
+                  +convert(value).toFixed(1)
+                : value;
+        };
+
+        return [
+            names.map((name) =>
+                temperatures.includes(name)
+                    ? `${name} (${temperatureUnit})`
+                    : name
+            ),
+            ...this.samples.map((sample) =>
+                names.map((name) => cell(sample, name))
+            ),
+        ]
+            .map((cells) => `${cells.join(',')}\r\n`)
+            .join('');
+    }
+
+    // The values of the newest controller, newest first
+    private *_newest(metric: Metric) {
+        const { samples } = this;
+        const connection = samples[samples.length - 1]?.connection;
+
+        for (let i = samples.length - 1; i >= 0; i -= 1) {
+            const sample = samples[i];
+
+            if (sample.connection !== connection) {
+                return;
+            }
+
+            const value = metric.value(sample);
+
+            if (value !== null) {
+                yield { time: sample.time, value };
+            }
+        }
     }
 }

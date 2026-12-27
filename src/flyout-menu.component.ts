@@ -1,66 +1,79 @@
-import { Component, ControllerMetadata, css, html, metadata } from 'fudgel';
+import { BaseComponent } from './shared/base-component';
+import { Component, css, html } from 'fudgel';
 
+// The menu on small screens. Its button is a part of the header.
 @Component('flyout-menu', {
     style: css`
         :host {
-            background: var(--menu-bg-color);
-            color: var(--fg-color);
             display: none;
-            left: 0;
-            padding: 8px;
-            position: fixed;
-            top: 0;
-            /* Slide with a transform for a smoother, GPU-friendly animation. */
-            transform: translateX(
-                calc(-1 * (var(--menu-width) + var(--menu-handle-size)))
-            );
-            transition: transform 0.3s cubic-bezier(0.77, 0.2, 0.05, 1);
-            width: calc(var(--menu-width) + var(--menu-handle-size));
-            border-right: var(--menu-border);
-            border-bottom: var(--menu-border);
-            border-bottom-right-radius: 10px;
-            box-sizing: border-box;
+            flex: none;
         }
 
-        :host.open {
-            transform: translateX(0);
+        .wrapper {
+            height: 100%;
         }
 
-        .toggle {
+        button {
             background: var(--menu-bg-color);
-            border-bottom: var(--menu-border);
+            border: 0;
+            border-radius: 0;
             border-right: var(--menu-border);
-            border-bottom-right-radius: 10px;
-            box-sizing: border-box;
             display: flex;
             flex-direction: column;
-            gap: 5.5px;
-            height: var(--menu-handle-size);
-            left: 100%;
-            padding: 12px 8px;
-            position: absolute;
-            top: 0;
-            width: var(--menu-handle-size);
+            gap: 5px;
+            height: 100%;
+            justify-content: center;
+            padding: 0 12px;
+            width: var(--header-height);
         }
 
-        /* Hamburger bars that morph into an X while the drawer is open. */
+        button:focus-visible {
+            outline-offset: -4px;
+        }
+
+        /* Hamburger bars that morph into an X while the menu is open. */
         .bar {
             background: var(--fg-color);
-            border-radius: 3px;
-            height: 100%;
-            transition: all 0.2s ease-in-out;
+            border-radius: 2px;
+            height: 4px;
+            transition: transform 0.2s ease-in-out;
+            width: 100%;
         }
 
-        :host.open .bar-top {
-            transform: translateY(10.3px) rotate(135deg);
+        .open .bar-top {
+            transform: translateY(9px) rotate(135deg);
         }
 
-        :host.open .bar-mid {
+        .open .bar-mid {
             transform: scale(0);
         }
 
-        :host.open .bar-bot {
-            transform: translateY(-10.3px) rotate(-135deg);
+        .open .bar-bot {
+            transform: translateY(-9px) rotate(-135deg);
+        }
+
+        nav {
+            background: var(--menu-bg-color);
+            border-bottom: var(--menu-border);
+            border-right: var(--menu-border);
+            border-bottom-right-radius: 10px;
+            box-sizing: border-box;
+            left: 0;
+            max-height: calc(100% - var(--header-height));
+            max-width: 90vw;
+            min-width: var(--menu-width);
+            overflow: auto;
+            padding: 0.25rem;
+            position: fixed;
+            top: var(--header-height);
+            transition: transform 0.2s ease-in-out;
+            z-index: 10;
+        }
+
+        /* Nothing in it gets the focus while it's closed. */
+        .closed {
+            transform: translateX(-100%);
+            visibility: hidden;
         }
 
         @media (max-width: 600px) {
@@ -70,31 +83,50 @@ import { Component, ControllerMetadata, css, html, metadata } from 'fudgel';
         }
     `,
     template: html`
-        <a href="#" class="toggle" @click.stop.prevent="toggle()">
-            <span class="bar bar-top"></span>
-            <span class="bar bar-mid"></span>
-            <span class="bar bar-bot"></span>
-        </a>
-        <menu-items class="menu"></menu-items>
+        <div
+            class="wrapper"
+            @click.outside="close()"
+            @keydown.escape="closeWithKey()"
+        >
+            <button
+                #ref="button"
+                class="{{open ? 'open' : ''}}"
+                aria-controls="flyout"
+                aria-expanded="{{open ? 'true' : 'false'}}"
+                aria-label="{{text('menu.title')}}"
+                @click="toggle()"
+            >
+                <span class="bar bar-top"></span>
+                <span class="bar bar-mid"></span>
+                <span class="bar bar-bot"></span>
+            </button>
+            <nav
+                id="flyout"
+                class="{{open ? '' : 'closed'}}"
+                aria-label="{{text('menu.title')}}"
+                @click="close()"
+            >
+                <menu-items></menu-items>
+            </nav>
+        </div>
     `,
 })
-export class FlyoutMenu {
-    _listener = () => this._routeUpdate();
-    [metadata]!: ControllerMetadata;
+export class FlyoutMenuComponent extends BaseComponent {
+    button: HTMLElement | null = null;
+    open = false;
 
-    onInit() {
-        document.body.addEventListener('routeChange', this._listener);
+    close() {
+        this.open = false;
     }
 
-    onDestroy() {
-        document.body.removeEventListener('routeChange', this._listener);
+    closeWithKey() {
+        if (this.open) {
+            this.close();
+            this.button?.focus();
+        }
     }
 
     toggle() {
-        this[metadata].host.classList.toggle('open');
-    }
-
-    _routeUpdate() {
-        this[metadata].host.classList.remove('open');
+        this.open = !this.open;
     }
 }

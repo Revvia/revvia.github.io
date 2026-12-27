@@ -1,0 +1,90 @@
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { enUS } from '../src/lang/en-us';
+import { fieldNames, fields } from '../src/fields';
+import { fieldOptions } from '../src/controller/field-values';
+import { flags, knownFaultBits } from '../src/controller/faults';
+import { metrics } from '../src/controller/history';
+import { portFunctionNames } from '../src/controller/port-functions';
+import { settingsTabs } from '../src/controller/layout';
+import { tabIds } from '../src/controller/tabs';
+
+const src = new URL('../src/', import.meta.url);
+const code = readdirSync(src, { recursive: true, encoding: 'utf8' })
+    .filter((x) => x.endsWith('.ts') && !x.startsWith('lang'))
+    .map((x) => readFileSync(new URL(x, src), 'utf8'))
+    .join('\n');
+// The parts of a union of texts in the code: type X = 'a' | 'b';
+const union = (type: string) =>
+    [
+        ...new RegExp(`type ${type} =([^;]*);`)
+            .exec(code)![1]
+            .matchAll(/'(\w+)'/g),
+    ].map((x) => x[1]);
+const settingFields = fieldNames.filter((x) => !x.startsWith('port'));
+const adapters = [...code.matchAll(/\{ id: '(\w+)', image:/g)].map((x) => x[1]);
+
+// IDs that the code puts together from parts
+const composed = [
+    ...union('ControllerState').map((x) => `state.${x}`),
+    ...union('NoticeAction').map((x) => `action.${x}`),
+    ...union('SettingsView').map((x) => `source.${x}`),
+    'notice.connecting',
+    'notice.reconnecting',
+    ...tabIds.map((x) => `tab.${x}`),
+    ...settingsTabs.flatMap((x) => x.groups.map((y) => `group.${y.id}`)),
+    ...settingFields.flatMap((x) => [`field.${x}`, `fieldHelp.${x}`]),
+    ...fieldNames.flatMap((x) => Object.values(fieldOptions(fields[x]) || {})),
+    ...Object.keys(portFunctionNames).map((x) => `portFunction.${x}`),
+    ...knownFaultBits.map((x) => `fault.${x}`),
+    // The brake isn't a problem, so there is nothing to check.
+    ...knownFaultBits.filter(Boolean).map((x) => `faultHelp.${x}`),
+    ...flags.map((x) => `flag.${x.id}`),
+    ...metrics.map((x) => `metric.${x.id}`),
+    ...['qCurrent', 'dCurrent', 'qVoltage', 'dVoltage'].map(
+        (x) => `metric.${x}`
+    ),
+    ...[0, 1, 2, 3].map((x) => `gear.${x}`),
+    ...[0, 1, 2, 3, 4, 5, 6, 7].map((x) => `status.${x}`),
+    ...adapters.flatMap((x) => [
+        `adapter.${x}`,
+        `adapter.${x}Alt`,
+        `adapter.${x}Html`,
+    ]),
+];
+
+test('every text that is used exists', () => {
+    assert.equal(adapters.length, 4);
+    const written = [
+        ...code.matchAll(/text\(\s*'([\w.]+)'\s*[,)]/gi),
+        ...code.matchAll(/\bget\('([\w.]+)'/g),
+        ...code.matchAll(/popI18n\('([\w.]+)'/g),
+        ...code.matchAll(/<(?:i18n|page|confirm)-[^>]*?\sid="([\w.]+)"/g),
+        ...code.matchAll(/\s(?:label|question|action)="([\w.]+)"/g),
+    ].map((x) => x[1]);
+    assert.ok(written.length > 60, `${written.length}`);
+    assert.deepEqual(
+        [...new Set([...written, ...composed])].filter((x) => !enUS[x]),
+        []
+    );
+});
+
+test('every text is used', () => {
+    const used = new Set(composed);
+    // test/layout.test.ts checks the problems.
+    const unused = Object.keys(enUS).filter(
+        (id) =>
+            !used.has(id) &&
+            !id.startsWith('problem.') &&
+            !code.includes(`'${id}'`) &&
+            !code.includes(`"${id}"`)
+    );
+    assert.deepEqual(unused, []);
+});
+
+test('nothing claims that this can change a controller', () => {
+    for (const [id, value] of Object.entries(enUS)) {
+        assert.doesNotMatch(value, /able to program|programmer/i, id);
+    }
+});

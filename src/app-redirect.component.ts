@@ -1,12 +1,12 @@
-import { component } from 'fudgel';
+import { Component, di } from 'fudgel';
+import { ConnectService } from './services/connect.service';
 
-component('app-redirect', {
-    template: ''
-}, class {
+// The first page. Without a way to connect, that is the one for files.
+@Component('app-redirect', { template: '' })
+export class AppRedirectComponent {
     constructor() {
-        // Need to delay - can't route during routing.
-        setTimeout(() => {
-            history.pushState({}, document.title, '/connect');
-        });
+        const path = di(ConnectService).supported ? '/connect' : '/controller';
+        // Can't route while routing
+        setTimeout(() => history.replaceState({}, '', path));
     }
-});
+}

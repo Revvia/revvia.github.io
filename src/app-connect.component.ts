@@ -1,274 +1,182 @@
-import { BluetoothService, BluetoothState } from './services/bluetooth.service';
+import { BaseComponent } from './shared/base-component';
 import { Component, css, di, html } from 'fudgel';
-import { describeBrowser } from './controller/describe-browser';
-import { I18nService } from './i18n/i18n.service';
-import { LogService } from './services/log.service';
-import { MessageService } from './services/message.service';
-import { problemText } from './controller/problem';
+import { ConnectService, ConnectWay } from './services/connect.service';
 import {
-    SerialMethod,
-    SerialService,
-    SerialState,
-} from './services/serial.service';
-import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+    ControllerService,
+    ControllerState,
+    isConnected,
+} from './services/controller.service';
+import { SerialMethod, SerialService } from './services/serial.service';
+
+// The language file has "adapter.<id>" and "adapter.<id>Html" for each.
+const ADAPTERS = [
+    { id: 'bluetooth', image: '/votol-bluetooth-serial.png' },
+    { id: 'can', image: '/votol-usb-serial-can.png' },
+    { id: 'blue', image: '/votol-usb-serial-blue.png' },
+    { id: 'black', image: '/votol-usb-serial-black.png' },
+];
 
 @Component('app-connect', {
     style: css`
         :host {
-            box-sizing: border-box;
             display: block;
-            height: 100%;
-            max-height: 100%;
-            overflow: auto;
-            padding: 0.5em;
+            padding: 0.5rem;
         }
 
-        .option {
-            display: flex;
-            gap: 1em;
-            margin-bottom: 1em;
+        .ways {
+            display: grid;
+            gap: 0.5rem;
+            grid-template-columns: repeat(
+                auto-fit,
+                minmax(min(16rem, 100%), 1fr)
+            );
+            margin: 0.75rem 0;
         }
 
-        .option img {
-            max-width: 20%;
-            width: 8em;
-            overflow: hidden;
-            box-sizing: border-box;
-            object-fit: contain;
-            flex: none;
-        }
-
-        .centered {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100%;
-        }
-
-        .failed {
-            background-color: #ff000040;
-            padding: 0.5em;
+        .ways button {
+            font-size: 1.2em;
+            min-height: 60px;
+            width: 100%;
         }
 
         .state {
-            font-size: 2rem;
+            font-size: 1.3em;
+            font-weight: bold;
+            margin: 1rem 0 0;
+        }
+
+        .buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin: 0.5rem 0;
+        }
+
+        summary {
+            align-items: center;
+            display: flex;
+            font-weight: bold;
+            gap: 0.5rem;
+            min-height: 48px;
+        }
+
+        .adapter {
+            align-items: flex-start;
+            border-top: var(--table-border);
+            display: flex;
+            gap: 1em;
+            padding: 0.5rem 0;
+        }
+
+        .adapter img {
+            flex: none;
+            max-width: 25%;
+            object-fit: contain;
+            width: 8em;
+        }
+
+        h2 {
+            font-size: 1em;
+            margin: 0;
         }
     `,
     template: html`
         <page-title id="connect.title"></page-title>
-        <div class="failed" role="alert" *if="error">
-            <i18n-label id="connect.failed"></i18n-label> {{error}}
-        </div>
-        <div *if="showConnect">
-            <p><i18n-label id="connect.selectConnection"></i18n-label></p>
-
-            <div class="option">
-                <img
-                    src="/votol-bluetooth-serial.png"
-                    #i18n-alt="connect.bluetoothImageAlt"
-                />
-
+        <page-notices></page-notices>
+        <div *if="state === 'notConnected'">
+            <p>{{text('connect.metacycle')}}</p>
+            <div class="ways">
                 <div>
-                    <button @click="bluetoothConnect()">
-                        <i18n-label id="connect.bluetoothConnect"></i18n-label>
+                    <button
+                        class="primary"
+                        .disabled="!bluetoothSupported"
+                        @click="connect('bluetooth')"
+                    >
+                        {{text('connect.bluetooth')}}
                     </button>
-
-                    <div class="unsupported" *if="!bluetoothSupported">
-                        <i18n-label
-                            id="connect.bluetoothUnsupported"
-                        ></i18n-label>
+                    <div *if="!bluetoothSupported">
+                        {{text('connect.bluetoothUnsupported')}}
                     </div>
-
-                    <i18n-html
-                        id="connect.bluetoothDescriptionHtml"
-                    ></i18n-html>
+                </div>
+                <div>
+                    <button
+                        class="primary"
+                        .disabled="!cable"
+                        @click="connect(cable)"
+                    >
+                        {{text('connect.cable')}}
+                    </button>
+                    <div *if="!cable">{{text('connect.cableUnsupported')}}</div>
                 </div>
             </div>
-            <div class="option">
-                <img
-                    src="/votol-usb-serial-can.png"
-                    #i18n-alt="connect.serialImageAlt"
-                />
-
-                <div>
-                    <button *if="serialSupported" @click="serialConnect()">
-                        <i18n-label id="connect.serialConnect"></i18n-label>
-                    </button>
-                    <button *if="serialOtherMethod" @click="serialConnectOther()">
-                        <i18n-label id="connect.serialConnectOther"></i18n-label>
-                    </button>
-
-                    <div class="unsupported" *if="!serialSupported">
-                        <i18n-label id="connect.serialUnsupported"></i18n-label>
-                    </div>
-
-                    <i18n-html id="connect.serialDescriptionHtml"></i18n-html>
-                </div>
-            </div>
-            <div class="option">
-                <img
-                    src="/votol-usb-serial-blue.png"
-                    #i18n-alt="connect.oldBlueSerialImageAlt"
-                />
-
-                <div>
-                    <button *if="serialSupported" @click="serialConnect()">
-                        <i18n-label id="connect.serialConnectTry"></i18n-label>
-                    </button>
-                    <button *if="serialOtherMethod" @click="serialConnectOther()">
-                        <i18n-label id="connect.serialConnectOther"></i18n-label>
-                    </button>
-
-                    <div class="unsupported" *if="!serialSupported">
-                        <i18n-label id="connect.serialUnsupported"></i18n-label>
-                    </div>
-
-                    <i18n-html
-                        id="connect.oldBlueSerialDescriptionHtml"
-                    ></i18n-html>
-                </div>
-            </div>
-            <div class="option">
-                <img
-                    src="/votol-usb-serial-black.png"
-                    #i18n-alt="connect.oldBlackSerialImageAlt"
-                />
-
-                <div>
-                    <button *if="serialSupported" @click="serialConnect()">
-                        <i18n-label id="connect.serialConnectTry"></i18n-label>
-                    </button>
-                    <button *if="serialOtherMethod" @click="serialConnectOther()">
-                        <i18n-label id="connect.serialConnectOther"></i18n-label>
-                    </button>
-
-                    <div class="unsupported" *if="!serialSupported">
-                        <i18n-label id="connect.serialUnsupported"></i18n-label>
-                    </div>
-
-                    <i18n-html
-                        id="connect.oldBlackSerialDescriptionHtml"
-                    ></i18n-html>
-                </div>
+            <div *if="otherCable">
+                <p>{{text('connect.otherCableHelp')}}</p>
+                <button @click="connect(otherCable)">
+                    {{text('connect.otherCable')}}
+                </button>
             </div>
         </div>
-        <div *if="bluetoothState !== BluetoothState.CLOSED" class="centered">
-            <i18n-label
-                class="state"
-                id="connect.bluetoothState.{{bluetoothState}}"
-            ></i18n-label>
-            <connection-operations
-                *if="bluetoothState !== BluetoothState.PENDING"
-            ></connection-operations>
+        <div *if="state !== 'notConnected'">
+            <p class="state">{{text('state.' + state)}}</p>
+            <p *if="waiting">{{text('connect.choose')}}</p>
+            <div class="buttons">
+                <a *if="connected" class="button" href="/controller"
+                    >{{text('connect.show')}}</a
+                >
+                <button @click="cancel()">
+                    {{text(connected ? 'action.disconnect' : 'action.cancel')}}
+                </button>
+            </div>
         </div>
-        <div *if="serialState !== SerialState.CLOSED" class="centered">
-            <i18n-label
-                class="state"
-                id="connect.serialState.{{serialState}}"
-            ></i18n-label>
-            <connection-operations
-                *if="serialState === SerialState.CONNECTED"
-            ></connection-operations>
-        </div>
+        <details>
+            <summary>{{text('connect.which')}}</summary>
+            <div *for="adapter of adapters" class="adapter">
+                <img
+                    src="{{adapter.image}}"
+                    alt="{{text('adapter.' + adapter.id + 'Alt')}}"
+                />
+                <div>
+                    <h2>{{text('adapter.' + adapter.id)}}</h2>
+                    <i18n-html id="adapter.{{adapter.id}}Html"></i18n-html>
+                </div>
+            </div>
+        </details>
     `,
 })
-export class AppConnectComponent {
-    BluetoothState = BluetoothState;
-    bluetoothState = BluetoothState.CLOSED;
-    bluetoothSupported = false;
-    error = '';
-    SerialState = SerialState;
-    serialState = SerialState.CLOSED;
-    serialOtherMethod?: SerialMethod;
-    serialSupported = false;
-    showConnect = true;
-    private readonly _bluetoothService = di(BluetoothService);
-    private readonly _i18nService = di(I18nService);
-    private readonly _logService = di(LogService);
-    private readonly _messageService = di(MessageService);
-    private readonly _serialService = di(SerialService);
-    private readonly _terminationSubject = new Subject<void>();
+export class AppConnectComponent extends BaseComponent {
+    adapters = ADAPTERS;
+    bluetoothSupported: boolean;
+    cable: SerialMethod | null;
+    connected = false;
+    otherCable: SerialMethod | null = null;
+    state: ControllerState = 'notConnected';
+    waiting = false;
+    private readonly _connectService = di(ConnectService);
 
     constructor() {
-        this.bluetoothSupported = this._bluetoothService.supported();
-        this._bluetoothService
-            .state()
-            .pipe(takeUntil(this._terminationSubject))
-            .subscribe((state) => {
-                this.bluetoothState = state;
-                this._updateButtons();
-            });
-        this.serialSupported = this._serialService.supported();
-        this.serialOtherMethod = this._serialService.methods()[1];
-        this._serialService
-            .state()
-            .pipe(takeUntil(this._terminationSubject))
-            .subscribe((state) => {
-                this.serialState = state;
-                this._updateButtons();
-            });
+        super();
+        this.bluetoothSupported = this._connectService.bluetoothSupported;
+        this.cable = di(SerialService).methods()[0] ?? null;
+        this._watch(di(ControllerService).status(), ({ state }) => {
+            this.connected = isConnected(state);
+            this.state = state;
+            this.waiting = state === 'connecting';
+        });
+        this._watch(this._connectService.state(), () => {
+            this.otherCable = this._connectService.otherSerialMethod();
+        });
     }
 
-    onDestroy() {
-        this._terminationSubject.next();
-        this._terminationSubject.complete();
+    cancel() {
+        this._connectService.cancel();
     }
 
-    async bluetoothConnect() {
-        this._start('Bluetooth');
+    async connect(way: ConnectWay) {
+        const connected = await this._connectService.connect(way);
 
-        try {
-            // False when it was cancelled, which isn't a problem.
-            if (await this._bluetoothService.connect()) {
-                this._messageService.open(this._bluetoothService);
-                this._showController();
-            }
-        } catch (error) {
-            this._fail('Bluetooth', error);
+        // The user may have gone to another page in the meantime.
+        if (connected && location.pathname === '/connect') {
+            history.pushState({}, '', '/controller');
         }
-    }
-
-    async serialConnect(method?: SerialMethod) {
-        this._start(`USB ${method || ''}`);
-
-        try {
-            if (await this._serialService.connect(method)) {
-                this._messageService.open(this._serialService);
-                this._showController();
-            }
-        } catch (error) {
-            this._fail('serial port', error);
-        }
-    }
-
-    serialConnectOther() {
-        return this.serialConnect(this.serialOtherMethod);
-    }
-
-    _fail(name: string, error: unknown) {
-        this.error = problemText(error, (id) => this._i18nService.get(id));
-        this._logService.event(`Failed to connect to ${name}: ${error}`);
-    }
-
-    _showController() {
-        history.pushState({}, document.title, '/controller');
-    }
-
-    _start(name: string) {
-        this.error = '';
-        this._logService.event(
-            `Connecting with ${name}, app ${__REVVIA_VERSION__.substr(0, 7)}, ${navigator.userAgent}`
-        );
-
-        // Not awaited. The browser only shows its list of devices right after a
-        // tap.
-        describeBrowser().then((line) => this._logService.event(line));
-    }
-
-    _updateButtons() {
-        this.showConnect =
-            this.bluetoothState === BluetoothState.CLOSED &&
-            this.serialState === SerialState.CLOSED;
     }
 }

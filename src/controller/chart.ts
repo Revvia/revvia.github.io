@@ -12,9 +12,12 @@ export interface ChartPoint {
 export interface Chart {
     // The range of the values
     band: string;
+    // The top of the graph, which can be above the highest value
     high: number;
+    highest: number;
     line: string;
     low: number;
+    lowest: number;
     points: ChartPoint[];
 }
 
@@ -23,7 +26,7 @@ export const CHART_HEIGHT = 80;
 const PADDING = 3;
 // Longer than this without data is a gap in the line.
 const GAP_MS = 5000;
-const DRAW_INTERVAL_MS = 1000;
+export const DRAW_INTERVAL_MS = 1000;
 const MAX_DRAW_INTERVAL_MS = 10000;
 
 // The range of the graphs. 0 minutes is everything.
@@ -129,8 +132,10 @@ export const drawChart = (
         return null;
     }
 
-    let high = Math.max(...buckets.map((x) => x.high));
-    let low = Math.min(...buckets.map((x) => x.low));
+    const highest = Math.max(...buckets.map((x) => x.high));
+    const lowest = Math.min(...buckets.map((x) => x.low));
+    let high = highest;
+    let low = lowest;
     const extra = metric.minRange - (high - low);
 
     if (extra > 0) {
@@ -175,6 +180,7 @@ export const drawChart = (
             )
             .join(''),
         high,
+        highest,
         // A single point is only visible when the line goes somewhere.
         line: runs
             .map(
@@ -183,6 +189,7 @@ export const drawChart = (
             )
             .join(''),
         low,
+        lowest,
         points: buckets,
     };
 };

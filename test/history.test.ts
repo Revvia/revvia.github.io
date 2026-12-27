@@ -9,6 +9,7 @@ import {
 import { History, metrics, Sample, toSample } from '../src/controller/history';
 import { ShowKind } from '../src/controller/protocol';
 import { steadyNow } from '../src/controller/clock';
+import { TemperatureUnit } from '../src/controller/temperature';
 
 const live = {
     kind: ShowKind.BATTERY,
@@ -32,12 +33,43 @@ test('max, average and the average of the last 5 seconds', () => {
         history.add(sample(i * 2500, rpm))
     );
     // The last 5 seconds are 7.5 s and 10 s. 5 s is exactly too old.
+    assert.deepEqual(history.current(metric('rpm')), {
+        floating: 350,
+        last: 400,
+    });
     assert.deepEqual(history.statistics(metric('rpm')), {
         average: 380,
-        floating: 350,
         highest: 900,
-        last: 400,
         lowest: 100,
+        since: 0,
+    });
+});
+
+test('statistics of a period only have what is in it', () => {
+    const history = new History();
+    [100, 900, 200, 300, 400].forEach((rpm, i) =>
+        history.add(sample(i * 2500, rpm))
+    );
+    // Including the one at the start, like the graph
+    assert.deepEqual(history.statistics(metric('rpm'), 5000), {
+        average: 300,
+        highest: 400,
+        lowest: 200,
+        since: 5000,
+    });
+    // More than there is
+    assert.deepEqual(
+        history.statistics(metric('rpm'), -1000),
+        history.statistics(metric('rpm'))
+    );
+    assert.equal(history.statistics(metric('rpm'), 10001), null);
+    // Not of the controller before, even in the same period
+    history.add(sample(11000, 50, 2));
+    assert.deepEqual(history.statistics(metric('rpm'), 5000), {
+        average: 50,
+        highest: 50,
+        lowest: 50,
+        since: 11000,
     });
 });
 
@@ -48,10 +80,10 @@ test('power is calculated, and axis replies do not count for the battery', () =>
         toSample({ ...live, kind: ShowKind.AXIS_CURRENT, first: 999, rpm: 7 }, 10, 1)
     );
     const power = history.statistics(metric('power'))!;
-    assert.equal(power.last, 0.8);
     assert.equal(power.highest, 0.8);
-    assert.equal(history.statistics(metric('voltage'))!.last, 80);
-    assert.equal(history.statistics(metric('rpm'))!.last, 7);
+    assert.equal(history.current(metric('power'))!.last, 0.8);
+    assert.equal(history.current(metric('voltage'))!.last, 80);
+    assert.equal(history.current(metric('rpm'))!.last, 7);
     assert.equal(history.samples[1].qCurrent, 999);
 });
 
@@ -66,14 +98,43 @@ test('statistics remember samples that are no longer kept', () => {
     assert.equal(history.statistics(metric('rpm'))!.highest, 5000);
     history.clear();
     assert.equal(history.statistics(metric('rpm')), null);
+    assert.equal(history.current(metric('rpm')), null);
 });
 
 test('csv has a header and empty values', () => {
     const history = new History();
     history.add(sample(0, 5));
-    const [header, row] = history.toCsv().split('\r\n');
+    const [header, row] = history
+        .toCsv(TemperatureUnit.CELSIUS)
+        .split('\r\n');
     assert.match(header, /^time,connection,voltage,current,qCurrent/);
     assert.match(row, /^1970-01-01T00:00:00.000Z,1,80,10,,,,,5,/);
+    assert.equal(new History().toCsv(TemperatureUnit.CELSIUS), '\r\n');
+});
+
+test('csv has temperatures in the chosen unit, and says which', () => {
+    const history = new History();
+    history.add(
+        toSample({ ...live, controllerTemp: 37, motorTemp: -40 }, 0, 1)
+    );
+    const cells = (unit: TemperatureUnit) => {
+        const [names, values] = history
+            .toCsv(unit)
+            .split('\r\n')
+            .map((x) => x.split(','));
+
+        return names
+            .map((name, i) => `${name}=${values[i]}`)
+            .filter((x) => x.includes('Temp'));
+    };
+    assert.deepEqual(cells(TemperatureUnit.CELSIUS), [
+        'controllerTemp (C)=37',
+        'motorTemp (C)=-40',
+    ]);
+    assert.deepEqual(cells(TemperatureUnit.FAHRENHEIT), [
+        'controllerTemp (F)=98.6',
+        'motorTemp (F)=-40',
+    ]);
 });
 
 test('a chart keeps peaks, breaks at gaps and has finite numbers', () => {
@@ -105,6 +166,7 @@ test('flat values have a range, and nothing to draw is null', () => {
     const chart = drawChart([sample(0, 0)], metric('rpm'), 0, 1000)!;
     assert.equal(chart.low, 0);
     assert.equal(chart.high, 100);
+    assert.equal(chart.highest, 0, 'not the top of the graph');
     assert.equal(drawChart([], metric('rpm'), 0, 1000), null);
 });
 
@@ -117,7 +179,7 @@ test('the 5-second average has the samples of less than 5 seconds ago', () => {
         [10000, 300],
     ].forEach(([time, rpm]) => history.add(sample(time, rpm)));
     // 5 s ago is too old, 4.5 s ago isn't.
-    assert.equal(history.statistics(metric('rpm'))!.floating, 250);
+    assert.equal(history.current(metric('rpm'))!.floating, 250);
 });
 
 test('axis values are kept apart', () => {
@@ -152,20 +214,24 @@ test('statistics start over with another controller, samples stay', () => {
     const history = new History();
     history.add(sample(0, 5000));
     history.add(sample(1000, 100, 2));
+    assert.deepEqual(history.current(metric('rpm')), {
+        floating: 100,
+        last: 100,
+    });
     assert.deepEqual(history.statistics(metric('rpm')), {
         average: 100,
-        floating: 100,
         highest: 100,
-        last: 100,
         lowest: 100,
+        since: 1000,
     });
     assert.equal(history.samples.length, 2);
-    assert.match(history.toCsv(), /Z,1,80.*\r\n.*Z,2,80/);
+    assert.match(history.toCsv(TemperatureUnit.CELSIUS), /Z,1,80.*\r\n.*Z,2,80/);
     // No battery values from the other one either
     history.add(
         toSample({ ...live, kind: ShowKind.AXIS_CURRENT }, 1100, 3)
     );
     assert.equal(history.statistics(metric('voltage')), null);
+    assert.equal(history.current(metric('voltage')), null);
 });
 
 test('clearing also forgets the highest values', () => {
@@ -185,6 +251,7 @@ test('a chart has the right shape', () => {
     ];
     const chart = drawChart(samples, metric('rpm'), 0, 12000)!;
     assert.deepEqual([chart.low, chart.high], [0, 100]);
+    assert.deepEqual([chart.lowest, chart.highest], [0, 100]);
     // The height is 80 with a border of 3, and 0 is at the top.
     assert.deepEqual(
         chart.points.map(({ average, x, y }) => [x, y, average]),

@@ -150,6 +150,8 @@ test('from connecting to the history, with everything in the capture', async () 
         retryInterval: 5,
         settle: 5,
     };
+    const faults: string[] = [];
+    historyService.activeFaults().subscribe((x) => faults.push(x.join()));
     const states: string[] = [];
     controllerService
         .status()
@@ -176,12 +178,14 @@ test('from connecting to the history, with everything in the capture', async () 
         historyService.faults.records().map((x) => [x.bit, x.active]),
         [[2, true]]
     );
+    assert.deepEqual(faults, ['', '2'], 'only when they change');
     assert.equal(locks.held, 1, 'the screen stays on');
 
     controllerService.pause();
     await wait(5);
     assert.equal(locks.held, 0);
     assert.equal(historyService.faults.records()[0].active, false);
+    assert.equal(faults.at(-1), '');
     controllerService.startLive();
     await until('live', () => controllerService.snapshot().state === 'live');
     await wait(1);

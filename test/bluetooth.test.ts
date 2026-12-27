@@ -322,3 +322,26 @@ test('closing the list of devices is not a problem, no Bluetooth is', async () =
     refuse('NetworkError', 'Connection failed for unknown reason.');
     assert.equal(await explain(), 'problem.bluetoothUnreachable (REV_1004)');
 });
+
+test('connects to the last device again without asking', async () => {
+    const { device, received, service, states } = setup();
+    let asked = 0;
+    (navigator as any).bluetooth.requestDevice = async () => {
+        asked += 1;
+
+        return device;
+    };
+    // There is no last one yet.
+    await service.connect(true);
+    assert.equal(asked, 1);
+    await service.disconnect();
+    assert.equal(await service.connect(true), true);
+    assert.equal(asked, 1);
+    assert.equal(states.at(-1), BluetoothState.CONNECTED);
+    device.characteristic.notify(new DataView(Uint8Array.of(7).buffer));
+    assert.deepEqual(received, [[7]]);
+    await service.disconnect();
+    await service.connect();
+    assert.equal(asked, 2, 'another one can be chosen');
+    await service.disconnect();
+});

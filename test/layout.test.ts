@@ -12,6 +12,7 @@ import {
 import { canIdPorts, readPorts } from '../src/controller/ports';
 import { enUS } from '../src/lang/en-us';
 import { fieldNames } from '../src/fields';
+import { fillText, GetText } from '../src/i18n/fill-text';
 import { layoutProblems, settingsTabs } from '../src/controller/layout';
 import { metrics } from '../src/controller/history';
 import { portFunctionNames } from '../src/controller/port-functions';
@@ -70,7 +71,7 @@ test('every problem has a text', () => {
 });
 
 test('problems are explained, with a code to find them', () => {
-    const get = (id: string) => enUS[id];
+    const get: GetText = (id, values = {}) => fillText(enUS[id], values);
     assert.equal(
         problemText(
             new Problem('tooHigh', 'REV_1 5 > 4', { limit: '4 V' }),
@@ -80,9 +81,9 @@ test('problems are explained, with a code to find them', () => {
     );
     assert.equal(
         problemText(new Error('odd'), get),
-        'Something went wrong: odd'
+        'Something went wrong. Details: odd'
     );
-    assert.equal(problemText('odd', get), 'Something went wrong: odd');
+    assert.equal(problemText('odd', get), 'Something went wrong. Details: odd');
 });
 
 test('every state has a text', () => {

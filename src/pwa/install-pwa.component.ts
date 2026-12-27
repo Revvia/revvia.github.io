@@ -25,9 +25,9 @@ import { InstallPwaService } from './install-pwa.service';
             </div>
             <div class="space"></div>
             <div class="install-button">
-                <styled-link @click.stop.prevent="install()"
-                    ><i18n-label id="installPwa.action"></i18n-label
-                ></styled-link>
+                <button @click="install()">
+                    <i18n-label id="installPwa.action"></i18n-label>
+                </button>
             </div>
         </bottom-drawer>
     `,

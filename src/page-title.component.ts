@@ -1,24 +1,15 @@
-import { component, css, di, html } from 'fudgel';
-import { I18nService } from './i18n/i18n.service';
+import { Component, css, html } from 'fudgel';
 
-component('page-title', {
+@Component('page-title', {
     attr: ['id'],
     style: css`
-        h2 {
-            margin-top: 0;
+        h1 {
+            font-size: 1.5em;
+            margin: 0 0 0.5rem;
         }
     `,
-    template: html`
-        <h2>{{title}}</h2>
-    `,
-}, class {
-    _i18nService = di(I18nService);
+    template: html`<h1><i18n-label id="{{id}}"></i18n-label></h1>`,
+})
+export class PageTitleComponent {
     id = '';
-    title = '';
-
-    onChange(propName: string) {
-        if (propName === 'id') {
-            this.title = this._i18nService.get(this.id);
-        }
-    }
-});
+}

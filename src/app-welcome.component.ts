@@ -1,114 +1,60 @@
-import { BluetoothService } from './services/bluetooth.service';
+import { BaseComponent } from './shared/base-component';
 import { Component, css, di, html } from 'fudgel';
-import {
-    SessionStorageService,
-    TERMS_ACCEPTED,
-} from './services/session-storage.service';
-import { SerialService } from './services/serial.service';
+import { ConnectService } from './services/connect.service';
+import { TermsService } from './services/terms.service';
 
 @Component('app-welcome', {
     style: css`
         :host {
-            display: flex;
-            flex-direction: column;
-            max-height: 100%;
-            height: 100%;
-        }
-
-        .fit {
-            flex-grow: 1;
-            flex-shrink: 1;
-            overflow: auto;
-            padding: 1rem;
-            margin: 1rem;
-            border: 2px solid var(--active-background-color);
-            border-radius: 0.5rem;
+            box-sizing: border-box;
+            display: block;
+            padding: 0.5rem 1rem 1rem;
         }
 
         h1 {
-            margin-top: 0;
+            font-size: 1.3em;
+            margin: 0.25rem 0;
         }
 
-        .accept {
-            font-size: 2rem;
-            display: flex;
-            align-items: center;
-            flex-direction: column;
-            flex: none;
-            margin: 0 1rem 1rem 1rem;
+        h2 {
+            font-size: 1.1em;
+            margin: 0.75rem 0 0;
+        }
+
+        p {
+            margin: 0.5rem 0;
+        }
+
+        .unsupported {
+            background-color: var(--warning-bg);
+            border-left: 6px solid var(--warning);
+            padding: 0.5rem;
         }
 
         button {
-            font: inherit;
-            border-radius: 0.5rem;
-            box-sizing: border-box;
-        }
-
-        .supported,
-        .unsupported {
-            font-size: 1.5rem;
-            font-weight: bold;
-            padding: 1rem;
-            border-radius: 0.5rem;
-        }
-
-        .supported {
-            background-color: #00af00;
-        }
-
-        .unsupported {
-            background-color: red;
+            font-size: 1.1em;
+            width: 100%;
         }
     `,
     template: html`
-        <div class="fit">
-            <h1><i18n-label id="welcome.title"></i18n-label></h1>
-
-            <i18n-html id="welcome.overviewHtml"></i18n-html>
-
-            <p>
-                <check-or-x checked="{{supportsBluetooth}}"></check-or-x>
-                <i18n-label id="welcome.supportsBluetooth"></i18n-label>
-                <br />
-                <check-or-x checked="{{supportsSerial}}"></check-or-x>
-                <i18n-label id="welcome.supportsSerial"></i18n-label>
-            </p>
-
-            <p *if="supported" class="supported">
-                <i18n-label id="welcome.browserSupported"></i18n-label>
-            </p>
-
-            <p *if="!supported" class="unsupported">
-                <i18n-label id="welcome.browserUnsupported"></i18n-label>
-            </p>
-
-            <i18n-html id="welcome.pleaseHelpHtml"></i18n-html>
-
-            <i18n-html id="welcome.termsOfUseHtml"></i18n-html>
-        </div>
-        <div class="accept">
-            <button disabled="{{!supported}}" @click="accept()">
-                <i18n-label id="welcome.acceptTerms"></i18n-label>
-            </button>
-        </div>
-        <div></div>
+        <h1>{{text('welcome.title')}}</h1>
+        <p>{{text('welcome.summary')}}</p>
+        <p *if="!supported" class="unsupported">
+            {{text('welcome.unsupported')}}
+        </p>
+        <h2>{{text('welcome.terms')}}</h2>
+        <i18n-html id="welcome.termsOfUseHtml"></i18n-html>
+        <button class="primary" @click="accept()">
+            {{text(supported ? 'welcome.accept' : 'welcome.acceptUnsupported')}}
+        </button>
+        <i18n-html id="welcome.moreHtml"></i18n-html>
     `,
 })
-export class AppWelcomeComponent {
-    supported = false;
-    supportsBluetooth = false;
-    supportsSerial = false;
-    private readonly _bluetoothService = di(BluetoothService);
-    private readonly _serialService = di(SerialService);
-    private readonly _sessionStorageService = di(SessionStorageService);
-
-    constructor() {
-        this.supportsBluetooth = this._bluetoothService.supported();
-        this.supportsSerial = this._serialService.supported();
-        this.supported = this.supportsBluetooth || this.supportsSerial;
-    }
+export class AppWelcomeComponent extends BaseComponent {
+    supported = di(ConnectService).supported;
+    private readonly _termsService = di(TermsService);
 
     accept() {
-        this._sessionStorageService.set(TERMS_ACCEPTED, true);
+        this._termsService.accept();
     }
 }

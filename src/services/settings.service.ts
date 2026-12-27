@@ -8,6 +8,7 @@ import {
 } from '../controller/field-values';
 import { di } from 'fudgel';
 import { FieldName, fieldNames, fields } from '../fields';
+import { GetText } from '../i18n/fill-text';
 import { I18nService } from '../i18n/i18n.service';
 import { LogService } from './log.service';
 import { PAGE_BYTES, PAGES } from '../controller/protocol';
@@ -159,7 +160,8 @@ export class SettingsService {
             });
         } catch (error) {
             this._logService.event(`Opening a file failed: ${error}`);
-            const get = (id: string) => this._i18nService.get(id);
+            const get: GetText = (id, values) =>
+                this._i18nService.get(id, values);
             this._update({
                 fileError: `${file.name}: ${problemText(error, get)} ${get('problem.fileUnchanged')}`,
             });

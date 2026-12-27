@@ -38,15 +38,15 @@ import { UpdatePwaService } from './update-pwa.service';
                 </div>
                 <div class="buttons">
                     <div class="button">
-                        <styled-link @click.stop.prevent="reload()"
-                            ><i18n-label id="updatePwa.reload"></i18n-label
-                        ></styled-link>
+                        <button @click="reload()">
+                            <i18n-label id="updatePwa.reload"></i18n-label>
+                        </button>
                     </div>
                     <div class="space"></div>
                     <div class="button">
-                        <styled-link @click.stop.prevent="skip()"
-                            ><i18n-label id="updatePwa.skip"></i18n-label
-                        ></styled-link>
+                        <button @click="skip()">
+                            <i18n-label id="updatePwa.skip"></i18n-label>
+                        </button>
                     </div>
                 </div>
             </div>

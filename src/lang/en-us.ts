@@ -6,13 +6,17 @@ export const enUS: LanguageData = {
     ...enUSController,
 
     // About page
-    'about.buildInformation': 'Build information:',
+    'about.build': 'Built {date} with Node.js {node} ({system})',
+    'about.changes': 'Changes in this version',
+    'about.copied': 'Version copied',
+    'about.copy': 'Copy Version',
     'about.html': html`
         <p>
-            Revvia is an open-source, web-based app for programming Votol
-            controllers. Built as a Progressive Web App (PWA), it can used with
-            or without installing as a standalone app. Once loaded, it works
-            offline as well.
+            Revvia is a free, open-source app that shows the settings and live
+            data of Votol controllers, such as the one in a Sondors Metacycle.
+            It only reads for now, and changing settings is planned. It can be
+            used with or without installing it. Once loaded, it works offline as
+            well.
         </p>
         <p>
             Have a suggestion, bug report, or other way that this software can
@@ -22,90 +26,74 @@ export const enUS: LanguageData = {
             <a href="mailto:fidian@rumkin.com">through email</a>.
         </p>
     `,
+    'about.notCopied': 'The browser does not allow copying',
     'about.title': 'About',
+    'about.version': 'Version {version}',
 
     // Application-related and global strings
+    'app.subtitle': ' - Votol Controller Settings and Live Data',
     'app.title': 'Revvia',
 
     // Connection page
-    'connect.bluetoothConnect': 'Connect to Bluetooth Serial Port',
-    'connect.bluetoothDescriptionHtml': html`
-        <ul>
-            <li>
-                Requires the Bluetooth adapter, which can come in a black or a
-                white case.
-            </li>
-            <li>
-                Should work with EM50-4, EM80GTSP (with CAN), EM100SP,
-                EM150-2SP, EM200-2SP, EM260SP, SV120 (with CAN).
-            </li>
-        </ul>
-    `,
-    'connect.bluetoothImageAlt': 'Bluetooth Serial Adapter',
-    'connect.bluetoothState.CONNECTED': 'Bluetooth Connected',
-    'connect.bluetoothState.CONNECTING': 'Bluetooth Connecting ...',
-    'connect.bluetoothState.RECONNECTING': 'Bluetooth Reconnecting ...',
-    'connect.bluetoothState.PENDING': 'Bluetooth Request Pending ...',
-    'connect.bluetoothUnsupported': 'Unsupported',
-    'connect.failed': 'Problem:',
-    'connect.oldBlackSerialDescriptionHtml': html`
-        <p>
-            Unsupported controllers because they require the older serial
-            adapter that's coated in black tape. Support for this cable could be
-            added in the future, or it might work right now as-is. This cable
-            should support CAN.
-        </p>
-        <ul>
-            <li>
-                EM50 (EM50S), EM100 (EM100S), EM100-4P, EM150 (EM150SP), EM200
-                (EM200SP).
-            </li>
-        </ul>
-    `,
-    'connect.oldBlackSerialImageAlt': 'USB to Serial Adapter (Black)',
-    'connect.oldBlueSerialDescriptionHtml': html`
-        <p>
-            Unsupported controllers that use the blue USB to serial adapter,
-            which does not support CAN bus. These could also be added in the
-            future.
-        </p>
-        <ul>
-            <li>
-                EM25P, EM30SP, EM50SP LIN, EM50-4 (without CAN), EM50-6,
-                EM80GTSP (without CAN), SV120 (without CAN).
-            </li>
-        </ul>
-    `,
-    'connect.oldBlueSerialImageAlt': 'USB to Serial Adapter (Blue)',
-    'connect.selectConnection':
-        'Select the type of connection you want to use:',
-    'connect.serialConnect': 'Connect to Serial Port',
-    'connect.serialConnectOther': 'Not Working? Connect Another Way',
-    'connect.serialConnectTry': 'Try to Connect to Serial Port',
-    'connect.serialDescriptionHtml': html`
-        <ul>
-            <li>
-                Requires the USB to CAN adapter. It is translucent blue with a
-                band of black electrical tape.
-            </li>
-            <li>Confirmed with EM200-2SP.</li>
-            <li>
-                Should work with EM50-4, EM80GTSP (with CAN), EM100SP,
-                EM150-2SP, EM260SP, SV120 (with CAN).
-            </li>
-        </ul>
-    `,
-    'connect.serialImageAlt': 'USB to CAN Adapter',
-    'connect.serialState.CONNECTED': 'Serial Connected',
-    'connect.serialState.CLOSING': 'Serial Disconnecting ...',
-    'connect.serialState.PENDING': 'Serial Request Pending ...',
-    'connect.serialUnsupported': 'Unsupported',
+    'connect.bluetooth': 'Bluetooth Adapter',
+    'connect.bluetoothUnsupported':
+        'This browser has no Bluetooth. Use Chrome on Android or Chrome or Edge on a computer.',
+    'connect.cable': 'USB Cable',
+    'connect.cableUnsupported':
+        'This browser can not use USB cables. Use Chrome on Android or Chrome or Edge on a computer.',
+    'connect.choose': 'If the browser shows a list, choose your adapter in it.',
+    'connect.metacycle':
+        'Sondors Metacycle: use a Bluetooth adapter, or the blue USB cable with a band of black tape (CAN). Plug it into the bike, turn the key on, and choose:',
+    'connect.otherCable': 'Try the Other USB Method',
+    'connect.otherCableHelp':
+        'The browser has two ways to use USB cables. Which one works depends on the cable and the device.',
+    'connect.show': 'Show Settings and Live Data',
     'connect.title': 'Connection',
-
-    // Color scheme
-    'colorScheme.auto': 'System Colors',
-    'colorScheme.dark': 'Dark Mode',
-    'colorScheme.light': 'Light Mode',
+    'connect.which': 'Which adapter do I have?',
+    'adapter.bluetooth': 'Bluetooth adapter',
+    'adapter.bluetoothAlt': 'Small box with a plug',
+    'adapter.bluetoothHtml': html`
+        <p>The case is black or white. Use "Bluetooth Adapter".</p>
+        <p>
+            Should work with EM50-4, EM80GTSP (with CAN), EM100SP, EM150-2SP,
+            EM200-2SP, EM260SP, SV120 (with CAN).
+        </p>
+    `,
+    'adapter.can': 'USB to CAN cable',
+    'adapter.canAlt': 'Blue USB plug with black tape and a cable',
+    'adapter.canHtml': html`
+        <p>
+            Translucent blue with a band of black electrical tape. Use "USB
+            Cable".
+        </p>
+        <p>
+            Confirmed with EM200-2SP. Should work with EM50-4, EM80GTSP (with
+            CAN), EM100SP, EM150-2SP, EM260SP, SV120 (with CAN).
+        </p>
+    `,
+    'adapter.blue': 'Blue USB to serial cable, without tape',
+    'adapter.blueAlt': 'Blue USB plug with a cable',
+    'adapter.blueHtml': html`
+        <p>
+            Not supported yet, but you can try "USB Cable". It has no CAN bus.
+        </p>
+        <p>
+            For EM25P, EM30SP, EM50SP LIN, EM50-4 (without CAN), EM50-6,
+            EM80GTSP (without CAN), SV120 (without CAN).
+        </p>
+    `,
+    'adapter.black': 'Older cable, covered in black tape',
+    'adapter.blackAlt': 'USB plug covered in black tape with a cable',
+    'adapter.blackHtml': html`
+        <p>
+            Not supported yet, but you can try "USB Cable". It should have CAN
+            bus.
+        </p>
+        <p>
+            For EM50 (EM50S), EM100 (EM100S), EM100-4P, EM150 (EM150SP), EM200
+            (EM200SP).
+        </p>
+    `,
 
     // Install
     'installPwa.action': 'Install',
@@ -116,22 +104,18 @@ export const enUS: LanguageData = {
     'menu.connect': 'Connection',
     'menu.controller': 'Controller',
     'menu.settings': 'App Settings',
-
-    // Shared components
-    'shared.permissionDenied.heading': 'Denied or Unavailable',
-    'shared.permissionDenied.message':
-        'Because the necessary permission was denied or the hardware is unavailable, the button in the menu will be removed.',
-    'shared.permissionError.heading': 'Error',
-    'shared.permissionError.message':
-        'There was an error obtaining the necessary permission or information. Perhaps the device is already in use. This may be temporary.',
-    'shared.permissionPrompt.goBack': 'Not Right Now',
-    'shared.permissionPrompt.grantPermission': 'Grant Permission',
-    'shared.permissionPrompt.heading': 'Permission Required',
-    'shared.prettyInput.close': 'Close Help',
+    'menu.title': 'Menu',
 
     // Settings
-    'settings.colorScheme':
-        "Toggle between light and dark mode. The system's color scheme is detected and used as the default, but can be overridden here.",
+    'settings.colors': 'Colors',
+    'settings.colors.dark': 'Dark',
+    'settings.colors.light': 'Light',
+    'settings.colors.system': 'Automatic',
+    'settings.colorsHelp':
+        'Automatic follows the phone or computer. Light is easier to read in the sun.',
+    'settings.temperature': 'Temperature',
+    'settings.temperatureHelp':
+        'For live data, graphs, limits and saved live data. Settings files always stay in °C, like in the original software.',
     'settings.title': 'App Settings',
 
     // Services
@@ -144,37 +128,21 @@ export const enUS: LanguageData = {
     'updatePwa.skip': 'Next Launch',
 
     // Welcome page
-    'welcome.acceptTerms': 'I Agree To These Terms',
-    'welcome.browserSupported': 'Revvia supports this browser.',
-    'welcome.browserUnsupported': 'Revvia is not supported on this browser.',
-    'welcome.overviewHtml': html`
+    'welcome.accept': 'I Agree To These Terms',
+    'welcome.acceptUnsupported': 'I Agree, Continue Without Connecting',
+    'welcome.moreHtml': html`
         <p>
-            This is a web-based Votol controller programmer. It's not sponsored
-            nor endorsed by Votol. It's able to program Votol ES200-2SP and
-            other CAN bus controllers. Built as a Progressive Web App (PWA), it
-            can be installed on your computer or mobile device.
-        </p>
-
-        <p>
-            To use this, you must have Web Serial API, WebUSB API or Web
-            Bluetooth API support in your browser. Chrome, Edge, and
-            Chromium-based browsers are known to work. You will also need an adapter cable or a Bluetooth
-            adapter for communication to the controller.
-        </p>
-    `,
-    'welcome.pleaseHelpHtml': html`
-        <p>
-            Please send your bug reports, feature suggestions, and improvements
-            to the
+            Revvia is not sponsored nor endorsed by Votol. Please send bug
+            reports and suggestions to the
             <a href="https://github.com/Revvia/revvia.github.io/"
                 >GitHub page</a
             >
-            or by contacting
-            <a href="mailto:fidian@rumkin.com">the author directly</a>.
+            or to <a href="mailto:fidian@rumkin.com">the author</a>.
         </p>
     `,
-    'welcome.supportsBluetooth': 'Browser has Bluetooth support.',
-    'welcome.supportsSerial': 'Browser has serial support.',
+    'welcome.summary':
+        "Shows the settings and live data of the Votol motor controller in your bike, such as a Sondors Metacycle. It only reads for now, so it can't change anything.",
+    'welcome.terms': 'Terms of use',
     'welcome.termsOfUseHtml': html`
         <p>
             By using this software, the individual or entity ("the user") agrees
@@ -206,5 +174,7 @@ export const enUS: LanguageData = {
             make the world a kinder place.
         </p>
     `,
-    'welcome.title': 'Revvia',
+    'welcome.title': 'Welcome to Revvia',
+    'welcome.unsupported':
+        'This browser has no USB and no Bluetooth for web pages, so it can not connect to a bike. iPhones and iPads never have it. You can still open a settings file and read what the settings do. To connect, use Chrome on Android, or Chrome or Edge on a computer.',
 };

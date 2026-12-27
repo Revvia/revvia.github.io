@@ -1,55 +1,55 @@
-import { component, css, html } from 'fudgel';
+import { Component, css, html } from 'fudgel';
 
-interface MenuItemInfo {
-    active: boolean;
-    href: string;
-    id: string;
-}
+const ITEMS = [
+    { href: '/connect', label: 'menu.connect' },
+    { href: '/controller', label: 'menu.controller' },
+    { href: '/settings', label: 'menu.settings' },
+    { href: '/about', label: 'menu.about' },
+];
 
-component('menu-items', {
+@Component('menu-items', {
     style: css`
-        :host {
-            background-color: var(--menu-bg-color);
+        a {
+            align-items: center;
+            border-radius: 0.5em;
+            color: var(--fg-color);
+            display: flex;
+            font-size: 1.1em;
+            margin: 0.25rem;
+            min-height: 44px;
+            padding: 0 0.5em;
+        }
+
+        a:hover {
+            background-color: var(--hover-background-color);
+        }
+
+        [aria-current] {
+            background-color: var(--active-background-color);
+            font-weight: bold;
         }
     `,
     template: html`
-        <menu-item *for="item of items"
-            id="{{item.id}}"
+        <a
+            *for="item of items track item.href"
             href="{{item.href}}"
-            .active="item.active"
-        ></menu-item>
+            aria-current="{{item.href === path ? 'page' : null}}"
+            ><i18n-label id="{{item.label}}"></i18n-label
+        ></a>
     `,
-}, class {
-    items: MenuItemInfo[] = [
-        { id: 'menu.connect', href: '/connect', active: false },
-        {
-            id: 'menu.controller',
-            href: '/controller',
-            active: false,
-        },
-        { id: 'menu.settings', href: '/settings', active: false },
-        { id: 'menu.about', href: '/about', active: false },
-    ];
-    _listener = (e: Event) => this._update((e as CustomEvent).detail);
+})
+export class MenuItemsComponent {
+    items = ITEMS;
+    path = location.pathname;
+    private readonly _listener = (event: Event) => {
+        this.path = (event as CustomEvent<string>).detail;
+    };
 
     onInit() {
-        document.body.addEventListener(
-            'routeChange',
-            this._listener
-        );
+        document.body.addEventListener('routeChange', this._listener);
     }
 
     onDestroy() {
-        document.body.removeEventListener(
-            'routeChange',
-            this._listener
-        );
+        document.body.removeEventListener('routeChange', this._listener);
     }
-
-    _update(path: string) {
-        this.items = this.items.map((item) => ({
-            ...item,
-            active: item.href === path,
-        }));
-    }
-});
+}

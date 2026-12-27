@@ -3,39 +3,92 @@ import type { LanguageData } from '../i18n/languages';
 // Text for the controller page: settings, ports, live data and faults.
 export const enUSController: LanguageData = {
     'controller.title': 'Controller',
-    'controller.fromController': 'Settings read from the controller at',
-    'controller.fromFile': 'Settings from the file',
-    'controller.noSettings':
-        'Connect to a controller to read its settings, or open a settings file.',
-    'controller.readOnly': 'Read only. Revvia never changes the controller.',
-    'controller.problem': 'Problem:',
-    'controller.connect': 'Connect',
-    'controller.disconnect': 'Disconnect',
-    'controller.read': 'Read Again',
-    'controller.tryAgain': 'Try Again',
-    'controller.backToController': 'Show Controller Settings',
-    'controller.open': 'Open File',
-    'controller.save': 'Save Settings',
-    'controller.log': 'Save Log',
-    'controller.eraseLog': 'Erase Log',
-    'controller.eraseLogConfirm': 'Tap Again to Erase',
+    'controller.readOnly':
+        "Tap a setting to see what it does. Revvia only reads for now, so you can't change anything.",
     'controller.original': 'Original software:',
     'controller.raw': 'Stored as',
     'controller.unknownValue': 'Unknown',
 
-    // What the connection is doing
-    'state.notConnected': 'Not connected',
-    'state.connecting': 'Connecting ...',
-    'state.reconnecting': 'Bluetooth dropped. Reconnecting ...',
-    'state.reading': 'Reading settings ...',
+    // What the connection is doing. These are in the header, so keep them short.
+    'state.notConnected': 'Offline',
+    'state.connecting': 'Connecting',
+    'state.reconnecting': 'Reconnecting',
+    'state.reading': 'Reading',
     'state.noAnswer': 'No answer',
     'state.live': 'Live',
     'state.paused': 'Paused',
-    'state.noAnswerHelp':
-        'The adapter is connected, but the vehicle does not answer. Turn the vehicle on and check the cable. This keeps trying.',
+    'header.connection': 'Connection:',
+    'header.fault': 'Fault. Show it on the dashboard.',
+
+    // Buttons
+    'action.cancel': 'Cancel',
+    'action.close': 'Close this message',
+    'action.closeFile': 'Close File',
+    'action.connect': 'Connect',
+    'action.disconnect': 'Disconnect',
+    'action.keep': 'Cancel',
+    'action.reconnect': 'Reconnect',
+    'action.showFaults': 'Show',
+    'action.showVehicle': "Show the Bike's Settings",
+    'action.tryAgain': 'Try Again',
+
+    // Messages above the tabs
+    'notice.cancelled':
+        'No adapter was chosen. If it was not in the list, check that it is plugged in and has power.',
+    'notice.connecting':
+        'Connecting. If the browser shows a list, choose your adapter in it.',
+    'notice.file': 'Viewing the file {name}. This is not what is in the bike.',
+    'notice.last':
+        'These settings were read at {time}. They are not live, and may be different now.',
+    'notice.noAnswer':
+        'The bike is not answering. Turn the key on and check the plug. This keeps trying.',
+    'notice.reconnecting': 'The Bluetooth connection dropped. Reconnecting ...',
+
+    // Tabs without settings
+    'empty.noAnswer':
+        'There is nothing to show until the bike answers. You can also open a settings file.',
+    'empty.notConnected':
+        'Connect to a bike to see its settings and live data, or open a settings file.',
+    'empty.unsupported':
+        'This browser can not connect to a bike, but you can open a settings file.',
+    'empty.waiting':
+        'Waiting for the data of the bike. This takes a few seconds.',
+
+    // Times
+    'time.minutes': '{count} min',
+    'time.seconds': '{count} s',
+
+    // File tab
+    'file.settings': 'Settings',
+    'file.open': 'Open Settings File',
+    'file.saveSettings': 'Save Backup of Settings',
+    'file.read': 'Read Again',
+    'file.showFile': 'Show the Opened File',
+    'file.live': 'Live data',
+    'file.liveHelp':
+        'Everything since the app was opened, for a spreadsheet. It is gone when the app is closed.',
+    'file.saveLive': 'Save Live Data (CSV)',
+    'file.clearLive': 'Clear Live Data',
+    'file.clearLiveQuestion':
+        'Clear the graphs, statistics and faults? This can not be undone.',
+    'file.liveCleared': 'Live data cleared',
+    'file.report': 'Problem report',
+    'file.reportHelp':
+        'What the app and the bike said to each other, and names of adapters. Send it to the author when something does not work.',
+    'file.saveReport': 'Save Problem Report',
+    'file.eraseReport': 'Erase Problem Report',
+    'file.eraseReportQuestion':
+        'Erase the problem report? A problem may be hard to repeat. This can not be undone.',
+    'file.reportErased': 'Problem report erased',
+    'file.saved': 'Saved {name} to your downloads',
+    'source.none': 'There are no settings to save yet.',
+    'source.controller': 'Shown now: read from the bike at {time}.',
+    'source.file': 'Shown now: the file {name}. This is not what is in the bike.',
+    'source.last':
+        'Shown now: read from the bike at {time}, before it was disconnected. Not live.',
 
     // Problems. The code of the problem is added to these.
-    'problem.unknown': 'Something went wrong:',
+    'problem.unknown': 'Something went wrong. Details:',
     'problem.alreadyConnected':
         'Another connection is still open. Disconnect it first.',
     'problem.blocked':
@@ -49,7 +102,7 @@ export const enUSController: LanguageData = {
     'problem.notAnAdapter':
         'That device is not a serial adapter. Connect again and choose another one from the list.',
     'problem.adapterUnsupported':
-        'This Bluetooth adapter works in a way that is not supported yet. Please save the log and send it to the author.',
+        'This Bluetooth adapter works in a way that is not supported yet. Please save the problem report on the File tab and send it to the author.',
     'problem.cableLost':
         'The connection to the cable was lost. Check the USB plug and connect again.',
     'problem.cableOpen':
@@ -82,33 +135,44 @@ export const enUSController: LanguageData = {
     'tab.gears': 'Gears',
     'tab.motor': 'Motor',
     'tab.ports': 'Ports',
+    'tab.file': 'File',
     'tab.dangerous': 'Dangerous',
 
     // Dashboard
     'dashboard.start': 'Start',
     'dashboard.pause': 'Pause',
-    'dashboard.clear': 'Clear History',
-    'dashboard.clearConfirm': 'Tap Again to Clear',
-    'dashboard.csv': 'Save History',
-    'dashboard.axes': 'Motor axis values',
-    'dashboard.empty': 'Live data appears here while connected.',
-    'dashboard.range.1': '1 min',
-    'dashboard.range.5': '5 min',
-    'dashboard.range.30': '30 min',
-    'dashboard.range.0': 'All',
+    'dashboard.axes': 'Show motor axis values',
+    'dashboard.range': 'Period of the graphs',
+    'dashboard.all': 'All',
+    'dashboard.period': 'Period',
+    'dashboard.lastMinutes': 'Last {minutes} min',
+    'dashboard.since': 'Since {time}',
     'dashboard.highest': 'Max',
     'dashboard.lowest': 'Min',
     'dashboard.average': 'Average',
     'dashboard.floating': '5 s average',
-    'dashboard.ago': 'ago',
+    'dashboard.ago': '{time} ago',
     'dashboard.now': 'now',
+    'dashboard.lastData': 'Last data at {time}, not live.',
     'dashboard.gear': 'Gear',
     'dashboard.status': 'Status',
-    'dashboard.noFaults': 'No faults',
     'dashboard.legend':
         'The line is the 5-second average. The shaded area goes from the lowest to the highest value.',
     'dashboard.historyNote':
-        'The history is kept until the app is closed. Save it to keep it longer.',
+        'This is kept until the app is closed. To keep it longer, save it on the File tab.',
+    'chart.description':
+        'Graph of {label}: now {last}, lowest {lowest}, highest {highest}. Use the arrow keys to read values.',
+
+    // Faults that happened
+    'faults.title': 'Faults seen',
+    'faults.active': 'Active now, first seen at {first}',
+    'faults.past': 'Not active, first seen at {first}, last at {last}',
+    'faults.none': 'No faults',
+    'faults.noneThen': 'No faults at that time',
+    'faults.clear': 'Clear Faults Seen',
+    'faults.clearQuestion':
+        'Clear this list? Faults that are still active come back. This does not change anything in the bike.',
+
     'metric.rpm': 'Motor speed',
     'metric.power': 'Battery power',
     'metric.current': 'Battery current',
@@ -165,7 +229,60 @@ export const enUSController: LanguageData = {
     'fault.24': 'Pre-charge failure',
     'fault.27': 'Motor overheating',
     'fault.31': 'State of charge is 0',
-    'fault.unknown': 'Unknown fault, bit',
+    'fault.unknown': 'Unknown fault {bit}',
+
+    // What to check
+    'faultHelp.1':
+        'The current was much too high. Stop, and look for damaged or touching motor wires.',
+    'faultHelp.2':
+        'The battery voltage is too low. Charge the battery, and check its plugs if it is full.',
+    'faultHelp.3':
+        "Check the plug and the thin wires of the motor's Hall sensors for water and damage.",
+    'faultHelp.4':
+        'The battery voltage is too high. It can happen when braking with a full battery. Otherwise check the charger and the overvoltage limit.',
+    'faultHelp.5':
+        'The controller found a problem with itself. Turn the bike off and on. If it comes back, the controller may need repair.',
+    'faultHelp.6':
+        'The motor could not turn. Check that nothing blocks the wheel, the chain or belt, and the brakes.',
+    'faultHelp.7':
+        'The throttle voltage is outside of its limits. Release the throttle, turn the bike off and on, and check the plug of the throttle.',
+    'faultHelp.8':
+        'The motor turned when it should not. Do not ride. Check the throttle and the motor settings.',
+    'faultHelp.9':
+        'The controller could not save something. Turn the bike off and on, and compare the settings with a backup.',
+    'faultHelp.11':
+        'Turn the bike on without touching the throttle and brakes. If it comes back, check their plugs.',
+    'faultHelp.12':
+        'Stop and let the controller cool down. Check that air can reach it.',
+    'faultHelp.13':
+        'The current was above the limit. Accelerate more gently, and check the motor wires if it comes back.',
+    'faultHelp.14':
+        'The controller gets no good signal from the throttle. Do not ride. Check the plug and the wires of the throttle.',
+    'faultHelp.15':
+        'The controller can not measure the current. Turn the bike off and on. If it comes back, the controller may need repair.',
+    'faultHelp.16':
+        'The controller can not measure the current. Turn the bike off and on. If it comes back, the controller may need repair.',
+    'faultHelp.17':
+        'Check that the brake switches work and that the brake is not on all the time. Test the brakes before riding.',
+    'faultHelp.18':
+        'The Hall sensors do not match the settings. Check their plug and the motor settings.',
+    'faultHelp.19':
+        'The part of the controller that drives the motor failed. Turn the bike off. The controller may need repair.',
+    'faultHelp.20':
+        'A power transistor in the controller failed, or motor wires touch. Turn the bike off and do not push it far. The controller may need repair.',
+    'faultHelp.21':
+        'One of the three thick motor wires has no contact. Turn the bike off and check them.',
+    'faultHelp.22':
+        'The thick motor wires touch each other or the frame. Turn the bike off and check them.',
+    'faultHelp.23':
+        'The controller has a defect inside. Turn the bike off and on. If it comes back, the controller needs repair.',
+    'faultHelp.24':
+        'The controller could not charge its capacitors when turning on. Check the battery, the main relay and their plugs.',
+    'faultHelp.27': 'Stop and let the motor cool down.',
+    'faultHelp.31':
+        'The battery reports that it is empty. Charge it, and check its plugs if it is full.',
+    'faultHelp.unknown':
+        'This program does not know this one. Save the problem report on the File tab and send it to the author.',
 
     // Groups
     'group.battery': 'Battery voltage',
@@ -408,7 +525,7 @@ export const enUSController: LanguageData = {
     'fieldHelp.motorMaxTemp': 'The motor gets no power at this temperature.',
     'field.controllerTempLimit': 'Controller: start reducing power',
     'fieldHelp.controllerTempLimit':
-        'The controller stops completely at 20 °C above this.',
+        'The controller stops completely at 20 °C (36 °F) above this.',
     'field.regenerativeBrakingEBS': 'Regenerative braking (EBS)',
     'fieldHelp.regenerativeBrakingEBS':
         'How strongly the motor brakes and charges the battery. 0 is off.',
@@ -424,12 +541,13 @@ export const enUSController: LanguageData = {
 
     // Ports
     'ports.intro':
-        'What each controller pin does. The number is the one in the original software.',
-    'ports.input': 'Options',
-    'ports.none': 'None',
-    'ports.mode': 'Mode',
-    'ports.legend':
-        'IO: the pin is an output. SW: momentary. LA: which level is active. F, U and D select a variant of the function.',
+        "What each pin of the controller does. Used ones are first. Revvia only reads for now, so you can't change anything.",
+    'ports.activeLevel': 'other active level (LA)',
+    'ports.input': 'Input',
+    'ports.momentary': 'momentary (SW)',
+    'ports.output': 'Output (IO)',
+    'ports.unknown': 'Unknown function ({number})',
+    'ports.variant': 'variant {mode}',
     'portFunction.0': 'Not used',
     'portFunction.1': 'Low speed switch',
     'portFunction.2': 'Low gear light',
@@ -479,33 +597,34 @@ export const enUSController: LanguageData = {
     'portFunction.60': 'Seat switch',
     'portFunction.61': 'Fan',
     'portFunction.65': 'Traction control off',
-    // It isn't known what these do. This is how the original software calls them.
-    'portFunction.18': 'undef_IO_option',
-    'portFunction.20': 'LY_undef_IO_option',
-    'portFunction.21': 'LY_e_gear',
-    'portFunction.22': 'LY_single_wire_communication',
-    'portFunction.28': 'half_test_single_wire_communication',
-    'portFunction.40': 'high_brake_plus_deal',
-    'portFunction.41': 'low_brake_plus_deal',
-    'portFunction.42': 'change_motor_direct',
-    'portFunction.43': 'low_speed_switch_button',
-    'portFunction.44': '120_change_motor_direct',
-    'portFunction.45': '60_change_motor_direct',
-    'portFunction.48': 'egear_two_current',
-    'portFunction.57': 'park_hold_detect',
-    'portFunction.59': 'remove_speed_limit_with_58',
-    'portFunction.62': 'e_brake_ctl',
-    'portFunction.63': 'footplate_through_CAN',
-    'portFunction.64': 'park_R_cruise_lamehome',
-    'portFunction.66': 'park_R_egear_lamehome',
-    'portFunction.67': 'Key_power_InterLock',
-    'portFunction.70': 'long_press_enter_Reverse',
-    'portFunction.71': 'LED_ERR_flash',
-    'portFunction.72': 'Res_VOL_ctl_output',
-    'portFunction.73': 'Pb_Li_switch',
-    'portFunction.74': 'Vol_switch',
-    'portFunction.118': 'Limited_Slip_Differential',
-    'portFunction.119': 'accelerator_moden_select',
+    // It isn't known what these do. The number is the one in the original
+    // software, which counts from 1. Its name is shown below this.
+    'portFunction.18': 'Unknown function (19)',
+    'portFunction.20': 'Unknown function (21)',
+    'portFunction.21': 'Unknown function (22)',
+    'portFunction.22': 'Unknown function (23)',
+    'portFunction.28': 'Unknown function (29)',
+    'portFunction.40': 'Unknown function (41)',
+    'portFunction.41': 'Unknown function (42)',
+    'portFunction.42': 'Unknown function (43)',
+    'portFunction.43': 'Unknown function (44)',
+    'portFunction.44': 'Unknown function (45)',
+    'portFunction.45': 'Unknown function (46)',
+    'portFunction.48': 'Unknown function (49)',
+    'portFunction.57': 'Unknown function (58)',
+    'portFunction.59': 'Unknown function (60)',
+    'portFunction.62': 'Unknown function (63)',
+    'portFunction.63': 'Unknown function (64)',
+    'portFunction.64': 'Unknown function (65)',
+    'portFunction.66': 'Unknown function (67)',
+    'portFunction.67': 'Unknown function (68)',
+    'portFunction.70': 'Unknown function (71)',
+    'portFunction.71': 'Unknown function (72)',
+    'portFunction.72': 'Unknown function (73)',
+    'portFunction.73': 'Unknown function (74)',
+    'portFunction.74': 'Unknown function (75)',
+    'portFunction.118': 'Unknown function (119)',
+    'portFunction.119': 'Unknown function (120)',
     // The CAN ID of the controller
     'portFunction.120': 'CAN ID H',
     'portFunction.121': 'CAN ID G',
@@ -523,7 +642,7 @@ export const enUSController: LanguageData = {
     'dangerous.canIdHelp':
         'The controller listens to one of eight CAN IDs. A port with a function from "A_CAN_ID" to "H_CAN_ID" selects it. When this changes, a program that uses the old ID can no longer reach the controller, which looks like it is broken.',
     'dangerous.canIdNone': 'No port selects one, so the default (A) is likely.',
-    'dangerous.canIdPort': 'Selected by port',
+    'dangerous.canIdPort': 'selected by port {name}',
     'dangerous.remote': 'Remote control',
     'dangerous.remoteHelp':
         'The software controls throttle and gears instead of the rider. The motor can turn.',
