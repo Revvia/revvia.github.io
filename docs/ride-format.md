@@ -114,13 +114,13 @@ Without hills, the totals of the climbing in `summary` are `null` too. The note,
 The elevation of a phone is off by several meters, and the error wanders slowly, so it looks like hills. How large it is isn't known: Android gives no `elevationAccuracy` to web pages. So there are two values that the real one is most likely between, or `null` when they are too far apart to say anything.
 
 1. An elevation only counts where the distance since the row before is known. When exactly the same elevation comes again and again for more than 60 seconds of moving, none of these count, because the phone has no new ones.
-2. This needs elevations that count for at least 95 % of the time of the ride (not counting gaps of more than 5 seconds), over at least 500 m.
+2. This needs elevations that count for at least 95 % of the time of the ride (not counting gaps of more than 5 seconds), over at least 500 m. The time up to a row where the distance isn't known doesn't count, also when it is short.
 3. The way is cut into pieces of 50 m. Each has the average of its elevations, and then the average of itself and of up to 2 pieces on each side.
 4. The error is the median of `elevationAccuracy`, but at least 10 m. This is an assumption. A phone that says that it is better isn't believed.
 5. Large ups and downs are those between turning points that are at least 6 times the error apart, so 60 m or more. In simulated flat rides of an hour, errors of up to 10 m never looked like that.
 6. The low value is the sum of the large ones, less 3 times the error for each of them, because both ends can be off.
 7. The high value is the sum of every change from one piece to the next, errors too, and 3 times the error for each of the large ones.
-8. The first elevations of a phone can be off by 100 m or more. So steps 3 to 7 are done twice, with all elevations and without the ones of the first 120 seconds. The lower low value and the higher high value count.
+8. The first elevations of a phone can be off by 100 m or more. So steps 3 to 7 are done twice, with all elevations and without the ones of the first 120 seconds after the first elevation that counts. The lower low value and the higher high value count.
 9. Both are `null` when there is no large one in one of them, or when the high value is more than twice the low one.
 
 Hills that are shorter than about 500 m are partly lost in the averages, also in the high value. A phone can't show small hills at all.
