@@ -5,12 +5,23 @@ import {
     CHART_WIDTH,
     ChartPoint,
 } from './controller/chart';
-import { Component, css, html } from 'fudgel';
+import { Component, css, emit, html } from 'fudgel';
 import { longTime } from './controller/time-text';
 
-// One graph. The numbers next to it belong to the dashboard.
+// One graph. The numbers next to it belong to the page that has it. Sends a
+// "pick" event with the time of the selected point, or null. A page that gives
+// it to all of its graphs as "selected" shows the same moment in each.
 @Component('history-chart', {
-    prop: ['format', 'label', 'last', 'fromText', 'toText', 'chart'],
+    prop: [
+        'format',
+        'label',
+        'last',
+        'fromText',
+        'toText',
+        'where',
+        'selected',
+        'chart',
+    ],
     style: css`
         :host {
             display: block;
@@ -98,7 +109,7 @@ import { longTime } from './controller/time-text';
         </div>
         <div class="axis">
             <span>{{fromText}}</span>
-            <span aria-live="polite">{{readout}}</span>
+            <span aria-live="{{isActive ? 'polite' : 'off'}}">{{readout}}</span>
             <span>{{toText}}</span>
         </div>
     `,
@@ -111,18 +122,28 @@ export class HistoryChartComponent extends BaseComponent {
     format = (value: number) => String(value);
     fromText = '';
     high = '';
+    // The user points at this one, and not at another one of the page.
+    isActive = false;
     label = '';
     last = '';
     line = '';
     low = '';
     readout = '';
+    selected: number | null = null;
     svg: SVGSVGElement | null = null;
     toText = '';
+    // Where a point is, for its text
+    where = ({ time }: ChartPoint) => longTime(time);
     // The time of the selected point, because points move while recording
     private _selected: number | null = null;
 
     onChange(name: string) {
         const { chart, format } = this;
+
+        if (name === 'selected') {
+            this._selected = this.selected;
+            this._showSelected();
+        }
 
         // This one is last, so the others are up to date.
         if (name === 'chart') {
@@ -150,15 +171,14 @@ export class HistoryChartComponent extends BaseComponent {
             event.preventDefault();
             const now = this._selectedPoint();
             const index = now ? points.indexOf(now) + step : points.length - 1;
-            this._selected =
-                points[Math.max(0, Math.min(points.length - 1, index))].time;
-            this._showSelected();
+            this._select(
+                points[Math.max(0, Math.min(points.length - 1, index))].time
+            );
         }
     }
 
     leave() {
-        this._selected = null;
-        this._showSelected();
+        this._select(null);
     }
 
     point(event: PointerEvent) {
@@ -167,11 +187,19 @@ export class HistoryChartComponent extends BaseComponent {
 
         if (box?.width && points.length) {
             const x = ((event.clientX - box.left) / box.width) * CHART_WIDTH;
-            this._selected = points.reduce((best, point) =>
-                Math.abs(point.x - x) < Math.abs(best.x - x) ? point : best
-            ).time;
-            this._showSelected();
+            this._select(
+                points.reduce((best, point) =>
+                    Math.abs(point.x - x) < Math.abs(best.x - x) ? point : best
+                ).time
+            );
         }
+    }
+
+    private _select(time: number | null) {
+        this.isActive = time !== null;
+        this._selected = time;
+        this._showSelected();
+        emit(this as any, 'pick', time);
     }
 
     private _selectedPoint(): ChartPoint | null {
@@ -191,7 +219,7 @@ export class HistoryChartComponent extends BaseComponent {
         const point = this._selectedPoint();
         this.cross = point ? `M${point.x} 0V${CHART_HEIGHT}` : '';
         this.readout = point
-            ? `${this.format(point.average)}, ${longTime(point.time)}`
+            ? `${this.format(point.average)}, ${this.where(point)}`
             : '';
     }
 }

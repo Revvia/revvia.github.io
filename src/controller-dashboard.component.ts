@@ -9,12 +9,12 @@ import {
 } from './controller/chart';
 import { Component, css, di, html } from 'fudgel';
 import { ControllerService } from './services/controller.service';
-import { displayUnit } from './controller/temperature';
 import { duration, longTime } from './controller/time-text';
 import { HistoryService } from './services/history.service';
 import { Metric, metrics, Sample } from './controller/history';
 import { PreferenceService } from './services/preference.service';
 import {
+    metricText,
     showAxes,
     showFaults,
     showFlags,
@@ -304,15 +304,9 @@ export class ControllerDashboardComponent extends BaseComponent {
     wiring = false;
     private readonly _controllerService = di(ControllerService);
     private readonly _historyService = di(HistoryService);
-    private readonly _formats = metrics.map((metric) => {
-        const { convert, unit } = displayUnit(
-            metric.unit,
-            di(PreferenceService).temperatureUnit()
-        );
-
-        return (value: number) =>
-            `${convert(value).toFixed(metric.decimals)} ${unit}`;
-    });
+    private readonly _formats = metrics.map((metric) =>
+        metricText(metric, di(PreferenceService).temperatureUnit())
+    );
     private _lastDraw = 0;
 
     constructor() {

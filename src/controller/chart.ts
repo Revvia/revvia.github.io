@@ -1,5 +1,16 @@
 import { FLOATING_MS, Metric, Sample } from './history';
 
+// Anything that has values at some times. The connection is only there when they
+// are from a controller.
+export interface ChartRow {
+    connection?: number;
+    time: number;
+}
+
+export type ChartMetric<Row> = Pick<Metric, 'minRange'> & {
+    value: (row: Row) => number | null;
+};
+
 export interface ChartPoint {
     time: number;
     // 5-second average
@@ -50,18 +61,29 @@ export const isNewExtreme = (chart: Chart, value: number) =>
     value > chart.highest || value < chart.lowest;
 
 interface Bucket extends ChartPoint {
-    connection: number;
+    connection: number | undefined;
+    // The time of the first value. The one of the point is from the last.
+    first: number;
     high: number;
     low: number;
 }
 
+export interface ChartOptions {
+    // Where each row is between "from" and "to", when that isn't its time. Null
+    // for one that has no place. They must not go back.
+    places?: (number | null)[];
+    // Values that have to fit as well, to compare two graphs
+    scale?: { high: number; low: number };
+}
+
 // Draws the 5-second average as a line, on top of a band from the lowest to the
 // highest value. There is one point for each unit of width at most.
-export const drawChart = (
-    samples: Sample[],
-    metric: Metric,
+export const drawChart = <Row extends ChartRow>(
+    samples: Row[],
+    metric: ChartMetric<Row>,
     from: number,
-    to: number
+    to: number,
+    { places, scale }: ChartOptions = {}
 ): Chart | null => {
     const buckets: Bucket[] = [];
     const span = Math.max(1, to - from);
@@ -69,10 +91,10 @@ export const drawChart = (
     let oldest = 0;
     let sum = 0;
     let column = -1;
-    let connection = -1;
+    let connection: number | undefined = -1;
 
     // The samples just before the start are part of the first averages.
-    let index = samples.length;
+    let index = places ? 0 : samples.length;
 
     while (index > 0 && samples[index - 1].time > from - FLOATING_MS) {
         index -= 1;
@@ -81,8 +103,9 @@ export const drawChart = (
     for (; index < samples.length; index += 1) {
         const time = samples[index].time;
         const value = metric.value(samples[index]);
+        const place = places ? places[index] : time;
 
-        if (value === null || time > to) {
+        if (value === null || place === null || place > to) {
             continue;
         }
 
@@ -101,15 +124,18 @@ export const drawChart = (
             oldest += 1;
         }
 
-        if (time < from) {
+        if (place < from) {
             continue;
         }
 
         const average = sum / (recent.length - oldest);
-        const x = ((time - from) / span) * CHART_WIDTH;
+        const x = ((place - from) / span) * CHART_WIDTH;
         const last = buckets[buckets.length - 1];
 
-        if (last && Math.floor(x) === column) {
+        // By distance, a gap in time has no width.
+        const isNext = !places || (last && time - last.time <= GAP_MS);
+
+        if (last && isNext && Math.floor(x) === column) {
             // Object.assign() takes most of the time of a long graph.
             last.average = average;
             last.time = time;
@@ -120,6 +146,7 @@ export const drawChart = (
             buckets.push({
                 average,
                 connection,
+                first: time,
                 high: value,
                 low: value,
                 time,
@@ -135,8 +162,8 @@ export const drawChart = (
 
     const highest = Math.max(...buckets.map((x) => x.high));
     const lowest = Math.min(...buckets.map((x) => x.low));
-    let high = highest;
-    let low = lowest;
+    let high = Math.max(highest, scale?.high ?? highest);
+    let low = Math.min(lowest, scale?.low ?? lowest);
     const extra = metric.minRange - (high - low);
 
     if (extra > 0) {
@@ -152,17 +179,19 @@ export const drawChart = (
     const point = (x: number, value: number) =>
         `${x.toFixed(1)} ${yOf(value).toFixed(1)}`;
     const runs: Bucket[][] = [];
+    // Two columns can be further apart than the longest gap.
+    const columns = places ? 0 : (2 * span) / CHART_WIDTH;
 
     for (const bucket of buckets) {
         bucket.y = yOf(bucket.average);
         const run = runs[runs.length - 1];
-
         const previous = run?.[run.length - 1];
 
         if (
-            previous?.connection === bucket.connection &&
-            bucket.time - previous.time <=
-                Math.max(GAP_MS, (2 * span) / CHART_WIDTH)
+            previous &&
+            previous.connection === bucket.connection &&
+            (places ? bucket.first : bucket.time) - previous.time <=
+                Math.max(GAP_MS, columns)
         ) {
             run.push(bucket);
         } else {

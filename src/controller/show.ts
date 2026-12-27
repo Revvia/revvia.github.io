@@ -5,6 +5,7 @@ import {
     knownFaultBits,
 } from './faults';
 import { canIdPorts } from './ports';
+import { displayUnit, TemperatureUnit } from './temperature';
 import { GetText } from '../i18n/fill-text';
 import { History, Metric, Sample } from './history';
 import { longTime, shortTime } from './time-text';
@@ -27,6 +28,17 @@ export const faultName = (bit: number, text: GetText) =>
     knownFaultBits.includes(bit)
         ? text(`fault.${bit}`)
         : text('fault.unknown', { bit });
+
+// How a value of the controller is shown
+export const metricText = (
+    metric: Metric,
+    temperatureUnit: TemperatureUnit
+) => {
+    const { convert, unit } = displayUnit(metric.unit, temperatureUnit);
+
+    return (value: number) =>
+        `${convert(value).toFixed(metric.decimals)} ${unit}`;
+};
 
 export interface ShownFault {
     active: boolean;
