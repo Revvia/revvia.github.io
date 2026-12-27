@@ -21,7 +21,14 @@ export const portIds = [
 export type PortId = (typeof portIds)[number];
 
 // The language file has "portFunction.<number>" for these. The original
-// software shows the number + 1.
+// software shows the number + 1. EM_V3-50 and the Dongwei versions add Chinese
+// names to many of them. Where versions disagree, the text in the language file
+// says so:
+// - 19 is "LY safe start" in EM_V3-50, Dongwei, EMsport-SIA-1 and sport-9.
+// - 42, 44 and 45 are the direction of the motor "+180°", "+120°" and "+60°" in
+//   EM_V3-50 and Dongwei. The last two are "120N" and "120P" in EMsport-SIA-1
+//   and sport-9.
+// - 55 is "leave park automatically" in Chinese.
 export const portFunctionNames: Record<number, string> = {
     0: 'empty_func',
     1: 'low_speed_switch',
@@ -110,9 +117,11 @@ export const portFunctionNames: Record<number, string> = {
 };
 
 // Nobody knows what these do, not even from their name. For 62, that is because
-// versions of the original software have different functions there.
+// versions of the original software have different functions there. EM_V3-50 has
+// two names for 70 that don't agree: "15 km/h overspeed alarm" in Chinese, and
+// the English one above.
 const unknownFunctions = [
-    18, 20, 22, 28, 43, 48, 59, 62, 71, 72, 73, 74, 118, 119,
+    18, 20, 22, 28, 43, 48, 59, 62, 70, 71, 72, 73, 74, 118, 119,
 ];
 
 export const isUnknownFunction = (number: number) =>

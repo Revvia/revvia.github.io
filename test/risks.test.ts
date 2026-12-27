@@ -37,6 +37,7 @@ test('dangerous changes, in the direction that is dangerous', () => {
         ['underVoltage', 'undervoltage', ''],
         ['hallShiftAngle', 'motorMatch', 'motorMatch'],
         ['throttleStart', 'throttleStart', ''],
+        ['throttleEnd', 'throttleEnd', ''],
         ['throttleLowProtect', 'throttleProtect', ''],
         ['throttleHighProtect', '', 'throttleProtect'],
         ['controllerTempLimit', '', 'temperature'],
@@ -46,7 +47,8 @@ test('dangerous changes, in the direction that is dangerous', () => {
         ['polePairs', '', ''],
         ['softUndervoltage', '', ''],
     ] as [FieldName, string, string][]) {
-        const middle = set(EXAMPLE, { [name]: 50 });
+        // A low starting current, which phaseCurrentMax is compared with
+        const middle = set(EXAMPLE, { startPhaseCurrent: 0, [name]: 50 });
         assert.equal(risk(name, 40, middle), lower, name);
         assert.equal(risk(name, 60, middle), higher, name);
     }
@@ -66,7 +68,19 @@ test('switches that have to match the motor or the brake', () => {
         }
     }
 
-    assert.equal(risk('lowBrake', 1), 'brakeSwitch');
+    for (const from of [0, 1]) {
+        assert.equal(
+            risk('lowBrake', 1 - from, set(EXAMPLE, { lowBrake: from })),
+            'brakeSwitch'
+        );
+    }
+
+    // Only without the safety switch
+    assert.equal(
+        risk('secureBoot', 0, set(EXAMPLE, { secureBoot: 1 })),
+        'secureBoot'
+    );
+    assert.equal(risk('secureBoot', 1, set(EXAMPLE, { secureBoot: 0 })), '');
     assert.equal(risk('cruiseControl', 0), '');
 });
 
@@ -87,7 +101,18 @@ test('some values are only dangerous above a limit', () => {
     assert.deepEqual(changeRisks(from, to, 'startPhaseCurrent'), [
         'startPhaseCurrent',
     ]);
-    assert.deepEqual(changeRisks(from, to, 'phaseCurrentMax'), []);
+    assert.deepEqual(changeRisks(from, to, 'phaseCurrentMax'), [
+        'startPhaseCurrent',
+    ]);
+    // Lowering the limit below the other one is the same.
+    assert.equal(risk('phaseCurrentMax', 6000, from), '');
+    assert.equal(risk('phaseCurrentMax', 5999, from), 'startPhaseCurrent');
+    assert.equal(risk('phaseCurrentMax', 8801, from), 'phaseCurrent');
+    // Not when both are lower, and not for raising a limit that was too low
+    const both = set(from, { phaseCurrentMax: 5000, startPhaseCurrent: 5000 });
+    assert.deepEqual(changeRisks(from, both, 'phaseCurrentMax'), []);
+    const low = set(from, { phaseCurrentMax: 3000 });
+    assert.equal(risk('phaseCurrentMax', 4000, low), 'phaseCurrent');
 });
 
 const port = (program: number) => set(zeros(), { portSwdProgram: program });

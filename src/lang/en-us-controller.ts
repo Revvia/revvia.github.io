@@ -73,13 +73,13 @@ export const enUSController: LanguageData = {
     'risk.batteryCurrent':
         'Too much battery current can burn out the controller. It can also make the protection of the battery turn the power off while driving.',
     'risk.brakeSwitch':
-        'A manual says that this is the type of the brake switch. When it does not match, the controller may not notice the brake, and the motor may keep pulling. Test the brake with the driven wheel off the ground. Other software calls this noise reduction, and says that the motor turns too fast at high speed unless flux weakening compensation is raised by 25.',
+        'A manual says that this is the type of the brake switch. When it does not match, the controller may not notice the brake, and the motor may keep pulling. Test the brake with the driven wheel off the ground. In other versions, this is motor noise reduction. See the help of this setting.',
     'risk.calibration':
         'The manuals say that there is no need to change this. The limits for voltage and current probably use the corrected values, so with a wrong number they may not protect the battery and the controller.',
     'risk.canId':
         'This probably changes the CAN ID that the controller listens to. Then Revvia, other programs and the display may not reach the controller any more, and it looks broken.',
     'risk.directionPort':
-        'By its name, this function changes which way the motor turns. The vehicle may go the wrong way, maybe also while driving. Test it with the driven wheel off the ground.',
+        'By its name, this function changes the direction of the motor, maybe by an angle. When that does not match the motor, it may shake, turn the wrong way or run away, maybe also while driving. Test it with the driven wheel off the ground.',
     'risk.fluxWeakening':
         'Too much flux weakening can permanently weaken the magnets of the motor and burn out the controller.',
     'risk.interlockPort':
@@ -100,14 +100,18 @@ export const enUSController: LanguageData = {
         'A manual says not to use more than 30 % in reverse, because of accidents.',
     'risk.safetyPort':
         'This port has to do with a brake, the side stand or the emergency stop. With a wrong setting, the motor may keep running when it has to stop, or the brake may come on while driving.',
+    'risk.secureBoot':
+        'Without this, the vehicle may be ready to drive as soon as it is on, without using the safety switch first. The motor may then turn when you do not expect it.',
     'risk.selfLearning':
-        'The motor may turn by itself the next time that the controller starts, to learn its angle and pole pairs. The manual says to hold the motor in place first. Keep the driven wheel off the ground, and give the port its old function back afterwards.',
+        'The motor may turn by itself the next time that the controller starts, to learn its angle and pole pairs. The manual says to fasten the motor first, to prevent shaking. It must be mounted firmly, so never hold it by hand. Keep the driven wheel off the ground, and keep hands and clothes away from it. Give the port its old function back afterwards.',
     'risk.startPhaseCurrent':
-        'A manual says that this must not be higher than the phase current limit. The controller may overheat and burn out.',
+        'A manual says that the starting phase current must not be higher than the phase current limit. The controller may overheat and burn out.',
     'risk.temperature':
         'The motor or the controller gets hotter before it is protected, and can be damaged.',
     'risk.temperaturePort':
         'This port has the motor temperature sensor. Without the right function, the controller may not notice that the motor is too hot. The manuals say that this port can not be changed.',
+    'risk.throttleEnd':
+        'The controller gives full power from this voltage on. When it is lower, turning the throttle a little may already give full power.',
     'risk.throttlePort':
         'By its name, this function takes the throttle from messages on the CAN bus. The motor may turn without using the throttle, or not follow it.',
     'risk.throttleProtect':
@@ -651,7 +655,7 @@ export const enUSController: LanguageData = {
         'How strongly the motor brakes and charges the battery. 0 is off, for batteries that can not be charged in this way.',
     'field.lowBrake': 'Low brake',
     'fieldHelp.lowBrake':
-        'The Chinese label is "low brake enable", which is a brake switch that connects to ground. Other versions call this "Motor noise reduction".',
+        'The Chinese label is "low brake enable", which is a brake switch that connects to ground. Other versions call this "Motor noise reduction", and say that the motor turns too fast at high speed unless flux weakening compensation is raised by 25.',
     'field.speedometerOutputOneLin': 'Speedometer signal',
     'fieldHelp.speedometerOutputOneLin':
         'What the display needs. The function of a port must match this. The Sondors Metacycle uses the one-wire signal.',
@@ -707,7 +711,7 @@ export const enUSController: LanguageData = {
     'portFunction.15': 'Brake, active high',
     'portFunction.16': 'Park',
     'portFunction.17': 'Sport mode',
-    'portFunction.19': 'Emergency stop',
+    'portFunction.19': 'Emergency stop (safe start in some versions)',
     'portFunction.23': 'Speed limiter',
     'portFunction.24': 'Electronic braking on or off',
     'portFunction.25': 'Cruise control and limp home',
@@ -732,26 +736,26 @@ export const enUSController: LanguageData = {
     'portFunction.52': 'MF52-103 (B3380) motor temperature sensor',
     'portFunction.53': 'Gear up',
     'portFunction.54': 'Gear down',
-    'portFunction.55': 'Automatic park',
+    'portFunction.55': 'Park, may enter or leave by itself',
     'portFunction.56': 'Lead-acid or lithium battery',
     'portFunction.58': 'Cruise control and reverse',
     'portFunction.60': 'Seat switch',
     'portFunction.61': 'Fan',
     'portFunction.65': 'Traction control off',
-    // These are only translations of the names in the original software. No
-    // source describes them, except for self-learning.
-    'portFunction.21': 'Self-learning, the motor turns',
+    // Only names in the original software say what these do, except for
+    // self-learning, which has a manual. Some versions have them in Chinese,
+    // and those don't always agree with the others.
+    'portFunction.21': 'Self-learning, the motor may turn',
     'portFunction.40': 'Brake, active high (plus)',
     'portFunction.41': 'Brake, active low (plus)',
-    'portFunction.42': 'Change motor direction',
-    'portFunction.44': 'Change motor direction (120)',
-    'portFunction.45': 'Change motor direction (60)',
+    'portFunction.42': 'Motor direction (+180° in some versions)',
+    'portFunction.44': 'Motor direction (120, or 120N in some versions)',
+    'portFunction.45': 'Motor direction (60, or 120P in some versions)',
     'portFunction.57': 'Park hold detection',
     'portFunction.63': 'Throttle through CAN',
     'portFunction.64': 'Park, reverse, cruise control and limp home',
     'portFunction.66': 'Park, reverse, gears and limp home',
     'portFunction.67': 'Key interlock',
-    'portFunction.70': 'Reverse with a long press',
     // It isn't known what these do. The number is the one in the original
     // software, which counts from 1. Its name is shown below this.
     'portFunction.18': 'Unknown function (19)',
@@ -762,6 +766,7 @@ export const enUSController: LanguageData = {
     'portFunction.48': 'Unknown function (49)',
     'portFunction.59': 'Unknown function (60)',
     'portFunction.62': 'Unknown function (63)',
+    'portFunction.70': 'Unknown function (71)',
     'portFunction.71': 'Unknown function (72)',
     'portFunction.72': 'Unknown function (73)',
     'portFunction.73': 'Unknown function (74)',

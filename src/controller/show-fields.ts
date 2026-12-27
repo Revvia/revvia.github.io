@@ -401,7 +401,7 @@ export interface ShownChanges {
 }
 
 const riskText = (risks: RiskId[], text: GetText) =>
-    risks.map((x) => text(`risk.${x}`)).join('\n');
+    risks.map((x) => text(`risk.${x}`)).join('\n\n');
 
 const showChange = (
     edited: Edited,

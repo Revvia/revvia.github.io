@@ -110,6 +110,8 @@ test('an earlier change stays when the next text is wrong', async () => {
 });
 
 test('a number that can not be stored exactly is reported', async () => {
+    // Less than before is asked.
+    answer = () => true;
     assert.match((await enter('throttleEnd', '4.21'))!, /store 4.21 .* 4.22 V/);
     assert.equal(await enter('throttleEnd', '4.2'), '');
     assert.equal(await enter('polePairs', '017'), '');
@@ -122,7 +124,8 @@ test('a decimal comma is a point', async () => {
     // It's the same as before, and that is no change.
     await enter('overvoltage', '86,0');
     assert.equal(hasEdits(settings.snapshot()), false);
-    // Not reported as rounded
+    // Not reported as rounded. Less than before is asked.
+    answer = () => true;
     assert.equal(await enter('throttleEnd', '4,2'), '');
     assert.match((await enter('throttleEnd', '4,21'))!, /store 4,21 /);
 });
@@ -170,7 +173,7 @@ test('a CAN ID is only changed after a yes', async () => {
 test('a port that loses a brake and becomes a CAN ID says both', async () => {
     answer = () => false;
     await enter('portPb9Program', '126');
-    assert.match(questions[0].question, /brake[^]*\n[^]*CAN ID/);
+    assert.match(questions[0].question, /brake[^]*\n\n[^]*CAN ID/);
 });
 
 test('leaving the field while it is asked does not ask twice', async () => {

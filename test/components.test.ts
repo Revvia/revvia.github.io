@@ -616,6 +616,8 @@ test('the focus is not lost after saying no', async () => {
 
 test('a remark about a rounded number goes with the next text', async () => {
     setUp();
+    // Less than before is asked.
+    answer([true]);
     const { field } = makeField('throttleEnd');
     field.type('4.21');
     await field.commit();
@@ -629,6 +631,7 @@ test('a remark about a rounded number goes with the next text', async () => {
 
 test('a remark goes when something else changes the number', async () => {
     setUp();
+    answer([true, true, true]);
     const { field } = makeField('throttleEnd');
     const round = async (text: string, stored: RegExp) => {
         field.type(text);
@@ -641,6 +644,12 @@ test('a remark goes when something else changes the number', async () => {
     assert.match(field.remark, /4\.22 V/);
     di(SettingsService).revert();
     assert.equal(field.remark, '');
+    // Also when it is still changed after that
+    await round('4.21', /4\.22 V/);
+    di(SettingsService).setText('throttleEnd', '4');
+    assert.equal(field.field.changed, true);
+    assert.equal(field.remark, '');
+    di(SettingsService).revert();
     // Also when it becomes what it was
     await round('4.3', /4\.31 V/);
     assert.equal(field.field.changed, false);
@@ -799,6 +808,10 @@ test('the bar is there as long as there are changes', async () => {
     page.show();
     assert.equal(page.count, 1);
     settings.closeFile();
+    // They are not in the controller after disconnecting either.
+    settings.dropController();
+    assert.equal(settings.snapshot().view, 'last');
+    assert.equal(page.label, '1 change, not in the controller');
     answer([false, true]);
     let focused = 0;
     (document as any).querySelector = () => ({ focus: () => (focused += 1) });

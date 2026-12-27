@@ -28,6 +28,8 @@ export type RiskId =
     // happen is reasoned from that.
     | 'brakeSwitch'
     | 'calibration'
+    | 'secureBoot'
+    | 'throttleEnd'
     // Reasoned from what the setting does, or from the name of the function
     | 'directionPort'
     | 'interlockPort'
@@ -78,6 +80,11 @@ const RISKS: Partial<Record<FieldName, Risk>> = {
     // Other software calls it noise reduction, see windows-software of
     // Metacyclopedia.
     lowBrake: ['brakeSwitch', 'any'],
+    // "Safety Switch Function"
+    secureBoot: ['secureBoot', 'lower'],
+    // "When throttle voltage reaches this value, the controller will be at full
+    // output"
+    throttleEnd: ['throttleEnd', 'lower'],
 
     exchangeHallYellowBlue: ['motorMatch', 'any'],
     exchangePhaseBlueGreen: ['motorMatch', 'any'],
@@ -106,7 +113,7 @@ const PORT_RISKS: [RiskId, 'any' | 'gets' | 'loses', number[]][] = [
     ['safetyPort', 'any', [11, 15, 19, 27, 40, 41]],
     // Pre-charge and the main relay
     ['powerPort', 'any', [38, 39]],
-    // The same as motorRotationReversed, but with a switch
+    // Like motorRotationReversed and hallShiftAngle, but with a switch
     ['directionPort', 'any', [42, 44, 45]],
     // The throttle through CAN bus
     ['throttlePort', 'gets', [63]],
@@ -154,6 +161,15 @@ export const changeRisks = (
 
     if (name.startsWith('port')) {
         return portRisks(from, to, name);
+    }
+
+    // The other way to get a starting current that is above the limit
+    if (
+        name === 'phaseCurrentMax' &&
+        after < before &&
+        after < readField(to, fields.startPhaseCurrent)
+    ) {
+        return ['startPhaseCurrent'];
     }
 
     const [risk, direction, limit] = RISKS[name] ?? [];
