@@ -31,7 +31,7 @@ import { problemText } from './controller/problem';
 import { focusHeading, showTop } from './shared/focus-heading';
 import { steadyNow } from './controller/clock';
 
-const SOURCES: SourceKind[] = ['bluetooth', 'usb'];
+const SOURCES: SourceKind[] = ['bluetooth', 'usbSerial', 'usb'];
 const BIT_RATES = [125, 250, 500, 1000];
 // How long a new letter of a note waits until it is stored
 const NOTE_DELAY = 500;
@@ -397,6 +397,10 @@ interface ShownStep {
         <details>
             <summary>{{text('capture.how')}}</summary>
             <i18n-html id="capture.howHtml"></i18n-html>
+        </details>
+        <details>
+            <summary>{{text('capture.canable')}}</summary>
+            <i18n-html id="capture.canableHtml"></i18n-html>
         </details>
         <details>
             <summary>{{text('capture.linux')}}</summary>

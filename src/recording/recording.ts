@@ -3,7 +3,8 @@ import type { ClockRelation } from './clock-relation';
 // What is kept about a recording. The frames and events are separate, because
 // there can be millions of them. See RecordingStore.
 
-export type SourceKind = 'bluetooth' | 'usb';
+// "usb" is candleLight, and "usbSerial" looks like a serial port.
+export type SourceKind = 'bluetooth' | 'usb' | 'usbSerial';
 
 export interface RecordingInfo {
     // Version of this app

@@ -114,6 +114,9 @@ test('starts with what was chosen, and says what is wrong', () => {
         return page.problems[0];
     };
     assert.match(first({ quiet: true }), /^Nothing is received at the moment/);
+    // Nobody knows for a serial port that nothing is missing.
+    first({ info: { ...info, sourceKind: 'usbSerial' } });
+    assert.equal(page.numbers.at(-1)?.value, '0, maybe more');
     assert.match(
         first({ info: { ...info, frames: 0 }, quiet: true }),
         /^Nothing is received. Is the vehicle on/

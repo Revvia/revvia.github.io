@@ -18,6 +18,7 @@ import { Problem, problemText } from '../controller/problem';
 import { RecordingSource, SourceSink } from '../recording/source';
 import { RecordingStore } from './recording-store';
 import { ReportService } from './report.service';
+import { SerialSource } from '../recording/serial-source';
 import { steadyNow } from '../controller/clock';
 import { UsbSource } from '../recording/usb-source';
 import { versionText } from '../controller/version';
@@ -171,6 +172,7 @@ export class RecordingService {
         private _sources: Record<SourceKind, RecordingSource> = {
             bluetooth: new BluetoothSource(),
             usb: new UsbSource(),
+            usbSerial: new SerialSource(),
         },
         private _store = di(RecordingStore),
         private _controllerService = di(ControllerService)
@@ -366,7 +368,7 @@ export class RecordingService {
         try {
             // Tabs share the connection to a Bluetooth device, so another one
             // would change its settings and stop it. The browser doesn't let two
-            // tabs open the same USB device.
+            // tabs open the same USB device or serial port.
             if (kind === 'bluetooth') {
                 await this._claim(kind, attempt);
 

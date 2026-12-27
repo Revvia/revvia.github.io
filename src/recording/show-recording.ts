@@ -40,13 +40,18 @@ export const recordingTime = (time: number) => ({
 export const warningTexts = (info: RecordingInfo, text: GetText) =>
     recordingWarnings(info).map((id) => text(`capture.warning.${id}`));
 
-export const missingText = (
-    { background, damaged, interrupted, lost, lostUnknown }: RecordingInfo,
-    text: GetText
-) =>
-    background || damaged || interrupted || lostUnknown
+export const missingText = (info: RecordingInfo, text: GetText) => {
+    const { background, damaged, interrupted, lost, lostUnknown } = info;
+
+    // Serial ports can lose something without anybody noticing.
+    return background ||
+        damaged ||
+        interrupted ||
+        lostUnknown ||
+        info.sourceKind === 'usbSerial'
         ? text('capture.missingUnknown', { count: lost.toLocaleString() })
         : lost.toLocaleString();
+};
 
 const durationAndFrames = (info: RecordingInfo) => ({
     duration: passedTime((info.ended ?? info.saved) - info.started),

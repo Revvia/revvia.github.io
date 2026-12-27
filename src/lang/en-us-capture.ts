@@ -11,15 +11,20 @@ export const enUSCapture = {
     // Choices
     'capture.adapter': 'Adapter',
     'capture.source.bluetooth': 'Bluetooth CAN Adapter',
-    'capture.source.usb': 'USB CAN Adapter',
+    'capture.source.usb': 'USB CAN Adapter with candleLight',
+    'capture.source.usbSerial': 'USB CAN Adapter as serial port',
     'capture.sourceHelp.bluetooth':
         'The homemade adapter with the Revvia Adapter software, named "BLE Adapter". The first time, hold its large button for 3 seconds until it blinks in cyan. Then start within 60 seconds and allow pairing. The usual Bluetooth adapter for the serial connector does not work here.',
     'capture.sourceHelp.usb':
-        'A CANable or another adapter with candleLight software (gs_usb), on a computer. The blue USB cable for the controller does not work here.',
+        'An adapter with candleLight software (gs_usb), on a computer. If yours is not in the list that the browser shows, close the list and choose the one that is a serial port. The blue USB cable for the controller does not work here.',
+    'capture.sourceHelp.usbSerial':
+        'A CANable 2 that shows up as a serial port, on a computer. It needs the CANable 2.5 software. The one it is often sold with ignores the command to only listen. Revvia checks this first. See "Software for a CANable 2" below. If yours is not in the list that the browser shows, close the list and choose the one with candleLight. The blue USB cable for the controller does not work here.',
     'capture.unsupported.bluetooth':
         'This browser has no Bluetooth. Use Chrome on Android or Chrome or Edge on a computer.',
     'capture.unsupported.usb':
         'This browser can not use USB devices. Use Chrome or Edge on a computer.',
+    'capture.unsupported.usbSerial':
+        'This browser can not use serial ports. Use Chrome or Edge on a computer.',
     'capture.bitRate': 'Speed of the CAN bus',
     'capture.kbit': '{count} kbit/s',
     'capture.bitRateHelp':
@@ -38,8 +43,10 @@ export const enUSCapture = {
             <li>
                 The adapter only listens. Revvia never sends anything on the CAN
                 bus with it. The Bluetooth adapter confirms that it only
-                listens, or Revvia does not start. A USB adapter is always told
-                to only listen, but it can not confirm that it does.
+                listens, or Revvia does not start. A USB adapter that is a
+                serial port has to say so too, but Revvia can not check its
+                hardware. One with candleLight is always told to only listen,
+                but it can not confirm that it does.
             </li>
         </ul>
     `,
@@ -207,8 +214,46 @@ export const enUSCapture = {
             other pages of Revvia meanwhile.
         </p>
     `,
+    'capture.canable': 'Software for a CANable 2',
+    'capture.canableHtml': html`
+        <p>
+            Many CANable 2 adapters are sold with software that ignores the
+            command to only listen. It confirms every message on the CAN bus.
+            When the speed is wrong, it also disturbs the bus. This is the
+            software whose name in <code>lsusb</code> ends with
+            <code>normaldotcom/canable2.git</code>. Revvia notices it and does
+            not start.
+        </p>
+        <p>
+            Such an adapter needs other software. Revvia works with
+            <a
+                href="https://github.com/Elmue/CANable-2.5-firmware-Slcan-and-Candlelight"
+                >CANable 2.5</a
+            >, which says itself that it only listens. It is not from the author
+            of Revvia. Its manual tells which file fits your adapter and how to
+            install it. Take a file that begins with "Slcan2.5" to use the
+            adapter as a serial port. Those that begin with "Candlelight2.5" are
+            for the other choice.
+        </p>
+        <p>
+            Do this while the adapter is not connected to the vehicle. Turn off
+            the terminating resistor again if you changed a switch or jumper.
+        </p>
+    `,
     'capture.linux': 'USB CAN adapter on Linux',
     'capture.linuxHtml': html`
+        <h3>As serial port</h3>
+        <p>
+            You need permission to use serial ports. On most systems, the group
+            <code>dialout</code> has it. Only once, do this and then log out and
+            in again:
+        </p>
+        <p><code>sudo usermod -aG dialout $USER</code></p>
+        <p>
+            Nothing else is needed. Do not use <code>slcand</code> at the same
+            time.
+        </p>
+        <h3>With candleLight</h3>
         <p>
             Linux has its own driver for these adapters, named gs_usb. While it
             uses the adapter, the browser can not. The browser also needs
