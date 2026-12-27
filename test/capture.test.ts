@@ -151,7 +151,7 @@ test('steps for the controller need it', () => {
     assert.deepEqual(needed(), ['settings', 'live']);
     assert.deepEqual(
         page.steps.map((x) => x.left),
-        ['30 seconds left', 'Running', 'Running', 'Running', 'Running']
+        ['Seconds left: 30', 'Running', 'Running', 'Running', 'Running']
     );
     page.toggleStep(page.steps[0]);
     page.toggleStep(page.steps[1]);

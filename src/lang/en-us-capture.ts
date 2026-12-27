@@ -140,7 +140,7 @@ export const enUSCapture = {
     'capture.stepStartButton': 'Start',
     'capture.stepEndButton': 'End',
     'capture.stepRunning': 'Running',
-    'capture.stepLeft': '{count} seconds left',
+    'capture.stepLeft': 'Seconds left: {count}',
     'capture.stepConnect': 'Connect the Controller',
     'capture.stepDisconnect': 'Disconnect the Controller',
     'capture.notQuiet':
