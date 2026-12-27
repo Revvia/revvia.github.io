@@ -1,5 +1,6 @@
 import { BaseComponent } from './shared/base-component';
-import { Component, ControllerMetadata, css, html, metadata } from 'fudgel';
+import { Component, ControllerMetadata, css, di, html, metadata } from 'fudgel';
+import { RideService } from './services/ride.service';
 
 const TABS = ['speedometer', 'rides'];
 // Remembered when going to another page and back
@@ -34,12 +35,11 @@ let lastTab = TABS[0];
         >
             <ride-speedometer
                 *if="tab === 'speedometer'"
-                @stopped="show($event.detail)"
+                @show="show($event.detail)"
             ></ride-speedometer>
             <ride-list
                 *if="tab === 'rides' && !ride"
                 .from="from"
-                @stopped="show($event.detail)"
                 @show="show($event.detail)"
             ></ride-list>
             <ride-view
@@ -67,6 +67,11 @@ export class AppRideComponent extends BaseComponent {
     tab = lastTab;
     tabs = TABS;
     [metadata]!: ControllerMetadata;
+
+    constructor() {
+        super();
+        this._watch(di(RideService).controlsWanted, () => this.select(TABS[0]));
+    }
 
     back() {
         this.from = this.ride;

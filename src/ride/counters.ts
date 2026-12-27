@@ -61,16 +61,13 @@ export class RideCounter {
         const from = last && movingSpeed(last);
         const to = movingSpeed(fix);
 
-        if (to !== null) {
-            this.totals.distance ??= 0;
-        }
-
         if (from === null || to === null || ms <= 0 || ms > MAX_FIX_STEP) {
             return null;
         }
 
         const distance = ((from + to) / 2) * (ms / 1000);
-        this.totals.distance! += distance;
+        // One value alone says nothing, so until here it isn't known.
+        this.totals.distance = (this.totals.distance ?? 0) + distance;
         this.distanceTime += ms;
 
         return distance;
@@ -85,8 +82,6 @@ export class RideCounter {
         const last = this._sample;
         const ms = sampleStep(last, sample);
         this._sample = sample;
-        this.totals.negative ??= 0;
-        this.totals.positive ??= 0;
 
         if (ms !== null) {
             const { negative, positive } = stepEnergy(
@@ -94,8 +89,8 @@ export class RideCounter {
                 sample.voltage * sample.current,
                 ms
             );
-            this.totals.negative += negative;
-            this.totals.positive += positive;
+            this.totals.negative = (this.totals.negative ?? 0) + negative;
+            this.totals.positive = (this.totals.positive ?? 0) + positive;
             this.energyTime += ms;
         }
 

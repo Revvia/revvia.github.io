@@ -18,8 +18,6 @@ export interface RideAnalysis extends RideTotals {
     // In ms, how long the distance and the energy are known
     distanceTime: number;
     energyTime: number;
-    // The energy is known for nearly the whole distance, and the other way around.
-    isComplete: boolean;
     heat: Heat[];
     // In m/s
     highestSpeed: number | null;
@@ -67,7 +65,7 @@ class Curve {
 }
 
 export const analyzeRide = (ride: Ride): RideAnalysis => {
-    const { events, fixes, samples } = ride;
+    const { events, fixes, info, samples } = ride;
     const counter = new RideCounter();
     const curves = {
         negative: new Curve(),
@@ -77,14 +75,13 @@ export const analyzeRide = (ride: Ride): RideAnalysis => {
 
     for (const sample of samples) {
         if (counter.addSample(sample)) {
-            curves.negative.add(sample.time, counter.totals.negative!);
-            curves.positive.add(sample.time, counter.totals.positive!);
+            curves.negative.add(sample.time, counter.totals.negative ?? 0);
+            curves.positive.add(sample.time, counter.totals.positive ?? 0);
             curves.time.add(sample.time, counter.energyTime);
         }
     }
 
     const both = { distance: 0, negative: 0, positive: 0 };
-    let bothTime = 0;
     let before = { negative: 0, positive: 0, time: 0 };
     let highestSpeed: number | null = null;
     const isKnown: boolean[] = [];
@@ -111,7 +108,6 @@ export const analyzeRide = (ride: Ride): RideAnalysis => {
             both.distance += distance;
             both.negative += now.negative - before.negative;
             both.positive += now.positive - before.positive;
-            bothTime += known;
         }
 
         before = now;
@@ -127,10 +123,11 @@ export const analyzeRide = (ride: Ride): RideAnalysis => {
         energyTime,
         heat: findHeat(samples, rideSettings(events)),
         highestSpeed,
-        hills: findHills(fixes, distances),
-        isComplete:
-            bothTime > 0 &&
-            bothTime >= MIN_KNOWN * Math.max(distanceTime, energyTime),
+        hills: findHills(
+            fixes,
+            distances,
+            (info.ended ?? info.saved) - info.started
+        ),
         isKnown,
         perDistance:
             both.distance >= MIN_DISTANCE

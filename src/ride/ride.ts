@@ -8,12 +8,13 @@ import type { Settings } from '../controller/field-values';
 // browser gives it. Null is for what it didn't give.
 export interface Fix {
     time: number;
-    // In degrees. Null in a file that was shared without positions.
+    // In degrees. Null in a ride from a file without positions.
     latitude: number | null;
     longitude: number | null;
     // In m. The position is this far off, or less, most of the time.
     accuracy: number;
-    // In m. Above the start of the ride, in a file without positions.
+    // In m. Above the start in a file without positions, and null in one without
+    // hills.
     altitude: number | null;
     altitudeAccuracy: number | null;
     // In m/s
@@ -41,10 +42,10 @@ export type RideEvent =
     | { kind: 'clock' | 'hidden' | 'shown'; n: number; time: number };
 
 export interface RideTotals {
-    // In m. Null without a usable speed.
+    // In m. Null when it isn't known for any time.
     distance: number | null;
-    // In Wh, for positive and for negative battery current. Null without values
-    // from a controller.
+    // In Wh, for positive and for negative battery current. Null when it isn't
+    // known for any time.
     negative: number | null;
     positive: number | null;
 }
@@ -52,6 +53,9 @@ export interface RideTotals {
 export interface RideInfo extends RideTotals {
     // Version of this app
     app: string;
+    // It ended because the page was closed or crashed, and the user doesn't know
+    // yet.
+    cutOffNews: boolean;
     // How often the clock was set or the phone slept
     clockJumps: number;
     // Null while recording, and when the page was closed or crashed.

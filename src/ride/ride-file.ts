@@ -24,10 +24,9 @@ const DESCRIPTION =
 export const MAX_FILE_SIZE = 50e6;
 const MAX_ROWS = 1e6;
 const MAX_EVENTS = 1e5;
-// From 2000 to 2100
-const FIRST_TIME = 946684800000;
+// From 1970, where a wrong clock can begin, to 2100. When a clock is corrected
+// while riding, a ride can look as if it took years.
 const LAST_TIME = 4102444800000;
-const MAX_LENGTH = 31 * 24 * 3600;
 
 interface Column<Row> {
     // Digits after the point
@@ -91,8 +90,7 @@ const PLACE_COLUMNS: Column<Fix>[] = [
     },
 ];
 
-const FIX_COLUMNS: Column<Fix>[] = [
-    { decimals: 1, max: 1e7, min: 0, name: 'accuracy', property: 'accuracy' },
+const HILL_COLUMNS: Column<Fix>[] = [
     {
         decimals: 1,
         max: 21000,
@@ -109,6 +107,11 @@ const FIX_COLUMNS: Column<Fix>[] = [
         optional: true,
         property: 'altitudeAccuracy',
     },
+];
+
+// These are in every file.
+const FIX_COLUMNS: Column<Fix>[] = [
+    { decimals: 1, max: 1e7, min: 0, name: 'accuracy', property: 'accuracy' },
     {
         decimals: 3,
         max: 200,
@@ -168,9 +171,11 @@ const summary = (ride: Ride) => {
 
     return {
         distanceMeters: number(analysis.distance, 0),
+        distanceSeconds: number(analysis.distanceTime / 1000, 0),
         highestMetersPerSecond: number(analysis.highestSpeed, 2),
         positiveCurrentWh: number(analysis.positive, 1),
         negativeCurrentWh: number(analysis.negative, 1),
+        energySeconds: number(analysis.energyTime / 1000, 0),
         positiveCurrentWhPerKm: number(
             perDistance && perDistance.positive * 1000,
             2
@@ -179,10 +184,10 @@ const summary = (ride: Ride) => {
             perDistance && perDistance.negative * 1000,
             2
         ),
-        climbMeters: number(hills?.climb, 0),
-        climbErrorMeters: number(hills?.climbError, 0),
-        descentMeters: number(hills?.descent, 0),
-        descentErrorMeters: number(hills?.descentError, 0),
+        climbLowMeters: number(hills?.climb?.low, 0),
+        climbHighMeters: number(hills?.climb?.high, 0),
+        descentLowMeters: number(hills?.descent?.low, 0),
+        descentHighMeters: number(hills?.descent?.high, 0),
         rpmPerKmh: number(rpmPerSpeed && rpmPerSpeed.middle / 3.6, 3),
         rpmPerKmhLow: number(rpmPerSpeed && rpmPerSpeed.low / 3.6, 3),
         rpmPerKmhHigh: number(rpmPerSpeed && rpmPerSpeed.high / 3.6, 3),
@@ -190,13 +195,13 @@ const summary = (ride: Ride) => {
 };
 
 // Without positions, elevations are only the difference to the first one. The
-// real ones could show where it was, together with the ups and downs.
+// real ones would say more about where it was.
 const withoutPlace = (fixes: Fix[]) => {
     const first = fixes.find((x) => x.altitude !== null)?.altitude ?? 0;
 
     return fixes.map((fix) => ({
         ...fix,
-        altitude: fix.altitude === null ? null : fix.altitude - first,
+        altitude: fix.altitude === null ? null : round(fix.altitude - first, 1),
         latitude: null,
         longitude: null,
     }));
@@ -205,12 +210,23 @@ const withoutPlace = (fixes: Fix[]) => {
 export const hasPositions = (fixes: Fix[]) =>
     fixes.some((x) => x.latitude !== null);
 
-export const rideToText = (ride: Ride, withPositions: boolean) => {
+export const hasHills = (fixes: Fix[]) =>
+    fixes.some((x) => x.altitude !== null);
+
+// What shows where somebody was. The user has to choose it for each file.
+export interface RidePlaces {
+    hills: boolean;
+    positions: boolean;
+}
+
+export const rideToText = (ride: Ride, places: RidePlaces) => {
     const { events, info, samples } = ride;
     const { started } = info;
-    const isExact = withPositions && hasPositions(ride.fixes);
-    const fixes = isExact ? ride.fixes : withoutPlace(ride.fixes);
+    const isExact = places.positions && hasPositions(ride.fixes);
+    const hills = places.hills && hasHills(ride.fixes);
+    const relative = withoutPlace(ride.fixes);
     const seconds = (time: number) => round((time - started) / 1000, 3);
+    const length = seconds(info.ended ?? info.saved);
 
     return json({
         format: FORMAT,
@@ -218,13 +234,15 @@ export const rideToText = (ride: Ride, withPositions: boolean) => {
         description: DESCRIPTION,
         app: info.app,
         started: new Date(started).toISOString(),
-        seconds: seconds(info.ended ?? info.saved),
+        seconds: length,
         cutOff: info.unfinished,
         note: info.note,
         weightKg: info.weight === null ? null : round(info.weight, 2),
         positions: isExact,
-        elevationFrom: isExact ? 'sea level' : 'first value',
-        summary: summary({ ...ride, fixes }),
+        hills,
+        elevationFrom: hills ? (isExact ? 'sea level' : 'first value') : null,
+        // The same wherever it was
+        summary: summary({ ...ride, fixes: relative }),
         settings: [...rideSettings(events)].map(([connection, bytes]) => ({
             connection,
             bytes,
@@ -236,12 +254,18 @@ export const rideToText = (ride: Ride, withPositions: boolean) => {
             ),
         })),
         events: events.flatMap(({ kind, time }) =>
-            kind === 'settings' ? [] : [{ seconds: seconds(time), kind }]
+            kind === 'settings'
+                ? []
+                : [{ seconds: Math.min(length, seconds(time)), kind }]
         ),
         controller: table(samples, SAMPLE_COLUMNS, started),
         gps: table(
-            fixes,
-            isExact ? [...PLACE_COLUMNS, ...FIX_COLUMNS] : FIX_COLUMNS,
+            isExact ? ride.fixes : relative,
+            [
+                ...(isExact ? PLACE_COLUMNS : []),
+                ...(hills ? HILL_COLUMNS : []),
+                ...FIX_COLUMNS,
+            ],
             started,
             [{ name: 'calculated', value: (x) => +x.derived }]
         ),
@@ -395,8 +419,9 @@ export const parseRide = (text: string): Ride => {
     }
 
     const started = Date.parse(checkText(file.started, 40, 'started'));
-    checkNumber(started, FIRST_TIME, LAST_TIME, 'started');
-    const seconds = checkNumber(file.seconds, 0, MAX_LENGTH, 'seconds');
+    checkNumber(started, 0, LAST_TIME, 'started');
+    const maxSeconds = (LAST_TIME - started) / 1000;
+    const seconds = checkNumber(file.seconds, 0, maxSeconds, 'seconds');
     const samples = readTable(
         file.controller,
         SAMPLE_COLUMNS,
@@ -406,7 +431,7 @@ export const parseRide = (text: string): Ride => {
     ).map((x) => x.row);
     const fixes = readTable(
         file.gps,
-        [...PLACE_COLUMNS, ...FIX_COLUMNS],
+        [...PLACE_COLUMNS, ...HILL_COLUMNS, ...FIX_COLUMNS],
         started,
         seconds,
         'gps'
@@ -423,12 +448,13 @@ export const parseRide = (text: string): Ride => {
                 throw invalid('events');
             }
 
+            // Nothing is worth less because the page was hidden while it was stored.
+            const time = checkNumber(x.seconds, 0, maxSeconds, 'events');
+
             return {
                 kind: x.kind,
                 n: settings.length + i + 1,
-                time:
-                    started +
-                    1000 * checkNumber(x.seconds, 0, seconds, 'events'),
+                time: started + Math.round(1000 * Math.min(time, seconds)),
             };
         }
     );
@@ -438,6 +464,7 @@ export const parseRide = (text: string): Ride => {
     const info: RideInfo = {
         app: checkText(file.app, 100, 'app'),
         clockJumps: count('clock'),
+        cutOffNews: false,
         distance: null,
         ended,
         exported: true,

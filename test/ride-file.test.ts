@@ -1,12 +1,24 @@
 import assert from 'node:assert/strict';
 import { analyzeRide } from '../src/ride/analysis';
 import { test } from 'node:test';
-import { hasPositions, parseRide, rideToText } from '../src/ride/ride-file';
+import {
+    hasHills,
+    hasPositions,
+    parseRide,
+    rideToText,
+} from '../src/ride/ride-file';
 import { NOTE_LENGTH, Ride } from '../src/ride/ride';
 import { Problem } from '../src/controller/problem';
+import { rideNumbers, rideWarnings } from '../src/ride/show-ride';
 import { simulateRide, START } from './ride-simulation';
+import { SpeedUnit } from '../src/ride/units';
+import { TemperatureUnit } from '../src/controller/temperature';
+import { text } from './helpers';
 
 // The format is in docs/ride-format.md.
+
+const ALL = { hills: true, positions: true };
+const NOTHING = { hills: false, positions: false };
 
 const makeRide = (): Ride => {
     const ride = simulateRide({
@@ -48,7 +60,7 @@ const near = (a: number | null, b: number | null, error: number) =>
         `${a} is not ${b}`
     );
 const edited = (change: (file: any) => void) => {
-    const file = JSON.parse(rideToText(makeRide(), true));
+    const file = JSON.parse(rideToText(makeRide(), ALL));
     change(file);
 
     return JSON.stringify(file);
@@ -58,7 +70,7 @@ const problem = (id: string) => (error: unknown) =>
 
 test('a file has everything of the ride when positions are included', () => {
     const ride = makeRide();
-    const read = parseRide(rideToText(ride, true));
+    const read = parseRide(rideToText(ride, ALL));
     assert.deepEqual(read.samples, ride.samples);
     assert.deepEqual(read.events, ride.events);
     assert.equal(read.fixes.length, ride.fixes.length);
@@ -77,6 +89,7 @@ test('a file has everything of the ride when positions are included', () => {
     assert.deepEqual(info, {
         app: 'test',
         clockJumps: 1,
+        cutOffNews: false,
         ended: ride.info.ended,
         exported: true,
         fixes: ride.fixes.length,
@@ -95,77 +108,216 @@ test('a file has everything of the ride when positions are included', () => {
     near(positive, totals.positive, 0.001);
     near(negative, totals.negative, 0.001);
     // Once more, it is the same.
-    assert.deepEqual(parseRide(rideToText(read, true)), read);
+    assert.deepEqual(parseRide(rideToText(read, ALL)), read);
 });
 
-test('without positions, nothing in the file says where it was', () => {
+test('by itself, nothing in the file says where it was', () => {
     const ride = makeRide();
-    const text = rideToText(ride, false);
-    const file = JSON.parse(text);
-    assert.equal(file.positions, false);
-    assert.equal(file.elevationFrom, 'first value');
+    const contents = rideToText(ride, NOTHING);
+    const file = JSON.parse(contents);
+    assert.deepEqual(
+        [file.positions, file.hills, file.elevationFrom],
+        [false, false, null]
+    );
     assert.deepEqual(file.gps.columns, [
         'seconds',
         'accuracy',
-        'elevation',
-        'elevationAccuracy',
         'speed',
         'calculated',
     ]);
-    assert.doesNotMatch(text, /latitude|longitude/);
-    // It was at 200 m. Only differences are left, and the first is 0.
-    const elevations = file.gps.rows
-        .map((x: number[]) => x[2])
-        .filter((x: number | null) => x !== null);
-    assert.equal(elevations[0], 0);
-    assert.ok(Math.max(...elevations) < 170);
+    assert.doesNotMatch(contents, /latitude|longitude|"elevation"/);
     // The time zone would say it roughly.
     assert.equal(file.started, '2026-12-26T18:50:00.000Z');
     assert.equal(
         Object.keys(file).join(),
         'format,version,description,app,started,seconds,cutOff,note,weightKg,' +
-            'positions,elevationFrom,summary,settings,events,controller,gps'
+            'positions,hills,elevationFrom,summary,settings,events,controller,gps'
     );
+    // The same ride somewhere else
+    const other = makeRide();
+    other.fixes.forEach((x) => {
+        x.latitude = -33;
+        x.longitude = 151;
+        x.altitude = x.altitude && x.altitude + 1234.5;
+    });
+    assert.equal(rideToText(other, NOTHING), contents);
 
-    // The same results as with positions
-    const read = parseRide(text);
+    // The rest is all there.
+    const read = parseRide(contents);
     assert.equal(hasPositions(read.fixes), false);
     assert.equal(hasPositions(ride.fixes), true);
-    const a = analyzeRide(read);
-    const b = analyzeRide(ride);
-    near(a.distance, b.distance, 0.1);
-    near(a.hills!.climb, b.hills!.climb, 0.2);
+    near(analyzeRide(read).distance, analyzeRide(ride).distance, 0.1);
     // It can't come back, also when somebody asks for it.
-    const again = JSON.parse(rideToText(read, true));
-    assert.equal(again.positions, false);
+    const again = JSON.parse(rideToText(read, ALL));
+    assert.deepEqual([again.positions, again.hills], [false, false]);
     assert.deepEqual(again.gps, file.gps);
 });
 
-test('the summary is what the app shows', () => {
-    const { summary } = JSON.parse(rideToText(makeRide(), false));
-    const { distance, hills, perDistance, positive } = analyzeRide(makeRide());
-    assert.equal(summary.distanceMeters, Math.round(distance!));
-    assert.equal(summary.positiveCurrentWh, +positive!.toFixed(1));
-    assert.equal(
-        summary.positiveCurrentWhPerKm,
-        +(perDistance!.positive * 1000).toFixed(2)
-    );
-    near(summary.climbMeters, hills!.climb, 1);
-    // 150 RPM for 1 m/s
-    near(summary.rpmPerKmh, 150 / 3.6, 0.3);
-    const empty = simulateRide({ noController: () => true, noGps: () => true });
+test('hills and positions are two choices', () => {
+    const ride = makeRide();
+    const columns = (hills: boolean, positions: boolean) => {
+        const file = JSON.parse(rideToText(ride, { hills, positions }));
+        assert.deepEqual([file.hills, file.positions], [hills, positions]);
+
+        return [file.gps.columns.slice(1, -3), file.elevationFrom, file];
+    };
+    const [names, from, file] = columns(true, false);
     assert.deepEqual(
-        [
-            ...new Set(
-                Object.values(JSON.parse(rideToText(empty, true)).summary)
+        [names, from],
+        [['elevation', 'elevationAccuracy'], 'first value']
+    );
+    // It was at 200 m. Only differences are left, and the first is 0.
+    const elevations = file.gps.rows
+        .map((x: number[]) => x[1])
+        .filter((x: number | null) => x !== null);
+    assert.equal(elevations[0], 0);
+    assert.ok(Math.max(...elevations) < 170);
+    assert.deepEqual(columns(false, true).slice(0, 2), [
+        ['latitude', 'longitude'],
+        null,
+    ]);
+    assert.deepEqual(columns(true, true).slice(0, 2), [
+        ['latitude', 'longitude', 'elevation', 'elevationAccuracy'],
+        'sea level',
+    ]);
+});
+
+test('a file without hills opens and says what is missing', () => {
+    const format = {
+        speedUnit: SpeedUnit.KMH,
+        temperatureUnit: TemperatureUnit.CELSIUS,
+        text,
+    };
+    const open = (hills: boolean) => {
+        const ride = parseRide(
+            rideToText(makeRide(), { hills, positions: false })
+        );
+        const analysis = analyzeRide(ride);
+
+        return {
+            climb: rideNumbers(ride, analysis, format)
+                .flatMap((x) => x.numbers)
+                .find((x) => x.id === 'climb')!.value,
+            hasHills: hasHills(ride.fixes),
+            missing: rideWarnings(ride, analysis, text).includes(
+                text('ride.warning.noHills')
             ),
-        ],
-        [null]
+        };
+    };
+    assert.deepEqual(open(false), {
+        climb: '-',
+        hasHills: false,
+        missing: true,
+    });
+    assert.equal(open(true).missing, false);
+    // A phone without elevations is not a file without them.
+    const own = simulateRide({ seconds: 60 });
+    own.fixes.forEach((x) => (x.altitude = null));
+    assert.deepEqual(rideWarnings(own, analyzeRide(own), text), []);
+});
+
+test('the summary, worked out by hand', () => {
+    const ride = simulateRide({ seconds: 600 });
+    // 36 km/h for 6 km. 10 % up for 3 km, and down again.
+    ride.fixes.forEach((x, i) => {
+        x.altitude = 200 + (i <= 300 ? i : 600 - i);
+        x.altitudeAccuracy = null;
+        x.speed = 10;
+    });
+    // One value each second: 3600 W for 300 s, then -1200 W
+    ride.samples = ride.samples.filter((_x, i) => i % 4 === 0);
+    ride.samples.forEach((x, i) => {
+        x.current = i <= 300 ? 45 : -15;
+        x.voltage = 80;
+        // 100 parts, each with another speed of the motor
+        x.rpm = 1000 + 10 * Math.floor(i / 6);
+    });
+    const { summary } = JSON.parse(rideToText(ride, NOTHING));
+    assert.deepEqual(summary, {
+        distanceMeters: 6000,
+        distanceSeconds: 600,
+        highestMetersPerSecond: 10,
+        // 300 s * 3600 W, and 3/4 s with 1800 W on average: 1081350 Ws
+        positiveCurrentWh: 300.4,
+        // 299 s * 1200 W, and 1/4 s with 600 W: 358950 Ws
+        negativeCurrentWh: 99.7,
+        energySeconds: 600,
+        positiveCurrentWhPerKm: 50.06,
+        negativeCurrentWhPerKm: 16.62,
+        // The pieces of 50 m have 2, 7, 12 ... 297, 298, 293 ... 8, 3 and 0 m. The
+        // averages go from 7 m to 293.6 m and to 3.7 m. That is 286.6 m up and
+        // 289.9 m down, and 30 m less or more.
+        climbLowMeters: 257,
+        climbHighMeters: 317,
+        descentLowMeters: 260,
+        descentHighMeters: 320,
+        // 1500, 1100 and 1890 RPM at 36 km/h
+        rpmPerKmh: 41.667,
+        rpmPerKmhLow: 30.556,
+        rpmPerKmhHigh: 52.5,
+    });
+    // When less is known, the times say so.
+    const gap = JSON.parse(
+        rideToText(
+            simulateRide({
+                noController: (second) => second > 100,
+                noGps: (second) => second > 50,
+            }),
+            NOTHING
+        )
+    ).summary;
+    assert.deepEqual([gap.distanceSeconds, gap.energySeconds], [50, 100]);
+    const empty = simulateRide({ noController: () => true, noGps: () => true });
+    const { distanceSeconds, energySeconds, ...others } = JSON.parse(
+        rideToText(empty, ALL)
+    ).summary;
+    assert.deepEqual([distanceSeconds, energySeconds], [0, 0]);
+    assert.deepEqual([...new Set(Object.values(others))], [null]);
+});
+
+test('a phone or a clock can not make a file that does not open', () => {
+    // In winter, going backward, with a fault of the highest bits
+    const ride = makeRide();
+    Object.assign(ride.samples[0], {
+        controllerTemp: -50,
+        faults: 0xffffffff,
+        motorTemp: -20,
+        rpm: -32768,
+    });
+    Object.assign(ride.samples[1], {
+        controllerTemp: 205,
+        motorTemp: 205,
+        rpm: 32767,
+    });
+    // The page was hidden while the last part was stored.
+    const ended = ride.info.ended!;
+    ride.events.push({ kind: 'hidden', n: 9, time: ended + 5 });
+    const contents = rideToText(ride, NOTHING);
+    const read = parseRide(contents);
+    assert.deepEqual(read.samples.slice(0, 2), ride.samples.slice(0, 2));
+    const { events, seconds } = JSON.parse(contents);
+    assert.equal(events.at(-1).seconds, seconds);
+    assert.equal(read.events.at(-1)!.time, ended);
+    // A file from before this was fixed
+    const old = JSON.parse(contents);
+    old.events.at(-1).seconds += 0.005;
+    const again = parseRide(JSON.stringify(old));
+    assert.equal(again.events.at(-1)!.time, ended);
+
+    // The clock began in 1970 and was corrected while riding.
+    const long = makeRide();
+    long.info.started = 1000;
+    [...long.samples, ...long.fixes, ...long.events].forEach((x) => {
+        x.time = Math.max(1000, x.time);
+    });
+    assert.equal(
+        parseRide(rideToText(long, NOTHING)).info.ended,
+        long.info.ended
     );
 });
 
 test('settings have names, for a person or an AI', () => {
-    const { settings } = JSON.parse(rideToText(makeRide(), false));
+    const { settings } = JSON.parse(rideToText(makeRide(), NOTHING));
     assert.equal(settings.length, 1);
     assert.equal(settings[0].connection, 1);
     assert.equal(settings[0].bytes.length, 119);
@@ -185,7 +337,7 @@ test('other columns and an empty ride are fine', () => {
     assert.equal(more.fixes.length, makeRide().fixes.length);
     const empty = simulateRide({ noController: () => true, noGps: () => true });
     empty.events = [];
-    const read = parseRide(rideToText(empty, true));
+    const read = parseRide(rideToText(empty, ALL));
     assert.deepEqual([read.samples, read.fixes, read.events], [[], [], []]);
     assert.equal(read.info.distance, null);
     assert.equal(read.info.positive, null);
@@ -194,7 +346,7 @@ test('other columns and an empty ride are fine', () => {
 test('a ride without its end still has none', () => {
     const ride = makeRide();
     ride.info = { ...ride.info, ended: null, unfinished: true };
-    const read = parseRide(rideToText(ride, false));
+    const read = parseRide(rideToText(ride, NOTHING));
     assert.equal(read.info.unfinished, true);
     assert.equal(read.info.ended, ride.info.saved);
 });
@@ -210,11 +362,12 @@ test('refuses files that no ride can have', () => {
         'a negative time': (x) => (x.gps.rows[0][0] = -1),
         'a text as a number': (x) => (x.controller.rows[0][2] = '5'),
         'a time after the end': (x) => (x.gps.rows.at(-1)[0] = 301),
+        'a time in the next century': (x) => (x.seconds = 3e9),
         'a time that goes back': (x) => (x.gps.rows[9][0] = 1),
-        'an event at another time': (x) => (x.events[0].seconds = 1e9),
+        'an event at another time': (x) => (x.events[0].seconds = -1),
         'an unknown event': (x) => (x.events[0].kind = 'settings'),
         'half an RPM': (x) => (x.controller.rows[0][8] = 0.5),
-        'no accuracy': (x) => (x.gps.rows[0][3] = null),
+        'no accuracy': (x) => (x.gps.rows[0][5] = null),
         'no column for the time': (x) => (x.gps.columns[0] = 'x'),
         'no column for the RPM': (x) => (x.controller.columns[8] = 'x'),
         'no note': (x) => delete x.note,

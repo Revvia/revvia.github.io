@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto';
 import assert from 'node:assert/strict';
-import { afterEach, test } from 'node:test';
+import { afterEach, mock, test } from 'node:test';
 import { BehaviorSubject } from 'rxjs';
 import { di } from 'fudgel';
 import type { GpsState } from '../src/services/gps.service';
@@ -15,6 +15,12 @@ Object.assign(globalThis, {
     __BUILD_DATE__: '2026-12-26',
     __REVVIA_VERSION__: 'test',
 });
+const { AppRideComponent } = await import('../src/app-ride.component');
+const { ControllerService } =
+    await import('../src/services/controller.service');
+const { RideBarComponent } = await import('../src/ride-bar.component');
+const { RideControlsComponent } =
+    await import('../src/ride-controls.component');
 const { FileService } = await import('../src/services/file.service');
 const { GpsService } = await import('../src/services/gps.service');
 const { PreferenceService } =
@@ -31,6 +37,8 @@ const { UnsavedService } = await import('../src/services/unsaved.service');
 
 di(ToastService).pop = () => {};
 di(PreferenceService).setSpeedUnit(SpeedUnit.KMH);
+const ALL = { hills: true, positions: true };
+const NOTHING = { hills: false, positions: false };
 const service = di(RideService);
 const store = di(RideStore);
 const components: { onDestroy(): void }[] = [];
@@ -43,7 +51,7 @@ const make = <T extends { onDestroy(): void }>(Component: new () => T) => {
 afterEach(() => components.splice(0).forEach((x) => x.onDestroy()));
 
 const open = async (seconds: number, change: (file: any) => void) => {
-    const file = JSON.parse(rideToText(simulateRide({ seconds }), true));
+    const file = JSON.parse(rideToText(simulateRide({ seconds }), ALL));
     change(file);
     const contents = JSON.stringify(file);
 
@@ -118,7 +126,8 @@ test('one ride: note, weight, graphs and file', async () => {
     assert.equal(page.charts.length, 8);
     assert.equal(page.hasPlaces, true);
     // Never without asking
-    assert.equal(page.withPositions, false);
+    assert.equal(page.hasHills, true);
+    assert.deepEqual(page.places, NOTHING);
     assert.equal(page.toText, '10:00');
     page.pick(5);
     page.chooseAxis('distance');
@@ -138,16 +147,46 @@ test('one ride: note, weight, graphs and file', async () => {
     assert.equal((await store.get(id))!.weight, null);
 
     // The file has the note that was just typed.
-    const saved: boolean[] = [];
-    di(FileService).saveRide = async (ride, withPositions) => {
+    const saved: unknown[] = [];
+    di(FileService).saveRide = async (ride, places) => {
         assert.equal((await store.get(ride))!.note, 'typed');
-        saved.push(withPositions);
+        saved.push(places);
+        await service.markExported(ride);
     };
+    const notInFile = text('ride.notExported');
     page.type('typed ');
+    await page.storeNote();
+    assert.ok(page.deleteDetails.includes(notInFile));
     await page.save();
-    page.includePositions(true);
+    // The question before deleting knows it right away.
+    assert.ok(!page.deleteDetails.includes(notInFile));
+    // Each one is only for the next file.
+    page.include('positions', true);
+    assert.deepEqual(page.places, { hills: false, positions: true });
     await page.save();
-    assert.deepEqual(saved, [false, true]);
+    assert.deepEqual(page.places, NOTHING);
+    await page.save();
+    page.include('hills', true);
+    page.include('positions', true);
+    page.include('positions', false);
+    await page.save();
+    assert.deepEqual(saved, [
+        NOTHING,
+        { hills: false, positions: true },
+        NOTHING,
+        { hills: true, positions: false },
+    ]);
+    // Also for the next ride in the same view
+    page.include('hills', true);
+    const other = await open(60, () => {});
+    page.ride = other;
+    page.onChange('ride');
+    await until('it is shown', () => page.toText !== '12.0 km');
+    assert.deepEqual(page.places, NOTHING);
+    await store.remove(other);
+    page.ride = id;
+    page.onChange('ride');
+    await until('it is shown', () => page.note === 'typed');
     delete (di(FileService) as any).saveRide;
 
     // Leaving the page stores it too.
@@ -171,25 +210,35 @@ test('one ride: note, weight, graphs and file', async () => {
     assert.equal(await store.get(id), null);
 });
 
-test('a saved file only has positions when they were asked for', async () => {
+test('a saved file only has hills and positions when they were asked for', async () => {
     const files = new FileService() as any;
     const saved: any[][] = [];
     files._save = (...values: any[]) => saved.push(values);
     const id = await open(60, () => {});
     await service.setNote(id, 'x');
-    await files.saveRide(id, false);
+    await files.saveRide(id, NOTHING);
     assert.equal((await store.get(id))!.exported, true);
-    await files.saveRide(id, true);
-    const [without, positions] = saved;
-    assert.doesNotMatch(without[2], /latitude/);
-    assert.match(positions[2], /latitude/);
-    assert.equal(without[5], '');
-    assert.equal(positions[5], '-with-positions');
+    await files.saveRide(id, { hills: false, positions: true });
+    await files.saveRide(id, { hills: true, positions: false });
+    await files.saveRide(id, ALL);
+    assert.deepEqual(
+        saved.map((x) => [
+            /latitude/.test(x[2]),
+            /"elevation"/.test(x[2]),
+            x[5],
+        ]),
+        [
+            [false, false, ''],
+            [true, false, '-with-positions'],
+            [false, true, '-with-hills'],
+            [true, true, '-with-hills-with-positions'],
+        ]
+    );
     // The local time would say roughly where it was.
-    assert.equal(without[6], '2026-12-26T18-50-00Z');
+    assert.equal(saved[0][6], '2026-12-26T18-50-00Z');
     await store.remove(id);
-    await files.saveRide(id, false);
-    assert.equal(saved.length, 2);
+    await files.saveRide(id, NOTHING);
+    assert.equal(saved.length, 4);
     service.clearError();
 });
 
@@ -232,6 +281,29 @@ test('the list has the newest first, and compares', async () => {
         assert.equal(charts[0].chart!.low, charts[1].chart!.low);
     }
 
+    // What is missing is next to the numbers.
+    assert.deepEqual(
+        both.titles.map((x) => x.warnings),
+        [[], []]
+    );
+    assert.equal(
+        both.groups.find((x) => x.id === 'energy')!.help,
+        text('ride.help.energy', { distance: 'km' })
+    );
+    const partly = await open(600, (x) => {
+        x.cutOff = true;
+        x.controller.rows.splice(800, 1000);
+    });
+    const missing = make(RideCompareComponent);
+    missing.rides = [newer, partly];
+    missing.onChange('rides');
+    await until('it is shown', () => missing.titles.length === 2);
+    const { warnings } = missing.titles[1];
+    assert.equal(warnings.length, 2);
+    assert.equal(warnings[0], text('ride.warning.cutOff'));
+    assert.match(warnings[1], /energy is only known for 5:49 of 10:00/);
+    await store.remove(partly);
+
     const without = await open(60, (x) => (x.settings = []));
     const unknown = make(RideCompareComponent);
     unknown.rides = [newer, without];
@@ -249,4 +321,189 @@ test('the browser asks before a ride is lost', async () => {
     assert.equal(unsaved.reason, 'recording');
     await service.stop();
     assert.equal(unsaved.reason, null);
+});
+
+test('hills and positions can only be chosen when a ride has them', async () => {
+    const id = await open(60, () => {});
+    const other = await open(60, (file) => {
+        const { columns, rows } = file.gps;
+        const i = columns.indexOf('elevation');
+        rows.forEach((row: unknown[]) => (row[i] = null));
+    });
+    const all = await show(id);
+    assert.deepEqual([all.hasHills, all.hasPlaces], [true, true]);
+    const flat = await show(other);
+    assert.deepEqual([flat.hasHills, flat.hasPlaces], [false, true]);
+    await store.remove(id);
+    await store.remove(other);
+});
+
+test('it takes two buttons to stop a ride', async () => {
+    const page = make(RideControlsComponent);
+    page.start();
+    await until('it records', () => page.phase === 'recording');
+    page.ask();
+    assert.equal(page.isAsking, true);
+    assert.equal(service.snapshot().phase, 'recording');
+    page.keep();
+    assert.equal(page.isAsking, false);
+    assert.equal(service.snapshot().phase, 'recording');
+
+    // Without an answer, it goes on.
+    mock.timers.enable({ apis: ['setTimeout'] });
+
+    try {
+        const focused: string[] = [];
+        const button = (name: string) =>
+            ({ focus: () => focused.push(name) }) as any;
+        page.keepButton = button('keep');
+        page.stopButton = button('stop');
+        page.storeButton = button('store');
+        page.ask();
+        mock.timers.tick(1);
+        // Pressing the same key twice changes nothing.
+        assert.deepEqual(focused, ['keep']);
+        mock.timers.tick(19998);
+        assert.equal(page.isAsking, true);
+        (document as any).activeElement = page.storeButton;
+        mock.timers.tick(1);
+        assert.equal(page.isAsking, false);
+        mock.timers.tick(1);
+        assert.deepEqual(focused, ['keep', 'stop']);
+        // Not when the user is somewhere else
+        page.ask();
+        mock.timers.tick(1);
+        (document as any).activeElement = null;
+        mock.timers.tick(20001);
+        assert.deepEqual(focused, ['keep', 'stop', 'keep']);
+        // The time starts again for each question.
+        page.ask();
+        mock.timers.tick(15000);
+        page.keep(false);
+        page.ask();
+        mock.timers.tick(15000);
+        assert.equal(page.isAsking, true);
+        page.keep(false);
+    } finally {
+        mock.timers.reset();
+        delete (document as any).activeElement;
+    }
+
+    assert.equal(service.snapshot().phase, 'recording');
+    // Nobody knows the distance and the energy yet.
+    assert.deepEqual(
+        page.numbers.slice(1).map((x) => x.value),
+        ['-', '-']
+    );
+    // It ended by itself because of a problem.
+    page.ask();
+    const state = service.snapshot();
+    (service as any)._state.next({ ...state, phase: 'stopping' });
+    assert.equal(page.isAsking, false);
+    (service as any)._state.next(state);
+    page.ask();
+    await page.stop();
+    assert.equal(page.isAsking, false);
+    assert.equal(service.snapshot().phase, 'idle');
+    // Nothing was connected here.
+    assert.equal(page.result, text('ride.empty'));
+    assert.equal(page.stored, 0);
+});
+
+test('a stored ride can be shown until it is deleted', async () => {
+    const id = await open(5, () => {});
+    const page = make(RideControlsComponent);
+    service.stop = async () => id;
+    let focused = 0;
+    page.resultText = { focus: () => (focused += 1) } as any;
+    await page.stop();
+    delete (service as any).stop;
+    // The button that had it is gone.
+    assert.equal(focused, 1);
+    assert.equal(page.result, text('ride.stored'));
+    assert.equal(page.stored, id);
+    // It is about the last ride, and not about the next one.
+    service.start = async () => {};
+    page.start();
+    delete (service as any).start;
+    assert.deepEqual([page.stored, page.result], [0, '']);
+    page.stored = id;
+    await service.remove(id);
+    assert.equal(page.stored, 0);
+});
+
+test('the bar and the controls say that a ride was cut off', async () => {
+    const id = await store.create({
+        ...simulateRide({ seconds: 5 }).info,
+        ended: null,
+    });
+    // It looks by itself.
+    const bar = make(RideBarComponent);
+    await until('it was found', () => !!bar.label);
+    assert.deepEqual(
+        [bar.label, bar.isProblem, bar.time],
+        [text('ride.bar.cutOff'), true, '']
+    );
+    const controls = make(RideControlsComponent);
+    assert.equal(controls.cutOff, true);
+    // The controls say more.
+    assert.equal(bar.label, '');
+    controls.onDestroy();
+    components.pop();
+    assert.equal(bar.label, text('ride.bar.cutOff'));
+    await service.clearCutOff();
+    assert.equal(bar.label, '');
+    await store.remove(id);
+});
+
+test('the bar is there next to another ride', async () => {
+    const bar = make(RideBarComponent);
+    assert.equal(bar.label, '');
+    await service.start();
+    // On any page, as long as nothing else shows the ride
+    assert.equal(bar.label, text('ride.bar'));
+    assert.equal(bar.isProblem, false);
+    const page = make(AppRideComponent);
+    page.show(1);
+    assert.equal(page.tab, 'rides');
+    bar.show();
+    assert.deepEqual([page.tab, page.ride], ['speedometer', 0]);
+    await service.stop();
+    assert.equal(bar.label, '');
+});
+
+test('the controls say what is recorded', () => {
+    const gps = di(GpsService);
+    const states = new BehaviorSubject<GpsState>({
+        fix: null,
+        signal: 'off',
+        speed: null,
+    });
+    const { status } = di(ControllerService);
+    const connection = new BehaviorSubject({ state: 'disconnected' });
+    gps.state = () => states.asObservable();
+    di(ControllerService).status = () => connection as any;
+
+    try {
+        const page = make(RideControlsComponent);
+        const hint = (signal: GpsState['signal'], state: string) => {
+            connection.next({ state });
+            states.next({ fix: null, signal, speed: null });
+
+            return page.hint;
+        };
+        const no = 'disconnected';
+        assert.equal(hint('off', no), text('ride.nothing'));
+        // It is on, so that isn't what helps.
+        assert.equal(hint('denied', no), text('ride.nothing.denied'));
+        assert.equal(hint('unsupported', no), text('ride.nothing.unsupported'));
+        assert.equal(page.isMissing, true);
+        assert.match(hint('good', no), /only GPS is recorded, with your pos/);
+        assert.match(hint('good', 'live'), /a ride also has your positions/);
+        assert.equal(hint('off', 'live'), text('ride.onlyController'));
+        assert.equal(page.isMissing, false);
+    } finally {
+        delete (gps as any).state;
+        di(ControllerService).status = status;
+    }
 });

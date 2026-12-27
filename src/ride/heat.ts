@@ -17,10 +17,10 @@ export interface Heat {
     id: 'controllerTemp' | 'motorTemp';
     // In °C, from the settings. Null when they were not read.
     limit: number | null;
-    // In ms, less than NEAR_LIMIT below the limit
-    near: number;
+    // In ms, less than NEAR_LIMIT below the limit. Null when nobody knows.
+    near: number | null;
     // In ms, at the limit or above it
-    over: number;
+    over: number | null;
 }
 
 export const findHeat = (
@@ -40,8 +40,8 @@ export const findHeat = (
                   highest: -Infinity,
                   id,
                   limit: limits.get(samples[0].connection) ?? null,
-                  near: 0,
-                  over: 0,
+                  near: null,
+                  over: null,
               };
               let last: Sample | null = null;
 
@@ -53,6 +53,8 @@ export const findHeat = (
                   if (step !== null && limit !== null) {
                       // The time until this one had the value before it.
                       const value = last![id];
+                      heat.near ??= 0;
+                      heat.over ??= 0;
 
                       if (value >= limit) {
                           heat.over += step;

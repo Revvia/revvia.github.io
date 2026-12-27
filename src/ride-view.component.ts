@@ -9,6 +9,7 @@ import {
     rideDeleteDetails,
     RideFormat,
     RideGroup,
+    rideHelp,
     rideLength,
     rideNumbers,
     rideTitle,
@@ -17,7 +18,7 @@ import {
 import type { ChartPoint } from './controller/chart';
 import { Component, css, di, emit, html } from 'fudgel';
 import { FileService } from './services/file.service';
-import { hasPositions } from './ride/ride-file';
+import { hasHills, hasPositions, RidePlaces } from './ride/ride-file';
 import { inUnit, units } from './ride/units';
 import { NOTE_LENGTH, Ride } from './ride/ride';
 import { passedTime } from './controller/time-text';
@@ -99,6 +100,11 @@ const MAX_WEIGHT = 5000;
             display: flex;
             flex-wrap: wrap;
             gap: 0.25rem 0.5rem;
+        }
+
+        /* The motor begins a new row. */
+        .motorTempHighest {
+            grid-column-start: 1;
         }
 
         .field {
@@ -189,7 +195,10 @@ const MAX_WEIGHT = 5000;
             <section *for="group of groups track group.id">
                 <h3>{{group.label}}</h3>
                 <dl class="numbers">
-                    <div *for="number of group.numbers track number.id">
+                    <div
+                        *for="number of group.numbers track number.id"
+                        class="{{number.id}}"
+                    >
                         <dt>{{number.label}}</dt>
                         <dd>{{number.value}}</dd>
                     </div>
@@ -260,17 +269,25 @@ const MAX_WEIGHT = 5000;
                 </div>
                 <h3>{{text('ride.file')}}</h3>
                 <p>{{text('ride.fileHelp')}}</p>
-                <div *if="hasPlaces">
-                    <label class="check"
-                        ><input
-                            type="checkbox"
-                            aria-describedby="positions-help"
-                            .checked="withPositions"
-                            @change="includePositions($event.target.checked)"
-                        />{{text('ride.positions')}}</label
-                    >
-                    <p id="positions-help">{{text('ride.positionsHelp')}}</p>
-                </div>
+                <p id="places-help" class="notice">
+                    ⚠ {{text('ride.placesHelp')}}
+                </p>
+                <label *if="hasHills" class="check"
+                    ><input
+                        type="checkbox"
+                        aria-describedby="places-help"
+                        .checked="places.hills"
+                        @change="include('hills', $event.target.checked)"
+                    />{{text('ride.includeHills')}}</label
+                >
+                <label *if="hasPlaces" class="check"
+                    ><input
+                        type="checkbox"
+                        aria-describedby="places-help"
+                        .checked="places.positions"
+                        @change="include('positions', $event.target.checked)"
+                    />{{text('ride.includePositions')}}</label
+                >
                 <div class="buttons">
                     <button @click="save()">{{text('ride.save')}}</button>
                     <confirm-button
@@ -293,6 +310,7 @@ export class RideViewComponent extends BaseComponent {
     error = '';
     fromText = '';
     groups: (RideGroup & { help: string })[] = [];
+    hasHills = false;
     hasPlaces = false;
     // Set by the template
     heading?: HTMLElement;
@@ -302,6 +320,8 @@ export class RideViewComponent extends BaseComponent {
     others: Choice[] = [];
     // Its ID
     ride = 0;
+    // For the next file only
+    places: RidePlaces = { hills: false, positions: false };
     // The moment that all graphs show
     selected: number | null = null;
     title = '';
@@ -311,7 +331,6 @@ export class RideViewComponent extends BaseComponent {
     weightError = '';
     weightLabel: string;
     where = (_point: ChartPoint) => '';
-    withPositions = false;
     private _analysis: RideAnalysis | null = null;
     private _data: Ride | null = null;
     // The note that isn't stored yet
@@ -393,8 +412,8 @@ export class RideViewComponent extends BaseComponent {
         await this._rideService.setWeight(info.id, this._data!.info.weight);
     }
 
-    includePositions(withPositions: boolean) {
-        this.withPositions = withPositions;
+    include(place: keyof RidePlaces, isIncluded: boolean) {
+        this.places = { ...this.places, [place]: isIncluded };
     }
 
     pick(time: number | null) {
@@ -411,7 +430,9 @@ export class RideViewComponent extends BaseComponent {
     async save() {
         // It belongs into the file.
         await this.storeNote();
-        await this._fileService.saveRide(this.ride, this.withPositions);
+        const { places } = this;
+        this._leaveOutPlaces();
+        await this._fileService.saveRide(this.ride, places);
     }
 
     async storeNote() {
@@ -460,7 +481,8 @@ export class RideViewComponent extends BaseComponent {
         this.axes = (['time', 'distance'] as const)
             .filter((x) => rideLength(ride, analysis, x) > 0)
             .map((id) => ({ id, label: this.text(`ride.axis.${id}`) }));
-        this.deleteDetails = rideDeleteDetails(ride.info, this._format);
+        this._leaveOutPlaces();
+        this.hasHills = hasHills(ride.fixes);
         this.hasPlaces = hasPositions(ride.fixes);
         this.note = ride.info.note;
         this.warnings = rideWarnings(ride, analysis, this._text);
@@ -472,27 +494,8 @@ export class RideViewComponent extends BaseComponent {
         setTimeout(() => this.heading?.focus());
     }
 
-    private _help(id: string) {
-        const { hills, rpmPerSpeed } = this._analysis!;
-        const { distance, height } = units[this._format.speedUnit];
-
-        if (id === 'hills') {
-            return hills
-                ? this.text('ride.help.hills', {
-                      threshold: inUnit(hills.threshold, height),
-                  })
-                : this.text('ride.help.hillsMissing');
-        }
-
-        if (id === 'rpm') {
-            return this.text(
-                rpmPerSpeed ? 'ride.help.rpm' : 'ride.help.rpmMissing'
-            );
-        }
-
-        return id === 'ride'
-            ? ''
-            : this.text(`ride.help.${id}`, { distance: distance.unit });
+    private _leaveOutPlaces() {
+        this.places = { hills: false, positions: false };
     }
 
     private _showNumbers() {
@@ -505,11 +508,18 @@ export class RideViewComponent extends BaseComponent {
             this._data!,
             this._analysis!,
             this._format
-        ).map((x) => ({ ...x, help: this._help(x.id) }));
+        ).map((x) => ({
+            ...x,
+            help: rideHelp(x.id, [this._analysis!], this._format),
+        }));
     }
 
     private _showOthers() {
         const { all, held } = this._rideService.listSnapshot();
+        // If it is in a file changes too.
+        const info =
+            all?.find((x) => x.id === this.ride) ?? this._data?.info ?? null;
+        this.deleteDetails = info ? rideDeleteDetails(info, this._format) : '';
         this.others = (all ?? [])
             .filter(
                 ({ ended, id }) =>

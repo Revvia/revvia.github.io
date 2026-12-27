@@ -10,7 +10,7 @@ import { PreferenceService } from './preference.service';
 import { Problem } from '../controller/problem';
 import { RecordingStore } from './recording-store';
 import { ReportService } from './report.service';
-import { rideToText } from '../ride/ride-file';
+import { RidePlaces, rideToText } from '../ride/ride-file';
 import { RideService } from './ride.service';
 import { savedText } from '../controller/show-fields';
 import { SettingsService } from './settings.service';
@@ -113,19 +113,22 @@ export class FileService {
         );
     }
 
-    // Everything about a ride. The positions are only in it when the user asked for
-    // them for this file.
-    async saveRide(id: number, withPositions: boolean) {
+    // Everything about a ride. Hills and positions are only in it when the user
+    // asked for them for this file.
+    async saveRide(id: number, places: RidePlaces) {
         const ride = await this._rideService.load(id);
 
         if (ride) {
             this._save(
                 'ride',
                 'json',
-                rideToText(ride, withPositions),
+                rideToText(ride, places),
                 'application/json',
                 undefined,
-                withPositions ? '-with-positions' : '',
+                (['hills', 'positions'] as const)
+                    .filter((x) => places[x])
+                    .map((x) => `-with-${x}`)
+                    .join(''),
                 utcFileTime(ride.info.started)
             );
             await this._rideService.markExported(id);

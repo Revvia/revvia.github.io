@@ -7,7 +7,7 @@ import { di } from 'fudgel';
 import { EXAMPLE_PAGES, stopClocks, text, tick, until } from './helpers';
 import type { Fix, RideEvent, RideInfo, RideRows } from '../src/ride/ride';
 import { LiveData, ShowKind } from '../src/controller/protocol';
-import { rideToText } from '../src/ride/ride-file';
+import { parseRide, rideToText } from '../src/ride/ride-file';
 import { simulateRide } from './ride-simulation';
 
 Object.assign(globalThis, {
@@ -16,8 +16,14 @@ Object.assign(globalThis, {
 });
 
 const pageHide: (() => void)[] = [];
-(globalThis as any).addEventListener = (name: string, action: () => void) =>
-    name === 'pagehide' && pageHide.push(action);
+const storage: ((event: { key: string | null }) => void)[] = [];
+(globalThis as any).addEventListener = (name: string, action: () => void) => {
+    if (name === 'pagehide') {
+        pageHide.push(action);
+    } else if (name === 'storage') {
+        storage.push(action);
+    }
+};
 
 // A phone that can be moved
 class Phone {
@@ -76,7 +82,8 @@ const { HistoryService } = await import('../src/services/history.service');
 const { PreferenceService } =
     await import('../src/services/preference.service');
 const { RecordingStore } = await import('../src/services/recording-store');
-const { RideService } = await import('../src/services/ride.service');
+const { cutOffNews, RideService } =
+    await import('../src/services/ride.service');
 const { RideStore } = await import('../src/services/ride-store');
 const { SettingsService } = await import('../src/services/settings.service');
 const { WakeLockService } = await import('../src/services/wake-lock.service');
@@ -112,6 +119,7 @@ const live: LiveData = {
     status: 3,
 } as LiveData;
 
+let permission: PermissionState | Error;
 let phone: Phone;
 let clocks: ReturnType<typeof stopClocks>;
 let store: TestStore;
@@ -156,6 +164,15 @@ const storeNow = async (service: InstanceType<typeof RideService>) => {
 };
 const send = (changes: Partial<LiveData> = {}) =>
     controller.data.next({ ...live, ...changes } as LiveData);
+// The permission of the browser is asked for first.
+const start = async (service: InstanceType<typeof RideService>) => {
+    await service.start();
+    await tick();
+};
+const use = async (user: string) => {
+    gps.use(user);
+    await tick();
+};
 const drive = (seconds: number) => {
     for (let i = 0; i < seconds; i += 1) {
         clocks.pass(1000);
@@ -170,6 +187,19 @@ const says = (service: InstanceType<typeof RideService>, id: string) =>
 beforeEach(() => {
     globalThis.indexedDB = new IDBFactory();
     phone = new Phone();
+    permission = 'granted';
+    Object.defineProperty(globalThis.navigator, 'permissions', {
+        configurable: true,
+        value: {
+            query: async () => {
+                if (permission instanceof Error) {
+                    throw permission;
+                }
+
+                return { state: permission };
+            },
+        },
+    });
     Object.defineProperty(globalThis.navigator, 'geolocation', {
         configurable: true,
         value: phone,
@@ -192,9 +222,9 @@ afterEach(async () => {
     clocks.restore();
 });
 
-test('asks for the position only when it is turned on and needed', () => {
+test('asks for the position only when it is turned on and needed', async () => {
     gps.setEnabled(false);
-    gps.use('test');
+    await use('test');
     assert.equal(phone.asked, 0);
     assert.equal(gps.snapshot().signal, 'off');
     gps.setEnabled(true);
@@ -204,7 +234,7 @@ test('asks for the position only when it is turned on and needed', () => {
         maximumAge: 0,
     });
     // Someone else needs it too.
-    gps.use('other');
+    await use('other');
     gps.release('test');
     assert.equal(phone.asked, 1);
     assert.equal(phone.isWatched, true);
@@ -212,8 +242,83 @@ test('asks for the position only when it is turned on and needed', () => {
     assert.equal(phone.isWatched, false);
 });
 
-test('says how good the signal is', async () => {
+test('never makes the browser ask without saying what for', async () => {
+    // It was turned on weeks ago, but only for one visit.
+    permission = 'prompt';
+    await use('test');
+    assert.equal(phone.asked, 0);
+    assert.equal(gps.snapshot().signal, 'off');
+    // Someone else doesn't change that.
+    await use('other');
+    assert.equal(phone.asked, 0);
+    // The button below the explanation
+    gps.setEnabled(true);
+    assert.equal(phone.asked, 1);
+    assert.equal(gps.snapshot().signal, 'waiting');
+    gps.release('test');
+    gps.release('other');
+    // Each time, because it can end meanwhile
+    await use('test');
+    assert.equal(phone.asked, 1);
+    gps.release('test');
+
+    // This browser doesn't say if it would ask.
+    permission = new Error('unknown');
+    await use('test');
+    assert.equal(phone.asked, 1);
+    gps.release('test');
+
+    // Then it doesn't ask, and the page says how to allow it.
+    permission = 'denied';
+    await use('test');
+    phone.error(1);
+    assert.equal(gps.snapshot().signal, 'denied');
+});
+
+test('the user can be faster than the browser', async () => {
+    permission = 'prompt';
     gps.use('test');
+    gps.setEnabled(true);
+    assert.equal(phone.asked, 1);
+    await tick();
+    assert.equal(phone.isWatched, true);
+    assert.equal(gps.snapshot().signal, 'waiting');
+    // It isn't needed any more when the answer comes.
+    gps.release('test');
+    permission = 'granted';
+    gps.use('test');
+    gps.release('test');
+    await tick();
+    assert.equal(phone.isWatched, false);
+});
+
+test('turning GPS off in another tab is for this one too', async () => {
+    await use('test');
+    assert.equal(phone.isWatched, true);
+    const { getItem } = localStorage;
+    localStorage.getItem = (key) => (key === 'gps' ? '[1,false]' : null);
+
+    try {
+        storage.forEach((x) => x({ key: 'other' }));
+        assert.equal(phone.isWatched, true);
+        storage.forEach((x) => x({ key: 'gps' }));
+        assert.equal(phone.isWatched, false);
+        assert.equal(gps.snapshot().signal, 'off');
+
+        // Everything was removed there.
+        localStorage.getItem = getItem;
+        gps.setEnabled(true);
+        assert.equal(phone.isWatched, true);
+        localStorage.getItem = () => null;
+        storage.forEach((x) => x({ key: null }));
+        assert.equal(phone.isWatched, false);
+    } finally {
+        localStorage.getItem = getItem;
+    }
+});
+
+test('says how good the signal is', async () => {
+    await use('test');
     assert.equal(gps.snapshot().signal, 'waiting');
     phone.move();
     assert.deepEqual(
@@ -248,8 +353,8 @@ test('says how good the signal is', async () => {
     assert.equal(gps.snapshot().signal, 'good');
 });
 
-test('a refused permission is not the end', () => {
-    gps.use('test');
+test('a refused permission is not the end', async () => {
+    await use('test');
     // Without a position for now. It keeps trying.
     phone.error(2);
     assert.equal(gps.snapshot().signal, 'waiting');
@@ -262,19 +367,19 @@ test('a refused permission is not the end', () => {
     assert.equal(gps.snapshot().signal, 'good');
 });
 
-test('a browser without location says so', () => {
+test('a browser without location says so', async () => {
     Object.defineProperty(globalThis.navigator, 'geolocation', {
         configurable: true,
         value: undefined,
     });
-    gps.use('test');
+    await use('test');
     assert.equal(gps.snapshot().signal, 'unsupported');
 });
 
-test('works out a speed only from good positions', () => {
+test('works out a speed only from good positions', async () => {
     const fixes: Fix[] = [];
     const subscription = gps.fixes().subscribe((x) => fixes.push(x));
-    gps.use('test');
+    await use('test');
     const metersNorth = (m: number) => 40 + m / 111195;
     const walk = (accuracy: number, metersPerSecond: number) => {
         const from = fixes.length;
@@ -301,9 +406,9 @@ test('works out a speed only from good positions', () => {
     // Positions that differ less than their error are standing.
     clocks.pass(10000);
     assert.equal(walk(3, 0.5)[11].speed, 0);
-    // 2 positions that are 10 m off each, 4 s apart, are too bad.
+    // 2 positions that are 12 m off each, 8 s apart, are too bad.
     clocks.pass(10000);
-    const bad = walk(10, 10);
+    const bad = walk(12, 10);
     assert.ok(bad.every((x) => x.speed === null && !x.derived));
     // Not real positions
     phone.move({ latitude: NaN });
@@ -322,7 +427,7 @@ test('records a ride with everything and stores it while riding', async () => {
     wake.request = ((x: string) => calls.push(`+${x}`)) as any;
     wake.release = ((x: string) => calls.push(`-${x}`)) as any;
     di(PreferenceService).weight.setItem(200);
-    await service.start();
+    await start(service);
     assert.equal(service.snapshot().phase, 'recording');
     assert.ok(calls.includes('+ride'));
     // Another start changes nothing.
@@ -361,7 +466,7 @@ test('records a ride with everything and stores it while riding', async () => {
 test('stores by itself every few seconds', async () => {
     const service = makeService();
     service.timing.store = 2;
-    await service.start();
+    await start(service);
     drive(1);
     await until('it is stored', () => store.writes > 2);
     const [{ rows }] = await store.list();
@@ -370,7 +475,7 @@ test('stores by itself every few seconds', async () => {
 
 test('works without a controller, and without GPS', async () => {
     const service = makeService();
-    await service.start();
+    await start(service);
     clocks.pass(1000);
     phone.move();
     const onlyGps = (await service.load((await service.stop())!))!;
@@ -378,7 +483,7 @@ test('works without a controller, and without GPS', async () => {
     assert.equal(onlyGps.info.positive, null);
 
     gps.setEnabled(false);
-    await service.start();
+    await start(service);
     send();
     clocks.pass(1000);
     send();
@@ -388,14 +493,14 @@ test('works without a controller, and without GPS', async () => {
     assert.equal(onlyController.samples.length, 2);
 
     // Without both, there is no ride.
-    await service.start();
+    await start(service);
     assert.equal(await service.stop(), null);
     assert.equal((await store.list()).length, 2);
 });
 
 test('keeps the settings of each connection, or none', async () => {
     const service = makeService();
-    await service.start();
+    await start(service);
     send();
     send();
     // Another one after a dropped connection, whose settings are different
@@ -423,7 +528,7 @@ test('keeps the settings of each connection, or none', async () => {
 
 test('says when the page was hidden, and stores before', async () => {
     const service = makeService();
-    await service.start();
+    await start(service);
     drive(2);
     hide('hidden');
     await until('it is stored', () => store.writes === 1);
@@ -443,7 +548,7 @@ test('says when the page was hidden, and stores before', async () => {
 
 test('stores everything when the page is closed', async () => {
     const service = makeService();
-    await service.start();
+    await start(service);
     drive(3);
     pageHide.at(-1)!();
     await until('it is stored', () => store.writes === 1);
@@ -452,7 +557,7 @@ test('stores everything when the page is closed', async () => {
 
 test('says when the clock was changed', async () => {
     const service = makeService();
-    await service.start();
+    await start(service);
     drive(1);
     await storeNow(service);
     // Forward by an hour
@@ -466,12 +571,13 @@ test('says when the clock was changed', async () => {
     assert.equal(ride.info.clockJumps, 1);
     const times = ride.samples.map((x) => x.time);
     assert.deepEqual(times, [...times].sort());
-    assert.equal(ride.info.distance, 0);
+    // Never two positions with less than 5 s between them
+    assert.equal(ride.info.distance, null);
 });
 
 test('a ride survives a crash', async () => {
     const service = makeService();
-    await service.start();
+    await start(service);
     drive(5);
     await storeNow(service);
     drive(1);
@@ -494,13 +600,80 @@ test('a ride survives a crash', async () => {
 
     const [info] = next.listSnapshot().all!;
     assert.equal(info.unfinished, true);
+    // Until the user closes it, also when the page is loaded once more
+    assert.equal(info.cutOffNews, true);
+    const later = makeService();
+    await later.refresh();
+    assert.equal(cutOffNews(later.listSnapshot()).length, 1);
+    await later.clearCutOff();
+    assert.deepEqual(cutOffNews(later.listSnapshot()), []);
+    assert.equal((await store.get(info.id))!.unfinished, true);
     assert.equal(info.ended! - info.started, 5000);
     assert.equal((await next.load(info.id))!.samples.length, 5);
 });
 
+test('a new ride is the answer to one that was cut off', async () => {
+    const id = await store.create({
+        ...simulateRide({ seconds: 5 }).info,
+        cutOffNews: true,
+    });
+    const service = makeService();
+    await service.refresh();
+    assert.equal(cutOffNews(service.listSnapshot()).length, 1);
+    await start(service);
+    assert.equal((await store.get(id))!.cutOffNews, false);
+    // A ride that ends as it should is no news.
+    drive(1);
+    const own = (await service.stop())!;
+    assert.equal((await store.get(own))!.cutOffNews, false);
+});
+
+test('nothing happens after the end of a ride', async () => {
+    const service = makeService();
+    await start(service);
+    drive(5);
+    await storeNow(service);
+    // The phone slept, and the clock goes on between two looks at it.
+    const { now } = Date;
+    let looks = 0;
+    Date.now = () => now() + 60000 + looks++;
+    const stopping = service.stop();
+    Date.now = now;
+    clocks.pass(60100);
+    hide('hidden');
+    hide('visible');
+    // The page is closed, and the clock jumped once more.
+    Date.now = () => now() + 120000;
+    pageHide.forEach((x) => x());
+    Date.now = now;
+    const id = (await stopping)!;
+    await (service as any)._writing;
+    const ride = (await service.load(id))!;
+    assert.deepEqual(
+        ride.events.map((x) => x.kind),
+        ['settings', 'clock']
+    );
+    assert.ok(ride.events[1].time <= ride.info.ended!);
+    assert.equal(ride.info.hidden, 0);
+    const read = parseRide(rideToText(ride, { hills: true, positions: true }));
+    assert.deepEqual(read.events.slice(1), ride.events.slice(1));
+});
+
+test('a jump of the clock from 1 s on counts', async () => {
+    const service = makeService();
+    await start(service);
+    drive(1);
+    clocks.pass(1000, false);
+    await storeNow(service);
+    assert.equal(service.snapshot().info!.clockJumps, 0);
+    clocks.pass(1001, false);
+    await storeNow(service);
+    assert.equal(service.snapshot().info!.clockJumps, 1);
+});
+
 test('a ride of another tab is left alone', async () => {
     const service = makeService();
-    await service.start();
+    await start(service);
     drive(1);
     await storeNow(service);
     const { id } = service.snapshot().info!;
@@ -524,7 +697,7 @@ test('a ride of another tab is left alone', async () => {
 test('full storage ends the ride and keeps what is there', async () => {
     const { Problem } = await import('../src/controller/problem');
     const service = makeService();
-    await service.start();
+    await start(service);
     drive(4);
     await storeNow(service);
     store.fails = new Problem('storageFull', 'REV_6401');
@@ -541,7 +714,7 @@ test('full storage ends the ride and keeps what is there', async () => {
     assert.equal(ride.samples.length, 4);
     // The next one works again.
     store.fails = null;
-    await service.start();
+    await start(service);
     assert.equal(service.snapshot().error, null);
     drive(1);
     assert.ok(await service.stop());
@@ -549,7 +722,7 @@ test('full storage ends the ride and keeps what is there', async () => {
 
 test('nothing is stored after a part that is missing', async () => {
     const service = makeService();
-    await service.start();
+    await start(service);
     drive(1);
     await storeNow(service);
     store.fails = new Error('test');
@@ -567,7 +740,7 @@ test('nothing is stored after a part that is missing', async () => {
 
 test('a problem while stopping is not a complete ride', async () => {
     const service = makeService();
-    await service.start();
+    await start(service);
     drive(2);
     await storeNow(service);
     store.fails = new Error('test');
@@ -590,7 +763,7 @@ test('a problem while stopping is not a complete ride', async () => {
 
 test('note, weight and file', async () => {
     const service = makeService();
-    await service.start();
+    await start(service);
     drive(1);
     const id = (await service.stop())!;
     await service.markExported(id);
@@ -609,8 +782,10 @@ test('note, weight and file', async () => {
     await service.setWeight(id, null);
     assert.deepEqual(set, [190, 'reset']);
     assert.equal((await store.get(id))!.weight, null);
-    // It was deleted in another tab.
+    // It was deleted in another tab. Nothing of it stays, also no positions.
     await store.remove(id);
+    assert.deepEqual(await store.events(id), []);
+    await store.forEachChunk(id, () => assert.fail('It is still there'));
     await service.setNote(id, 'y');
     says(service, 'problem.recordingDeleted');
     assert.equal(await store.get(id), null);
@@ -622,7 +797,7 @@ test('note, weight and file', async () => {
 test('opens a file with a long ride, or stores nothing of it', async () => {
     const service = makeService();
     const ride = simulateRide({ seconds: 1500 });
-    const contents = rideToText(ride, true);
+    const contents = rideToText(ride, { hills: true, positions: true });
     const file = (value: string, size = value.length) => ({
         size,
         text: () => Promise.resolve(value),
@@ -658,6 +833,81 @@ test('opens a file with a long ride, or stores nothing of it', async () => {
     assert.equal((await store.list()).length, 1);
 });
 
+test('a file that was only stored in part does not stay', async () => {
+    const service = makeService();
+    const contents = rideToText(simulateRide({ seconds: 1500 }), {
+        hills: true,
+        positions: true,
+    });
+    const { append } = store;
+    let goOn = () => {};
+    let parts = 0;
+    store.append = async (...values) => {
+        parts += 1;
+        // Before the first part, it must not look complete either.
+        assert.equal((await store.get(values[0].id))!.ended, null);
+
+        if (parts > 1) {
+            await new Promise<void>((resolve) => (goOn = resolve));
+        }
+
+        await append.apply(store, values);
+    };
+    const file = { size: 1, text: () => Promise.resolve(contents) };
+    const opening = service.openFile(file);
+    await until('the second part', () => parts === 2);
+    // Looking at the list meanwhile leaves it alone.
+    await service.refresh();
+    const [{ ended, id }] = await store.list();
+    assert.equal(ended, null);
+    // Other tabs know that it isn't cut off.
+    assert.deepEqual(await store.held(), [id]);
+    // This one knows it in browsers without locks too.
+    const { held } = store;
+    store.held = async () => [];
+    await service.refresh();
+    assert.ok(await store.get(id));
+    store.held = held;
+    goOn();
+    assert.equal(await opening, id);
+    assert.equal(
+        (await store.get(id))!.ended,
+        simulateRide().info.started + 1500000
+    );
+    assert.deepEqual(service.listSnapshot().held, []);
+
+    // The page is closed before the second part.
+    parts = 0;
+    const lost = makeService();
+    void lost.openFile(file);
+    await until('the second part', () => parts === 2);
+    const [{ id: part }] = await store.list();
+    (lost as any)._importing = null;
+    store.held = async () => [];
+    const next = makeService();
+    await next.refresh();
+    assert.equal(await store.get(part), null);
+    assert.deepEqual(
+        next.listSnapshot().all!.map((x) => x.id),
+        [id]
+    );
+});
+
+test('opening a file forgets the last problem', async () => {
+    const service = makeService();
+    await service.load(99);
+    says(service, 'problem.recordingDeleted');
+    const contents = rideToText(simulateRide({ seconds: 5 }), {
+        hills: false,
+        positions: false,
+    });
+    await service.openFile({
+        size: 1,
+        text: () => Promise.resolve(contents),
+    });
+    assert.equal(service.snapshot().error, null);
+});
+
 test('rides do not touch the recordings of the live version', async () => {
     // As version 42e80ef makes it
     const open = indexedDB.open('revvia-recordings', 1);
@@ -682,7 +932,7 @@ test('rides do not touch the recordings of the live version', async () => {
 
     // An old tab can still be open.
     const service = makeService();
-    await service.start();
+    await start(service);
     drive(1);
     const id = (await service.stop())!;
     assert.equal(id, 1);

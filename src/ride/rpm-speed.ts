@@ -11,6 +11,10 @@ const MIN_SPEED = 20 / 3.6;
 // The highest value is at most this much above the lowest one.
 const STEADY = 1.04;
 const MIN_STRETCHES = 5;
+// In ms. Rows that are closer than this to the one before are left out. No device
+// needs them, and a damaged file with thousands of them would take forever.
+const FIX_DISTANCE = 100;
+const SAMPLE_DISTANCE = 50;
 
 export interface RpmPerSpeed {
     // Of 10 stretches, 8 are between these.
@@ -27,16 +31,26 @@ const isSteady = (values: number[]) =>
 const mean = (values: number[]) =>
     values.reduce((sum, x) => sum + x, 0) / values.length;
 
+const thin = <Row extends { time: number }>(rows: Row[], distance: number) => {
+    let last = -Infinity;
+
+    return rows.filter(({ time }) => {
+        const isUsed = time - last >= distance;
+        last = isUsed ? time : last;
+
+        return isUsed;
+    });
+};
+
 // How fast the motor turns for the speed that the GPS measured. Only from
 // stretches of some seconds where neither changed much, because the GPS is a bit
 // late. Speeds that were calculated from positions are not exact enough.
-export const rpmPerSpeed = ({
-    fixes,
-    samples,
-}: {
+export const rpmPerSpeed = (ride: {
     fixes: Fix[];
     samples: Sample[];
 }): RpmPerSpeed | null => {
+    const fixes = thin(ride.fixes, FIX_DISTANCE);
+    const samples = thin(ride.samples, SAMPLE_DISTANCE);
     const ratios: number[] = [];
     let sample = 0;
     let start = 0;

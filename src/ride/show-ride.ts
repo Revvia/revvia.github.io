@@ -10,11 +10,12 @@ import { displayUnit, TemperatureUnit } from '../controller/temperature';
 import { Fix, Ride, RideInfo, rideSettings } from './ride';
 import { GetText } from '../i18n/fill-text';
 import { inUnit, SpeedUnit, Units, units } from './units';
-import { liftEnergy } from './hills';
+import { HeightRange, liftEnergy } from './hills';
 import { longTime, passedTime, shortTime } from '../controller/time-text';
 import { metrics, Sample } from '../controller/history';
 import { metricText } from '../controller/show';
 import { megabytes } from '../recording/show-recording';
+import { hasHills } from './ride-file';
 import { NEAR_LIMIT } from './heat';
 import { usableSpeed } from './gps';
 
@@ -102,8 +103,8 @@ export const rideSpace = (
 
 // What the user has to know about the values
 export const rideWarnings = (
-    { events, info }: Ride,
-    { energyTime, distanceTime }: RideAnalysis,
+    { events, fixes, info, samples }: Ride,
+    { distance, distanceTime, energyTime, positive }: RideAnalysis,
     text: GetText
 ) => {
     const duration = (info.ended ?? info.saved) - info.started;
@@ -117,6 +118,10 @@ export const rideWarnings = (
                   }),
               ]
             : [];
+    // A new connection to the same controller is no change.
+    const settings = new Set(
+        [...rideSettings(events).values()].map((x) => x.join())
+    );
 
     return [
         ...(info.unfinished ? [text('ride.warning.cutOff')] : []),
@@ -125,9 +130,16 @@ export const rideWarnings = (
             : []),
         ...(info.clockJumps ? [text('ride.warning.clock')] : []),
         ...partly('ride.warning.distance', distanceTime),
+        ...(fixes.length && distance === null
+            ? [text('ride.warning.noDistance')]
+            : []),
         ...partly('ride.warning.energy', energyTime),
-        ...(rideSettings(events).size > 1
-            ? [text('ride.warning.settings')]
+        ...(samples.length && positive === null
+            ? [text('ride.warning.noEnergy')]
+            : []),
+        ...(settings.size > 1 ? [text('ride.warning.settings')] : []),
+        ...(info.imported && fixes.length && !hasHills(fixes)
+            ? [text('ride.warning.noHills')]
             : []),
     ];
 };
@@ -173,21 +185,24 @@ export const rideNumbers = (
         value === undefined
             ? null
             : `${(value / distance.factor).toFixed(1)} Wh/${distance.unit}`;
-    const range = (value: number, error: number) =>
-        `${(value * height.factor).toFixed(0)} ± ${inUnit(error, height)}`;
-    const lift = (value?: number, error?: number) =>
-        weight === null || value === undefined
-            ? null
-            : `${liftEnergy(weight, value).toFixed(0)} ± ${liftEnergy(weight, error!).toFixed(0)} Wh`;
+    // Never narrower than it is
+    const range = (value: HeightRange | null, factor: number, unit: string) =>
+        value
+            ? text('ride.range', {
+                  high: Math.ceil(value.high * factor),
+                  low: Math.floor(value.low * factor),
+                  unit,
+              })
+            : text('ride.tooRough');
+    const meters = (value: HeightRange | null) =>
+        range(value, height.factor, height.unit);
+    const lift = (value: HeightRange | null) =>
+        weight === null ? null : range(value, liftEnergy(weight, 1), 'Wh');
     const temperature = (value: number) => {
         const { convert, unit } = displayUnit('°C', temperatureUnit);
 
         return `${convert(value).toFixed(0)} ${unit}`;
     };
-    const climbing =
-        weight !== null && hills && analysis.isComplete
-            ? analysis.positive! - liftEnergy(weight, hills.climb)
-            : null;
 
     return [
         group('ride', {
@@ -215,8 +230,8 @@ export const rideNumbers = (
                 heat.flatMap(({ highest, id, limit, near, over }) => [
                     [`${id}Highest`, temperature(highest)],
                     [`${id}Limit`, limit === null ? null : temperature(limit)],
-                    [`${id}Near`, limit === null ? null : passedTime(near)],
-                    [`${id}Over`, limit === null ? null : passedTime(over)],
+                    [`${id}Near`, near === null ? null : passedTime(near)],
+                    [`${id}Over`, over === null ? null : passedTime(over)],
                 ])
             ),
         }),
@@ -229,13 +244,46 @@ export const rideNumbers = (
             speedAt: rpmPerSpeed && inUnit(1000 / rpmPerSpeed.middle, speed, 1),
         }),
         group('hills', {
-            climb: hills && range(hills.climb, hills.climbError),
-            descent: hills && range(hills.descent, hills.descentError),
-            lift: lift(hills?.climb, hills?.climbError) ?? null,
-            drop: lift(hills?.descent, hills?.descentError) ?? null,
-            rest: energy(climbing),
+            climb: hills && meters(hills.climb),
+            descent: hills && meters(hills.descent),
+            lift: hills && lift(hills.climb),
+            drop: hills && lift(hills.descent),
         }),
     ].filter((x) => x.numbers.length);
+};
+
+// What the numbers of a group mean, for one ride or for two. Empty when there is
+// nothing to say.
+export const rideHelp = (
+    id: string,
+    analyses: RideAnalysis[],
+    { speedUnit, text }: RideFormat
+) => {
+    const { distance, height } = units[speedUnit];
+    const hills = analyses.flatMap((x) => x.hills ?? []);
+
+    if (id === 'hills') {
+        return hills.length
+            ? text('ride.help.hills', {
+                  threshold: inUnit(
+                      Math.max(...hills.map((x) => x.threshold)),
+                      height
+                  ),
+              })
+            : text('ride.help.hillsMissing');
+    }
+
+    if (id === 'rpm') {
+        return text(
+            analyses.some((x) => x.rpmPerSpeed)
+                ? 'ride.help.rpm'
+                : 'ride.help.rpmMissing'
+        );
+    }
+
+    return id === 'ride'
+        ? ''
+        : text(`ride.help.${id}`, { distance: distance.unit });
 };
 
 // The margin below a limit, as a difference and not as a temperature

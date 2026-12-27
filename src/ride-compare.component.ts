@@ -7,9 +7,11 @@ import {
     drawRide,
     pointPlace,
     RideFormat,
+    rideHelp,
     rideLength,
     rideNumbers,
     rideTitle,
+    rideWarnings,
 } from './ride/show-ride';
 import { Component, css, di, emit, html } from 'fudgel';
 import { inUnit, units } from './ride/units';
@@ -48,14 +50,24 @@ interface ComparedChart {
             margin: 0.25rem 0 0.5rem;
         }
 
+        .text {
+            max-width: 45rem;
+        }
+
         .notice {
-            background-color: var(--danger-bg);
-            border-left: 6px solid var(--danger);
+            background-color: var(--warning-bg);
+            border-left: 6px solid var(--warning);
             padding: 0.25rem 0.5rem;
         }
 
-        /* Large text on a small phone */
+        .error {
+            background-color: var(--danger-bg);
+            border-left-color: var(--danger);
+        }
+
+        /* Large text on a small phone scrolls instead of cutting words. */
         .table {
+            overflow-wrap: normal;
             overflow-x: auto;
         }
 
@@ -93,15 +105,22 @@ interface ComparedChart {
     `,
     template: html`
         <button @click="back()">{{text('ride.compareBack')}}</button>
-        <p *if="error" class="notice" role="alert">{{error}}</p>
+        <p *if="error" class="notice error" role="alert">{{error}}</p>
         <p *if="!titles.length && !error" role="status">
             {{text('ride.loading')}}
         </p>
         <div *if="titles.length">
             <h2 #ref="heading" tabindex="-1">{{text('ride.compareTitle')}}</h2>
-            <div *for="title of titles track title.id">
+            <div *for="title of titles track title.id" class="text">
                 <b>{{title.label}}:</b> {{title.text}}
+                <p
+                    *for="warning of title.warnings track warning"
+                    class="notice"
+                >
+                    ⚠ {{title.label}}: {{warning}}
+                </p>
             </div>
+            <p class="text">{{text('ride.compareFair')}}</p>
             <h3>{{text('ride.settings')}}</h3>
             <p *if="settingsText">{{settingsText}}</p>
             <div *if="changes.length" class="table">
@@ -142,7 +161,9 @@ interface ComparedChart {
                         </tbody>
                     </table>
                 </div>
+                <p *if="group.help" class="text">{{group.help}}</p>
             </section>
+            <p class="text">{{text('ride.compareMissing')}}</p>
             <h3>{{text('ride.charts')}}</h3>
             <choice-buttons
                 *if="axes.length > 1"
@@ -180,6 +201,7 @@ export class RideCompareComponent extends BaseComponent {
     error = '';
     fromText = '';
     groups: {
+        help: string;
         id: string;
         label: string;
         rows: { first: string; id: string; label: string; second: string }[];
@@ -189,7 +211,12 @@ export class RideCompareComponent extends BaseComponent {
     // Their IDs
     rides: number[] = [];
     settingsText = '';
-    titles: { id: string; label: string; text: string }[] = [];
+    titles: {
+        id: string;
+        label: string;
+        text: string;
+        warnings: string[];
+    }[] = [];
     toText = '';
     wheres: Record<string, ReturnType<typeof pointPlace>> = {};
     private _data: { analysis: ReturnType<typeof analyzeRide>; ride: Ride }[] =
@@ -303,12 +330,13 @@ export class RideCompareComponent extends BaseComponent {
         this._showNumbers();
         this._showSettings();
         this._draw();
-        this.titles = loaded.map(({ info }, i) => ({
+        this.titles = this._data.map(({ analysis, ride }, i) => ({
             id: `${i}`,
             label: this._names[i],
-            text: [rideTitle(info, this._text), info.note]
+            text: [rideTitle(ride.info, this._text), ride.info.note]
                 .filter(Boolean)
                 .join(', '),
+            warnings: rideWarnings(ride, analysis, this._text),
         }));
         // It isn't there yet.
         setTimeout(() => this.heading?.focus());
@@ -324,6 +352,11 @@ export class RideCompareComponent extends BaseComponent {
             const all = groups.find((x) => x)!;
 
             return {
+                help: rideHelp(
+                    id,
+                    this._data.map((x) => x.analysis),
+                    this._format
+                ),
                 id,
                 label: all.label,
                 rows: all.numbers.map((number) => {

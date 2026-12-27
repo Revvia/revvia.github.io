@@ -41,29 +41,42 @@ export const distanceBetween = (a: Place, b: Place) => {
 // not accurate enough. A distance that is smaller than the error of the
 // positions counts as standing, or their noise would look like driving.
 export const speedFromPositions = (recent: Fix[], fix: Fix) => {
-    const base = [...recent].reverse().find(({ time }) => {
-        const age = fix.time - time;
+    const errorTo = (base: Fix) => Math.hypot(base.accuracy, fix.accuracy);
+    // The newest one that is exact enough. The older it is, the less its error
+    // counts.
+    const base = [...recent].reverse().find((x) => {
+        const age = fix.time - x.time;
 
-        return age >= MIN_BASE && age <= MAX_BASE;
+        return (
+            age >= MIN_BASE &&
+            age <= MAX_BASE &&
+            errorTo(x) <= (MAX_ERROR * age) / 1000
+        );
     });
+    const distance = base ? distanceBetween(base, fix) : null;
 
-    if (!base) {
+    if (!base || distance === null) {
         return null;
     }
 
-    const error = Math.hypot(base.accuracy, fix.accuracy);
-    const seconds = (fix.time - base.time) / 1000;
-    const distance = distanceBetween(base, fix);
-
-    if (distance === null || error / seconds > MAX_ERROR) {
-        return null;
-    }
-
-    return distance <= error ? 0 : distance / seconds;
+    return distance <= errorTo(base)
+        ? 0
+        : distance / ((fix.time - base.time) / 1000);
 };
 
-const known = (value: number | null | undefined, low: number, high: number) =>
-    typeof value === 'number' && value >= low && value <= high ? value : null;
+const rounded = (value: number, decimals: number) => +value.toFixed(decimals);
+
+// With as many decimals as a ride file has. So the ride has the same numbers
+// after it was saved and opened again.
+const known = (
+    value: number | null | undefined,
+    low: number,
+    high: number,
+    decimals: number
+) =>
+    typeof value === 'number' && value >= low && value <= high
+        ? rounded(value, decimals)
+        : null;
 
 // Null for a position that can't be right. "recent" are the ones before it.
 export const toFix = (
@@ -71,22 +84,22 @@ export const toFix = (
     time: number,
     recent: Fix[]
 ): Fix | null => {
-    const latitude = known(coords.latitude, -90, 90);
-    const longitude = known(coords.longitude, -180, 180);
-    const accuracy = known(coords.accuracy, 0, 1e7);
+    const latitude = known(coords.latitude, -90, 90, 7);
+    const longitude = known(coords.longitude, -180, 180, 7);
+    const accuracy = known(coords.accuracy, 0, 1e7, 1);
 
     if (latitude === null || longitude === null || accuracy === null) {
         return null;
     }
 
-    const speed = known(coords.speed, 0, 200);
+    const speed = known(coords.speed, 0, 200, 3);
     const fix: Fix = {
         time,
         latitude,
         longitude,
         accuracy,
-        altitude: known(coords.altitude, -1000, 20000),
-        altitudeAccuracy: known(coords.altitudeAccuracy, 0, 1e5),
+        altitude: known(coords.altitude, -1000, 20000, 1),
+        altitudeAccuracy: known(coords.altitudeAccuracy, 0, 1e5, 1),
         speed,
         derived: false,
     };
@@ -99,7 +112,7 @@ export const toFix = (
 
     return calculated === null
         ? fix
-        : { ...fix, derived: true, speed: calculated };
+        : { ...fix, derived: true, speed: rounded(calculated, 3) };
 };
 
 // In m/s. Null when nobody knows.

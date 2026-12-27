@@ -20,8 +20,8 @@ export const enUSRide = {
                 device. Revvia never uploads it, and there is no map.
             </li>
             <li>
-                When you save a ride as a file to share, positions are left out,
-                unless you choose to include them.
+                When you save a ride as a file to share, positions and hills are
+                left out, unless you choose to include them.
             </li>
             <li>
                 GPS is only used while the speedometer is open or a ride is
@@ -51,21 +51,35 @@ export const enUSRide = {
     // Recording
     'ride.start': 'Start Ride',
     'ride.stop': 'Stop Ride',
+    'ride.stopQuestion': 'End this ride? It is still being recorded.',
+    'ride.keep': 'Keep Recording',
+    'ride.stopStore': 'Stop and Store',
     'ride.stopping': 'Storing the ride',
+    'ride.stored': 'The ride is stored on this device.',
+    'ride.showStored': 'Show This Ride',
     'ride.time': 'Time',
     'ride.distance': 'Distance',
     'ride.energy': 'Energy used',
     'ride.nothing':
         'Nothing to record yet. Connect the controller, or turn on GPS on the Speedometer tab.',
+    'ride.nothing.denied':
+        'Nothing to record yet. Connect the controller, or allow the location for this site.',
+    'ride.nothing.unsupported':
+        'Nothing to record yet. Connect the controller.',
     'ride.onlyGps':
-        'The controller is not connected, so only GPS is recorded. It is added when you connect.',
+        'The controller is not connected, so only GPS is recorded, with your positions. They stay on this device. The controller is added when you connect.',
+    'ride.withGps':
+        'GPS is on, so a ride also has your positions. They stay on this device.',
     'ride.onlyController':
-        'GPS is off, so there is no speed, distance or elevation.',
+        'Without GPS, there is no speed, distance or elevation. You can turn it on in the Speedometer tab.',
     'ride.keepOpen':
         'Keep Revvia open and in front. Browsers give no data to hidden pages.',
     'ride.empty': 'There was nothing to record, so no ride was stored.',
     'ride.bar': 'Recording a ride',
+    'ride.bar.cutOff': 'The last ride was cut off.',
     'ride.bar.problem': 'There was a problem with a ride.',
+    'ride.cutOffNews':
+        'The last ride was cut off, because the page was closed or loaded again. Everything until then is stored. Nothing is recorded now. Start a new ride to continue.',
 
     // List
     'ride.list': 'Rides on this device',
@@ -100,10 +114,16 @@ export const enUSRide = {
         'The clock of this device was changed, or it slept. Times and the duration can be wrong.',
     'ride.warning.distance':
         'The distance is only known for {known} of {all}. The rest had no good GPS signal and is not counted.',
+    'ride.warning.noDistance':
+        'The distance is not known. The GPS gave positions, but too rarely, not exact enough or without a speed.',
     'ride.warning.energy':
         'The energy is only known for {known} of {all}. The rest had no data from the controller and is not counted.',
+    'ride.warning.noEnergy':
+        'The energy is not known. The controller gave values, but too rarely.',
     'ride.warning.settings':
         'The settings or the controller changed during this ride.',
+    'ride.warning.noHills':
+        'This file came without hills, so there is no elevation. Whoever saved it can include them.',
     'ride.group.ride': 'Ride',
     'ride.group.energy': 'Battery energy',
     'ride.group.heat': 'Heat',
@@ -119,12 +139,13 @@ export const enUSRide = {
     'ride.number.negativePer': 'Recovered for each {distance}',
     'ride.number.controllerTempHighest': 'Controller, highest',
     'ride.number.controllerTempLimit': 'Controller, limit',
-    'ride.number.controllerTempNear': 'Controller, up to {margin} below limit',
-    'ride.number.controllerTempOver': 'Controller, at limit or above',
+    'ride.number.controllerTempNear':
+        'Controller, time within {margin} of the limit',
+    'ride.number.controllerTempOver': 'Controller, time at the limit or above',
     'ride.number.motorTempHighest': 'Motor, highest',
     'ride.number.motorTempLimit': 'Motor, first limit',
-    'ride.number.motorTempNear': 'Motor, up to {margin} below limit',
-    'ride.number.motorTempOver': 'Motor, at limit or above',
+    'ride.number.motorTempNear': 'Motor, time within {margin} of the limit',
+    'ride.number.motorTempOver': 'Motor, time at the limit or above',
     'ride.number.rpmPerKmh': 'RPM for each km/h',
     'ride.number.rpmPerMph': 'RPM for each mph',
     'ride.number.rpmSpread': 'Usual range, for each {speed}',
@@ -133,19 +154,20 @@ export const enUSRide = {
     'ride.number.descent': 'Down',
     'ride.number.lift': 'Energy for going up',
     'ride.number.drop': 'Energy set free going down',
-    'ride.number.rest': 'Used for everything else',
+    'ride.range': '{low} to {high} {unit}',
+    'ride.tooRough': 'Too rough to tell',
     'ride.help.energy':
         'Battery voltage times battery current, added up. Negative current probably charges the battery, because the example in the documentation of the protocol has it together with "Regen". Nobody has confirmed this on a vehicle yet. The values for each {distance} need at least 500 m (0.3 mi) with both GPS and controller.',
     'ride.help.heat':
         'The limits are the ones in the settings of the controller, where it starts to reduce power. Without limits here, the settings were not read.',
     'ride.help.rpm':
-        'From parts of the ride with a steady speed of at least 20 km/h (12 mph) and a good GPS signal. To check the display, read its speed and the motor speed at the same time, and divide.',
+        'From parts of the ride with a steady speed of at least 20 km/h (12 mph) and a good GPS signal. To check the display: divide the motor speed (RPM) by the speed on the display at the same moment. If the result is lower than the number here, the display shows too much. Never read numbers while you ride. Let a passenger do it, or let a camera film both.',
     'ride.help.rpmMissing':
         'This needs at least 5 parts of 5 seconds with a steady speed of at least 20 km/h (12 mph), a good GPS signal, and the controller.',
     'ride.help.hills':
-        'Elevations from a phone are not exact. Ups and downs of less than {threshold} are not counted, because they can be errors, so small hills are missing. The energy is only weight times height. The battery gives more than that, because the motor gets warm, and gets back less. "Everything else" needs the weight and values of the whole ride.',
+        'The elevation from a phone is often wrong by 10 m (33 ft), and the error changes slowly, which looks like hills. So a phone can not show small hills. The first number only has hills of at least {threshold}. The second one has every small change, errors too. The real value is most likely between them, but very short hills can be missing in both. When the two are too far apart, or there is no large hill, there is no number. The energy is only weight times height. The battery gives more than that, because some is lost as heat. Going down also moves the vehicle, so do not subtract this from the energy used to compare rides.',
     'ride.help.hillsMissing':
-        'This needs elevations from the GPS for at least 500 m (0.3 mi).',
+        'This needs elevations from the GPS for nearly the whole ride, and at least 500 m (0.3 mi).',
     'ride.weight': 'Total weight in {unit}: vehicle, rider and load',
     'ride.weightInvalid': 'Enter a weight from {min} to {max} {unit}.',
     'ride.charts': 'Graphs',
@@ -160,16 +182,21 @@ export const enUSRide = {
     // File
     'ride.file': 'Save as a file',
     'ride.fileHelp':
-        'For a backup, another device, or somebody who helps you, including an AI. The file has all values, your note, the weight, the date and time, and the settings of the controller. Nothing is uploaded.',
-    'ride.positions': 'Include positions',
-    'ride.positionsHelp':
-        'Leave this off when you share the file. Positions show where you were, and where you live. Speed, distance and elevation change are in the file anyway. Somebody who knows the area could still guess a route from them.',
+        'For a backup, another device, or somebody who helps you, including an AI. The file has all values, your note, the weight, the date and time, and the settings of the controller. Hills and positions are only in it when you choose them below. The time in the name of the file is UTC, so it does not show your time zone. Nothing is uploaded.',
+    'ride.includeHills': 'Include hills',
+    'ride.includePositions': 'Include positions',
+    'ride.placesHelp':
+        'Only share this file with people you trust. It always has speed and distance. With a map, a program can sometimes work out your route from them, and so where you live. With hills, that is much easier. Positions show it directly. For a backup, include both.',
     'ride.save': 'Save Ride File',
 
     // Comparing
     'ride.compare': 'Compare',
     'ride.compareHelp':
         'Shows another ride next to this one, and what is different in the settings.',
+    'ride.compareFair':
+        'Compare rides on the same route, with similar weather, and with a controller that was equally warm at the start. Otherwise heat and energy differ without any change of the settings.',
+    'ride.compareMissing':
+        '"-" means that this is not known for the ride. The energy for hills needs the weight, which you can enter on the page of each ride.',
     'ride.compareWith': 'Other ride',
     'ride.compareNone': 'This needs a second ride.',
     'ride.compareTitle': 'Two rides',

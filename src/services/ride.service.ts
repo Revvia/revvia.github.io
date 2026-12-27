@@ -1,4 +1,4 @@
-import { BehaviorSubject, Subscription } from 'rxjs';
+import { BehaviorSubject, Subject, Subscription } from 'rxjs';
 import { ControllerService } from './controller.service';
 import { di } from 'fudgel';
 import type { Fix, Ride, RideEvent, RideInfo, RideRows } from '../ride/ride';
@@ -40,12 +40,20 @@ const IMPORT_ROWS = 5000;
 
 const newRows = (): RideRows => ({ fixes: [], samples: [] });
 
+export const cutOffNews = ({ all }: RideList) =>
+    (all ?? []).filter((x) => x.cutOffNews);
+
 export const isRiding = ({ phase }: RideState) => phase !== 'idle';
 
 // Records rides: the live data of the controller, and what the GPS says. Either
 // can be missing. It only listens to both and sends nothing. It continues on
 // every page, and stores everything every few seconds.
 export class RideService {
+    // How many places on the page show and stop the ride. The bar isn't needed
+    // next to them.
+    controls = new BehaviorSubject(0);
+    // The user wants to see them.
+    controlsWanted = new Subject<void>();
     timing = {
         // The clock was set, or the phone slept
         clockJump: 1000,
@@ -59,6 +67,8 @@ export class RideService {
     private _finished = new Set<number>();
     private _gpsService = di(GpsService);
     private _i18nService = di(I18nService);
+    // A file that is being stored
+    private _importing: number | null = null;
     // Only while recording
     private _info: RideInfo | null = null;
     private _known = new Set<number>();
@@ -97,6 +107,22 @@ export class RideService {
 
     clearError() {
         this._update({ error: null });
+    }
+
+    // The user knows about the rides that were cut off.
+    async clearCutOff() {
+        try {
+            for (const { id } of cutOffNews(this.listSnapshot())) {
+                await this._store.update(id, (info) => ({
+                    ...info,
+                    cutOffNews: false,
+                }));
+            }
+        } catch (error) {
+            this._fail(error);
+        }
+
+        await this.refresh();
     }
 
     list() {
@@ -143,6 +169,7 @@ export class RideService {
     async openFile(file: Pick<File, 'size' | 'text'>) {
         this.clearError();
         let id: number | null = null;
+        let release = () => {};
 
         try {
             if (file.size > MAX_FILE_SIZE) {
@@ -154,7 +181,11 @@ export class RideService {
             });
             const { events, fixes, info, samples } = parseRide(text);
             const { id: _id, ...rest } = info;
-            id = await this._store.create(rest);
+            // Without its end until all of it is stored, or a part would look
+            // complete after the page was closed.
+            id = await this._store.create({ ...rest, ended: null });
+            this._importing = id;
+            release = this._store.hold(id);
             const length = Math.max(1, samples.length, fixes.length);
             let rows = 0;
 
@@ -164,8 +195,9 @@ export class RideService {
                     samples: samples.slice(i, i + IMPORT_ROWS),
                 };
                 rows += part.fixes.length + part.samples.length;
+                const isLast = i + IMPORT_ROWS >= length;
                 await this._store.append(
-                    { ...info, id, rows },
+                    { ...info, ended: isLast ? info.ended : null, id, rows },
                     part,
                     i ? [] : events
                 );
@@ -178,6 +210,12 @@ export class RideService {
 
             id = null;
             this._fail(error);
+        }
+
+        if (this._importing !== null) {
+            this._finished.add(this._importing);
+            this._importing = null;
+            release();
         }
 
         await this.refresh();
@@ -195,14 +233,23 @@ export class RideService {
                 ({ ended, id }) =>
                     ended === null &&
                     !held.includes(id) &&
+                    id !== this._importing &&
                     id !== this._info?.id
             );
 
-            // The page was closed or crashed. Everything until then is there.
-            for (const { id } of cutOff) {
-                await this._store.update(id, (info) =>
-                    info.ended === null ? this._cutOff(info) : null
-                );
+            // The page was closed or crashed.
+            for (const { id, imported } of cutOff) {
+                if (imported) {
+                    // The user still has the file with all of it.
+                    await this._store.remove(id, (x) => x.ended === null);
+                } else {
+                    // Everything until then is there.
+                    await this._store.update(id, (info) =>
+                        info.ended === null
+                            ? { ...this._cutOff(info), cutOffNews: true }
+                            : null
+                    );
+                }
             }
 
             if (cutOff.length) {
@@ -267,6 +314,7 @@ export class RideService {
         const info: Omit<RideInfo, 'id'> = {
             app: versionText(__BUILD_DATE__, __REVVIA_VERSION__),
             clockJumps: 0,
+            cutOffNews: false,
             distance: null,
             ended: null,
             exported: false,
@@ -318,6 +366,10 @@ export class RideService {
         const timer = setInterval(() => this._save(), this.timing.store);
         this._subscriptions.add(() => clearInterval(timer));
         this._update({ info: this._info, phase: 'recording' });
+
+        if (cutOffNews(this.listSnapshot()).length) {
+            await this.clearCutOff();
+        }
     }
 
     state() {
@@ -336,6 +388,7 @@ export class RideService {
         this._subscriptions.unsubscribe();
         this._gpsService.release('ride');
         this._wakeLockService.release('ride');
+        this._checkClock();
         this._info = { ...this._info, ended: steadyNow() };
         this._save();
         await within(this._writing, this.timing.write, () => {
@@ -439,7 +492,11 @@ export class RideService {
             return;
         }
 
-        this._checkClock();
+        // Nothing happens after the end.
+        if (this._info.ended === null) {
+            this._checkClock();
+        }
+
         const events = this._events;
         const rows = this._rows;
         this._events = [];
@@ -489,7 +546,7 @@ export class RideService {
     }
 
     private _visibilityChanged() {
-        if (!this._info) {
+        if (!this._info || this._info.ended !== null) {
             return;
         }
 

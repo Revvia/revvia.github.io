@@ -20,8 +20,8 @@ import {
     ShownRide,
 } from './ride/show-ride';
 
-// All rides on this device. Sends a "show" event with the ID of one, and passes
-// on "stopped" of the controls.
+// All rides on this device. Sends a "show" event with the ID of one, like the
+// controls in it.
 @Component('ride-list', {
     prop: ['from'],
     style: css`

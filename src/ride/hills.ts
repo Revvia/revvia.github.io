@@ -1,31 +1,48 @@
 import type { Fix } from './ride';
 
-// Elevations of phones are off by several meters, and wander while standing. So
-// they are averaged over places instead of times, and only ups and downs that are
-// clearly larger than their error count.
+// Elevations of phones are off by several meters, and the error wanders slowly,
+// so it looks like hills. How large it is can't be known: Android gives no
+// accuracy to web pages. So there is no single number, but two that the real one
+// is between:
+//
+// - At least: only ups and downs that are too large to be errors, less what both
+//   of their ends can be off.
+// - At most: every little up and down, errors too, and what their ends are off.
+//
+// When these are far apart, nobody can tell.
 
 // In m
 const BIN = 50;
 // Bins on each side that are averaged
 const NEIGHBORS = 2;
-const MAX_ERROR = 30;
-// When the device doesn't say
-const UNKNOWN_ERROR = 10;
-const MIN_THRESHOLD = 5;
-// How many times the error of a single elevation. The error of a GPS wanders, so
-// an hour on a flat road can have ups and downs of 4 times that.
-const THRESHOLD_FACTOR = 4;
+// A usual error (68 %) of a phone, in m. When it says that it is worse, that
+// counts. When it says that it is better, it isn't believed.
+const USUAL_ERROR = 10;
+// How many times the usual error. In an hour, an error that wanders almost never
+// has ups and downs that are larger than this.
+const THRESHOLD_FACTOR = 6;
+// How many times the usual error both ends of an up or down can be off together
+const ENDS_FACTOR = 3;
+// "At most" is not more than this many times "at least".
+const MAX_RATIO = 2;
 const MIN_DISTANCE = 500;
+// How much of the ride needs elevations. Nobody knows about hills in a gap.
+const MIN_KNOWN = 0.95;
+// In ms. Longer than this without an elevation is a gap.
+const MAX_STEP = 5000;
 const GRAVITY = 9.80665;
 
+// In m
+export interface HeightRange {
+    high: number;
+    low: number;
+}
+
 export interface Hills {
-    // All in m
-    climb: number;
-    descent: number;
-    // Both can be off by this much.
-    climbError: number;
-    descentError: number;
-    // Smaller ups and downs don't count.
+    // Null when it is too rough to tell
+    climb: HeightRange | null;
+    descent: HeightRange | null;
+    // Smaller ups and downs can't be told from errors.
     threshold: number;
 }
 
@@ -72,17 +89,32 @@ export const upsAndDowns = (elevations: number[], threshold: number) => {
     return steps;
 };
 
-// "distances" has the distance from the start in m for each position. Null when
-// there are too few elevations, or the vehicle hardly moved.
-export const findHills = (fixes: Fix[], distances: number[]): Hills | null => {
+// "large" are the ones that can't be errors, and "all" is every one.
+const range = (large: number[], all: number[], ends: number) => {
+    const sum = (values: number[]) => values.reduce((total, x) => total + x, 0);
+    const off = ends * large.length;
+    const low = sum(large) - off;
+    const high = sum(all) + off;
+
+    return large.length && high <= low * MAX_RATIO ? { high, low } : null;
+};
+
+// "distances" has the distance from the start in m for each position, and
+// "duration" is of the whole ride in ms. Null when there are too few elevations,
+// or the vehicle hardly moved.
+export const findHills = (
+    fixes: Fix[],
+    distances: number[],
+    duration: number
+): Hills | null => {
     const bins = new Map<number, number[]>();
     const errors: number[] = [];
     let [first, last] = [Infinity, 0];
+    let known = 0;
+    let before = -Infinity;
 
-    fixes.forEach(({ altitude, altitudeAccuracy }, i) => {
-        const error = altitudeAccuracy ?? UNKNOWN_ERROR;
-
-        if (altitude === null || error > MAX_ERROR) {
+    fixes.forEach(({ altitude, altitudeAccuracy, time }, i) => {
+        if (altitude === null) {
             return;
         }
 
@@ -90,12 +122,14 @@ export const findHills = (fixes: Fix[], distances: number[]): Hills | null => {
         const bin = bins.get(place) ?? [];
         bin.push(altitude);
         bins.set(place, bin);
-        errors.push(error);
+        errors.push(altitudeAccuracy ?? 0);
         first = Math.min(first, distances[i]);
         last = distances[i];
+        known += time - before <= MAX_STEP ? time - before : 0;
+        before = time;
     });
 
-    if (last - first < MIN_DISTANCE) {
+    if (last - first < MIN_DISTANCE || known < MIN_KNOWN * duration) {
         return null;
     }
 
@@ -103,24 +137,18 @@ export const findHills = (fixes: Fix[], distances: number[]): Hills | null => {
     const smooth = places.map((_x, i) =>
         mean(places.slice(Math.max(0, i - NEIGHBORS), i + NEIGHBORS + 1))
     );
-    const error = middle(errors);
-    const threshold = Math.max(MIN_THRESHOLD, THRESHOLD_FACTOR * error);
-    const steps = upsAndDowns(smooth, threshold);
-    const ups = steps.filter((x) => x > 0);
-    const downs = steps.filter((x) => x < 0);
-    const sum = (values: number[]) =>
-        values.reduce((total, x) => total + Math.abs(x), 0);
-    // Both ends of each one can be off. Without any, one could have been missed.
-    const errorOf = ({ length }: number[]) =>
-        error * Math.sqrt(2 * Math.max(1, length));
+    const error = Math.max(USUAL_ERROR, middle(errors));
+    const threshold = THRESHOLD_FACTOR * error;
+    const large = upsAndDowns(smooth, threshold);
+    const all = smooth.slice(1).map((x, i) => x - smooth[i]);
+    const rangeOf = (sign: number) => {
+        const only = (steps: number[]) =>
+            steps.map((x) => x * sign).filter((x) => x > 0);
 
-    return {
-        climb: sum(ups),
-        climbError: errorOf(ups),
-        descent: sum(downs),
-        descentError: errorOf(downs),
-        threshold,
+        return range(only(large), only(all), ENDS_FACTOR * error);
     };
+
+    return { climb: rangeOf(1), descent: rangeOf(-1), threshold };
 };
 
 // In Wh, to lift this many kg by so many m

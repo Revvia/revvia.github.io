@@ -7,12 +7,21 @@ import {
     drawRide,
     pointPlace,
     RideFormat,
+    rideHelp,
     rideNumbers,
     rideWarnings,
 } from '../src/ride/show-ride';
 import { defaultSpeedUnit, inUnit, SpeedUnit, units } from '../src/ride/units';
+import { fields } from '../src/fields';
 import { findHeat } from '../src/ride/heat';
 import { findHills, liftEnergy, upsAndDowns } from '../src/ride/hills';
+import {
+    distanceBetween,
+    movingSpeed,
+    speedFromPositions,
+    toFix,
+    usableSpeed,
+} from '../src/ride/gps';
 import type { Fix, Ride } from '../src/ride/ride';
 import { RideCounter, sampleStep, stepEnergy } from '../src/ride/counters';
 import { rpmPerSpeed } from '../src/ride/rpm-speed';
@@ -127,8 +136,9 @@ test('answers about the axes do not interrupt the energy', () => {
 test('distance from speed, without gaps, bad signal and noise', () => {
     const counter = new RideCounter();
     assert.equal(counter.addFix(fix(0, { speed: null })), null);
-    assert.equal(counter.totals.distance, null);
     assert.equal(counter.addFix(fix(1000, { speed: 10 })), null);
+    // One alone says nothing yet, so it isn't 0.
+    assert.equal(counter.totals.distance, null);
     assert.equal(counter.addFix(fix(2000, { speed: 20 })), 15);
     // A tunnel. Nothing is made up for it.
     assert.equal(counter.addFix(fix(7001, { speed: 20 })), null);
@@ -170,7 +180,6 @@ test('a simulated ride has the values that it was made from', () => {
     near(analysis.perDistance!.positive * 1000, 500 / 24, 0.1);
     near(analysis.perDistance!.negative * 1000, 41.67 / 24, 0.1);
     near(analysis.perDistance!.distance, 24000, 30);
-    assert.equal(analysis.isComplete, true);
     near(analysis.highestSpeed, 20, 0.5);
     near(analysis.rpmPerSpeed!.middle, 150, 1);
 });
@@ -193,14 +202,24 @@ test('energy for a distance only counts where both are known', () => {
         (1800 * 700 + 9000 * 100) / 3600,
         12
     );
-    assert.equal(analysis.isComplete, false);
     const warnings = rideWarnings(ride, analysis, text);
     assert.equal(warnings.length, 2);
     assert.match(warnings[0], /distance is only known for 16:4\d of 20:00/);
     assert.match(warnings[1], /energy is only known for 16:4\d of 20:00/);
-    // The rest of the energy can't be told apart.
-    ride.info.weight = 200;
-    assert.equal(numbersOf(ride).rest, '-');
+});
+
+test('energy that comes back counts for the same distance', () => {
+    const { perDistance } = analyzeRide(
+        simulateRide({
+            noController: (second) => second >= 600,
+            power: () => -800,
+            seconds: 1200,
+            speed: () => 10,
+        })
+    );
+    // 800 W at 10 m/s are 80 J for each m.
+    near(perDistance!.negative, 80 / 3600, 1e-4);
+    near(perDistance!.positive, 0);
 });
 
 test('turning points', () => {
@@ -213,76 +232,150 @@ test('turning points', () => {
     assert.deepEqual(upsAndDowns([50, 0, 50], 10), [-50, 50]);
 });
 
-test('hills are found, and noise is not', () => {
-    // 300 m up and down again, 1 %
-    const mountain = (d: number) => (d < 30000 ? d / 100 : 600 - d / 100);
-    const both = analyzeRide(
-        simulateRide({
-            altitudeError: 2,
-            height: mountain,
-            seconds: 3600,
-            speed: () => 16,
-        })
-    ).hills!;
-    near(both.climb, 300, 8);
-    near(both.descent, 276, 8);
-    // 4 m, twice for each
-    near(both.climbError, 4 * Math.SQRT2);
-    assert.equal(both.threshold, 16);
+// 300 m up and down again, 1 %
+const mountain = (d: number) => (d < 30000 ? d / 100 : 600 - d / 100);
+// From one top to the next one in m
+const wave = (height: number, length: number) => (d: number) =>
+    (height / 2) * (1 - Math.cos((2 * Math.PI * d) / length));
 
-    for (let seed = 1; seed <= 5; seed += 1) {
-        const flat = analyzeRide(
-            simulateRide({ altitudeError: 2, seconds: 3600, seed })
-        ).hills!;
-        assert.deepEqual([flat.climb, flat.descent], [0, 0], `${seed}`);
-        // It isn't known that well.
-        assert.ok(flat.climbError > 5);
+test('a large hill has a range that the real height is in', () => {
+    for (const [altitudeError, altitudeAccuracy] of [
+        [0, null],
+        [3, null],
+        [3, 3],
+        [5, null],
+        [5, 5],
+    ] as const) {
+        for (let seed = 1; seed <= 10; seed += 1) {
+            const { climb, descent, threshold } = analyzeRide(
+                simulateRide({
+                    altitudeAccuracy,
+                    altitudeError,
+                    height: mountain,
+                    seconds: 3600,
+                    seed,
+                    speed: () => 16,
+                })
+            ).hills!;
+            assert.equal(threshold, 60);
+            // 57.6 km, so it doesn't go all the way down.
+            assert.ok(climb!.low <= 300 && climb!.high >= 300);
+            assert.ok(descent!.low <= 276 && descent!.high >= 276);
+            // The range says something.
+            assert.ok(climb!.low > 240 && climb!.high < 520);
+        }
     }
 });
 
-test('a long stop on a hill does not change it', () => {
-    // 100 m up, half an hour standing, 100 m more
-    const hills = analyzeRide(
-        simulateRide({
-            altitudeError: 3,
-            height: (d) => d / 50,
-            seconds: 2800,
-            speed: (second) => (second < 500 || second > 2300 ? 10 : 0),
-        })
-    ).hills!;
-    near(hills.climb, 200, 12);
-    assert.equal(hills.descent, 0);
+test('no hills are made up on a flat road, at any usual error', () => {
+    for (const altitudeError of [3, 5, 8, 10]) {
+        for (const altitudeAccuracy of [null, altitudeError]) {
+            for (let seed = 1; seed <= 10; seed += 1) {
+                const { climb, descent } = analyzeRide(
+                    simulateRide({
+                        altitudeAccuracy,
+                        altitudeError,
+                        seconds: 3600,
+                        seed,
+                    })
+                ).hills!;
+                // Not 0 either, because small hills would look the same.
+                assert.deepEqual([climb, descent], [null, null]);
+            }
+        }
+    }
 });
 
-test('elevations that nobody can trust are not used', () => {
-    const fixes = Array.from({ length: 100 }, (_x, i) =>
-        fix(i * 1000, { altitude: i * 10, altitudeAccuracy: 31 })
-    );
-    const distances = fixes.map((_x, i) => i * 20);
-    assert.equal(findHills(fixes, distances), null);
-    // Without an accuracy it may be anything, so it has to be a large hill.
-    const unknown = fixes.map((x) => ({ ...x, altitudeAccuracy: null }));
-    assert.equal(findHills(unknown, distances)!.threshold, 40);
-    // Less than 500 m says nothing.
-    assert.equal(
+test('small hills have no number, also when the elevations are perfect', () => {
+    for (const height of [wave(20, 7540), wave(38, 7540), wave(50, 3000)]) {
+        const ride = simulateRide({ height, seconds: 3600 });
+        ride.info.weight = 205;
+        const numbers = numbersOf(ride);
+        const rough = text('ride.tooRough');
+        assert.deepEqual(
+            [numbers.climb, numbers.descent, numbers.lift, numbers.drop],
+            [rough, rough, rough, rough]
+        );
+        assert.equal(numbers.rest, undefined);
+    }
+});
+
+test('a phone that says that it is worse is believed', () => {
+    const find = (altitudeAccuracy: number | null) =>
+        analyzeRide(
+            simulateRide({ altitudeAccuracy, height: mountain, seconds: 3600 })
+        ).hills!;
+    assert.equal(find(9).threshold, 60);
+    assert.equal(find(20).threshold, 120);
+    // 300 m are less than 6 times 51 m.
+    assert.equal(find(51).climb, null);
+});
+
+test('hills need elevations for nearly the whole ride', () => {
+    const find = (missing: number, changes = {}) => {
+        const ride = simulateRide({
+            height: (d) => d / 50,
+            seconds: 1000,
+            ...changes,
+        });
+        ride.fixes.forEach((x) => {
+            if (x.time >= START + (1000 - missing) * 1000) {
+                x.altitude = null;
+            }
+        });
+
+        return analyzeRide(ride).hills;
+    };
+    assert.ok(find(0)!.climb);
+    assert.ok(find(49)!.climb);
+    assert.equal(find(52), null);
+    // The page was hidden while climbing.
+    const noGps = (second: number) => second > 400 && second < 500;
+    assert.equal(find(0, { noGps }), null);
+    // Less than 500 m say nothing.
+    assert.equal(find(0, { speed: () => 0.5 }), null);
+});
+
+test('the range of some hills, worked out by hand', () => {
+    // One position for each 50 m
+    const find = (heights: number[], { from = 0, ms = 1000, step = 50 } = {}) =>
         findHills(
-            unknown,
-            fixes.map((_x, i) => i * 5)
-        ),
-        null
-    );
+            heights.map((altitude, i) => fix(i * ms, { altitude })),
+            heights.map((_x, i) => from + i * step),
+            (heights.length - 1) * ms
+        );
+    const flat = (height: number) => Array(10).fill(height);
+    const up = [20, 40, 60, 80];
+    const down = [...up].reverse();
+    // Three times up by 100 m and down again
+    const hill = [...flat(0), ...up, ...flat(100), ...down];
+    const three = [...hill, ...hill, ...hill, ...flat(0)];
+    // Both ends of each can be off by 30 m together.
+    const { climb, descent } = find(three)!;
+    near(climb!.low, 210, 1e-6);
+    near(climb!.high, 390, 1e-6);
+    near(descent!.low, 210, 1e-6);
+    near(descent!.high, 390, 1e-6);
+    // Every 5 s is enough, and every 6 s is not.
+    assert.ok(find(three, { ms: 5000 }));
+    assert.equal(find(three, { ms: 6000 }), null);
+    // 490 m and 539 m, also when the first elevation came late
+    assert.equal(find(three.slice(0, 11), { from: 5000, step: 49 }), null);
+    assert.ok(find(three.slice(0, 12), { from: 5000, step: 49 }));
 });
 
 test('single wrong elevations are no hills', () => {
-    // 10 m too high and too low by turns, every 50 m
+    // 100 m too high and too low by turns, every 50 m. The average of 5 is off by
+    // 20 m, so none is a hill of 60 m.
     const fixes = Array.from({ length: 100 }, (_x, i) =>
-        fix(i * 1000, { altitude: i % 2 ? 110 : 90, altitudeAccuracy: 4 })
+        fix(i * 1000, { altitude: i % 2 ? 250 : 50, altitudeAccuracy: 4 })
     );
     const hills = findHills(
         fixes,
-        fixes.map((_x, i) => i * 50)
+        fixes.map((_x, i) => i * 50),
+        99000
     )!;
-    assert.deepEqual([hills.climb, hills.descent], [0, 0]);
+    assert.deepEqual([hills.climb, hills.descent], [null, null]);
 });
 
 test('the energy to lift something', () => {
@@ -290,20 +383,39 @@ test('the energy to lift something', () => {
     near(liftEnergy(3600 / 9.80665, 1), 1);
 });
 
-test('the energy for hills is told apart, with its error', () => {
-    const ride = simulateRide({
-        height: (d) => d / 60,
-        power: () => 3000,
-        seconds: 600,
-    });
+test('the energy for hills is a range too', () => {
+    // 100 pieces of 50 m, each 4 m higher than the last. The averages at both
+    // ends are 4 m further in, so it goes up by 99 * 4 - 8 = 388 m.
+    const ride = {
+        ...simulateRide({ seconds: 0 }),
+        fixes: Array.from({ length: 100 }, (_x, i) =>
+            fix(START + i * 1000, { altitude: 100 + i * 4, speed: 50 })
+        ),
+    };
+    ride.info.ended = START + 99000;
+    const { climb, descent } = analyzeRide(ride).hills!;
+    // 3 times 10 m
+    near(climb!.low, 358);
+    near(climb!.high, 418);
+    assert.equal(descent, null);
     assert.equal(numbersOf(ride).lift, '-');
     ride.info.weight = 200;
     const numbers = numbersOf(ride);
-    // 12 km up by 200 m: 200 * 9.80665 * 200 / 3600 = 109 Wh, of 500 Wh
-    assert.match(numbers.climb, /^19\d|200 ± 6 m$/);
-    assert.match(numbers.lift, /^10[5-9] ± 3 Wh$/);
-    assert.match(numbers.rest, /^39[1-5] Wh$/);
-    assert.match(numbers.drop, /^0 ± 3 Wh$/);
+    assert.equal(numbers.climb, '358 to 418 m');
+    assert.equal(numbers.descent, 'Too rough to tell');
+    // 200 * 9.80665 * 358 / 3600 = 195.04, and 227.73 for 418 m
+    assert.equal(numbers.lift, '195 to 228 Wh');
+    assert.equal(numbers.drop, 'Too rough to tell');
+    // 358 m are 1174.5 ft, and 418 m are 1371.4 ft.
+    assert.equal(
+        numbersOf(ride, { speedUnit: SpeedUnit.MPH }).climb,
+        '1174 to 1372 ft'
+    );
+    // More than twice as much isn't worth a number: 3 times 130 m
+    ride.fixes.forEach((x) => (x.altitudeAccuracy = 43));
+    near(analyzeRide(ride).hills!.climb!.high, 388 + 129);
+    ride.fixes.forEach((x) => (x.altitudeAccuracy = 44));
+    assert.equal(analyzeRide(ride).hills!.climb, null);
 });
 
 test('RPM for a speed, only while both are steady', () => {
@@ -385,18 +497,37 @@ test('time near the limits of the settings', () => {
         near: 0,
         over: 0,
     });
+    // The time after a value belongs to it, not the time before.
+    const step = [100, 50, 50].map((controllerTemp, i) =>
+        sample([0, 1000, 3000][i], { controllerTemp })
+    );
+    assert.equal(findHeat(step, settings)[0].near, 1000);
     // Without settings there is no limit, and none is made up.
     assert.deepEqual(findHeat(samples, new Map())[0], {
         highest: 120,
         id: 'controllerTemp',
         limit: null,
-        near: 0,
-        over: 0,
+        near: null,
+        over: null,
     });
     // The settings of another controller say nothing.
     const others = samples.map((x) => ({ ...x, connection: 2 }));
     assert.equal(findHeat(others, settings)[0].limit, null);
+    // Never two values close enough: nobody knows for how long.
+    const rare = samples.map((x, i) => ({ ...x, time: i * 3001 }));
+    assert.deepEqual(
+        [findHeat(rare, settings)[0].near, findHeat(rare, settings)[0].over],
+        [null, null]
+    );
     assert.deepEqual(findHeat([], settings), []);
+    // A limit of 0 is none.
+    const off = [...settings.get(1)!];
+    off.fill(
+        0,
+        fields.controllerTempLimit.byte,
+        fields.controllerTempLimit.byte + 2
+    );
+    assert.equal(findHeat(samples, new Map([[1, off]]))[0].limit, null);
 });
 
 test('the place of a moment on the way', () => {
@@ -484,7 +615,34 @@ test('warnings about a ride', () => {
     assert.match(warnings({ clockJumps: 1 })[0], /clock of this device/);
     const [first] = ride.events as any[];
     ride.events.push({ ...first, connection: 2, n: 2 });
+    // The same settings after another connection
+    assert.deepEqual(warnings({}), []);
+    ride.events.push({
+        ...first,
+        connection: 3,
+        n: 3,
+        settings: first.settings.map((x: number, i: number) => x + +(i === 8)),
+    });
     assert.match(warnings({})[0], /settings or the controller changed/);
+});
+
+test('what a ride never had is no problem', () => {
+    const ride = simulateRide({ seconds: 60 });
+
+    for (const x of [
+        { ...ride, fixes: [] },
+        { ...ride, samples: [] },
+    ]) {
+        assert.deepEqual(rideWarnings(x, analyzeRide(x), text), []);
+    }
+});
+
+test('the help for two rides has the larger limit of both', () => {
+    const [good, bad] = [4, 20].map((altitudeAccuracy) =>
+        analyzeRide(simulateRide({ altitudeAccuracy }))
+    );
+    assert.match(rideHelp('hills', [good, bad], format), /at least 120 m/);
+    assert.match(rideHelp('hills', [good], format), /at least 60 m/);
 });
 
 test('graphs of a ride by time and by distance', () => {
@@ -559,4 +717,223 @@ test('the unit of speed comes from the country', () => {
     assert.equal(defaultSpeedUnit('de-DE'), 'kmh');
     assert.equal(defaultSpeedUnit('en'), 'kmh');
     assert.equal(displayUnit('°C', TemperatureUnit.CELSIUS).unit, '°C');
+});
+
+test('what is never known for any time is not 0', () => {
+    // 36 km with a position every 6 s, and 500 Wh with a value every 3.5 s
+    const ride = simulateRide({
+        noController: (second) => second % 3.5 !== 0,
+        noGps: (second) => second % 6 !== 0,
+        seconds: 1800,
+    });
+    const analysis = analyzeRide(ride);
+    const numbers = numbersOf(ride);
+    assert.deepEqual(
+        [
+            numbers.distance,
+            numbers.averageSpeed,
+            numbers.positive,
+            numbers.negative,
+            numbers.controllerTempNear,
+            numbers.controllerTempOver,
+        ],
+        ['-', '-', '-', '-', '-', '-']
+    );
+    assert.deepEqual(rideWarnings(ride, analysis, text), [
+        text('ride.warning.noDistance'),
+        text('ride.warning.noEnergy'),
+    ]);
+    // Standing is known, and it is 0.
+    const standing = simulateRide({ power: () => 0, speed: () => 0 });
+    assert.equal(numbersOf(standing).distance, '0.00 km');
+    assert.equal(numbersOf(standing).positive, '0.0 Wh');
+});
+
+test('the average speed is for the time when it is known', () => {
+    // 20 m/s are 72 km/h, with a tunnel of half of the time.
+    const ride = simulateRide({ noGps: (second) => second > 300 });
+    near(parseFloat(numbersOf(ride).averageSpeed), 72, 0.5);
+    // It says so from 10 s on.
+    const missing = (seconds: number) =>
+        rideWarnings(
+            ride,
+            {
+                ...analyzeRide(ride),
+                distanceTime: 600000 - seconds * 1000,
+            },
+            text
+        ).length;
+    assert.deepEqual([missing(10), missing(11)], [0, 1]);
+});
+
+test('a margin of 10 °C is 18 °F', () => {
+    const labels = rideNumbers(simulateRide(), analyzeRide(simulateRide()), {
+        ...format,
+        temperatureUnit: TemperatureUnit.FAHRENHEIT,
+    }).flatMap((x) => x.numbers.map((y) => y.label));
+    assert.ok(labels.includes('Controller, time within 18 °F of the limit'));
+});
+
+test('a bad position says nothing about the highest speed', () => {
+    const ride = simulateRide({ seconds: 60, speed: () => 10 });
+    ride.fixes[30] = { ...ride.fixes[30], accuracy: 51, speed: 90 };
+    ride.fixes[40] = { ...ride.fixes[40], accuracy: 50, speed: 12 };
+    assert.equal(analyzeRide(ride).highestSpeed, 12);
+});
+
+test('energy for a distance needs 500 m', () => {
+    // 10 m/s
+    const per = (seconds: number) =>
+        analyzeRide({
+            ...simulateRide({ seconds, speed: () => 10 }),
+            fixes: Array.from({ length: seconds + 1 }, (_x, i) =>
+                fix(START + i * 1000)
+            ),
+        }).perDistance;
+    assert.equal(per(49), null);
+    assert.equal(per(50)!.distance, 500);
+});
+
+test('distance between positions, worked out by hand', () => {
+    const at = (latitude: number | null, longitude: number | null) => ({
+        latitude,
+        longitude,
+    });
+    // The circumference of the earth is 40030 km, so 0.01° are 1111.95 m. At a
+    // latitude of 60°, it is half of that from east to west.
+    near(distanceBetween(at(0, 0), at(0.01, 0)), 1111.95, 0.01);
+    near(distanceBetween(at(60, 10), at(60, 10.01)), 555.97, 0.01);
+    near(distanceBetween(at(60, 180), at(60, -179.99)), 555.97, 0.01);
+    assert.equal(distanceBetween(at(1, null), at(1, 1)), null);
+});
+
+test('limits of what a position is good for', () => {
+    assert.equal(usableSpeed(fix(0, { accuracy: 50 })), 10);
+    assert.equal(usableSpeed(fix(0, { accuracy: 50.1 })), null);
+    assert.equal(movingSpeed(fix(0, { speed: 1 })), 1);
+    assert.equal(movingSpeed(fix(0, { speed: 0.99 })), 0);
+    const from = (coords: Partial<GeolocationCoordinates>) =>
+        toFix({ coords: { ...fix(0), ...coords } } as any, 0, [])!;
+    assert.equal(from({ speed: -1 }).speed, null);
+    // Rounded like in a file, so that opening it changes nothing
+    assert.equal(from({ accuracy: 50.04 }).accuracy, 50);
+    assert.deepEqual(
+        from({
+            accuracy: 20.06,
+            altitude: 200.04,
+            altitudeAccuracy: 3.16,
+            latitude: 40.123456789,
+            longitude: -90.987654321,
+            speed: 10.12349,
+        }),
+        fix(0, {
+            accuracy: 20.1,
+            altitude: 200,
+            altitudeAccuracy: 3.2,
+            latitude: 40.1234568,
+            longitude: -90.9876543,
+            speed: 10.123,
+        })
+    );
+});
+
+test('less exact positions need more time for a speed', () => {
+    // 10 m/s to the north
+    const at = (second: number, accuracy: number) =>
+        fix(second * 1000, {
+            accuracy,
+            latitude: 40 + (second * 10) / 111195.08,
+            speed: null,
+        });
+    const speed = (accuracy: number) =>
+        speedFromPositions(
+            [0, 1, 2, 3, 4, 5, 6, 7, 8].map((x) =>
+                // Each one has another place, to see which was used.
+                at(x, accuracy)
+            ),
+            at(9, accuracy)
+        );
+    near(speed(3), 10, 0.001);
+    // 6 m twice are off by 8.5 m, which is too much in 4 s and fine in 5 s.
+    near(speed(6), 10, 0.001);
+    // 11 m: 15.6 m in 8 s. 12 m: 17 m in 8 s are more than 2 m/s.
+    near(speed(11), 10, 0.001);
+    assert.equal(speed(12), null);
+    // 4 s are not enough for 8.5 m, and enough for 7.1 m.
+    assert.equal(speedFromPositions([at(5, 6)], at(9, 6)), null);
+    near(speedFromPositions([at(5, 5)], at(9, 5)), 10, 0.001);
+    // Rounded like in a file
+    const stored = toFix(
+        { coords: { ...at(9, 5), speed: null } } as any,
+        9000,
+        [{ ...at(5, 5), latitude: 40.00000011 }]
+    )!;
+    assert.equal(stored.derived, true);
+    assert.equal(stored.speed, +stored.speed!.toFixed(3));
+    // Of the ones that are good enough, the newest is used.
+    const late = [at(1, 3), { ...at(5, 3), latitude: 40 }];
+    near(speedFromPositions(late, at(9, 3)), 90 / 4, 0.001);
+});
+
+test('the limits of steady speeds', () => {
+    const rpm = (low: number, high: number) =>
+        rpmPerSpeed({
+            fixes: Array.from({ length: 61 }, (_x, i) =>
+                fix(i * 1000, { speed: i % 2 ? low : high })
+            ),
+            samples: Array.from({ length: 61 }, (_x, i) => sample(i * 1000)),
+        });
+    // 6 positions in each part, so its average is 10.2 m/s.
+    near(rpm(10, 10.4)!.middle, 1000 / 10.2);
+    assert.equal(rpm(10, 10.41), null);
+    // 20 km/h are 5.556 m/s.
+    assert.ok(rpm(5.6, 5.6));
+    assert.equal(rpm(5.5, 5.5), null);
+});
+
+test('thousands of rows at the same moment are no work', () => {
+    // Without a limit, this is 10^10 steps. The time limit of the tests is far
+    // above what it needs, and far below that.
+    const fixes = Array.from({ length: 200000 }, (_x, i) =>
+        fix(i < 100000 ? 1000 : 6000)
+    );
+    const samples = fixes.map(({ time }) => sample(time));
+    assert.equal(rpmPerSpeed({ fixes, samples }), null);
+    // Too many for the arguments of a function
+    const steady = Array.from({ length: 20 }, (_x, i) => fix(i * 1000));
+    assert.equal(
+        rpmPerSpeed({
+            fixes: steady,
+            samples: Array.from({ length: 300000 }, () => sample(3000)),
+        }),
+        null
+    );
+});
+
+test('a graph with very many gaps', () => {
+    const ride = simulateRide({ seconds: 1 });
+    ride.samples = Array.from({ length: 200000 }, (_x, i) =>
+        sample(START + Math.floor(i / 200), { connection: i % 2, rpm: i })
+    );
+    const chart = drawRide(ride, analyzeRide(ride), 'time', format).find(
+        (x) => x.id === 'rpm'
+    )!.chart!;
+    assert.deepEqual([chart.lowest, chart.highest], [0, 199999]);
+});
+
+test('the help never asks anybody to read numbers while riding', () => {
+    const analysis = analyzeRide(simulateRide());
+    const help = rideHelp('rpm', [analysis], format);
+    assert.match(help, /Never read numbers while you ride/);
+    assert.match(help, /divide the motor speed \(RPM\) by the speed/);
+    // For two rides, what one of them has counts.
+    const none = analyzeRide(simulateRide({ noGps: () => true }));
+    assert.equal(rideHelp('rpm', [none, analysis], format), help);
+    assert.equal(rideHelp('rpm', [none], format), text('ride.help.rpmMissing'));
+    assert.match(rideHelp('hills', [none, analysis], format), /at least 60 m/);
+    assert.equal(
+        rideHelp('hills', [none], format),
+        text('ride.help.hillsMissing')
+    );
+    assert.equal(rideHelp('ride', [none], format), '');
 });

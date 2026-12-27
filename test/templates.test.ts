@@ -84,10 +84,17 @@ describe('bindings', () => {
             // It is there before its text, and also without the bar.
             /<\/div>\s*<div class="visually-hidden" role="status">\{\{announcement\}\}/,
         ],
+        'ride-compare.component.ts': [
+            /\*for="warning of title\.warnings[^>]*>\s*⚠ \{\{title\.label\}\}: \{\{warning\}\}/,
+            /<p \*if="group\.help" class="text">\{\{group\.help\}\}/,
+        ],
         'ride-controls.component.ts': [
             /<span role="alert">\{\{error\}\}/,
             /@click="start\(\)"/,
-            /\*if="phase === 'recording'"[^>]*@click="stop\(\)"/,
+            // The button at the place of the first one changes nothing.
+            /\*if="phase === 'recording' && !isAsking"[^>]*@click="ask\(\)"/,
+            /aria-label="\{\{text\('ride\.stopQuestion'\)\}\}"\s*>\s*<button #ref="keepButton" class="main" @click="keep\(\)">[^]*#ref="storeButton" class="main" @click="stop\(\)"/,
+            /<div \*if="cutOff" class="notice">\s*<span>⚠ \{\{text\('ride\.cutOffNews'\)\}\}/,
         ],
         'ride-list.component.ts': [
             /question="ride\.deleteQuestion"/,
@@ -103,8 +110,10 @@ describe('bindings', () => {
         ],
         'ride-view.component.ts': [
             /\*for="warning of warnings[^>]*>\s*⚠ \{\{warning\}\}/,
-            /type="checkbox"\s+aria-describedby="positions-help"\s+\.checked="withPositions"\s+@change="includePositions\(\$event\.target\.checked\)"/,
-            /<p id="positions-help">\{\{text\('ride\.positionsHelp'\)\}\}/,
+            // The warning is always there, also when there is nothing to choose.
+            /<p id="places-help" class="notice">\s*⚠ \{\{text\('ride\.placesHelp'\)\}\}/,
+            /<label \*if="hasHills" class="check"\s*><input\s+type="checkbox"\s+aria-describedby="places-help"\s+\.checked="places\.hills"\s+@change="include\('hills', \$event\.target\.checked\)"/,
+            /<label \*if="hasPlaces" class="check"\s*><input\s+type="checkbox"\s+aria-describedby="places-help"\s+\.checked="places\.positions"\s+@change="include\('positions', \$event\.target\.checked\)"/,
             /\.details="deleteDetails"/,
         ],
         'setting-field.component.ts': [

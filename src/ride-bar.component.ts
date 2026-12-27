@@ -1,13 +1,12 @@
 import { BaseComponent } from './shared/base-component';
+import { combineLatest } from 'rxjs';
 import { Component, css, di, html } from 'fudgel';
+import { cutOffNews, RideService } from './services/ride.service';
 import { passedTime } from './controller/time-text';
-import { RideService } from './services/ride.service';
 import { steadyNow } from './controller/clock';
 
-const RIDE_PATH = '/ride';
-
-// Below the other pages while a ride is recorded, or when that ended because of a
-// problem. The page itself says more.
+// Below the page while a ride is recorded, or when that ended because of a
+// problem. Not next to the controls, which say more.
 @Component('ride-bar', {
     style: css`
         :host {
@@ -42,7 +41,11 @@ const RIDE_PATH = '/ride';
         }
     `,
     template: html`
-        <a *if="label" class="{{isProblem ? 'problem' : ''}}" href="/ride"
+        <a
+            *if="label"
+            class="{{isProblem ? 'problem' : ''}}"
+            href="/ride"
+            @click="show()"
             ><span
                 ><span class="dot" aria-hidden="true"
                     >{{isProblem ? '⚠' : '●'}}</span
@@ -62,26 +65,34 @@ export class RideBarComponent extends BaseComponent {
 
     constructor() {
         super();
-        this._watch(this._rideService.state(), () => this._show());
-        document.body.addEventListener('routeChange', this._show);
+        this._watch(
+            combineLatest([
+                this._rideService.state(),
+                this._rideService.list(),
+                this._rideService.controls,
+            ]),
+            ([{ error, info }, list, controls]) => {
+                let id = '';
+
+                if (error) {
+                    id = 'ride.bar.problem';
+                } else if (info) {
+                    id = 'ride.bar';
+                } else if (cutOffNews(list).length) {
+                    id = 'ride.bar.cutOff';
+                }
+
+                this.isProblem = !!error || !info;
+                this.time = info ? passedTime(steadyNow() - info.started) : '';
+                this.label = id && !controls ? this.text(id) : '';
+            }
+        );
+        // One can be left from before the page was closed or crashed.
+        this._rideService.refresh();
     }
 
-    override onDestroy() {
-        super.onDestroy();
-        document.body.removeEventListener('routeChange', this._show);
+    // The link does nothing when another ride is shown on the same page.
+    show() {
+        this._rideService.controlsWanted.next();
     }
-
-    private readonly _show = () => {
-        const { error, info } = this._rideService.snapshot();
-        const isElsewhere = location.pathname !== RIDE_PATH;
-        this.isProblem = !!error;
-        this.time = info ? passedTime(steadyNow() - info.started) : '';
-        this.label = '';
-
-        if (isElsewhere && error) {
-            this.label = this.text('ride.bar.problem');
-        } else if (isElsewhere && info) {
-            this.label = this.text('ride.bar');
-        }
-    };
 }

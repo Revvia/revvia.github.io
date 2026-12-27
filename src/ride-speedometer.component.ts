@@ -33,12 +33,21 @@ const CONTROLLER_VALUES = ['rpm', 'power', 'controllerTemp', 'motorTemp'];
             text-align: center;
         }
 
-        /* Three digits fit next to each other, also in the largest text. */
+        /* Three digits fit next to each other, also in the largest text. The
+           height is the one of the page, without the bars below it. */
         .speed {
-            font-size: min(50cqw, 42vh);
+            font-size: min(50cqw, 42cqh);
             font-variant-numeric: tabular-nums;
             font-weight: bold;
             line-height: 1;
+        }
+
+        .below {
+            align-items: center;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0 0.5rem;
+            justify-content: center;
         }
 
         .unit {
@@ -49,7 +58,6 @@ const CONTROLLER_VALUES = ['rpm', 'power', 'controllerTemp', 'motorTemp'];
 
         .signal {
             border-radius: 1em;
-            display: inline-block;
             margin: 0.25rem 0;
             padding: 0 0.75em;
         }
@@ -95,8 +103,13 @@ const CONTROLLER_VALUES = ['rpm', 'power', 'controllerTemp', 'motorTemp'];
                 grid-template-columns: 1.2fr 1fr;
             }
 
+            /* With the unit below the digits. If that leaves too little, then only
+               the digits fit below the tabs. */
             .speed {
-                font-size: min(30cqw, 50vh);
+                font-size: min(
+                    26cqw,
+                    max(100cqh - 8.5rem, min(100cqh - 82px, 3rem))
+                );
             }
         }
     `,
@@ -113,13 +126,13 @@ const CONTROLLER_VALUES = ['rpm', 'power', 'controllerTemp', 'motorTemp'];
         <div class="visually-hidden" role="status">{{announcement}}</div>
         <div class="screen">
             <div *if="signal !== 'off'" class="dial">
-                <div *if="hasDial">
-                    <div class="speed">{{speed}}</div>
-                    <div class="unit">{{unit}}</div>
-                </div>
-                <div class="signal {{signalClass}}">
-                    <span>{{signalText}}</span>
-                    <span *if="accuracy">({{accuracy}})</span>
+                <div *if="hasDial" class="speed">{{speed}}</div>
+                <div class="below">
+                    <div *if="hasDial" class="unit">{{unit}}</div>
+                    <div class="signal {{signalClass}}">
+                        <span>{{signalText}}</span>
+                        <span *if="accuracy">({{accuracy}})</span>
+                    </div>
                 </div>
                 <p *if="derived">{{text('gps.derived')}}</p>
                 <button *if="signal === 'denied'" @click="turnOn()">

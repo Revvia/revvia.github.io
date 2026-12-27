@@ -139,6 +139,7 @@ export const simulateRide = ({
         info: {
             app: 'test',
             clockJumps: 0,
+            cutOffNews: false,
             distance: null,
             ended: end,
             exported: false,
