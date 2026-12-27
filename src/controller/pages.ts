@@ -2,6 +2,7 @@
 // the title is an ID in the language file.
 const titles = new Map([
     ['about', 'about.title'],
+    ['capture', 'capture.title'],
     ['changes', 'changes.title'],
     ['connect', 'connect.title'],
     ['controller', 'controller.title'],

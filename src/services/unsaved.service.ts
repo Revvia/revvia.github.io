@@ -1,11 +1,19 @@
 import { BusyService } from '../pwa/busy.service';
 import { di } from 'fudgel';
+import { combineLatest } from 'rxjs';
 import { hasEdits, SettingsService } from './settings.service';
+import { isActive, RecordingService } from './recording.service';
 
-// The changes of the user are only in memory. As long as there are some, the
-// browser asks before the page is left, and updates of the app wait.
+// Why the page should stay. The language file has "updatePwa.waiting.<id>".
+export type UnsavedReason = 'edits' | 'recording';
+
+// The changes of the user are only in memory, and a recording ends with the
+// page. As long as there is one of them, the browser asks before the page is
+// left, and updates of the app wait.
 export class UnsavedService {
+    reason: UnsavedReason | null = null;
     private readonly _busyService = di(BusyService);
+    private readonly _recordingService = di(RecordingService);
     private readonly _settingsService = di(SettingsService);
     private _release: (() => void) | null = null;
     private readonly _warn = (event: BeforeUnloadEvent) => {
@@ -14,13 +22,15 @@ export class UnsavedService {
         event.returnValue = true;
     };
 
-    get hasChanges() {
-        return !!this._release;
-    }
-
     listenForEvents() {
-        this._settingsService.state().subscribe((state) => {
-            if (!hasEdits(state)) {
+        combineLatest([
+            this._settingsService.state(),
+            this._recordingService.state(),
+        ]).subscribe(([settings, recording]) => {
+            const edits = hasEdits(settings) ? 'edits' : null;
+            this.reason = isActive(recording) ? 'recording' : edits;
+
+            if (!this.reason) {
                 this._release?.();
                 this._release = null;
                 window.removeEventListener('beforeunload', this._warn);

@@ -3,6 +3,7 @@ import { ReportService } from '../src/services/report.service';
 import { test } from 'node:test';
 import { di } from 'fudgel';
 import { EXAMPLE_PAGES } from './helpers';
+import { FrameBuffer } from '../src/recording/frames';
 import { HistoryService } from '../src/services/history.service';
 import { ShowKind } from '../src/controller/protocol';
 import { ToastService } from '../src/services/toast.service';
@@ -10,6 +11,7 @@ import { toSample } from '../src/controller/history';
 
 (globalThis as any).__REVVIA_VERSION__ = 'test';
 const { FileService } = await import('../src/services/file.service');
+const { RecordingStore } = await import('../src/services/recording-store');
 const { SettingsService } = await import('../src/services/settings.service');
 
 interface Saved {
@@ -147,4 +149,64 @@ test('the problem report has the messages', async () => {
     assert.match(name, /^revvia-problem-report-[\dT-]+\.txt$/);
     assert.equal(blob.type, 'text/plain');
     assert.match(await blob.text(), /something odd/);
+});
+
+test('saves a recording in parts', async () => {
+    const service = new FileService();
+    const buffer = new FrameBuffer();
+    const chunks = [1, 2, 3].map((id) => {
+        buffer.add({ data: Uint8Array.of(id), dlc: 1, id, time: id * 1e6 }, 0);
+
+        return buffer.take();
+    });
+    const store = di(RecordingStore);
+    store.events = async () => [
+        { kind: 'mark', mark: 1, n: 1, text: 'Brake', time: 1790000002500 },
+    ];
+    store.forEachChunk = async (id, action) => {
+        assert.equal(id, 7);
+        chunks.forEach(action);
+    };
+    const progress: number[] = [];
+    let result: Saved | null = null;
+    // Everything is in place at the end, so only the last step is replaced.
+    (service as any)._save = (...values: unknown[]) => {
+        result = saved(() =>
+            (FileService.prototype as any)._save.apply(service, values)
+        );
+    };
+    await service.saveRecording(
+        {
+            app: 'x',
+            background: 0,
+            bitRate: 250,
+            damaged: 0,
+            ended: 1790000004000,
+            frames: 3,
+            id: 7,
+            interrupted: 0,
+            lost: 0,
+            lostUnknown: 0,
+            saved: 1790000004000,
+            segments: [{ accuracy: null, drift: 0, offset: 1.79e15 }],
+            source: 'Test',
+            sourceKind: 'usb',
+            started: 1790000000000,
+        },
+        (x) => progress.push(x)
+    );
+    const { blob, name } = result!;
+    assert.match(name, /^revvia-can-recording-2026-09-2\dT[\d-]+\.txt$/);
+    assert.equal(blob.type, 'text/plain');
+    const lines = (await blob.text()).split('\n');
+    assert.equal(lines[0], '# Revvia CAN recording, format 1');
+    assert.ok(lines.includes('# marks: 1'));
+    assert.deepEqual(lines.slice(-5), [
+        '(1790000001.000000) can0 001#01',
+        '(1790000002.000000) can0 002#02',
+        '# (1790000002.500000) mark 1 Brake',
+        '(1790000003.000000) can0 003#03',
+        '',
+    ]);
+    assert.deepEqual(progress, [1 / 3, 2 / 3, 1]);
 });

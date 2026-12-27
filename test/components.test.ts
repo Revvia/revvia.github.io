@@ -891,7 +891,7 @@ test('leaving the page warns and updates wait until nothing is lost', async () =
     assert.deepEqual([warns(), await update()], [true, 0]);
     settings.setEntry('polePairs', '17');
     settings.setText('polePairs', '17');
-    assert.equal(service.hasChanges, true);
+    assert.equal(service.reason, 'edits');
     // And for changes that are not shown
     settings.load(EXAMPLE_PAGES.flat(), { file: 'x', time: new Date() });
     assert.equal(warns(), true);

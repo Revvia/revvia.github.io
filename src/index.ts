@@ -1,4 +1,5 @@
 export * from './app-about.component';
+export * from './app-capture.component';
 export * from './app-changes.component';
 export * from './app-connect.component';
 export * from './app-controller.component';
@@ -21,6 +22,7 @@ export * from './menu-items.component';
 export * from './page-notices.component';
 export * from './page-title.component';
 export * from './pwa/pwa.module';
+export * from './recording-bar.component';
 export * from './setting-field.component';
 export * from './shared/shared.module';
 export * from './tab-bar.component';

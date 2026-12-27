@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { guidedSteps } from '../src/recording/steps';
 import { enUS } from '../src/lang/en-us';
 import { fieldNames, fields } from '../src/fields';
 import { fieldOptions } from '../src/controller/field-values';
@@ -52,6 +53,19 @@ const composed = [
     ...['qCurrent', 'dCurrent', 'qVoltage', 'dVoltage'].map(
         (x) => `metric.${x}`
     ),
+    ...['bluetooth', 'usb'].flatMap((x) => [
+        `capture.source.${x}`,
+        `capture.sourceHelp.${x}`,
+        `capture.unsupported.${x}`,
+    ]),
+    ...['time', 'frames', 'rate', 'missing'].map((x) => `capture.${x}`),
+    ...union('WarningId').map((x) => `capture.warning.${x}`),
+    ...guidedSteps.flatMap((x) => [
+        `capture.step.${x.id}`,
+        `capture.stepHelp.${x.id}`,
+        ...x.marks.map((y) => `capture.quickMark.${y}`),
+    ]),
+    ...union('UnsavedReason').map((x) => `updatePwa.waiting.${x}`),
     ...[0, 1, 2, 3].map((x) => `gear.${x}`),
     ...[0, 1, 2, 3, 4, 5, 6, 7].map((x) => `status.${x}`),
     ...adapters.flatMap((x) => [

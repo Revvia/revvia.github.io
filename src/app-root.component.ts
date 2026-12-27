@@ -97,6 +97,7 @@ import { TermsService } from './services/terms.service';
             <app-welcome *if="!accepted" class="page"></app-welcome>
             <app-router *if="accepted" #ref="router" class="page">
                 <div path="/about" component="app-about"></div>
+                <div path="/capture" component="app-capture"></div>
                 <div path="/changes" component="app-changes"></div>
                 <div path="/connect" component="app-connect"></div>
                 <div path="/controller" component="app-controller"></div>
@@ -105,6 +106,7 @@ import { TermsService } from './services/terms.service';
             </app-router>
         </div>
         <changes-bar *if="accepted"></changes-bar>
+        <recording-bar *if="accepted"></recording-bar>
     `,
 })
 export class AppRootComponent extends BaseComponent {

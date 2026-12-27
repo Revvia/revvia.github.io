@@ -1,0 +1,816 @@
+import { BehaviorSubject, Subscription } from 'rxjs';
+import { BluetoothSource } from '../recording/bluetooth-source';
+import { CanFrame, FrameBuffer } from '../recording/frames';
+import { ClockEstimator, ClockRelation } from '../recording/clock-relation';
+import { ControllerService, isConnected } from './controller.service';
+import { di } from 'fudgel';
+import { GetText } from '../i18n/fill-text';
+import { guidedSteps } from '../recording/steps';
+import { I18nService } from '../i18n/i18n.service';
+import {
+    isMark,
+    Mark,
+    RecordingEvent,
+    RecordingInfo,
+    SourceKind,
+} from '../recording/recording';
+import { Problem, problemText } from '../controller/problem';
+import { RecordingSource, SourceSink } from '../recording/source';
+import { RecordingStore } from './recording-store';
+import { ReportService } from './report.service';
+import { steadyNow } from '../controller/clock';
+import { UsbSource } from '../recording/usb-source';
+import { versionText } from '../controller/version';
+import { WakeLockService } from './wake-lock.service';
+
+export type RecordingPhase = 'idle' | 'connecting' | 'recording' | 'stopping';
+
+export interface RecordingState {
+    // The bus has errors, and nothing can be read.
+    busErrors: boolean;
+    // Why it could not start or ended, in plain language
+    error: string | null;
+    // The recording that is being made, was made last, or was opened
+    info: RecordingInfo | null;
+    // The source is trying to come back.
+    interrupted: boolean;
+    lowSpace: boolean;
+    // Those of "info"
+    marks: Mark[];
+    phase: RecordingPhase;
+    // Nothing arrived for some seconds.
+    quiet: boolean;
+    // Frames per second
+    rate: number;
+    // The guided step that is running, and when it ends by itself
+    step: { ends: number | null; id: string } | null;
+}
+
+export interface RecordingList {
+    // Null until it was read. Also when that failed; see "error".
+    all: RecordingInfo[] | null;
+    // Why the browser can't store anything
+    error: string | null;
+    // Another tab is recording these.
+    held: number[];
+    // Bytes that are left
+    space: number | null;
+    // The page was closed or crashed while recording these.
+    unfinished: RecordingInfo[];
+}
+
+// What is counted while recording, for RecordingInfo
+type Tally = Pick<
+    RecordingInfo,
+    'background' | 'damaged' | 'frames' | 'interrupted' | 'lost' | 'lostUnknown'
+>;
+
+const newTally = (): Tally => ({
+    background: 0,
+    damaged: 0,
+    frames: 0,
+    interrupted: 0,
+    lost: 0,
+    lostUnknown: 0,
+});
+const NO_RELATION: ClockRelation = { accuracy: null, drift: 0, offset: 0 };
+const LOW_SPACE = 100e6;
+
+export const isActive = ({ phase }: RecordingState) => phase !== 'idle';
+
+// Records what is on the CAN bus, together with what this app and the controller
+// say to each other. It only listens to both and never sends to a controller. It
+// continues on every page of the app.
+export class RecordingService {
+    timing = {
+        // Frames that are kept until they are stored
+        maxFrames: 8192,
+        // Parts that wait for a slow disk
+        maxWaiting: 30,
+        quiet: 3000,
+        space: 60000,
+        store: 2000,
+        // The clock was set, or the phone slept
+        clockJump: 50,
+        tick: 500,
+    };
+    private _attempt = 0;
+    private _broken = false;
+    private _buffer = new FrameBuffer();
+    // Since the last time that it was written down
+    private _busErrors = 0;
+    private _clocks: ClockEstimator[] = [];
+    private _clockSkew = 0;
+    private _counts: { frames: number; time: number }[] = [];
+    private _events: RecordingEvent[] = [];
+    private _failure: Error | null = null;
+    private _i18nService = di(I18nService);
+    // Only while recording. Without the counts and clocks, see _currentInfo().
+    private _info: RecordingInfo | null = null;
+    private _lastBusError = -Infinity;
+    private _lastFrame = 0;
+    private _lastSpaceCheck = 0;
+    private _lastStore = 0;
+    private _list = new BehaviorSubject<RecordingList>({
+        all: null,
+        error: null,
+        held: [],
+        space: null,
+        unfinished: [],
+    });
+    private _nextEvent = 1;
+    private _nextMark = 1;
+    private _release = () => {};
+    private _reportService = di(ReportService);
+    private _source: RecordingSource | null = null;
+    private _state = new BehaviorSubject<RecordingState>({
+        busErrors: false,
+        error: null,
+        info: null,
+        interrupted: false,
+        lowSpace: false,
+        marks: [],
+        phase: 'idle',
+        quiet: false,
+        rate: 0,
+        step: null,
+    });
+    // What was stored last
+    private _stored: RecordingInfo | null = null;
+    private _subscriptions = new Subscription();
+    private _tally = newTally();
+    private _waiting = 0;
+    private _wakeLockService = di(WakeLockService);
+    private _writing: Promise<void> = Promise.resolve();
+
+    constructor(
+        private _sources: Record<SourceKind, RecordingSource> = {
+            bluetooth: new BluetoothSource(),
+            usb: new UsbSource(),
+        },
+        private _store = di(RecordingStore),
+        private _controllerService = di(ControllerService)
+    ) {
+        document.addEventListener('visibilitychange', () =>
+            this._visibilityChanged()
+        );
+        // The last chance when the page is closed
+        window.addEventListener('pagehide', () => this._save());
+    }
+
+    clearError() {
+        this._update({ error: null });
+    }
+
+    endStep() {
+        const { step } = this.snapshot();
+
+        if (step) {
+            this._update({ step: null });
+            this.mark(
+                this._text('capture.stepEnd', { step: this._stepName(step.id) })
+            );
+        }
+    }
+
+    // Keeps one that was cut off. It is complete until then.
+    async keep(id: number) {
+        const info = this._find(id);
+
+        if (info) {
+            await this._change({
+                ...info,
+                ended: info.saved,
+                unfinished: true,
+            });
+        }
+    }
+
+    list() {
+        return this._list.asObservable();
+    }
+
+    listSnapshot() {
+        return this._list.getValue();
+    }
+
+    // Stored right away. The time is from when the button was pressed.
+    mark(text = '', time = steadyNow()) {
+        if (!this._info || this.snapshot().phase !== 'recording') {
+            return;
+        }
+
+        const mark: Mark = {
+            kind: 'mark',
+            mark: this._nextMark,
+            n: this._nextEvent,
+            text,
+            time,
+        };
+        this._nextEvent += 1;
+        this._nextMark += 1;
+        this._events.push(mark);
+        this._update({ marks: [...this.snapshot().marks, mark] });
+        this._save();
+    }
+
+    // Shows the marks of a recording that is stored.
+    async open(id: number) {
+        const info = this._find(id);
+
+        if (!info || isActive(this.snapshot())) {
+            return;
+        }
+
+        try {
+            const marks = (await this._store.events(id)).filter(isMark);
+
+            if (!isActive(this.snapshot())) {
+                this._update({ info, marks });
+            }
+        } catch (error) {
+            this._update({ error: this._problem(error) });
+        }
+    }
+
+    async refresh() {
+        try {
+            const all = await this._store.list();
+            const ids = await this._store.held();
+            const held = ids.filter((id) => id !== this._info?.id);
+            this._list.next({
+                all,
+                error: null,
+                held,
+                space: await this._store.space(),
+                unfinished: all.filter(
+                    ({ ended, id }) => ended === null && !ids.includes(id)
+                ),
+            });
+        } catch (error) {
+            this._list.next({
+                ...this.listSnapshot(),
+                error: this._problem(error),
+            });
+        }
+    }
+
+    async remove(id: number) {
+        const { info } = this.snapshot();
+
+        try {
+            // Never one that is still being made, here or in another tab.
+            if ((await this._store.held()).includes(id)) {
+                return;
+            }
+
+            await this._store.remove(id);
+
+            if (info?.id === id) {
+                this._update({ info: null, marks: [] });
+            }
+        } catch (error) {
+            this._update({ error: this._problem(error) });
+        }
+
+        await this.refresh();
+    }
+
+    async setNote(number: number, text: string) {
+        await this._changeMark(number, { text });
+    }
+
+    async setUndone(number: number, undone: boolean) {
+        await this._changeMark(number, { undone });
+    }
+
+    snapshot() {
+        return this._state.getValue();
+    }
+
+    // Must be called right after a tap, because of the list of devices.
+    async start(kind: SourceKind, bitRate: number) {
+        if (isActive(this.snapshot())) {
+            return;
+        }
+
+        const attempt = (this._attempt += 1);
+        const source = this._sources[kind];
+        this._source = source;
+        this._reset();
+        this._update({
+            error: null,
+            info: null,
+            marks: [],
+            phase: 'connecting',
+        });
+
+        try {
+            const description = await source.start(
+                bitRate,
+                this._sink(attempt)
+            );
+
+            // Cancelled, here or in the list
+            if (description === null || attempt !== this._attempt) {
+                if (attempt === this._attempt) {
+                    this._update({ phase: 'idle' });
+                }
+
+                return;
+            }
+
+            await this._begin(kind, bitRate, description, attempt);
+        } catch (error) {
+            if (attempt === this._attempt) {
+                this._attempt += 1;
+                await source.stop();
+                this._update({ error: this._problem(error), phase: 'idle' });
+            }
+        }
+    }
+
+    startStep(id: string) {
+        const step = guidedSteps.find((x) => x.id === id);
+
+        if (!step || this.snapshot().phase !== 'recording') {
+            return;
+        }
+
+        if (
+            step.needsController &&
+            !isConnected(this._controllerService.snapshot().state)
+        ) {
+            return;
+        }
+
+        this.endStep();
+        this.mark(
+            this._text('capture.stepStart', { step: this._stepName(id) })
+        );
+        const started = {
+            ends: step.seconds ? steadyNow() + step.seconds * 1000 : null,
+            id,
+        };
+        this._update({ step: started });
+
+        // The same requests as the buttons on the page of the controller
+        if (id === 'settings') {
+            this._controllerService.read().then(() => {
+                if (this.snapshot().step === started) {
+                    this.endStep();
+                }
+            });
+        } else if (id === 'live') {
+            this._controllerService.startLive();
+        }
+    }
+
+    state() {
+        return this._state.asObservable();
+    }
+
+    // Also cancels connecting.
+    async stop() {
+        const { phase } = this.snapshot();
+
+        if (phase === 'connecting') {
+            this._attempt += 1;
+            this._update({ phase: 'stopping' });
+            await this._source?.stop();
+            this._update({ phase: 'idle' });
+        } else if (phase === 'recording') {
+            await this._finish(null);
+        }
+    }
+
+    supported(kind: SourceKind) {
+        return this._sources[kind].supported();
+    }
+
+    private async _begin(
+        kind: SourceKind,
+        bitRate: number,
+        source: string,
+        attempt: number
+    ) {
+        const time = steadyNow();
+        const info = {
+            ...this._tally,
+            app: versionText(__BUILD_DATE__, __REVVIA_VERSION__),
+            bitRate,
+            ended: null,
+            saved: time,
+            segments: [],
+            source,
+            sourceKind: kind,
+            started: time,
+        };
+        this._store.protect();
+        const id = await this._store.create(info);
+
+        if (attempt !== this._attempt) {
+            await this._store.remove(id);
+
+            return;
+        }
+
+        this._info = { ...info, id };
+        this._release = this._store.hold(id);
+        this._lastFrame = time;
+        this._lastSpaceCheck = time;
+        this._wakeLockService.request('recording');
+        this._addEvent('source', source);
+        this._subscriptions = this._listenToController();
+        const timer = setInterval(() => this._tick(), this.timing.tick);
+        this._subscriptions.add(() => clearInterval(timer));
+        this._update({ info: this._currentInfo(), phase: 'recording' });
+        // With the frames that arrived while this was made
+        this._save();
+
+        if (this._failure) {
+            await this._finish(this._failure);
+        }
+    }
+
+    private _addEvent(
+        kind: RecordingEvent['kind'],
+        text = '',
+        device?: RecordingEvent['device']
+    ) {
+        this._events.push({
+            ...(device && { device }),
+            kind,
+            n: this._nextEvent,
+            text,
+            time: steadyNow(),
+        });
+        this._nextEvent += 1;
+    }
+
+    private async _change(info: RecordingInfo, events: RecordingEvent[] = []) {
+        try {
+            await this._store.append({ events, frames: null, info });
+        } catch (error) {
+            this._update({ error: this._problem(error) });
+        }
+
+        await this.refresh();
+    }
+
+    private async _changeMark(number: number, changes: Partial<Mark>) {
+        const { info, marks } = this.snapshot();
+        const before = marks.find((x) => x.mark === number);
+
+        if (!info || !before) {
+            return;
+        }
+
+        const mark = { ...before, ...changes };
+        this._update({ marks: marks.map((x) => (x === before ? mark : x)) });
+
+        if (this._info) {
+            this._events.push(mark);
+            this._save();
+        } else {
+            await this._change(info, [mark]);
+        }
+    }
+
+    private _clock(device: number, received: number, sent?: number) {
+        // Normally, both clocks of the browser run at the same speed.
+        const skew = steadyNow() - performance.now();
+
+        if (Math.abs(skew - this._clockSkew) > this.timing.clockJump) {
+            this._addEvent(
+                'clock',
+                `this phone or computer slept, or its clock was set: ${Math.round(skew - this._clockSkew)} ms`
+            );
+            this._nextClock();
+        }
+
+        this._clockSkew = skew;
+        this._clocks[this._clocks.length - 1].add(device, received, sent);
+    }
+
+    // Never null while recording
+    private _currentInfo(): RecordingInfo {
+        return {
+            ...this._info!,
+            ...this._tally,
+            segments: this._clocks.map((x) => x.relation() ?? NO_RELATION),
+        };
+    }
+
+    private _find(id: number) {
+        return this.listSnapshot().all?.find((x) => x.id === id);
+    }
+
+    private async _finish(error: Error | null) {
+        if (!this._info || this.snapshot().phase !== 'recording') {
+            return;
+        }
+
+        this.endStep();
+        this._update({ phase: 'stopping' });
+        this._subscriptions.unsubscribe();
+
+        if (error) {
+            this._addEvent(
+                'source',
+                'the recording ended because of a problem'
+            );
+        }
+
+        await this._source?.stop();
+        this._info = { ...this._info, ended: steadyNow() };
+        this._save();
+        const info = await this._written();
+        this._release();
+        this._wakeLockService.release('recording');
+        this._info = null;
+        this._attempt += 1;
+        this._update({
+            error: error && this._problem(error),
+            info,
+            interrupted: false,
+            phase: 'idle',
+            rate: 0,
+        });
+        await this.refresh();
+    }
+
+    private _listenToController() {
+        const subscription = this._reportService
+            .messages()
+            .subscribe(({ bytes, kind }) =>
+                this._addEvent(kind === 'TX' ? 'sent' : 'received', bytes)
+            );
+        let last = '';
+        subscription.add(
+            this._controllerService.status().subscribe(({ state }) => {
+                if (state !== last) {
+                    last = state;
+                    this._addEvent('controller', state);
+                }
+            })
+        );
+
+        return subscription;
+    }
+
+    private _nextClock() {
+        // One that wasn't used yet is good enough.
+        if (this._clocks[this._clocks.length - 1]?.relation() !== null) {
+            this._clocks.push(new ClockEstimator());
+        }
+    }
+
+    private _problem(error: unknown) {
+        return problemText(error, this._text);
+    }
+
+    private _receiveFrames(frames: CanFrame[], received: number) {
+        const time = steadyNow();
+        this._clock(frames[frames.length - 1].time, received);
+
+        for (const frame of frames) {
+            this._buffer.add(frame, this._clocks.length - 1);
+        }
+
+        this._tally.frames += frames.length;
+        this._lastFrame = time;
+
+        // The browser slows timers down while the page is in the background.
+        if (
+            this._buffer.count >= this.timing.maxFrames ||
+            time - this._lastStore >= this.timing.store
+        ) {
+            this._save();
+        }
+    }
+
+    private _reset() {
+        this._broken = false;
+        this._buffer = new FrameBuffer();
+        this._busErrors = 0;
+        this._clocks = [];
+        this._nextClock();
+        this._clockSkew = steadyNow() - performance.now();
+        this._counts = [];
+        this._events = [];
+        this._failure = null;
+        this._info = null;
+        this._lastBusError = -Infinity;
+        this._lastStore = steadyNow();
+        this._nextEvent = 1;
+        this._nextMark = 1;
+        this._stored = null;
+        this._tally = newTally();
+        this._waiting = 0;
+        this._writing = Promise.resolve();
+        this._update({
+            busErrors: false,
+            interrupted: false,
+            lowSpace: false,
+            quiet: false,
+            rate: 0,
+            step: null,
+        });
+    }
+
+    // Stores everything since the last time. The parts wait for each other, so
+    // that nothing is missing in the middle.
+    private _save() {
+        if (!this._info || this._broken) {
+            return;
+        }
+
+        if (this._busErrors) {
+            this._addEvent('errors', `${this._busErrors} errors on the bus`);
+            this._busErrors = 0;
+        }
+
+        const part = {
+            events: this._events.splice(0),
+            frames: this._buffer.take(),
+            info: { ...this._currentInfo(), saved: steadyNow() },
+        };
+        this._lastStore = steadyNow();
+        this._waiting += 1;
+        this._writing = this._writing.then(async () => {
+            if (this._broken) {
+                return;
+            }
+
+            try {
+                await this._store.append(part);
+                this._stored = part.info;
+                this._waiting -= 1;
+            } catch (error) {
+                this._storageFailed(error as Error);
+            }
+        });
+
+        if (this._waiting > this.timing.maxWaiting) {
+            this._storageFailed(
+                new Problem('storageFailed', 'REV_6403 Storing takes too long')
+            );
+        }
+    }
+
+    private _sink(attempt: number): SourceSink {
+        // Nothing of an earlier recording may get into this one.
+        const only =
+            <T extends unknown[]>(action: (...values: T) => void) =>
+            (...values: T) => {
+                if (attempt === this._attempt && !this._broken) {
+                    action(...values);
+                }
+            };
+
+        return {
+            busErrors: only((count) => {
+                this._busErrors += count;
+                this._lastBusError = steadyNow();
+            }),
+            clock: only((device, received, sent) =>
+                this._clock(device, received, sent)
+            ),
+            damaged: only(() => {
+                this._tally.damaged += 1;
+                this._addEvent('damaged');
+            }),
+            failed: only((error) => {
+                this._failure ??= error;
+                this._finish(error);
+            }),
+            frames: only((frames, received) =>
+                this._receiveFrames(frames, received)
+            ),
+            interrupted: only(() => {
+                this._tally.interrupted += 1;
+                this._addEvent('interrupted');
+                this._update({
+                    info: this._info && this._currentInfo(),
+                    interrupted: true,
+                });
+                this._save();
+            }),
+            lost: only((count, before) => {
+                this._tally[count === null ? 'lostUnknown' : 'lost'] +=
+                    count ?? 1;
+                this._addEvent(
+                    'lost',
+                    `${count ?? 'an unknown number of'} frames`,
+                    before === null
+                        ? undefined
+                        : { segment: this._clocks.length - 1, time: before }
+                );
+            }),
+            restarted: only(() => {
+                this._nextClock();
+                this._tally.lostUnknown += 1;
+                this._addEvent('clock', 'the adapter started again');
+            }),
+            resumed: only(() => {
+                this._addEvent('resumed');
+                this._update({ interrupted: false });
+            }),
+        };
+    }
+
+    private _storageFailed(error: Error) {
+        if (!this._broken) {
+            this._broken = true;
+            this._finish(error);
+        }
+    }
+
+    private _stepName(id: string) {
+        return this._text(`capture.step.${id}`);
+    }
+
+    private readonly _text: GetText = (id, values) =>
+        this._i18nService.get(id, values);
+
+    private _tick() {
+        const { step } = this.snapshot();
+        const time = steadyNow();
+
+        if (step?.ends && time >= step.ends) {
+            this.endStep();
+        }
+
+        if (time - this._lastStore >= this.timing.store) {
+            this._save();
+        }
+
+        if (time - this._lastSpaceCheck >= this.timing.space) {
+            this._lastSpaceCheck = time;
+            this._store.space().then((space) =>
+                this._update({
+                    lowSpace: space !== null && space < LOW_SPACE,
+                })
+            );
+        }
+
+        // The average of the last 2 seconds
+        const { frames } = this._tally;
+        this._counts.push({ frames, time });
+        this._counts = this._counts.slice(-5);
+        const [first] = this._counts;
+        const passed = (time - first.time) / 1000;
+        const quiet = time - this._lastFrame >= this.timing.quiet;
+        this._update({
+            busErrors: quiet && time - this._lastBusError < this.timing.quiet,
+            info: this._currentInfo(),
+            quiet,
+            rate: passed ? Math.round((frames - first.frames) / passed) : 0,
+        });
+    }
+
+    private _update(changes: Partial<RecordingState>) {
+        this._state.next({ ...this.snapshot(), ...changes });
+    }
+
+    private _visibilityChanged() {
+        if (!this._info || this.snapshot().phase !== 'recording') {
+            return;
+        }
+
+        if (document.visibilityState === 'hidden') {
+            this._tally.background += 1;
+            this._addEvent('background');
+            this._update({ info: this._currentInfo() });
+            this._save();
+        } else {
+            this._addEvent('foreground');
+        }
+    }
+
+    // Waits until everything is stored, and returns what that was.
+    private async _written(): Promise<RecordingInfo> {
+        let writing;
+
+        // A note can still be added meanwhile.
+        do {
+            writing = this._writing;
+            await writing;
+        } while (writing !== this._writing);
+
+        if (!this._broken) {
+            return this._stored!;
+        }
+
+        const stored = this._stored ?? this._info!;
+        const info = { ...stored, ended: stored.saved };
+        // Without space, this may fail as well. Then it looks like one that was
+        // cut off, and nothing of it is lost.
+        await this._store
+            .append({ events: [], frames: null, info })
+            .catch(() => {});
+
+        return info;
+    }
+}

@@ -83,9 +83,14 @@ test('"Reload Now" says when the update waits for changes', async () => {
     const page = new UpdatePwaComponent();
     page.reload();
     assert.deepEqual(toasts, [], 'busy with something else');
-    Object.defineProperty(di(UnsavedService), 'hasChanges', { value: true });
+    di(UnsavedService).reason = 'edits';
     page.reload();
-    assert.deepEqual(toasts, ['updatePwa.waiting']);
+    di(UnsavedService).reason = 'recording';
+    page.reload();
+    assert.deepEqual(toasts, [
+        'updatePwa.waiting.edits',
+        'updatePwa.waiting.recording',
+    ]);
     assert.equal(activated, 0);
     done();
     await tick();

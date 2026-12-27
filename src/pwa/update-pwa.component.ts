@@ -71,8 +71,10 @@ export class UpdatePwaComponent {
         this._updatePwaService.performUpdate();
         this._callDrawer('hide');
 
-        if (this._unsavedService.hasChanges) {
-            this._toastService.popI18n('updatePwa.waiting');
+        const { reason } = this._unsavedService;
+
+        if (reason) {
+            this._toastService.popI18n(`updatePwa.waiting.${reason}`);
         }
     }
 
