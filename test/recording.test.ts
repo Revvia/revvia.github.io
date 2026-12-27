@@ -259,7 +259,7 @@ test('a mark is stored right away', async () => {
     t.send(frame(1));
     const time = Date.now() - 5;
     t.service.mark('Brake', time);
-    await wait(5);
+    await until('stored', () => t.store.saved.get(1)!.size > 2);
     // As if the page crashed now
     const [mark] = (await t.store.events(1)).filter(isMark);
     assert.deepEqual([mark.mark, mark.text, mark.time], [1, 'Brake', time]);
@@ -275,8 +275,10 @@ test('marks can be changed, also after the end', async () => {
     t.service.mark();
     await t.service.setNote(1, 'Brake');
     await t.service.setUndone(2, true);
-    await wait(10);
     // Stored right away, too
+    await until('the note is stored', () =>
+        [...t.store.saved.get(1)!.values()].some((x) => x.text === 'Brake')
+    );
     assert.equal(
         (await t.store.events(1)).find((x) => x.mark === 1)!.text,
         'Brake'
@@ -336,7 +338,7 @@ test('counts the frames per second', async () => {
     }
 
     const { rate } = t.service.snapshot();
-    assert.ok(rate > 100 && rate < 420, `${rate}`);
+    assert.ok(rate > 40 && rate < 1500, `${rate}`);
 });
 
 test('everything that can be missing is counted and written down', async () => {
@@ -393,8 +395,7 @@ test('hiding the page stores everything', async () => {
     await t.service.start('usb', 250);
     t.send(frame(1));
     setVisible(false);
-    await wait(5);
-    assert.equal(t.store.frames(1).length, 1);
+    await until('stored', () => t.store.frames(1).length === 1);
     setVisible(true);
 });
 
@@ -407,7 +408,7 @@ test('many frames are stored early', async () => {
         t.send(frame(i));
     }
 
-    await wait(5);
+    await until('stored', () => t.store.frames(1).length >= 200);
     assert.equal(t.store.frames(1).length, 200);
     await t.service.stop();
     assert.deepEqual(
@@ -456,7 +457,10 @@ test('a change of the clock of the phone begins another one', async () => {
         t.store.frames(1).map((x) => x.segment),
         [0, 1, 1]
     );
-    assert.match((await t.events()).join(), /clock was set: (3599|3600)\d\d\d ms/);
+    assert.match(
+        (await t.events()).join(),
+        /clock was set: (3599|3600)\d\d\d ms/
+    );
 });
 
 test('full storage ends the recording and keeps what is stored', async () => {

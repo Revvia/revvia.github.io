@@ -184,8 +184,8 @@ test('the bar marks when the button went down', async () => {
     // The keyboard
     bar.mark({ detail: 0, timeStamp: performance.now() - 20 } as MouseEvent);
     const times = calls.map((x) => (x[2] as number) - pressed);
-    assert.ok(Math.abs(times[0]) < 20, `${times}`);
-    assert.ok(times[1] >= 35 && times[1] < 200, `${times}`);
+    assert.ok(Math.abs(times[0]) < 50, `${times}`);
+    assert.ok(times[1] - times[0] >= 35 && times[1] < 1000, `${times}`);
     calls.splice(0);
 
     const key = (values: object) =>

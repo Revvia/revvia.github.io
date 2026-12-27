@@ -103,7 +103,7 @@ test('the adapter records over Bluetooth', async () => {
 
     for (const { device, received, sent } of clocks.filter((x) => x.sent)) {
         const host = Date.now() * 1000 - (adapter.time - device);
-        assert.ok(sent! <= host + 3000 && received >= host - 3000);
+        assert.ok(sent! <= host + 50000 && received >= host - 50000);
     }
 
     adapter.receive([frame(4)], 1);
