@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { enUS } from '../src/lang/en-us';
+import { FieldName, fields } from '../src/fields';
 import { fillText, GetText } from '../src/i18n/fill-text';
+import { readField } from '../src/controller/field-values';
+import type { SettingsService } from '../src/services/settings.service';
 
 // What several tests need.
 
@@ -62,3 +65,7 @@ export const envelope = (payload: number[]) => {
 
     return [...message, message.reduce((a, b) => a ^ b), 0x0d];
 };
+
+// The number of a setting that is shown, with the changes
+export const valueOf = (service: SettingsService, field: FieldName) =>
+    readField(service.snapshot().viewed!.current, fields[field]);

@@ -67,7 +67,8 @@ test('the backup has every byte that was read', async () => {
     const service = di(SettingsService);
     service.load(settings, { file: null, time: new Date() });
     const { blob, name } = saved(() => di(FileService).saveSettings());
-    assert.match(name, /^revvia-settings-[\dT-]+\.ini$/);
+    // A file with changes has another name than a backup.
+    assert.match(name, /^revvia-settings-[\dT-]+\d\.ini$/);
     assert.equal(blob.type, 'application/octet-stream');
     // As this app and the original software open it
     const other = new SettingsService();
@@ -87,8 +88,9 @@ test('saving says what is in the file and what is not', () => {
         service.load(settings, { file: null, time: new Date() });
         service.setText('polePairs', '17');
         service.setEntry('rateOfRise', 'x');
-        const { blob } = saved(() => di(FileService).saveSettings());
-        assert.match(message, /with 1 change\..*Acceleration rate\.$/);
+        const { blob, name } = saved(() => di(FileService).saveSettings());
+        assert.match(name, /^revvia-settings-[\dT-]+-changed\.ini$/);
+        assert.match(message, /with 1 of 2 changes\..*Acceleration rate\.$/);
         assert.ok(blob.size > 0);
         saved(() => di(FileService).saveReport());
         assert.match(message, /^Saved revvia-capture-\S+ to your downloads$/);

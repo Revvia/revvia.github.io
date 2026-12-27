@@ -1,4 +1,4 @@
-import { changeRisk } from '../controller/risks';
+import { changeRisks } from '../controller/risks';
 import { ConfirmService } from './confirm.service';
 import {
     countText,
@@ -48,14 +48,16 @@ export class EditService {
             throw error;
         }
 
-        const risk =
-            next !== viewed.current && changeRisk(viewed.original, next, field);
+        const risks =
+            next === viewed.current
+                ? []
+                : changeRisks(viewed.original, next, field);
         // It may be gone after waiting for an answer. That happens when the
         // settings of another controller arrive.
         const isSame = () =>
             this._settingsService.snapshot().viewed?.entries[field] === entry;
 
-        if (risk) {
+        if (risks.length) {
             this._asking.add(field);
 
             try {
@@ -64,7 +66,7 @@ export class EditService {
                         viewed,
                         next,
                         field,
-                        risk,
+                        risks,
                         this._preferenceService.temperatureUnit(),
                         this._text
                     ),

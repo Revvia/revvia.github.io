@@ -61,7 +61,9 @@ const isChoosing = (key: string) =>
         }
 
         .name::after {
-            border: solid var(--muted);
+            /* Not the short form. Fudgel would lose it, because of var(). */
+            border-color: var(--muted);
+            border-style: solid;
             border-width: 0 2px 2px 0;
             content: '';
             flex: none;
@@ -192,6 +194,8 @@ const isChoosing = (key: string) =>
                         aria-describedby="{{described}}"
                         aria-invalid="{{error ? 'true' : 'false'}}"
                         .value="field.text"
+                        @pointerdown="press($event.target)"
+                        @click="tap($event.target)"
                         @input="type($event.target.value)"
                         @keydown.enter="commit()"
                         @blur="commit()"
@@ -216,6 +220,18 @@ const isChoosing = (key: string) =>
                         >
                             {{choice.label}}
                         </option>
+                        <optgroup
+                            *if="field.unknownChoices.length"
+                            label="{{text('ports.unknownGroup')}}"
+                        >
+                            <option
+                                *for="choice of field.unknownChoices track choice.value"
+                                value="{{choice.value}}"
+                                .selected="choice.value === field.text"
+                            >
+                                {{choice.label}}
+                            </option>
+                        </optgroup>
                     </select>
                 </div>
                 <label *if="field.kind === 'switch'" class="control switch">
@@ -238,8 +254,13 @@ const isChoosing = (key: string) =>
             <div *if="error" id="{{field.id}}-error" class="problem">
                 <span role="alert">⚠ {{error}}</span>
             </div>
-            <div *if="remark" id="{{field.id}}-remark" class="remark">
-                <span role="status">{{remark}}</span>
+            <!-- Always there, because a new one may not be announced. -->
+            <div
+                id="{{field.id}}-remark"
+                class="{{remark ? 'remark' : ''}}"
+                role="status"
+            >
+                {{remark}}
             </div>
             <div *if="field.changed" class="state">
                 <span id="{{field.id}}-was"
@@ -254,7 +275,7 @@ const isChoosing = (key: string) =>
             </div>
             <div *if="open" id="{{field.id}}-help" class="help">
                 <div>{{field.help}}</div>
-                <div *if="field.converted" class="note">{{field.value}}</div>
+                <div *if="full" class="note">{{full}}</div>
                 <div *if="unlimited" class="note">
                     {{text('edit.unlimited')}}
                 </div>
@@ -269,13 +290,18 @@ export class SettingFieldComponent extends BaseComponent {
     described = '';
     error = '';
     field!: ShownField;
+    // The whole value, when the control may not show all of it
+    full = '';
     open = false;
     remark = '';
     unlimited = false;
     [metadata]?: ControllerMetadata;
     private readonly _editService = di(EditService);
+    private _isFirstPress = false;
     private _isKeyed = false;
     private _isTyping = false;
+    // What the remark was about
+    private _remarkFor = '';
 
     onInit() {
         this.described = ['range', 'error', 'remark', 'was', 'help']
@@ -287,6 +313,16 @@ export class SettingFieldComponent extends BaseComponent {
     onChange(name: string) {
         if (name === 'field' && this.field) {
             this._show();
+        }
+    }
+
+    // Not every browser says that a field was left when it goes away, such as
+    // with a tab or the back button.
+    override onDestroy() {
+        super.onDestroy();
+
+        if (this.field) {
+            this._editService.commit(this.field.id);
         }
     }
 
@@ -313,6 +349,7 @@ export class SettingFieldComponent extends BaseComponent {
         // The other times that this is called, there is nothing new.
         if (remark) {
             this.remark = remark;
+            this._remarkFor = this._state();
         }
 
         // The question gave the focus back to the undo button, for example
@@ -332,6 +369,21 @@ export class SettingFieldComponent extends BaseComponent {
 
     point() {
         this._isKeyed = false;
+    }
+
+    // The first tap selects the number, so that typing replaces it. The browser
+    // sets the cursor after the focus, so this waits for the end of the tap.
+    press(input: HTMLInputElement) {
+        this._isFirstPress = document.activeElement !== input;
+    }
+
+    tap(input: HTMLInputElement) {
+        // Not when some of it was selected by dragging.
+        if (this._isFirstPress && input.selectionStart === input.selectionEnd) {
+            input.select();
+        }
+
+        this._isFirstPress = false;
     }
 
     toggle() {
@@ -364,11 +416,23 @@ export class SettingFieldComponent extends BaseComponent {
     // An unfinished number isn't a mistake. But a message that is there already
     // stays until the number is right.
     private _show() {
-        const { error, kind, range } = this.field;
+        const { converted, error, kind, range, value } = this.field;
+        this.full = converted || kind === 'choice' ? value : '';
         this.unlimited = kind === 'number' && !range;
+
+        // Something else changed it, such as undoing everything.
+        if (this.remark && this._remarkFor !== this._state()) {
+            this.remark = '';
+        }
 
         if (!this._isTyping || !error || this.error) {
             this.error = error;
         }
+    }
+
+    private _state() {
+        const { text, was } = this.field;
+
+        return `${was} ${text}`;
     }
 }

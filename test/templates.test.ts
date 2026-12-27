@@ -4,12 +4,15 @@ import { describe, it } from 'node:test';
 
 // TypeScript doesn't look inside templates, so a handler that doesn't exist is
 // only noticed when somebody presses the button.
-describe('event handlers in templates', () => {
-    const src = new URL('../src/', import.meta.url);
-    const files = readdirSync(src, { recursive: true, encoding: 'utf8' });
+const src = new URL('../src/', import.meta.url);
+const files = readdirSync(src, { recursive: true, encoding: 'utf8' }).filter(
+    (name) => name.endsWith('.component.ts')
+);
+const read = (file: string) => readFileSync(new URL(file, src), 'utf8');
 
-    for (const file of files.filter((name) => name.endsWith('.component.ts'))) {
-        const code = readFileSync(new URL(file, src), 'utf8');
+describe('event handlers in templates', () => {
+    for (const file of files) {
+        const code = read(file);
         const names = new Set(
             [...code.matchAll(/\s@[\w.-]+="(\w+)\(/g)].map((match) => match[1])
         );
@@ -23,4 +26,65 @@ describe('event handlers in templates', () => {
             });
         }
     }
+});
+
+// Fudgel copies the styles through the browser's text for them. A short form
+// with var() is empty there, when a part of it is set again after it.
+it('no style sets a part of a short form with var() again', () => {
+    for (const file of files) {
+        for (const [rule] of read(file).matchAll(/\{[^{}]*\}/g)) {
+            assert.doesNotMatch(
+                rule,
+                /^\s*(border|background|font|margin|padding): [^;]*var\([^;]*;[^]*^\s*\1-(?!radius)/m,
+                file
+            );
+        }
+    }
+});
+
+// What the user can't do without, and what no other test would miss
+describe('bindings', () => {
+    for (const [file, bindings] of Object.entries({
+        'app-changes.component.ts': [
+            /\*if="row\.problem" class="problem">\{\{row\.problem\}\}/,
+            /\*if="row\.risk" class="risk">/,
+            /\{\{row\.risk\}\}/,
+            /@click="undo\(row\.id\)"/,
+            /@click="save\(\)">\s*\{\{text\('file\.saveSettings'\)\}\}/,
+        ],
+        'setting-field.component.ts': [
+            /class="field \{\{field\.changed \? 'changed' : ''\}\}"/,
+            /\.value="field\.text"\s+@pointerdown="press\(\$event\.target\)"\s+@click="tap\(\$event\.target\)"\s+@input="type\(\$event\.target\.value\)"\s+@keydown\.enter="commit\(\)"\s+@blur="commit\(\)"/,
+            /@change="choose\(\$event\.target\.value\)"\s+@blur="commit\(\)"/,
+            /\*if="error"[^>]*>\s*<span role="alert">⚠ \{\{error\}\}/,
+            /\*if="unlimited"/,
+            /\*if="full" class="note">\{\{full\}\}/,
+            /<optgroup\s+\*if="field\.unknownChoices\.length"/,
+            // It has to be there before its text, to be announced.
+            /<div\s+id="\{\{field\.id\}\}-remark"[^>]*role="status"\s*>\s*\{\{remark\}\}/,
+        ],
+        'shared/confirm-dialog.component.ts': [
+            /<button @click="cancel\(\)">\s*\{\{text\('action\.keep'\)\}\}/,
+            /<button class="danger" @click="confirm\(\)">\s*\{\{question\.action\}\}/,
+            /@cancel\.prevent="cancel\(\)"/,
+            /@keydown="key\(\$event\)"/,
+            // The focus must not start on a button.
+            /<h2 #ref="heading" id="confirm-title" tabindex="-1" autofocus>/,
+            /aria-describedby="confirm-details confirm-question confirm-note"/,
+            /id="confirm-question"[^>]*>\s*\{\{question\.question\}\}/,
+            /id="confirm-note">\s*\{\{question\.note\}\}/,
+        ],
+    })) {
+        const code = read(file);
+
+        for (const binding of bindings) {
+            it(`${file} has ${binding.source.slice(0, 60)}`, () =>
+                assert.match(code, binding));
+        }
+    }
+
+    it('only one element of the question gets the focus', () => {
+        const code = read('shared/confirm-dialog.component.ts');
+        assert.equal(code.match(/\sautofocus\b/g)!.length, 1);
+    });
 });

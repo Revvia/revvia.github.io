@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { zeros } from './helpers';
+import { valueOf, zeros } from './helpers';
 import {
     LoadedSettings,
     SettingsService,
@@ -128,10 +128,10 @@ test('changes keep the original and the bytes without a field', () => {
     const bytes = zeros().map((_zero, i) => (i * 37 + 11) & 0xff);
     const service = loaded(bytes);
     const before = service.snapshot().viewed!;
-    service.setField('overvoltage', 86.4);
-    service.setField(
+    service.setText('overvoltage', '86.4');
+    service.setText(
         'cruiseControl',
-        service.getField('cruiseControl') ? 0 : 1
+        valueOf(service, 'cruiseControl') ? '0' : '1'
     );
     const { current, original } = service.snapshot().viewed!;
     assert.deepEqual(original, bytes);
@@ -162,12 +162,12 @@ test('changes keep the original and the bytes without a field', () => {
 test('a refused change changes nothing', () => {
     const service = loaded();
     const before = service.snapshot().viewed;
-    assert.throws(() => service.setField('voltage', 0x1f), /REV_4023/);
-    assert.throws(() => service.setField('overvoltage', NaN), /REV_4022/);
-    assert.throws(() => service.setField('softwareVersion', 2.4), /REV_4021/);
+    assert.throws(() => service.setText('voltage', '31'), /REV_4023/);
+    assert.throws(() => service.setText('overvoltage', 'NaN'), /REV_4026/);
+    assert.throws(() => service.setText('softwareVersion', '2.4'), /REV_4021/);
     assert.equal(service.snapshot().viewed, before);
     assert.throws(
-        () => new SettingsService().setField('overvoltage', 1),
+        () => new SettingsService().setText('overvoltage', '1'),
         /REV_4641/
     );
 });
@@ -177,15 +177,15 @@ test('changes can be undone for one field or all', () => {
     const bytes = [...FACTORY];
     bytes[30] = 200;
     const service = loaded(bytes);
-    service.setField('softStartGrade', 3);
-    service.setField('softStart', 0);
-    service.setField('polePairs', 4);
+    service.setText('softStartGrade', '3');
+    service.setText('softStart', '0');
+    service.setText('polePairs', '4');
     service.revert('softStartGrade');
     assert.deepEqual(
         service.changes().map((x) => x.field),
         ['softStart', 'polePairs']
     );
-    assert.equal(service.getField('softStartGrade'), 200);
+    assert.equal(valueOf(service, 'softStartGrade'), 200);
     service.revert();
     assert.deepEqual(service.changes(), []);
     assert.deepEqual(service.snapshot().viewed!.current, bytes);
@@ -196,16 +196,16 @@ test('a read does not replace a file that is shown', async () => {
     const other = [...FACTORY];
     other[47] = 9;
     await service.openFile(file(other.join('\n')));
-    service.setField('softStartGrade', 5);
+    service.setText('softStartGrade', '5');
     service.load(FACTORY, fromController());
     assert.equal(service.snapshot().view, 'file');
-    assert.equal(service.getField('polePairs'), 9);
+    assert.equal(valueOf(service, 'polePairs'), 9);
     assert.equal(service.changes().length, 1);
     service.show('controller');
-    assert.equal(service.getField('polePairs'), 16);
+    assert.equal(valueOf(service, 'polePairs'), 16);
     assert.deepEqual(service.changes(), []);
     service.show('file');
-    assert.equal(service.getField('softStartGrade'), 5);
+    assert.equal(valueOf(service, 'softStartGrade'), 5);
     service.closeFile();
     assert.equal(service.snapshot().view, 'controller');
     service.show('file');
@@ -230,7 +230,7 @@ test('the last settings that were read stay after the connection ends', () => {
 test('changes survive a short drop when the settings are the same', () => {
     for (const when of ['before', 'during']) {
         const service = loaded();
-        const change = () => service.setField('polePairs', 4);
+        const change = () => service.setText('polePairs', '4');
 
         if (when === 'before') {
             change();
@@ -263,7 +263,7 @@ test('changes survive a short drop when the settings are the same', () => {
 
 test('changes that are kept for a new connection are reported', () => {
     const service = loaded();
-    service.setField('polePairs', 4);
+    service.setText('polePairs', '4');
     service.dropController();
     service.load(FACTORY, fromController(), false);
     assert.equal(service.changes().length, 1);
@@ -294,14 +294,14 @@ test('changes that are kept for a new connection are reported', () => {
 
 test('changes from another connection are known for as long as they exist', async () => {
     const service = loaded();
-    service.setField('polePairs', 4);
-    service.setField('softStart', 0);
+    service.setText('polePairs', '4');
+    service.setText('softStart', '0');
     service.dropController();
     service.load(FACTORY, fromController(), false);
     const kept = () => service.snapshot().controller!.kept;
     // News about a file has nothing to do with it.
     await service.openFile(file(FACTORY.join('\n')));
-    service.setField('polePairs', 5);
+    service.setText('polePairs', '5');
     service.closeFile();
     assert.equal(service.snapshot().editsNews!.id, 'fileDiscarded');
     assert.equal(kept(), true);
@@ -311,7 +311,7 @@ test('changes from another connection are known for as long as they exist', asyn
     assert.equal(kept(), true, 'one is left');
     service.revert('softStart');
     assert.equal(kept(), false);
-    service.setField('polePairs', 4);
+    service.setText('polePairs', '4');
     assert.equal(kept(), false, 'this one is new');
 });
 
@@ -321,8 +321,8 @@ test('changes are never discarded silently', async () => {
 
     for (const dropped of [false, true]) {
         const service = loaded();
-        service.setField('polePairs', 4);
-        service.setField('softStart', 0);
+        service.setText('polePairs', '4');
+        service.setText('softStart', '0');
 
         if (dropped) {
             service.dropController();
@@ -344,7 +344,7 @@ test('changes are never discarded silently', async () => {
     for (const action of ['close', 'replace']) {
         const service = new SettingsService();
         await service.openFile(file(FACTORY.join('\n')));
-        service.setField('polePairs', 4);
+        service.setText('polePairs', '4');
 
         if (action === 'close') {
             service.closeFile();
@@ -367,13 +367,13 @@ test('settings are only current while the controller answers', async () => {
     service.load(FACTORY, fromController());
     assert.equal(service.snapshot().current, true);
     service.show('controller');
-    service.setField('polePairs', 4);
+    service.setText('polePairs', '4');
     service.expire();
     assert.equal(service.snapshot().current, false);
-    assert.equal(service.getField('polePairs'), 4, 'the changes stay');
+    assert.equal(valueOf(service, 'polePairs'), 4, 'the changes stay');
     service.load(FACTORY, fromController());
     assert.equal(service.snapshot().current, true);
-    assert.equal(service.getField('polePairs'), 4);
+    assert.equal(valueOf(service, 'polePairs'), 4);
     service.dropController();
     assert.equal(service.snapshot().current, false);
 });
@@ -387,7 +387,7 @@ test('text that was not changed keeps the value', () => {
     service.setText(field, '10');
     assert.deepEqual(service.changes(), []);
     service.setText(field, '20');
-    assert.equal(service.getField(field), 6553);
+    assert.equal(valueOf(service, field), 6553);
     service.setText(field, ' 10 ');
     assert.deepEqual(service.changes(), [], 'also after changing it back');
     assert.throws(() => service.setText(field, 'ten'), /REV_4026/);
@@ -401,10 +401,10 @@ test('a file stays when the connection ends', async () => {
     service.load(FACTORY, fromController());
     service.dropController();
     assert.equal(service.snapshot().view, 'file');
-    assert.equal(service.getField('polePairs'), 9);
+    assert.equal(valueOf(service, 'polePairs'), 9);
     service.showVehicle();
     assert.equal(service.snapshot().view, 'last');
-    assert.equal(service.getField('polePairs'), 16);
+    assert.equal(valueOf(service, 'polePairs'), 16);
     service.show('file');
     service.closeFile();
     assert.equal(service.snapshot().view, 'last');
@@ -429,7 +429,7 @@ test('without a controller there is nothing to go back to', async () => {
 
 test('reading the same settings again keeps the changes', () => {
     const service = loaded();
-    service.setField('polePairs', 4);
+    service.setText('polePairs', '4');
     const again = [...FACTORY];
     // Bytes without a field are different every time.
     again[84] = 99;
@@ -445,7 +445,7 @@ test('reading the same settings again keeps the changes', () => {
 
 test('reading other settings drops the changes', () => {
     const service = loaded();
-    service.setField('polePairs', 4);
+    service.setText('polePairs', '4');
     const other = [...FACTORY];
     other[14] = 211;
     service.load(other, fromController());
@@ -458,7 +458,7 @@ test('observers get every change', () => {
     const seen: (LoadedSettings | null)[] = [];
     service.state().subscribe(({ viewed }) => seen.push(viewed));
     service.load(FACTORY, fromController());
-    service.setField('polePairs', 4);
+    service.setText('polePairs', '4');
     assert.equal(seen.length, 3);
     assert.equal(seen[1]!.current[47], 16);
     assert.equal(seen[2]!.current[47], 4);

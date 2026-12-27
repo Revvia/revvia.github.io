@@ -108,3 +108,12 @@ export const portFunctionNames: Record<number, string> = {
     126: 'B_CAN_ID',
     127: 'A_CAN_ID',
 };
+
+// Nobody knows what these do, not even from their name. For 62, that is because
+// versions of the original software have different functions there.
+const unknownFunctions = [
+    18, 20, 22, 28, 43, 48, 59, 62, 71, 72, 73, 74, 118, 119,
+];
+
+export const isUnknownFunction = (number: number) =>
+    !portFunctionNames[number] || unknownFunctions.includes(number);

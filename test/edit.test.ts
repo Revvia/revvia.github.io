@@ -3,8 +3,8 @@ import { afterEach, beforeEach, test } from 'node:test';
 import { ConfirmService, Question } from '../src/services/confirm.service';
 import { di } from 'fudgel';
 import { EditService } from '../src/services/edit.service';
-import { editedFields, unusableFields } from '../src/controller/edits';
-import { EXAMPLE_PAGES, until } from './helpers';
+import { editedFields, unusedFields } from '../src/controller/edits';
+import { EXAMPLE_PAGES, until, valueOf } from './helpers';
 import { FieldName } from '../src/fields';
 import {
     hasEdits,
@@ -50,7 +50,7 @@ afterEach(() => delete confirm.ask);
 test('typing alone changes no setting', async () => {
     edits.enter('polePairs', '1');
     edits.enter('polePairs', '17');
-    assert.equal(settings.getField('polePairs'), 16);
+    assert.equal(valueOf(settings, 'polePairs'), 16);
     assert.deepEqual(settings.changes(), []);
     assert.deepEqual(editedFields(viewed()), ['polePairs']);
     await edits.commit('polePairs');
@@ -75,7 +75,9 @@ test('text that can not be used stays, and changes nothing', async () => {
     for (const [field, text] of [
         ['overvoltage', 'abc'],
         ['overvoltage', ''],
-        ['overvoltage', '80,5'],
+        ['overvoltage', '1.080,5'],
+        ['overvoltage', '80,55'],
+        ['polePairs', '1,000'],
         ['overvoltage', '80.55'],
         ['polePairs', '1.5'],
         ['polePairs', '256'],
@@ -86,7 +88,11 @@ test('text that can not be used stays, and changes nothing', async () => {
     ] as const) {
         await enter(field, text);
         assert.equal(viewed().entries[field], text);
-        assert.deepEqual(unusableFields(viewed()), [field], text);
+        assert.deepEqual(
+            unusedFields(viewed()),
+            { unfinished: [], unusable: [field] },
+            text
+        );
         assert.deepEqual(settings.changes(), []);
         assert.deepEqual([...viewed().current], EXAMPLE);
         edits.undo(field);
@@ -97,9 +103,9 @@ test('text that can not be used stays, and changes nothing', async () => {
 test('an earlier change stays when the next text is wrong', async () => {
     await enter('polePairs', '17');
     await enter('polePairs', 'x');
-    assert.equal(settings.getField('polePairs'), 17);
+    assert.equal(valueOf(settings, 'polePairs'), 17);
     edits.undo('polePairs');
-    assert.equal(settings.getField('polePairs'), 16);
+    assert.equal(valueOf(settings, 'polePairs'), 16);
 });
 
 test('a number that can not be stored exactly is reported', async () => {
@@ -109,6 +115,17 @@ test('a number that can not be stored exactly is reported', async () => {
     assert.equal(await enter('softUndervoltage', '58'), '');
 });
 
+test('a decimal comma is a point', async () => {
+    assert.equal(await enter('overvoltage', '80,5'), '');
+    assert.equal(valueOf(settings, 'overvoltage'), 80.5);
+    // It's the same as before, and that is no change.
+    await enter('overvoltage', '86,0');
+    assert.equal(hasEdits(settings.snapshot()), false);
+    // Not reported as rounded
+    assert.equal(await enter('throttleEnd', '4,2'), '');
+    assert.match((await enter('throttleEnd', '4,21'))!, /store 4,21 /);
+});
+
 test('a dangerous change is asked for, with what can happen', async () => {
     answer = () => false;
     await enter('overvoltage', '90');
@@ -116,11 +133,16 @@ test('a dangerous change is asked for, with what can happen', async () => {
     assert.equal(questions[0].title, '⚠ Overvoltage limit');
     assert.equal(questions[0].details, '86.0 V → 90.0 V');
     assert.match(questions[0].question, /damaged/);
+    assert.match(questions[0].note!, /does not change the controller yet/);
     // Without a yes, everything is as it was.
     assert.equal(hasEdits(settings.snapshot()), false);
     answer = () => true;
     await enter('overvoltage', '90');
-    assert.equal(settings.getField('overvoltage'), 90);
+    assert.equal(valueOf(settings, 'overvoltage'), 90);
+    // The same again, in other words
+    answer = () => assert.fail('asked twice');
+    await enter('overvoltage', '90');
+    answer = () => true;
     // Still more than what was read, also when it's less than the last one
     await enter('overvoltage', '88');
     assert.equal(questions.length, 3);
@@ -130,18 +152,24 @@ test('a dangerous change is asked for, with what can happen', async () => {
     await enter('overvoltage', '86');
     assert.deepEqual(settings.changes(), []);
     await enter('overvoltage', '80');
-    assert.equal(settings.getField('overvoltage'), 80);
+    assert.equal(valueOf(settings, 'overvoltage'), 80);
 });
 
 test('a CAN ID is only changed after a yes', async () => {
     answer = () => false;
     await enter('portPd0Program', '126');
-    assert.equal(settings.getField('portPd0Program'), 0);
+    assert.equal(valueOf(settings, 'portPd0Program'), 0);
     assert.match(questions[0].question, /CAN ID/);
     assert.equal(questions[0].details, 'Not used → CAN ID B');
     answer = () => true;
     await enter('portPd0Program', '126');
-    assert.equal(settings.getField('portPd0Program'), 126);
+    assert.equal(valueOf(settings, 'portPd0Program'), 126);
+});
+
+test('a port that loses a brake and becomes a CAN ID says both', async () => {
+    answer = () => false;
+    await enter('portPb9Program', '126');
+    assert.match(questions[0].question, /brake[^]*\n[^]*CAN ID/);
 });
 
 test('leaving the field while it is asked does not ask twice', async () => {
@@ -154,10 +182,10 @@ test('leaving the field while it is asked does not ask twice', async () => {
     const first = enter('overvoltage', '90');
     await edits.commit('overvoltage');
     assert.equal(questions.length, 1);
-    assert.equal(settings.getField('overvoltage'), 86);
+    assert.equal(valueOf(settings, 'overvoltage'), 86);
     finish(true);
     await first;
-    assert.equal(settings.getField('overvoltage'), 90);
+    assert.equal(valueOf(settings, 'overvoltage'), 90);
 });
 
 test('a yes is not for the settings of another controller', async () => {
@@ -171,7 +199,7 @@ test('a yes is not for the settings of another controller', async () => {
         return true;
     };
     await enter('overvoltage', '90');
-    assert.equal(settings.getField('overvoltage'), 86);
+    assert.equal(valueOf(settings, 'overvoltage'), 86);
     assert.deepEqual(settings.changes(), []);
     // And the user is told.
     assert.deepEqual(settings.snapshot().editsNews, {
@@ -236,7 +264,7 @@ test('discarding everything asks first', async () => {
     answer = () => true;
     assert.equal(await edits.discardAll(), true);
     assert.equal(hasEdits(settings.snapshot()), false);
-    assert.equal(settings.getField('polePairs'), 16);
+    assert.equal(valueOf(settings, 'polePairs'), 16);
 });
 
 test('changes that are not shown are known', async () => {

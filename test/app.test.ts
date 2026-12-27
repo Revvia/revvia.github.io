@@ -9,6 +9,7 @@ import {
     SHOW_MESSAGE,
     until,
     wait,
+    valueOf,
 } from './helpers';
 
 // The services as the app uses them, connected to each other, with a pretend
@@ -140,7 +141,7 @@ test('from connecting to the history, with everything in the capture', async () 
     await connect();
     await until('data', () => historyService.history.samples.length > 2);
     assert.deepEqual(states, ['notConnected', 'connecting', 'reading', 'live']);
-    assert.equal(di(SettingsService).getField('overvoltage'), 86);
+    assert.equal(valueOf(di(SettingsService), 'overvoltage'), 86);
 
     const { latest } = historyService;
     assert.equal(latest!.voltage, 83.8);
@@ -213,7 +214,7 @@ test('from connecting to the history, with everything in the capture', async () 
     // Out of range. A message is stuck, or fails before the browser says that
     // the connection dropped.
     for (const problem of ['stuck', 'failed']) {
-        di(SettingsService).setField('polePairs', 4);
+        di(SettingsService).setText('polePairs', '4');
         states.length = 0;
         const { writeValue } = characteristic;
         const { gatt } = device;
@@ -247,7 +248,7 @@ test('from connecting to the history, with everything in the capture', async () 
         assert.equal(attempts, 3);
         assert.equal(controllerService.snapshot().error, null);
         assert.equal(controllerService.snapshot().connection, 2);
-        assert.equal(di(SettingsService).getField('polePairs'), 4);
+        assert.equal(valueOf(di(SettingsService), 'polePairs'), 4);
         assert.equal(di(SettingsService).snapshot().editsNews, null);
         di(SettingsService).revert();
     }

@@ -55,6 +55,15 @@ export const entryProblem = (edited: Edited, field: FieldName): unknown => {
     }
 };
 
-// The fields that have a text that can't be used
-export const unusableFields = (edited: Edited) =>
-    editedFields(edited).filter((x) => entryProblem(edited, x));
+// The fields with a text that isn't in the settings. Either it can't be used,
+// or the user didn't finish it.
+export const unusedFields = (edited: Edited) => {
+    const names = editedFields(edited).filter(
+        (x) => edited.entries[x] !== undefined
+    );
+
+    return {
+        unfinished: names.filter((x) => !entryProblem(edited, x)),
+        unusable: names.filter((x) => entryProblem(edited, x)),
+    };
+};

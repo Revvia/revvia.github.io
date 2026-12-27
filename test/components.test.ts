@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, test } from 'node:test';
 import { di, metadata } from 'fudgel';
-import { EXAMPLE_PAGES, tick } from './helpers';
+import { EXAMPLE_PAGES, tick, valueOf } from './helpers';
 import type { FieldName } from '../src/fields';
 import type { Question } from '../src/services/confirm.service';
 import { ShowKind } from '../src/controller/protocol';
@@ -163,9 +163,50 @@ test('a question is only answered with yes by its button', () => {
 
         return page;
     };
+    const { now } = performance;
+    let time = 5000;
+    performance.now = () => time;
+    restore.push(() => (performance.now = now));
     ask().cancel();
-    ask().confirm();
+    assert.deepEqual(answers, [false]);
+    // The second half of a double tap, or a key that was pressed before
+    const page = ask();
+    time += 600;
+    page.confirm();
+    assert.deepEqual(answers, [false]);
+    time += 200;
+    page.confirm();
     assert.deepEqual(answers, [false, true]);
+});
+
+test('typing on does not end up on a button of a question', () => {
+    const page = make(ConfirmDialogComponent);
+    let focused = 0;
+    page.heading = {
+        focus: (options: FocusOptions) => {
+            assert.equal(options?.preventScroll, true);
+            focused += 1;
+        },
+    } as any;
+    const press = (key: string, modifiers = {}) => {
+        const before = focused;
+        page.key({ key, ...modifiers } as KeyboardEvent);
+
+        return focused > before;
+    };
+
+    for (const key of ['3', '.', 'x', 'Backspace', 'ArrowDown', 'Process']) {
+        assert.equal(press(key), true, key);
+    }
+
+    // What the buttons need, and shortcuts
+    for (const key of ['Tab', 'Shift', 'Enter', ' ', 'Escape', 'F5']) {
+        assert.equal(press(key), false, key);
+    }
+
+    for (const modifier of ['altKey', 'ctrlKey', 'metaKey']) {
+        assert.equal(press('c', { [modifier]: true }), false, modifier);
+    }
 });
 
 test('the buttons of messages', () => {
@@ -365,7 +406,7 @@ test('settings are shown with the changes of the user', () => {
         page.groups.flatMap((x) => x.rows).find((x) => x.id === 'polePairs')!
             .value;
     const before = value();
-    di(SettingsService).setField('polePairs', 23);
+    di(SettingsService).setText('polePairs', '23');
     assert.equal(value(), '23');
     di(SettingsService).revert();
     assert.equal(value(), before);
@@ -543,7 +584,7 @@ test('undoing a field gives the focus to its name', async () => {
     const { field, focused } = makeField('polePairs');
     field.type('17');
     await field.commit();
-    assert.equal(di(SettingsService).getField('polePairs'), 17);
+    assert.equal(valueOf(di(SettingsService), 'polePairs'), 17);
     assert.equal(field.field.changed, true);
     field.undo();
     assert.equal(field.field.changed, false);
@@ -586,19 +627,90 @@ test('a remark about a rounded number goes with the next text', async () => {
     assert.equal(field.remark, '');
 });
 
+test('a remark goes when something else changes the number', async () => {
+    setUp();
+    const { field } = makeField('throttleEnd');
+    const round = async (text: string, stored: RegExp) => {
+        field.type(text);
+        await field.commit();
+        assert.match(field.remark, stored);
+    };
+    await round('4.21', /4\.22 V/);
+    // Another field is no reason.
+    di(SettingsService).setText('polePairs', '17');
+    assert.match(field.remark, /4\.22 V/);
+    di(SettingsService).revert();
+    assert.equal(field.remark, '');
+    // Also when it becomes what it was
+    await round('4.3', /4\.31 V/);
+    assert.equal(field.field.changed, false);
+});
+
+test('text is used when its field goes away without being left', async () => {
+    setUp();
+    const { field } = makeField('polePairs');
+    field.type('20');
+    assert.equal(valueOf(di(SettingsService), 'polePairs'), 16);
+    field.onDestroy();
+    assert.equal(valueOf(di(SettingsService), 'polePairs'), 20);
+    // One that never had anything
+    new SettingFieldComponent().onDestroy();
+});
+
+test('the first tap selects the number, and the next one does not', () => {
+    setUp();
+    const { field } = makeField('polePairs');
+    const page = document as any;
+    restore.push(() => delete page.activeElement);
+    let selected = 0;
+    const input = {
+        select: () => (selected += 1),
+        selectionEnd: 0,
+        selectionStart: 0,
+    } as any;
+    page.activeElement = document.body;
+    field.press(input);
+    page.activeElement = input;
+    assert.equal(selected, 0, 'the browser still sets the cursor');
+    field.tap(input);
+    assert.equal(selected, 1);
+    // A click without a pointer, such as from a screen reader
+    field.tap(input);
+    assert.equal(selected, 1);
+    field.press(input);
+    field.tap(input);
+    assert.equal(selected, 1);
+    // Selecting a part with the mouse
+    page.activeElement = document.body;
+    field.press(input);
+    input.selectionEnd = 1;
+    field.tap(input);
+    assert.equal(selected, 1);
+});
+
+test('the explanation has what the control may not show', () => {
+    setUp();
+    const open = (id: FieldName) => makeField(id).field;
+    assert.equal(open('defaultGear').full, 'Mid');
+    assert.equal(open('polePairs').full, '');
+    assert.equal(open('polePairs').unlimited, true);
+    assert.equal(open('maxRpmGear1').unlimited, false);
+    assert.equal(open('softStart').unlimited, false);
+});
+
 test('a switch and a choice are used right away', async () => {
     setUp();
     const settings = di(SettingsService);
     const { field: box } = makeField('softStart');
-    const before = settings.getField('softStart');
+    const before = valueOf(settings, 'softStart');
     box.check(!before);
     await tick();
-    assert.equal(settings.getField('softStart'), 1 - before);
+    assert.equal(valueOf(settings, 'softStart'), 1 - before);
     const { field: list } = makeField('defaultGear');
     list.point();
     list.choose('1');
     await tick();
-    assert.equal(settings.getField('defaultGear'), 1);
+    assert.equal(valueOf(settings, 'defaultGear'), 1);
 });
 
 test('keys can go past a dangerous choice without a question', async () => {
@@ -610,7 +722,7 @@ test('keys can go past a dangerous choice without a question', async () => {
     field.choose('1');
     await tick();
     assert.equal(field.field.text, '1', 'it shows what was chosen');
-    assert.equal(settings.getField('motorRotationReversed'), 0);
+    assert.equal(valueOf(settings, 'motorRotationReversed'), 0);
     field.key('ArrowUp');
     field.choose('0');
     await field.commit();
@@ -623,7 +735,7 @@ test('keys can go past a dangerous choice without a question', async () => {
     field.key('Enter');
     await tick();
     assert.equal(asked.length, 1);
-    assert.equal(settings.getField('motorRotationReversed'), 1);
+    assert.equal(valueOf(settings, 'motorRotationReversed'), 1);
     settings.revert();
     // And so does a mouse or a finger, also after using keys.
     field.key('ArrowDown');
@@ -631,7 +743,7 @@ test('keys can go past a dangerous choice without a question', async () => {
     field.choose('1');
     await tick();
     assert.equal(asked.length, 2);
-    assert.equal(settings.getField('motorRotationReversed'), 0);
+    assert.equal(valueOf(settings, 'motorRotationReversed'), 0);
 });
 
 test('ports keep their order and stay open', () => {
@@ -641,8 +753,8 @@ test('ports keep their order and stay open', () => {
     const names = page.ports.map((x) => x.name);
     assert.deepEqual(page.open.Pa11, false);
     page.toggled('Pa11', true);
-    settings.setField('portPa11Program', 0);
-    settings.setField('portPa11Sw', 1);
+    settings.setText('portPa11Program', '0');
+    settings.setText('portPa11Sw', '1');
     assert.deepEqual(
         page.ports.map((x) => x.name),
         names
@@ -667,7 +779,12 @@ test('the bar is there as long as there are changes', async () => {
     const state = () => [page.count, page.label, page.canReview, page.hidden];
     assert.deepEqual(state(), [0, '', false, null]);
     settings.setEntry('polePairs', '1');
-    assert.deepEqual(state(), [1, '1 change', true, null]);
+    assert.deepEqual(state(), [
+        1,
+        '1 change, not in the controller',
+        true,
+        null,
+    ]);
     (globalThis as any).location.pathname = '/changes';
     document.body.dispatchEvent(new CustomEvent('routeChange'));
     assert.equal(page.canReview, false);
@@ -675,7 +792,7 @@ test('the bar is there as long as there are changes', async () => {
     settings.load(EXAMPLE_PAGES.flat(), { file: 'x', time: new Date() });
     assert.deepEqual(state(), [
         0,
-        'The settings of the controller have changes.',
+        'You also have changes to the settings of the controller. They are not in the controller.',
         false,
         'controller',
     ]);
@@ -696,11 +813,14 @@ test('the bar is there as long as there are changes', async () => {
 test('undoing in the review goes on with the next one', () => {
     setUp();
     const settings = di(SettingsService);
-    settings.setField('polePairs', 17);
-    settings.setField('softStartGrade', 9);
-    settings.setField('rateOfRise', 30);
+    settings.setText('polePairs', '17');
+    settings.setText('softStartGrade', '9');
+    settings.setText('rateOfRise', '30');
     const page = make(AppChangesComponent);
     const ids = () => page.tabs.flatMap((x) => x.rows).map((x) => x.id);
+    const saves = spy((page as any)._fileService, ['saveSettings']);
+    page.save();
+    assert.deepEqual(saves, ['saveSettings']);
     let focused = '';
     const button = (id: string) => ({ focus: () => (focused = id) });
     (page as any)[metadata] = {

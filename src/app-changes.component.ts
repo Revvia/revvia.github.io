@@ -2,6 +2,7 @@ import { BaseComponent } from './shared/base-component';
 import { Component, ControllerMetadata, css, di, html, metadata } from 'fudgel';
 import { EditService } from './services/edit.service';
 import { FieldName } from './fields';
+import { FileService } from './services/file.service';
 import { PreferenceService } from './services/preference.service';
 import { SettingsService } from './services/settings.service';
 import { showChanges, ShownChanges } from './controller/show-fields';
@@ -35,6 +36,10 @@ import { sourceText } from './controller/show';
             margin-bottom: 1rem;
         }
 
+        .save {
+            margin-bottom: 0.5rem;
+        }
+
         .row {
             align-items: center;
             border-top: var(--table-border);
@@ -55,6 +60,10 @@ import { sourceText } from './controller/show';
             padding-left: 0.4rem;
         }
 
+        .reasons {
+            white-space: pre-line;
+        }
+
         .problem {
             background-color: var(--danger-bg);
             border-left: 6px solid var(--danger);
@@ -67,6 +76,9 @@ import { sourceText } from './controller/show';
         <div *if="tabs.length">
             <p>{{source}}</p>
             <p>{{text('changes.notWritten')}}</p>
+            <button class="save" @click="save()">
+                {{text('file.saveSettings')}}
+            </button>
         </div>
         <section *for="tab of tabs track tab.id">
             <h2>{{tab.label}}</h2>
@@ -82,7 +94,8 @@ import { sourceText } from './controller/show';
                     </div>
                     <div *if="row.problem" class="problem">{{row.problem}}</div>
                     <div *if="row.risk" class="risk">
-                        <b>⚠ {{text('changes.dangerous')}}</b> {{row.risk}}
+                        <b>⚠ {{text('changes.dangerous')}}</b>
+                        <span class="reasons">{{row.risk}}</span>
                     </div>
                 </div>
                 <button
@@ -102,6 +115,7 @@ export class AppChangesComponent extends BaseComponent {
     tabs: ShownChanges[] = [];
     [metadata]!: ControllerMetadata;
     private readonly _editService = di(EditService);
+    private readonly _fileService = di(FileService);
     private readonly _temperatureUnit = di(PreferenceService).temperatureUnit();
 
     constructor() {
@@ -112,6 +126,10 @@ export class AppChangesComponent extends BaseComponent {
                 ? showChanges(state.viewed, this._temperatureUnit, this._text)
                 : [];
         });
+    }
+
+    save() {
+        this._fileService.saveSettings();
     }
 
     // The button goes away with its row, so the focus goes to the next one.

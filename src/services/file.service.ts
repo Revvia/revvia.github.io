@@ -1,4 +1,5 @@
 import { CaptureService } from './capture.service';
+import { changedFields } from '../controller/field-values';
 import { di } from 'fudgel';
 import { fileTime } from '../controller/time-text';
 import { HistoryService } from './history.service';
@@ -61,6 +62,7 @@ export class FileService {
     }
 
     saveSettings() {
+        const { current, original } = this._settingsService.snapshot().viewed!;
         this._save(
             'settings',
             'ini',
@@ -72,7 +74,9 @@ export class FileService {
                     name,
                     this._settingsService.snapshot().viewed!,
                     (id, values) => this._i18nService.get(id, values)
-                )
+                ),
+            // Tells it from a backup of what is in the controller.
+            changedFields(original, current).length ? '-changed' : ''
         );
     }
 
@@ -82,9 +86,10 @@ export class FileService {
         contents: string,
         type: string,
         message = (name: string) =>
-            this._i18nService.get('file.saved', { name })
+            this._i18nService.get('file.saved', { name }),
+        suffix = ''
     ) {
-        const name = `revvia-${kind}-${fileTime(new Date())}.${extension}`;
+        const name = `revvia-${kind}-${fileTime(new Date())}${suffix}.${extension}`;
         download(name, contents, type);
         this._toastService.pop(message(name));
     }

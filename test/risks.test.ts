@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { changeRisk } from '../src/controller/risks';
+import { changeRisks } from '../src/controller/risks';
 import { EXAMPLE_PAGES, zeros } from './helpers';
 import { FieldName, fieldNames, fields } from '../src/fields';
+import { portFunctionNames } from '../src/controller/port-functions';
 import { writeField } from '../src/controller/field-values';
 
 const EXAMPLE = EXAMPLE_PAGES.flat();
@@ -19,29 +20,32 @@ const risk = (
     name: FieldName,
     value: number,
     from: readonly number[] = EXAMPLE
-) => changeRisk(from, set(from, { [name]: value }), name);
+) => changeRisks(from, set(from, { [name]: value }), name).join();
 
 test('dangerous changes, in the direction that is dangerous', () => {
     for (const [name, lower, higher] of [
-        ['busCurrentLimit', null, 'batteryCurrent'],
-        ['sportCurrentLimit', null, 'batteryCurrent'],
-        ['phaseCurrentMax', null, 'phaseCurrent'],
-        ['phaseLimitCurrent', null, 'phaseCurrent'],
-        ['phaseLimitTime', null, 'phaseCurrent'],
-        ['fluxWeakening', null, 'fluxWeakening'],
-        ['overvoltage', null, 'overvoltage'],
-        ['underVoltage', 'undervoltage', null],
+        ['busCurrentLimit', '', 'batteryCurrent'],
+        ['sportCurrentLimit', '', 'batteryCurrent'],
+        ['phaseCurrentMax', '', 'phaseCurrent'],
+        ['phaseLimitCurrent', '', 'phaseCurrent'],
+        ['phaseLimitTime', '', 'phaseCurrent'],
+        ['fluxWeakening', '', 'fluxWeakening'],
+        ['regenerativeBrakingEBS', '', 'regeneration'],
+        ['currentCalibration', 'calibration', 'calibration'],
+        ['voltageCalibration', 'calibration', 'calibration'],
+        ['overvoltage', '', 'overvoltage'],
+        ['underVoltage', 'undervoltage', ''],
         ['hallShiftAngle', 'motorMatch', 'motorMatch'],
-        ['throttleStart', 'throttleStart', null],
-        ['throttleLowProtect', 'throttleProtect', null],
-        ['throttleHighProtect', null, 'throttleProtect'],
-        ['controllerTempLimit', null, 'temperature'],
-        ['motorHighTemp', null, 'temperature'],
-        ['motorMaxTemp', null, 'temperature'],
-        ['motorOverTemp', null, 'temperature'],
-        ['polePairs', null, null],
-        ['softUndervoltage', null, null],
-    ] as [FieldName, string | null, string | null][]) {
+        ['throttleStart', 'throttleStart', ''],
+        ['throttleLowProtect', 'throttleProtect', ''],
+        ['throttleHighProtect', '', 'throttleProtect'],
+        ['controllerTempLimit', '', 'temperature'],
+        ['motorHighTemp', '', 'temperature'],
+        ['motorMaxTemp', '', 'temperature'],
+        ['motorOverTemp', '', 'temperature'],
+        ['polePairs', '', ''],
+        ['softUndervoltage', '', ''],
+    ] as [FieldName, string, string][]) {
         const middle = set(EXAMPLE, { [name]: 50 });
         assert.equal(risk(name, 40, middle), lower, name);
         assert.equal(risk(name, 60, middle), higher, name);
@@ -63,46 +67,108 @@ test('switches that have to match the motor or the brake', () => {
     }
 
     assert.equal(risk('lowBrake', 1), 'brakeSwitch');
-    assert.equal(risk('cruiseControl', 0), null);
+    assert.equal(risk('cruiseControl', 0), '');
 });
+
+test('some values are only dangerous above a limit', () => {
+    const slow = set(EXAMPLE, { reverseSpeedMax: 20 });
+    assert.equal(risk('reverseSpeedMax', 30, slow), '');
+    assert.equal(risk('reverseSpeedMax', 31, slow), 'reverseSpeed');
+    const fast = set(EXAMPLE, { reverseSpeedMax: 60 });
+    assert.equal(risk('reverseSpeedMax', 50, fast), '');
+    // The limit is the one with the changes of the user.
+    const from = set(EXAMPLE, {
+        phaseCurrentMax: 8800,
+        startPhaseCurrent: 6000,
+    });
+    assert.equal(risk('startPhaseCurrent', 8800, from), '');
+    assert.equal(risk('startPhaseCurrent', 8801, from), 'startPhaseCurrent');
+    const to = set(from, { phaseCurrentMax: 7000, startPhaseCurrent: 8000 });
+    assert.deepEqual(changeRisks(from, to, 'startPhaseCurrent'), [
+        'startPhaseCurrent',
+    ]);
+    assert.deepEqual(changeRisks(from, to, 'phaseCurrentMax'), []);
+});
+
+const port = (program: number) => set(zeros(), { portSwdProgram: program });
+const PARTS = ['portSwdFud', 'portSwdLa', 'portSwdSw'] as const;
 
 test('every CAN ID is a risk, to it and away from it', () => {
     for (let program = 120; program < 128; program += 1) {
         assert.equal(risk('portPd0Program', program), 'canId');
-        const from = set(zeros(), { portPb3Program: program });
-        assert.equal(risk('portPb3Program', 0, from), 'canId');
-        // Also when it was something else that is dangerous
-        assert.equal(risk('portPb9Program', program), 'canId');
+        assert.equal(risk('portSwdProgram', 0, port(program)), 'canId');
+        // The other parts don't select it.
+        assert.equal(risk('portSwdLa', 1, port(program)), '');
+        // Also when a brake is lost with it
+        assert.equal(risk('portPb9Program', program), 'safetyPort,canId');
     }
 
-    assert.equal(risk('portPd0Program', 2), null);
-    assert.equal(risk('portPd0Program', 119), null);
+    assert.equal(risk('portPd0Program', 2), '');
+    assert.equal(risk('portPd0Program', 119), '');
 });
 
-test('ports for safety and for power', () => {
-    const port = (program: number) => set(zeros(), { portSwdProgram: program });
+test('functions of ports that are a risk', () => {
+    const table: [string, 'any' | 'gets' | 'loses', number[]][] = [
+        // The motor turns by itself.
+        ['selfLearning', 'gets', [21]],
+        // Motor temperature sensors
+        ['temperaturePort', 'loses', [37, 51, 52]],
+        // Side stand, brakes, emergency stop
+        ['safetyPort', 'any', [11, 15, 19, 27, 40, 41]],
+        // Pre-charge and main relay
+        ['powerPort', 'any', [38, 39]],
+        // The direction of the motor
+        ['directionPort', 'any', [42, 44, 45]],
+        // The throttle through CAN bus
+        ['throttlePort', 'gets', [63]],
+        // Park, throttle enable, seat switch, key interlock
+        ['interlockPort', 'loses', [16, 29, 49, 55, 57, 60, 64, 66, 67]],
+    ];
+    const known = new Map(
+        table.flatMap(([id, when, functions]) =>
+            functions.map((x) => [x, { id, when }] as const)
+        )
+    );
 
-    // Side stand, brakes, emergency stop
-    for (const program of [11, 15, 19, 27, 40, 41]) {
-        assert.equal(risk('portSwdProgram', 0, port(program)), 'safetyPort');
-        assert.equal(risk('portSwdLa', 1, port(program)), 'safetyPort');
-        assert.equal(risk('portSwdSw', 1, port(program)), 'safetyPort');
-        assert.equal(risk('portSwdIo', 1, port(program)), 'safetyPort');
-        assert.equal(risk('portSwdFud', 1, port(program)), 'safetyPort');
-        assert.equal(risk('portSwdProgram', program, port(0)), null);
+    for (let program = 1; program < 120; program += 1) {
+        if (!portFunctionNames[program]) {
+            continue;
+        }
+
+        const { id = '', when = '' } = known.get(program) ?? {};
+        const gets = when === 'loses' ? '' : id;
+        const loses = when === 'gets' ? '' : id;
+        assert.equal(risk('portSwdProgram', program, port(0)), gets);
+        assert.equal(risk('portSwdProgram', 0, port(program)), loses);
+
+        // Another signal for a function that it has already
+        for (const part of PARTS) {
+            assert.equal(risk(part, 1, port(program)), id, part);
+        }
+
+        // And for one that it only gets with the changes
+        const to = set(port(program), { portSwdLa: 1 });
+        assert.equal(changeRisks(port(0), to, 'portSwdLa').join(), gets);
+        // Changing the rest of a port that lost it, such as after self-learning
+        const without = set(port(0), { portSwdLa: 1 });
+        assert.equal(
+            changeRisks(port(program), without, 'portSwdLa').join(),
+            loses
+        );
         // Another port
-        assert.equal(risk('portPa0La', 1, port(program)), null);
+        assert.equal(risk('portPa0La', 1, port(program)), '');
     }
+});
 
-    // Pre-charge and main relay
-    for (const program of [38, 39]) {
-        assert.equal(risk('portSwdProgram', 0, port(program)), 'powerPort');
-        assert.equal(risk('portSwdProgram', program, port(0)), 'powerPort');
-    }
+test('a pin that is driven', () => {
+    assert.equal(risk('portSwdIo', 1, port(0)), 'outputPort');
+    assert.equal(risk('portSwdIo', 1, port(15)), 'safetyPort,outputPort');
+    const output = set(port(0), { portSwdIo: 1 });
+    assert.equal(risk('portSwdIo', 0, output), '');
 });
 
 test('no change is no risk', () => {
     for (const name of fieldNames) {
-        assert.equal(changeRisk(EXAMPLE, EXAMPLE, name), null);
+        assert.deepEqual(changeRisks(EXAMPLE, EXAMPLE, name), []);
     }
 });

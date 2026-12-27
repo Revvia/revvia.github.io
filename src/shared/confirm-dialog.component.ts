@@ -2,6 +2,21 @@ import { BaseComponent } from './base-component';
 import { Component, css, emit, html } from 'fudgel';
 import type { Question } from '../services/confirm.service';
 
+// Nobody can read a question faster than this. It is long enough for the rest
+// of a double tap, and for what was typed before the question was seen.
+const MIN_READING_TIME = 700;
+
+// Keys that somebody uses who thinks that this is still the form. The Tab and
+// Enter keys and the space bar are for the buttons.
+const isTyping = ({ altKey, ctrlKey, key, metaKey }: KeyboardEvent) =>
+    !altKey &&
+    !ctrlKey &&
+    !metaKey &&
+    ((key.length === 1 && key !== ' ') ||
+        /^(Arrow|Backspace|Delete|Page|Home|End|Process|Unidentified)/.test(
+            key
+        ));
+
 // A question that is open as soon as this is on the page. Sends an "answer"
 // event with true or false. Use ConfirmService to ask something.
 @Component('confirm-dialog', {
@@ -27,8 +42,17 @@ import type { Question } from '../services/confirm.service';
             margin: 0 0 0.5rem;
         }
 
+        /* It would look like something to type in. */
+        h2:focus-visible {
+            outline: none;
+        }
+
         p {
             margin: 0 0 1rem;
+        }
+
+        .question {
+            white-space: pre-line;
         }
 
         .buttons {
@@ -42,19 +66,21 @@ import type { Question } from '../services/confirm.service';
         <dialog
             #ref="dialog"
             aria-labelledby="confirm-title"
-            aria-describedby="confirm-details confirm-question"
+            aria-describedby="confirm-details confirm-question confirm-note"
             @cancel.prevent="cancel()"
             @close="cancel()"
+            @keydown="key($event)"
         >
-            <h2 id="confirm-title">{{question.title}}</h2>
+            <h2 #ref="heading" id="confirm-title" tabindex="-1" autofocus>
+                {{question.title}}
+            </h2>
             <p *if="question.details" id="confirm-details">
                 <b>{{question.details}}</b>
             </p>
-            <p id="confirm-question">{{question.question}}</p>
+            <p id="confirm-question" class="question">{{question.question}}</p>
+            <p *if="question.note" id="confirm-note">{{question.note}}</p>
             <div class="buttons">
-                <button autofocus @click="cancel()">
-                    {{text('action.keep')}}
-                </button>
+                <button @click="cancel()">{{text('action.keep')}}</button>
                 <button class="danger" @click="confirm()">
                     {{question.action}}
                 </button>
@@ -64,10 +90,15 @@ import type { Question } from '../services/confirm.service';
 })
 export class ConfirmDialogComponent extends BaseComponent {
     dialog: HTMLDialogElement | null = null;
+    heading: HTMLElement | null = null;
     question: Question = { action: '', question: '', title: '' };
     private _isAnswered = false;
+    private _shownAt = 0;
 
+    // The title gets the focus, where the Enter key does nothing. So somebody
+    // who types on without looking doesn't answer anything.
     onViewInit() {
+        this._shownAt = performance.now();
         this.dialog?.showModal();
     }
 
@@ -79,7 +110,17 @@ export class ConfirmDialogComponent extends BaseComponent {
     }
 
     confirm() {
-        this._finish(true);
+        if (performance.now() - this._shownAt >= MIN_READING_TIME) {
+            this._finish(true);
+        }
+    }
+
+    // The Tab key may have moved to a button already.
+    key(event: KeyboardEvent) {
+        if (isTyping(event)) {
+            // Arrow keys still scroll a long question.
+            this.heading?.focus({ preventScroll: true });
+        }
     }
 
     private _finish(answer: boolean) {

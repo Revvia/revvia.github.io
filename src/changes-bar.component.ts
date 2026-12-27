@@ -1,6 +1,6 @@
 import { BaseComponent } from './shared/base-component';
 import { Component, css, di, html } from 'fudgel';
-import { countText } from './controller/show-fields';
+import { barText } from './controller/show-fields';
 import { editedFields } from './controller/edits';
 import { EditService } from './services/edit.service';
 import { focusHeading } from './shared/focus-heading';
@@ -77,7 +77,9 @@ export class ChangesBarComponent extends BaseComponent {
         this._watch(this._settingsService.state(), (state) => {
             this.count = editedFields(state.viewed).length;
             this.hidden = this.count ? null : hiddenEdits(state);
-            this.label = this.count ? countText(this.count, this._text) : '';
+            this.label = this.count
+                ? barText(this.count, state.view === 'file', this._text)
+                : '';
 
             if (this.hidden) {
                 this.label = this.text(

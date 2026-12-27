@@ -6,30 +6,46 @@ import { readField, Settings } from './field-values';
 // unreachable. The user has to confirm these. Everything here is compared with
 // the settings that were read, so going back to those is never a risk.
 //
-// Keep this list short. People stop reading questions that come too often.
+// Keep this list short, and only ask in the direction that is dangerous. People
+// stop reading questions that come too often. The rest belongs in the help.
 
 // The language file has "risk.<id>" with what can happen.
 export type RiskId =
-    // From the protocol page
+    // From the protocol page, which says that this is likely and not confirmed
     | 'canId'
     // From the manuals of the controller
     | 'batteryCurrent'
     | 'fluxWeakening'
     | 'overvoltage'
     | 'phaseCurrent'
+    | 'regeneration'
+    | 'reverseSpeed'
+    | 'selfLearning'
+    | 'startPhaseCurrent'
+    | 'temperaturePort'
     | 'undervoltage'
-    // Reasoned from what the setting does. No source describes these.
+    // The manuals describe the setting, or say to leave it alone. What can
+    // happen is reasoned from that.
     | 'brakeSwitch'
+    | 'calibration'
+    // Reasoned from what the setting does, or from the name of the function
+    | 'directionPort'
+    | 'interlockPort'
     | 'motorMatch'
+    | 'outputPort'
     | 'powerPort'
     | 'safetyPort'
     | 'temperature'
+    | 'throttlePort'
     | 'throttleProtect'
     | 'throttleStart';
 
 type Direction = 'any' | 'higher' | 'lower';
 
-const RISKS: Partial<Record<FieldName, [RiskId, Direction]>> = {
+// The last one is for values that are only dangerous above another one.
+type Risk = [RiskId, Direction, ((to: Settings) => number)?];
+
+const RISKS: Partial<Record<FieldName, Risk>> = {
     // "Setting the bus bar current too high, causing the ECU burn MOS"
     busCurrentLimit: ['batteryCurrent', 'higher'],
     sportCurrentLimit: ['batteryCurrent', 'higher'],
@@ -38,18 +54,35 @@ const RISKS: Partial<Record<FieldName, [RiskId, Direction]>> = {
     phaseCurrentMax: ['phaseCurrent', 'higher'],
     phaseLimitCurrent: ['phaseCurrent', 'higher'],
     phaseLimitTime: ['phaseCurrent', 'higher'],
+    // "Starting phase current ≤ controller maximum phase current value setting"
+    startPhaseCurrent: [
+        'startPhaseCurrent',
+        'higher',
+        (to) => readField(to, fields.phaseCurrentMax),
+    ],
     // "demagnetization of the motor and controller MOS burning"
     fluxWeakening: ['fluxWeakening', 'higher'],
     // "must be set according to the battery spec to avoid the hazard"
     overvoltage: ['overvoltage', 'higher'],
     // "resulting in lithium battery protection and MOS burning"
     underVoltage: ['undervoltage', 'lower'],
+    // About energy recovery: "BMS protection results in burning MOS"
+    regenerativeBrakingEBS: ['regeneration', 'higher'],
+    // "Do not exceed 30% (accidents)"
+    reverseSpeedMax: ['reverseSpeed', 'higher', () => 30],
+
+    // "No need to change"
+    currentCalibration: ['calibration', 'any'],
+    voltageCalibration: ['calibration', 'any'],
+    // "brake signal high and low brake, high brake as default, check low brake".
+    // Other software calls it noise reduction, see windows-software of
+    // Metacyclopedia.
+    lowBrake: ['brakeSwitch', 'any'],
 
     exchangeHallYellowBlue: ['motorMatch', 'any'],
     exchangePhaseBlueGreen: ['motorMatch', 'any'],
     hallShiftAngle: ['motorMatch', 'any'],
     motorRotationReversed: ['motorMatch', 'any'],
-    lowBrake: ['brakeSwitch', 'any'],
     throttleStart: ['throttleStart', 'lower'],
     throttleLowProtect: ['throttleProtect', 'lower'],
     throttleHighProtect: ['throttleProtect', 'higher'],
@@ -59,56 +92,77 @@ const RISKS: Partial<Record<FieldName, [RiskId, Direction]>> = {
     motorOverTemp: ['temperature', 'higher'],
 };
 
-// Functions of ports, see port-functions.ts. CAN IDs are 120 and up.
+// Functions of ports, see port-functions.ts. This is about a port that gets the
+// function, that loses it, or both. A port that has it also "loses" it when
+// another signal is needed for it.
+const PORT_RISKS: [RiskId, 'any' | 'gets' | 'loses', number[]][] = [
+    // "The motor starts self-learning by rotating", from the manual about
+    // self-learning. It shows this function as "22:LY_e_gear".
+    ['selfLearning', 'gets', [21]],
+    // "Temperature control port cannot be changed"
+    ['temperaturePort', 'loses', [37, 51, 52]],
+    // The side stand, the emergency stop, and brakes. With the wrong level, a
+    // brake can be on all the time, or come on while driving.
+    ['safetyPort', 'any', [11, 15, 19, 27, 40, 41]],
+    // Pre-charge and the main relay
+    ['powerPort', 'any', [38, 39]],
+    // The same as motorRotationReversed, but with a switch
+    ['directionPort', 'any', [42, 44, 45]],
+    // The throttle through CAN bus
+    ['throttlePort', 'gets', [63]],
+    // Park, throttle enable, the seat switch, and the key interlock
+    ['interlockPort', 'loses', [16, 29, 49, 55, 57, 60, 64, 66, 67]],
+];
+// CAN IDs are 120 and up.
 const FIRST_CAN_ID = 120;
-// The side stand, the emergency stop, and brakes
-const SAFETY = [11, 15, 19, 27, 40, 41];
-// Pre-charge and the main relay
-const POWER = [38, 39];
 
-const portRisk = (
-    from: Settings,
-    to: Settings,
-    name: FieldName
-): RiskId | null => {
-    const id = /^port(.*)(?:Fud|Io|La|Program|Sw)$/.exec(name)![1] as PortId;
-    const program = fields[`port${id}Program`];
+const portRisks = (from: Settings, to: Settings, name: FieldName): RiskId[] => {
+    const [, id, part] = /^port(.*)(Fud|Io|La|Program|Sw)$/.exec(name)!;
+    const program = fields[`port${id as PortId}Program`];
     const before = readField(from, program);
     const after = readField(to, program);
+    const risks = PORT_RISKS.filter(
+        ([, when, functions]) =>
+            (when !== 'gets' && functions.includes(before)) ||
+            (when !== 'loses' && functions.includes(after))
+    ).map(([risk]) => risk);
 
     // The other settings of a port don't select an ID.
-    if (name.endsWith('Program') && Math.max(before, after) >= FIRST_CAN_ID) {
-        return 'canId';
+    if (part === 'Program' && Math.max(before, after) >= FIRST_CAN_ID) {
+        risks.push('canId');
     }
 
-    // Another port can get such a function without harm. Losing it, or
-    // another signal for it, is what matters.
-    if (SAFETY.includes(before)) {
-        return 'safetyPort';
+    if (part === 'Io' && readField(to, fields[name])) {
+        risks.push('outputPort');
     }
 
-    return POWER.includes(before) || POWER.includes(after) ? 'powerPort' : null;
+    return risks;
 };
 
-export const changeRisk = (
+// More than one only for ports, such as a brake that becomes a CAN ID
+export const changeRisks = (
     from: Settings,
     to: Settings,
     name: FieldName
-): RiskId | null => {
+): RiskId[] => {
     const before = readField(from, fields[name]);
     const after = readField(to, fields[name]);
 
     if (before === after) {
-        return null;
+        return [];
     }
 
     if (name.startsWith('port')) {
-        return portRisk(from, to, name);
+        return portRisks(from, to, name);
     }
 
-    const [risk, direction] = RISKS[name] ?? [null, 'any'];
-    const isRisky =
-        direction === 'any' || (direction === 'higher') === after > before;
+    const [risk, direction, limit] = RISKS[name] ?? [];
 
-    return isRisky ? risk : null;
+    if (!risk || (limit && after <= limit(to))) {
+        return [];
+    }
+
+    return direction === 'any' || (direction === 'higher') === after > before
+        ? [risk]
+        : [];
 };

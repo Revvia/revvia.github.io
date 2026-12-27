@@ -37,6 +37,7 @@ export const enUSController: LanguageData = {
         'That is only what can be stored. No source says which values are safe.',
     'edit.range': '{min} to {max}',
     'edit.riskAction': 'Change It',
+    'edit.riskNote': 'This does not change the controller yet.',
     'edit.rounded':
         'The controller can not store {typed} exactly. It will be {stored}.',
     'edit.still': 'Not used, still {value}',
@@ -52,15 +53,18 @@ export const enUSController: LanguageData = {
     'changes.discard': 'Discard All',
     'changes.discardQuestion':
         'Go back to the settings that were read or opened? Your changes are gone after that.',
-    'changes.inController': 'The settings of the controller have changes.',
-    'changes.inFile': 'The opened file has changes.',
+    'changes.inController':
+        'You also have changes to the settings of the controller. They are not in the controller.',
+    'changes.inFile': 'You also have changes to the opened file.',
     'changes.many': '{count} changes',
     'changes.none': 'There are no changes.',
     'changes.notWritten':
-        'Writing to the controller is not possible yet. You can save these changes as a file on the File tab.',
+        'Writing to the controller is not possible yet. You can save these changes as a file.',
+    'changes.notInController': '{changes}, not in the controller',
     'changes.one': '1 change',
     'changes.review': 'Review',
     'changes.show': 'Show',
+    'changes.some': '{count} of {total} changes',
     'changes.title': 'Review Changes',
     'changes.to': 'changes to',
     'changes.unused': 'Not used yet.',
@@ -69,23 +73,43 @@ export const enUSController: LanguageData = {
     'risk.batteryCurrent':
         'Too much battery current can burn out the controller. It can also make the protection of the battery turn the power off while driving.',
     'risk.brakeSwitch':
-        'In some versions, this is the type of the brake switch. When it does not match, the controller may not notice the brake, and the motor can keep pulling. Test the brake with the driven wheel off the ground.',
+        'A manual says that this is the type of the brake switch. When it does not match, the controller may not notice the brake, and the motor may keep pulling. Test the brake with the driven wheel off the ground. Other software calls this noise reduction, and says that the motor turns too fast at high speed unless flux weakening compensation is raised by 25.',
+    'risk.calibration':
+        'The manuals say that there is no need to change this. The limits for voltage and current probably use the corrected values, so with a wrong number they may not protect the battery and the controller.',
     'risk.canId':
-        'This changes the CAN ID that the controller listens to. Revvia, other programs and the display may not reach the controller any more, and it looks broken.',
+        'This probably changes the CAN ID that the controller listens to. Then Revvia, other programs and the display may not reach the controller any more, and it looks broken.',
+    'risk.directionPort':
+        'By its name, this function changes which way the motor turns. The vehicle may go the wrong way, maybe also while driving. Test it with the driven wheel off the ground.',
     'risk.fluxWeakening':
         'Too much flux weakening can permanently weaken the magnets of the motor and burn out the controller.',
+    'risk.interlockPort':
+        'By its name, this function keeps the motor from running at certain times, such as in park or with an empty seat. Without it, or with a wrong signal, the motor may run when you do not expect it.',
     'risk.motorMatch':
         'When this does not match the motor, it can shake, turn the wrong way or run away. Test it with the driven wheel off the ground.',
+    'risk.outputPort':
+        'The controller then drives this pin instead of reading it. If a switch or a sensor is connected to it, the controller may be damaged.',
     'risk.overvoltage':
         'Above the voltage that the battery and the controller are made for, both can be damaged.',
     'risk.phaseCurrent':
         'The manuals say to only lower the phase current. Too much, or for too long, overheats and burns out the controller.',
     'risk.powerPort':
         'This port has to do with the main relay or its pre-charge. With a wrong setting, the vehicle may not turn on, lose power while driving, or damage the relay.',
+    'risk.regeneration':
+        'This charges the battery. When it is more than the battery can take, the protection of the battery can turn it off, and the controller can burn out.',
+    'risk.reverseSpeed':
+        'A manual says not to use more than 30 % in reverse, because of accidents.',
     'risk.safetyPort':
-        'This port has to do with a brake, the side stand or the emergency stop. With a wrong setting, the motor may keep running when it has to stop.',
+        'This port has to do with a brake, the side stand or the emergency stop. With a wrong setting, the motor may keep running when it has to stop, or the brake may come on while driving.',
+    'risk.selfLearning':
+        'The motor may turn by itself the next time that the controller starts, to learn its angle and pole pairs. The manual says to hold the motor in place first. Keep the driven wheel off the ground, and give the port its old function back afterwards.',
+    'risk.startPhaseCurrent':
+        'A manual says that this must not be higher than the phase current limit. The controller may overheat and burn out.',
     'risk.temperature':
         'The motor or the controller gets hotter before it is protected, and can be damaged.',
+    'risk.temperaturePort':
+        'This port has the motor temperature sensor. Without the right function, the controller may not notice that the motor is too hot. The manuals say that this port can not be changed.',
+    'risk.throttlePort':
+        'By its name, this function takes the throttle from messages on the CAN bus. The motor may turn without using the throttle, or not follow it.',
     'risk.throttleProtect':
         'The controller may no longer notice a broken wire of the throttle. The motor could run without using the throttle.',
     'risk.throttleStart':
@@ -144,7 +168,7 @@ export const enUSController: LanguageData = {
     'file.open': 'Open Settings File',
     'file.saveSettings': 'Save Settings File',
     'file.changes':
-        'You have {changes}. A saved file has them, the controller does not.',
+        'A saved file has {changes}. The controller is not changed.',
     'file.read': 'Read Again',
     'file.showFile': 'Show the Opened File',
     'file.live': 'Live data',
@@ -167,6 +191,8 @@ export const enUSController: LanguageData = {
     'file.savedChanges':
         'Saved {name} to your downloads, with {changes}. The controller is not changed.',
     'file.without': 'Not in the file, because it can not be used: {fields}.',
+    'file.unfinished':
+        'Not in the file, because you did not finish entering it: {fields}.',
     'source.none': 'There are no settings to save yet.',
     'source.controller': 'Shown now: read from the controller at {time}.',
     'source.expired':
@@ -433,7 +459,8 @@ export const enUSController: LanguageData = {
 
     // Settings and what they do
     'field.voltage': 'Rated battery voltage',
-    'fieldHelp.voltage': 'The voltage category of the battery.',
+    'fieldHelp.voltage':
+        'The voltage category of the battery. A manual says that it must not be higher than what the controller is made for.',
     'field.overvoltage': 'Overvoltage limit',
     'fieldHelp.overvoltage':
         'Above this voltage, the controller does not power the motor. Too high can damage the controller. Too low causes problems with a full battery.',
@@ -448,7 +475,7 @@ export const enUSController: LanguageData = {
         'After stopping for undervoltage, the voltage must rise by this much before the vehicle runs again.',
     'field.voltageCalibration': 'Voltage calibration',
     'fieldHelp.voltageCalibration':
-        'Corrects the measured battery voltage. This is a number without a unit. A wrong value can cause false undervoltage or overvoltage faults.',
+        'Corrects the measured battery voltage. This is a number without a unit. The manuals say that there is no need to change it. A wrong value can cause false undervoltage or overvoltage faults.',
     'field.doubleVoltageDetection': 'Dual voltage detection',
     'fieldHelp.doubleVoltageDetection':
         'Allows a battery that is one voltage category above or below the rated voltage.',
@@ -463,7 +490,7 @@ export const enUSController: LanguageData = {
         'The limit for the current to the motor. This is a number without a unit, because no manual says how it relates to amps. The manuals say to only lower it from the value that belongs to the controller. Too high overheats and destroys the controller.',
     'field.currentCalibration': 'Current calibration',
     'fieldHelp.currentCalibration':
-        'Corrects the measured battery current. This is a number without a unit.',
+        'Corrects the measured battery current. This is a number without a unit. The manuals say that there is no need to change it.',
     'field.throttleLowProtect': 'Low fault voltage',
     'fieldHelp.throttleLowProtect':
         'A lower throttle voltage is a throttle fault, such as a broken wire.',
@@ -542,12 +569,13 @@ export const enUSController: LanguageData = {
     'field.speedLimit': 'Limited speed',
     'fieldHelp.speedLimit': 'Percentage of the highest speed when limited.',
     'field.reverseSpeedMax': 'Reverse speed',
-    'fieldHelp.reverseSpeedMax': 'Percentage of the highest speed in reverse.',
+    'fieldHelp.reverseSpeedMax':
+        'Percentage of the highest speed in reverse. A manual says not to use more than 30 %, because of accidents.',
     'field.cruiseControl': 'Cruise control',
     'fieldHelp.cruiseControl': 'Needs a port with a cruise function.',
     'field.hillDescentControlHDC': 'Hill descent control (HDC)',
     'fieldHelp.hillDescentControlHDC':
-        'Brakes with the motor above the speed below. Sondors used this to limit the top speed.',
+        'Brakes with the motor above the speed below. Sondors used this to limit the top speed. A manual says that it is not suitable for hub motors, because the motor shaft can become loose.',
     'field.hillDescentControlSpeed': 'Hill descent speed',
     'fieldHelp.hillDescentControlSpeed':
         'The lowest motor speed at which hill descent control starts to brake.',
@@ -620,7 +648,7 @@ export const enUSController: LanguageData = {
         'The controller stops completely at 20 °C (36 °F) above this.',
     'field.regenerativeBrakingEBS': 'Regenerative braking (EBS)',
     'fieldHelp.regenerativeBrakingEBS':
-        'How strongly the motor brakes and charges the battery. 0 is off.',
+        'How strongly the motor brakes and charges the battery. 0 is off, for batteries that can not be charged in this way.',
     'field.lowBrake': 'Low brake',
     'fieldHelp.lowBrake':
         'The Chinese label is "low brake enable", which is a brake switch that connects to ground. Other versions call this "Motor noise reduction".',
@@ -633,7 +661,7 @@ export const enUSController: LanguageData = {
 
     // Ports
     'ports.intro':
-        'What each pin of the controller does. Used ones are first. Your changes stay in the app and in files that you save. Revvia does not change the controller yet.',
+        'What each pin of the controller does. Used ones are first. Tap the name of a pin or a setting to see what it does. Your changes stay in the app and in files that you save. Revvia does not change the controller yet.',
     'portPart.Fud': 'Variant',
     'portPartHelp.Fud':
         'Some functions have variants. The original software only calls them F, U and D. With the Hall speedometer output, F is for a number and U for the speed.',
@@ -659,6 +687,7 @@ export const enUSController: LanguageData = {
     'ports.momentary': 'momentary (SW)',
     'ports.output': 'Output (IO)',
     'ports.unknown': 'Unknown function ({number})',
+    'ports.unknownGroup': 'Unknown functions',
     'ports.variant': 'variant {mode}',
     'portFunction.0': 'Not used',
     'portFunction.1': 'Low speed switch',
@@ -692,15 +721,15 @@ export const enUSController: LanguageData = {
     'portFunction.34': 'Drive button',
     'portFunction.35': 'Reverse button',
     'portFunction.36': 'Electronic brake control',
-    'portFunction.37': 'Motor temperature sensor KTY83-122',
+    'portFunction.37': 'KTY83-122 motor temperature sensor',
     'portFunction.38': 'Pre-charge',
     'portFunction.39': 'Main relay',
     'portFunction.46': 'Two gears',
     'portFunction.47': 'Four gears',
     'portFunction.49': 'Throttle enable',
     'portFunction.50': 'Coasting enable',
-    'portFunction.51': 'Motor temperature sensor KTY84-150',
-    'portFunction.52': 'Motor temperature sensor MF52-103 (B3380)',
+    'portFunction.51': 'KTY84-150 motor temperature sensor',
+    'portFunction.52': 'MF52-103 (B3380) motor temperature sensor',
     'portFunction.53': 'Gear up',
     'portFunction.54': 'Gear down',
     'portFunction.55': 'Automatic park',
@@ -709,28 +738,30 @@ export const enUSController: LanguageData = {
     'portFunction.60': 'Seat switch',
     'portFunction.61': 'Fan',
     'portFunction.65': 'Traction control off',
+    // These are only translations of the names in the original software. No
+    // source describes them, except for self-learning.
+    'portFunction.21': 'Self-learning, the motor turns',
+    'portFunction.40': 'Brake, active high (plus)',
+    'portFunction.41': 'Brake, active low (plus)',
+    'portFunction.42': 'Change motor direction',
+    'portFunction.44': 'Change motor direction (120)',
+    'portFunction.45': 'Change motor direction (60)',
+    'portFunction.57': 'Park hold detection',
+    'portFunction.63': 'Throttle through CAN',
+    'portFunction.64': 'Park, reverse, cruise control and limp home',
+    'portFunction.66': 'Park, reverse, gears and limp home',
+    'portFunction.67': 'Key interlock',
+    'portFunction.70': 'Reverse with a long press',
     // It isn't known what these do. The number is the one in the original
     // software, which counts from 1. Its name is shown below this.
     'portFunction.18': 'Unknown function (19)',
     'portFunction.20': 'Unknown function (21)',
-    'portFunction.21': 'Unknown function (22)',
     'portFunction.22': 'Unknown function (23)',
     'portFunction.28': 'Unknown function (29)',
-    'portFunction.40': 'Unknown function (41)',
-    'portFunction.41': 'Unknown function (42)',
-    'portFunction.42': 'Unknown function (43)',
     'portFunction.43': 'Unknown function (44)',
-    'portFunction.44': 'Unknown function (45)',
-    'portFunction.45': 'Unknown function (46)',
     'portFunction.48': 'Unknown function (49)',
-    'portFunction.57': 'Unknown function (58)',
     'portFunction.59': 'Unknown function (60)',
     'portFunction.62': 'Unknown function (63)',
-    'portFunction.63': 'Unknown function (64)',
-    'portFunction.64': 'Unknown function (65)',
-    'portFunction.66': 'Unknown function (67)',
-    'portFunction.67': 'Unknown function (68)',
-    'portFunction.70': 'Unknown function (71)',
     'portFunction.71': 'Unknown function (72)',
     'portFunction.72': 'Unknown function (73)',
     'portFunction.73': 'Unknown function (74)',
@@ -752,7 +783,7 @@ export const enUSController: LanguageData = {
         'These can make a vehicle move, or make a controller stop working. They need a confirmation. Revvia does not change the controller yet, so for now a change of the CAN ID only goes into files.',
     'dangerous.canId': 'CAN ID',
     'dangerous.canIdHelp':
-        'To change this, choose the function of a port on the Ports tab. The controller listens to one of eight CAN IDs. A port with a function from "A_CAN_ID" to "H_CAN_ID" selects it. When this changes, a program that uses the old ID can no longer reach the controller, which looks like it is broken.',
+        'To change this, choose the function of a port on the Ports tab. The controller probably listens to one of eight CAN IDs. A port with a function from "CAN ID A" to "CAN ID H" probably selects it. When this changes, a program that uses the old ID may not reach the controller any more, which looks like it is broken.',
     'dangerous.canIdNone': 'No port selects one, so the default (A) is likely.',
     'dangerous.canIdPort': 'selected by port {name}',
     'dangerous.remote': 'Remote control',

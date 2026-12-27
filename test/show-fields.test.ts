@@ -5,6 +5,7 @@ import { Edited, enterText, Entries } from '../src/controller/edits';
 import { EXAMPLE_PAGES, text } from './helpers';
 import { FieldName, fieldNames, fields } from '../src/fields';
 import {
+    barText,
     countText,
     fileChangesText,
     portOrder,
@@ -51,7 +52,9 @@ test('every field has a control that shows its value', () => {
 
         if (field.kind === 'choice') {
             assert.ok(
-                field.choices.some((x) => x.value === field.text),
+                [...field.choices, ...field.unknownChoices].some(
+                    (x) => x.value === field.text
+                ),
                 name
             );
         }
@@ -176,6 +179,31 @@ test('a choice that nobody knows stays, and can be chosen again', () => {
     assert.equal(shown(change({})).get('voltage')!.choices.length, 5);
 });
 
+test('functions that nobody knows are after the others', () => {
+    const { choices, unknownChoices } = shown(change({})).get(
+        'portPd0Program'
+    )!;
+    assert.equal(choices.length + unknownChoices.length, 83);
+    assert.ok(unknownChoices.length > 5);
+    assert.deepEqual(
+        choices.filter((x) => /unknown/i.test(x.label)),
+        []
+    );
+    assert.deepEqual(
+        unknownChoices.filter((x) => !/^Unknown function/.test(x.label)),
+        []
+    );
+    // One that isn't in any list
+    const bytes = [...EXAMPLE];
+    bytes[69] = 80;
+    const edited = { current: bytes, entries: {}, original: bytes };
+    assert.deepEqual(
+        shown(edited).get('portPd0Program')!.unknownChoices.at(-1),
+        { label: 'Unknown function (81)', value: '80' }
+    );
+    assert.deepEqual(shown(change({})).get('voltage')!.unknownChoices, []);
+});
+
 test('ports stay where they are while they are edited', () => {
     const names = (edited: Edited, order = portOrder(EXAMPLE)) =>
         showPorts(edited, order, text).map((x) => x.name);
@@ -256,19 +284,38 @@ test('saving says which changes are in the file', () => {
         savedText('a.ini', one, text),
         /with 1 change\. The controller is not changed\.$/
     );
-    assert.match(fileChangesText(one, text), /You have 1 change\./);
+    assert.match(
+        fileChangesText(one, text),
+        /has 1 change\. The controller is/
+    );
     const both = change(
         { overvoltage: '80', rateOfRise: '30' },
         { polePairs: 'x' }
     );
     assert.match(
         savedText('a.ini', both, text),
-        /with 2 changes\..* Not in the file.*: Pole pairs\.$/
+        /with 2 of 3 changes\..* can not be used: Pole pairs\.$/
     );
-    assert.match(fileChangesText(both, text), /2 changes\..*: Pole pairs\.$/);
+    assert.match(
+        fileChangesText(both, text),
+        /has 2 of 3 changes\..*: Pole pairs\.$/
+    );
     assert.match(
         savedText('a.ini', change({}, { polePairs: 'x' }), text),
         /^Saved a.ini to your downloads\.? Not in the file/
     );
+    // A good number that the user didn't finish isn't in the file either.
+    const typing = change({ overvoltage: '80' }, { polePairs: '20' });
+    assert.match(
+        savedText('a.ini', typing, text),
+        /with 1 of 2 changes\..* did not finish .*: Pole pairs\.$/
+    );
+    assert.doesNotMatch(fileChangesText(typing, text), /can not be used/);
+    assert.equal(
+        fileChangesText(change({}, { polePairs: '20' }), text),
+        text('file.unfinished', { fields: 'Pole pairs' })
+    );
+    assert.equal(barText(2, false, text), '2 changes, not in the controller');
+    assert.equal(barText(1, true, text), '1 change');
     assert.equal(countText(1, text), '1 change');
 });

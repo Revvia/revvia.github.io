@@ -1,12 +1,17 @@
 import { changedFields, describeField, fieldOptions } from './field-values';
-import { changeRisk, RiskId } from './risks';
+import { changeRisks, RiskId } from './risks';
 import { displayUnit, TemperatureUnit } from './temperature';
-import { Edited, editedFields, entryProblem, unusableFields } from './edits';
+import { Edited, editedFields, entryProblem, unusedFields } from './edits';
 import { FieldDef, FieldName, fields } from '../fields';
-import { fieldRange, readField, Settings } from './field-values';
+import { fieldRange, parseNumber, readField, Settings } from './field-values';
 import { GetText } from '../i18n/fill-text';
 import { LayoutTab, settingsTabs } from './layout';
-import { portFunctionNames, PortId, portIds } from './port-functions';
+import {
+    isUnknownFunction,
+    portFunctionNames,
+    PortId,
+    portIds,
+} from './port-functions';
 import { problemHint } from './problem';
 import { readPorts } from './ports';
 
@@ -43,6 +48,8 @@ export interface ShownField {
     // What is in the control. For a choice, the number of it.
     text: string;
     unit: string;
+    // Functions of ports that nobody knows. They are after the others.
+    unknownChoices: FieldChoice[];
     // How the setting is shown when it can't be changed
     value: string;
     // The value before the changes, with its unit
@@ -135,7 +142,7 @@ const fieldChoices = (
     { current, original }: Edited,
     name: FieldName,
     text: GetText
-): FieldChoice[] => {
+): Pick<ShownField, 'choices' | 'unknownChoices'> => {
     const field = fields[name];
     const values = [
         ...Object.keys(fieldOptions(field) ?? {}).map(Number),
@@ -143,10 +150,18 @@ const fieldChoices = (
         readField(current, field),
     ];
 
-    return [...new Set(values)].map((value) => ({
+    const isUnknown = (value: number) =>
+        name.endsWith('Program') && isUnknownFunction(value);
+    const toChoice = (value: number) => ({
         label: optionText(name, value, text),
         value: String(value),
-    }));
+    });
+    const all = [...new Set(values)];
+
+    return {
+        choices: all.filter((x) => !isUnknown(x)).map(toChoice),
+        unknownChoices: all.filter(isUnknown).map(toChoice),
+    };
 };
 
 const rangeText = (field: FieldDef, text: GetText) => {
@@ -207,7 +222,9 @@ const showField = (
         changed:
             entries[name] !== undefined ||
             changedFields(edited.original, current).includes(name),
-        choices: kind === 'choice' ? fieldChoices(edited, name, text) : [],
+        ...(kind === 'choice'
+            ? fieldChoices(edited, name, text)
+            : { choices: [], unknownChoices: [] }),
         converted: inFahrenheit(shown, temperatureUnit),
         error: errorText(edited, name, text),
         help,
@@ -358,6 +375,14 @@ export const showPorts = (
 export const countText = (count: number, text: GetText) =>
     text(count === 1 ? 'changes.one' : 'changes.many', { count });
 
+// For the bar below every page, where nothing else says it. The original of a
+// file isn't in the controller either, so there this would be misleading.
+export const barText = (count: number, isFile: boolean, text: GetText) => {
+    const changes = countText(count, text);
+
+    return isFile ? changes : text('changes.notInController', { changes });
+};
+
 export interface ShownChange {
     from: string;
     id: FieldName;
@@ -375,6 +400,9 @@ export interface ShownChanges {
     rows: ShownChange[];
 }
 
+const riskText = (risks: RiskId[], text: GetText) =>
+    risks.map((x) => text(`risk.${x}`)).join('\n');
+
 const showChange = (
     edited: Edited,
     name: FieldName,
@@ -384,7 +412,6 @@ const showChange = (
     const { current, entries, original } = edited;
     const entry = entries[name];
     const port = splitPortField(name);
-    const risk = changeRisk(original, current, name);
 
     return {
         from: showValue(original, name, temperatureUnit, text),
@@ -396,7 +423,7 @@ const showChange = (
             entry === undefined
                 ? ''
                 : `${text('changes.unused')} ${errorText(edited, name, text)}`.trim(),
-        risk: risk ? text(`risk.${risk}`) : '',
+        risk: riskText(changeRisks(original, current, name), text),
         to: entry ?? showValue(current, name, temperatureUnit, text),
     };
 };
@@ -432,7 +459,7 @@ export const riskQuestion = (
     edited: Edited,
     next: Settings,
     name: FieldName,
-    risk: RiskId,
+    risks: RiskId[],
     temperatureUnit: TemperatureUnit,
     text: GetText
 ) => {
@@ -441,7 +468,8 @@ export const riskQuestion = (
     return {
         action: text('edit.riskAction'),
         details: `${from} → ${showValue(next, name, temperatureUnit, text)}`,
-        question: text(`risk.${risk}`),
+        note: text('edit.riskNote'),
+        question: riskText(risks, text),
         title: `⚠ ${label}`,
     };
 };
@@ -456,7 +484,8 @@ export const roundingText = (
     const field = fields[name];
     const shown = describeField(field, readField(edited.current, field));
 
-    return field.type === 'number' && Number(typed) !== Number(shown.text)
+    return field.type === 'number' &&
+        parseNumber(field, typed) !== Number(shown.text)
         ? text('edit.rounded', {
               stored: withUnit(shown.text, shown.unit),
               typed: typed.trim(),
@@ -467,26 +496,34 @@ export const roundingText = (
 // The number of changes in a file, and a remark about what can't be in it
 const fileTexts = (edited: Edited, text: GetText) => {
     const count = changedFields(edited.original, edited.current).length;
-    const unused = unusableFields(edited);
+    // The bar shows this number.
+    const total = editedFields(edited).length;
+    const { unfinished, unusable } = unusedFields(edited);
+    const without = (id: string, names: FieldName[]) =>
+        names.length
+            ? ` ${text(id, { fields: showFieldNames(names, text) })}`
+            : '';
+    const all = countText(count, text);
 
     return {
-        changes: count ? countText(count, text) : '',
-        without: unused.length
-            ? ` ${text('file.without', { fields: showFieldNames(unused, text) })}`
-            : '',
+        changes: count < total ? text('changes.some', { count, total }) : all,
+        count,
+        without:
+            without('file.unfinished', unfinished) +
+            without('file.without', unusable),
     };
 };
 
 // Before saving a file: what of the user will be in it, and what won't
 export const fileChangesText = (edited: Edited, text: GetText) => {
-    const { changes, without } = fileTexts(edited, text);
+    const { changes, count, without } = fileTexts(edited, text);
 
-    return `${changes && text('file.changes', { changes })}${without}`.trim();
+    return `${count ? text('file.changes', { changes }) : ''}${without}`.trim();
 };
 
 // The same after saving it
 export const savedText = (name: string, edited: Edited, text: GetText) => {
-    const { changes, without } = fileTexts(edited, text);
+    const { changes, count, without } = fileTexts(edited, text);
 
-    return `${text(changes ? 'file.savedChanges' : 'file.saved', { changes, name })}${without}`;
+    return `${text(count ? 'file.savedChanges' : 'file.saved', { changes, name })}${without}`;
 };

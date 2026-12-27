@@ -7,6 +7,7 @@ import {
     LDGET_MESSAGE,
     SHOW_MESSAGE,
     until,
+    valueOf,
 } from './helpers';
 
 // The same as app.test.ts, but with a USB cable. This is about what connects the
@@ -107,7 +108,7 @@ test('choosing a cable is connecting, and can be stopped', async () => {
 test('a cable has settings and live data, until it is disconnected', async () => {
     await connect();
     assert.equal(service.snapshot().state, 'live');
-    assert.equal(di(SettingsService).getField('overvoltage'), 86);
+    assert.equal(valueOf(di(SettingsService), 'overvoltage'), 86);
     assert.deepEqual(
         new Set(port.messages),
         new Set([LDGET_MESSAGE, SHOW_MESSAGE])

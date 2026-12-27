@@ -177,16 +177,34 @@ export const describeField = (field: FieldDef, value: number): FieldText => {
     };
 };
 
-// Number() accepts "", "0x10" and "1e3". A comma is refused, because "1,000"
-// means 1 or 1000, depending on the country.
-const parseNumber = (text: string) => {
-    const trimmed = text.trim();
+// How many digits a user can type after the point
+const typedDecimals = (field: FieldDef) =>
+    field.type === 'number' && field.format
+        ? formats[field.format].decimals
+        : decimalsOf(field);
 
-    if (!/^-?(\d+\.?\d*|\.\d+)$/.test(trimmed)) {
+// Number() accepts "", "0x10" and "1e3". One comma is a point, because some
+// keyboards of phones only have that. But "1,000" means 1 or 1000, depending on
+// the country, so more digits than the field has are refused.
+export const parseNumber = (field: FieldDef, text: string) => {
+    const [, sign, digits, separator, rest] =
+        /^(-?)(\d*)([.,]?)(\d*)$/.exec(text.trim()) ?? [];
+
+    if (!digits && !rest) {
         throw new Problem('notANumber', 'REV_4026 Not a number');
     }
 
-    return Number(trimmed);
+    const decimals = typedDecimals(field);
+
+    if (separator === ',' && rest.length > decimals) {
+        throw new Problem(
+            decimals ? 'tooManyDecimals' : 'notWhole',
+            'REV_4028 Not clear what the comma means',
+            { decimals }
+        );
+    }
+
+    return Number(`${sign}${digits}.${rest}`);
 };
 
 // The value for text from a user. Throws a Problem when it isn't a number or
@@ -194,7 +212,7 @@ const parseNumber = (text: string) => {
 // of describeField(), which leaves out some of the value: use writeText() to
 // change settings.
 export const parseField = (field: FieldDef, text: string): number => {
-    let value = parseNumber(text);
+    let value = parseNumber(field, text);
 
     if (field.type === 'number' && field.format) {
         const { decimals, parse } = formats[field.format];
@@ -224,7 +242,7 @@ export const writeText = (
     text: string,
     original = settings
 ): Settings => {
-    const number = parseNumber(text);
+    const number = parseNumber(field, text);
     const isShown = (from: Settings) =>
         number === Number(describeField(field, readField(from, field)).text);
 

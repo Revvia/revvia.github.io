@@ -22,7 +22,7 @@ import {
 } from '../src/services/controller.service';
 import { Problem } from '../src/controller/problem';
 import { SettingsService } from '../src/services/settings.service';
-import { until, wait } from './helpers';
+import { until, valueOf, wait } from './helpers';
 
 // 119 settings with the calibration bytes from the documented example
 const settings = Array.from({ length: 119 }, (_ignore, i) => i);
@@ -131,7 +131,7 @@ const setup = (answer: Answer = goodAnswer) => {
         connect: () => transport.next('open'),
         device,
         disconnect: () => transport.next('closed'),
-        get: (field: FieldName) => settingsService.getField(field),
+        get: (field: FieldName) => valueOf(settingsService, field),
         live,
         lost,
         messages,
@@ -347,7 +347,7 @@ test('changes of the user are never sent', async () => {
     const t = setup();
     t.connect();
     await t.service.read();
-    t.settingsService.setField('voltageCalibration', 1);
+    t.settingsService.setText('voltageCalibration', '1');
     t.sent.length = 0;
     await until('requests', () => t.shows().length > 3);
     assert.ok(t.shows().every((x) => toHex(x.slice(16)) === '05 d2 00 51'));
@@ -471,7 +471,7 @@ test('a short silence of the same controller keeps changes', async () => {
     const t = setup();
     t.connect();
     await t.service.read();
-    t.settingsService.setField('polePairs', 4);
+    t.settingsService.setText('polePairs', '4');
     const { connection } = t.status();
     t.device.answer = () => [];
     await until('silence', () => t.status().state === 'noAnswer');
@@ -1054,7 +1054,7 @@ test('settings are not current after any silence', async () => {
     await t.service.read();
     assert.deepEqual(current(), [true, true]);
     // The adapter moves to another vehicle, which is silent at first.
-    t.settingsService.setField('polePairs', 4);
+    t.settingsService.setText('polePairs', '4');
     t.device.answer = () => [];
     await until('silence', () => t.status().state === 'noAnswer');
     assert.deepEqual(current(), [false, false]);
@@ -1115,7 +1115,7 @@ test('changes survive a drop, and the user hears about anything else', async () 
     const t = setup();
     t.connect();
     await t.service.read();
-    t.settingsService.setField('polePairs', 4);
+    t.settingsService.setText('polePairs', '4');
     t.transport.next('reconnecting');
     t.connect();
     await t.service.read();

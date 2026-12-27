@@ -556,8 +556,10 @@ test('text from a user becomes a value', () => {
         ' ',
         '-',
         '.',
-        '1,5',
-        '1,000',
+        ',',
+        '1,2,3',
+        '1.000,5',
+        '1,000.5',
         '0x10',
         '1e3',
         '5 V',
@@ -567,6 +569,15 @@ test('text from a user becomes a value', () => {
         throwsProblem(() => parse('overvoltage', bad), 'notANumber');
     }
 
+    // One comma is a point.
+    assert.equal(parse('overvoltage', '86,4'), 86.4);
+    assert.equal(parse('throttleStart', '1,27'), 0x3a);
+    assert.equal(parse('hallShiftAngle', '-120'), -120);
+    // This could be a thousand.
+    throwsProblem(() => parse('overvoltage', '1,000'), 'tooManyDecimals');
+    throwsProblem(() => parse('throttleStart', '1,000'), 'tooManyDecimals');
+    throwsProblem(() => parse('fluxWeakening', '1,000'), 'notWhole');
+    throwsProblem(() => parse('polePairs', '2,5'), 'notWhole');
     throwsProblem(() => parse('polePairs', '2.5'), 'notWhole');
     throwsProblem(() => parse('overvoltage', '86.05'), 'tooManyDecimals');
     throwsProblem(() => parse('throttleStart', '1.275'), 'tooManyDecimals');

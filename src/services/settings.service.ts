@@ -5,7 +5,6 @@ import {
     describeField,
     readField,
     Settings,
-    writeField,
 } from '../controller/field-values';
 import { di } from 'fudgel';
 import {
@@ -106,7 +105,8 @@ export class SettingsService {
     });
 
     // What is different from the original, for the settings that are shown. Text
-    // that can't be used isn't in here, see "entries" of the state.
+    // that isn't used isn't in here, see "entries" of the state. The original of
+    // a file is that file, so this isn't what is different from the controller.
     changes(): FieldChange[] {
         const { viewed } = this.snapshot();
 
@@ -173,10 +173,6 @@ export class SettingsService {
         if (this.snapshot().current) {
             this._update({ current: false });
         }
-    }
-
-    getField(field: FieldName) {
-        return readField(this._viewed().current, fields[field]);
     }
 
     // Settings from the controller are not shown while a file is. When they are
@@ -283,17 +279,9 @@ export class SettingsService {
         );
     }
 
-    // Throws a Problem when the value can't be used, and then changes nothing.
-    setField(field: FieldName, value: number) {
-        const { current, entries } = this._viewed();
-        this._change(
-            writeField(current, fields[field], value),
-            withoutEntry(entries, field)
-        );
-    }
-
-    // The same for text that the user typed. Text that isn't different from what
-    // was shown keeps the value, also when the text doesn't have all of it.
+    // Uses a text that the user typed. Throws a Problem when it can't be used,
+    // and then changes nothing. Text that isn't different from what was shown
+    // keeps the value, also when the text doesn't have all of it.
     setText(field: FieldName, text: string) {
         const viewed = this._viewed();
         this._change(
