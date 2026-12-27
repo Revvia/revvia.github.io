@@ -254,8 +254,9 @@ export class WriteService {
 
         const { state } = this._controllerService.snapshot();
 
+        // Also one that the user has closed. It is shown again then.
         if (isSame && isConnected(state) && state !== 'noAnswer') {
-            await this.check();
+            await this._compare(id);
         }
     }
 
@@ -285,9 +286,7 @@ export class WriteService {
         const { record } = this.snapshot();
 
         if (record) {
-            await this._run('comparing', 'compare', (session) =>
-                this._verify(session, record.id, { isFirst: false, wasOff })
-            );
+            await this._compare(record.id, wasOff);
         }
     }
 
@@ -499,6 +498,27 @@ export class WriteService {
         });
     }
 
+    // Nobody knows if this is a controller that is known already, with other
+    // settings by now. What was said about those may not be true any more.
+    private _closeDone(id: number, contact: Contact) {
+        for (const record of this._store.records()) {
+            if (
+                record.id !== id &&
+                !record.isClosed &&
+                !writeTask(record) &&
+                !isAnother(contact, record)
+            ) {
+                this._store.put({ ...record, isClosed: true });
+            }
+        }
+    }
+
+    private _compare(id: number, wasOff = false) {
+        return this._run('comparing', 'compare', (session) =>
+            this._verify(session, id, { isFirst: false, wasOff })
+        );
+    }
+
     private _quiet(state: ControllerState) {
         if (isBusy(state)) {
             return;
@@ -657,6 +677,11 @@ export class WriteService {
                 order ??= approve(stored);
                 this._failureId = 'interrupted';
                 this.presence.sending(true);
+
+                if (page === 1 && !last) {
+                    this._closeDone(id, contact);
+                }
+
                 await session.sendPage(order);
                 this._changeWrite(id, { pages: page });
                 this._update({ page });

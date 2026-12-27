@@ -187,7 +187,7 @@ export const openTab = (locks: LockManager | null = navigator.locks) => {
             return work.plan;
         },
         // The connection stays, the controller is off, and the page sees that.
-        turnsOff: async (ms = 4000) => {
+        turnsOff: async (ms = 8000) => {
             const device = port!;
             device.silent = true;
             await until(

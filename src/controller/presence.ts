@@ -8,8 +8,13 @@ import { steadyNow } from './clock';
 export class Presence {
     contact = NO_CONTACT;
     timing = {
-        // The shortest silence that can be a restart, or another controller
+        // The shortest silence that can hide another controller
         gone: 3000,
+        // The shortest one that counts as a restart. A silent controller is asked
+        // about every 6 seconds. So this is longer: then it didn't answer at least
+        // twice. Otherwise one lost answer would look like a restart. The user is
+        // told to wait 10 seconds.
+        off: 7000,
         // Nothing takes that long after sending, only a phone that slept. The
         // adapter can be on another controller by then.
         slept: 30000,
@@ -65,7 +70,7 @@ export class Presence {
         if (this._silence) {
             this.tick();
 
-            if (this._silence.ms >= this.timing.gone) {
+            if (this._silence.ms >= this.timing.off) {
                 this._offAt = this._silence.revision;
             }
 
