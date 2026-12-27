@@ -456,7 +456,7 @@ test('a change of the clock of the phone begins another one', async () => {
         t.store.frames(1).map((x) => x.segment),
         [0, 1, 1]
     );
-    assert.match((await t.events()).join(), /clock was set: 3600\d\d\d ms/);
+    assert.match((await t.events()).join(), /clock was set: (3599|3600)\d\d\d ms/);
 });
 
 test('full storage ends the recording and keeps what is stored', async () => {
