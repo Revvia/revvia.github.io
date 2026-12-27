@@ -30,21 +30,30 @@ test('live data has text', () => {
         ...[0, 1, 2, 3].map((x) => `gear.${x}`),
         ...[0, 1, 2, 3, 4, 5, 6, 7].map((x) => `status.${x}`),
     ];
-    assert.deepEqual(ids.filter((x) => !enUS[x]), []);
+    assert.deepEqual(
+        ids.filter((x) => !enUS[x]),
+        []
+    );
 });
 
 test('port texts belong to known functions', () => {
     const numbers = Object.keys(enUS)
         .filter((x) => x.startsWith('portFunction.'))
         .map((x) => +x.split('.')[1]);
-    assert.deepEqual(numbers.filter((x) => !portFunctionNames[x]), []);
+    assert.deepEqual(
+        numbers.filter((x) => !portFunctionNames[x]),
+        []
+    );
 });
 
 test('every problem has a text', () => {
     const src = new URL('../src/', import.meta.url);
     const used = new Set<string>();
 
-    for (const file of readdirSync(src, { recursive: true, encoding: 'utf8' })) {
+    for (const file of readdirSync(src, {
+        recursive: true,
+        encoding: 'utf8',
+    })) {
         if (file.endsWith('.ts')) {
             const code = readFileSync(new URL(file, src), 'utf8');
 
@@ -60,12 +69,17 @@ test('every problem has a text', () => {
     }
 
     assert.ok(used.size > 15, `${used.size}`);
-    assert.deepEqual([...used].filter((x) => !enUS[`problem.${x}`]), []);
+    assert.deepEqual(
+        [...used].filter((x) => !enUS[`problem.${x}`]),
+        []
+    );
     const texts = Object.keys(enUS).filter((x) => x.startsWith('problem.'));
     assert.deepEqual(
-        texts.filter((x) =>
+        texts.filter(
+            (x) =>
                 !used.has(x.slice(8)) &&
-                !['problem.unknown', 'problem.fileUnchanged'].includes(x)),
+                !['problem.unknown', 'problem.fileUnchanged'].includes(x)
+        ),
         []
     );
 });
@@ -182,7 +196,14 @@ test('reads ports and the CAN ID', () => {
     const describe = (name: string) => {
         const port = ports.find((x) => x.name === name)!;
 
-        return [port.function, port.mode, port.sw, port.la, port.io, port.channel];
+        return [
+            port.function,
+            port.mode,
+            port.sw,
+            port.la,
+            port.io,
+            port.channel,
+        ];
     };
     assert.deepEqual(describe('PD1'), [17, 'U', true, false, false, null]);
     assert.deepEqual(describe('PD0'), [15, 'D', false, true, true, null]);

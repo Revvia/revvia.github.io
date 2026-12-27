@@ -83,7 +83,8 @@ export const enUSController: LanguageData = {
     'file.saved': 'Saved {name} to your downloads',
     'source.none': 'There are no settings to save yet.',
     'source.controller': 'Shown now: read from the bike at {time}.',
-    'source.file': 'Shown now: the file {name}. This is not what is in the bike.',
+    'source.file':
+        'Shown now: the file {name}. This is not what is in the bike.',
     'source.last':
         'Shown now: read from the bike at {time}, before it was disconnected. Not live.',
 
@@ -410,7 +411,8 @@ export const enUSController: LanguageData = {
     'field.brand': 'Brand',
     'fieldHelp.brand': 'The vehicle manufacturer. The effect is unknown.',
     'field.softwareVersion': 'Firmware version',
-    'fieldHelp.softwareVersion': 'The version of the software in the controller.',
+    'fieldHelp.softwareVersion':
+        'The version of the software in the controller.',
     'field.hardwareVersion': 'Hardware version',
     'fieldHelp.hardwareVersion': 'The version of the controller itself.',
 

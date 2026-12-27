@@ -156,10 +156,7 @@ export class UsbSerialPort {
         try {
             await action();
         } catch (error) {
-            throw new Problem(
-                'cableOpen',
-                `REV_3322 ${name} failed: ${error}`
-            );
+            throw new Problem('cableOpen', `REV_3322 ${name} failed: ${error}`);
         }
     }
 

@@ -152,10 +152,7 @@ export class MessageService {
 
     // Wraps with extra 4 bytes. Only for payloads that are known to be safe.
     private async _send(bytes: Uint8Array) {
-        if (
-            !this._interface ||
-            this._state.getValue() !== MessageState.OPEN
-        ) {
+        if (!this._interface || this._state.getValue() !== MessageState.OPEN) {
             throw new Error('REV_9082 Interface not open');
         }
 

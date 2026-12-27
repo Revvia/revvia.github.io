@@ -33,8 +33,7 @@ const decimalsOf = (field: FieldDef) =>
 const widthMask = (field: FieldDef) =>
     field.mask ?? (field.word ? 0xffff : 0xff);
 
-const isSigned = (field: FieldDef) =>
-    field.type === 'number' && !!field.signed;
+const isSigned = (field: FieldDef) => field.type === 'number' && !!field.signed;
 
 const readRaw = (settings: Settings, field: FieldDef) => {
     const stored = field.word
@@ -100,7 +99,10 @@ export const checkField = (field: FieldDef, value: number) => {
 
     if (options) {
         if (options[value] === undefined) {
-            throw new Problem('notAnOption', `REV_4023 Not an option: ${value}`);
+            throw new Problem(
+                'notAnOption',
+                `REV_4023 Not an option: ${value}`
+            );
         }
 
         return;

@@ -1,5 +1,10 @@
 import { BaseComponent } from './shared/base-component';
-import { Chart, CHART_HEIGHT, CHART_WIDTH, ChartPoint } from './controller/chart';
+import {
+    Chart,
+    CHART_HEIGHT,
+    CHART_WIDTH,
+    ChartPoint,
+} from './controller/chart';
 import { Component, css, html } from 'fudgel';
 import { longTime } from './controller/time-text';
 

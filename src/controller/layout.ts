@@ -37,34 +37,55 @@ export const settingsTabs: LayoutTab[] = [
                 rows: [
                     row('voltage', 'Page 1, Battery Voltage(V), 电池电压'),
                     row('overvoltage', 'Page 1, Overvoltage(V), 过压'),
-                    row('softUndervoltage', 'Page 1, Soft undervoltage(V), 软欠压'),
+                    row(
+                        'softUndervoltage',
+                        'Page 1, Soft undervoltage(V), 软欠压'
+                    ),
                     row('underVoltage', 'Page 1, Undervoltage(V), 欠压'),
                     row(
                         'undervoltageVariation',
                         'Page 1, Undervoltage variation, 欠压回差'
                     ),
-                    row('voltageCalibration', 'Debug panel, vol cal, 电压标定值'),
+                    row(
+                        'voltageCalibration',
+                        'Debug panel, vol cal, 电压标定值'
+                    ),
                     row(
                         'doubleVoltageDetection',
                         'Page 3, Double-voltage, 双模使能'
                     ),
-                    row('doubleVoltageDetectHigh', 'Page 3, Low/Hige, 低压/高压'),
+                    row(
+                        'doubleVoltageDetectHigh',
+                        'Page 3, Low/Hige, 低压/高压'
+                    ),
                 ],
             },
             {
                 id: 'current',
                 rows: [
-                    row('busCurrentLimit', 'Page 1, Busbar current(A), 母线限流'),
+                    row(
+                        'busCurrentLimit',
+                        'Page 1, Busbar current(A), 母线限流'
+                    ),
                     row('phaseCurrentMax', 'Page 1, Phase current, 相线限流值'),
-                    row('currentCalibration', 'Debug panel, cur cal, 电流标定值'),
+                    row(
+                        'currentCalibration',
+                        'Debug panel, cur cal, 电流标定值'
+                    ),
                 ],
             },
             {
                 id: 'throttle',
                 rows: [
-                    row('throttleLowProtect', 'Page 1, low protect value, 低保护值'),
+                    row(
+                        'throttleLowProtect',
+                        'Page 1, low protect value, 低保护值'
+                    ),
                     row('throttleStart', 'Page 1, start voltage, 启始电压'),
-                    row('throttleEnd', 'Page 1, the end of the voltage, 结束电压'),
+                    row(
+                        'throttleEnd',
+                        'Page 1, the end of the voltage, 结束电压'
+                    ),
                     row(
                         'throttleHighProtect',
                         'Page 1, high protect value, 高保护值'
@@ -82,7 +103,10 @@ export const settingsTabs: LayoutTab[] = [
                     row('rateOfRise', 'Page 1, rate of rise, 上升斜率'),
                     row('rateOfDecline', 'Page 1, rate of decline, 下降斜率'),
                     row('softStart', 'Page 2, Soft start enabled, 软启动使能'),
-                    row('softStartGrade', 'Page 2, Soft start grade, 软启动级别'),
+                    row(
+                        'softStartGrade',
+                        'Page 2, Soft start grade, 软启动级别'
+                    ),
                     row('secureBoot', 'Page 3, Secure boot, 安全启动使能'),
                 ],
             },
@@ -131,7 +155,10 @@ export const settingsTabs: LayoutTab[] = [
             {
                 id: 'sportMode',
                 rows: [
-                    row('sportCurrentLimit', 'Page 2, Current-Limiting(A), 限流'),
+                    row(
+                        'sportCurrentLimit',
+                        'Page 2, Current-Limiting(A), 限流'
+                    ),
                     row(
                         'fluxWeakening',
                         'Page 2, Flux-Weakening Value left, 弱磁值'
@@ -140,14 +167,23 @@ export const settingsTabs: LayoutTab[] = [
                         'sportModeTimeLimit',
                         'Page 2, Automatic logout enadlers, 自动退出使能'
                     ),
-                    row('sportModeDuration', 'Page 2, Logout time(S), 退出时间'),
-                    row('sportModeRecoveryTime', 'Page 2, Recovery time(S), 恢复时间'),
+                    row(
+                        'sportModeDuration',
+                        'Page 2, Logout time(S), 退出时间'
+                    ),
+                    row(
+                        'sportModeRecoveryTime',
+                        'Page 2, Recovery time(S), 恢复时间'
+                    ),
                 ],
             },
             {
                 id: 'speedLimits',
                 rows: [
-                    row('speedLimiter', 'Page 2, Speed limited enable, 限速使能'),
+                    row(
+                        'speedLimiter',
+                        'Page 2, Speed limited enable, 限速使能'
+                    ),
                     row('speedLimit', 'Page 2, Speed ratio(%), 限速比例'),
                     row(
                         'reverseSpeedMax',
@@ -159,12 +195,18 @@ export const settingsTabs: LayoutTab[] = [
             {
                 id: 'hills',
                 rows: [
-                    row('hillDescentControlHDC', 'Page 2, HDC Enable, 下坡电刹车辅助使能'),
+                    row(
+                        'hillDescentControlHDC',
+                        'Page 2, HDC Enable, 下坡电刹车辅助使能'
+                    ),
                     row(
                         'hillDescentControlSpeed',
                         'Page 2, HDC lowrst speed, 电刹车使能最低速度值'
                     ),
-                    row('hillHoldControlHHC', 'Page 2, HHC Enable, 坡道起步驻车辅助使能'),
+                    row(
+                        'hillHoldControlHHC',
+                        'Page 2, HHC Enable, 坡道起步驻车辅助使能'
+                    ),
                 ],
             },
             {
@@ -194,7 +236,10 @@ export const settingsTabs: LayoutTab[] = [
                 rows: [
                     row('motorVType', 'Page 3, Motor type, 电机类型'),
                     row('polePairs', 'Page 3, Pole pairs, 电机极对数'),
-                    row('hallShiftAngle', 'Page 3, Hall shift Angle, 霍尔相移角'),
+                    row(
+                        'hallShiftAngle',
+                        'Page 3, Hall shift Angle, 霍尔相移角'
+                    ),
                     row(
                         'exchangeHallYellowBlue',
                         'Page 3, exchange hall wire color Yellow-Blue, 霍尔黄蓝对调'
@@ -212,12 +257,18 @@ export const settingsTabs: LayoutTab[] = [
             {
                 id: 'motorTuning',
                 rows: [
-                    row('motorKP', 'Page 2, Hige Flux-Weakening Value left, 调整系数1'),
+                    row(
+                        'motorKP',
+                        'Page 2, Hige Flux-Weakening Value left, 调整系数1'
+                    ),
                     row(
                         'fluxWeakeningKI',
                         'Page 2, Flux-Weakening Value right, 弱磁值'
                     ),
-                    row('weakFluxCalibration', 'Debug panel, weak flux, 弱磁系数值'),
+                    row(
+                        'weakFluxCalibration',
+                        'Debug panel, weak flux, 弱磁系数值'
+                    ),
                     row(
                         'fluxCompensation',
                         'Page 2, Flux-Weakening compensation, 弱磁补偿系数'
@@ -246,16 +297,28 @@ export const settingsTabs: LayoutTab[] = [
             {
                 id: 'temperature',
                 rows: [
-                    row('motorHighTemp', 'Page 3, Initial temperature, 起始保护温度'),
-                    row('motorOverTemp', 'Page 3, Over-temperature, 过温保护温度'),
-                    row('motorMaxTemp', 'Page 3, Max temperature, 最高保护温度'),
+                    row(
+                        'motorHighTemp',
+                        'Page 3, Initial temperature, 起始保护温度'
+                    ),
+                    row(
+                        'motorOverTemp',
+                        'Page 3, Over-temperature, 过温保护温度'
+                    ),
+                    row(
+                        'motorMaxTemp',
+                        'Page 3, Max temperature, 最高保护温度'
+                    ),
                     row('controllerTempLimit', 'Page 3, T.C.1, 温度保护系数1'),
                 ],
             },
             {
                 id: 'braking',
                 rows: [
-                    row('regenerativeBrakingEBS', 'Page 3, EBS ratio(%), EBS比例'),
+                    row(
+                        'regenerativeBrakingEBS',
+                        'Page 3, EBS ratio(%), EBS比例'
+                    ),
                     row('lowBrake', 'Page 3, Low beake, 低刹使能'),
                 ],
             },
@@ -263,7 +326,10 @@ export const settingsTabs: LayoutTab[] = [
                 id: 'speedometer',
                 rows: [
                     row('speedometerOutputOneLin', 'Page 3, Out-put, 输出选择'),
-                    row('speedometerAdjustment', 'Page 3, T.C.3, 温度保护系数3'),
+                    row(
+                        'speedometerAdjustment',
+                        'Page 3, T.C.3, 温度保护系数3'
+                    ),
                 ],
             },
         ],
@@ -286,7 +352,9 @@ export const layoutProblems = (language: Record<string, string>) => {
     ];
 
     return [
-        ...needed.filter((x) => !shown.includes(x)).map((x) => `not shown: ${x}`),
+        ...needed
+            .filter((x) => !shown.includes(x))
+            .map((x) => `not shown: ${x}`),
         ...shown
             .filter((x, i) => shown.indexOf(x) !== i)
             .map((x) => `shown twice: ${x}`),

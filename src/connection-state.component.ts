@@ -80,7 +80,8 @@ const ICONS: Record<ControllerState, string> = {
         <div role="status">
             <a href="/connect" class="state {{state}}"
                 ><span aria-hidden="true">{{icon}}</span
-                ><span class="visually-hidden">{{text('header.connection')}}</span
+                ><span class="visually-hidden"
+                    >{{text('header.connection')}}</span
                 ><span>{{text('state.' + state)}}</span
                 ><span *if="offline" class="connect"
                     >{{text('action.connect')}}</span

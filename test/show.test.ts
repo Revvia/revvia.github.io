@@ -164,23 +164,20 @@ test('statistics are for the period and for everything, with labels', () => {
         history.add(toSample({ ...live, rpm: value }, i * 60000, 1))
     );
     const format = (value: number) => `${value} x`;
-    assert.deepEqual(
-        showStatistics(history, rpm, 1, 60000, format, text),
-        [
-            {
-                average: '200 x',
-                highest: '300 x',
-                label: 'Last 1 min',
-                lowest: '100 x',
-            },
-            {
-                average: `${1300 / 3} x`,
-                highest: '900 x',
-                label: `Since ${shortTime(0)}`,
-                lowest: '100 x',
-            },
-        ]
-    );
+    assert.deepEqual(showStatistics(history, rpm, 1, 60000, format, text), [
+        {
+            average: '200 x',
+            highest: '300 x',
+            label: 'Last 1 min',
+            lowest: '100 x',
+        },
+        {
+            average: `${1300 / 3} x`,
+            highest: '900 x',
+            label: `Since ${shortTime(0)}`,
+            lowest: '100 x',
+        },
+    ]);
     assert.equal(showStatistics(history, rpm, 0, 0, format, text).length, 1);
     assert.equal(
         showStatistics(new History(), rpm, 0, 0, format, text)[0].highest,

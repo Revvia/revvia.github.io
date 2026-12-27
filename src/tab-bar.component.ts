@@ -1,5 +1,12 @@
 import { BaseComponent } from './shared/base-component';
-import { Component, ControllerMetadata, css, emit, html, metadata } from 'fudgel';
+import {
+    Component,
+    ControllerMetadata,
+    css,
+    emit,
+    html,
+    metadata,
+} from 'fudgel';
 import { tabForKey } from './controller/tabs';
 
 // One row of tabs, which scrolls sideways when it doesn't fit. Sends a "choose"

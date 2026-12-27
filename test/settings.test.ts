@@ -18,13 +18,13 @@ const file = (contents: string, name = 'my.ini', size = contents.length) => ({
 // The settings a 2021 Metacycle leaves the factory with, from
 // https://metacyclopedia.github.io/ (Factory 2021 Metacycle Settings.ini)
 const FACTORY = [
-    20, 2, 3, 92, 2, 58, 10, 0, 120, 34, 96, 2, 38, 5, 210, 0, 81,
-    0, 220, 80, 75, 100, 11, 184, 46, 224, 23, 112, 132, 37, 8, 120, 30, 10,
-    0, 120, 140, 175, 180, 0, 105, 36, 84, 36, 212, 10, 112, 16, 25, 232, 113,
-    6, 12, 204, 3, 232, 4, 176, 81, 68, 20, 1, 44, 19, 136, 0, 40, 10,
-    192, 0, 192, 0, 200, 128, 192, 11, 192, 37, 195, 17, 192, 0, 200, 0, 10,
-    192, 0, 192, 15, 192, 138, 194, 9, 193, 16, 194, 7, 192, 0, 203, 146, 32,
-    58, 199, 15, 223, 82, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    20, 2, 3, 92, 2, 58, 10, 0, 120, 34, 96, 2, 38, 5, 210, 0, 81, 0, 220, 80,
+    75, 100, 11, 184, 46, 224, 23, 112, 132, 37, 8, 120, 30, 10, 0, 120, 140,
+    175, 180, 0, 105, 36, 84, 36, 212, 10, 112, 16, 25, 232, 113, 6, 12, 204, 3,
+    232, 4, 176, 81, 68, 20, 1, 44, 19, 136, 0, 40, 10, 192, 0, 192, 0, 200,
+    128, 192, 11, 192, 37, 195, 17, 192, 0, 200, 0, 10, 192, 0, 192, 15, 192,
+    138, 194, 9, 193, 16, 194, 7, 192, 0, 203, 146, 32, 58, 199, 15, 223, 82,
+    20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 ];
 
 const loaded = (bytes: number[] = FACTORY) => {
@@ -88,7 +88,10 @@ test('a wrong file is refused without repeating what is in it', async () => {
     await service.openFile(file(FACTORY.join('\n'), 'good.ini'));
     await service.openFile(file('wifi password: hunter2', 'secret.txt'));
     const { fileError, viewed } = service.snapshot();
-    assert.match(fileError!, /^secret\.txt: .*not a settings file.*Nothing was changed/);
+    assert.match(
+        fileError!,
+        /^secret\.txt: .*not a settings file.*Nothing was changed/
+    );
     assert.doesNotMatch(fileError!, /hunter2|wifi/);
     assert.equal(viewed!.source.file, 'good.ini');
     service.clearFileError();
@@ -126,10 +129,17 @@ test('changes keep the original and the bytes without a field', () => {
     const service = loaded(bytes);
     const before = service.snapshot().viewed!;
     service.setField('overvoltage', 86.4);
-    service.setField('cruiseControl', service.getField('cruiseControl') ? 0 : 1);
+    service.setField(
+        'cruiseControl',
+        service.getField('cruiseControl') ? 0 : 1
+    );
     const { current, original } = service.snapshot().viewed!;
     assert.deepEqual(original, bytes);
-    assert.deepEqual(before.current, bytes, 'what was handed out never changes');
+    assert.deepEqual(
+        before.current,
+        bytes,
+        'what was handed out never changes'
+    );
     const expected = [...bytes];
     expected[2] = 0x03;
     expected[3] = 0x60;

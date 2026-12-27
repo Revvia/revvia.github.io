@@ -83,7 +83,10 @@ test('no reply is false, a stuck or failed send is an error', async () => {
 
 test('nothing is sent after the connection ended', async () => {
     const { link, sent } = setup();
-    await assert.rejects(link.exclusive(async () => 1), /REV_4041/);
+    await assert.rejects(
+        link.exclusive(async () => 1),
+        /REV_4041/
+    );
     const signal = link.begin();
     let step = 0;
     const running = link.exclusive(async ({ request }) => {

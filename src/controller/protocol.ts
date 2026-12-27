@@ -84,7 +84,10 @@ export const isSettingsPage = (payload: number[]) =>
 export const isShowReply = (payload: number[]) =>
     payload[0] === 0x0d && payload[1] === 0x59 && payload[2] === 0x42;
 
-export const parseShowReply = (payload: number[], kind: ShowKind): LiveData => ({
+export const parseShowReply = (
+    payload: number[],
+    kind: ShowKind
+): LiveData => ({
     kind,
     first: signed(payload[3], payload[4]) / 10,
     second: signed(payload[5], payload[6]) / 10,

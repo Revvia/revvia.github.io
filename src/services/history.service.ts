@@ -34,9 +34,11 @@ export class HistoryService {
 
         // A phone that goes to sleep stops recording.
         controllerService.status().subscribe(({ state }) => {
-            const recording = !['notConnected', 'connecting', 'paused'].includes(
-                state
-            );
+            const recording = ![
+                'notConnected',
+                'connecting',
+                'paused',
+            ].includes(state);
 
             if (state !== 'live') {
                 this.faults.end();

@@ -1,4 +1,8 @@
-import { portFunctionNames, PortId, portIds } from './controller/port-functions';
+import {
+    portFunctionNames,
+    PortId,
+    portIds,
+} from './controller/port-functions';
 
 export interface FieldPosition {
     byte: number; // 0-based index for location of byte

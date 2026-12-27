@@ -126,7 +126,8 @@ Object.defineProperty(globalThis, 'navigator', {
 
 const { BluetoothService } = await import('../src/services/bluetooth.service');
 const { CaptureService } = await import('../src/services/capture.service');
-const { ControllerService } = await import('../src/services/controller.service');
+const { ControllerService } =
+    await import('../src/services/controller.service');
 const { HistoryService } = await import('../src/services/history.service');
 const { MessageService } = await import('../src/services/message.service');
 const { metrics } = await import('../src/controller/history');
@@ -155,7 +156,9 @@ test('from connecting to the history, with everything in the capture', async () 
     const states: string[] = [];
     controllerService
         .status()
-        .subscribe(({ state }) => state === states.at(-1) || states.push(state));
+        .subscribe(
+            ({ state }) => state === states.at(-1) || states.push(state)
+        );
     // Like the page for connecting
     const connect = async () => {
         assert.equal(await bluetoothService.connect(), true);
@@ -170,10 +173,7 @@ test('from connecting to the history, with everything in the capture', async () 
     assert.equal(latest!.voltage, 83.8);
     assert.equal(latest!.rpm, 696);
     assert.equal(latest!.connection, 1);
-    assert.equal(
-        historyService.history.statistics(metrics[0])!.highest,
-        696
-    );
+    assert.equal(historyService.history.statistics(metrics[0])!.highest, 696);
     assert.deepEqual(
         historyService.faults.records().map((x) => [x.bit, x.active]),
         [[2, true]]
@@ -211,12 +211,18 @@ test('from connecting to the history, with everything in the capture', async () 
     assert.equal(di(SettingsService).snapshot().view, 'last');
     await wait(5);
     assert.equal(locks.held, 0);
-    assert.deepEqual(new Set(characteristic.messages), new Set([LDGET_MESSAGE, SHOW_MESSAGE]));
+    assert.deepEqual(
+        new Set(characteristic.messages),
+        new Set([LDGET_MESSAGE, SHOW_MESSAGE])
+    );
 
     const text = di(CaptureService).text();
     // Everything that was sent and received, as it was
     assert.match(text, /^\d+ TX 02 4c 44 47 45 54( 00){14}$/m);
-    assert.match(text, /^\d+ RX c0 14 05 52 07 3a c7 0f df( [0-9a-f]{2}){11}$/m);
+    assert.match(
+        text,
+        /^\d+ RX c0 14 05 52 07 3a c7 0f df( [0-9a-f]{2}){11}$/m
+    );
     assert.match(text, /^\d+ RX 00 00 [0-9a-f]{2} 0d$/m);
     assert.match(text, /^\d+ TX 02 53 48 4f 57 /m);
     assert.match(text, /^\d+ RX c0 14 0d 59 42 03 46 /m);

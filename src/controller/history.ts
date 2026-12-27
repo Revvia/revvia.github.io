@@ -125,7 +125,8 @@ export const toSample = (
     const [voltage, current] = pair(ShowKind.BATTERY);
     const [qCurrent, dCurrent] = pair(ShowKind.AXIS_CURRENT);
     const [qVoltage, dVoltage] = pair(ShowKind.AXIS_VOLTAGE);
-    const { rpm, controllerTemp, motorTemp, gear, flags, status, faults } = live;
+    const { rpm, controllerTemp, motorTemp, gear, flags, status, faults } =
+        live;
 
     return {
         time,

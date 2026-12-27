@@ -120,7 +120,9 @@ const setup = (answer: Answer = goodAnswer) => {
     const states: ControllerState[] = [];
     service
         .status()
-        .subscribe(({ state }) => state === states.at(-1) || states.push(state));
+        .subscribe(
+            ({ state }) => state === states.at(-1) || states.push(state)
+        );
 
     return {
         connect: () => transport.next('open'),
@@ -139,7 +141,11 @@ const setup = (answer: Answer = goodAnswer) => {
         transport,
     };
 };
-const openFile = (service: SettingsService, bytes: number[], name = 'other.ini') => {
+const openFile = (
+    service: SettingsService,
+    bytes: number[],
+    name = 'other.ini'
+) => {
     const contents = bytes.join('\r\n');
 
     return service.openFile({
@@ -238,10 +244,7 @@ test('connecting reads the settings and starts live data', async () => {
     const count = t.sent.length;
     await wait(40);
     assert.equal(t.sent.length, count, 'stops after disconnecting');
-    assert.deepEqual(
-        new Set(t.sent.map(commandOf)),
-        new Set(['LDGE', 'SHOW'])
-    );
+    assert.deepEqual(new Set(t.sent.map(commandOf)), new Set(['LDGE', 'SHOW']));
 });
 
 test('tries again when pages are missing', async () => {
@@ -324,7 +327,11 @@ test('a file that is opened during a read is not replaced', async () => {
     const t = setup();
     t.device.delay = 8;
     t.connect();
-    await openFile(t.settingsService, settings.map(() => 7), 'x.ini');
+    await openFile(
+        t.settingsService,
+        settings.map(() => 7),
+        'x.ini'
+    );
     await t.service.read();
     assert.equal(t.settingsService.snapshot().viewed!.source.file, 'x.ini');
     assert.equal(t.get('polePairs'), 7);
@@ -598,7 +605,10 @@ test('axis replies are not mistaken for battery values', async () => {
     const t = setup(kindAnswer);
     t.service.showAxes = true;
     t.connect();
-    await until('all kinds', () => new Set(t.live.map((x) => x.kind)).size === 3);
+    await until(
+        'all kinds',
+        () => new Set(t.live.map((x) => x.kind)).size === 3
+    );
     await until('more data', () => t.live.length > 8);
     t.disconnect();
     assert.ok(t.live.every((x) => x.first === x.kind / 10));

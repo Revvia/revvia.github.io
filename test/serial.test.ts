@@ -164,7 +164,10 @@ test('closing the list of ports is not a problem', async () => {
     for (const setupMethod of [setup, setupUsb]) {
         const { service, states } = setupMethod();
         const cancel = async () => {
-            throw new DOMException('No port selected by the user.', 'NotFoundError');
+            throw new DOMException(
+                'No port selected by the user.',
+                'NotFoundError'
+            );
         };
         (navigator as any).serial.requestPort = cancel;
 
@@ -238,7 +241,11 @@ test('sending without a port fails', async () => {
     await assert.rejects(service.sendBytes(Uint8Array.of(1)), /REV_6127/);
 });
 
-const iface = (interfaceNumber: number, interfaceClass: number, endpoints: object[] = []) => ({
+const iface = (
+    interfaceNumber: number,
+    interfaceClass: number,
+    endpoints: object[] = []
+) => ({
     alternates: [{ endpoints, interfaceClass }],
     interfaceNumber,
 });
@@ -267,7 +274,9 @@ class Device {
     // Like the browser, closing ends any waiting read.
     async close() {
         this.calls.push(['close']);
-        this.reads.splice(0).forEach((read) => read.reject(new Error('closed')));
+        this.reads
+            .splice(0)
+            .forEach((read) => read.reject(new Error('closed')));
     }
 
     async claimInterface(number: number) {
@@ -448,7 +457,8 @@ test('computers keep using Web Serial', async () => {
 });
 
 test('either method can be used, and either cable can be unplugged', async () => {
-    const { device, listeners, service, states } = setupUsb('X11; Linux x86_64');
+    const { device, listeners, service, states } =
+        setupUsb('X11; Linux x86_64');
     assert.deepEqual(service.methods(), [
         SerialMethod.WEB_SERIAL,
         SerialMethod.WEB_USB,

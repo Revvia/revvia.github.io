@@ -1,10 +1,7 @@
 import { BaseComponent } from './shared/base-component';
 import { CaptureService } from './services/capture.service';
 import { Component, css, di, html } from 'fudgel';
-import {
-    ControllerService,
-    isConnected,
-} from './services/controller.service';
+import { ControllerService, isConnected } from './services/controller.service';
 import { FileService } from './services/file.service';
 import { HistoryService } from './services/history.service';
 import { SettingsService } from './services/settings.service';

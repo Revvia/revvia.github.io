@@ -17,7 +17,10 @@ test('a capture survives loading the page again', () => {
     service.note('Something');
     const again = new CaptureService();
     assert.equal(again.text(), service.text());
-    assert.match(again.text(), /^# Revvia capture.*\n\d+ TX 01 02\n\d+ NOTE Something$/);
+    assert.match(
+        again.text(),
+        /^# Revvia capture.*\n\d+ TX 01 02\n\d+ NOTE Something$/
+    );
     // The times start over, so there is another header
     again.note('More');
     assert.equal(again.text().match(/^# /gm)?.length, 2);

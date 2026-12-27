@@ -80,7 +80,9 @@ test('the policy allows no scripts except the files of this site', () => {
 
 test('no page has a script that the policy would block', () => {
     for (const { html, name } of pages) {
-        const scripts = [...html.matchAll(/<script([^>]*)>([^]*?)<\/script>/gi)];
+        const scripts = [
+            ...html.matchAll(/<script([^>]*)>([^]*?)<\/script>/gi),
+        ];
         assert.ok(scripts.length, name);
 
         for (const [, attributes, contents] of scripts) {

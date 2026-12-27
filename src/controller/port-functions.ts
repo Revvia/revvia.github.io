@@ -1,9 +1,21 @@
 // In the order of the original software's page 5.
 export const portIds = [
-    'Pd0', 'Jtck', 'Swd', 'Pa11',
-    'Pb3', 'Pd1', 'Pa12', 'Pc15',
-    'Pa0', 'Pb9', 'Pb4', 'Pa15',
-    'Pb2', 'Pc14', 'Pb5', 'Pd15',
+    'Pd0',
+    'Jtck',
+    'Swd',
+    'Pa11',
+    'Pb3',
+    'Pd1',
+    'Pa12',
+    'Pc15',
+    'Pa0',
+    'Pb9',
+    'Pb4',
+    'Pa15',
+    'Pb2',
+    'Pc14',
+    'Pb5',
+    'Pd15',
 ] as const;
 
 export type PortId = (typeof portIds)[number];

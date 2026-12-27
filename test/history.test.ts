@@ -77,7 +77,11 @@ test('power is calculated, and axis replies do not count for the battery', () =>
     const history = new History();
     history.add(sample(0, 5));
     history.add(
-        toSample({ ...live, kind: ShowKind.AXIS_CURRENT, first: 999, rpm: 7 }, 10, 1)
+        toSample(
+            { ...live, kind: ShowKind.AXIS_CURRENT, first: 999, rpm: 7 },
+            10,
+            1
+        )
     );
     const power = history.statistics(metric('power'))!;
     assert.equal(power.highest, 0.8);
@@ -104,9 +108,7 @@ test('statistics remember samples that are no longer kept', () => {
 test('csv has a header and empty values', () => {
     const history = new History();
     history.add(sample(0, 5));
-    const [header, row] = history
-        .toCsv(TemperatureUnit.CELSIUS)
-        .split('\r\n');
+    const [header, row] = history.toCsv(TemperatureUnit.CELSIUS).split('\r\n');
     assert.match(header, /^time,connection,voltage,current,qCurrent/);
     assert.match(row, /^1970-01-01T00:00:00.000Z,1,80,10,,,,,5,/);
     assert.equal(new History().toCsv(TemperatureUnit.CELSIUS), '\r\n');
@@ -225,11 +227,12 @@ test('statistics start over with another controller, samples stay', () => {
         since: 1000,
     });
     assert.equal(history.samples.length, 2);
-    assert.match(history.toCsv(TemperatureUnit.CELSIUS), /Z,1,80.*\r\n.*Z,2,80/);
-    // No battery values from the other one either
-    history.add(
-        toSample({ ...live, kind: ShowKind.AXIS_CURRENT }, 1100, 3)
+    assert.match(
+        history.toCsv(TemperatureUnit.CELSIUS),
+        /Z,1,80.*\r\n.*Z,2,80/
     );
+    // No battery values from the other one either
+    history.add(toSample({ ...live, kind: ShowKind.AXIS_CURRENT }, 1100, 3));
     assert.equal(history.statistics(metric('voltage')), null);
     assert.equal(history.current(metric('voltage')), null);
 });
@@ -244,11 +247,7 @@ test('clearing also forgets the highest values', () => {
 
 test('a chart has the right shape', () => {
     // From 0 to 100 and back to 50 in 3 samples, more than 5 seconds apart
-    const samples = [
-        sample(0, 0),
-        sample(6000, 100),
-        sample(12000, 50),
-    ];
+    const samples = [sample(0, 0), sample(6000, 100), sample(12000, 50)];
     const chart = drawChart(samples, metric('rpm'), 0, 12000)!;
     assert.deepEqual([chart.low, chart.high], [0, 100]);
     assert.deepEqual([chart.lowest, chart.highest], [0, 100]);

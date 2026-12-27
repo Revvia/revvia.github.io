@@ -432,7 +432,10 @@ export class ControllerService {
         this._live.next(parseShowReply(reply, kind));
         // At most the interval, whatever the clock does
         const elapsed = Math.max(0, steadyNow() - started);
-        await this._rest(signal, Math.max(0, this.timing.liveInterval - elapsed));
+        await this._rest(
+            signal,
+            Math.max(0, this.timing.liveInterval - elapsed)
+        );
     }
 
     private async _runRead(signal: AbortSignal, asked: typeof this._asked) {
@@ -505,10 +508,7 @@ export class ControllerService {
         this._lastAnswer = steadyNow();
         this._captureService.note(`SETTINGS ${toHex(settings)}`);
 
-        if (
-            !this._lastRead ||
-            changedFields(this._lastRead, settings).length
-        ) {
+        if (!this._lastRead || changedFields(this._lastRead, settings).length) {
             this._update({ connection: this.snapshot().connection + 1 });
         }
 

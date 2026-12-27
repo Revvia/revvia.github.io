@@ -248,7 +248,10 @@ const OPTIONS: Partial<Record<FieldName, Record<number, string>>> = {
         0: 'option.speedometerHall',
         1: 'option.speedometerOneLin',
     },
-    doubleVoltageDetectHigh: { 0: 'option.voltageLow', 1: 'option.voltageHigh' },
+    doubleVoltageDetectHigh: {
+        0: 'option.voltageLow',
+        1: 'option.voltageHigh',
+    },
     portPd1Fud: {
         0: 'option.portMode.F',
         1: 'option.portMode.U',
@@ -334,17 +337,21 @@ test('the documented example has the documented values', () => {
         const value = readField(EXAMPLE, fields[name]);
         const { option, text, unit } = describeField(fields[name], value);
         const [number, shown, shownUnit = ''] = VALUES[name];
-        assert.deepEqual([value, option ?? text, unit], [
-            number,
-            shown,
-            shownUnit,
-        ], name);
+        assert.deepEqual(
+            [value, option ?? text, unit],
+            [number, shown, shownUnit],
+            name
+        );
     }
 });
 
 test('options have the documented numbers', () => {
     for (const [name, options] of Object.entries(OPTIONS)) {
-        assert.deepEqual(fieldOptions(fields[name as FieldName]), options, name);
+        assert.deepEqual(
+            fieldOptions(fields[name as FieldName]),
+            options,
+            name
+        );
     }
 
     assert.deepEqual(fieldOptions(fields.softStart), {
@@ -467,7 +474,10 @@ test('a value outside of the limits can stay, but not be chosen', () => {
     const settings = zeros();
     settings[30] = 200;
     assert.equal(writeField(settings, fields.softStartGrade, 200), settings);
-    throwsProblem(() => writeField(settings, fields.softStartGrade, 199), 'tooHigh');
+    throwsProblem(
+        () => writeField(settings, fields.softStartGrade, 199),
+        'tooHigh'
+    );
 });
 
 test('limits are only those from a source', () => {
@@ -525,7 +535,19 @@ test('text from a user becomes a value', () => {
     assert.equal(parse('movingVehicleBoosterSpeed', '10'), 3276);
     assert.equal(parse('movingVehicleBoosterSpeed', '100'), 32767);
 
-    for (const bad of ['', ' ', '-', '.', '1,5', '1,000', '0x10', '1e3', '5 V', 'NaN', '--1']) {
+    for (const bad of [
+        '',
+        ' ',
+        '-',
+        '.',
+        '1,5',
+        '1,000',
+        '0x10',
+        '1e3',
+        '5 V',
+        'NaN',
+        '--1',
+    ]) {
         throwsProblem(() => parse('overvoltage', bad), 'notANumber');
     }
 

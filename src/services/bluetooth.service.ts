@@ -180,7 +180,9 @@ export class BluetoothService implements MessageInterface {
     }
 
     ready() {
-        return this._state.asObservable().pipe(map((state) => state === BluetoothState.CONNECTED));
+        return this._state
+            .asObservable()
+            .pipe(map((state) => state === BluetoothState.CONNECTED));
     }
 
     receive() {
@@ -252,7 +254,9 @@ export class BluetoothService implements MessageInterface {
             this._logService.event('Getting characteristics');
             characteristics = await service.getCharacteristics();
         } catch (error) {
-            this._logService.event(`Could not reach the serial service: ${error}`);
+            this._logService.event(
+                `Could not reach the serial service: ${error}`
+            );
             // disconnect() while looking up the service also makes that fail.
             checkCancelled();
             device.gatt.disconnect();
@@ -336,7 +340,10 @@ export class BluetoothService implements MessageInterface {
     private _removeDisconnectListener() {
         if (this._disconnectListener) {
             this._logService.event('Removing disconnect listener');
-            this._device.removeEventListener('gattserverdisconnected', this._disconnectListener);
+            this._device.removeEventListener(
+                'gattserverdisconnected',
+                this._disconnectListener
+            );
             this._disconnectListener = null;
         }
     }
@@ -344,7 +351,10 @@ export class BluetoothService implements MessageInterface {
     private _removeNotificationsListener() {
         if (this._notificationsListener) {
             this._logService.event('Removing notifications listener');
-            this._characteristic.removeEventListener('characteristicvaluechanged', this._notificationsListener);
+            this._characteristic.removeEventListener(
+                'characteristicvaluechanged',
+                this._notificationsListener
+            );
             this._notificationsListener = null;
         }
     }
@@ -374,10 +384,7 @@ export class BluetoothService implements MessageInterface {
             // Chrome has the same name for "User cancelled the requestDevice()
             // chooser" and "Bluetooth adapter not available".
             if (/not available|disabled|denied|permission/i.test(`${error}`)) {
-                throw new Problem(
-                    'bluetoothUnavailable',
-                    `REV_1002 ${error}`
-                );
+                throw new Problem('bluetoothUnavailable', `REV_1002 ${error}`);
             }
 
             return null;
@@ -409,12 +416,16 @@ export class BluetoothService implements MessageInterface {
             this._removeDisconnectListener();
 
             try {
-                this._logService.event('Bluetooth device disconnected, trying to reconnect');
+                this._logService.event(
+                    'Bluetooth device disconnected, trying to reconnect'
+                );
                 this._state.next(BluetoothState.RECONNECTING);
                 await this._connectInTime(this.timing.reconnect, cancelled);
                 this._state.next(BluetoothState.CONNECTED);
             } catch (error) {
-                this._logService.event(`Error reconnecting to Bluetooth device: ${error}`);
+                this._logService.event(
+                    `Error reconnecting to Bluetooth device: ${error}`
+                );
 
                 // A late failure must not end the next connection.
                 if (!cancelled()) {
@@ -425,7 +436,10 @@ export class BluetoothService implements MessageInterface {
                 }
             }
         };
-        this._device.addEventListener('gattserverdisconnected', this._disconnectListener);
+        this._device.addEventListener(
+            'gattserverdisconnected',
+            this._disconnectListener
+        );
     }
 
     private _setupNotificationsListener() {
@@ -444,6 +458,9 @@ export class BluetoothService implements MessageInterface {
             }
         };
         this._notificationsListener = listener;
-        this._characteristic.addEventListener('characteristicvaluechanged', listener);
+        this._characteristic.addEventListener(
+            'characteristicvaluechanged',
+            listener
+        );
     }
 }

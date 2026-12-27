@@ -1,7 +1,7 @@
 // Bits of the faults in live data. The language file has "fault.<bit>".
 export const knownFaultBits = [
-    0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22,
-    23, 24, 27, 31,
+    0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21,
+    22, 23, 24, 27, 31,
 ];
 
 export const faultBits = (faults: number) =>
@@ -53,8 +53,7 @@ export class FaultHistory {
     // Active ones first, and then the latest
     records(): FaultRecord[] {
         return [...this._records.values()].sort(
-            (a, b) =>
-                +b.active - +a.active || b.last - a.last || a.bit - b.bit
+            (a, b) => +b.active - +a.active || b.last - a.last || a.bit - b.bit
         );
     }
 }

@@ -82,9 +82,7 @@ export class SerialService implements MessageInterface {
         this._state.next(SerialState.PENDING);
 
         try {
-            this._logService.event(
-                `Requesting serial port using ${method}`
-            );
+            this._logService.event(`Requesting serial port using ${method}`);
             const port = await this._requestPort(method);
 
             if (cancelled()) {
@@ -196,7 +194,9 @@ export class SerialService implements MessageInterface {
     }
 
     ready() {
-        return this._state.asObservable().pipe(map((state) => state === SerialState.CONNECTED));
+        return this._state
+            .asObservable()
+            .pipe(map((state) => state === SerialState.CONNECTED));
     }
 
     receive() {
@@ -241,8 +241,7 @@ export class SerialService implements MessageInterface {
             await within(
                 opening,
                 this.timing.open,
-                () =>
-                    new Problem('cableOpen', 'REV_8517 Opening took too long')
+                () => new Problem('cableOpen', 'REV_8517 Opening took too long')
             );
         } catch (error) {
             // If it opens later anyway, nothing uses it.

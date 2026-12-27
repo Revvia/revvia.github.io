@@ -151,9 +151,7 @@ test('continues after the interface reconnects', async () => {
     service.open(iface);
     bytes.next(response.slice(0, 10));
     ready.next(false);
-    await assert.rejects(async () =>
-        service.sendMessage(request.slice(2, 22))
-    );
+    await assert.rejects(async () => service.sendMessage(request.slice(2, 22)));
     assert.equal(sent.length, 0);
     ready.next(true);
     assert.equal(states.at(-1), MessageState.OPEN);

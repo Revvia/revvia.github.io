@@ -85,7 +85,7 @@ export class BottomDrawerComponent {
                         this._hide();
                     }, 15000);
                 }, 400);
-            })
+            });
         });
     }
 
