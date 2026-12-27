@@ -1,6 +1,6 @@
-# Revvia - Software to program a Votol controller
+# Revvia - Software for Votol controllers
 
-A browser-based programmer and data logger for Votol motor controllers that support CAN bus. It connects through a USB to serial adapter (Web Serial API or WebUSB API) or a Bluetooth adapter (Web Bluetooth API) and is meant to replace the EM_v3-40 tool.
+Shows the settings of Votol motor controllers that support CAN bus, and logs their live data, in the browser. Changing settings is planned. It connects through a USB to serial adapter (Web Serial API or WebUSB API) or a Bluetooth adapter (Web Bluetooth API) and is meant to replace the EM_v3-40 tool.
 
 Use it at **<https://revvia.github.io/>** with a Chromium-based browser, such as Chrome or Edge. This is also a PWA, so you can install it and use the software offline.
 
@@ -36,13 +36,15 @@ The server is started at `http://localhost:8080/` and only your computer can rea
 npm test
 ```
 
-Tests marked `todo` show known errors in how settings are written. They need to be fixed before anything can be written to a controller.
-
 **Settings screens:** These are data driven. `src/fields.ts` says where each setting is in the controller's data, `src/controller/layout.ts` says on which tab it is shown, and `src/lang/en-us-controller.ts` has its label and explanation. Graphs are listed in `src/controller/history.ts`. A test reports settings that are missing from a tab or have no text.
 
-**Logs:** "Save Log" on the controller page writes everything that was sent and received to a file, which helps to find problems. The app only sends `LDGET` and `SHOW`, never a command that changes the controller.
+**Screens:** `src/controller/show.ts` turns settings and live data into the texts of the screens, `src/controller/notices.ts` decides which messages are above the tabs, and `src/controller/tabs.ts` has the order of the tabs. These don't need a browser, so the tests cover them. Every visible text is in `src/lang`, and a test finds unused and missing ones. When the terms of use change, increase `TERMS_VERSION` in `src/services/terms.service.ts`, so that people are asked again.
+
+**Logs:** "Save Problem Report" on the File tab of the controller page writes everything that was sent and received to a file, which helps to find problems. The app only sends `LDGET` and `SHOW`, never a command that changes the controller.
 
 **Updates:** A new version reloads the app in every open tab after the user agrees. Code that must not be interrupted calls `begin()` of `BusyService` (`src/pwa/busy.service.ts`) first, and the function it returns when done. Updates wait until no tab is busy.
+
+**Security:** The build adds a content security policy to every page (see `vite.config.ts`). It only allows files of the site itself and no inline scripts, so a script always needs its own file. The development server doesn't have the policy, so check new scripts, images and requests with `npm run build` as well.
 
 **Deploying:** Every push to `master` is type-checked, built and tested by GitHub Actions. When that succeeds, the result is pushed to the `gh-pages` branch, which GitHub Pages serves.
 
