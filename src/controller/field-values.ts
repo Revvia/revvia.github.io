@@ -184,11 +184,12 @@ const typedDecimals = (field: FieldDef) =>
         : decimalsOf(field);
 
 // Number() accepts "", "0x10" and "1e3". One comma is a point, because some
-// keyboards of phones only have that. But "1,000" means 1 or 1000, depending on
-// the country, so more digits than the field has are refused.
+// keyboards of phones only have that. But "1,000" and "1.000" mean 1 or 1000,
+// depending on the country, so more digits than the field has are refused. This
+// is only for what a user types. Files have the bytes, see ini.ts.
 export const parseNumber = (field: FieldDef, text: string) => {
-    const [, sign, digits, separator, rest] =
-        /^(-?)(\d*)([.,]?)(\d*)$/.exec(text.trim()) ?? [];
+    const [, sign, digits, rest] =
+        /^(-?)(\d*)[.,]?(\d*)$/.exec(text.trim()) ?? [];
 
     if (!digits && !rest) {
         throw new Problem('notANumber', 'REV_4026 Not a number');
@@ -196,10 +197,10 @@ export const parseNumber = (field: FieldDef, text: string) => {
 
     const decimals = typedDecimals(field);
 
-    if (separator === ',' && rest.length > decimals) {
+    if (rest.length > decimals) {
         throw new Problem(
             decimals ? 'tooManyDecimals' : 'notWhole',
-            'REV_4028 Not clear what the comma means',
+            'REV_4028 Too many decimals',
             { decimals }
         );
     }
@@ -215,17 +216,7 @@ export const parseField = (field: FieldDef, text: string): number => {
     let value = parseNumber(field, text);
 
     if (field.type === 'number' && field.format) {
-        const { decimals, parse } = formats[field.format];
-
-        if ((text.trim().split('.')[1] || '').length > decimals) {
-            throw new Problem(
-                decimals ? 'tooManyDecimals' : 'notWhole',
-                'REV_4027 Too many decimals',
-                { decimals }
-            );
-        }
-
-        value = parse(value);
+        value = formats[field.format].parse(value);
     }
 
     checkField(field, value);

@@ -66,7 +66,7 @@ test('text that is the same as before is nothing', async () => {
     assert.equal(hasEdits(settings.snapshot()), false);
     // 86.0 is 86, and 1.27 V isn't exactly what is stored.
     await enter('overvoltage', '86');
-    await enter('throttleStart', '1.270');
+    await enter('throttleStart', '1.27');
     assert.equal(hasEdits(settings.snapshot()), false);
     assert.equal(viewed().current, viewed().original);
 });
@@ -78,6 +78,7 @@ test('text that can not be used stays, and changes nothing', async () => {
         ['overvoltage', '1.080,5'],
         ['overvoltage', '80,55'],
         ['polePairs', '1,000'],
+        ['phaseCurrentMax', '9.000'],
         ['overvoltage', '80.55'],
         ['polePairs', '1.5'],
         ['polePairs', '256'],

@@ -573,7 +573,16 @@ test('text from a user becomes a value', () => {
     assert.equal(parse('overvoltage', '86,4'), 86.4);
     assert.equal(parse('throttleStart', '1,27'), 0x3a);
     assert.equal(parse('hallShiftAngle', '-120'), -120);
-    // This could be a thousand.
+    // As many digits as the field has
+    assert.equal(parse('overvoltage', '86.0'), 86);
+    assert.equal(parse('throttleStart', '1.20'), parse('throttleStart', '1.2'));
+    assert.equal(parse('polePairs', '16.'), 16);
+    // These could be a thousand.
+    throwsProblem(() => parse('overvoltage', '1.000'), 'tooManyDecimals');
+    throwsProblem(() => parse('throttleStart', '1.000'), 'tooManyDecimals');
+    throwsProblem(() => parse('phaseCurrentMax', '9.000'), 'notWhole');
+    throwsProblem(() => parse('busCurrentLimit', '1.000'), 'notWhole');
+    throwsProblem(() => parse('movingVehicleBoosterSpeed', '1.0'), 'notWhole');
     throwsProblem(() => parse('overvoltage', '1,000'), 'tooManyDecimals');
     throwsProblem(() => parse('throttleStart', '1,000'), 'tooManyDecimals');
     throwsProblem(() => parse('fluxWeakening', '1,000'), 'notWhole');
