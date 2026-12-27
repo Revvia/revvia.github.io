@@ -287,6 +287,36 @@ test('no hills are made up on a flat road, at any usual error', () => {
     }
 });
 
+// The phone is far too high when it finds the GPS again, and gets better slowly.
+test('a gap in the GPS makes no hill on a flat road', () => {
+    const find = (gap: number, off: number, seed = 1) => {
+        const ride = simulateRide({
+            altitudeError: 3,
+            noGps: (x) => x > 300 && x < 300 + gap,
+            seconds: 900,
+            seed,
+        });
+
+        for (const fix of ride.fixes) {
+            const since = (fix.time - START) / 1000 - 300 - gap;
+
+            if (since >= 0) {
+                fix.altitude! += off * Math.exp(-since / 40);
+            }
+        }
+
+        return analyzeRide(ride).hills!;
+    };
+
+    for (let seed = 1; seed <= 10; seed += 1) {
+        const { climb, descent } = find(20, 200, seed);
+        assert.deepEqual([climb, descent], [null, null]);
+    }
+
+    // Without a gap, a change like that is a hill.
+    assert.ok(find(4, 200).descent);
+});
+
 test('small hills have no number, also when the elevations are perfect', () => {
     for (const height of [wave(20, 7540), wave(38, 7540), wave(50, 3000)]) {
         const ride = simulateRide({ height, seconds: 3600 });

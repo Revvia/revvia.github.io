@@ -33,7 +33,8 @@ const MAX_STEP = 5000;
 // In ms while moving. When the phone gives exactly the same elevation for longer,
 // it has no new ones.
 const MAX_REPEATS = 60000;
-// In ms. The first elevations of a phone can be off by 100 m or more.
+// In ms. The first elevations of a phone can be off by 100 m or more, also when it
+// finds the GPS again after a gap.
 const SETTLING = 120000;
 const GRAVITY = 9.80665;
 
@@ -132,7 +133,8 @@ const usableElevations = (
 interface Row {
     altitude: number;
     distance: number;
-    time: number;
+    // Long enough after the start or the last gap
+    isSettled: boolean;
 }
 
 // The elevation along the way, without what changes quickly
@@ -180,12 +182,21 @@ export const findHills = (
     const errors: number[] = [];
     let known = 0;
     let before = -Infinity;
+    // The last elevation, and the first one after the last gap
+    let last = -Infinity;
+    let first = 0;
 
     usableElevations(fixes, distances, isKnown).forEach((altitude, i) => {
         const { altitudeAccuracy, time } = fixes[i];
 
         if (altitude !== null) {
-            rows.push({ altitude, distance: distances[i], time });
+            first = time - last > MAX_STEP ? time : first;
+            last = time;
+            rows.push({
+                altitude,
+                distance: distances[i],
+                isSettled: time - first >= SETTLING,
+            });
             errors.push(altitudeAccuracy ?? 0);
             known += time - before <= MAX_STEP ? time - before : 0;
         }
@@ -206,12 +217,10 @@ export const findHills = (
 
     const error = Math.max(USUAL_ERROR, middle(errors));
     const all = smoothed(rows);
-    const later = smoothed(
-        rows.filter((x) => x.time - rows[0].time >= SETTLING)
-    );
-    // Nobody knows if the start is right, so both have to fit.
+    const settled = smoothed(rows.filter((x) => x.isSettled));
+    // Nobody knows if the others are right, so both have to fit.
     const both = (sign: number) => {
-        const [a, b] = [all, later].map((x) => rangeOf(x, sign, error));
+        const [a, b] = [all, settled].map((x) => rangeOf(x, sign, error));
 
         if (!a || !b) {
             return null;

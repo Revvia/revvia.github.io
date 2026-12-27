@@ -120,7 +120,7 @@ The elevation of a phone is off by several meters, and the error wanders slowly,
 5. Large ups and downs are those between turning points that are at least 6 times the error apart, so 60 m or more. In simulated flat rides of an hour, errors of up to 10 m never looked like that.
 6. The low value is the sum of the large ones, less 3 times the error for each of them, because both ends can be off.
 7. The high value is the sum of every change from one piece to the next, errors too, and 3 times the error for each of the large ones.
-8. The first elevations of a phone can be off by 100 m or more. So steps 3 to 7 are done twice, with all elevations and without the ones of the first 120 seconds after the first elevation that counts. The lower low value and the higher high value count.
+8. The first elevations of a phone can be off by 100 m or more, also when it finds the GPS again. So steps 3 to 7 are done twice: with all elevations that count, and without the ones of the first 120 seconds after the first of them, and after each first one that follows a gap of more than 5 seconds without any. The lower low value and the higher high value count.
 9. Both are `null` when there is no large one in one of them, or when the high value is more than twice the low one.
 
 Hills that are shorter than about 500 m are partly lost in the averages, also in the high value. A phone can't show small hills at all.
