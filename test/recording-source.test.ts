@@ -162,6 +162,10 @@ test('nothing is recorded with an adapter that is not right', async () => {
         x.isDeaf = true;
     });
     await attempt('adapterSettings', (x) => (x.mtuTooSmall = true));
+    await attempt('adapterSettings', (x) => {
+        x.filtered = true;
+        x.isDeaf = true;
+    });
     await attempt('adapterSettings', (x) => (x.result = 2));
     await attempt('notRecordingAdapter', (x) => (x.isOther = true));
     await attempt('adapterFormat', (x) => {

@@ -386,7 +386,15 @@ test('estimates how the clocks belong together', () => {
 });
 
 test('one message is enough, and old ones do no harm', () => {
-    const estimator = new ClockEstimator();
+    let estimator = new ClockEstimator();
+    estimator.add(1000, 5000, 2000);
+    // In the middle of what is possible
+    assert.deepEqual(estimator.relation(), {
+        accuracy: 2500,
+        drift: 0,
+        offset: 2500,
+    });
+    estimator = new ClockEstimator();
     estimator.add(1000, 5000);
     assert.deepEqual(estimator.relation(), {
         accuracy: null,

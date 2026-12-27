@@ -162,6 +162,7 @@ test('saves a recording in parts', async () => {
     const store = di(RecordingStore);
     store.events = async () => [
         { kind: 'mark', mark: 1, n: 1, text: 'Brake', time: 1790000002500 },
+        { kind: 'source', n: 2, text: 'end', time: 1790000003500 },
     ];
     store.forEachChunk = async (id, action) => {
         assert.equal(id, 7);
@@ -201,11 +202,12 @@ test('saves a recording in parts', async () => {
     const lines = (await blob.text()).split('\n');
     assert.equal(lines[0], '# Revvia CAN recording, format 1');
     assert.ok(lines.includes('# marks: 1'));
-    assert.deepEqual(lines.slice(-5), [
+    assert.deepEqual(lines.slice(-6), [
         '(1790000001.000000) can0 001#01',
         '(1790000002.000000) can0 002#02',
         '# (1790000002.500000) mark 1 Brake',
         '(1790000003.000000) can0 003#03',
+        '# (1790000003.500000) source end',
         '',
     ]);
     assert.deepEqual(progress, [1 / 3, 2 / 3, 1]);

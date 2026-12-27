@@ -353,7 +353,11 @@ export class SimUsb {
         );
     }
 
-    async claimInterface() {
+    async claimInterface(number: number) {
+        if (number !== 0) {
+            throw new Error('This is not the interface for CAN.');
+        }
+
         if (!this.canClaim) {
             throw new DOMException(
                 'Unable to claim interface.',
@@ -436,7 +440,12 @@ export class SimUsb {
         this.config = {
             interfaces: [
                 {
-                    alternates: [{ endpoints: [], interfaceClass: 0xfe }],
+                    alternates: [
+                        {
+                            endpoints: [endpoint('in')],
+                            interfaceClass: 0xfe,
+                        },
+                    ],
                     interfaceNumber: 1,
                 },
                 {

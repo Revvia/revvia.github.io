@@ -533,6 +533,7 @@ test('an old recording can not write into the next one', async () => {
     old.frames([{ ...frame(9), time: 5 }], Date.now() * 1000);
     old.lost(5, null);
     old.failed(new Error('old'));
+    assert.equal(t.service.snapshot().phase, 'recording');
     await t.service.stop();
     const { error, info } = t.service.snapshot();
     assert.deepEqual([error, info!.frames, info!.lost], [null, 0, 0]);
