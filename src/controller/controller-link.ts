@@ -8,8 +8,6 @@ export interface LinkTransport {
 }
 
 export interface LinkSession {
-    // Aborted when this connection ends
-    signal: AbortSignal;
     // Resolves when no message arrived for this long, so late replies are gone.
     // Gives up after 10 times as long.
     quiet(ms: number): Promise<void>;
@@ -84,7 +82,6 @@ export class ControllerLink {
             quiet: (ms) => this._quiet(signal, ms),
             request: (payload, timeout, accept) =>
                 this._request(signal, payload, timeout, accept),
-            signal,
         };
     }
 

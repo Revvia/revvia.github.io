@@ -209,5 +209,55 @@ test('from connecting to the history, with everything in the capture', async () 
     await connect();
     await until('data', () => historyService.history.samples.length > length);
     assert.equal(historyService.latest!.connection, 2);
+
+    // Out of range. A message is stuck, or fails before the browser says that
+    // the connection dropped.
+    for (const problem of ['stuck', 'failed']) {
+        di(SettingsService).setField('polePairs', 4);
+        states.length = 0;
+        const { writeValue } = characteristic;
+        const { gatt } = device;
+        const works = gatt.connect;
+        let attempts = 0;
+        characteristic.writeValue = () =>
+            problem === 'stuck'
+                ? new Promise(() => {})
+                : Promise.reject(new Error('GATT Server is disconnected'));
+        gatt.connect = async () => {
+            attempts += 1;
+
+            if (attempts < 3) {
+                throw new Error('Connection attempt failed');
+            }
+
+            characteristic.buffer = [];
+            characteristic.writeValue = writeValue;
+
+            return works();
+        };
+        bluetoothService.timing.retry = 2;
+        await until('live data', () => states.at(-1) === 'live');
+        gatt.connect = works;
+        assert.deepEqual(states, [
+            'reconnecting',
+            'connecting',
+            'reading',
+            'live',
+        ]);
+        assert.equal(attempts, 3);
+        assert.equal(controllerService.snapshot().error, null);
+        assert.equal(controllerService.snapshot().connection, 2);
+        assert.equal(di(SettingsService).getField('polePairs'), 4);
+        assert.equal(di(SettingsService).snapshot().editsNews, null);
+        di(SettingsService).revert();
+    }
+
+    // Stopping always wins.
+    device.gatt.connect = () => Promise.reject(new Error('gone'));
+    device.dispatchEvent(new Event('gattserverdisconnected'));
+    assert.equal(states.at(-1), 'reconnecting');
     controllerService.disconnect();
+    await wait(20);
+    assert.equal(states.at(-1), 'notConnected');
+    assert.equal(controllerService.snapshot().error, null);
 });

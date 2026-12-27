@@ -10,7 +10,8 @@
             "vite/client",
             "vite-plugin-pwa/client",
             "@types/w3c-web-serial",
-            "@types/w3c-web-usb"
+            "@types/w3c-web-usb",
+            "@types/web-bluetooth"
         ]
     },
     "include": ["src", "site", "test", "*.config.ts"]

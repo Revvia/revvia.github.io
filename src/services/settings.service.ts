@@ -5,9 +5,10 @@ import {
     readField,
     Settings,
     writeField,
+    writeText,
 } from '../controller/field-values';
 import { di } from 'fudgel';
-import { FieldName, fieldNames, fields } from '../fields';
+import { FieldName, fields } from '../fields';
 import { GetText } from '../i18n/fill-text';
 import { I18nService } from '../i18n/i18n.service';
 import { LogService } from './log.service';
@@ -32,15 +33,32 @@ export interface LoadedSettings {
 
 export type SettingsView = 'controller' | 'file' | 'last';
 
+// Something that happened to the changes of the user, and wasn't asked for
+export interface EditsNews {
+    fields: FieldName[];
+    // "kept" is for another connection. "discarded" is because the settings in
+    // the controller are different, and "fileDiscarded" because a file was
+    // closed or replaced.
+    id: 'discarded' | 'fileDiscarded' | 'kept';
+}
+
 export interface SettingsState {
-    // From the controller that is connected now
+    // Read during this connection. That alone doesn't mean that they are of
+    // the controller that would get the next message, see "current".
     controller: LoadedSettings | null;
+    // The controller above still answers. After any silence it may be another
+    // one, and this is false until the settings are read again. Never write
+    // while it's false. See settingsAreCurrent() of ControllerService, which
+    // also knows how long ago the last answer was.
+    current: boolean;
+    // Until the user closes the message about it
+    editsNews: EditsNews | null;
     file: LoadedSettings | null;
     // Why the last file could not be opened
     fileError: string | null;
     // From the controller that was connected before, until the next one is
-    // read. Only to look at and to save. The next controller may be another one,
-    // so never send these or compare its settings with them.
+    // read. Never send these, because the next controller may be another one.
+    // Changes of the user are used again if it has the same settings.
     last: LoadedSettings | null;
     // Which one is shown, and the only one that can be changed
     view: SettingsView | null;
@@ -57,8 +75,8 @@ const COUNT = PAGES * PAGE_BYTES;
 // Files have 119 short lines. This leaves room for other line endings.
 const MAX_FILE_SIZE = 4096;
 
-const isEdited = (loaded: LoadedSettings) =>
-    changedFields(loaded.original, loaded.current).length > 0;
+const editedFields = (loaded: LoadedSettings | null) =>
+    loaded ? changedFields(loaded.original, loaded.current) : [];
 
 // Keeps the settings that were read from the controller and the ones from a
 // file. This only changes them in memory, and never sends anything.
@@ -67,6 +85,8 @@ export class SettingsService {
     private _logService = di(LogService);
     private _state = new BehaviorSubject<SettingsState>({
         controller: null,
+        current: false,
+        editsNews: null,
         file: null,
         fileError: null,
         last: null,
@@ -91,12 +111,20 @@ export class SettingsService {
         }));
     }
 
+    clearEditsNews() {
+        this._update({ editsNews: null });
+    }
+
     clearFileError() {
         this._update({ fileError: null });
     }
 
     closeFile() {
-        this._update({ file: null, view: this._vehicleView() });
+        this._update({
+            editsNews: this._fileNews(),
+            file: null,
+            view: this._vehicleView(),
+        });
     }
 
     // For when the connection ends. Another controller may be next. The
@@ -107,9 +135,17 @@ export class SettingsService {
         if (controller) {
             this._update({
                 controller: null,
+                current: false,
                 last: controller,
                 view: view === 'controller' ? 'last' : view,
             });
+        }
+    }
+
+    // For when the controller was silent. The settings and changes stay.
+    expire() {
+        if (this.snapshot().current) {
+            this._update({ current: false });
         }
     }
 
@@ -117,8 +153,10 @@ export class SettingsService {
         return readField(this._viewed().current, fields[field]);
     }
 
-    // Settings from the controller are not shown while a file is.
-    load(settings: Settings, source: SettingsSource) {
+    // Settings from the controller are not shown while a file is. When they are
+    // the same as before, the changes of the user stay. That could also be
+    // another vehicle after a new connection, so then the user is told.
+    load(settings: Settings, source: SettingsSource, sameConnection = true) {
         if (
             settings.length !== COUNT ||
             settings.some((x) => !Number.isInteger(x) || x < 0 || x > 255)
@@ -128,17 +166,35 @@ export class SettingsService {
 
         const original = Object.freeze([...settings]);
         const loaded = { original, current: original, source };
-        const { controller, view } = this.snapshot();
+        const { controller, editsNews, last, view } = this.snapshot();
 
         if (source.file !== null) {
-            this._update({ file: loaded, fileError: null, view: 'file' });
-        } else {
             this._update({
-                controller: this._keepChanges(controller, loaded),
-                last: null,
-                view: view === 'file' ? 'file' : 'controller',
+                editsNews: this._fileNews(),
+                file: loaded,
+                fileError: null,
+                view: 'file',
             });
+
+            return;
         }
+
+        const before = controller ?? last;
+        const edited = editedFields(before);
+        const isSame =
+            !!before && !changedFields(before.original, original).length;
+        const isNews = edited.length && !(isSame && sameConnection);
+        this._update({
+            controller: isSame
+                ? { ...loaded, current: this._copyChanges(before, original) }
+                : loaded,
+            current: true,
+            editsNews: isNews
+                ? { fields: edited, id: isSame ? 'kept' : 'discarded' }
+                : editsNews,
+            last: null,
+            view: view === 'file' ? 'file' : 'controller',
+        });
     }
 
     // Doesn't throw. Problems are in the state.
@@ -181,6 +237,13 @@ export class SettingsService {
         this._change(writeField(this._viewed().current, fields[field], value));
     }
 
+    // The same for text that the user typed. Text that isn't different from what
+    // was shown keeps the value, also when the text doesn't have all of it.
+    setText(field: FieldName, text: string) {
+        const { current, original } = this._viewed();
+        this._change(writeText(current, fields[field], text, original));
+    }
+
     show(view: SettingsView) {
         if (this.snapshot()[view]) {
             this._update({ view });
@@ -214,28 +277,21 @@ export class SettingsService {
         this._update({ [view]: { ...this._viewed(), current } });
     }
 
-    // The settings are read again after the controller was silent. When that
-    // finds the same settings, the user can continue with the changes.
-    private _keepChanges(
-        before: LoadedSettings | null,
-        loaded: LoadedSettings
-    ): LoadedSettings {
-        if (
-            !before ||
-            !isEdited(before) ||
-            changedFields(before.original, loaded.original).length
-        ) {
-            return loaded;
-        }
+    // Bytes without a field are always from the controller.
+    private _copyChanges(from: LoadedSettings, to: Settings) {
+        return editedFields(from).reduce(
+            (result, name) => copyField(from.current, result, fields[name]),
+            to
+        );
+    }
 
-        return {
-            ...loaded,
-            current: fieldNames.reduce(
-                (result, name) =>
-                    copyField(before.current, result, fields[name]),
-                loaded.original
-            ),
-        };
+    private _fileNews(): EditsNews | null {
+        const { editsNews, file } = this.snapshot();
+        const edited = editedFields(file);
+
+        return edited.length
+            ? { fields: edited, id: 'fileDiscarded' }
+            : editsNews;
     }
 
     private _update(changes: Partial<Omit<SettingsState, 'viewed'>>) {

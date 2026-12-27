@@ -81,6 +81,44 @@ export const isSettingsPage = (payload: number[]) =>
     payload[2] >= 1 &&
     payload[2] <= PAGES;
 
+// Puts the pages of one answer together. A controller sends all of them in a
+// row, normally the last one first. Anything else is from two answers, or a
+// message got lost, and then this waits for the start of another answer.
+export class PageCollector {
+    // The numbers of the pages, to report what arrived
+    seen: number[] = [];
+    // Null until the answer is complete. Nothing changes it after that.
+    settings: number[] | null = null;
+    private _pages: number[][] = [];
+
+    // Returns if the settings are complete.
+    add(payload: number[]) {
+        if (!isSettingsPage(payload) || this.settings) {
+            return !!this.settings;
+        }
+
+        const number = payload[2];
+        this.seen.push(number);
+        const first = this._pages[0]?.[2];
+        const step = first === 1 ? 1 : -1;
+
+        if (first && number === first + step * this._pages.length) {
+            this._pages.push(payload);
+        } else {
+            const isStart = number === 1 || number === PAGES;
+            this._pages = isStart ? [payload] : [];
+        }
+
+        if (this._pages.length === PAGES) {
+            this.settings = [...this._pages]
+                .sort((a, b) => a[2] - b[2])
+                .flatMap((page) => page.slice(3));
+        }
+
+        return !!this.settings;
+    }
+}
+
 export const isShowReply = (payload: number[]) =>
     payload[0] === 0x0d && payload[1] === 0x59 && payload[2] === 0x42;
 

@@ -8,6 +8,7 @@ import {
     isReadRequest,
     ldgetPayload,
     LiveData,
+    PageCollector,
     parseShowReply,
     ShowKind,
     showPayload,
@@ -65,6 +66,8 @@ const setup = (answer: Answer = goodAnswer) => {
         answer,
         closed: 0,
         delay: 0,
+        // Like Bluetooth, which can connect again by itself
+        restarts: false,
         send: null as (() => Promise<void>) | null,
     };
     const settingsService = new SettingsService();
@@ -78,6 +81,13 @@ const setup = (answer: Answer = goodAnswer) => {
             lost,
             messages,
             raw: new Subject<Uint8Array>(),
+            restart: () => {
+                if (device.restarts) {
+                    transport.next('reconnecting');
+                }
+
+                return device.restarts;
+            },
             send: async (payload) => {
                 sent.push(payload);
                 // Nothing else may ever be sent.
@@ -807,6 +817,7 @@ test('requests for live data are not faster than the interval', () => {
             lost: new Subject<Error>(),
             messages: new Subject<number[]>(),
             raw: new Subject<Uint8Array>(),
+            restart: () => false,
             send: async () => {},
             state: new BehaviorSubject<TransportState>('closed'),
         },
@@ -871,4 +882,230 @@ test('reads what a real Metacycle sent, last page first', async () => {
     assert.equal(live[0].second, -0.1);
     assert.equal(live[0].gear, 1);
     assert.equal(live[0].flags, 0x40 | 0x10 | 0x08);
+});
+
+test('pages only count when they are of one answer', () => {
+    const collect = (order: number[]) => {
+        const collector = new PageCollector();
+        const results = order.map((page) =>
+            // The first setting of a page says which one it is in the row.
+            collector.add([0x05, 0x52, page, ...new Array(17).fill(page)])
+        );
+
+        return { collector, complete: results.indexOf(true) };
+    };
+    const good = Array.from({ length: 119 }, (_x, i) => 1 + Math.floor(i / 17));
+
+    for (const [name, order, complete] of [
+        ['last page first', [7, 6, 5, 4, 3, 2, 1], 6],
+        ['first page first', [1, 2, 3, 4, 5, 6, 7], 6],
+        ['a late page before', [1, 7, 6, 5, 4, 3, 2, 1], 7],
+        ['late pages before', [3, 2, 1, 7, 6, 5, 4, 3, 2, 1], 9],
+        ['an answer that was cut off', [7, 6, 5, 7, 6, 5, 4, 3, 2, 1], 9],
+        ['a late page in the middle', [7, 6, 5, 1, 4, 3, 2], -1],
+        ['a missing page', [7, 6, 5, 3, 2, 1], -1],
+        ['a page twice', [7, 6, 6, 5, 4, 3, 2, 1], -1],
+        ['two halves', [4, 3, 2, 1, 7, 6, 5], -1],
+        ['nothing', [], -1],
+    ] as const) {
+        const result = collect([...order]);
+        assert.equal(result.complete, complete, name);
+        assert.deepEqual(
+            result.collector.settings,
+            complete < 0 ? null : good,
+            name
+        );
+        assert.deepEqual(result.collector.seen, [...order], name);
+    }
+
+    const { collector } = collect([7, 6, 5, 4, 3, 2, 1]);
+    assert.equal(
+        collector.add([0x05, 0x52, 7, ...new Array(17).fill(9)]),
+        true
+    );
+    assert.deepEqual(collector.settings, good, 'nothing changes it');
+    assert.equal(new PageCollector().add(showReply), false);
+});
+
+test('a read never has pages of the request before it', async () => {
+    const t = setup();
+    // The settings change between the two requests.
+    const now = [...settings];
+    now[1] = 3;
+    now[14] = 0xd4;
+    let count = 0;
+    t.device.answer = (command) => {
+        if (command !== 'LDGE') {
+            return [showReply];
+        }
+
+        count += 1;
+
+        if (count > 1) {
+            return pages(now).reverse();
+        }
+
+        // The last page is late, but it was already under way.
+        const [last, ...others] = pages(settings);
+        setTimeout(() => t.messages.next(last), 22);
+
+        return others.reverse();
+    };
+    t.service.timing.settle = 20;
+    t.connect();
+    await t.service.read();
+    assert.equal(count, 2);
+    assert.deepEqual(t.settingsService.snapshot().controller!.original, now);
+    await until('requests', () => t.shows().length > 1);
+    assert.ok(t.shows().every((x) => x[17] === 0xd4));
+});
+
+test('an incomplete read is waited for on the next connection too', async () => {
+    const t = setup(() => []);
+    t.service.timing.settle = 30;
+    t.connect();
+    await wait(2);
+    assert.equal(t.sent.length, 1);
+    t.transport.next('reconnecting');
+    t.device.answer = goodAnswer;
+    t.connect();
+    await wait(10);
+    assert.equal(t.sent.length, 1);
+    await t.service.read();
+    assert.equal(t.status().state, 'live');
+});
+
+test('settings are not current after any silence', async () => {
+    const t = setup();
+    const current = () => [
+        t.settingsService.snapshot().current,
+        t.service.settingsAreCurrent(),
+    ];
+    assert.deepEqual(current(), [false, false]);
+    t.connect();
+    assert.deepEqual(current(), [false, false], 'before they are read');
+    await t.service.read();
+    assert.deepEqual(current(), [true, true]);
+    // The adapter moves to another vehicle, which is silent at first.
+    t.settingsService.setField('polePairs', 4);
+    t.device.answer = () => [];
+    await until('silence', () => t.status().state === 'noAnswer');
+    assert.deepEqual(current(), [false, false]);
+    assert.equal(t.get('polePairs'), 4, 'the changes stay');
+    await t.service.read();
+    assert.deepEqual(current(), [false, false], 'after a failed read');
+    t.device.answer = answerWith(other);
+    await until('live data', () => t.status().state === 'live');
+    assert.deepEqual(current(), [true, true]);
+    assert.equal(t.get('voltageCalibration'), 1491);
+    assert.deepEqual(t.settingsService.snapshot().editsNews, {
+        fields: ['polePairs'],
+        id: 'discarded',
+    });
+    t.disconnect();
+    assert.deepEqual(current(), [false, false]);
+});
+
+test('settings are not current any more after a pause', async () => {
+    const t = setup();
+    t.service.timing.trust = 30;
+    t.connect();
+    await t.service.read();
+    t.service.pause();
+    assert.equal(t.settingsService.snapshot().current, true);
+    await wait(50);
+    assert.equal(t.settingsService.snapshot().current, false);
+    assert.equal(t.service.settingsAreCurrent(), false);
+    t.sent.length = 0;
+    await wait(10);
+    assert.equal(t.sent.length, 0, 'this sends nothing');
+    assert.equal(t.status().state, 'paused');
+    await t.service.read();
+    assert.equal(t.settingsService.snapshot().current, true);
+    assert.equal(t.status().state, 'paused');
+});
+
+test('time that passed without running anything counts', async () => {
+    const t = setup();
+    t.service.timing.trust = 60000;
+    t.connect();
+    await t.service.read();
+    const realNow = Date.now;
+
+    try {
+        Date.now = () => realNow() + 3600000;
+        // Nothing could tell this one yet.
+        assert.equal(t.settingsService.snapshot().current, true);
+        assert.equal(t.service.settingsAreCurrent(), false);
+    } finally {
+        Date.now = realNow;
+    }
+});
+
+test('changes survive a drop, and the user hears about anything else', async () => {
+    const t = setup();
+    t.connect();
+    await t.service.read();
+    t.settingsService.setField('polePairs', 4);
+    t.transport.next('reconnecting');
+    t.connect();
+    await t.service.read();
+    assert.equal(t.get('polePairs'), 4);
+    assert.equal(t.settingsService.snapshot().editsNews, null);
+    // Such as a cable that was plugged in again. It may be another vehicle.
+    t.disconnect();
+    t.connect();
+    await t.service.read();
+    assert.equal(t.get('polePairs'), 4);
+    assert.equal(t.settingsService.snapshot().editsNews?.id, 'kept');
+    t.transport.next('reconnecting');
+    t.device.answer = answerWith(other);
+    t.connect();
+    await t.service.read();
+    assert.equal(t.get('polePairs'), 47);
+    assert.equal(t.settingsService.snapshot().editsNews?.id, 'discarded');
+});
+
+test('a problem with sending starts over when the connection can', async () => {
+    for (const send of [
+        () => Promise.reject(new Error('gone')),
+        () => new Promise<void>(() => {}),
+    ]) {
+        const t = setup();
+        t.device.restarts = true;
+        t.connect();
+        await until('live data', () => t.live.length > 0);
+        t.states.length = 0;
+        t.device.send = send;
+        await until('the restart', () => t.status().state === 'reconnecting');
+        assert.equal(t.device.closed, 0);
+        assert.equal(t.status().error, null);
+        const count = t.sent.length;
+        await wait(30);
+        assert.equal(t.sent.length, count, 'nothing is sent in between');
+        t.device.send = null;
+        t.live.length = 0;
+        t.connect();
+        await until('live data', () => t.live.length > 0);
+        assert.equal(commandOf(t.sent[count]), 'LDGE', 'from the start');
+        assert.deepEqual(t.states, ['reconnecting', 'reading', 'live']);
+    }
+});
+
+test('Try Again during a failing read does not wait', async () => {
+    const t = setup(() => []);
+    t.service.timing.retryInterval = 60000;
+    t.connect();
+    await t.service.read();
+    // This one is by itself, and the user asks while it runs.
+    t.service.timing.retryInterval = 1;
+    t.service.startLive();
+    await t.service.read();
+    await until('a request', () => t.status().state === 'noAnswer');
+    const count = t.sent.length;
+    await until('a request by itself', () => t.sent.length > count);
+    t.service.timing.retryInterval = 60000;
+    t.device.answer = goodAnswer;
+    await t.service.read();
+    assert.equal(t.status().state, 'live');
 });

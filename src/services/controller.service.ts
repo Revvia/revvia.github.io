@@ -13,12 +13,10 @@ import { di } from 'fudgel';
 import { distinctUntilChanged, map } from 'rxjs/operators';
 import { I18nService } from '../i18n/i18n.service';
 import {
-    isSettingsPage,
     isShowReply,
     ldgetPayload,
     LiveData,
-    PAGE_BYTES,
-    PAGES,
+    PageCollector,
     parseShowReply,
     ShowKind,
     showPayload,
@@ -26,7 +24,7 @@ import {
 } from '../controller/protocol';
 import { LogService } from './log.service';
 import { MessageService, MessageState } from './message.service';
-import { problemText } from '../controller/problem';
+import { Problem, problemText } from '../controller/problem';
 import { SerialService, SerialState } from './serial.service';
 import { SettingsService } from './settings.service';
 import { steadyNow } from '../controller/clock';
@@ -43,6 +41,9 @@ export interface ControllerConnection {
     messages: Observable<number[]>;
     // Everything that arrives, exactly as it was delivered
     raw: Observable<Uint8Array>;
+    // For when a message may be half sent. Ends this connection and connects
+    // again by itself. Returns false when that isn't possible.
+    restart(): boolean;
     send(payload: Uint8Array): Promise<void>;
     state: Observable<TransportState>;
 }
@@ -90,6 +91,8 @@ const defaultConnection = (): ControllerConnection => {
         lost: merge(bluetoothService.lost(), serialService.lost()),
         messages: messageService.listen(),
         raw: merge(bluetoothService.receive(), serialService.receive()),
+        // A cable that doesn't send has to be plugged in again.
+        restart: () => bluetoothService.restart(),
         send: (payload) => messageService.sendMessage(payload),
         state: combineLatest([
             messageService.state(),
@@ -146,6 +149,8 @@ export class ControllerService {
     private _calibration: Settings | null = null;
     private _captureService = di(CaptureService);
     private _i18nService = di(I18nService);
+    // Pages of the last read may still come, even on the next connection.
+    private _incomplete = false;
     private _lastAnswer = 0;
     // To notice another controller. Survives reconnecting.
     private _lastRead: Settings | null = null;
@@ -242,6 +247,15 @@ export class ControllerService {
         return this._status.asObservable();
     }
 
+    // If the settings in SettingsState.controller are certainly the ones of the
+    // controller that answers now. Whatever writes must check this inside of
+    // its exclusive() task, right before sending, and read again first. The
+    // state of SettingsService alone isn't enough, because time passes while a
+    // phone sleeps and nothing runs.
+    settingsAreCurrent() {
+        return this._isTrusted() && this._settingsService.snapshot().current;
+    }
+
     private _connectionChanged(transport: TransportState) {
         const wasConnected = isConnected(this.snapshot().state);
         this._link.end();
@@ -273,6 +287,12 @@ export class ControllerService {
         }
     }
 
+    // The next answer may be from another controller.
+    private _distrust() {
+        this._calibration = null;
+        this._settingsService.expire();
+    }
+
     private _fail(error: unknown) {
         this._captureService.note(
             `FAILED ${error instanceof Error ? error.message : error}`
@@ -286,10 +306,7 @@ export class ControllerService {
     }
 
     private _isTrusted() {
-        return (
-            !!this._calibration &&
-            steadyNow() - this._lastAnswer <= this.timing.trust
-        );
+        return !!this._calibration && this._trustLeft() >= 0;
     }
 
     private _nextKind(count: number) {
@@ -300,30 +317,30 @@ export class ControllerService {
         return count % 4 === 1 ? ShowKind.AXIS_CURRENT : ShowKind.AXIS_VOLTAGE;
     }
 
-    // Reads once. The settings are null when there was no complete answer.
-    private async _readPages({ request }: LinkSession) {
-        const pages = new Map<number, number[]>();
-        await request(ldgetPayload(), this.timing.readTimeout, (payload) => {
-            if (isSettingsPage(payload)) {
-                pages.set(payload[2], payload.slice(3));
-            }
-
-            return pages.size === PAGES;
-        });
-        const settings = Array.from(
-            { length: PAGES },
-            (_ignore, page) => pages.get(page + 1) ?? []
-        ).flat();
-
-        if (settings.length === PAGES * PAGE_BYTES) {
-            return settings;
+    // Reads once. The settings are null when there was no complete answer. The
+    // pages don't say to which request they belong, so late ones of the last
+    // request must be gone. A read that checks what was written has to wait for
+    // quiet too, whatever happened before it.
+    private async _readPages({ quiet, request }: LinkSession) {
+        if (this._incomplete) {
+            await quiet(this.timing.settle);
         }
 
-        this._captureService.note(
-            `Reading failed: got pages ${[...pages.keys()].join(', ') || 'none'}`
+        const collector = new PageCollector();
+        this._incomplete = true;
+        await request(ldgetPayload(), this.timing.readTimeout, (payload) =>
+            collector.add(payload)
         );
 
-        return null;
+        if (collector.settings) {
+            this._incomplete = false;
+        } else {
+            this._captureService.note(
+                `Reading failed: got pages ${collector.seen.join(', ') || 'none'}`
+            );
+        }
+
+        return collector.settings;
     }
 
     private async _readSettings(signal: AbortSignal, attempts: number) {
@@ -341,7 +358,7 @@ export class ControllerService {
             }
         }
 
-        this._calibration = null;
+        this._distrust();
 
         return false;
     }
@@ -379,8 +396,14 @@ export class ControllerService {
                     await this._runRead(signal, asked);
                 } else if (this._paused) {
                     this._update({ state: 'paused' });
-                    // There is nothing to do. This is only a long time.
-                    await this._rest(signal, 60000);
+
+                    if (this._isTrusted()) {
+                        await this._rest(signal, this._trustLeft() + 1);
+                    } else {
+                        this._settingsService.expire();
+                        // There is nothing to do. This is only a long time.
+                        await this._rest(signal, 60000);
+                    }
                 } else {
                     await this._runLive(signal, count);
                 }
@@ -389,8 +412,12 @@ export class ControllerService {
             // Everything that was started ends like this after disconnecting.
             if (!signal.aborted) {
                 // It isn't known what was sent, so start over.
-                this._connection.close();
-                this._fail(error);
+                if (error instanceof Problem && this._connection.restart()) {
+                    this._captureService.note(`FAILED ${error}`);
+                } else {
+                    this._connection.close();
+                    this._fail(error);
+                }
             }
         }
     }
@@ -413,7 +440,7 @@ export class ControllerService {
         }
 
         if (!reply) {
-            this._calibration = null;
+            this._distrust();
             this._slow = true;
             this._unanswered = true;
             this._captureService.note('No answer to the request for live data');
@@ -439,6 +466,10 @@ export class ControllerService {
     }
 
     private async _runRead(signal: AbortSignal, asked: typeof this._asked) {
+        if (!this._isTrusted()) {
+            this._settingsService.expire();
+        }
+
         const success = await this._readSettings(
             signal,
             asked ? this.timing.readAttempts : 1
@@ -490,6 +521,10 @@ export class ControllerService {
         return reply as number[] | null;
     }
 
+    private _trustLeft() {
+        return this._lastAnswer + this.timing.trust - steadyNow();
+    }
+
     private _update(changes: Partial<ControllerStatus>) {
         const before = this.snapshot();
         const after = { ...before, ...changes };
@@ -508,11 +543,18 @@ export class ControllerService {
         this._lastAnswer = steadyNow();
         this._captureService.note(`SETTINGS ${toHex(settings)}`);
 
+        // Without a last one, this is the first read of a new connection.
+        const isSame = !!this._lastRead;
+
         if (!this._lastRead || changedFields(this._lastRead, settings).length) {
             this._update({ connection: this.snapshot().connection + 1 });
         }
 
         this._lastRead = settings;
-        this._settingsService.load(settings, { file: null, time: new Date() });
+        this._settingsService.load(
+            settings,
+            { file: null, time: new Date() },
+            isSame
+        );
     }
 }

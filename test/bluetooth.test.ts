@@ -4,7 +4,7 @@ import { di } from 'fudgel';
 import { LogService } from '../src/services/log.service';
 import { problemText } from '../src/controller/problem';
 import { setImmediate as settle } from 'node:timers/promises';
-import { wait } from './helpers';
+import { until, wait } from './helpers';
 import {
     BluetoothService,
     BluetoothState,
@@ -18,6 +18,7 @@ beforeEach(() => void events.splice(0));
 
 class Characteristic extends EventTarget {
     failWrites = false;
+    holdWrites: Promise<void> | null = null;
     uuid: string;
     value?: DataView;
     writes: number[][] = [];
@@ -45,6 +46,7 @@ class Characteristic extends EventTarget {
         }
 
         this.writes.push([...chunk]);
+        await this.holdWrites;
     }
 
     notify(value: DataView) {
@@ -57,6 +59,8 @@ class Device extends EventTarget {
     characteristic = new Characteristic();
     characteristics = [this.characteristic];
     describable = true;
+    // How many attempts to connect fail
+    failures = 0;
     connects = 0;
     hold: Promise<void> | null = null;
     name = 'fake';
@@ -65,6 +69,12 @@ class Device extends EventTarget {
         connect: async () => {
             this.connects += 1;
             await this.hold;
+
+            if (this.failures) {
+                this.failures -= 1;
+                throw new Error('Connection attempt failed');
+            }
+
             this.gatt.connected = true;
 
             const service = {
@@ -83,8 +93,11 @@ class Device extends EventTarget {
                 },
             };
         },
+        // Like Chrome, this also sends the event.
         disconnect: () => {
-            this.gatt.connected = false;
+            if (this.gatt.connected) {
+                this.drop();
+            }
         },
     };
 
@@ -101,6 +114,7 @@ const setup = () => {
         value: { bluetooth: { requestDevice: async () => device } },
     });
     const service = new BluetoothService();
+    service.timing.retry = 2;
     const lost: string[] = [];
     service.lost().subscribe((error) => lost.push(error.message));
     const received: number[][] = [];
@@ -342,5 +356,190 @@ test('connects to the last device again without asking', async () => {
     await service.disconnect();
     await service.connect();
     assert.equal(asked, 2, 'another one can be chosen');
+    await service.disconnect();
+});
+
+test('asks for the serial service, and shows every device', async () => {
+    const { device, service } = setup();
+    const options: any[] = [];
+    (navigator as any).bluetooth.requestDevice = async (x: unknown) => {
+        options.push(x);
+
+        return device;
+    };
+    await service.connect();
+    await service.disconnect();
+    assert.equal(options.length, 1);
+    assert.equal(options[0].acceptAllDevices, true);
+    assert.equal(options[0].filters, undefined);
+    // Without this one, the browser hides the service of every adapter.
+    assert.ok(options[0].optionalServices.includes(0xffe0));
+});
+
+test('reconnecting tries again until it works', async () => {
+    const { device, lost, received, service, states } = setup();
+    await service.connect();
+    states.length = 0;
+    device.failures = 3;
+    device.drop();
+    await until('it works', () => states.at(-1) === BluetoothState.CONNECTED);
+    assert.equal(device.connects, 5);
+    assert.deepEqual(states, [
+        BluetoothState.RECONNECTING,
+        BluetoothState.CONNECTED,
+    ]);
+    assert.deepEqual(lost, []);
+    device.characteristic.notify(new DataView(Uint8Array.of(7).buffer));
+    assert.deepEqual(received, [[7]]);
+    // And it can happen again.
+    device.drop();
+    await until('it works', () => states.at(-1) === BluetoothState.CONNECTED);
+    await service.disconnect();
+});
+
+test('reconnecting pauses between attempts, and stops in time', async () => {
+    const { device, lost, service, states } = setup();
+    service.timing.retry = 20;
+    service.timing.reconnect = 90;
+    await service.connect();
+    device.connects = 0;
+    device.failures = Infinity;
+    device.drop();
+    await until('the end', () => states.at(-1) === BluetoothState.CLOSED);
+    assert.ok(device.connects >= 2, `${device.connects} attempts`);
+    assert.ok(device.connects <= 5, `${device.connects} attempts`);
+    assert.equal(lost.length, 1);
+    assert.match(lost[0], /REV_1009 .*attempt failed/);
+    const count = device.connects;
+    await wait(50);
+    assert.equal(device.connects, count);
+    assert.equal(lost.length, 1);
+});
+
+test('cancelling between attempts stops them', async () => {
+    const { device, lost, service, states } = setup();
+    service.timing.retry = 10;
+    await service.connect();
+    device.failures = Infinity;
+    device.drop();
+    await until('a failed attempt', () => device.connects === 2);
+    await wait(3);
+    assert.equal(states.at(-1), BluetoothState.RECONNECTING);
+    await service.disconnect();
+    const count = device.connects;
+    await wait(30);
+    assert.equal(device.connects, count);
+    assert.equal(states.at(-1), BluetoothState.CLOSED);
+    assert.deepEqual(lost, []);
+    // An old attempt doesn't disturb the next connection either.
+    device.failures = 0;
+    await service.connect();
+    await wait(20);
+    assert.equal(states.at(-1), BluetoothState.CONNECTED);
+    assert.equal(device.gatt.connected, true);
+    await service.disconnect();
+});
+
+test('cancelling as soon as it starts reconnecting wins', async () => {
+    const { device, lost, service, states } = setup();
+    await service.connect();
+    service.state().subscribe((state) => {
+        if (state === BluetoothState.RECONNECTING) {
+            service.disconnect();
+        }
+    });
+    device.drop();
+    await wait(10);
+    assert.equal(states.at(-1), BluetoothState.CLOSED);
+    assert.equal(device.connects, 1);
+    assert.deepEqual(lost, []);
+});
+
+test('an adapter that connects but never works does not go on forever', async () => {
+    const { device, lost, service, states } = setup();
+    service.timing.reconnect = 60;
+    await service.connect();
+    const message = new Uint8Array(24);
+    await service.sendBytes(message);
+    let restarts = 0;
+    const restarting = service.state().subscribe((state) => {
+        // Like the controller service, which can't send anything
+        if (state === BluetoothState.CONNECTED && !lost.length) {
+            restarts += 1;
+            setTimeout(() => service.restart(), 5);
+        }
+    });
+    await until('the end', () => states.at(-1) === BluetoothState.CLOSED);
+    assert.ok(restarts > 2 && restarts < 20, `${restarts}`);
+    assert.equal(lost.length, 1);
+    assert.match(lost[0], /REV_1009/);
+    assert.equal(device.gatt.connected, false);
+    restarting.unsubscribe();
+    // The next connection has all of its time again.
+    states.length = 0;
+    lost.length = 0;
+    await service.connect(true);
+    await service.sendBytes(message);
+    await wait(70);
+    device.drop();
+    await until('it works', () => states.at(-1) === BluetoothState.CONNECTED);
+    await service.disconnect();
+});
+
+test('a half-sent message is never continued after reconnecting', async () => {
+    for (const end of ['drop', 'restart'] as const) {
+        const { device, service, states } = setup();
+        await service.connect();
+        const { characteristic } = device;
+        let release = () => {};
+        characteristic.holdWrites = new Promise(
+            (resolve) => (release = resolve)
+        );
+        const old = Uint8Array.from({ length: 24 }, () => 1);
+        const sending = service.sendBytes(old);
+        const refused = assert.rejects(sending, /REV_8291/);
+        await settle();
+        assert.equal(characteristic.writes.length, 1);
+
+        if (end === 'drop') {
+            device.drop();
+        } else {
+            assert.equal(service.restart(), true);
+        }
+
+        assert.equal(states.at(-1), BluetoothState.RECONNECTING);
+        assert.equal(service.restart(), false, 'it already does');
+        await until(
+            'it works',
+            () => states.at(-1) === BluetoothState.CONNECTED
+        );
+        // The same characteristic, and now the first part seems to be sent.
+        characteristic.holdWrites = null;
+        release();
+        await refused;
+        await settle();
+        assert.equal(characteristic.writes.length, 1);
+        await service.sendBytes(Uint8Array.from({ length: 24 }, () => 2));
+        assert.deepEqual(
+            characteristic.writes.map((x) => [x[0], x.length]),
+            [
+                [1, 20],
+                [2, 20],
+                [2, 4],
+            ]
+        );
+        await service.disconnect();
+        assert.equal(service.restart(), false);
+    }
+});
+
+test('nothing arrives while reconnecting', async () => {
+    const { device, received, service } = setup();
+    await service.connect();
+    device.hold = new Promise(() => {});
+    device.drop();
+    device.characteristic.notify(new DataView(Uint8Array.of(7).buffer));
+    assert.deepEqual(received, []);
+    await assert.rejects(service.sendBytes(Uint8Array.of(1)), /REV_3159/);
     await service.disconnect();
 });

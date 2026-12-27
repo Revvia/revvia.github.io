@@ -227,15 +227,134 @@ test('the last settings that were read stay after the connection ends', () => {
     assert.equal(service.snapshot().last, last);
 });
 
-test('the last settings go away when a controller is read', () => {
+test('changes survive a short drop when the settings are the same', () => {
+    for (const when of ['before', 'during']) {
+        const service = loaded();
+        const change = () => service.setField('polePairs', 4);
+
+        if (when === 'before') {
+            change();
+        }
+
+        service.dropController();
+
+        if (when === 'during') {
+            change();
+        }
+
+        assert.equal(service.changes().length, 1, 'still shown');
+        // Bytes without a field are different every time.
+        const again = [...FACTORY];
+        again[84] = 99;
+        service.load(again, fromController());
+        const { controller, editsNews, last, view, viewed } =
+            service.snapshot();
+        assert.equal(last, null);
+        assert.equal(view, 'controller');
+        assert.equal(viewed, controller);
+        assert.deepEqual(controller!.original, again);
+        assert.equal(controller!.current[84], 99);
+        assert.deepEqual(service.changes(), [
+            { field: 'polePairs', from: 16, to: 4 },
+        ]);
+        assert.equal(editsNews, null, 'nothing to tell');
+    }
+});
+
+test('changes that are kept for a new connection are reported', () => {
     const service = loaded();
-    // Changes belong to the controller that was connected.
     service.setField('polePairs', 4);
     service.dropController();
+    service.load(FACTORY, fromController(), false);
+    assert.equal(service.changes().length, 1);
+    assert.deepEqual(service.snapshot().editsNews, {
+        fields: ['polePairs'],
+        id: 'kept',
+    });
+    service.clearEditsNews();
+    assert.equal(service.snapshot().editsNews, null);
+    // Without changes there is nothing to report.
+    service.revert();
+    service.load(FACTORY, fromController(), false);
+    assert.equal(service.snapshot().editsNews, null);
+});
+
+test('changes are never discarded silently', async () => {
+    const other = [...FACTORY];
+    other[14] = 211;
+
+    for (const dropped of [false, true]) {
+        const service = loaded();
+        service.setField('polePairs', 4);
+        service.setField('softStart', 0);
+
+        if (dropped) {
+            service.dropController();
+        }
+
+        service.load(other, fromController());
+        assert.deepEqual(service.changes(), []);
+        assert.deepEqual(service.snapshot().viewed!.current, other);
+        const news = {
+            fields: ['softStart', 'polePairs'],
+            id: 'discarded' as const,
+        };
+        assert.deepEqual(service.snapshot().editsNews, news);
+        // It stays until the user has seen it.
+        service.load(other, fromController());
+        assert.deepEqual(service.snapshot().editsNews, news);
+    }
+
+    for (const action of ['close', 'replace']) {
+        const service = new SettingsService();
+        await service.openFile(file(FACTORY.join('\n')));
+        service.setField('polePairs', 4);
+
+        if (action === 'close') {
+            service.closeFile();
+        } else {
+            await service.openFile(file(FACTORY.join('\n')));
+        }
+
+        assert.deepEqual(service.snapshot().editsNews, {
+            fields: ['polePairs'],
+            id: 'fileDiscarded',
+        });
+    }
+});
+
+test('settings are only current while the controller answers', async () => {
+    const service = new SettingsService();
+    assert.equal(service.snapshot().current, false);
+    await service.openFile(file(FACTORY.join('\n')));
+    assert.equal(service.snapshot().current, false, 'a file never is');
     service.load(FACTORY, fromController());
-    assert.equal(service.snapshot().last, null);
-    assert.equal(service.snapshot().view, 'controller');
+    assert.equal(service.snapshot().current, true);
+    service.show('controller');
+    service.setField('polePairs', 4);
+    service.expire();
+    assert.equal(service.snapshot().current, false);
+    assert.equal(service.getField('polePairs'), 4, 'the changes stay');
+    service.load(FACTORY, fromController());
+    assert.equal(service.snapshot().current, true);
+    assert.equal(service.getField('polePairs'), 4);
+    service.dropController();
+    assert.equal(service.snapshot().current, false);
+});
+
+test('text that was not changed keeps the value', () => {
+    const bytes = [...FACTORY];
+    // 3300, which is shown as 10, the same as 3276
+    bytes.splice(52, 2, 0x0c, 0xe4);
+    const service = loaded(bytes);
+    const field = 'movingVehicleBoosterSpeed';
+    service.setText(field, '10');
     assert.deepEqual(service.changes(), []);
+    service.setText(field, '20');
+    assert.equal(service.getField(field), 6553);
+    service.setText(field, ' 10 ');
+    assert.deepEqual(service.changes(), [], 'also after changing it back');
+    assert.throws(() => service.setText(field, 'ten'), /REV_4026/);
 });
 
 test('a file stays when the connection ends', async () => {
