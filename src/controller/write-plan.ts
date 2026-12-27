@@ -1,8 +1,15 @@
-import { changedFields, checkField, readField, Settings } from './field-values';
+import {
+    changedFields,
+    checkField,
+    fieldRange,
+    readField,
+    Settings,
+} from './field-values';
 import { FieldName, fieldNames, fields } from '../fields';
 import { SettingsState } from '../services/settings.service';
 import { CAN_BYTE } from './can-setting';
-import { WritePlan } from './write-order';
+import { differences, WritePlan } from './write-order';
+import { FIRST_CAN_ID, SELF_LEARNING } from './risks';
 
 // Works out what a write would change: everything that is different between the
 // settings that were read from the controller and the ones on the screen, which
@@ -10,7 +17,13 @@ import { WritePlan } from './write-order';
 
 // The language file has "write.cannot.<id>".
 export type CannotWrite =
-    'noChanges' | 'noController' | 'noSettings' | 'otherModel' | 'unused';
+    | 'noChanges'
+    | 'noController'
+    | 'noSettings'
+    | 'otherModel'
+    | 'unused'
+    // It isn't known which controller this is.
+    | 'which';
 
 export interface PreparedWrite {
     // Calibration in the file that is different. Only in the plan when the user
@@ -22,6 +35,9 @@ export interface PreparedWrite {
     // The file is from other software or hardware.
     otherVersion: boolean;
     plan: WritePlan | null;
+    // Data without a known meaning is different too. It is never written after
+    // reading.
+    unknownStays: boolean;
 }
 
 // These belong to one controller, not to a kind of vehicle.
@@ -30,8 +46,6 @@ const CALIBRATION: FieldName[] = [
     'currentCalibration',
     'weakFluxCalibration',
 ];
-const SELF_LEARNING = 21;
-const CAN_ID = 120;
 
 const differs = (a: Settings, b: Settings, names: FieldName[]) =>
     names.some((x) => readField(a, fields[x]) !== readField(b, fields[x]));
@@ -50,6 +64,7 @@ export const prepareWrite = (
         cannot,
         otherVersion: false,
         plan: null,
+        unknownStays: false,
     });
 
     if (!viewed) {
@@ -88,6 +103,7 @@ export const prepareWrite = (
         desired,
         faults,
         fields: names,
+        isWhole: view === 'file',
         withCan: withCan && canDiffers,
     };
     const isPlan = names.length > 0 || plan.withCan;
@@ -101,6 +117,9 @@ export const prepareWrite = (
             'softwareVersion',
         ]),
         plan: isPlan ? plan : null,
+        unknownStays: differences(before, desired).bytes.some(
+            (x) => x !== CAN_BYTE
+        ),
     };
 };
 
@@ -152,34 +171,36 @@ export const prepareBlindWrite = ({
     };
 };
 
-// Values that can't be chosen in this app, but files can have them.
+// Values that can't be chosen in this app, but files can have them. Also the
+// highest number that fits, when no limit is known: 65535 is what a damaged file
+// or an empty memory has, and no setting.
 export const unusualFields = (desired: Settings) =>
     fieldNames.filter((name) => {
-        try {
-            checkField(fields[name], readField(desired, fields[name]));
+        const field = fields[name];
+        const value = readField(desired, field);
+        const { known, max } = fieldRange(field);
 
-            return false;
+        try {
+            checkField(field, value);
+
+            return field.type === 'number' && !known && value === max;
         } catch (_ignore) {
             return true;
         }
     });
 
-const hasFunction = (settings: Settings, matches: (x: number) => boolean) =>
-    fieldNames.some(
+const portsWith = (settings: Settings, matches: (x: number) => boolean) =>
+    fieldNames.filter(
         (x) => x.endsWith('Program') && matches(readField(settings, fields[x]))
     );
 
+export const learningPorts = (settings: Settings) =>
+    portsWith(settings, (x) => x === SELF_LEARNING);
+
 // The motor may turn by itself after the next start.
 export const startsLearning = (settings: Settings) =>
-    hasFunction(settings, (x) => x === SELF_LEARNING);
-
-export const learningPorts = (settings: Settings) =>
-    fieldNames.filter(
-        (x) =>
-            x.endsWith('Program') &&
-            readField(settings, fields[x]) === SELF_LEARNING
-    );
+    learningPorts(settings).length > 0;
 
 // The controller may listen to another CAN ID than the adapter uses.
 export const selectsCanId = (settings: Settings) =>
-    hasFunction(settings, (x) => x >= CAN_ID);
+    portsWith(settings, (x) => x >= FIRST_CAN_ID).length > 0;

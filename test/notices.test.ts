@@ -117,7 +117,32 @@ test('the last settings are always labelled until others are read', () => {
 
 test('a file is always labelled, and there is a way back', () => {
     const [notice] = show({ settings: file, status: status('live') });
-    assert.match(notice.text, /a\.ini.*not what is in the controller/);
+    assert.match(notice.text, /a\.ini.*not known if the controller/);
+    const textFor = (byte: number, value: number) => {
+        const bytes = new Array(119).fill(0);
+        const of = (x: number[], name: string | null) => ({
+            ...loaded(name),
+            current: x,
+            original: x,
+        });
+        const viewed = of(bytes.with(byte, value), 'a.ini');
+
+        return show({
+            settings: {
+                ...file,
+                controller: of(bytes, null),
+                current: true,
+                file: viewed,
+                viewed,
+            },
+            status: status('live'),
+        })[0].text;
+    };
+    assert.match(textFor(0, 0), /a\.ini.*the same/);
+    assert.match(textFor(67, 1), /a\.ini.*the same/);
+    assert.match(textFor(0, 1), /a\.ini.*not what is in the controller/);
+    // The CAN bus settings have no field.
+    assert.match(textFor(101, 1), /a\.ini.*not what is in the controller/);
     assert.equal(notice.closable, false);
     assert.equal(notice.action, 'closeFile');
     const back = [['file', 'showVehicle']];

@@ -107,8 +107,17 @@ test('they have the settings from before and after a write', async () => {
 });
 
 test('they go on when the write is interrupted', async () => {
-    const { connect, controller, device, finish, plan, ride, settings, write } =
-        await startAll();
+    const {
+        connect,
+        controller,
+        device,
+        finish,
+        isSame,
+        plan,
+        ride,
+        settings,
+        write,
+    } = await startAll();
     settings.setText('polePairs', '17');
     device.before = (_count, command) => {
         if (command.startsWith('P\u0004')) {
@@ -122,6 +131,7 @@ test('they go on when the write is interrupted', async () => {
     await connect(device);
     await until('live', () => controller.snapshot().state === 'live');
     await wait(30);
+    await isSame();
     await write.write(plan());
     assert.equal(verdictOf(write), 'stored');
     const { polePairs, recorded } = await finish();

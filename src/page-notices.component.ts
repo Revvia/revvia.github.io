@@ -77,8 +77,9 @@ import { WriteService } from './services/write.service';
 })
 export class PageNoticesComponent extends BaseComponent {
     notices: Notice[] = [];
-    // "connect" is the page for connecting, which shows no settings. "write" says
-    // by itself what happened to a write.
+    // "connect" is the page for connecting, which shows no settings. "ride" only
+    // has what makes riding dangerous. "write" says by itself what happened to a
+    // write.
     page = '';
     private readonly _connectService = di(ConnectService);
     private readonly _controllerService = di(ControllerService);
@@ -104,7 +105,7 @@ export class PageNoticesComponent extends BaseComponent {
                 tab,
                 { phase, task },
             ]) => {
-                this.notices = notices(
+                const all = notices(
                     {
                         bluetooth: way === 'bluetooth',
                         canReconnect: !!way,
@@ -125,6 +126,11 @@ export class PageNoticesComponent extends BaseComponent {
                     },
                     this._text
                 );
+                const isDangerous = task === 'problem' || task === 'learning';
+                this.notices =
+                    this.page === 'ride'
+                        ? all.filter((x) => x.id === 'write' && isDangerous)
+                        : all;
             }
         );
     }

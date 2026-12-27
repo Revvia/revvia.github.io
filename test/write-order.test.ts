@@ -3,11 +3,12 @@ import { test } from 'node:test';
 import { EXAMPLE_PAGES, fromHex, text } from './helpers';
 import { FieldName, fieldNames, fields } from '../src/fields';
 import {
+    copyDifferences,
     approveBlindWrite,
     approveWrite,
     assertOnly,
     checkWrite,
-    compareWrite,
+    differences,
     isSameSettings,
     WriteOrder,
     WritePlan,
@@ -18,6 +19,7 @@ import {
     writeField,
 } from '../src/controller/field-values';
 import { isProgramReply, LiveData } from '../src/controller/protocol';
+import { ControllerRecord } from '../src/controller/write-state';
 import { TemperatureUnit } from '../src/controller/temperature';
 import {
     prepareBlindWrite,
@@ -42,9 +44,10 @@ const planFor = (
     desired,
     faults: [],
     fields: names,
+    isWhole: false,
     withCan: false,
 });
-const silence = { answers: 0, live: null };
+const silence = { answers: 0, bytes: 0, live: null };
 const evidence = { live, reads: [EXAMPLE, EXAMPLE] };
 
 // Written by hand from the protocol page: a request with the first page
@@ -243,20 +246,14 @@ test('comparing says which fields and bytes are different', () => {
         1 - readField(EXAMPLE, fields.secureBoot)
     );
     const damaged = now.with(46, now[46] ^ 0x01).with(112, 77) as number[];
-    assert.deepEqual(compareWrite(sent, damaged, ['polePairs']), {
-        missing: ['polePairs'],
-        otherBytes: [46],
-        unexpected: ['secureBoot'],
+    const { bytes, fields: names } = differences(sent, damaged);
+    assert.deepEqual(bytes, [46]);
+    assert.deepEqual(names.toSorted(), ['polePairs', 'secureBoot']);
+    assert.deepEqual(differences(sent, sent.with(67, 1).with(118, 1)), {
+        bytes: [],
+        fields: [],
     });
-    assert.deepEqual(compareWrite(sent, damaged, null), {
-        missing: compareWrite(sent, damaged, null).missing,
-        otherBytes: [46],
-        unexpected: [],
-    });
-    assert.deepEqual(compareWrite(sent, damaged, null).missing.toSorted(), [
-        'polePairs',
-        'secureBoot',
-    ]);
+    assert.deepEqual(differences(sent, sent.with(101, 1)).bytes, [101]);
 });
 
 test('only the documented answer is a confirmation', () => {
@@ -292,10 +289,34 @@ const stateOf = (
         viewed: make(viewed, 'x'),
     };
 };
+const recordFor = (now: readonly number[]): ControllerRecord => ({
+    accepted: { bytes: [], fields: [] },
+    base: null,
+    fault: false,
+    id: 1,
+    isClosed: false,
+    isRestarted: false,
+    isStranger: false,
+    isUnread: false,
+    learned: [],
+    now,
+    portsBefore: {},
+    readTime: 1,
+    wanted: now,
+    write: { confirmed: true, fields: null, pages: 7, time: 1 },
+});
 const form = (state: SettingsState, blind = false) =>
     writeForm(
         state,
-        { blind, faults: [], withCalibration: true, withCan: false },
+        {
+            blind,
+            faults: [],
+            isBackup: false,
+            isWhich: false,
+            known: null,
+            withCalibration: true,
+            withCan: false,
+        },
         TemperatureUnit.CELSIUS,
         text
     );
@@ -428,10 +449,12 @@ test('settings that may be old are not written', () => {
 
 test('without a backup only when nothing at all was heard', () => {
     for (const [evidence, error] of [
-        [{ answers: 1, live: null }, /REV_4714/],
-        [{ answers: 0, live }, /REV_4714/],
-        [{ answers: 5, live: { ...live, rpm: 1 } }, /REV_4713/],
-        [{ answers: 0, live: { ...live, rpm: -1 } }, /REV_4713/],
+        [{ answers: 1, bytes: 24, live: null }, /REV_4714/],
+        [{ answers: 0, bytes: 0, live }, /REV_4714/],
+        [{ answers: 5, bytes: 0, live: { ...live, rpm: 1 } }, /REV_4713/],
+        [{ answers: 0, bytes: 0, live: { ...live, rpm: -1 } }, /REV_4713/],
+        // Not one complete message, but something is there.
+        [{ answers: 0, bytes: 1, live: null }, /REV_4715/],
     ] as const) {
         assert.throws(() => approveBlindWrite(EXAMPLE, evidence), error);
     }
@@ -468,7 +491,15 @@ test('each calibration and each version is noticed on its own', () => {
     const formOf = (bytes: readonly number[], withCalibration: boolean) =>
         writeForm(
             stateOf(EXAMPLE, bytes),
-            { blind: false, faults: [], withCalibration, withCan: false },
+            {
+                blind: false,
+                faults: [],
+                isBackup: false,
+                isWhich: false,
+                known: null,
+                withCalibration,
+                withCan: false,
+            },
             TemperatureUnit.CELSIUS,
             text
         );
@@ -506,7 +537,15 @@ test('each calibration and each version is noticed on its own', () => {
 test('a CAN box that is ticked for another file writes nothing', () => {
     const { work } = writeForm(
         stateOf(EXAMPLE, change(EXAMPLE, 'polePairs', 17)),
-        { blind: false, faults: [], withCalibration: false, withCan: true },
+        {
+            blind: false,
+            faults: [],
+            isBackup: false,
+            isWhich: false,
+            known: null,
+            withCalibration: false,
+            withCan: true,
+        },
         TemperatureUnit.CELSIUS,
         text
     );
@@ -535,4 +574,68 @@ test('only what was known last is used without reading', () => {
     };
     assert.equal(prepareBlindWrite(state).before, null);
     assert.equal(prepareBlindWrite({ ...state, last }).before, EXAMPLE);
+});
+
+test('copying what is different keeps all other bits', () => {
+    // Bit 0 has no field, and bit 7 has one.
+    const to = EXAMPLE.with(46, 0x70);
+    const from = EXAMPLE.with(46, 0xf3).with(101, 9);
+    const copy = (bytes: number[], names: FieldName[]) =>
+        copyDifferences(from, to, { bytes, fields: names });
+    assert.deepEqual(copy([46], []), to.with(46, 0x73));
+    assert.deepEqual(copy([], ['motorRotationReversed']), to.with(46, 0xf0));
+    assert.deepEqual(copy([46, 101], ['motorRotationReversed']), from);
+    // The same the other way around
+    assert.deepEqual(
+        copyDifferences(to, from, { bytes: [46], fields: [] }),
+        from.with(46, 0xf0)
+    );
+});
+
+test('a file with a value that was reported as wrong needs a tick', () => {
+    const wrong = change(EXAMPLE, 'softStartGrade', 9);
+    const record = {
+        ...recordFor(wrong),
+        base: EXAMPLE,
+        wanted: change(EXAMPLE, 'polePairs', 17),
+    };
+    const checks = (
+        before: readonly number[],
+        file: readonly number[],
+        known: ControllerRecord | null = record
+    ) =>
+        writeForm(
+            stateOf(before, file),
+            {
+                blind: false,
+                faults: [],
+                isBackup: false,
+                isWhich: false,
+                known,
+                withCalibration: false,
+                withCan: false,
+            },
+            TemperatureUnit.CELSIUS,
+            text
+        ).checks;
+    const find = (...x: Parameters<typeof checks>) =>
+        checks(...x).find((y) => y.id === 'sameInFile');
+    const file = change(wrong, 'overvoltage', 80);
+    const found = find(wrong, file);
+    assert.match(found!.text, /Soft start/);
+    // The poles are only the way back.
+    assert.doesNotMatch(found!.text, /Pole/);
+    // Without a name, too
+    assert.ok(find(EXAMPLE.with(101, 1), file.with(101, 1).with(30, 8)));
+    assert.equal(find(wrong, file, null), undefined);
+    // The file has the right one.
+    assert.equal(find(wrong, change(EXAMPLE, 'overvoltage', 80)), undefined);
+    assert.equal(find(EXAMPLE, change(EXAMPLE, 'overvoltage', 80)), undefined);
+});
+
+test('CAN bus settings are not mentioned as unknown data', () => {
+    const stays = (bytes: readonly number[]) =>
+        form(stateOf(EXAMPLE, bytes)).unknownStays;
+    assert.equal(stays(EXAMPLE.with(101, 1)), false);
+    assert.equal(stays(EXAMPLE.with(46, EXAMPLE[46] ^ 1)), true);
 });

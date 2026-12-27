@@ -3,7 +3,7 @@ import { afterEach, beforeEach, test } from 'node:test';
 import { beginTest, endTest, EXAMPLE, openTab, verdictOf } from './write-tab';
 import { SimulatedController } from './write-controller';
 import { TabLockService } from '../src/services/tab-lock.service';
-import { wait } from './helpers';
+import { until, wait } from './helpers';
 
 // Two tabs with a connection to the same controller, such as over Bluetooth
 
@@ -30,7 +30,9 @@ const twoTabs = async (locks: LockManager | null) => {
     await one.connect(device, portOf('one'));
     await two.connect(device, portOf('two'));
     one.settings.setText('polePairs', '17');
-    two.controller.live().subscribe(() => {});
+    await until('live', () =>
+        [one, two].every((x) => x.controller.snapshot().state === 'live')
+    );
     await one.write.write(one.plan());
     const first = log.indexOf('one P1');
     const last = log.indexOf('one P7');
@@ -125,6 +127,55 @@ test('a request waits for a long write, but not after disconnecting', async () =
     finish();
     await Promise.all([first, waiting]);
     assert.deepEqual(seen, ['sent']);
+});
+
+test('after waiting for a write, the calibration may be another one', async () => {
+    const one = new TabLockService();
+    const two = new TabLockService();
+    const log: string[] = [];
+    const send = (name: string) =>
+        two.send(
+            false,
+            forever(),
+            async () => log.push(name),
+            () => log.push(`${name} waited`)
+        );
+    await send('first');
+    let finish = () => {};
+    const writing = one.send(
+        true,
+        forever(),
+        () => new Promise<void>((resolve) => (finish = resolve))
+    );
+    await wait(5);
+    const waiting = send('second');
+    await wait(5);
+    finish();
+    await Promise.all([writing, waiting]);
+    assert.deepEqual(log, ['first', 'second waited', 'second']);
+});
+
+test('the other tab never asks with the old calibration', async () => {
+    const device = new SimulatedController(EXAMPLE);
+    const one = openTab();
+    const two = openTab();
+    await one.connect(device);
+    await two.connect(device);
+    await until('live', () =>
+        [one, two].every((x) => x.controller.snapshot().state === 'live')
+    );
+    one.settings.setText('weakFluxCalibration', '12');
+    await one.write.write(one.plan());
+    assert.equal(verdictOf(one.write), 'stored');
+    await until(
+        'the new one',
+        () =>
+            two.settings.snapshot().controller?.original[84] === 12 &&
+            two.controller.snapshot().state === 'live'
+    );
+    await wait(30);
+    // The simulated controller complains about another one.
+    assert.deepEqual(device.wrong, []);
 });
 
 test('a connection that ended already sends nothing', async () => {

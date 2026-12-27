@@ -1,5 +1,5 @@
 import { CAN_BYTE, canText } from './can-setting';
-import { changedFields, Settings } from './field-values';
+import { changedFields, readField, Settings } from './field-values';
 import {
     countText,
     fieldLabel,
@@ -7,9 +7,16 @@ import {
     showChanges,
     ShownChange,
     showFieldNames,
+    optionText,
     showValue,
 } from './show-fields';
-import { applyPlan, WritePlan } from './write-order';
+import {
+    applyPlan,
+    Differences,
+    differences,
+    isSameSettings,
+    WritePlan,
+} from './write-order';
 import {
     CannotWrite,
     learningPorts,
@@ -19,15 +26,24 @@ import {
     startsLearning,
     unusualFields,
 } from './write-plan';
-import { FieldName } from '../fields';
+import { FieldName, fields } from '../fields';
 import { GetText } from '../i18n/fill-text';
 import { faultName } from './show';
 import { PAGES } from './protocol';
-import { refusedFields, resultOf, writeVerdict } from './write-verdict';
+import {
+    canAccept,
+    ControllerRecord,
+    deviations,
+    isAnother,
+    isLearning,
+    takenFromFile,
+    writeTask,
+    writeVerdict,
+} from './write-state';
 import { SettingsState } from '../services/settings.service';
 import { shortTime } from './time-text';
 import { TemperatureUnit } from './temperature';
-import type { WriteRecord } from '../services/write-journal';
+import type { Backup } from '../services/write-store';
 import type { WriteState } from '../services/write.service';
 
 // Turns a write that is possible, and what happened to one, into the texts of the
@@ -40,10 +56,14 @@ export type WriteCheck =
     | 'canSetting'
     | 'fault'
     | 'learning'
+    | 'oldFunction'
     | 'otherVersion'
     | 'sameController'
+    | 'sameInFile'
     | 'standing'
-    | 'unknown';
+    | 'unknown'
+    // The same, for a backup from this device
+    | 'unknownBackup';
 
 export interface WriteFormRow extends ShownChange {
     // The user has to confirm it.
@@ -66,6 +86,8 @@ export interface WriteForm {
     // For everything that isn't about one setting
     checks: { id: WriteCheck; text: string }[];
     count: string;
+    // All settings of an own backup, which nobody has to check one by one
+    isLong: boolean;
     // What was ticked is only for this. It is different for other settings.
     key: string;
     // The controller that the settings are from, when that is all that is known
@@ -73,6 +95,8 @@ export interface WriteForm {
     tabs: { id: string; label: string; rows: WriteFormRow[] }[];
     // Everything that has to be ticked, "check:<id>" and "field:<name>"
     ticks: string[];
+    // Data without a known meaning is different, and isn't written.
+    unknownStays: boolean;
     work: WriteWork | null;
 }
 
@@ -81,24 +105,28 @@ export interface WriteChoices {
     blind: boolean;
     // The ones that the controller has now and that forbid writing
     faults: readonly number[];
+    // What is on the screen was in a controller that this device wrote to.
+    isBackup: boolean;
+    // It isn't known which controller is connected.
+    isWhich: boolean;
+    // What is known about this controller from earlier writes
+    known: ControllerRecord | null;
     withCalibration: boolean;
     withCan: boolean;
 }
 
-const emptyForm = (
-    cannot: CannotWrite,
-    calibration = '',
-    can = ''
-): WriteForm => ({
-    calibration,
-    can,
+const emptyForm = (cannot: CannotWrite): WriteForm => ({
+    calibration: '',
+    can: '',
     cannot,
     checks: [],
     count: '',
+    isLong: false,
     key: '',
     source: '',
     tabs: [],
     ticks: [],
+    unknownStays: false,
     work: null,
 });
 
@@ -158,12 +186,78 @@ const fillForm = (
 
 export const writeForm = (
     state: SettingsState,
-    { blind, faults, withCalibration, withCan }: WriteChoices,
+    {
+        blind,
+        faults,
+        isBackup,
+        isWhich,
+        known,
+        withCalibration,
+        withCan,
+    }: WriteChoices,
     temperatureUnit: TemperatureUnit,
     text: GetText
 ): WriteForm => {
     const check = (id: WriteCheck, isNeeded = true, values = {}) =>
         isNeeded ? [{ id, text: text(`write.check.${id}`, values) }] : [];
+
+    // Going back to another function than before is easy to miss, and can turn off
+    // a brake or the side stand.
+    const oldFunction = (from: Settings, to: Settings) => {
+        const ports = learningPorts(from).flatMap((x) => {
+            const old = known?.portsBefore[x];
+            const now = readField(to, fields[x]);
+            const show = (value: number) => optionText(x, value, text);
+
+            return old === undefined ||
+                learningPorts(to).includes(x) ||
+                now === old
+                ? []
+                : [
+                      text('write.oldFunction', {
+                          new: show(now),
+                          old: show(old),
+                          port: showFieldNames([x], text),
+                      }),
+                  ];
+        });
+
+        return check('oldFunction', ports.length > 0, {
+            ports: ports.join(' '),
+        });
+    };
+
+    // Something was reported as wrong, and nothing in the list of changes would
+    // show that the file has the same. Not when that is only the way back.
+    const sameInFile = (plan: WritePlan) => {
+        const { before } = plan;
+
+        if (!known) {
+            return [];
+        }
+
+        const taken = takenFromFile(known.wanted, before, plan);
+        const other = known.base && differences(known.base, before);
+        const open = {
+            bytes: taken.bytes.filter((x) => !other || other.bytes.includes(x)),
+            fields: taken.fields.filter(
+                (x) => !other || other.fields.includes(x)
+            ),
+        };
+
+        return check('sameInFile', open.bytes.length + open.fields.length > 0, {
+            values: showDeviations(
+                { ...known, now: before },
+                open,
+                temperatureUnit,
+                text
+            ).join(' '),
+        });
+    };
+
+    if (isWhich) {
+        return emptyForm('which');
+    }
 
     if (blind) {
         const { before, cannot, otherVersion, settings } =
@@ -178,7 +272,7 @@ export const writeForm = (
             settings,
             before ? changedFields(before, settings).length : 0,
             [
-                ...check('unknown', !before),
+                ...check(isBackup ? 'unknownBackup' : 'unknown', !before),
                 ...check('sameController'),
                 ...check('otherVersion', otherVersion),
                 ...check('backup'),
@@ -195,6 +289,7 @@ export const writeForm = (
                 // Without knowing what the controller has, it can be new.
                 ...check('canId', selectsCanId(settings)),
                 ...check('learning', startsLearning(settings)),
+                ...(before ? oldFunction(before, settings) : []),
                 ...check('standing'),
             ],
             { before, kind: 'blind', settings },
@@ -208,16 +303,29 @@ export const writeForm = (
                 `${text(`field.${x}`)}: ${showValue(settings, x, temperatureUnit, text)}`
         );
 
-        return { ...form, source: before ? '' : about.join(', ') };
+        return {
+            ...form,
+            isLong: isBackup && !before,
+            source: before ? '' : about.join(', '),
+        };
     }
 
-    const { calibration, canDiffers, cannot, otherVersion, plan } =
-        prepareWrite(state, { faults, withCalibration, withCan });
-    const names = showFieldNames(calibration, text);
-    const can = canDiffers ? canText(state.viewed!.current, text) : '';
+    const {
+        calibration,
+        canDiffers,
+        cannot,
+        otherVersion,
+        plan,
+        unknownStays,
+    } = prepareWrite(state, { faults, withCalibration, withCan });
+    const notes = {
+        calibration: showFieldNames(calibration, text),
+        can: canDiffers ? canText(state.viewed!.current, text) : '',
+        unknownStays,
+    };
 
     if (!plan) {
-        return emptyForm(cannot!, names, can);
+        return { ...emptyForm(cannot!), ...notes };
     }
 
     const planned = applyPlan(plan.before, plan);
@@ -237,31 +345,31 @@ export const writeForm = (
                     to: canText(planned, text),
                 }),
                 ...check('learning', startsLearning(planned)),
+                ...oldFunction(plan.before, planned),
+                ...sameInFile(plan),
                 ...check('standing'),
             ],
             { kind: 'plan', plan },
             temperatureUnit,
             text
         ),
-        calibration: names,
-        can,
+        ...notes,
     };
 };
 
 // Such as "Deceleration rate" or "32 changes"
-const whatText = ({ before, fields, sent }: WriteRecord, text: GetText) => {
-    const names =
-        fields ?? (before ? changedFields(before, sent) : ([] as FieldName[]));
+const whatText = (names: readonly FieldName[] | null, text: GetText) => {
+    if (!names) {
+        return text('write.everything');
+    }
 
     if (names.length > 2) {
         return countText(names.length, text);
     }
 
-    if (names.length) {
-        return names.map((x) => fieldLabel(x, text)).join(', ');
-    }
-
-    return text(fields ? 'write.canSettings' : 'write.everything');
+    return names.length
+        ? names.map((x) => fieldLabel(x, text)).join(', ')
+        : text('write.canSettings');
 };
 
 export interface ShownBackup {
@@ -270,18 +378,18 @@ export interface ShownBackup {
 }
 
 export const showBackups = (
-    records: WriteRecord[],
+    records: Backup[],
     text: GetText
 ): ShownBackup[] => {
     const label = (
-        record: WriteRecord,
+        { fields: names, time }: Backup,
         options?: Intl.DateTimeFormatOptions
     ) => {
-        const date = new Date(record.time);
+        const date = new Date(time);
 
         return text('write.backupLabel', {
             time: `${date.toLocaleDateString()} ${options ? date.toLocaleTimeString([], options) : shortTime(date)}`,
-            what: whatText(record, text),
+            what: whatText(names, text),
         });
     };
     const backups = records.filter((x) => x.before);
@@ -297,57 +405,32 @@ export const showBackups = (
     }));
 };
 
-// What is known about the last write
-export interface WriteOutcome {
-    // The user can go on with what the controller has instead.
-    canAccept: boolean;
-    details: string[];
-    level: 'ok' | 'problem' | 'warning';
-    // What to do now, in this order
-    steps: string[];
-    title: string;
-}
+// Which write a question is about
+export const showQuestion = ({ write }: ControllerRecord, text: GetText) =>
+    text('write.which', {
+        time: shortTime(write.time),
+        what: whatText(write.fields, text),
+    });
 
-// More of them would hide the rest.
-const MAX_VALUES = 8;
-
-export const writeOutcome = (
-    { failure, record }: Pick<WriteState, 'failure' | 'record'>,
+// "Battery current limit: still 120 A. It should be 140 A."
+const showDeviations = (
+    { base, now, wanted }: ControllerRecord,
+    { bytes, fields: names }: Differences,
     temperatureUnit: TemperatureUnit,
     text: GetText
-): WriteOutcome | null => {
-    if (!record) {
-        return null;
-    }
+) => {
+    const unknown = bytes.filter((x) => x !== CAN_BYTE);
 
-    const { before, check, confirmed, fields, pages, sent } = record;
-    const verdict = writeVerdict(record);
-    const time = shortTime(record.time);
-    const list = (...ids: (string | false)[]) =>
-        ids.filter((x) => x !== false).map((x) => text(x));
-    const refused = refusedFields(record);
-    const what = whatText(record, text);
-    const written = text('write.written', { time, what });
-
-    // Everything that was sent is there.
-    const isThere = record.accepted.length
-        ? text('write.accepted.details', {
-              fields: showFieldNames(record.accepted, text),
-          })
-        : text('write.stored.details');
-
-    // "Battery current limit is still 120 A. Sent was 140 A."
-    const values = (names: FieldName[]) => [
+    return [
         ...names.slice(0, MAX_VALUES).map((x) => {
             const value = (settings: Settings) =>
                 showValue(settings, x, temperatureUnit, text);
-            const isOld =
-                before && !changedFields(before, check!.now).includes(x);
+            const isOld = base && !changedFields(base, now!).includes(x);
 
             return text(isOld ? 'write.stillOld' : 'write.isOther', {
                 field: fieldLabel(x, text),
-                now: value(check!.now),
-                sent: value(sent),
+                now: value(now!),
+                wanted: value(wanted),
             });
         }),
         ...(names.length > MAX_VALUES
@@ -357,73 +440,116 @@ export const writeOutcome = (
                   }),
               ]
             : []),
+        ...(bytes.includes(CAN_BYTE)
+            ? [
+                  text('write.canOther', {
+                      now: canText(now!, text),
+                      wanted: canText(wanted, text),
+                  }),
+              ]
+            : []),
+        ...(unknown.length
+            ? [text('write.otherBytes', { bytes: unknown.join(', ') })]
+            : []),
     ];
-    const differences = () => {
-        const { missing, otherBytes, unexpected } = resultOf(record)!;
-        const unknown = otherBytes.filter((x) => x !== CAN_BYTE);
+};
 
-        return [
-            ...(fields && missing.length
-                ? [
-                      text('write.count', {
-                          count: fields.length - missing.length,
-                          total: fields.length,
-                      }),
-                  ]
-                : []),
-            ...values(missing),
-            ...(unexpected.length ? list('write.unexpected') : []),
-            ...values(unexpected),
-            ...(otherBytes.includes(CAN_BYTE)
-                ? [
-                      text('write.canOther', {
-                          now: canText(check!.now, text),
-                          sent: canText(sent, text),
-                      }),
-                  ]
-                : []),
-            ...(unknown.length
-                ? [text('write.otherBytes', { bytes: unknown.join(', ') })]
-                : []),
-            ...(check!.memoryFault ? list('write.memoryFault') : []),
-            ...(check!.memoryFault === null ? list('write.noMemoryState') : []),
-        ];
-    };
+// What is known about a controller
+export interface WriteOutcome {
+    // The user can go on with what the controller has instead.
+    canAccept: boolean;
+    // The user can say that it was turned off and on.
+    canConfirmRestart: boolean;
+    details: string[];
+    // What should be in it can be opened, and the settings from before.
+    hasBase: boolean;
+    hasWanted: boolean;
+    level: 'ok' | 'problem' | 'warning';
+    // What to do now, in this order
+    steps: string[];
+    title: string;
+    // What isn't as it should be. It is also in the details.
+    values: string[];
+}
 
-    // The old functions of the ports that are set to self-learning
-    const ports = learningPorts(sent);
-    // What it has now counts too, such as when the old settings had it already.
-    const isLearning =
-        (verdict !== 'old' && ports.length > 0) ||
-        (!!check && startsLearning(check.now));
+// More of them would hide the rest.
+const MAX_VALUES = 8;
+
+export const writeOutcome = (
+    {
+        contact,
+        failure,
+        isStored,
+        record,
+    }: Pick<WriteState, 'contact' | 'failure' | 'isStored' | 'record'>,
+    temperatureUnit: TemperatureUnit,
+    text: GetText
+): WriteOutcome | null => {
+    if (!record) {
+        return null;
+    }
+
+    const { accepted, base, fault, isRestarted, now, wanted } = record;
+    const { confirmed, fields: names, pages } = record.write;
+    const verdict = writeVerdict(record);
+    const time = shortTime(record.write.time);
+    const list = (...ids: (string | false)[]) =>
+        ids.filter((x) => x !== false).map((x) => text(x));
+    const what = whatText(names, text);
+    const written = text('write.written', { time, what });
+    const different = deviations(record);
+    const values = showDeviations(record, different, temperatureUnit, text);
+    const kept = [
+        ...(accepted.fields.length
+            ? [showFieldNames(accepted.fields, text)]
+            : []),
+        ...(accepted.bytes.includes(CAN_BYTE)
+            ? [text('write.canSettings')]
+            : []),
+        ...(accepted.bytes.some((x) => x !== CAN_BYTE)
+            ? [text('write.unknownData')]
+            : []),
+    ].join(', ');
+    const acceptedText = kept
+        ? [text('write.accepted.details', { fields: kept })]
+        : [];
+    // What was to be changed, and has the new value
+    const count = names?.filter((x) => !different.fields.includes(x)).length;
+    const learning = isLearning(record);
     const setPortBack = text('write.step.learningPort', {
-        ports: ports
+        ports: learningPorts(wanted)
             .map((x) => {
-                const old =
-                    before && showValue(before, x, temperatureUnit, text);
+                const old = record.portsBefore[x];
+                const port = showFieldNames([x], text);
 
-                return old && !startsLearning(before)
-                    ? `${showFieldNames([x], text)}: ${old}`
-                    : showFieldNames([x], text);
+                return old === undefined
+                    ? port
+                    : `${port}: ${optionText(x, old, text)}`;
             })
             .join(', '),
     });
     const mayMoveCanId =
-        selectsCanId(sent) ||
-        (!!before && before[CAN_BYTE] !== sent[CAN_BYTE]) ||
-        !before;
-    const restore = before ? 'write.step.restore' : 'write.step.noBackup';
-    const outcome = ((): Omit<WriteOutcome, 'canAccept' | 'title'> => {
+        selectsCanId(wanted) || !base || base[CAN_BYTE] !== wanted[CAN_BYTE];
+    // It is no way back when it is there already.
+    const hasBase =
+        !!base &&
+        !isSameSettings(base, wanted) &&
+        (record.isUnread || !now || !isSameSettings(base, now));
+    // The page for writing can't change anything else after reading.
+    const canWriteAgain =
+        different.fields.length > 0 || different.bytes.includes(CAN_BYTE);
+    const outcome = ((): Pick<WriteOutcome, 'details' | 'level' | 'steps'> => {
         switch (verdict) {
             case 'stored':
                 return {
                     details: [
                         written,
-                        isThere,
+                        ...list('write.stored.details'),
+                        ...acceptedText,
                         ...list(!confirmed && 'write.notConfirmed'),
                     ],
-                    level: isLearning ? 'warning' : 'ok',
-                    steps: isLearning
+                    level: learning ? 'warning' : 'ok',
+                    steps: learning
                         ? [
                               ...list(
                                   'write.step.learning',
@@ -432,7 +558,7 @@ export const writeOutcome = (
                               setPortBack,
                           ]
                         : list(
-                              'write.step.restart',
+                              'write.step.restartToUse',
                               'write.step.checkAgain',
                               mayMoveCanId && 'write.step.canId',
                               'write.step.test'
@@ -443,21 +569,12 @@ export const writeOutcome = (
                     details: [
                         written,
                         text('write.kept.details', {
-                            time: shortTime(check!.time),
+                            time: shortTime(record.readTime),
                         }),
-                        ...(record.accepted.length
-                            ? [
-                                  text('write.accepted.kept', {
-                                      fields: showFieldNames(
-                                          record.accepted,
-                                          text
-                                      ),
-                                  }),
-                              ]
-                            : []),
+                        ...acceptedText,
                     ],
-                    level: isLearning ? 'warning' : 'ok',
-                    steps: isLearning
+                    level: learning ? 'warning' : 'ok',
+                    steps: learning
                         ? [text('write.step.learning'), setPortBack]
                         : list('write.step.wasOff', 'write.step.testAndUse'),
                 };
@@ -465,8 +582,15 @@ export const writeOutcome = (
                 return {
                     details: [
                         written,
-                        text('write.learned.details'),
-                        ...values(changedFields(sent, check!.now)),
+                        text('write.learned.details', {
+                            values: record.learned
+                                .map(
+                                    (x) =>
+                                        `${fieldLabel(x, text)}: ${showValue(now!, x, temperatureUnit, text)}`
+                                )
+                                .join(', '),
+                        }),
+                        ...acceptedText,
                     ],
                     level: 'warning',
                     steps: [text('write.step.learning'), setPortBack],
@@ -476,114 +600,174 @@ export const writeOutcome = (
                     details: [
                         written,
                         text(
-                            check!.isKept
-                                ? 'write.old.kept'
-                                : 'write.old.details'
+                            isRestarted ? 'write.old.kept' : 'write.old.details'
                         ),
                         ...(pages === PAGES ? list('write.old.refused') : []),
                     ],
                     level: 'warning',
                     steps: list(
-                        isLearning && 'write.step.learning',
-                        !check!.isKept && 'write.step.restart',
-                        !check!.isKept && 'write.step.checkOld',
-                        'write.step.oldAgain'
+                        learning && 'write.step.learning',
+                        !isRestarted && 'write.step.restart',
+                        !isRestarted && 'write.step.checkOld',
+                        isRestarted && 'write.step.oldAgain'
                     ),
                 };
             case 'unchecked':
                 return {
-                    details: [written, isThere, text('write.noMemoryState')],
+                    details: [
+                        written,
+                        ...list('write.stored.details'),
+                        ...acceptedText,
+                        text('write.noMemoryState'),
+                    ],
                     level: 'warning',
                     steps: list(
-                        isLearning && 'write.step.learning',
+                        learning && 'write.step.learning',
                         'write.step.restart',
                         'write.step.checkAgain'
                     ),
                 };
             case 'memory':
                 return {
-                    details: [written, ...list('write.memoryFault')],
+                    details: [
+                        written,
+                        ...list('write.memoryFault'),
+                        ...acceptedText,
+                    ],
                     level: 'problem',
                     steps: list(
                         'write.step.doNotDrive',
-                        isLearning && 'write.step.learning',
+                        learning && 'write.step.learning',
                         'write.step.restart',
                         'write.step.checkAgain',
                         'write.step.memoryStays'
                     ),
                 };
-            case 'partly':
+            case 'other':
                 return {
-                    details: [written, ...differences()],
+                    details: [written, ...list('write.other.details')],
                     level: 'problem',
                     steps: list(
                         'write.step.doNotDrive',
-                        isLearning && 'write.step.learning',
-                        'write.step.writeAgain',
-                        refused.length > 0 && 'write.step.accept',
-                        restore
+                        learning && 'write.step.learning',
+                        'write.step.sameController'
                     ),
                 };
-            case 'other':
+            case 'partly':
                 return {
                     details: [
                         written,
+                        ...(names && count! < names.length
+                            ? [
+                                  text('write.count', {
+                                      count: count!,
+                                      total: names.length,
+                                  }),
+                              ]
+                            : []),
+                        ...values,
                         ...list(
-                            'write.other.details',
-                            isLearning && 'write.learned.details'
+                            fault === true && 'write.memoryFault',
+                            fault === null && 'write.noMemoryState'
                         ),
-                        ...differences(),
                     ],
                     level: 'problem',
                     steps: list(
                         'write.step.doNotDrive',
-                        isLearning && 'write.step.learning',
-                        'write.step.sameController',
-                        restore,
-                        'write.step.otherStays'
+                        learning && 'write.step.learning',
+                        canWriteAgain && 'write.step.writeAgain',
+                        canAccept(record) && 'write.step.accept',
+                        hasBase && 'write.step.restore',
+                        !base && 'write.step.noBackup'
                     ),
                 };
-            case 'unknown':
+            case 'unknown': {
+                // Everything was sent to a controller that didn't answer before.
+                const isBlind = !names && pages === PAGES;
+
                 return {
                     details: [
                         ...(failure?.id === 'interrupted'
                             ? [failure.text]
                             : []),
                         text('write.started', { time, what }),
-                        text('write.unknown.details'),
+                        text(
+                            isBlind
+                                ? 'write.unknown.blind'
+                                : 'write.unknown.details'
+                        ),
                         text('write.pages', { count: pages, total: PAGES }),
                     ],
                     level: 'problem',
-                    steps: list(
-                        'write.step.doNotDrive',
-                        isLearning && 'write.step.learning',
-                        'write.step.keepOn',
-                        'write.step.connect',
-                        'write.step.compare',
-                        'write.step.power',
-                        'write.step.blind'
-                    ),
+                    steps: isBlind
+                        ? list(
+                              'write.step.doNotDrive',
+                              learning && 'write.step.learning',
+                              'write.step.blindRestart',
+                              'write.step.compare',
+                              'write.step.blindHelp'
+                          )
+                        : list(
+                              'write.step.doNotDrive',
+                              learning && 'write.step.learning',
+                              'write.step.keepOn',
+                              'write.step.connect',
+                              'write.step.compare',
+                              'write.step.power',
+                              'write.step.blind'
+                          ),
                 };
+            }
         }
     })();
+    // The settings from before would undo what was learned, and the others would
+    // start it again. For another controller, they are wrong.
+    const isOther = isAnother(contact, record);
+    const canOpen =
+        !isOther &&
+        verdict !== 'other' &&
+        !(learning && outcome.level !== 'problem');
+    const result: WriteOutcome = {
+        ...outcome,
+        // Everything that is written now would go to another one.
+        ...(isOther && outcome.level === 'problem'
+            ? {
+                  steps: list(
+                      'write.step.doNotDrive',
+                      learning && 'write.step.learning',
+                      'write.step.connectThat'
+                  ),
+              }
+            : {}),
+        canAccept: canAccept(record) && !isOther,
+        canConfirmRestart: ['compare', 'compareOld'].includes(
+            writeTask(record) ?? ''
+        ),
+        hasBase: hasBase && canOpen,
+        hasWanted: canOpen && ['old', 'partly', 'unknown'].includes(verdict),
+        title: text(`write.verdict.${verdict}`),
+        values,
+    };
+    const details = isStored
+        ? result.details
+        : [text('write.notStored'), ...result.details];
 
     // Nothing is green next to something that went wrong now.
-    if (failure && outcome.level === 'ok') {
-        return {
-            canAccept: false,
-            details: [
-                ...outcome.details,
-                text('write.earlier.details', { time: shortTime(check!.time) }),
-            ],
-            level: 'warning',
-            steps: outcome.steps,
-            title: text('write.earlier', { time }),
-        };
-    }
-
-    return {
-        ...outcome,
-        canAccept: refused.length > 0,
-        title: text(`write.verdict.${verdict}`),
-    };
+    return result.level === 'ok' && (failure || !isStored)
+        ? {
+              ...result,
+              details: [
+                  ...details,
+                  ...(failure
+                      ? [
+                            text('write.earlier.details', {
+                                time: shortTime(record.readTime),
+                            }),
+                        ]
+                      : []),
+              ],
+              level: 'warning',
+              title: failure ? text('write.earlier', { time }) : result.title,
+          }
+        : { ...result, details };
 };

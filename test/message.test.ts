@@ -207,6 +207,7 @@ test('pages of settings are only sent with an order, and once', async () => {
         service.sendPage(order, (x) => void payloads.push(x));
     const order = approveBlindWrite(EXAMPLE_PAGES.flat(), {
         answers: 0,
+        bytes: 0,
         live: null,
     });
     // Not open yet. The page isn't used up by that.

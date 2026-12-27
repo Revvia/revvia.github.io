@@ -11,7 +11,7 @@ import {
     SettingsView,
 } from './services/settings.service';
 import { WriteService } from './services/write.service';
-import { writeVerdict } from './controller/write-verdict';
+import { writeVerdict } from './controller/write-state';
 
 const REVIEW_PATH = '/changes';
 
@@ -83,7 +83,7 @@ export class ChangesBarComponent extends BaseComponent {
                 this._settingsService.state(),
                 di(WriteService).state(),
             ]),
-            ([state, { phase, record }]) => {
+            ([state, { phase, records }]) => {
                 this.count = editedFields(state.viewed).length;
                 // While they are written, it is too late for these.
                 this.canDiscard = this.count > 0 && phase === 'idle';
@@ -92,7 +92,7 @@ export class ChangesBarComponent extends BaseComponent {
                     ? barText(
                           this.count,
                           state.view === 'file',
-                          !!record && writeVerdict(record) === 'unknown',
+                          records.some((x) => writeVerdict(x) === 'unknown'),
                           this._text
                       )
                     : '';

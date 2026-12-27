@@ -104,10 +104,11 @@ const RISKS: Partial<Record<FieldName, Risk>> = {
 // Functions of ports, see port-functions.ts. This is about a port that gets the
 // function, that loses it, or both. A port that has it also "loses" it when
 // another signal is needed for it.
+export const SELF_LEARNING = 21;
 const PORT_RISKS: [RiskId, 'any' | 'gets' | 'loses', number[]][] = [
     // "The motor starts self-learning by rotating", from the manual about
     // self-learning. It shows this function as "22:LY_e_gear".
-    ['selfLearning', 'gets', [21]],
+    ['selfLearning', 'gets', [SELF_LEARNING]],
     // "Temperature control port cannot be changed"
     ['temperaturePort', 'loses', [37, 51, 52]],
     // The side stand, the emergency stop, and brakes. With the wrong level, a
@@ -123,7 +124,7 @@ const PORT_RISKS: [RiskId, 'any' | 'gets' | 'loses', number[]][] = [
     ['interlockPort', 'loses', [16, 29, 49, 55, 57, 60, 64, 66, 67]],
 ];
 // CAN IDs are 120 and up.
-const FIRST_CAN_ID = 120;
+export const FIRST_CAN_ID = 120;
 
 const portRisks = (from: Settings, to: Settings, name: FieldName): RiskId[] => {
     const [, id, part] = /^port(.*)(Fud|Io|La|Program|Sw)$/.exec(name)!;

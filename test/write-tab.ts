@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { BehaviorSubject, Subject } from 'rxjs';
+import { BehaviorSubject, Subject, Subscription } from 'rxjs';
 import { ControllerService } from '../src/services/controller.service';
 import { EXAMPLE_PAGES, text, until } from './helpers';
 import { MessageService, MessageState } from '../src/services/message.service';
@@ -13,7 +13,8 @@ import {
     writeOutcome,
 } from '../src/controller/show-write';
 import { WriteService } from '../src/services/write.service';
-import { writeVerdict } from '../src/controller/write-verdict';
+import { askAbout, writeVerdict } from '../src/controller/write-state';
+import { Problem } from '../src/controller/problem';
 import type { TransportState } from '../src/services/controller.service';
 
 // What the tests of writing share: tabs of the app, and a browser's storage.
@@ -53,19 +54,29 @@ export const openTab = (locks: LockManager | null = navigator.locks) => {
     const settings = new SettingsService();
     const transport = new BehaviorSubject<TransportState>('closed');
     let port: SimulatedController | null = null;
+    const lost = new Subject<Error>();
+    const raw = new Subject<Uint8Array>();
+    let listening = new Subscription();
     messages
         .state()
         .subscribe((x) =>
             transport.next(x === MessageState.OPEN ? 'open' : 'closed')
         );
-    const unplug = () => port?.ready.next(false);
+    const disconnect = () => port?.ready.next(false);
+    // The browser says that it wasn't asked for.
+    const unplug = () => {
+        if (transport.getValue() === 'open') {
+            disconnect();
+            lost.next(new Problem('disconnected', 'REV_4042 Unplugged'));
+        }
+    };
     const controller = new ControllerService(
         {
-            close: unplug,
+            close: disconnect,
             events: new Subject<string>(),
-            lost: new Subject<Error>(),
+            lost,
             messages: messages.listen(),
-            raw: new Subject<Uint8Array>(),
+            raw,
             restart: () => false,
             send: (x) => messages.sendMessage(x),
             sendPage: (order, sending) => messages.sendPage(order, sending),
@@ -76,9 +87,10 @@ export const openTab = (locks: LockManager | null = navigator.locks) => {
     );
     controller.timing = {
         liveInterval: 2,
-        liveTimeout: 20,
+        // Long enough for a busy computer
+        liveTimeout: 200,
         readAttempts: 2,
-        readTimeout: 20,
+        readTimeout: 200,
         retryInterval: 5,
         settle: 3,
         trust: 1000,
@@ -87,11 +99,13 @@ export const openTab = (locks: LockManager | null = navigator.locks) => {
     const write = new WriteService(controller, settings, tabLock);
     write.timing = {
         answer: 25,
-        gone: 10,
+        // A busy computer is no silence. A test that needs one makes it shorter.
+        gone: 1000,
         otherTab: 5,
         pause: 1,
         reads: 6,
         silentReads: 3,
+        slept: 30000,
     };
     const form = (choices: Partial<WriteChoices> = {}) =>
         writeForm(
@@ -99,6 +113,9 @@ export const openTab = (locks: LockManager | null = navigator.locks) => {
             {
                 blind: false,
                 faults: [],
+                isBackup: false,
+                isWhich: false,
+                known: null,
                 withCalibration: false,
                 withCan: false,
                 ...choices,
@@ -106,12 +123,15 @@ export const openTab = (locks: LockManager | null = navigator.locks) => {
             TemperatureUnit.CELSIUS,
             text
         );
-    whenDone(unplug);
+    whenDone(disconnect);
 
     return {
         connect: async (to: SimulatedController, adapter = to.port) => {
-            unplug();
+            disconnect();
+            listening.unsubscribe();
             port = to;
+            // In the order of the app, before the messages
+            listening = adapter.receive().subscribe((x) => raw.next(x));
             to.ready.next(true);
             messages.open(adapter);
             await until(
@@ -120,7 +140,22 @@ export const openTab = (locks: LockManager | null = navigator.locks) => {
             );
         },
         controller,
+        disconnect,
         form,
+        // The user says that this is the controller of this record, and none of
+        // the others. Then it is compared.
+        isSame: async (id = write.snapshot().record!.id) => {
+            for (;;) {
+                const { contact, records } = write.snapshot();
+                const asked = askAbout(contact, records);
+                assert.ok(asked, 'there is a question');
+                await write.answer(asked.id, asked.id === id);
+
+                if (asked.id === id) {
+                    return;
+                }
+            }
+        },
         // As the page does it
         blindly: () => {
             const { work } = form({ blind: true });
@@ -134,6 +169,7 @@ export const openTab = (locks: LockManager | null = navigator.locks) => {
 
             return work.plan;
         },
+        raw: (bytes: Uint8Array) => raw.next(bytes),
         settings,
         tabLock,
         unplug,

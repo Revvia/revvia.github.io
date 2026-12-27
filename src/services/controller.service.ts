@@ -100,6 +100,8 @@ export interface WriteSession {
     // calibration of these settings, which are the ones that would be written
     // next.
     probe(settings: Settings): Promise<LiveData | null>;
+    // Everything that arrives, also when it is no message
+    raw: Observable<Uint8Array>;
     // Null without a complete answer. Never one to an earlier request.
     read(): Promise<Settings | null>;
     sendPage(order: WriteOrder): Promise<void>;
@@ -210,7 +212,9 @@ export class ControllerService {
         this._link = new ControllerLink(
             _connection,
             (payload) => this._reportService.data('TX', toHex(payload)),
-            (alone, signal, task) => tabLock.send(alone, signal, task)
+            (alone, signal, task) =>
+                // Another tab may have written another calibration meanwhile.
+                tabLock.send(alone, signal, task, () => this._distrust())
         );
         _connection.events.subscribe((message) =>
             this._reportService.note(message)
@@ -261,6 +265,11 @@ export class ControllerService {
         }
 
         return this._asked.promise;
+    }
+
+    // Everything that arrives, also when it is damaged
+    raw() {
+        return this._connection.raw;
     }
 
     snapshot() {
@@ -712,6 +721,7 @@ export class ControllerService {
 
                 return reply && parseShowReply(reply, ShowKind.BATTERY);
             },
+            raw: this._connection.raw,
             read: async () => {
                 // Not a late answer to another request
                 this._incomplete = true;

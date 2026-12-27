@@ -30,17 +30,35 @@ export class TabLockService {
         return !!locks?.held?.some((x) => x.name === WRITE_LOCK);
     }
 
-    // For everything that is sent. "alone" is for writing.
+    // For everything that is sent. "alone" is for writing. "onWait" is called
+    // before the task when another tab was alone until then.
     async send<T>(
         alone: boolean,
         signal: AbortSignal,
-        task: () => Promise<T>
+        task: () => Promise<T>,
+        onWait = () => {}
     ): Promise<T> {
         if (!this._locks) {
             return task();
         }
 
         signal.throwIfAborted();
+        let isWaiting = false;
+
+        if (!alone) {
+            const done = await this._locks.request(
+                SEND_LOCK,
+                { ifAvailable: true, mode: 'shared' },
+                async (lock) => lock && { result: await task() }
+            );
+
+            if (done) {
+                return done.result;
+            }
+
+            isWaiting = true;
+        }
+
         const wait = new AbortController();
         const stop = () => wait.abort(signal.reason);
         signal.addEventListener('abort', stop);
@@ -58,7 +76,13 @@ export class TabLockService {
                 SEND_LOCK,
                 { mode: alone ? 'exclusive' : 'shared', signal: wait.signal },
                 // From here on, the time limit does nothing.
-                task
+                () => {
+                    if (isWaiting) {
+                        onWait();
+                    }
+
+                    return task();
+                }
             );
         } finally {
             clearTimeout(timer);

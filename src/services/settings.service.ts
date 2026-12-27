@@ -149,9 +149,10 @@ export class SettingsService {
         });
     }
 
-    closeFile() {
+    // "isWritten" is when the controller has everything of it.
+    closeFile(isWritten = false) {
         this._update({
-            editsNews: this._fileNews(),
+            editsNews: isWritten ? this.snapshot().editsNews : this._fileNews(),
             file: null,
             view: this._vehicleView(),
         });

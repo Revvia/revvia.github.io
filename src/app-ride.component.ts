@@ -21,6 +21,7 @@ let lastTab = TABS[0];
     `,
     template: html`
         <h1 class="visually-hidden">{{text('ride.page')}}</h1>
+        <page-notices page="ride"></page-notices>
         <tab-bar
             label="ride.page"
             .tabs="tabs"

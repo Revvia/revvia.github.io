@@ -33,7 +33,7 @@ const FRAMES = [
     'c9 14 02 50 06 c0 00 c0 0f c0 8a c2 09 c1 10 c2 07 c0 00 cb 92 20 aa 0d',
     'c9 14 02 50 07 3a c7 0f df 52 14 00 00 00 00 00 00 00 00 00 00 00 e3 0d',
 ];
-// 14 pole pairs are 17
+// 16 pole pairs (10) are 17 (11)
 const PAGE_3_WITH_17 =
     'c9 14 02 50 03 00 78 8c af b4 00 69 24 54 24 d4 0a 70 11 19 e8 71 61 0d';
 // The new calibration is 0c, and page 5 still has the old one.
@@ -127,7 +127,7 @@ test('a backup is written back the same way', async () => {
     const tab = await start();
     tab.settings.setText('weakFluxCalibration', '12');
     await tab.write.write(tab.plan());
-    const { before } = tab.write.snapshot().record!;
+    const before = tab.write.snapshot().record!.base;
     tab.device.received = [];
     openFile(tab, before!);
     await tab.write.write(tab.plan({ withCalibration: true }));
@@ -212,6 +212,7 @@ test('the times that were not changed for tests', async () => {
     assert.equal(standard.pause, 100);
     assert.equal(standard.answer, 3000);
     assert.equal(standard.gone, 3000);
+    assert.equal(standard.slept, 30000);
     assert.equal(standard.reads, 6);
     assert.equal(standard.silentReads, 3);
     assert.equal(timing.writeTimeout, 2000);

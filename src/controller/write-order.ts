@@ -46,6 +46,9 @@ export interface WritePlan {
     // The faults that the user wants to write with
     faults: readonly number[];
     fields: readonly FieldName[];
+    // The user wants everything of it, because it is from a file or a backup. So
+    // what the controller has already is wanted, too.
+    isWhole: boolean;
     // Also write the CAN bus settings
     withCan: boolean;
 }
@@ -68,7 +71,11 @@ export const isSameSettings = (a: Settings, b: Settings) =>
 // starts with "from", so everything that isn't in the plan stays.
 export const applyPlan = (
     from: Settings,
-    { desired, fields: names, withCan }: WritePlan
+    {
+        desired,
+        fields: names,
+        withCan,
+    }: Pick<WritePlan, 'desired' | 'fields' | 'withCan'>
 ): Settings => {
     const result = names.reduce<Settings>(
         (bytes, name) => copyField(desired, bytes, fields[name]),
@@ -203,6 +210,8 @@ export const approveWrite = (
 export interface SilenceEvidence {
     // The number of messages of the controller, whatever they were
     answers: number;
+    // The number of bytes that arrived, also damaged ones
+    bytes: number;
     live: LiveData | null;
 }
 
@@ -210,7 +219,7 @@ export interface SilenceEvidence {
 // doesn't say anything, because everything else can be written after reading.
 export const approveBlindWrite = (
     settings: Settings,
-    { answers, live }: SilenceEvidence
+    { answers, bytes, live }: SilenceEvidence
 ) => {
     if (live && live.rpm !== 0) {
         throw new Problem('writeMotor', `REV_4713 Motor at ${live.rpm} RPM`);
@@ -220,33 +229,37 @@ export const approveBlindWrite = (
         throw new Problem('writeAnswers', `REV_4714 ${answers} answers`);
     }
 
+    // Either the connection is bad, or the adapter repeats what is sent. Nobody
+    // knows then if the controller is silent.
+    if (bytes) {
+        throw new Problem('writeNoise', `REV_4715 ${bytes} bytes, no answer`);
+    }
+
     return new WriteOrder(KEY, settings, null);
 };
 
-export interface WriteResult {
-    // Fields that don't have what was sent
-    missing: FieldName[];
-    // Bytes without a field that are different, also the CAN bus settings
-    otherBytes: number[];
-    // Fields that are different and weren't to be changed
-    unexpected: FieldName[];
+export interface Differences {
+    // Bytes without a field, also the CAN bus settings
+    bytes: number[];
+    fields: FieldName[];
 }
 
-// Compares what was sent with what the controller has now. "names" are the fields
-// that were to be changed, or null when that was everything.
-export const compareWrite = (
-    sent: Settings,
-    now: Settings,
-    names: readonly FieldName[] | null
-): WriteResult => {
-    const different = changedFields(sent, now);
-    const used = fieldBits(fieldNames, COUNT);
+const USED = fieldBits(fieldNames, COUNT);
 
-    return {
-        missing: different.filter((x) => !names || names.includes(x)),
-        otherBytes: differentBytes(sent, now).filter(
-            (i) => (sent[i] ^ now[i]) & ~used[i]
-        ),
-        unexpected: different.filter((x) => !!names && !names.includes(x)),
-    };
-};
+// Everything that is different and that counts
+export const differences = (a: Settings, b: Settings): Differences => ({
+    bytes: differentBytes(a, b).filter((i) => (a[i] ^ b[i]) & ~USED[i]),
+    fields: changedFields(a, b),
+});
+
+// Copies only these
+export const copyDifferences = (
+    from: Settings,
+    to: Settings,
+    { bytes, fields: names }: Differences
+): Settings =>
+    names
+        .reduce((result, x) => copyField(from, result, fields[x]), to)
+        .map((x, i) =>
+            bytes.includes(i) ? (x & USED[i]) | (from[i] & ~USED[i]) : x
+        );

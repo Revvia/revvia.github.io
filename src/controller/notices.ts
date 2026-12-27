@@ -4,8 +4,8 @@ import { GetText } from '../i18n/fill-text';
 import { SettingsState } from '../services/settings.service';
 import { shortTime } from './time-text';
 import { showFieldNames } from './show-fields';
-import { changedFields } from './field-values';
-import type { WriteTask } from './write-verdict';
+import { isSameSettings } from './write-order';
+import type { WriteTask } from './write-state';
 
 // What is above the tabs of the controller page, whichever tab is open.
 
@@ -66,6 +66,7 @@ export interface NoticeInput {
 
 const WRITE_LEVELS = {
     compare: 'warning',
+    compareOld: 'warning',
     learning: 'warning',
     problem: 'error',
     running: 'info',
@@ -184,14 +185,15 @@ export const notices = (
 
     if (view === 'file' && file) {
         // Such as after a file or a backup was written
+        const isKnown = current && !!settings.controller;
         const isInController =
-            current &&
-            !!settings.controller &&
-            !changedFields(settings.controller.original, file.current).length;
+            isKnown &&
+            isSameSettings(settings.controller!.original, file.current);
+        const id = isKnown ? 'notice.file' : 'notice.fileUnknown';
         add(
             'file',
             isInController ? 'info' : 'warning',
-            text(isInController ? 'notice.fileSame' : 'notice.file', {
+            text(isInController ? 'notice.fileSame' : id, {
                 name: file.source.file ?? '',
             }),
             settings.controller || last ? 'showVehicle' : 'closeFile'

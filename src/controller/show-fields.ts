@@ -74,7 +74,7 @@ const inFahrenheit = (
     return other === unit ? '' : withUnit(convert(+text).toFixed(0), other);
 };
 
-const optionText = (name: FieldName, value: number, text: GetText) => {
+export const optionText = (name: FieldName, value: number, text: GetText) => {
     const { option } = describeField(fields[name], value);
 
     if (option) {
