@@ -1111,3 +1111,17 @@ test('Try Again during a failing read does not wait', async () => {
     await t.service.read();
     assert.equal(t.status().state, 'live');
 });
+
+test('settings are not current while waiting after a failed read', async () => {
+    const t = setup();
+    t.connect();
+    await t.service.read();
+    t.service.pause();
+    t.service.timing.retryInterval = 60000;
+    t.device.answer = () => [];
+    // The controller was trusted until this one.
+    assert.equal(t.settingsService.snapshot().current, true);
+    await t.service.read();
+    assert.equal(t.status().state, 'noAnswer');
+    assert.equal(t.settingsService.snapshot().current, false);
+});
