@@ -15,7 +15,7 @@ import { fields } from '../src/fields';
 import { SimulatedController } from './write-controller';
 import { text, until, wait } from './helpers';
 import { WriteStore } from '../src/services/write-store';
-import { writeField } from '../src/controller/field-values';
+import { readField, writeField } from '../src/controller/field-values';
 
 // What is known about a controller, from writes and comparisons with a
 // simulated one. The rules themselves are tested in write-state.test.ts.
@@ -505,4 +505,50 @@ test('a pause is no restart', async () => {
     await wait(30);
     await write.check();
     assert.equal(verdictOf(write), 'stored');
+});
+
+test('self-learning explains nothing that the controller refused', async () => {
+    const { device, plan, settings, write } = await start();
+    const { byte } = fields.polePairs;
+    const old = settings.snapshot().viewed!.current;
+    settings.setText('polePairs', '17');
+    settings.setText('portPa11Program', '21');
+    device.stores = (next, now) => next.with(byte, now[byte]);
+    await write.write(plan());
+    assert.equal(verdictOf(write), 'partly');
+
+    for (const wasOff of [false, true]) {
+        await write.check(wasOff);
+        assert.equal(verdictOf(write), 'partly');
+        assert.equal(outcomeOf(write)!.level, 'problem');
+        assert.match(
+            outcomeOf(write)!.details.join(' '),
+            /still 16.*should be 17/
+        );
+    }
+
+    // Setting the port back doesn't solve it.
+    settings.revert('polePairs');
+    settings.setText(
+        'portPa11Program',
+        String(readField(old, fields.portPa11Program))
+    );
+    await write.write(plan());
+    assert.equal(verdictOf(write), 'partly');
+});
+
+test('what self-learning found counts after a confirmed restart', async () => {
+    const { device, plan, settings, write } = await start();
+    settings.setText('portPa11Program', '21');
+    await write.write(plan());
+    assert.equal(verdictOf(write), 'stored');
+    assert.ok(outcomeOf(write)!.canConfirmRestart);
+    device.running = writeField(
+        device.running,
+        fields.hallShiftAngle,
+        77
+    ) as number[];
+    await write.check(true);
+    assert.equal(verdictOf(write), 'learned');
+    assert.match(outcomeOf(write)!.details.join(' '), /77/);
 });

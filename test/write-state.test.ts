@@ -498,7 +498,7 @@ test('self-learning explains its own settings, and only later', () => {
     const learned = set('hallShiftAngle', 77, set('polePairs', 9, LEARNING));
     const last = record({ now: LEARNING, wanted: LEARNING });
     const of = (now: readonly number[], changes: Partial<Reading> = {}) =>
-        readBack(last, reading(now, changes));
+        readBack(last, reading(now, { isRestart: true, ...changes }));
     const after = of(learned);
     assert.equal(writeVerdict(after), 'learned');
     // The port is still set to it.
@@ -535,14 +535,78 @@ test('self-learning explains its own settings, and only later', () => {
     for (const wrong of [
         of(set('hallShiftAngle', 77)),
         of(learned, { isFirst: true }),
+        // It only learns at a start.
+        of(learned, { isRestart: false }),
         of(learned, { fault: true }),
         of(set('overvoltage', 80, learned)),
         of(learned.with(101, 1)),
-        readBack(record(), reading(set('hallShiftAngle', 77, SENT))),
+        readBack(
+            record(),
+            reading(set('hallShiftAngle', 77, SENT), { isRestart: true })
+        ),
+        // Nobody knows what it was between the write and the start.
+        readBack(
+            { ...last, isUnread: true },
+            reading(learned, { isRestart: true })
+        ),
+        readBack({ ...last, now: null }, reading(learned, { isRestart: true })),
     ]) {
         assert.equal(writeVerdict(wrong), 'partly');
         assert.equal(writeTask(wrong), 'problem');
     }
+});
+
+test('a refused or lost value is never what self-learning found', () => {
+    const restarted = { isRestart: true };
+    const started = writing(null, EXAMPLE, {
+        polePairs: 17,
+        portPa11Program: 21,
+    });
+    const refused = readBack(started, reading(LEARNING, { isFirst: true }));
+    const stored = readBack(
+        started,
+        reading(set('polePairs', 17, LEARNING), { isFirst: true })
+    );
+    assert.equal(writeVerdict(stored), 'stored');
+    const back = (last: ControllerRecord, now: number[]) =>
+        readBack(
+            writing(last, now, { portPa11Program: 0 }),
+            reading(set('portPa11Program', 0, now), { isFirst: true })
+        );
+
+    for (const [last, now, changes] of [
+        [refused, LEARNING, {}],
+        [refused, LEARNING, restarted],
+        // Another wrong one doesn't make it right.
+        [refused, set('polePairs', 9, LEARNING), restarted],
+        // It wasn't stored permanently.
+        [stored, LEARNING, restarted],
+        // The first reading after a write that broke off
+        [started, LEARNING, restarted],
+    ] as const) {
+        const next = readBack(last, reading(now, changes));
+
+        for (const x of [
+            next,
+            readBack(next, reading(now)),
+            readBack(next, reading(now, restarted)),
+            back(next, now),
+        ]) {
+            assert.equal(writeVerdict(x), 'partly');
+            assert.deepEqual(x.learned, []);
+            assert.equal(readField(x.wanted, fields.polePairs), 17);
+        }
+    }
+
+    // What it found itself is still told apart from that.
+    const both = readBack(
+        refused,
+        reading(set('hallShiftAngle', 77, LEARNING), restarted)
+    );
+    assert.deepEqual(both.learned, ['hallShiftAngle']);
+    assert.deepEqual(deviations(both).fields, ['polePairs']);
+    // The user can still agree to it.
+    assert.equal(writeVerdict(accept(refused)), 'stored');
 });
 
 test('the function from before self-learning is remembered', () => {
@@ -838,9 +902,9 @@ test('what the page offers fits to what is known', () => {
     assert.deepEqual(buttons({ isUnread: true }), [false, true, true]);
     assert.deepEqual(buttons({ isStranger: true }), [false, false, false]);
     assert.deepEqual(buttons({ now: SENT.with(47, 3) }), [false, true, true]);
-    // That would undo what it found.
+    // Those would undo what it finds after the restart.
     assert.deepEqual(buttons({ now: LEARNING, wanted: LEARNING }), [
-        false,
+        true,
         false,
         false,
     ]);

@@ -1,5 +1,5 @@
 import { CAN_BYTE } from './can-setting';
-import { readField, Settings } from './field-values';
+import { changedFields, readField, Settings } from './field-values';
 import {
     applyPlan,
     copyDifferences,
@@ -19,7 +19,7 @@ import { learningPorts, startsLearning } from './write-plan';
 // - "wanted" is what it should have. It starts with what was read before the first
 //   write. After that, only three things change it: a write (only what it was to
 //   change, or everything of a file), the user who accepts what is there, and
-//   self-learning.
+//   self-learning, see learnedFields().
 // - "now" is what was read last, and "fault" if the controller said then that
 //   storing failed. "isUnread" means that something was sent after that.
 // - "base" is what it should have had before the last write. When it still has
@@ -199,23 +199,50 @@ export interface Reading {
 const isAsRead = ({ isUnread, now }: ControllerRecord, settings: Settings) =>
     !!now && !isUnread && isSameSettings(now, settings);
 
+// What only self-learning can have changed. That happens at a start, so these were
+// right before a restart, and are different after it. A value that the controller
+// refused was never right, and one that it didn't keep is the old one again.
+// Neither was learned, so both stay a problem.
+const learnedFields = (
+    record: ControllerRecord,
+    { fault, isFirst, isRestart, settings }: Reading
+): FieldName[] => {
+    const { base, isUnread, now, wanted } = record;
+
+    if (
+        isFirst ||
+        !isRestart ||
+        fault !== false ||
+        isUnread ||
+        !now ||
+        !startsLearning(wanted) ||
+        !startsLearning(settings)
+    ) {
+        return [];
+    }
+
+    const wrong = changedFields(wanted, now);
+    const other = base && changedFields(base, settings);
+
+    return changedFields(wanted, settings).filter(
+        (x) =>
+            LEARNED.includes(x) &&
+            !wrong.includes(x) &&
+            (!other || other.includes(x))
+    );
+};
+
 export const readBack = (
     record: ControllerRecord,
-    { fault, isFirst, isRestart, isSure, settings, time }: Reading
+    reading: Reading
 ): ControllerRecord => {
+    const { fault, isRestart, isSure, settings, time } = reading;
+
     if (!isSure && !isAsRead(record, settings)) {
         return { ...record, isClosed: false, isStranger: true };
     }
 
-    const learned =
-        !isFirst &&
-        fault === false &&
-        startsLearning(record.wanted) &&
-        startsLearning(settings)
-            ? differences(record.wanted, settings).fields.filter((x) =>
-                  LEARNED.includes(x)
-              )
-            : [];
+    const learned = learnedFields(record, reading);
     const next: ControllerRecord = {
         ...record,
         // A fault stays until the controller says that there is none.

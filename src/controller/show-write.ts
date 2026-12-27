@@ -740,7 +740,8 @@ export const writeOutcome = (
               }
             : {}),
         canAccept: canAccept(record) && !isOther,
-        canConfirmRestart: ['compare', 'compareOld'].includes(
+        // Self-learning only counts after a restart, so it is asked for that, too.
+        canConfirmRestart: ['compare', 'compareOld', 'learning'].includes(
             writeTask(record) ?? ''
         ),
         hasBase: hasBase && canOpen,
