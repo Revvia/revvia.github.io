@@ -3,11 +3,16 @@ import { bootstrap } from '../src/index';
 // Handle 404 redirections for hosting a single page app on GitHub.
 // https://www.smashingmagazine.com/2016/08/sghpa-single-page-app-hack-github-pages/
 const redirectKey = 'redirect';
-const redirect = sessionStorage.getItem(redirectKey);
-sessionStorage.removeItem(redirectKey);
 
-if (redirect && redirect !== location.href) {
-    history.pushState(null, '', redirect);
+try {
+    const redirect = sessionStorage.getItem(redirectKey);
+    sessionStorage.removeItem(redirectKey);
+
+    if (redirect && redirect !== location.href) {
+        history.pushState(null, '', redirect);
+    }
+} catch (_ignore) {
+    // Storage is blocked. The app starts with its first page.
 }
 
 // Eruda is a developer console for mobile browsers. It is only for development:

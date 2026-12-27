@@ -27,8 +27,7 @@
         "typescript": "^7.1.2",
         "vite": "^8.0.10",
         "vite-plugin-pwa": "^2.0.0",
-        "vite-plugin-simple-html": "^1.1.0",
-        "vite-plugin-version-mark": "^0.2.2"
+        "vite-plugin-simple-html": "^1.1.0"
     },
     "overrides": {
         "vite-plugin-pwa": {

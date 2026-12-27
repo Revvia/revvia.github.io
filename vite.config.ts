@@ -1,8 +1,52 @@
-import { defineConfig } from 'vite';
+import { defineConfig, Plugin } from 'vite';
+import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import simpleHtmlPlugin from 'vite-plugin-simple-html';
-import { vitePluginVersionMark } from 'vite-plugin-version-mark';
 import { VitePWA } from 'vite-plugin-pwa';
+
+// Nothing comes from or goes to other sites, and only files of this site run.
+const CONTENT_SECURITY_POLICY = [
+    "default-src 'none'",
+    "script-src 'self'",
+    // Fudgel adds the styles of components to the page when they are used.
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self'",
+    "font-src 'self'",
+    "manifest-src 'self'",
+    "worker-src 'self'",
+    "connect-src 'self'",
+    "base-uri 'none'",
+    "form-action 'none'",
+    "object-src 'none'",
+].join('; ');
+
+// Not for the development server, which needs inline scripts to update the page.
+const contentSecurityPolicy = (): Plugin => ({
+    apply: 'build',
+    name: 'content-security-policy',
+    transformIndexHtml: {
+        handler: (html) => {
+            const charset = /<meta charset=[^>]*>/i;
+
+            if (!charset.test(html)) {
+                throw new Error('No charset, so no place for the policy');
+            }
+
+            return html.replace(
+                charset,
+                (found) =>
+                    `${found}<meta http-equiv="Content-Security-Policy" content="${CONTENT_SECURITY_POLICY}">`
+            );
+        },
+        order: 'post',
+    },
+});
+
+const commit = () =>
+    execFileSync('git', ['rev-parse', 'HEAD'], {
+        cwd: import.meta.dirname,
+        encoding: 'utf8',
+    }).trim();
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
@@ -26,18 +70,13 @@ export default defineConfig(({ mode }) => ({
         __NODE_VERSION__: JSON.stringify(process.version),
         __HOST_PLATFORM__: JSON.stringify(process.platform),
         __HOST_ARCH__: JSON.stringify(process.arch),
-        __WEBSITE__: "'https://revvia.github.io/'",
+        __REVVIA_VERSION__: JSON.stringify(commit()),
     },
     plugins: [
-        vitePluginVersionMark({
-            ifGitSHA: true,
-            ifLog: false,
-            ifGlobal: true,
-            ifMeta: false,
-        }),
         simpleHtmlPlugin({
             minify: true,
         }),
+        contentSecurityPolicy(),
         VitePWA({
             manifest: {
                 icons: [
