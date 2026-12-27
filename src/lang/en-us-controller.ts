@@ -29,15 +29,15 @@ export const enUSController: LanguageData = {
     'action.keep': 'Cancel',
     'action.reconnect': 'Reconnect',
     'action.showFaults': 'Show',
-    'action.showVehicle': "Show the Bike's Settings",
+    'action.showVehicle': "Show the Controller's Settings",
     'action.tryAgain': 'Try Again',
 
     // Electrical safety. The first is above all advice about faults, and the
     // second is repeated next to every advice about wires, plugs or the relay.
     'safety.highVoltage':
-        'Danger, high voltage: up to about 84 V. A shock or a short circuit can injure or kill. Turn the bike off before you look at wires, plugs, fuses or the relay. They can still be dangerous when it is off: the battery stays charged, and the controller can hold a charge. Only look. Do not touch, unplug or open anything, and leave the rest to a workshop for electric vehicles.',
+        'Danger, high voltage: batteries for these controllers have 48 to 96 V, and more when they are full. A shock or a short circuit can injure or kill. Turn the vehicle off before you look at wires, plugs, fuses or the relay. They can still be dangerous when it is off: the battery stays charged, and the controller can hold a charge. Only look. Do not touch, unplug or open anything, and leave the rest to a workshop for electric vehicles.',
     'safety.wiring':
-        'High voltage, also when the bike is off. Only look, do not touch.',
+        'High voltage, also when the vehicle is off. Only look, do not touch.',
 
     // Messages above the tabs
     'notice.cancelled':
@@ -46,30 +46,31 @@ export const enUSController: LanguageData = {
         'Closing the last connection. Connecting starts after that.',
     'notice.connecting':
         'Connecting. If the browser shows a list, choose your adapter in it.',
-    'notice.file': 'Viewing the file {name}. This is not what is in the bike.',
+    'notice.file':
+        'Viewing the file {name}. This is not what is in the controller.',
     'notice.last':
         'These settings were read at {time}. They are not live, and may be different now.',
     'notice.noAnswer':
-        'The bike is not answering. Turn the key on and check that the adapter is plugged in. This keeps trying.',
+        'The controller does not answer. Turn the vehicle on and check that the adapter is plugged in. This keeps trying.',
     'notice.reconnecting': 'The Bluetooth connection dropped. Reconnecting ...',
 
-    // What happened to changes that were not stored in the bike
+    // What happened to changes that were not stored in the controller
     'edits.discarded':
-        'Your changes were discarded, because the settings in the bike are not the same as when you made them. It may be another bike. Discarded: {fields}.',
+        'Your changes were discarded, because the settings in the controller are not the same as when you made them. It may be another controller. Discarded: {fields}.',
     'edits.fileDiscarded':
         'The file was closed or replaced, so your changes to it were discarded: {fields}.',
     'edits.kept':
-        'This is a new connection. The bike has the same settings as before, so your changes are still here: {fields}. Undo them if this is another bike.',
+        'This is a new connection. The controller has the same settings as before, so your changes are still here: {fields}. Undo them if this is another controller.',
 
     // Tabs without settings
     'empty.noAnswer':
-        'There is nothing to show until the bike answers. You can also open a settings file.',
+        'There is nothing to show until the controller answers. You can also open a settings file.',
     'empty.notConnected':
-        'Connect to a bike to see its settings and live data, or open a settings file.',
+        'Connect to a controller to see its settings and live data, or open a settings file.',
     'empty.unsupported':
-        'This browser can not connect to a bike, but you can open a settings file.',
+        'This browser can not connect to a controller, but you can open a settings file.',
     'empty.waiting':
-        'Waiting for the data of the bike. This takes a few seconds.',
+        'Waiting for the data of the controller. This takes a few seconds.',
 
     // Times
     'time.minutes': '{count} min',
@@ -91,7 +92,7 @@ export const enUSController: LanguageData = {
     'file.liveCleared': 'Live data cleared',
     'file.report': 'Problem report',
     'file.reportHelp':
-        'What the app and the bike said to each other. It includes all settings of the bike, names of adapters, your browser, phone model and system version. Send it to the author when something does not work. Everybody who gets it can read all of this.',
+        'What the app and the controller said to each other. It includes all settings of the controller, names of adapters, your browser, phone model and system version. Send it to the author when something does not work. Everybody who gets it can read all of this.',
     'file.saveReport': 'Save Problem Report',
     'file.eraseReport': 'Erase Problem Report',
     'file.eraseReportQuestion':
@@ -99,13 +100,13 @@ export const enUSController: LanguageData = {
     'file.reportErased': 'Problem report erased',
     'file.saved': 'Saved {name} to your downloads',
     'source.none': 'There are no settings to save yet.',
-    'source.controller': 'Shown now: read from the bike at {time}.',
+    'source.controller': 'Shown now: read from the controller at {time}.',
     'source.expired':
-        'Shown now: read from the bike at {time}. It did not answer all the time since then, so this may be different now.',
+        'Shown now: read from the controller at {time}. It did not answer all the time since then, so this may be different now.',
     'source.file':
-        'Shown now: the file {name}. This is not what is in the bike.',
+        'Shown now: the file {name}. This is not what is in the controller.',
     'source.last':
-        'Shown now: read from the bike at {time}, before it was disconnected. Not live.',
+        'Shown now: read from the controller at {time}, before it was disconnected. Not live.',
 
     // Problems. The code of the problem is added to these.
     'problem.unknown': 'Something went wrong. Details:',
@@ -191,7 +192,7 @@ export const enUSController: LanguageData = {
     'faults.noneThen': 'No faults at that time',
     'faults.clear': 'Clear Faults Seen',
     'faults.clearQuestion':
-        'Clear this list? Faults that are still active come back. This does not change anything in the bike.',
+        'Clear this list? Faults that are still active come back. This does not change anything in the controller.',
 
     'metric.rpm': 'Motor speed',
     'metric.power': 'Battery power',
@@ -253,54 +254,54 @@ export const enUSController: LanguageData = {
 
     // What to check
     'faultHelp.1':
-        'The current was much too high. Stop, turn the bike off, and look for damaged or touching motor wires.',
+        'The current was much too high. Stop, turn the vehicle off, and look for damaged or touching motor wires.',
     'faultHelp.2':
-        'The battery voltage is too low. Charge the battery. If it is full, turn the bike off and look at the plugs of the battery.',
+        'The battery voltage is too low. Charge the battery. If it is full, turn the vehicle off and look at the plugs of the battery.',
     'faultHelp.3':
-        "Turn the bike off, and look at the plug and the thin wires of the motor's Hall sensors for water and damage.",
+        "Turn the vehicle off, and look at the plug and the thin wires of the motor's Hall sensors for water and damage.",
     'faultHelp.4':
         'The battery voltage is too high. It can happen when braking with a full battery. Otherwise check the charger and the overvoltage limit.',
     'faultHelp.5':
-        'The controller found a problem with itself. Turn the bike off and on. If it comes back, the controller may need repair.',
+        'The controller found a problem with itself. Turn the vehicle off and on. If it comes back, the controller may need repair.',
     'faultHelp.6':
-        'The motor could not turn. Check that nothing blocks the wheel, the chain or belt, and the brakes.',
+        'The motor could not turn. Check that nothing blocks the motor or what it drives, and that the brakes are not stuck.',
     'faultHelp.7':
-        'The throttle voltage is outside of its limits. Release the throttle, and turn the bike off and on. If it comes back, turn it off and look at the plug of the throttle.',
+        'The throttle voltage is outside of its limits. Release the throttle, and turn the vehicle off and on. If it comes back, turn it off and look at the plug of the throttle.',
     'faultHelp.8':
-        'The motor turned when it should not. Do not ride. Check the throttle and the motor settings.',
+        'The motor turned when it should not. Do not use the vehicle. Check the throttle and the motor settings.',
     'faultHelp.9':
-        'The controller could not save something. Turn the bike off and on, and compare the settings with a backup.',
+        'The controller could not save something. Turn the vehicle off and on, and compare the settings with a backup.',
     'faultHelp.11':
-        'The list of faults does not explain this one. This may help: turn the bike off, and on again without touching the throttle and brakes. If it comes back, turn it off and look at their plugs.',
+        'The list of faults does not explain this one. This may help: turn the vehicle off, and on again without touching the throttle and brakes. If it comes back, turn it off and look at their plugs.',
     'faultHelp.12':
         'Stop and let the controller cool down. Check that air can reach it.',
     'faultHelp.13':
-        'The current was above the limit. Accelerate more gently. If it comes back, turn the bike off and look at the motor wires.',
+        'The current was above the limit. Accelerate more gently. If it comes back, turn the vehicle off and look at the motor wires.',
     'faultHelp.14':
-        'The controller gets no good signal from the throttle. Do not ride. Turn the bike off, and look at the plug and the wires of the throttle.',
+        'The controller gets no good signal from the throttle. Do not use the vehicle. Turn it off, and look at the plug and the wires of the throttle.',
     'faultHelp.15':
-        'The controller can not measure the current. Turn the bike off and on. If it comes back, the controller may need repair.',
+        'The controller can not measure the current. Turn the vehicle off and on. If it comes back, the controller may need repair.',
     'faultHelp.16':
-        'The controller can not measure the current. Turn the bike off and on. If it comes back, the controller may need repair.',
+        'The controller can not measure the current. Turn the vehicle off and on. If it comes back, the controller may need repair.',
     'faultHelp.17':
-        'Check that the brake switches work and that the brake is not on all the time. Test the brakes before riding.',
+        'Check that the brake switches work and that the brake is not on all the time. Test the brakes before using the vehicle.',
     'faultHelp.18':
-        'The Hall sensors do not match the settings. Check the motor settings. Turn the bike off, and look at the plug of the sensors.',
+        'The Hall sensors do not match the settings. Check the motor settings. Turn the vehicle off, and look at the plug of the sensors.',
     'faultHelp.19':
-        'The part of the controller that drives the motor reports a failure. The cause can also be the motor or its wires. Turn the bike off, and look at the thick motor wires first. If they look good, have the motor and the controller checked.',
+        'The part of the controller that drives the motor reports a failure. The cause can also be the motor or its wires. Turn the vehicle off, and look at the thick motor wires first. If they look good, have the motor and the controller checked.',
     'faultHelp.20':
-        'A power transistor in the controller failed, or motor wires touch. Turn the bike off and do not push it far. The controller may need repair.',
+        'A power transistor in the controller failed, or motor wires touch. Turn the vehicle off and do not move it far. The controller may need repair.',
     'faultHelp.21':
-        'One of the three thick motor wires has no contact. Turn the bike off and look at them.',
+        'One of the three thick motor wires has no contact. Turn the vehicle off and look at them.',
     'faultHelp.22':
-        'The thick motor wires touch each other or the frame, or the controller failed. Turn the bike off and look at the wires.',
+        'The thick motor wires touch each other or other metal, or the controller failed. Turn the vehicle off and look at the wires.',
     'faultHelp.23':
-        'The controller has a defect inside. Turn the bike off and on. If it comes back, the controller needs repair.',
+        'The controller has a defect inside. Turn the vehicle off and on. If it comes back, the controller needs repair.',
     'faultHelp.24':
-        'The controller could not charge its capacitors when turning on. Turn the bike off, and look at the plugs of the battery and the main relay.',
+        'The controller could not charge its capacitors when turning on. Turn the vehicle off, and look at the plugs of the battery and the main relay.',
     'faultHelp.27': 'Stop and let the motor cool down.',
     'faultHelp.31':
-        'The battery reports that it is empty. Charge it. If it is full, turn the bike off and look at its plugs.',
+        'The battery reports that it is empty. Charge it. If it is full, turn the vehicle off and look at its plugs.',
     'faultHelp.unknown':
         'This program does not know this one. Save the problem report on the File tab and send it to the author.',
 
@@ -447,7 +448,7 @@ export const enUSController: LanguageData = {
     'fieldHelp.gear2AmpMax': 'Percentage of the highest battery current.',
     'field.gearChangingSwitch': 'Gear control',
     'fieldHelp.gearChangingSwitch':
-        'How the rider changes gears. The function of a port must match this.',
+        'How gears are changed. The function of a port must match this.',
     'field.defaultGear': 'Gear when turned on',
     'fieldHelp.defaultGear': 'Only used when gears change with a push button.',
     'field.sportCurrentLimit': 'Sport mode current limit',
@@ -555,7 +556,7 @@ export const enUSController: LanguageData = {
         'The Chinese label is "low brake enable", which is a brake switch that connects to ground. Other versions call this "Motor noise reduction".',
     'field.speedometerOutputOneLin': 'Speedometer signal',
     'fieldHelp.speedometerOutputOneLin':
-        'What the display needs. The function of a port must match this. A Metacycle uses the one-wire signal.',
+        'What the display needs. The function of a port must match this. The Sondors Metacycle uses the one-wire signal.',
     'field.speedometerAdjustment': 'Speedometer correction',
     'fieldHelp.speedometerAdjustment':
         'Corrects the speed on the display. This is the real speed divided by the shown speed, times 16384.',
@@ -666,7 +667,7 @@ export const enUSController: LanguageData = {
     'dangerous.canIdPort': 'selected by port {name}',
     'dangerous.remote': 'Remote control',
     'dangerous.remoteHelp':
-        'The software controls throttle and gears instead of the rider. The motor can turn.',
+        'The software controls throttle and gears instead of the driver. The motor can turn.',
     'dangerous.firmware': 'Firmware download',
     'dangerous.firmwareHelp':
         'Replaces the software in the controller. This stays unavailable until it is known how to recover from a failed download.',

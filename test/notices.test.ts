@@ -113,7 +113,7 @@ test('the last settings are always labelled until others are read', () => {
 
 test('a file is always labelled, and there is a way back', () => {
     const [notice] = show({ settings: file, status: status('live') });
-    assert.match(notice.text, /a\.ini.*not what is in the bike/);
+    assert.match(notice.text, /a\.ini.*not what is in the controller/);
     assert.equal(notice.closable, false);
     assert.equal(notice.action, 'closeFile');
     const back = [['file', 'showVehicle']];
@@ -159,7 +159,7 @@ test('a wrong file does not hide the message about the shown one', () => {
 
 test('tabs without settings say what to do', () => {
     assert.match(text(emptyText('notConnected')), /Connect/);
-    assert.match(text(emptyText('noAnswer')), /until the bike answers/);
+    assert.match(text(emptyText('noAnswer')), /until the controller answers/);
     assert.doesNotMatch(text(emptyText('reading')), /Connect/);
 });
 

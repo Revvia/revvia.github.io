@@ -196,7 +196,7 @@ test('where settings come from', () => {
     };
     const source = (view: 'controller' | 'file' | 'last') =>
         sourceText({ ...state, view, viewed }, text);
-    assert.match(source('file'), /my\.ini.*not what is in the bike/);
+    assert.match(source('file'), /my\.ini.*not what is in the controller/);
     assert.match(source('last'), /Not live/);
     assert.doesNotMatch(source('controller'), /[Nn]ot/);
     assert.match(

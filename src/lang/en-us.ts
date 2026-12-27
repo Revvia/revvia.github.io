@@ -13,7 +13,8 @@ export const enUS: LanguageData = {
     'about.html': html`
         <p>
             Revvia is a free, open-source app that shows the settings and live
-            data of Votol controllers, such as the one in a Sondors Metacycle.
+            data of Votol motor controllers. These are in motorcycles, scooters,
+            go-karts and other electric vehicles, such as the Sondors Metacycle.
             It only reads for now, and changing settings is planned. It can be
             used with or without installing it. Once loaded, it works offline as
             well.
@@ -43,24 +44,29 @@ export const enUS: LanguageData = {
     'connect.cableUnsupported':
         'This browser can not use USB cables. Use Chrome on Android or Chrome or Edge on a computer.',
     'connect.choose': 'If the browser shows a list, choose your adapter in it.',
+    'connect.general':
+        'Connect an adapter to the CAN or serial connection of the controller, turn the vehicle on, and choose:',
     'connect.metacycle':
-        "Sondors Metacycle: use a Bluetooth adapter, or the blue USB cable with a band of black tape (CAN). Plug it into the bike's USB port in the storage compartment, turn the key on, and choose:",
+        'Sondors Metacycle: use a Bluetooth adapter, or the blue USB cable with a band of black tape (CAN). It goes into the USB port in the storage compartment.',
     'connect.otherCable': 'Try the Other USB Method',
     'connect.otherCableHelp':
         'The browser has two ways to use USB cables. Which one works depends on the cable and the device.',
     'connect.show': 'Show Settings and Live Data',
     'connect.title': 'Connection',
-    'connect.wiring': 'How do I plug it into the bike?',
+    'connect.wiring': 'How do I connect the adapter?',
     'connect.wiringBluetooth': 'How to wire a Bluetooth adapter',
     'connect.wiringGuides':
         'Both guides are on the website Metacyclopedia, with pictures of the wires.',
     'connect.wiringCable': 'How to wire the blue USB cable',
     'connect.wiringHelp':
-        "The USB port of a Sondors Metacycle is in the storage compartment, where you can charge a phone. The adapters do not come with a plug for it. You need a USB data cable with a USB-A plug: cut off its other end, and connect its wires to the adapter as in one of these guides. The USB-A plug then goes into the bike's USB port.",
+        'The adapter goes to the CAN or serial connection of the controller. Where that is depends on the vehicle, so look at its wiring diagram. Sometimes the plug fits, and sometimes you need to make a cable.',
+    'connect.wiringMetacycle':
+        'The USB port is in the storage compartment, where you can charge a phone. The adapters do not come with a plug for it. You need a USB data cable with a USB-A plug: cut off its other end, and connect its wires to the adapter as in one of these guides. The USB-A plug then goes into the USB port of the Metacycle. Never plug this cut cable into a computer, phone or charger.',
     'connect.wiringPort':
-        'It can not work when only two wires go to the USB port of your bike, because those are for power. Four wires are needed.',
+        'It can not work when only two wires go to the USB port of your Metacycle, because those are for power. Four wires are needed.',
     'connect.wiringSafety':
-        'Do the wiring while nothing is plugged in, neither into the bike nor into a computer. Never plug the cut cable into a computer, phone or charger. Other plugs and wires of the bike have a dangerous voltage of up to about 84 V, also when it is off. Do not touch or unplug them.',
+        'Turn the vehicle off first, and make cables while they are not plugged into anything. Other wires and plugs of the vehicle have a dangerous voltage: 48 to 96 V, more with a full battery, and also when it is off. Do not touch or unplug them.',
+    'connect.wiringTitle': 'Sondors Metacycle',
     'connect.which': 'Which adapter do I have?',
     'adapter.bluetooth': 'Bluetooth adapter',
     'adapter.bluetoothAlt': 'Small box with a plug',
@@ -153,7 +159,7 @@ export const enUS: LanguageData = {
         </p>
     `,
     'welcome.summary':
-        "Shows the settings and live data of the Votol motor controller in your bike, such as a Sondors Metacycle. It only reads for now, so it can't change anything.",
+        "Shows the settings and live data of the Votol motor controller in your electric vehicle, such as a motorcycle, scooter or go-kart. It only reads for now, so it can't change anything.",
     'welcome.terms': 'Terms of use',
     'welcome.termsOfUseHtml': html`
         <p>
@@ -188,5 +194,5 @@ export const enUS: LanguageData = {
     `,
     'welcome.title': 'Welcome to Revvia',
     'welcome.unsupported':
-        'This browser has no USB and no Bluetooth for web pages, so it can not connect to a bike. iPhones and iPads never have it. You can still open a settings file and read what the settings do. To connect, use Chrome on Android, or Chrome or Edge on a computer.',
+        'This browser has no USB and no Bluetooth for web pages, so it can not connect to a controller. iPhones and iPads never have it. You can still open a settings file and read what the settings do. To connect, use Chrome on Android, or Chrome or Edge on a computer.',
 };

@@ -109,7 +109,7 @@ const GUIDES = [
         <page-title id="connect.title"></page-title>
         <page-notices></page-notices>
         <div *if="state === 'notConnected'">
-            <p>{{text('connect.metacycle')}}</p>
+            <p>{{text('connect.general')}}</p>
             <div class="ways">
                 <div>
                     <button
@@ -134,6 +134,7 @@ const GUIDES = [
                     <div *if="!cable">{{text('connect.cableUnsupported')}}</div>
                 </div>
             </div>
+            <p>{{text('connect.metacycle')}}</p>
             <div *if="otherCable">
                 <p>{{text('connect.otherCableHelp')}}</p>
                 <button @click="connect(otherCable)">
@@ -157,6 +158,8 @@ const GUIDES = [
             <summary>{{text('connect.wiring')}}</summary>
             <p>{{text('connect.wiringHelp')}}</p>
             <p class="safety">⚠ {{text('connect.wiringSafety')}}</p>
+            <h2>{{text('connect.wiringTitle')}}</h2>
+            <p>{{text('connect.wiringMetacycle')}}</p>
             <ul>
                 <li *for="guide of guides">
                     <a
