@@ -62,7 +62,9 @@ test('every problem has a text', () => {
     assert.deepEqual([...used].filter((x) => !enUS[`problem.${x}`]), []);
     const texts = Object.keys(enUS).filter((x) => x.startsWith('problem.'));
     assert.deepEqual(
-        texts.filter((x) => !used.has(x.slice(8)) && x !== 'problem.unknown'),
+        texts.filter((x) =>
+                !used.has(x.slice(8)) &&
+                !['problem.unknown', 'problem.fileUnchanged'].includes(x)),
         []
     );
 });

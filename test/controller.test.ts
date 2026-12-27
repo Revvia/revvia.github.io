@@ -18,6 +18,7 @@ import {
     ControllerState,
     TransportState,
 } from '../src/services/controller.service';
+import { Problem } from '../src/controller/problem';
 import { SettingsService } from '../src/services/settings.service';
 
 (globalThis as any).localStorage = { getItem: () => null, setItem: () => {} };
@@ -343,19 +344,43 @@ test('changes of the user are never sent', async () => {
     t.disconnect();
 });
 
-test('settings go away with the connection', async () => {
+test('settings of the connection before are only shown, never used', async () => {
     const t = setup();
     t.connect();
     await t.service.read();
     t.disconnect();
-    assert.equal(t.settingsService.snapshot().viewed, null);
+    assert.equal(t.settingsService.snapshot().controller, null);
+    assert.equal(t.settingsService.snapshot().view, 'last');
     t.device.answer = () => [];
+    t.sent.length = 0;
     t.connect();
+    await t.service.read();
+    t.service.startLive();
     await t.service.read();
     assert.equal(t.status().state, 'noAnswer');
     assert.equal(t.settingsService.snapshot().controller, null);
-    assert.equal(t.settingsService.snapshot().viewed, null);
+    assert.equal(t.settingsService.snapshot().view, 'last');
+    // SHOW contains the calibration, so it has to wait for settings.
+    assert.equal(t.shows().length, 0);
+    t.device.answer = answerWith(other);
+    await t.service.read();
+    assert.equal(t.settingsService.snapshot().last, null);
+    assert.equal(t.settingsService.snapshot().view, 'controller');
+    await until('requests', () => t.shows().length > 1);
+    assert.ok(t.shows().every((x) => x[17] === 0xd3));
     t.disconnect();
+});
+
+test('a problem has a time and can be dismissed', async () => {
+    const t = setup();
+    t.connect();
+    await t.service.read();
+    t.disconnect();
+    t.lost.next(new Problem('cableLost', 'REV_1 Unplugged'));
+    assert.match(t.status().error!, /REV_1/);
+    assert.ok(t.status().errorTime instanceof Date);
+    t.service.clearError();
+    assert.equal(t.status().error, null);
 });
 
 test('nothing is mixed up when another controller connects while reading', async () => {
@@ -589,7 +614,7 @@ test('axis replies are not mistaken for battery values', async () => {
             ShowKind.AXIS_CURRENT,
             ShowKind.BATTERY,
             ShowKind.AXIS_VOLTAGE,
-        ].map((x, i, all) => all[(i + all.indexOf(t.live[0].kind)) % 8])
+        ].map((_kind, i, all) => all[(i + all.indexOf(t.live[0].kind)) % 8])
     );
 });
 

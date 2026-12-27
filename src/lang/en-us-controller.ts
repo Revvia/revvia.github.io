@@ -67,6 +67,7 @@ export const enUSController: LanguageData = {
         'This is not a settings file. Line {line} is not a number from 0 to 255.',
     'problem.fileCount':
         'This is not a complete settings file. It has {count} numbers instead of {expected}.',
+    'problem.fileUnchanged': 'Nothing was changed.',
     'problem.readOnly': 'This can not be changed.',
     'problem.notANumber': 'Enter a number, with a point for decimals.',
     'problem.notAnOption': 'Choose one of the options.',

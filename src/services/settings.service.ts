@@ -9,6 +9,7 @@ import {
 import { di } from 'fudgel';
 import { FieldName, fieldNames, fields } from '../fields';
 import { I18nService } from '../i18n/i18n.service';
+import { LogService } from './log.service';
 import { PAGE_BYTES, PAGES } from '../controller/protocol';
 import { parseIni, toIni } from '../controller/ini';
 import { Problem, problemText } from '../controller/problem';
@@ -28,7 +29,7 @@ export interface LoadedSettings {
     source: SettingsSource;
 }
 
-export type SettingsView = 'controller' | 'file';
+export type SettingsView = 'controller' | 'file' | 'last';
 
 export interface SettingsState {
     // From the controller that is connected now
@@ -36,6 +37,10 @@ export interface SettingsState {
     file: LoadedSettings | null;
     // Why the last file could not be opened
     fileError: string | null;
+    // From the controller that was connected before, until the next one is
+    // read. Only to look at and to save. The next controller may be another one,
+    // so never send these or compare its settings with them.
+    last: LoadedSettings | null;
     // Which one is shown, and the only one that can be changed
     view: SettingsView | null;
     viewed: LoadedSettings | null;
@@ -58,10 +63,12 @@ const isEdited = (loaded: LoadedSettings) =>
 // file. This only changes them in memory, and never sends anything.
 export class SettingsService {
     private _i18nService = di(I18nService);
+    private _logService = di(LogService);
     private _state = new BehaviorSubject<SettingsState>({
         controller: null,
         file: null,
         fileError: null,
+        last: null,
         view: null,
         viewed: null,
     });
@@ -88,21 +95,19 @@ export class SettingsService {
     }
 
     closeFile() {
-        this._update({
-            file: null,
-            view: this.snapshot().controller ? 'controller' : null,
-        });
+        this._update({ file: null, view: this._vehicleView() });
     }
 
-    // For when the connection ends. Another controller may be next. A file is
-    // not shown instead without being asked, because its values are different.
+    // For when the connection ends. Another controller may be next. The
+    // settings stay visible as the last ones that were read.
     dropController() {
         const { controller, view } = this.snapshot();
 
         if (controller) {
             this._update({
                 controller: null,
-                view: view === 'controller' ? null : view,
+                last: controller,
+                view: view === 'controller' ? 'last' : view,
             });
         }
     }
@@ -129,7 +134,8 @@ export class SettingsService {
         } else {
             this._update({
                 controller: this._keepChanges(controller, loaded),
-                view: view ?? 'controller',
+                last: null,
+                view: view === 'file' ? 'file' : 'controller',
             });
         }
     }
@@ -152,10 +158,10 @@ export class SettingsService {
                 time: new Date(),
             });
         } catch (error) {
+            this._logService.event(`Opening a file failed: ${error}`);
+            const get = (id: string) => this._i18nService.get(id);
             this._update({
-                fileError: problemText(error, (id) =>
-                    this._i18nService.get(id)
-                ),
+                fileError: `${file.name}: ${problemText(error, get)} ${get('problem.fileUnchanged')}`,
             });
         }
     }
@@ -175,6 +181,15 @@ export class SettingsService {
 
     show(view: SettingsView) {
         if (this.snapshot()[view]) {
+            this._update({ view });
+        }
+    }
+
+    // Goes back from a file, to the settings of the controller or the last ones.
+    showVehicle() {
+        const view = this._vehicleView();
+
+        if (view) {
             this._update({ view });
         }
     }
@@ -227,6 +242,12 @@ export class SettingsService {
             ...state,
             viewed: state.view && state[state.view],
         });
+    }
+
+    private _vehicleView(): SettingsView | null {
+        const { controller, last } = this.snapshot();
+
+        return controller ? 'controller' : last && 'last';
     }
 
     private _viewed() {

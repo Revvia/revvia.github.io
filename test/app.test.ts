@@ -204,7 +204,7 @@ test('from connecting to the history, with everything in the capture', async () 
     controllerService.disconnect();
     assert.equal(states.at(-1), 'notConnected');
     assert.equal(controllerService.snapshot().error, null);
-    assert.equal(di(SettingsService).snapshot().viewed, null);
+    assert.equal(di(SettingsService).snapshot().view, 'last');
     await wait(5);
     assert.equal(locks.held, 0);
     assert.deepEqual(new Set(characteristic.messages), new Set([LDGET_MESSAGE, SHOW_MESSAGE]));

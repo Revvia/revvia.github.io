@@ -88,7 +88,7 @@ test('a wrong file is refused without repeating what is in it', async () => {
     await service.openFile(file(FACTORY.join('\n'), 'good.ini'));
     await service.openFile(file('wifi password: hunter2', 'secret.txt'));
     const { fileError, viewed } = service.snapshot();
-    assert.match(fileError!, /not a settings file/);
+    assert.match(fileError!, /^secret\.txt: .*not a settings file.*Nothing was changed/);
     assert.doesNotMatch(fileError!, /hunter2|wifi/);
     assert.equal(viewed!.source.file, 'good.ini');
     service.clearFileError();
@@ -202,21 +202,64 @@ test('a read does not replace a file that is shown', async () => {
     assert.equal(service.snapshot().view, 'controller', 'there is no file');
 });
 
-test('the settings of a controller go away with it, a file stays', async () => {
+test('the last settings that were read stay after the connection ends', () => {
     const service = loaded();
+    const { controller } = service.snapshot();
     service.dropController();
+    const { last, view, viewed } = service.snapshot();
     assert.equal(service.snapshot().controller, null);
-    assert.equal(service.snapshot().viewed, null);
+    assert.equal(view, 'last');
+    assert.equal(viewed, last);
+    assert.equal(last, controller, 'with the time of reading');
+    assert.deepEqual(parseIni(service.toIni()), FACTORY);
+    // Connecting drops nothing more, whatever else happens.
+    service.dropController();
+    assert.equal(service.snapshot().last, last);
+});
+
+test('the last settings go away when a controller is read', () => {
+    const service = loaded();
+    // Changes belong to the controller that was connected.
+    service.setField('polePairs', 4);
+    service.dropController();
+    service.load(FACTORY, fromController());
+    assert.equal(service.snapshot().last, null);
+    assert.equal(service.snapshot().view, 'controller');
+    assert.deepEqual(service.changes(), []);
+});
+
+test('a file stays when the connection ends', async () => {
+    const service = new SettingsService();
+    const other = [...FACTORY];
+    other[47] = 9;
+    await service.openFile(file(other.join('\n')));
+    service.load(FACTORY, fromController());
+    service.dropController();
+    assert.equal(service.snapshot().view, 'file');
+    assert.equal(service.getField('polePairs'), 9);
+    service.showVehicle();
+    assert.equal(service.snapshot().view, 'last');
+    assert.equal(service.getField('polePairs'), 16);
+    service.show('file');
+    service.closeFile();
+    assert.equal(service.snapshot().view, 'last');
+    assert.equal(service.snapshot().file, null);
+    // Another file is not from the controller either.
+    await service.openFile(file(other.join('\n')));
+    assert.ok(service.snapshot().last);
+    service.load(FACTORY, fromController());
+    assert.equal(service.snapshot().view, 'file');
+    service.showVehicle();
+    assert.equal(service.snapshot().view, 'controller');
+});
+
+test('without a controller there is nothing to go back to', async () => {
+    const service = new SettingsService();
     await service.openFile(file(FACTORY.join('\n')));
-    service.load(FACTORY, fromController());
-    service.dropController();
-    assert.equal(service.snapshot().controller, null);
-    assert.equal(service.snapshot().viewed!.source.file, 'my.ini');
-    service.load(FACTORY, fromController());
-    service.show('controller');
-    service.dropController();
-    assert.equal(service.snapshot().view, null, 'not suddenly the file');
-    assert.ok(service.snapshot().file);
+    service.showVehicle();
+    assert.equal(service.snapshot().view, 'file');
+    service.closeFile();
+    assert.equal(service.snapshot().view, null);
 });
 
 test('reading the same settings again keeps the changes', () => {

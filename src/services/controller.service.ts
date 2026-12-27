@@ -65,6 +65,8 @@ export interface ControllerStatus {
     // Why the connection ended, in plain language. The next connection clears
     // it. A silent vehicle is a state and not an error.
     error: string | null;
+    // When that happened
+    errorTime: Date | null;
     state: ControllerState;
 }
 
@@ -155,6 +157,7 @@ export class ControllerService {
     private _status = new BehaviorSubject<ControllerStatus>({
         connection: 0,
         error: null,
+        errorTime: null,
         state: 'notConnected',
     });
     // A request had no reply, which may still come.
@@ -176,6 +179,10 @@ export class ControllerService {
         );
         _connection.state.subscribe((state) => this._connectionChanged(state));
         _connection.lost.subscribe((error) => this._fail(error));
+    }
+
+    clearError() {
+        this._update({ error: null });
     }
 
     // Also stops connecting and reconnecting.
@@ -272,6 +279,7 @@ export class ControllerService {
         );
         this._update({
             error: problemText(error, (id) => this._i18nService.get(id)),
+            errorTime: new Date(),
         });
     }
 
