@@ -120,6 +120,18 @@ test('a cable has settings and live data, until it is disconnected', async () =>
     assert.equal(service.snapshot().error, null);
 });
 
+test('connecting again right after disconnecting waits for the cable', async () => {
+    await connect();
+    const last = port;
+    service.disconnect();
+    assert.equal(last.closed, 0, 'it is still closing');
+    await connect();
+    assert.equal(last.closed, 1);
+    assert.equal(connectService.snapshot().error, null);
+    service.disconnect();
+    await until('the port is closed', () => port.closed === 1);
+});
+
 test('pulling the cable out is reported', async () => {
     await connect();
     port.controller.error(new Error('The device has been lost.'));

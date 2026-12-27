@@ -128,6 +128,7 @@ test('the buttons of messages', () => {
     const settings = spy(di(SettingsService), [
         'clearEditsNews',
         'clearFileError',
+        'clearKeptEdits',
         'closeFile',
         'showVehicle',
     ]);
@@ -164,6 +165,7 @@ test('the buttons of messages', () => {
         ['edits', 'clearEditsNews'],
         ['error', 'clearError'],
         ['fileError', 'clearFileError'],
+        ['keptEdits', 'clearKeptEdits'],
     ] as const) {
         assert.deepEqual(
             called(() => page.close(id)),
@@ -187,6 +189,118 @@ test('a tab without settings says so, and others show them', () => {
     assert.equal(page.empty, false);
     page.select(settingsTabs[0].id);
     assert.deepEqual([page.empty, page.layouts], [false, [settingsTabs[0]]]);
+});
+
+// What the controller service says, without a connection
+const say = (state: string, connection = 1) =>
+    (di(ControllerService) as any)._update({ connection, state });
+const sayLive = (faults = 0) =>
+    (di(ControllerService) as any)._live.next({
+        controllerTemp: 20,
+        faults,
+        first: 80,
+        flags: 0,
+        gear: 0,
+        kind: ShowKind.BATTERY,
+        motorTemp: 20,
+        rpm: 0,
+        second: 10,
+        status: 0,
+    });
+
+test('only a Bluetooth adapter can be on the wrong connector', () => {
+    const service = di(ConnectService) as any;
+    restore.push(() => {
+        service._update({ way: null });
+        say('notConnected');
+    });
+    say('noAnswer');
+
+    for (const way of ['bluetooth', 'WEB_SERIAL', 'WEB_USB']) {
+        service._update({ way });
+        const page = make(PageNoticesComponent);
+        page.onInit();
+        const [notice] = page.notices;
+        assert.equal(notice.id, 'noAnswer');
+        assert.equal(
+            /serial connector/.test(notice.text),
+            way === 'bluetooth',
+            way
+        );
+    }
+});
+
+test('the page for connecting says nothing about settings', () => {
+    read();
+    say('noAnswer');
+    di(SettingsService).dropController();
+    di(TabService).select('ports');
+    restore.push(() => say('notConnected'));
+    const ids = (page: string) => {
+        const component = make(PageNoticesComponent);
+        component.page = page;
+        component.onInit();
+
+        return component.notices.map((x) => x.id);
+    };
+    assert.deepEqual(ids(''), ['noAnswer', 'last']);
+    assert.deepEqual(ids('connect'), ['noAnswer']);
+});
+
+test('the dashboard can only be paused while it is live', () => {
+    const history = di(HistoryService);
+    restore.push(() => {
+        say('notConnected');
+        history.clear();
+    });
+    const page = make(ControllerDashboardComponent);
+
+    for (const [state, running, paused] of [
+        ['connecting', false, false],
+        ['reading', false, false],
+        ['live', true, false],
+        ['paused', false, true],
+        ['live', true, false],
+        ['noAnswer', false, false],
+        ['reconnecting', false, false],
+        ['notConnected', false, false],
+    ] as const) {
+        say(state);
+        assert.deepEqual([page.running, page.paused], [running, paused], state);
+    }
+
+    say('live');
+    assert.equal(page.live, false, 'nothing arrived');
+    sayLive();
+    assert.equal(page.live, true);
+    say('paused');
+    assert.equal(page.live, false);
+    say('live');
+    assert.equal(page.live, false, 'this is from before the pause');
+    sayLive();
+    assert.equal(page.live, true);
+});
+
+test('the long warning is only for faults that are about wires', () => {
+    const history = di(HistoryService);
+    restore.push(() => {
+        say('notConnected');
+        history.clear();
+    });
+    const page = make(ControllerDashboardComponent);
+    say('live');
+    // The controller is too hot.
+    sayLive(0x1000);
+    assert.equal(page.faults.length, 1);
+    assert.equal(page.wiring, false);
+    // And a wire of the motor is not connected.
+    sayLive(0x201000);
+    assert.equal(page.wiring, true);
+    sayLive(0x1000);
+    assert.equal(page.wiring, true, 'it is still in the list');
+    page.clearFaults();
+    sayLive(0x1000);
+    assert.equal(page.wiring, false);
 });
 
 test('settings are shown with the changes of the user', () => {
