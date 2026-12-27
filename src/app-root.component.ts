@@ -24,7 +24,8 @@ import { TermsService } from './services/terms.service';
         .title {
             align-self: center;
             flex: 1;
-            font-size: 1.4em;
+            /* Large text still fits next to the state on a phone. */
+            font-size: min(1.4em, 10vw);
             min-width: 0;
             overflow: hidden;
             padding: 0 0.4em;
