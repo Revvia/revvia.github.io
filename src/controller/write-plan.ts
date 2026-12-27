@@ -8,7 +8,14 @@ import {
 import { FieldName, fieldNames, fields } from '../fields';
 import { SettingsState } from '../services/settings.service';
 import { CAN_BYTE } from './can-setting';
-import { blindSettings, differences, WritePlan } from './write-order';
+import {
+    blindSettings,
+    Differences,
+    differences,
+    hasUnknownOf,
+    WritePlan,
+} from './write-order';
+import type { ControllerRecord, Origin } from './write-state';
 import { FIRST_CAN_ID, SELF_LEARNING } from './risks';
 
 // Works out what a write would change: everything that is different between the
@@ -25,19 +32,40 @@ export type CannotWrite =
     // It isn't known which controller this is.
     | 'which';
 
+// What the page knows about the settings on the screen, and about the controller
+export interface WriteSource {
+    // What this controller had at some time, the last one first
+    had: readonly Settings[];
+    // What is known about this controller from earlier writes
+    known: ControllerRecord | null;
+    origin: Origin;
+}
+
+export interface WriteOptions {
+    faults: readonly number[];
+    // Null is what is usual: everything goes back to what this controller had,
+    // and the calibration in a file from elsewhere stays out.
+    withCalibration: boolean | null;
+    withCan: boolean | null;
+}
+
 export interface PreparedWrite {
-    // Calibration in the file that is different. Only in the plan when the user
-    // wants that.
+    // Calibration that is different, only for a file
     calibration: FieldName[];
-    // The CAN bus settings in the file are different. The same as above.
+    // The CAN bus settings in the file are different.
     canDiffers: boolean;
     cannot: CannotWrite | null;
+    // What a backup has, and that isn't written
+    left: Differences;
+    // It has another model number. That is never written after reading.
+    otherModel: boolean;
     // The file is from other software or hardware.
     otherVersion: boolean;
     plan: WritePlan | null;
-    // Data without a known meaning is different too. It is never written after
-    // reading.
+    // Data without a known meaning is different too, and isn't written.
     unknownStays: boolean;
+    withCalibration: boolean;
+    withCan: boolean;
 }
 
 // These belong to one controller, not to a kind of vehicle.
@@ -46,82 +74,129 @@ const CALIBRATION: FieldName[] = [
     'currentCalibration',
     'weakFluxCalibration',
 ];
+const NOTHING = {
+    calibration: [],
+    canDiffers: false,
+    left: { bytes: [], fields: [] },
+    otherModel: false,
+    otherVersion: false,
+    plan: null,
+    unknownStays: false,
+    withCalibration: false,
+    withCan: false,
+};
 
 const differs = (a: Settings, b: Settings, names: FieldName[]) =>
     names.some((x) => readField(a, fields[x]) !== readField(b, fields[x]));
 
-// "x" has other data without a known meaning. The CAN bus settings aren't that.
-const hasOtherUnknown = (before: Settings, x: Settings) =>
-    differences(before, x).bytes.some((i) => i !== CAN_BYTE);
+const unknownBytes = (before: Settings, x: Settings) =>
+    differences(before, x).bytes.filter((i) => i !== CAN_BYTE);
 
-export const prepareWrite = (
-    { controller, current, view, viewed }: SettingsState,
-    {
-        faults,
-        withCalibration,
-        withCan,
-    }: Pick<WritePlan, 'faults' | 'withCan'> & { withCalibration: boolean }
-): PreparedWrite => {
-    const nothing = (cannot: CannotWrite): PreparedWrite => ({
-        calibration: [],
-        canDiffers: false,
-        cannot,
-        otherVersion: false,
-        plan: null,
-        unknownStays: false,
-    });
-
+// Why these settings can't be written, with or without reading
+const refusal = (
+    { viewed }: SettingsState,
+    before: Settings | null,
+    { known, origin }: WriteSource
+): CannotWrite | null => {
     if (!viewed) {
-        return nothing('noSettings');
-    }
-
-    // It isn't known if the one that was read is still there.
-    if (!controller || !current) {
-        return nothing('noController');
+        return 'noSettings';
     }
 
     // The user sees something that isn't in the settings.
     if (Object.keys(viewed.entries).length) {
-        return nothing('unused');
+        return 'unused';
     }
 
-    const before = controller.original;
+    // Otherwise it may be the way back after the wrong file was written.
+    const isExpected =
+        origin === 'backup' ||
+        origin === 'wanted' ||
+        (!!known && !known.write.fields);
+
+    return before && !isExpected && differs(before, viewed.current, ['model'])
+        ? 'otherModel'
+        : null;
+};
+
+export const prepareWrite = (
+    state: SettingsState,
+    source: WriteSource,
+    options: WriteOptions
+): PreparedWrite => {
+    const { controller, current, view, viewed } = state;
+    // It isn't known if the one that was read is still there.
+    const isKnown = !!controller && current;
+    const before = isKnown ? controller.original : null;
+    const cannot = refusal(state, before, source);
+
+    if (!before || !viewed || cannot) {
+        return {
+            ...NOTHING,
+            cannot:
+                cannot === 'noSettings'
+                    ? cannot
+                    : before
+                      ? cannot
+                      : 'noController',
+        };
+    }
+
     const desired = viewed.current;
-
-    if (differs(before, desired, ['model'])) {
-        return nothing('otherModel');
-    }
-
+    const isFile = view === 'file';
+    const isOwn = ['backup', 'wanted'].includes(source.origin);
+    const withCalibration = options.withCalibration ?? isOwn;
+    const withCan = options.withCan ?? isOwn;
     const different = changedFields(before, desired).filter(
         (x) => !fields[x].readOnly
     );
-    const calibration =
-        view === 'file' ? different.filter((x) => CALIBRATION.includes(x)) : [];
+    const calibration = isFile
+        ? different.filter((x) => CALIBRATION.includes(x))
+        : [];
     const names = withCalibration
         ? different
         : different.filter((x) => !calibration.includes(x));
     // Only a file can have others. They can't be edited.
     const canDiffers = before[CAN_BYTE] !== desired[CAN_BYTE];
-    const plan = {
-        before,
-        desired,
-        faults,
-        fields: names,
-        isWhole: view === 'file',
-        withCan: withCan && canDiffers,
-    };
-    const isPlan = names.length > 0 || plan.withCan;
+    const unknown = unknownBytes(before, desired);
+    const goesBack = isOwn && hasUnknownOf(desired, source.had);
+    const bytes = [
+        ...(goesBack ? unknown : []),
+        ...(withCan && canDiffers ? [CAN_BYTE] : []),
+    ];
+    const isPlan = names.length + bytes.length > 0;
 
     return {
         calibration,
         canDiffers,
         cannot: isPlan ? null : 'noChanges',
+        left:
+            source.origin === 'file'
+                ? NOTHING.left
+                : {
+                      bytes: [
+                          ...(goesBack ? [] : unknown),
+                          ...(canDiffers && !withCan ? [CAN_BYTE] : []),
+                      ],
+                      fields: withCalibration ? [] : calibration,
+                  },
+        otherModel: differs(before, desired, ['model']),
         otherVersion: differs(before, desired, [
             'hardwareVersion',
             'softwareVersion',
         ]),
-        plan: isPlan ? plan : null,
-        unknownStays: hasOtherUnknown(before, desired),
+        plan: isPlan
+            ? {
+                  before,
+                  bytes,
+                  desired,
+                  faults: options.faults,
+                  fields: names,
+                  isWhole: isFile,
+              }
+            : null,
+        unknownStays: !goesBack && unknown.length > 0,
+        withCalibration,
+        withCan,
     };
 };
 
@@ -129,6 +204,9 @@ export interface PreparedBlindWrite {
     // The last that is known. Null when nothing was read before.
     before: Settings | null;
     cannot: CannotWrite | null;
+    // Nothing was sent since "before" was read.
+    isCertain: boolean;
+    otherModel: boolean;
     otherVersion: boolean;
     settings: Settings | null;
     // Data without a known meaning is different too, and isn't written.
@@ -136,45 +214,44 @@ export interface PreparedBlindWrite {
 }
 
 // Without reading, only everything can be written: a file, or the last known
-// settings, with the changes of the user. "isOwn" is when they were in this
-// controller, or should be.
+// settings, with the changes of the user. Settings that were read during another
+// connection say nothing about this controller, unless the user said that it is
+// the same one.
 export const prepareBlindWrite = (
-    { controller, last, viewed }: SettingsState,
-    isOwn: boolean
+    state: SettingsState,
+    source: WriteSource
 ): PreparedBlindWrite => {
-    const before = (controller ?? last)?.original ?? null;
-    const nothing = (cannot: CannotWrite): PreparedBlindWrite => ({
-        before,
-        cannot,
-        otherVersion: false,
-        settings: null,
-        unknownStays: false,
-    });
+    const { controller, viewed } = state;
+    const { had, known } = source;
+    const before = controller?.original ?? known?.now ?? null;
+    const cannot = refusal(state, before, source);
+    const isCertain = !!before && !known?.isUnread;
 
-    if (!viewed) {
-        return nothing('noSettings');
+    if (!viewed || cannot) {
+        return {
+            before,
+            cannot,
+            isCertain,
+            otherModel: false,
+            otherVersion: false,
+            settings: null,
+            unknownStays: false,
+        };
     }
 
-    if (Object.keys(viewed.entries).length) {
-        return nothing('unused');
-    }
-
-    if (before && differs(before, viewed.current, ['model'])) {
-        return nothing('otherModel');
-    }
+    const desired = viewed.current;
+    const sets = before ? [before, ...had] : had;
 
     return {
         before,
         cannot: null,
+        isCertain,
+        otherModel: !!before && differs(before, desired, ['model']),
         otherVersion:
             !!before &&
-            differs(before, viewed.current, [
-                'hardwareVersion',
-                'softwareVersion',
-            ]),
-        settings: blindSettings(viewed.current, { before, isOwn }),
-        unknownStays:
-            !!before && !isOwn && hasOtherUnknown(before, viewed.current),
+            differs(before, desired, ['hardwareVersion', 'softwareVersion']),
+        settings: blindSettings(desired, sets),
+        unknownStays: sets.length > 0 && !hasUnknownOf(desired, sets),
     };
 };
 

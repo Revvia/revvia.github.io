@@ -208,11 +208,10 @@ test('live data is asked for with the calibration of the controller', async () =
 
 test('the times that were not changed for tests', async () => {
     const { timing } = new ControllerService();
-    const standard = new WriteService().timing;
+    const { presence, timing: standard } = new WriteService();
     assert.equal(standard.pause, 100);
     assert.equal(standard.answer, 3000);
-    assert.equal(standard.gone, 3000);
-    assert.equal(standard.slept, 30000);
+    assert.deepEqual(presence.timing, { gone: 3000, slept: 30000, step: 1000 });
     assert.equal(standard.reads, 6);
     assert.equal(standard.silentReads, 3);
     assert.equal(timing.writeTimeout, 2000);

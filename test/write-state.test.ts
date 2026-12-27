@@ -23,7 +23,7 @@ import { readField, writeField } from '../src/controller/field-values';
 import { TemperatureUnit } from '../src/controller/temperature';
 import { text } from './helpers';
 import type { WriteFailure } from '../src/services/write.service';
-import { writeOutcome } from '../src/controller/show-write';
+import { writeOutcome } from '../src/controller/show-outcome';
 
 // What the app knows about a controller that was written to, and what it says
 
@@ -38,27 +38,35 @@ const record = (changes: Partial<ControllerRecord> = {}): ControllerRecord => ({
     accepted: { bytes: [], fields: [] },
     base: EXAMPLE,
     fault: false,
+    faultStays: false,
     id: 1,
     isClosed: false,
     isRestarted: false,
-    isStranger: false,
     isUnread: false,
     learned: [],
     now: SENT,
     portsBefore: {},
     readTime: 1e12,
     wanted: SENT,
-    write: { confirmed: true, fields: ['polePairs'], pages: 7, time: 1e12 },
+    write: {
+        arrived: true,
+        confirmed: true,
+        fields: ['polePairs'],
+        left: { bytes: [], fields: [] },
+        pages: 7,
+        time: 1e12,
+    },
     ...changes,
 });
 const show = (
     changes: Partial<ControllerRecord>,
     failure: WriteFailure | null = null,
     isStored = true,
-    contact = NO_CONTACT
+    contact = NO_CONTACT,
+    isConnected = true
 ) =>
     writeOutcome(
-        { contact, failure, isStored, record: record(changes) },
+        { contact, failure, isConnected, isStored, record: record(changes) },
         TemperatureUnit.CELSIUS,
         text
     )!;
@@ -69,7 +77,6 @@ const reading = (
     fault: false,
     isFirst: false,
     isRestart: false,
-    isSure: true,
     settings,
     time: 2e12,
     ...changes,
@@ -89,7 +96,7 @@ const writing = (
     return startWrite(last, {
         before,
         id: 1,
-        plan: { desired, fields: names, isWhole: false, withCan: false },
+        plan: { desired, fields: names, bytes: [], isWhole: false },
         settings: desired,
         time: 1e12,
     });
@@ -102,8 +109,8 @@ test('every verdict, and what is left to do', () => {
         ['stored', 'compare', {}],
         ['stored', 'compare', { base: null }],
         ['kept', null, { isRestarted: true }],
-        ['memory', 'problem', { fault: true }],
-        ['memory', 'problem', { fault: true, isRestarted: true }],
+        ['memory', 'memory', { fault: true }],
+        ['failed', 'problem', { fault: true, faultStays: true }],
         ['unchecked', 'compare', { fault: null }],
         ['unchecked', 'compare', { fault: null, isRestarted: true }],
         ['old', 'compareOld', { now: EXAMPLE }],
@@ -116,7 +123,6 @@ test('every verdict, and what is left to do', () => {
         ['partly', 'problem', { now: SENT.with(4, 77) }],
         ['partly', 'problem', { now: SENT.with(101, 1) }],
         ['partly', 'problem', { now: SENT.with(46, SENT[46] ^ 1) }],
-        ['other', 'problem', { isStranger: true, now: SENT.with(4, 77) }],
         ['partly', null, { isClosed: true, now: EXAMPLE.with(47, 9) }],
         ['stored', 'learning', { now: LEARNING, wanted: LEARNING }],
         [
@@ -135,6 +141,8 @@ test('every verdict, and what is left to do', () => {
     }
 });
 
+const isGood = (x: ControllerRecord) =>
+    ['kept', 'learned'].includes(writeVerdict(x));
 const pick = <T>(...x: T[]) => x;
 const failures: (WriteFailure | null)[] = [
     null,
@@ -163,9 +171,9 @@ test('what is said is never better than what is known, in every combination', ()
     const contacts: [boolean, Contact][] = [
         [true, NO_CONTACT],
         [false, NO_CONTACT],
-        [true, { id: 1, others: [] }],
-        [true, { id: 9, others: [] }],
-        [true, { id: null, others: [1] }],
+        [true, { doubt: null, id: 1, others: [] }],
+        [true, { doubt: null, id: 9, others: [] }],
+        [true, { doubt: null, id: null, others: [1] }],
     ];
     let count = 0;
 
@@ -173,15 +181,9 @@ test('what is said is never better than what is known, in every combination', ()
         const { base, fault, isUnread, now, wanted } = x;
         const same = (a: readonly number[], b: readonly number[]) =>
             a.slice(0, 112).every((y, i) => i === 67 || y === b[i]);
-        const isRight =
-            !!now && !isUnread && !x.isStranger && same(now, wanted);
+        const isRight = !!now && !isUnread && same(now, wanted);
         const isAsBefore =
-            !!now &&
-            !!base &&
-            !isUnread &&
-            !x.isStranger &&
-            fault === false &&
-            same(now, base);
+            !!now && !!base && !isUnread && fault === false && same(now, base);
         const hasPort = (y: readonly number[] | null) =>
             !!y && readField(y, fields.portPa11Program) === 21;
         // Nobody can say that the motor won't turn by itself.
@@ -193,10 +195,12 @@ test('what is said is never better than what is known, in every combination', ()
             assert.equal(task, null);
         } else if (!isRight && !isAsBefore) {
             assert.equal(task, 'problem');
-        } else if (isRight && fault) {
+        } else if (isRight && fault && x.faultStays) {
             assert.equal(task, 'problem');
         } else if (mayLearn) {
             assert.equal(task, 'learning');
+        } else if (isRight && fault) {
+            assert.equal(task, 'memory');
         } else if (!x.isRestarted || fault === null) {
             assert.ok(task?.startsWith('compare'), `${task}`);
         } else {
@@ -209,20 +213,15 @@ test('what is said is never better than what is known, in every combination', ()
                 : contacts) {
                 const isOther = contact.id === 9 || !!contact.others.length;
                 count += 1;
-                const {
-                    canAccept: accepts,
-                    details,
-                    hasBase,
-                    hasWanted,
-                    level,
-                    steps,
-                    title,
-                } = writeOutcome(
-                    { contact, failure, isStored, record: x },
-                    TemperatureUnit.CELSIUS,
-                    text
-                )!;
-                const about = `${title} ${steps}`;
+                // Each of them often enough
+                const isConnected = count % 3 > 0;
+                const { buttons, details, level, others, steps, title } =
+                    writeOutcome(
+                        { contact, failure, isConnected, isStored, record: x },
+                        TemperatureUnit.CELSIUS,
+                        text
+                    )!;
+                const about = `${title} ${steps} ${buttons}`;
                 seen.add(level);
                 assert.equal(
                     level === 'ok',
@@ -231,16 +230,19 @@ test('what is said is never better than what is known, in every combination', ()
                         !mayLearn &&
                         !failure &&
                         isStored &&
+                        // Nobody saw yet if a part of it stays.
+                        (x.write.pages === 7 || x.isRestarted) &&
                         !x.learned.length,
                     about
                 );
                 assert.equal(
                     level === 'problem',
-                    !(isRight && !fault) && !(isAsBefore && !isRight),
+                    !(isRight && !(fault && x.faultStays)) &&
+                        !(isAsBefore && !isRight),
                     about
                 );
                 const says = (id: string) =>
-                    [title, ...steps, ...details].includes(text(id));
+                    [title, ...steps, ...others, ...details].includes(text(id));
 
                 // Words that all is well
                 if (!isRight || fault !== false) {
@@ -257,22 +259,56 @@ test('what is said is never better than what is known, in every combination', ()
                 );
                 // The old ones may not stay either.
                 assert.ok(
-                    says('write.step.checkOld') ||
+                    isOther ||
+                        says('write.step.checkOld') ||
                         !(isAsBefore && !isRight && !x.isRestarted),
                     about
                 );
                 assert.equal(says('write.notStored'), !isStored);
                 assert.ok(!base || !says('write.step.noBackup'), about);
+                const isBad = level === 'problem' || (isRight && !!fault);
                 assert.equal(
                     says('write.step.doNotDrive'),
-                    level === 'problem',
+                    isBad && !isOther,
+                    about
+                );
+                assert.ok(
+                    !isOther ||
+                        !isBad ||
+                        !task ||
+                        says('write.step.doNotDriveThat'),
                     about
                 );
                 // Nothing leads to writing it to another one.
                 assert.ok(
-                    !isOther || !(accepts || hasBase || hasWanted),
+                    !isOther ||
+                        !buttons.some((y) =>
+                            ['accept', 'base', 'wanted'].includes(y)
+                        ),
                     about
                 );
+                // A fault that may be normal is neither good nor a failure.
+                assert.ok(
+                    !says('write.failed.details') || (fault && x.faultStays),
+                    about
+                );
+                // Nothing to press without a connection, except to get one.
+                assert.ok(
+                    isConnected ||
+                        !buttons.some((y) =>
+                            ['compare', 'restarted'].includes(y)
+                        ),
+                    about
+                );
+                assert.ok(
+                    isConnected ||
+                        isOther ||
+                        isGood(x) ||
+                        buttons[0] === 'connect',
+                    about
+                );
+                assert.ok(buttons.includes('close'), about);
+                assert.equal(new Set(buttons).size, buttons.length);
                 assert.ok(
                     !isOther ||
                         !(
@@ -292,7 +328,7 @@ test('what is said is never better than what is known, in every combination', ()
                 if (mayLearn) {
                     assert.ok(warning >= 0, about);
                     assert.ok(restart < 0 || warning < restart, about);
-                } else if (!x.learned.length) {
+                } else if (!x.learned.length || isOther) {
                     assert.equal(warning, -1, about);
                 }
             }
@@ -311,7 +347,7 @@ test('what is said is never better than what is known, in every combination', ()
                             const [
                                 isClosed,
                                 isRestarted,
-                                isStranger,
+                                faultStays,
                                 isUnread,
                             ] = [1, 2, 4, 8].map((y) => !!(i & y));
                             check(
@@ -319,17 +355,17 @@ test('what is said is never better than what is known, in every combination', ()
                                     base,
                                     fault,
                                     isClosed,
+                                    faultStays,
                                     isRestarted,
-                                    isStranger,
                                     isUnread,
                                     learned,
                                     now,
                                     wanted,
                                     write: {
+                                        ...record().write,
                                         confirmed: false,
                                         fields: i & 16 ? null : ['polePairs'],
                                         pages: i & 16 ? 7 : 3,
-                                        time: 1e12,
                                     },
                                 })
                             );
@@ -509,6 +545,7 @@ test('self-learning explains its own settings, and only later', () => {
             {
                 contact: NO_CONTACT,
                 failure: null,
+                isConnected: true,
                 isStored: true,
                 record: after,
             },
@@ -661,8 +698,8 @@ test('a file only makes right what it has in common with the controller', () => 
                     plan: {
                         desired,
                         fields: [],
+                        bytes: [],
                         isWhole: true,
-                        withCan: false,
                     },
                     settings: now!,
                     time: 1,
@@ -683,7 +720,8 @@ test('a write without reading replaces everything', () => {
     const started = { before: null, id: 5, plan: null, time: 3e12 };
     const known = startWrite(last, { ...started, settings: EXAMPLE });
     assert.equal(known.id, 1);
-    assert.equal(known.base, SENT);
+    // What was wrong is no way back.
+    assert.equal(known.base, EXAMPLE);
     assert.equal(known.wanted, EXAMPLE);
     assert.deepEqual(known.accepted, { bytes: [], fields: [] });
     const nothing = startWrite(null, { ...started, settings: EXAMPLE });
@@ -736,6 +774,7 @@ test('kept is only what was the same before and after a restart', () => {
 
 test('which controller it is', () => {
     const at = (id: number | null, ...others: number[]): Contact => ({
+        doubt: null,
         id,
         others,
     });
@@ -743,12 +782,22 @@ test('which controller it is', () => {
     const good = record({ id: 3 });
     const bad = record({ id: 4, isUnread: true });
     // Anything that is left to do could be about this one.
-    assert.equal(askAbout(NO_CONTACT, [done]), null);
-    assert.equal(askAbout(NO_CONTACT, [done, good, bad]), good);
-    assert.equal(askAbout(at(null, 3), [good, bad]), bad);
-    assert.equal(askAbout(at(null, 3, 4), [good, bad]), null);
-    assert.equal(askAbout(at(3), [good, bad]), null);
-    assert.equal(askAbout(NO_CONTACT, [{ ...bad, isClosed: true }]), null);
+    assert.equal(askAbout(NO_CONTACT, [done], false), null);
+    assert.equal(askAbout(NO_CONTACT, [done, good, bad], false), good);
+    assert.equal(askAbout(at(null, 3), [good, bad], false), bad);
+    assert.equal(askAbout(at(null, 3, 4), [good, bad], false), null);
+    assert.equal(askAbout(at(3), [good, bad], false), null);
+    assert.equal(
+        askAbout(NO_CONTACT, [{ ...bad, isClosed: true }], false),
+        null
+    );
+
+    // A closed one is asked about before writing, because it isn't solved.
+    const hidden = { ...bad, isClosed: true };
+    assert.equal(askAbout(NO_CONTACT, [done, hidden], true), hidden);
+    assert.equal(askAbout(at(null, 4), [hidden], true), null);
+    // One that was compared and didn't fit, although nothing is left to do
+    assert.equal(askAbout({ ...NO_CONTACT, doubt: 2 }, [done], false), done);
 
     const all = [good, bad, done];
     assert.equal(recordOf(at(4), all, SENT.with(4, 7)), bad);
@@ -771,20 +820,6 @@ test('which controller it is', () => {
     assert.equal(mostImportant([done]), null);
 });
 
-test('a controller that does not fit is maybe another one', () => {
-    const other = SENT.with(4, 77);
-    const unsure = { isSure: false };
-    assert.equal(writeVerdict(readBack(record(), reading(other))), 'partly');
-    const stranger = readBack(record(), reading(other, unsure));
-    assert.equal(writeVerdict(stranger), 'other');
-    assert.equal(canAccept(stranger), false);
-    assert.equal(accept(stranger), stranger);
-    assert.deepEqual([stranger.wanted, stranger.now], [SENT, SENT]);
-    // The right one
-    const back = readBack(stranger, reading(SENT, unsure));
-    assert.equal(writeVerdict(back), 'stored');
-});
-
 test('what the controller has can be accepted, whatever it is', () => {
     const sent = set('softStartGrade', 9, SENT);
     const of = (now: readonly number[], changes = {}) =>
@@ -795,6 +830,9 @@ test('what the controller has can be accepted, whatever it is', () => {
         SENT.with(101, 1),
         SENT.with(4, 77),
         SENT.with(46, SENT[46] ^ 1),
+        // The original software changes an unknown model, and nothing here can
+        // change it back.
+        SENT.with(0, 5),
     ]) {
         const next = accept(of(now));
         assert.equal(writeVerdict(next), 'stored');
@@ -802,57 +840,171 @@ test('what the controller has can be accepted, whatever it is', () => {
         assert.deepEqual(next.accepted, deviations(of(now)));
         // A fault isn't accepted with it.
         assert.equal(writeVerdict(accept(of(now, { fault: true }))), 'memory');
+        // The controller has it, and it is the way back from the next write.
+        assert.equal(next.base, now);
     }
 
-    for (const not of [
-        of(sent),
-        of(EXAMPLE),
-        of(SENT, { isUnread: true }),
-        of(SENT, { isStranger: true }),
-        // Nobody can want another model.
-        of(SENT.with(0, 99)),
-    ]) {
+    for (const not of [of(sent), of(EXAMPLE), of(SENT, { isUnread: true })]) {
         assert.equal(canAccept(not), false);
         assert.equal(accept(not), not);
     }
 
     const accepted = accept(of(SENT.with(101, 1).with(46, SENT[46] ^ 1)));
-    const { details } = show(accepted);
+    const { details, title } = show(accepted);
+    assert.equal(title, text('write.verdict.storedAccepted'));
+    // With what it has, and never "Written"
+    const all = details.join('\n');
+    assert.match(all, /^Sent at/);
     assert.match(
-        details.join(' '),
-        /You kept .*Soft start.*, CAN bus settings, data without/
+        all,
+        /chose to keep.*Soft start[^:]*: \d.*, .*CAN bus.*, data/
     );
     // Written again, it isn't what was kept.
-    const next = writing(accepted, accepted.now!, { softStartGrade: 9 });
-    assert.deepEqual(next.accepted.fields, []);
-    assert.deepEqual(next.accepted.bytes, accepted.accepted.bytes);
-    const can = startWrite(accepted, {
-        before: accepted.now,
-        id: 1,
-        plan: {
-            desired: EXAMPLE,
-            fields: [],
-            isWhole: false,
-            withCan: true,
-        },
-        settings: EXAMPLE,
-        time: 1,
-    });
-    assert.deepEqual(can.accepted.bytes, [46]);
+    const next = writing(accepted, accepted.now!, { overvoltage: 80 });
+    assert.deepEqual(next.accepted, { bytes: [], fields: [] });
+});
+
+test('going back after keeping something is no deviation from nothing', () => {
+    // Keeping it makes this the last good state. The one from before that is a
+    // mistake when it comes back by itself.
+    const partly = record({ now: SENT.with(4, 77) });
+    const next = accept(partly);
+    const again = readBack(next, reading(EXAMPLE));
+    assert.equal(writeVerdict(again), 'partly');
+});
+
+test('the way back is the last good one, however many writes went wrong', () => {
+    let last = readBack(
+        writing(null, EXAMPLE, { polePairs: 17 }),
+        reading(SENT.with(4, 77), { isFirst: true })
+    );
+
+    for (const value of [8, 9, 10]) {
+        const has = last.now!;
+        last = readBack(
+            writing(last, has, { softStartGrade: value }),
+            reading(has, { isFirst: true })
+        );
+        assert.equal(last.base, EXAMPLE);
+    }
+
+    // Something that was good is the next way back.
+    const good = accept(last);
+    assert.equal(writing(good, good.now!, { overvoltage: 80 }).base, good.now);
+    // Never what was only sent: nothing was read when it was silent.
+    const blind = { before: null, id: 5, plan: null, time: 1 };
+    const silent = startWrite(null, { ...blind, settings: SENT });
+    assert.equal(
+        startWrite(silent, { ...blind, settings: EXAMPLE }).base,
+        null
+    );
+});
+
+test('fault 9 only means that storing failed after a restart', () => {
+    const first = readBack(
+        writing(null, EXAMPLE, { polePairs: 17 }),
+        reading(SENT, { fault: true, isFirst: true })
+    );
+    const shown = (x: ControllerRecord) => {
+        const { buttons, level, steps, title } = show(x);
+
+        return { buttons, level, steps, title };
+    };
+    const before = shown(first);
+    assert.equal(before.level, 'warning');
+    assert.equal(before.title, text('write.verdict.memory'));
+    assert.ok(before.steps.includes(text('write.step.restart')));
+    assert.ok(before.steps.includes(text('write.step.doNotDrive')));
+    assert.ok(before.buttons.includes('restarted'));
+    // Compared again without a restart: the same
+    const again = readBack(first, reading(SENT, { fault: true }));
+    assert.equal(writeVerdict(again), 'memory');
+    const failed = readBack(
+        first,
+        reading(SENT, { fault: true, isRestart: true })
+    );
+    assert.equal(shown(failed).level, 'problem');
+    assert.equal(shown(failed).title, text('write.verdict.failed'));
+    // It stays, until the controller says something else.
+    const later = readBack(failed, reading(SENT, { fault: null }));
+    assert.equal(writeVerdict(later), 'failed');
+    const gone = readBack(first, reading(SENT, { isRestart: true }));
+    assert.equal(writeVerdict(gone), 'kept');
+    assert.equal(shown(gone).level, 'ok');
+});
+
+test('what was left out of a backup is named, and is not green', () => {
+    const left = { bytes: [101], fields: ['voltageCalibration' as const] };
+
+    for (const isRestarted of [true, false]) {
+        const { details, level, title } = show({
+            isRestarted,
+            write: { ...record().write, left },
+        });
+        assert.equal(level, 'warning');
+        assert.equal(title, text('write.verdict.left'));
+        assert.match(details.join('\n'), /left it out.*oltage calib.*\d.*CAN/);
+    }
+});
+
+test('a write that was interrupted is not called normal', () => {
+    const write = { ...record().write, confirmed: false, pages: 3 };
+    const { details, level } = show({ write });
+    assert.equal(level, 'warning');
+    assert.match(details.join('\n'), /interrupted after 3 of 7/);
+    assert.ok(!details.includes(text('write.notConfirmed')));
+    assert.equal(show({ isRestarted: true, write }).level, 'ok');
+});
+
+test('settings that were there and are gone did arrive', () => {
+    const lost = readBack(
+        readBack(
+            writing(null, EXAMPLE, { polePairs: 17 }),
+            reading(SENT, { isFirst: true })
+        ),
+        reading(EXAMPLE, { isRestart: true })
+    );
+    assert.equal(writeVerdict(lost), 'old');
+    const { details, title } = show(lost);
+    assert.equal(title, text('write.verdict.lost'));
+    assert.ok(details.includes(text('write.old.lost')));
+    assert.ok(!details.includes(text('write.old.refused')));
+});
+
+test('a different model number has a way out', () => {
+    const only = show({ now: SENT.with(0, 5) });
+    assert.equal(only.buttons[0], 'accept');
+    assert.ok(only.steps.includes(text('write.step.keep')));
+    assert.ok(only.steps.includes(text('write.step.model')));
+    // The rest can still be written.
+    const more = show({ now: SENT.with(0, 5).with(4, 77) });
+    assert.equal(more.buttons[0], 'wanted');
+    assert.ok(more.buttons.includes('accept'));
+    assert.ok(more.steps.includes(text('write.step.model')));
+});
+
+test('dates are there when it was not today', () => {
+    const today = { ...record().write, time: Date.now() };
+    const time = Date.now() - 48 * 3600 * 1000;
+    const day = new Date(time).toLocaleDateString();
+    assert.ok(show({ write: { ...today, time } }).details[0].includes(day));
+    assert.ok(
+        !show({ write: today }).details[0].includes(
+            new Date().toLocaleDateString()
+        )
+    );
 });
 
 test('values with their names and numbers', () => {
     const wanted = set('softStartGrade', 9, SENT);
-    const { details, steps } = show({
+    const { details, others, steps } = show({
         now: set('polePairs', 5)
             .with(101, 0x11)
             .with(46, EXAMPLE[46] ^ 1),
         wanted,
         write: {
-            confirmed: true,
+            ...record().write,
             fields: ['overvoltage', 'polePairs', 'softStartGrade'],
-            pages: 7,
-            time: 1e12,
         },
     });
     const all = details.join('\n');
@@ -861,61 +1013,83 @@ test('values with their names and numbers', () => {
     assert.match(all, /^Soft start.*: still .* It should be 9/m);
     assert.match(
         all,
-        /^CAN bus settings: now channel B.* It should be channel A/m
+        /^Probably the CAN bus settings: now channel B.* It should be channel A/m
     );
     assert.match(all, /46/);
     assert.equal(steps[0], text('write.step.doNotDrive'));
-    assert.ok(steps.includes(text('write.step.restore')));
+    assert.ok(others.includes(text('write.step.restore')));
     assert.ok(steps.includes(text('write.step.writeAgain')));
-    // Only something that the page can't write
-    const unknown = show({ now: SENT.with(46, SENT[46] ^ 1) });
-    assert.ok(!unknown.steps.includes(text('write.step.writeAgain')));
-    assert.ok(unknown.steps.includes(text('write.step.accept')));
-    assert.ok(unknown.canAccept);
+    // Data without a known meaning can go back to what was read before, and to
+    // nothing else.
+    const now = SENT.with(46, SENT[46] ^ 1);
+    assert.ok(show({ now }).steps.includes(text('write.step.writeAgain')));
+    const unknown = show({ base: now.with(46, SENT[46] ^ 2), now });
+    assert.ok(unknown.steps.includes(text('write.step.keep')));
+    assert.equal(unknown.buttons[0], 'accept');
     // Too many of them are only names.
     const inverted = EXAMPLE.map((x, i) => (i === 0 ? x : x ^ 0xff));
     const many = show({ base: null, now: inverted, wanted: EXAMPLE });
     assert.equal(many.details.filter((x) => /should be/.test(x)).length, 9);
     assert.ok(many.details.some((x) => /^Also different: /.test(x)));
-    assert.ok(many.steps.includes(text('write.step.noBackup')));
-    assert.ok(!many.steps.includes(text('write.step.restore')));
+    assert.ok(many.others.includes(text('write.step.noBackup')));
+    assert.ok(!many.others.includes(text('write.step.restore')));
 });
 
 test('what the page offers fits to what is known', () => {
-    const buttons = (changes: Partial<ControllerRecord>) => {
-        const { canConfirmRestart, hasBase, hasWanted } = show(changes);
-
-        return [canConfirmRestart, hasBase, hasWanted];
-    };
-    assert.deepEqual(buttons({}), [true, true, false]);
-    assert.deepEqual(buttons({ base: null }), [true, false, false]);
-    assert.deepEqual(buttons({ base: SENT }), [true, false, false]);
-    assert.deepEqual(buttons({ isRestarted: true }), [false, true, false]);
+    // Without the ones that are always there
+    const buttons = (changes: Partial<ControllerRecord>, isConnected = true) =>
+        show(changes, null, true, NO_CONTACT, isConnected).buttons.filter(
+            (x) => x !== 'close' && x !== 'report'
+        );
+    assert.deepEqual(buttons({}), ['compare', 'restarted', 'base']);
+    assert.deepEqual(buttons({}, false), ['connect', 'base']);
+    assert.deepEqual(buttons({ base: null }), ['compare', 'restarted']);
+    assert.deepEqual(buttons({ base: SENT }), ['compare', 'restarted']);
+    assert.deepEqual(buttons({ isRestarted: true }), ['compare', 'base']);
+    assert.equal(show({ isRestarted: true }).buttons[0], 'close');
     // They are what it should have, and that has its own button.
     assert.deepEqual(buttons({ base: SENT, now: SENT.with(47, 3) }), [
-        false,
-        false,
-        true,
+        'wanted',
+        'accept',
+        'compare',
     ]);
     // It has those from before already.
-    assert.deepEqual(buttons({ now: EXAMPLE }), [true, false, true]);
-    assert.deepEqual(buttons({ isUnread: true }), [false, true, true]);
-    assert.deepEqual(buttons({ isStranger: true }), [false, false, false]);
-    assert.deepEqual(buttons({ now: SENT.with(47, 3) }), [false, true, true]);
+    assert.deepEqual(buttons({ now: EXAMPLE }), [
+        'compare',
+        'restarted',
+        'wanted',
+    ]);
+    assert.deepEqual(buttons({ isUnread: true }), [
+        'compare',
+        'wanted',
+        'base',
+    ]);
+    // The recommended one first, and keeping what is wrong after going back
+    assert.deepEqual(buttons({ now: SENT.with(47, 3) }), [
+        'wanted',
+        'base',
+        'accept',
+        'compare',
+    ]);
     // Those would undo what it finds after the restart.
     assert.deepEqual(buttons({ now: LEARNING, wanted: LEARNING }), [
-        true,
-        false,
-        false,
+        'compare',
+        'restarted',
     ]);
+    // Everything else would be about the wrong controller.
+    const other = { doubt: null, id: 9, others: [] };
+    assert.deepEqual(
+        show({ now: SENT.with(47, 3) }, null, true, other).buttons,
+        ['isSame', 'report', 'close']
+    );
 });
 
 test('a silent controller is told apart from a break', () => {
-    const blind = { confirmed: false, fields: null, pages: 7, time: 1e12 };
+    const blind = { ...record().write, confirmed: false, fields: null };
     const of = (write: ControllerRecord['write']) =>
         show({ isUnread: true, write });
     assert.ok(of(blind).details.includes(text('write.unknown.blind')));
-    assert.ok(of(blind).steps.includes(text('write.step.blindRestart')));
+    assert.ok(of(blind).steps.includes(text('write.step.restart')));
     const cut = of({ ...blind, pages: 3 });
     assert.ok(cut.details.includes(text('write.unknown.details')));
     assert.ok(cut.steps.includes(text('write.step.keepOn')));

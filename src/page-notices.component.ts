@@ -103,7 +103,7 @@ export class PageNoticesComponent extends BaseComponent {
                 settings,
                 status,
                 tab,
-                { phase, task },
+                { phase, task, unreadable },
             ]) => {
                 const all = notices(
                     {
@@ -120,17 +120,23 @@ export class PageNoticesComponent extends BaseComponent {
                         write:
                             this.page === 'write'
                                 ? null
-                                : phase === 'idle'
-                                  ? task
+                                : phase === 'idle' || phase === 'comparing'
+                                  ? // A known problem is more urgent.
+                                    task === 'problem' || !unreadable
+                                      ? task
+                                      : 'unreadable'
                                   : 'running',
                     },
                     this._text
                 );
-                const isDangerous = task === 'problem' || task === 'learning';
-                this.notices =
+                const isDangerous =
+                    !!task && ['learning', 'memory', 'problem'].includes(task);
+                // The page for writing says more about silence.
+                const isShown = ({ id }: Notice) =>
                     this.page === 'ride'
-                        ? all.filter((x) => x.id === 'write' && isDangerous)
-                        : all;
+                        ? id === 'write' && isDangerous
+                        : this.page !== 'write' || id !== 'noAnswer';
+                this.notices = all.filter(isShown);
             }
         );
     }

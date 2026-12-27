@@ -9,6 +9,7 @@ import { TabService } from './services/tab.service';
 
 // Not only a color, for people who can't see the difference
 const ICONS: Record<ControllerState, string> = {
+    comparing: '…',
     connecting: '…',
     live: '●',
     noAnswer: '?',

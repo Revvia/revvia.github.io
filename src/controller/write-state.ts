@@ -1,4 +1,3 @@
-import { CAN_BYTE } from './can-setting';
 import { changedFields, readField, Settings } from './field-values';
 import {
     applyPlan,
@@ -12,58 +11,47 @@ import { FieldName, fields } from '../fields';
 import { learningPorts, startsLearning } from './write-plan';
 
 // What is known about a controller that was written to. Everything here is a pure
-// function, and nothing else decides what the app says about it.
+// function, and nothing else decides what the app says about it. The rules are in
+// docs/writing.md, and the numbers below are the ones from there.
 //
-// There is one record for each controller, not for each write:
-//
-// - "wanted" is what it should have. It starts with what was read before the first
-//   write. After that, only three things change it: a write (only what it was to
-//   change, or everything of a file), the user who accepts what is there, and
-//   self-learning, see learnedFields().
-// - "now" is what was read last, and "fault" if the controller said then that
-//   storing failed. "isUnread" means that something was sent after that.
-// - "base" is what it should have had before the last write. When it still has
-//   exactly that, the write did not arrive, and "base" is what counts again.
-//
-// writeVerdict() compares them. So a wrong value stays a problem, whatever else is
-// written, until it is right, accepted, or written again and read back. And one
-// comparison solves everything at once.
-//
-// Which controller it is: they have no number of their own, and there can be two
-// with the same settings. It is certainly the same one as long as it goes on
-// answering. After a silence, the user is asked while anything is left to do.
-// When nothing is, it only counts as the same if it has the same settings as then.
-//
-// The list of backups decides nothing.
+// There is one record for each controller, not for each write. writeVerdict()
+// compares what it should have ("wanted") with what was read last ("now"). So a
+// wrong value stays a problem, whatever else is written, until it is right,
+// accepted, or written again and read back. And one comparison solves everything
+// at once. The list of backups decides nothing here.
 
 export interface LastWrite {
+    // Everything was as it should be when it was read back.
+    arrived: boolean;
     // The controller confirmed it. It can also store something without that.
     confirmed: boolean;
     // What was to be changed. Null when that was everything, without reading.
     fields: readonly FieldName[] | null;
+    // What the user left out of a backup, and that stays different
+    left: Differences;
     // How many of the 7 pages were sent completely
     pages: number;
     time: number;
 }
 
 export interface ControllerRecord {
-    // What the user accepted, only to say so
+    // What the user accepted since the last write, only to say so
     accepted: Differences;
-    // Null when it isn't known
+    // What was read last while nothing was wrong, before the last write. Null
+    // when it isn't known.
     base: Settings | null;
-    // Null when the controller didn't say it
+    // The controller reports something about its memory. Null when it didn't say.
     fault: boolean | null;
+    // Also after a restart. Before that, it may be normal after a write.
+    faultStays: boolean;
     id: number;
-    // The user doesn't want to know about it until the next write.
+    // The user doesn't want to be reminded until the next write.
     isClosed: boolean;
     // It was read once more after a restart, and was still the same.
     isRestarted: boolean;
-    // What was read last didn't fit, so it may be from another controller, and
-    // isn't in here. The user has to say it.
-    isStranger: boolean;
     isUnread: boolean;
     // What self-learning has changed
-    learned: FieldName[];
+    learned: readonly FieldName[];
     now: Settings | null;
     // The functions that ports had before they were set to self-learning
     portsBefore: Partial<Record<FieldName, number>>;
@@ -73,16 +61,17 @@ export interface ControllerRecord {
 }
 
 export type WriteVerdict =
+    // As wanted, but the memory fault is still there after a restart.
+    | 'failed'
     // As wanted, also after a restart
     | 'kept'
     // As wanted, with what self-learning found out
     | 'learned'
-    // As wanted, but storing it failed
+    // As wanted, but the controller reports the memory fault. That may be normal
+    // until it is restarted.
     | 'memory'
     // As before the last write, and that was right
     | 'old'
-    // Something else was read, maybe from another controller.
-    | 'other'
     // Different from what is wanted
     | 'partly'
     // As wanted
@@ -96,10 +85,12 @@ export type WriteVerdict =
 export type WriteTask =
     // Compare after the vehicle was turned off and on
     | 'compare'
-    // The same, but the write did not arrive.
+    // The same, but it has the settings from before.
     | 'compareOld'
     // Set a port back
     | 'learning'
+    // The same as "compare", and don't use the vehicle before that
+    | 'memory'
     // Don't use the vehicle
     | 'problem';
 
@@ -120,15 +111,11 @@ const hasAny = ({ bytes, fields: names }: Differences) =>
     bytes.length + names.length > 0;
 
 export const writeVerdict = (record: ControllerRecord): WriteVerdict => {
-    const { base, fault, isRestarted, isStranger, isUnread, learned, now } =
+    const { base, fault, faultStays, isRestarted, isUnread, learned, now } =
         record;
 
     if (isUnread || !now) {
         return 'unknown';
-    }
-
-    if (isStranger) {
-        return 'other';
     }
 
     if (hasAny(deviations(record))) {
@@ -138,7 +125,7 @@ export const writeVerdict = (record: ControllerRecord): WriteVerdict => {
     }
 
     if (fault !== false) {
-        return fault ? 'memory' : 'unchecked';
+        return fault ? (faultStays ? 'failed' : 'memory') : 'unchecked';
     }
 
     if (learned.length) {
@@ -146,6 +133,22 @@ export const writeVerdict = (record: ControllerRecord): WriteVerdict => {
     }
 
     return isRestarted ? 'kept' : 'stored';
+};
+
+// Not solved, also when the user doesn't want to be reminded (rule 2)
+export const isOpen = (record: ControllerRecord) =>
+    ['failed', 'memory', 'partly', 'unknown'].includes(writeVerdict(record));
+
+// Everything that is different is something that self-learning finds. Only the user
+// can know if it ran.
+export const mayBeLearned = (record: ControllerRecord) => {
+    const { bytes, fields: names } = deviations(record);
+
+    return (
+        isLearning(record) &&
+        !bytes.length &&
+        names.every((x) => LEARNED.includes(x))
+    );
 };
 
 // The motor may turn by itself at the next start.
@@ -160,12 +163,16 @@ export const writeTask = (record: ControllerRecord): WriteTask | null => {
         return null;
     }
 
-    if (['memory', 'other', 'partly', 'unknown'].includes(verdict)) {
+    if (isOpen(record) && verdict !== 'memory') {
         return 'problem';
     }
 
     if (isLearning(record)) {
         return 'learning';
+    }
+
+    if (verdict === 'memory') {
+        return 'memory';
     }
 
     if (record.isRestarted && verdict !== 'unchecked') {
@@ -176,7 +183,7 @@ export const writeTask = (record: ControllerRecord): WriteTask | null => {
 };
 
 // The most important one of them comes first.
-const TASKS = ['problem', 'learning', 'compare', 'compareOld'];
+const TASKS = ['problem', 'memory', 'learning', 'compare', 'compareOld'];
 
 export const mostImportant = (records: readonly ControllerRecord[]) =>
     TASKS.map((task) => records.find((x) => writeTask(x) === task)).find(
@@ -190,14 +197,14 @@ export interface Reading {
     isFirst: boolean;
     // Turned off and on since the last reading
     isRestart: boolean;
-    // It is certainly the same controller.
-    isSure: boolean;
     settings: Settings;
     time: number;
 }
 
-const isAsRead = ({ isUnread, now }: ControllerRecord, settings: Settings) =>
-    !!now && !isUnread && isSameSettings(now, settings);
+export const isAsRead = (
+    { isUnread, now }: ControllerRecord,
+    settings: Settings
+) => !!now && !isUnread && isSameSettings(now, settings);
 
 // What only self-learning can have changed. That happens at a start, so these were
 // right before a restart, and are different after it. A value that the controller
@@ -232,27 +239,25 @@ const learnedFields = (
     );
 };
 
+// Only for a reading that is certainly from this controller
 export const readBack = (
     record: ControllerRecord,
     reading: Reading
 ): ControllerRecord => {
-    const { fault, isRestart, isSure, settings, time } = reading;
-
-    if (!isSure && !isAsRead(record, settings)) {
-        return { ...record, isClosed: false, isStranger: true };
-    }
-
+    const { fault, isRestart, settings, time } = reading;
     const learned = learnedFields(record, reading);
     const next: ControllerRecord = {
         ...record,
         // A fault stays until the controller says that there is none.
         fault: fault ?? (record.fault || null),
+        faultStays:
+            fault !== false &&
+            (record.faultStays || (isRestart && fault === true)),
         isClosed: false,
         isRestarted:
             isAsRead(record, settings) &&
             // A restart can hide a fault that nobody has seen.
             (record.isRestarted || (isRestart && record.fault !== null)),
-        isStranger: false,
         isUnread: false,
         learned: [...new Set([...record.learned, ...learned])],
         now: settings,
@@ -262,14 +267,20 @@ export const readBack = (
             fields: learned,
         }),
     };
+    const isRight = !hasAny(deviations(next));
 
-    // From here on, the ones from before the write are only one more mistake.
-    return writeVerdict(next) === 'kept'
-        ? { ...next, base: next.wanted }
-        : next;
+    return {
+        ...next,
+        // From here on, the ones from before the write are only one more mistake.
+        base: writeVerdict(next) === 'kept' ? next.wanted : next.base,
+        write: {
+            ...next.write,
+            arrived: next.write.arrived || isRight,
+        },
+    };
 };
 
-type Plan = Pick<WritePlan, 'desired' | 'fields' | 'isWhole' | 'withCan'>;
+type Plan = Pick<WritePlan, 'bytes' | 'desired' | 'fields' | 'isWhole'>;
 
 // What isn't as it should be, but is the same in the file that is written. The
 // user wants it, as soon as that is written.
@@ -295,6 +306,7 @@ export interface StartedWrite {
     // What it had, or the last that is known. Null when nobody knows.
     before: Settings | null;
     id: number;
+    left?: Differences;
     settings: Settings;
     time: number;
 }
@@ -303,57 +315,50 @@ export interface StartedWrite {
 // right before this write.
 export const startWrite = (
     last: ControllerRecord | null,
-    { before, id, plan, settings, time }: StartedWrite
+    { before, id, left = NONE, plan, settings, time }: StartedWrite
 ): ControllerRecord => {
-    // One that didn't arrive changes nothing.
-    const agreed =
-        last && (writeVerdict(last) === 'old' ? last.base : last.wanted);
-    const base = agreed ?? before;
+    const verdict = last && writeVerdict(last);
+    // What it should have until now. A write that didn't arrive changes nothing.
+    const agreed = last && (verdict === 'old' ? last.base : last.wanted);
+    const known = agreed ?? before;
+    // Going back is only possible to something that was right. A new problem
+    // keeps the way back that an old one had.
+    const base =
+        last && (isOpen(last) || !last.now) ? last.base : (last?.now ?? before);
     // With a plan, it was read before, so there is always something.
     const wanted =
-        plan && base && before
+        plan && known && before
             ? applyPlan(
                   copyDifferences(
                       before,
-                      base,
-                      takenFromFile(base, before, plan)
+                      known,
+                      takenFromFile(known, before, plan)
                   ),
                   plan
               )
             : settings;
     // Also when self-learning ends with this write, because it may not arrive.
-    const ports = base
-        ? [...learningPorts(base), ...learningPorts(wanted)]
+    const ports = known
+        ? [...learningPorts(known), ...learningPorts(wanted)]
         : [];
     const portsBefore = Object.fromEntries(
         ports.flatMap((x) => {
-            const old = learningPorts(base!).includes(x)
+            const old = learningPorts(known!).includes(x)
                 ? last?.portsBefore[x]
-                : readField(base!, fields[x]);
+                : readField(known!, fields[x]);
 
             return old === undefined ? [] : [[x, old]];
         })
     );
 
     return {
-        accepted: {
-            bytes: plan
-                ? (last?.accepted.bytes ?? []).filter(
-                      (x) => !(plan.withCan && x === CAN_BYTE)
-                  )
-                : [],
-            fields: plan
-                ? (last?.accepted.fields ?? []).filter(
-                      (x) => !plan.fields.includes(x)
-                  )
-                : [],
-        },
+        accepted: NONE,
         base,
         fault: last?.fault ?? null,
+        faultStays: last?.faultStays ?? false,
         id: last?.id ?? id,
         isClosed: false,
         isRestarted: false,
-        isStranger: false,
         isUnread: true,
         learned: startsLearning(wanted) ? (last?.learned ?? []) : [],
         now: last ? last.now : before,
@@ -361,19 +366,20 @@ export const startWrite = (
         readTime: last?.readTime ?? time,
         wanted,
         write: {
+            arrived: false,
             confirmed: false,
             fields: plan && [...plan.fields],
+            left,
             pages: 0,
             time,
         },
     };
 };
 
-// The user can go on with what the controller has, when that is known, and when
-// it isn't another model.
+// The user can go on with what the controller has, when that is known. Another
+// model number, too, because nothing here can change it back.
 export const canAccept = (record: ControllerRecord) =>
-    writeVerdict(record) === 'partly' &&
-    !deviations(record).fields.includes('model');
+    writeVerdict(record) === 'partly';
 
 export const accept = (record: ControllerRecord): ControllerRecord => {
     if (!canAccept(record)) {
@@ -396,6 +402,9 @@ export const accept = (record: ControllerRecord): ControllerRecord => {
 
 // What is known about the controller that is connected now
 export interface Contact {
+    // One that was compared, and that has other settings than it should. So
+    // it may be another one.
+    doubt: number | null;
     // The record of it, when that is certain: it was written since the last
     // silence, or the user said so.
     id: number | null;
@@ -403,19 +412,25 @@ export interface Contact {
     others: readonly number[];
 }
 
-export const NO_CONTACT: Contact = { id: null, others: [] };
+export const NO_CONTACT: Contact = { doubt: null, id: null, others: [] };
 
 // Certainly not the one of this record
 export const isAnother = ({ id, others }: Contact, record: ControllerRecord) =>
     others.includes(record.id) || (id !== null && id !== record.id);
 
-// The one that the user has to be asked about before anything is decided about it
+// The one that the user has to be asked about before anything is decided about it.
+// "withClosed" is before writing: a problem that the user closed isn't solved.
 export const askAbout = (
-    { id, others }: Contact,
-    records: readonly ControllerRecord[]
+    { doubt, id, others }: Contact,
+    records: readonly ControllerRecord[],
+    withClosed: boolean
 ) =>
     (id === null &&
-        records.find((x) => !others.includes(x.id) && writeTask(x))) ||
+        records.find(
+            (x) =>
+                !others.includes(x.id) &&
+                (writeTask(x) || x.id === doubt || (withClosed && isOpen(x)))
+        )) ||
     null;
 
 // The record of the controller with these settings. Without an answer, that can
@@ -427,6 +442,65 @@ export const recordOf = (
 ) =>
     records.find((x) =>
         id === null
-            ? !others.includes(x.id) && !writeTask(x) && isAsRead(x, settings)
+            ? !others.includes(x.id) &&
+              !writeTask(x) &&
+              !isOpen(x) &&
+              isAsRead(x, settings)
             : x.id === id
     ) ?? null;
+
+// Where the settings that somebody opened are from. The language file has
+// "write.origin.<id>".
+export type Origin =
+    // Read from this controller
+    | 'backup'
+    // From somewhere else, or nobody knows
+    | 'file'
+    // Read from a controller, but maybe from another one
+    | 'otherBackup'
+    // What this controller should have. Maybe it never had it.
+    | 'wanted';
+
+interface ReadSettings {
+    before: Settings | null;
+    // The record of it
+    controller: number;
+}
+
+// What was really read from this controller, the last one first
+export const readFrom = (
+    id: number | null,
+    records: readonly ControllerRecord[],
+    backups: readonly ReadSettings[]
+): Settings[] =>
+    [
+        ...records
+            .filter((x) => x.id === id)
+            .flatMap(({ base, now }) => [now, base]),
+        ...backups.filter((x) => x.controller === id).map((x) => x.before),
+    ].filter((x) => x !== null);
+
+export const originOf = (
+    settings: Settings,
+    id: number | null,
+    records: readonly ControllerRecord[],
+    backups: readonly ReadSettings[]
+): Origin => {
+    const isIn = (sets: readonly (Settings | null)[]) =>
+        sets.some((x) => x && isSameSettings(x, settings));
+
+    if (isIn(readFrom(id, records, backups))) {
+        return 'backup';
+    }
+
+    if (records.some((x) => x.id === id && isIn([x.wanted]))) {
+        return 'wanted';
+    }
+
+    return isIn([
+        ...records.flatMap(({ base, now }) => [base, now]),
+        ...backups.map((x) => x.before),
+    ])
+        ? 'otherBackup'
+        : 'file';
+};

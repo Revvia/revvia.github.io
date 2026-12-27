@@ -30,6 +30,7 @@ export type NoticeId =
     | 'keptEdits'
     | 'last'
     | 'noAnswer'
+    | 'silent'
     | 'waiting'
     | 'write';
 
@@ -61,15 +62,17 @@ export interface NoticeInput {
     status: ControllerStatus;
     tab: string;
     // Settings are written now, or the user has to do something about a write.
-    write: 'running' | WriteTask | null;
+    write: 'running' | 'unreadable' | WriteTask | null;
 }
 
 const WRITE_LEVELS = {
     compare: 'warning',
     compareOld: 'warning',
     learning: 'warning',
+    memory: 'warning',
     problem: 'error',
     running: 'info',
+    unreadable: 'error',
 } as const;
 
 export const notices = (
@@ -145,6 +148,11 @@ export const notices = (
             `${text('notice.noAnswer')}${hint}`,
             'tryAgain'
         );
+
+        // It never answered on this connection.
+        if (!settings.controller && showsSettings && !write) {
+            add('silent', 'info', text('notice.silent'), 'showWrite');
+        }
     }
 
     if (closing) {
@@ -222,6 +230,7 @@ export const notices = (
 // What a tab for settings says while there are none.
 export const emptyText = (state: ControllerStatus['state']) =>
     ({
+        comparing: 'empty.waiting',
         connecting: 'empty.waiting',
         live: 'empty.waiting',
         noAnswer: 'empty.noAnswer',

@@ -66,7 +66,9 @@ export type ControllerState =
     | 'noAnswer'
     | 'live'
     | 'paused'
-    // Settings are written or checked. Nothing else is sent meanwhile.
+    // Settings are read to compare them. Nothing else is sent meanwhile.
+    | 'comparing'
+    // The same, before, during and after writing them
     | 'writing';
 
 export interface ControllerStatus {
@@ -85,6 +87,7 @@ export const isConnected = (state: ControllerState) =>
     state === 'noAnswer' ||
     state === 'live' ||
     state === 'paused' ||
+    state === 'comparing' ||
     state === 'writing';
 
 // What a write can do while nothing else uses the connection. Everything fails
@@ -185,7 +188,8 @@ export class ControllerService {
     private _i18nService = di(I18nService);
     // Pages of the last read may still come, even on the next connection.
     private _incomplete = false;
-    private _isWriting = false;
+    // Only WriteService sends something.
+    private _reserved: 'comparing' | 'writing' | null = null;
     private _lastAnswer = 0;
     // To notice another controller. Survives reconnecting.
     private _lastRead: Settings | null = null;
@@ -252,7 +256,7 @@ export class ControllerService {
     // Reads the settings now. This is also "Try Again" when there is no answer.
     // Resolves when reading succeeded or failed. The status says which.
     read(): Promise<void> {
-        if (!isConnected(this.snapshot().state) || this._isWriting) {
+        if (!isConnected(this.snapshot().state) || this._reserved) {
             return Promise.resolve();
         }
 
@@ -305,14 +309,15 @@ export class ControllerService {
     // other tabs, and the live data stops. When the connection ends, this rejects
     // right away.
     async whileWriting(
-        task: (session: WriteSession) => Promise<void>
+        task: (session: WriteSession) => Promise<void>,
+        state: 'comparing' | 'writing' = 'writing'
     ): Promise<void> {
-        if (this._isWriting || !isConnected(this.snapshot().state)) {
+        if (this._reserved || !isConnected(this.snapshot().state)) {
             throw new Problem('writeOffline', 'REV_4720 Not connected');
         }
 
         let isFinished = false;
-        this._isWriting = true;
+        this._reserved = state;
         this._update({});
 
         try {
@@ -331,7 +336,7 @@ export class ControllerService {
             );
         } catch (error) {
             if (
-                this._isWriting &&
+                this._reserved &&
                 error instanceof Problem &&
                 ['sendFailed', 'sendStuck'].includes(error.id)
             ) {
@@ -341,8 +346,8 @@ export class ControllerService {
             throw error;
         } finally {
             // Otherwise the connection ended, and there may be another one.
-            if (this._isWriting) {
-                this._isWriting = false;
+            if (this._reserved) {
+                this._reserved = null;
 
                 if (isFinished && this._isTrusted()) {
                     this._update({ state: 'live' });
@@ -356,7 +361,7 @@ export class ControllerService {
 
     private _connectionChanged(transport: TransportState) {
         const wasConnected = isConnected(this.snapshot().state);
-        this._isWriting = false;
+        this._reserved = null;
         this._link.end();
         this._calibration = null;
         this._asked?.done();
@@ -648,7 +653,7 @@ export class ControllerService {
         const after = {
             ...before,
             ...changes,
-            ...(this._isWriting && { state: 'writing' as const }),
+            ...(this._reserved && { state: this._reserved }),
         };
 
         if (

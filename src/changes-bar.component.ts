@@ -13,7 +13,8 @@ import {
 import { WriteService } from './services/write.service';
 import { writeVerdict } from './controller/write-state';
 
-const REVIEW_PATH = '/changes';
+// The page that it leads to, and the one after that
+const NO_REVIEW = ['/changes', '/write'];
 
 // Below every page, as long as there are changes. It has its own place, so it
 // never covers anything, and it takes no space without changes.
@@ -70,9 +71,9 @@ export class ChangesBarComponent extends BaseComponent {
     hidden: SettingsView | null = null;
     label = '';
     private readonly _editService = di(EditService);
-    // Not on the page that it leads to
     private readonly _showReview = () => {
-        this.canReview = this.canDiscard && location.pathname !== REVIEW_PATH;
+        this.canReview =
+            this.canDiscard && !NO_REVIEW.includes(location.pathname);
     };
     private readonly _settingsService = di(SettingsService);
 
@@ -84,6 +85,9 @@ export class ChangesBarComponent extends BaseComponent {
                 di(WriteService).state(),
             ]),
             ([state, { phase, records }]) => {
+                const isUnknown = records.some(
+                    (x) => writeVerdict(x) === 'unknown'
+                );
                 this.count = editedFields(state.viewed).length;
                 // While they are written, it is too late for these.
                 this.canDiscard = this.count > 0 && phase === 'idle';
@@ -92,7 +96,7 @@ export class ChangesBarComponent extends BaseComponent {
                     ? barText(
                           this.count,
                           state.view === 'file',
-                          records.some((x) => writeVerdict(x) === 'unknown'),
+                          isUnknown,
                           this._text
                       )
                     : '';
@@ -101,7 +105,9 @@ export class ChangesBarComponent extends BaseComponent {
                     this.label = this.text(
                         this.hidden === 'file'
                             ? 'changes.inFile'
-                            : 'changes.inController'
+                            : isUnknown
+                              ? 'changes.inControllerMaybe'
+                              : 'changes.inController'
                     );
                 }
 

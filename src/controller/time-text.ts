@@ -9,6 +9,15 @@ export const shortTime = (time: Time) =>
         minute: '2-digit',
     });
 
+// The same, with the date when it wasn't today: "12/26/2026 6:50 PM"
+export const dayTime = (time: Time, now: Time = Date.now()) => {
+    const date = new Date(time).toLocaleDateString();
+
+    return date === new Date(now).toLocaleDateString()
+        ? shortTime(time)
+        : `${date} ${shortTime(time)}`;
+};
+
 // Such as "6:50:12 PM"
 export const longTime = (time: Time) => new Date(time).toLocaleTimeString();
 

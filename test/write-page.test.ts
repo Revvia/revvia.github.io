@@ -41,7 +41,11 @@ const setState = (state: string) => {
 };
 const setFaults = (faults: number[]) =>
     (di(HistoryService) as any)._activeFaults.next(faults);
-const setWrite = (changes: object) => service._update(changes);
+const setWrite = (changes: any) => {
+    // The service takes it from there whenever something is answered.
+    service.presence.contact = changes.contact ?? service.presence.contact;
+    service._update(changes);
+};
 const readController = (bytes: readonly number[] = EXAMPLE) =>
     settings.load(bytes, { file: null, time: new Date() });
 
@@ -68,7 +72,7 @@ beforeEach(() => {
         attempt: 0,
         attempts: 6,
         backups: [],
-        contact: { id: null, others: [] },
+        contact: { doubt: null, id: null, others: [] },
         failure: null,
         isStored: true,
         page: 0,
@@ -76,6 +80,7 @@ beforeEach(() => {
         record: null,
         records: [],
         task: null,
+        unreadable: null,
     });
     page = new AppWriteComponent();
 });
@@ -86,22 +91,30 @@ const record = (changes: object = {}) => ({
     accepted: { bytes: [], fields: [] },
     base: EXAMPLE,
     fault: false,
+    faultStays: false,
     id: 3,
     isClosed: false,
     isRestarted: false,
-    isStranger: false,
     isUnread: true,
     learned: [],
     now: EXAMPLE,
     portsBefore: {},
     readTime: 1e12,
     wanted: SENT,
-    write: { confirmed: true, fields: ['polePairs'], pages: 7, time: 1e12 },
+    write: {
+        arrived: false,
+        confirmed: true,
+        fields: ['polePairs'],
+        left: { bytes: [], fields: [] },
+        pages: 7,
+        time: 1e12,
+    },
     ...changes,
 });
 const good = { isUnread: false, now: SENT };
 const backup = (changes: object = {}) => ({
     before: EXAMPLE,
+    controller: 3,
     fields: ['polePairs'],
     id: 3,
     sent: SENT,
@@ -197,7 +210,7 @@ test('writing without reading is only there when it can help', async () => {
     assert.equal(page.blind, true);
     tickAll();
     await page.write();
-    assert.equal(questions[0].details, text('write.everything'));
+    assert.match(questions[0].details!, /^All settings are sent/);
     assert.deepEqual(written, [
         ['blind', settings.snapshot().viewed!.current, EXAMPLE],
     ]);
@@ -244,8 +257,11 @@ test('a backup can be opened, saved, and written back', () => {
     const saved: unknown[] = [];
     di(FileService).saveBackup = (...x) => void saved.push(x);
     setRecords(record());
-    setWrite({ backups: [backup()], contact: { id: 3, others: [] } });
-    assert.equal(page.outcome!.hasBase, true);
+    setWrite({
+        backups: [backup()],
+        contact: { doubt: null, id: 3, others: [] },
+    });
+    assert.ok(page.outcome!.buttons.includes('base'));
     assert.equal(page.backups.length, 1);
     assert.equal(page.outcome!.title, text('write.verdict.unknown'));
     readController(writeField(EXAMPLE, fields.polePairs, 17));
@@ -256,25 +272,25 @@ test('a backup can be opened, saved, and written back', () => {
         (saved[1] as any)[0],
         writeField(EXAMPLE, fields.polePairs, 17)
     );
-    page.openBackup();
+    page.press('base');
     assert.deepEqual(settings.snapshot().file!.current, EXAMPLE);
     assert.deepEqual((page.form.work as any).plan.fields, ['polePairs']);
-    page.openSent();
+    page.press('wanted');
     assert.equal(page.form.cannot, 'noChanges');
     // The result is there, and says more.
-    assert.equal(page.cannot, null);
+    assert.equal(page.cannot, '');
     setWrite({ record: null });
-    assert.equal(page.cannot, 'noChanges');
+    assert.equal(page.cannot, text('write.cannot.noChanges'));
     setRecords(record());
-    page.check();
-    page.check(true);
+    page.press('compare');
+    page.press('restarted');
     assert.deepEqual(written, [
         ['check', false],
         ['check', true],
     ]);
     // Without one
     setRecords(record({ base: null }));
-    assert.equal(page.outcome!.hasBase, false);
+    assert.ok(!page.outcome!.buttons.includes('base'));
 });
 
 test('leaving the page is asked about while writing', () => {
@@ -301,7 +317,13 @@ test('the other pages say that a write did not end well', () => {
         setWrite({ phase: 'sending' });
         assert.deepEqual(shown(), [text('notice.write.running')]);
 
-        for (const task of ['problem', 'compare', 'compareOld', 'learning']) {
+        for (const task of [
+            'problem',
+            'memory',
+            'compare',
+            'compareOld',
+            'learning',
+        ]) {
             setWrite({ phase: 'idle', task });
             assert.deepEqual(shown(), [text(`notice.write.${task}`)]);
         }
@@ -378,7 +400,7 @@ test('stopped live data can be started here', () => {
 });
 
 test('new changes are more important than what is done', () => {
-    setWrite({ contact: { id: 3, others: [] } });
+    setWrite({ contact: { doubt: null, id: 3, others: [] } });
     setRecords(record(good));
     assert.equal(page.outcome!.level, 'ok');
     assert.equal(page.isFolded, false);
@@ -386,12 +408,19 @@ test('new changes are more important than what is done', () => {
     assert.equal(page.isFolded, true);
     page.unfold();
     assert.equal(page.isFolded, false);
-    // A problem is never folded.
-    setRecords(record());
+    // Another write has its own steps.
+    const later = { ...record().write, time: 2e12 };
+    setRecords(record({ ...good, write: later }));
+    assert.equal(page.isFolded, true);
+    // A problem is never folded, and more important than other changes.
+    setRecords(record({ write: later }));
     assert.equal(page.isFolded, false);
-    assert.equal(page.isEarlierOpen, false);
+    assert.equal(page.isFormFolded, true);
+    page.unfoldForm();
+    assert.equal(page.isFormFolded, false);
+    assert.equal(page.isOtherOpen, false);
     setRecords(record(good), record({ id: 4 }));
-    assert.equal(page.isEarlierOpen, true);
+    assert.equal(page.isOtherOpen, true);
     let shown = 0;
     service.show = (id: number) => (shown = id);
     page.showOther();
@@ -403,7 +432,10 @@ test('which controller it is has to be answered first', async () => {
     setRecords(record());
     assert.match(page.question, /Revvia wrote to a controller.*Pole pairs/);
     assert.equal(page.form.cannot, 'which');
-    assert.equal(page.canCompare, false);
+    const compare = () => page.buttons.find((x) => x.id === 'compare');
+    assert.equal(compare()!.isDisabled, true);
+    // The question is what comes next.
+    assert.ok(!page.buttons.some((x) => x.isPrimary));
     const answers: unknown[][] = [];
     service.answer = (...x: unknown[]) => void answers.push(x);
     page.answer(true);
@@ -412,30 +444,38 @@ test('which controller it is has to be answered first', async () => {
         [3, true],
         [3, false],
     ]);
-    setWrite({ contact: { id: 3, others: [] } });
+    setWrite({ contact: { doubt: null, id: 3, others: [] } });
     assert.equal(page.question, '');
     assert.equal(page.form.cannot, null);
-    assert.equal(page.canCompare, true);
+    assert.equal(compare()!.isDisabled, false);
+    assert.deepEqual(
+        page.buttons.map((x) => x.isPrimary),
+        page.buttons.map((_x, i) => !i)
+    );
     assert.equal(page.isAnother, false);
 
     for (const contact of [
-        { id: null, others: [3] },
-        { id: 4, others: [] },
+        { doubt: null, id: null, others: [3] },
+        { doubt: null, id: 4, others: [] },
     ]) {
         setWrite({ contact });
         assert.equal(page.question, '');
         assert.equal(page.isAnother, true);
-        assert.equal(page.canCompare, false);
+        assert.equal(compare(), undefined);
         assert.equal(page.form.cannot, null);
         // It would be written to the wrong one.
-        const { hasBase, hasWanted, steps } = page.outcome!;
-        assert.deepEqual([hasBase, hasWanted], [false, false]);
+        const { buttons, steps } = page.outcome!;
+        assert.deepEqual(buttons, ['isSame', 'report', 'close']);
         assert.ok(steps.includes(text('write.step.connectThat')));
-        assert.ok(steps.includes(text('write.step.doNotDrive')));
+        assert.ok(steps.includes(text('write.step.doNotDriveThat')));
     }
 
+    // A wrong tap can be taken back.
+    page.press('isSame');
+    assert.deepEqual(answers.at(-1), [3, true]);
+
     // It is only asked when it can be known what is connected.
-    setWrite({ contact: { id: null, others: [] } });
+    setWrite({ contact: { doubt: null, id: null, others: [] } });
     setState('noAnswer');
     settings.expire();
     assert.equal(page.question, '');
@@ -538,7 +578,7 @@ test('another function than before self-learning needs a tick', () => {
     const shown = () =>
         page.form.checks.find((x) => x.id === 'oldFunction')?.text;
     readController(learning);
-    setWrite({ contact: { id: 3, others: [] } });
+    setWrite({ contact: { doubt: null, id: 3, others: [] } });
     setRecords(
         record({
             ...good,
@@ -579,6 +619,7 @@ test('the page for rides only says what is dangerous', () => {
         for (const [task, shown] of [
             ['problem', 1],
             ['learning', 1],
+            ['memory', 1],
             ['compare', 0],
             ['compareOld', 0],
             [null, 0],
@@ -627,4 +668,114 @@ test('backups say what was changed after them', () => {
     assert.equal(page.shownBackups.length, 3);
     page.showAllBackups();
     assert.equal(page.shownBackups.length, 4);
+});
+
+test('a yes after the page is gone writes nothing', async () => {
+    settings.setText('polePairs', '17');
+    tickAll();
+    answer = () => {
+        page.onDestroy();
+
+        return true;
+    };
+    await page.write();
+    assert.equal(questions.length, 1);
+    assert.deepEqual(written, []);
+});
+
+test('what was opened goes back completely, unless a box is taken away', async () => {
+    const now = writeField(SENT, fields.voltageCalibration, 1600).with(101, 1);
+    readController(now);
+    setWrite({ contact: { doubt: null, id: 3, others: [] } });
+    setRecords(record({ isUnread: false, now, wanted: now.with(4, 77) }));
+    page.press('base');
+    assert.ok(page.form.withCalibration && page.form.withCan);
+    assert.ok(page.form.ticks.includes('field:voltageCalibration'));
+    assert.equal(page.form.origin, text('write.origin.backup'));
+    page.setCalibration(false);
+    page.setCan(false);
+    assert.ok(!page.form.withCalibration && !page.form.withCan);
+    tickAll();
+    await page.write();
+    // It is named afterwards.
+    assert.deepEqual(written[0][2], {
+        bytes: [101],
+        fields: ['voltageCalibration'],
+    });
+    // That was only for this one.
+    page.press('base');
+    assert.ok(page.form.withCalibration && page.form.withCan);
+    // Only the boxes are left.
+    readController(writeField(EXAMPLE, fields.voltageCalibration, 1600));
+    page.setCalibration(false);
+    assert.equal(page.cannot, text('write.onlyLeftOut'));
+});
+
+test('a silent controller has its own part of the page', () => {
+    assert.equal(page.canBeBlind, false);
+    settings.expire();
+    setState('noAnswer');
+    assert.equal(page.canBeBlind, true);
+    assert.equal(page.isRestartNext, false);
+    // It says why, so there is no second text for the same.
+    assert.equal(page.cannot, '');
+    // The user was asked to turn it off.
+    setRecords(record(good));
+    assert.equal(page.isRestartNext, true);
+    setRecords(record());
+    assert.equal(page.isRestartNext, false);
+});
+
+test('a closed problem is asked about before the next write', () => {
+    setRecords(record({ isClosed: true }));
+    setWrite({ record: null });
+    assert.equal(page.question, '');
+    settings.setText('polePairs', '18');
+    assert.ok(page.question);
+    assert.equal(page.form.cannot, 'which');
+});
+
+test('stored data that can not be read is shown, and put aside after a yes', async () => {
+    const { putAside } = service;
+    let count = 0;
+    service.putAside = () => void (count += 1);
+    const { ask } = di(ConfirmService);
+    di(ConfirmService).ask = async () => answer as boolean;
+    const notices = new PageNoticesComponent();
+    notices.onInit();
+    const shown = () => notices.notices.find((x) => x.id === 'write')?.text;
+
+    try {
+        setWrite({ unreadable: 'all' });
+        assert.equal(page.unreadable, 'all');
+        assert.equal(shown(), text('notice.write.unreadable'));
+        // A problem that is known is more urgent.
+        setWrite({ task: 'problem' });
+        assert.equal(shown(), text('notice.write.problem'));
+        answer = false;
+        await page.putAside();
+        assert.equal(count, 0);
+        answer = true;
+        await page.putAside();
+        assert.equal(count, 1);
+    } finally {
+        notices.onDestroy();
+        di(ConfirmService).ask = ask;
+        service.putAside = putAside;
+    }
+});
+
+test('comparing is not called writing', () => {
+    const notices = new PageNoticesComponent();
+    notices.onInit();
+
+    try {
+        setWrite({ phase: 'comparing', task: 'compare' });
+        assert.deepEqual(
+            notices.notices.filter((x) => x.id === 'write').map((x) => x.text),
+            [text('notice.write.compare')]
+        );
+    } finally {
+        notices.onDestroy();
+    }
 });

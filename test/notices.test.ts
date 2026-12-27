@@ -165,6 +165,8 @@ test('waiting can be cancelled and silence tried again', () => {
     ]);
     assert.deepEqual(actions({ status: status('noAnswer') }), [
         ['noAnswer', 'tryAgain'],
+        // Somebody with a silent controller has to find it.
+        ['silent', 'showWrite'],
     ]);
 });
 
@@ -286,7 +288,7 @@ test('how old the settings are is only told where they are', () => {
     const input = { settings: last, status: status('noAnswer') };
     assert.deepEqual(
         show(input).map((x) => x.id),
-        ['noAnswer', 'last']
+        ['noAnswer', 'silent', 'last']
     );
     assert.deepEqual(
         show({ ...input, showsSettings: false }).map((x) => x.id),

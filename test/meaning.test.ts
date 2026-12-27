@@ -105,7 +105,9 @@ const FAULTS: Record<number, string> = {
     0x40: 'Motor blocked',
     0x80: 'Throttle error',
     0x0100: 'Runaway',
-    0x0200: 'Writing to memory failed',
+    // The original software calls it a failure. After a write, it may only mean
+    // that a restart is needed, see docs/writing.md.
+    0x0200: 'Writing to memory: failed, or needs a restart after a write',
     0x0800: 'Startup check failed',
     0x1000: 'Controller overheating',
     0x2000: 'Overcurrent (software)',

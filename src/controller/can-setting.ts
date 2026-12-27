@@ -4,6 +4,8 @@ import { Settings } from './field-values';
 // The controller's CAN bus settings are in one byte. EM_V3-40 uses it to find the
 // controller, and writes it as it was read. It isn't one of the fields, because
 // it can't be edited here: with a wrong one, no adapter may reach the controller.
+// Controllers without CAN bus probably don't fill it, and send what was left there
+// by another page. Nobody can tell for sure, so every text says "probably".
 export const CAN_BYTE = 101;
 
 const SPEEDS = ['1 Mbit/s', '500 kbit/s', '250 kbit/s', '125 kbit/s'];

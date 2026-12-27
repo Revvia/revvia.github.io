@@ -35,7 +35,12 @@ const FORBIDDEN_FAULTS = [5, 8, 9, 23];
 export const forbiddenFaults = (faults: readonly number[]) =>
     faults.filter((x) => FORBIDDEN_FAULTS.includes(x));
 
+// Writing to the memory. After a write, that may only mean that the controller has
+// to be restarted, see docs/writing.md.
 export const MEMORY_FAULT = 9;
+
+// The bits that belong to a field
+const USED = fieldBits(fieldNames, COUNT);
 
 // What the user has seen and confirmed
 export interface WritePlan {
@@ -45,12 +50,13 @@ export interface WritePlan {
     desired: Settings;
     // The faults that the user wants to write with
     faults: readonly number[];
+    // Bytes that are written too, although no field has all of them: the CAN bus
+    // settings, and data without a known meaning that this controller had before
+    bytes: readonly number[];
     fields: readonly FieldName[];
     // The user wants everything of it, because it is from a file or a backup. So
     // what the controller has already is wanted, too.
     isWhole: boolean;
-    // Also write the CAN bus settings
-    withCan: boolean;
 }
 
 // What was found out right before sending
@@ -72,35 +78,26 @@ export const isSameSettings = (a: Settings, b: Settings) =>
 export const applyPlan = (
     from: Settings,
     {
+        bytes,
         desired,
         fields: names,
-        withCan,
-    }: Pick<WritePlan, 'desired' | 'fields' | 'withCan'>
-): Settings => {
-    const result = names.reduce<Settings>(
-        (bytes, name) => copyField(desired, bytes, fields[name]),
-        from
-    );
+    }: Pick<WritePlan, keyof Differences | 'desired'>
+): Settings => copyDifferences(desired, from, { bytes, fields: names });
 
-    return withCan
-        ? result.map((x, i) => (i === CAN_BYTE ? desired[i] : x))
-        : result;
-};
-
-// Fails unless the bits of these fields are the only ones that change.
+// Fails unless the bits of these fields, and the ones without a field in these
+// bytes, are the only ones that change.
 export const assertOnly = (
     from: Settings,
     to: Settings,
-    names: readonly FieldName[],
-    withCan = false
+    { bytes, fields: names }: Differences
 ) => {
     const allowed = fieldBits(names, COUNT);
-    allowed[CAN_BYTE] = withCan ? 0xff : 0;
+    bytes.forEach((i) => (allowed[i] |= ~USED[i] & 0xff));
     const isExact =
         isSettings(from) &&
         isSettings(to) &&
         from.every((x, i) => !((x ^ to[i]) & ~allowed[i])) &&
-        (from[CAN_BYTE] !== to[CAN_BYTE]) === withCan &&
+        bytes.every((i) => (from[i] ^ to[i]) & ~USED[i]) &&
         changedFields(from, to).join() === [...names].join();
 
     if (!isExact) {
@@ -113,7 +110,7 @@ export const checkWrite = (
     plan: WritePlan,
     { live, reads: [first, second] }: WriteEvidence
 ): Settings => {
-    const { before, faults, fields: names, withCan } = plan;
+    const { before, bytes: others, faults, fields: names } = plan;
 
     if (!first || !second) {
         throw new Problem('writeNoRead', 'REV_4702 No settings before writing');
@@ -143,12 +140,15 @@ export const checkWrite = (
         throw new Problem('writeFault', `REV_4707 Fault ${fault}`);
     }
 
-    if (names.some((x) => fields[x].readOnly) || !(names.length || withCan)) {
+    if (
+        names.some((x) => fields[x].readOnly) ||
+        !(names.length || others.length)
+    ) {
         throw new Error('REV_4708 Nothing that can be written');
     }
 
     const bytes = applyPlan(second, plan);
-    assertOnly(second, bytes, names, withCan);
+    assertOnly(second, bytes, plan);
 
     return bytes;
 };
@@ -215,32 +215,38 @@ export interface SilenceEvidence {
     live: LiveData | null;
 }
 
-// Where the settings for a write without reading are from
-export interface BlindSource {
-    // The last that is known. Null when nothing was read before.
-    before: Settings | null;
-    // They were in this controller, or should be. Then all of them are wanted.
-    isOwn: boolean;
-}
+// If one of these had the same data without a known meaning. The CAN bus settings
+// are something else.
+export const hasUnknownOf = (settings: Settings, sets: readonly Settings[]) =>
+    sets.some(
+        (x) => !differences(settings, x).bytes.some((i) => i !== CAN_BYTE)
+    );
 
-// What may be written without reading. The data without a known meaning in a file
-// from somebody else stays out, like after reading, as long as the own is known.
+// What may be written without reading. "had" is what this controller had at some
+// time, the last one first. Data without a known meaning that it never had stays
+// out, like after reading, as long as anything is known.
 export const blindSettings = (
     settings: Settings,
-    { before, isOwn }: BlindSource
-): Settings =>
-    before && !isOwn
-        ? copyDifferences(settings, before, {
-              bytes: [CAN_BYTE],
-              fields: changedFields(before, settings),
-          })
-        : settings;
+    had: readonly Settings[]
+): Settings => {
+    if (!had.length) {
+        return settings;
+    }
+
+    const { bytes, fields: names } = differences(settings, had[0]);
+    const isKnown = hasUnknownOf(settings, had);
+
+    return copyDifferences(settings, had[0], {
+        bytes: bytes.filter((i) => isKnown || i === CAN_BYTE),
+        fields: names,
+    });
+};
 
 // Without a backup, and without knowing what is there. Only for a controller that
 // doesn't say anything, because everything else can be written after reading.
 export const approveBlindWrite = (
     settings: Settings,
-    source: BlindSource,
+    had: readonly Settings[],
     { answers, bytes, live }: SilenceEvidence
 ) => {
     if (live && live.rpm !== 0) {
@@ -257,7 +263,7 @@ export const approveBlindWrite = (
         throw new Problem('writeNoise', `REV_4715 ${bytes} bytes, no answer`);
     }
 
-    if (blindSettings(settings, source).join() !== settings.join()) {
+    if (blindSettings(settings, had).join() !== settings.join()) {
         throw new Error(
             'REV_4716 Unknown data that is not from this controller'
         );
@@ -268,11 +274,9 @@ export const approveBlindWrite = (
 
 export interface Differences {
     // Bytes without a field, also the CAN bus settings
-    bytes: number[];
-    fields: FieldName[];
+    bytes: readonly number[];
+    fields: readonly FieldName[];
 }
-
-const USED = fieldBits(fieldNames, COUNT);
 
 // Everything that is different and that counts
 export const differences = (a: Settings, b: Settings): Differences => ({

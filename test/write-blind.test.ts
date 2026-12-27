@@ -9,6 +9,7 @@ import {
     start,
     verdictOf,
 } from './write-tab';
+import { WriteChoices } from '../src/controller/show-write';
 import { SimulatedController, without } from './write-controller';
 import { text, until, wait } from './helpers';
 import type { WriteService } from '../src/services/write.service';
@@ -340,9 +341,9 @@ test('unknown data of a file is only sent when it is from an own backup', async 
     await write.answer(write.snapshot().record!.id, true);
     const open = (bytes: readonly number[]) =>
         settings.load([...bytes], { file: 'x', time: new Date() });
-    const send = async (isBackup: boolean) => {
+    const send = async (choices: Partial<WriteChoices> = {}) => {
         device.pages = [];
-        const { work } = form({ blind: true, isBackup });
+        const { work } = form({ blind: true, ...choices });
         assert.ok(work?.kind === 'blind');
         await write.writeBlind(work.settings, work.before);
 
@@ -351,12 +352,19 @@ test('unknown data of a file is only sent when it is from an own backup', async 
     const file = writeField(EXAMPLE, fields.softStartGrade, 9);
     open(file);
     // The form can't make an exception.
-    assert.equal(await send(true), undefined);
+    const source = { had: [file], known: null, origin: 'backup' as const };
+    const strange = file.with(46, other ^ 3);
+    open(strange);
+    assert.equal(
+        await send({ source: { ...source, had: [strange] } }),
+        undefined
+    );
     assert.match(write.snapshot().failure!.text, /REV_4716/);
-    assert.equal(await send(false), other);
+    open(file.with(46, other ^ 3));
+    assert.equal(await send(), other);
     open(before!);
-    assert.equal(await send(true), EXAMPLE[46]);
+    assert.equal(await send(), EXAMPLE[46]);
     // What it should have, once more
     open(write.snapshot().record!.wanted);
-    assert.equal(await send(true), EXAMPLE[46]);
+    assert.equal(await send(), EXAMPLE[46]);
 });

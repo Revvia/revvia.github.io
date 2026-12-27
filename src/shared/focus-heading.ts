@@ -14,3 +14,17 @@ export const showTop = (page: ParentNode | null = document) => {
     focusHeading(page);
     page?.querySelector('h1')?.scrollIntoView();
 };
+
+// For something new further down. A screen reader reads it, and the next Tab goes
+// on from there. Returns false when it isn't there.
+export const focusNew = (page: ParentNode | undefined, selector: string) => {
+    const element = page?.querySelector<HTMLElement>(selector);
+
+    if (element) {
+        element.tabIndex = -1;
+        element.focus({ preventScroll: true });
+        element.scrollIntoView();
+    }
+
+    return !!element;
+};

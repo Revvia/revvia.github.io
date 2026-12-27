@@ -7,11 +7,10 @@ import { SettingsService } from '../src/services/settings.service';
 import { SimulatedController } from './write-controller';
 import { TabLockService } from '../src/services/tab-lock.service';
 import { TemperatureUnit } from '../src/controller/temperature';
-import {
-    WriteChoices,
-    writeForm,
-    writeOutcome,
-} from '../src/controller/show-write';
+import { Presence } from '../src/controller/presence';
+import { steadyNow } from '../src/controller/clock';
+import { WriteChoices, writeForm } from '../src/controller/show-write';
+import { writeOutcome } from '../src/controller/show-outcome';
 import { WriteService } from '../src/services/write.service';
 import { askAbout, writeVerdict } from '../src/controller/write-state';
 import { Problem } from '../src/controller/problem';
@@ -43,7 +42,11 @@ export const verdictOf = (write: WriteService) => {
     return record && writeVerdict(record);
 };
 export const outcomeOf = (write: WriteService) =>
-    writeOutcome(write.snapshot(), TemperatureUnit.CELSIUS, text);
+    writeOutcome(
+        { ...write.snapshot(), isConnected: true },
+        TemperatureUnit.CELSIUS,
+        text
+    );
 
 // The app in one tab: everything between the port and the page is real. The locks
 // are the ones of Node, which work like in a browser. Null is a browser without.
@@ -96,16 +99,25 @@ export const openTab = (locks: LockManager | null = navigator.locks) => {
         trust: 1000,
         writeTimeout: 50,
     };
-    const write = new WriteService(controller, settings, tabLock);
+    // No test waits for a silence. The clock moves instead.
+    let passed = 0;
+    const presence = new Presence(() => steadyNow() + passed);
+    const write = new WriteService(controller, settings, tabLock, presence);
     write.timing = {
         answer: 25,
-        // A busy computer is no silence. A test that needs one makes it shorter.
-        gone: 1000,
         otherTab: 5,
         pause: 1,
         reads: 6,
         silentReads: 3,
-        slept: 30000,
+    };
+    // As the page does it
+    const source = () => {
+        const { controller: read, current, viewed } = settings.snapshot();
+
+        return write.source(
+            viewed?.original ?? null,
+            read && current ? read.original : null
+        );
     };
     const form = (choices: Partial<WriteChoices> = {}) =>
         writeForm(
@@ -113,16 +125,21 @@ export const openTab = (locks: LockManager | null = navigator.locks) => {
             {
                 blind: false,
                 faults: [],
-                isBackup: false,
                 isWhich: false,
-                known: null,
-                withCalibration: false,
-                withCan: false,
+                source: source(),
+                withCalibration: null,
+                withCan: null,
                 ...choices,
             },
             TemperatureUnit.CELSIUS,
             text
         );
+    const passes = (ms: number) => {
+        for (let rest = ms; rest > 0; rest -= 500) {
+            passed += Math.min(500, rest);
+            presence.tick();
+        }
+    };
     whenDone(disconnect);
 
     return {
@@ -147,7 +164,7 @@ export const openTab = (locks: LockManager | null = navigator.locks) => {
         isSame: async (id = write.snapshot().record!.id) => {
             for (;;) {
                 const { contact, records } = write.snapshot();
-                const asked = askAbout(contact, records);
+                const asked = askAbout(contact, records, true);
                 assert.ok(asked, 'there is a question');
                 await write.answer(asked.id, asked.id === id);
 
@@ -169,8 +186,26 @@ export const openTab = (locks: LockManager | null = navigator.locks) => {
 
             return work.plan;
         },
+        // The connection stays, the controller is off, and the page sees that.
+        turnsOff: async (ms = 4000) => {
+            const device = port!;
+            device.silent = true;
+            await until(
+                'silence',
+                () => controller.snapshot().state === 'noAnswer'
+            );
+            passes(ms);
+            device.silent = false;
+            await until('live', () => controller.snapshot().state === 'live');
+        },
+        // The page is awake for this long.
+        passes,
+        presence,
         raw: (bytes: Uint8Array) => raw.next(bytes),
         settings,
+        // Nothing of the page runs, but the time goes on.
+        sleeps: (ms: number) => void (passed += ms),
+        source,
         tabLock,
         unplug,
         write,

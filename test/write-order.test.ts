@@ -27,10 +27,11 @@ import {
     selectsCanId,
     startsLearning,
     unusualFields,
+    WriteSource,
 } from '../src/controller/write-plan';
 import { REAL_ANSWERS } from './write-controller';
 import { SettingsState } from '../src/services/settings.service';
-import { writeForm } from '../src/controller/show-write';
+import { WriteChoices, writeForm } from '../src/controller/show-write';
 
 const EXAMPLE = EXAMPLE_PAGES.flat();
 const program = fieldNames.find((x) => x.endsWith('Program'))!;
@@ -42,13 +43,13 @@ const planFor = (
     names: FieldName[]
 ): WritePlan => ({
     before: EXAMPLE,
+    bytes: [],
     desired,
     faults: [],
     fields: names,
     isWhole: false,
-    withCan: false,
 });
-const nothing = { before: null, isOwn: false };
+const nothing: (readonly number[])[] = [];
 const silence = { answers: 0, bytes: 0, live: null };
 const evidence = { live, reads: [EXAMPLE, EXAMPLE] };
 
@@ -166,7 +167,8 @@ test('a plan that says something else than it does is refused', () => {
 
 test('the last check sees every bit that nobody asked for', () => {
     const to = change(EXAMPLE, 'polePairs', 17);
-    assertOnly(EXAMPLE, to, ['polePairs']);
+    const onlyPoles = { bytes: [], fields: ['polePairs' as const] };
+    assertOnly(EXAMPLE, to, onlyPoles);
 
     // Bits without a field, a leftover, and another field
     for (const [byte, bit] of [
@@ -180,22 +182,30 @@ test('the last check sees every bit that nobody asked for', () => {
         [3, 0x01],
     ]) {
         assert.throws(
-            () =>
-                assertOnly(EXAMPLE, to.with(byte, to[byte] ^ bit), [
-                    'polePairs',
-                ]),
+            () => assertOnly(EXAMPLE, to.with(byte, to[byte] ^ bit), onlyPoles),
             /REV_4701/,
             `byte ${byte}`
         );
     }
 
-    assert.throws(() => assertOnly(EXAMPLE, to, []), /REV_4701/);
     assert.throws(
-        () => assertOnly(EXAMPLE, EXAMPLE, ['polePairs']),
+        () => assertOnly(EXAMPLE, to, { bytes: [], fields: [] }),
+        /REV_4701/
+    );
+    // Data without a field, only in the bytes that are named
+    const back = to.with(46, to[46] ^ 1);
+    assertOnly(EXAMPLE, back, { ...onlyPoles, bytes: [46] });
+    assert.throws(
+        () => assertOnly(EXAMPLE, back, { ...onlyPoles, bytes: [51] }),
         /REV_4701/
     );
     assert.throws(
-        () => assertOnly(EXAMPLE.slice(1), to.slice(1), ['polePairs']),
+        () => assertOnly(EXAMPLE, to, { ...onlyPoles, bytes: [46] }),
+        /REV_4701/
+    );
+    assert.throws(() => assertOnly(EXAMPLE, EXAMPLE, onlyPoles), /REV_4701/);
+    assert.throws(
+        () => assertOnly(EXAMPLE.slice(1), to.slice(1), onlyPoles),
         /REV_4701/
     );
 });
@@ -298,33 +308,38 @@ const recordFor = (now: readonly number[]): ControllerRecord => ({
     accepted: { bytes: [], fields: [] },
     base: null,
     fault: false,
+    faultStays: false,
     id: 1,
     isClosed: false,
     isRestarted: false,
-    isStranger: false,
     isUnread: false,
     learned: [],
     now,
     portsBefore: {},
     readTime: 1,
     wanted: now,
-    write: { confirmed: true, fields: null, pages: 7, time: 1 },
+    write: {
+        arrived: true,
+        confirmed: true,
+        fields: null,
+        left: { bytes: [], fields: [] },
+        pages: 7,
+        time: 1,
+    },
 });
-const form = (state: SettingsState, blind = false, isBackup = false) =>
-    writeForm(
-        state,
-        {
-            blind,
-            faults: [],
-            isBackup,
-            isWhich: false,
-            known: null,
-            withCalibration: true,
-            withCan: false,
-        },
-        TemperatureUnit.CELSIUS,
-        text
-    );
+const unknown: WriteSource = { had: [], known: null, origin: 'file' };
+const usual: WriteChoices = {
+    blind: false,
+    faults: [],
+    isWhich: false,
+    source: unknown,
+    withCalibration: null,
+    withCan: null,
+};
+const formWith = (state: SettingsState, choices: Partial<WriteChoices>) =>
+    writeForm(state, { ...usual, ...choices }, TemperatureUnit.CELSIUS, text);
+const form = (state: SettingsState, blind = false) =>
+    formWith(state, { blind, withCalibration: true });
 
 test('the list has every field that can be written', () => {
     const { tabs, work } = form(
@@ -397,20 +412,21 @@ test('self-learning and CAN IDs are noticed', () => {
 test('writing without reading still looks at what is known', () => {
     const changed = change(EXAMPLE, 'polePairs', 17);
     assert.deepEqual(
-        prepareBlindWrite(stateOf(EXAMPLE, changed), false).settings,
+        prepareBlindWrite(stateOf(EXAMPLE, changed), unknown).settings,
         changed
     );
     assert.equal(
-        prepareBlindWrite(stateOf(EXAMPLE, changed.with(0, 99)), false).cannot,
+        prepareBlindWrite(stateOf(EXAMPLE, changed.with(0, 99)), unknown)
+            .cannot,
         'otherModel'
     );
     assert.equal(
-        prepareBlindWrite(stateOf(EXAMPLE, changed.with(49, 99)), false)
+        prepareBlindWrite(stateOf(EXAMPLE, changed.with(49, 99)), unknown)
             .otherVersion,
         true
     );
     assert.equal(
-        prepareBlindWrite(stateOf(EXAMPLE, changed.with(50, 99)), false)
+        prepareBlindWrite(stateOf(EXAMPLE, changed.with(50, 99)), unknown)
             .otherVersion,
         true
     );
@@ -423,12 +439,13 @@ test('writing without reading still looks at what is known', () => {
                     entries: { polePairs: 'x' },
                 },
             },
-            false
+            unknown
         ).cannot,
         'unused'
     );
     assert.equal(
-        prepareBlindWrite({ ...stateOf(EXAMPLE), viewed: null }, false).cannot,
+        prepareBlindWrite({ ...stateOf(EXAMPLE), viewed: null }, unknown)
+            .cannot,
         'noSettings'
     );
     assert.equal(
@@ -479,20 +496,23 @@ test('CAN bus settings are only in the plan when they are confirmed', () => {
     );
     const plan = planFor(desired, ['polePairs']);
     assert.equal(checkWrite(plan, evidence)[101], 0x20);
-    assert.equal(checkWrite({ ...plan, withCan: true }, evidence)[101], 0x11);
+    assert.equal(checkWrite({ ...plan, bytes: [101] }, evidence)[101], 0x11);
     // Without a difference, somebody confirmed something else.
     assert.throws(
         () =>
             checkWrite(
-                { ...plan, desired: desired.with(101, 0x20), withCan: true },
+                { ...plan, bytes: [101], desired: desired.with(101, 0x20) },
                 evidence
             ),
         /REV_4701/
     );
-    const only = { ...planFor(desired, []), withCan: true };
+    const only = { ...planFor(desired, []), bytes: [101] };
     assert.deepEqual(checkWrite(only, evidence), EXAMPLE.with(101, 0x11));
     // Other changes than the CAN bus settings are not covered by it.
-    assert.throws(() => assertOnly(EXAMPLE, desired, [], true), /REV_4701/);
+    assert.throws(
+        () => assertOnly(EXAMPLE, desired, { bytes: [101], fields: [] }),
+        /REV_4701/
+    );
 });
 
 test('each calibration and each version is noticed on its own', () => {
@@ -502,20 +522,7 @@ test('each calibration and each version is noticed on its own', () => {
         'weakFluxCalibration',
     ] as const;
     const formOf = (bytes: readonly number[], withCalibration: boolean) =>
-        writeForm(
-            stateOf(EXAMPLE, bytes),
-            {
-                blind: false,
-                faults: [],
-                isBackup: false,
-                isWhich: false,
-                known: null,
-                withCalibration,
-                withCan: false,
-            },
-            TemperatureUnit.CELSIUS,
-            text
-        );
+        formWith(stateOf(EXAMPLE, bytes), { withCalibration });
 
     for (const name of names) {
         const bytes = change(
@@ -548,21 +555,11 @@ test('each calibration and each version is noticed on its own', () => {
 });
 
 test('a CAN box that is ticked for another file writes nothing', () => {
-    const { work } = writeForm(
+    const { work } = formWith(
         stateOf(EXAMPLE, change(EXAMPLE, 'polePairs', 17)),
-        {
-            blind: false,
-            faults: [],
-            isBackup: false,
-            isWhich: false,
-            known: null,
-            withCalibration: false,
-            withCan: true,
-        },
-        TemperatureUnit.CELSIUS,
-        text
+        { withCan: true }
     );
-    assert.equal((work as any).plan.withCan, false);
+    assert.deepEqual((work as any).plan.bytes, []);
 });
 
 test('different numbers with the same percentage are shown as numbers', () => {
@@ -585,8 +582,19 @@ test('only what was known last is used without reading', () => {
         original: EXAMPLE,
         source: { file: null, time: new Date(0) },
     };
-    assert.equal(prepareBlindWrite(state, false).before, null);
-    assert.equal(prepareBlindWrite({ ...state, last }, false).before, EXAMPLE);
+    assert.equal(prepareBlindWrite(state, unknown).before, null);
+    // That was another connection, so it says nothing about this controller.
+    assert.equal(prepareBlindWrite({ ...state, last }, unknown).before, null);
+    // Unless the user said that it is the same one.
+    const known = recordFor(EXAMPLE);
+    const said = prepareBlindWrite(state, { ...unknown, known });
+    assert.deepEqual([said.before, said.isCertain], [EXAMPLE, true]);
+    // Something was sent since then.
+    const sent = { ...known, isUnread: true };
+    assert.equal(
+        prepareBlindWrite(state, { ...unknown, known: sent }).isCertain,
+        false
+    );
 });
 
 test('copying what is different keeps all other bits', () => {
@@ -617,20 +625,8 @@ test('a file with a value that was reported as wrong needs a tick', () => {
         file: readonly number[],
         known: ControllerRecord | null = record
     ) =>
-        writeForm(
-            stateOf(before, file),
-            {
-                blind: false,
-                faults: [],
-                isBackup: false,
-                isWhich: false,
-                known,
-                withCalibration: false,
-                withCan: false,
-            },
-            TemperatureUnit.CELSIUS,
-            text
-        ).checks;
+        formWith(stateOf(before, file), { source: { ...unknown, known } })
+            .checks;
     const find = (...x: Parameters<typeof checks>) =>
         checks(...x).find((y) => y.id === 'sameInFile');
     const file = change(wrong, 'overvoltage', 80);
@@ -675,8 +671,8 @@ test('without reading, unknown data of a file stays out when the own is known', 
         checkWrite(
             {
                 ...planFor(OTHER, ['polePairs', 'hillHoldControlHHC']),
+                bytes: [101],
                 fields: changedFields(EXAMPLE, OTHER),
-                withCan: true,
             },
             evidence
         ),
@@ -684,22 +680,21 @@ test('without reading, unknown data of a file stays out when the own is known', 
     );
     assert.equal(form(stateOf(EXAMPLE, KEPT), true).unknownStays, false);
     // Going back to an own backup
-    const own = form(state, true, true);
+    const source: WriteSource = { ...unknown, had: [OTHER], origin: 'backup' };
+    const own = formWith(state, { blind: true, source });
     assert.equal(own.unknownStays, false);
-    assert.deepEqual((own.work as any).settings, OTHER);
+    // Only what is left over from another page is different each time.
+    assert.deepEqual((own.work as any).settings, OTHER.with(112, EXAMPLE[112]));
     // Nothing is known, so everything is sent, and the user has to agree to it.
     const alone = form(stateOf(null, OTHER), true);
     assert.equal(alone.unknownStays, false);
     assert.deepEqual((alone.work as any).settings, OTHER);
-    assert.match(
-        alone.checks.find((x) => x.id === 'unknown')!.text,
-        /Data without a known meaning from the file is written, too/
-    );
+    assert.ok(alone.checks.some((x) => x.id === 'unknown'));
 });
 
 test('there is no order for unknown data of somebody else', () => {
     const approve = (x: readonly number[], isOwn = false) =>
-        approveBlindWrite(x, { before: EXAMPLE, isOwn }, silence);
+        approveBlindWrite(x, isOwn ? [EXAMPLE, x] : [EXAMPLE], silence);
 
     for (const [i, bits] of [
         [46, 1],
@@ -709,10 +704,138 @@ test('there is no order for unknown data of somebody else', () => {
     ]) {
         const bytes = EXAMPLE.with(i, EXAMPLE[i] ^ bits);
         assert.throws(() => approve(bytes), /REV_4716/, `${i}`);
-        assert.ok(approve(bytes, true));
+
+        // The last ones are never from the file.
+        if (i < 112) {
+            assert.ok(approve(bytes, true));
+        }
+
         assert.ok(approveBlindWrite(bytes, nothing, silence));
     }
 
     assert.throws(() => approve(OTHER), /REV_4716/);
     assert.ok(approve(KEPT));
+});
+
+test('going back restores everything, and a file from elsewhere does not', () => {
+    // The controller now, and what it had
+    const now = change(OTHER, 'voltageCalibration', 1600);
+    const state = stateOf(now, EXAMPLE);
+    const back: WriteSource = { ...unknown, had: [EXAMPLE], origin: 'backup' };
+    const whole = formWith(state, { source: back });
+    assert.ok(whole.work?.kind === 'plan');
+    const { left, plan } = whole.work;
+    assert.deepEqual(plan.bytes.toSorted(), [101, 46, 51, 68]);
+    assert.ok(plan.fields.includes('voltageCalibration'));
+    assert.deepEqual(left, { bytes: [], fields: [] });
+    const sent = checkWrite(plan, { live, reads: [now, now] });
+    assert.deepEqual(differences(sent, EXAMPLE), { bytes: [], fields: [] });
+    const ids = whole.checks.map((x) => x.id);
+    assert.ok(ids.includes('canSetting') && ids.includes('unknownData'));
+    // It is dangerous, so it needs a tick of its own.
+    assert.ok(whole.ticks.includes('field:voltageCalibration'));
+
+    // Left out by the user
+    const part = formWith(state, {
+        source: back,
+        withCalibration: false,
+        withCan: false,
+    });
+    assert.deepEqual((part.work as any).left, {
+        bytes: [101],
+        fields: ['voltageCalibration'],
+    });
+
+    // What was only sent goes back, but not data that it never had.
+    const wanted = formWith(state, {
+        source: { ...unknown, had: [now], origin: 'wanted' },
+    });
+    assert.deepEqual((wanted.work as any).plan.bytes, [101]);
+    assert.equal(wanted.unknownStays, true);
+
+    for (const origin of ['file', 'otherBackup'] as const) {
+        const { can, calibration, work } = formWith(state, {
+            source: { ...back, origin },
+        });
+        assert.ok(can && calibration, origin);
+        assert.deepEqual((work as any).plan.bytes, []);
+        assert.ok(!(work as any).plan.fields.includes('voltageCalibration'));
+    }
+});
+
+test('another model is only written back, never from somewhere else', () => {
+    const now = change(EXAMPLE, 'polePairs', 17).with(0, 5);
+    const state = stateOf(now, EXAMPLE);
+    const of = (source: Partial<WriteSource>, blind = false) =>
+        formWith(state, { blind, source: { ...unknown, ...source } });
+    assert.equal(of({}).cannot, 'otherModel');
+    assert.equal(of({ origin: 'otherBackup' }).cannot, 'otherModel');
+    const known = recordFor(now);
+    const read = { ...known.write, fields: ['polePairs' as const] };
+    assert.equal(of({ known: { ...known, write: read } }).cannot, 'otherModel');
+
+    // The wrong file was written without reading, and this is the right one.
+    for (const source of [
+        { had: [EXAMPLE], origin: 'backup' as const },
+        { origin: 'wanted' as const },
+        { known },
+    ]) {
+        const { checks, work } = of(source);
+        assert.ok(checks.some((x) => x.id === 'otherModel'));
+        // Its number stays.
+        assert.deepEqual((work as any).plan.fields, ['polePairs']);
+        assert.equal(of(source, true).cannot, null);
+    }
+});
+
+test('without knowing what changes, everything that can be dangerous is marked', () => {
+    let file: readonly number[] = EXAMPLE;
+
+    for (const [name, value] of [
+        ['overvoltage', 6000],
+        ['underVoltage', 0],
+        ['busCurrentLimit', 60000],
+        ['portPd0Program', 63],
+    ] as const) {
+        file = change(file, name, value);
+    }
+
+    const { count, tabs, ticks } = form(stateOf(null, file), true);
+    const rows = tabs.flatMap((x) => x.rows);
+    const row = (id: FieldName) => rows.find((x) => x.id === id)!;
+
+    for (const id of [
+        'overvoltage',
+        'underVoltage',
+        'busCurrentLimit',
+        'voltageCalibration',
+        'hallShiftAngle',
+        'portPd0Program',
+    ] as const) {
+        assert.ok(row(id).risk, id);
+    }
+
+    assert.equal(row('softStartGrade').risk, '');
+    // The remote throttle needs a tick, and what is usual doesn't.
+    assert.ok(ticks.includes('field:portPd0Program'));
+    assert.ok(!ticks.includes('field:hallShiftAngle'));
+    assert.equal(count, text('write.allUnknown'));
+});
+
+test('without reading, the page says with what it compares', () => {
+    const changed = change(EXAMPLE, 'polePairs', 17);
+    const known = { ...recordFor(EXAMPLE), readTime: Date.now() };
+    const of = (record: ControllerRecord) =>
+        formWith(stateOf(null, changed), {
+            blind: true,
+            source: { ...unknown, known: record },
+        });
+    const certain = of(known);
+    assert.match(certain.count, /All settings are sent\. Compared.*1 change/);
+    assert.ok(!certain.checks.some((x) => x.id === 'unknown'));
+    // Something was sent since then, so nobody knows what changes.
+    const unread = of({ ...known, isUnread: true });
+    assert.equal(unread.count, text('write.allUnknown'));
+    assert.ok(unread.checks.some((x) => x.id === 'unknown'));
+    assert.ok(unread.tabs.flatMap((x) => x.rows).length > 100);
 });

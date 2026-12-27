@@ -55,10 +55,18 @@ const composed = [
     ...union('RiskId').map((x) => `risk.${x}`),
     ...union('CannotWrite').map((x) => `write.cannot.${x}`),
     ...union('WriteCheck').map((x) => `write.check.${x}`),
-    ...['reading', 'sending', 'verifying'].map((x) => `write.phase.${x}`),
-    ...['running', ...union('WriteTask')].map((x) => `notice.write.${x}`),
+    ...union('WriteButton').map((x) => `write.button.${x}`),
+    ...union('Origin').map((x) => `write.origin.${x}`),
+    ...['all', 'some'].map((x) => `write.unreadable.${x}`),
+    ...['comparing', 'reading', 'sending', 'verifying'].map(
+        (x) => `write.phase.${x}`
+    ),
+    ...['running', 'unreadable', ...union('WriteTask')].map(
+        (x) => `notice.write.${x}`
+    ),
     ...union('WriteVerdict').map((x) => `write.verdict.${x}`),
-    ...['compare', 'refused'].map((x) => `write.failed.${x}`),
+    ...['stored', 'kept'].map((x) => `write.verdict.${x}Accepted`),
+    ...['compare', 'interrupted', 'refused'].map((x) => `write.failed.${x}`),
     ...['Fud', 'Io', 'La', 'Program', 'Sw'].flatMap((x) => [
         `portPart.${x}`,
         `portPartHelp.${x}`,

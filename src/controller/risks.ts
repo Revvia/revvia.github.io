@@ -105,6 +105,7 @@ const RISKS: Partial<Record<FieldName, Risk>> = {
 // function, that loses it, or both. A port that has it also "loses" it when
 // another signal is needed for it.
 export const SELF_LEARNING = 21;
+const REMOTE_THROTTLE = 63;
 const PORT_RISKS: [RiskId, 'any' | 'gets' | 'loses', number[]][] = [
     // "The motor starts self-learning by rotating", from the manual about
     // self-learning. It shows this function as "22:LY_e_gear".
@@ -119,7 +120,7 @@ const PORT_RISKS: [RiskId, 'any' | 'gets' | 'loses', number[]][] = [
     // Like motorRotationReversed and hallShiftAngle, but with a switch
     ['directionPort', 'any', [42, 44, 45]],
     // The throttle through CAN bus
-    ['throttlePort', 'gets', [63]],
+    ['throttlePort', 'gets', [REMOTE_THROTTLE]],
     // Park, throttle enable, the seat switch, and the key interlock
     ['interlockPort', 'loses', [16, 29, 49, 55, 57, 60, 64, 66, 67]],
 ];
@@ -149,13 +150,34 @@ const portRisks = (from: Settings, to: Settings, name: FieldName): RiskId[] => {
     return risks;
 };
 
-// What is dangerous whatever was there before, for when that isn't known
+// What is dangerous whatever was there before. That needs an answer of its own,
+// also when nobody knows what was there.
 export const limitRisks = (to: Settings, name: FieldName): RiskId[] => {
     const [risk, , limit] = RISKS[name] ?? [];
 
-    return risk && limit && readField(to, fields[name]) > limit(to)
-        ? [risk]
+    if (risk && limit && readField(to, fields[name]) > limit(to)) {
+        return [risk];
+    }
+
+    return name.endsWith('Program') &&
+        readField(to, fields[name]) === REMOTE_THROTTLE
+        ? ['throttlePort']
         : [];
+};
+
+// Everything that could be dangerous about a value, because nobody knows what was
+// there before
+export const unknownRisks = (to: Settings, name: FieldName): RiskId[] => {
+    if (name.startsWith('port')) {
+        return portRisks(to, to, name).filter(
+            // One that a port loses isn't in the settings.
+            (x) => x !== 'temperaturePort' && x !== 'interlockPort'
+        );
+    }
+
+    const [risk, , limit] = RISKS[name] ?? [];
+
+    return risk && (!limit || limitRisks(to, name).length) ? [risk] : [];
 };
 
 // More than one only for ports, such as a brake that becomes a CAN ID

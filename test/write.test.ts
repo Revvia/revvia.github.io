@@ -318,12 +318,18 @@ test('a controller that keeps only some of the settings', async () => {
         bytes: [],
         fields: ['softStartGrade'],
     });
-    const { details, steps } = outcomeOf(write)!;
+    const { buttons, details, others, steps } = outcomeOf(write)!;
     assert.ok(details.includes('As it was sent: 1 of 2.'), `${details}`);
     assert.ok(
         details.some((x) => /^Soft start.*: still .* It should be /.test(x))
     );
-    assert.ok(steps.includes(text('write.step.accept')));
+    // First what it should have, then going back, and keeping it last
+    assert.ok(steps.includes(text('write.step.writeAgain')));
+    assert.deepEqual(others, [
+        text('write.step.restore'),
+        text('write.step.accept'),
+    ]);
+    assert.deepEqual(buttons.slice(0, 3), ['wanted', 'base', 'accept']);
     // The other change is still there, and only that.
     assert.deepEqual(
         settings.changes().map((x) => [x.field, x.to]),
@@ -379,7 +385,7 @@ test('a fault of the memory is never a success', async () => {
     };
     await write.write(plan());
     assert.equal(verdictOf(write), 'memory');
-    assert.ok(outcomeOf(write)!.details.includes(text('write.memoryFault')));
+    assert.ok(outcomeOf(write)!.details.includes(text('write.memory.details')));
 });
 
 test('settings that are gone after a restart are noticed', async () => {
@@ -596,12 +602,15 @@ test('one that has other settings is maybe another one', async () => {
         assert.equal(verdictOf(write), 'kept');
         await connect(other);
         await write.check();
-        assert.equal(verdictOf(write), 'other');
-        assert.equal(outcomeOf(write)!.level, 'problem');
-        assert.ok(
-            outcomeOf(write)!.steps.includes(text('write.step.sameController'))
-        );
+        // The page asks about it, although nothing is left to do for it. Until
+        // then, nothing is known that is new.
+        assert.match(write.snapshot().failure!.text, /REV_4725/);
+        assert.equal(verdictOf(write), 'kept');
+        assert.notEqual(outcomeOf(write)!.level, 'ok');
+        const { contact, records } = write.snapshot();
+        assert.equal(askAbout(contact, records, false)!.id, id);
         await write.answer(id, isSame);
+        assert.equal(askAbout(write.snapshot().contact, records, false), null);
         assert.equal(verdictOf(write), isSame ? 'partly' : 'kept');
     }
 
@@ -610,10 +619,10 @@ test('one that has other settings is maybe another one', async () => {
     await write.check(true);
     await connect(device);
     await write.check();
-    assert.equal(verdictOf(write), 'other');
     device.loss = () => 'lost';
     await write.answer(id, true);
-    assert.equal(verdictOf(write), 'unknown');
+    assert.equal(write.snapshot().failure!.id, 'compare');
+    assert.notEqual(outcomeOf(write)!.level, 'ok');
 });
 
 for (const isSending of [true, false]) {
@@ -851,7 +860,7 @@ test('changes stay when the controller also changed something else', async () =>
         ['softStartGrade']
     );
     assert.equal(outcomeOf(write)!.title, text('write.verdict.partly'));
-    assert.ok(outcomeOf(write)!.canAccept);
+    assert.ok(outcomeOf(write)!.buttons.includes('accept'));
 });
 
 test('only a write explains other settings', async () => {
@@ -896,7 +905,7 @@ const known = (id: number, changes: object = {}) => ({
     ...startWrite(null, {
         before: EXAMPLE,
         id,
-        plan: { desired: EXAMPLE, fields: [], isWhole: false, withCan: false },
+        plan: { desired: EXAMPLE, bytes: [], fields: [], isWhole: false },
         settings: EXAMPLE,
         time: id,
     }),
@@ -1002,7 +1011,8 @@ test('closing it too early does not hide a write without an end', async () => {
 });
 
 test('what was known stays when it can not be compared again', async () => {
-    const { controller, device, isSame, plan, settings, write } = await start();
+    const { controller, device, isSame, passes, plan, settings, write } =
+        await start();
     settings.setText('polePairs', '17');
     device.stores = (next) => {
         device.faults = 1 << 9;
@@ -1026,7 +1036,8 @@ test('what was known stays when it can not be compared again', async () => {
     // It was refused, so this is still about the one before.
     assert.equal(write.snapshot().failure!.id, 'refused');
     assert.equal(verdictOf(write), 'memory');
-    assert.equal(write.snapshot().task, 'problem');
+    assert.equal(write.snapshot().task, 'memory');
+    passes(5000);
     device.silent = false;
     device.faults = 0;
     device.stores = (next) => next;
@@ -1042,18 +1053,17 @@ test('the store keeps the last ones, and all that are open', () => {
     const store = new WriteStore();
     const backup = {
         before: EXAMPLE,
+        controller: 1,
         fields: null,
         sent: EXAMPLE,
         time: 1,
     };
 
     for (let i = 1; i <= 30; i += 1) {
-        const id = store.nextId();
-        assert.equal(id, i);
-        store.begin(known(id), backup);
+        store.begin(known(i), { ...backup, time: i });
 
         if (i > 2) {
-            store.put(known(id, goodOne));
+            store.put(known(i, goodOne));
         }
     }
 
@@ -1061,10 +1071,12 @@ test('the store keeps the last ones, and all that are open', () => {
     const ids = again.records().map((x) => x.id);
     assert.deepEqual(ids, [30, 29, 28, 27, 26, 25, 24, 23, 22, 21, 2, 1]);
     assert.deepEqual(
-        again.backups().map((x) => x.id),
+        again.backups().map((x) => x.time),
         Array.from({ length: 20 }, (_ignore, i) => 30 - i)
     );
     assert.equal(again.get(99), null);
+    // Two tabs that can't see each other's never use the same one.
+    assert.equal(new Set([1, 2, 3].map(() => store.nextId())).size, 3);
 });
 
 test('two tabs do not lose what the other one stored', () => {
@@ -1106,6 +1118,7 @@ test('the old state does not stay when the new one does not fit', () => {
             () =>
                 store.begin(known(2), {
                     before: EXAMPLE,
+                    controller: 2,
                     fields: null,
                     sent: EXAMPLE,
                     time: 1,
@@ -1138,14 +1151,16 @@ test('the old state does not stay when the new one does not fit', () => {
     }
 });
 
-test('the store ignores what it does not understand', () => {
+test('what the store can not read is kept, and never overwritten', () => {
     const store = () => new WriteStore();
-    store().begin(known(1), {
+    const backup = {
         before: EXAMPLE,
-        fields: ['polePairs'],
+        controller: 1,
+        fields: ['polePairs' as const],
         sent: EXAMPLE,
         time: 1,
-    });
+    };
+    store().begin(known(1), backup);
 
     for (const [key, list, changes] of [
         [
@@ -1154,6 +1169,7 @@ test('the store ignores what it does not understand', () => {
             [
                 { before: undefined },
                 { before: EXAMPLE.slice(1) },
+                { controller: null },
                 { sent: EXAMPLE.with(5, 256) },
                 { sent: EXAMPLE.with(5, -1) },
                 { sent: EXAMPLE.with(5, 1.5) },
@@ -1178,7 +1194,7 @@ test('the store ignores what it does not understand', () => {
                 { id: 'x' },
                 { isClosed: undefined },
                 { isRestarted: 1 },
-                { isStranger: null },
+                { faultStays: null },
                 { isUnread: 'false' },
                 { learned: ['x'] },
                 { learned: undefined },
@@ -1191,15 +1207,32 @@ test('the store ignores what it does not understand', () => {
                 { revision: undefined },
                 { wanted: null },
                 { write: null },
-                { write: { confirmed: 1, fields: null, pages: 1, time: 1 } },
-                { write: { confirmed: true, fields: 1, pages: 1, time: 1 } },
-                { write: { confirmed: true, fields: null, time: 1 } },
-                { write: { confirmed: true, fields: null, pages: 1 } },
+                ...[
+                    { arrived: 0 },
+                    { confirmed: 1 },
+                    { fields: 1 },
+                    { left: undefined },
+                    { left: { bytes: [], fields: ['x'] } },
+                    { pages: undefined },
+                    { time: undefined },
+                ].map((x) => ({ write: { ...known(1).write, ...x } })),
             ],
         ],
     ] as [string, () => unknown[], object[]][]) {
         const [version, [good]] = JSON.parse(stored.get(key)!);
         const put = (x: unknown) => stored.set(key, JSON.stringify(x));
+        const initial = new Map(stored);
+        const isLocked = () => {
+            const text = stored.get(key);
+            assert.deepEqual(list(), []);
+            assert.equal(store().unreadable, 'all');
+            assert.throws(
+                () => store().begin(known(key.length), backup),
+                /REV_4727/
+            );
+            store().put(known(key.length));
+            assert.equal(stored.get(key), text);
+        };
 
         for (const bad of [
             null,
@@ -1208,6 +1241,18 @@ test('the store ignores what it does not understand', () => {
         ]) {
             put([version, [bad, good]]);
             assert.deepEqual(list(), [good], JSON.stringify(bad));
+            assert.equal(store().unreadable, 'some');
+            // The next write stores more, and keeps it.
+            store().begin(known(key.length), backup);
+            assert.equal(list().length, 2, JSON.stringify(bad));
+            const kept = JSON.parse(stored.get(key)!)[1];
+            assert.deepEqual(
+                kept.at(-1),
+                JSON.parse(JSON.stringify(bad)),
+                JSON.stringify(bad)
+            );
+            stored.clear();
+            initial.forEach((value, x) => stored.set(x, value));
         }
 
         for (const bad of [
@@ -1218,16 +1263,22 @@ test('the store ignores what it does not understand', () => {
             null,
         ]) {
             put(bad);
-            assert.deepEqual(list(), []);
+            isLocked();
         }
 
         stored.set(key, '{');
-        assert.deepEqual(list(), []);
+        isLocked();
+        // The user puts it aside. Then it is still there, under another name.
+        assert.ok(store().putAside());
+        assert.equal(store().unreadable, null);
+        assert.ok([...stored].some(([x, y]) => x !== key && y === '{'));
+        store().begin(known(key.length), backup);
+        // Only the damaged one of a list
+        put([version, [5, good]]);
+        assert.ok(store().putAside());
+        assert.deepEqual(list(), [good]);
+        assert.ok([...stored.values()].includes('[5]'));
     }
-
-    // From an earlier version, which was never released
-    stored.set('writeJournal', '[1,[{"id":1}]]');
-    assert.equal(openTab().write.snapshot().record, null);
 });
 
 test('the user can only write while connected', async () => {
@@ -1242,8 +1293,8 @@ test('the user can only write while connected', async () => {
 });
 
 test('without reading first, everything is replaced', async () => {
-    const { blindly, controller, device, form, isSame, settings, write } =
-        await start();
+    const tab = await start();
+    const { blindly, controller, device, form, isSame, settings, write } = tab;
     settings.setText('polePairs', '17');
     device.silent = true;
     await until('silence', () => controller.snapshot().state === 'noAnswer');
@@ -1270,7 +1321,7 @@ test('without reading first, everything is replaced', async () => {
         [0x4c, 0x4c, 0x4c, 0x53]
     );
     // Now it answers.
-    write.timing.gone = 10;
+    tab.passes(5000);
     device.silent = false;
     await until('live', () => controller.snapshot().state === 'live');
     await isSame();
@@ -1402,7 +1453,7 @@ for (let seed = first; seed < first + seeds; seed += 1) {
         const answerTruly = async () => {
             for (;;) {
                 const { contact, records } = tab.write.snapshot();
-                const asked = askAbout(contact, records);
+                const asked = askAbout(contact, records, true);
 
                 if (!asked) {
                     return;

@@ -1,17 +1,22 @@
 import {
     approveBlindWrite,
     approveWrite,
+    blindSettings,
     checkWrite,
+    Differences,
     differences,
+    hasUnknownOf,
     isSameSettings,
     MEMORY_FAULT,
     WriteOrder,
     WritePlan,
 } from '../controller/write-order';
 import { BehaviorSubject, combineLatest, Observable } from 'rxjs';
+import { CAN_BYTE } from '../controller/can-setting';
 import { changedFields, Settings } from '../controller/field-values';
 import {
     ControllerService,
+    ControllerState,
     isConnected,
     WriteSession,
 } from './controller.service';
@@ -32,9 +37,13 @@ import {
     ControllerRecord,
     deviations,
     isAnother,
+    isAsRead,
+    isOpen,
     mostImportant,
     NO_CONTACT,
+    originOf,
     readBack,
+    readFrom,
     Reading,
     recordOf,
     startWrite,
@@ -42,6 +51,7 @@ import {
     writeTask,
     writeVerdict,
 } from '../controller/write-state';
+import { Presence } from '../controller/presence';
 import { Problem, problemText } from '../controller/problem';
 import { ReportService } from './report.service';
 import { SettingsService } from './settings.service';
@@ -52,10 +62,13 @@ import {
     WEAK_FLUX_BYTE,
     WRITTEN_WEAK_FLUX_BYTE,
 } from '../controller/write-layout';
-import { Backup, isOwn, STATE_KEY, WriteStore } from './write-store';
+import { Backup, BACKUPS_KEY, STATE_KEY, WriteStore } from './write-store';
+import type { WriteSource } from '../controller/write-plan';
 
 // The language file has "write.phase.<phase>" for all but the first.
-export type WritePhase = 'idle' | 'reading' | 'sending' | 'verifying';
+export type WritePhase =
+    // Only reads, without a write before
+    'comparing' | 'idle' | 'reading' | 'sending' | 'verifying';
 
 export interface WriteFailure {
     // Comparing did not work, writing ended early, or nothing was sent. The
@@ -85,7 +98,16 @@ export interface WriteState {
     records: ControllerRecord[];
     // The most important thing to do, about any of them
     task: WriteTask | null;
+    // There is something stored that can't be read. With "all", nothing can be
+    // written until it was put aside.
+    unreadable: 'all' | 'some' | null;
 }
+
+const NOTHING: Differences = { bytes: [], fields: [] };
+
+// What the connection does then is part of the write.
+const isBusy = (state: ControllerState) =>
+    state === 'comparing' || state === 'writing';
 
 const hasMemoryFault = ({ faults }: LiveData) =>
     !!((faults >>> MEMORY_FAULT) & 1);
@@ -113,8 +135,6 @@ export class WriteService {
     timing = {
         // Until the controller confirms the write
         answer: 3000,
-        // The shortest silence that can be a restart, or another controller
-        gone: 3000,
         // Before each page, like the original software
         pause: 100,
         // How often the settings are read until two answers are the same
@@ -122,32 +142,17 @@ export class WriteService {
         // How often before a controller counts as silent. Also after writing to
         // a silent one, where no answer is normal.
         silentReads: 3,
-        // Nothing takes that long after sending, only a phone that slept. The
-        // adapter can be on another controller by then.
-        slept: 30000,
         // To look again if another tab finished writing
         otherTab: 1000,
     };
-    // Who it was before it became silent. That is still true after a moment.
-    private _contactBefore = NO_CONTACT;
     private _controllerService: ControllerService;
     // What it is called when the task that runs now fails
     private _failureId: WriteFailure['id'] = 'refused';
-    private _goneSince: number | null = null;
     private _i18nService = di(I18nService);
-    // From the first page until it was read back
-    private _isAfterSending = false;
-    // The controller was silent, or the connection broke. Not only that the user
-    // disconnected, or that the live data is paused.
-    private _isGone = false;
-    // The last answer to this page
-    private _lastSeen: number | null = null;
     private _reportService = di(ReportService);
     private _settingsService: SettingsService;
     // The one to show, whatever else is important
     private _shownId: number | null = null;
-    // When the last silence began that was long enough for a restart
-    private _silence = -Infinity;
     private _state = new BehaviorSubject<WriteState>({
         attempt: 0,
         attempts: 0,
@@ -160,42 +165,44 @@ export class WriteService {
         record: null,
         records: [],
         task: null,
+        unreadable: null,
     });
     private _store = new WriteStore();
+    private _ticker: ReturnType<typeof setTimeout> | undefined;
     private _timer: ReturnType<typeof setTimeout> | undefined;
     private _wakeLockService = di(WakeLockService);
 
     constructor(
         controllerService = di(ControllerService),
         settingsService = di(SettingsService),
-        private _tabLock = di(TabLockService)
+        private _tabLock = di(TabLockService),
+        // If it is still the same controller, and if it may have been off
+        readonly presence = new Presence()
     ) {
         this._controllerService = controllerService;
         this._settingsService = settingsService;
         combineLatest([
             controllerService.status(),
             settingsService.state(),
-        ]).subscribe(([{ error, state }, { current }]) => {
-            if (state === 'writing') {
-                return;
-            }
-
-            if (current) {
-                this._noteAnswer();
+        ]).subscribe(([{ state }, { current }]) => {
+            if (current && !isBusy(state)) {
+                this._answered();
             } else {
-                this._noteSilence(
-                    isConnected(state),
-                    state === 'paused',
-                    !!error || ['noAnswer', 'reconnecting'].includes(state)
-                );
+                this._quiet(state);
             }
         });
         // These come before the answer that they are.
-        controllerService.raw().subscribe(() => this._noteBytes());
-        controllerService.live().subscribe(() => this._noteAnswer());
+        controllerService.raw().subscribe(() => presence.received());
+        controllerService.live().subscribe(() => this._answered());
+        // A page that nobody sees may be asleep.
+        document.addEventListener('visibilitychange', () => {
+            if (!settingsService.snapshot().current) {
+                this._quiet(controllerService.snapshot().state);
+            }
+        });
         // Another tab wrote something.
         window.addEventListener('storage', ({ key }) => {
-            if (key === STATE_KEY || key === null) {
+            if ([BACKUPS_KEY, STATE_KEY, null].includes(key)) {
                 this._refresh();
             }
         });
@@ -232,22 +239,12 @@ export class WriteService {
         }
 
         this._note(`controller ${id}: ${isSame ? 'the same' : 'another one'}`);
-        this._update({
-            contact: isSame
-                ? { ...contact, id }
-                : { ...contact, others: [...contact.others, id] },
-        });
-
-        const record = this._store.get(id);
-
-        if (record?.isStranger) {
-            // What was read then was from it, and isn't in the record.
-            this._store.put({
-                ...record,
-                isStranger: false,
-                isUnread: record.isUnread || isSame,
-            });
-        }
+        const others = contact.others.filter((x) => x !== id);
+        this._setContact(
+            isSame
+                ? { doubt: null, id, others }
+                : { ...contact, doubt: null, others: [...others, id] }
+        );
 
         if (isSame) {
             this._shownId = id;
@@ -288,9 +285,19 @@ export class WriteService {
         const { record } = this.snapshot();
 
         if (record) {
-            await this._run('verifying', 'compare', (session) =>
+            await this._run('comparing', 'compare', (session) =>
                 this._verify(session, record.id, { isFirst: false, wasOff })
             );
+        }
+    }
+
+    // Moves what can't be read out of the way, after the user agreed. Nothing is
+    // deleted.
+    putAside() {
+        if (this.snapshot().phase === 'idle') {
+            const isDone = this._store.putAside();
+            this._note(`put aside what can not be read: ${isDone}`);
+            this._refresh();
         }
     }
 
@@ -303,12 +310,29 @@ export class WriteService {
         return this._state.getValue();
     }
 
+    // What is known about settings that are on the screen, and about the controller
+    // that they would be written to. "now" is what it has, when that is known.
+    source(viewed: Settings | null, now: Settings | null): WriteSource {
+        const { backups, contact, records } = this.snapshot();
+        const known = now
+            ? recordOf(contact, records, now)
+            : (records.find((x) => x.id === contact.id) ?? null);
+        const id = known?.id ?? null;
+
+        return {
+            had: readFrom(id, records, backups),
+            known,
+            origin: viewed ? originOf(viewed, id, records, backups) : 'file',
+        };
+    }
+
     state() {
         return this._state.asObservable();
     }
 
-    // The plan is what the user has confirmed.
-    async write(plan: WritePlan) {
+    // The plan is what the user has confirmed, and "left" what the user left out of
+    // a backup.
+    async write(plan: WritePlan, left = NOTHING) {
         await this._run('reading', 'refused', async (session) => {
             const reads = [
                 await this._read(session),
@@ -318,10 +342,18 @@ export class WriteService {
             const evidence = { live, reads };
             const settings = checkWrite(plan, evidence);
             const before = reads[1]!;
-            const { contact } = this.snapshot();
-            const records = this._store.records();
             this._checkContact();
-            const known = recordOf(contact, records, before);
+            this._load();
+            const { had, known } = this.source(null, before);
+
+            // Nobody knows what this data does, so it can only go back.
+            if (
+                plan.bytes.some((x) => x !== CAN_BYTE) &&
+                !hasUnknownOf(plan.desired, had)
+            ) {
+                throw new Problem('writeChanged', 'REV_4728 Unknown data');
+            }
+
             const time = steadyNow();
             const last =
                 known &&
@@ -329,7 +361,6 @@ export class WriteService {
                     fault: hasMemoryFault(live!),
                     isFirst: false,
                     isRestart: this._wasOff(known),
-                    isSure: contact.id !== null,
                     settings: before,
                     time,
                 });
@@ -346,6 +377,7 @@ export class WriteService {
                 record: startWrite(last, {
                     before,
                     id: this._store.nextId(),
+                    left,
                     plan,
                     settings,
                     time,
@@ -358,18 +390,18 @@ export class WriteService {
     // controller that doesn't say anything. When it does after all, the user has
     // to go the normal way, which stores what it has. "before" is what is known
     // from before, to keep the changes of the user.
-    async writeBlind(settings: Settings, before: Settings | null) {
+    async writeBlind(confirmed: Settings, before: Settings | null) {
         await this._run('reading', 'refused', async (session) => {
             this._checkContact();
-            // Before these are stored, too
-            const source = {
-                before,
-                isOwn: isOwn(
-                    this._store.backups(),
-                    this._store.records(),
-                    settings
-                ),
-            };
+            this._load();
+            const { had, known: last } = this.source(null, null);
+            const known = before ? [before, ...had] : had;
+            const wanted = blindSettings(confirmed, known);
+            // What is left over from other pages is different each time. When
+            // something else is, there is no order for it.
+            const settings = isSameSettings(wanted, confirmed)
+                ? wanted
+                : confirmed;
             const answers = countAll(session.messages, () => 1);
             // Damaged messages are no messages, but they say that it answers.
             const bytes = countAll(session.raw, (x) => x.length);
@@ -387,12 +419,10 @@ export class WriteService {
                 // Only this says if the motor turns. It has a calibration that
                 // may be wrong, so it isn't sent to one that answered already.
                 live = bytes.count ? null : await session.probe(settings);
-                const { id } = this.snapshot().contact;
-                const last = id === null ? null : this._store.get(id);
                 const time = steadyNow();
                 await this._send(session, {
                     approve: () =>
-                        approveBlindWrite(settings, source, {
+                        approveBlindWrite(settings, known, {
                             answers: answers.count,
                             bytes: bytes.count,
                             live,
@@ -451,73 +481,57 @@ export class WriteService {
     }
 
     private _checkContact() {
-        if (askAbout(this.snapshot().contact, this._store.records())) {
+        if (askAbout(this.snapshot().contact, this._store.records(), true)) {
             throw new Problem('writeWhich', 'REV_4725 Which controller?');
         }
     }
 
-    // The controller answers. It may be another one when that took too long, also
-    // when this page didn't notice it because the phone slept.
-    private _noteAnswer() {
-        const now = steadyNow();
-        const { gone } = this.timing;
+    private _answered() {
+        this.presence.answered();
+        this._showContact();
+    }
 
-        // It is silent for some seconds then. A break ends the write.
-        if (this._isAfterSending && now - this._lastSeen! < this.timing.slept) {
-            this._lastSeen = now;
+    // What another tab stored, before it is decided what to send
+    private _load() {
+        this._update({
+            backups: this._store.backups(),
+            records: this._store.records(),
+        });
+    }
 
+    private _quiet(state: ControllerState) {
+        if (isBusy(state)) {
             return;
         }
 
-        if (this._lastSeen === null || now - this._lastSeen >= gone) {
-            this._setContact(NO_CONTACT);
-        } else if (
-            this._goneSince !== null &&
-            this.snapshot().contact === NO_CONTACT
-        ) {
-            this._setContact(this._contactBefore);
-        }
-
-        this._goneSince = null;
-        this._isGone = false;
-        this._lastSeen = now;
-    }
-
-    // A silence that was long enough for a restart ends with the first byte. A
-    // controller that only sends damaged answers isn't off.
-    private _noteBytes() {
-        if (this._goneSince !== null) {
-            const now = steadyNow();
-
-            if (this._isGone && now - this._goneSince >= this.timing.gone) {
-                this._silence = this._goneSince;
-            }
-
-            this._goneSince = now;
-        }
-    }
-
-    private _noteSilence(isOpen: boolean, isPaused: boolean, isGone: boolean) {
-        if (this._goneSince === null && !isPaused && this._lastSeen !== null) {
-            this._contactBefore = this.snapshot().contact;
-            this._goneSince = steadyNow();
-            this._setContact(NO_CONTACT);
-        }
-
-        this._isGone ||= isGone;
-
-        // The next connection can be to anything. So a silence that ended before
-        // says nothing about it.
-        if (!isOpen) {
-            this._silence = -Infinity;
-            this._contactBefore = NO_CONTACT;
-            this._setContact(NO_CONTACT);
-        }
+        this.presence.quiet(state, document.hidden, this._store.revision());
+        this._showContact();
+        this._tick();
     }
 
     private _setContact(contact: Contact) {
+        this.presence.contact = contact;
+        this._showContact();
+    }
+
+    private _showContact() {
+        const { contact } = this.presence;
+
         if (this.snapshot().contact !== contact) {
             this._update({ contact });
+        }
+    }
+
+    // As long as this goes on, the page is awake.
+    private _tick() {
+        clearTimeout(this._ticker);
+
+        if (this.presence.isSilent) {
+            this.presence.tick();
+            this._ticker = setTimeout(
+                () => this._tick(),
+                this.presence.timing.step
+            );
         }
     }
 
@@ -525,15 +539,15 @@ export class WriteService {
         const settings = await session.read();
 
         if (settings) {
-            this._noteAnswer();
+            this._answered();
         }
 
         return settings;
     }
 
     // If this page saw a silence since it was read
-    private _wasOff({ readTime }: ControllerRecord) {
-        return this._silence >= readTime;
+    private _wasOff(record: ControllerRecord) {
+        return this.presence.wasOff(this._store.revision(record));
     }
 
     // One at a time, also with other tabs
@@ -555,7 +569,8 @@ export class WriteService {
             await this._tabLock.write(async () => {
                 try {
                     await this._controllerService.whileWriting(
-                        (session) => (running = task(session))
+                        (session) => (running = task(session)),
+                        phase === 'comparing' ? 'comparing' : 'writing'
                     );
                 } finally {
                     // It goes on for a moment when the connection ends.
@@ -576,7 +591,7 @@ export class WriteService {
             });
         } finally {
             this._wakeLockService.release('writing');
-            this._isAfterSending = false;
+            this.presence.sending(false);
             this._update({ phase: 'idle' });
             await this._refresh();
         }
@@ -593,7 +608,7 @@ export class WriteService {
         }: {
             // Right before the first page
             approve: (backup: Backup) => WriteOrder;
-            backup: Omit<Backup, 'id'>;
+            backup: Omit<Backup, 'controller' | 'id'>;
             // What was known about this controller before
             last: ControllerRecord | null;
             names: readonly FieldName[];
@@ -601,7 +616,7 @@ export class WriteService {
         }
     ) {
         const { id } = record;
-        const { contact } = this.snapshot();
+        const { contact } = this.presence;
         const backups = this._store.backups();
         const shownId = this._shownId;
         let memoryFault = false;
@@ -613,31 +628,35 @@ export class WriteService {
                 memoryFault = hasMemoryFault(
                     parseShowReply(message, ShowKind.BATTERY)
                 );
-                this._changeWrite(id, { confirmed: true });
+                this._changeWrite(
+                    id,
+                    { confirmed: true },
+                    // Also when nothing can be read after this
+                    memoryFault
+                );
                 confirm();
             }
         });
 
         try {
-            const stored = this._store.begin(record, backup);
+            const stored = this._store.begin(record, {
+                ...backup,
+                controller: id,
+            });
             this._note(
                 `starts, ${backup.before ? 'with backup' : 'BLIND'}: ${names.join(' ')}`
             );
             this._settingsService.expectWritten(names);
             this._shownId = id;
-            this._update({
-                contact: { ...contact, id },
-                phase: 'sending',
-                record,
-            });
+            this._setContact({ ...contact, id });
+            this._update({ phase: 'sending', record });
 
             for (let page = 1; page <= PAGES; page += 1) {
                 await session.pause(this.timing.pause);
                 // Only now, because something can arrive until here.
                 order ??= approve(stored);
                 this._failureId = 'interrupted';
-                this._isAfterSending = true;
-                this._lastSeen = steadyNow();
+                this.presence.sending(true);
                 await session.sendPage(order);
                 this._changeWrite(id, { pages: page });
                 this._update({ page });
@@ -653,8 +672,8 @@ export class WriteService {
                 this._settingsService.expectWritten([]);
 
                 // The connection may have ended, and then it is unknown.
-                if (this.snapshot().contact.id === id) {
-                    this._update({ contact });
+                if (this.presence.contact.id === id) {
+                    this._setContact(contact);
                 }
             } else {
                 this._changeWrite(id, {});
@@ -714,14 +733,7 @@ export class WriteService {
         for (let i = 1; i <= reads && !live; i += 1) {
             this._update({ attempt: i, attempts: reads });
 
-            // This page is still awake.
-            if (
-                this._isAfterSending &&
-                steadyNow() - this._lastSeen! < this.timing.slept
-            ) {
-                this._lastSeen = steadyNow();
-            }
-
+            this.presence.waiting();
             const read = await this._read(session);
 
             if (read) {
@@ -744,7 +756,12 @@ export class WriteService {
                 throw new Problem('writeOther', 'REV_4726 Another controller');
             }
 
-            if (writeTask(record)) {
+            const isDone = !writeTask(record) && !isOpen(record);
+
+            if (!isDone || !isAsRead(record, now)) {
+                // The question is about this one, also when it is done.
+                this._setContact({ ...contact, doubt: id });
+
                 throw new Problem('writeWhich', 'REV_4725 Which controller?');
             }
         }
@@ -753,7 +770,6 @@ export class WriteService {
             fault: memoryFault || (live && hasMemoryFault(live)),
             isFirst,
             isRestart: wasOff || this._wasOff(record),
-            isSure: contact.id === id,
             settings: now,
             time: steadyNow(),
         });
@@ -780,11 +796,13 @@ export class WriteService {
     // this write ends.
     private _changeWrite(
         id: number,
-        changes: Partial<ControllerRecord['write']>
+        changes: Partial<ControllerRecord['write']>,
+        hasFault = false
     ) {
         const record = this._store.get(id)!;
         const next = {
             ...record,
+            fault: hasFault || record.fault,
             isClosed: false,
             write: { ...record.write, ...changes },
         };
@@ -827,6 +845,7 @@ export class WriteService {
             record: shown ?? next,
             records,
             task: next && writeTask(next),
+            unreadable: this._store.unreadable,
         });
     }
 

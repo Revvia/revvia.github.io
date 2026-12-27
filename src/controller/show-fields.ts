@@ -1,5 +1,5 @@
 import { changedFields, describeField, fieldOptions } from './field-values';
-import { changeRisks, limitRisks, RiskId } from './risks';
+import { changeRisks, RiskId, unknownRisks } from './risks';
 import { displayUnit, TemperatureUnit } from './temperature';
 import { Edited, editedFields, entryProblem, unusedFields } from './edits';
 import { FieldDef, FieldName, fieldNames, fields } from '../fields';
@@ -279,7 +279,7 @@ const splitPortField = (name: FieldName) => {
 };
 
 // The names of fields for a message. Several settings of a port are one name.
-export const showFieldNames = (names: FieldName[], text: GetText) =>
+export const showFieldNames = (names: readonly FieldName[], text: GetText) =>
     [
         ...new Set(
             names.map(
@@ -503,7 +503,7 @@ export const showAllValues = (
             id: x,
             label: fieldLabel(x, text),
             problem: '',
-            risk: riskText(limitRisks(settings, x), text),
+            risk: riskText(unknownRisks(settings, x), text),
             to: showValue(settings, x, temperatureUnit, text),
         }),
         text

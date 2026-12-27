@@ -7,25 +7,28 @@ import {
     ControllerState,
     isConnected,
 } from './services/controller.service';
+import { editedFields } from './controller/edits';
 import { FileService } from './services/file.service';
 import { forbiddenFaults } from './controller/write-order';
 import { HistoryService } from './services/history.service';
-import { isOwn } from './services/write-store';
 import { PAGES } from './controller/protocol';
 import { PreferenceService } from './services/preference.service';
 import { Settings } from './controller/field-values';
 import { SettingsService, SettingsState } from './services/settings.service';
-import { shortTime } from './controller/time-text';
-import { showTop } from './shared/focus-heading';
+import { dayTime } from './controller/time-text';
+import { focusNew, showTop } from './shared/focus-heading';
 import {
     showBackups,
     ShownBackup,
     showQuestion,
     writeForm,
     WriteForm,
+} from './controller/show-write';
+import {
+    WriteButton,
     writeOutcome,
     WriteOutcome,
-} from './controller/show-write';
+} from './controller/show-outcome';
 import { TabLockService } from './services/tab-lock.service';
 import {
     WriteFailure,
@@ -35,10 +38,16 @@ import {
 } from './services/write.service';
 import {
     askAbout,
+    ControllerRecord,
     isAnother,
-    recordOf,
     writeTask,
 } from './controller/write-state';
+
+const isUnsolved = (record: ControllerRecord) =>
+    ['memory', 'problem'].includes(writeTask(record) ?? '');
+
+const editedOrFile = ({ view, viewed }: SettingsState) =>
+    view === 'file' || (!!viewed && editedFields(viewed).length > 0);
 
 // The last step before settings are written to the controller, and what happened
 // to them. It shows every setting that changes. WriteService does the rest.
@@ -59,7 +68,8 @@ import {
         }
 
         p,
-        ol {
+        ol,
+        ul {
             margin: 0.25rem 0 0.5rem;
             overflow-wrap: anywhere;
         }
@@ -136,13 +146,25 @@ import {
         <section *if="phase !== 'idle'" class="warning">
             <div role="status">
                 <h2>{{text('write.phase.' + phase)}}</h2>
-                <p class="body">{{text('write.keepOpen')}}</p>
+                <p class="body">
+                    {{text(phase === 'comparing' ? 'write.phaseCompare' :
+                    'write.keepOpen')}}
+                </p>
             </div>
             <p *if="progress" class="body">{{progress}}</p>
         </section>
+        <section *if="unreadable" class="problem">
+            <h2>{{text('write.unreadable.title')}}</h2>
+            <div class="body">
+                <p>{{text('write.unreadable.' + unreadable)}}</p>
+                <button @click="putAside()">
+                    {{text('write.unreadable.action')}}
+                </button>
+            </div>
+        </section>
         <div role="alert">
             <section *if="question" class="warning">
-                <h2>{{text('write.whichTitle')}}</h2>
+                <h2 class="question">{{text('write.whichTitle')}}</h2>
                 <div class="body">
                     <p>{{question}}</p>
                     <p>{{text('write.whichHelp')}}</p>
@@ -150,15 +172,14 @@ import {
             </section>
         </div>
         <div *if="question" class="buttons">
-            <button @click="answer(true)">{{text('write.isSame')}}</button>
+            <button class="primary" @click="answer(true)">
+                {{text('write.isSame')}}
+            </button>
             <button @click="answer(false)">{{text('write.isAnother')}}</button>
         </div>
         <div role="alert">
-            <section
-                *if="failure && failure.id !== 'interrupted'"
-                class="problem"
-            >
-                <h2>{{text('write.failed.' + failure.id)}}</h2>
+            <section *if="failure" class="problem">
+                <h2 class="failure">{{text('write.failed.' + failure.id)}}</h2>
                 <div class="body">
                     <p>{{failure.text}}</p>
                     <p *if="failure.id === 'compare'">
@@ -167,16 +188,19 @@ import {
                 </div>
             </section>
             <section *if="outcome" class="{{outcome.level}}">
-                <h2>{{outcome.title}}</h2>
+                <h2 class="outcome">{{outcome.title}}</h2>
                 <div class="body">
-                    <p *if="isEarlierOpen">
-                        <b>{{text('write.earlierOpen')}}</b>
-                    </p>
                     <p *if="isAnother">{{text('write.notConnected')}}</p>
                     <p *for="detail of outcome.details">{{detail}}</p>
                     <ol *if="!isFolded">
                         <li *for="step of outcome.steps">{{step}}</li>
                     </ol>
+                    <div *if="outcome.others.length">
+                        <p>{{text('write.others')}}</p>
+                        <ul>
+                            <li *for="other of outcome.others">{{other}}</li>
+                        </ul>
+                    </div>
                     <button *if="isFolded" @click="unfold()">
                         {{text('write.showSteps')}}
                     </button>
@@ -184,44 +208,59 @@ import {
             </section>
         </div>
         <div *if="outcome" class="buttons">
-            <button .disabled="!canCompare" @click="check()">
-                {{text('write.compare')}}
-            </button>
             <button
-                *if="outcome.canConfirmRestart"
-                .disabled="!canCompare"
-                @click="check(true)"
+                *for="button of buttons track button.id"
+                class="{{button.isPrimary ? 'primary' : ''}}"
+                .disabled="button.isDisabled"
+                @click="press(button.id)"
             >
-                {{text('write.wasOff')}}
+                {{button.label}}
             </button>
-            <button *if="isEarlierOpen" @click="showOther()">
-                {{text('write.showOther')}}
-            </button>
-            <button *if="outcome.canAccept" @click="accept()">
-                {{text('write.accept')}}
-            </button>
-            <button *if="outcome.hasBase" @click="openBackup()">
-                {{text('write.openBackup')}}
-            </button>
-            <button *if="outcome.hasWanted" @click="openSent()">
-                {{text('write.openSent')}}
-            </button>
-            <button @click="close()">{{text('write.close')}}</button>
         </div>
         <div *if="failure && !outcome && phase === 'idle'" class="buttons">
-            <button @click="close()">{{text('write.close')}}</button>
+            <button @click="close()">{{text('write.button.close')}}</button>
         </div>
-        <div *if="phase === 'idle'">
-            <p class="warning untested">{{text('write.untested')}}</p>
+        <section *if="isOtherOpen" class="problem">
+            <h2>{{text('write.otherOpenTitle')}}</h2>
+            <div class="body">
+                <p>{{text('write.otherOpen')}}</p>
+                <button @click="showOther()">
+                    {{text('write.showOther')}}
+                </button>
+            </div>
+        </section>
+        <section *if="canBeBlind && !blind" class="warning">
+            <h2 class="silent">{{text('write.silentTitle')}}</h2>
+            <div class="body">
+                <p>
+                    {{text(isRestartNext ? 'write.silentRestart' :
+                    'write.silent')}}
+                </p>
+                <button @click="setBlind(true)">{{text('write.blind')}}</button>
+            </div>
+        </section>
+        <button *if="isFormFolded" @click="unfoldForm()">
+            {{text('write.showForm')}}
+        </button>
+        <div *if="phase === 'idle' && !isFormFolded">
             <p *if="!connected" class="warning">{{text('write.offline')}}</p>
-            <label *if="canBeBlind" class="check"
-                ><input
-                    type="checkbox"
-                    .checked="blind"
-                    @change="setBlind($event.target.checked)"
-                />{{text('write.blind')}}</label
-            >
-            <p *if="blind" class="risk">{{text('write.blindHelp')}}</p>
+            <h2 *if="hasForm" class="form">
+                {{text(blind ? 'write.blindTitle' : 'write.formTitle')}}
+            </h2>
+            <p *if="form.work" class="warning untested">
+                {{text('write.untested')}}
+            </p>
+            <div *if="blind">
+                <p class="risk">{{text('write.blindHelp')}}</p>
+                <p>{{text('write.blindOpen')}}</p>
+                <div class="buttons">
+                    <button @click="openFile()">{{text('file.open')}}</button>
+                    <button @click="setBlind(false)">
+                        {{text('write.notBlind')}}
+                    </button>
+                </div>
+            </div>
+            <p *if="form.origin">{{form.origin}}</p>
             <p *if="form.source">
                 {{text('write.source', {source: form.source})}}
             </p>
@@ -229,7 +268,7 @@ import {
             <label *if="form.calibration" class="check"
                 ><input
                     type="checkbox"
-                    .checked="withCalibration"
+                    .checked="form.withCalibration"
                     @change="setCalibration($event.target.checked)"
                 />{{text('write.calibration', {fields:
                 form.calibration})}}</label
@@ -237,7 +276,7 @@ import {
             <label *if="form.can" class="check"
                 ><input
                     type="checkbox"
-                    .checked="withCan"
+                    .checked="form.withCan"
                     @change="setCan($event.target.checked)"
                 />{{text('write.can', {can: form.can})}}</label
             >
@@ -248,7 +287,7 @@ import {
                 </button>
             </div>
             <p *if="form.unknownStays">{{text('write.unknownStays')}}</p>
-            <p *if="cannot">{{text('write.cannot.' + cannot)}}</p>
+            <p *if="cannot">{{cannot}}</p>
             <p *if="summary" class="changes">
                 <b>{{summary}}</b>
             </p>
@@ -350,6 +389,7 @@ import {
                         {{text('write.save')}}
                     </button>
                 </div>
+                <button @click="openFile()">{{text('file.open')}}</button>
                 <button
                     *if="shownBackups.length < backups.length"
                     @click="showAllBackups()"
@@ -365,24 +405,35 @@ export class AppWriteComponent extends BaseComponent {
     backups: ShownBackup[] = [];
     // Without reading first
     blind = false;
+    buttons: {
+        id: WriteButton;
+        isDisabled: boolean;
+        isPrimary: boolean;
+        label: string;
+    }[] = [];
     canBeBlind = false;
-    canCompare = false;
     // Why there is nothing to write, unless something above says it already
-    cannot: WriteForm['cannot'] = null;
+    cannot = '';
     connected = false;
     failure: WriteFailure | null = null;
     form: WriteForm;
+    // Something below is about writing.
+    hasForm = false;
     readonly hasLocks = di(TabLockService).isSupported;
     // The controller that is shown isn't the one that is connected.
     isAnother = false;
-    // Another controller has a problem.
-    isEarlierOpen = false;
     // There is something new to write, so that is more important.
     isFolded = false;
+    // A problem is more important than other changes.
+    isFormFolded = false;
     // Nobody checks more than a hundred settings of an own backup.
     isListFolded = false;
+    // Another controller has a problem.
+    isOtherOpen = false;
     isPaused = false;
     isReady = false;
+    // The user was told to turn it off and on, so silence is no surprise.
+    isRestartNext = false;
     // The settings were read again, and are the same.
     isTickedAgain = false;
     // How many boxes are left
@@ -396,13 +447,13 @@ export class AppWriteComponent extends BaseComponent {
     summary = '';
     tabs: WriteForm['tabs'] = [];
     ticked: string[] = [];
-    withCalibration = false;
-    withCan = false;
+    unreadable: WriteState['unreadable'] = null;
     [metadata]!: ControllerMetadata;
     private readonly _confirmService = di(ConfirmService);
     private readonly _controllerService = di(ControllerService);
     private _areAllBackups = false;
     private _areAllRows = false;
+    private _isGone = false;
     // The ID of the record that the question is about
     private _asked = 0;
     private _faults: number[] = [];
@@ -412,6 +463,11 @@ export class AppWriteComponent extends BaseComponent {
     private readonly _settingsService = di(SettingsService);
     private readonly _temperatureUnit = di(PreferenceService).temperatureUnit();
     private _unfolded = 0;
+    // The problem that the user wants to write something else next to
+    private _unfoldedForm = 0;
+    // Null is what is usual for these settings.
+    private _withCalibration: boolean | null = null;
+    private _withCan: boolean | null = null;
     private readonly _writeService = di(WriteService);
 
     constructor() {
@@ -431,12 +487,19 @@ export class AppWriteComponent extends BaseComponent {
         );
     }
 
+    // The dialog may still be open.
+    override onDestroy() {
+        super.onDestroy();
+        this.isReady = false;
+        this._isGone = true;
+    }
+
     async accept() {
         const { record } = this._writeService.snapshot();
         const isSame = () => this._writeService.snapshot().record === record;
         const isSure = await this._confirmService.ask(
             {
-                action: this.text('write.accept'),
+                action: this.text('write.button.accept'),
                 details: this.outcome?.values.join(' '),
                 question: this.text('write.acceptQuestion'),
                 title: this.text('write.acceptTitle'),
@@ -450,13 +513,18 @@ export class AppWriteComponent extends BaseComponent {
         }
     }
 
-    answer(isSame: boolean) {
-        this._writeService.answer(this._asked, isSame);
+    async answer(isSame: boolean) {
+        const done = this._writeService.answer(this._asked, isSame);
         showTop();
+        await done;
+        this._focus(this.blind ? ['.form'] : ['.failure', '.outcome', '.form']);
     }
 
-    check(wasOff = false) {
-        this._writeService.check(wasOff);
+    async check(wasOff = false) {
+        const done = this._writeService.check(wasOff);
+        showTop();
+        await done;
+        this._focus(['.failure', '.outcome']);
     }
 
     // The offer to write without reading also ends with this.
@@ -464,7 +532,7 @@ export class AppWriteComponent extends BaseComponent {
         const { record } = this._writeService.snapshot();
         const isSame = () => this._writeService.snapshot().record === record;
 
-        if (record && writeTask(record) === 'problem') {
+        if (record && isUnsolved(record)) {
             const isSure = await this._confirmService.ask(
                 {
                     action: this.text('write.closeAction'),
@@ -496,7 +564,12 @@ export class AppWriteComponent extends BaseComponent {
         }
     }
 
-    openBackup() {
+    async openFile() {
+        await this._fileService.openSettings();
+        this._showOpened();
+    }
+
+    openBase() {
         const { record } = this._writeService.snapshot();
 
         if (record?.base) {
@@ -504,11 +577,44 @@ export class AppWriteComponent extends BaseComponent {
         }
     }
 
-    openSent() {
+    openWanted() {
         const { record } = this._writeService.snapshot();
 
         if (record) {
             this._openNamed(record.wanted, record.write.time, 'write.sentName');
+        }
+    }
+
+    // What the buttons of the outcome do
+    press(id: WriteButton) {
+        const { record } = this._writeService.snapshot();
+        const actions: Record<WriteButton, () => void> = {
+            accept: () => this.accept(),
+            base: () => this.openBase(),
+            close: () => this.close(),
+            compare: () => this.check(),
+            connect: () => history.pushState({}, '', '/connect'),
+            isSame: () => {
+                this._asked = record!.id;
+                this.answer(true);
+            },
+            report: () => this._fileService.saveReport(),
+            restarted: () => this.check(true),
+            wanted: () => this.openWanted(),
+        };
+        actions[id]();
+    }
+
+    async putAside() {
+        const isSure = await this._confirmService.ask({
+            action: this.text('write.unreadable.action'),
+            question: this.text('write.unreadable.question'),
+            title: this.text('write.unreadable.title'),
+        });
+
+        if (isSure) {
+            this._writeService.putAside();
+            showTop();
         }
     }
 
@@ -535,15 +641,16 @@ export class AppWriteComponent extends BaseComponent {
     setBlind(blind: boolean) {
         this.blind = blind;
         this._refresh();
+        this._focus(blind ? ['.question', '.form'] : ['.silent']);
     }
 
     setCalibration(withCalibration: boolean) {
-        this.withCalibration = withCalibration;
+        this._withCalibration = withCalibration;
         this._refresh();
     }
 
     setCan(withCan: boolean) {
-        this.withCan = withCan;
+        this._withCan = withCan;
         this._refresh();
     }
 
@@ -563,11 +670,11 @@ export class AppWriteComponent extends BaseComponent {
 
     showOther() {
         const { records } = this._writeService.snapshot();
-        const other = records.find((x) => writeTask(x) === 'problem');
+        const other = records.find((x) => this._isOtherProblem(x));
 
         if (other) {
             this._writeService.show(other.id);
-            showTop();
+            this._focus(['.outcome']);
         }
     }
 
@@ -589,6 +696,14 @@ export class AppWriteComponent extends BaseComponent {
     unfold() {
         this._unfolded = this._writeService.snapshot().record?.write.time ?? 0;
         this._refresh();
+        this._focus(['.outcome']);
+    }
+
+    unfoldForm() {
+        this._unfoldedForm =
+            this._writeService.snapshot().record?.write.time ?? 0;
+        this._refresh();
+        this._focus(['.form']);
     }
 
     async write() {
@@ -603,7 +718,7 @@ export class AppWriteComponent extends BaseComponent {
         const isSure = await this._confirmService.ask(
             {
                 action: this.text('write.start'),
-                details: this.blind ? this.text('write.everything') : count,
+                details: count,
                 question: this.text('write.question'),
                 title: this.text('write.questionTitle'),
                 warning: isLearning ? this.text('write.learningNote') : '',
@@ -619,31 +734,46 @@ export class AppWriteComponent extends BaseComponent {
         showTop();
 
         if (work.kind === 'plan') {
-            await this._writeService.write(work.plan);
+            await this._writeService.write(work.plan, work.left);
         } else {
             await this._writeService.writeBlind(work.settings, work.before);
         }
+
+        this._focus(['.failure', '.outcome']);
     }
 
     private _backup(id: number) {
         return this._writeService.snapshot().backups.find((x) => x.id === id);
     }
 
+    // Goes to the first of these that is there.
+    private _focus(names: string[]) {
+        if (!this._isGone) {
+            names.some((x) => focusNew(this[metadata]?.host, x));
+        }
+    }
+
+    private _isOtherProblem(record: ControllerRecord) {
+        const { record: shown } = this._writeService.snapshot();
+
+        return record.id !== shown?.id && isUnsolved(record);
+    }
+
     private _makeForm(state: SettingsState) {
-        const { backups, contact, records } = this._writeService.snapshot();
-        const { viewed } = state;
-        const vehicle = state.controller ?? state.last;
+        const { controller, current, viewed } = state;
 
         return writeForm(
             state,
             {
                 blind: this.blind,
                 faults: this._faults,
-                isBackup: !!viewed && isOwn(backups, records, viewed.current),
                 isWhich: !!this.question,
-                known: vehicle && recordOf(contact, records, vehicle.original),
-                withCalibration: this.withCalibration,
-                withCan: this.withCan,
+                source: this._writeService.source(
+                    viewed?.original ?? null,
+                    controller && current ? controller.original : null
+                ),
+                withCalibration: this._withCalibration,
+                withCan: this._withCan,
             },
             this._temperatureUnit,
             this._text
@@ -651,18 +781,33 @@ export class AppWriteComponent extends BaseComponent {
     }
 
     private _openNamed(bytes: Settings, time: number, id: string) {
-        this._openSettings(
-            bytes,
-            time,
-            this.text(id, { time: this._time(new Date(time)) })
-        );
+        this._openSettings(bytes, time, this.text(id, { time: dayTime(time) }));
     }
 
     private _openSettings(bytes: Settings, time: number, name: string) {
         this._settingsService.load(bytes, { file: name, time: new Date(time) });
-        showTop();
-        // What happened before can be longer than the screen.
-        document.querySelector('app-write .changes')?.scrollIntoView();
+        this._showOpened();
+    }
+
+    private _cannotText({ calibration, can, cannot }: WriteForm) {
+        if (
+            !cannot ||
+            this.isPaused ||
+            // The section about silence says it.
+            (cannot === 'noController' && this.canBeBlind)
+        ) {
+            return '';
+        }
+
+        if (cannot === 'noChanges') {
+            return calibration || can
+                ? this.text('write.onlyLeftOut')
+                : this.outcome
+                  ? ''
+                  : this.text('write.cannot.noChanges');
+        }
+
+        return this.text(`write.cannot.${cannot}`);
     }
 
     private _progress({ attempt, attempts, page, phase }: WriteState) {
@@ -693,28 +838,44 @@ export class AppWriteComponent extends BaseComponent {
     ) {
         const { backups, contact, failure, phase, record, records } = write;
         this.connected = isConnected(state);
-        this.canBeBlind = state === 'noAnswer';
-        this.blind = this.blind && this.canBeBlind;
-        this.failure = failure;
+        this.canBeBlind = state === 'noAnswer' && phase === 'idle';
+        this.blind = this.blind && state === 'noAnswer';
         this.phase = phase;
         this.progress = this._progress(write);
-        // What it has must be known, or that it is silent.
+        this.unreadable = phase === 'idle' ? write.unreadable : null;
+        // Something is about to be written, or it can be compared. A paused one
+        // answered before.
+        const isWriting = this.blind || !!editedOrFile(settings);
         const asked =
-            phase === 'idle' && (settings.current || this.blind)
-                ? askAbout(contact, records)
+            phase === 'idle' &&
+            (this.blind || (settings.controller && state !== 'noAnswer'))
+                ? askAbout(contact, records, isWriting)
                 : null;
         this._asked = asked?.id ?? 0;
         this.question = asked ? showQuestion(asked, this._text) : '';
         this.isAnother = !!record && isAnother(contact, record);
-        this.canCompare = this.connected && !asked && !this.isAnother;
         this.outcome =
             phase === 'idle'
-                ? writeOutcome(write, this._temperatureUnit, this._text)
+                ? writeOutcome(
+                      { ...write, isConnected: this.connected },
+                      this._temperatureUnit,
+                      this._text
+                  )
                 : null;
-        this.isEarlierOpen =
-            !!record &&
-            writeTask(record) !== 'problem' &&
-            records.some((x) => writeTask(x) === 'problem');
+        // The outcome has this one.
+        this.failure =
+            failure?.id === 'interrupted' && this.outcome ? null : failure;
+        this.buttons = (this.outcome?.buttons ?? []).map((id, i) => ({
+            id,
+            // First the question has to be answered.
+            isDisabled: !!asked && ['compare', 'restarted'].includes(id),
+            isPrimary: !i && !asked,
+            label: this.text(`write.button.${id}`),
+        }));
+        this.isOtherOpen =
+            phase === 'idle' && records.some((x) => this._isOtherProblem(x));
+        this.isRestartNext =
+            !!record && !['problem', null].includes(writeTask(record));
         this.backups = showBackups(backups, this._text);
         this.shownBackups = this._areAllBackups
             ? this.backups
@@ -733,15 +894,20 @@ export class AppWriteComponent extends BaseComponent {
             this.isTickedAgain = false;
         }
 
+        const time = record?.write.time ?? 0;
         this.isFolded =
             this.outcome?.level === 'ok' &&
             !!form.work &&
-            this._unfolded !== record?.write.time;
+            this._unfolded !== time;
+        this.isFormFolded =
+            this.outcome?.level === 'problem' &&
+            !!form.work &&
+            !this.blind &&
+            settings.view !== 'file' &&
+            this._unfoldedForm !== time;
         this.isPaused = state === 'paused' && form.cannot === 'noController';
-        this.cannot =
-            this.isPaused || (this.outcome && form.cannot === 'noChanges')
-                ? null
-                : form.cannot;
+        this.cannot = this._cannotText(form);
+        this.hasForm = this.blind || !!form.work || !!this.cannot;
         this.isListFolded = form.isLong && !this._areAllRows;
         this.tabs = this.isListFolded
             ? form.tabs
@@ -754,8 +920,17 @@ export class AppWriteComponent extends BaseComponent {
         this._updateReady();
     }
 
-    private _time(date: Date) {
-        return `${date.toLocaleDateString()} ${shortTime(date)}`;
+    // After something was opened
+    private _showOpened() {
+        this._withCalibration = null;
+        this._withCan = null;
+        this._refresh();
+        // Without an answer, the way on is another one.
+        this._focus(
+            this.canBeBlind && !this.blind
+                ? ['.silent']
+                : ['.question', '.form']
+        );
     }
 
     private _updateReady() {

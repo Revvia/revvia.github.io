@@ -336,7 +336,7 @@ test('the page for connecting says nothing about settings', () => {
 
         return component.notices.map((x) => x.id);
     };
-    assert.deepEqual(ids(''), ['noAnswer', 'last']);
+    assert.deepEqual(ids(''), ['noAnswer', 'silent', 'last']);
     assert.deepEqual(ids('connect'), ['noAnswer']);
 });
 

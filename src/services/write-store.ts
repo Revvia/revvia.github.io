@@ -1,12 +1,7 @@
 import { FieldName, fieldNames } from '../fields';
 import { isSettings, Settings } from '../controller/field-values';
-import { isSameSettings } from '../controller/write-order';
 import { Problem } from '../controller/problem';
-import {
-    ControllerRecord,
-    LastWrite,
-    writeTask,
-} from '../controller/write-state';
+import { ControllerRecord, isOpen, LastWrite } from '../controller/write-state';
 
 export const STATE_KEY = 'writeState';
 export const BACKUPS_KEY = 'writeBackups';
@@ -21,24 +16,14 @@ const MAX_RECORDS = 10;
 export interface Backup {
     // Null when that wasn't read
     before: Settings | null;
+    // The ID of its record. That may be deleted already.
+    controller: number;
     // What was to be changed. Null when that was everything.
     fields: readonly FieldName[] | null;
     id: number;
     sent: Settings;
     time: number;
 }
-
-// If this device knows these settings from a controller that it wrote to. They were
-// in it, or should be.
-export const isOwn = (
-    backups: readonly Backup[],
-    records: readonly ControllerRecord[],
-    settings: Settings
-) =>
-    [
-        ...backups.flatMap((x) => [x.before, x.sent]),
-        ...records.flatMap((x) => [x.base, x.wanted]),
-    ].some((x) => x && isSameSettings(x, settings));
 
 // With each change, it gets a higher number than all others.
 type Stored = ControllerRecord & { revision: number };
@@ -51,24 +36,27 @@ const isNumbers = (x: any): x is number[] =>
 
 const isFlag = (x: any) => typeof x === 'boolean';
 
+const isDifferences = (x: any) =>
+    !!x && isNames(x.fields) && isNumbers(x.bytes);
+
 const isWrite = (x: any): x is LastWrite =>
     !!x &&
+    isFlag(x.arrived) &&
     isFlag(x.confirmed) &&
+    isDifferences(x.left) &&
     (x.fields === null || isNames(x.fields)) &&
     isNumbers([x.pages, x.time]);
 
 const isStored = (x: any): x is Stored =>
     !!x &&
     isNumbers([x.id, x.readTime, x.revision]) &&
-    [x.isClosed, x.isRestarted, x.isStranger, x.isUnread].every(isFlag) &&
+    [x.faultStays, x.isClosed, x.isRestarted, x.isUnread].every(isFlag) &&
     [true, false, null].includes(x.fault) &&
     (x.base === null || isSettings(x.base)) &&
     (x.now === null || isSettings(x.now)) &&
     isSettings(x.wanted) &&
     isNames(x.learned) &&
-    !!x.accepted &&
-    isNames(x.accepted.fields) &&
-    isNumbers(x.accepted.bytes) &&
+    isDifferences(x.accepted) &&
     !!x.portsBefore &&
     isNames(Object.keys(x.portsBefore)) &&
     isNumbers(Object.values(x.portsBefore)) &&
@@ -78,43 +66,60 @@ const isBackup = (x: any): x is Backup =>
     !!x &&
     (x.before === null || isSettings(x.before)) &&
     (x.fields === null || isNames(x.fields)) &&
-    isNumbers([x.id, x.time]) &&
+    isNumbers([x.controller, x.id, x.time]) &&
     isSettings(x.sent);
 
-// Leaves out what it doesn't understand.
-const load = <T>(key: string, isValid: (x: any) => x is T): T[] => {
+interface Loaded<T> {
+    items: T[];
+    // Entries that this version can't read. They are kept as they are.
+    others: unknown[];
+    // Nothing of it can be read, such as when it is from a newer version. So
+    // nothing may be stored over it.
+    text: string | null;
+}
+
+const load = <T>(key: string, isValid: (x: any) => x is T): Loaded<T> => {
+    let text: string | null = null;
+
     try {
-        const [version, items] = JSON.parse(localStorage.getItem(key) ?? '[]');
+        text = localStorage.getItem(key);
 
-        return version === VERSION ? items.filter(isValid) : [];
-    } catch (_ignore) {
-        return [];
-    }
-};
-
-const save = (key: string, items: unknown[]) => {
-    const text = JSON.stringify([VERSION, items]);
-
-    // An old state could say that all is well, so it must not stay when the new
-    // one doesn't fit. Without the old one, there is also more space.
-    for (const prepare of [
-        () => {},
-        () => key === STATE_KEY && localStorage.removeItem(key),
-    ]) {
-        try {
-            prepare();
-            localStorage.setItem(key, text);
-
-            if (localStorage.getItem(key) === text) {
-                return true;
-            }
-        } catch (_ignore) {
-            // Not available or full
+        if (text === null) {
+            return { items: [], others: [], text };
         }
+
+        const [version, items] = JSON.parse(text);
+
+        if (version === VERSION && Array.isArray(items)) {
+            return {
+                items: items.filter(isValid),
+                others: items.filter((x) => !isValid(x)),
+                text: null,
+            };
+        }
+    } catch (_ignore) {
+        // Not available, or not JSON
     }
 
-    return false;
+    return { items: [], others: [], text };
 };
+
+const setItem = (key: string, text: string) => {
+    try {
+        localStorage.setItem(key, text);
+
+        return localStorage.getItem(key) === text;
+    } catch (_ignore) {
+        // Not available or full
+        return false;
+    }
+};
+
+const pack = (items: unknown[], others: unknown[]) =>
+    JSON.stringify([VERSION, [...items, ...others]]);
+
+// Any number that no other tab or damaged entry has
+const newId = () => Math.floor(Math.random() * Number.MAX_SAFE_INTEGER) + 1;
 
 // Keeps what is known about the controllers, and the backups, on this device. So
 // a crash or an empty battery doesn't lose them. In localStorage, because that is
@@ -125,16 +130,34 @@ export class WriteStore {
     // What this tab has changed, or could not store
     private _own = new Map<number, Stored>();
 
+    // Something is stored that this version can't read. With "all", nothing can be
+    // stored until it was put aside.
+    get unreadable(): 'all' | 'some' | null {
+        const both = [load(BACKUPS_KEY, isBackup), load(STATE_KEY, isStored)];
+
+        return both.some((x) => x.text !== null)
+            ? 'all'
+            : both.some((x) => x.others.length)
+              ? 'some'
+              : null;
+    }
+
     backups() {
-        return load(BACKUPS_KEY, isBackup);
+        return load(BACKUPS_KEY, isBackup).items;
     }
 
     // Stores the state and a backup before anything is sent. Returns the backup
     // that is on the device by then, or throws a Problem.
     begin(record: ControllerRecord, backup: Omit<Backup, 'id'>): Backup {
-        const others = this.backups();
-        const id = Math.max(0, ...others.map((x) => x.id)) + 1;
-        save(BACKUPS_KEY, [{ ...backup, id }, ...others].slice(0, MAX_BACKUPS));
+        if (this.unreadable === 'all') {
+            throw new Problem(
+                'writeUnreadable',
+                'REV_4727 Unknown stored data'
+            );
+        }
+
+        const id = newId();
+        this._saveBackups([{ ...backup, id }, ...this.backups()]);
         this.put(record);
         const stored = this.backups().find((x) => x.id === id);
 
@@ -162,14 +185,40 @@ export class WriteStore {
     }
 
     nextId() {
-        return Math.max(0, ...this._all().map((x) => x.id)) + 1;
+        return newId();
     }
 
     put(record: ControllerRecord) {
-        const others = this._all();
-        const revision = Math.max(0, ...others.map((x) => x.revision)) + 1;
-        this._own.set(record.id, { ...record, revision });
+        this._own.set(record.id, {
+            ...record,
+            revision: this.revision() + 1,
+        });
         this._save();
+    }
+
+    // Moves what can't be read to another place, so that this version can store
+    // something again. Nothing is deleted. Returns false when it didn't fit.
+    putAside() {
+        const isDone = [
+            { key: BACKUPS_KEY, ...load(BACKUPS_KEY, isBackup) },
+            { key: STATE_KEY, ...load(STATE_KEY, isStored) },
+        ]
+            .filter((x) => x.text !== null || x.others.length)
+            .every(({ items, key, others, text }) => {
+                const aside = `${key}.${newId()}`;
+
+                return (
+                    setItem(aside, text ?? JSON.stringify(others)) &&
+                    setItem(key, pack(items, []))
+                );
+            });
+
+        // What this tab could not store until now
+        if (this._own.size) {
+            this._save();
+        }
+
+        return isDone;
     }
 
     // The last one that was written is the first.
@@ -177,9 +226,16 @@ export class WriteStore {
         return this._all();
     }
 
+    // The number of the last change of any of them
+    revision(record?: ControllerRecord) {
+        return record
+            ? (record as Stored).revision
+            : Math.max(0, ...this._all().map((x) => x.revision));
+    }
+
     // For when nothing was sent after all. "last" is what was known before.
     undo(id: number, last: ControllerRecord | null, backups: Backup[]) {
-        save(BACKUPS_KEY, backups);
+        this._saveBackups(backups);
 
         if (last) {
             this.put(last);
@@ -191,7 +247,7 @@ export class WriteStore {
 
     private _all() {
         const result = new Map(
-            load(STATE_KEY, isStored).map((x) => [x.id, x] as const)
+            load(STATE_KEY, isStored).items.map((x) => [x.id, x] as const)
         );
 
         for (const [id, own] of this._own) {
@@ -205,16 +261,49 @@ export class WriteStore {
     }
 
     private _save(removed?: number) {
+        const old = load(STATE_KEY, isStored);
         const records = this._all().filter(
-            (x, i) =>
-                x.id !== removed &&
-                (i < MAX_RECORDS || writeTask(x) === 'problem')
+            (x, i) => x.id !== removed && (i < MAX_RECORDS || isOpen(x))
         );
-        this.isStored = save(STATE_KEY, records);
+        this.isStored =
+            old.text === null && setItem(STATE_KEY, pack(records, old.others));
 
-        if (!this.isStored) {
-            // The ones from other tabs may be gone from the device now.
-            records.forEach((x) => this._own.set(x.id, x));
+        if (this.isStored) {
+            return;
+        }
+
+        // Only this tab knows them now, whatever other tabs do.
+        records.forEach((x) => this._own.set(x.id, x));
+
+        // An old state could say that all is well, so it must not stay when the
+        // new one doesn't fit. A problem stays, because that is never too good.
+        const rest = old.items.filter(
+            (x) =>
+                x.id !== removed &&
+                (isOpen(x) || this._own.get(x.id)?.revision === x.revision)
+        );
+
+        if (old.text === null && rest.length < old.items.length) {
+            const text = pack(rest, old.others);
+
+            if (!setItem(STATE_KEY, text)) {
+                try {
+                    // Without the old one, there is more space.
+                    localStorage.removeItem(STATE_KEY);
+                } catch (_ignore) {
+                    // Not available
+                }
+
+                setItem(STATE_KEY, text);
+            }
+        }
+    }
+
+    private _saveBackups(backups: Backup[]) {
+        const { others, text } = load(BACKUPS_KEY, isBackup);
+
+        if (text === null) {
+            setItem(BACKUPS_KEY, pack(backups.slice(0, MAX_BACKUPS), others));
         }
     }
 }
