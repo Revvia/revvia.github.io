@@ -1,10 +1,10 @@
 # Revvia - Software for Votol controllers
 
-Shows the settings of Votol motor controllers that support CAN bus, whatever vehicle they are in, and logs their live data, in the browser. Changing settings is planned. It connects through a USB cable for CAN bus or the serial connector (Web Serial API or WebUSB API), or through a Bluetooth to serial adapter (Web Bluetooth API). The usual Bluetooth adapter has no CAN bus, so it needs the serial connector of the controller and doesn't work on the USB port of a Sondors Metacycle. Revvia is meant to replace the EM_v3-40 tool.
+Shows the settings of Votol motor controllers that support CAN bus, whatever vehicle they are in, and logs their live data, in the browser. Settings can be edited and saved as a file, and writing them to the controller is planned. It connects through a USB cable for CAN bus or the serial connector (Web Serial API or WebUSB API), or through a Bluetooth to serial adapter (Web Bluetooth API). The usual Bluetooth adapter has no CAN bus, so it needs the serial connector of the controller and doesn't work on the USB port of a Sondors Metacycle. Revvia is meant to replace the EM_v3-40 tool.
 
 Use it at **<https://revvia.github.io/>** with a Chromium-based browser, such as Chrome or Edge. This is also a PWA, so you can install it and use the software offline.
 
-**Status:** This is a work in progress. The app reads and shows the controller's settings and live data, with graphs. It can open and save settings files that work with EM_v3-40. It does not change a controller yet.
+**Status:** This is a work in progress. The app reads and shows the controller's settings and live data, with graphs. It can open, edit and save settings files that work with EM_v3-40. It does not change a controller yet.
 
 The [serial protocol](https://metacyclopedia.github.io/serial-protocol/) is documented at Metacyclopedia.
 
@@ -41,11 +41,13 @@ npm test
 
 **Settings screens:** These are data driven. `src/fields.ts` says where each setting is in the controller's data, `src/controller/layout.ts` says on which tab it is shown, and `src/lang/en-us-controller.ts` has its label and explanation. Graphs are listed in `src/controller/history.ts`. A test reports settings that are missing from a tab or have no text.
 
-**Screens:** `src/controller/show.ts` turns settings and live data into the texts of the screens, `src/controller/notices.ts` decides which messages are above the tabs, and `src/controller/tabs.ts` has the order of the tabs. These don't need a browser, so the tests cover them. Every visible text is in `src/lang`, and a test finds unused and missing ones. When the terms of use change, increase `TERMS_VERSION` in `src/services/terms.service.ts`, so that people are asked again.
+**Editing:** `SettingsService` keeps what was read or opened (`original`), the settings with the changes (`current`), and texts that aren't used (`entries`), because the user is still typing or they can't be used. Nothing changes `original`, so undo always goes back to it. `src/setting-field.component.ts` is the control for every setting, and what the user does in it goes through `EditService`, which asks before a dangerous change. `src/controller/risks.ts` lists those changes and where each reason comes from, and `risk.<id>` in the language file says what can happen. Without a limit from a source, a field says that none is known. As long as there are changes, `UnsavedService` makes the browser ask before leaving the page, and app updates wait. Changes are only in memory, so they are gone when the phone closes the app.
+
+**Screens:** `src/controller/show-fields.ts` turns settings and changes into the texts of the screens and `src/controller/show.ts` does it for live data and faults, `src/controller/notices.ts` decides which messages are above the tabs, and `src/controller/tabs.ts` has the order of the tabs. These don't need a browser, so the tests cover them. Every visible text is in `src/lang`, and a test finds unused and missing ones. When the terms of use change, increase `TERMS_VERSION` in `src/services/terms.service.ts`, so that people are asked again.
 
 **Logs:** "Save Problem Report" on the File tab of the controller page writes everything that was sent and received to a file, which helps to find problems. The app only sends `LDGET` and `SHOW`, never a command that changes the controller.
 
-**Sending settings (planned):** Settings that were read are only certain while the controller keeps answering, because an adapter can move to another vehicle. Code that writes must check `settingsAreCurrent()` of `ControllerService` inside the same `exclusive()` task that sends, and wait for `quiet()` before it reads back what was written.
+**Sending settings (planned):** Settings that were read are only certain while the controller keeps answering, because an adapter can move to another vehicle. Code that writes must check `settingsAreCurrent()` of `ControllerService` inside the same `exclusive()` task that sends, and wait for `quiet()` before it reads back what was written. The page with all changes (`src/app-changes.component.ts`) is the place for the button. `changes()` of `SettingsService` has the changes. Refuse to write while `entries` isn't empty, because then the user typed something that isn't in the settings.
 
 **Updates:** A new version reloads the app in every open tab after the user agrees. Code that must not be interrupted calls `begin()` of `BusyService` (`src/pwa/busy.service.ts`) first, and the function it returns when done. Updates wait until no tab is busy.
 
