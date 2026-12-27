@@ -1,4 +1,6 @@
+import 'fake-indexeddb/auto';
 import assert from 'node:assert/strict';
+import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, test } from 'node:test';
 import { BehaviorSubject } from 'rxjs';
 import { CanFrame, FRAME_BYTES, readFrame } from '../src/recording/frames';
@@ -25,61 +27,39 @@ Object.assign(globalThis, {
 
 const { RecordingService } = await import('../src/services/recording.service');
 
-// Like RecordingStore, but in memory
-class MemoryStore {
+const { RecordingStore } = await import('../src/services/recording-store');
+
+// The real one with a database in memory. It can fail, and it says what is
+// stored.
+class TestStore extends RecordingStore {
     chunks = new Map<number, Map<number, Uint8Array>>();
     fails: Error | null = null;
     hold_: Promise<void> | null = null;
-    holds = new Set<number>();
     info = new Map<number, RecordingInfo>();
     left: number | null = 1e9;
     saved = new Map<number, Map<number, RecordingEvent>>();
     writes = 0;
-    private _next = 1;
 
-    async append({ events, frames, info }: RecordingPart) {
-        await this.hold_;
-        await tick();
-
-        if (this.fails) {
-            throw this.fails;
-        }
-
-        this.writes += 1;
-        this.info.set(info.id, structuredClone(info));
-
-        if (frames?.length) {
-            const chunks = this.chunks.get(info.id)!;
-            assert.equal(chunks.has(info.frames), false, 'never overwritten');
-            chunks.set(info.frames, frames);
-        }
-
-        events.forEach((x) =>
-            this.saved.get(info.id)!.set(x.n, structuredClone(x))
-        );
+    constructor() {
+        super();
+        globalThis.indexedDB = new IDBFactory();
+        // It stays with this database.
+        void super.list();
     }
 
-    async create(info: Omit<RecordingInfo, 'id'>) {
-        await tick();
+    override async append(part: RecordingPart) {
+        await this._before();
+        await super.append(part);
+        this.writes += 1;
+        await this._look(part.info.id);
+    }
 
-        if (this.fails) {
-            throw this.fails;
-        }
-
-        const id = this._next++;
-        this.info.set(id, { ...info, id });
-        this.chunks.set(id, new Map());
-        this.saved.set(id, new Map());
+    override async create(info: Omit<RecordingInfo, 'id'>) {
+        await this._before();
+        const id = await super.create(info);
+        await this._look(id);
 
         return id;
-    }
-
-    async events(id: number) {
-        return [...this.saved.get(id)!.values()].sort((a, b) => a.n - b.n);
-    }
-
-    async forEachChunk(id: number, action: (x: Uint8Array) => void) {
-        this.chunks.get(id)!.forEach(action);
     }
 
     frames(id: number) {
@@ -90,29 +70,15 @@ class MemoryStore {
         );
     }
 
-    async held() {
-        return [...this.holds];
+    override async remove(
+        id: number,
+        condition?: (x: RecordingInfo) => boolean
+    ) {
+        await super.remove(id, condition);
+        await this._look(id);
     }
 
-    hold(id: number) {
-        this.holds.add(id);
-
-        return () => this.holds.delete(id);
-    }
-
-    async list() {
-        return [...this.info.values()].reverse();
-    }
-
-    async protect() {}
-
-    async remove(id: number) {
-        this.info.delete(id);
-        this.chunks.delete(id);
-        this.saved.delete(id);
-    }
-
-    async space() {
+    override async space() {
         return this.left;
     }
 
@@ -124,6 +90,42 @@ class MemoryStore {
         await this.forEachChunk(id, (x) => (text += writer.add(x)));
 
         return text + writer.end();
+    }
+
+    override async update(
+        ...values: Parameters<InstanceType<typeof RecordingStore>['update']>
+    ) {
+        await this._before();
+        const info = await super.update(...values);
+        await this._look(values[0]);
+
+        return info;
+    }
+
+    private async _before() {
+        await this.hold_;
+
+        if (this.fails) {
+            throw this.fails;
+        }
+    }
+
+    // A copy of what is stored now, to look at it without waiting
+    private async _look(id: number) {
+        const info = await this.get(id);
+
+        if (!info) {
+            this.info.delete(id);
+
+            return;
+        }
+
+        const chunks = new Map<number, Uint8Array>();
+        await this.forEachChunk(id, (x) => chunks.set(chunks.size, x));
+        const events = await this.events(id);
+        this.chunks.set(id, chunks);
+        this.saved.set(id, new Map(events.map((x) => [x.n, x])));
+        this.info.set(id, info);
     }
 }
 
@@ -139,7 +141,7 @@ const setVisible = (isVisible: boolean) => {
     document.dispatchEvent(new Event('visibilitychange'));
 };
 
-const setup = (store = new MemoryStore()) => {
+const setup = (store = new TestStore()) => {
     const status = new BehaviorSubject({ state: 'notConnected' });
     const calls: string[] = [];
     let readDone = () => {};
@@ -155,6 +157,7 @@ const setup = (store = new MemoryStore()) => {
     };
     const source = {
         answer: async (): Promise<string | null> => 'Test',
+        finish: async () => void calls.push('finish'),
         sink: null as unknown as SourceSink,
         start: (_bitRate: number, sink: SourceSink) => {
             source.sink = sink;
@@ -173,6 +176,7 @@ const setup = (store = new MemoryStore()) => {
     Object.assign(service.timing, {
         maxFrames: 100,
         quiet: 60,
+        stop: 200,
         space: 20,
         store: 25,
         tick: 5,
@@ -240,7 +244,7 @@ test('records frames, marks and messages of the controller', async () => {
     assert.match(text, /\n# clock 1: time = adapter/);
     assert.match(text, /\n\(\d{10}\.\d{6}\) can0 001#01\n/);
     assert.doesNotMatch(text, /not for this/);
-    assert.equal(t.store.holds.size, 0);
+    assert.deepEqual(await t.store.held(), []);
     // Nothing after the end
     t.send(frame(4));
     di(ReportService).data('TX', '05');
@@ -248,7 +252,7 @@ test('records frames, marks and messages of the controller', async () => {
     await wait(40);
     assert.equal((await t.events()).length, 6);
     assert.equal(t.store.frames(1).length, 3);
-    assert.deepEqual(t.calls, ['start', 'stop']);
+    assert.deepEqual(t.calls, ['start', 'finish']);
 });
 
 test('a mark is stored right away', async () => {
@@ -372,8 +376,8 @@ test('everything that can be missing is counted and written down', async () => {
     assert.deepEqual((await t.events()).slice(2), [
         'lost 7 frames',
         'lost an unknown number of frames',
-        'damaged',
         'interrupted',
+        'damaged 1 messages',
         'resumed',
         'background',
         'foreground',
@@ -394,7 +398,11 @@ test('hiding the page stores everything', async () => {
     t.service.timing.store = 1e9;
     await t.service.start('usb', 250);
     t.send(frame(1));
+    let count = 0;
+    const end = t.service.onClosing(() => (count += 1));
     setVisible(false);
+    assert.equal(count, 1);
+    end();
     await until('stored', () => t.store.frames(1).length === 1);
     setVisible(true);
 });
@@ -476,7 +484,7 @@ test('full storage ends the recording and keeps what is stored', async () => {
     assert.equal(info!.frames, 2);
     assert.equal(info!.ended, t.store.info.get(1)!.saved);
     assert.deepEqual(t.calls, ['start', 'stop']);
-    assert.equal(t.store.holds.size, 0);
+    assert.deepEqual(await t.store.held(), []);
     // Even its end could not be stored, so it can be recovered.
     t.store.fails = null;
     await t.service.refresh();
@@ -548,6 +556,13 @@ test('warns when there is little space', async () => {
     t.store.left = 5e6;
     await t.service.start('usb', 250);
     await until('the warning', () => t.service.snapshot().lowSpace);
+    await t.service.stop();
+
+    // Some browsers don't tell.
+    t.store.left = null;
+    await t.service.start('usb', 250);
+    await wait(30);
+    assert.equal(t.service.snapshot().lowSpace, false);
 });
 
 test('a recording that was cut off can be kept or deleted', async () => {
@@ -568,7 +583,9 @@ test('a recording that was cut off can be kept or deleted', async () => {
     assert.equal(t.store.info.size, 1);
 
     // The first tab crashed.
-    t.store.holds.clear();
+    (t.service as any)._release();
+    (t.service as any)._broken = true;
+    await wait(5);
     await other.service.refresh();
     assert.equal(other.service.listSnapshot().unfinished.length, 1);
     await other.service.keep(1);
@@ -681,6 +698,8 @@ test('guided steps set marks', async () => {
     t.status.next({ state: 'live' });
     t.service.startStep('settings');
     assert.equal(t.calls.at(-1), 'read');
+    // With the controller, it isn't quiet.
+    t.service.startStep('quiet');
     await wait(10);
     assert.equal(t.service.snapshot().step!.id, 'settings');
     t.readDone();
@@ -720,4 +739,394 @@ test('keeps the screen on while recording', async () => {
     assert.deepEqual(users, ['on recording']);
     await t.service.stop();
     assert.deepEqual(users, ['on recording', 'off recording']);
+});
+
+test('the user knows when the last part could not be stored', async () => {
+    const t = setup();
+    t.service.timing.store = 1e9;
+    await t.service.start('usb', 250);
+    t.send(frame(1));
+    t.service.mark('first');
+    await until('stored', () => t.store.frames(1).length === 1);
+    t.source.finish = async () => {
+        t.send(frame(2), frame(3));
+        t.store.fails = new Problem('storageFull', 'REV_6401 test');
+    };
+    await t.service.stop();
+    const { error, failed, info, phase, result } = t.service.snapshot();
+    assert.match(error!, /no space left/);
+    assert.deepEqual(
+        [failed, phase, result, info!.frames, info!.unfinished],
+        ['recording', 'idle', 'short', 1, true]
+    );
+    assert.equal(t.store.info.get(1)!.ended, null);
+    t.service.clearError();
+    // The page still shows what there is.
+    assert.deepEqual(
+        [t.service.snapshot().failed, t.service.snapshot().result],
+        [null, 'short']
+    );
+});
+
+test('a file that ended because storage failed says so', async () => {
+    const t = setup();
+    t.service.timing.store = 1e9;
+    await t.service.start('usb', 250);
+    await until('stored', () => !!t.store.saved.get(1)?.size);
+    const { append } = t.store;
+    // A large part doesn't fit, but a small one does.
+    t.store.append = async () => {
+        throw new Problem('storageFull', 'REV_6401 test');
+    };
+    t.service.mark('last');
+    await until('it ended', () => t.service.snapshot().phase === 'idle');
+    t.store.append = append;
+    assert.equal(t.service.snapshot().info!.unfinished, true);
+    const text = await t.store.text(1);
+    assert.match(text, /\n# ended: .*, cut off\n/);
+    assert.match(text, /mark 1 last\n/);
+    assert.match(text, /source the recording ended because of a problem\n$/);
+    assert.deepEqual(t.calls, ['start', 'stop']);
+});
+
+test('nothing hangs when the source or the storage does', async () => {
+    const t = setup();
+    await t.service.start('usb', 250);
+    t.send(frame(1));
+    t.source.finish = () => new Promise(() => {});
+    await t.service.stop();
+    assert.equal(t.service.snapshot().result, 'stored');
+    assert.equal(t.store.info.get(1)!.lostUnknown, 1);
+    assert.match((await t.events()).join(), /lost an unknown number of frames/);
+
+    const second = setup();
+    second.service.timing.write = 30;
+    await second.service.start('usb', 250);
+    await until('stored', () => !!second.store.saved.get(1)?.size);
+    let release = () => {};
+    second.store.hold_ = new Promise((resolve) => (release = resolve));
+    second.send(frame(1));
+    await second.service.stop();
+    assert.match(second.service.snapshot().error!, /could not store/);
+    release();
+    // The slow part came after all.
+    await until('stored', () => !!second.store.info.get(1)!.unfinished);
+    assert.equal(second.store.info.get(1)!.frames, 1);
+    assert.equal(second.store.frames(1).length, 1);
+});
+
+test('everything is recorded until the source has stopped', async () => {
+    const t = setup();
+    await t.service.start('usb', 250);
+    let release = () => {};
+    t.source.finish = () =>
+        new Promise<undefined>(
+            (resolve) => (release = () => resolve(undefined))
+        );
+    const stopped = t.service.stop();
+    assert.equal(t.service.snapshot().phase, 'stopping');
+    di(ReportService).data('RX', 'aa');
+    t.send(frame(1));
+    setVisible(false);
+    setVisible(true);
+    // It reports something at the last moment.
+    t.source.sink.failed(new Problem('usbLost', 'REV_6303 test'));
+    release();
+    await stopped;
+    t.send(frame(2));
+    assert.deepEqual((await t.events()).slice(2), [
+        'received aa',
+        'background',
+        'foreground',
+        'source the recording ended because of a problem',
+    ]);
+    assert.equal(t.store.frames(1).length, 1);
+    assert.match(t.service.snapshot().error!, /was lost/);
+});
+
+test('a recording that failed to start is not one that ended', async () => {
+    const t = setup();
+    t.source.answer = async () => {
+        throw new Problem('usbBusy', 'REV_6306 test');
+    };
+    await t.service.start('usb', 250);
+    const { failed, result } = t.service.snapshot();
+    assert.deepEqual([failed, result], ['start', null]);
+});
+
+test('only one tab uses the Bluetooth adapter', async () => {
+    const t = setup();
+    const other = setup(t.store);
+    await t.service.start('bluetooth', 250);
+    await other.service.start('bluetooth', 250);
+    assert.match(other.service.snapshot().error!, /Another tab/);
+    assert.equal(other.calls.includes('start'), false);
+    await t.service.stop();
+    await other.service.start('bluetooth', 250);
+    assert.equal(other.service.snapshot().phase, 'recording');
+    await other.service.stop();
+
+    // Cancelled while it waits
+    await t.service.start('bluetooth', 250);
+    const started = other.service.start('bluetooth', 250);
+    await other.service.stop();
+    await started;
+    assert.equal(other.service.snapshot().error, null);
+});
+
+test('keep and delete look at what is stored now', async () => {
+    const t = setup();
+    const other = setup(t.store);
+    await t.service.start('usb', 250);
+    t.send(frame(1));
+    await until('stored', () => t.store.frames(1).length === 1);
+    // It looked in the moment before the recording was held.
+    t.store.held = async () => [];
+    await other.service.refresh();
+    assert.equal(other.service.listSnapshot().unfinished.length, 1);
+    delete (t.store as any).held;
+    await other.service.keep(1);
+    assert.equal(t.store.info.get(1)!.ended, null);
+    await t.service.stop();
+    const { ended } = t.store.info.get(1)!;
+    await other.service.keep(1);
+    await other.service.remove(1, true);
+    assert.deepEqual(
+        [t.store.info.get(1)!.ended, t.store.info.get(1)!.frames],
+        [ended, 1]
+    );
+    assert.equal(t.store.info.get(1)!.unfinished, undefined);
+    assert.equal(t.store.info.get(1)!.segments.length, 1);
+
+    // A note doesn't bring back what another tab deleted.
+    await other.service.remove(1);
+    t.service.clearError();
+    assert.equal(t.service.snapshot().info!.id, 1);
+    await t.service.setNote(1, 'x');
+    await t.service.markExported(1);
+    assert.equal(t.store.info.size, 0);
+    assert.deepEqual(
+        [t.service.snapshot().info, t.service.snapshot().result],
+        [null, null]
+    );
+});
+
+test('knows which recordings were saved as files', async () => {
+    const t = setup();
+    await t.service.start('usb', 250);
+    await t.service.stop();
+    await t.service.markExported(1);
+    assert.equal(t.service.listSnapshot().all![0].exported, true);
+});
+
+test('a broken adapter can not fill the storage', async () => {
+    const t = setup();
+    t.service.timing.store = 1e9;
+    await t.service.start('usb', 250);
+
+    for (let i = 0; i < 1000; i += 1) {
+        t.source.sink.damaged();
+        t.source.sink.lost(2, null);
+        t.source.sink.lost(null, null);
+    }
+
+    await t.service.stop();
+    const { damaged, lost, lostUnknown } = t.store.info.get(1)!;
+    assert.deepEqual([damaged, lost, lostUnknown], [1000, 2000, 1000]);
+    const events = await t.events();
+    assert.ok(events.length < 30, `${events.length}`);
+    assert.ok(events.includes('damaged 1000 messages'));
+    assert.ok(
+        events.includes(
+            'lost 1980 frames, maybe more, in several places before this'
+        )
+    );
+
+    // Its clock starts over all the time.
+    await t.service.start('usb', 250);
+
+    for (let i = 0; i < 1100; i += 1) {
+        t.source.sink.restarted();
+        t.source.sink.clock(i, Date.now() * 1000);
+    }
+
+    await until('it ended', () => t.service.snapshot().phase === 'idle');
+    assert.match(t.service.snapshot().error!, /software of the adapter/);
+});
+
+test('marks, clocks and warnings begin again with each recording', async () => {
+    const t = setup();
+    await t.service.start('usb', 250);
+    t.service.mark();
+    t.service.mark();
+    await until('quiet', () => t.service.snapshot().quiet);
+    t.source.sink.busErrors(1);
+    await until('errors', () => t.service.snapshot().busErrors);
+    // An old error doesn't mean that the speed is wrong.
+    await until('it is over', () => !t.service.snapshot().busErrors);
+    assert.equal(t.service.snapshot().quiet, true);
+    await t.service.stop();
+    await t.service.start('usb', 250);
+    t.service.mark();
+    assert.equal(t.service.snapshot().marks[0].mark, 1);
+    const now = Date.now() * 1000;
+    t.source.sink.frames([{ ...frame(1), time: 5e9 }], now);
+    t.source.sink.restarted();
+    t.source.sink.lost(3, 500);
+    t.source.sink.frames([{ ...frame(2), time: 1000 }], now + 1e6);
+    await t.service.stop();
+    // The loss belongs to the second clock.
+    assert.match(
+        await t.store.text(2),
+        /001#\n(#.*\n)*# \([\d.]+\) lost 3 frames\n(#.*\n)*.* 002#/
+    );
+    const lost = (await t.store.events(2)).find((x) => x.kind === 'lost')!;
+    assert.deepEqual(lost.device, { segment: 1, time: 500 });
+});
+
+test('stores in parts, not each packet, and when the page is closed', async () => {
+    const t = setup();
+    t.service.timing.store = 100;
+    await t.service.start('usb', 250);
+    await until('stored', () => t.store.writes > 0);
+    await wait(120);
+    const { writes } = t.store;
+
+    for (let i = 0; i < 50; i += 1) {
+        t.send(frame(i));
+    }
+
+    await wait(5);
+    assert.ok(t.store.writes - writes <= 2, `${t.store.writes - writes}`);
+});
+
+test('closing the page stores everything', async () => {
+    const closing: (() => void)[] = [];
+    const { addEventListener } = globalThis;
+    (globalThis as any).addEventListener = (type: string, x: () => void) =>
+        type === 'pagehide' && closing.push(x);
+    const t = setup();
+    globalThis.addEventListener = addEventListener;
+    t.service.timing.store = 1e9;
+    await t.service.start('usb', 250);
+    t.service.mark();
+    await until('stored', () => t.store.saved.get(1)?.size === 3);
+    t.send(frame(1));
+    const { writes } = t.store;
+    const end = t.service.onClosing(() => t.service.setNote(1, 'half'));
+    // Only the first part gets through.
+    const { append } = t.store;
+    t.store.append = async (part) => {
+        t.store.append = () => new Promise(() => {});
+        await append.call(t.store, part);
+    };
+    t.service.timing.stop = t.service.timing.write = 20;
+    closing.forEach((x) => x());
+    await until('stored', () => t.store.writes > writes);
+    assert.equal(t.store.frames(1).length, 1);
+    assert.match((await t.events()).join(), /half/);
+    end();
+    t.service.mark('other');
+    closing.forEach((x) => x());
+    assert.equal(t.service.snapshot().marks[0].text, 'half');
+});
+
+test('the phone vibrates for a mark, and only for one', async () => {
+    const times: number[] = [];
+    (navigator as any).vibrate = (x: number) => times.push(x);
+
+    try {
+        const t = setup();
+        t.service.mark();
+        await t.service.start('usb', 250);
+        assert.deepEqual(times, []);
+        t.service.mark();
+        assert.deepEqual(times, [50]);
+    } finally {
+        delete (navigator as any).vibrate;
+    }
+});
+
+test('a small change of the clock counts as well', async () => {
+    const t = setup();
+    await t.service.start('usb', 250);
+    t.send(frame(1));
+    const { now } = Date;
+
+    try {
+        Date.now = () => now() + 500;
+        t.send(frame(2));
+    } finally {
+        Date.now = now;
+    }
+
+    await t.service.stop();
+    assert.deepEqual(
+        t.store.frames(1).map((x) => x.segment),
+        [0, 1]
+    );
+});
+
+test('looks often, but stores only now and then', async () => {
+    const t = setup();
+    Object.assign(t.service.timing, { store: 25, tick: 1 });
+    await t.service.start('usb', 250);
+    const start = performance.now();
+    await wait(150);
+    const { writes } = t.store;
+    assert.ok(writes > 1 && writes <= (performance.now() - start) / 25 + 2);
+});
+
+test('a note that is written while it stops is stored', async () => {
+    const t = setup();
+    t.service.timing.store = 1e9;
+    await t.service.start('usb', 250);
+    t.service.mark();
+    await until('stored', () => t.store.saved.get(1)?.size === 3);
+    let release = () => {};
+    t.store.hold_ = new Promise((resolve) => (release = resolve));
+    const { append } = t.store;
+    let count = 0;
+    t.store.append = async (part) => {
+        count += 1;
+        await (count > 1 && wait(40));
+        await append.call(t.store, part);
+    };
+    const stopped = t.service.stop();
+    await wait(5);
+    // What comes now is after the end.
+    t.send(frame(1));
+    await t.service.setNote(1, 'late');
+    release();
+    await stopped;
+    assert.match((await t.events()).join(), /late/);
+    assert.equal(t.service.snapshot().info!.frames, 0);
+});
+
+test('the one that just ended is not used any more', async () => {
+    const t = setup();
+    await t.service.start('usb', 250);
+    // The browser takes a moment to give the lock back.
+    t.store.held = async () => [1];
+    await t.service.stop();
+    const { held, all } = t.service.listSnapshot();
+    assert.deepEqual([held, all!.length], [[], 1]);
+    await t.service.remove(1);
+    assert.equal(t.store.info.size, 0);
+});
+
+test('nothing of a failed recording gets into the next one', async () => {
+    const t = setup();
+    t.service.timing.store = 1e9;
+    await t.service.start('usb', 250);
+    await until('stored', () => t.store.writes > 0);
+    t.source.sink.damaged();
+    t.source.sink.lost(5, null);
+    // It is broken before these are written down.
+    (t.service as any)._broken = true;
+    await t.service.stop();
+    (t.service as any)._damaged = 3;
+    await t.service.start('usb', 250);
+    await t.service.stop();
+    assert.equal((await t.store.text(2)).includes('damaged 3'), false);
 });

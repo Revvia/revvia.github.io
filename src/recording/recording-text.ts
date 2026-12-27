@@ -49,14 +49,11 @@ const oneLine = (text: string) =>
         .trim();
 
 const eventText = (event: RecordingEvent) => {
-    const words = [event.kind as string];
+    // Another kind, because a note can begin with any word.
+    const words = [event.undone ? `${event.kind}-undone` : event.kind];
 
     if (event.mark !== undefined) {
         words.push(String(event.mark));
-    }
-
-    if (event.undone) {
-        words.push('undone');
     }
 
     words.push(oneLine(event.text));
@@ -74,7 +71,12 @@ const clockText = (relation: ClockRelation, index: number) =>
             : `accuracy about ${seconds(relation.accuracy)} s`,
     ].join(', ');
 
-export const headerText = (info: RecordingInfo, marks: number) => {
+// "found" is how many frames are in the file. It should be all of them.
+export const headerText = (
+    info: RecordingInfo,
+    marks: number,
+    found = info.frames
+) => {
     const missing = [
         `${info.lost} counted`,
         `${info.lostUnknown} times an unknown number`,
@@ -90,11 +92,18 @@ export const headerText = (info: RecordingInfo, marks: number) => {
         `# app: Revvia ${info.app}`,
         `# source: ${info.source}`,
         `# bit rate: ${info.bitRate} kbit/s`,
-        '# listen-only: yes',
+        info.sourceKind === 'usb'
+            ? '# listen-only: yes, but this adapter can not confirm it'
+            : '# listen-only: yes, confirmed by the adapter',
         '# ID filter: off',
         `# started: ${new Date(info.started).toISOString()}`,
         `# ended: ${new Date(end).toISOString()}${info.unfinished || info.ended === null ? ', cut off' : ''}`,
-        `# frames: ${info.frames}`,
+        `# frames: ${found}`,
+        ...(found === info.frames
+            ? []
+            : [
+                  `# incomplete: ${info.frames} frames were recorded, but only ${found} could be read`,
+              ]),
         `# missing: ${missing.join(', ')}`,
         `# marks: ${marks}`,
         ...info.segments.map(clockText),

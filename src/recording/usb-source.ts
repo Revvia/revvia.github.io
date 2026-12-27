@@ -18,6 +18,7 @@ import {
 import { errorName, Problem } from '../controller/problem';
 import { RecordingSource, SourceSink } from './source';
 import { steadyNow } from '../controller/clock';
+import { within } from '../controller/async';
 import { usbId } from '../services/usb-serial-port';
 
 // As many as GS_MAX_RX_URBS in gs_usb.c. Each one is for one frame, so with less
@@ -34,10 +35,18 @@ interface Opened {
 }
 
 // USB CAN adapters with candleLight firmware, over WebUSB. See gs-usb.ts. This is
-// always listen-only, and never uses the endpoint for sending frames.
+// always started as listen-only, and never uses the endpoint for sending frames.
+// The protocol has no way to ask whether the adapter does it.
 export class UsbSource implements RecordingSource {
-    // Between measurements of the clock
-    timing = { measure: 10000 };
+    timing = {
+        // For each request, like in gs_usb.c. The browser has no limit.
+        answer: 1000,
+        // For frames that are on their way at the end. The adapter has nearly no
+        // memory, so they come within some milliseconds.
+        drain: 100,
+        // Between measurements of the clock
+        measure: 10000,
+    };
     private _device: USBDevice | null = null;
     private _opened: Opened | null = null;
     private _run = 0;
@@ -51,6 +60,16 @@ export class UsbSource implements RecordingSource {
                 }
             });
         }
+    }
+
+    async finish() {
+        if (this._opened) {
+            await new Promise((resolve) =>
+                setTimeout(resolve, this.timing.drain)
+            );
+        }
+
+        await this.stop();
     }
 
     async start(bitRate: number, sink: SourceSink) {
@@ -135,7 +154,7 @@ export class UsbSource implements RecordingSource {
                 () => {}
             );
             // This also ends the reads that wait for data.
-            await opened.device.close().catch(() => {});
+            await this._within(opened.device.close()).catch(() => {});
         }
     }
 
@@ -187,6 +206,8 @@ export class UsbSource implements RecordingSource {
         sink: SourceSink,
         cancelled: () => boolean
     ) {
+        let works = false;
+
         while (!cancelled()) {
             try {
                 const sent = now();
@@ -208,9 +229,12 @@ export class UsbSource implements RecordingSource {
                     received,
                     sent - 1000
                 );
+                works = true;
             } catch (_ignore) {
                 // Older firmware can't do it. The frames also have times.
-                return;
+                if (!works) {
+                    return;
+                }
             }
 
             await new Promise((resolve) =>
@@ -353,15 +377,17 @@ export class UsbSource implements RecordingSource {
         value: number,
         length: number
     ) {
-        const { data, status } = await device.controlTransferIn(
-            {
-                index: interfaceNumber,
-                recipient: 'interface',
-                request,
-                requestType: 'vendor',
-                value,
-            },
-            length
+        const { data, status } = await this._within(
+            device.controlTransferIn(
+                {
+                    index: interfaceNumber,
+                    recipient: 'interface',
+                    request,
+                    requestType: 'vendor',
+                    value,
+                },
+                length
+            )
         );
 
         if (status !== 'ok' || !data || data.byteLength < length) {
@@ -371,21 +397,32 @@ export class UsbSource implements RecordingSource {
         return data;
     }
 
+    // An adapter that hangs never answers.
+    private _within<T>(operation: Promise<T>) {
+        return within(
+            operation,
+            this.timing.answer,
+            () => new Error('REV_6311 The adapter did not answer')
+        );
+    }
+
     private async _write(
         { device, interfaceNumber }: Opened,
         request: GsRequest,
         value: number,
         data: ArrayBuffer
     ) {
-        const { status } = await device.controlTransferOut(
-            {
-                index: interfaceNumber,
-                recipient: 'interface',
-                request,
-                requestType: 'vendor',
-                value,
-            },
-            data
+        const { status } = await this._within(
+            device.controlTransferOut(
+                {
+                    index: interfaceNumber,
+                    recipient: 'interface',
+                    request,
+                    requestType: 'vendor',
+                    value,
+                },
+                data
+            )
         );
 
         if (status !== 'ok') {

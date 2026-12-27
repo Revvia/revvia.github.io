@@ -4,6 +4,9 @@ import type { CanFrame } from './frames';
 // the app. All times are in microseconds, "received" and "sent" on the clock of
 // this phone or computer and the others on the one of the adapter.
 export interface RecordingSource {
+    // Like stop(), but gets what the adapter still has first. That can take some
+    // seconds, and what doesn't come is reported as lost.
+    finish(): Promise<void>;
     // Chooses a device if there is none yet, and starts. Must be called right
     // after a tap. Resolves to the description of the source for the file, or
     // null when the user cancelled it. Rejects with a Problem.
@@ -24,11 +27,12 @@ export interface SourceSink {
     failed(error: Error): void;
     // In the order in which they were on the bus
     frames(frames: CanFrame[], received: number): void;
+    // The frames stopped, until resumed(). What is missing is reported later.
     interrupted(): void;
     // Before the time "before" on the adapter's clock. Null when nobody knows how
     // many.
     lost(count: number | null, before: number | null): void;
-    // The adapter's clock and numbers started over.
+    // The adapter's clock and numbers started over. Frames can be missing.
     restarted(): void;
     resumed(): void;
 }

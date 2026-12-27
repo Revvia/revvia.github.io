@@ -37,8 +37,9 @@ export const enUSCapture = {
             </li>
             <li>
                 The adapter only listens. Revvia never sends anything on the CAN
-                bus with it, and does not start when the adapter can not promise
-                that.
+                bus with it. The Bluetooth adapter confirms that it only
+                listens, or Revvia does not start. A USB adapter is always told
+                to only listen, but it can not confirm that it does.
             </li>
         </ul>
     `,
@@ -49,8 +50,24 @@ export const enUSCapture = {
     'capture.connecting': 'Connecting to the adapter',
     'capture.connectingHelp':
         'If the browser shows a list, choose your adapter in it. If the phone asks whether to pair, allow it.',
-    'capture.stopping': 'Storing the last frames',
-    'capture.recording': 'Recording',
+    'capture.stopping':
+        'Getting the last frames from the adapter and storing them. This can take some seconds.',
+    // In the bar below every page, so these are short
+    'capture.bar.recording': 'Recording',
+    'capture.bar.stopping': 'Getting the last frames',
+    'capture.bar.disconnected': 'Adapter disconnected',
+    'capture.bar.errors': 'Only errors, wrong speed?',
+    'capture.bar.quiet': 'Nothing received',
+    'capture.bar.space': 'Little space left',
+    'capture.bar.lost': 'Frames missing',
+    'capture.bar.maybe': 'Frames may be missing',
+    'capture.bar.ended': 'The recording ended because of a problem.',
+    'capture.bar.notStarted': 'The recording did not start.',
+    'capture.bar.cutOff': 'A recording was cut off.',
+    'capture.bar.show': 'Show',
+    // For screen readers
+    'capture.announce.stored': 'Recording stored',
+    'capture.announce.short': 'The recording ended because of a problem.',
     'capture.time': 'Time',
     'capture.frames': 'Frames',
     'capture.rate': 'Per second',
@@ -72,7 +89,7 @@ export const enUSCapture = {
     'capture.warning.damaged':
         'Some messages of the adapter could not be read, so frames can be missing.',
     'capture.warning.interrupted':
-        'The adapter was disconnected for a while, so frames can be missing.',
+        'The connection to the adapter was interrupted for a while, so frames can be missing.',
     'capture.warning.background':
         'This page was in the background for a while, so frames can be missing. Keep it open while recording.',
 
@@ -120,8 +137,20 @@ export const enUSCapture = {
     'capture.stepEnd': 'End: {step}',
     'capture.stepStartButton': 'Start',
     'capture.stepEndButton': 'End',
+    'capture.stepRunning': 'Running',
     'capture.stepLeft': '{count} seconds left',
     'capture.stepConnect': 'Connect the Controller',
+    'capture.stepDisconnect': 'Disconnect the Controller',
+    'capture.notQuiet':
+        'The controller is connected, so this is not quiet. Disconnect it first.',
+
+    // The recording that just ended
+    'capture.result.stored': 'Recording stored: {duration}, {frames} frames',
+    'capture.result.short':
+        'The recording ended too early. Stored: {duration}, {frames} frames',
+    'capture.share':
+        'Recordings stay on this device. Revvia does not upload them. To help, save the file and send it to the author (see About).',
+    'capture.another': 'Another recording',
 
     // Stored recordings
     'capture.recordings': 'Recordings on this device',
@@ -133,17 +162,21 @@ export const enUSCapture = {
         'Recordings use {used}. There is room for about {left} more.',
     'capture.spaceUnknown': 'Recordings use {used}.',
     'capture.inOtherTab': 'Being recorded in another tab',
-    'capture.cutOff': 'It was cut off.',
+    'capture.cutOff': 'The end is missing.',
     'capture.unfinished':
-        'The recording from {date}, {time} was cut off, because the page was closed or reloaded. Everything until {end} is stored.',
+        'The recording from {date}, {time} was cut off, for example because the page was closed. Everything until {end} is stored.',
     'capture.keep': 'Keep It',
     'capture.save': 'Save File',
     'capture.saving': 'Preparing the file: {percent} %',
     'capture.saveFailed': 'The file could not be prepared.',
+    'capture.saveIncomplete':
+        'The file was saved, but the browser could not read all frames of this recording. The file says how many are missing.',
     'capture.showMarks': 'Marks and Notes',
     'capture.delete': 'Delete',
     'capture.deleteQuestion':
         'Delete this recording from this device? This can not be undone. Files that you saved stay.',
+    'capture.deleteDetails': '{date}, {time}, {duration}, {frames} frames',
+    'capture.notExported': 'You have not saved it as a file.',
     'capture.private':
         'Before you share a file: it has everything that the vehicle sent on the CAN bus, and your notes. With the controller connected, it also has its settings. If a firmware upload was recorded, the file can contain the firmware.',
 

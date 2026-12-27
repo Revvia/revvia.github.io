@@ -1,9 +1,12 @@
+import 'fake-indexeddb/auto';
 import assert from 'node:assert/strict';
 import { ReportService } from '../src/services/report.service';
 import { test } from 'node:test';
 import { di } from 'fudgel';
 import { EXAMPLE_PAGES } from './helpers';
 import { FrameBuffer } from '../src/recording/frames';
+import { Problem } from '../src/controller/problem';
+import type { RecordingEvent } from '../src/recording/recording';
 import { HistoryService } from '../src/services/history.service';
 import { ShowKind } from '../src/controller/protocol';
 import { ToastService } from '../src/services/toast.service';
@@ -151,24 +154,47 @@ test('the problem report has the messages', async () => {
     assert.match(await blob.text(), /something odd/);
 });
 
-test('saves a recording in parts', async () => {
-    const service = new FileService();
-    const buffer = new FrameBuffer();
-    const chunks = [1, 2, 3].map((id) => {
-        buffer.add({ data: Uint8Array.of(id), dlc: 1, id, time: id * 1e6 }, 0);
+const recording = {
+    app: 'x',
+    background: 0,
+    bitRate: 250,
+    damaged: 0,
+    ended: 1790000004000,
+    frames: 3,
+    interrupted: 0,
+    lost: 0,
+    lostUnknown: 0,
+    saved: 1790000004000,
+    segments: [{ accuracy: null, drift: 0, offset: 1.79e15 }],
+    source: 'Test',
+    sourceKind: 'usb' as const,
+    started: 1790000000000,
+};
 
-        return buffer.take();
-    });
+// Stores a recording, and saves it as a file.
+const saveRecording = async (
+    count: number,
+    progress: (part: number) => void = () => {}
+) => {
+    const service = new FileService();
     const store = di(RecordingStore);
-    store.events = async () => [
+    const id = await store.create(recording);
+    const buffer = new FrameBuffer();
+    const events: RecordingEvent[] = [
         { kind: 'mark', mark: 1, n: 1, text: 'Brake', time: 1790000002500 },
         { kind: 'source', n: 2, text: 'end', time: 1790000003500 },
     ];
-    store.forEachChunk = async (id, action) => {
-        assert.equal(id, 7);
-        chunks.forEach(action);
-    };
-    const progress: number[] = [];
+
+    for (let i = 1; i <= count; i += 1) {
+        buffer.add({ data: Uint8Array.of(i), dlc: 1, id: i, time: i * 1e6 }, 0);
+        await store.append({
+            events,
+            frames: buffer.take(),
+            info: { ...recording, frames: i, id },
+        });
+    }
+
+    await store.update(id, () => ({ ...recording, id }));
     let result: Saved | null = null;
     // Everything is in place at the end, so only the last step is replaced.
     (service as any)._save = (...values: unknown[]) => {
@@ -176,27 +202,24 @@ test('saves a recording in parts', async () => {
             (FileService.prototype as any)._save.apply(service, values)
         );
     };
-    await service.saveRecording(
-        {
-            app: 'x',
-            background: 0,
-            bitRate: 250,
-            damaged: 0,
-            ended: 1790000004000,
-            frames: 3,
-            id: 7,
-            interrupted: 0,
-            lost: 0,
-            lostUnknown: 0,
-            saved: 1790000004000,
-            segments: [{ accuracy: null, drift: 0, offset: 1.79e15 }],
-            source: 'Test',
-            sourceKind: 'usb',
-            started: 1790000000000,
-        },
-        (x) => progress.push(x)
+    const isComplete = await service.saveRecording(id, (part) => {
+        progress(part);
+
+        // Another tab deletes it.
+        if (part > 1) {
+            void store.remove(id);
+        }
+    });
+
+    return { isComplete, ...result! };
+};
+
+test('saves a recording in parts', async () => {
+    const progress: number[] = [];
+    const { blob, isComplete, name } = await saveRecording(3, (x) =>
+        progress.push(x)
     );
-    const { blob, name } = result!;
+    assert.equal(isComplete, true);
     assert.match(name, /^revvia-can-recording-2026-09-2\dT[\d-]+\.txt$/);
     assert.equal(blob.type, 'text/plain');
     const lines = (await blob.text()).split('\n');
@@ -211,4 +234,23 @@ test('saves a recording in parts', async () => {
         '',
     ]);
     assert.deepEqual(progress, [1 / 3, 2 / 3, 1]);
+});
+
+test('says when a part of a recording is missing', async () => {
+    const { blob, isComplete } = await saveRecording(2);
+    assert.equal(isComplete, false);
+    assert.match(
+        await blob.text(),
+        /\n# frames: 2\n# incomplete: 3 frames were recorded, but only 2 could/
+    );
+});
+
+test('a recording that was deleted is not saved', async () => {
+    const gone = (error: unknown) =>
+        error instanceof Problem && error.id === 'recordingDeleted';
+    await assert.rejects(saveRecording(4), gone);
+    await assert.rejects(
+        new FileService().saveRecording(99, () => {}),
+        gone
+    );
 });

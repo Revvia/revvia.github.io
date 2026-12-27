@@ -11,8 +11,11 @@ export interface RecordingPart {
 const DATABASE = 'revvia-recordings';
 const VERSION = 1;
 const ALL = ['events', 'frames', 'info'];
+const CLAIM_TIME = 300;
 // With the ID. While this is held, some tab is still recording.
 const LOCK_NAME = 'revvia-recording-';
+// With the kind of adapter, while some tab uses it
+const SOURCE_LOCK_NAME = 'revvia-source-';
 
 const storageProblem = (error: unknown) => {
     if (error instanceof Problem) {
@@ -62,7 +65,34 @@ export class RecordingStore {
             for (const event of events) {
                 stores.events.put(event, [info.id, event.n]);
             }
+
+            // Without this, nothing arrives when the page is closing.
+            stores.info.transaction.commit();
         });
+    }
+
+    // Makes sure that only one tab uses this kind of adapter. Returns a function to
+    // give it back, or null when another tab has it. Waits a moment, because one
+    // that was given back isn't free right away.
+    claim(kind: string) {
+        const abort = new AbortController();
+        const timer = setTimeout(() => abort.abort(), CLAIM_TIME);
+
+        return new Promise<(() => void) | null>((resolve) => {
+            if (!navigator.locks) {
+                resolve(() => {});
+
+                return;
+            }
+
+            navigator.locks
+                .request(
+                    `${SOURCE_LOCK_NAME}${kind}`,
+                    { signal: abort.signal },
+                    () => new Promise<void>((release) => resolve(release))
+                )
+                .catch(() => resolve(null));
+        }).finally(() => clearTimeout(timer));
     }
 
     // Returns the ID.
@@ -101,6 +131,13 @@ export class RecordingStore {
         }
     }
 
+    // Null when it was deleted.
+    async get(id: number): Promise<RecordingInfo | null> {
+        const stores = await this._stores('readonly');
+
+        return (await result(stores.info.get(id))) ?? null;
+    }
+
     // Marks a recording as being made, until the returned function is called or
     // the tab is closed.
     hold(id: number) {
@@ -130,11 +167,17 @@ export class RecordingStore {
         return list.reverse();
     }
 
-    async remove(id: number) {
+    // Only when the condition is true for what is stored now.
+    async remove(id: number, condition = (_info: RecordingInfo) => true) {
         await this._change((stores) => {
-            stores.info.delete(id);
-            stores.frames.delete(range(id));
-            stores.events.delete(range(id));
+            const request = stores.info.get(id);
+            request.onsuccess = () => {
+                if (request.result && condition(request.result)) {
+                    stores.info.delete(id);
+                    stores.frames.delete(range(id));
+                    stores.events.delete(range(id));
+                }
+            };
         });
     }
 
@@ -153,12 +196,38 @@ export class RecordingStore {
             : Math.max(0, quota - usage);
     }
 
+    // Changes a recording that is complete. "change" gets what is stored now,
+    // because another tab can have changed it, and returns null to leave it. This
+    // returns null when nothing was changed, also because it was deleted.
+    async update(
+        id: number,
+        change: (info: RecordingInfo) => RecordingInfo | null,
+        events: RecordingEvent[] = []
+    ) {
+        let changed: RecordingInfo | null = null;
+        await this._change((stores) => {
+            const request = stores.info.get(id);
+            request.onsuccess = () => {
+                changed = request.result ? change(request.result) : null;
+
+                if (changed) {
+                    stores.info.put(changed);
+                    events.forEach((x) => stores.events.put(x, [id, x.n]));
+                }
+            };
+        });
+
+        return changed as RecordingInfo | null;
+    }
+
     private async _change(
         action: (stores: Record<string, IDBObjectStore>) => void
     ) {
         try {
             const stores = await this._stores('readwrite');
             const done = finished(stores.info.transaction);
+            // When the action fails, this has the same reason.
+            done.catch(() => {});
             action(stores);
             await done;
         } catch (error) {

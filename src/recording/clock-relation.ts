@@ -21,8 +21,11 @@ interface Point {
     y: number;
 }
 
-// One point is kept for each, so a long recording doesn't need much memory.
+// One point is kept for each, so a long recording doesn't need much memory. With
+// too many points, each gets twice as long. That is after 14 hours, or at once
+// with a clock that jumps.
 const WINDOW = 5e6;
+const MAX_POINTS = 10000;
 // Clocks differ by up to 0.05 % without a crystal. A larger value isn't real.
 const MAX_DRIFT = 5e-4;
 // Before, the drift can't be told from different delays.
@@ -69,6 +72,7 @@ export class ClockEstimator {
     // The highest differences that are possible, in the order of time
     private _highest: Point[] = [];
     private _lowest: Point[] = [];
+    private _window = WINDOW;
 
     // The adapter said "it is this time" and that arrived now. "sent" is from
     // before it said it.
@@ -88,20 +92,49 @@ export class ClockEstimator {
 
         const drift = slopeBelow(this._highest);
         const rest = ({ x, y }: Point) => y - drift * x;
-        const high = Math.min(...this._highest.map(rest));
+        const high = this._highest.reduce(
+            (least, x) => Math.min(least, rest(x)),
+            Infinity
+        );
 
         if (!this._lowest.length) {
             return { accuracy: null, drift, offset: high };
         }
 
-        const low = Math.max(...this._lowest.map(rest));
+        const low = this._lowest.reduce(
+            (most, x) => Math.max(most, rest(x)),
+            -Infinity
+        );
+        const passed =
+            this._highest[this._highest.length - 1].x - this._highest[0].x;
+        // Until the drift is known, it can be anything that is possible.
+        const unknown = passed < MIN_DRIFT_TIME ? MAX_DRIFT * passed : 0;
 
         return {
             // The clock of the browser has milliseconds.
-            accuracy: Math.abs(high - low) / 2 + 1000,
+            accuracy: Math.abs(high - low) / 2 + 1000 + unknown,
             drift,
             offset: (high + low) / 2,
         };
+    }
+
+    // Keeps the better one of every two points when there are too many.
+    private _limit(points: Point[], sign: number) {
+        if (points.length <= MAX_POINTS) {
+            return;
+        }
+
+        this._window *= 2;
+        const half = points.filter((point, i) => {
+            const other = points[i ^ 1];
+
+            return (
+                !other ||
+                (point.y - other.y) * sign > 0 ||
+                (point.y === other.y && i < (i ^ 1))
+            );
+        });
+        points.splice(0, points.length, ...half);
     }
 
     // Keeps the point that says the most. The sign tells which one that is.
@@ -115,8 +148,12 @@ export class ClockEstimator {
             return;
         }
 
-        if (!last || point.x >= last.x - (last.x % WINDOW) + WINDOW) {
+        if (
+            !last ||
+            point.x >= last.x - (last.x % this._window) + this._window
+        ) {
             points.push(point);
+            this._limit(points, sign);
         } else if ((point.y - last.y) * sign > 0) {
             points[points.length - 1] = point;
         }

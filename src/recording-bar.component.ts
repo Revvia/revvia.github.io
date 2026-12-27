@@ -1,15 +1,26 @@
 import { BaseComponent } from './shared/base-component';
+import { combineLatest } from 'rxjs';
 import { Component, css, di, html } from 'fudgel';
+import { focusHeading } from './shared/focus-heading';
 import { longTime, passedTime } from './controller/time-text';
-import { RecordingService } from './services/recording.service';
-import { recordingWarnings } from './recording/recording';
+import {
+    isActive,
+    RecordingService,
+    RecordingState,
+} from './services/recording.service';
+import { RecordingInfo, recordingWarnings } from './recording/recording';
 import { steadyNow } from './controller/clock';
 
 // When it happened, also when the browser was too busy to tell this right away
 const eventTime = ({ timeStamp }: Event) =>
     steadyNow() - Math.max(0, Math.round(performance.now() - timeStamp));
 
-// Below every page while recording, so that a mark can always be set.
+const CAPTURE_PATH = '/capture';
+// Before the same thing is announced again
+const REPEAT_TIME = 60000;
+
+// Below every page while recording, so that a mark can always be set. It also
+// says what is wrong, and stays after a recording ended because of a problem.
 @Component('recording-bar', {
     style: css`
         :host {
@@ -22,12 +33,14 @@ const eventTime = ({ timeStamp }: Event) =>
             background-color: var(--info-bg);
             border-top: 2px solid var(--link-color);
             display: flex;
-            gap: 0.5rem;
+            flex-wrap: wrap;
+            gap: 0.25rem 0.5rem;
             padding: 0.25rem 0.5rem;
         }
 
         .text {
-            flex: 1;
+            /* With large text, the button goes below instead of cutting words. */
+            flex: 999 1 8.5rem;
             line-height: 1.25;
             min-width: 0;
             overflow-wrap: anywhere;
@@ -47,8 +60,21 @@ const eventTime = ({ timeStamp }: Event) =>
             color: var(--danger);
         }
 
+        .warning {
+            background-color: var(--warning-bg);
+            border-top-color: var(--warning);
+        }
+
+        .warning .dot {
+            color: var(--fg-color);
+        }
+
+        .show {
+            text-decoration: underline;
+        }
+
         .mark {
-            flex: 0 1 50%;
+            flex: 1 1 50%;
             flex-direction: column;
             font-size: 1.3em;
             line-height: 1.2;
@@ -70,18 +96,22 @@ const eventTime = ({ timeStamp }: Event) =>
         }
     `,
     template: html`
-        <div *if="active" class="bar">
+        <div *if="label" class="bar {{isWarning ? 'warning' : ''}}">
             <div class="text">
                 <a class="state" href="/capture"
                     ><span
-                        ><span class="dot" aria-hidden="true">●</span>
-                        {{text('capture.recording')}}</span
-                    ><span>{{time}}</span
-                    ><span *if="missing">⚠ {{text('capture.missing')}}</span></a
+                        ><span class="dot" aria-hidden="true">{{icon}}</span>
+                        {{label}}</span
+                    ><span *if="time">{{time}}</span
+                    ><span *if="missing">⚠ {{missing}}</span
+                    ><span *if="canClose" class="show"
+                        >{{text('capture.bar.show')}}</span
+                    ></a
                 >
                 <div role="status">{{news}}</div>
             </div>
             <button
+                *if="active"
                 class="primary mark"
                 aria-keyshortcuts="Alt+M"
                 @pointerdown="press($event)"
@@ -92,14 +122,31 @@ const eventTime = ({ timeStamp }: Event) =>
                     >{{text('capture.markKey')}}</span
                 >
             </button>
+            <button *if="canClose" @click="close()">
+                {{text('action.close')}}
+            </button>
         </div>
+        <div class="visually-hidden" role="status">{{announcement}}</div>
     `,
 })
 export class RecordingBarComponent extends BaseComponent {
+    // Marks can be set.
     active = false;
-    missing = false;
+    // For screen readers. Not everything that the bar shows, because that can
+    // change every few seconds.
+    announcement = '';
+    canClose = false;
+    icon = '';
+    isWarning = false;
+    // What is true now, in a few words. Empty when there is no bar.
+    label = '';
+    missing = '';
     news = '';
     time = '';
+    // When each text was announced
+    private _announced = new Map<string, number>();
+    private _closedCutOff: number[] = [];
+    private _cutOff: number[] = [];
     private readonly _keyListener = (event: KeyboardEvent) => {
         if (
             this.active &&
@@ -120,26 +167,36 @@ export class RecordingBarComponent extends BaseComponent {
     constructor() {
         super();
         this._watch(
-            this._recordingService.state(),
-            ({ info, marks, phase }) => {
-                this.active = phase === 'recording';
-                this.missing = !!info && recordingWarnings(info).length > 0;
-                this.time = info ? passedTime(steadyNow() - info.started) : '';
-                const last = marks[marks.length - 1];
-                this.news = last
-                    ? this.text('capture.markSet', {
-                          mark: last.mark,
-                          time: longTime(last.time),
-                      })
-                    : '';
+            combineLatest([
+                this._recordingService.state(),
+                this._recordingService.list(),
+            ]),
+            ([state, { unfinished }]) => {
+                // Not while recording: the list can be older than its start.
+                this._cutOff = isActive(state)
+                    ? []
+                    : unfinished.map(({ id }) => id);
+                this._show();
             }
         );
+        // One can be left from before the page was closed or crashed.
+        this._recordingService.refresh();
         document.addEventListener('keydown', this._keyListener);
+        document.body.addEventListener('routeChange', this._show);
     }
 
     override onDestroy() {
         super.onDestroy();
         document.removeEventListener('keydown', this._keyListener);
+        document.body.removeEventListener('routeChange', this._show);
+    }
+
+    close() {
+        this._closedCutOff = this._cutOff;
+        // This shows the bar again, or not.
+        this._recordingService.clearError();
+        // The button is gone.
+        focusHeading();
     }
 
     mark(event: MouseEvent) {
@@ -152,5 +209,106 @@ export class RecordingBarComponent extends BaseComponent {
 
     press(event: PointerEvent) {
         this._pressed = eventTime(event);
+    }
+
+    // Says it once, and again after a while. A bus with a message now and then
+    // would make it talk all the time otherwise.
+    // What isn't true any more goes away in silence.
+    private _announce(text: string) {
+        const time = steadyNow();
+        const last = this._announced.get(text) ?? -Infinity;
+        // Whoever heard that it is gone wants to know that it is back.
+        const isBack =
+            this.announcement === this.text('capture.bar.disconnected');
+
+        if (text === this.announcement) {
+            return;
+        }
+
+        if (isBack || time - last >= REPEAT_TIME) {
+            this._announced.set(text, time);
+            this.announcement = text;
+        } else {
+            this.announcement = '';
+        }
+    }
+
+    // What is wrong right now
+    private _problem(state: RecordingState) {
+        if (state.interrupted) {
+            return 'disconnected';
+        }
+
+        if (state.busErrors) {
+            return 'errors';
+        }
+
+        if (state.quiet) {
+            return 'quiet';
+        }
+
+        return state.lowSpace ? 'space' : null;
+    }
+
+    private readonly _show = () => {
+        const state = this._recordingService.snapshot();
+        const { failed, info, marks, phase, result } = state;
+        this.active = phase === 'recording';
+        const last = marks[marks.length - 1];
+        this.news =
+            this.active && last
+                ? this.text('capture.markSet', {
+                      mark: last.mark,
+                      time: longTime(last.time),
+                  })
+                : '';
+        const problem = this.active ? this._problem(state) : null;
+        const isRunning = this.active || (phase === 'stopping' && !!info);
+        this.time =
+            isRunning && info ? passedTime(steadyNow() - info.started) : '';
+        this.missing = isRunning && info && !problem ? this._missing(info) : '';
+        let id = '';
+
+        if (this.active) {
+            id = problem ?? 'recording';
+        } else if (isRunning) {
+            id = 'stopping';
+        } else if (phase === 'idle' && location.pathname !== CAPTURE_PATH) {
+            // The page itself says more about these.
+            if (failed) {
+                id = failed === 'start' ? 'notStarted' : 'ended';
+            } else if (
+                this._cutOff.some((x) => !this._closedCutOff.includes(x))
+            ) {
+                id = 'cutOff';
+            }
+        }
+
+        this.canClose = !!id && !isRunning;
+        this.isWarning = !!id && !['recording', 'stopping'].includes(id);
+        this.icon = this.isWarning ? '⚠' : '●';
+        this.label = id && this.text(`capture.bar.${id}`);
+
+        if (this.label) {
+            this._announce(
+                this.missing ? `${this.label}. ${this.missing}` : this.label
+            );
+        } else if (phase === 'idle' && result) {
+            this._announce(this.text(`capture.announce.${result}`));
+        } else {
+            // So that the next one is announced again
+            this._announced.clear();
+            this.announcement = '';
+        }
+    };
+
+    private _missing(info: RecordingInfo) {
+        const isCertain = info.lost > 0 || info.lostUnknown > 0;
+
+        if (!recordingWarnings(info).length) {
+            return '';
+        }
+
+        return this.text(isCertain ? 'capture.bar.lost' : 'capture.bar.maybe');
     }
 }

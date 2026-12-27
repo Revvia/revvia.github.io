@@ -14,6 +14,8 @@ const FRAME_FORMAT = 0xc3;
 const STATUS_FORMAT = 1;
 const STATUS_BYTES = 43;
 const PACKET_HEADER_BYTES = 23;
+// How many frames fit into the adapter's memory in version 1
+const DEFAULT_MEMORY = 4096;
 
 // The only commands that there are here. None of them sends on the bus. The one
 // that asks to allow sending (06) isn't among them.
@@ -48,6 +50,11 @@ export interface AdapterStatus {
     running: boolean;
     // The hardware confirmed that it only listens, and nothing else is allowed.
     silent: boolean;
+    // How many frames got a number since the start. When another program cleared the
+    // memory, since then. The numbers themselves only go on.
+    stored: number;
+    // It sends frames.
+    streaming: boolean;
     // Microseconds since the adapter was switched on
     time: number;
 }
@@ -72,19 +79,36 @@ export const parseStatus = (view: DataView): AdapterStatus | null => {
         mtuTooSmall: !!(bits & 0x04),
         running: view.getUint8(2) === 1,
         silent: !!(bits & 0x10) && !(bits & 0x02) && view.getUint8(3) === 0,
+        // Received and sent frames, without those that the filter left out
+        stored:
+            view.getUint32(10, true) +
+            view.getUint32(14, true) -
+            view.getUint32(39, true),
+        streaming: !!(bits & 0x01),
         time: readTime(view, 30),
     };
 };
 
-// The firmware's version, or null when it uses other formats than this
-export const parseVersion = (answer: DataView) =>
-    answer.byteLength >= 7 &&
+export interface AdapterVersion {
+    firmware: string;
+    // How many frames fit into the memory
+    memory: number;
+}
+
+// Null when it uses other formats than this
+export const parseVersion = (answer: DataView): AdapterVersion | null =>
+    answer.byteLength >= 9 &&
     answer.getUint8(5) === STATUS_FORMAT &&
     answer.getUint8(6) === FRAME_FORMAT
-        ? [2, 3, 4].map((at) => answer.getUint8(at)).join('.')
+        ? {
+              firmware: [2, 3, 4].map((at) => answer.getUint8(at)).join('.'),
+              memory: answer.getUint16(7, true) || DEFAULT_MEMORY,
+          }
         : null;
 
 export interface FramePacket {
+    // An ID filter left something out while these were recorded.
+    filtered: boolean;
     frames: CanFrame[];
     // The number of the first frame
     sequence: number;
@@ -137,30 +161,154 @@ export const parsePacket = (view: DataView): FramePacket | null => {
         at = start + length;
     }
 
-    return at === size ? { frames, sequence: view.getUint32(2, true) } : null;
+    return at === size
+        ? {
+              filtered: view.getUint8(14) !== 0,
+              frames,
+              sequence: view.getUint32(2, true),
+          }
+        : null;
 };
 
-// Finds what is missing or came twice in the numbers of the frames. They start
-// over after 32 bits.
-export class FrameNumbers {
-    private _next: number | null = null;
+interface KnownFrames {
+    // Null before the first frame
+    next: number | null;
+    // By the lowest bits of the number. NaN for those that never came.
+    times: Float64Array;
+}
 
-    // For another start of the adapter
-    reset() {
-        this._next = null;
+export interface NumberedFrames {
+    // This many at the start of the packet were recorded before, because the
+    // adapter sent its memory again.
+    known: number;
+    // This many never came, before the packet.
+    missing: number;
+    // These numbers and times are from another start of the adapter.
+    restarted: boolean;
+}
+
+// Finds what is missing or came twice in the numbers of the frames. They start
+// over after 32 bits, and when the adapter starts again.
+//
+// It remembers the time of each frame that can still be in the adapter's memory.
+// A frame that comes twice has the same number and exactly the same time. The
+// same number with another time is another frame, so the adapter started again.
+export class FrameNumbers {
+    // Before the adapter seemed to start again, until frames confirm that
+    private _earlier: KnownFrames | null = null;
+    private _known!: KnownFrames;
+    private _memory = 0;
+
+    constructor() {
+        this.reset();
     }
 
-    // How many frames are missing before this packet, and how many at its start
-    // are known already, because the adapter sent its memory again.
-    add(first: number, count: number) {
-        const ahead = this._next === null ? 0 : (first - this._next) >>> 0;
-        const behind = ahead >= 0x80000000 ? 2 ** 32 - ahead : 0;
-        const known = Math.min(behind, count);
+    get next() {
+        return this._known.next;
+    }
 
-        if (known < count || !behind) {
-            this._next = (first + count) >>> 0;
+    // The time of the newest frame, or NaN
+    get newest() {
+        const { next, times } = this._known;
+
+        return next === null
+            ? NaN
+            : times[(next + times.length - 1) % times.length];
+    }
+
+    // For another recording. The adapter's memory has this many frames.
+    reset(memory = DEFAULT_MEMORY) {
+        this._earlier = null;
+        this._memory = memory;
+        this._forget();
+    }
+
+    // Something else than the frames says that the adapter started again. If that
+    // is wrong, its frames show it, so none of them is recorded twice.
+    restart() {
+        if (this._known.next !== null) {
+            this._earlier = this._known;
         }
 
-        return { known, missing: behind ? 0 : ahead };
+        this._forget();
+    }
+
+    // For one packet: the number of its first frame, and the times of all
+    add(first: number, times: number[]): NumberedFrames {
+        if (!times.length) {
+            return { known: 0, missing: 0, restarted: false };
+        }
+
+        this._checkEarlier(first, times);
+        const { next } = this._known;
+        const behind = next === null ? 0 : (next - first) >>> 0;
+        const isBehind = behind > 0 && behind < 2 ** 31;
+        const restarted = isBehind
+            ? behind > this._memory ||
+              this._isSame(this._known, first, times) === false
+            : times[0] < this.newest;
+
+        if (restarted) {
+            this._forget();
+        }
+
+        const isFirst = this._known.next === null;
+        const known =
+            isBehind && !restarted ? Math.min(behind, times.length) : 0;
+        const missing =
+            isFirst || isBehind ? 0 : (first - this._known.next!) >>> 0;
+        const { length } = this._known.times;
+
+        // They must not be taken for others that had these places.
+        for (let i = 1; i <= Math.min(missing, length); i += 1) {
+            this._known.times[(first + length - i) % length] = NaN;
+        }
+
+        for (let i = known; i < times.length; i += 1) {
+            this._known.times[(first + i) % length] = times[i];
+        }
+
+        if (known < times.length) {
+            this._known.next = (first + times.length) >>> 0;
+        }
+
+        return { known, missing, restarted };
+    }
+
+    // Goes back when the adapter still has the same frames.
+    private _checkEarlier(first: number, times: number[]) {
+        const earlier = this._earlier;
+        const isSame = earlier && this._isSame(earlier, first, times);
+
+        if (isSame) {
+            this._known = earlier;
+        }
+
+        if (isSame !== null) {
+            this._earlier = null;
+        }
+    }
+
+    // If the frames that have known numbers are the known ones. Null when there is
+    // nothing to compare.
+    private _isSame(known: KnownFrames, first: number, times: number[]) {
+        const { next, times: before } = known;
+
+        for (let i = 0; i < times.length; i += 1) {
+            const time = before[(first + i) % before.length];
+            const isAfter = (first + i - next!) >>> 0 < 2 ** 31;
+
+            if (!isAfter && !isNaN(time)) {
+                return time === times[i];
+            }
+        }
+
+        return null;
+    }
+
+    private _forget() {
+        // A power of 2, so that it still fits when the numbers start over
+        const size = 2 ** Math.ceil(Math.log2(this._memory));
+        this._known = { next: null, times: new Float64Array(size).fill(NaN) };
     }
 }

@@ -8,3 +8,9 @@ export const focusHeading = (page: ParentNode | null = document) => {
         heading.focus({ preventScroll: true });
     }
 };
+
+// The same, for a page that shows something else now. What is new is at its top.
+export const showTop = (page: ParentNode | null = document) => {
+    focusHeading(page);
+    page?.querySelector('h1')?.scrollIntoView();
+};

@@ -16,8 +16,10 @@ import {
     RecordingState,
 } from './services/recording.service';
 import {
+    deleteDetails,
     missingText,
     recordingTime,
+    resultTitle,
     ShownMark,
     ShownRecording,
     showMarks,
@@ -26,20 +28,26 @@ import {
     warningTexts,
 } from './recording/show-recording';
 import { problemText } from './controller/problem';
+import { showTop } from './shared/focus-heading';
 import { steadyNow } from './controller/clock';
 
 const SOURCES: SourceKind[] = ['bluetooth', 'usb'];
 const BIT_RATES = [125, 250, 500, 1000];
+// How long a new letter of a note waits until it is stored
+const NOTE_DELAY = 500;
 
 interface ShownStep {
     // It is running.
     active: boolean;
+    canStart: boolean;
     help: string;
     id: string;
     left: string;
     marks: Choice[];
     // The controller has to be connected first.
     needsConnection: boolean;
+    // The controller has to be disconnected first.
+    needsQuiet: boolean;
     title: string;
 }
 
@@ -115,6 +123,23 @@ interface ShownStep {
             padding: 0.5rem;
         }
 
+        .result {
+            background-color: var(--ok-bg);
+            margin: 0.5rem 0;
+            padding: 0.25rem 0.5rem;
+        }
+
+        .result h2 {
+            margin-top: 0.25rem;
+        }
+
+        /* Where the button to start was. A second tap must do nothing. */
+        .running {
+            align-content: center;
+            min-height: 44px;
+            min-width: 5rem;
+        }
+
         .buttons {
             align-items: center;
             display: flex;
@@ -167,11 +192,125 @@ interface ShownStep {
                     label="capture.delete"
                     question="capture.deleteQuestion"
                     action="capture.delete"
-                    @confirm="remove(cut.id)"
+                    .details="cut.deleteDetails"
+                    @confirm="remove(cut.id, true)"
                 ></confirm-button>
             </div>
         </div>
+        <div *if="result" class="result">
+            <h2>{{result.title}}</h2>
+            <p *for="warning of result.warnings track warning">⚠ {{warning}}</p>
+            <div class="buttons">
+                <button
+                    class="primary main"
+                    .disabled="saving"
+                    @click="save(result.id)"
+                >
+                    {{text('capture.save')}}
+                </button>
+                <span *if="saving === result.id">{{progress}}</span>
+            </div>
+            <p *if="saveError" class="notice error" role="alert">
+                {{saveError}}
+            </p>
+            <p>{{text('capture.share')}}</p>
+        </div>
+        <div *if="phase === 'connecting'">
+            <p role="status">{{text('capture.connecting')}}</p>
+            <p>{{text('capture.connectingHelp')}}</p>
+            <button @click="stop()">{{text('action.cancel')}}</button>
+        </div>
+        <p *if="phase === 'stopping'" role="status">
+            {{text('capture.stopping')}}
+        </p>
+        <div *if="phase === 'recording'">
+            <dl class="numbers">
+                <div *for="number of numbers track number.id">
+                    <dt>{{text('capture.' + number.id)}}</dt>
+                    <dd>{{number.value}}</dd>
+                </div>
+            </dl>
+            <p *for="problem of problems track problem" class="notice">
+                ⚠ {{problem}}
+            </p>
+            <button class="main" @click="stop()">
+                {{text('capture.stop')}}
+            </button>
+            <h2>{{text('capture.steps')}}</h2>
+            <p>{{text('capture.stepsHelp')}}</p>
+            <div
+                *for="step of steps track step.id"
+                class="row {{step.active ? 'active' : ''}}"
+                role="group"
+                aria-label="{{step.title}}"
+            >
+                <h3>{{step.title}}</h3>
+                <p>{{step.help}}</p>
+                <p *if="step.needsQuiet">⚠ {{text('capture.notQuiet')}}</p>
+                <div class="buttons">
+                    <a *if="step.needsConnection" class="button" href="/connect"
+                        >{{text('capture.stepConnect')}}</a
+                    >
+                    <a *if="step.needsQuiet" class="button" href="/connect"
+                        >{{text('capture.stepDisconnect')}}</a
+                    >
+                    <button *if="step.canStart" @click="toggleStep(step)">
+                        {{text('capture.stepStartButton')}}
+                    </button>
+                    <span *if="step.active" class="running">{{step.left}}</span>
+                    <button
+                        *for="quick of step.marks track quick.id"
+                        class="primary"
+                        @click="mark(quick.label)"
+                    >
+                        {{quick.label}}
+                    </button>
+                    <button *if="step.active" @click="toggleStep(step)">
+                        {{text('capture.stepEndButton')}}
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div *if="marksTitle">
+            <h2 #ref="marksHeading" tabindex="-1">{{marksTitle}}</h2>
+            <p *if="phase === 'recording'">{{text('capture.marksHelp')}}</p>
+            <p *if="!marks.length">{{text('capture.noMarks')}}</p>
+            <div
+                *for="mark of marks track mark.id"
+                class="row"
+                role="group"
+                aria-label="{{text('capture.markTitle', {mark: mark.id})}}"
+            >
+                <div class="{{mark.undone ? 'undone' : ''}}">
+                    <b>{{text('capture.markTitle', {mark: mark.id})}}</b>
+                    {{mark.time}}
+                </div>
+                <div class="buttons">
+                    <span *if="mark.undone">{{text('capture.undone')}}</span>
+                    <input
+                        class="note"
+                        type="text"
+                        maxlength="500"
+                        autocomplete="off"
+                        aria-label="{{text('capture.markNote', {mark: mark.id})}}"
+                        placeholder="{{text('capture.notePlaceholder')}}"
+                        .value="mark.note"
+                        @input="type(mark.id, $event.target.value)"
+                        @change="storeNote()"
+                        @blur="leaveNote()"
+                    />
+                    <button
+                        aria-label="{{text(mark.undone ? 'capture.restoreMark' : 'capture.undoMark', {mark: mark.id})}}"
+                        @click="setUndone(mark.id, !mark.undone)"
+                    >
+                        {{text(mark.undone ? 'capture.restore' :
+                        'capture.undo')}}
+                    </button>
+                </div>
+            </div>
+        </div>
         <div *if="phase === 'idle'">
+            <h2 *if="marksTitle">{{text('capture.another')}}</h2>
             <p>{{text('capture.intro')}}</p>
             <p>{{text('capture.notReport')}}</p>
             <h2>{{text('capture.adapter')}}</h2>
@@ -205,107 +344,17 @@ interface ShownStep {
                 {{text('capture.start')}}
             </button>
         </div>
-        <div *if="phase === 'connecting'">
-            <p role="status">{{text('capture.connecting')}}</p>
-            <p>{{text('capture.connectingHelp')}}</p>
-            <button @click="stop()">{{text('action.cancel')}}</button>
-        </div>
-        <p *if="phase === 'stopping'" role="status">
-            {{text('capture.stopping')}}
-        </p>
-        <div *if="phase === 'recording'">
-            <dl class="numbers">
-                <div *for="number of numbers track number.id">
-                    <dt>{{text('capture.' + number.id)}}</dt>
-                    <dd>{{number.value}}</dd>
-                </div>
-            </dl>
-            <p
-                *for="problem of problems track problem"
-                class="notice"
-                role="alert"
-            >
-                ⚠ {{problem}}
-            </p>
-            <button class="main" @click="stop()">
-                {{text('capture.stop')}}
-            </button>
-            <h2>{{text('capture.steps')}}</h2>
-            <p>{{text('capture.stepsHelp')}}</p>
-            <div
-                *for="step of steps track step.id"
-                class="row {{step.active ? 'active' : ''}}"
-                role="group"
-                aria-label="{{step.title}}"
-            >
-                <h3>{{step.title}}</h3>
-                <p>{{step.help}}</p>
-                <div class="buttons">
-                    <a *if="step.needsConnection" class="button" href="/connect"
-                        >{{text('capture.stepConnect')}}</a
-                    >
-                    <button
-                        *if="!step.needsConnection"
-                        @click="toggleStep(step)"
-                    >
-                        {{text(step.active ? 'capture.stepEndButton' :
-                        'capture.stepStartButton')}}
-                    </button>
-                    <span>{{step.left}}</span>
-                    <button
-                        *for="quick of step.marks track quick.id"
-                        class="primary"
-                        @click="mark(quick.label)"
-                    >
-                        {{quick.label}}
-                    </button>
-                </div>
-            </div>
-        </div>
-        <div *if="marksTitle">
-            <h2 #ref="marksHeading" tabindex="-1">{{marksTitle}}</h2>
-            <p *if="phase === 'recording'">{{text('capture.marksHelp')}}</p>
-            <p *if="!marks.length">{{text('capture.noMarks')}}</p>
-            <div
-                *for="mark of marks track mark.id"
-                class="row"
-                role="group"
-                aria-label="{{text('capture.markTitle', {mark: mark.id})}}"
-            >
-                <div class="{{mark.undone ? 'undone' : ''}}">
-                    <b>{{text('capture.markTitle', {mark: mark.id})}}</b>
-                    {{mark.time}}
-                </div>
-                <div class="buttons">
-                    <span *if="mark.undone">{{text('capture.undone')}}</span>
-                    <input
-                        class="note"
-                        type="text"
-                        maxlength="500"
-                        autocomplete="off"
-                        aria-label="{{text('capture.markNote', {mark: mark.id})}}"
-                        placeholder="{{text('capture.notePlaceholder')}}"
-                        .value="mark.note"
-                        @change="note(mark.id, $event.target.value)"
-                    />
-                    <button
-                        aria-label="{{text(mark.undone ? 'capture.restoreMark' : 'capture.undoMark', {mark: mark.id})}}"
-                        @click="setUndone(mark.id, !mark.undone)"
-                    >
-                        {{text(mark.undone ? 'capture.restore' :
-                        'capture.undo')}}
-                    </button>
-                </div>
-            </div>
-        </div>
-        <h2>{{text('capture.recordings')}}</h2>
+        <h2 #ref="listHeading" tabindex="-1">{{text('capture.recordings')}}</h2>
         <p *if="listError" class="notice error" role="alert">{{listError}}</p>
-        <p *if="saveError" class="notice error" role="alert">{{saveError}}</p>
+        <p *if="saveError && !result" class="notice error" role="alert">
+            {{saveError}}
+        </p>
         <p *if="isEmpty">{{text('capture.noRecordings')}}</p>
         <p *if="space">{{space}}</p>
-        <p *if="recordings.length" class="notice">
-            {{text('capture.private')}}
-        </p>
+        <div *if="recordings.length" class="notice">
+            <p *if="!result">{{text('capture.share')}}</p>
+            <p>{{text('capture.private')}}</p>
+        </div>
         <div
             *for="item of recordings track item.id"
             class="row"
@@ -329,6 +378,7 @@ interface ShownStep {
                     label="capture.delete"
                     question="capture.deleteQuestion"
                     action="capture.delete"
+                    .details="item.deleteDetails"
                     .disabled="saving"
                     @confirm="remove(item.id)"
                 ></confirm-button>
@@ -356,6 +406,7 @@ export class AppCaptureComponent extends BaseComponent {
     listError = '';
     marks: ShownMark[] = [];
     // Set by the template
+    listHeading?: HTMLElement;
     marksHeading?: HTMLElement;
     // Empty when no recording is shown
     marksTitle = '';
@@ -364,6 +415,8 @@ export class AppCaptureComponent extends BaseComponent {
     problems: string[] = [];
     progress = '';
     recordings: ShownRecording[] = [];
+    // The recording that just ended
+    result: { id: number; title: string; warnings: string[] } | null = null;
     saveError = '';
     // The recording that is being made into a file
     saving = 0;
@@ -375,11 +428,20 @@ export class AppCaptureComponent extends BaseComponent {
     space = '';
     steps: ShownStep[] = [];
     supported = false;
-    unfinished: { id: number; text: string }[] = [];
+    unfinished: { deleteDetails: string; id: number; text: string }[] = [];
     [metadata]!: ControllerMetadata;
+    // The note that is being written. The field keeps it, whatever else happens.
+    private _draft: { mark: number; text: string } | null = null;
+    private _draftTimer: ReturnType<typeof setTimeout> | undefined;
     private readonly _fileService = di(FileService);
+    // False until the first state is shown. That one isn't news.
+    private _isReady = false;
+    // The draft is with the recording.
+    private _isStored = false;
     private readonly _recordingService = di(RecordingService);
     private _shownMarks: Mark[] | null = null;
+    // Also when the page is closed while the user writes
+    private readonly _closing: () => void;
 
     constructor() {
         super();
@@ -416,6 +478,16 @@ export class AppCaptureComponent extends BaseComponent {
             ([list, current]) => this._showList(list, current)
         );
         this._recordingService.refresh();
+        this._isReady = true;
+        this._closing = this._recordingService.onClosing(() =>
+            this.storeNote()
+        );
+    }
+
+    override onDestroy() {
+        this.storeNote();
+        super.onDestroy();
+        this._closing();
     }
 
     chooseBitRate(bitRate: string) {
@@ -431,16 +503,18 @@ export class AppCaptureComponent extends BaseComponent {
         this._recordingService.clearError();
     }
 
-    keep(id: number) {
-        this._recordingService.keep(id);
+    async keep(id: number) {
+        await this._recordingService.keep(id);
+        this._focusList();
+    }
+
+    leaveNote() {
+        this.storeNote();
+        this._draft = null;
     }
 
     mark(text: string) {
         this._recordingService.mark(text);
-    }
-
-    note(mark: number, text: string) {
-        this._recordingService.setNote(mark, text.trim());
     }
 
     async open(id: number) {
@@ -449,18 +523,18 @@ export class AppCaptureComponent extends BaseComponent {
         this.marksHeading?.focus();
     }
 
-    remove(id: number) {
-        this._recordingService.remove(id);
+    async remove(id: number, onlyCutOff = false) {
+        await this._recordingService.remove(id, onlyCutOff);
+        this._focusList();
     }
 
     async save(id: number) {
-        const info = this._recordingService
-            .listSnapshot()
-            .all?.find((x) => x.id === id);
-
-        if (!info || this.saving) {
+        if (this.saving) {
             return;
         }
+
+        // It belongs into the file.
+        this.storeNote();
 
         this.saving = id;
         this.saveError = '';
@@ -472,7 +546,11 @@ export class AppCaptureComponent extends BaseComponent {
         show(0);
 
         try {
-            await this._fileService.saveRecording(info, show);
+            if (!(await this._fileService.saveRecording(id, show))) {
+                this.saveError = this.text('capture.saveIncomplete');
+            }
+
+            await this._recordingService.markExported(id);
         } catch (error) {
             this.saveError = `${this.text('capture.saveFailed')} ${problemText(error, this._text)}`;
         }
@@ -492,6 +570,19 @@ export class AppCaptureComponent extends BaseComponent {
         this._recordingService.stop();
     }
 
+    // Stores a note that was changed. Not for each letter, but never later than
+    // when the field is left.
+    storeNote() {
+        clearTimeout(this._draftTimer);
+        this._draftTimer = undefined;
+
+        if (this._draft && !this._isStored) {
+            this._isStored = true;
+            const { mark, text } = this._draft;
+            this._recordingService.setNote(mark, text.trim());
+        }
+    }
+
     toggleStep({ active, id }: ShownStep) {
         if (active) {
             this._recordingService.endStep();
@@ -500,10 +591,38 @@ export class AppCaptureComponent extends BaseComponent {
         }
     }
 
+    type(mark: number, text: string) {
+        this._draft = { mark, text };
+        this._isStored = false;
+        this._draftTimer ??= setTimeout(() => this.storeNote(), NOTE_DELAY);
+    }
+
+    // The button that was used is gone.
+    private _focusList() {
+        this.listHeading?.focus();
+    }
+
     private _show(state: RecordingState, connected: boolean) {
-        const { info, marks, phase, step } = state;
-        this.error = state.error ?? '';
+        const { info, marks, phase, result, step } = state;
+        const error = state.error ?? '';
+        const isNews =
+            phase !== this.phase || (!!error && error !== this.error);
+        this.error = error;
         this.phase = phase;
+        this.result =
+            info && result
+                ? {
+                      id: info.id,
+                      title: resultTitle(info, result, this._text),
+                      warnings: warningTexts(info, this._text),
+                  }
+                : null;
+
+        if (isNews && this._isReady) {
+            // It isn't there yet.
+            setTimeout(() => showTop());
+        }
+
         this.marksTitle = info
             ? `${this.text('capture.marks')}: ${this.text('capture.recordingFrom', recordingTime(info.started))}`
             : '';
@@ -511,7 +630,12 @@ export class AppCaptureComponent extends BaseComponent {
         // Not each time, because the user may be writing a note.
         if (marks !== this._shownMarks) {
             this._shownMarks = marks;
-            this.marks = info ? showMarks(marks, info.started, this._text) : [];
+            const draft = this._draft;
+            this.marks = (
+                info ? showMarks(marks, info.started, this._text) : []
+            ).map((x) =>
+                x.id === draft?.mark ? { ...x, note: draft.text } : x
+            );
         }
 
         if (!info || phase !== 'recording') {
@@ -527,6 +651,10 @@ export class AppCaptureComponent extends BaseComponent {
         this.problems = this._problems(state);
         this.steps = guidedSteps.map((x) => {
             const active = step?.id === x.id;
+            const needs = {
+                needsConnection: !!x.needsController && !connected && !active,
+                needsQuiet: !!x.needsQuiet && connected && !active,
+            };
             const count =
                 active && step.ends
                     ? Math.max(0, Math.ceil((step.ends - steadyNow()) / 1000))
@@ -538,7 +666,7 @@ export class AppCaptureComponent extends BaseComponent {
                 id: x.id,
                 left:
                     count === null
-                        ? ''
+                        ? this.text('capture.stepRunning')
                         : this.text('capture.stepLeft', { count }),
                 marks: active
                     ? x.marks.map((id) => ({
@@ -546,7 +674,9 @@ export class AppCaptureComponent extends BaseComponent {
                           label: this.text(`capture.quickMark.${id}`),
                       }))
                     : [],
-                needsConnection: !!x.needsController && !connected && !active,
+                ...needs,
+                canStart:
+                    !active && !needs.needsConnection && !needs.needsQuiet,
                 title: this.text(`capture.step.${x.id}`),
             };
         });
@@ -589,6 +719,7 @@ export class AppCaptureComponent extends BaseComponent {
             ? spaceText(list.all, list.space, this._text)
             : '';
         this.unfinished = unfinished.map((x) => ({
+            deleteDetails: deleteDetails(x, this._text),
             id: x.id,
             text: this.text('capture.unfinished', {
                 ...recordingTime(x.started),

@@ -5,8 +5,9 @@ import { FRAME_BYTES } from '../recording/frames';
 import { headerText, RecordingWriter } from '../recording/recording-text';
 import { HistoryService } from './history.service';
 import { I18nService } from '../i18n/i18n.service';
-import { isMark, RecordingInfo } from '../recording/recording';
+import { isMark } from '../recording/recording';
 import { PreferenceService } from './preference.service';
+import { Problem } from '../controller/problem';
 import { RecordingStore } from './recording-store';
 import { ReportService } from './report.service';
 import { savedText } from '../controller/show-fields';
@@ -61,20 +62,25 @@ export class FileService {
         );
     }
 
-    // What was sent and received, to find out what went wrong
     // Frames on the CAN bus. Converted in parts, because it can be hundreds of
     // megabytes, and the browser keeps blobs outside of the page's memory.
-    async saveRecording(info: RecordingInfo, progress: (part: number) => void) {
+    //
+    // Returns false when some frames can't be read any more. The file says so too.
+    async saveRecording(id: number, progress: (part: number) => void) {
+        const info = await this._storedRecording(id);
         const events = await this._recordingStore.events(info.id);
         const marks = events.filter(isMark).length;
         const writer = new RecordingWriter(info.segments, events);
-        const parts = [new Blob([headerText(info, marks)])];
+        const parts: Blob[] = [];
         let frames = 0;
         await this._recordingStore.forEachChunk(info.id, (chunk) => {
             parts.push(new Blob([writer.add(chunk)]));
             frames += chunk.length / FRAME_BYTES;
             progress(frames / info.frames);
         });
+        // Another tab can delete it meanwhile.
+        await this._storedRecording(id);
+        parts.unshift(new Blob([headerText(info, marks, frames)]));
         parts.push(new Blob([writer.end()]));
         this._save(
             'can-recording',
@@ -85,8 +91,11 @@ export class FileService {
             '',
             new Date(info.started)
         );
+
+        return frames === info.frames;
     }
 
+    // What was sent and received, to find out what went wrong
     saveReport() {
         this._save(
             'problem-report',
@@ -130,5 +139,18 @@ export class FileService {
         const name = `revvia-${kind}-${fileTime(time)}${suffix}.${extension}`;
         download(name, contents, type);
         this._toastService.pop(message(name));
+    }
+
+    private async _storedRecording(id: number) {
+        const info = await this._recordingStore.get(id);
+
+        if (!info) {
+            throw new Problem(
+                'recordingDeleted',
+                'REV_6404 The recording is gone'
+            );
+        }
+
+        return info;
     }
 }

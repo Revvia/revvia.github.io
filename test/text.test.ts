@@ -60,6 +60,21 @@ const composed = [
     ]),
     ...['time', 'frames', 'rate', 'missing'].map((x) => `capture.${x}`),
     ...union('WarningId').map((x) => `capture.warning.${x}`),
+    ...[
+        'cutOff',
+        'disconnected',
+        'ended',
+        'errors',
+        'notStarted',
+        'quiet',
+        'recording',
+        'space',
+        'stopping',
+    ].map((x) => `capture.bar.${x}`),
+    ...['stored', 'short'].flatMap((x) => [
+        `capture.announce.${x}`,
+        `capture.result.${x}`,
+    ]),
     ...guidedSteps.flatMap((x) => [
         `capture.step.${x.id}`,
         `capture.stepHelp.${x.id}`,

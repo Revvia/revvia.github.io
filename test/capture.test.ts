@@ -4,7 +4,7 @@ import { BehaviorSubject } from 'rxjs';
 import { di } from 'fudgel';
 import type { Mark, RecordingInfo } from '../src/recording/recording';
 import { steadyNow } from '../src/controller/clock';
-import { wait } from './helpers';
+import { until, wait } from './helpers';
 
 Object.assign(globalThis, {
     __BUILD_DATE__: '2026-12-26',
@@ -19,14 +19,37 @@ const { ControllerService } =
 const { RecordingService } = await import('../src/services/recording.service');
 const { UnsavedService } = await import('../src/services/unsaved.service');
 
+const { FileService } = await import('../src/services/file.service');
+const { ConfirmButtonComponent } =
+    await import('../src/shared/confirm-button.component');
+const { ConfirmService } = await import('../src/services/confirm.service');
+
 const calls: unknown[][] = [];
+const location = { pathname: '/capture' };
+(globalThis as any).location = location;
+// What the pages look for. There is no real page here.
+const tops: string[] = [];
+(document as any).querySelector = () => ({
+    focus: () => tops.push('focus'),
+    scrollIntoView: () => tops.push('scroll'),
+});
 const service = di(RecordingService);
 const idle = service.snapshot();
 const state = (service as any)._state as BehaviorSubject<typeof idle>;
 const list = (service as any)._list as BehaviorSubject<any>;
 const status = (di(ControllerService) as any)._status as BehaviorSubject<any>;
 
-for (const name of ['endStep', 'mark', 'refresh', 'start', 'startStep']) {
+for (const name of [
+    'endStep',
+    'keep',
+    'mark',
+    'markExported',
+    'refresh',
+    'remove',
+    'setNote',
+    'start',
+    'startStep',
+]) {
     (service as any)[name] = async (...values: unknown[]) =>
         void calls.push([name, ...values]);
 }
@@ -53,7 +76,10 @@ const mark: Mark = { kind: 'mark', mark: 1, n: 1, text: '', time: steadyNow() };
 
 beforeEach(() => {
     calls.splice(0);
+    location.pathname = '/capture';
     state.next(idle);
+    list.next({ all: [], error: null, held: [], space: null, unfinished: [] });
+    tops.splice(0);
 });
 
 test('starts with what was chosen, and says what is wrong', () => {
@@ -109,7 +135,7 @@ test('steps for the controller need it', () => {
     assert.deepEqual(needed(), ['settings', 'live']);
     assert.deepEqual(
         page.steps.map((x) => x.left),
-        ['30 seconds left', '', '', '', '']
+        ['30 seconds left', 'Running', 'Running', 'Running', 'Running']
     );
     page.toggleStep(page.steps[0]);
     page.toggleStep(page.steps[1]);
@@ -117,7 +143,15 @@ test('steps for the controller need it', () => {
     const before = status.getValue();
     status.next({ ...before, state: 'live' });
     assert.deepEqual(needed(), []);
+    // One that is running stays, but it can't be started then.
+    assert.equal(page.steps[0].needsQuiet, false);
+    state.next(recording);
+    assert.deepEqual(
+        page.steps.map((x) => [x.needsQuiet, x.canStart]),
+        [[true, false], ...Array(4).fill([false, true])]
+    );
     status.next(before);
+    assert.equal(page.steps[0].canStart, true);
     // A running one can always be ended.
     state.next({ ...recording, step: { ends: null, id: 'live' } });
     assert.deepEqual(needed(), ['settings']);
@@ -167,15 +201,18 @@ test('lists the recordings, without the current one', () => {
 
 test('the bar marks when the button went down', async () => {
     const bar = new RecordingBarComponent();
+    calls.splice(0);
     assert.equal(bar.active, false);
     state.next({ ...recording, marks: [mark] });
     assert.deepEqual(
-        [bar.active, bar.missing, bar.time],
-        [true, false, '1:05']
+        [bar.active, bar.label, bar.missing, bar.time],
+        [true, 'Recording', '', '1:05']
     );
     assert.match(bar.news, /^Mark 1 at /);
     state.next({ ...recording, info: { ...info, lost: 1 } });
-    assert.equal(bar.missing, true);
+    assert.equal(bar.missing, 'Frames missing');
+    state.next({ ...recording, info: { ...info, background: 1 } });
+    assert.equal(bar.missing, 'Frames may be missing');
 
     const pressed = steadyNow();
     bar.press({ timeStamp: performance.now() } as PointerEvent);
@@ -219,4 +256,323 @@ test('the page stays while recording', () => {
     assert.equal(unsaved.reason, 'recording');
     state.next(idle);
     assert.equal(unsaved.reason, null);
+});
+
+test('the bar says what is wrong now', () => {
+    const bar = new RecordingBarComponent();
+    const label = (changes: object) => {
+        state.next({ ...recording, ...changes });
+
+        return bar.label;
+    };
+    const lost = { info: { ...info, lost: 1 } };
+    assert.equal(label({ quiet: true }), 'Nothing received');
+    assert.equal(bar.isWarning, true);
+    assert.equal(
+        label({ busErrors: true, quiet: true }),
+        'Only errors, wrong speed?'
+    );
+    assert.equal(
+        label({ ...lost, interrupted: true, quiet: true }),
+        'Adapter disconnected'
+    );
+    // Only one thing at a time
+    assert.equal(bar.missing, '');
+    assert.equal(label({ lowSpace: true }), 'Little space left');
+    assert.equal(label(lost), 'Recording');
+    assert.equal(bar.isWarning, false);
+    assert.equal(label({ phase: 'stopping' }), 'Getting the last frames');
+    assert.deepEqual([bar.active, bar.canClose], [false, false]);
+    // Cancelled while connecting
+    assert.equal(label({ info: null, phase: 'stopping' }), '');
+    bar.onDestroy();
+});
+
+test('the bar stays after a problem, until it is closed', () => {
+    location.pathname = '/controller';
+    const bar = new RecordingBarComponent();
+    state.next(recording);
+    const ended = {
+        ...idle,
+        error: 'x',
+        failed: 'recording' as const,
+        info,
+        result: 'short' as const,
+    };
+    state.next(ended);
+    assert.match(bar.label, /^The recording ended because of a problem/);
+    assert.deepEqual(
+        [bar.active, bar.canClose, bar.isWarning, bar.time],
+        [false, true, true, '']
+    );
+    // The page has the whole text.
+    location.pathname = '/capture';
+    document.body.dispatchEvent(new Event('routeChange'));
+    assert.equal(bar.label, '');
+    location.pathname = '/controller';
+    document.body.dispatchEvent(new Event('routeChange'));
+    assert.notEqual(bar.label, '');
+    bar.close();
+    assert.equal(bar.label, '');
+    assert.deepEqual(tops, ['focus']);
+    state.next({ ...idle, failed: 'start' });
+    assert.match(bar.label, /did not start/);
+    // Another error isn't about a recording.
+    state.next({ ...idle, error: 'x' });
+    assert.equal(bar.label, '');
+    // A normal end needs nothing.
+    state.next({ ...idle, info, result: 'stored' });
+    assert.equal(bar.label, '');
+    bar.onDestroy();
+});
+
+test('the bar tells about a recording that was cut off', () => {
+    location.pathname = '/controller';
+    const bar = new RecordingBarComponent();
+    assert.deepEqual(calls, [['refresh']]);
+    const cutOff = (...ids: number[]) =>
+        list.next({
+            ...list.getValue(),
+            unfinished: ids.map((id) => ({ ...info, id })),
+        });
+    cutOff(1);
+    assert.match(bar.label, /was cut off/);
+    bar.close();
+    assert.equal(bar.label, '');
+    cutOff(1);
+    assert.equal(bar.label, '');
+    cutOff(2, 1);
+    assert.match(bar.label, /was cut off/);
+    state.next(recording);
+    assert.equal(bar.label, 'Recording');
+    bar.onDestroy();
+});
+
+test('screen readers are not told every change', () => {
+    const bar = new RecordingBarComponent();
+    const { now } = Date;
+    let time = now();
+    const heard: string[] = [];
+    const next = (value: typeof idle, seconds = 1) => {
+        time += seconds * 1000;
+        state.next(value);
+
+        if (bar.announcement !== (heard.at(-1) ?? '')) {
+            heard.push(bar.announcement);
+        }
+    };
+
+    try {
+        Date.now = () => time;
+        next(recording);
+
+        // A message now and then
+        for (let i = 0; i < 10; i += 1) {
+            next({ ...recording, quiet: true });
+            next(recording);
+        }
+
+        // Nothing that isn't true any more
+        assert.deepEqual(heard, ['Recording', 'Nothing received', '']);
+        heard.splice(0, 3, '');
+        next({ ...recording, interrupted: true });
+        next(recording);
+        assert.deepEqual(heard.slice(1), ['Adapter disconnected', 'Recording']);
+        next({ ...recording, info: { ...info, lost: 1 } });
+        assert.equal(heard.at(-1), 'Recording. Frames missing');
+        next({ ...recording, quiet: true }, 90);
+        assert.equal(heard.at(-1), 'Nothing received');
+        next({ ...idle, info, result: 'stored' });
+        assert.equal(heard.at(-1), 'Recording stored');
+        // Another one, right after a problem
+        next({ ...idle, failed: 'recording', info, result: 'short' });
+        next({ ...idle, phase: 'connecting' });
+        assert.equal(heard.at(-1), '');
+        next(recording);
+        assert.equal(heard.at(-1), 'Recording');
+        next({ ...idle, phase: 'connecting' });
+        next(recording);
+        assert.equal(heard.at(-1), 'Recording');
+    } finally {
+        Date.now = now;
+        bar.onDestroy();
+    }
+});
+
+test('closing the page stores the note that is being written', () => {
+    const service = di(RecordingService);
+    const { onClosing } = service;
+    let close = () => {};
+    let isEnded = false;
+    service.onClosing = (action) => {
+        close = action;
+
+        return () => (isEnded = true);
+    };
+    const page = new AppCaptureComponent();
+    service.onClosing = onClosing;
+    calls.splice(0);
+    page.type(1, 'half');
+    close();
+    assert.deepEqual(calls, [['setNote', 1, 'half']]);
+    page.onDestroy();
+    assert.equal(isEnded, true);
+});
+
+test('a note survives everything that happens while it is written', async () => {
+    const page = new AppCaptureComponent();
+    const marks = [mark];
+    state.next({ ...recording, marks });
+    calls.splice(0);
+    page.type(1, 'brake');
+    page.type(1, 'brake half ');
+    assert.deepEqual(calls, []);
+    const second = { ...mark, mark: 2, n: 2 };
+    state.next({ ...recording, marks: [...marks, second] });
+    assert.deepEqual(
+        page.marks.map((x) => x.note),
+        ['', 'brake half ']
+    );
+    // Stored soon, also without leaving the field
+    await until('it is stored', () => calls.length > 0);
+    assert.deepEqual(calls, [['setNote', 1, 'brake half']]);
+    page.leaveNote();
+    assert.equal(calls.length, 1);
+    page.type(2, 'x');
+    page.leaveNote();
+    assert.deepEqual(calls.at(-1), ['setNote', 2, 'x']);
+    state.next({ ...recording, marks: [mark, second] });
+    assert.deepEqual(
+        page.marks.map((x) => x.note),
+        ['', '']
+    );
+    // Another page is opened.
+    page.type(2, 'last');
+    page.onDestroy();
+    assert.deepEqual(calls.at(-1), ['setNote', 2, 'last']);
+});
+
+test('what is new is at the top of the page', async () => {
+    // Coming back to the page is not news.
+    state.next({ ...recording, error: 'x' });
+    const other = new AppCaptureComponent();
+    await wait(5);
+    assert.deepEqual(tops, []);
+    other.onDestroy();
+    state.next(idle);
+    const page = new AppCaptureComponent();
+    await wait(5);
+    assert.deepEqual(tops, []);
+    const isNews = async (value: typeof idle) => {
+        tops.splice(0);
+        state.next(value);
+        await wait(5);
+
+        return tops.length > 0;
+    };
+    assert.equal(await isNews({ ...idle, phase: 'connecting' }), true);
+    assert.equal(await isNews({ ...idle, error: 'x' }), true);
+    assert.equal(await isNews(idle), false);
+    assert.equal(await isNews({ ...idle, error: 'x' }), true);
+    assert.equal(await isNews(recording), true);
+    assert.equal(await isNews({ ...recording, quiet: true }), false);
+    assert.equal(
+        await isNews({ ...idle, info, result: 'stored' as const }),
+        true
+    );
+    assert.equal(page.result!.id, 3);
+    assert.match(page.result!.title, /^Recording stored: .* 5 frames$/);
+    page.onDestroy();
+});
+
+test('saves one file after another, and says what went wrong', async () => {
+    const page = new AppCaptureComponent();
+    const files = di(FileService);
+    const { saveRecording } = files;
+    let answer: () => Promise<boolean> = async () => true;
+    const shown: string[] = [];
+    files.saveRecording = async (id, progress) => {
+        calls.push(['file', id]);
+        progress(0.456);
+        shown.push(page.progress);
+
+        return answer();
+    };
+
+    try {
+        state.next({ ...recording, marks: [mark] });
+        page.type(1, 'late');
+        calls.splice(0);
+        const first = page.save(3);
+        assert.equal(page.saving, 3);
+        // Another tap meanwhile
+        await page.save(3);
+        await first;
+        assert.deepEqual(calls, [
+            ['setNote', 1, 'late'],
+            ['file', 3],
+            ['markExported', 3],
+        ]);
+        assert.match(shown[0], /45 %/);
+        assert.deepEqual([page.saving, page.saveError], [0, '']);
+        answer = async () => false;
+        await page.save(4);
+        assert.match(page.saveError, /could not read all frames/);
+        answer = async () => {
+            throw new Error('test');
+        };
+        calls.splice(0);
+        await page.save(5);
+        assert.match(page.saveError, /^The file could not be prepared.*test/);
+        assert.deepEqual(calls, [['file', 5]]);
+        assert.equal(page.saving, 0);
+    } finally {
+        files.saveRecording = saveRecording;
+        page.onDestroy();
+    }
+});
+
+test('the focus goes to the list when a button is gone', async () => {
+    const page = new AppCaptureComponent();
+    let count = 0;
+    page.listHeading = { focus: () => (count += 1) } as any;
+    calls.splice(0);
+    await page.keep(1);
+    await page.remove(2, true);
+    await page.remove(3);
+    assert.equal(count, 3);
+    assert.deepEqual(calls, [
+        ['keep', 1],
+        ['remove', 2, true],
+        ['remove', 3, false],
+    ]);
+    page.onDestroy();
+});
+
+test('the question before deleting says which one it is', async () => {
+    const service = di(ConfirmService);
+    const { ask } = service;
+    const button = new ConfirmButtonComponent();
+    Object.assign(button, {
+        action: 'capture.delete',
+        details: 'this one',
+        label: 'capture.delete',
+        question: 'capture.deleteQuestion',
+    });
+    let details: string | undefined;
+    service.ask = async (question) => {
+        details = question.details;
+
+        return false;
+    };
+
+    try {
+        await button.ask();
+        assert.equal(details, 'this one');
+        button.details = '';
+        await button.ask();
+        assert.equal(details, undefined);
+    } finally {
+        service.ask = ask;
+    }
 });

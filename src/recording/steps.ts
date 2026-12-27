@@ -8,12 +8,14 @@ export interface GuidedStep {
     marks: string[];
     // Revvia has to be connected to the controller.
     needsController?: boolean;
+    // Revvia must not be connected to it.
+    needsQuiet?: boolean;
     // It ends by itself after this many seconds.
     seconds?: number;
 }
 
 export const guidedSteps: GuidedStep[] = [
-    { id: 'quiet', marks: [], seconds: 60 },
+    { id: 'quiet', marks: [], needsQuiet: true, seconds: 60 },
     { id: 'actions', marks: ['brake', 'mode', 'battery'] },
     // This one ends when the settings were read.
     { id: 'settings', marks: [], needsController: true },

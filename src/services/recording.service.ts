@@ -22,6 +22,7 @@ import { steadyNow } from '../controller/clock';
 import { UsbSource } from '../recording/usb-source';
 import { versionText } from '../controller/version';
 import { WakeLockService } from './wake-lock.service';
+import { within } from '../controller/async';
 
 export type RecordingPhase = 'idle' | 'connecting' | 'recording' | 'stopping';
 
@@ -30,6 +31,8 @@ export interface RecordingState {
     busErrors: boolean;
     // Why it could not start or ended, in plain language
     error: string | null;
+    // What the error ended, until the user closes it. Null for other errors.
+    failed: 'recording' | 'start' | null;
     // The recording that is being made, was made last, or was opened
     info: RecordingInfo | null;
     // The source is trying to come back.
@@ -42,6 +45,8 @@ export interface RecordingState {
     quiet: boolean;
     // Frames per second
     rate: number;
+    // If "info" is the recording that just ended, and whether its end is missing
+    result: 'stored' | 'short' | null;
     // The guided step that is running, and when it ends by itself
     step: { ends: number | null; id: string } | null;
 }
@@ -75,6 +80,11 @@ const newTally = (): Tally => ({
 });
 const NO_RELATION: ClockRelation = { accuracy: null, drift: 0, offset: 0 };
 const LOW_SPACE = 100e6;
+// Each one is a line in the file. A broken adapter can report any number.
+const MAX_LOSSES = 20;
+// The clock of an adapter that starts again all the time is of no use.
+const MAX_CLOCKS = 1000;
+const ENDED_BY_PROBLEM = 'the recording ended because of a problem';
 
 export const isActive = ({ phase }: RecordingState) => phase !== 'idle';
 
@@ -89,7 +99,11 @@ export class RecordingService {
         maxWaiting: 30,
         quiet: 3000,
         space: 60000,
+        // For the adapter to stop. It has its own limits, which are shorter.
+        stop: 30000,
         store: 2000,
+        // For the last parts to be stored
+        write: 60000,
         // The clock was set, or the phone slept
         clockJump: 50,
         tick: 500,
@@ -99,8 +113,11 @@ export class RecordingService {
     private _buffer = new FrameBuffer();
     // Since the last time that it was written down
     private _busErrors = 0;
+    private _closing = new Set<() => void>();
     private _clocks: ClockEstimator[] = [];
     private _clockSkew = 0;
+    // Messages that could not be read, since the last time that it was written down
+    private _damaged = 0;
     private _counts: { frames: number; time: number }[] = [];
     private _events: RecordingEvent[] = [];
     private _failure: Error | null = null;
@@ -111,6 +128,8 @@ export class RecordingService {
     private _lastFrame = 0;
     private _lastSpaceCheck = 0;
     private _lastStore = 0;
+    // The recordings that ended here. Their locks aren't free right away.
+    private _finished = new Set<number>();
     private _list = new BehaviorSubject<RecordingList>({
         all: null,
         error: null,
@@ -118,14 +137,18 @@ export class RecordingService {
         space: null,
         unfinished: [],
     });
+    // Losses since the last time that something was stored
+    private _losses = { count: 0, known: 0, unknown: 0 };
     private _nextEvent = 1;
     private _nextMark = 1;
     private _release = () => {};
+    private _releaseSource = () => {};
     private _reportService = di(ReportService);
     private _source: RecordingSource | null = null;
     private _state = new BehaviorSubject<RecordingState>({
         busErrors: false,
         error: null,
+        failed: null,
         info: null,
         interrupted: false,
         lowSpace: false,
@@ -133,6 +156,7 @@ export class RecordingService {
         phase: 'idle',
         quiet: false,
         rate: 0,
+        result: null,
         step: null,
     });
     // What was stored last
@@ -155,11 +179,14 @@ export class RecordingService {
             this._visibilityChanged()
         );
         // The last chance when the page is closed
-        window.addEventListener('pagehide', () => this._save());
+        window.addEventListener('pagehide', () => {
+            this._closing.forEach((action) => action());
+            this._save();
+        });
     }
 
     clearError() {
-        this._update({ error: null });
+        this._update({ error: null, failed: null });
     }
 
     endStep() {
@@ -175,15 +202,20 @@ export class RecordingService {
 
     // Keeps one that was cut off. It is complete until then.
     async keep(id: number) {
-        const info = this._find(id);
-
-        if (info) {
-            await this._change({
-                ...info,
-                ended: info.saved,
-                unfinished: true,
-            });
+        try {
+            // The list can be old, and another tab still be recording this one.
+            if (!(await this._store.held()).includes(id)) {
+                await this._store.update(id, (info) =>
+                    info.ended === null
+                        ? { ...info, ended: info.saved, unfinished: true }
+                        : null
+                );
+            }
+        } catch (error) {
+            this._update({ error: this._problem(error) });
         }
+
+        await this.refresh();
     }
 
     list() {
@@ -212,6 +244,14 @@ export class RecordingService {
         this._events.push(mark);
         this._update({ marks: [...this.snapshot().marks, mark] });
         this._save();
+        // For somebody who looks at the brake and not at the screen. Browsers
+        // without it ignore this.
+        navigator.vibrate?.(50);
+    }
+
+    // Remembers that there is a file of it.
+    async markExported(id: number) {
+        await this._change(id, (info) => ({ ...info, exported: true }));
     }
 
     // Shows the marks of a recording that is stored.
@@ -226,7 +266,7 @@ export class RecordingService {
             const marks = (await this._store.events(id)).filter(isMark);
 
             if (!isActive(this.snapshot())) {
-                this._update({ info, marks });
+                this._update({ info, marks, result: null });
             }
         } catch (error) {
             this._update({ error: this._problem(error) });
@@ -236,7 +276,9 @@ export class RecordingService {
     async refresh() {
         try {
             const all = await this._store.list();
-            const ids = await this._store.held();
+            const ids = (await this._store.held()).filter(
+                (id) => !this._finished.has(id)
+            );
             const held = ids.filter((id) => id !== this._info?.id);
             this._list.next({
                 all,
@@ -255,25 +297,39 @@ export class RecordingService {
         }
     }
 
-    async remove(id: number) {
-        const { info } = this.snapshot();
-
+    // With "onlyCutOff", it stays when it turns out to be complete.
+    async remove(id: number, onlyCutOff = false) {
         try {
             // Never one that is still being made, here or in another tab.
-            if ((await this._store.held()).includes(id)) {
+            const held = await this._store.held();
+
+            if (held.includes(id) && !this._finished.has(id)) {
                 return;
             }
 
-            await this._store.remove(id);
+            await this._store.remove(
+                id,
+                (info) => !onlyCutOff || info.ended === null
+            );
 
-            if (info?.id === id) {
-                this._update({ info: null, marks: [] });
+            if (!(await this._store.get(id))) {
+                this._forget(id);
             }
         } catch (error) {
             this._update({ error: this._problem(error) });
         }
 
         await this.refresh();
+    }
+
+    // Calls this before everything is stored for the last time, because nothing
+    // that is stored after that arrives. Returns a function that ends it.
+    onClosing(action: () => void) {
+        this._closing.add(action);
+
+        return () => {
+            this._closing.delete(action);
+        };
     }
 
     async setNote(number: number, text: string) {
@@ -300,12 +356,25 @@ export class RecordingService {
         this._reset();
         this._update({
             error: null,
+            failed: null,
             info: null,
             marks: [],
             phase: 'connecting',
+            result: null,
         });
 
         try {
+            // Tabs share the connection to a Bluetooth device, so another one
+            // would change its settings and stop it. The browser doesn't let two
+            // tabs open the same USB device.
+            if (kind === 'bluetooth') {
+                await this._claim(kind, attempt);
+
+                if (attempt !== this._attempt) {
+                    return;
+                }
+            }
+
             const description = await source.start(
                 bitRate,
                 this._sink(attempt)
@@ -325,7 +394,11 @@ export class RecordingService {
             if (attempt === this._attempt) {
                 this._attempt += 1;
                 await source.stop();
-                this._update({ error: this._problem(error), phase: 'idle' });
+                this._update({
+                    error: this._problem(error),
+                    failed: 'start',
+                    phase: 'idle',
+                });
             }
         }
     }
@@ -337,10 +410,9 @@ export class RecordingService {
             return;
         }
 
-        if (
-            step.needsController &&
-            !isConnected(this._controllerService.snapshot().state)
-        ) {
+        const connected = isConnected(this._controllerService.snapshot().state);
+
+        if (connected ? step.needsQuiet : step.needsController) {
             return;
         }
 
@@ -377,7 +449,7 @@ export class RecordingService {
         if (phase === 'connecting') {
             this._attempt += 1;
             this._update({ phase: 'stopping' });
-            await this._source?.stop();
+            await this._limit(this._source!.stop(), this.timing.stop);
             this._update({ phase: 'idle' });
         } else if (phase === 'recording') {
             await this._finish(null);
@@ -448,9 +520,16 @@ export class RecordingService {
         this._nextEvent += 1;
     }
 
-    private async _change(info: RecordingInfo, events: RecordingEvent[] = []) {
+    // Changes one that is complete.
+    private async _change(
+        id: number,
+        change: (info: RecordingInfo) => RecordingInfo,
+        events: RecordingEvent[] = []
+    ) {
         try {
-            await this._store.append({ events, frames: null, info });
+            if (!(await this._store.update(id, change, events))) {
+                this._forget(id);
+            }
         } catch (error) {
             this._update({ error: this._problem(error) });
         }
@@ -473,7 +552,22 @@ export class RecordingService {
             this._events.push(mark);
             this._save();
         } else {
-            await this._change(info, [mark]);
+            await this._change(info.id, (x) => x, [mark]);
+        }
+    }
+
+    private async _claim(kind: SourceKind, attempt: number) {
+        const release = await this._store.claim(kind);
+
+        if (attempt !== this._attempt) {
+            release?.();
+        } else if (release) {
+            this._releaseSource = release;
+        } else {
+            throw new Problem(
+                'adapterInUse',
+                'REV_6405 Another tab uses the adapter'
+            );
         }
     }
 
@@ -506,6 +600,12 @@ export class RecordingService {
         return this.listSnapshot().all?.find((x) => x.id === id);
     }
 
+    // Ends the recording. When it is ending already, the user still has to know.
+    private _fail(error: Error) {
+        this._failure ??= error;
+        this._finish(error);
+    }
+
     private async _finish(error: Error | null) {
         if (!this._info || this.snapshot().phase !== 'recording') {
             return;
@@ -513,31 +613,59 @@ export class RecordingService {
 
         this.endStep();
         this._update({ phase: 'stopping' });
-        this._subscriptions.unsubscribe();
+        // Getting the rest from the adapter can take a while.
+        this._save();
+        const isDone = await this._limit(
+            error ? this._source!.stop() : this._source!.finish(),
+            this.timing.stop
+        );
 
-        if (error) {
-            this._addEvent(
-                'source',
-                'the recording ended because of a problem'
-            );
+        if (!isDone) {
+            this._tally.lostUnknown += 1;
+            this._addEvent('lost', this._lossText(0, 1));
         }
 
-        await this._source?.stop();
+        if (this._failure) {
+            this._addEvent('source', ENDED_BY_PROBLEM);
+        }
+
+        // Nothing more gets in from here on.
+        this._attempt += 1;
+        this._subscriptions.unsubscribe();
         this._info = { ...this._info, ended: steadyNow() };
         this._save();
         const info = await this._written();
+        this._finished.add(info.id);
         this._release();
         this._wakeLockService.release('recording');
         this._info = null;
-        this._attempt += 1;
+        // The list has it when the page shows it.
+        await this._limit(this.refresh(), this.timing.quiet);
+        const failure = this._failure as Error | null;
         this._update({
-            error: error && this._problem(error),
+            error: failure && this._problem(failure),
+            failed: failure && 'recording',
             info,
             interrupted: false,
             phase: 'idle',
             rate: 0,
+            result: failure ? 'short' : 'stored',
         });
-        await this.refresh();
+    }
+
+    // It was deleted, here or in another tab.
+    private _forget(id: number) {
+        if (!this._info && this.snapshot().info?.id === id) {
+            this._update({ info: null, marks: [], result: null });
+        }
+    }
+
+    // Resolves to false when it fails or takes too long.
+    private _limit(action: Promise<unknown>, ms: number) {
+        return within(action, ms, () => new Error('Too long')).then(
+            () => true,
+            () => false
+        );
     }
 
     private _listenToController() {
@@ -559,10 +687,25 @@ export class RecordingService {
         return subscription;
     }
 
+    private _lossText(known: number, unknown: number) {
+        return known
+            ? `${known} frames${unknown ? ', maybe more' : ''}`
+            : 'an unknown number of frames';
+    }
+
     private _nextClock() {
         // One that wasn't used yet is good enough.
         if (this._clocks[this._clocks.length - 1]?.relation() !== null) {
             this._clocks.push(new ClockEstimator());
+        }
+
+        if (this._clocks.length > MAX_CLOCKS) {
+            this._fail(
+                new Problem(
+                    'adapterFormat',
+                    'REV_6406 The clock of the adapter starts over all the time'
+                )
+            );
         }
     }
 
@@ -598,11 +741,13 @@ export class RecordingService {
         this._nextClock();
         this._clockSkew = steadyNow() - performance.now();
         this._counts = [];
+        this._damaged = 0;
         this._events = [];
         this._failure = null;
         this._info = null;
         this._lastBusError = -Infinity;
         this._lastStore = steadyNow();
+        this._losses = { count: 0, known: 0, unknown: 0 };
         this._nextEvent = 1;
         this._nextMark = 1;
         this._stored = null;
@@ -631,6 +776,21 @@ export class RecordingService {
             this._busErrors = 0;
         }
 
+        if (this._damaged) {
+            this._addEvent('damaged', `${this._damaged} messages`);
+            this._damaged = 0;
+        }
+
+        const { known, unknown } = this._losses;
+
+        if (known || unknown) {
+            this._addEvent(
+                'lost',
+                `${this._lossText(known, unknown)}, in several places before this`
+            );
+        }
+
+        this._losses = { count: 0, known: 0, unknown: 0 };
         const part = {
             events: this._events.splice(0),
             frames: this._buffer.take(),
@@ -679,12 +839,9 @@ export class RecordingService {
             ),
             damaged: only(() => {
                 this._tally.damaged += 1;
-                this._addEvent('damaged');
+                this._damaged += 1;
             }),
-            failed: only((error) => {
-                this._failure ??= error;
-                this._finish(error);
-            }),
+            failed: only((error) => this._fail(error)),
             frames: only((frames, received) =>
                 this._receiveFrames(frames, received)
             ),
@@ -698,11 +855,19 @@ export class RecordingService {
                 this._save();
             }),
             lost: only((count, before) => {
-                this._tally[count === null ? 'lostUnknown' : 'lost'] +=
-                    count ?? 1;
+                const isUnknown = count === null;
+                this._tally[isUnknown ? 'lostUnknown' : 'lost'] += count ?? 1;
+                this._losses.count += 1;
+
+                if (this._losses.count > MAX_LOSSES) {
+                    this._losses[isUnknown ? 'unknown' : 'known'] += count ?? 1;
+
+                    return;
+                }
+
                 this._addEvent(
                     'lost',
-                    `${count ?? 'an unknown number of'} frames`,
+                    this._lossText(count ?? 0, isUnknown ? 1 : 0),
                     before === null
                         ? undefined
                         : { segment: this._clocks.length - 1, time: before }
@@ -723,7 +888,7 @@ export class RecordingService {
     private _storageFailed(error: Error) {
         if (!this._broken) {
             this._broken = true;
-            this._finish(error);
+            this._fail(error);
         }
     }
 
@@ -771,11 +936,22 @@ export class RecordingService {
     }
 
     private _update(changes: Partial<RecordingState>) {
+        if (changes.phase === 'idle') {
+            this._releaseSource();
+            this._releaseSource = () => {};
+        }
+
         this._state.next({ ...this.snapshot(), ...changes });
     }
 
     private _visibilityChanged() {
-        if (!this._info || this.snapshot().phase !== 'recording') {
+        const { phase } = this.snapshot();
+
+        if (document.visibilityState === 'hidden') {
+            this._closing.forEach((action) => action());
+        }
+
+        if (!this._info || !['recording', 'stopping'].includes(phase)) {
             return;
         }
 
@@ -796,20 +972,40 @@ export class RecordingService {
         // A note can still be added meanwhile.
         do {
             writing = this._writing;
-            await writing;
-        } while (writing !== this._writing);
+
+            if (!(await this._limit(writing, this.timing.write))) {
+                this._storageFailed(
+                    new Problem(
+                        'storageFailed',
+                        'REV_6407 Storing the end takes too long'
+                    )
+                );
+            }
+        } while (!this._broken && writing !== this._writing);
 
         if (!this._broken) {
             return this._stored!;
         }
 
-        const stored = this._stored ?? this._info!;
-        const info = { ...stored, ended: stored.saved };
-        // Without space, this may fail as well. Then it looks like one that was
-        // cut off, and nothing of it is lost.
-        await this._store
-            .append({ events: [], frames: null, info })
-            .catch(() => {});
+        this._addEvent('source', ENDED_BY_PROBLEM);
+        const [event] = this._events.slice(-1);
+        const { marks } = this.snapshot();
+        const cutOff = (info: RecordingInfo): RecordingInfo => ({
+            ...info,
+            ended: info.saved,
+            unfinished: true,
+        });
+        let info = cutOff(this._stored ?? this._info!);
+        // This is small, so it may still fit. The marks can be missing because of
+        // the same problem. If it fails as well, the recording looks like one that
+        // was cut off, and nothing of what was stored is lost. A part that was only
+        // slow can be there by now.
+        await this._limit(
+            this._store
+                .update(info.id, cutOff, [...marks, event])
+                .then((x) => (info = x ?? info)),
+            this.timing.quiet
+        );
 
         return info;
     }

@@ -20,8 +20,12 @@ export const frame = (id: number, ...data: number[]): CanFrame => ({
     time: 0,
 });
 
-// A packet of the homemade adapter
-export const framePacket = (sequence: number, frames: CanFrame[]) => {
+// A packet of the homemade adapter. The filter is 0 when it is off.
+export const framePacket = (
+    sequence: number,
+    frames: (CanFrame & { sent?: boolean })[],
+    { filter = 0, leftOut = 0, lost = 0 } = {}
+) => {
     const bytes: number[] = [];
     const add = (value: number, size: number) => {
         for (let i = 0; i < size; i += 1) {
@@ -31,16 +35,23 @@ export const framePacket = (sequence: number, frames: CanFrame[]) => {
     add(0xc3, 1);
     add(frames.length, 1);
     add(sequence, 4);
-    // Lost, left out and the filter
-    add(0, 9);
+    add(lost, 4);
+    add(leftOut, 4);
+    add(filter, 1);
     add(frames[0].time, 8);
     let last = frames[0].time;
 
-    for (const { data, dlc, id, time } of frames) {
+    for (const { data, dlc, id, sent, time } of frames) {
         const isExtended = id >= 0x80000000;
         const isRemote = !!(id & 0x40000000);
         add(time - last, 2);
-        add((isExtended ? 0x80 : 0) | (isRemote ? 0x40 : 0) | dlc, 1);
+        add(
+            (isExtended ? 0x80 : 0) |
+                (isRemote ? 0x40 : 0) |
+                (sent ? 0x20 : 0) |
+                dlc,
+            1
+        );
         add(id & 0x1fffffff, isExtended ? 4 : 2);
         bytes.push(...data);
         last = time;
@@ -56,8 +67,9 @@ class SimCharacteristic extends EventTarget {
 
     constructor(
         private _adapter: SimAdapter,
-        private _read: () => DataView,
-        private _write: (bytes: number[]) => void
+        private _read: (() => DataView) | null,
+        private _write: ((bytes: number[]) => void) | null,
+        private _notifies = true
     ) {
         super();
         this.service = { device: _adapter };
@@ -73,16 +85,30 @@ class SimCharacteristic extends EventTarget {
     async readValue() {
         await this._ready();
 
+        if (!this._read) {
+            throw new DOMException('Not permitted.', 'NotSupportedError');
+        }
+
         return this._read();
     }
 
     async startNotifications() {
         await this._ready();
+
+        if (!this._notifies) {
+            throw new DOMException('Not supported.', 'NotSupportedError');
+        }
+
         this.notifying = true;
     }
 
     async writeValueWithResponse(bytes: Uint8Array) {
         await this._ready();
+
+        if (!this._write) {
+            throw new DOMException('Not permitted.', 'NotSupportedError');
+        }
+
         this._write([...bytes]);
     }
 
@@ -121,6 +147,11 @@ export class SimAdapter extends EventTarget {
     firmware = [1, 0, 0];
     // It ignores commands.
     isDeaf = false;
+    // It doesn't even answer.
+    isDead = false;
+    // Bluetooth is slower than the bus, so frames wait in the adapter until
+    // flush().
+    isSlow = false;
     // The result of all commands. 0 means that it worked.
     result = 0;
     mtuTooSmall = false;
@@ -129,12 +160,16 @@ export class SimAdapter extends EventTarget {
     lostEarly = 0;
     name = 'BLE Adapter';
     operating = false;
+    // All frames since the last start or clearing
+    received = 0;
     // The service is missing.
     isOther = false;
     running = true;
     // Bits of the status and whether it may send
     sending = false;
     sequence = 0;
+    // The frames were started.
+    streaming = false;
     // How many answers are empty, until pairing is done
     unpaired = 0;
     gatt = {
@@ -167,22 +202,18 @@ export class SimAdapter extends EventTarget {
         disconnect: () => this.drop(),
     };
     private _born = performance.now() - 5000;
+    private _backlog: DataView[] = [];
     private _characteristics: Record<string, SimCharacteristic> = {};
-    private _isStreaming = false;
     private _memory: CanFrame[] = [];
 
     constructor() {
         super();
         const none = () => new DataView(new ArrayBuffer(0));
         this._characteristics = {
-            [COMMAND_CHARACTERISTIC]: new SimCharacteristic(this, none, (x) =>
-                this._command(x)
+            [COMMAND_CHARACTERISTIC]: new SimCharacteristic(this, null, (x) =>
+                this.command(x)
             ),
-            [FRAMES_CHARACTERISTIC]: new SimCharacteristic(
-                this,
-                none,
-                () => {}
-            ),
+            [FRAMES_CHARACTERISTIC]: new SimCharacteristic(this, null, null),
             [STATUS_CHARACTERISTIC]: new SimCharacteristic(
                 this,
                 () => {
@@ -194,7 +225,7 @@ export class SimAdapter extends EventTarget {
 
                     return this.status();
                 },
-                () => {}
+                null
             ),
         };
     }
@@ -208,7 +239,8 @@ export class SimAdapter extends EventTarget {
     drop() {
         if (this.gatt.connected) {
             this.gatt.connected = false;
-            this._isStreaming = false;
+            this.streaming = false;
+            this._backlog = [];
             Object.values(this._characteristics).forEach(
                 (x) => (x.notifying = false)
             );
@@ -222,8 +254,9 @@ export class SimAdapter extends EventTarget {
         const stored = frames.map((x) => ({ ...x, time }));
         this._memory = [...this._memory, ...stored].slice(-MEMORY);
         this.sequence += stored.length;
+        this.received += stored.length;
 
-        if (this._isStreaming && !skip) {
+        if (this.streaming && !skip) {
             this._notifyFrames(this.sequence - stored.length, stored);
         }
     }
@@ -236,6 +269,7 @@ export class SimAdapter extends EventTarget {
         this.busErrors = 0;
         this.filtered = false;
         this.lostEarly = 0;
+        this.received = 0;
         this.sequence = 0;
     }
 
@@ -253,13 +287,15 @@ export class SimAdapter extends EventTarget {
         view.setUint8(0, 1);
         view.setUint8(
             1,
-            (this.sending ? 0x02 : 0x10) |
+            (this.streaming ? 0x01 : 0) |
+                (this.sending ? 0x02 : 0x10) |
                 (this.filtered ? 0x20 : 0) |
                 (this.mtuTooSmall ? 0x04 : 0)
         );
         view.setUint8(2, this.running ? 1 : 0);
         view.setUint8(3, this.sending ? 1 : 0);
         view.setUint16(4, this.bitRate, true);
+        view.setUint32(10, this.received, true);
         view.setUint32(18, this.busErrors, true);
         view.setUint32(22, this.lostEarly, true);
         view.setUint32(30, this.time % 2 ** 32, true);
@@ -268,10 +304,15 @@ export class SimAdapter extends EventTarget {
         return view;
     }
 
-    private _command(bytes: number[]) {
+    // Also from another program, which shares the connection
+    command(bytes: number[]) {
         this.commands.push(bytes);
         const [command, value] = bytes;
         const answer = [command | 0x80, this.result];
+
+        if (this.isDead) {
+            return;
+        }
 
         if (command === this.dropsAt) {
             this.dropsAt = 0;
@@ -281,11 +322,22 @@ export class SimAdapter extends EventTarget {
         }
 
         if (command === 1) {
-            answer.push(...this.firmware, 1, 0xc3);
+            answer.push(...this.firmware, 1, 0xc3, 0, 0x10, 32);
         } else if (command === 2 && !this.isDeaf) {
             this.bitRate = value | (bytes[2] << 8);
         } else if (command === 7 && !this.isDeaf) {
             this.filtered = false;
+        } else if (command === 3) {
+            this.streaming = true;
+            this._backlog = [];
+        } else if (command === 4) {
+            this.streaming = false;
+            this._backlog = [];
+        } else if (command === 5) {
+            this.busErrors = 0;
+            this.lostEarly = 0;
+            this.received = 0;
+            this._memory = [];
         }
 
         this._characteristics[COMMAND_CHARACTERISTIC].notify(
@@ -293,29 +345,33 @@ export class SimAdapter extends EventTarget {
         );
         this.sendStatus();
 
-        if (command === 3) {
-            this._isStreaming = true;
-
-            if (value) {
-                this._replay();
-            }
-        } else if (command === 4) {
-            this._isStreaming = false;
+        if (command === 3 && value) {
+            this._replay();
         }
+    }
+
+    flush() {
+        this._backlog.splice(0).forEach((x) => this.sendRaw(x));
     }
 
     private _notifyFrames(first: number, frames: CanFrame[]) {
         for (let i = 0; i < frames.length; i += 10) {
-            this.sendRaw(framePacket(first + i, frames.slice(i, i + 10)));
+            this._send(framePacket(first + i, frames.slice(i, i + 10)));
         }
     }
 
     // One packet can't have more than 65 ms between two frames.
     private _replay() {
         const first = this.sequence - this._memory.length;
-        this._memory.forEach((x, i) =>
-            this.sendRaw(framePacket(first + i, [x]))
-        );
+        this._memory.forEach((x, i) => this._send(framePacket(first + i, [x])));
+    }
+
+    private _send(packet: DataView) {
+        this._backlog.push(packet);
+
+        if (!this.isSlow) {
+            this.flush();
+        }
     }
 }
 
@@ -326,6 +382,8 @@ export class SimUsb {
     // Listen-only, loopback, one-shot, timestamps, identify
     features = 0b110011 | (1 << 4);
     config: any = null;
+    // It is still plugged in, but answers nothing any more.
+    isDead = false;
     // [request, value, 32 bit words]
     messages: number[][] = [];
     opened = false;
@@ -335,6 +393,9 @@ export class SimUsb {
     vendorId = 0x1d50;
     private _arrived: DataView[] = [];
     private _born = performance.now();
+    private _claimed = false;
+    // Only then it gives frames.
+    private _started = false;
     private _waiting: { fail(x: unknown): void; give(x: any): void }[] = [];
 
     get configuration() {
@@ -364,18 +425,27 @@ export class SimUsb {
                 'NetworkError'
             );
         }
+
+        this._claimed = true;
     }
 
     async close() {
+        if (this.isDead) {
+            await new Promise(() => {});
+        }
+
         this.opened = false;
+        this._claimed = false;
         this._fail('The transfer was cancelled.');
     }
 
     async controlTransferIn(
-        { request, value }: USBControlTransferParameters,
+        setup: USBControlTransferParameters,
         length: number
     ) {
         await this._ready();
+        const { request, value } = setup;
+        this._check(setup, { 4: 40, 6: 4 }[request] === length);
         this.messages.push([request, value]);
         const words =
             request === 4
@@ -388,11 +458,18 @@ export class SimUsb {
     }
 
     async controlTransferOut(
-        { request, value }: USBControlTransferParameters,
+        setup: USBControlTransferParameters,
         bytes: ArrayBuffer
     ) {
         await this._ready();
-        this.messages.push([request, value, ...new Uint32Array(bytes)]);
+        const { request, value } = setup;
+        this._check(setup, { 0: 4, 1: 20, 2: 8 }[request] === bytes.byteLength);
+        const words = [...new Uint32Array(bytes)];
+        this.messages.push([request, value, ...words]);
+
+        if (request === 2) {
+            this._started = words[0] === 1;
+        }
 
         return { bytesWritten: bytes.byteLength, status: 'ok' };
     }
@@ -422,6 +499,10 @@ export class SimUsb {
     }
 
     receiveRaw(data: DataView, status = 'ok') {
+        if (!this._started || this.isDead) {
+            return;
+        }
+
         const next = this._waiting.shift();
 
         if (next) {
@@ -461,8 +542,15 @@ export class SimUsb {
         };
     }
 
-    transferIn() {
+    transferIn(endpoint: number, length: number) {
         return new Promise((give, fail) => {
+            if (!this._claimed || endpoint !== 1 || length !== 32) {
+                throw new DOMException(
+                    'The specified endpoint is not part of a claimed interface.',
+                    'NotFoundError'
+                );
+            }
+
             const data = this._arrived.shift();
 
             if (data) {
@@ -482,6 +570,22 @@ export class SimUsb {
         this._fail('The device was disconnected.');
     }
 
+    // A real one answers anything else with a stall.
+    private _check(
+        { index, recipient, requestType }: USBControlTransferParameters,
+        isLength: boolean
+    ) {
+        if (
+            !this._claimed ||
+            index !== 0 ||
+            recipient !== 'interface' ||
+            requestType !== 'vendor' ||
+            !isLength
+        ) {
+            throw new DOMException('A transfer error.', 'NetworkError');
+        }
+    }
+
     private _fail(message: string) {
         this._waiting
             .splice(0)
@@ -496,6 +600,10 @@ export class SimUsb {
                 'The device must be opened first.',
                 'InvalidStateError'
             );
+        }
+
+        if (this.isDead) {
+            await new Promise(() => {});
         }
     }
 }

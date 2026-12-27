@@ -41,6 +41,7 @@ import { RecordingEvent, RecordingInfo } from '../src/recording/recording';
 import { fromHex, text } from './helpers';
 import {
     missingText,
+    resultTitle,
     showMarks,
     showRecording,
     spaceText,
@@ -58,7 +59,11 @@ test('reads a packet of the homemade adapter', () => {
         { ...frame(0, 1, 2, 3, 4, 5, 6, 7, 8), dlc: 15, time: 2 ** 40 + 65541 },
     ];
     const packet = framePacket(0xfffffffe, frames);
-    assert.deepEqual(parsePacket(packet), { frames, sequence: 0xfffffffe });
+    assert.deepEqual(parsePacket(packet), {
+        filtered: false,
+        frames,
+        sequence: 0xfffffffe,
+    });
 
     // The view doesn't always start at the start of its memory.
     const bytes = new Uint8Array(packet.byteLength + 7);
@@ -74,6 +79,60 @@ test('reads a packet of the homemade adapter', () => {
 
     // Too long
     assert.equal(parsePacket(new DataView(bytes.buffer, 3)), null);
+});
+
+// The same bytes are in packet_has_the_documented_bytes() of
+// test/test_frames/test_main.cpp in the adapter's project.
+test('reads the packet from the tests of the adapter', () => {
+    const bytes = fromHex(
+        `c3 04 00 00 00 00 07 00 00 00 09 00 00 00 02 40 42 0f 00 00 00 00 00
+        00 00 01 ff 03 01
+        02 01 82 78 56 34 12 01 02
+        01 00 44 ff 07
+        01 00 2f fe 03 01 02 03 04 05 06 07 08`
+    );
+    const frames = [
+        { ...frame(0x3ff, 1), time: 1000000 },
+        { ...frame(EXTENDED + 0x12345678, 1, 2), time: 1000258 },
+        { ...frame(REMOTE + 0x7ff), dlc: 4, time: 1000259 },
+        {
+            ...frame(0x3fe, 1, 2, 3, 4, 5, 6, 7, 8),
+            dlc: 15,
+            time: 1000260,
+        },
+    ];
+    assert.deepEqual(parsePacket(view(...bytes)), {
+        filtered: true,
+        frames,
+        sequence: 0,
+    });
+    // The simulated adapter says the same.
+    const simulated = framePacket(
+        0,
+        frames.map((x, i) => ({ ...x, sent: i === 3 })),
+        { filter: 2, leftOut: 9, lost: 7 }
+    );
+    assert.deepEqual([...new Uint8Array(simulated.buffer)], bytes);
+});
+
+// From test/test_control/test_main.cpp in the adapter's project
+test('reads the status from the tests of the adapter', () => {
+    const bytes = [
+        1, 0x39, 1, 0, 250, 0, 1, 2, 3, 0, 4, 3, 2, 1, 4, 0, 0, 0, 5, 0, 0, 0,
+        6, 0, 0, 0, 7, 0, 0, 0, 8, 7, 6, 5, 4, 3, 2, 1, 1, 0x0b, 0x0a, 0, 0,
+    ];
+    assert.deepEqual(parseStatus(view(...bytes)), {
+        bitRate: 250,
+        busErrors: 5,
+        filtered: true,
+        lostEarly: 6,
+        mtuTooSmall: false,
+        running: true,
+        silent: true,
+        stored: 0x01020304 + 4 - 0x0a0b,
+        streaming: true,
+        time: 0x01020304 * 2 ** 32 + 0x05060708,
+    });
 });
 
 test('refuses packets that can not be right', () => {
@@ -108,6 +167,8 @@ test('reads the status', () => {
         mtuTooSmall: false,
         running: true,
         silent: true,
+        stored: 0,
+        streaming: false,
         time: 2 ** 32 + 5,
     };
     assert.deepEqual(parseStatus(status), good);
@@ -133,9 +194,13 @@ test('reads the status', () => {
 });
 
 test('reads the version and refuses other formats', () => {
-    assert.equal(parseVersion(view(0x81, 0, 1, 2, 3, 1, 0xc3)), '1.2.3');
-    assert.equal(parseVersion(view(0x81, 0, 1, 2, 3, 2, 0xc3)), null);
-    assert.equal(parseVersion(view(0x81, 0, 1, 2, 3, 1, 0xc4)), null);
+    // The example in docs/protocol.md of the adapter's project
+    assert.deepEqual(
+        parseVersion(view(...fromHex('81 00 01 00 00 01 c3 00 10 20'))),
+        { firmware: '1.0.0', memory: 4096 }
+    );
+    assert.equal(parseVersion(view(0x81, 0, 1, 2, 3, 2, 0xc3, 0, 1, 1)), null);
+    assert.equal(parseVersion(view(0x81, 0, 1, 2, 3, 1, 0xc4, 0, 1, 1)), null);
     assert.equal(parseVersion(view(0x81, 0, 1, 2, 3)), null);
 });
 
@@ -165,24 +230,107 @@ test('only knows commands that never send on the bus', () => {
     assert.throws(() => assertCommand(new Uint8Array()), /REV_6201/);
 });
 
+// The frame with number n came at this time, unless the adapter started again.
+const timesFrom = (first: number, count: number, offset = 0) =>
+    Array.from({ length: count }, (_unused, i) => (first + i) * 10 + offset);
+
 test('finds missing and repeated frames by their numbers', () => {
     const numbers = new FrameNumbers();
-    const add = (first: number, count: number) =>
-        Object.values(numbers.add(first, count));
-    // [known, missing]
+    const add = (first: number, count: number) => {
+        // The numbers start over, but not the time.
+        const { known, missing, restarted } = numbers.add(
+            first,
+            timesFrom(first < 100 ? first + 2 ** 32 : first, count)
+        );
+        assert.equal(restarted, false);
+
+        return [known, missing];
+    };
+    assert.equal(numbers.next, null);
+    assert.ok(isNaN(numbers.newest));
     assert.deepEqual(add(100, 5), [0, 0]);
     assert.deepEqual(add(105, 5), [0, 0]);
     assert.deepEqual(add(113, 2), [0, 3]);
+    assert.deepEqual([numbers.next, numbers.newest], [115, 1140]);
     // The memory comes again.
     assert.deepEqual(add(100, 10), [10, 0]);
+    // What was counted as missing stays missing.
     assert.deepEqual(add(110, 10), [5, 0]);
     assert.deepEqual(add(120, 1), [0, 0]);
     numbers.reset();
     assert.deepEqual(add(0xfffffffe, 1), [0, 0]);
-    assert.deepEqual(add(0xffffffff, 2), [0, 0]);
+    assert.deepEqual(add(0xffffffff, 1), [0, 0]);
+    assert.deepEqual(add(0, 1), [0, 0]);
     assert.deepEqual(add(1, 1), [0, 0]);
-    assert.deepEqual(add(0xffffffff, 4), [3, 0]);
-    assert.deepEqual(add(5, 1), [0, 2]);
+    assert.deepEqual(add(0xffffffff, 1), [1, 0]);
+    assert.deepEqual(add(5, 1), [0, 3]);
+    assert.deepEqual(numbers.add(7, []), {
+        known: 0,
+        missing: 0,
+        restarted: false,
+    });
+});
+
+test('the same number at another time is another frame', () => {
+    const numbers = new FrameNumbers();
+    numbers.add(0, timesFrom(0, 20));
+    // Twenty frames after another start, and the first ones came already.
+    assert.deepEqual(numbers.add(0, timesFrom(0, 11, 3)), {
+        known: 0,
+        missing: 0,
+        restarted: true,
+    });
+    assert.deepEqual(numbers.add(11, timesFrom(11, 1, 3)), {
+        known: 0,
+        missing: 0,
+        restarted: false,
+    });
+    // More frames than before, but the clock went back
+    assert.deepEqual(numbers.add(50, [7]), {
+        known: 0,
+        missing: 0,
+        restarted: true,
+    });
+    // Older than anything that the memory can have
+    numbers.reset(8);
+    numbers.add(1000, [5000]);
+    assert.equal(numbers.add(991, [6000]).restarted, true);
+    numbers.reset(8);
+    numbers.add(1000, [5000]);
+    assert.equal(numbers.add(993, [4000]).restarted, false);
+});
+
+test('frames that were lost are not taken for others', () => {
+    const numbers = new FrameNumbers();
+    numbers.reset(8);
+    numbers.add(0, timesFrom(0, 8));
+    // 8 to 10 are lost. They have the places of 0 to 2.
+    assert.equal(numbers.add(11, timesFrom(11, 1)).missing, 3);
+    assert.deepEqual(numbers.add(4, timesFrom(4, 4)), {
+        known: 4,
+        missing: 0,
+        restarted: false,
+    });
+    assert.equal(numbers.add(8, timesFrom(8, 3)).restarted, false);
+});
+
+test('no frame comes twice when only something else says that it restarted', () => {
+    const numbers = new FrameNumbers();
+    numbers.add(0, timesFrom(0, 20));
+    numbers.restart();
+    assert.equal(numbers.next, null);
+    assert.deepEqual(numbers.add(0, timesFrom(0, 20)), {
+        known: 20,
+        missing: 0,
+        restarted: false,
+    });
+    assert.equal(numbers.next, 20);
+    // This time it is true.
+    numbers.restart();
+    assert.equal(numbers.add(0, timesFrom(0, 5, 1)).known, 0);
+    assert.equal(numbers.next, 5);
+    // It doesn't look back any more.
+    assert.equal(numbers.add(5, timesFrom(5, 5)).known, 0);
 });
 
 const LIMITS: GsLimits = {
@@ -278,6 +426,9 @@ test('reads the frames of gs_usb', () => {
     assert.equal(change(8, 16).kind, 'damaged');
     assert.equal(change(5, 8).kind, 'damaged');
     assert.equal(change(7, 0x80).frame.id, EXTENDED + 0x123);
+    // Eight bytes at most, or it would get bytes of the next frame.
+    assert.equal(change(8, 9).frame.data.length, 8);
+    assert.equal(change(8, 9).frame.dlc, 9);
     assert.deepEqual([...change(7, 0x40).frame.data], []);
     assert.equal(change(7, 0x40).frame.dlc, 3);
     // Errors of the bus, and one that says that frames were lost
@@ -347,8 +498,8 @@ const estimate = (options: {
 };
 
 test('estimates how the clocks belong together', () => {
-    for (const drift of [0, 5e-5, -5e-5, 3e-4]) {
-        for (const minutes of [0.5, 2, 10, 60]) {
+    for (const drift of [0, 5e-5, -5e-5, 3e-4, -5e-4]) {
+        for (const minutes of [0.1, 0.75, 0.98, 2, 10, 60]) {
             for (const seed of [1, 22, 333]) {
                 const { relation, worst } = estimate({
                     asks: true,
@@ -362,12 +513,14 @@ test('estimates how the clocks belong together', () => {
                     relation,
                     worst,
                 });
-                assert.ok(worst < 25000, name);
+                assert.ok(worst <= relation.accuracy!, name);
+                assert.ok(worst < 35000, name);
 
-                // Without the drift, which is only known after a minute
+                // The drift is only known after a minute.
                 if (minutes > 1) {
-                    assert.ok(worst <= relation.accuracy! * 1.5, name);
                     assert.ok(relation.accuracy! < 20000, name);
+                } else {
+                    assert.equal(relation.drift, 0, name);
                 }
             }
         }
@@ -411,6 +564,69 @@ test('one message is enough, and old ones do no harm', () => {
     const { drift, offset } = estimator.relation()!;
     assert.ok(Math.abs(drift) < 1e-9);
     assert.ok(Math.abs(offset - 4000) < 2);
+});
+
+test('a clock that jumps all the time does no harm', () => {
+    const estimator = new ClockEstimator();
+
+    for (let i = 0; i < 200000; i += 1) {
+        estimator.add(i * 6e6, 1.79e15 + i, 1.79e15 + i - 5);
+    }
+
+    const kept = estimator as any;
+    assert.ok(kept._highest.length <= 10000);
+    assert.ok(kept._lowest.length <= 10000);
+    assert.ok(estimator.relation());
+});
+
+test('a clock can not be faster than clocks are', () => {
+    for (const drift of [0.01, -0.01]) {
+        const estimator = new ClockEstimator();
+
+        for (let i = 0; i < 100; i += 1) {
+            estimator.add(i * 5e6, i * 5e6 * (1 + drift));
+        }
+
+        assert.equal(
+            Math.abs(estimator.relation()!.drift - Math.sign(drift) * 5e-4) <
+                1e-12,
+            true
+        );
+    }
+});
+
+test('a frame keeps to its place in storage', () => {
+    const buffer = new FrameBuffer();
+    const long = { ...frame(1, 1, 2, 3, 4, 5, 6, 7, 8), dlc: 12, time: 5 };
+    const next = { ...frame(2, 9, 9, 9, 9), time: 6 };
+    buffer.add(long, 0);
+    buffer.add(next, 0);
+    const bytes = buffer.take()!;
+    assert.deepEqual([...readFrame(bytes, 0).data], [...long.data]);
+    assert.equal(readFrame(bytes, 0).dlc, 12);
+    assert.deepEqual([...readFrame(bytes, 1).data], [...next.data]);
+});
+
+test('a very long note does not make an endless line', () => {
+    const line = new RecordingWriter(
+        [{ accuracy: null, drift: 0, offset: 0 }],
+        [{ kind: 'mark', mark: 1, n: 1, text: 'x'.repeat(1e5), time: 1 }]
+    ).end();
+    assert.ok(line.length < 2100 && line.length > 2000);
+});
+
+test('a long recording keeps the best points', () => {
+    const estimator = new ClockEstimator();
+
+    // 100 hours, where only one message in 500 seconds is on time
+    for (let i = 0; i < 72000; i += 1) {
+        const late = i % 100 === 1 ? 0 : 50000;
+        estimator.add(i * 5e6, i * 5e6 + late, i * 5e6 - 1000 - late);
+    }
+
+    const { drift, offset, accuracy } = estimator.relation()!;
+    assert.ok(Math.abs(drift) < 1e-6, `${drift}`);
+    assert.ok(Math.abs(offset) < 5000 && accuracy! < 5000, `${offset}`);
 });
 
 test('the memory of the adapter does not change the drift', () => {
@@ -514,7 +730,7 @@ test('writes a file', () => {
             kind: 'mark',
             mark: 2,
             n: 5,
-            text: '',
+            text: 'undone by hand',
             time: 1790000007000,
             undone: true,
         },
@@ -533,7 +749,7 @@ test('writes a file', () => {
             '# (1790000000.002000) lost 3 frames',
             '(1790000000.002000) can0 002#02',
             '(1790000005.000100) can0 003#03',
-            '# (1790000007.000000) mark 2 undone',
+            '# (1790000007.000000) mark-undone 2 undone by hand',
             '',
         ]
     );
@@ -556,7 +772,7 @@ test('writes what the file needs to be understood', () => {
         '# app: Revvia 2026-12-26 abc',
         '# source: Test',
         '# bit rate: 250 kbit/s',
-        '# listen-only: yes',
+        '# listen-only: yes, but this adapter can not confirm it',
         '# ID filter: off',
         '# started: 2026-09-21T14:13:20.000Z',
         '# ended: 2026-09-21T14:14:20.000Z',
@@ -573,6 +789,15 @@ test('writes what the file needs to be understood', () => {
         /ended: .*21.000Z, cut off\n/
     );
     assert.match(headerText(info({ unfinished: true }), 0), /, cut off\n/);
+    assert.match(
+        headerText(info({ sourceKind: 'bluetooth' }), 0),
+        /\n# listen-only: yes, confirmed by the adapter\n/
+    );
+    assert.doesNotMatch(header, /incomplete/);
+    assert.match(
+        headerText(info(), 0, 1),
+        /\n# frames: 1\n# incomplete: 3 frames were recorded, but only 1 could/
+    );
 });
 
 test('shows a recording', () => {
@@ -588,11 +813,34 @@ test('shows a recording', () => {
     assert.equal(shown.warnings.length, 2);
     assert.equal(
         showRecording(info({ unfinished: true }), false, text).warnings[0],
-        'It was cut off.'
+        'The end is missing.'
     );
     assert.equal(missingText(info(), text), '0');
     assert.equal(missingText(info({ lost: 7 }), text), '7');
-    assert.equal(missingText(info({ lostUnknown: 1 }), text), '0, maybe more');
+
+    for (const id of [
+        'background',
+        'damaged',
+        'interrupted',
+        'lostUnknown',
+    ] as const) {
+        assert.equal(missingText(info({ [id]: 1 }), text), '0, maybe more');
+    }
+
+    // Two of them in one minute look different.
+    assert.notEqual(
+        showRecording(info({ started: 1790000001000 }), false, text).title,
+        showRecording(info(), false, text).title
+    );
+    assert.match(shown.deleteDetails, /1:00, .* frames\. You have not saved/);
+    assert.doesNotMatch(
+        showRecording(info({ exported: true }), false, text).deleteDetails,
+        /saved/
+    );
+    assert.equal(
+        resultTitle(info(), 'stored', text),
+        'Recording stored: 1:00, 3 frames'
+    );
     assert.match(
         spaceText([info({ frames: 1e6 })], 5e8, text),
         /24 MB.*500 MB/

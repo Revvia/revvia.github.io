@@ -1,5 +1,5 @@
 import { GetText } from '../i18n/fill-text';
-import { longTime, passedTime, shortTime } from '../controller/time-text';
+import { longTime, passedTime } from '../controller/time-text';
 import {
     Mark,
     recordingBytes,
@@ -10,6 +10,7 @@ import {
 // Turns recordings into the texts of the screen.
 
 export interface ShownRecording {
+    deleteDetails: string;
     details: string;
     id: number;
     inOtherTab: boolean;
@@ -34,28 +35,49 @@ const megabytes = (bytes: number, text: GetText) =>
 
 export const recordingTime = (time: number) => ({
     date: new Date(time).toLocaleDateString(),
-    time: shortTime(time),
+    time: longTime(time),
 });
 
 export const warningTexts = (info: RecordingInfo, text: GetText) =>
     recordingWarnings(info).map((id) => text(`capture.warning.${id}`));
 
 export const missingText = (
-    { lost, lostUnknown, damaged }: RecordingInfo,
+    { background, damaged, interrupted, lost, lostUnknown }: RecordingInfo,
     text: GetText
 ) =>
-    lostUnknown || damaged
+    background || damaged || interrupted || lostUnknown
         ? text('capture.missingUnknown', { count: lost.toLocaleString() })
         : lost.toLocaleString();
+
+const durationAndFrames = (info: RecordingInfo) => ({
+    duration: passedTime((info.ended ?? info.saved) - info.started),
+    frames: info.frames.toLocaleString(),
+});
+
+export const resultTitle = (
+    info: RecordingInfo,
+    result: 'stored' | 'short',
+    text: GetText
+) => text(`capture.result.${result}`, durationAndFrames(info));
+
+// Which one it is, for the question before it is deleted
+export const deleteDetails = (info: RecordingInfo, text: GetText) =>
+    [
+        text('capture.deleteDetails', {
+            ...recordingTime(info.started),
+            ...durationAndFrames(info),
+        }),
+        ...(info.exported ? [] : [text('capture.notExported')]),
+    ].join('. ');
 
 export const showRecording = (
     info: RecordingInfo,
     inOtherTab: boolean,
     text: GetText
 ): ShownRecording => ({
+    deleteDetails: deleteDetails(info, text),
     details: text('capture.recordingDetails', {
-        duration: passedTime((info.ended ?? info.saved) - info.started),
-        frames: info.frames.toLocaleString(),
+        ...durationAndFrames(info),
         size: megabytes(recordingBytes(info), text),
     }),
     id: info.id,

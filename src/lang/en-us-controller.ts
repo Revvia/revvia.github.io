@@ -242,6 +242,10 @@ export const enUSController: LanguageData = {
         'The software of the adapter does not fit this version of Revvia. Update both.',
     'problem.adapterSettings':
         'The adapter did not take the settings. Switch it off and on while the vehicle is parked, and start again.',
+    'problem.adapterChanged':
+        'Another page or program changed the settings of the adapter, so the recording ended. Everything until then is stored. Close that page or program, and start another recording.',
+    'problem.adapterInUse':
+        'Another tab of Revvia uses the adapter. Stop the recording there first.',
     'problem.usbAccess':
         'The browser could not open the USB adapter. Close other programs and pages that use it, or plug it in again. On Linux, the browser needs permission, see "USB CAN adapter on Linux" on this page.',
     'problem.usbBusy':
@@ -260,6 +264,8 @@ export const enUSController: LanguageData = {
         'There is no space left on this device, so nothing more can be stored. What was stored before is still there. Save your recordings as files, then delete them here.',
     'problem.storageFailed':
         'The browser could not store the recording. Private windows and full devices can be the reason. What was stored before is still there.',
+    'problem.recordingDeleted':
+        'This recording is not on this device any more. Maybe it was deleted in another tab.',
     'problem.fileSize':
         'This file is too big for a settings file. Choose an .ini file from this or the original software.',
     'problem.fileRead': 'The file could not be read. Choose it again.',

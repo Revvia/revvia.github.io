@@ -16,6 +16,8 @@ export interface RecordingInfo {
     // When it ended, in ms since 1970. Null while recording, and when the page
     // was closed or crashed.
     ended: number | null;
+    // It was saved as a file at least once.
+    exported?: boolean;
     frames: number;
     // Set by RecordingStore
     id: number;
@@ -33,7 +35,7 @@ export interface RecordingInfo {
     source: string;
     sourceKind: SourceKind;
     started: number;
-    // The user kept it after it was cut off.
+    // Its end is missing: the page was closed, or nothing more could be stored.
     unfinished?: boolean;
 }
 

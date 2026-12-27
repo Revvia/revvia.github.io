@@ -6,7 +6,7 @@ import { ConfirmService } from '../services/confirm.service';
 // "confirm" event after that. The attributes are IDs in the language file.
 @Component('confirm-button', {
     attr: ['label', 'question', 'action'],
-    prop: ['disabled'],
+    prop: ['details', 'disabled'],
     style: css`
         :host {
             display: inline-block;
@@ -18,6 +18,8 @@ import { ConfirmService } from '../services/confirm.service';
 })
 export class ConfirmButtonComponent extends BaseComponent {
     action = '';
+    // What it is about, when there is more than one
+    details = '';
     disabled = false;
     label = '';
     question = '';
@@ -26,6 +28,7 @@ export class ConfirmButtonComponent extends BaseComponent {
     async ask() {
         const isSure = await this._confirmService.ask({
             action: this.text(this.action),
+            ...(this.details && { details: this.details }),
             question: this.text(this.question),
             title: this.text(this.label),
         });
