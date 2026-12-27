@@ -4,7 +4,7 @@ Shows the settings of Votol motor controllers that support CAN bus, whatever veh
 
 Use it at **<https://revvia.github.io/>** with a Chromium-based browser, such as Chrome or Edge. This is also a PWA, so you can install it and use the software offline.
 
-**Status:** This is a work in progress. The app reads and shows the controller's settings and live data, with graphs. It can open, edit and save settings files that work with EM_v3-40. It does not change a controller yet.
+**Status:** This is a work in progress. The app reads and shows the controller's settings and live data, with graphs. It can open, edit and save settings files that work with EM_v3-40. It does not change a controller yet. The Capture page records the CAN bus with a second adapter that only listens, see [the format of the files](docs/capture-format.md).
 
 The [serial protocol](https://metacyclopedia.github.io/serial-protocol/) is documented at Metacyclopedia.
 
@@ -46,6 +46,8 @@ npm test
 **Screens:** `src/controller/show-fields.ts` turns settings and changes into the texts of the screens and `src/controller/show.ts` does it for live data and faults, `src/controller/notices.ts` decides which messages are above the tabs, and `src/controller/tabs.ts` has the order of the tabs. These don't need a browser, so the tests cover them. Every visible text is in `src/lang`, and a test finds unused and missing ones. When the terms of use change, increase `TERMS_VERSION` in `src/services/terms.service.ts`, so that people are asked again.
 
 **Logs:** "Save Problem Report" on the File tab of the controller page writes everything that was sent and received to a file, which helps to find problems. The app only sends `LDGET` and `SHOW`, never a command that changes the controller.
+
+**Capture:** `RecordingService` records the CAN bus and continues on every page. What it records from is a `RecordingSource` (`src/recording/source.ts`): the homemade adapter over Bluetooth, or a USB adapter with candleLight software (gs_usb) over WebUSB. Neither has anything to do with the connection to the controller. They only listen: `assertCommand()` refuses every command for the Bluetooth adapter that isn't needed for that, the USB adapter is only ever started as listen-only, and both refuse to start when the adapter doesn't confirm it. Frames and marks are stored in IndexedDB every 2 seconds, and a mark right away. The file is made from that when it is saved. `src/recording/recording-text.ts` writes it, and [docs/capture-format.md](docs/capture-format.md) describes it, so change both together. `test/recording-devices.ts` has simulated adapters. `RecordingStore` needs a real browser, so check it there after changes. Without Revvia, `candump` can record from the USB adapter, and nRF Connect with `tools/ble2candump.py` of the adapter's project from the Bluetooth one.
 
 **Sending settings (planned):** Settings that were read are only certain while the controller keeps answering, because an adapter can move to another vehicle. Code that writes must check `settingsAreCurrent()` of `ControllerService` inside the same `exclusive()` task that sends, and wait for `quiet()` before it reads back what was written. The page with all changes (`src/app-changes.component.ts`) is the place for the button. Refuse to write while `entries` isn't empty, because then the user typed something that isn't in the settings.
 
