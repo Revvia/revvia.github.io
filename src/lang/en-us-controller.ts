@@ -780,7 +780,7 @@ export const enUSController: LanguageData = {
     'faultHelp.8':
         'The motor turned when it should not. Do not use the vehicle. Check the throttle and the motor settings.',
     'faultHelp.9':
-        'The controller could not save something. Turn the vehicle off and on, and compare the settings with a backup.',
+        'The controller could not save something. Right after settings were written, it may also only mean that a restart is needed. Do not use the vehicle before you turned it off and on, and compared the settings.',
     'faultHelp.11':
         'The list of faults does not explain this one. This may help: turn the vehicle off, and on again without touching the throttle and brakes. If it comes back, turn it off and look at their plugs.',
     'faultHelp.12':
