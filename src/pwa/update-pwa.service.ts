@@ -1,7 +1,10 @@
+import { BusyService } from './busy.service';
+import { di } from 'fudgel';
 import { registerSW } from 'virtual:pwa-register';
 import { scheduleUpdateChecks } from './update-check';
 
 export class UpdatePwaService {
+    private _busyService = di(BusyService);
     private _updateSW: ReturnType<typeof registerSW> | null = null;
 
     listenForEvents() {
@@ -20,6 +23,10 @@ export class UpdatePwaService {
             onNeedRefresh: () => {
                 this._showCustomUi();
             },
+            // The new version is active, possibly because of another tab.
+            onNeedReload: () => {
+                this._busyService.whenIdle(() => window.location.reload());
+            },
             onRegisteredSW: (_url, registration) => {
                 if (registration) {
                     scheduleUpdateChecks(registration);
@@ -28,9 +35,13 @@ export class UpdatePwaService {
         });
     }
 
+    // Activates the new version, which reloads every tab. Waits until no tab is
+    // busy.
     performUpdate() {
-        if (this._updateSW) {
-            this._updateSW();
+        const updateSW = this._updateSW;
+
+        if (updateSW) {
+            this._busyService.whenIdle(() => void updateSW());
         }
     }
 

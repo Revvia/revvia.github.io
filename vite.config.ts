@@ -5,7 +5,7 @@ import { vitePluginVersionMark } from 'vite-plugin-version-mark';
 import { VitePWA } from 'vite-plugin-pwa';
 
 // https://vitejs.dev/config/
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
     build: {
         emptyOutDir: true,
         outDir: '../dist',
@@ -15,7 +15,6 @@ export default defineConfig({
                 404: resolve(import.meta.dirname, 'site/404.html'),
             },
         },
-        target: 'es6',
         minify: 'esbuild',
     },
     esbuild: {
@@ -70,14 +69,17 @@ export default defineConfig({
             registerType: 'prompt',
             workbox: {
                 globPatterns: ['**/*.{js,css,html,png,svg,xml}'],
+                // The large original of the icons, which the app doesn't use.
+                globIgnores: ['**/revvia.png'],
             },
         }),
     ],
     root: 'site',
     server: {
-        allowedHosts: true,
-        host: true,
+        // Only this computer, unless started with "npm run start:network" or
+        // "npm run start:tunnel".
+        allowedHosts: mode === 'tunnel' ? ['.loca.lt'] : [],
         port: 8080,
         strictPort: true,
     },
-});
+}));

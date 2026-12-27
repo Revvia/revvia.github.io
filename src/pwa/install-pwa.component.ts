@@ -3,10 +3,10 @@ import { InstallPwaService } from './install-pwa.service';
 
 @Component('install-pwa', {
     style: css`
-        .load-svg-wrapper {
-            padding: 0 3%;
-            width: 5em;
-            background-color: var(--bg-color);
+        .icon {
+            display: block;
+            width: 3em;
+            height: 3em;
         }
 
         .install-text {
@@ -16,39 +16,10 @@ import { InstallPwaService } from './install-pwa.service';
         .space {
             flex-grow: 1;
         }
-
-        @media (max-width: 60em) {
-            .load-svg-wrapper {
-                width: 4em;
-            }
-        }
-
-        @media (max-width: 30em) {
-            .load-svg-wrapper {
-                width: 16%;
-            }
-        }
-
-        @media (max-width: 20em) {
-            .load-svg-wrapper {
-                width: 25%;
-            }
-        }
-
-        @media (max-width: 10em) {
-            .load-svg-wrapper {
-                width: 50%;
-            }
-        }
     `,
     template: html`
         <bottom-drawer #ref="drawer">
-            <div class="load-svg-wrapper">
-                <load-svg
-                    href="/toolbox.svg"
-                    @loadsvg.stop.prevent="logoLoaded()"
-                ></load-svg>
-            </div>
+            <img class="icon" src="/pwa-64x64.png" alt="" />
             <div class="install-text">
                 <i18n-label id="installPwa.message"></i18n-label>
             </div>
@@ -65,8 +36,8 @@ export class InstallPwaComponent {
     private _installPwaService = di(InstallPwaService);
     drawer?: HTMLElement;
 
-    logoLoaded() {
-        setTimeout(() => this._callDrawer('show'), 400);
+    onViewInit() {
+        this._callDrawer('show');
     }
 
     install() {

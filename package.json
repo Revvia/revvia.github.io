@@ -2,19 +2,24 @@
     "name": "Revvia",
     "private": true,
     "scripts": {
-        "build": "tsc && vite build",
+        "build": "npm run typecheck && vite build",
         "generate-pwa-assets": "pwa-assets-generator",
         "reinstall": "rm -rf node_modules package-lock.json && npm install",
         "start": "vite",
-        "test": "tsc && node --import tsx --import ./test/setup.ts --test test/*.test.ts",
-        "tunnel": "echo \"Your tunnel password: $(curl https://loca.lt/mytunnelpassword)\" && npx localtunnel -p 8080"
+        "start:network": "vite --host",
+        "start:tunnel": "vite --mode tunnel",
+        "test": "npm run typecheck && node --import tsx --import ./test/setup.ts --test test/*.test.ts",
+        "tunnel": "echo \"Your tunnel password: $(curl https://loca.lt/mytunnelpassword)\" && npx localtunnel@2.0.2 -p 8080",
+        "typecheck": "tsc && tsc -p tsconfig.test.json"
     },
     "type": "module",
     "devDependencies": {
+        "@types/node": "^24.19.5",
         "@types/w3c-web-serial": "^1.0.9",
         "@types/w3c-web-usb": "^1.0.14",
         "@types/web-bluetooth": "^0.0.22",
         "@vite-pwa/assets-generator": "^2.0.0",
+        "eruda": "3.4.3",
         "esbuild": "^0.28.2",
         "fudgel": "^4.2.0",
         "rxjs": "^7.8.2",
