@@ -32,6 +32,8 @@ jobs:
 
             - run: npm ci
 
+            - run: npm run format:check
+
             # Type-checks before building
             - run: npm run build
 
