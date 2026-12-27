@@ -261,7 +261,18 @@ test('the live data goes on after a write, as another connection', async () => {
     let live = 0;
     const done = write.write(plan());
     assert.equal(controller.snapshot().state, 'writing');
-    controller.live().subscribe(() => (live += 1));
+    // What a ride stores with the first values of another connection
+    const seen: string[] = [];
+    controller.live().subscribe(() => {
+        live += 1;
+
+        if (controller.snapshot().state === 'live') {
+            const { original } = settings.snapshot().controller!;
+            seen.push(
+                `${controller.snapshot().connection} ${read(original, 'polePairs')}`
+            );
+        }
+    });
     await done;
     // At most the answer that was on its way
     assert.ok(live <= 1);
@@ -269,6 +280,7 @@ test('the live data goes on after a write, as another connection', async () => {
     await until('live data', () => live > 2);
     // So a ride stores the new settings too.
     assert.equal(controller.snapshot().connection, connection + 1);
+    assert.deepEqual([...new Set(seen)], [`${connection + 1} 17`]);
 });
 
 test('nothing is written when the checks before fail', async (t) => {
