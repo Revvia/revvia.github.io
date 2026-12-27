@@ -417,7 +417,9 @@ for (const name of fieldNames) {
                 const parsed = parseField(field, text);
                 assert.equal(describeField(field, parsed).text, text);
 
-                if (!field.format || field.format === 'throttle') {
+                const format = field.type === 'number' && field.format;
+
+                if (!format || format === 'throttle') {
                     assert.equal(parsed, value);
                 }
             }
