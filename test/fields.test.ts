@@ -11,6 +11,7 @@ import {
     parseField,
     readField,
     writeField,
+    writeText,
 } from '../src/controller/field-values';
 import { FieldName, fieldNames, fields } from '../src/fields';
 import { Problem } from '../src/controller/problem';
@@ -429,6 +430,16 @@ for (const name of fieldNames) {
                 if (!format || format === 'throttle') {
                     assert.equal(parsed, value);
                 }
+
+                // Not a comparison with the same bytes in another array
+                assert.equal(writeText(settings, field, text), settings);
+                // Back to it from another value
+                assert.equal(
+                    readField(writeText(other, field, text, settings), field),
+                    describeField(field, readField(other, field)).text === text
+                        ? readField(other, field)
+                        : value
+                );
             }
         }
 
@@ -575,4 +586,37 @@ test('reads negative angles', () => {
         writeField(zeros(), fields.hallShiftAngle, -120),
         settings
     );
+});
+
+test('unchanged text keeps every value, also ones that can not be chosen', () => {
+    // Every raw value of each field, at most 300 for the big ones
+    for (const name of fieldNames) {
+        const field = fields[name];
+        const mask = field.mask ?? (field.word ? 0xffff : 0xff);
+
+        for (let raw = 0; raw <= mask; raw += mask > 0xff ? 219 : 1) {
+            const settings = zeros();
+
+            if (field.word) {
+                settings[field.byte] = raw >> 8;
+                settings[field.byte + 1] = raw & 0xff;
+            } else {
+                settings[field.byte] = raw << (field.shift || 0);
+            }
+
+            const { text } = describeField(field, readField(settings, field));
+            assert.equal(
+                writeText(settings, field, text),
+                settings,
+                `${name} ${text}`
+            );
+        }
+    }
+
+    throwsProblem(
+        () => writeText(zeros(), fields.softwareVersion, '1'),
+        'readOnly'
+    );
+    throwsProblem(() => writeText(zeros(), fields.polePairs, ''), 'notANumber');
+    throwsProblem(() => writeText(zeros(), fields.polePairs, '256'), 'tooHigh');
 });

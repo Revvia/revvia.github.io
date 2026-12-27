@@ -177,23 +177,29 @@ export const describeField = (field: FieldDef, value: number): FieldText => {
     };
 };
 
-// The value for text from describeField() or from a user. Throws a Problem when
-// it isn't a number or can't be chosen. The text of an option is its number.
-export const parseField = (field: FieldDef, text: string): number => {
+// Number() accepts "", "0x10" and "1e3". A comma is refused, because "1,000"
+// means 1 or 1000, depending on the country.
+const parseNumber = (text: string) => {
     const trimmed = text.trim();
 
-    // Number() accepts "", "0x10" and "1e3". A comma is refused, because "1,000"
-    // means 1 or 1000, depending on the country.
     if (!/^-?(\d+\.?\d*|\.\d+)$/.test(trimmed)) {
         throw new Problem('notANumber', 'REV_4026 Not a number');
     }
 
-    let value = Number(trimmed);
+    return Number(trimmed);
+};
+
+// The value for text from a user. Throws a Problem when it isn't a number or
+// can't be chosen. The text of an option is its number. This isn't the opposite
+// of describeField(), which leaves out some of the value: use writeText() to
+// change settings.
+export const parseField = (field: FieldDef, text: string): number => {
+    let value = parseNumber(text);
 
     if (field.type === 'number' && field.format) {
         const { decimals, parse } = formats[field.format];
 
-        if ((trimmed.split('.')[1] || '').length > decimals) {
+        if ((text.trim().split('.')[1] || '').length > decimals) {
             throw new Problem(
                 decimals ? 'tooManyDecimals' : 'notWhole',
                 'REV_4027 Too many decimals',
@@ -207,6 +213,28 @@ export const parseField = (field: FieldDef, text: string): number => {
     checkField(field, value);
 
     return value;
+};
+
+// Changes a field to text from a user. Texts can have less than the value, such
+// as "10" for 3276 and also for 3300. So text that is the same as the shown one
+// keeps the value, and the text of the original brings back exactly that.
+export const writeText = (
+    settings: Settings,
+    field: FieldDef,
+    text: string,
+    original = settings
+): Settings => {
+    const number = parseNumber(text);
+    const isShown = (from: Settings) =>
+        number === Number(describeField(field, readField(from, field)).text);
+
+    if (isShown(settings)) {
+        return settings;
+    }
+
+    return isShown(original)
+        ? copyField(original, settings, field)
+        : writeField(settings, field, parseField(field, text));
 };
 
 // The fields that are different. Ignores bytes that no field uses, because the

@@ -39,8 +39,10 @@ export interface OptionField extends FieldBase {
 export type FieldDef = NumberField | OptionField;
 
 // Conversions of values that the controller keeps in another scale, the same as
-// in EM_V3-40. Everything else uses the controller's number. parse() returns
-// the number that show() had, so nothing changes when a value isn't edited.
+// in EM_V3-40. Everything else uses the controller's number. show() can leave
+// out a part of it: 3276 and 3300 are both "10" for boosterSpeed, and parse()
+// returns 3276. So never store the text of a value that the user didn't change.
+// writeText() takes care of that.
 export const formats = {
     boosterSpeed: {
         decimals: 0,
