@@ -223,7 +223,7 @@ test('the bar marks when the button went down', () => {
     state.next({ ...recording, info: time.info, marks: [mark] });
     assert.deepEqual(
         [bar.active, bar.label, bar.missing, bar.time],
-        [true, 'Recording', '', '1:05']
+        [true, 'Recording CAN', '', '1:05']
     );
     assert.match(bar.news, /^Mark 1 at /);
     state.next({ ...recording, info: { ...info, lost: 1 } });
@@ -296,7 +296,7 @@ test('the bar says what is wrong now', () => {
     // Only one thing at a time
     assert.equal(bar.missing, '');
     assert.equal(label({ lowSpace: true }), 'Little space left');
-    assert.equal(label(lost), 'Recording');
+    assert.equal(label(lost), 'Recording CAN');
     assert.equal(bar.isWarning, false);
     assert.equal(label({ phase: 'stopping' }), 'Getting the last frames');
     assert.deepEqual([bar.active, bar.canClose], [false, false]);
@@ -361,7 +361,7 @@ test('the bar tells about a recording that was cut off', () => {
     cutOff(2, 1);
     assert.match(bar.label, /was cut off/);
     state.next(recording);
-    assert.equal(bar.label, 'Recording');
+    assert.equal(bar.label, 'Recording CAN');
     bar.onDestroy();
 });
 
@@ -390,18 +390,24 @@ test('screen readers are not told every change', () => {
         }
 
         // Nothing that isn't true any more
-        assert.deepEqual(heard, ['Recording', 'Nothing received', '']);
+        assert.deepEqual(heard, ['Recording CAN', 'Nothing received', '']);
         heard.splice(0, 3, '');
         next({ ...recording, interrupted: true });
         next(recording);
-        assert.deepEqual(heard.slice(1), ['Adapter disconnected', 'Recording']);
+        assert.deepEqual(heard.slice(1), [
+            'Adapter disconnected',
+            'Recording CAN',
+        ]);
         // Each time
         heard.splice(1);
         next({ ...recording, interrupted: true });
         next(recording);
-        assert.deepEqual(heard.slice(1), ['Adapter disconnected', 'Recording']);
+        assert.deepEqual(heard.slice(1), [
+            'Adapter disconnected',
+            'Recording CAN',
+        ]);
         next({ ...recording, info: { ...info, lost: 1 } });
-        assert.equal(heard.at(-1), 'Recording. Frames missing');
+        assert.equal(heard.at(-1), 'Recording CAN. Frames missing');
         next({ ...recording, quiet: true }, 90);
         assert.equal(heard.at(-1), 'Nothing received');
         next({ ...idle, info, result: 'stored' });
@@ -414,10 +420,10 @@ test('screen readers are not told every change', () => {
         next({ ...idle, phase: 'connecting' });
         assert.equal(heard.at(-1), '');
         next(recording);
-        assert.equal(heard.at(-1), 'Recording');
+        assert.equal(heard.at(-1), 'Recording CAN');
         next({ ...idle, phase: 'connecting' });
         next(recording);
-        assert.equal(heard.at(-1), 'Recording');
+        assert.equal(heard.at(-1), 'Recording CAN');
     } finally {
         Date.now = now;
         bar.onDestroy();

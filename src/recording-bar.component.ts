@@ -89,7 +89,8 @@ const REPEAT_TIME = 60000;
             font-weight: normal;
         }
 
-        @media (hover: hover) {
+        /* A phone on its side has no space for it. */
+        @media (hover: hover) and (min-height: 501px) {
             .key {
                 display: block;
             }

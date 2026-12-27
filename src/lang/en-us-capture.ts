@@ -53,7 +53,7 @@ export const enUSCapture = {
     'capture.stopping':
         'Getting the last frames from the adapter and storing them. This can take some seconds.',
     // In the bar below every page, so these are short
-    'capture.bar.recording': 'Recording',
+    'capture.bar.recording': 'Recording CAN',
     'capture.bar.stopping': 'Getting the last frames',
     'capture.bar.disconnected': 'Adapter disconnected',
     'capture.bar.errors': 'Only errors, wrong speed?',

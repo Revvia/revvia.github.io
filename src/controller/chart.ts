@@ -160,8 +160,14 @@ export const drawChart = <Row extends ChartRow>(
         return null;
     }
 
-    const highest = Math.max(...buckets.map((x) => x.high));
-    const lowest = Math.min(...buckets.map((x) => x.low));
+    // There can be too many for the arguments of a function.
+    let [highest, lowest] = [-Infinity, Infinity];
+
+    for (const bucket of buckets) {
+        highest = Math.max(highest, bucket.high);
+        lowest = Math.min(lowest, bucket.low);
+    }
+
     let high = Math.max(highest, scale?.high ?? highest);
     let low = Math.min(lowest, scale?.low ?? lowest);
     const extra = metric.minRange - (high - low);

@@ -63,8 +63,29 @@ import { TermsService } from './services/terms.service';
         .page {
             flex: 1;
             min-width: 0;
+            /* The speedometer uses the height that is left. */
+            container-type: size;
             overflow: auto;
             position: relative;
+        }
+
+        .bars {
+            flex: none;
+        }
+
+        /* On a phone on its side, bars below each other would leave no page. */
+        @media (max-height: 500px) {
+            .bars {
+                background-color: var(--info-bg);
+                display: flex;
+                max-height: 40vh;
+                overflow-y: auto;
+            }
+
+            .bar:has(a, button) {
+                flex: 1 1 0;
+                min-width: 0;
+            }
         }
 
         @media (max-width: 600px) {
@@ -106,9 +127,11 @@ import { TermsService } from './services/terms.service';
                 <div path="**" component="app-redirect"></div>
             </app-router>
         </div>
-        <changes-bar *if="accepted"></changes-bar>
-        <ride-bar *if="accepted"></ride-bar>
-        <recording-bar *if="accepted"></recording-bar>
+        <div *if="accepted" class="bars">
+            <changes-bar class="bar"></changes-bar>
+            <ride-bar class="bar"></ride-bar>
+            <recording-bar class="bar"></recording-bar>
+        </div>
     `,
 })
 export class AppRootComponent extends BaseComponent {
