@@ -804,3 +804,26 @@ test('the bar does not say where changes are when nobody knows it', () => {
         delete globals.location;
     }
 });
+
+test('it only asks which controller it is when one answered', () => {
+    setRecords(record(good));
+    assert.ok(page.question);
+
+    for (const [state, isAsked] of [
+        ['reading', false],
+        ['noAnswer', false],
+        ['paused', true],
+    ] as const) {
+        settings.expire();
+        setState(state);
+        assert.equal(!!page.question, isAsked, state);
+    }
+});
+
+test('where settings are from is only said when they can be written', () => {
+    settings.load(EXAMPLE, { file: 'same', time: new Date() });
+    assert.equal(page.form.cannot, 'noChanges');
+    assert.equal(page.form.origin, '');
+    settings.load(EXAMPLE.with(101, 1), { file: 'other', time: new Date() });
+    assert.equal(page.form.origin, text('write.origin.file'));
+});

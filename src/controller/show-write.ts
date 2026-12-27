@@ -337,7 +337,8 @@ export const writeForm = (
     const notes = {
         calibration: showFieldNames(calibration, text),
         can: canDiffers ? canText(state.viewed!.current, text) : '',
-        origin: originText,
+        // Not when there is nothing that the user could write
+        origin: plan || calibration.length || canDiffers ? originText : '',
         unknownStays,
         ...included,
     };

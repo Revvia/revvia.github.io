@@ -848,7 +848,9 @@ export class AppWriteComponent extends BaseComponent {
         const isWriting = this.blind || !!editedOrFile(settings);
         const asked =
             phase === 'idle' &&
-            (this.blind || (settings.controller && state !== 'noAnswer'))
+            (this.blind ||
+                settings.current ||
+                (settings.controller && state === 'paused'))
                 ? askAbout(contact, records, isWriting)
                 : null;
         this._asked = asked?.id ?? 0;

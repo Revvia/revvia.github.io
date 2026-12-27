@@ -102,6 +102,31 @@ const writing = (
     });
 };
 
+test('how the write went does not matter after a restart', () => {
+    for (const isRestarted of [true, false]) {
+        const said = (write: Partial<ControllerRecord['write']>, id: string) =>
+            writeOutcome(
+                {
+                    contact: NO_CONTACT,
+                    failure: null,
+                    isConnected: true,
+                    isStored: true,
+                    record: record({
+                        isRestarted,
+                        write: { ...record().write, ...write },
+                    }),
+                },
+                TemperatureUnit.CELSIUS,
+                text
+            )!.details.includes(text(id, { count: 3, total: 7 }));
+        assert.equal(
+            said({ confirmed: false, pages: 7 }, 'write.notConfirmed'),
+            !isRestarted
+        );
+        assert.equal(said({ pages: 3 }, 'write.interrupted'), !isRestarted);
+    }
+});
+
 test('every verdict, and what is left to do', () => {
     const cases: [string, string | null, Partial<ControllerRecord>][] = [
         ['unknown', 'problem', { isUnread: true }],

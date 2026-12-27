@@ -254,10 +254,16 @@ export const writeOutcome = (
         was,
         ...(accept || []),
         ...(leftOut || []),
+        // After a restart, it doesn't matter any more how the write went.
         isRight &&
+            !isRestarted &&
             isInterrupted &&
             text('write.interrupted', { count: pages, total: PAGES }),
-        isRight && !isInterrupted && !confirmed && text('write.notConfirmed'),
+        isRight &&
+            !isRestarted &&
+            !isInterrupted &&
+            !confirmed &&
+            text('write.notConfirmed'),
     ];
     const restart = [
         stopLearning,
