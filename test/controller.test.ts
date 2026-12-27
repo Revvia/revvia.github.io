@@ -4,6 +4,7 @@ import { BehaviorSubject, Subject } from 'rxjs';
 import { CaptureService } from '../src/services/capture.service';
 import { di } from 'fudgel';
 import { FieldName } from '../src/fields';
+import { HistoryService } from '../src/services/history.service';
 import {
     isReadRequest,
     ldgetPayload,
@@ -561,6 +562,67 @@ test('after the phone slept, the settings are read before live data', async () =
     }
 });
 
+test('after the phone slept, old numbers are not live', async () => {
+    const t = setup();
+    t.service.timing.trust = 60000;
+    // Nothing is on its way while it sleeps.
+    t.service.timing.liveInterval = 30;
+    const history = new HistoryService(t.service, {
+        release: () => {},
+        request: () => {},
+    } as any);
+    t.connect();
+    await until('live data', () => t.live.length > 1);
+    assert.equal(history.isLive(), true);
+    const realNow = Date.now;
+
+    try {
+        t.device.answer = () => [];
+        t.service.timing.readTimeout = 500;
+        t.sent.length = 0;
+        Date.now = () => realNow() + 3600000;
+        await until('a request', () => t.sent.length > 0);
+        assert.equal(commandOf(t.sent[0]), 'LDGE');
+        // Long before it is known that nobody answers
+        assert.equal(t.status().state, 'reading');
+        assert.equal(history.isLive(), false);
+        assert.equal(t.settingsService.snapshot().current, false);
+        t.device.answer = goodAnswer;
+        t.live.length = 0;
+        await until('live data', () => t.live.length > 0);
+        assert.equal(history.isLive(), true);
+    } finally {
+        Date.now = realNow;
+        t.disconnect();
+    }
+});
+
+test('a new connection does not wait because the last one was silent', async () => {
+    const t = setup();
+    t.connect();
+    await until('live data', () => t.live.length > 0);
+    t.device.answer = () => [];
+    await until('silence', () => t.status().state === 'noAnswer');
+    t.disconnect();
+    // It reads the settings, and then nothing.
+    t.device.answer = (command) => {
+        if (command !== 'LDGE') {
+            return [];
+        }
+
+        t.service.timing.settle = 10000;
+        t.service.timing.readTimeout = 10000;
+
+        return pages(settings);
+    };
+    t.connect();
+    await t.service.read();
+    assert.equal(t.status().state, 'live');
+    t.sent.length = 0;
+    await until('live data is asked for', () => t.shows().length > 0);
+    await until('silence', () => t.status().state === 'noAnswer');
+});
+
 test('live data that waited for another task does not use old settings', async () => {
     const t = setup();
     t.service.timing.trust = 300;
@@ -924,6 +986,11 @@ test('pages only count when they are of one answer', () => {
         true
     );
     assert.deepEqual(collector.settings, good, 'nothing changes it');
+    // Not even all pages of another answer
+    [6, 5, 4, 3, 2, 1].forEach((page) =>
+        collector.add([0x05, 0x52, page, ...new Array(17).fill(9)])
+    );
+    assert.deepEqual(collector.settings, good);
     assert.equal(new PageCollector().add(showReply), false);
 });
 
@@ -1078,10 +1145,14 @@ test('a problem with sending starts over when the connection can', async () => {
         t.connect();
         await until('live data', () => t.live.length > 0);
         t.states.length = 0;
+        di(CaptureService).clear();
         t.device.send = send;
         await until('the restart', () => t.status().state === 'reconnecting');
         assert.equal(t.device.closed, 0);
         assert.equal(t.status().error, null);
+        await until('a line in the problem report', () =>
+            /NOTE FAILED .*REV_404[34]/.test(di(CaptureService).text())
+        );
         const count = t.sent.length;
         await wait(30);
         assert.equal(t.sent.length, count, 'nothing is sent in between');

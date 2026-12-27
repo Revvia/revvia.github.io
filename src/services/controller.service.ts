@@ -468,6 +468,11 @@ export class ControllerService {
     private async _runRead(signal: AbortSignal, asked: typeof this._asked) {
         if (!this._isTrusted()) {
             this._settingsService.expire();
+
+            // Such as after a phone slept. The last live data is old by now.
+            if (this.snapshot().state === 'live') {
+                this._update({ state: 'reading' });
+            }
         }
 
         const success = await this._readSettings(
