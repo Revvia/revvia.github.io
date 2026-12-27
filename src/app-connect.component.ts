@@ -1,5 +1,6 @@
 import { BluetoothService, BluetoothState } from './services/bluetooth.service';
 import { Component, css, di, html } from 'fudgel';
+import { describeBrowser } from './controller/describe-browser';
 import { LogService } from './services/log.service';
 import { MessageService } from './services/message.service';
 import {
@@ -43,12 +44,20 @@ import { takeUntil } from 'rxjs/operators';
             height: 100%;
         }
 
+        .failed {
+            background-color: #ff000040;
+            padding: 0.5em;
+        }
+
         .state {
             font-size: 2rem;
         }
     `,
     template: html`
         <page-title id="connect.title"></page-title>
+        <div class="failed" role="alert" *if="error">
+            <i18n-label id="connect.failed"></i18n-label> {{error}}
+        </div>
         <div *if="showConnect">
             <p><i18n-label id="connect.selectConnection"></i18n-label></p>
 
@@ -166,6 +175,7 @@ export class AppConnectComponent {
     BluetoothState = BluetoothState;
     bluetoothState = BluetoothState.CLOSED;
     bluetoothSupported = false;
+    error = '';
     SerialState = SerialState;
     serialState = SerialState.CLOSED;
     serialOtherMethod?: SerialMethod;
@@ -204,14 +214,16 @@ export class AppConnectComponent {
 
     async bluetoothConnect() {
         this.showConnect = false;
+        this._start('Bluetooth');
 
         try {
             await this._bluetoothService.connect();
             this._logService.log('Connected to Bluetooth');
             this._messageService.open(this._bluetoothService);
+            this._showController();
         } catch (error) {
             this.showConnect = true;
-            this._logService.log(`Failed to connect to Bluetooth: ${error}`);
+            this._fail('Bluetooth', error);
         }
     }
 
@@ -222,14 +234,16 @@ export class AppConnectComponent {
 
     async serialConnect(method?: SerialMethod) {
         this.showConnect = false;
+        this._start(`USB ${method || ''}`);
 
         try {
             await this._serialService.connect(method);
             this._logService.log('Connected to serial port');
             this._messageService.open(this._serialService);
+            this._showController();
         } catch (error) {
             this.showConnect = true;
-            this._logService.log(`Failed to connect to serial port: ${error}`);
+            this._fail('serial port', error);
         }
     }
 
@@ -240,6 +254,26 @@ export class AppConnectComponent {
     serialDisconnect() {
         this._serialService.disconnect();
         this._logService.log('Manually disconnected from serial port');
+    }
+
+    _fail(name: string, error: unknown) {
+        this.error = error instanceof Error ? error.message : String(error);
+        this._logService.event(`Failed to connect to ${name}: ${error}`);
+    }
+
+    _showController() {
+        history.pushState({}, document.title, '/controller');
+    }
+
+    _start(name: string) {
+        this.error = '';
+        this._logService.event(
+            `Connecting with ${name}, app ${__REVVIA_VERSION__.substr(0, 7)}, ${navigator.userAgent}`
+        );
+
+        // Not awaited. The browser only shows its list of devices right after a
+        // tap.
+        describeBrowser().then((line) => this._logService.event(line));
     }
 
     _updateButtons() {

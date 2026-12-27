@@ -1,7 +1,10 @@
 import { html } from 'fudgel';
+import { enUSController } from './en-us-controller';
 import type { LanguageData } from '../i18n/languages';
 
 export const enUS: LanguageData = {
+    ...enUSController,
+
     // About page
     'about.buildInformation': 'Build information:',
     'about.html': html`
@@ -44,6 +47,7 @@ export const enUS: LanguageData = {
     'connect.bluetoothState.RECONNECTING': 'Bluetooth Reconnecting ...',
     'connect.bluetoothState.PENDING': 'Bluetooth Request Pending ...',
     'connect.bluetoothUnsupported': 'Unsupported',
+    'connect.failed': 'Problem:',
     'connect.oldBlackSerialDescriptionHtml': html`
         <p>
             Unsupported controllers because they require the older serial
@@ -110,8 +114,8 @@ export const enUS: LanguageData = {
     // Menu - Navigation between pages
     'menu.about': 'About',
     'menu.connect': 'Connection',
-    'menu.controllerTest': 'Controller Test',
-    'menu.settings': 'Settings',
+    'menu.controller': 'Controller',
+    'menu.settings': 'App Settings',
 
     // Shared components
     'shared.permissionDenied.heading': 'Denied or Unavailable',
@@ -128,7 +132,7 @@ export const enUS: LanguageData = {
     // Settings
     'settings.colorScheme':
         "Toggle between light and dark mode. The system's color scheme is detected and used as the default, but can be overridden here.",
-    'settings.title': 'Settings',
+    'settings.title': 'App Settings',
 
     // Services
     'service.wakeLock.released': 'Letting Screen Turn Off',

@@ -29,11 +29,27 @@ export interface FieldDefSourceBits {
 export type FieldDefSource = FieldDefSourceBase &
     (FieldDefSourceByte | FieldDefSourceWord | FieldDefSourceBits);
 
+// Conversions of values that the controller keeps in another scale. These are
+// only for showing, and are the same as in EM_V3-40. getField() and setField() use the controller's number.
+export const formats = {
+    boosterSpeed: (raw: number) => String(Math.floor(raw / 327)),
+    throttle: (raw: number) =>
+        ((Math.floor((raw * 550) / 255) + 2) / 100).toFixed(2),
+};
+
+export type FieldFormat = keyof typeof formats;
+
+export const formatField = (field: FieldDef, value: number) =>
+    field.format
+        ? formats[field.format](value)
+        : value.toFixed(field.decimals || 0);
+
 export interface FieldDefDataBase {
     signed?: boolean; // If true, the value is signed
     decimals?: number; // Number of decimal places, default is 0
     type: 'number' | 'boolean' | 'list';
     unit?: string; // Unit of measurement, e.g., 'V', 'A', '%'
+    format?: FieldFormat; // How to show a value that isn't sent as is
     min?: number; // Minimum value, default is 0
     max?: number; // Maximum value, default is 255 (or 127 if signed)
 }
@@ -110,8 +126,8 @@ export const fields: Record<string, FieldDef> = {
         unit: 'V',
     },
     undervoltageVariation: { byte: 6, decimals: 1, type: 'number', unit: 'V' },
-    regenCurrent: { byte: 7, word: true, type: 'number', unit: 'A' },
-    phaseCurrentMax: { byte: 9, word: true, type: 'number', unit: 'A' },
+    busCurrentLimit: { byte: 7, word: true, type: 'number', unit: 'A' },
+    phaseCurrentMax: { byte: 9, word: true, type: 'number' },
     underVoltage: {
         byte: 11,
         word: true,
@@ -124,24 +140,22 @@ export const fields: Record<string, FieldDef> = {
         word: true,
         signed: true,
         type: 'number',
-        unit: 'V',
     },
     currentCalibration: {
         byte: 15,
         word: true,
         signed: true,
         type: 'number',
-        unit: 'A',
     },
 
     // Settings 2, byte indexes 17 - 33
-    busCurrentLimitMax: { byte: 17, word: true, type: 'number', unit: 'A' },
+    sportCurrentLimit: { byte: 17, word: true, type: 'number', unit: 'A' },
     maxRpmGear1: { byte: 19, type: 'number', unit: '%', max: 100 },
     maxRpmGear2: { byte: 20, type: 'number', unit: '%', max: 100 },
     maxRpmGear3: { byte: 21, type: 'number', unit: '%', max: 100 },
-    fluxWeakeningKP: { byte: 22, word: true, type: 'number', unit: 'A' },
-    highFluxWeakening: { byte: 24, word: true, type: 'number', unit: 'A' },
-    midFluxWeaking: { byte: 26, word: true, type: 'number', unit: 'A' },
+    fluxWeakening: { byte: 22, word: true, type: 'number' },
+    motorKP: { byte: 24, word: true, type: 'number' },
+    startPhaseCurrent: { byte: 26, word: true, type: 'number' },
     speedLimiter: { byte: 28, shift: 0, mask: 0x01, type: 'boolean' },
     defaultGear: { byte: 28, shift: 1, mask: 0x07, type: 'list' },
     motorVType: { byte: 28, shift: 4, mask: 0x01, type: 'boolean' },
@@ -150,9 +164,9 @@ export const fields: Record<string, FieldDef> = {
     softStart: { byte: 28, shift: 7, mask: 0x01, type: 'boolean' },
     speedLimit: { byte: 29, type: 'number', unit: '%', max: 100 },
     softStartGrade: { byte: 30, type: 'number', max: 16, min: 1 },
-    sportModeAutoDisableTime: { byte: 31, type: 'number', unit: 's' },
+    sportModeDuration: { byte: 31, type: 'number', unit: 's' },
     sportModeRecoveryTime: { byte: 32, type: 'number', unit: 's' },
-    fluxCompensationMTPA: { byte: 33, type: 'number', unit: 'Nm/A' },
+    fluxCompensation: { byte: 33, type: 'number' },
 
     // Settings 3, byte indexes 34 - 50
     hallShiftAngle: {
@@ -164,12 +178,12 @@ export const fields: Record<string, FieldDef> = {
         min: -180,
         max: 180,
     },
-    controllerHighTemp: { byte: 36, type: 'number', unit: '°C' },
-    controllerOverTemp: { byte: 37, type: 'number', unit: '°C' },
-    controllerMaxTemp: { byte: 38, type: 'number', unit: '°C' },
-    externalTempLimitTC1: { byte: 39, word: true, type: 'number', unit: '°C' },
-    dampeningTractionControlTC2: { byte: 41, word: true, type: 'number' },
-    displaySpeedAdjustmentTC3: { byte: 43, word: true, type: 'number' },
+    motorHighTemp: { byte: 36, type: 'number', unit: '°C' },
+    motorOverTemp: { byte: 37, type: 'number', unit: '°C' },
+    motorMaxTemp: { byte: 38, type: 'number', unit: '°C' },
+    controllerTempLimit: { byte: 39, word: true, type: 'number', unit: '°C' },
+    damping: { byte: 41, word: true, type: 'number' },
+    speedometerAdjustment: { byte: 43, word: true, type: 'number' },
     reverseSpeedMax: { byte: 45, type: 'number', unit: '%', max: 100 },
     // unknownBit1: { byte: 46, shift: 0, mask: 0x01, type: 'boolean' },
     // unknownBit2: { byte: 46, shift: 1, mask: 0x01, type: 'boolean' },
@@ -177,7 +191,7 @@ export const fields: Record<string, FieldDef> = {
     hillHoldControlHHC: { byte: 46, shift: 3, mask: 0x01, type: 'boolean' },
     exchangePhaseBlueGreen: { byte: 46, shift: 4, mask: 0x01, type: 'boolean' },
     exchangeHallYellowBlue: { byte: 46, shift: 5, mask: 0x01, type: 'boolean' },
-    autoDisableSportMode: { byte: 46, shift: 6, mask: 0x01, type: 'boolean' },
+    sportModeTimeLimit: { byte: 46, shift: 6, mask: 0x01, type: 'boolean' },
     motorRotationReversed: { byte: 46, shift: 7, mask: 0x01, type: 'boolean' },
     polePairs: { byte: 47, type: 'number' },
     regenerativeBrakingEBS: { byte: 48, type: 'number', unit: '%', max: 100 },
@@ -207,15 +221,15 @@ export const fields: Record<string, FieldDef> = {
         byte: 52,
         word: true,
         type: 'number',
-        unit: 'rpm',
+        unit: '%',
+        format: 'boosterSpeed',
     },
     movingVehicleBoosterTorque: {
         byte: 54,
         word: true,
         type: 'number',
-        unit: 'Nm',
     },
-    hillDescentControlMaxSpeed: {
+    hillDescentControlSpeed: {
         byte: 56,
         word: true,
         type: 'number',
@@ -223,10 +237,10 @@ export const fields: Record<string, FieldDef> = {
     },
     gear1AmpMax: { byte: 58, type: 'number', unit: '%', max: 100 },
     gear2AmpMax: { byte: 59, type: 'number', unit: '%', max: 100 },
-    gear3OverCurrent: { byte: 60, type: 'number', unit: '%' },
-    fluxWeakeningValueKI: { byte: 61, word: true, type: 'number', unit: 'A' },
-    phaseLimitCurrent: { byte: 63, word: true, type: 'number', unit: 'A' },
-    phaseLimitTime: { byte: 65, word: true, type: 'number', unit: 's' },
+    overModulation: { byte: 60, type: 'number', unit: '%' },
+    fluxWeakeningKI: { byte: 61, word: true, type: 'number' },
+    phaseLimitCurrent: { byte: 63, word: true, type: 'number' },
+    phaseLimitTime: { byte: 65, word: true, type: 'number' },
     weakFluxCalibration: { byte: 67, type: 'number' },
 
     // Settings 5, byte indexes 68 - 84
@@ -332,13 +346,13 @@ export const fields: Record<string, FieldDef> = {
     // unknown: { byte: 101, type: 'number' },
 
     // Settings 7, byte indexes 102 - 118
-    throttleStart: { byte: 102, type: 'number', unit: 'V' },
-    throttleEnd: { byte: 103, type: 'number', unit: 'V' },
-    throttleLowProtect: { byte: 104, type: 'number', unit: 'V' },
-    throttleHighProtect: { byte: 105, type: 'number', unit: 'V' },
+    throttleStart: { byte: 102, type: 'number', unit: 'V', format: 'throttle' },
+    throttleEnd: { byte: 103, type: 'number', unit: 'V', format: 'throttle' },
+    throttleLowProtect: { byte: 104, type: 'number', unit: 'V', format: 'throttle' },
+    throttleHighProtect: { byte: 105, type: 'number', unit: 'V', format: 'throttle' },
     rateOfDecline: { byte: 106, type: 'number' },
     rateOfRise: { byte: 107, type: 'number' },
-    startingTorque: { byte: 108, word: true, type: 'number', unit: 'Nm' },
+    startingTorque: { byte: 108, word: true, type: 'number' },
     torqueSmoothingFactor: { byte: 110, word: true, type: 'number' },
     // unknown: { byte: 112, type: 'number' },
     // unknown: { byte: 113, type: 'number' },

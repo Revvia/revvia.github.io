@@ -49,6 +49,12 @@ export class WakeLockService {
         return this._getLock().then((waitLock) => {
             if (waitLock) {
                 this._currentLock = waitLock;
+                // The browser also releases it, such as when switching apps.
+                waitLock.addEventListener('release', () => {
+                    if (this._currentLock === waitLock) {
+                        this._currentLock = null;
+                    }
+                });
                 this._toastService.popI18n('service.wakeLock.obtained');
             }
         });

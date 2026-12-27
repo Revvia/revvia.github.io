@@ -64,6 +64,7 @@ component(
 
             app-router {
                 flex-grow: 1;
+                min-width: 0;
             }
         `,
         template: html`
@@ -82,8 +83,8 @@ component(
                     <div path="/about" component="app-about"></div>
                     <div path="/connect" component="app-connect"></div>
                     <div
-                        path="/controller-test"
-                        component="app-controller-test"
+                        path="/controller"
+                        component="app-controller"
                     ></div>
                     <div path="/settings" component="app-settings"></div>
                     <div path="**" component="app-redirect"></div>

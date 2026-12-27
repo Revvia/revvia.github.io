@@ -4,7 +4,7 @@ A browser-based programmer and data logger for Votol motor controllers that supp
 
 Use it at **<https://revvia.github.io/>** with a Chromium-based browser, such as Chrome or Edge. This is also a PWA, so you can install it and use the software offline.
 
-**Status:** This is a work in progress. The app can open a connection, but it does not read, change, write or log controller settings yet. There is code for the message envelope and for decoding settings; the screens that use it are not written.
+**Status:** This is a work in progress. The app reads and shows the controller's settings and live data, with graphs. It can open and save settings files that work with EM_v3-40. It does not change a controller yet.
 
 The [serial protocol](https://metacyclopedia.github.io/serial-protocol/) is documented at Metacyclopedia.
 
@@ -38,7 +38,9 @@ node --import tsx --import ./test/setup.ts --test test/*.test.ts
 
 Tests marked `todo` show known errors in how settings are written. They need to be fixed before anything can be written to a controller.
 
-**Controller test page:** This is in the menu. It reads the settings and live data from a controller and records every byte in a file, which helps to check the protocol. It only sends `LDGET` and `SHOW`, never a command that changes the controller.
+**Settings screens:** These are data driven. `src/fields.ts` says where each setting is in the controller's data, `src/controller/layout.ts` says on which tab it is shown, and `src/lang/en-us-controller.ts` has its label and explanation. Graphs are listed in `src/controller/history.ts`. A test reports settings that are missing from a tab or have no text.
+
+**Logs:** "Save Log" on the controller page writes everything that was sent and received to a file, which helps to find problems. The app only sends `LDGET` and `SHOW`, never a command that changes the controller.
 
 **Deploying:** Every push to `master` is type-checked, built and tested by GitHub Actions. When that succeeds, the result is pushed to the `gh-pages` branch, which GitHub Pages serves.
 
