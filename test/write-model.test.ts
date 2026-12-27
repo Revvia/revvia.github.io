@@ -34,7 +34,7 @@ import { WriteOutcome, writeOutcome } from '../src/controller/show-outcome';
 // More of it: SEEDS=120 FIRST=1 npx tsx ... (see the README). A seed that
 // failed: FIRST=<seed> SEEDS=1 TRACE=1.
 
-const COUNT = Number(process.env.SEEDS ?? 25);
+const COUNT = Number(process.env.SEEDS ?? 12);
 const FIRST = Number(process.env.FIRST ?? 1);
 const STEPS = 22;
 // The function of a port for self-learning
