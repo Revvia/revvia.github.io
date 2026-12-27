@@ -124,7 +124,7 @@ test('faults have a name, times and what to check', () => {
     assert.equal(active.name, 'Overvoltage');
     assert.match(active.time, /^Active now/);
     assert.match(active.help, /charger/);
-    assert.match(past.time, /^Not active.*:01.*:05/);
+    assert.match(past.time, /^First seen at .*:01.*, last at .*:05/);
     assert.equal(unknown.name, 'Unknown fault 30');
     assert.equal(unknown.help, enUS['faultHelp.unknown']);
 });
@@ -200,6 +200,10 @@ test('where settings come from', () => {
     assert.match(source('file'), /my\.ini.*not what is in the controller/);
     assert.match(source('last'), /Not live/);
     assert.doesNotMatch(source('controller'), /[Nn]ot/);
+    // These are never certain, and say where they are from all the same.
+    state.current = false;
+    assert.match(source('file'), /the file my\.ini/);
+    assert.match(source('last'), /before it was disconnected/);
     assert.match(
         sourceText({ ...state, view: null, viewed: null }, text),
         /no settings/

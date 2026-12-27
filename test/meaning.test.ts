@@ -6,7 +6,7 @@ import {
     knownFaultBits,
 } from '../src/controller/faults';
 import { enUS } from '../src/lang/en-us';
-import { FieldName, fields } from '../src/fields';
+import { FieldName, fieldNames, fields } from '../src/fields';
 import { portFunctionNames } from '../src/controller/port-functions';
 import { showFaults, showFlags, showPorts } from '../src/controller/show';
 import { ShowKind } from '../src/controller/protocol';
@@ -18,6 +18,8 @@ import { fieldOptions, writeField } from '../src/controller/field-values';
 // https://metacyclopedia.github.io/serial-protocol/ and its "Fault Codes.xlsx".
 // Never fill them from the output of the code: a wrong text makes somebody
 // store a wrong value.
+
+const ON_OFF = { 0: 'Off', 1: 'On' };
 
 const OPTIONS: Partial<Record<FieldName, Record<number, string>>> = {
     brand: {
@@ -36,6 +38,38 @@ const OPTIONS: Partial<Record<FieldName, Record<number, string>>> = {
         40: 'EM-200S',
     },
     voltage: { 0: '48 V', 1: '60 V', 2: '72 V', 3: '84 V', 4: '96 V' },
+
+    // "Bit 02, 04, 08: Default gear. 02 = high, 04 = mid, 08 = low." The number
+    // starts at bit 02, so these are half of that.
+    defaultGear: { 1: 'High', 2: 'Mid', 4: 'Low' },
+    // "00 = surface, 10 = v-type", and "choose the surface-mount" and "tick
+    // V-type" in the debugging manual
+    motorVType: { 0: 'Surface-mount', 1: 'V-type' },
+    // "00 = button, 20 = switch", and "3 position switch" in the programming
+    // manual
+    gearChangingSwitch: { 0: 'Push button', 1: 'Three-position switch' },
+    // "00 = forward, 80 = reverse"
+    motorRotationReversed: { 0: 'Forward', 1: 'Reverse' },
+    // "00 = hall speedometer, 04 = one-LIN", and "One-line communication or Hall
+    // signal" in the debugging manual
+    speedometerOutputOneLin: { 0: 'Hall signal', 1: 'One-wire (One-Lin)' },
+    // "00 = low, 20 = high", and "low voltage as default" in the debugging
+    // manual
+    doubleVoltageDetectHigh: { 0: 'Lower voltage', 1: 'Higher voltage' },
+
+    // "Turning on the bit turns on the feature."
+    cruiseControl: ON_OFF,
+    doubleVoltageDetection: ON_OFF,
+    exchangeHallYellowBlue: ON_OFF,
+    exchangePhaseBlueGreen: ON_OFF,
+    hillDescentControlHDC: ON_OFF,
+    hillHoldControlHHC: ON_OFF,
+    lowBrake: ON_OFF,
+    movingVehicleBooster: ON_OFF,
+    secureBoot: ON_OFF,
+    softStart: ON_OFF,
+    speedLimiter: ON_OFF,
+    sportModeTimeLimit: ON_OFF,
 };
 
 const GEARS = ['Low', 'Mid', 'High', 'Sport'];
@@ -182,6 +216,26 @@ const PORT_FUNCTIONS: [number, string, string][] = [
     [0x7f, 'A_CAN_ID', 'CAN ID A'],
 ];
 
+// "Config Settings 5" and "Config Settings 6"
+const PORTS = [
+    'Pd0',
+    'Jtck',
+    'Swd',
+    'Pa11',
+    'Pb3',
+    'Pd1',
+    'Pa12',
+    'Pc15',
+    'Pa0',
+    'Pb9',
+    'Pb4',
+    'Pa15',
+    'Pb2',
+    'Pc14',
+    'Pb5',
+    'Pd15',
+] as const;
+
 const sample = (changes: object) =>
     toSample(
         {
@@ -202,6 +256,25 @@ const sample = (changes: object) =>
     );
 
 test('what can be chosen', () => {
+    const functions = Object.fromEntries(
+        PORT_FUNCTIONS.map(([id, _name, shown]) => [id, shown])
+    );
+
+    // The checkboxes, the mode and the function of every port
+    for (const port of PORTS) {
+        OPTIONS[`port${port}Sw`] = ON_OFF;
+        OPTIONS[`port${port}Fud`] = { 0: 'F', 1: 'U', 2: 'D' };
+        OPTIONS[`port${port}La`] = ON_OFF;
+        OPTIONS[`port${port}Io`] = ON_OFF;
+        OPTIONS[`port${port}Program`] = functions;
+    }
+
+    // Everything that is chosen from a list, and nothing else
+    assert.deepEqual(
+        Object.keys(OPTIONS).sort(),
+        fieldNames.filter((name) => fieldOptions(fields[name])).sort()
+    );
+
     for (const [name, expected] of Object.entries(OPTIONS)) {
         const options = fieldOptions(fields[name as FieldName])!;
         assert.deepEqual(
@@ -266,10 +339,17 @@ test('advice about wires has a warning, and starts with turning it off', () => {
     }
 
     // It must not promise that anything is safe.
-    assert.match(text('safety.highVoltage'), /high voltage/);
-    assert.match(text('safety.highVoltage'), /off.*battery stays charged/);
-    assert.match(text('safety.highVoltage'), /controller can hold a charge/);
-    assert.match(text('safety.highVoltage'), /Do not touch/);
+    const warning = text('safety.highVoltage');
+
+    for (const part of [
+        /^Danger, high voltage/,
+        /48 to 96 V, and more with a full battery/,
+        /can kill, also when the vehicle is off/,
+        /only look\. Do not touch, unplug or open anything/,
+        /Leave the rest to a workshop/,
+    ]) {
+        assert.match(warning, part);
+    }
 });
 
 test('the functions of ports', () => {
@@ -285,5 +365,24 @@ test('the functions of ports', () => {
         assert.equal(port.label, shown);
         // The original software counts from 1.
         assert.equal(port.original, `${id + 1}: ${name}`);
+    }
+});
+
+test('the checkboxes and the mode of a port', () => {
+    // The first byte of a port has bits for SW, U, D and LA. The highest bit of
+    // the second one is IO.
+    for (const [bytes, expected] of [
+        [[0x00, 0x00], 'Input, variant F'],
+        [[0x01, 0x00], 'Input, momentary (SW), variant F'],
+        [[0x02, 0x00], 'Input, variant U'],
+        [[0x04, 0x00], 'Input, variant D'],
+        [[0x08, 0x00], 'Input, other active level (LA), variant F'],
+        [[0x00, 0x80], 'Output (IO), variant F'],
+    ] as const) {
+        const settings = zeros();
+        // PD0 is the first port on page 5.
+        settings.splice(4 * 17, 2, ...bytes);
+        const port = showPorts(settings, text).find((x) => x.name === 'PD0')!;
+        assert.equal(port.options, expected);
     }
 });

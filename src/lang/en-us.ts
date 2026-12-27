@@ -45,9 +45,9 @@ export const enUS: LanguageData = {
         'This browser can not use USB cables. Use Chrome on Android or Chrome or Edge on a computer.',
     'connect.choose': 'If the browser shows a list, choose your adapter in it.',
     'connect.general':
-        'Connect an adapter to the controller, turn the vehicle on, and choose. A USB cable is for the CAN bus or the serial connector, depending on the cable. The Bluetooth adapter is only for vehicles where you can reach the serial connector of the controller.',
+        'Connect an adapter to the controller, turn the vehicle on, and choose. A USB cable is for the CAN bus or the serial connector, depending on the cable. A phone with USB-C needs a USB-C to USB-A (OTG) adapter for the cable. The Bluetooth adapter is only for vehicles where you can reach the serial connector of the controller.',
     'connect.metacycle':
-        'Sondors Metacycle: use the blue USB cable with a band of black tape (CAN), plugged into the USB port in the storage compartment. The usual Bluetooth adapter does not work on that port.',
+        'Sondors Metacycle: use the blue USB cable with a band of black tape (CAN). Its blue plug goes into your phone or computer. Its wires need a second USB plug for the port in the storage compartment, see below. The usual Bluetooth adapter does not work on that port.',
     'connect.otherCable': 'Try the Other USB Method',
     'connect.otherCableHelp':
         'The browser has two ways to use USB cables. Which one works depends on the cable and the device.',
@@ -61,7 +61,7 @@ export const enUS: LanguageData = {
     'connect.wiringHelp':
         'A cable or adapter fits either the CAN bus or the serial connector of the controller, not both. Where those are depends on the vehicle, so look at its wiring diagram. Sometimes the plug fits, and sometimes you need to make a cable.',
     'connect.wiringMetacycle':
-        'The USB port is in the storage compartment, where you can charge a phone. The blue cable with a band of black tape does not come with a plug for it. You need a USB data cable with a USB-A plug: cut off its other end, and connect its wires to the blue cable as in the guide below. The USB-A plug then goes into the USB port of the Metacycle. Never plug this cut cable into a computer, phone or charger.',
+        'The USB port is in the storage compartment, where you can charge a phone. The blue plug of the cable with a band of black tape does not go in there. It goes into your phone or computer. The port needs a second plug, from a USB data cable with a USB-A plug: cut off its other end, and connect its wires to the wires of the blue cable as in the guide below. This second plug only goes into the USB port of the Metacycle, never into a computer, phone or charger.',
     'connect.wiringPort':
         'It can not work when only two wires go to the USB port of your Metacycle, because those are for power. Four wires are needed.',
     'connect.wiringSafety':

@@ -185,7 +185,9 @@ const RANGES = ['1', '5', '30', '0'];
             </div>
             <section *if="faults.length" class="faults">
                 <h2>{{text('faults.title')}}</h2>
-                <p class="danger-note">{{text('safety.highVoltage')}}</p>
+                <p *if="wiring" class="danger-note">
+                    {{text('safety.highVoltage')}}
+                </p>
                 <div *for="fault of faults track fault.bit" class="fault">
                     <b>{{fault.active ? '⚠ ' : ''}}{{fault.name}}</b>
                     <div>{{fault.time}}</div>
@@ -298,6 +300,8 @@ export class ControllerDashboardComponent extends BaseComponent {
     running = false;
     showAxes = false;
     toText = '';
+    // A fault in the list is about wires, plugs or the relay.
+    wiring = false;
     private readonly _controllerService = di(ControllerService);
     private readonly _historyService = di(HistoryService);
     private readonly _formats = metrics.map((metric) => {
@@ -375,6 +379,7 @@ export class ControllerDashboardComponent extends BaseComponent {
         if (latest) {
             this.axes = showAxes(history.samples, this._text);
             this.faults = showFaults(faults.records(), this._text);
+            this.wiring = this.faults.some((fault) => fault.warning);
             this.flags = showFlags(latest, this._text);
             this.lastData = this.text('dashboard.lastData', {
                 time: longTime(latest.time),

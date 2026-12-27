@@ -32,10 +32,10 @@ export const enUSController: LanguageData = {
     'action.showVehicle': "Show the Controller's Settings",
     'action.tryAgain': 'Try Again',
 
-    // Electrical safety. The first is above all advice about faults, and the
-    // second is repeated next to every advice about wires, plugs or the relay.
+    // Electrical safety. The second is next to every advice about faults
+    // that is about wires, plugs or the relay. The first is above those faults.
     'safety.highVoltage':
-        'Danger, high voltage: batteries for these controllers have 48 to 96 V, and more when they are full. A shock or a short circuit can injure or kill. Turn the vehicle off before you look at wires, plugs, fuses or the relay. They can still be dangerous when it is off: the battery stays charged, and the controller can hold a charge. Only look. Do not touch, unplug or open anything, and leave the rest to a workshop for electric vehicles.',
+        'Danger, high voltage: 48 to 96 V, and more with a full battery. A shock or a short circuit can kill, also when the vehicle is off. Turn it off and only look. Do not touch, unplug or open anything. Leave the rest to a workshop for electric vehicles.',
     'safety.wiring':
         'High voltage, also when the vehicle is off. Only look, do not touch.',
 
@@ -94,7 +94,7 @@ export const enUSController: LanguageData = {
     'file.liveCleared': 'Live data cleared',
     'file.report': 'Problem report',
     'file.reportHelp':
-        'What the app and the controller said to each other. It includes all settings of the controller, names of adapters, your browser, phone model and system version. Send it to the author when something does not work. Everybody who gets it can read all of this.',
+        'What the app and the controller said to each other, also during earlier connections, until you erase it. It includes all settings of these controllers, names of adapters, your browser, phone model and system version. Send it to the author when something does not work. Everybody who gets it can read all of this.',
     'file.saveReport': 'Save Problem Report',
     'file.eraseReport': 'Erase Problem Report',
     'file.eraseReportQuestion':
@@ -189,7 +189,7 @@ export const enUSController: LanguageData = {
     // Faults that happened
     'faults.title': 'Faults seen',
     'faults.active': 'Active now, first seen at {first}',
-    'faults.past': 'Not active, first seen at {first}, last at {last}',
+    'faults.past': 'First seen at {first}, last at {last}',
     'faults.none': 'No faults',
     'faults.noneThen': 'No faults at that time',
     'faults.clear': 'Clear Faults Seen',
