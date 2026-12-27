@@ -35,6 +35,9 @@ export class GpsService {
         lost: 4000,
         tick: 500,
     };
+    // If the browser gives positions without asking the user, as far as known. It
+    // must not ask before this app has explained what for.
+    private _consent: 'checking' | 'given' | 'missing' | null = null;
     private _failed: 'denied' | null = null;
     private _fixes = new Subject<Fix>();
     private _lastStamp = 0;
@@ -49,6 +52,13 @@ export class GpsService {
     private _users = new Set<string>();
 
     constructor() {
+        // Turning it off in one tab is for all of them.
+        window.addEventListener('storage', ({ key }) => {
+            if (key === 'gps' || key === null) {
+                this._preferenceService.readGps();
+                this._update();
+            }
+        });
         this._show();
     }
 
@@ -67,6 +77,7 @@ export class GpsService {
     setEnabled(enabled: boolean) {
         this._preferenceService.setGps(enabled);
         this._stop?.();
+        this._consent = enabled ? 'given' : null;
         this._update();
     }
 
@@ -79,9 +90,30 @@ export class GpsService {
     }
 
     // Until release() with the same name. Nothing happens while it is turned off.
+    // When the browser would ask, it is off until the user turns it on again.
     use(user: string) {
         this._users.add(user);
         this._update();
+    }
+
+    // A permission can end with the page, so this is new each time.
+    private async _check() {
+        this._consent = 'checking';
+        let state: PermissionState = 'prompt';
+
+        try {
+            ({ state } = await navigator.permissions.query({
+                name: 'geolocation',
+            }));
+        } catch (_ignore) {
+            // This browser doesn't say.
+        }
+
+        // The user can be faster.
+        if (this._consent === 'checking') {
+            this._consent = state === 'prompt' ? 'missing' : 'given';
+            this._update();
+        }
     }
 
     private _receive(position: GeolocationPosition) {
@@ -126,7 +158,7 @@ export class GpsService {
             return 'unsupported';
         }
 
-        if (!this._preferenceService.gps()) {
+        if (!this._preferenceService.gps() || this._consent === 'missing') {
             return 'off';
         }
 
@@ -186,10 +218,13 @@ export class GpsService {
             this._preferenceService.gps() &&
             !!navigator.geolocation;
 
-        if (isNeeded && !this._stop) {
-            this._start();
-        } else if (!isNeeded) {
+        if (!isNeeded) {
             this._stop?.();
+            this._consent = null;
+        } else if (!this._consent) {
+            this._check();
+        } else if (this._consent === 'given' && !this._stop) {
+            this._start();
         }
 
         this._show();

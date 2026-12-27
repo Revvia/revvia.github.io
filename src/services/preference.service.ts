@@ -13,7 +13,7 @@ export class PreferenceService {
     lightDarkMode: LocalStorageInterface<LightDarkMode>;
     // The last total weight that was entered, in kg
     weight = LocalStorageService.number('rideWeight');
-    private _gps: boolean;
+    private _gps = false;
     private _gpsStorage = LocalStorageService.list('gps', [true, false]);
     private _speedStorage = LocalStorageService.enum<SpeedUnit>(
         'speedUnit',
@@ -36,7 +36,7 @@ export class PreferenceService {
         this._temperatureUnit =
             this._temperatureStorage.getItem() ??
             defaultTemperatureUnit(language);
-        this._gps = this._gpsStorage.getItem() ?? false;
+        this.readGps();
         this._speedUnit =
             this._speedStorage.getItem() ?? defaultSpeedUnit(language);
     }
@@ -44,6 +44,11 @@ export class PreferenceService {
     // The user turned it on.
     gps() {
         return this._gps;
+    }
+
+    // Another tab can change it.
+    readGps() {
+        this._gps = this._gpsStorage.getItem() ?? false;
     }
 
     setGps(enabled: boolean) {
