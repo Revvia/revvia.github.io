@@ -1,6 +1,6 @@
 // Browsers only look for a new service worker when the app is opened, so
-// an app that stays open (a spare phone used as a flashlight or clock)
-// would never hear about an update. This asks now and then, and when the
+// an app that stays open (a phone mounted on a motorcycle) would never hear
+// about an update. This asks now and then, and when the
 // app comes back into view. A new version found this way shows the usual
 // update prompt.
 
