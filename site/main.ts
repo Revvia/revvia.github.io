@@ -7,33 +7,19 @@ const redirect = sessionStorage.getItem(redirectKey);
 sessionStorage.removeItem(redirectKey);
 
 if (redirect && redirect !== location.href) {
-    history.pushState(null, null, redirect);
+    history.pushState(null, '', redirect);
 }
 
-const startApp = () => {
-    bootstrap();
-    document.body.append(document.createElement('app-root'));
-};
-
-// Enable Eruda (a developer console) when "eruda" is in the URL or flagged via
-// localStorage.
-const src = '//cdn.jsdelivr.net/npm/eruda';
-const eruda = 'eruda';
-
-if (window.location.toString().indexOf(eruda) >= 0 || localStorage.getItem(eruda)) {
+// Eruda is a developer console for mobile browsers. It is only for development:
+// a production build removes this block, so a link can't load it.
+if (import.meta.env.DEV && window.location.href.includes('eruda')) {
     try {
-        sessionStorage.setItem(eruda, '1');
-    } catch (_ignore) {
-        sessionStorage.clear();
+        const { default: eruda } = await import('eruda');
+        eruda.init();
+    } catch (error) {
+        console.error('Unable to load Eruda', error);
     }
-
-    const script = document.createElement('script');
-    script.src = '//cdn.jsdelivr.net/npm/eruda';
-    script.onload = () => {
-        (window as any).eruda.init();
-        startApp();
-    };
-    document.body.append(script);
-} else {
-    startApp();
 }
+
+bootstrap();
+document.body.append(document.createElement('app-root'));

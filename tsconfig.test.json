@@ -1,0 +1,17 @@
+{
+    // Type-checks what tsconfig.json leaves out: the tests and build settings,
+    // which run in Node, and site/. Node's types stay out of tsconfig.json so
+    // that the app can't use them by accident.
+    "extends": "./tsconfig.json",
+    "compilerOptions": {
+        "lib": ["ES2024", "DOM", "DOM.Iterable"],
+        "types": [
+            "node",
+            "vite/client",
+            "vite-plugin-pwa/client",
+            "@types/w3c-web-serial",
+            "@types/w3c-web-usb"
+        ]
+    },
+    "include": ["src", "site", "test", "*.config.ts"]
+}

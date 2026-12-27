@@ -20,20 +20,20 @@ npm install
 npm run start
 ```
 
-The server is started at `http://localhost:8080/` and is exposed to everyone on your network through your computer's IP address, which makes testing on mobile devices much easier. The IP address and port will be displayed when the server starts.
+The server is started at `http://localhost:8080/` and only your computer can reach it. To test on other devices on your network, use `npm run start:network` instead. This exposes the server to everyone on your network. The IP address and port are displayed when the server starts.
 
-**Remote Tunnel:** This will expose your copy of the application to the whole internet behind an SSL-enabled website. Run the server in one terminal and then run `npm run tunnel` in another terminal. Go to the generated URL and enter your *public IP address* as the password. You can use Eruda (see "Debugging" below) and `console.log()` statements. Use `npm run start` in one terminal and `npm run tunnel` in another.
+**Remote Tunnel:** This exposes your copy of the application to the whole internet behind an SSL-enabled website. Run `npm run start:tunnel` in one terminal and `npm run tunnel` in another. Go to the generated URL and enter your *public IP address* as the password. Stop both when you are done.
 
-**Android & Chrome:** The easiest way to test is to use a remote tunnel (see above). Another option is to go to `chrome://flags` and look for "Insecure origins treated as secure" (go there directly with `chrome://flags#unsafely-treat-insecure-origins-as-secure`). Add your computer's URL to the exceptions box and change the option to Enabled. The screenshot is how it looks on my device; your IP address will likely be different. You can also hook up a USB cable and enable [remote debugging](https://developer.chrome.com/docs/devtools/remote-debugging).
+**Android & Chrome:** The easiest way to test is to use a remote tunnel (see above). Another option is to go to `chrome://flags` and look for "Insecure origins treated as secure" (go there directly with `chrome://flags#unsafely-treat-insecure-origins-as-secure`). Start the server with `npm run start:network`, add your computer's URL to the exceptions box and change the option to Enabled. The screenshot is how it looks on my device; your IP address will likely be different. You can also hook up a USB cable and enable [remote debugging](https://developer.chrome.com/docs/devtools/remote-debugging).
 
 ![Chrome Flags Screenshot](chrome-flags.jpg)
 
-**Debugging:** [Eruda](https://github.com/liriliri/eruda), a console for mobile browsers, is loaded when the URL contains "eruda", such as `http://localhost:8080/?eruda`. It is fully initialized before the application starts, allowing all messages and errors to get logged appropriately. This is extremely useful. It comes from a CDN, so don't use it while connected to a controller unless you trust that.
+**Debugging:** [Eruda](https://github.com/liriliri/eruda), a console for mobile browsers, is loaded when the URL contains "eruda", such as `http://localhost:8080/?eruda`. It is initialized before the application starts, so all messages and errors are logged. It only works with the development server and is not part of the published site.
 
-**Tests:** The tests cover the message envelope, settings encoding and the connection services. They use Node's test runner and simulated devices.
+**Tests:** The tests cover the message envelope, settings encoding and the connection services. They use Node's test runner and simulated devices. This also type-checks everything, including the tests.
 
 ```bash
-node --import tsx --import ./test/setup.ts --test test/*.test.ts
+npm test
 ```
 
 Tests marked `todo` show known errors in how settings are written. They need to be fixed before anything can be written to a controller.
@@ -41,6 +41,8 @@ Tests marked `todo` show known errors in how settings are written. They need to 
 **Settings screens:** These are data driven. `src/fields.ts` says where each setting is in the controller's data, `src/controller/layout.ts` says on which tab it is shown, and `src/lang/en-us-controller.ts` has its label and explanation. Graphs are listed in `src/controller/history.ts`. A test reports settings that are missing from a tab or have no text.
 
 **Logs:** "Save Log" on the controller page writes everything that was sent and received to a file, which helps to find problems. The app only sends `LDGET` and `SHOW`, never a command that changes the controller.
+
+**Updates:** A new version reloads the app in every open tab after the user agrees. Code that must not be interrupted calls `begin()` of `BusyService` (`src/pwa/busy.service.ts`) first, and the function it returns when done. Updates wait until no tab is busy.
 
 **Deploying:** Every push to `master` is type-checked, built and tested by GitHub Actions. When that succeeds, the result is pushed to the `gh-pages` branch, which GitHub Pages serves.
 
