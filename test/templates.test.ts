@@ -53,6 +53,18 @@ describe('bindings', () => {
             /@click="undo\(row\.id\)"/,
             /@click="save\(\)">\s*\{\{text\('file\.saveSettings'\)\}\}/,
         ],
+        'app-write.component.ts': [
+            /class="danger"\s+\.disabled="!isReady"\s+@click="write\(\)"/,
+            /\*if="row\.needsTick" class="risk">/,
+            /\{\{row\.risk\}\}/,
+            /@change="tick\('field:' \+ row\.id, \$event\.target\.checked\)"/,
+            /@change="tick\('check:' \+ id, \$event\.target\.checked\)"/,
+            /\{\{text\('write\.check\.' \+ id\)\}\}/,
+            /<p \*if="blind" class="risk">\{\{text\('write\.blindHelp'\)\}\}/,
+            /<p class="body">\{\{error\}\}/,
+            /\*for="step of outcome\.steps">\{\{step\}\}/,
+            /@click="openBackup\(\)"/,
+        ],
         'app-capture.component.ts': [
             /\*if="error" class="notice error">\s*<span role="alert">\{\{error\}\}/,
             /@click="start\(\)"\s*>\s*\{\{text\('capture\.start'\)\}\}/,

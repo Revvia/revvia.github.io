@@ -28,6 +28,7 @@ import { ReportService } from './report.service';
 import { SerialService, SerialState } from './serial.service';
 import { SettingsService } from './settings.service';
 import { steadyNow } from '../controller/clock';
+import { WriteOrder } from '../controller/write-order';
 
 export type TransportState = 'closed' | 'connecting' | 'open' | 'reconnecting';
 
@@ -45,6 +46,11 @@ export interface ControllerConnection {
     // again by itself. Returns false when that isn't possible.
     restart(): boolean;
     send(payload: Uint8Array): Promise<void>;
+    // Sends the next page of settings. "sending" gets it right before that.
+    sendPage(
+        order: WriteOrder,
+        sending: (payload: Uint8Array) => void
+    ): Promise<void>;
     state: Observable<TransportState>;
 }
 
@@ -58,7 +64,9 @@ export type ControllerState =
     // Connected to the adapter, but the vehicle is silent. This keeps trying.
     | 'noAnswer'
     | 'live'
-    | 'paused';
+    | 'paused'
+    // Settings are written or checked. Nothing else is sent meanwhile.
+    | 'writing';
 
 export interface ControllerStatus {
     // Counts controllers. It changes when another one may be answering.
@@ -75,7 +83,22 @@ export const isConnected = (state: ControllerState) =>
     state === 'reading' ||
     state === 'noAnswer' ||
     state === 'live' ||
-    state === 'paused';
+    state === 'paused' ||
+    state === 'writing';
+
+// What a write can do while nothing else uses the connection. Everything fails
+// after the connection ended.
+export interface WriteSession {
+    // The controller has these now, because of the write.
+    finish(settings: Settings): void;
+    // Null without an answer
+    live(): Promise<LiveData | null>;
+    messages: Observable<number[]>;
+    pause(ms: number): Promise<void>;
+    // Null without a complete answer. Never one to an earlier request.
+    read(): Promise<Settings | null>;
+    sendPage(order: WriteOrder): Promise<void>;
+}
 
 const defaultConnection = (): ControllerConnection => {
     const bluetoothService = di(BluetoothService);
@@ -94,6 +117,7 @@ const defaultConnection = (): ControllerConnection => {
         // A cable that doesn't send has to be plugged in again.
         restart: () => bluetoothService.restart(),
         send: (payload) => messageService.sendMessage(payload),
+        sendPage: (order, sending) => messageService.sendPage(order, sending),
         state: combineLatest([
             messageService.state(),
             bluetoothService.state(),
@@ -120,8 +144,9 @@ const defaultConnection = (): ControllerConnection => {
     };
 };
 
-// Talks to the controller. It only sends LDGET and SHOW, which read. It never
-// sends P (program), RESET, or anything else that changes the controller.
+// Talks to the controller. By itself, it only sends LDGET and SHOW, which read.
+// WriteService sends settings, with whileWriting(). Nothing ever sends RESET or
+// anything else that changes the controller.
 //
 // One loop runs for as long as there is a connection. It reads the settings and
 // then asks for live data. SHOW contains the calibration, so it may only be
@@ -139,6 +164,8 @@ export class ControllerService {
         retryInterval: 3000,
         // How long after the last answer it is still the same controller
         trust: 2000,
+        // For sending one page of settings
+        writeTimeout: 2000,
     };
     // Also request the values of the motor's Q and D axis
     showAxes = false;
@@ -151,6 +178,7 @@ export class ControllerService {
     private _i18nService = di(I18nService);
     // Pages of the last read may still come, even on the next connection.
     private _incomplete = false;
+    private _isWriting = false;
     private _lastAnswer = 0;
     // To notice another controller. Survives reconnecting.
     private _lastRead: Settings | null = null;
@@ -212,7 +240,7 @@ export class ControllerService {
     // Reads the settings now. This is also "Try Again" when there is no answer.
     // Resolves when reading succeeded or failed. The status says which.
     read(): Promise<void> {
-        if (!isConnected(this.snapshot().state)) {
+        if (!isConnected(this.snapshot().state) || this._isWriting) {
             return Promise.resolve();
         }
 
@@ -256,8 +284,56 @@ export class ControllerService {
         return this._isTrusted() && this._settingsService.snapshot().current;
     }
 
+    // Only for WriteService. Nothing else is sent until the task ends, and the
+    // live data stops. When the connection ends, this rejects right away.
+    async whileWriting(
+        task: (session: WriteSession) => Promise<void>
+    ): Promise<void> {
+        if (this._isWriting || !isConnected(this.snapshot().state)) {
+            throw new Problem('writeOffline', 'REV_4720 Not connected');
+        }
+
+        let isFinished = false;
+        this._isWriting = true;
+        this._update({});
+
+        try {
+            await this._link.exclusive((session) =>
+                task(
+                    this._writeSession(session, (settings) => {
+                        isFinished = true;
+                        this._useSettings(settings, true);
+                    })
+                )
+            );
+        } catch (error) {
+            if (
+                this._isWriting &&
+                error instanceof Problem &&
+                ['sendFailed', 'sendStuck'].includes(error.id)
+            ) {
+                this._startOver(error);
+            }
+
+            throw error;
+        } finally {
+            // Otherwise the connection ended, and there may be another one.
+            if (this._isWriting) {
+                this._isWriting = false;
+
+                if (isFinished && this._isTrusted()) {
+                    this._update({ state: this._paused ? 'paused' : 'live' });
+                } else {
+                    this._update({ state: 'reading' });
+                    this.read();
+                }
+            }
+        }
+    }
+
     private _connectionChanged(transport: TransportState) {
         const wasConnected = isConnected(this.snapshot().state);
+        this._isWriting = false;
         this._link.end();
         this._calibration = null;
         this._asked?.done();
@@ -411,13 +487,7 @@ export class ControllerService {
         } catch (error) {
             // Everything that was started ends like this after disconnecting.
             if (!signal.aborted) {
-                // It isn't known what was sent, so start over.
-                if (error instanceof Problem && this._connection.restart()) {
-                    this._reportService.note(`FAILED ${error}`);
-                } else {
-                    this._connection.close();
-                    this._fail(error);
-                }
+                this._startOver(error);
             }
         }
     }
@@ -526,13 +596,27 @@ export class ControllerService {
         return reply as number[] | null;
     }
 
+    // For when it isn't known what was sent
+    private _startOver(error: unknown) {
+        if (error instanceof Problem && this._connection.restart()) {
+            this._reportService.note(`FAILED ${error}`);
+        } else {
+            this._connection.close();
+            this._fail(error);
+        }
+    }
+
     private _trustLeft() {
         return this._lastAnswer + this.timing.trust - steadyNow();
     }
 
     private _update(changes: Partial<ControllerStatus>) {
         const before = this.snapshot();
-        const after = { ...before, ...changes };
+        const after = {
+            ...before,
+            ...changes,
+            ...(this._isWriting && { state: 'writing' as const }),
+        };
 
         if (
             after.connection !== before.connection ||
@@ -543,7 +627,8 @@ export class ControllerService {
         }
     }
 
-    private _useSettings(settings: number[]) {
+    // "isWritten" is for what was read back after writing.
+    private _useSettings(settings: Settings, isWritten = false) {
         this._calibration = Object.freeze(settings);
         this._lastAnswer = steadyNow();
         this._reportService.note(`SETTINGS ${toHex(settings)}`);
@@ -559,7 +644,58 @@ export class ControllerService {
         this._settingsService.load(
             settings,
             { file: null, time: new Date() },
-            isSame
+            isSame,
+            isWritten
         );
+    }
+
+    private _writeSession(
+        session: LinkSession,
+        finish: (settings: Settings) => void
+    ): WriteSession {
+        // The last sign that this is still the same controller. When a phone
+        // sleeps for a moment, the adapter can be on another one after that.
+        let last = steadyNow();
+        const checkAwake = () => {
+            if (steadyNow() - last > this.timing.trust) {
+                throw new Problem(
+                    'writeSlept',
+                    'REV_4721 Too much time passed'
+                );
+            }
+        };
+
+        return {
+            finish,
+            live: async () => {
+                const reply = await this._show(session, ShowKind.BATTERY);
+                last = steadyNow();
+
+                return Array.isArray(reply)
+                    ? parseShowReply(reply, ShowKind.BATTERY)
+                    : null;
+            },
+            messages: this._connection.messages,
+            pause: (ms) => session.pause(ms),
+            read: async () => {
+                // Not a late answer to another request
+                this._incomplete = true;
+                const settings = await this._readPages(session);
+
+                if (settings) {
+                    this._calibration = Object.freeze(settings);
+                    this._lastAnswer = steadyNow();
+                    last = this._lastAnswer;
+                }
+
+                return settings;
+            },
+            sendPage: async (order) => {
+                checkAwake();
+                await session.sendPage(order, this.timing.writeTimeout);
+                checkAwake();
+                last = steadyNow();
+            },
+        };
     }
 }

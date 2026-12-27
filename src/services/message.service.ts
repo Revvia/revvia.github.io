@@ -2,6 +2,7 @@ import { BehaviorSubject, Observable, Subject, Subscription } from 'rxjs';
 import { di } from 'fudgel';
 import { isReadRequest, toHex } from '../controller/protocol';
 import { LogService } from './log.service';
+import { WriteOrder } from '../controller/write-order';
 
 export enum MessageState {
     CLOSED = 'CLOSED',
@@ -67,12 +68,29 @@ export class MessageService {
         await this._send(bytes);
     }
 
-    // PROGRAMMING GOES HERE, and nowhere else: one function that takes all
-    // settings, checks them, and calls _send() with the 7 "P" pages. Don't
-    // allow "P" in sendMessage(), and never allow RESET or others there.
+    // The only way to send something that changes the controller: the next page
+    // of settings that were approved, see write-order.ts. There is no way to
+    // choose the bytes here. Never add RESET, BLOOD or others.
+    async sendPage(
+        order: WriteOrder,
+        sending: (payload: Uint8Array) => void
+    ): Promise<void> {
+        this._checkOpen();
+        const payload = WriteOrder.take(order);
+        sending(payload.slice());
+        await this._send(payload);
+    }
 
     state() {
         return this._state.asObservable();
+    }
+
+    private _checkOpen() {
+        if (!this._interface || this._state.getValue() !== MessageState.OPEN) {
+            throw new Error('REV_9082 Interface not open');
+        }
+
+        return this._interface;
     }
 
     // Drop everything before the next possible start of a message.
@@ -143,9 +161,7 @@ export class MessageService {
 
     // Wraps with extra 4 bytes. Only for payloads that are known to be safe.
     private async _send(bytes: Uint8Array) {
-        if (!this._interface || this._state.getValue() !== MessageState.OPEN) {
-            throw new Error('REV_9082 Interface not open');
-        }
+        const openInterface = this._checkOpen();
 
         if (bytes.length !== 20) {
             throw new Error('REV_2548 Message must be 20 bytes');
@@ -164,6 +180,6 @@ export class MessageService {
         fullMessage[22] = checksum;
         fullMessage[23] = 0x0d; // End
 
-        await this._interface.sendBytes(fullMessage);
+        await openInterface.sendBytes(fullMessage);
     }
 }

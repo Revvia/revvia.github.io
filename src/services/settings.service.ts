@@ -92,6 +92,8 @@ export const hasEdits = ({ controller, file, last }: SettingsState) =>
 // file. This only changes them in memory, and never sends anything.
 export class SettingsService {
     private _i18nService = di(I18nService);
+    // Fields that may have been written, without knowing if they were
+    private _written: readonly FieldName[] = [];
     private _logService = di(LogService);
     private _state = new BehaviorSubject<SettingsState>({
         controller: null,
@@ -175,10 +177,22 @@ export class SettingsService {
         }
     }
 
+    // For when something is written. These fields can be different the next time,
+    // and the changes that aren't in the controller by then stay.
+    expectWritten(names: readonly FieldName[]) {
+        this._written = names;
+    }
+
     // Settings from the controller are not shown while a file is. When they are
     // the same as before, the changes of the user stay. That could also be
-    // another vehicle after a new connection, so then the user is told.
-    load(settings: Settings, source: SettingsSource, sameConnection = true) {
+    // another vehicle after a new connection, so then the user is told. They
+    // also stay when this is what was read back after writing.
+    load(
+        settings: Settings,
+        source: SettingsSource,
+        sameConnection = true,
+        isWritten = false
+    ) {
         if (
             settings.length !== COUNT ||
             settings.some((x) => !Number.isInteger(x) || x < 0 || x > 255)
@@ -204,7 +218,15 @@ export class SettingsService {
         const before = controller ?? last;
         const edited = editedFields(before);
         const isSame =
-            !!before && !changedFields(before.original, original).length;
+            !!before &&
+            (isWritten ||
+                changedFields(before.original, original).every((x) =>
+                    this._written.includes(x)
+                ));
+
+        // From now on, it is known what the controller has.
+        this._written = [];
+
         this._update({
             controller: isSame
                 ? {

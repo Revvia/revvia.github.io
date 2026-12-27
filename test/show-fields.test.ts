@@ -283,11 +283,11 @@ test('saving says which changes are in the file', () => {
     const one = change({ polePairs: '17' });
     assert.match(
         savedText('a.ini', one, text),
-        /with 1 change\. The controller is not changed\.$/
+        /with 1 change\. Saving does not change the controller\.$/
     );
     assert.match(
         fileChangesText(one, text),
-        /has 1 change\. The controller is/
+        /has 1 change\. Saving does not change/
     );
     const both = change(
         { overvoltage: '80', rateOfRise: '30' },
@@ -295,7 +295,7 @@ test('saving says which changes are in the file', () => {
     );
     assert.match(
         savedText('a.ini', both, text),
-        /^Saved a\.ini, with 2 of 3 changes\. The controller is not changed\.$/
+        /^Saved a\.ini, with 2 of 3 changes\. Saving does not change the controller\.$/
     );
     assert.match(
         missingText(both, text),

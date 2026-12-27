@@ -53,6 +53,10 @@ const composed = [
     ...union('SettingsView').map((x) => `source.${x}`),
     ...['discarded', 'fileDiscarded', 'kept'].map((x) => `edits.${x}`),
     ...union('RiskId').map((x) => `risk.${x}`),
+    ...union('CannotWrite').map((x) => `write.cannot.${x}`),
+    ...union('WriteCheck').map((x) => `write.check.${x}`),
+    ...['reading', 'sending', 'verifying'].map((x) => `write.phase.${x}`),
+    ...['running', 'unknown'].map((x) => `notice.write.${x}`),
     ...['Fud', 'Io', 'La', 'Program', 'Sw'].flatMap((x) => [
         `portPart.${x}`,
         `portPartHelp.${x}`,
@@ -148,8 +152,12 @@ test('every text is used', () => {
     assert.deepEqual(unused, []);
 });
 
-test('nothing claims that this can change a controller', () => {
+test('nothing says that this can not change a controller', () => {
     for (const [id, value] of Object.entries(enUS)) {
-        assert.doesNotMatch(value, /able to program|programmer/i, id);
+        assert.doesNotMatch(
+            value,
+            /only reads|not possible yet|is planned|doesn't change the controller|does not change the controller yet\.$/i,
+            id
+        );
     }
 });

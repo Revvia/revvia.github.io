@@ -57,7 +57,8 @@ export const showPayload = (settings: readonly number[], kind: ShowKind) =>
     ]);
 
 // If this is exactly LDGET, or SHOW without anything that controls the vehicle or
-// saves the calibration. These only read. MessageService sends nothing else.
+// saves the calibration. These only read. MessageService sends nothing else
+// without a WriteOrder.
 export const isReadRequest = (payload: Uint8Array) => {
     // Only these bytes of SHOW may vary: the kind, and 5 for the calibration.
     const settings = new Array<number>(PAGES * PAGE_BYTES).fill(0);
@@ -74,6 +75,21 @@ export const isReadRequest = (payload: Uint8Array) => {
         ...kinds.map((kind) => showPayload(settings, kind)),
     ].some((allowed) => toHex(allowed) === toHex(payload));
 };
+
+// One of the 7 messages that store settings, with the same bytes as the page of
+// the answer to LDGET. Only write-order.ts and tests need this.
+export const programPayload = (settings: readonly number[], page: number) =>
+    Uint8Array.from([
+        0x02,
+        ...ascii('P'),
+        page,
+        ...settings.slice((page - 1) * PAGE_BYTES, page * PAGE_BYTES),
+    ]);
+
+// "PN" comes after all 7 pages. Nobody knows what the rest of it is, or if there
+// is an answer for a write that failed.
+export const isProgramReply = (payload: number[]) =>
+    payload[0] === 0x0d && payload[1] === 0x50 && payload[2] === 0x4e;
 
 export const isSettingsPage = (payload: number[]) =>
     payload[0] === 0x05 &&

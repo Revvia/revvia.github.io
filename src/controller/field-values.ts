@@ -246,6 +246,24 @@ export const writeText = (
         : writeField(settings, field, parseField(field, text));
 };
 
+// The bits of each byte that these fields use
+export const fieldBits = (names: readonly FieldName[], count: number) => {
+    const bits = new Array<number>(count).fill(0);
+
+    for (const name of names) {
+        const field = fields[name];
+
+        if (field.word) {
+            bits[field.byte] = 0xff;
+            bits[field.byte + 1] = 0xff;
+        } else {
+            bits[field.byte] |= widthMask(field) << (field.shift || 0);
+        }
+    }
+
+    return bits;
+};
+
 // The fields that are different. Ignores bytes that no field uses, because the
 // controller sends leftovers from its memory there.
 export const changedFields = (from: Settings, to: Settings): FieldName[] =>

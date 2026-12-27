@@ -16,6 +16,7 @@ const ICONS: Record<ControllerState, string> = {
     paused: '‖',
     reading: '…',
     reconnecting: '…',
+    writing: '…',
 };
 
 // In the header of every page: if there is a fault, and what the connection

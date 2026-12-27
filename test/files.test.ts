@@ -97,7 +97,7 @@ test('saving says what is in the file and what is not', () => {
         assert.match(name, /^revvia-settings-[\dT-]+-changed\.ini$/);
         assert.match(
             message,
-            /, with 1 of 2 changes\. The controller is not changed\.$/
+            /, with 1 of 2 changes\. Saving does not change the controller\.$/
         );
         assert.ok(blob.size > 0);
         saved(() => di(FileService).saveReport());

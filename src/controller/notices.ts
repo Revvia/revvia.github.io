@@ -14,6 +14,7 @@ export type NoticeAction =
     | 'reconnect'
     | 'showFaults'
     | 'showVehicle'
+    | 'showWrite'
     | 'tryAgain';
 
 export type NoticeId =
@@ -27,7 +28,8 @@ export type NoticeId =
     | 'keptEdits'
     | 'last'
     | 'noAnswer'
-    | 'waiting';
+    | 'waiting'
+    | 'write';
 
 export interface Notice {
     // The language file has "action.<id>"
@@ -56,6 +58,8 @@ export interface NoticeInput {
     showsSettings: boolean;
     status: ControllerStatus;
     tab: string;
+    // Settings are written now, or it isn't known what the controller has.
+    write: 'running' | 'unknown' | null;
 }
 
 export const notices = (
@@ -70,6 +74,7 @@ export const notices = (
         showsSettings,
         status,
         tab,
+        write,
     }: NoticeInput,
     text: GetText
 ): Notice[] => {
@@ -94,6 +99,15 @@ export const notices = (
             'error',
             `⚠ ${faults.join(', ')}`,
             tab === 'dashboard' ? null : 'showFaults'
+        );
+    }
+
+    if (write) {
+        add(
+            'write',
+            write === 'running' ? 'info' : 'error',
+            text(`notice.write.${write}`),
+            'showWrite'
         );
     }
 
@@ -197,4 +211,5 @@ export const emptyText = (state: ControllerStatus['state']) =>
         paused: 'empty.waiting',
         reading: 'empty.waiting',
         reconnecting: 'empty.waiting',
+        writing: 'empty.waiting',
     })[state];

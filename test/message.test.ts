@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { MessageService, MessageState } from '../src/services/message.service';
+import { approveBlindWrite } from '../src/controller/write-order';
+import { EXAMPLE_PAGES } from './helpers';
 
 const hex = (text: string) =>
     Uint8Array.from(text.trim().split(/\s+/), (byte) => parseInt(byte, 16));
@@ -196,4 +198,43 @@ test('delivers all 20 payload bytes', () => {
     bytes.next(response);
     // The last two are settings (here the current calibration, 0x0051).
     assert.deepEqual(received[0], [...response.slice(2, 22)]);
+});
+
+test('pages of settings are only sent with an order, and once', async () => {
+    const { iface, ready, sent, service } = setup();
+    const payloads: Uint8Array[] = [];
+    const send = (order: any) =>
+        service.sendPage(order, (x) => void payloads.push(x));
+    const order = approveBlindWrite(EXAMPLE_PAGES.flat());
+    // Not open yet. The page isn't used up by that.
+    await assert.rejects(send(order), /REV_9082/);
+    service.open(iface);
+    ready.next(false);
+    await assert.rejects(send(order), /REV_9082/);
+    ready.next(true);
+    service.open(iface);
+
+    for (const bad of [
+        undefined,
+        {},
+        EXAMPLE_PAGES[0],
+        hex('02 50 01 14 02 03 5c 02 3a 0a 00 78 22 60 02 26 05 d2 00 51'),
+    ]) {
+        await assert.rejects(send(bad), TypeError);
+    }
+
+    assert.equal(sent.length, 0);
+
+    for (let page = 1; page <= 7; page += 1) {
+        await send(order);
+        const bytes = [0xc9, 0x14, 2, 0x50, page, ...EXAMPLE_PAGES[page - 1]];
+        assert.deepEqual(
+            [...sent[page - 1]],
+            [...bytes, bytes.reduce((a, b) => a ^ b), 0x0d]
+        );
+        assert.deepEqual(payloads[page - 1], sent[page - 1].slice(2, 22));
+    }
+
+    await assert.rejects(send(order), /REV_4710/);
+    assert.equal(sent.length, 7);
 });

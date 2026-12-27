@@ -39,6 +39,7 @@ const base: NoticeInput = {
     },
     showsSettings: true,
     tab: 'basic',
+    write: null,
 };
 const last = {
     ...base.settings,

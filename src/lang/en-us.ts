@@ -16,13 +16,14 @@ export const enUS: LanguageData = {
     'about.copy': 'Copy Version',
     'about.html': html`
         <p>
-            Revvia is a free, open-source app that shows the settings and live
-            data of Votol motor controllers. These are in motorcycles, scooters,
-            go-karts and other electric vehicles, such as the Sondors Metacycle.
-            It doesn't change the controller yet. You can change the settings on
-            the screen and save them as a file, and writing them to the
-            controller is planned. It can be used with or without installing it.
-            Once loaded, it works offline as well.
+            Revvia is a free, open-source app that shows and changes the
+            settings of Votol motor controllers, and shows their live data.
+            These are in motorcycles, scooters, go-karts and other electric
+            vehicles, such as the Sondors Metacycle. Changes stay on the screen
+            until you save them as a file or write them to the controller. Wrong
+            settings can make a vehicle dangerous or damage it. It can be used
+            with or without installing it. Once loaded, it works offline as
+            well.
         </p>
         <p>
             Have a suggestion, bug report, or other way that this software can
@@ -158,6 +159,8 @@ export const enUS: LanguageData = {
         'The update waits until there are no changed settings left.',
     'updatePwa.waiting.recording':
         'The update waits until the recording has ended.',
+    'updatePwa.waiting.writing':
+        'The update waits until the settings are written to the controller.',
 
     // Welcome page
     'welcome.accept': 'I Agree To These Terms',
@@ -173,7 +176,7 @@ export const enUS: LanguageData = {
         </p>
     `,
     'welcome.summary':
-        "Shows the settings and live data of the Votol motor controller in your electric vehicle, such as a motorcycle, scooter or go-kart. You can edit settings and save them as a file. It only reads from the controller for now, so it can't change anything in it.",
+        'Shows and changes the settings of the Votol motor controller in your electric vehicle, such as a motorcycle, scooter or go-kart. It also shows live data. You can save settings as a file, or write them to the controller. It never writes anything unless you ask for it and confirm it. Wrong settings can make a vehicle dangerous or damage it.',
     'welcome.terms': 'Terms of use',
     'welcome.termsOfUseHtml': html`
         <p>

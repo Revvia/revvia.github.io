@@ -8,6 +8,8 @@ import { HistoryService } from './services/history.service';
 import { Notice, NoticeAction, NoticeId, notices } from './controller/notices';
 import { SettingsService } from './services/settings.service';
 import { TabService } from './services/tab.service';
+import { WritePhase, WriteService } from './services/write.service';
+import { WriteRecord } from './services/write-journal';
 
 // Shows what must not be missed, whichever tab is open. See notices.ts.
 @Component('page-notices', {
@@ -76,12 +78,14 @@ import { TabService } from './services/tab.service';
 })
 export class PageNoticesComponent extends BaseComponent {
     notices: Notice[] = [];
-    // "connect" is the page for connecting, which shows no settings.
+    // "connect" is the page for connecting, which shows no settings. "write" says
+    // by itself what happened to a write.
     page = '';
     private readonly _connectService = di(ConnectService);
     private readonly _controllerService = di(ControllerService);
     private readonly _settingsService = di(SettingsService);
     private readonly _tabService = di(TabService);
+    private readonly _writeService = di(WriteService);
 
     onInit() {
         this._watch(
@@ -91,6 +95,7 @@ export class PageNoticesComponent extends BaseComponent {
                 this._settingsService.state(),
                 this._controllerService.status(),
                 this._tabService.selected(),
+                this._writeService.state(),
             ]),
             ([
                 { cancelled, error, waiting, way },
@@ -98,6 +103,7 @@ export class PageNoticesComponent extends BaseComponent {
                 settings,
                 status,
                 tab,
+                { phase, record },
             ]) => {
                 this.notices = notices(
                     {
@@ -108,9 +114,10 @@ export class PageNoticesComponent extends BaseComponent {
                         connectError: error,
                         faults: faults.map((bit) => faultName(bit, this._text)),
                         settings,
-                        showsSettings: this.page !== 'connect',
+                        showsSettings: this.page === '',
                         status,
                         tab,
+                        write: this._writeNotice(phase, record),
                     },
                     this._text
                 );
@@ -125,6 +132,7 @@ export class PageNoticesComponent extends BaseComponent {
             connect: () => history.pushState({}, '', '/connect'),
             reconnect: () => this._connectService.reconnect(),
             showFaults: () => this._tabService.select('dashboard'),
+            showWrite: () => history.pushState({}, '', '/write'),
             showVehicle: () => this._settingsService.showVehicle(),
             tryAgain: () => this._controllerService.read(),
         };
@@ -143,5 +151,19 @@ export class PageNoticesComponent extends BaseComponent {
         } else {
             this._connectService.clear();
         }
+    }
+
+    private _writeNotice(phase: WritePhase, record: WriteRecord | null) {
+        if (this.page === 'write') {
+            return null;
+        }
+
+        if (phase !== 'idle') {
+            return 'running';
+        }
+
+        return record?.state === 'open' || record?.state === 'partly'
+            ? 'unknown'
+            : null;
     }
 }

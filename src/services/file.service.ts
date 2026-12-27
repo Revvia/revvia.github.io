@@ -1,4 +1,4 @@
-import { changedFields } from '../controller/field-values';
+import { changedFields, Settings } from '../controller/field-values';
 import { di } from 'fudgel';
 import { fileTime, utcFileTime } from '../controller/time-text';
 import { FRAME_BYTES } from '../recording/frames';
@@ -14,6 +14,7 @@ import { RidePlaces, rideToText } from '../ride/ride-file';
 import { RideService } from './ride.service';
 import { savedText } from '../controller/show-fields';
 import { SettingsService } from './settings.service';
+import { toIni } from '../controller/ini';
 import { ToastService } from './toast.service';
 
 const download = (name: string, contents: BlobPart, type: string) => {
@@ -67,6 +68,19 @@ export class FileService {
                 this._preferenceService.temperatureUnit()
             ),
             'text/csv'
+        );
+    }
+
+    // What a controller had, before something is written to it
+    saveBackup(settings: Settings, time: Date) {
+        this._save(
+            'settings',
+            'ini',
+            toIni(settings),
+            'application/octet-stream',
+            undefined,
+            '-backup',
+            fileTime(time)
         );
     }
 

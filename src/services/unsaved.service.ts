@@ -4,11 +4,12 @@ import { combineLatest } from 'rxjs';
 import { hasEdits, SettingsService } from './settings.service';
 import { isActive, RecordingService } from './recording.service';
 import { isRiding, RideService } from './ride.service';
+import { WriteService } from './write.service';
 
 // Why the page should stay. The language file has "updatePwa.waiting.<id>".
-export type UnsavedReason = 'edits' | 'recording';
+export type UnsavedReason = 'edits' | 'recording' | 'writing';
 
-// The changes of the user are only in memory, and a recording or a ride ends with
+// Settings that are being written must be read back, the changes of the user are only in memory, and a recording or a ride ends with
 // the page. As long as there is one of them, the browser asks before the page is
 // left, and updates of the app wait.
 export class UnsavedService {
@@ -17,6 +18,7 @@ export class UnsavedService {
     private readonly _recordingService = di(RecordingService);
     private readonly _rideService = di(RideService);
     private readonly _settingsService = di(SettingsService);
+    private readonly _writeService = di(WriteService);
     private _release: (() => void) | null = null;
     private readonly _warn = (event: BeforeUnloadEvent) => {
         event.preventDefault();
@@ -29,10 +31,12 @@ export class UnsavedService {
             this._settingsService.state(),
             this._recordingService.state(),
             this._rideService.state(),
-        ]).subscribe(([settings, recording, ride]) => {
+            this._writeService.state(),
+        ]).subscribe(([settings, recording, ride, { phase }]) => {
             const edits = hasEdits(settings) ? 'edits' : null;
-            this.reason =
+            const others =
                 isActive(recording) || isRiding(ride) ? 'recording' : edits;
+            this.reason = phase === 'idle' ? others : 'writing';
 
             if (!this.reason) {
                 this._release?.();

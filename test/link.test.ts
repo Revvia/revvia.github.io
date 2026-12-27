@@ -18,6 +18,7 @@ const setup = () => {
 
                 return device.send();
             },
+            sendPage: async () => {},
         },
         () => {}
     );

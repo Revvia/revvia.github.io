@@ -104,6 +104,7 @@ const setup = (answer: Answer = goodAnswer) => {
                     device.delay
                 );
             },
+            sendPage: () => assert.fail('This never writes'),
             state: transport,
         },
         settingsService
@@ -116,6 +117,7 @@ const setup = (answer: Answer = goodAnswer) => {
         readAttempts: 3,
         retryInterval: 5,
         trust: 200,
+        writeTimeout: 15,
     };
     running.push(() => transport.next('closed'));
     const live: LiveData[] = [];
@@ -881,6 +883,7 @@ test('requests for live data are not faster than the interval', () => {
             raw: new Subject<Uint8Array>(),
             restart: () => false,
             send: async () => {},
+            sendPage: async () => {},
             state: new BehaviorSubject<TransportState>('closed'),
         },
         new SettingsService()

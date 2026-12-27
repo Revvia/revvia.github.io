@@ -1,13 +1,21 @@
 import { Observable } from 'rxjs';
 import { Problem } from './problem';
+import { within } from './async';
+import { WriteOrder } from './write-order';
 
 export interface LinkTransport {
     // Payloads of complete messages, 20 bytes each
     messages: Observable<number[]>;
     send(payload: Uint8Array): Promise<void>;
+    // Sends the next page of settings. "sending" gets it right before that.
+    sendPage(
+        order: WriteOrder,
+        sending: (payload: Uint8Array) => void
+    ): Promise<void>;
 }
 
 export interface LinkSession {
+    pause(ms: number): Promise<void>;
     // Resolves when no message arrived for this long, so late replies are gone.
     // Gives up after 10 times as long.
     quiet(ms: number): Promise<void>;
@@ -19,7 +27,15 @@ export interface LinkSession {
         timeout: number,
         accept: (payload: number[]) => boolean
     ): Promise<boolean>;
+    // Sends the next page of settings, without waiting for an answer. Rejects
+    // like request().
+    sendPage(order: WriteOrder, timeout: number): Promise<void>;
 }
+
+const failed = (error: unknown) =>
+    new Problem('sendFailed', `REV_4044 Sending failed: ${error}`);
+const stuck = () =>
+    new Problem('sendStuck', 'REV_4043 Sending did not finish in time');
 
 // Rejects when the connection of this signal ends.
 const unlessAborted = <T>(signal: AbortSignal, promise: Promise<T>) =>
@@ -61,7 +77,7 @@ export class ControllerLink {
     }
 
     end() {
-        this._abort.abort(new Error('REV_4042 Disconnected'));
+        this._abort.abort(new Problem('disconnected', 'REV_4042 Disconnected'));
     }
 
     exclusive<T>(task: (session: LinkSession) => Promise<T>): Promise<T> {
@@ -79,10 +95,26 @@ export class ControllerLink {
 
     private _session(signal: AbortSignal): LinkSession {
         return {
+            pause: (ms) => this._pause(signal, ms),
             quiet: (ms) => this._quiet(signal, ms),
             request: (payload, timeout, accept) =>
                 this._request(signal, payload, timeout, accept),
+            sendPage: (order, timeout) =>
+                this._sendPage(signal, order, timeout),
         };
+    }
+
+    private async _pause(signal: AbortSignal, ms: number) {
+        let timer: ReturnType<typeof setTimeout> | undefined;
+
+        try {
+            await unlessAborted(
+                signal,
+                new Promise((resolve) => (timer = setTimeout(resolve, ms)))
+            );
+        } finally {
+            clearTimeout(timer);
+        }
     }
 
     private async _quiet(signal: AbortSignal, ms: number) {
@@ -124,15 +156,7 @@ export class ControllerLink {
             }
         });
         const timer = setTimeout(
-            () =>
-                sent
-                    ? done(false)
-                    : fail(
-                          new Problem(
-                              'sendStuck',
-                              'REV_4043 Sending did not finish in time'
-                          )
-                      ),
+            () => (sent ? done(false) : fail(stuck())),
             timeout
         );
 
@@ -140,13 +164,7 @@ export class ControllerLink {
             this._sending(payload);
             this._transport.send(payload).then(
                 () => (sent = true),
-                (error) =>
-                    fail(
-                        new Problem(
-                            'sendFailed',
-                            `REV_4044 Sending failed: ${error}`
-                        )
-                    )
+                (error) => fail(failed(error))
             );
 
             return await unlessAborted(signal, answered);
@@ -154,5 +172,20 @@ export class ControllerLink {
             clearTimeout(timer);
             subscription.unsubscribe();
         }
+    }
+
+    private async _sendPage(
+        signal: AbortSignal,
+        order: WriteOrder,
+        timeout: number
+    ) {
+        signal.throwIfAborted();
+        const sending = this._transport
+            .sendPage(order, this._sending)
+            .catch((error) => {
+                throw failed(error);
+            });
+
+        return unlessAborted(signal, within(sending, timeout, stuck));
     }
 }

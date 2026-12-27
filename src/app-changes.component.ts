@@ -12,8 +12,8 @@ import {
 } from './controller/show-fields';
 import { sourceText } from './controller/show';
 
-// Everything that the user changed. This is also the place to write it to the
-// controller, once that is possible.
+// Everything that the user changed. The page for writing it to the controller is
+// the next step.
 @Component('app-changes', {
     style: css`
         :host {
@@ -81,6 +81,9 @@ import { sourceText } from './controller/show';
             <p>{{source}}</p>
             <p>{{text('changes.notWritten')}}</p>
             <p *if="missing">{{missing}}</p>
+            <a class="button primary save" href="/write"
+                >{{text('changes.write')}}</a
+            >
             <button class="save" @click="save()">
                 {{text('file.saveSettings')}}
             </button>

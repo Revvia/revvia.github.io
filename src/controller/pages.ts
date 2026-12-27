@@ -8,6 +8,7 @@ const titles = new Map([
     ['controller', 'controller.title'],
     ['ride', 'ride.page'],
     ['settings', 'settings.title'],
+    ['write', 'write.title'],
 ]);
 
 // Null for an address that leads to another page, such as "/".

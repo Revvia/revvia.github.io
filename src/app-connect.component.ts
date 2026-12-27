@@ -149,7 +149,7 @@ const GUIDES = [
                 <a *if="connected" class="button" href="/controller"
                     >{{text('connect.show')}}</a
                 >
-                <button @click="cancel()">
+                <button .disabled="state === 'writing'" @click="cancel()">
                     {{text(connected ? 'action.disconnect' : 'action.cancel')}}
                 </button>
             </div>
