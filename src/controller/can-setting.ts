@@ -8,7 +8,7 @@ export const CAN_BYTE = 101;
 
 const SPEEDS = ['1 Mbit/s', '500 kbit/s', '250 kbit/s', '125 kbit/s'];
 
-// Such as "ID A, 250 kbit/s"
+// Such as "channel A, 250 kbit/s (number 32)"
 export const canText = (settings: Settings, text: GetText) => {
     const value = settings[CAN_BYTE];
     const id = 'ABCDEFGH'[value & 0x0f] ?? `? (${value & 0x0f})`;
