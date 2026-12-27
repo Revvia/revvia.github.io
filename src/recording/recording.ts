@@ -16,7 +16,7 @@ export interface RecordingInfo {
     // When it ended, in ms since 1970. Null while recording, and when the page
     // was closed or crashed.
     ended: number | null;
-    // It was saved as a file at least once.
+    // It was saved as a file. False when a mark or note was changed after that.
     exported?: boolean;
     frames: number;
     // Set by RecordingStore
@@ -55,6 +55,8 @@ export type EventKind =
     | 'source';
 
 export interface RecordingEvent {
+    // For clocks: the index of the one that begins. Its frames come after this.
+    clock?: number;
     // For losses, which are between frames: the time on the adapter's clock
     device?: { segment: number; time: number };
     kind: EventKind;

@@ -83,7 +83,7 @@ An event is `# (time) kind text`. The kinds are:
 | `errors 5 errors on the bus` | Frames that the adapter could not read. If there are many and no frames, the bit rate is wrong.                                                                                                                                      |
 | `interrupted`, `resumed`     | The adapter was disconnected or another program stopped it, and it came back. What it still had in its memory is in the file, and `lost` says what it did not have any more. Without `resumed`, it did not come back before the end. |
 | `background`, `foreground`   | The page was hidden, and shown again. Browsers slow hidden pages down, so frames can be missing.                                                                                                                                     |
-| `clock text`                 | Another clock begins, see below.                                                                                                                                                                                                     |
+| `clock 2 text`               | The clock with this number begins, see below.                                                                                                                                                                                        |
 | `source text`                | The recording began, or ended because of a problem. Then the file can end too early.                                                                                                                                                 |
 
 Marks that begin with "Start:" and "End:" are from the guided steps of the page:
@@ -112,21 +112,28 @@ To put both in one order, Revvia estimates how the clocks belong together, and w
 # clock 1: time = adapter * 1.000021000 + 1798311000.120000, accuracy about 0.009000 s
 ```
 
-`adapter` is the time on the adapter's clock in seconds. All frames in the file are converted already. To get the time of the adapter back, turn the formula around. `accuracy` says how far off the frames can be from the events, and is the same for all of a clock's frames. It is larger in recordings of less than a minute, because the speed of the adapter's clock is not known yet. When it is unknown, frames can only be later than they really were, usually by less than 0.1 seconds.
+`adapter` is the time on the adapter's clock in seconds. All frames in the file are converted already. To get the time of the adapter back, turn the formula around. `accuracy` says how far off the frames can be from the events, and is the same for all of a clock's frames. It is larger in recordings of less than a minute, because the speed of the adapter's clock is not known yet. It is an estimate as well: when the connection was slow or interrupted, single frames were up to about 40 milliseconds further off in tests. When it is unknown, frames can only be later than they really were, usually by less than 0.1 seconds. Frames that waited while the phone or computer slept can be later by that whole time.
 
 A press of a button is later than what the user saw or did, often by 0.2 to 0.5 seconds. Look for changes from about 2 seconds before a mark to 1 second after it.
 
-There is another clock after a `clock` event, because the adapter started again, or the clock of the phone or computer was set. Times before and after it do not fit together as well, and can even go back a bit.
+The adapter can start again, and the clock of the phone or computer can be set, or it can sleep. Then another clock begins:
+
+- The event `clock 2 text` says which one, with the number from the first lines, and the text says why. All frames after it have this clock, until the next `clock` event. The frames before the first `clock` event have clock 1.
+- The event is right before the first frame of its clock and has the time of that frame. Only when no frame came after it, it has the time when Revvia noticed. So it can be before an `interrupted` that has the same reason, and frames that the adapter kept until Revvia was connected again are after it.
+- Two events can have the same number. Then no frame came in between.
+- Times before and after it do not fit together as well, and can even go back a bit.
+
+Revvia notices nearly every start of the adapter. When it starts twice within about 2 seconds, the second one can be missed. Then times can be wrong by about a second, and a few frames can be there twice, next to a `clock` event. When the clock of the phone or computer is set, Revvia can take that for a start of the adapter. The text says so when it is not sure.
 
 ## Missing Frames
 
 The line `missing` has all reasons for gaps:
 
 - `counted`: frames that are certainly missing. The homemade adapter numbers its frames, so this is reliable there.
-- `times an unknown number`: the adapter said that it lost some, or it started again.
+- `times an unknown number`: the adapter said that it lost some, it started again or may have, or another program closed the bus or cleared the memory. If another program cleared the memory before the recording, there can also be one at the first frame although nothing is missing.
 - `interruptions`, `damaged messages`, `times in the background`: frames can be missing, but do not have to be.
 
-When the recording is stopped, Revvia first gets what the homemade adapter still has in its memory, for at most 10 seconds. What does not come is in a `lost` event at the end.
+When the recording is stopped, Revvia first gets what the homemade adapter still has in its memory, for at most 10 seconds. What does not come is in a `lost` event at the end, unless the adapter was disconnected then. In that case there is only an `interrupted` without `resumed`, and everything after it can be missing.
 
 USB adapters with candleLight software do not report every loss. Zeros mean less there. If a message that comes regularly is missing once, it may have been lost.
 

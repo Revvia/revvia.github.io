@@ -32,7 +32,8 @@ export interface SourceSink {
     // Before the time "before" on the adapter's clock. Null when nobody knows how
     // many.
     lost(count: number | null, before: number | null): void;
-    // The adapter's clock and numbers started over. Frames can be missing.
-    restarted(): void;
+    // The adapter's clock and numbers started over, or probably did when that isn't
+    // certain. Frames can be missing.
+    restarted(isCertain: boolean): void;
     resumed(): void;
 }

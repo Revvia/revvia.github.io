@@ -126,9 +126,9 @@ test('reads the status from the tests of the adapter', () => {
         busErrors: 5,
         filtered: true,
         lostEarly: 6,
+        maySend: false,
         mtuTooSmall: false,
         running: true,
-        silent: true,
         stored: 0x01020304 + 4 - 0x0a0b,
         streaming: true,
         time: 0x01020304 * 2 ** 32 + 0x05060708,
@@ -164,9 +164,9 @@ test('reads the status', () => {
         busErrors: 7,
         filtered: false,
         lostEarly: 70000,
+        maySend: false,
         mtuTooSmall: false,
         running: true,
-        silent: true,
         stored: 0,
         streaming: false,
         time: 2 ** 32 + 5,
@@ -184,10 +184,16 @@ test('reads the status', () => {
         mtuTooSmall: true,
     });
     // Each of these alone means that it may send.
-    assert.equal(changed(1, 0)!.silent, false);
-    assert.equal(changed(1, 0x12)!.silent, false);
-    assert.equal(changed(3, 1)!.silent, false);
+    assert.equal(changed(1, 0)!.maySend, true);
+    assert.equal(changed(1, 0x12)!.maySend, true);
+    assert.equal(changed(3, 1)!.maySend, true);
     assert.equal(changed(2, 0)!.running, false);
+    // A closed bus says nothing, but the other two still count.
+    status.setUint8(2, 0);
+    assert.equal(changed(1, 0)!.maySend, false);
+    assert.equal(changed(1, 0x02)!.maySend, true);
+    assert.equal(changed(3, 1)!.maySend, true);
+    status.setUint8(2, 1);
     assert.equal(changed(0, 2), null);
     assert.equal(parseStatus(view()), null);
     assert.equal(parseStatus(new DataView(status.buffer, 0, 42)), null);
@@ -265,6 +271,7 @@ test('finds missing and repeated frames by their numbers', () => {
     assert.deepEqual(add(0xffffffff, 1), [1, 0]);
     assert.deepEqual(add(5, 1), [0, 3]);
     assert.deepEqual(numbers.add(7, []), {
+        confirmed: false,
         known: 0,
         missing: 0,
         restarted: false,
@@ -276,17 +283,20 @@ test('the same number at another time is another frame', () => {
     numbers.add(0, timesFrom(0, 20));
     // Twenty frames after another start, and the first ones came already.
     assert.deepEqual(numbers.add(0, timesFrom(0, 11, 3)), {
+        confirmed: false,
         known: 0,
         missing: 0,
         restarted: true,
     });
     assert.deepEqual(numbers.add(11, timesFrom(11, 1, 3)), {
+        confirmed: false,
         known: 0,
         missing: 0,
         restarted: false,
     });
     // More frames than before, but the clock went back
     assert.deepEqual(numbers.add(50, [7]), {
+        confirmed: false,
         known: 0,
         missing: 0,
         restarted: true,
@@ -307,6 +317,7 @@ test('frames that were lost are not taken for others', () => {
     // 8 to 10 are lost. They have the places of 0 to 2.
     assert.equal(numbers.add(11, timesFrom(11, 1)).missing, 3);
     assert.deepEqual(numbers.add(4, timesFrom(4, 4)), {
+        confirmed: false,
         known: 4,
         missing: 0,
         restarted: false,
@@ -320,6 +331,7 @@ test('no frame comes twice when only something else says that it restarted', () 
     numbers.restart();
     assert.equal(numbers.next, null);
     assert.deepEqual(numbers.add(0, timesFrom(0, 20)), {
+        confirmed: false,
         known: 20,
         missing: 0,
         restarted: false,
@@ -327,10 +339,18 @@ test('no frame comes twice when only something else says that it restarted', () 
     assert.equal(numbers.next, 20);
     // This time it is true.
     numbers.restart();
-    assert.equal(numbers.add(0, timesFrom(0, 5, 1)).known, 0);
+    assert.deepEqual(numbers.add(0, timesFrom(0, 5, 1)), {
+        confirmed: true,
+        known: 0,
+        missing: 0,
+        restarted: false,
+    });
     assert.equal(numbers.next, 5);
     // It doesn't look back any more.
     assert.equal(numbers.add(5, timesFrom(5, 5)).known, 0);
+    // Nothing to compare yet
+    numbers.restart();
+    assert.equal(numbers.add(12, timesFrom(12, 1)).confirmed, false);
 });
 
 const LIMITS: GsLimits = {
@@ -734,6 +754,10 @@ test('writes a file', () => {
             time: 1790000007000,
             undone: true,
         },
+        // Noticed late, but it goes to the first frame of its clock.
+        { clock: 1, kind: 'clock', n: 6, text: 'x', time: 1790000005500 },
+        // Without frames
+        { clock: 2, kind: 'clock', n: 7, text: 'y', time: 1790000006000 },
     ];
     const writer = new RecordingWriter([relation, later], events);
     buffer.add({ ...frame(1, 1), time: 500 }, 0);
@@ -748,7 +772,9 @@ test('writes a file', () => {
             '# (1790000000.001000) mark 1 Brake (1.0) can0 1#00 x',
             '# (1790000000.002000) lost 3 frames',
             '(1790000000.002000) can0 002#02',
+            '# (1790000005.000100) clock 2 x',
             '(1790000005.000100) can0 003#03',
+            '# (1790000006.000000) clock 3 y',
             '# (1790000007.000000) mark-undone 2 undone by hand',
             '',
         ]
@@ -837,9 +863,19 @@ test('shows a recording', () => {
         showRecording(info({ exported: true }), false, text).deleteDetails,
         /saved/
     );
+    assert.match(
+        showRecording(info({ exported: false }), false, text).deleteDetails,
+        /not saved it as a file since the last change/
+    );
     assert.equal(
         resultTitle(info(), 'stored', text),
         'Recording stored: 1:00, 3 frames'
+    );
+    const empty = info({ frames: 0 });
+    assert.match(resultTitle(empty, 'stored', text), /^Nothing was received/);
+    assert.match(
+        resultTitle(empty, 'short', text),
+        /ended too early.* 0 frames/
     );
     assert.match(
         spaceText([info({ frames: 1e6 })], 5e8, text),

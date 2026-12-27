@@ -24,6 +24,8 @@ import { usbId } from '../services/usb-serial-port';
 // As many as GS_MAX_RX_URBS in gs_usb.c. Each one is for one frame, so with less
 // the adapter has to wait.
 const PENDING_READS = 30;
+// So many questions without an answer or a frame mean that the adapter hangs.
+const MAX_UNANSWERED = 3;
 const VENDOR_CLASS = 0xff;
 
 const now = () => steadyNow() * 1000;
@@ -50,6 +52,8 @@ export class UsbSource implements RecordingSource {
     private _device: USBDevice | null = null;
     private _opened: Opened | null = null;
     private _run = 0;
+    // Questions without an answer since the last sign of the adapter
+    private _unanswered = 0;
 
     constructor() {
         if (this.supported()) {
@@ -207,6 +211,7 @@ export class UsbSource implements RecordingSource {
         cancelled: () => boolean
     ) {
         let works = false;
+        this._unanswered = 0;
 
         while (!cancelled()) {
             try {
@@ -230,9 +235,25 @@ export class UsbSource implements RecordingSource {
                     sent - 1000
                 );
                 works = true;
+                this._unanswered = 0;
             } catch (_ignore) {
                 // Older firmware can't do it. The frames also have times.
-                if (!works) {
+                if (!works || cancelled()) {
+                    return;
+                }
+
+                this._unanswered += 1;
+
+                // It would look like a quiet bus otherwise.
+                if (this._unanswered >= MAX_UNANSWERED) {
+                    sink.lost(null, null);
+                    sink.failed(
+                        new Problem(
+                            'usbLost',
+                            'REV_6312 The adapter does not answer any more'
+                        )
+                    );
+
                     return;
                 }
             }
@@ -304,6 +325,7 @@ export class UsbSource implements RecordingSource {
         for (;;) {
             const { data, status } = await reads.shift()!;
             const received = now();
+            this._unanswered = 0;
 
             if (status !== 'ok') {
                 throw new Error(status);

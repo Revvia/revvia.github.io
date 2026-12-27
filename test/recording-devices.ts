@@ -10,6 +10,16 @@ import {
 import type { CanFrame } from '../src/recording/frames';
 
 const MEMORY = 4096;
+// How long each command is
+const COMMAND_SIZES: Record<number, number> = {
+    1: 1,
+    2: 3,
+    3: 2,
+    4: 1,
+    5: 1,
+    7: 1,
+};
+const BIT_RATES = [125, 250, 500, 1000];
 
 const later = (ms = 0) => new Promise<void>((done) => setTimeout(done, ms));
 
@@ -94,6 +104,7 @@ class SimCharacteristic extends EventTarget {
 
     async startNotifications() {
         await this._ready();
+        this._checkPaired();
 
         if (!this._notifies) {
             throw new DOMException('Not supported.', 'NotSupportedError');
@@ -104,12 +115,20 @@ class SimCharacteristic extends EventTarget {
 
     async writeValueWithResponse(bytes: Uint8Array) {
         await this._ready();
+        this._checkPaired();
 
         if (!this._write) {
             throw new DOMException('Not permitted.', 'NotSupportedError');
         }
 
         this._write([...bytes]);
+    }
+
+    // Only reading makes the phone pair.
+    private _checkPaired() {
+        if (this._adapter.unpaired) {
+            throw new DOMException('GATT Error: Not paired.', 'NetworkError');
+        }
     }
 
     private async _ready() {
@@ -139,6 +158,8 @@ class SimCharacteristic extends EventTarget {
 export class SimAdapter extends EventTarget {
     bitRate = 250;
     busErrors = 0;
+    // For so many statuses, the bus is closed.
+    closed = 0;
     commands: number[][] = [];
     connects = 0;
     // Attempts to connect that fail
@@ -152,7 +173,7 @@ export class SimAdapter extends EventTarget {
     // Bluetooth is slower than the bus, so frames wait in the adapter until
     // flush().
     isSlow = false;
-    // The result of all commands. 0 means that it worked.
+    // The result of all commands. 0 means that it checks them.
     result = 0;
     mtuTooSmall = false;
     // It disconnects when this command arrives.
@@ -284,15 +305,19 @@ export class SimAdapter extends EventTarget {
 
     status() {
         const view = new DataView(new ArrayBuffer(43));
+        const isOpen = this.running && !this.closed;
+        this.closed = Math.max(0, this.closed - 1);
         view.setUint8(0, 1);
         view.setUint8(
             1,
             (this.streaming ? 0x01 : 0) |
-                (this.sending ? 0x02 : 0x10) |
+                (this.sending ? 0x02 : 0) |
+                // CanBus::close() clears it.
+                (isOpen && !this.sending ? 0x10 : 0) |
                 (this.filtered ? 0x20 : 0) |
                 (this.mtuTooSmall ? 0x04 : 0)
         );
-        view.setUint8(2, this.running ? 1 : 0);
+        view.setUint8(2, isOpen ? 1 : 0);
         view.setUint8(3, this.sending ? 1 : 0);
         view.setUint16(4, this.bitRate, true);
         view.setUint32(10, this.received, true);
@@ -308,7 +333,22 @@ export class SimAdapter extends EventTarget {
     command(bytes: number[]) {
         this.commands.push(bytes);
         const [command, value] = bytes;
-        const answer = [command | 0x80, this.result];
+        const rate = value | (bytes[2] << 8);
+        let { result } = this;
+
+        if (!result && !COMMAND_SIZES[command]) {
+            result = 1;
+        } else if (!result && bytes.length !== COMMAND_SIZES[command]) {
+            result = 2;
+        } else if (
+            !result &&
+            ((command === 2 && !BIT_RATES.includes(rate)) ||
+                (command === 3 && value > 1))
+        ) {
+            result = 3;
+        }
+
+        const answer = [command | 0x80, result];
 
         if (this.isDead) {
             return;
@@ -321,10 +361,14 @@ export class SimAdapter extends EventTarget {
             return;
         }
 
-        if (command === 1) {
+        if (result) {
+            // It changes nothing.
+        } else if (command === 1) {
             answer.push(...this.firmware, 1, 0xc3, 0, 0x10, 32);
         } else if (command === 2 && !this.isDeaf) {
-            this.bitRate = value | (bytes[2] << 8);
+            this.bitRate = rate;
+            // In the status after this, and in one that is read
+            this.closed = 2;
         } else if (command === 7 && !this.isDeaf) {
             this.filtered = false;
         } else if (command === 3) {
@@ -345,7 +389,7 @@ export class SimAdapter extends EventTarget {
         );
         this.sendStatus();
 
-        if (command === 3 && value) {
+        if (command === 3 && value && !result) {
             this._replay();
         }
     }

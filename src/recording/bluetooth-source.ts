@@ -82,7 +82,7 @@ export class BluetoothSource implements RecordingSource {
     private _from: number | null = null;
     // After a reconnect, the frames begin with the oldest one in memory.
     private _hasHistory = false;
-    // The status from after the end was asked for
+    // The first status from after the end was asked for
     private _last: AdapterStatus | null = null;
     // When the last packet of frames came
     private _lastPacket = 0;
@@ -111,11 +111,16 @@ export class BluetoothSource implements RecordingSource {
     private _storedBefore: number | null = null;
 
     async finish() {
-        if (this._live) {
-            await this._drain(this._live);
+        const live = this._live;
+        const isComplete = !live || (await this._drain(live));
+        await this.stop();
+
+        // Frames can still arrive until it has stopped.
+        if (!isComplete) {
+            this._reportRest(live.sink);
         }
 
-        await this.stop();
+        this._pressed = null;
     }
 
     async start(bitRate: number, sink: SourceSink) {
@@ -183,7 +188,11 @@ export class BluetoothSource implements RecordingSource {
 
     // Another tab or program can use the same connection. What it changes would
     // look like a quiet bus otherwise.
-    private _checkLive(status: AdapterStatus, bitRate: number, { sink }: Live) {
+    private _checkLive(
+        status: AdapterStatus,
+        bitRate: number,
+        { signal, sink }: Live
+    ) {
         const changed = () => {
             sink.lost(null, null);
             sink.failed(
@@ -213,13 +222,13 @@ export class BluetoothSource implements RecordingSource {
             this._closed = null;
 
             if (!status.streaming) {
-                this._startAgain(sink);
+                this._startAgain({ signal, sink });
             }
         }
     }
 
     private _checkStatus(status: AdapterStatus, bitRate: number) {
-        if (!status.silent) {
+        if (status.maySend) {
             throw notListening();
         }
 
@@ -275,9 +284,19 @@ export class BluetoothSource implements RecordingSource {
         check();
         // This also makes the phone pair.
         const { asked, status: before } = await this._readStatus(status);
+        const restart = this._findRestart(before, asked);
 
-        if (this._isRestart(before, asked)) {
-            this._restart(sink);
+        if (restart) {
+            const { newest } = this._numbers;
+
+            // If it did not start again, it can still have older ones that were
+            // lost on the way. They would come after newer ones.
+            if (newest > (this._from ?? 0)) {
+                this._from = newest;
+            }
+
+            this._numbers.restart();
+            this._noticeRestart(sink, restart === 'certain');
         }
 
         this._notice(before, bothClocks());
@@ -328,6 +347,8 @@ export class BluetoothSource implements RecordingSource {
         const end = steadyNow() + this.timing.settings;
 
         for (;;) {
+            // The page can stand still at any time, so there is always one more.
+            const isLast = steadyNow() > end;
             const value = parseStatus(await this._do(() => status.readValue()));
             check();
 
@@ -340,7 +361,7 @@ export class BluetoothSource implements RecordingSource {
 
                 return value;
             } catch (error) {
-                if (steadyNow() > end) {
+                if (isLast) {
                     throw error;
                 }
             }
@@ -365,8 +386,8 @@ export class BluetoothSource implements RecordingSource {
     }
 
     // Waits until the adapter has sent everything that it had when this began.
-    // Never rejects.
-    private async _drain({ signal, sink }: Live) {
+    // False when that took too long. Never rejects.
+    private async _drain({ signal }: Live) {
         const pressed = now();
         const end = steadyNow() + this.timing.drain;
         let answered = steadyNow();
@@ -386,54 +407,61 @@ export class BluetoothSource implements RecordingSource {
                 time - Math.max(answered, this._lastPacket) >
                 this.timing.silence;
 
-            const missing = last && this._waiting(last);
-
             // Frames come in order. On a quiet bus, there is none that is newer.
             if (
                 last &&
-                (this._numbers.newest >= last.time || (isSilent && !missing))
+                (this._numbers.newest >= last.time ||
+                    (isSilent && !this._waiting(last)))
             ) {
-                break;
+                return true;
             }
 
             if (refused || time > end) {
-                sink.lost(missing || null, null);
-
-                break;
+                return false;
             }
 
             await pause(20);
         }
 
-        this._pressed = null;
+        // The interruption was reported.
+        return true;
     }
 
     // If the adapter started again since the last status. What it says itself
     // counts: its clock and its counters never go back otherwise. Its clock is
-    // also behind when it is lower than the time that passed here. That can only
-    // look wrong when a clock here jumps, so both have to say it. A status that
+    // also behind when it is lower than the time that passed here. A status that
     // was late makes the adapter look ahead, which means nothing.
     //
+    // When only one of the clocks here says it, the other one can have stopped
+    // while the phone slept, or this one was set. Nobody knows which, so that is
+    // only a possible restart, until frames show more.
+    //
     // This misses one that started twice within about 2 seconds without frames.
-    // With frames, FrameNumbers notices it.
-    private _isRestart(status: AdapterStatus, asked: number[]) {
+    // With frames, FrameNumbers usually notices it.
+    private _findRestart(status: AdapterStatus, asked: number[]) {
         if (!this._seen) {
-            return false;
+            return null;
         }
 
         const { begin, received, status: last } = this._seen;
 
-        return (
+        const behind = asked.filter((time, i) => {
+            const drift = MAX_DRIFT * Math.max(0, time - received[i]);
+
+            return status.time < time - begin[i] - drift - STATUS_AGE;
+        });
+
+        if (
             status.time < last.time ||
             status.stored < last.stored ||
             status.busErrors < last.busErrors ||
             status.lostEarly < last.lostEarly ||
-            asked.every((time, i) => {
-                const drift = MAX_DRIFT * Math.max(0, time - received[i]);
+            behind.length === asked.length
+        ) {
+            return 'certain';
+        }
 
-                return status.time < time - begin[i] - drift - STATUS_AGE;
-            })
-        );
+        return behind.length ? 'possible' : null;
     }
 
     private async _listen(
@@ -483,13 +511,18 @@ export class BluetoothSource implements RecordingSource {
         this._seen = { begin, received, status };
     }
 
-    // Its clock, its counters and its memory began again.
-    private _noticeRestart(sink: SourceSink) {
-        this._counted = { busErrors: 0, lostEarly: 0 };
-        this._from = null;
+    // Its clock, its counters and its memory began again. When that isn't certain,
+    // it can still have older frames and what was counted already, so they stay out
+    // until other frames confirm it. The unknown loss that this reports covers it.
+    private _noticeRestart(sink: SourceSink, isCertain: boolean) {
+        if (isCertain) {
+            this._counted = { busErrors: 0, lostEarly: 0 };
+            this._from = null;
+        }
+
         this._seen = null;
         this._storedBefore = 0;
-        sink.restarted();
+        sink.restarted(isCertain);
     }
 
     private async _open(device: BluetoothDevice) {
@@ -587,14 +620,16 @@ export class BluetoothSource implements RecordingSource {
         }
 
         const isFirst = this._numbers.next === null;
-        const { known, missing, restarted } = this._numbers.add(
+        const { confirmed, known, missing, restarted } = this._numbers.add(
             packet.sequence,
             packet.frames.map((x) => x.time)
         );
         this._lastPacket = steadyNow();
 
         if (restarted) {
-            this._noticeRestart(sink);
+            this._noticeRestart(sink, true);
+        } else if (confirmed) {
+            this._from = null;
         }
 
         const added = packet.frames.slice(known);
@@ -615,6 +650,14 @@ export class BluetoothSource implements RecordingSource {
         ) {
             // The memory doesn't go back to the start of the recording.
             sink.lost(null, frames[0].time);
+        } else if (
+            isFirst &&
+            !this._hasHistory &&
+            packet.sequence > (this._storedBefore ?? Infinity)
+        ) {
+            // Lost on the way. Or another program cleared the memory before the
+            // recording, because only the counter starts over then.
+            sink.lost(null, frames[0].time);
         }
 
         sink.frames(frames, received);
@@ -630,11 +673,17 @@ export class BluetoothSource implements RecordingSource {
             return;
         }
 
+        if (status.stored < (this._seen?.status.stored ?? 0)) {
+            // Another program cleared the memory. This can have been in it.
+            sink.lost(null, null);
+        }
+
         this._notice(status, bothClocks());
         sink.clock(status.time, received, this._sent ?? undefined);
 
         if (this._pressed !== null && (this._sent ?? 0) >= this._pressed) {
-            this._last = status;
+            // Not a later one, because the bus goes on.
+            this._last ??= status;
         }
 
         this._sent = null;
@@ -667,7 +716,7 @@ export class BluetoothSource implements RecordingSource {
             sink.lost(lost, status.time);
         }
 
-        if (!status.silent) {
+        if (status.maySend) {
             sink.failed(notListening());
         } else if (this._live) {
             this._checkLive(status, bitRate, this._live);
@@ -711,13 +760,22 @@ export class BluetoothSource implements RecordingSource {
         }
     }
 
-    private _restart(sink: SourceSink) {
-        this._numbers.restart();
-        this._noticeRestart(sink);
+    // For the end: what the adapter had and did not send
+    private _reportRest(sink: SourceSink) {
+        const last = this._last;
+        const { newest, next } = this._numbers;
+
+        if (last && (newest >= last.time || next === last.stored)) {
+            return;
+        }
+
+        // After a reconnect without frames, the number is only a guess.
+        const isKnown = last && !(next === null && this._hasHistory);
+        sink.lost((isKnown && this._waiting(last)) || null, null);
     }
 
     // Another program stopped the frames. The adapter's memory has what was missed.
-    private async _startAgain(sink: SourceSink) {
+    private async _startAgain({ signal, sink }: Live) {
         if (this._startingAgain) {
             return;
         }
@@ -730,8 +788,10 @@ export class BluetoothSource implements RecordingSource {
             await this._send(commands.start(true));
             sink.resumed();
         } catch (_ignore) {
-            // This connects again.
-            this._device!.gatt!.disconnect();
+            // This connects again, unless that happened already.
+            if (!signal.aborted) {
+                this._device!.gatt!.disconnect();
+            }
         }
 
         this._startingAgain = false;
@@ -756,8 +816,9 @@ export class BluetoothSource implements RecordingSource {
             }
 
             const sent = now();
+            let receive = (_answer: DataView) => {};
             const answered = new Promise<DataView>((resolve) => {
-                this._answer = (answer) => {
+                receive = (answer) => {
                     if (
                         answer.byteLength > 1 &&
                         answer.getUint8(0) === (bytes[0] | 0x80)
@@ -768,11 +829,17 @@ export class BluetoothSource implements RecordingSource {
                     }
                 };
             });
+            this._answer = receive;
             const answer = await within(
                 command.writeValueWithResponse(bytes).then(() => answered),
                 this.timing.answer,
                 () => new Error('REV_6213 The adapter did not answer')
-            ).finally(() => (this._answer = null));
+            ).finally(() => {
+                // A new connection can have asked something else meanwhile.
+                if (this._answer === receive) {
+                    this._answer = null;
+                }
+            });
 
             if (answer.getUint8(1) !== 0) {
                 throw new Problem(

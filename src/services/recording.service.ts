@@ -508,10 +508,10 @@ export class RecordingService {
     private _addEvent(
         kind: RecordingEvent['kind'],
         text = '',
-        device?: RecordingEvent['device']
+        place: Pick<RecordingEvent, 'clock' | 'device'> = {}
     ) {
         this._events.push({
-            ...(device && { device }),
+            ...place,
             kind,
             n: this._nextEvent,
             text,
@@ -552,7 +552,12 @@ export class RecordingService {
             this._events.push(mark);
             this._save();
         } else {
-            await this._change(info.id, (x) => x, [mark]);
+            // The file doesn't have this.
+            await this._change(
+                info.id,
+                (x) => (x.exported ? { ...x, exported: false } : x),
+                [mark]
+            );
         }
     }
 
@@ -576,11 +581,9 @@ export class RecordingService {
         const skew = steadyNow() - performance.now();
 
         if (Math.abs(skew - this._clockSkew) > this.timing.clockJump) {
-            this._addEvent(
-                'clock',
+            this._nextClock(
                 `this phone or computer slept, or its clock was set: ${Math.round(skew - this._clockSkew)} ms`
             );
-            this._nextClock();
         }
 
         this._clockSkew = skew;
@@ -693,11 +696,13 @@ export class RecordingService {
             : 'an unknown number of frames';
     }
 
-    private _nextClock() {
+    private _nextClock(reason: string) {
         // One that wasn't used yet is good enough.
         if (this._clocks[this._clocks.length - 1]?.relation() !== null) {
             this._clocks.push(new ClockEstimator());
         }
+
+        this._addEvent('clock', reason, { clock: this._clocks.length - 1 });
 
         if (this._clocks.length > MAX_CLOCKS) {
             this._fail(
@@ -737,8 +742,7 @@ export class RecordingService {
         this._broken = false;
         this._buffer = new FrameBuffer();
         this._busErrors = 0;
-        this._clocks = [];
-        this._nextClock();
+        this._clocks = [new ClockEstimator()];
         this._clockSkew = steadyNow() - performance.now();
         this._counts = [];
         this._damaged = 0;
@@ -869,18 +873,28 @@ export class RecordingService {
                     'lost',
                     this._lossText(count ?? 0, isUnknown ? 1 : 0),
                     before === null
-                        ? undefined
-                        : { segment: this._clocks.length - 1, time: before }
+                        ? {}
+                        : {
+                              device: {
+                                  segment: this._clocks.length - 1,
+                                  time: before,
+                              },
+                          }
                 );
             }),
-            restarted: only(() => {
-                this._nextClock();
+            restarted: only((isCertain) => {
                 this._tally.lostUnknown += 1;
-                this._addEvent('clock', 'the adapter started again');
+                this._nextClock(
+                    isCertain
+                        ? 'the adapter started again'
+                        : 'the adapter started again, or the clock of this phone or computer was set'
+                );
             }),
             resumed: only(() => {
                 this._addEvent('resumed');
-                this._update({ interrupted: false });
+                // It was not the bus that was quiet until now.
+                this._lastFrame = steadyNow();
+                this._update({ interrupted: false, quiet: false });
             }),
         };
     }

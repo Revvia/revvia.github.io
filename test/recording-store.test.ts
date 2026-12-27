@@ -5,7 +5,7 @@ import { beforeEach, test } from 'node:test';
 import { Problem } from '../src/controller/problem';
 import type { RecordingEvent, RecordingInfo } from '../src/recording/recording';
 import { RecordingStore } from '../src/services/recording-store';
-import { wait } from './helpers';
+import { until, wait } from './helpers';
 
 // The real class, with a database in memory that follows the same standard
 
@@ -230,10 +230,28 @@ test('only one tab can use an adapter, and recordings are held', async () => {
     assert.ok(again);
 
     const let7go = store.hold(7);
-    await wait(5);
-    assert.deepEqual(await other.held(), [7]);
+    const becomes = async (ids: string) => {
+        const end = performance.now() + 4000;
+
+        while (`${await other.held()}` !== ids) {
+            assert.ok(performance.now() < end, `held: ${ids}`);
+            await wait(1);
+        }
+    };
+    await becomes('7');
     let7go();
-    await wait(5);
-    assert.deepEqual(await other.held(), []);
+    await becomes('');
     again();
+});
+
+test('a later version of the app can change the database', async () => {
+    await create();
+    // Without closing this one, it would wait until all tabs are closed.
+    const request = indexedDB.open('revvia-recordings', 2);
+    let isOpen = false;
+    request.onsuccess = () => {
+        isOpen = true;
+        request.result.close();
+    };
+    await until('it is open', () => isOpen);
 });

@@ -45,11 +45,12 @@ export interface AdapterStatus {
     filtered: boolean;
     // Lost before they had a number. The others are missing in the numbers.
     lostEarly: number;
+    // Nothing confirms that it only listens. The adapter only checks that while the
+    // bus is open. A closed one can't send, and says nothing about it.
+    maySend: boolean;
     // Bluetooth messages are too short for frames.
     mtuTooSmall: boolean;
     running: boolean;
-    // The hardware confirmed that it only listens, and nothing else is allowed.
-    silent: boolean;
     // How many frames got a number since the start. When another program cleared the
     // memory, since then. The numbers themselves only go on.
     stored: number;
@@ -70,15 +71,19 @@ export const parseStatus = (view: DataView): AdapterStatus | null => {
     }
 
     const bits = view.getUint8(1);
+    const running = view.getUint8(2) === 1;
 
     return {
         bitRate: view.getUint16(4, true),
         busErrors: view.getUint32(18, true),
         filtered: !!(bits & 0x20),
         lostEarly: view.getUint32(22, true),
+        maySend:
+            !!(bits & 0x02) ||
+            view.getUint8(3) !== 0 ||
+            (running && !(bits & 0x10)),
         mtuTooSmall: !!(bits & 0x04),
-        running: view.getUint8(2) === 1,
-        silent: !!(bits & 0x10) && !(bits & 0x02) && view.getUint8(3) === 0,
+        running,
         // Received and sent frames, without those that the filter left out
         stored:
             view.getUint32(10, true) +
@@ -178,6 +183,8 @@ interface KnownFrames {
 }
 
 export interface NumberedFrames {
+    // After restart(): these are other frames than before, so it was right.
+    confirmed: boolean;
     // This many at the start of the packet were recorded before, because the
     // adapter sent its memory again.
     known: number;
@@ -236,10 +243,15 @@ export class FrameNumbers {
     // For one packet: the number of its first frame, and the times of all
     add(first: number, times: number[]): NumberedFrames {
         if (!times.length) {
-            return { known: 0, missing: 0, restarted: false };
+            return {
+                confirmed: false,
+                known: 0,
+                missing: 0,
+                restarted: false,
+            };
         }
 
-        this._checkEarlier(first, times);
+        const confirmed = this._checkEarlier(first, times);
         const { next } = this._known;
         const behind = next === null ? 0 : (next - first) >>> 0;
         const isBehind = behind > 0 && behind < 2 ** 31;
@@ -272,10 +284,10 @@ export class FrameNumbers {
             this._known.next = (first + times.length) >>> 0;
         }
 
-        return { known, missing, restarted };
+        return { confirmed, known, missing, restarted };
     }
 
-    // Goes back when the adapter still has the same frames.
+    // Goes back when the adapter still has the same frames. True when it has others.
     private _checkEarlier(first: number, times: number[]) {
         const earlier = this._earlier;
         const isSame = earlier && this._isSame(earlier, first, times);
@@ -287,6 +299,8 @@ export class FrameNumbers {
         if (isSame !== null) {
             this._earlier = null;
         }
+
+        return isSame === false;
     }
 
     // If the frames that have known numbers are the known ones. Null when there is

@@ -52,6 +52,10 @@ const eventText = (event: RecordingEvent) => {
     // Another kind, because a note can begin with any word.
     const words = [event.undone ? `${event.kind}-undone` : event.kind];
 
+    if (event.clock !== undefined) {
+        words.push(String(event.clock + 1));
+    }
+
     if (event.mark !== undefined) {
         words.push(String(event.mark));
     }
@@ -114,6 +118,9 @@ export const headerText = (
 // Puts the events between the frames, in the order of time. Frames come in
 // chunks, in the order in which they were stored.
 export class RecordingWriter {
+    // Those that begin a clock are not placed by their time, which is when it was
+    // noticed, but right before the first frame of that clock.
+    private readonly _clocks: { clock: number; text: string; time: number }[];
     private readonly _events: { text: string; time: number }[];
     private _next = 0;
 
@@ -121,8 +128,9 @@ export class RecordingWriter {
         private readonly _segments: ClockRelation[],
         events: RecordingEvent[]
     ) {
-        this._events = events
+        const all = events
             .map((event) => ({
+                clock: event.clock ?? null,
                 text: eventText(event),
                 time: event.device
                     ? this._hostTime(event.device.segment, event.device.time)
@@ -130,6 +138,10 @@ export class RecordingWriter {
             }))
             // Those at the same time stay in their order.
             .sort((a, b) => a.time - b.time);
+        this._events = all.filter((x) => x.clock === null);
+        this._clocks = all.flatMap((x) =>
+            x.clock === null ? [] : [{ ...x, clock: x.clock }]
+        );
     }
 
     add(chunk: Uint8Array) {
@@ -137,8 +149,16 @@ export class RecordingWriter {
 
         for (let i = 0; i < chunk.length / FRAME_BYTES; i += 1) {
             const frame: StoredFrame = readFrame(chunk, i);
-            const time = this._hostTime(frame.segment, frame.time);
+            const { segment } = frame;
+            const time = this._hostTime(segment, frame.time);
             this._eventsUntil(time, lines);
+
+            while (this._clocks.length && this._clocks[0].clock <= segment) {
+                lines.push(
+                    `# ${logTime(time)} ${this._clocks.shift()!.text}\n`
+                );
+            }
+
             lines.push(`${logTime(time)} can0 ${frameText(frame)}\n`);
         }
 
@@ -148,6 +168,13 @@ export class RecordingWriter {
     // Everything after the last frame
     end() {
         const lines: string[] = [];
+
+        // Without frames, there is only the time when it was noticed.
+        for (const { text, time } of this._clocks.splice(0)) {
+            this._eventsUntil(time, lines);
+            lines.push(`# ${logTime(time)} ${text}\n`);
+        }
+
         this._eventsUntil(Infinity, lines);
 
         return lines.join('');

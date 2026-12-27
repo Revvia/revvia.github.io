@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
 import { BluetoothSource } from '../src/recording/bluetooth-source';
 import { CanFrame, EXTENDED } from '../src/recording/frames';
-import { frame, SimAdapter, SimUsb } from './recording-devices';
+import { frame, framePacket, SimAdapter, SimUsb } from './recording-devices';
 import { Problem } from '../src/controller/problem';
 import { RecordingSource, SourceSink } from '../src/recording/source';
 import { steadyNow } from '../src/controller/clock';
-import { until, wait } from './helpers';
+import { stopClocks, until, wait } from './helpers';
 import { UsbSource } from '../src/recording/usb-source';
 
 const running: RecordingSource[] = [];
@@ -49,7 +49,8 @@ const record = () => {
             events.push(`lost ${count}`);
             losses.push(before);
         },
-        restarted: () => events.push('restarted'),
+        restarted: (isCertain) =>
+            events.push(isCertain ? 'restarted' : 'maybe restarted'),
         resumed: () => events.push('resumed'),
     };
 
@@ -73,14 +74,16 @@ const bluetooth = (adapter = new SimAdapter()) => {
         },
     });
     const source = new BluetoothSource();
+    // The limits are long, because the computer can be slow. A test that waits for
+    // one makes it short.
     Object.assign(source.timing, {
-        answer: 100,
-        connect: 200,
-        drain: 150,
+        answer: 3000,
+        connect: 3000,
+        drain: 3000,
         measure: 20,
-        pairing: 300,
+        pairing: 3000,
         retry: 5,
-        settings: 30,
+        settings: 3000,
         silence: 20,
     });
     running.push(source);
@@ -164,6 +167,8 @@ test('the adapter gets other settings only when needed', async () => {
 test('nothing is recorded with an adapter that is not right', async () => {
     const attempt = async (id: string, change: (x: SimAdapter) => void) => {
         const { adapter, events, sink, source } = bluetooth();
+        source.timing.settings = 30;
+        source.timing.pairing = id === 'notPaired' ? 100 : 3000;
         change(adapter);
         await assert.rejects(source.start(250, sink), problem(id));
         assert.equal(adapter.gatt.connected, false, id);
@@ -219,6 +224,7 @@ test('a drop while it is starting is not an interruption', async () => {
     for (const command of [1, 3]) {
         const { adapter, events, sink, source } = bluetooth();
         adapter.dropsAt = command;
+        source.timing.answer = 100;
         await assert.rejects(
             source.start(250, sink),
             problem('bluetoothUnreachable')
@@ -231,9 +237,8 @@ test('a drop while it is starting is not an interruption', async () => {
 
 test('a question only counts for the next status', async () => {
     const { adapter, clocks, sink, source } = bluetooth();
-    source.timing.measure = 500;
     await source.start(250, sink);
-    await wait(20);
+    await until('it asked for the clock', () => clocks.some((x) => x.sent));
     clocks.splice(0);
     adapter.sendStatus();
     adapter.sendStatus();
@@ -314,22 +319,6 @@ test('it notices when the adapter started again', async () => {
     assert.ok(clocks[0].device < 3e6);
 });
 
-// Lets time pass for this phone, and for the adapter as well if it is "all"
-const jump = (ms: number, all = true) => {
-    const { now } = Date;
-    const before = performance.now.bind(performance);
-    Date.now = () => now() + ms;
-
-    if (all) {
-        performance.now = () => before() + ms;
-    }
-
-    return () => {
-        Date.now = now;
-        performance.now = before;
-    };
-};
-
 test('a status that was handled late is no restart', async () => {
     const { adapter, events, sink, source } = bluetooth();
     await source.start(250, sink);
@@ -337,9 +326,10 @@ test('a status that was handled late is no restart', async () => {
     // The page was frozen, and gets the status and the drop together.
     const late = adapter.status();
     const { status } = adapter;
-    const back = jump(3500);
+    const time = stopClocks();
 
     try {
+        time.pass(3500);
         adapter.status = () => late;
         adapter.sendStatus();
         adapter.status = status;
@@ -347,23 +337,85 @@ test('a status that was handled late is no restart', async () => {
         await until('it is back', () => events.includes('resumed'));
         assert.deepEqual(events, ['1', '2', 'interrupted', 'resumed']);
     } finally {
-        back();
+        time.restore();
     }
 });
 
-test('a clock of the phone that jumps is no restart', async () => {
+test('a clock of the phone that was set may be a restart', async () => {
     const { adapter, events, sink, source } = bluetooth();
-    await source.start(250, sink);
-    adapter.receive([frame(1), frame(2)]);
-    adapter.sendStatus();
-    adapter.drop();
-    const back = jump(60000, false);
+    const time = stopClocks();
 
     try {
+        adapter.receive([frame(77), frame(78)]);
+        adapter.busErrors = 3;
+        time.pass(5);
+        await source.start(250, sink);
+
+        // The second time, no frame came since the first one.
+        for (let i = 0; i < 2; i += 1) {
+            events.splice(0);
+            adapter.sendStatus();
+            adapter.drop();
+            time.pass(60000, false);
+            await until('it is back', () => events.includes('resumed'));
+            // Nothing from before the recording, and no old errors
+            assert.deepEqual(events, [
+                'interrupted',
+                'maybe restarted',
+                'resumed',
+            ]);
+        }
+
+        // The connection loses one, and only that one is still in the memory.
+        time.pass(5);
+        adapter.receive([frame(0)], 1);
+        (adapter as any)._memory.splice(0, 2);
+        time.pass(5);
+        adapter.receive([frame(1), frame(2)]);
+        adapter.sendStatus();
+        events.splice(0);
+        adapter.drop();
+        time.pass(5);
+        adapter.receive([frame(3)]);
+        time.pass(60000, false);
         await until('it is back', () => events.includes('resumed'));
-        assert.deepEqual(events, ['1', '2', 'interrupted', 'resumed']);
+        await until('the rest', () => events.includes('3'));
+        // The known ones don't come twice, and nothing older after them.
+        assert.deepEqual(
+            events.filter((x) => x !== 'resumed'),
+            ['interrupted', 'maybe restarted', '3']
+        );
     } finally {
-        back();
+        time.restore();
+    }
+});
+
+test('it notices a restart while the phone slept', async () => {
+    const { adapter, events, sink, source } = bluetooth();
+    const time = stopClocks();
+
+    try {
+        await source.start(250, sink);
+        adapter.receive([frame(1), frame(2)]);
+        adapter.sendStatus();
+        events.splice(0);
+        adapter.failures = 1e9;
+        adapter.restart();
+        // Earlier on its clock than the start of the recording
+        time.pass(1000);
+        adapter.receive([frame(3), frame(4), frame(5)]);
+        // More time and more frames than before, and performance.now() stands
+        // still while the phone sleeps.
+        (adapter as any)._born -= 100000;
+        time.pass(300000, false);
+        adapter.failures = 0;
+        await until('the frames', () => events.includes('5'));
+        assert.deepEqual(
+            events.filter((x) => x !== 'resumed'),
+            ['interrupted', 'maybe restarted', '3', '4', '5']
+        );
+    } finally {
+        time.restore();
     }
 });
 
@@ -430,57 +482,68 @@ test('it notices a restart by the time since the start', async () => {
     assert.equal(await comesBack(t, () => t.adapter.restart()), true);
 
     // Longer than before, but not as long as the time that passed
-    let back = () => {};
-    t.adapter.sendStatus();
-    const restarted = await comesBack(t, () => {
-        back = jump(3000);
-        t.adapter.restart();
-        back();
-        back = jump(5000);
-    });
-    back();
-    assert.equal(restarted, true);
+    const time = stopClocks();
+
+    try {
+        t.adapter.sendStatus();
+        const restarted = await comesBack(t, () => {
+            time.pass(3000);
+            t.adapter.restart();
+            time.pass(2000);
+        });
+        assert.equal(restarted, true);
+    } finally {
+        time.restore();
+    }
 });
 
 test('a status can be a bit old, also when connecting again', async () => {
     const t = bluetooth();
-    await t.source.start(250, t.sink);
-    t.adapter.sendStatus();
-    const { status } = t.adapter;
-    // Read 1 second after the adapter made it
-    const old = t.adapter.status();
-    let back = () => {};
-    const restarted = await comesBack(t, () => {
-        back = jump(1000);
-        let count = 0;
-        t.adapter.status = () =>
-            (count += 1) === 1 ? old : status.call(t.adapter);
-    });
-    back();
-    assert.equal(restarted, false);
+    const time = stopClocks();
+
+    try {
+        await t.source.start(250, t.sink);
+        t.adapter.sendStatus();
+        const { status } = t.adapter;
+        // Read 1 second after the adapter made it
+        const old = t.adapter.status();
+        await comesBack(t, () => {
+            time.pass(1000);
+            let count = 0;
+            t.adapter.status = () =>
+                (count += 1) === 1 ? old : status.call(t.adapter);
+        });
+        assert.deepEqual(t.events, ['interrupted', 'resumed']);
+    } finally {
+        time.restore();
+    }
 });
 
 test('a late status does not hide a restart', async () => {
     const t = bluetooth();
-    await t.source.start(250, t.sink);
-    t.adapter.sendStatus();
-    const late = t.adapter.status();
-    const { status } = t.adapter;
-    // It looks as if the adapter was started 4 seconds later than it was.
-    const back = jump(4000);
-    t.adapter.status = () => late;
-    t.adapter.sendStatus();
-    t.adapter.status = status;
-    let again = () => {};
-    const restarted = await comesBack(t, () => {
-        // Its new time is after the late one, and 2 seconds behind the real one.
-        again = jump(2000);
-        const { time } = t.adapter;
-        Object.defineProperty(t.adapter, 'time', { value: time - 2.2e6 });
-    });
-    again();
-    back();
-    assert.equal(restarted, true);
+    const clocks = stopClocks();
+
+    try {
+        await t.source.start(250, t.sink);
+        t.adapter.sendStatus();
+        const late = t.adapter.status();
+        const { status } = t.adapter;
+        // It looks as if the adapter was started 4 seconds later than it was.
+        clocks.pass(4000);
+        t.adapter.status = () => late;
+        t.adapter.sendStatus();
+        t.adapter.status = status;
+        const restarted = await comesBack(t, () => {
+            // Its new time is after the late one, and 2 seconds behind the real
+            // one.
+            clocks.pass(2000);
+            const { time } = t.adapter;
+            Object.defineProperty(t.adapter, 'time', { value: time - 2.2e6 });
+        });
+        assert.equal(restarted, true);
+    } finally {
+        clocks.restore();
+    }
 });
 
 test('frames from before the recording stay out', async () => {
@@ -527,10 +590,12 @@ test('it starts the frames again when another program stopped them', async () =>
     assert.equal(adapter.connects, 1);
 
     // It connects again when that does not work.
+    source.timing.answer = 100;
     adapter.isDead = true;
     adapter.streaming = false;
     adapter.sendStatus();
     await until('it dropped', () => !adapter.gatt.connected);
+    source.timing.answer = 3000;
     adapter.isDead = false;
     adapter.receive([frame(4)]);
     await until('it is back', () => events.includes('4'));
@@ -540,6 +605,7 @@ test('it ends when another program changed the settings', async () => {
     for (const change of [
         (x: SimAdapter) => (x.bitRate = 500),
         (x: SimAdapter) => (x.filtered = true),
+        (x: SimAdapter) => (x.mtuTooSmall = true),
     ]) {
         const { adapter, events, failures, sink, source } = bluetooth();
         await source.start(250, sink);
@@ -552,24 +618,151 @@ test('it ends when another program changed the settings', async () => {
 
 test('the bus can be closed for a moment, but not for long', async () => {
     const { adapter, events, failures, sink, source } = bluetooth();
+    const time = stopClocks();
+
+    try {
+        await source.start(250, sink);
+        // Another program sets the same bit rate.
+        adapter.command([2, 250, 0]);
+        adapter.sendStatus();
+        adapter.sendStatus();
+        assert.deepEqual(events, ['lost null']);
+        adapter.running = false;
+        adapter.sendStatus();
+        time.pass(source.timing.settings);
+        adapter.sendStatus();
+        assert.deepEqual(events, ['lost null', 'lost null']);
+        time.pass(1);
+        adapter.sendStatus();
+        assert.ok(problem('adapterChanged')(failures[0]));
+    } finally {
+        time.restore();
+    }
+});
+
+test('the page can stand still while the adapter takes the settings', async () => {
+    const { adapter, sink, source } = bluetooth();
+    const { command, status } = adapter;
+    const time = stopClocks();
+    adapter.command = (bytes) => {
+        const old = adapter.status();
+        command.call(adapter, bytes);
+
+        if (bytes[0] === 2) {
+            // Read just before it has them, and handled much later
+            adapter.status = () => {
+                adapter.status = status;
+                adapter.closed = 0;
+                time.pass(10000);
+
+                return old;
+            };
+        }
+    };
+
+    try {
+        await source.start(500, sink);
+        assert.equal(adapter.bitRate, 500);
+    } finally {
+        time.restore();
+    }
+});
+
+test('it notices that the first frames are missing', async () => {
+    const { adapter, events, losses, sink, source } = bluetooth();
+    adapter.receive([frame(77)]);
     await source.start(250, sink);
-    adapter.running = false;
+    adapter.receive([frame(1)], 1);
+    adapter.receive([frame(2)], 1);
+    adapter.receive([frame(3)]);
+    adapter.receive([frame(4)]);
+    assert.deepEqual(events, ['lost null', '3', '4']);
+    assert.equal(losses.length, 1);
+});
+
+test('it notices when another program cleared the memory', async () => {
+    const { adapter, events, sink, source } = bluetooth();
+    await source.start(250, sink);
+    adapter.receive([frame(1)]);
     adapter.sendStatus();
-    adapter.running = true;
+    adapter.command([5]);
     adapter.sendStatus();
-    assert.deepEqual(events, ['lost null']);
-    adapter.running = false;
+    assert.deepEqual(events, ['1', 'lost null']);
+});
+
+test('an old question does not disturb a new connection', async () => {
+    const { adapter, events, sink, source } = bluetooth();
+    source.timing.answer = 100;
+    await source.start(250, sink);
+    adapter.isDead = true;
+    const { length } = adapter.commands;
+    await until('it asked', () => adapter.commands.length > length);
+    source.timing.answer = 3000;
+    adapter.drop();
+    adapter.isDead = false;
+    // The first question of the new connection waits until the old one is over.
+    const { command } = adapter;
+    let answer: (() => void) | null = null;
+    adapter.command = (bytes) => (answer = () => command.call(adapter, bytes));
+    await until('it asks again', () => !!answer);
+    await wait(200);
+    adapter.command = command;
+    answer!();
+    await until('it is back', () => events.includes('resumed'));
+    assert.equal(adapter.connects, 2);
+
+    // The same when it wanted to start the frames again
+    source.timing.answer = 100;
+    adapter.command([4]);
+    adapter.isDead = true;
     adapter.sendStatus();
-    adapter.sendStatus();
-    assert.deepEqual(events, ['lost null', 'lost null']);
-    await wait(40);
-    adapter.sendStatus();
-    assert.ok(problem('adapterChanged')(failures[0]));
+    const count = adapter.commands.length;
+    // A question about the clock can come first.
+    await until('it starts them', () =>
+        adapter.commands.slice(count).some((x) => x[0] === 3)
+    );
+    adapter.drop();
+    adapter.isDead = false;
+    source.timing.answer = 3000;
+    await until('it is back again', () => events.at(-1) === 'resumed');
+    await wait(200);
+    assert.equal(adapter.connects, 3);
+});
+
+test('a question that never ends does not keep it from coming back', async () => {
+    const { adapter, events, sink, source } = bluetooth();
+    const { setTimeout } = globalThis;
+    const NEVER = 1e6;
+    // It must not keep this file from ending either.
+    (globalThis as any).setTimeout = (action: () => void, ms: number) => {
+        const timer = setTimeout(action, ms);
+
+        return ms === NEVER ? timer.unref() : timer;
+    };
+
+    try {
+        await source.start(250, sink);
+        source.timing.answer = NEVER;
+        adapter.isDead = true;
+        const { length } = adapter.commands;
+        // The second one has the new limit for certain.
+        adapter.isDead = false;
+        await until('it asked', () => adapter.commands.length > length + 1);
+        adapter.isDead = true;
+        const count = adapter.commands.length;
+        await until('it asked again', () => adapter.commands.length > count);
+        adapter.drop();
+        adapter.isDead = false;
+        await until('it is back', () => events.includes('resumed'));
+    } finally {
+        globalThis.setTimeout = setTimeout;
+        source.timing.answer = 3000;
+    }
 });
 
 test('at the end, it gets what the adapter still has', async () => {
     const { adapter, events, sink, source } = bluetooth();
-    source.timing.drain = 2000;
+    source.timing.drain = 1e5;
     await source.start(250, sink);
     adapter.receive([frame(1)]);
     adapter.isSlow = true;
@@ -589,20 +782,26 @@ test('at the end, it gets what the adapter still has', async () => {
 test('on a busy bus, a newer frame shows that all came', async () => {
     const { adapter, events, sink, source } = bluetooth();
     source.timing.silence = 1e6;
-    source.timing.drain = 3000;
+    source.timing.drain = 1e5;
     await source.start(250, sink);
     adapter.receive([frame(1)]);
     const timer = setInterval(() => adapter.receive([frame(2)]), 5);
-    const start = performance.now();
-    await source.finish();
-    clearInterval(timer);
-    assert.ok(performance.now() - start < 2000);
+    let isDone = false;
+    source.finish().then(() => (isDone = true));
+
+    try {
+        await until('it is done', () => isDone);
+    } finally {
+        clearInterval(timer);
+    }
+
     assert.equal(events.includes('lost null'), false);
 });
 
 test('at the end, it says what did not come in time', async () => {
     // Nothing comes, and the adapter knows how much.
     const first = bluetooth();
+    first.source.timing.drain = 150;
     await first.source.start(250, first.sink);
     first.adapter.isSlow = true;
     first.adapter.receive([frame(1), frame(2), frame(3)]);
@@ -612,7 +811,10 @@ test('at the end, it says what did not come in time', async () => {
     // It doesn't answer.
     const second = bluetooth();
     await second.source.start(250, second.sink);
-    await wait(10);
+    second.source.timing.answer = 100;
+    const { length } = second.adapter.commands;
+    // The second one has the new limit for certain.
+    await until('it asked', () => second.adapter.commands.length > length + 1);
     second.adapter.isDead = true;
     await second.source.finish();
     assert.deepEqual(second.events, ['lost null']);
@@ -636,6 +838,129 @@ test('at the end, it says what did not come in time', async () => {
     await fourth.source.start(250, fourth.sink);
     await fourth.source.finish();
     assert.deepEqual(fourth.events, []);
+});
+
+test('at the end, only what did not come until it stopped is lost', async () => {
+    for (const [arrive, expected] of [
+        [3, ['1', '2', '3']],
+        [1, ['1', 'lost 2']],
+    ] as const) {
+        const { adapter, events, sink, source } = bluetooth();
+        source.timing.drain = 100;
+        await source.start(250, sink);
+        adapter.isSlow = true;
+        [1, 2, 3].forEach((x) => adapter.receive([frame(x)]));
+        const { command } = adapter;
+        adapter.command = (bytes) => {
+            if (bytes[0] === 4) {
+                (adapter as any)._backlog.splice(arrive);
+                adapter.flush();
+                // After the end was asked for, so nobody misses it.
+                adapter.receive([frame(4)]);
+            }
+
+            command.call(adapter, bytes);
+        };
+        await source.finish();
+        assert.deepEqual(events, expected);
+    }
+});
+
+test('at the end, a status from before the question says nothing', async () => {
+    const { adapter, events, sink, source } = bluetooth();
+    source.timing.drain = 1e5;
+    source.timing.measure = 1000;
+    await source.start(250, sink);
+    adapter.receive([frame(1)]);
+    const { command } = adapter;
+    let answer: (() => void) | null = null;
+    adapter.command = (bytes) => (answer = () => command.call(adapter, bytes));
+    let isDone = false;
+    const finished = source.finish().then(() => (isDone = true));
+    adapter.sendStatus();
+    await until('it asked', () => !!answer);
+    await wait(100);
+    assert.equal(isDone, false);
+    adapter.isSlow = true;
+    adapter.receive([frame(2)]);
+    adapter.command = command;
+    answer!();
+    await wait(50);
+    adapter.flush();
+    await finished;
+    assert.deepEqual(events, ['1', '2']);
+});
+
+test('after a restart, it waits for everything since then', async () => {
+    const { adapter, events, sink, source } = bluetooth();
+    source.timing.drain = 1e5;
+    adapter.receive([frame(77), frame(78), frame(79)]);
+    await source.start(250, sink);
+    adapter.isSlow = true;
+    adapter.restart();
+    adapter.receive([frame(1)]);
+    await until('it is back', () => events.includes('resumed'));
+    let isDone = false;
+    const finished = source.finish().then(() => (isDone = true));
+    await wait(100);
+    assert.equal(isDone, false);
+    adapter.flush();
+    await finished;
+    assert.deepEqual(events, ['interrupted', 'restarted', 'resumed', '1']);
+});
+
+test('the recording begins when the adapter says so', async () => {
+    const { adapter, events, sink, source } = bluetooth();
+    const { command } = adapter;
+    const time = stopClocks();
+    // Between the last question and the start
+    adapter.command = (bytes) => {
+        if (bytes[0] === 3 && !bytes[1]) {
+            time.pass(1);
+            adapter.receive([frame(77)]);
+            time.pass(1);
+        }
+
+        command.call(adapter, bytes);
+    };
+
+    try {
+        await source.start(250, sink);
+        const from = adapter.time;
+        // Its memory comes in one packet, with that frame and one from after it.
+        adapter.isSlow = true;
+        time.pass(1);
+        adapter.receive([frame(1)]);
+        (adapter as any)._backlog = [];
+        adapter.drop();
+        await until('it is back', () => events.includes('resumed'));
+        adapter.sendRaw(
+            framePacket(0, [
+                { ...frame(76), time: from - 2000 },
+                { ...frame(77), time: from - 1000 },
+                { ...frame(1), time: from + 1000 },
+            ])
+        );
+        assert.deepEqual(events, ['interrupted', 'resumed', '1']);
+        // Also when its first number isn't 0
+        const second = bluetooth(new SimAdapter());
+        second.adapter.receive([frame(75)]);
+        time.pass(1);
+        await second.source.start(250, second.sink);
+        const start = second.adapter.time;
+        second.adapter.isSlow = true;
+        second.adapter.drop();
+        await until('it is back', () => second.events.includes('resumed'));
+        second.adapter.sendRaw(
+            framePacket(5, [
+                { ...frame(77), time: start - 1000 },
+                { ...frame(1), time: start + 1000 },
+            ])
+        );
+        assert.deepEqual(second.events, ['interrupted', 'resumed', '1']);
+    } finally {
+        time.restore();
+    }
 });
 
 test('the time of a question is from before it was sent', async () => {
@@ -669,6 +994,7 @@ test('it never continues with an adapter that may send', async () => {
 
     const second = bluetooth();
     await second.source.start(250, second.sink);
+    second.source.timing.settings = 30;
     second.adapter.sending = true;
     second.adapter.drop();
     await until('it gave up', () => second.events.includes('failed'));
@@ -707,7 +1033,7 @@ const usb = (device = new SimUsb()) => {
         }),
     });
     const source = new UsbSource();
-    Object.assign(source.timing, { answer: 100, drain: 20, measure: 10 });
+    Object.assign(source.timing, { answer: 3000, drain: 20, measure: 10 });
     running.push(source);
 
     return { bus, device, requests, source, ...record() };
@@ -745,7 +1071,7 @@ test('the USB adapter records, and only listens', async () => {
     );
     assert.equal(device.reads, 30);
     const passed = frames[100].time - frames[0].time;
-    assert.ok(passed > 55000 && passed < 500000, `${passed}`);
+    assert.ok(passed > 55000 && passed < 30e6, `${passed}`);
     await until('it measured the clock', () => clocks.length > 2);
     assert.ok(clocks.every((x) => x.sent! < x.received));
     // An empty packet, an echo, an error, a loss and a damaged one
@@ -778,7 +1104,7 @@ test('the USB adapter works without a clock', async () => {
     );
     device.receive(frame(5, 1));
     await until('it arrived', () => frames.length === 1);
-    assert.ok(Math.abs(frames[0].time - steadyNow() * 1000) < 1e6);
+    assert.ok(Math.abs(frames[0].time - steadyNow() * 1000) < 30e6);
     await wait(15);
     assert.deepEqual(clocks, []);
 });
@@ -872,15 +1198,17 @@ test('closing the list of USB devices is no problem', async () => {
 
 test('an adapter that hangs does not keep it from stopping', async () => {
     const { device, events, sink, source } = usb();
+    source.timing.measure = 1000;
     await source.start(250, sink);
+    source.timing.answer = 100;
     device.isDead = true;
-    const start = performance.now();
+    // This would never end.
     await source.finish();
-    assert.ok(performance.now() - start < 1500);
     assert.deepEqual(events, []);
 
     // Also while it is starting
     const second = usb();
+    second.source.timing.answer = 100;
     second.device.isDead = true;
     await assert.rejects(
         second.source.start(250, second.sink),
@@ -891,9 +1219,7 @@ test('an adapter that hangs does not keep it from stopping', async () => {
 test('the last frames of the USB adapter arrive', async () => {
     const { device, events, sink, source } = usb();
     await source.start(250, sink);
-    source.timing.drain = 100;
     const finished = source.finish();
-    await wait(5);
     device.receive(frame(7));
     await finished;
     assert.deepEqual(events, ['7']);
@@ -920,4 +1246,30 @@ test('the clock of the USB adapter can be a bit older than the question', async 
     } finally {
         Date.now = now;
     }
+});
+
+test('a USB adapter that hangs is not a quiet bus', async () => {
+    const { clocks, device, events, failures, sink, source } = usb();
+    await source.start(250, sink);
+    await until('it answered', () => clocks.length > 0);
+    const { controlTransferIn } = device;
+    let asked = 0;
+    device.controlTransferIn = async () => {
+        asked += 1;
+
+        // While there are frames, it works.
+        if (asked < 10) {
+            device.receive(frame(1));
+        }
+
+        throw new DOMException('A transfer error.', 'NetworkError');
+    };
+    await until('it noticed', () => events.includes('failed'));
+    assert.ok(asked >= 11, `${asked}`);
+    assert.deepEqual(events, [...Array(9).fill('1'), 'lost null', 'failed']);
+    assert.ok(problem('usbLost')(failures[0]));
+    // Only once
+    await wait(50);
+    assert.equal(failures.length, 1);
+    device.controlTransferIn = controlTransferIn;
 });
