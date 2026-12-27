@@ -11,11 +11,11 @@ export class ToastService {
     private _toastContainer: HTMLElement | null = null;
 
     pop(text: string) {
-        this._getContainer().insertAdjacentHTML(
-            'beforeend',
-            html`<div class="toast">${text}</div>`
-        );
-        const toast = this._getContainer().lastElementChild!;
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        // Not as HTML: the text may come from a device or an error.
+        toast.textContent = text;
+        this._getContainer().append(toast);
         toast.addEventListener('animationend', () => {
             toast.remove();
 
