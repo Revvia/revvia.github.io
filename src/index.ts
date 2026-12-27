@@ -1,10 +1,12 @@
 export * from './app-about.component';
+export * from './app-changes.component';
 export * from './app-connect.component';
 export * from './app-controller.component';
 export * from './app-redirect.component';
 export * from './app-root.component';
 export * from './app-settings.component';
 export * from './app-welcome.component';
+export * from './changes-bar.component';
 export * from './connection-state.component';
 export * from './controller-dangerous.component';
 export * from './controller-dashboard.component';
@@ -19,6 +21,7 @@ export * from './menu-items.component';
 export * from './page-notices.component';
 export * from './page-title.component';
 export * from './pwa/pwa.module';
+export * from './setting-field.component';
 export * from './shared/shared.module';
 export * from './tab-bar.component';
 

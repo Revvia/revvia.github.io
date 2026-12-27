@@ -8,7 +8,8 @@ import {
 import { enUS } from '../src/lang/en-us';
 import { FieldName, fieldNames, fields } from '../src/fields';
 import { portFunctionNames } from '../src/controller/port-functions';
-import { showFaults, showFlags, showPorts } from '../src/controller/show';
+import { showFaults, showFlags } from '../src/controller/show';
+import { showPorts } from '../src/controller/show-fields';
 import { ShowKind } from '../src/controller/protocol';
 import { text, zeros } from './helpers';
 import { toSample } from '../src/controller/history';
@@ -265,7 +266,9 @@ test('what can be chosen', () => {
         OPTIONS[`port${port}Sw`] = ON_OFF;
         OPTIONS[`port${port}Fud`] = { 0: 'F', 1: 'U', 2: 'D' };
         OPTIONS[`port${port}La`] = ON_OFF;
-        OPTIONS[`port${port}Io`] = ON_OFF;
+        // "Bit 80 if IO is checked". The documented example has it for the
+        // one-wire display, which the controller sends to.
+        OPTIONS[`port${port}Io`] = { 0: 'Input', 1: 'Output' };
         OPTIONS[`port${port}Program`] = functions;
     }
 
@@ -361,10 +364,17 @@ test('the functions of ports', () => {
 
     for (const [id, name, shown] of PORT_FUNCTIONS) {
         const settings = writeField(zeros(), fields.portPd0Program, id);
-        const port = showPorts(settings, text).find((x) => x.name === 'PD0')!;
+        const port = showPorts(
+            { current: settings, entries: {}, original: settings },
+            ['Pd0'],
+            text
+        )[0];
         assert.equal(port.label, shown);
         // The original software counts from 1.
-        assert.equal(port.original, `${id + 1}: ${name}`);
+        assert.equal(
+            port.function.original,
+            `Original software: Page 5, ${id + 1}: ${name}`
+        );
     }
 });
 
@@ -382,7 +392,11 @@ test('the checkboxes and the mode of a port', () => {
         const settings = zeros();
         // PD0 is the first port on page 5.
         settings.splice(4 * 17, 2, ...bytes);
-        const port = showPorts(settings, text).find((x) => x.name === 'PD0')!;
+        const port = showPorts(
+            { current: settings, entries: {}, original: settings },
+            ['Pd0'],
+            text
+        )[0];
         assert.equal(port.options, expected);
     }
 });

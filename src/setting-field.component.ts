@@ -1,0 +1,374 @@
+import { BaseComponent } from './shared/base-component';
+import { Component, ControllerMetadata, css, di, html, metadata } from 'fudgel';
+import { EditService } from './services/edit.service';
+import { ShownField } from './controller/show-fields';
+
+// These keys change a closed list right away, one choice at a time.
+const isChoosing = (key: string) =>
+    /^(Arrow|Page)|^(Home|End)$/.test(key) || (key.length === 1 && key !== ' ');
+
+// One setting: its name, which opens the explanation, and a control to change
+// it. What is typed is kept in SettingsService and not in here, so nothing that
+// happens in the meantime can replace it. It is used when the user leaves the
+// control or presses Enter.
+@Component('setting-field', {
+    prop: ['field'],
+    style: css`
+        :host {
+            display: block;
+        }
+
+        .field {
+            border-left: 5px solid transparent;
+            padding: 0 0.5rem 0 0.25rem;
+        }
+
+        .changed {
+            border-left-color: var(--link-color);
+        }
+
+        .main {
+            align-items: center;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0 0.5rem;
+            justify-content: flex-end;
+        }
+
+        .name {
+            background: none;
+            border: 0;
+            border-radius: 0;
+            flex: 1 1 6rem;
+            justify-content: flex-start;
+            min-width: 0;
+            padding: 0.125rem 0;
+            text-align: left;
+        }
+
+        .name:hover {
+            background-color: var(--hover-background-color);
+        }
+
+        .name:focus-visible {
+            outline-offset: -3px;
+        }
+
+        .name > span {
+            line-height: 1.25;
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .name::after {
+            border: solid var(--muted);
+            border-width: 0 2px 2px 0;
+            content: '';
+            flex: none;
+            height: 0.4rem;
+            margin: 0 0.4rem;
+            transform: rotate(45deg) translate(-2px, -2px);
+            width: 0.4rem;
+        }
+
+        .name[aria-expanded='true']::after {
+            transform: rotate(225deg) translate(-2px, -2px);
+        }
+
+        .range {
+            display: block;
+            font-size: 0.85em;
+        }
+
+        .control {
+            align-items: center;
+            display: flex;
+            gap: 0.35rem;
+            max-width: 100%;
+            min-height: 48px;
+        }
+
+        .value {
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+
+        .number,
+        select {
+            background-color: var(--bg-color);
+            border: 1px solid var(--button-border);
+            border-radius: 0.4rem;
+            box-sizing: border-box;
+            color: var(--fg-color);
+            font: inherit;
+            font-weight: bold;
+            min-height: 44px;
+            min-width: 44px;
+            padding: 0 0.4rem;
+        }
+
+        .number {
+            text-align: right;
+            width: 5.5rem;
+        }
+
+        select {
+            max-width: min(15rem, 62vw);
+        }
+
+        .invalid {
+            border: 2px solid var(--danger);
+        }
+
+        /* Also without a unit, so that all numbers are in line. */
+        .unit {
+            min-width: 1.6rem;
+        }
+
+        .switch {
+            cursor: pointer;
+            justify-content: flex-end;
+            min-width: 5rem;
+        }
+
+        .switch input {
+            height: 1.5rem;
+            margin: 0;
+            width: 1.5rem;
+        }
+
+        .state {
+            align-items: center;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0 0.5rem;
+            justify-content: space-between;
+        }
+
+        .problem {
+            background-color: var(--danger-bg);
+            padding: 0.25rem 0.4rem;
+        }
+
+        .remark {
+            background-color: var(--info-bg);
+            padding: 0.25rem 0.4rem;
+        }
+
+        .help {
+            overflow-wrap: anywhere;
+            padding: 0.25rem 0 0.5rem;
+        }
+
+        .original {
+            font-size: 0.9em;
+        }
+    `,
+    template: html`
+        <div class="field {{field.changed ? 'changed' : ''}}">
+            <div class="main">
+                <button
+                    class="name"
+                    aria-expanded="{{open ? 'true' : 'false'}}"
+                    @click="toggle()"
+                >
+                    <span
+                        ><span id="{{field.id}}-label">{{field.label}}</span
+                        ><span
+                            *if="field.range"
+                            id="{{field.id}}-range"
+                            class="range note"
+                            >{{field.range}}</span
+                        ></span
+                    >
+                </button>
+                <div *if="field.kind === 'number'" class="control">
+                    <input
+                        type="text"
+                        class="number {{error ? 'invalid' : ''}}"
+                        autocomplete="off"
+                        inputmode="{{field.keyboard}}"
+                        aria-labelledby="{{field.id}}-label {{field.id}}-unit"
+                        aria-describedby="{{described}}"
+                        aria-invalid="{{error ? 'true' : 'false'}}"
+                        .value="field.text"
+                        @input="type($event.target.value)"
+                        @keydown.enter="commit()"
+                        @blur="commit()"
+                    />
+                    <span id="{{field.id}}-unit" class="unit"
+                        >{{field.unit}}</span
+                    >
+                </div>
+                <div *if="field.kind === 'choice'" class="control">
+                    <select
+                        aria-labelledby="{{field.id}}-label"
+                        aria-describedby="{{described}}"
+                        @pointerdown="point()"
+                        @keydown="key($event.key)"
+                        @change="choose($event.target.value)"
+                        @blur="commit()"
+                    >
+                        <option
+                            *for="choice of field.choices track choice.value"
+                            value="{{choice.value}}"
+                            .selected="choice.value === field.text"
+                        >
+                            {{choice.label}}
+                        </option>
+                    </select>
+                </div>
+                <label *if="field.kind === 'switch'" class="control switch">
+                    <input
+                        type="checkbox"
+                        aria-labelledby="{{field.id}}-label"
+                        aria-describedby="{{described}}"
+                        .checked="field.text === '1'"
+                        @change="check($event.target.checked)"
+                    />
+                    <span class="value"
+                        >{{text(field.text === '1' ? 'option.on' :
+                        'option.off')}}</span
+                    >
+                </label>
+                <div *if="field.kind === 'readOnly'" class="control">
+                    <span class="value">{{field.value}}</span>
+                </div>
+            </div>
+            <div *if="error" id="{{field.id}}-error" class="problem">
+                <span role="alert">⚠ {{error}}</span>
+            </div>
+            <div *if="remark" id="{{field.id}}-remark" class="remark">
+                <span role="status">{{remark}}</span>
+            </div>
+            <div *if="field.changed" class="state">
+                <span id="{{field.id}}-was"
+                    >✎ {{error ? field.still : field.was}}</span
+                >
+                <button
+                    aria-label="{{text('edit.undoField', {field: field.label})}}"
+                    @click="undo()"
+                >
+                    {{text('edit.undo')}}
+                </button>
+            </div>
+            <div *if="open" id="{{field.id}}-help" class="help">
+                <div>{{field.help}}</div>
+                <div *if="field.converted" class="note">{{field.value}}</div>
+                <div *if="unlimited" class="note">
+                    {{text('edit.unlimited')}}
+                </div>
+                <div class="note original">{{field.original}}</div>
+                <div *if="field.raw" class="note original">{{field.raw}}</div>
+            </div>
+        </div>
+    `,
+})
+export class SettingFieldComponent extends BaseComponent {
+    // IDs of what explains the control. Some of them are only there sometimes.
+    described = '';
+    error = '';
+    field!: ShownField;
+    open = false;
+    remark = '';
+    unlimited = false;
+    [metadata]?: ControllerMetadata;
+    private readonly _editService = di(EditService);
+    private _isKeyed = false;
+    private _isTyping = false;
+
+    onInit() {
+        this.described = ['range', 'error', 'remark', 'was', 'help']
+            .map((x) => `${this.field.id}-${x}`)
+            .join(' ');
+        this._show();
+    }
+
+    onChange(name: string) {
+        if (name === 'field' && this.field) {
+            this._show();
+        }
+    }
+
+    check(checked: boolean) {
+        this._enter(checked ? '1' : '0');
+        this.commit();
+    }
+
+    // Keys can go through dangerous choices on their way to another one, so
+    // then this waits until the user is there.
+    choose(value: string) {
+        this._enter(value);
+
+        if (!this._isKeyed) {
+            this.commit();
+        }
+    }
+
+    async commit() {
+        this._isTyping = false;
+        this._show();
+        const remark = await this._editService.commit(this.field.id);
+
+        // The other times that this is called, there is nothing new.
+        if (remark) {
+            this.remark = remark;
+        }
+
+        // The question gave the focus back to the undo button, for example
+        // after the Tab key, and then that button went away.
+        if (remark === null && document.activeElement === document.body) {
+            this._focusName();
+        }
+    }
+
+    key(key: string) {
+        this._isKeyed = isChoosing(key);
+
+        if (key === 'Enter') {
+            this.commit();
+        }
+    }
+
+    point() {
+        this._isKeyed = false;
+    }
+
+    toggle() {
+        this.open = !this.open;
+    }
+
+    type(value: string) {
+        this._isTyping = true;
+        this._enter(value);
+    }
+
+    undo() {
+        this.remark = '';
+        this._isTyping = false;
+        this._editService.undo(this.field.id);
+        // The button is gone.
+        this._focusName();
+    }
+
+    private _enter(value: string) {
+        this.remark = '';
+        this._editService.enter(this.field.id, value);
+    }
+
+    // This doesn't open the keyboard of a phone.
+    private _focusName() {
+        this[metadata]?.host.querySelector<HTMLElement>('.name')?.focus();
+    }
+
+    // An unfinished number isn't a mistake. But a message that is there already
+    // stays until the number is right.
+    private _show() {
+        const { error, kind, range } = this.field;
+        this.unlimited = kind === 'number' && !range;
+
+        if (!this._isTyping || !error || this.error) {
+            this.error = error;
+        }
+    }
+}

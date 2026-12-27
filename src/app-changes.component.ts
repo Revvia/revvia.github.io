@@ -1,0 +1,130 @@
+import { BaseComponent } from './shared/base-component';
+import { Component, ControllerMetadata, css, di, html, metadata } from 'fudgel';
+import { EditService } from './services/edit.service';
+import { FieldName } from './fields';
+import { PreferenceService } from './services/preference.service';
+import { SettingsService } from './services/settings.service';
+import { showChanges, ShownChanges } from './controller/show-fields';
+import { sourceText } from './controller/show';
+
+// Everything that the user changed. This is also the place to write it to the
+// controller, once that is possible.
+@Component('app-changes', {
+    style: css`
+        :host {
+            box-sizing: border-box;
+            display: block;
+            max-width: 45rem;
+            padding: 0.5rem;
+        }
+
+        h2 {
+            background-color: var(--active-background-color);
+            font-size: 1.1em;
+            margin: 0;
+            padding: 0.25rem 0.5rem;
+        }
+
+        p {
+            margin: 0.25rem 0 0.5rem;
+            overflow-wrap: anywhere;
+        }
+
+        section {
+            border: var(--table-border);
+            margin-bottom: 1rem;
+        }
+
+        .row {
+            align-items: center;
+            border-top: var(--table-border);
+            display: flex;
+            gap: 0.5rem;
+            padding: 0.25rem 0.5rem;
+        }
+
+        .text {
+            flex: 1;
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .risk {
+            background-color: var(--warning-bg);
+            border-left: 6px solid var(--warning);
+            padding-left: 0.4rem;
+        }
+
+        .problem {
+            background-color: var(--danger-bg);
+            border-left: 6px solid var(--danger);
+            padding-left: 0.4rem;
+        }
+    `,
+    template: html`
+        <page-title id="changes.title"></page-title>
+        <p *if="!tabs.length">{{text('changes.none')}}</p>
+        <div *if="tabs.length">
+            <p>{{source}}</p>
+            <p>{{text('changes.notWritten')}}</p>
+        </div>
+        <section *for="tab of tabs track tab.id">
+            <h2>{{tab.label}}</h2>
+            <div *for="row of tab.rows track row.id" class="row">
+                <div class="text">
+                    <div>{{row.label}}</div>
+                    <div>
+                        {{row.from}} <span aria-hidden="true">→</span
+                        ><span class="visually-hidden"
+                            >{{text('changes.to')}}</span
+                        >
+                        <b>{{row.to}}</b>
+                    </div>
+                    <div *if="row.problem" class="problem">{{row.problem}}</div>
+                    <div *if="row.risk" class="risk">
+                        <b>⚠ {{text('changes.dangerous')}}</b> {{row.risk}}
+                    </div>
+                </div>
+                <button
+                    class="undo"
+                    aria-label="{{text('edit.undoField', {field: row.label})}}"
+                    @click="undo(row.id)"
+                >
+                    {{text('edit.undo')}}
+                </button>
+            </div>
+        </section>
+        <a class="button" href="/controller">{{text('changes.back')}}</a>
+    `,
+})
+export class AppChangesComponent extends BaseComponent {
+    source = '';
+    tabs: ShownChanges[] = [];
+    [metadata]!: ControllerMetadata;
+    private readonly _editService = di(EditService);
+    private readonly _temperatureUnit = di(PreferenceService).temperatureUnit();
+
+    constructor() {
+        super();
+        this._watch(di(SettingsService).state(), (state) => {
+            this.source = sourceText(state, this._text);
+            this.tabs = state.viewed
+                ? showChanges(state.viewed, this._temperatureUnit, this._text)
+                : [];
+        });
+    }
+
+    // The button goes away with its row, so the focus goes to the next one.
+    undo(field: FieldName) {
+        const { host } = this[metadata];
+        const index = this.tabs
+            .flatMap((x) => x.rows)
+            .findIndex((x) => x.id === field);
+        this._editService.undo(field);
+        const buttons = host.querySelectorAll<HTMLElement>('.undo');
+        const next =
+            buttons[Math.min(index, buttons.length - 1)] ??
+            host.querySelector<HTMLElement>('.button');
+        next?.focus();
+    }
+}

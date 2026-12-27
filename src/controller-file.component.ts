@@ -2,6 +2,7 @@ import { BaseComponent } from './shared/base-component';
 import { CaptureService } from './services/capture.service';
 import { Component, css, di, html } from 'fudgel';
 import { ControllerService, isConnected } from './services/controller.service';
+import { fileChangesText } from './controller/show-fields';
 import { FileService } from './services/file.service';
 import { HistoryService } from './services/history.service';
 import { SettingsService } from './services/settings.service';
@@ -42,6 +43,7 @@ import { ToastService } from './services/toast.service';
         <section>
             <h2>{{text('file.settings')}}</h2>
             <p>{{source}}</p>
+            <p *if="changes">{{changes}}</p>
             <div class="buttons">
                 <button @click="open()">{{text('file.open')}}</button>
                 <button .disabled="!hasSettings" @click="saveSettings()">
@@ -90,6 +92,7 @@ import { ToastService } from './services/toast.service';
 })
 export class ControllerFileComponent extends BaseComponent {
     canShowFile = false;
+    changes = '';
     connected = false;
     hasData = false;
     hasSettings = false;
@@ -115,6 +118,9 @@ export class ControllerFileComponent extends BaseComponent {
         this._watch(this._settingsService.state(), (state) => {
             this.canShowFile = !!state.file && state.view !== 'file';
             this.hasSettings = !!state.viewed;
+            this.changes = state.viewed
+                ? fileChangesText(state.viewed, this._text)
+                : '';
             this.source = sourceText(state, this._text);
         });
     }

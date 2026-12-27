@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { afterEach, beforeEach, test } from 'node:test';
 import { di, metadata } from 'fudgel';
 import { EXAMPLE_PAGES, tick } from './helpers';
+import type { FieldName } from '../src/fields';
+import type { Question } from '../src/services/confirm.service';
 import { ShowKind } from '../src/controller/protocol';
 import { ToastService } from '../src/services/toast.service';
 import { toSample } from '../src/controller/history';
@@ -16,18 +18,26 @@ globalThis.localStorage = {
     removeItem: (key: string) => void storage.delete(key),
     setItem: (key: string, value: string) => void storage.set(key, value),
 } as any;
+const { AppChangesComponent } = await import('../src/app-changes.component');
 const { AppControllerComponent } =
     await import('../src/app-controller.component');
 const { AppRootComponent } = await import('../src/app-root.component');
 const { AppSettingsComponent } = await import('../src/app-settings.component');
+const { BusyService } = await import('../src/pwa/busy.service');
 const { CaptureService } = await import('../src/services/capture.service');
+const { ChangesBarComponent } = await import('../src/changes-bar.component');
 const { ConfirmButtonComponent } =
     await import('../src/shared/confirm-button.component');
+const { ConfirmDialogComponent } =
+    await import('../src/shared/confirm-dialog.component');
+const { ConfirmService } = await import('../src/services/confirm.service');
 const { ConnectService } = await import('../src/services/connect.service');
 const { ControllerDashboardComponent } =
     await import('../src/controller-dashboard.component');
 const { ControllerFileComponent } =
     await import('../src/controller-file.component');
+const { ControllerPortsComponent } =
+    await import('../src/controller-ports.component');
 const { ControllerService } =
     await import('../src/services/controller.service');
 const { ControllerSettingsComponent } =
@@ -41,9 +51,12 @@ const { PageNoticesComponent } = await import('../src/page-notices.component');
 const { PreferenceService } =
     await import('../src/services/preference.service');
 const { settingsTabs } = await import('../src/controller/layout');
+const { SettingFieldComponent } =
+    await import('../src/setting-field.component');
 const { SettingsService } = await import('../src/services/settings.service');
 const { TabService } = await import('../src/services/tab.service');
 const { TemperatureUnit } = await import('../src/controller/temperature');
+const { UnsavedService } = await import('../src/services/unsaved.service');
 const { TermsService } = await import('../src/services/terms.service');
 
 // This only shows messages.
@@ -92,29 +105,67 @@ const spy = (target: object, names: string[]) => {
 };
 const restore: (() => void)[] = [];
 
+// Answers the next questions, and returns them.
+const answer = (answers: boolean[]) => {
+    const service = di(ConfirmService) as any;
+    const questions: Question[] = [];
+    service.ask = async (question: Question) => {
+        questions.push(question);
+        assert.ok(answers.length, `not expected: ${question.title}`);
+
+        return answers.shift();
+    };
+    restore.push(() => delete service.ask);
+
+    return questions;
+};
+
 beforeEach(() => di(TabService).select('dashboard'));
 afterEach(() => {
     components.splice(0).forEach((x) => x.onDestroy());
     restore.splice(0).forEach((x) => x());
 });
 
-test('a button that asks does nothing until it is confirmed', () => {
+test('a button that asks does nothing until it is confirmed', async () => {
     const button = make(ConfirmButtonComponent);
     const host = new Element();
-    const events: string[] = [];
-    host.addEventListener('confirm', () => events.push('confirm'));
+    let confirmed = 0;
+    host.addEventListener('confirm', () => (confirmed += 1));
     (button as any)[metadata] = { host };
-    button.dialog = {
-        close: () => events.push('close'),
-        showModal: () => events.push('open'),
-    } as any;
-    button.ask();
-    assert.deepEqual(events, ['open']);
-    button.close();
-    assert.deepEqual(events, ['open', 'close']);
-    button.ask();
-    button.confirm();
-    assert.deepEqual(events, ['open', 'close', 'open', 'close', 'confirm']);
+    Object.assign(button, {
+        action: 'faults.clear',
+        label: 'faults.clear',
+        question: 'faults.clearQuestion',
+    });
+    const questions = answer([false, true]);
+    await button.ask();
+    assert.equal(confirmed, 0);
+    assert.match(questions[0].question, /^Clear this list/);
+    await button.ask();
+    assert.equal(confirmed, 1);
+});
+
+test('a question is only answered with yes by its button', () => {
+    const answers: unknown[] = [];
+    const ask = () => {
+        const page = make(ConfirmDialogComponent);
+        const host = new Element();
+        host.addEventListener('answer', (event) =>
+            answers.push((event as CustomEvent).detail)
+        );
+        (page as any)[metadata] = { host };
+        // The browser sends "close" for every way of closing.
+        page.dialog = {
+            close: () => page.cancel(),
+            showModal: () => {},
+        } as any;
+        page.onViewInit();
+
+        return page;
+    };
+    ask().cancel();
+    ask().confirm();
+    assert.deepEqual(answers, [false, true]);
 });
 
 test('the buttons of messages', () => {
@@ -427,4 +478,289 @@ test('another page has its title, and the focus is on its heading', async () => 
         1,
         -1,
     ]);
+});
+
+// A field on its tab, with a page around it that gives it the new values
+const makeField = (id: FieldName) => {
+    const page = make(ControllerSettingsComponent);
+    page.layout = settingsTabs.find((tab) =>
+        tab.groups.some((x) => x.rows.some((y) => y.field === id))
+    )!;
+    page.onInit();
+    const field = make(SettingFieldComponent);
+    const focused: string[] = [];
+    (field as any)[metadata] = {
+        host: {
+            querySelector: (x: string) => ({ focus: () => focused.push(x) }),
+        },
+    };
+    const update = () => {
+        field.field = page.groups
+            .flatMap((x) => x.rows)
+            .find((x) => x.id === id)!;
+        field.onChange('field');
+    };
+    update();
+    field.onInit();
+    const subscription = di(SettingsService).state().subscribe(update);
+    restore.push(() => subscription.unsubscribe());
+
+    return { field, focused };
+};
+
+const setUp = () => {
+    read();
+    restore.push(() => di(SettingsService).revert());
+};
+
+test('an unfinished number is no problem until the user leaves it', async () => {
+    setUp();
+    const { field } = makeField('hallShiftAngle');
+    field.type('-');
+    assert.equal(field.error, '');
+    assert.equal(field.field.text, '-');
+    await field.commit();
+    assert.match(field.error, /^Enter a number/);
+    // It stays while the number is still wrong, and goes when it's right.
+    field.type('-x');
+    assert.match(field.error, /^Enter a number/);
+    field.type('-2');
+    assert.equal(field.error, '');
+    field.type('-200');
+    assert.equal(field.error, '');
+    await field.commit();
+    assert.match(field.error, /-180/);
+    // Now something else is wrong with it.
+    field.type('-20x');
+    assert.match(field.error, /^Enter a number/);
+    field.type('-200');
+    // Coming back to the tab
+    assert.match(makeField('hallShiftAngle').field.error, /-180/);
+});
+
+test('undoing a field gives the focus to its name', async () => {
+    setUp();
+    const { field, focused } = makeField('polePairs');
+    field.type('17');
+    await field.commit();
+    assert.equal(di(SettingsService).getField('polePairs'), 17);
+    assert.equal(field.field.changed, true);
+    field.undo();
+    assert.equal(field.field.changed, false);
+    assert.equal(field.field.text, '16');
+    assert.deepEqual(focused, ['.name']);
+});
+
+test('the focus is not lost after saying no', async () => {
+    setUp();
+    const { field, focused } = makeField('overvoltage');
+    const page = document as any;
+    restore.push(() => delete page.activeElement);
+    answer([false, false, true]);
+    // The undo button had it, and is gone.
+    page.activeElement = document.body;
+    field.type('90');
+    await field.commit();
+    assert.deepEqual(focused, ['.name']);
+    // It's somewhere else, so it stays there.
+    page.activeElement = {};
+    field.type('90');
+    await field.commit();
+    // And after a yes the button is still there.
+    page.activeElement = document.body;
+    field.type('90');
+    await field.commit();
+    assert.deepEqual(focused, ['.name']);
+});
+
+test('a remark about a rounded number goes with the next text', async () => {
+    setUp();
+    const { field } = makeField('throttleEnd');
+    field.type('4.21');
+    await field.commit();
+    assert.match(field.remark, /4\.22 V/);
+    // Leaving the field after the Enter key
+    await field.commit();
+    assert.match(field.remark, /4\.22 V/);
+    field.type('4.3');
+    assert.equal(field.remark, '');
+});
+
+test('a switch and a choice are used right away', async () => {
+    setUp();
+    const settings = di(SettingsService);
+    const { field: box } = makeField('softStart');
+    const before = settings.getField('softStart');
+    box.check(!before);
+    await tick();
+    assert.equal(settings.getField('softStart'), 1 - before);
+    const { field: list } = makeField('defaultGear');
+    list.point();
+    list.choose('1');
+    await tick();
+    assert.equal(settings.getField('defaultGear'), 1);
+});
+
+test('keys can go past a dangerous choice without a question', async () => {
+    setUp();
+    const settings = di(SettingsService);
+    const { field } = makeField('motorRotationReversed');
+    const questions = answer([]);
+    field.key('ArrowDown');
+    field.choose('1');
+    await tick();
+    assert.equal(field.field.text, '1', 'it shows what was chosen');
+    assert.equal(settings.getField('motorRotationReversed'), 0);
+    field.key('ArrowUp');
+    field.choose('0');
+    await field.commit();
+    assert.equal(questions.length, 0);
+    // Stopping there asks.
+    const asked = answer([true, false]);
+    field.key('r');
+    field.choose('1');
+    assert.equal(asked.length, 0);
+    field.key('Enter');
+    await tick();
+    assert.equal(asked.length, 1);
+    assert.equal(settings.getField('motorRotationReversed'), 1);
+    settings.revert();
+    // And so does a mouse or a finger, also after using keys.
+    field.key('ArrowDown');
+    field.point();
+    field.choose('1');
+    await tick();
+    assert.equal(asked.length, 2);
+    assert.equal(settings.getField('motorRotationReversed'), 0);
+});
+
+test('ports keep their order and stay open', () => {
+    setUp();
+    const settings = di(SettingsService);
+    const page = make(ControllerPortsComponent);
+    const names = page.ports.map((x) => x.name);
+    assert.deepEqual(page.open.Pa11, false);
+    page.toggled('Pa11', true);
+    settings.setField('portPa11Program', 0);
+    settings.setField('portPa11Sw', 1);
+    assert.deepEqual(
+        page.ports.map((x) => x.name),
+        names
+    );
+    assert.equal(page.open.Pa11, true);
+    // Coming back to the tab. The order is that of the controller.
+    const again = make(ControllerPortsComponent);
+    assert.equal(again.open.Pa11, true);
+    assert.equal(again.open.Pb3, false);
+    assert.deepEqual(
+        again.ports.map((x) => x.name),
+        names
+    );
+});
+
+test('the bar is there as long as there are changes', async () => {
+    setUp();
+    const settings = di(SettingsService);
+    (globalThis as any).location = { pathname: '/controller' };
+    restore.push(() => delete (globalThis as any).location);
+    const page = make(ChangesBarComponent);
+    const state = () => [page.count, page.label, page.canReview, page.hidden];
+    assert.deepEqual(state(), [0, '', false, null]);
+    settings.setEntry('polePairs', '1');
+    assert.deepEqual(state(), [1, '1 change', true, null]);
+    (globalThis as any).location.pathname = '/changes';
+    document.body.dispatchEvent(new CustomEvent('routeChange'));
+    assert.equal(page.canReview, false);
+    // Another set of settings is shown.
+    settings.load(EXAMPLE_PAGES.flat(), { file: 'x', time: new Date() });
+    assert.deepEqual(state(), [
+        0,
+        'The settings of the controller have changes.',
+        false,
+        'controller',
+    ]);
+    page.show();
+    assert.equal(page.count, 1);
+    settings.closeFile();
+    answer([false, true]);
+    let focused = 0;
+    (document as any).querySelector = () => ({ focus: () => (focused += 1) });
+    restore.push(() => delete (document as any).querySelector);
+    await page.discard();
+    assert.deepEqual([page.count, focused], [1, 0]);
+    await page.discard();
+    assert.equal(focused, 1, 'the button is gone');
+    assert.deepEqual(state(), [0, '', false, null]);
+});
+
+test('undoing in the review goes on with the next one', () => {
+    setUp();
+    const settings = di(SettingsService);
+    settings.setField('polePairs', 17);
+    settings.setField('softStartGrade', 9);
+    settings.setField('rateOfRise', 30);
+    const page = make(AppChangesComponent);
+    const ids = () => page.tabs.flatMap((x) => x.rows).map((x) => x.id);
+    let focused = '';
+    const button = (id: string) => ({ focus: () => (focused = id) });
+    (page as any)[metadata] = {
+        host: {
+            querySelector: () => button('back'),
+            querySelectorAll: () => ids().map(button),
+        },
+    };
+    assert.deepEqual(ids(), ['rateOfRise', 'softStartGrade', 'polePairs']);
+    page.undo('softStartGrade');
+    assert.equal(focused, 'polePairs');
+    page.undo('polePairs');
+    assert.equal(focused, 'rateOfRise');
+    page.undo('rateOfRise');
+    assert.equal(focused, 'back');
+    assert.deepEqual(settings.changes(), []);
+});
+
+test('leaving the page warns and updates wait until nothing is lost', async () => {
+    setUp();
+    const settings = di(SettingsService);
+    const window = new EventTarget();
+    const saved = [globalThis.addEventListener, globalThis.removeEventListener];
+    globalThis.addEventListener = window.addEventListener.bind(window) as any;
+    globalThis.removeEventListener = window.removeEventListener.bind(
+        window
+    ) as any;
+    restore.push(() => {
+        [globalThis.addEventListener, globalThis.removeEventListener] =
+            saved as any;
+    });
+    const service = new UnsavedService();
+    service.listenForEvents();
+    const warns = () => {
+        const event = new Event('beforeunload', { cancelable: true });
+        window.dispatchEvent(event);
+
+        return event.defaultPrevented;
+    };
+    let updated = 0;
+    const update = async () => {
+        updated = 0;
+        di(BusyService).whenIdle(() => (updated += 1));
+        await tick();
+
+        return updated;
+    };
+    assert.deepEqual([warns(), await update()], [false, 1]);
+    // Also for what is only typed
+    settings.setEntry('polePairs', 'x');
+    assert.deepEqual([warns(), await update()], [true, 0]);
+    settings.setEntry('polePairs', '17');
+    settings.setText('polePairs', '17');
+    assert.equal(service.hasChanges, true);
+    // And for changes that are not shown
+    settings.load(EXAMPLE_PAGES.flat(), { file: 'x', time: new Date() });
+    assert.equal(warns(), true);
+    settings.closeFile();
+    settings.revert();
+    await tick();
+    assert.equal(updated, 1, 'the update that waited');
+    assert.deepEqual([warns(), await update()], [false, 1]);
 });

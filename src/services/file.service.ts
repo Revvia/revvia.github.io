@@ -4,6 +4,7 @@ import { fileTime } from '../controller/time-text';
 import { HistoryService } from './history.service';
 import { I18nService } from '../i18n/i18n.service';
 import { PreferenceService } from './preference.service';
+import { savedText } from '../controller/show-fields';
 import { SettingsService } from './settings.service';
 import { ToastService } from './toast.service';
 
@@ -65,7 +66,13 @@ export class FileService {
             'ini',
             this._settingsService.toIni(),
             // Android adds ".txt" to the name when this is plain text.
-            'application/octet-stream'
+            'application/octet-stream',
+            (name) =>
+                savedText(
+                    name,
+                    this._settingsService.snapshot().viewed!,
+                    (id, values) => this._i18nService.get(id, values)
+                )
         );
     }
 
@@ -73,10 +80,12 @@ export class FileService {
         kind: string,
         extension: string,
         contents: string,
-        type: string
+        type: string,
+        message = (name: string) =>
+            this._i18nService.get('file.saved', { name })
     ) {
         const name = `revvia-${kind}-${fileTime(new Date())}.${extension}`;
         download(name, contents, type);
-        this._toastService.pop(this._i18nService.get('file.saved', { name }));
+        this._toastService.pop(message(name));
     }
 }

@@ -1,7 +1,8 @@
 import { BaseComponent } from './shared/base-component';
 import { Component, css, di, html } from 'fudgel';
+import { PortId } from './controller/port-functions';
+import { portOrder, ShownPort, showPorts } from './controller/show-fields';
 import { SettingsService } from './services/settings.service';
-import { ShownPort, showPorts } from './controller/show';
 
 @Component('controller-ports', {
     style: css`
@@ -14,28 +15,32 @@ import { ShownPort, showPorts } from './controller/show';
             gap: 0.5rem;
             grid-template-columns: repeat(
                 auto-fill,
-                minmax(min(17rem, 100%), 1fr)
+                minmax(min(22.5rem, 100%), 1fr)
             );
         }
 
         .port {
             border: var(--table-border);
             border-radius: 0.5rem;
-            padding: 0.5rem;
+            min-width: 0;
         }
 
-        .function {
-            font-weight: bold;
+        .unused {
+            border-style: dashed;
         }
 
-        .original {
-            font-size: 0.9em;
-            overflow-wrap: anywhere;
+        summary {
+            align-items: center;
+            border-top: var(--table-border);
+            display: flex;
+            gap: 0.5rem;
+            justify-content: space-between;
+            min-height: 44px;
+            padding: 0 0.5rem;
         }
 
-        .unused .function {
-            color: var(--muted);
-            font-weight: normal;
+        summary:hover {
+            background-color: var(--hover-background-color);
         }
 
         p {
@@ -46,25 +51,61 @@ import { ShownPort, showPorts } from './controller/show';
         <p class="note">{{text('ports.intro')}}</p>
         <div class="ports">
             <div
-                *for="port of ports track port.name"
+                *for="port of ports track port.id"
                 class="port {{port.used ? '' : 'unused'}}"
+                role="group"
+                aria-label="{{port.name}}"
             >
-                <div class="function">{{port.name}}: {{port.label}}</div>
-                <div>{{port.options}}</div>
-                <div class="note original">
-                    {{text('controller.original')}} {{port.original}}
-                </div>
+                <setting-field .field="port.function"></setting-field>
+                <details
+                    .open="open[port.id]"
+                    @toggle="toggled(port.id, $event.target.open)"
+                >
+                    <summary>
+                        <span
+                            >{{port.changed ? '✎ ' : ''}}{{port.options}}</span
+                        >
+                    </summary>
+                    <setting-field
+                        *for="field of port.details track field.id"
+                        .field="field"
+                    ></setting-field>
+                </details>
             </div>
         </div>
     `,
 })
 export class ControllerPortsComponent extends BaseComponent {
+    // Changes stay in view, also when coming back to this tab.
+    open: Partial<Record<PortId, boolean>> = {};
     ports: ShownPort[] = [];
+    private _order: PortId[] | null = null;
 
     constructor() {
         super();
         this._watch(di(SettingsService).state(), ({ viewed }) => {
-            this.ports = viewed ? showPorts(viewed.current, this._text) : [];
+            if (!viewed) {
+                this.ports = [];
+
+                return;
+            }
+
+            const isFirst = !this._order;
+            this._order ??= portOrder(viewed.original);
+            const ports = showPorts(viewed, this._order, this._text);
+
+            if (isFirst) {
+                this.open = Object.fromEntries(
+                    ports.map((x) => [x.id, x.changed])
+                );
+            }
+
+            this.ports = ports;
         });
+    }
+
+    // Remembered, because showing the ports again would close it otherwise
+    toggled(id: PortId, isOpen: boolean) {
+        this.open = { ...this.open, [id]: isOpen };
     }
 }

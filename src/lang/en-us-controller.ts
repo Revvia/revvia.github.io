@@ -3,8 +3,8 @@ import type { LanguageData } from '../i18n/languages';
 // Text for the controller page: settings, ports, live data and faults.
 export const enUSController: LanguageData = {
     'controller.title': 'Controller',
-    'controller.readOnly':
-        "Tap a setting to see what it does. Revvia only reads for now, so you can't change anything.",
+    'controller.editing':
+        'Tap the name of a setting to see what it does. Your changes stay in the app and in files that you save. Revvia does not change the controller yet.',
     'controller.original': 'Original software:',
     'controller.raw': 'Stored as',
     'controller.unknownValue': 'Unknown',
@@ -31,6 +31,67 @@ export const enUSController: LanguageData = {
     'action.showFaults': 'Show',
     'action.showVehicle': "Show the Controller's Settings",
     'action.tryAgain': 'Try Again',
+
+    // Changing settings
+    'edit.onlyFits':
+        'That is only what can be stored. No source says which values are safe.',
+    'edit.range': '{min} to {max}',
+    'edit.riskAction': 'Change It',
+    'edit.rounded':
+        'The controller can not store {typed} exactly. It will be {stored}.',
+    'edit.still': 'Not used, still {value}',
+    'edit.undo': 'Undo',
+    'edit.undoField': 'Undo: {field}',
+    'edit.unlimited':
+        'The limits are not known. Be careful with values that are far from the original.',
+    'edit.was': 'Changed, was {value}',
+
+    // The list of all changes
+    'changes.back': 'Back to the Settings',
+    'changes.dangerous': 'Dangerous.',
+    'changes.discard': 'Discard All',
+    'changes.discardQuestion':
+        'Go back to the settings that were read or opened? Your changes are gone after that.',
+    'changes.inController': 'The settings of the controller have changes.',
+    'changes.inFile': 'The opened file has changes.',
+    'changes.many': '{count} changes',
+    'changes.none': 'There are no changes.',
+    'changes.notWritten':
+        'Writing to the controller is not possible yet. You can save these changes as a file on the File tab.',
+    'changes.one': '1 change',
+    'changes.review': 'Review',
+    'changes.show': 'Show',
+    'changes.title': 'Review Changes',
+    'changes.to': 'changes to',
+    'changes.unused': 'Not used yet.',
+
+    // What a dangerous change can do. See controller/risks.ts for the sources.
+    'risk.batteryCurrent':
+        'Too much battery current can burn out the controller. It can also make the protection of the battery turn the power off while driving.',
+    'risk.brakeSwitch':
+        'In some versions, this is the type of the brake switch. When it does not match, the controller may not notice the brake, and the motor can keep pulling. Test the brake with the driven wheel off the ground.',
+    'risk.canId':
+        'This changes the CAN ID that the controller listens to. Revvia, other programs and the display may not reach the controller any more, and it looks broken.',
+    'risk.fluxWeakening':
+        'Too much flux weakening can permanently weaken the magnets of the motor and burn out the controller.',
+    'risk.motorMatch':
+        'When this does not match the motor, it can shake, turn the wrong way or run away. Test it with the driven wheel off the ground.',
+    'risk.overvoltage':
+        'Above the voltage that the battery and the controller are made for, both can be damaged.',
+    'risk.phaseCurrent':
+        'The manuals say to only lower the phase current. Too much, or for too long, overheats and burns out the controller.',
+    'risk.powerPort':
+        'This port has to do with the main relay or its pre-charge. With a wrong setting, the vehicle may not turn on, lose power while driving, or damage the relay.',
+    'risk.safetyPort':
+        'This port has to do with a brake, the side stand or the emergency stop. With a wrong setting, the motor may keep running when it has to stop.',
+    'risk.temperature':
+        'The motor or the controller gets hotter before it is protected, and can be damaged.',
+    'risk.throttleProtect':
+        'The controller may no longer notice a broken wire of the throttle. The motor could run without using the throttle.',
+    'risk.throttleStart':
+        'If this is below the voltage of the closed throttle, the motor can start by itself as soon as the vehicle is on.',
+    'risk.undervoltage':
+        'The battery can be drained too far. When its protection turns it off under load, the controller can burn out.',
 
     // Electrical safety. The second is next to every advice about faults
     // that is about wires, plugs or the relay. The first is above those faults.
@@ -81,7 +142,9 @@ export const enUSController: LanguageData = {
     // File tab
     'file.settings': 'Settings',
     'file.open': 'Open Settings File',
-    'file.saveSettings': 'Save Backup of Settings',
+    'file.saveSettings': 'Save Settings File',
+    'file.changes':
+        'You have {changes}. A saved file has them, the controller does not.',
     'file.read': 'Read Again',
     'file.showFile': 'Show the Opened File',
     'file.live': 'Live data',
@@ -101,6 +164,9 @@ export const enUSController: LanguageData = {
         'Erase the problem report? A problem may be hard to repeat. This can not be undone.',
     'file.reportErased': 'Problem report erased',
     'file.saved': 'Saved {name} to your downloads',
+    'file.savedChanges':
+        'Saved {name} to your downloads, with {changes}. The controller is not changed.',
+    'file.without': 'Not in the file, because it can not be used: {fields}.',
     'source.none': 'There are no settings to save yet.',
     'source.controller': 'Shown now: read from the controller at {time}.',
     'source.expired':
@@ -148,7 +214,7 @@ export const enUSController: LanguageData = {
     'problem.notANumber': 'Enter a number, with a point for decimals.',
     'problem.notAnOption': 'Choose one of the options.',
     'problem.notWhole': 'Enter a whole number.',
-    'problem.tooManyDecimals': 'Only {decimals} decimals can be stored.',
+    'problem.tooManyDecimals': 'Digits after the point: {decimals} at most.',
     'problem.tooLow': 'The lowest value is {limit}.',
     'problem.tooHigh': 'The highest value is {limit}.',
 
@@ -360,6 +426,8 @@ export const enUSController: LanguageData = {
     'option.portMode.F': 'F',
     'option.portMode.U': 'U',
     'option.portMode.D': 'D',
+    'option.input': 'Input',
+    'option.output': 'Output',
     'option.speedometerHall': 'Hall signal',
     'option.speedometerOneLin': 'One-wire (One-Lin)',
 
@@ -565,7 +633,27 @@ export const enUSController: LanguageData = {
 
     // Ports
     'ports.intro':
-        "What each pin of the controller does. Used ones are first. Revvia only reads for now, so you can't change anything.",
+        'What each pin of the controller does. Used ones are first. Your changes stay in the app and in files that you save. Revvia does not change the controller yet.',
+    'portPart.Fud': 'Variant',
+    'portPartHelp.Fud':
+        'Some functions have variants. The original software only calls them F, U and D. With the Hall speedometer output, F is for a number and U for the speed.',
+    'portPart.Io': 'Direction',
+    'portPartHelp.Io':
+        'Whether the controller reads this pin or drives it. It must match the function.',
+    'portPart.La': 'Other active level',
+    'portPartHelp.La':
+        'Reverses which voltage turns the function on. The original software calls this LA.',
+    'portPart.Program': 'Function',
+    'portPartHelp.Program':
+        'What this pin is for. It must match what is connected to it, and other settings that belong to the function.',
+    'portPart.Sw': 'Momentary',
+    'portPartHelp.Sw':
+        'For a button that springs back, instead of a switch. The original software calls this SW.',
+    'portPartOriginal.Fud': 'Page 5, F/U/D',
+    'portPartOriginal.Io': 'Page 5, IO',
+    'portPartOriginal.La': 'Page 5, LA',
+    'portPartOriginal.Program': 'Page 5, {number}: {name}',
+    'portPartOriginal.Sw': 'Page 5, SW',
     'ports.activeLevel': 'other active level (LA)',
     'ports.input': 'Input',
     'ports.momentary': 'momentary (SW)',
@@ -661,10 +749,10 @@ export const enUSController: LanguageData = {
 
     // Dangerous
     'dangerous.intro':
-        'These can make a vehicle move, or make a controller stop working. They will need a confirmation. None of them can be used yet.',
+        'These can make a vehicle move, or make a controller stop working. They need a confirmation. Revvia does not change the controller yet, so for now a change of the CAN ID only goes into files.',
     'dangerous.canId': 'CAN ID',
     'dangerous.canIdHelp':
-        'The controller listens to one of eight CAN IDs. A port with a function from "A_CAN_ID" to "H_CAN_ID" selects it. When this changes, a program that uses the old ID can no longer reach the controller, which looks like it is broken.',
+        'To change this, choose the function of a port on the Ports tab. The controller listens to one of eight CAN IDs. A port with a function from "A_CAN_ID" to "H_CAN_ID" selects it. When this changes, a program that uses the old ID can no longer reach the controller, which looks like it is broken.',
     'dangerous.canIdNone': 'No port selects one, so the default (A) is likely.',
     'dangerous.canIdPort': 'selected by port {name}',
     'dangerous.remote': 'Remote control',

@@ -5,6 +5,7 @@ import { I18nService } from './i18n/i18n.module';
 import { InstallPwaService, UpdatePwaService } from './pwa/pwa.module';
 import { showLightDarkMode } from './datatypes/light-dark-mode';
 import { PreferenceService } from './services/preference.service';
+import { UnsavedService } from './services/unsaved.service';
 
 export const bootstrap = () => {
     showLightDarkMode(di(PreferenceService).lightDarkMode.getItem());
@@ -18,5 +19,6 @@ export const bootstrap = () => {
     di(ControllerService);
     di(HistoryService);
     di(InstallPwaService).listenForEvents();
+    di(UnsavedService).listenForEvents();
     di(UpdatePwaService).listenForEvents();
 };

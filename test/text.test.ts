@@ -31,6 +31,12 @@ const composed = [
     ...union('NoticeAction').map((x) => `action.${x}`),
     ...union('SettingsView').map((x) => `source.${x}`),
     ...['discarded', 'fileDiscarded', 'kept'].map((x) => `edits.${x}`),
+    ...union('RiskId').map((x) => `risk.${x}`),
+    ...['Fud', 'Io', 'La', 'Program', 'Sw'].flatMap((x) => [
+        `portPart.${x}`,
+        `portPartHelp.${x}`,
+        `portPartOriginal.${x}`,
+    ]),
     'notice.connecting',
     'notice.reconnecting',
     ...tabIds.map((x) => `tab.${x}`),

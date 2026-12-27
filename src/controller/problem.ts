@@ -14,6 +14,12 @@ export class Problem extends Error {
     }
 }
 
+// Next to a field, where the user can see what it is about, without the code
+export const problemHint = (error: unknown, get: GetText) =>
+    error instanceof Problem
+        ? get(`problem.${error.id}`, error.values)
+        : problemText(error, get);
+
 export const problemText = (error: unknown, get: GetText) => {
     const message = error instanceof Error ? error.message : String(error);
 

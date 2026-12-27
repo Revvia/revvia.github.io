@@ -2,12 +2,18 @@ import { BehaviorSubject } from 'rxjs';
 import {
     changedFields,
     copyField,
+    describeField,
     readField,
     Settings,
     writeField,
-    writeText,
 } from '../controller/field-values';
 import { di } from 'fudgel';
+import {
+    Edited,
+    editedFields,
+    enterText,
+    withoutEntry,
+} from '../controller/edits';
 import { FieldName, fields } from '../fields';
 import { GetText } from '../i18n/fill-text';
 import { I18nService } from '../i18n/i18n.service';
@@ -22,12 +28,14 @@ export interface SettingsSource {
     time: Date;
 }
 
+// Settings with changes that the user can't see now, because others are shown
+export const hiddenEdits = (state: SettingsState): SettingsView | null =>
+    (['controller', 'file', 'last'] as const).find(
+        (x) => x !== state.view && editedFields(state[x]).length > 0
+    ) ?? null;
+
 // Nothing in here is ever changed. Changes make a new one.
-export interface LoadedSettings {
-    // As read or opened, to compare with and to go back to
-    original: Settings;
-    // With the changes of the user
-    current: Settings;
+export interface LoadedSettings extends Edited {
     source: SettingsSource;
     // The changes are from another connection, so this may be another controller.
     // Until there are no changes left, or the user closes the message about it.
@@ -77,8 +85,9 @@ const COUNT = PAGES * PAGE_BYTES;
 // Files have 119 short lines. This leaves room for other line endings.
 const MAX_FILE_SIZE = 4096;
 
-const editedFields = (loaded: LoadedSettings | null) =>
-    loaded ? changedFields(loaded.original, loaded.current) : [];
+// There are changes that would be lost when the app ends, shown or not.
+export const hasEdits = ({ controller, file, last }: SettingsState) =>
+    [controller, file, last].some((x) => editedFields(x).length > 0);
 
 // Keeps the settings that were read from the controller and the ones from a
 // file. This only changes them in memory, and never sends anything.
@@ -96,7 +105,8 @@ export class SettingsService {
         viewed: null,
     });
 
-    // What is different from the original, for the settings that are shown
+    // What is different from the original, for the settings that are shown. Text
+    // that can't be used isn't in here, see "entries" of the state.
     changes(): FieldChange[] {
         const { viewed } = this.snapshot();
 
@@ -115,6 +125,12 @@ export class SettingsService {
 
     clearEditsNews() {
         this._update({ editsNews: null });
+    }
+
+    // Forgets what was entered in a field, and shows its value again.
+    clearEntry(field: FieldName) {
+        const { current, entries } = this._viewed();
+        this._change(current, withoutEntry(entries, field));
     }
 
     clearFileError() {
@@ -175,7 +191,7 @@ export class SettingsService {
         }
 
         const original = Object.freeze([...settings]);
-        const loaded = { original, current: original, source };
+        const loaded = { original, current: original, entries: {}, source };
         const { controller, editsNews, last, view } = this.snapshot();
 
         if (source.file !== null) {
@@ -198,6 +214,7 @@ export class SettingsService {
                 ? {
                       ...loaded,
                       current: this._copyChanges(before, original),
+                      entries: before.entries,
                       kept:
                           edited.length > 0 && (!sameConnection || before.kept),
                   }
@@ -241,22 +258,48 @@ export class SettingsService {
 
     // Undoes the changes of one field, or all of them.
     revert(field?: FieldName) {
-        const { current, original } = this._viewed();
+        const { current, entries, original } = this._viewed();
+
+        if (field) {
+            this._change(
+                copyField(original, current, fields[field]),
+                withoutEntry(entries, field)
+            );
+        } else {
+            this._change(original, {});
+        }
+    }
+
+    // Remembers what the user typed or chose, without using it yet. Nothing is
+    // remembered when that is what the field shows anyway.
+    setEntry(field: FieldName, text: string) {
+        const { current, entries } = this._viewed();
+        const definition = fields[field];
+        const shown = describeField(definition, readField(current, definition));
+        const others = withoutEntry(entries, field);
         this._change(
-            field ? copyField(original, current, fields[field]) : original
+            current,
+            text === shown.text ? others : { ...others, [field]: text }
         );
     }
 
     // Throws a Problem when the value can't be used, and then changes nothing.
     setField(field: FieldName, value: number) {
-        this._change(writeField(this._viewed().current, fields[field], value));
+        const { current, entries } = this._viewed();
+        this._change(
+            writeField(current, fields[field], value),
+            withoutEntry(entries, field)
+        );
     }
 
     // The same for text that the user typed. Text that isn't different from what
     // was shown keeps the value, also when the text doesn't have all of it.
     setText(field: FieldName, text: string) {
-        const { current, original } = this._viewed();
-        this._change(writeText(current, fields[field], text, original));
+        const viewed = this._viewed();
+        this._change(
+            enterText(viewed, field, text),
+            withoutEntry(viewed.entries, field)
+        );
     }
 
     show(view: SettingsView) {
@@ -287,9 +330,9 @@ export class SettingsService {
         return toIni(this._viewed().current);
     }
 
-    private _change(current: Settings) {
+    private _change(current: Settings, entries: Edited['entries']) {
         const view = this.snapshot().view!;
-        const changed = { ...this._viewed(), current };
+        const changed = { ...this._viewed(), current, entries };
         this._update({
             [view]: {
                 ...changed,

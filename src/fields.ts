@@ -317,7 +317,13 @@ const portParts = {
             Object.keys(portFunctionNames).map((x) => [x, `portFunction.${x}`])
         ),
     },
-    Io: { offset: 1, shift: 7, mask: 0x01, type: 'boolean' },
+    Io: {
+        offset: 1,
+        shift: 7,
+        mask: 0x01,
+        type: 'boolean',
+        options: { 0: 'option.input', 1: 'option.output' },
+    },
 } as const;
 
 type PortFieldName = `port${PortId}${keyof typeof portParts}`;

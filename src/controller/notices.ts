@@ -1,9 +1,9 @@
-import { changedFields } from './field-values';
 import { ControllerStatus } from '../services/controller.service';
+import { editedFields } from './edits';
 import { GetText } from '../i18n/fill-text';
 import { SettingsState } from '../services/settings.service';
 import { shortTime } from './time-text';
-import { showFieldNames } from './show';
+import { showFieldNames } from './show-fields';
 
 // What is above the tabs of the controller page, whichever tab is open.
 
@@ -148,10 +148,7 @@ export const notices = (
             'keptEdits',
             'info',
             text('edits.kept', {
-                fields: showFieldNames(
-                    changedFields(vehicle.original, vehicle.current),
-                    text
-                ),
+                fields: showFieldNames(editedFields(vehicle), text),
             }),
             null,
             true

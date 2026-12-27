@@ -1,4 +1,6 @@
 import { Component, css, di, html } from 'fudgel';
+import { ToastService } from '../services/toast.service';
+import { UnsavedService } from '../services/unsaved.service';
 import { UpdatePwaService } from './update-pwa.service';
 
 @Component('update-pwa', {
@@ -54,6 +56,8 @@ import { UpdatePwaService } from './update-pwa.service';
     `,
 })
 export class UpdatePwaComponent {
+    private _toastService = di(ToastService);
+    private _unsavedService = di(UnsavedService);
     private _updatePwaService = di(UpdatePwaService);
     drawer?: HTMLElement;
 
@@ -66,6 +70,10 @@ export class UpdatePwaComponent {
     reload() {
         this._updatePwaService.performUpdate();
         this._callDrawer('hide');
+
+        if (this._unsavedService.hasChanges) {
+            this._toastService.popI18n('updatePwa.waiting');
+        }
     }
 
     skip() {

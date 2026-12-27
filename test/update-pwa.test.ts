@@ -71,3 +71,22 @@ test('"Reload Now" does not activate the update while busy', async () => {
     await tick();
     assert.equal(activated, 1);
 });
+
+test('"Reload Now" says when the update waits for changes', async () => {
+    const { UpdatePwaComponent } =
+        await import('../src/pwa/update-pwa.component');
+    const { UnsavedService } = await import('../src/services/unsaved.service');
+    const { ToastService } = await import('../src/services/toast.service');
+    const toasts: string[] = [];
+    (di(ToastService) as any).popI18n = (id: string) => toasts.push(id);
+    const done = di(BusyService).begin();
+    const page = new UpdatePwaComponent();
+    page.reload();
+    assert.deepEqual(toasts, [], 'busy with something else');
+    Object.defineProperty(di(UnsavedService), 'hasChanges', { value: true });
+    page.reload();
+    assert.deepEqual(toasts, ['updatePwa.waiting']);
+    assert.equal(activated, 0);
+    done();
+    await tick();
+});

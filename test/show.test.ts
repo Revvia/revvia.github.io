@@ -10,13 +10,16 @@ import {
     showAxes,
     showCanId,
     showFaults,
-    showFieldNames,
     showFlags,
-    showGroups,
-    showPorts,
     showStatistics,
     sourceText,
 } from '../src/controller/show';
+import {
+    portOrder,
+    showFieldNames,
+    showGroups,
+    showPorts as showEditedPorts,
+} from '../src/controller/show-fields';
 import { TemperatureUnit } from '../src/controller/temperature';
 import { versionText } from '../src/controller/version';
 import { text, zeros } from './helpers';
@@ -35,10 +38,17 @@ const live = {
     second: 10,
     status: 0,
 };
+const unchanged = (settings: readonly number[]) => ({
+    current: settings,
+    entries: {},
+    original: settings,
+});
+const showPorts = (settings: readonly number[]) =>
+    showEditedPorts(unchanged(settings), portOrder(settings), text);
 const rows = (settings: readonly number[], unit = TemperatureUnit.CELSIUS) =>
     new Map(
         settingsTabs.flatMap((tab) =>
-            showGroups(settings, tab, unit, text)
+            showGroups(unchanged(settings), tab, unit, text)
                 .flatMap((group) => group.rows)
                 .map((row) => [row.id, row])
         )
@@ -68,9 +78,12 @@ test('only temperatures change with the unit', () => {
     const celsius = rows(settings);
     const fahrenheit = rows(settings, TemperatureUnit.FAHRENHEIT);
     assert.equal(celsius.get('motorMaxTemp')!.value, '175 °C');
-    assert.equal(celsius.get('motorMaxTemp')!.raw, '');
-    assert.equal(fahrenheit.get('motorMaxTemp')!.value, '347 °F');
-    assert.equal(fahrenheit.get('motorMaxTemp')!.raw, 'Stored as 175 °C');
+    assert.equal(celsius.get('motorMaxTemp')!.converted, '');
+    assert.equal(fahrenheit.get('motorMaxTemp')!.value, '175 °C (347 °F)');
+    // It is edited in °C, because that is what can be stored.
+    assert.equal(fahrenheit.get('motorMaxTemp')!.text, '175');
+    assert.equal(fahrenheit.get('motorMaxTemp')!.unit, '°C');
+    assert.equal(fahrenheit.get('motorMaxTemp')!.converted, '347 °F');
     const different = [...celsius.keys()].filter(
         (id) => celsius.get(id)!.value !== fahrenheit.get(id)!.value
     );
@@ -87,7 +100,7 @@ test('ports that are used come first, in plain words', () => {
     settings = writeField(settings, fields.portPa0Program, 18);
     settings = writeField(settings, fields.portPa0Io, 1);
     settings = writeField(settings, fields.portPa0Sw, 1);
-    const ports = showPorts(settings, text);
+    const ports = showPorts(settings);
     assert.equal(ports.length, 16);
     assert.deepEqual(
         ports.slice(0, 3).map((x) => [x.name, x.label, x.used]),
@@ -97,13 +110,16 @@ test('ports that are used come first, in plain words', () => {
             ['PD0', 'Not used', false],
         ]
     );
-    assert.equal(ports[0].original, '19: undef_IO_option');
+    assert.equal(
+        ports[0].function.original,
+        'Original software: Page 5, 19: undef_IO_option'
+    );
     assert.equal(ports[0].options, 'Output (IO), momentary (SW), variant F');
     assert.equal(ports[1].options, 'Input, variant F');
     // One that this program doesn't have a name for
     const odd = [...EMPTY];
     odd[69] = 100;
-    assert.equal(showPorts(odd, text)[0].label, 'Unknown function (101)');
+    assert.equal(showPorts(odd)[0].label, 'Unknown function (101)');
 });
 
 test('the port that selects the CAN ID', () => {
@@ -184,6 +200,7 @@ test('statistics are for the period and for everything, with labels', () => {
 test('where settings come from', () => {
     const viewed = {
         current: EMPTY,
+        entries: {},
         original: EMPTY,
         source: { file: 'my.ini', time: new Date() },
     };
@@ -245,6 +262,7 @@ test('axis values are found in the last 8 samples', () => {
 test('settings that are not certain any more say so', () => {
     const viewed = {
         current: EMPTY,
+        entries: {},
         original: EMPTY,
         source: { file: null, time: new Date() },
     };

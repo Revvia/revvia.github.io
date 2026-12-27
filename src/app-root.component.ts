@@ -1,5 +1,6 @@
 import { BaseComponent } from './shared/base-component';
 import { Component, css, di, html } from 'fudgel';
+import { focusHeading } from './shared/focus-heading';
 import { pageTitleId } from './controller/pages';
 import { TermsService } from './services/terms.service';
 
@@ -81,12 +82,14 @@ import { TermsService } from './services/terms.service';
             <app-welcome *if="!accepted" class="page"></app-welcome>
             <app-router *if="accepted" #ref="router" class="page">
                 <div path="/about" component="app-about"></div>
+                <div path="/changes" component="app-changes"></div>
                 <div path="/connect" component="app-connect"></div>
                 <div path="/controller" component="app-controller"></div>
                 <div path="/settings" component="app-settings"></div>
                 <div path="**" component="app-redirect"></div>
             </app-router>
         </div>
+        <changes-bar *if="accepted"></changes-bar>
     `,
 })
 export class AppRootComponent extends BaseComponent {
@@ -131,19 +134,9 @@ export class AppRootComponent extends BaseComponent {
 
         if (this._hasPage) {
             // The page isn't complete yet.
-            setTimeout(() => this._focusHeading());
+            setTimeout(() => focusHeading(this.router));
         }
 
         this._hasPage = true;
-    }
-
-    private _focusHeading() {
-        const heading = this.router?.querySelector('h1');
-
-        if (heading) {
-            // Only for this. The Tab key skips it.
-            heading.tabIndex = -1;
-            heading.focus({ preventScroll: true });
-        }
     }
 }

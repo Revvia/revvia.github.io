@@ -15,9 +15,10 @@ export const enUS: LanguageData = {
             Revvia is a free, open-source app that shows the settings and live
             data of Votol motor controllers. These are in motorcycles, scooters,
             go-karts and other electric vehicles, such as the Sondors Metacycle.
-            It only reads for now, and changing settings is planned. It can be
-            used with or without installing it. Once loaded, it works offline as
-            well.
+            It doesn't change the controller yet. You can change the settings on
+            the screen and save them as a file, and writing them to the
+            controller is planned. It can be used with or without installing it.
+            Once loaded, it works offline as well.
         </p>
         <p>
             Have a suggestion, bug report, or other way that this software can
@@ -144,6 +145,8 @@ export const enUS: LanguageData = {
     'updatePwa.message': 'Update Available!',
     'updatePwa.reload': 'Reload Now',
     'updatePwa.skip': 'Next Launch',
+    'updatePwa.waiting':
+        'The update waits until there are no changed settings left.',
 
     // Welcome page
     'welcome.accept': 'I Agree To These Terms',
@@ -159,7 +162,7 @@ export const enUS: LanguageData = {
         </p>
     `,
     'welcome.summary':
-        "Shows the settings and live data of the Votol motor controller in your electric vehicle, such as a motorcycle, scooter or go-kart. It only reads for now, so it can't change anything.",
+        "Shows the settings and live data of the Votol motor controller in your electric vehicle, such as a motorcycle, scooter or go-kart. You can edit settings and save them as a file. It only reads from the controller for now, so it can't change anything in it.",
     'welcome.terms': 'Terms of use',
     'welcome.termsOfUseHtml': html`
         <p>

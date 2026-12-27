@@ -76,6 +76,28 @@ test('the backup has every byte that was read', async () => {
     assert.deepEqual(other.snapshot().viewed!.original, settings);
 });
 
+test('saving says what is in the file and what is not', () => {
+    const service = di(SettingsService);
+    const toasts = di(ToastService) as any;
+    const { pop } = toasts;
+    let message = '';
+    toasts.pop = (x: string) => (message = x);
+
+    try {
+        service.load(settings, { file: null, time: new Date() });
+        service.setText('polePairs', '17');
+        service.setEntry('rateOfRise', 'x');
+        const { blob } = saved(() => di(FileService).saveSettings());
+        assert.match(message, /with 1 change\..*Acceleration rate\.$/);
+        assert.ok(blob.size > 0);
+        saved(() => di(FileService).saveReport());
+        assert.match(message, /^Saved revvia-capture-\S+ to your downloads$/);
+    } finally {
+        toasts.pop = pop;
+        service.revert();
+    }
+});
+
 test('the live data is a table', async () => {
     di(HistoryService).history.add(
         toSample(

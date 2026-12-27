@@ -10,6 +10,7 @@ import { text, zeros } from './helpers';
 
 const loaded = (file: string | null) => ({
     current: [],
+    entries: {},
     original: [],
     source: { file, time: new Date(2026, 0, 1, 18, 49) },
 });
@@ -227,6 +228,7 @@ test('changes from another connection are told next to other news', () => {
     const changed = {
         ...loaded(null),
         current: zeros().map((x, i) => (i === 47 ? 4 : x)),
+        entries: {},
         original: zeros(),
     };
     const editsNews = {

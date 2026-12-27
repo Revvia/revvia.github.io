@@ -1,0 +1,277 @@
+import assert from 'node:assert/strict';
+import { afterEach, beforeEach, test } from 'node:test';
+import { ConfirmService, Question } from '../src/services/confirm.service';
+import { di } from 'fudgel';
+import { EditService } from '../src/services/edit.service';
+import { editedFields, unusableFields } from '../src/controller/edits';
+import { EXAMPLE_PAGES, until } from './helpers';
+import { FieldName } from '../src/fields';
+import {
+    hasEdits,
+    hiddenEdits,
+    SettingsService,
+} from '../src/services/settings.service';
+import { toIni } from '../src/controller/ini';
+
+// What happens to what the user types and chooses. The example settings are
+// from the protocol page.
+
+const EXAMPLE = EXAMPLE_PAGES.flat();
+const settings = di(SettingsService);
+const edits = di(EditService);
+const confirm = di(ConfirmService) as any;
+let questions: Question[] = [];
+let answer: (question: Question, isNeeded: () => boolean) => boolean;
+
+const load = (bytes = EXAMPLE, file: string | null = null, same = true) =>
+    settings.load(bytes, { file, time: new Date() }, same);
+const enter = (field: FieldName, text: string) => {
+    edits.enter(field, text);
+
+    return edits.commit(field);
+};
+const viewed = () => settings.snapshot().viewed!;
+
+beforeEach(() => {
+    questions = [];
+    answer = () => assert.fail('nothing should be asked');
+    confirm.ask = async (question: Question, isNeeded = () => true) => {
+        questions.push(question);
+
+        return answer(question, isNeeded);
+    };
+    settings.closeFile();
+    load();
+    settings.revert();
+    settings.clearEditsNews();
+});
+afterEach(() => delete confirm.ask);
+
+test('typing alone changes no setting', async () => {
+    edits.enter('polePairs', '1');
+    edits.enter('polePairs', '17');
+    assert.equal(settings.getField('polePairs'), 16);
+    assert.deepEqual(settings.changes(), []);
+    assert.deepEqual(editedFields(viewed()), ['polePairs']);
+    await edits.commit('polePairs');
+    assert.deepEqual(settings.changes(), [
+        { field: 'polePairs', from: 16, to: 17 },
+    ]);
+    assert.deepEqual(viewed().entries, {});
+});
+
+test('text that is the same as before is nothing', async () => {
+    edits.enter('polePairs', '1');
+    edits.enter('polePairs', '16');
+    assert.equal(hasEdits(settings.snapshot()), false);
+    // 86.0 is 86, and 1.27 V isn't exactly what is stored.
+    await enter('overvoltage', '86');
+    await enter('throttleStart', '1.270');
+    assert.equal(hasEdits(settings.snapshot()), false);
+    assert.equal(viewed().current, viewed().original);
+});
+
+test('text that can not be used stays, and changes nothing', async () => {
+    for (const [field, text] of [
+        ['overvoltage', 'abc'],
+        ['overvoltage', ''],
+        ['overvoltage', '80,5'],
+        ['overvoltage', '80.55'],
+        ['polePairs', '1.5'],
+        ['polePairs', '256'],
+        ['maxRpmGear1', '101'],
+        ['rateOfRise', '9'],
+        ['hallShiftAngle', '-181'],
+        ['voltageCalibration', '40000'],
+    ] as const) {
+        await enter(field, text);
+        assert.equal(viewed().entries[field], text);
+        assert.deepEqual(unusableFields(viewed()), [field], text);
+        assert.deepEqual(settings.changes(), []);
+        assert.deepEqual([...viewed().current], EXAMPLE);
+        edits.undo(field);
+        assert.deepEqual(viewed().entries, {});
+    }
+});
+
+test('an earlier change stays when the next text is wrong', async () => {
+    await enter('polePairs', '17');
+    await enter('polePairs', 'x');
+    assert.equal(settings.getField('polePairs'), 17);
+    edits.undo('polePairs');
+    assert.equal(settings.getField('polePairs'), 16);
+});
+
+test('a number that can not be stored exactly is reported', async () => {
+    assert.match((await enter('throttleEnd', '4.21'))!, /store 4.21 .* 4.22 V/);
+    assert.equal(await enter('throttleEnd', '4.2'), '');
+    assert.equal(await enter('polePairs', '017'), '');
+    assert.equal(await enter('softUndervoltage', '58'), '');
+});
+
+test('a dangerous change is asked for, with what can happen', async () => {
+    answer = () => false;
+    await enter('overvoltage', '90');
+    assert.equal(questions.length, 1);
+    assert.equal(questions[0].title, '⚠ Overvoltage limit');
+    assert.equal(questions[0].details, '86.0 V → 90.0 V');
+    assert.match(questions[0].question, /damaged/);
+    // Without a yes, everything is as it was.
+    assert.equal(hasEdits(settings.snapshot()), false);
+    answer = () => true;
+    await enter('overvoltage', '90');
+    assert.equal(settings.getField('overvoltage'), 90);
+    // Still more than what was read, also when it's less than the last one
+    await enter('overvoltage', '88');
+    assert.equal(questions.length, 3);
+    assert.equal(questions[2].details, '86.0 V → 88.0 V');
+    // Going back is never dangerous.
+    answer = () => assert.fail('asked for going back');
+    await enter('overvoltage', '86');
+    assert.deepEqual(settings.changes(), []);
+    await enter('overvoltage', '80');
+    assert.equal(settings.getField('overvoltage'), 80);
+});
+
+test('a CAN ID is only changed after a yes', async () => {
+    answer = () => false;
+    await enter('portPd0Program', '126');
+    assert.equal(settings.getField('portPd0Program'), 0);
+    assert.match(questions[0].question, /CAN ID/);
+    assert.equal(questions[0].details, 'Not used → CAN ID B');
+    answer = () => true;
+    await enter('portPd0Program', '126');
+    assert.equal(settings.getField('portPd0Program'), 126);
+});
+
+test('leaving the field while it is asked does not ask twice', async () => {
+    let finish = (_yes: boolean) => {};
+    confirm.ask = (question: Question) => {
+        questions.push(question);
+
+        return new Promise((resolve) => (finish = resolve));
+    };
+    const first = enter('overvoltage', '90');
+    await edits.commit('overvoltage');
+    assert.equal(questions.length, 1);
+    assert.equal(settings.getField('overvoltage'), 86);
+    finish(true);
+    await first;
+    assert.equal(settings.getField('overvoltage'), 90);
+});
+
+test('a yes is not for the settings of another controller', async () => {
+    const other = [...EXAMPLE];
+    other[47] = 4;
+    answer = (_question, isNeeded) => {
+        assert.equal(isNeeded(), true);
+        load(other);
+        assert.equal(isNeeded(), false);
+
+        return true;
+    };
+    await enter('overvoltage', '90');
+    assert.equal(settings.getField('overvoltage'), 86);
+    assert.deepEqual(settings.changes(), []);
+    // And the user is told.
+    assert.deepEqual(settings.snapshot().editsNews, {
+        fields: ['overvoltage'],
+        id: 'discarded',
+    });
+});
+
+test('typing goes on when the connection drops and comes back', () => {
+    edits.enter('softUndervoltage', '5');
+    settings.expire();
+    assert.equal(viewed().entries.softUndervoltage, '5');
+    settings.dropController();
+    assert.equal(settings.snapshot().view, 'last');
+    assert.equal(viewed().entries.softUndervoltage, '5');
+    edits.enter('softUndervoltage', '58');
+    load();
+    assert.equal(settings.snapshot().view, 'controller');
+    assert.equal(viewed().entries.softUndervoltage, '58');
+    // The new connection could be another controller, so that is reported.
+    load(EXAMPLE, null, false);
+    assert.equal(viewed().kept, true);
+    settings.revert('softUndervoltage');
+    assert.equal(viewed().kept, false);
+});
+
+test('a file that replaces unfinished text says so', () => {
+    load(EXAMPLE, 'a.ini');
+    edits.enter('softUndervoltage', 'x');
+    load(EXAMPLE, 'b.ini');
+    assert.deepEqual(settings.snapshot().editsNews, {
+        fields: ['softUndervoltage'],
+        id: 'fileDiscarded',
+    });
+    assert.deepEqual(viewed().entries, {});
+});
+
+test('a file can be edited without a controller', async () => {
+    const service = new SettingsService();
+    await service.openFile({
+        name: 'x.ini',
+        size: 400,
+        text: async () => toIni(EXAMPLE),
+    });
+    service.setText('polePairs', '20');
+    const lines = service.toIni().split('\r\n');
+    assert.equal(lines[47], '20');
+    // Nothing else is different.
+    lines[47] = `${EXAMPLE[47]}`;
+    assert.deepEqual(lines.slice(0, -1).map(Number), EXAMPLE);
+});
+
+test('discarding everything asks first', async () => {
+    assert.equal(await edits.discardAll(), false, 'there is nothing');
+    assert.equal(questions.length, 0);
+    await enter('polePairs', '17');
+    await enter('rateOfRise', 'x');
+    answer = () => false;
+    assert.equal(await edits.discardAll(), false);
+    assert.equal(questions[0].title, '2 changes');
+    assert.equal(editedFields(viewed()).length, 2);
+    answer = () => true;
+    assert.equal(await edits.discardAll(), true);
+    assert.equal(hasEdits(settings.snapshot()), false);
+    assert.equal(settings.getField('polePairs'), 16);
+});
+
+test('changes that are not shown are known', async () => {
+    await enter('polePairs', '17');
+    assert.equal(hiddenEdits(settings.snapshot()), null);
+    load(EXAMPLE, 'a.ini');
+    assert.equal(hiddenEdits(settings.snapshot()), 'controller');
+    assert.equal(hasEdits(settings.snapshot()), true);
+    await enter('polePairs', '18');
+    settings.showVehicle();
+    assert.equal(hiddenEdits(settings.snapshot()), 'file');
+    settings.revert();
+    assert.equal(hasEdits(settings.snapshot()), true, 'only in the file');
+});
+
+test('questions wait for each other, and old ones are dropped', async () => {
+    const service = new ConfirmService() as any;
+    const shown: string[] = [];
+    const answers: ((yes: boolean) => void)[] = [];
+    service._show = (question: Question) => {
+        shown.push(question.title);
+
+        return new Promise((resolve) => answers.push(resolve));
+    };
+    const ask = (title: string, isNeeded?: () => boolean) =>
+        service.ask({ action: '', question: '', title }, isNeeded);
+    let needed = true;
+    const results = Promise.all([ask('a'), ask('b', () => needed), ask('c')]);
+    assert.deepEqual(shown, [], 'the focus has to move first');
+    await until('the first question', () => shown.length > 0);
+    assert.deepEqual(shown, ['a']);
+    needed = false;
+    answers[0](true);
+    await until('the next question', () => shown.length > 1);
+    assert.deepEqual(shown, ['a', 'c']);
+    answers[1](true);
+    assert.deepEqual(await results, [true, false, true]);
+});
