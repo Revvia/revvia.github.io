@@ -52,6 +52,8 @@ export const enUSController: LanguageData = {
         'These settings were read at {time}. They are not live, and may be different now.',
     'notice.noAnswer':
         'The controller does not answer. Turn the vehicle on and check that the adapter is plugged in. This keeps trying.',
+    'notice.noAnswerBluetooth':
+        'The usual Bluetooth adapter needs the serial connector of the controller. It gets no answer from CAN bus, such as on the USB port of a Sondors Metacycle.',
     'notice.reconnecting': 'The Bluetooth connection dropped. Reconnecting ...',
 
     // What happened to changes that were not stored in the controller

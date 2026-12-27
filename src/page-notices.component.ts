@@ -99,6 +99,7 @@ export class PageNoticesComponent extends BaseComponent {
             ]) => {
                 this.notices = notices(
                     {
+                        bluetooth: way === 'bluetooth',
                         canReconnect: !!way,
                         cancelled,
                         closing: waiting,

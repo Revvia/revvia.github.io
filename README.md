@@ -1,6 +1,6 @@
 # Revvia - Software for Votol controllers
 
-Shows the settings of Votol motor controllers that support CAN bus, whatever vehicle they are in, and logs their live data, in the browser. Changing settings is planned. It connects through a USB to serial adapter (Web Serial API or WebUSB API) or a Bluetooth adapter (Web Bluetooth API) and is meant to replace the EM_v3-40 tool.
+Shows the settings of Votol motor controllers that support CAN bus, whatever vehicle they are in, and logs their live data, in the browser. Changing settings is planned. It connects through a USB cable for CAN bus or the serial connector (Web Serial API or WebUSB API), or through a Bluetooth to serial adapter (Web Bluetooth API). The usual Bluetooth adapter has no CAN bus, so it needs the serial connector of the controller and doesn't work on the USB port of a Sondors Metacycle. Revvia is meant to replace the EM_v3-40 tool.
 
 Use it at **<https://revvia.github.io/>** with a Chromium-based browser, such as Chrome or Edge. This is also a PWA, so you can install it and use the software offline.
 

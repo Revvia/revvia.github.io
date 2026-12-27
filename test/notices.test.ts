@@ -14,6 +14,7 @@ const loaded = (file: string | null) => ({
     source: { file, time: new Date(2026, 0, 1, 18, 49) },
 });
 const base: NoticeInput = {
+    bluetooth: false,
     canReconnect: false,
     cancelled: false,
     closing: false,
@@ -244,4 +245,11 @@ test('settings are from before when the controller does not answer', () => {
     assert.deepEqual(ids(true, 'live'), []);
     // It is read again right now.
     assert.deepEqual(ids(false, 'reading'), []);
+});
+
+test('no answer over Bluetooth can be the wrong connector', () => {
+    const of = (bluetooth: boolean) =>
+        show({ bluetooth, status: status('noAnswer') })[0].text;
+    assert.match(of(true), /does not answer.*serial connector/);
+    assert.doesNotMatch(of(false), /Bluetooth/);
 });

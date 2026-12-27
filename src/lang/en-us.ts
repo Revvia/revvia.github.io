@@ -45,23 +45,23 @@ export const enUS: LanguageData = {
         'This browser can not use USB cables. Use Chrome on Android or Chrome or Edge on a computer.',
     'connect.choose': 'If the browser shows a list, choose your adapter in it.',
     'connect.general':
-        'Connect an adapter to the CAN or serial connection of the controller, turn the vehicle on, and choose:',
+        'Connect an adapter to the controller, turn the vehicle on, and choose. A USB cable is for the CAN bus or the serial connector, depending on the cable. The Bluetooth adapter is only for vehicles where you can reach the serial connector of the controller.',
     'connect.metacycle':
-        'Sondors Metacycle: use a Bluetooth adapter, or the blue USB cable with a band of black tape (CAN). It goes into the USB port in the storage compartment.',
+        'Sondors Metacycle: use the blue USB cable with a band of black tape (CAN), plugged into the USB port in the storage compartment. The usual Bluetooth adapter does not work on that port.',
     'connect.otherCable': 'Try the Other USB Method',
     'connect.otherCableHelp':
         'The browser has two ways to use USB cables. Which one works depends on the cable and the device.',
     'connect.show': 'Show Settings and Live Data',
     'connect.title': 'Connection',
     'connect.wiring': 'How do I connect the adapter?',
-    'connect.wiringBluetooth': 'How to wire a Bluetooth adapter',
+    'connect.wiringBluetooth': 'Why the usual Bluetooth adapter does not work',
     'connect.wiringGuides':
-        'Both guides are on the website Metacyclopedia, with pictures of the wires.',
+        'Both pages are on the website Metacyclopedia. The USB port has CAN bus, and the usual Bluetooth adapter only has a serial connection.',
     'connect.wiringCable': 'How to wire the blue USB cable',
     'connect.wiringHelp':
-        'The adapter goes to the CAN or serial connection of the controller. Where that is depends on the vehicle, so look at its wiring diagram. Sometimes the plug fits, and sometimes you need to make a cable.',
+        'A cable or adapter fits either the CAN bus or the serial connector of the controller, not both. Where those are depends on the vehicle, so look at its wiring diagram. Sometimes the plug fits, and sometimes you need to make a cable.',
     'connect.wiringMetacycle':
-        'The USB port is in the storage compartment, where you can charge a phone. The adapters do not come with a plug for it. You need a USB data cable with a USB-A plug: cut off its other end, and connect its wires to the adapter as in one of these guides. The USB-A plug then goes into the USB port of the Metacycle. Never plug this cut cable into a computer, phone or charger.',
+        'The USB port is in the storage compartment, where you can charge a phone. The blue cable with a band of black tape does not come with a plug for it. You need a USB data cable with a USB-A plug: cut off its other end, and connect its wires to the blue cable as in the guide below. The USB-A plug then goes into the USB port of the Metacycle. Never plug this cut cable into a computer, phone or charger.',
     'connect.wiringPort':
         'It can not work when only two wires go to the USB port of your Metacycle, because those are for power. Four wires are needed.',
     'connect.wiringSafety':
@@ -73,8 +73,8 @@ export const enUS: LanguageData = {
     'adapter.bluetoothHtml': html`
         <p>The case is black or white. Use "Bluetooth Adapter".</p>
         <p>
-            Should work with EM50-4, EM80GTSP (with CAN), EM100SP, EM150-2SP,
-            EM200-2SP, EM260SP, SV120 (with CAN).
+            It connects to the serial connector of the controller and has no CAN
+            bus. So it does not work on the USB port of a Sondors Metacycle.
         </p>
     `,
     'adapter.can': 'USB to CAN cable',

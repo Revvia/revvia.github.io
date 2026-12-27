@@ -38,6 +38,8 @@ export interface Notice {
 }
 
 export interface NoticeInput {
+    // The adapter that is used now is a Bluetooth adapter.
+    bluetooth: boolean;
     // An adapter was used before, so it can be used again without choosing.
     canReconnect: boolean;
     // The list of adapters was closed without choosing one.
@@ -54,6 +56,7 @@ export interface NoticeInput {
 
 export const notices = (
     {
+        bluetooth,
         canReconnect,
         cancelled,
         closing,
@@ -106,7 +109,13 @@ export const notices = (
     }
 
     if (state === 'noAnswer') {
-        add('noAnswer', 'warning', text('notice.noAnswer'), 'tryAgain');
+        const hint = bluetooth ? ` ${text('notice.noAnswerBluetooth')}` : '';
+        add(
+            'noAnswer',
+            'warning',
+            `${text('notice.noAnswer')}${hint}`,
+            'tryAgain'
+        );
     }
 
     if (closing) {
