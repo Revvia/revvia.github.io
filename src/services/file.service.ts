@@ -62,7 +62,10 @@ export class FileService {
     }
 
     saveSettings() {
-        const { current, original } = this._settingsService.snapshot().viewed!;
+        const { current, original, source } =
+            this._settingsService.snapshot().viewed!;
+        // Tells it from a backup of what is in the controller.
+        const unchanged = source.file === null ? '' : '-copy';
         this._save(
             'settings',
             'ini',
@@ -75,8 +78,7 @@ export class FileService {
                     this._settingsService.snapshot().viewed!,
                     (id, values) => this._i18nService.get(id, values)
                 ),
-            // Tells it from a backup of what is in the controller.
-            changedFields(original, current).length ? '-changed' : ''
+            changedFields(original, current).length ? '-changed' : unchanged
         );
     }
 

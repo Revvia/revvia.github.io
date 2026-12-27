@@ -8,6 +8,7 @@ import {
     barText,
     countText,
     fileChangesText,
+    missingText,
     portOrder,
     savedText,
     showChanges,
@@ -294,22 +295,25 @@ test('saving says which changes are in the file', () => {
     );
     assert.match(
         savedText('a.ini', both, text),
-        /with 2 of 3 changes\..* can not be used: Pole pairs\.$/
+        /^Saved a\.ini, with 2 of 3 changes\. The controller is not changed\.$/
     );
+    assert.match(
+        missingText(both, text),
+        /^Not in the file, .* can not be used: Pole pairs\.$/
+    );
+    assert.equal(missingText(one, text), '');
     assert.match(
         fileChangesText(both, text),
         /has 2 of 3 changes\..*: Pole pairs\.$/
     );
     assert.match(
         savedText('a.ini', change({}, { polePairs: 'x' }), text),
-        /^Saved a.ini to your downloads\.? Not in the file/
+        /^Saved a.ini, with 0 of 1 changes\./
     );
     // A good number that the user didn't finish isn't in the file either.
     const typing = change({ overvoltage: '80' }, { polePairs: '20' });
-    assert.match(
-        savedText('a.ini', typing, text),
-        /with 1 of 2 changes\..* did not finish .*: Pole pairs\.$/
-    );
+    assert.match(savedText('a.ini', typing, text), /with 1 of 2 changes\./);
+    assert.match(missingText(typing, text), /did not finish .*: Pole pairs\.$/);
     assert.doesNotMatch(fileChangesText(typing, text), /can not be used/);
     assert.equal(
         fileChangesText(change({}, { polePairs: '20' }), text),

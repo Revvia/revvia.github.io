@@ -508,6 +508,7 @@ const fileTexts = (edited: Edited, text: GetText) => {
     return {
         changes: count < total ? text('changes.some', { count, total }) : all,
         count,
+        total,
         without:
             without('file.unfinished', unfinished) +
             without('file.without', unusable),
@@ -521,9 +522,14 @@ export const fileChangesText = (edited: Edited, text: GetText) => {
     return `${count ? text('file.changes', { changes }) : ''}${without}`.trim();
 };
 
-// The same after saving it
-export const savedText = (name: string, edited: Edited, text: GetText) => {
-    const { changes, count, without } = fileTexts(edited, text);
+// What won't be in it, for the page that has all changes
+export const missingText = (edited: Edited, text: GetText) =>
+    fileTexts(edited, text).without.trim();
 
-    return `${text(count ? 'file.savedChanges' : 'file.saved', { changes, name })}${without}`;
+// After saving it. This covers a part of the screen, so it has to be short. The
+// pages with the button say what is missing.
+export const savedText = (name: string, edited: Edited, text: GetText) => {
+    const { changes, total } = fileTexts(edited, text);
+
+    return text(total ? 'file.savedChanges' : 'file.saved', { changes, name });
 };

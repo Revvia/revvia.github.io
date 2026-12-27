@@ -90,7 +90,10 @@ test('saving says what is in the file and what is not', () => {
         service.setEntry('rateOfRise', 'x');
         const { blob, name } = saved(() => di(FileService).saveSettings());
         assert.match(name, /^revvia-settings-[\dT-]+-changed\.ini$/);
-        assert.match(message, /with 1 of 2 changes\..*Acceleration rate\.$/);
+        assert.match(
+            message,
+            /, with 1 of 2 changes\. The controller is not changed\.$/
+        );
         assert.ok(blob.size > 0);
         saved(() => di(FileService).saveReport());
         assert.match(message, /^Saved revvia-capture-\S+ to your downloads$/);
@@ -98,6 +101,16 @@ test('saving says what is in the file and what is not', () => {
         toasts.pop = pop;
         service.revert();
     }
+});
+
+test('a file that is saved again is not called a backup', () => {
+    const service = di(SettingsService);
+    const name = () => saved(() => di(FileService).saveSettings()).name;
+    service.load(settings, { file: 'a-changed.ini', time: new Date() });
+    assert.match(name(), /^revvia-settings-[\dT-]+-copy\.ini$/);
+    service.setText('polePairs', '17');
+    assert.match(name(), /^revvia-settings-[\dT-]+-changed\.ini$/);
+    service.closeFile();
 });
 
 test('the live data is a table', async () => {

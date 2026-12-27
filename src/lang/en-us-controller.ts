@@ -193,7 +193,7 @@ export const enUSController: LanguageData = {
     'file.reportErased': 'Problem report erased',
     'file.saved': 'Saved {name} to your downloads',
     'file.savedChanges':
-        'Saved {name} to your downloads, with {changes}. The controller is not changed.',
+        'Saved {name}, with {changes}. The controller is not changed.',
     'file.without': 'Not in the file, because it can not be used: {fields}.',
     'file.unfinished':
         'Not in the file, because you did not finish entering it: {fields}.',

@@ -834,6 +834,10 @@ test('undoing in the review goes on with the next one', () => {
     const saves = spy((page as any)._fileService, ['saveSettings']);
     page.save();
     assert.deepEqual(saves, ['saveSettings']);
+    assert.equal(page.missing, '');
+    settings.setEntry('motorKP', 'x');
+    assert.match(page.missing, /^Not in the file, .*: Motor KP\.$/);
+    settings.revert('motorKP');
     let focused = '';
     const button = (id: string) => ({ focus: () => (focused = id) });
     (page as any)[metadata] = {

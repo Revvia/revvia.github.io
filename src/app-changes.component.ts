@@ -5,7 +5,11 @@ import { FieldName } from './fields';
 import { FileService } from './services/file.service';
 import { PreferenceService } from './services/preference.service';
 import { SettingsService } from './services/settings.service';
-import { showChanges, ShownChanges } from './controller/show-fields';
+import {
+    missingText,
+    showChanges,
+    ShownChanges,
+} from './controller/show-fields';
 import { sourceText } from './controller/show';
 
 // Everything that the user changed. This is also the place to write it to the
@@ -76,6 +80,7 @@ import { sourceText } from './controller/show';
         <div *if="tabs.length">
             <p>{{source}}</p>
             <p>{{text('changes.notWritten')}}</p>
+            <p *if="missing">{{missing}}</p>
             <button class="save" @click="save()">
                 {{text('file.saveSettings')}}
             </button>
@@ -111,6 +116,8 @@ import { sourceText } from './controller/show';
     `,
 })
 export class AppChangesComponent extends BaseComponent {
+    // The settings that would not be in a saved file
+    missing = '';
     source = '';
     tabs: ShownChanges[] = [];
     [metadata]!: ControllerMetadata;
@@ -121,6 +128,9 @@ export class AppChangesComponent extends BaseComponent {
     constructor() {
         super();
         this._watch(di(SettingsService).state(), (state) => {
+            this.missing = state.viewed
+                ? missingText(state.viewed, this._text)
+                : '';
             this.source = sourceText(state, this._text);
             this.tabs = state.viewed
                 ? showChanges(state.viewed, this._temperatureUnit, this._text)

@@ -49,6 +49,7 @@ describe('bindings', () => {
             /\*if="row\.problem" class="problem">\{\{row\.problem\}\}/,
             /\*if="row\.risk" class="risk">/,
             /\{\{row\.risk\}\}/,
+            /\*if="missing">\{\{missing\}\}/,
             /@click="undo\(row\.id\)"/,
             /@click="save\(\)">\s*\{\{text\('file\.saveSettings'\)\}\}/,
         ],
