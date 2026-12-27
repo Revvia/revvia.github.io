@@ -32,17 +32,34 @@ export const enUSController: LanguageData = {
     'action.showVehicle': "Show the Bike's Settings",
     'action.tryAgain': 'Try Again',
 
+    // Electrical safety. The first is above all advice about faults, and the
+    // second is repeated next to every advice about wires, plugs or the relay.
+    'safety.highVoltage':
+        'Danger, high voltage: up to about 84 V. A shock or a short circuit can injure or kill. Turn the bike off before you look at wires, plugs, fuses or the relay. They can still be dangerous when it is off: the battery stays charged, and the controller can hold a charge. Only look. Do not touch, unplug or open anything, and leave the rest to a workshop for electric vehicles.',
+    'safety.wiring':
+        'High voltage, also when the bike is off. Only look, do not touch.',
+
     // Messages above the tabs
     'notice.cancelled':
         'No adapter was chosen. If it was not in the list, check that it is plugged in and has power.',
+    'notice.closing':
+        'Closing the last connection. Connecting starts after that.',
     'notice.connecting':
         'Connecting. If the browser shows a list, choose your adapter in it.',
     'notice.file': 'Viewing the file {name}. This is not what is in the bike.',
     'notice.last':
         'These settings were read at {time}. They are not live, and may be different now.',
     'notice.noAnswer':
-        'The bike is not answering. Turn the key on and check the plug. This keeps trying.',
+        'The bike is not answering. Turn the key on and check that the adapter is plugged in. This keeps trying.',
     'notice.reconnecting': 'The Bluetooth connection dropped. Reconnecting ...',
+
+    // What happened to changes that were not stored in the bike
+    'edits.discarded':
+        'Your changes were discarded, because the settings in the bike are not the same as when you made them. It may be another bike. Discarded: {fields}.',
+    'edits.fileDiscarded':
+        'The file was closed or replaced, so your changes to it were discarded: {fields}.',
+    'edits.kept':
+        'This is a new connection. The bike has the same settings as before, so your changes are still here: {fields}. Undo them if this is another bike.',
 
     // Tabs without settings
     'empty.noAnswer':
@@ -74,7 +91,7 @@ export const enUSController: LanguageData = {
     'file.liveCleared': 'Live data cleared',
     'file.report': 'Problem report',
     'file.reportHelp':
-        'What the app and the bike said to each other, and names of adapters. Send it to the author when something does not work.',
+        'What the app and the bike said to each other. It includes all settings of the bike, names of adapters, your browser, phone model and system version. Send it to the author when something does not work. Everybody who gets it can read all of this.',
     'file.saveReport': 'Save Problem Report',
     'file.eraseReport': 'Erase Problem Report',
     'file.eraseReportQuestion':
@@ -83,6 +100,8 @@ export const enUSController: LanguageData = {
     'file.saved': 'Saved {name} to your downloads',
     'source.none': 'There are no settings to save yet.',
     'source.controller': 'Shown now: read from the bike at {time}.',
+    'source.expired':
+        'Shown now: read from the bike at {time}. It did not answer all the time since then, so this may be different now.',
     'source.file':
         'Shown now: the file {name}. This is not what is in the bike.',
     'source.last':
@@ -234,11 +253,11 @@ export const enUSController: LanguageData = {
 
     // What to check
     'faultHelp.1':
-        'The current was much too high. Stop, and look for damaged or touching motor wires.',
+        'The current was much too high. Stop, turn the bike off, and look for damaged or touching motor wires.',
     'faultHelp.2':
-        'The battery voltage is too low. Charge the battery, and check its plugs if it is full.',
+        'The battery voltage is too low. Charge the battery. If it is full, turn the bike off and look at the plugs of the battery.',
     'faultHelp.3':
-        "Check the plug and the thin wires of the motor's Hall sensors for water and damage.",
+        "Turn the bike off, and look at the plug and the thin wires of the motor's Hall sensors for water and damage.",
     'faultHelp.4':
         'The battery voltage is too high. It can happen when braking with a full battery. Otherwise check the charger and the overvoltage limit.',
     'faultHelp.5':
@@ -246,19 +265,19 @@ export const enUSController: LanguageData = {
     'faultHelp.6':
         'The motor could not turn. Check that nothing blocks the wheel, the chain or belt, and the brakes.',
     'faultHelp.7':
-        'The throttle voltage is outside of its limits. Release the throttle, turn the bike off and on, and check the plug of the throttle.',
+        'The throttle voltage is outside of its limits. Release the throttle, and turn the bike off and on. If it comes back, turn it off and look at the plug of the throttle.',
     'faultHelp.8':
         'The motor turned when it should not. Do not ride. Check the throttle and the motor settings.',
     'faultHelp.9':
         'The controller could not save something. Turn the bike off and on, and compare the settings with a backup.',
     'faultHelp.11':
-        'Turn the bike on without touching the throttle and brakes. If it comes back, check their plugs.',
+        'The list of faults does not explain this one. This may help: turn the bike off, and on again without touching the throttle and brakes. If it comes back, turn it off and look at their plugs.',
     'faultHelp.12':
         'Stop and let the controller cool down. Check that air can reach it.',
     'faultHelp.13':
-        'The current was above the limit. Accelerate more gently, and check the motor wires if it comes back.',
+        'The current was above the limit. Accelerate more gently. If it comes back, turn the bike off and look at the motor wires.',
     'faultHelp.14':
-        'The controller gets no good signal from the throttle. Do not ride. Check the plug and the wires of the throttle.',
+        'The controller gets no good signal from the throttle. Do not ride. Turn the bike off, and look at the plug and the wires of the throttle.',
     'faultHelp.15':
         'The controller can not measure the current. Turn the bike off and on. If it comes back, the controller may need repair.',
     'faultHelp.16':
@@ -266,22 +285,22 @@ export const enUSController: LanguageData = {
     'faultHelp.17':
         'Check that the brake switches work and that the brake is not on all the time. Test the brakes before riding.',
     'faultHelp.18':
-        'The Hall sensors do not match the settings. Check their plug and the motor settings.',
+        'The Hall sensors do not match the settings. Check the motor settings. Turn the bike off, and look at the plug of the sensors.',
     'faultHelp.19':
-        'The part of the controller that drives the motor failed. Turn the bike off. The controller may need repair.',
+        'The part of the controller that drives the motor reports a failure. The cause can also be the motor or its wires. Turn the bike off, and look at the thick motor wires first. If they look good, have the motor and the controller checked.',
     'faultHelp.20':
         'A power transistor in the controller failed, or motor wires touch. Turn the bike off and do not push it far. The controller may need repair.',
     'faultHelp.21':
-        'One of the three thick motor wires has no contact. Turn the bike off and check them.',
+        'One of the three thick motor wires has no contact. Turn the bike off and look at them.',
     'faultHelp.22':
-        'The thick motor wires touch each other or the frame. Turn the bike off and check them.',
+        'The thick motor wires touch each other or the frame, or the controller failed. Turn the bike off and look at the wires.',
     'faultHelp.23':
         'The controller has a defect inside. Turn the bike off and on. If it comes back, the controller needs repair.',
     'faultHelp.24':
-        'The controller could not charge its capacitors when turning on. Check the battery, the main relay and their plugs.',
+        'The controller could not charge its capacitors when turning on. Turn the bike off, and look at the plugs of the battery and the main relay.',
     'faultHelp.27': 'Stop and let the motor cool down.',
     'faultHelp.31':
-        'The battery reports that it is empty. Charge it, and check its plugs if it is full.',
+        'The battery reports that it is empty. Charge it. If it is full, turn the bike off and look at its plugs.',
     'faultHelp.unknown':
         'This program does not know this one. Save the problem report on the File tab and send it to the author.',
 

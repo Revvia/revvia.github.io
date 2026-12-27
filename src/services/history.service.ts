@@ -12,20 +12,23 @@ export class HistoryService {
     history = new History();
     latest: Sample | null = null;
     private _activeFaults = new BehaviorSubject<number[]>([]);
+    // Something arrived since the live data started.
+    private _hasNewData = false;
     private _recording = false;
 
     constructor(
-        controllerService = di(ControllerService),
+        private _controllerService = di(ControllerService),
         private _wakeLockService = di(WakeLockService)
     ) {
-        controllerService.live().subscribe((live) => {
-            const { connection } = controllerService.snapshot();
+        _controllerService.live().subscribe((live) => {
+            const { connection } = _controllerService.snapshot();
 
             // The faults of another controller say nothing about this one.
             if (this.latest && this.latest.connection !== connection) {
                 this.faults.clear();
             }
 
+            this._hasNewData = true;
             this.latest = toSample(live, steadyNow(), connection);
             this.history.add(this.latest);
             this.faults.add(live.faults, this.latest.time);
@@ -33,14 +36,18 @@ export class HistoryService {
         });
 
         // A phone that goes to sleep stops recording.
-        controllerService.status().subscribe(({ state }) => {
+        _controllerService.status().subscribe(({ connection, state }) => {
             const recording = ![
                 'notConnected',
                 'connecting',
                 'paused',
             ].includes(state);
 
-            if (state !== 'live') {
+            if (
+                state !== 'live' ||
+                (this.latest && this.latest.connection !== connection)
+            ) {
+                this._hasNewData = false;
                 this.faults.end();
                 this._updateFaults();
             }
@@ -77,6 +84,15 @@ export class HistoryService {
     clearFaults() {
         this.faults.clear();
         this._updateFaults();
+    }
+
+    // If "latest" is what the controller says now. It isn't yet when the live
+    // data starts, because then it is from before a pause or another controller.
+    isLive() {
+        return (
+            this._hasNewData &&
+            this._controllerService.snapshot().state === 'live'
+        );
     }
 
     private _updateFaults() {

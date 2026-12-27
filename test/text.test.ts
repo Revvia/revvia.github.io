@@ -30,6 +30,7 @@ const composed = [
     ...union('ControllerState').map((x) => `state.${x}`),
     ...union('NoticeAction').map((x) => `action.${x}`),
     ...union('SettingsView').map((x) => `source.${x}`),
+    ...['discarded', 'fileDiscarded', 'kept'].map((x) => `edits.${x}`),
     'notice.connecting',
     'notice.reconnecting',
     ...tabIds.map((x) => `tab.${x}`),

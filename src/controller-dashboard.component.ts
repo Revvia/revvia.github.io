@@ -5,6 +5,7 @@ import {
     DRAW_INTERVAL_MS,
     drawChart,
     drawInterval,
+    isNewExtreme,
 } from './controller/chart';
 import { Component, css, di, html } from 'fudgel';
 import { ControllerService } from './services/controller.service';
@@ -68,6 +69,13 @@ const RANGES = ['1', '5', '30', '0'];
             border-radius: 0.5rem;
             margin-bottom: 0.75rem;
             padding: 0.5rem;
+        }
+
+        .danger-note {
+            background-color: var(--danger-bg);
+            border-left: 6px solid var(--danger);
+            margin: 0.5rem 0;
+            padding: 0.25rem 0.5rem;
         }
 
         h2 {
@@ -177,10 +185,12 @@ const RANGES = ['1', '5', '30', '0'];
             </div>
             <section *if="faults.length" class="faults">
                 <h2>{{text('faults.title')}}</h2>
+                <p class="danger-note">{{text('safety.highVoltage')}}</p>
                 <div *for="fault of faults track fault.bit" class="fault">
                     <b>{{fault.active ? '⚠ ' : ''}}{{fault.name}}</b>
                     <div>{{fault.time}}</div>
                     <div>{{fault.help}}</div>
+                    <div *if="fault.warning">⚠ {{fault.warning}}</div>
                 </div>
                 <confirm-button
                     label="faults.clear"
@@ -192,7 +202,7 @@ const RANGES = ['1', '5', '30', '0'];
         </div>
         <controller-empty *if="!hasData"></controller-empty>
         <div class="bar">
-            <button *if="live" @click="pause()">
+            <button *if="running" @click="pause()">
                 {{text('dashboard.pause')}}
             </button>
             <button *if="paused" class="primary" @click="start()">
@@ -275,6 +285,7 @@ export class ControllerDashboardComponent extends BaseComponent {
     fromText = '';
     hasData = false;
     lastData = '';
+    // The numbers are from now.
     live = false;
     paused = false;
     range = RANGES[1];
@@ -284,6 +295,7 @@ export class ControllerDashboardComponent extends BaseComponent {
             ? this.text('time.minutes', { count: id })
             : this.text('dashboard.all'),
     }));
+    running = false;
     showAxes = false;
     toText = '';
     private readonly _controllerService = di(ControllerService);
@@ -304,11 +316,18 @@ export class ControllerDashboardComponent extends BaseComponent {
         this.showAxes = this._controllerService.showAxes;
         // The history service listens first, so it already has this data.
         this._watch(this._controllerService.status(), ({ state }) => {
-            this.live = state === 'live';
+            this.running = state === 'live';
             this.paused = state === 'paused';
             this._redraw();
         });
-        this._watch(this._controllerService.live(), () => this._show());
+        this._watch(this._controllerService.live(), () => {
+            // The first data after a while also changes the time of the graphs.
+            if (this.live) {
+                this._show();
+            } else {
+                this._redraw();
+            }
+        });
     }
 
     clearFaults() {
@@ -334,17 +353,12 @@ export class ControllerDashboardComponent extends BaseComponent {
         this._controllerService.showAxes = this.showAxes;
     }
 
-    // A number that is higher than its maximum would look wrong.
     private _hasNewExtreme() {
         return metrics.some((metric, i) => {
             const current = this._historyService.history.current(metric);
             const { chart } = this.cards[i];
 
-            return (
-                !!current &&
-                !!chart &&
-                (current.last > chart.highest || current.last < chart.lowest)
-            );
+            return !!current && !!chart && isNewExtreme(chart, current.last);
         });
     }
 
@@ -356,6 +370,7 @@ export class ControllerDashboardComponent extends BaseComponent {
 
     private _show() {
         const { faults, history, latest } = this._historyService;
+        this.live = this._historyService.isLive();
 
         if (latest) {
             this.axes = showAxes(history.samples, this._text);

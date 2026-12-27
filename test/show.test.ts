@@ -188,6 +188,8 @@ test('where settings come from', () => {
     };
     const state = {
         controller: null,
+        current: true,
+        editsNews: null,
         file: null,
         fileError: null,
         last: null,

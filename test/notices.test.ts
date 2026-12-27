@@ -16,10 +16,13 @@ const loaded = (file: string | null) => ({
 const base: NoticeInput = {
     canReconnect: false,
     cancelled: false,
+    closing: false,
     connectError: null,
     faults: [],
     settings: {
         controller: null,
+        current: false,
+        editsNews: null,
         file: null,
         fileError: null,
         last: null,

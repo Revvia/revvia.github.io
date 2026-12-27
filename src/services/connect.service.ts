@@ -17,6 +17,8 @@ export interface ConnectState {
     // Why the last attempt failed. Connections that end later are in the status
     // of ControllerService.
     error: string | null;
+    // The last cable is still closing. Connecting continues after that.
+    waiting: boolean;
     // The way that was used last
     way: ConnectWay | null;
 }
@@ -32,6 +34,7 @@ export class ConnectService {
     private _state = new BehaviorSubject<ConnectState>({
         cancelled: false,
         error: null,
+        waiting: false,
         way: null,
     });
 
@@ -51,6 +54,7 @@ export class ConnectService {
     cancel() {
         this._attempt += 1;
         this.clear();
+        this._update({ waiting: false });
         this._bluetoothService.disconnect();
         this._serialService.disconnect();
     }
@@ -64,7 +68,7 @@ export class ConnectService {
     // devices then. Returns if this is connected now.
     async connect(way: ConnectWay, again = false): Promise<boolean> {
         const attempt = (this._attempt += 1);
-        this._update({ cancelled: false, error: null, way });
+        this._update({ cancelled: false, error: null, waiting: false, way });
         this._logService.event(
             `Connecting with ${way}, app ${__REVVIA_VERSION__.substr(0, 7)}, ${navigator.userAgent}`
         );
@@ -72,7 +76,7 @@ export class ConnectService {
         describeBrowser().then((line) => this._logService.event(line));
 
         try {
-            const connected = await this._open(way, again);
+            const connected = await this._open(way, again, attempt);
 
             if (attempt === this._attempt) {
                 this._update({ cancelled: !connected });
@@ -121,7 +125,7 @@ export class ConnectService {
         return this._state.asObservable();
     }
 
-    private async _open(way: ConnectWay, again: boolean) {
+    private async _open(way: ConnectWay, again: boolean, attempt: number) {
         if (way === 'bluetooth') {
             const connected = await this._bluetoothService.connect(again);
 
@@ -132,7 +136,18 @@ export class ConnectService {
             return connected;
         }
 
-        await this._serialClosed();
+        if (this._serialService.isClosing()) {
+            this._update({ waiting: true });
+            await this._serialClosed();
+
+            // Cancelled, or the button was pressed again
+            if (attempt !== this._attempt) {
+                return false;
+            }
+
+            this._update({ waiting: false });
+        }
+
         const connected = await this._serialService.connect(way);
 
         if (connected) {

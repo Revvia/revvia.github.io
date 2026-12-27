@@ -1,0 +1,12 @@
+// The pages of the app. The first part of the address says which one it is, and
+// the title is an ID in the language file.
+const titles = new Map([
+    ['about', 'about.title'],
+    ['connect', 'connect.title'],
+    ['controller', 'controller.title'],
+    ['settings', 'settings.title'],
+]);
+
+// Null for an address that leads to another page, such as "/".
+export const pageTitleId = (path: string) =>
+    titles.get(path.split('/')[1] ?? '') ?? null;

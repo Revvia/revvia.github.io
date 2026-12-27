@@ -31,6 +31,7 @@ export const enUS: LanguageData = {
     'about.version': 'Version {version}',
 
     // Application-related and global strings
+    'app.pageTitle': '{page} - Revvia',
     'app.subtitle': ' - Votol Controller Settings and Live Data',
     'app.title': 'Revvia',
 
@@ -43,12 +44,23 @@ export const enUS: LanguageData = {
         'This browser can not use USB cables. Use Chrome on Android or Chrome or Edge on a computer.',
     'connect.choose': 'If the browser shows a list, choose your adapter in it.',
     'connect.metacycle':
-        'Sondors Metacycle: use a Bluetooth adapter, or the blue USB cable with a band of black tape (CAN). Plug it into the bike, turn the key on, and choose:',
+        "Sondors Metacycle: use a Bluetooth adapter, or the blue USB cable with a band of black tape (CAN). Plug it into the bike's USB port in the storage compartment, turn the key on, and choose:",
     'connect.otherCable': 'Try the Other USB Method',
     'connect.otherCableHelp':
         'The browser has two ways to use USB cables. Which one works depends on the cable and the device.',
     'connect.show': 'Show Settings and Live Data',
     'connect.title': 'Connection',
+    'connect.wiring': 'How do I plug it into the bike?',
+    'connect.wiringBluetooth': 'How to wire a Bluetooth adapter',
+    'connect.wiringGuides':
+        'Both guides are on the website Metacyclopedia, with pictures of the wires.',
+    'connect.wiringCable': 'How to wire the blue USB cable',
+    'connect.wiringHelp':
+        "The USB port of a Sondors Metacycle is in the storage compartment, where you can charge a phone. The adapters do not come with a plug for it. You need a USB data cable with a USB-A plug: cut off its other end, and connect its wires to the adapter as in one of these guides. The USB-A plug then goes into the bike's USB port.",
+    'connect.wiringPort':
+        'It can not work when only two wires go to the USB port of your bike, because those are for power. Four wires are needed.',
+    'connect.wiringSafety':
+        'Do the wiring while nothing is plugged in, neither into the bike nor into a computer. Never plug the cut cable into a computer, phone or charger. Other plugs and wires of the bike have a dangerous voltage of up to about 84 V, also when it is off. Do not touch or unplug them.',
     'connect.which': 'Which adapter do I have?',
     'adapter.bluetooth': 'Bluetooth adapter',
     'adapter.bluetoothAlt': 'Small box with a plug',

@@ -16,6 +16,19 @@ const ADAPTERS = [
     { id: 'black', image: '/votol-usb-serial-black.png' },
 ];
 
+// Other sites open in another tab, because the live data is gone when this page
+// is left.
+const GUIDES = [
+    {
+        href: 'https://metacyclopedia.github.io/connect-through-usb-port/',
+        label: 'connect.wiringCable',
+    },
+    {
+        href: 'https://metacyclopedia.github.io/connect-via-bluetooth/',
+        label: 'connect.wiringBluetooth',
+    },
+];
+
 @Component('app-connect', {
     style: css`
         :host {
@@ -75,6 +88,18 @@ const ADAPTERS = [
             width: 8em;
         }
 
+        .safety {
+            background-color: var(--danger-bg);
+            border-left: 6px solid var(--danger);
+            padding: 0.25rem 0.5rem;
+        }
+
+        .guide {
+            align-items: center;
+            display: inline-flex;
+            min-height: 44px;
+        }
+
         h2 {
             font-size: 1em;
             margin: 0;
@@ -129,6 +154,24 @@ const ADAPTERS = [
             </div>
         </div>
         <details>
+            <summary>{{text('connect.wiring')}}</summary>
+            <p>{{text('connect.wiringHelp')}}</p>
+            <p class="safety">⚠ {{text('connect.wiringSafety')}}</p>
+            <ul>
+                <li *for="guide of guides">
+                    <a
+                        class="guide"
+                        href="{{guide.href}}"
+                        rel="noopener noreferrer"
+                        target="_blank"
+                        >{{text(guide.label)}}</a
+                    >
+                </li>
+            </ul>
+            <p>{{text('connect.wiringGuides')}}</p>
+            <p>{{text('connect.wiringPort')}}</p>
+        </details>
+        <details>
             <summary>{{text('connect.which')}}</summary>
             <div *for="adapter of adapters" class="adapter">
                 <img
@@ -148,6 +191,7 @@ export class AppConnectComponent extends BaseComponent {
     bluetoothSupported: boolean;
     cable: SerialMethod | null;
     connected = false;
+    guides = GUIDES;
     otherCable: SerialMethod | null = null;
     state: ControllerState = 'notConnected';
     waiting = false;

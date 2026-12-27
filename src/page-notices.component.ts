@@ -90,11 +90,18 @@ export class PageNoticesComponent extends BaseComponent {
                 this._controllerService.status(),
                 this._tabService.selected(),
             ]),
-            ([{ cancelled, error, way }, faults, settings, status, tab]) => {
+            ([
+                { cancelled, error, waiting, way },
+                faults,
+                settings,
+                status,
+                tab,
+            ]) => {
                 this.notices = notices(
                     {
                         canReconnect: !!way,
                         cancelled,
+                        closing: waiting,
                         connectError: error,
                         faults: faults.map((bit) => faultName(bit, this._text)),
                         settings,
@@ -123,6 +130,8 @@ export class PageNoticesComponent extends BaseComponent {
     close(id: NoticeId) {
         if (id === 'error') {
             this._controllerService.clearError();
+        } else if (id === 'edits') {
+            this._settingsService.clearEditsNews();
         } else if (id === 'fileError') {
             this._settingsService.clearFileError();
         } else {

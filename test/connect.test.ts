@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { BehaviorSubject } from 'rxjs';
 import { test } from 'node:test';
+import { wait } from './helpers';
 import { ConnectService } from '../src/services/connect.service';
 import { Problem } from '../src/controller/problem';
 import { SerialMethod, SerialState } from '../src/services/serial.service';
@@ -31,6 +32,7 @@ const setup = () => {
             return results.serial();
         },
         disconnect: () => calls.push(['serial disconnect']),
+        isClosing: () => serialState.getValue() === SerialState.CLOSING,
         methods: () => [SerialMethod.WEB_SERIAL, SerialMethod.WEB_USB],
         state: () => serialState,
         supported: () => true,
@@ -57,6 +59,7 @@ test('connects and opens what was connected', async () => {
     assert.deepEqual(t.service.snapshot(), {
         cancelled: false,
         error: null,
+        waiting: false,
         way: SerialMethod.WEB_USB,
     });
 });
@@ -125,8 +128,47 @@ test('waits until the last cable is closed', async () => {
     const t = setup();
     t.serialState.next(SerialState.CLOSING);
     const connecting = t.service.connect(SerialMethod.WEB_SERIAL);
-    await new Promise((resolve) => setTimeout(resolve, 5));
+    assert.equal(t.service.snapshot().waiting, true);
+    await wait(5);
     assert.deepEqual(t.calls, []);
     t.serialState.next(SerialState.CLOSED);
     assert.equal(await connecting, true);
+    assert.equal(t.service.snapshot().waiting, false);
+});
+
+test('a second tap while the last cable closes connects once', async () => {
+    const t = setup();
+    t.serialState.next(SerialState.CLOSING);
+    const both = [
+        t.service.connect(SerialMethod.WEB_SERIAL),
+        t.service.connect(SerialMethod.WEB_SERIAL),
+    ];
+    t.serialState.next(SerialState.CLOSED);
+    assert.deepEqual(await Promise.all(both), [false, true]);
+    assert.deepEqual(t.calls, [['serial', SerialMethod.WEB_SERIAL]]);
+    const { cancelled, error, waiting } = t.service.snapshot();
+    assert.deepEqual([cancelled, error, waiting], [false, null, false]);
+});
+
+test('cancelling while the last cable closes does not connect', async () => {
+    const t = setup();
+    t.serialState.next(SerialState.CLOSING);
+    const connecting = t.service.connect(SerialMethod.WEB_SERIAL);
+    t.service.cancel();
+    assert.equal(t.service.snapshot().waiting, false);
+    t.calls.length = 0;
+    t.serialState.next(SerialState.CLOSED);
+    assert.equal(await connecting, false);
+    assert.deepEqual(t.calls, [], 'no list of devices');
+    assert.deepEqual(t.opened, []);
+    assert.equal(t.service.snapshot().cancelled, false);
+});
+
+test('cancelling forgets the last problem', async () => {
+    const t = setup();
+    t.results.bluetooth = () => Promise.reject(new Error('odd'));
+    await t.service.connect('bluetooth');
+    assert.ok(t.service.snapshot().error);
+    t.service.cancel();
+    assert.equal(t.service.snapshot().error, null);
 });

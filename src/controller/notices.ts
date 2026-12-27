@@ -2,6 +2,7 @@ import { ControllerStatus } from '../services/controller.service';
 import { GetText } from '../i18n/fill-text';
 import { SettingsState } from '../services/settings.service';
 import { shortTime } from './time-text';
+import { showFieldNames } from './show';
 
 // What is above the tabs of the controller page, whichever tab is open.
 
@@ -17,6 +18,7 @@ export type NoticeAction =
 export type NoticeId =
     | 'cancelled'
     | 'connectError'
+    | 'edits'
     | 'error'
     | 'faults'
     | 'file'
@@ -41,6 +43,8 @@ export interface NoticeInput {
     // The list of adapters was closed without choosing one.
     cancelled: boolean;
     connectError: string | null;
+    // The last cable is still closing, and connecting starts after that.
+    closing: boolean;
     // Names of the faults that are active now
     faults: string[];
     settings: SettingsState;
@@ -52,6 +56,7 @@ export const notices = (
     {
         canReconnect,
         cancelled,
+        closing,
         connectError,
         faults,
         settings,
@@ -61,7 +66,8 @@ export const notices = (
     text: GetText
 ): Notice[] => {
     const { error, errorTime, state } = status;
-    const { file, fileError, last, view, viewed } = settings;
+    const { current, editsNews, file, fileError, last, view, viewed } =
+        settings;
     const offline = state === 'notConnected';
     const waiting = state === 'connecting' || state === 'reconnecting';
     const connect = canReconnect ? 'reconnect' : 'connect';
@@ -103,8 +109,22 @@ export const notices = (
         add('noAnswer', 'warning', text('notice.noAnswer'), 'tryAgain');
     }
 
-    if (waiting) {
+    if (closing) {
+        add('waiting', 'info', text('notice.closing'), 'cancel');
+    } else if (waiting) {
         add('waiting', 'info', text(`notice.${state}`), 'cancel');
+    }
+
+    if (editsNews) {
+        add(
+            'edits',
+            editsNews.id === 'kept' ? 'info' : 'warning',
+            text(`edits.${editsNews.id}`, {
+                fields: showFieldNames(editsNews.fields, text),
+            }),
+            null,
+            true
+        );
     }
 
     if (fileError) {
@@ -120,8 +140,13 @@ export const notices = (
         );
     }
 
+    // The controller above may not be there any more.
+    const isOld =
+        view === 'last' ||
+        (view === 'controller' && !current && state === 'noAnswer');
+
     // The dashboard has no settings, and says itself how old its data is.
-    if (view === 'last' && viewed && tab !== 'dashboard') {
+    if (isOld && viewed && tab !== 'dashboard') {
         add(
             'last',
             'warning',

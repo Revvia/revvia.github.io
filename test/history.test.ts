@@ -279,8 +279,7 @@ test('the band goes from the lowest to the highest value', () => {
     // y is 77 for 0 and 3 for 100. Along the highest ones, and back.
     assert.equal(chart.band, 'M0.0 3.0L1.0 32.6L1.0 47.4L0.0 77.0Z');
     assert.equal(chart.line, 'M0.0 40.0L1.0 40.0h0.1');
-    // The point has the last value.
-    assert.equal(chart.points[0].value, 100);
+    // The point has the last time.
     assert.equal(chart.points[0].time, 200);
 });
 

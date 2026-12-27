@@ -169,6 +169,11 @@ export class SerialService implements MessageInterface {
         this._state.next(SerialState.CLOSED);
     }
 
+    // Closing takes a moment. connect() fails until then.
+    isClosing() {
+        return this._state.getValue() === SerialState.CLOSING;
+    }
+
     // Why a connection ended without being asked to
     lost() {
         return this._lost.asObservable();

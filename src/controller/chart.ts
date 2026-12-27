@@ -4,7 +4,6 @@ export interface ChartPoint {
     time: number;
     // 5-second average
     average: number;
-    value: number;
     x: number;
     y: number;
 }
@@ -45,6 +44,10 @@ export const drawInterval = ({ from, to }: { from: number; to: number }) =>
         DRAW_INTERVAL_MS,
         Math.min(MAX_DRAW_INTERVAL_MS, (to - from) / CHART_WIDTH)
     );
+
+// A number that is higher than its maximum would look wrong.
+export const isNewExtreme = (chart: Chart, value: number) =>
+    value > chart.highest || value < chart.lowest;
 
 interface Bucket extends ChartPoint {
     connection: number;
@@ -110,7 +113,6 @@ export const drawChart = (
             // Object.assign() takes most of the time of a long graph.
             last.average = average;
             last.time = time;
-            last.value = value;
             last.high = Math.max(last.high, value);
             last.low = Math.min(last.low, value);
         } else {
@@ -121,7 +123,6 @@ export const drawChart = (
                 high: value,
                 low: value,
                 time,
-                value,
                 x,
                 y: 0,
             });

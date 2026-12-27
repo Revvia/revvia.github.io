@@ -4,6 +4,12 @@ export const knownFaultBits = [
     22, 23, 24, 27, 31,
 ];
 
+// What to check for these is about wires, plugs or the relay, which can have a
+// dangerous voltage. A test compares this with the texts.
+const WIRING_BITS = [1, 2, 3, 7, 11, 13, 14, 18, 19, 20, 21, 22, 24, 31];
+
+export const isAboutWiring = (bit: number) => WIRING_BITS.includes(bit);
+
 export const faultBits = (faults: number) =>
     Array.from({ length: 32 }, (_ignore, bit) => bit).filter(
         (bit) => (faults >>> bit) & 1

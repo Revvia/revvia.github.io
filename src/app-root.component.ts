@@ -1,5 +1,6 @@
 import { BaseComponent } from './shared/base-component';
 import { Component, css, di, html } from 'fudgel';
+import { pageTitleId } from './controller/pages';
 import { TermsService } from './services/terms.service';
 
 @Component('app-root', {
@@ -91,12 +92,22 @@ import { TermsService } from './services/terms.service';
 export class AppRootComponent extends BaseComponent {
     accepted = false;
     router: HTMLElement | null = null;
-    private readonly _routeListener = () => this.router?.scrollTo(0, 0);
+    // False until the first page is there. A page that just loaded must not take
+    // the focus, but every page after it does.
+    private _hasPage = false;
+    private readonly _routeListener = (event: Event) =>
+        this._showPage((event as CustomEvent<string>).detail);
 
     constructor() {
         super();
         this._watch(di(TermsService).accepted(), (accepted) => {
             this.accepted = accepted;
+
+            if (!accepted) {
+                // This is a page as well.
+                this._hasPage = true;
+                document.title = this.text('welcome.title');
+            }
         });
         document.body.addEventListener('routeChange', this._routeListener);
     }
@@ -104,5 +115,35 @@ export class AppRootComponent extends BaseComponent {
     override onDestroy() {
         super.onDestroy();
         document.body.removeEventListener('routeChange', this._routeListener);
+    }
+
+    // Tells people who can't see it that there is another page. Otherwise the
+    // focus gets lost with the link or button that was used.
+    private _showPage(path: string) {
+        this.router?.scrollTo(0, 0);
+        const id = pageTitleId(path);
+
+        if (!id) {
+            return;
+        }
+
+        document.title = this.text('app.pageTitle', { page: this.text(id) });
+
+        if (this._hasPage) {
+            // The page isn't complete yet.
+            setTimeout(() => this._focusHeading());
+        }
+
+        this._hasPage = true;
+    }
+
+    private _focusHeading() {
+        const heading = this.router?.querySelector('h1');
+
+        if (heading) {
+            // Only for this. The Tab key skips it.
+            heading.tabIndex = -1;
+            heading.focus({ preventScroll: true });
+        }
     }
 }

@@ -1,8 +1,13 @@
-import { activeFlags, FaultRecord, knownFaultBits } from './faults';
+import {
+    activeFlags,
+    FaultRecord,
+    isAboutWiring,
+    knownFaultBits,
+} from './faults';
 import { canIdPorts, readPorts } from './ports';
 import { describeField, readField, Settings } from './field-values';
 import { displayUnit, TemperatureUnit } from './temperature';
-import { fields } from '../fields';
+import { FieldName, fields } from '../fields';
 import { GetText } from '../i18n/fill-text';
 import { History, Metric, Sample } from './history';
 import { LayoutRow, LayoutTab } from './layout';
@@ -74,6 +79,17 @@ export const showGroups = (
         rows: rows.map((row) => showRow(settings, row, temperatureUnit, text)),
     }));
 
+// The names of fields for a message. Several settings of a port are one name.
+export const showFieldNames = (names: FieldName[], text: GetText) => {
+    const shown = names.map((name) => {
+        const port = /^port([A-Z][a-z]*\d*)/.exec(name);
+
+        return port ? port[1].toUpperCase() : text(`field.${name}`);
+    });
+
+    return [...new Set(shown)].join(', ');
+};
+
 export interface ShownPort {
     label: string;
     name: string;
@@ -129,6 +145,8 @@ export interface ShownFault {
     help: string;
     name: string;
     time: string;
+    // Next to advice about something that can be dangerous to touch
+    warning: string;
 }
 
 export const showFaults = (
@@ -148,6 +166,7 @@ export const showFaults = (
             first: longTime(first),
             last: longTime(last),
         }),
+        warning: isAboutWiring(bit) ? text('safety.wiring') : '',
     }));
 
 // The gear, the status and what else is on
@@ -221,12 +240,17 @@ export const showStatistics = (
 };
 
 // Where the settings that are shown come from
-export const sourceText = ({ view, viewed }: SettingsState, text: GetText) => {
+export const sourceText = (
+    { current, view, viewed }: SettingsState,
+    text: GetText
+) => {
     if (!view || !viewed) {
         return text('source.none');
     }
 
-    return text(`source.${view}`, {
+    const isOld = view === 'controller' && !current;
+
+    return text(isOld ? 'source.expired' : `source.${view}`, {
         name: viewed.source.file ?? '',
         time: shortTime(viewed.source.time),
     });
