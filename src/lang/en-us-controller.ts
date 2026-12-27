@@ -3,9 +3,6 @@ import type { LanguageData } from '../i18n/languages';
 // Text for the controller page: settings, ports, live data and faults.
 export const enUSController: LanguageData = {
     'controller.title': 'Controller',
-    'controller.notConnected': 'Not connected',
-    'controller.connected': 'Connected',
-    'controller.reading': 'Reading settings ...',
     'controller.fromController': 'Settings read from the controller at',
     'controller.fromFile': 'Settings from the file',
     'controller.noSettings':
@@ -15,6 +12,8 @@ export const enUSController: LanguageData = {
     'controller.connect': 'Connect',
     'controller.disconnect': 'Disconnect',
     'controller.read': 'Read Again',
+    'controller.tryAgain': 'Try Again',
+    'controller.backToController': 'Show Controller Settings',
     'controller.open': 'Open File',
     'controller.save': 'Save Settings',
     'controller.log': 'Save Log',
@@ -23,6 +22,58 @@ export const enUSController: LanguageData = {
     'controller.original': 'Original software:',
     'controller.raw': 'Stored as',
     'controller.unknownValue': 'Unknown',
+
+    // What the connection is doing
+    'state.notConnected': 'Not connected',
+    'state.connecting': 'Connecting ...',
+    'state.reconnecting': 'Bluetooth dropped. Reconnecting ...',
+    'state.reading': 'Reading settings ...',
+    'state.noAnswer': 'No answer',
+    'state.live': 'Live',
+    'state.paused': 'Paused',
+    'state.noAnswerHelp':
+        'The adapter is connected, but the vehicle does not answer. Turn the vehicle on and check the cable. This keeps trying.',
+
+    // Problems. The code of the problem is added to these.
+    'problem.unknown': 'Something went wrong:',
+    'problem.alreadyConnected':
+        'Another connection is still open. Disconnect it first.',
+    'problem.blocked':
+        'The browser blocked access to the adapter. Check the permissions of this page, reload it and try again.',
+    'problem.bluetoothUnavailable':
+        'Bluetooth can not be used. Turn it on, and allow the browser to use it in the settings of the phone or computer.',
+    'problem.bluetoothUnreachable':
+        'The adapter did not respond. Make sure that it has power, move closer and try again. An adapter can only be connected to one device at a time.',
+    'problem.bluetoothLost':
+        'The Bluetooth connection was lost and did not come back. Move closer and connect again.',
+    'problem.notAnAdapter':
+        'That device is not a serial adapter. Connect again and choose another one from the list.',
+    'problem.adapterUnsupported':
+        'This Bluetooth adapter works in a way that is not supported yet. Please save the log and send it to the author.',
+    'problem.cableLost':
+        'The connection to the cable was lost. Check the USB plug and connect again.',
+    'problem.cableOpen':
+        'The cable could not be opened. Close other programs and pages that use it, unplug it, plug it in again and retry.',
+    'problem.cableUnsupported':
+        'This USB device does not work in this way. Try the other way to connect, or another cable.',
+    'problem.sendStuck':
+        'The adapter stopped accepting data, so it was disconnected. Connect again.',
+    'problem.sendFailed':
+        'Sending to the adapter failed, so it was disconnected. Connect again.',
+    'problem.fileSize':
+        'This file is too big for a settings file. Choose an .ini file from this or the original software.',
+    'problem.fileRead': 'The file could not be read. Choose it again.',
+    'problem.fileLine':
+        'This is not a settings file. Line {line} is not a number from 0 to 255.',
+    'problem.fileCount':
+        'This is not a complete settings file. It has {count} numbers instead of {expected}.',
+    'problem.readOnly': 'This can not be changed.',
+    'problem.notANumber': 'Enter a number, with a point for decimals.',
+    'problem.notAnOption': 'Choose one of the options.',
+    'problem.notWhole': 'Enter a whole number.',
+    'problem.tooManyDecimals': 'Only {decimals} decimals can be stored.',
+    'problem.tooLow': 'The lowest value is {limit}.',
+    'problem.tooHigh': 'The highest value is {limit}.',
 
     // Tabs
     'tab.dashboard': 'Dashboard',
@@ -39,7 +90,6 @@ export const enUSController: LanguageData = {
     'dashboard.clearConfirm': 'Tap Again to Clear',
     'dashboard.csv': 'Save History',
     'dashboard.axes': 'Motor axis values',
-    'dashboard.silent': 'The controller stopped sending live data. Still trying.',
     'dashboard.empty': 'Live data appears here while connected.',
     'dashboard.range.1': '1 min',
     'dashboard.range.5': '5 min',
@@ -166,6 +216,9 @@ export const enUSController: LanguageData = {
     'option.motorV': 'V-type',
     'option.forward': 'Forward',
     'option.reverse': 'Reverse',
+    'option.portMode.F': 'F',
+    'option.portMode.U': 'U',
+    'option.portMode.D': 'D',
     'option.speedometerHall': 'Hall signal',
     'option.speedometerOneLin': 'One-wire (One-Lin)',
 
@@ -425,6 +478,42 @@ export const enUSController: LanguageData = {
     'portFunction.60': 'Seat switch',
     'portFunction.61': 'Fan',
     'portFunction.65': 'Traction control off',
+    // It isn't known what these do. This is how the original software calls them.
+    'portFunction.18': 'undef_IO_option',
+    'portFunction.20': 'LY_undef_IO_option',
+    'portFunction.21': 'LY_e_gear',
+    'portFunction.22': 'LY_single_wire_communication',
+    'portFunction.28': 'half_test_single_wire_communication',
+    'portFunction.40': 'high_brake_plus_deal',
+    'portFunction.41': 'low_brake_plus_deal',
+    'portFunction.42': 'change_motor_direct',
+    'portFunction.43': 'low_speed_switch_button',
+    'portFunction.44': '120_change_motor_direct',
+    'portFunction.45': '60_change_motor_direct',
+    'portFunction.48': 'egear_two_current',
+    'portFunction.57': 'park_hold_detect',
+    'portFunction.59': 'remove_speed_limit_with_58',
+    'portFunction.62': 'e_brake_ctl',
+    'portFunction.63': 'footplate_through_CAN',
+    'portFunction.64': 'park_R_cruise_lamehome',
+    'portFunction.66': 'park_R_egear_lamehome',
+    'portFunction.67': 'Key_power_InterLock',
+    'portFunction.70': 'long_press_enter_Reverse',
+    'portFunction.71': 'LED_ERR_flash',
+    'portFunction.72': 'Res_VOL_ctl_output',
+    'portFunction.73': 'Pb_Li_switch',
+    'portFunction.74': 'Vol_switch',
+    'portFunction.118': 'Limited_Slip_Differential',
+    'portFunction.119': 'accelerator_moden_select',
+    // The CAN ID of the controller
+    'portFunction.120': 'CAN ID H',
+    'portFunction.121': 'CAN ID G',
+    'portFunction.122': 'CAN ID F',
+    'portFunction.123': 'CAN ID E',
+    'portFunction.124': 'CAN ID D',
+    'portFunction.125': 'CAN ID C',
+    'portFunction.126': 'CAN ID B',
+    'portFunction.127': 'CAN ID A',
 
     // Dangerous
     'dangerous.intro':

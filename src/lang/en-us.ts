@@ -97,7 +97,7 @@ export const enUS: LanguageData = {
     `,
     'connect.serialImageAlt': 'USB to CAN Adapter',
     'connect.serialState.CONNECTED': 'Serial Connected',
-    'connect.serialState.OPEN': 'Serial Open ...',
+    'connect.serialState.CLOSING': 'Serial Disconnecting ...',
     'connect.serialState.PENDING': 'Serial Request Pending ...',
     'connect.serialUnsupported': 'Unsupported',
     'connect.title': 'Connection',

@@ -64,16 +64,64 @@ test('reassembles a message split at every position', () => {
         bytes.next(response.slice(0, i));
         assert.equal(received.length, 0);
         bytes.next(response.slice(i));
-        assert.equal(received.length, 1, `split at ${i}`);
+        assert.deepEqual(
+            received,
+            [[...response.slice(2, 22)]],
+            `split at ${i}`
+        );
     }
 });
 
 test('waits quietly for the rest of a message', () => {
-    const { service } = setup();
-    service._receiveBytes(response.slice(0, 20));
-    assert.deepEqual(service.logs(), []);
-    service._receiveBytes(response.slice(20));
-    assert.equal(service.logs().length, 1);
+    const { bytes, iface, received, service } = setup();
+    const { log } = console;
+    const lines: string[] = [];
+    console.log = (line: string) => void lines.push(line);
+
+    try {
+        service.open(iface);
+        bytes.next(response.slice(0, 20));
+        assert.deepEqual(received, []);
+        bytes.next(response.slice(20));
+        assert.equal(received.length, 1);
+        assert.deepEqual(lines, []);
+        bytes.next(Uint8Array.of(1, 2));
+        assert.match(lines[0], /Discarding bytes: 01 02/);
+    } finally {
+        console.log = log;
+    }
+});
+
+test('refuses everything that is not a request to read', async () => {
+    const { iface, sent, service } = setup();
+    service.open(iface);
+    const refused = [
+        // From the protocol page: P, RESET, CLERR and RESTT
+        'c9 14 02 50 01 14 02 03 5c 02 3a 0a 00 78 26 e8 02 26 05 d2 00 51 e1 0d',
+        'c9 14 02 52 45 53 45 54 00 00 00 00 00 00 00 00 00 00 00 00 00 00 8a 0d',
+        'c9 14 02 43 4c 45 52 52 00 00 00 00 00 00 00 00 00 00 00 00 00 00 95 0d',
+        'c9 14 02 52 45 53 54 54 00 00 00 00 00 00 00 00 00 00 00 00 00 00 9b 0d',
+        // SHOW with remote control, and SHOW that saves the calibration
+        'c9 14 02 53 48 4f 57 00 00 00 00 00 55 00 00 00 0a aa 05 d2 00 51 af 0d',
+        'c9 14 02 53 48 4f 57 00 00 00 00 00 aa 00 00 00 0a 55 05 d2 00 51 af 0d',
+    ];
+
+    for (const message of refused) {
+        await assert.rejects(
+            service.sendMessage(hex(message).slice(2, 22)),
+            /REV_2549/
+        );
+    }
+
+    assert.equal(sent.length, 0);
+    await service.sendMessage(
+        hex('02 53 48 4f 57 00 00 00 00 00 aa 00 00 00 0a aa 05 d2 00 51')
+    );
+    assert.deepEqual(sent, [
+        hex(
+            'c9 14 02 53 48 4f 57 00 00 00 00 00 aa 00 00 00 0a aa 05 d2 00 51 50 0d'
+        ),
+    ]);
 });
 
 test('reads messages that arrive together', () => {
@@ -147,8 +195,6 @@ test('reports a failed send', async () => {
     );
 });
 
-// Suspected protocol error, see the comment in the test. Not changed because it
-// has not been checked with a controller.
 test('delivers all 20 payload bytes', () => {
     const { bytes, iface, received, service } = setup();
     service.open(iface);

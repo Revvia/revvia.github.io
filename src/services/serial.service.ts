@@ -3,12 +3,15 @@ import { di } from 'fudgel';
 import { LogService } from './log.service';
 import { MessageInterface } from './message.service';
 import { map } from 'rxjs/operators';
+import { errorName, Problem } from '../controller/problem';
 import { usbId, UsbSerialPort } from './usb-serial-port';
+import { within } from '../controller/async';
 
 export enum SerialState {
     CLOSED = 'CLOSED',
     CONNECTED = 'CONNECTED',
-    OPEN = 'OPEN',
+    // Not ready any more, but another connection has to wait
+    CLOSING = 'CLOSING',
     PENDING = 'PENDING',
 }
 
@@ -18,7 +21,10 @@ export enum SerialMethod {
 }
 
 export class SerialService implements MessageInterface {
+    timing = { close: 5000, open: 15000 };
+    private _attempt = 0;
     private _logService = di(LogService);
+    private _lost = new Subject<Error>();
     private _port: SerialPort | UsbSerialPort | null = null;
     private _reader: ReadableStreamDefaultReader<Uint8Array> | null = null;
     private _readerDone: Promise<void> = Promise.resolve();
@@ -36,7 +42,7 @@ export class SerialService implements MessageInterface {
                     this._port instanceof UsbSerialPort &&
                     event.device === this._port.device
                 ) {
-                    this.disconnect();
+                    this._lose('REV_8516 USB device unplugged');
                 }
             });
         }
@@ -51,7 +57,7 @@ export class SerialService implements MessageInterface {
                 this._logService.event('Serial port unplugged');
 
                 if (this._port && event.target === this._port) {
-                    this.disconnect();
+                    this._lose('REV_8516 Serial port unplugged');
                 }
             });
         }
@@ -61,11 +67,18 @@ export class SerialService implements MessageInterface {
         }
     }
 
-    async connect(method = this.methods()[0]) {
-        if (this._port || this._state.getValue() !== SerialState.CLOSED) {
-            throw new Error('REV_8514 Already using a serial port');
+    // Returns false when the user cancelled this. Rejects with a Problem.
+    async connect(method = this.methods()[0]): Promise<boolean> {
+        if (this._state.getValue() !== SerialState.CLOSED) {
+            throw new Problem(
+                'alreadyConnected',
+                'REV_8514 Already using a serial port'
+            );
         }
 
+        // disconnect() changes this, and then this attempt must stop.
+        const attempt = (this._attempt += 1);
+        const cancelled = () => attempt !== this._attempt;
         this._state.next(SerialState.PENDING);
 
         try {
@@ -73,27 +86,68 @@ export class SerialService implements MessageInterface {
                 `Requesting serial port using ${method}`
             );
             const port = await this._requestPort(method);
+
+            if (cancelled()) {
+                return false;
+            }
+
+            if (!port) {
+                this._logService.event('No serial port was chosen');
+                this._state.next(SerialState.CLOSED);
+
+                return false;
+            }
+
             this._logService.event('Opening serial port');
-            await port.open({ baudRate: 115200 });
+            await this._openPort(port);
+
+            if (cancelled()) {
+                await port.close().catch(() => {});
+
+                return false;
+            }
+
             this._logService.event('Serial port opened');
             this._port = port;
             this._sendPromise = Promise.resolve();
             this._setupWriter(port);
-            this._readerDone = this._setupReader(port);
+            this._readerDone = this._setupReader(port, cancelled);
+
+            if (cancelled()) {
+                return false;
+            }
+
             this._state.next(SerialState.CONNECTED);
+
+            return true;
         } catch (error) {
             this._logService.event(`Error connecting to serial port: ${error}`);
+
+            if (cancelled()) {
+                return false;
+            }
+
             await this.disconnect();
             throw error;
         }
     }
 
+    // Also cancels connecting.
     async disconnect() {
+        const state = this._state.getValue();
+
+        if (state === SerialState.CLOSED || state === SerialState.CLOSING) {
+            return;
+        }
+
         const port = this._port;
+        // This makes the reader loop stop.
+        this._attempt += 1;
+        this._port = null;
 
         if (port) {
-            // Clearing the port first makes the reader loop stop.
-            this._port = null;
+            // Nothing can be sent from here on.
+            this._state.next(SerialState.CLOSING);
 
             if (this._writer) {
                 this._logService.event('Releasing writer lock');
@@ -102,21 +156,24 @@ export class SerialService implements MessageInterface {
             }
 
             try {
-                // A port can't be closed while a reader has it locked.
-                await this._reader?.cancel().catch(() => {});
-                await this._readerDone;
-                this._logService.event('Closing serial port');
-                await port.close();
+                // Closing may wait for a write that never finishes.
+                await within(
+                    this._closePort(port),
+                    this.timing.close,
+                    () => new Error('REV_8515 Closing took too long')
+                );
             } catch (error) {
                 // Expected when the adapter was unplugged.
                 this._logService.event(`Error closing serial port: ${error}`);
             }
-        } else if (this._state.getValue() === SerialState.CONNECTED) {
-            // Another call is already closing the port.
-            return;
         }
 
         this._state.next(SerialState.CLOSED);
+    }
+
+    // Why a connection ended without being asked to
+    lost() {
+        return this._lost.asObservable();
     }
 
     // What this browser offers, starting with the one that likely works. The
@@ -139,7 +196,7 @@ export class SerialService implements MessageInterface {
     }
 
     ready() {
-        return this._state.asObservable().pipe(map((state => state === SerialState.CONNECTED)));
+        return this._state.asObservable().pipe(map((state) => state === SerialState.CONNECTED));
     }
 
     receive() {
@@ -164,7 +221,59 @@ export class SerialService implements MessageInterface {
         return this.methods().length > 0;
     }
 
-    async _requestPort(method: SerialMethod) {
+    private async _closePort(port: SerialPort | UsbSerialPort) {
+        // A port can't be closed while a reader has it locked.
+        await this._reader?.cancel().catch(() => {});
+        await this._readerDone;
+        this._logService.event('Closing serial port');
+        await port.close();
+    }
+
+    private _lose(message: string) {
+        this.disconnect();
+        this._lost.next(new Problem('cableLost', message));
+    }
+
+    private async _openPort(port: SerialPort | UsbSerialPort) {
+        const opening = port.open({ baudRate: 115200 });
+
+        try {
+            await within(
+                opening,
+                this.timing.open,
+                () =>
+                    new Problem('cableOpen', 'REV_8517 Opening took too long')
+            );
+        } catch (error) {
+            // If it opens later anyway, nothing uses it.
+            opening.then(() => port.close()).catch(() => {});
+
+            throw error instanceof Problem
+                ? error
+                : new Problem(
+                      'cableOpen',
+                      `REV_8518 Opening the serial port failed: ${error}`
+                  );
+        }
+    }
+
+    // Returns null when the user closed the list without choosing.
+    private async _requestPort(method: SerialMethod) {
+        try {
+            return await this._showChooser(method);
+        } catch (error) {
+            if (errorName(error) === 'NotFoundError') {
+                return null;
+            }
+
+            throw new Problem(
+                errorName(error) === 'SecurityError' ? 'blocked' : 'cableOpen',
+                `REV_8519 Choosing a serial port failed: ${error}`
+            );
+        }
+    }
+
+    private async _showChooser(method: SerialMethod) {
         if (method === SerialMethod.WEB_USB) {
             return UsbSerialPort.request((message) =>
                 this._logService.event(message)
@@ -180,7 +289,7 @@ export class SerialService implements MessageInterface {
         return port;
     }
 
-    async _send(data: Uint8Array) {
+    private async _send(data: Uint8Array) {
         if (!this._writer) {
             throw new Error('REV_8446 Writer is not available');
         }
@@ -188,16 +297,22 @@ export class SerialService implements MessageInterface {
         await this._writer.write(data);
     }
 
-    async _setupReader(port: SerialPort | UsbSerialPort) {
+    private async _setupReader(
+        port: SerialPort | UsbSerialPort,
+        cancelled: () => boolean
+    ) {
         this._logService.event('Setting up reader');
-        while (this._port === port && port.readable) {
+        let ended = false;
+
+        while (!cancelled() && port.readable && !ended) {
             const reader = port.readable.getReader();
             this._reader = reader;
             try {
-                while (this._port === port) {
+                while (!cancelled()) {
                     const { value, done } = await reader.read();
 
                     if (done) {
+                        ended = true;
                         break;
                     }
 
@@ -210,9 +325,15 @@ export class SerialService implements MessageInterface {
                 this._reader = null;
             }
         }
+
+        // Without a reader, the connection looks good but nothing arrives.
+        // Closing the port waits for this function, so this can't wait for it.
+        if (!cancelled()) {
+            this._lose('REV_8520 Reading from the port stopped');
+        }
     }
 
-    _setupWriter(port: SerialPort | UsbSerialPort) {
+    private _setupWriter(port: SerialPort | UsbSerialPort) {
         this._logService.event('Setting up writer');
 
         if (!port.writable) {

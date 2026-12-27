@@ -1,5 +1,6 @@
 import { BehaviorSubject, Observable, Subject, Subscription } from 'rxjs';
 import { di } from 'fudgel';
+import { isReadRequest, toHex } from '../controller/protocol';
 import { LogService } from './log.service';
 
 export enum MessageState {
@@ -14,12 +15,9 @@ export interface MessageInterface {
     sendBytes(bytes: Uint8Array): Promise<void>;
 }
 
-const startTime = Date.now();
-
 export class MessageService {
     private _interface: MessageInterface | null = null;
     private _logService = di(LogService);
-    private _messages: string[] = [];
     private _receiveBuffer: number[] = [];
     private _state = new BehaviorSubject(MessageState.CLOSED);
     private _subject = new Subject<number[]>();
@@ -35,10 +33,6 @@ export class MessageService {
 
     listen() {
         return this._subject.asObservable();
-    }
-
-    logs() {
-        return [...this._messages];
     }
 
     open(iface: MessageInterface) {
@@ -71,9 +65,93 @@ export class MessageService {
         );
     }
 
-    // Pass in the 20-byte message payload. Wrap with extra 4 bytes and send to
-    // the interface. The promise rejects when the message was not fully sent.
+    // Pass in the 20-byte message payload. This refuses everything that could
+    // change the controller or control the vehicle. The promise rejects when the
+    // message was not fully sent.
     async sendMessage(bytes: Uint8Array): Promise<void> {
+        if (!isReadRequest(bytes)) {
+            throw new Error(`REV_2549 Refused to send ${toHex(bytes)}`);
+        }
+
+        await this._send(bytes);
+    }
+
+    // PROGRAMMING GOES HERE, and nowhere else: one function that takes all
+    // settings, checks them, and calls _send() with the 7 "P" pages. Don't
+    // allow "P" in sendMessage(), and never allow RESET or others there.
+
+    state() {
+        return this._state.asObservable();
+    }
+
+    // Drop everything before the next possible start of a message.
+    private _discardToStart() {
+        const start = this._receiveBuffer.indexOf(0xc0);
+        const discard = this._receiveBuffer.splice(
+            0,
+            start < 0 ? this._receiveBuffer.length : start
+        );
+
+        if (discard.length) {
+            this._logService.log(`Discarding bytes: ${toHex(discard)}`);
+        }
+    }
+
+    private _flush() {
+        this._receiveBuffer.length = 0;
+    }
+
+    private _messageCheck(message: number[]) {
+        // Look for length of payload
+        if (message[1] !== 0x14) {
+            return 'Length mismatch';
+        }
+
+        // Look for end of message tag
+        if (message[23] !== 0x0d) {
+            return 'End byte mismatch';
+        }
+
+        // Verify checksum
+        let checksum = 0;
+
+        for (let i = 0; i < 22; i += 1) {
+            checksum ^= message[i];
+        }
+
+        if (checksum !== message[22]) {
+            return `Checksum ${toHex([checksum])} mismatch`;
+        }
+
+        return false;
+    }
+
+    private _receiveBytes(bytes: Uint8Array): void {
+        this._receiveBuffer.push(...bytes);
+        this._discardToStart();
+
+        // An incomplete message stays in the buffer until more bytes arrive.
+        while (this._receiveBuffer.length >= 24) {
+            const message = this._receiveBuffer.slice(0, 24);
+            const problem = this._messageCheck(message);
+
+            if (problem) {
+                this._logService.log(
+                    `Skipping only first byte - ${problem}: ${toHex(message)}`
+                );
+                this._receiveBuffer.shift();
+            } else {
+                // Message could be valid. Remove the envelope.
+                this._receiveBuffer.splice(0, 24);
+                this._subject.next(message.slice(2, 22));
+            }
+
+            this._discardToStart();
+        }
+    }
+
+    // Wraps with extra 4 bytes. Only for payloads that are known to be safe.
+    private async _send(bytes: Uint8Array) {
         if (
             !this._interface ||
             this._state.getValue() !== MessageState.OPEN
@@ -98,109 +176,6 @@ export class MessageService {
         fullMessage[22] = checksum;
         fullMessage[23] = 0x0d; // End
 
-        this._logBytes('SEND', fullMessage);
-        this._logMessage('SEND', fullMessage);
         await this._interface.sendBytes(fullMessage);
-    }
-
-    state() {
-        return this._state.asObservable();
-    }
-
-    _bytesToHex(bytes: Uint8Array | number[]): string {
-        return Array.from(bytes)
-            .map((byte) => byte.toString(16).padStart(2, '0'))
-            .join(' ');
-    }
-
-    // Drop everything before the next possible start of a message.
-    _discardToStart() {
-        const start = this._receiveBuffer.indexOf(0xc0);
-        const discard = this._receiveBuffer.splice(
-            0,
-            start < 0 ? this._receiveBuffer.length : start
-        );
-
-        if (discard.length) {
-            this._logService.log(
-                `Discarding bytes: ${this._bytesToHex(discard)}`
-            );
-        }
-    }
-
-    _flush() {
-        this._receiveBuffer.length = 0;
-    }
-
-    _logBytes(direction: string, bytes: Uint8Array | number[]) {
-        this._logService.log(`${direction}: ${this._bytesToHex(bytes)}`);
-    }
-
-    _logMessage(direction: string, bytes: Uint8Array | number[]) {
-        this._messages.push(
-            `${Date.now() - startTime},${direction},${this._bytesToHex(bytes)}`
-        );
-
-        while (this._messages.length > 5000) {
-            this._messages.shift();
-        }
-    }
-
-    _messageCheck(message: number[]) {
-        // Look for length of payload
-        if (message[1] !== 0x14) {
-            return 'Length mismatch';
-        }
-
-        // Look for end of message tag
-        if (message[23] !== 0x0d) {
-            return 'End byte mismatch';
-        }
-
-        // Verify checksum
-        let checksum = 0;
-
-        for (let i = 0; i < 22; i += 1) {
-            checksum ^= message[i];
-        }
-
-        if (checksum !== message[22]) {
-            return `Checksum ${this._bytesToHex([checksum])} mismatch`;
-        }
-
-        return false;
-    }
-
-    _receiveBytes(bytes: Uint8Array | number[]): void {
-        this._logBytes('RECV', bytes);
-        this._receiveBuffer.push(...bytes);
-        this._discardToStart();
-
-        // An incomplete message stays in the buffer until more bytes arrive.
-        while (this._receiveBuffer.length >= 24) {
-            const message = this._receiveBuffer.slice(0, 24);
-            const problem = this._messageCheck(message);
-
-            if (problem) {
-                this._logService.log(
-                    `Skipping only first byte - ${problem}: ${this._bytesToHex(this._receiveBuffer.slice(0, 24))}`
-                );
-                this._receiveBuffer.shift();
-            } else {
-                // Message could be valid.
-                this._receiveBuffer.splice(0, 24);
-                this._receiveMessage(message);
-            }
-
-            this._discardToStart();
-        }
-    }
-
-    _receiveMessage(message: number[]) {
-        this._logMessage('RECV', message);
-
-        // Remove envelope
-        const payload = message.slice(2, 22);
-        this._subject.next(payload);
     }
 }

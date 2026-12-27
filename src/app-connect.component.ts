@@ -1,8 +1,10 @@
 import { BluetoothService, BluetoothState } from './services/bluetooth.service';
 import { Component, css, di, html } from 'fudgel';
 import { describeBrowser } from './controller/describe-browser';
+import { I18nService } from './i18n/i18n.service';
 import { LogService } from './services/log.service';
 import { MessageService } from './services/message.service';
+import { problemText } from './controller/problem';
 import {
     SerialMethod,
     SerialService,
@@ -157,7 +159,7 @@ import { takeUntil } from 'rxjs/operators';
                 id="connect.bluetoothState.{{bluetoothState}}"
             ></i18n-label>
             <connection-operations
-                *if="bluetoothState === BluetoothState.CONNECTED"
+                *if="bluetoothState !== BluetoothState.PENDING"
             ></connection-operations>
         </div>
         <div *if="serialState !== SerialState.CLOSED" class="centered">
@@ -182,6 +184,7 @@ export class AppConnectComponent {
     serialSupported = false;
     showConnect = true;
     private readonly _bluetoothService = di(BluetoothService);
+    private readonly _i18nService = di(I18nService);
     private readonly _logService = di(LogService);
     private readonly _messageService = di(MessageService);
     private readonly _serialService = di(SerialService);
@@ -213,36 +216,28 @@ export class AppConnectComponent {
     }
 
     async bluetoothConnect() {
-        this.showConnect = false;
         this._start('Bluetooth');
 
         try {
-            await this._bluetoothService.connect();
-            this._logService.log('Connected to Bluetooth');
-            this._messageService.open(this._bluetoothService);
-            this._showController();
+            // False when it was cancelled, which isn't a problem.
+            if (await this._bluetoothService.connect()) {
+                this._messageService.open(this._bluetoothService);
+                this._showController();
+            }
         } catch (error) {
-            this.showConnect = true;
             this._fail('Bluetooth', error);
         }
     }
 
-    bluetoothDisconnect() {
-        this._bluetoothService.disconnect();
-        this._logService.log('Manually disconnected from Bluetooth');
-    }
-
     async serialConnect(method?: SerialMethod) {
-        this.showConnect = false;
         this._start(`USB ${method || ''}`);
 
         try {
-            await this._serialService.connect(method);
-            this._logService.log('Connected to serial port');
-            this._messageService.open(this._serialService);
-            this._showController();
+            if (await this._serialService.connect(method)) {
+                this._messageService.open(this._serialService);
+                this._showController();
+            }
         } catch (error) {
-            this.showConnect = true;
             this._fail('serial port', error);
         }
     }
@@ -251,13 +246,8 @@ export class AppConnectComponent {
         return this.serialConnect(this.serialOtherMethod);
     }
 
-    serialDisconnect() {
-        this._serialService.disconnect();
-        this._logService.log('Manually disconnected from serial port');
-    }
-
     _fail(name: string, error: unknown) {
-        this.error = error instanceof Error ? error.message : String(error);
+        this.error = problemText(error, (id) => this._i18nService.get(id));
         this._logService.event(`Failed to connect to ${name}: ${error}`);
     }
 

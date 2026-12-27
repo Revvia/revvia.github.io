@@ -3,6 +3,8 @@
 // own serial ports only work with cables on Android 17 and newer. This has the
 // parts of the browser's SerialPort that SerialService uses.
 
+import { Problem } from '../controller/problem';
+
 const CLASS_CONTROL = 2;
 const CLASS_DATA = 10;
 const SET_LINE_CODING = 0x20;
@@ -98,7 +100,8 @@ export class UsbSerialPort {
         const output = endpoints.find((item) => item.direction === 'out');
 
         if (!control || !data || !input || !output) {
-            throw new Error(
+            throw new Problem(
+                'cableUnsupported',
                 `REV_3318 This USB adapter is not supported: ${this.describe()}`
             );
         }
@@ -153,7 +156,10 @@ export class UsbSerialPort {
         try {
             await action();
         } catch (error) {
-            throw new Error(`REV_3322 ${name} failed: ${error}`);
+            throw new Problem(
+                'cableOpen',
+                `REV_3322 ${name} failed: ${error}`
+            );
         }
     }
 

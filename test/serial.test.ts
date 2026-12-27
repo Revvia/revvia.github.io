@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 import { di } from 'fudgel';
 import { LogService } from '../src/services/log.service';
+import { MessageService, MessageState } from '../src/services/message.service';
+import { problemText } from '../src/controller/problem';
 import { setImmediate as settle } from 'node:timers/promises';
 import {
     SerialMethod,
@@ -61,14 +63,24 @@ const setup = () => {
         },
     });
     const service = new SerialService();
+    const lost: string[] = [];
     const received: number[][] = [];
     const states: SerialState[] = [];
     let ready = false;
+    service.lost().subscribe((error) => lost.push(error.message));
     service.receive().subscribe((bytes) => received.push([...bytes]));
     service.state().subscribe((state) => states.push(state));
     service.ready().subscribe((value) => (ready = value));
 
-    return { listeners, port, ready: () => ready, received, service, states };
+    return {
+        listeners,
+        lost,
+        port,
+        ready: () => ready,
+        received,
+        service,
+        states,
+    };
 };
 
 test('is connected and ready after the port opens', async () => {
@@ -97,7 +109,7 @@ test('disconnect closes the port and allows connecting again', async () => {
 });
 
 test('unplugging this adapter disconnects, others are ignored', async () => {
-    const { listeners, port, ready, service, states } = setup();
+    const { listeners, lost, port, ready, service, states } = setup();
     listeners.connect({ target: port });
     assert.equal(states.at(-1), SerialState.CLOSED);
     await service.connect();
@@ -108,6 +120,116 @@ test('unplugging this adapter disconnects, others are ignored', async () => {
     port.readable = null;
     listeners.disconnect({ target: port });
     await settle();
+    assert.equal(states.at(-1), SerialState.CLOSED);
+    assert.equal(lost.length, 1);
+});
+
+test('disconnecting on purpose is not a lost connection', async () => {
+    const { lost, service } = setup();
+    await service.connect();
+    await service.disconnect();
+    assert.deepEqual(lost, []);
+});
+
+test('nothing can be sent while the port closes', async () => {
+    const { port, service, states } = setup();
+    let closePort = () => {};
+    port.close = () => new Promise<void>((resolve) => (closePort = resolve));
+    await service.connect();
+    const messages = new MessageService();
+    messages.open(service);
+    let state!: MessageState;
+    messages.state().subscribe((x) => (state = x));
+    messages.close();
+    assert.equal(state, MessageState.CLOSED);
+    assert.equal(states.at(-1), SerialState.CLOSING);
+    await settle();
+    await assert.rejects(service.connect(), /REV_8514/);
+    closePort();
+    await settle();
+    assert.equal(states.at(-1), SerialState.CLOSED);
+});
+
+test('a port that never closes does not block the next connection', async () => {
+    const { port, service, states } = setup();
+    service.timing.close = 5;
+    port.close = () => new Promise(() => {});
+    await service.connect();
+    await service.disconnect();
+    assert.equal(states.at(-1), SerialState.CLOSED);
+    assert.match(events.join('\n'), /REV_8515/);
+});
+
+test('closing the list of ports is not a problem', async () => {
+    for (const setupMethod of [setup, setupUsb]) {
+        const { service, states } = setupMethod();
+        const cancel = async () => {
+            throw new DOMException('No port selected by the user.', 'NotFoundError');
+        };
+        (navigator as any).serial.requestPort = cancel;
+
+        if ((navigator as any).usb) {
+            (navigator as any).usb.requestDevice = cancel;
+        }
+
+        assert.equal(await service.connect(), false);
+        assert.deepEqual(states.slice(-2), [
+            SerialState.PENDING,
+            SerialState.CLOSED,
+        ]);
+    }
+});
+
+test('problems with opening are explained', async () => {
+    const { port, service, states } = setup();
+    const { open } = port;
+    port.open = async () => {
+        throw new DOMException('Failed to open serial port.', 'NetworkError');
+    };
+    const explain = async () => {
+        try {
+            await service.connect();
+        } catch (error) {
+            return problemText(error, (id) => id);
+        }
+
+        return 'no problem';
+    };
+    assert.equal(await explain(), 'problem.cableOpen (REV_8518)');
+    (navigator as any).serial.requestPort = async () => {
+        throw new DOMException('no', 'SecurityError');
+    };
+    assert.equal(await explain(), 'problem.blocked (REV_8519)');
+    (navigator as any).serial.requestPort = async () => port;
+    // It opens after giving up, and must not stay open.
+    service.timing.open = 5;
+    let finish = () => {};
+    port.open = () =>
+        new Promise<void>((resolve) => (finish = resolve)).then(() =>
+            open.call(port)
+        );
+    assert.equal(await explain(), 'problem.cableOpen (REV_8517)');
+    assert.equal(states.at(-1), SerialState.CLOSED);
+    finish();
+    await settle();
+    assert.equal(port.closed, 1);
+});
+
+test('connecting can be cancelled while the port opens', async () => {
+    const { port, service, states } = setup();
+    const { open } = port;
+    let finish = () => {};
+    port.open = () =>
+        new Promise<void>((resolve) => (finish = resolve)).then(() =>
+            open.call(port)
+        );
+    const connecting = service.connect();
+    await settle();
+    await service.disconnect();
+    assert.equal(states.at(-1), SerialState.CLOSED);
+    finish();
+    assert.equal(await connecting, false);
+    assert.equal(port.closed, 1);
     assert.equal(states.at(-1), SerialState.CLOSED);
 });
 
@@ -205,12 +327,14 @@ const setupUsb = (userAgent = 'Linux; Android 10; K') => {
         },
     });
     const service = new SerialService();
+    const lost: string[] = [];
     const received: number[][] = [];
     const states: SerialState[] = [];
+    service.lost().subscribe((error) => lost.push(error.message));
     service.receive().subscribe((bytes) => received.push([...bytes]));
     service.state().subscribe((state) => states.push(state));
 
-    return { device, listeners, received, service, states };
+    return { device, listeners, lost, received, service, states };
 };
 
 test('Android sets up the cable over WebUSB, then reads and writes', async () => {
@@ -266,6 +390,31 @@ test('unplugging the WebUSB cable disconnects, others are ignored', async () => 
     listeners.disconnect({ device });
     await settle();
     assert.equal(states.at(-1), SerialState.CLOSED);
+});
+
+test('a read error on a plugged in cable ends the connection', async () => {
+    for (const end of ['stall', 'babble', 'reject']) {
+        const { device, lost, service, states } = setupUsb();
+        await service.connect();
+        const read = device.reads.shift()!;
+
+        if (end === 'reject') {
+            read.reject(new Error('transfer error'));
+        } else {
+            read.resolve({ status: end });
+        }
+
+        await settle();
+        await settle();
+        assert.equal(states.at(-1), SerialState.CLOSED, end);
+        assert.equal(device.calls.at(-1)[0], 'close');
+        assert.deepEqual(lost.length, 1);
+        assert.match(lost[0], /REV_8520/);
+        // And it can be used again.
+        await service.connect();
+        assert.equal(states.at(-1), SerialState.CONNECTED);
+        await service.disconnect();
+    }
 });
 
 test('an unsupported USB chip is named and released', async () => {

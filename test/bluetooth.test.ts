@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 import { di } from 'fudgel';
 import { LogService } from '../src/services/log.service';
+import { problemText } from '../src/controller/problem';
 import { setImmediate as settle } from 'node:timers/promises';
 import {
     BluetoothService,
@@ -99,12 +100,14 @@ const setup = () => {
         value: { bluetooth: { requestDevice: async () => device } },
     });
     const service = new BluetoothService();
+    const lost: string[] = [];
+    service.lost().subscribe((error) => lost.push(error.message));
     const received: number[][] = [];
     const states: BluetoothState[] = [];
     service.receive().subscribe((bytes) => received.push([...bytes]));
     service.state().subscribe((state) => states.push(state));
 
-    return { device, received, service, states };
+    return { device, lost, received, service, states };
 };
 
 test('delivers only the bytes of the notification', async () => {
@@ -208,4 +211,114 @@ test('connects when the services can not be listed', async () => {
     await service.connect();
     assert.equal(states.at(-1), BluetoothState.CONNECTED);
     assert.match(events.join('\n'), /Listing services failed.*no list/);
+});
+
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+test('a reconnect that never finishes ends after a while', async () => {
+    const { device, lost, service, states } = setup();
+    service.timing.reconnect = 5;
+    await service.connect();
+    let release = () => {};
+    device.hold = new Promise((resolve) => (release = resolve));
+    device.drop();
+    assert.equal(states.at(-1), BluetoothState.RECONNECTING);
+    await wait(15);
+    assert.equal(states.at(-1), BluetoothState.CLOSED);
+    assert.equal(lost.length, 1);
+    assert.match(lost[0], /REV_1009 .*REV_1008/);
+    // The phone connects after all, but nobody waits for it.
+    release();
+    await settle();
+    assert.equal(device.gatt.connected, false);
+    assert.equal(states.at(-1), BluetoothState.CLOSED);
+    device.hold = null;
+    assert.equal(await service.connect(), true);
+    await service.disconnect();
+    assert.equal(lost.length, 1, 'disconnecting on purpose is not a problem');
+});
+
+test('connecting has a time limit and can be cancelled', async () => {
+    const { device, service, states } = setup();
+    service.timing.connect = 5;
+    device.hold = new Promise(() => {});
+    await assert.rejects(service.connect(), /REV_1008/);
+    assert.equal(states.at(-1), BluetoothState.CLOSED);
+    service.timing.connect = 1000;
+    let release = () => {};
+    device.hold = new Promise((resolve) => (release = resolve));
+    const connecting = service.connect();
+    await settle();
+    assert.equal(states.at(-1), BluetoothState.CONNECTING);
+    await service.disconnect();
+    release();
+    assert.equal(await connecting, false);
+    assert.equal(states.at(-1), BluetoothState.CLOSED);
+    assert.equal(device.gatt.connected, false);
+});
+
+test('a late failure does not end the next connection', async () => {
+    const { device, lost, service, states } = setup();
+    await service.connect();
+    let fail = (_error: Error) => {};
+    device.hold = new Promise((_resolve, reject) => (fail = reject));
+    device.drop();
+    await service.disconnect();
+    // The same device again
+    device.hold = null;
+    await service.connect();
+    fail(new Error('too late'));
+    await settle();
+    assert.equal(states.at(-1), BluetoothState.CONNECTED);
+    assert.equal(device.gatt.connected, true);
+    assert.deepEqual(lost, []);
+    // It is still a working connection that can reconnect.
+    device.drop();
+    await settle();
+    assert.equal(states.at(-1), BluetoothState.CONNECTED);
+    await service.disconnect();
+});
+
+test('a late success does not disturb the next connection', async () => {
+    const { device, received, service, states } = setup();
+    let release = () => {};
+    device.hold = new Promise((resolve) => (release = resolve));
+    const first = service.connect();
+    await settle();
+    await service.disconnect();
+    device.hold = null;
+    await service.connect();
+    release();
+    assert.equal(await first, false);
+    await settle();
+    assert.equal(states.at(-1), BluetoothState.CONNECTED);
+    assert.equal(device.gatt.connected, true);
+    device.characteristic.notify(new DataView(Uint8Array.of(7).buffer));
+    assert.deepEqual(received, [[7]]);
+    await service.disconnect();
+});
+
+test('closing the list of devices is not a problem, no Bluetooth is', async () => {
+    const { service, states } = setup();
+    const refuse = (name: string, message: string) =>
+        ((navigator as any).bluetooth.requestDevice = async () => {
+            throw new DOMException(message, name);
+        });
+    const explain = async () => {
+        try {
+            return await service.connect();
+        } catch (error) {
+            return problemText(error, (id) => id);
+        } finally {
+            assert.equal(states.at(-1), BluetoothState.CLOSED);
+        }
+    };
+    refuse('NotFoundError', 'User cancelled the requestDevice() chooser.');
+    assert.equal(await explain(), false);
+    refuse('NotFoundError', 'Bluetooth adapter not available.');
+    assert.equal(await explain(), 'problem.bluetoothUnavailable (REV_1002)');
+    refuse('SecurityError', 'no');
+    assert.equal(await explain(), 'problem.blocked (REV_1003)');
+    refuse('NetworkError', 'Connection failed for unknown reason.');
+    assert.equal(await explain(), 'problem.bluetoothUnreachable (REV_1004)');
 });

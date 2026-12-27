@@ -20,7 +20,6 @@ export interface LiveData {
     rpm: number;
     controllerTemp: number;
     motorTemp: number;
-    tempCoefficient: number;
     gear: number;
     flags: number;
     status: number;
@@ -41,9 +40,10 @@ export const ldgetPayload = () => {
 
 // The controller uses the calibration values in this request, so they must be
 // the ones that were just read from it. The first "aa" is local mode: the
-// throttle and gear in the request are ignored. The second one is probably
-// "don't save the calibration".
-export const showPayload = (settings: number[], kind: ShowKind) =>
+// throttle and gear in the request are ignored. The second one means that the
+// calibration isn't saved: in the program code of EM_V3-40, only the button
+// "Calibration" changes it, to "55" in the next two requests.
+export const showPayload = (settings: readonly number[], kind: ShowKind) =>
     Uint8Array.from([
         0x02,
         ...ascii('SHOW'),
@@ -55,6 +55,25 @@ export const showPayload = (settings: number[], kind: ShowKind) =>
         0xaa,
         ...settings.slice(13, 17),
     ]);
+
+// If this is exactly LDGET, or SHOW without anything that controls the vehicle or
+// saves the calibration. These only read. MessageService sends nothing else.
+export const isReadRequest = (payload: Uint8Array) => {
+    // Only these bytes of SHOW may vary: the kind, and 5 for the calibration.
+    const settings = new Array<number>(PAGES * PAGE_BYTES).fill(0);
+    settings[33] = payload[14];
+    settings.splice(13, 4, ...payload.slice(16, 20));
+    const kinds = [
+        ShowKind.BATTERY,
+        ShowKind.AXIS_CURRENT,
+        ShowKind.AXIS_VOLTAGE,
+    ];
+
+    return [
+        ldgetPayload(),
+        ...kinds.map((kind) => showPayload(settings, kind)),
+    ].some((allowed) => toHex(allowed) === toHex(payload));
+};
 
 export const isSettingsPage = (payload: number[]) =>
     payload[0] === 0x05 &&
@@ -79,7 +98,6 @@ export const parseShowReply = (payload: number[], kind: ShowKind): LiveData => (
     rpm: signed(payload[12], payload[13]),
     controllerTemp: payload[14] - 50,
     motorTemp: payload[15] - 50,
-    tempCoefficient: (payload[16] << 8) | payload[17],
     gear: payload[18] & 0x03,
     flags: payload[18] & 0xfc,
     status: payload[19],

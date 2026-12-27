@@ -103,7 +103,6 @@ test('live data matches the documented example', () => {
         rpm: 696,
         controllerTemp: 43,
         motorTemp: 25,
-        tempCoefficient: 8918,
         gear: 3,
         flags: 0x80,
         status: 3,
