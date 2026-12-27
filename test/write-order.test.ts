@@ -14,6 +14,7 @@ import {
     WritePlan,
 } from '../src/controller/write-order';
 import {
+    changedFields,
     fieldBits,
     readField,
     writeField,
@@ -47,12 +48,13 @@ const planFor = (
     isWhole: false,
     withCan: false,
 });
+const nothing = { before: null, isOwn: false };
 const silence = { answers: 0, bytes: 0, live: null };
 const evidence = { live, reads: [EXAMPLE, EXAMPLE] };
 
 // Written by hand from the protocol page: a request with the first page
 test('the messages are the documented ones', () => {
-    const order = approveBlindWrite(EXAMPLE, silence);
+    const order = approveBlindWrite(EXAMPLE, nothing, silence);
     assert.equal(order.isStarted, false);
     assert.deepEqual(
         [...WriteOrder.take(order)],
@@ -87,12 +89,15 @@ test('nobody else can make an order', () => {
         EXAMPLE.with(5, 1.5),
         EXAMPLE.with(5, NaN),
     ]) {
-        assert.throws(() => approveBlindWrite(bad, silence), /REV_4709/);
+        assert.throws(
+            () => approveBlindWrite(bad, nothing, silence),
+            /REV_4709/
+        );
     }
 
     // Changing the list afterwards changes nothing.
     const bytes = [...EXAMPLE];
-    const order = approveBlindWrite(bytes, silence);
+    const order = approveBlindWrite(bytes, nothing, silence);
     bytes[0] = 99;
     assert.equal(WriteOrder.take(order)[3], 20);
 });
@@ -305,13 +310,13 @@ const recordFor = (now: readonly number[]): ControllerRecord => ({
     wanted: now,
     write: { confirmed: true, fields: null, pages: 7, time: 1 },
 });
-const form = (state: SettingsState, blind = false) =>
+const form = (state: SettingsState, blind = false, isBackup = false) =>
     writeForm(
         state,
         {
             blind,
             faults: [],
-            isBackup: false,
+            isBackup,
             isWhich: false,
             known: null,
             withCalibration: true,
@@ -391,34 +396,39 @@ test('self-learning and CAN IDs are noticed', () => {
 
 test('writing without reading still looks at what is known', () => {
     const changed = change(EXAMPLE, 'polePairs', 17);
-    assert.equal(
-        prepareBlindWrite(stateOf(EXAMPLE, changed)).settings,
+    assert.deepEqual(
+        prepareBlindWrite(stateOf(EXAMPLE, changed), false).settings,
         changed
     );
     assert.equal(
-        prepareBlindWrite(stateOf(EXAMPLE, changed.with(0, 99))).cannot,
+        prepareBlindWrite(stateOf(EXAMPLE, changed.with(0, 99)), false).cannot,
         'otherModel'
     );
     assert.equal(
-        prepareBlindWrite(stateOf(EXAMPLE, changed.with(49, 99))).otherVersion,
+        prepareBlindWrite(stateOf(EXAMPLE, changed.with(49, 99)), false)
+            .otherVersion,
         true
     );
     assert.equal(
-        prepareBlindWrite(stateOf(EXAMPLE, changed.with(50, 99))).otherVersion,
+        prepareBlindWrite(stateOf(EXAMPLE, changed.with(50, 99)), false)
+            .otherVersion,
         true
     );
     assert.equal(
-        prepareBlindWrite({
-            ...stateOf(EXAMPLE),
-            viewed: {
-                ...stateOf(EXAMPLE).viewed!,
-                entries: { polePairs: 'x' },
+        prepareBlindWrite(
+            {
+                ...stateOf(EXAMPLE),
+                viewed: {
+                    ...stateOf(EXAMPLE).viewed!,
+                    entries: { polePairs: 'x' },
+                },
             },
-        }).cannot,
+            false
+        ).cannot,
         'unused'
     );
     assert.equal(
-        prepareBlindWrite({ ...stateOf(EXAMPLE), viewed: null }).cannot,
+        prepareBlindWrite({ ...stateOf(EXAMPLE), viewed: null }, false).cannot,
         'noSettings'
     );
     assert.equal(
@@ -456,7 +466,10 @@ test('without a backup only when nothing at all was heard', () => {
         // Not one complete message, but something is there.
         [{ answers: 0, bytes: 1, live: null }, /REV_4715/],
     ] as const) {
-        assert.throws(() => approveBlindWrite(EXAMPLE, evidence), error);
+        assert.throws(
+            () => approveBlindWrite(EXAMPLE, nothing, evidence),
+            error
+        );
     }
 });
 
@@ -572,8 +585,8 @@ test('only what was known last is used without reading', () => {
         original: EXAMPLE,
         source: { file: null, time: new Date(0) },
     };
-    assert.equal(prepareBlindWrite(state).before, null);
-    assert.equal(prepareBlindWrite({ ...state, last }).before, EXAMPLE);
+    assert.equal(prepareBlindWrite(state, false).before, null);
+    assert.equal(prepareBlindWrite({ ...state, last }, false).before, EXAMPLE);
 });
 
 test('copying what is different keeps all other bits', () => {
@@ -638,4 +651,68 @@ test('CAN bus settings are not mentioned as unknown data', () => {
         form(stateOf(EXAMPLE, bytes)).unknownStays;
     assert.equal(stays(EXAMPLE.with(101, 1)), false);
     assert.equal(stays(EXAMPLE.with(46, EXAMPLE[46] ^ 1)), true);
+});
+
+// Bits 0 to 2 of byte 46, bit 7 of byte 51 and the high ones of the ports have no
+// field, and bit 3 of byte 46 has one.
+const OTHER = change(EXAMPLE, 'polePairs', 17)
+    .with(46, EXAMPLE[46] ^ 0x0f)
+    .with(51, EXAMPLE[51] ^ 0x80)
+    .with(68, EXAMPLE[68] ^ 0x90)
+    .with(101, 0x11)
+    .with(112, EXAMPLE[112] ^ 1);
+const KEPT = change(EXAMPLE, 'polePairs', 17)
+    .with(46, EXAMPLE[46] ^ 0x08)
+    .with(101, 0x11);
+
+test('without reading, unknown data of a file stays out when the own is known', () => {
+    const state = stateOf(EXAMPLE, OTHER);
+    const shown = form(state, true);
+    assert.equal(shown.unknownStays, true);
+    assert.deepEqual((shown.work as any).settings, KEPT);
+    // The same as the normal way, with the CAN bus settings
+    assert.deepEqual(
+        checkWrite(
+            {
+                ...planFor(OTHER, ['polePairs', 'hillHoldControlHHC']),
+                fields: changedFields(EXAMPLE, OTHER),
+                withCan: true,
+            },
+            evidence
+        ),
+        KEPT
+    );
+    assert.equal(form(stateOf(EXAMPLE, KEPT), true).unknownStays, false);
+    // Going back to an own backup
+    const own = form(state, true, true);
+    assert.equal(own.unknownStays, false);
+    assert.deepEqual((own.work as any).settings, OTHER);
+    // Nothing is known, so everything is sent, and the user has to agree to it.
+    const alone = form(stateOf(null, OTHER), true);
+    assert.equal(alone.unknownStays, false);
+    assert.deepEqual((alone.work as any).settings, OTHER);
+    assert.match(
+        alone.checks.find((x) => x.id === 'unknown')!.text,
+        /Data without a known meaning from the file is written, too/
+    );
+});
+
+test('there is no order for unknown data of somebody else', () => {
+    const approve = (x: readonly number[], isOwn = false) =>
+        approveBlindWrite(x, { before: EXAMPLE, isOwn }, silence);
+
+    for (const [i, bits] of [
+        [46, 1],
+        [51, 0x80],
+        [68, 0x90],
+        [112, 1],
+    ]) {
+        const bytes = EXAMPLE.with(i, EXAMPLE[i] ^ bits);
+        assert.throws(() => approve(bytes), /REV_4716/, `${i}`);
+        assert.ok(approve(bytes, true));
+        assert.ok(approveBlindWrite(bytes, nothing, silence));
+    }
+
+    assert.throws(() => approve(OTHER), /REV_4716/);
+    assert.ok(approve(KEPT));
 });

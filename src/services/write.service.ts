@@ -52,7 +52,7 @@ import {
     WEAK_FLUX_BYTE,
     WRITTEN_WEAK_FLUX_BYTE,
 } from '../controller/write-layout';
-import { Backup, STATE_KEY, WriteStore } from './write-store';
+import { Backup, isOwn, STATE_KEY, WriteStore } from './write-store';
 
 // The language file has "write.phase.<phase>" for all but the first.
 export type WritePhase = 'idle' | 'reading' | 'sending' | 'verifying';
@@ -361,6 +361,15 @@ export class WriteService {
     async writeBlind(settings: Settings, before: Settings | null) {
         await this._run('reading', 'refused', async (session) => {
             this._checkContact();
+            // Before these are stored, too
+            const source = {
+                before,
+                isOwn: isOwn(
+                    this._store.backups(),
+                    this._store.records(),
+                    settings
+                ),
+            };
             const answers = countAll(session.messages, () => 1);
             // Damaged messages are no messages, but they say that it answers.
             const bytes = countAll(session.raw, (x) => x.length);
@@ -383,7 +392,7 @@ export class WriteService {
                 const time = steadyNow();
                 await this._send(session, {
                     approve: () =>
-                        approveBlindWrite(settings, {
+                        approveBlindWrite(settings, source, {
                             answers: answers.count,
                             bytes: bytes.count,
                             live,

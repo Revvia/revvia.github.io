@@ -260,8 +260,8 @@ export const writeForm = (
     }
 
     if (blind) {
-        const { before, cannot, otherVersion, settings } =
-            prepareBlindWrite(state);
+        const { before, cannot, otherVersion, settings, unknownStays } =
+            prepareBlindWrite(state, isBackup);
 
         if (!settings) {
             return emptyForm(cannot!);
@@ -307,6 +307,7 @@ export const writeForm = (
             ...form,
             isLong: isBackup && !before,
             source: before ? '' : about.join(', '),
+            unknownStays,
         };
     }
 

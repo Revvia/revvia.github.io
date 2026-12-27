@@ -120,7 +120,14 @@ Some controllers don't accept every setting, such as the battery current. Then t
 
 ## Without reading first
 
-A wrong CAN ID can keep the controller from answering. For that, the user can send all settings of a file, or the last known ones, without reading. This also replaces the calibration, the CAN bus settings and everything without a known meaning, and there is no backup.
+A wrong CAN ID can keep the controller from answering. For that, the user can send all settings of a file, or the last known ones, without reading. This also replaces the calibration and the CAN bus settings, and there is no backup.
+
+Bits without a known meaning are sent as they were in the last known settings, like after reading, and the page says so. There are two exceptions:
+
+- The settings are from an own backup, or what a controller should have, as this device knows it. Then everything is sent exactly as it was stored.
+- Nothing is known about the controller. Then everything of the file is sent, and the user has to confirm that.
+
+`approveBlindWrite()` in `write-order.ts` makes no order for anything else, whatever the page shows.
 
 This is only for a controller that says nothing. It is offered while the controller is connected and doesn't answer. On the next connection it has to be chosen again. Right before sending, Revvia tries to read three times, and asks for live data. When anything arrives, nothing is sent:
 

@@ -215,10 +215,32 @@ export interface SilenceEvidence {
     live: LiveData | null;
 }
 
+// Where the settings for a write without reading are from
+export interface BlindSource {
+    // The last that is known. Null when nothing was read before.
+    before: Settings | null;
+    // They were in this controller, or should be. Then all of them are wanted.
+    isOwn: boolean;
+}
+
+// What may be written without reading. The data without a known meaning in a file
+// from somebody else stays out, like after reading, as long as the own is known.
+export const blindSettings = (
+    settings: Settings,
+    { before, isOwn }: BlindSource
+): Settings =>
+    before && !isOwn
+        ? copyDifferences(settings, before, {
+              bytes: [CAN_BYTE],
+              fields: changedFields(before, settings),
+          })
+        : settings;
+
 // Without a backup, and without knowing what is there. Only for a controller that
 // doesn't say anything, because everything else can be written after reading.
 export const approveBlindWrite = (
     settings: Settings,
+    source: BlindSource,
     { answers, bytes, live }: SilenceEvidence
 ) => {
     if (live && live.rpm !== 0) {
@@ -233,6 +255,12 @@ export const approveBlindWrite = (
     // knows then if the controller is silent.
     if (bytes) {
         throw new Problem('writeNoise', `REV_4715 ${bytes} bytes, no answer`);
+    }
+
+    if (blindSettings(settings, source).join() !== settings.join()) {
+        throw new Error(
+            'REV_4716 Unknown data that is not from this controller'
+        );
     }
 
     return new WriteOrder(KEY, settings, null);

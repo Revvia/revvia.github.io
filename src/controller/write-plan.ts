@@ -8,7 +8,7 @@ import {
 import { FieldName, fieldNames, fields } from '../fields';
 import { SettingsState } from '../services/settings.service';
 import { CAN_BYTE } from './can-setting';
-import { differences, WritePlan } from './write-order';
+import { blindSettings, differences, WritePlan } from './write-order';
 import { FIRST_CAN_ID, SELF_LEARNING } from './risks';
 
 // Works out what a write would change: everything that is different between the
@@ -49,6 +49,10 @@ const CALIBRATION: FieldName[] = [
 
 const differs = (a: Settings, b: Settings, names: FieldName[]) =>
     names.some((x) => readField(a, fields[x]) !== readField(b, fields[x]));
+
+// "x" has other data without a known meaning. The CAN bus settings aren't that.
+const hasOtherUnknown = (before: Settings, x: Settings) =>
+    differences(before, x).bytes.some((i) => i !== CAN_BYTE);
 
 export const prepareWrite = (
     { controller, current, view, viewed }: SettingsState,
@@ -117,9 +121,7 @@ export const prepareWrite = (
             'softwareVersion',
         ]),
         plan: isPlan ? plan : null,
-        unknownStays: differences(before, desired).bytes.some(
-            (x) => x !== CAN_BYTE
-        ),
+        unknownStays: hasOtherUnknown(before, desired),
     };
 };
 
@@ -129,21 +131,24 @@ export interface PreparedBlindWrite {
     cannot: CannotWrite | null;
     otherVersion: boolean;
     settings: Settings | null;
+    // Data without a known meaning is different too, and isn't written.
+    unknownStays: boolean;
 }
 
 // Without reading, only everything can be written: a file, or the last known
-// settings, with the changes of the user.
-export const prepareBlindWrite = ({
-    controller,
-    last,
-    viewed,
-}: SettingsState): PreparedBlindWrite => {
+// settings, with the changes of the user. "isOwn" is when they were in this
+// controller, or should be.
+export const prepareBlindWrite = (
+    { controller, last, viewed }: SettingsState,
+    isOwn: boolean
+): PreparedBlindWrite => {
     const before = (controller ?? last)?.original ?? null;
     const nothing = (cannot: CannotWrite): PreparedBlindWrite => ({
         before,
         cannot,
         otherVersion: false,
         settings: null,
+        unknownStays: false,
     });
 
     if (!viewed) {
@@ -167,7 +172,9 @@ export const prepareBlindWrite = ({
                 'hardwareVersion',
                 'softwareVersion',
             ]),
-        settings: viewed.current,
+        settings: blindSettings(viewed.current, { before, isOwn }),
+        unknownStays:
+            !!before && !isOwn && hasOtherUnknown(before, viewed.current),
     };
 };
 

@@ -8,8 +8,9 @@ import {
     isConnected,
 } from './services/controller.service';
 import { FileService } from './services/file.service';
-import { forbiddenFaults, isSameSettings } from './controller/write-order';
+import { forbiddenFaults } from './controller/write-order';
 import { HistoryService } from './services/history.service';
+import { isOwn } from './services/write-store';
 import { PAGES } from './controller/protocol';
 import { PreferenceService } from './services/preference.service';
 import { Settings } from './controller/field-values';
@@ -632,19 +633,13 @@ export class AppWriteComponent extends BaseComponent {
         const { backups, contact, records } = this._writeService.snapshot();
         const { viewed } = state;
         const vehicle = state.controller ?? state.last;
-        const own = [
-            ...backups.flatMap((x) => [x.before, x.sent]),
-            ...records.flatMap((x) => [x.base, x.wanted]),
-        ];
 
         return writeForm(
             state,
             {
                 blind: this.blind,
                 faults: this._faults,
-                isBackup:
-                    !!viewed &&
-                    own.some((x) => x && isSameSettings(x, viewed.current)),
+                isBackup: !!viewed && isOwn(backups, records, viewed.current),
                 isWhich: !!this.question,
                 known: vehicle && recordOf(contact, records, vehicle.original),
                 withCalibration: this.withCalibration,

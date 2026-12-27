@@ -318,3 +318,45 @@ test('a restart is needed for a message about it', async () => {
     await isSame();
     assert.equal(verdictOf(write), 'stored');
 });
+
+test('unknown data of a file is only sent when it is from an own backup', async () => {
+    const { connect, controller, device, form, plan, settings, write } =
+        await start();
+    const silence = () =>
+        until('silence', () => controller.snapshot().state === 'noAnswer');
+    // Bits without a field: they are from the start, and in the backup.
+    settings.setText('polePairs', '17');
+    await write.write(plan());
+    const { before } = write.snapshot().backups[0];
+    const other = EXAMPLE[46] ^ 5;
+    device.memory = device.memory.with(46, other);
+    device.restart();
+    device.ready.next(false);
+    await connect(device);
+    await write.answer(write.snapshot().record!.id, true);
+    assert.equal(settings.snapshot().controller!.original[46], other);
+    device.silent = true;
+    await silence();
+    await write.answer(write.snapshot().record!.id, true);
+    const open = (bytes: readonly number[]) =>
+        settings.load([...bytes], { file: 'x', time: new Date() });
+    const send = async (isBackup: boolean) => {
+        device.pages = [];
+        const { work } = form({ blind: true, isBackup });
+        assert.ok(work?.kind === 'blind');
+        await write.writeBlind(work.settings, work.before);
+
+        return device.pages[2]?.bytes[46 - 34];
+    };
+    const file = writeField(EXAMPLE, fields.softStartGrade, 9);
+    open(file);
+    // The form can't make an exception.
+    assert.equal(await send(true), undefined);
+    assert.match(write.snapshot().failure!.text, /REV_4716/);
+    assert.equal(await send(false), other);
+    open(before!);
+    assert.equal(await send(true), EXAMPLE[46]);
+    // What it should have, once more
+    open(write.snapshot().record!.wanted);
+    assert.equal(await send(true), EXAMPLE[46]);
+});

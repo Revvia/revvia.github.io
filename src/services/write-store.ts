@@ -1,5 +1,6 @@
 import { FieldName, fieldNames } from '../fields';
 import { isSettings, Settings } from '../controller/field-values';
+import { isSameSettings } from '../controller/write-order';
 import { Problem } from '../controller/problem';
 import {
     ControllerRecord,
@@ -26,6 +27,18 @@ export interface Backup {
     sent: Settings;
     time: number;
 }
+
+// If this device knows these settings from a controller that it wrote to. They were
+// in it, or should be.
+export const isOwn = (
+    backups: readonly Backup[],
+    records: readonly ControllerRecord[],
+    settings: Settings
+) =>
+    [
+        ...backups.flatMap((x) => [x.before, x.sent]),
+        ...records.flatMap((x) => [x.base, x.wanted]),
+    ].some((x) => x && isSameSettings(x, settings));
 
 // With each change, it gets a higher number than all others.
 type Stored = ControllerRecord & { revision: number };

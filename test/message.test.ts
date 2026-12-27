@@ -205,11 +205,11 @@ test('pages of settings are only sent with an order, and once', async () => {
     const payloads: Uint8Array[] = [];
     const send = (order: any) =>
         service.sendPage(order, (x) => void payloads.push(x));
-    const order = approveBlindWrite(EXAMPLE_PAGES.flat(), {
-        answers: 0,
-        bytes: 0,
-        live: null,
-    });
+    const order = approveBlindWrite(
+        EXAMPLE_PAGES.flat(),
+        { before: null, isOwn: false },
+        { answers: 0, bytes: 0, live: null }
+    );
     // Not open yet. The page isn't used up by that.
     await assert.rejects(send(order), /REV_9082/);
     service.open(iface);

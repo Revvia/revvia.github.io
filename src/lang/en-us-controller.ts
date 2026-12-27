@@ -140,7 +140,7 @@ export const enUSController: LanguageData = {
     'write.check.standing':
         'The vehicle is parked and can not fall or roll away. The driven wheel is off the ground or can turn freely. Nobody touches the throttle.',
     'write.check.unknown':
-        'What the controller has now is not known, so Revvia can not show what changes. I checked all settings in the list above.',
+        'What the controller has now is not known, so Revvia can not show what changes. I checked all settings in the list above. Data without a known meaning from the file is written, too.',
     'write.check.unknownBackup':
         'What the controller has now is not known, so Revvia can not show what changes. These settings were in a controller that this device wrote to before, and I want all of them back.',
     'write.backupHelp':
