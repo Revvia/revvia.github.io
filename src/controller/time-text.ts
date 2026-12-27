@@ -25,6 +25,19 @@ export const fileTime = (time: Date) => {
     return `${date.join('-')}T${clock.map(two).join('-')}`;
 };
 
+// Such as "1:05" or "1:02:05", for how long something takes
+export const passedTime = (ms: number) => {
+    const seconds = Math.max(0, Math.floor(ms / 1000));
+    const parts = [
+        Math.floor(seconds / 3600),
+        Math.floor(seconds / 60) % 60,
+        seconds % 60,
+    ];
+    const shown = parts[0] ? parts : parts.slice(1);
+
+    return shown.map((x, i) => (i ? String(x).padStart(2, '0') : x)).join(':');
+};
+
 export const duration = (ms: number, text: GetText) => {
     const seconds = Math.round(ms / 1000);
 

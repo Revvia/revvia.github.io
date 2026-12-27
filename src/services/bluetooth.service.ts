@@ -1,4 +1,5 @@
 import { BehaviorSubject, Subject } from 'rxjs';
+import { bluetoothProblem, chooseBluetoothDevice } from './bluetooth-chooser';
 import { di } from 'fudgel';
 import { LogService } from './log.service';
 import { MessageInterface } from './message.service';
@@ -171,7 +172,7 @@ export class BluetoothService implements MessageInterface {
 
             this.disconnect();
 
-            throw this._friendlyError(error);
+            throw bluetoothProblem(error);
         }
     }
 
@@ -391,21 +392,6 @@ export class BluetoothService implements MessageInterface {
         this._writeCharacteristic = null;
     }
 
-    // Translate the Web Bluetooth DOMExceptions into messages that tell the
-    // user what to do next. The GATT errors are otherwise opaque, especially on
-    // Android.
-    private _friendlyError(error: unknown) {
-        if (error instanceof Problem) {
-            return error;
-        }
-
-        if (errorName(error) === 'SecurityError') {
-            return new Problem('blocked', `REV_1003 ${error}`);
-        }
-
-        return new Problem('bluetoothUnreachable', `REV_1004 ${error}`);
-    }
-
     // Keeps trying until the time is up. disconnect() stops it at any moment.
     private async _reconnect() {
         const attempt = this._attempt;
@@ -474,36 +460,20 @@ export class BluetoothService implements MessageInterface {
         }
     }
 
-    // Returns null when the user closed the list without choosing.
-    private async _requestDevice() {
-        try {
-            // Show every nearby BLE device rather than filtering on the serial
-            // service UUID. Many of these HM-10 / CC2541-class adapters do not
-            // advertise the 0xffe0 service in their advertising packet (they
-            // only expose it in the GATT table after connecting). Android
-            // Chrome filters the chooser strictly on advertised data, so a
-            // `filters: [{services: [0xffe0]}]` request hides the adapter
-            // entirely and it never appears for the user to pick.
-            // acceptAllDevices keeps it visible; optionalServices still grants
-            // access to the serial service after connecting, which Android
-            // requires.
-            return await navigator.bluetooth.requestDevice({
-                acceptAllDevices: true,
-                optionalServices: [SERIAL_SERVICE, ...OTHER_SERIAL_SERVICES],
-            });
-        } catch (error) {
-            if (errorName(error) !== 'NotFoundError') {
-                throw error;
-            }
-
-            // Chrome has the same name for "User cancelled the requestDevice()
-            // chooser" and "Bluetooth adapter not available".
-            if (/not available|disabled|denied|permission/i.test(`${error}`)) {
-                throw new Problem('bluetoothUnavailable', `REV_1002 ${error}`);
-            }
-
-            return null;
-        }
+    private _requestDevice() {
+        // Show every nearby BLE device rather than filtering on the serial
+        // service UUID. Many of these HM-10 / CC2541-class adapters do not
+        // advertise the 0xffe0 service in their advertising packet (they only
+        // expose it in the GATT table after connecting). Android Chrome filters
+        // the chooser strictly on advertised data, so a
+        // `filters: [{services: [0xffe0]}]` request hides the adapter entirely
+        // and it never appears for the user to pick. acceptAllDevices keeps it
+        // visible; optionalServices still grants access to the serial service
+        // after connecting, which Android requires.
+        return chooseBluetoothDevice({
+            acceptAllDevices: true,
+            optionalServices: [SERIAL_SERVICE, ...OTHER_SERIAL_SERVICES],
+        });
     }
 
     private async _send(chunk: Uint8Array<ArrayBuffer>, connection: number) {

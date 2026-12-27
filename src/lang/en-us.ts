@@ -1,8 +1,10 @@
 import { html } from 'fudgel';
+import { enUSCapture } from './en-us-capture';
 import { enUSController } from './en-us-controller';
 import type { LanguageData } from '../i18n/languages';
 
 export const enUS: LanguageData = {
+    ...enUSCapture,
     ...enUSController,
 
     // About page
@@ -120,6 +122,7 @@ export const enUS: LanguageData = {
 
     // Menu - Navigation between pages
     'menu.about': 'About',
+    'menu.capture': 'Capture',
     'menu.connect': 'Connection',
     'menu.controller': 'Controller',
     'menu.settings': 'App Settings',
@@ -145,8 +148,10 @@ export const enUS: LanguageData = {
     'updatePwa.message': 'Update Available!',
     'updatePwa.reload': 'Reload Now',
     'updatePwa.skip': 'Next Launch',
-    'updatePwa.waiting':
+    'updatePwa.waiting.edits':
         'The update waits until there are no changed settings left.',
+    'updatePwa.waiting.recording':
+        'The update waits until the recording has ended.',
 
     // Welcome page
     'welcome.accept': 'I Agree To These Terms',

@@ -1,0 +1,207 @@
+import { html } from 'fudgel';
+
+// The page for recording the CAN bus, and what else belongs to it
+export const enUSCapture = {
+    'capture.title': 'Capture',
+    'capture.intro':
+        'Records the messages on the CAN bus of the vehicle in a file, to find out what they mean. This needs a second adapter that listens. The controller can be connected with its own cable at the same time, but does not have to be.',
+    'capture.notReport':
+        'For problems with Revvia, use the problem report on the File tab of the controller page instead.',
+
+    // Choices
+    'capture.adapter': 'Adapter',
+    'capture.source.bluetooth': 'Bluetooth CAN Adapter',
+    'capture.source.usb': 'USB CAN Adapter',
+    'capture.sourceHelp.bluetooth':
+        'The homemade adapter with the Revvia Adapter software, named "BLE Adapter". The first time, hold its large button for 3 seconds until it blinks in cyan. Then start within 60 seconds and allow pairing. The usual Bluetooth adapter for the serial connector does not work here.',
+    'capture.sourceHelp.usb':
+        'A CANable or another adapter with candleLight software (gs_usb), on a computer. The blue USB cable for the controller does not work here.',
+    'capture.unsupported.bluetooth':
+        'This browser has no Bluetooth. Use Chrome on Android or Chrome or Edge on a computer.',
+    'capture.unsupported.usb':
+        'This browser can not use USB devices. Use Chrome or Edge on a computer.',
+    'capture.bitRate': 'Speed of the CAN bus',
+    'capture.kbit': '{count} kbit/s',
+    'capture.bitRateHelp':
+        'Start with 250. For example, owners of the Sondors Metacycle report 250.',
+    'capture.safety': 'Before you connect it',
+    'capture.safetyHtml': html`
+        <ul>
+            <li>
+                Connect the adapter only while the vehicle is parked. Never plug
+                it in or reset it while riding.
+            </li>
+            <li>
+                Turn off the terminating resistor of the adapter (120 ohms,
+                often a small switch or jumper). The vehicle has its own.
+            </li>
+            <li>
+                The adapter only listens. Revvia never sends anything on the CAN
+                bus with it, and does not start when the adapter can not promise
+                that.
+            </li>
+        </ul>
+    `,
+
+    // Recording
+    'capture.start': 'Start Recording',
+    'capture.stop': 'Stop Recording',
+    'capture.connecting': 'Connecting to the adapter',
+    'capture.connectingHelp':
+        'If the browser shows a list, choose your adapter in it. If the phone asks whether to pair, allow it.',
+    'capture.stopping': 'Storing the last frames',
+    'capture.recording': 'Recording',
+    'capture.time': 'Time',
+    'capture.frames': 'Frames',
+    'capture.rate': 'Per second',
+    'capture.missing': 'Missing',
+    'capture.missingUnknown': '{count}, maybe more',
+    'capture.neverReceived':
+        'Nothing is received. Is the vehicle on? Are CAN H and CAN L connected, and not swapped? If that is right, try another speed.',
+    'capture.nothingNow': 'Nothing is received at the moment.',
+    'capture.busErrors':
+        'Only errors are received. The speed is probably wrong. Stop, and try another one.',
+    'capture.interrupted':
+        'The adapter is disconnected. Trying to connect again. Move closer, and check that the adapter has power.',
+    'capture.lowSpace':
+        'There is little space left on this device. The recording ends when it is full.',
+    'capture.warning.lost':
+        'Frames are missing in this recording, because the adapter or the connection was too slow.',
+    'capture.warning.lostUnknown':
+        'Frames are missing in this recording, and nobody knows how many.',
+    'capture.warning.damaged':
+        'Some messages of the adapter could not be read, so frames can be missing.',
+    'capture.warning.interrupted':
+        'The adapter was disconnected for a while, so frames can be missing.',
+    'capture.warning.background':
+        'This page was in the background for a while, so frames can be missing. Keep it open while recording.',
+
+    // Marks
+    'capture.mark': 'Mark',
+    'capture.markKey': 'Alt+M',
+    'capture.marks': 'Marks',
+    'capture.marksHelp':
+        'Press Mark in the moment when something happens, such as when you press the brake. You can write down what it was later.',
+    'capture.markSet': 'Mark {mark} at {time}',
+    'capture.markTitle': 'Mark {mark}',
+    'capture.markTime': '{time} ({passed} after the start)',
+    'capture.markNote': 'Note for mark {mark}',
+    'capture.noMarks': 'There are no marks yet.',
+    'capture.notePlaceholder': 'What happened?',
+    'capture.undo': 'Undo',
+    'capture.undoMark': 'Undo mark {mark}',
+    'capture.undone': 'Undone',
+    'capture.restore': 'Restore',
+    'capture.restoreMark': 'Restore mark {mark}',
+
+    // Guided steps
+    'capture.steps': 'Guided steps',
+    'capture.stepsHelp':
+        'These are optional. Each one sets a mark at its start and its end.',
+    'capture.step.quiet': 'Quiet minute',
+    'capture.stepHelp.quiet':
+        'Only the adapter is connected, and not the cable of the controller. The vehicle is on and parked. Do not touch anything for a minute. This shows what is sent without being asked.',
+    'capture.step.actions': 'Brake, mode and battery',
+    'capture.stepHelp.actions':
+        'Do one thing at a time, press its button in that moment, and wait for some seconds in between. Hold the brake lever for a while. For the battery, write the level on the display of the vehicle into the note.',
+    'capture.quickMark.brake': 'Brake',
+    'capture.quickMark.mode': 'Mode changed',
+    'capture.quickMark.battery': 'Battery level',
+    'capture.step.settings': 'Read settings',
+    'capture.stepHelp.settings':
+        'Needs the controller with its own cable. Reads the settings again and ends when that is done.',
+    'capture.step.live': 'Live data',
+    'capture.stepHelp.live':
+        'Needs the controller with its own cable. Asks for live data for a minute, so the known values can be compared with the CAN messages.',
+    'capture.step.program': 'Another program',
+    'capture.stepHelp.program':
+        'For something that a program on a computer does, such as a firmware upload. Start this step right before it begins, and end it when it is done.',
+    'capture.stepStart': 'Start: {step}',
+    'capture.stepEnd': 'End: {step}',
+    'capture.stepStartButton': 'Start',
+    'capture.stepEndButton': 'End',
+    'capture.stepLeft': '{count} seconds left',
+    'capture.stepConnect': 'Connect the Controller',
+
+    // Stored recordings
+    'capture.recordings': 'Recordings on this device',
+    'capture.noRecordings': 'There are no recordings yet.',
+    'capture.recordingFrom': '{date}, {time}',
+    'capture.recordingDetails': '{duration}, {frames} frames, {size}',
+    'capture.megabytes': '{count} MB',
+    'capture.space':
+        'Recordings use {used}. There is room for about {left} more.',
+    'capture.spaceUnknown': 'Recordings use {used}.',
+    'capture.inOtherTab': 'Being recorded in another tab',
+    'capture.cutOff': 'It was cut off.',
+    'capture.unfinished':
+        'The recording from {date}, {time} was cut off, because the page was closed or reloaded. Everything until {end} is stored.',
+    'capture.keep': 'Keep It',
+    'capture.save': 'Save File',
+    'capture.saving': 'Preparing the file: {percent} %',
+    'capture.saveFailed': 'The file could not be prepared.',
+    'capture.showMarks': 'Marks and Notes',
+    'capture.delete': 'Delete',
+    'capture.deleteQuestion':
+        'Delete this recording from this device? This can not be undone. Files that you saved stay.',
+    'capture.private':
+        'Before you share a file: it has everything that the vehicle sent on the CAN bus, and your notes. With the controller connected, it also has its settings. If a firmware upload was recorded, the file can contain the firmware.',
+
+    // Help
+    'capture.how': 'How do I connect the adapters?',
+    'capture.howHtml': html`
+        <p>
+            The adapter for listening goes to CAN H and CAN L of the vehicle. To
+            record what Revvia or another program does, the blue USB cable for
+            the controller is connected to the same two wires at the same time.
+        </p>
+        <p>
+            For example, the USB port in the storage compartment of a Sondors
+            Metacycle has these wires. Both adapters need a splitter there that
+            connects all four contacts, and not a USB hub.
+        </p>
+        <p>
+            Keep this page open and in front while recording. You can use the
+            other pages of Revvia meanwhile.
+        </p>
+    `,
+    'capture.linux': 'USB CAN adapter on Linux',
+    'capture.linuxHtml': html`
+        <p>
+            Linux has its own driver for these adapters, named gs_usb. While it
+            uses the adapter, the browser can not. The browser also needs
+            permission to open it.
+        </p>
+        <ol>
+            <li>
+                Only once: put this line into the file
+                <code>/etc/udev/rules.d/70-candle-usb.rules</code>. If your
+                adapter has other numbers (see <code>lsusb</code>), change them.
+                <p>
+                    <code
+                        >SUBSYSTEMS=="usb", ATTRS{idVendor}=="1d50",
+                        ATTRS{idProduct}=="606f", MODE="660",
+                        TAG+="uaccess"</code
+                    >
+                </p>
+                Then run <code>sudo udevadm control --reload</code>.
+            </li>
+            <li>Plug the adapter in.</li>
+            <li>
+                Each time after that, take it from the driver:
+                <p><code>sudo modprobe -r gs_usb</code></p>
+            </li>
+        </ol>
+        <p>
+            Without Revvia, the driver and <code>candump</code> from can-utils
+            can record as well, but without marks:
+        </p>
+        <p>
+            <code
+                >sudo modprobe gs_usb<br />sudo ip link set can0 up type can
+                bitrate 250000 listen-only on<br />candump -L can0 &gt;
+                recording.log</code
+            >
+        </p>
+    `,
+};

@@ -1,0 +1,34 @@
+import type { CanFrame } from './frames';
+
+// What records CAN frames. Both kinds of adapters look the same to the rest of
+// the app. All times are in microseconds, "received" and "sent" on the clock of
+// this phone or computer and the others on the one of the adapter.
+export interface RecordingSource {
+    // Chooses a device if there is none yet, and starts. Must be called right
+    // after a tap. Resolves to the description of the source for the file, or
+    // null when the user cancelled it. Rejects with a Problem.
+    start(bitRate: number, sink: SourceSink): Promise<string | null>;
+    // Never rejects. Also stops connecting.
+    stop(): Promise<void>;
+    supported(): boolean;
+}
+
+export interface SourceSink {
+    // Errors on the bus since the last time. Usually the bit rate is wrong.
+    busErrors(count: number): void;
+    // See ClockEstimator.
+    clock(device: number, received: number, sent?: number): void;
+    // A message could not be read.
+    damaged(): void;
+    // The recording ends, because this can't continue by itself.
+    failed(error: Error): void;
+    // In the order in which they were on the bus
+    frames(frames: CanFrame[], received: number): void;
+    interrupted(): void;
+    // Before the time "before" on the adapter's clock. Null when nobody knows how
+    // many.
+    lost(count: number | null, before: number | null): void;
+    // The adapter's clock and numbers started over.
+    restarted(): void;
+    resumed(): void;
+}

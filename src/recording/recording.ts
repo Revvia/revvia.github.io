@@ -1,0 +1,95 @@
+import type { ClockRelation } from './clock-relation';
+
+// What is kept about a recording. The frames and events are separate, because
+// there can be millions of them. See RecordingStore.
+
+export type SourceKind = 'bluetooth' | 'usb';
+
+export interface RecordingInfo {
+    // Version of this app
+    app: string;
+    // How often the page was hidden
+    background: number;
+    bitRate: number;
+    // Messages of the adapter that could not be read
+    damaged: number;
+    // When it ended, in ms since 1970. Null while recording, and when the page
+    // was closed or crashed.
+    ended: number | null;
+    frames: number;
+    // Set by RecordingStore
+    id: number;
+    interrupted: number;
+    // Known to be missing
+    lost: number;
+    // How often frames were lost without a number of how many
+    lostUnknown: number;
+    // The last time that something was stored
+    saved: number;
+    // One for each clock. It changes when the adapter starts again, and when the
+    // clock of the phone or computer is set.
+    segments: ClockRelation[];
+    // In English, for the file. No names or serial numbers.
+    source: string;
+    sourceKind: SourceKind;
+    started: number;
+    // The user kept it after it was cut off.
+    unfinished?: boolean;
+}
+
+export type EventKind =
+    | 'background'
+    | 'clock'
+    | 'controller'
+    | 'damaged'
+    | 'errors'
+    | 'foreground'
+    | 'interrupted'
+    | 'lost'
+    | 'mark'
+    | 'received'
+    | 'resumed'
+    | 'sent'
+    | 'source';
+
+export interface RecordingEvent {
+    // For losses, which are between frames: the time on the adapter's clock
+    device?: { segment: number; time: number };
+    kind: EventKind;
+    // Only for marks. The number stays when others are undone.
+    mark?: number;
+    // Unique in its recording
+    n: number;
+    text: string;
+    // In ms since 1970, on this phone or computer
+    time: number;
+    undone?: boolean;
+}
+
+export interface Mark extends RecordingEvent {
+    kind: 'mark';
+    mark: number;
+}
+
+export const isMark = (event: RecordingEvent): event is Mark =>
+    event.kind === 'mark';
+
+// The language file has "capture.warning.<id>" for each.
+export type WarningId =
+    'lost' | 'lostUnknown' | 'damaged' | 'interrupted' | 'background';
+
+const WARNINGS: WarningId[] = [
+    'lost',
+    'lostUnknown',
+    'damaged',
+    'interrupted',
+    'background',
+];
+
+// Everything that can be the reason for missing frames. These stay, because a
+// gap doesn't go away.
+export const recordingWarnings = (info: RecordingInfo) =>
+    WARNINGS.filter((id) => info[id] > 0);
+
+// How much space it needs, roughly
+export const recordingBytes = (info: RecordingInfo) => info.frames * 24;

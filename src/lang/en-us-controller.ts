@@ -232,6 +232,34 @@ export const enUSController: LanguageData = {
         'The adapter stopped accepting data, so it was disconnected. Connect again.',
     'problem.sendFailed':
         'Sending to the adapter failed, so it was disconnected. Connect again.',
+    'problem.notPaired':
+        'The adapter does not know this device yet. Hold its large button for 3 seconds until it blinks in cyan, start again within 60 seconds, and allow pairing.',
+    'problem.notListening':
+        'The adapter does not confirm that it only listens, so nothing is recorded. Disconnect it from the vehicle.',
+    'problem.notRecordingAdapter':
+        'That device is not a CAN adapter with the Revvia Adapter software. Start again and choose another one.',
+    'problem.adapterFormat':
+        'The software of the adapter does not fit this version of Revvia. Update both.',
+    'problem.adapterSettings':
+        'The adapter did not take the settings. Switch it off and on while the vehicle is parked, and start again.',
+    'problem.usbAccess':
+        'The browser could not open the USB adapter. Close other programs and pages that use it, or plug it in again. On Linux, the browser needs permission, see "USB CAN adapter on Linux" on this page.',
+    'problem.usbBusy':
+        'Another program or driver uses the USB adapter. Close it. On Linux, this is usually the driver gs_usb, see "USB CAN adapter on Linux" on this page.',
+    'problem.usbUnknown':
+        'This USB device does not work as a CAN adapter here. It needs candleLight software (gs_usb).',
+    'problem.usbNotSilent':
+        'This USB adapter can not only listen, so it is not used. Its software may be too old.',
+    'problem.usbBitRate':
+        'This USB adapter can not use this speed. Choose another one.',
+    'problem.usbSetup':
+        'The USB adapter did not take the settings. Plug it in again and retry.',
+    'problem.usbLost':
+        'The connection to the USB adapter was lost, so the recording ended. Everything until then is stored. Check the plug and start another one.',
+    'problem.storageFull':
+        'There is no space left on this device, so nothing more can be stored. What was stored before is still there. Save your recordings as files, then delete them here.',
+    'problem.storageFailed':
+        'The browser could not store the recording. Private windows and full devices can be the reason. What was stored before is still there.',
     'problem.fileSize':
         'This file is too big for a settings file. Choose an .ini file from this or the original software.',
     'problem.fileRead': 'The file could not be read. Choose it again.',
