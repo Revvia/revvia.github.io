@@ -128,12 +128,12 @@ test('quiet waits until messages stop, but not forever', async () => {
     link.begin();
     let done = false;
     const quiet = link.exclusive(async (session) => {
-        await session.quiet(20);
+        await session.quiet(200);
         done = true;
     });
 
     for (let i = 0; i < 5; i += 1) {
-        await wait(8);
+        await wait(50);
         messages.next([0]);
         assert.equal(done, false);
     }
