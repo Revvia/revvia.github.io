@@ -29,6 +29,9 @@ export interface LoadedSettings {
     // With the changes of the user
     current: Settings;
     source: SettingsSource;
+    // The changes are from another connection, so this may be another controller.
+    // Until there are no changes left, or the user closes the message about it.
+    kept?: boolean;
 }
 
 export type SettingsView = 'controller' | 'file' | 'last';
@@ -36,10 +39,9 @@ export type SettingsView = 'controller' | 'file' | 'last';
 // Something that happened to the changes of the user, and wasn't asked for
 export interface EditsNews {
     fields: FieldName[];
-    // "kept" is for another connection. "discarded" is because the settings in
-    // the controller are different, and "fileDiscarded" because a file was
-    // closed or replaced.
-    id: 'discarded' | 'fileDiscarded' | 'kept';
+    // "discarded" is because the settings in the controller are different, and
+    // "fileDiscarded" because a file was closed or replaced.
+    id: 'discarded' | 'fileDiscarded';
 }
 
 export interface SettingsState {
@@ -119,6 +121,14 @@ export class SettingsService {
         this._update({ fileError: null });
     }
 
+    clearKeptEdits() {
+        const { controller, last } = this.snapshot();
+        this._update({
+            controller: controller && { ...controller, kept: false },
+            last: last && { ...last, kept: false },
+        });
+    }
+
     closeFile() {
         this._update({
             editsNews: this._fileNews(),
@@ -183,15 +193,20 @@ export class SettingsService {
         const edited = editedFields(before);
         const isSame =
             !!before && !changedFields(before.original, original).length;
-        const isNews = edited.length && !(isSame && sameConnection);
         this._update({
             controller: isSame
-                ? { ...loaded, current: this._copyChanges(before, original) }
+                ? {
+                      ...loaded,
+                      current: this._copyChanges(before, original),
+                      kept:
+                          edited.length > 0 && (!sameConnection || before.kept),
+                  }
                 : loaded,
             current: true,
-            editsNews: isNews
-                ? { fields: edited, id: isSame ? 'kept' : 'discarded' }
-                : editsNews,
+            editsNews:
+                edited.length && !isSame
+                    ? { fields: edited, id: 'discarded' }
+                    : editsNews,
             last: null,
             view: view === 'file' ? 'file' : 'controller',
         });
@@ -274,7 +289,13 @@ export class SettingsService {
 
     private _change(current: Settings) {
         const view = this.snapshot().view!;
-        this._update({ [view]: { ...this._viewed(), current } });
+        const changed = { ...this._viewed(), current };
+        this._update({
+            [view]: {
+                ...changed,
+                kept: changed.kept && editedFields(changed).length > 0,
+            },
+        });
     }
 
     // Bytes without a field are always from the controller.

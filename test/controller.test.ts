@@ -1059,7 +1059,7 @@ test('changes survive a drop, and the user hears about anything else', async () 
     t.connect();
     await t.service.read();
     assert.equal(t.get('polePairs'), 4);
-    assert.equal(t.settingsService.snapshot().editsNews?.id, 'kept');
+    assert.equal(t.settingsService.snapshot().controller!.kept, true);
     t.transport.next('reconnecting');
     t.device.answer = answerWith(other);
     t.connect();

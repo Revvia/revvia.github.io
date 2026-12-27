@@ -11,6 +11,7 @@ import { TabService } from './services/tab.service';
 
 // Shows what must not be missed, whichever tab is open. See notices.ts.
 @Component('page-notices', {
+    attr: ['page'],
     style: css`
         :host {
             display: block;
@@ -75,13 +76,14 @@ import { TabService } from './services/tab.service';
 })
 export class PageNoticesComponent extends BaseComponent {
     notices: Notice[] = [];
+    // "connect" is the page for connecting, which shows no settings.
+    page = '';
     private readonly _connectService = di(ConnectService);
     private readonly _controllerService = di(ControllerService);
     private readonly _settingsService = di(SettingsService);
     private readonly _tabService = di(TabService);
 
-    constructor() {
-        super();
+    onInit() {
         this._watch(
             combineLatest([
                 this._connectService.state(),
@@ -106,6 +108,7 @@ export class PageNoticesComponent extends BaseComponent {
                         connectError: error,
                         faults: faults.map((bit) => faultName(bit, this._text)),
                         settings,
+                        showsSettings: this.page !== 'connect',
                         status,
                         tab,
                     },
@@ -133,6 +136,8 @@ export class PageNoticesComponent extends BaseComponent {
             this._controllerService.clearError();
         } else if (id === 'edits') {
             this._settingsService.clearEditsNews();
+        } else if (id === 'keptEdits') {
+            this._settingsService.clearKeptEdits();
         } else if (id === 'fileError') {
             this._settingsService.clearFileError();
         } else {

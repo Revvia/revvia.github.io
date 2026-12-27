@@ -1,3 +1,4 @@
+import { changedFields } from './field-values';
 import { ControllerStatus } from '../services/controller.service';
 import { GetText } from '../i18n/fill-text';
 import { SettingsState } from '../services/settings.service';
@@ -23,6 +24,7 @@ export type NoticeId =
     | 'faults'
     | 'file'
     | 'fileError'
+    | 'keptEdits'
     | 'last'
     | 'noAnswer'
     | 'waiting';
@@ -50,6 +52,8 @@ export interface NoticeInput {
     // Names of the faults that are active now
     faults: string[];
     settings: SettingsState;
+    // The page has tabs for the settings.
+    showsSettings: boolean;
     status: ControllerStatus;
     tab: string;
 }
@@ -63,6 +67,7 @@ export const notices = (
         connectError,
         faults,
         settings,
+        showsSettings,
         status,
         tab,
     }: NoticeInput,
@@ -127,9 +132,26 @@ export const notices = (
     if (editsNews) {
         add(
             'edits',
-            editsNews.id === 'kept' ? 'info' : 'warning',
+            'warning',
             text(`edits.${editsNews.id}`, {
                 fields: showFieldNames(editsNews.fields, text),
+            }),
+            null,
+            true
+        );
+    }
+
+    const vehicle = settings.controller ?? last;
+
+    if (vehicle?.kept) {
+        add(
+            'keptEdits',
+            'info',
+            text('edits.kept', {
+                fields: showFieldNames(
+                    changedFields(vehicle.original, vehicle.current),
+                    text
+                ),
             }),
             null,
             true
@@ -155,7 +177,7 @@ export const notices = (
         (view === 'controller' && !current && state === 'noAnswer');
 
     // The dashboard has no settings, and says itself how old its data is.
-    if (isOld && viewed && tab !== 'dashboard') {
+    if (isOld && viewed && showsSettings && tab !== 'dashboard') {
         add(
             'last',
             'warning',

@@ -107,7 +107,7 @@ const GUIDES = [
     `,
     template: html`
         <page-title id="connect.title"></page-title>
-        <page-notices></page-notices>
+        <page-notices page="connect"></page-notices>
         <div *if="state === 'notConnected'">
             <p>{{text('connect.general')}}</p>
             <div class="ways">

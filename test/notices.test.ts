@@ -6,7 +6,7 @@ import { emptyText, NoticeInput, notices } from '../src/controller/notices';
 import { enUS } from '../src/lang/en-us';
 import { shortTime } from '../src/controller/time-text';
 import { TabService } from '../src/services/tab.service';
-import { text } from './helpers';
+import { text, zeros } from './helpers';
 
 const loaded = (file: string | null) => ({
     current: [],
@@ -36,6 +36,7 @@ const base: NoticeInput = {
         errorTime: null,
         state: 'notConnected',
     },
+    showsSettings: true,
     tab: 'basic',
 };
 const last = {
@@ -210,7 +211,6 @@ test('what happened to changes is told with their names', () => {
     for (const [id, level, reason] of [
         ['discarded', 'warning', /because the settings .* are not the same/],
         ['fileDiscarded', 'warning', /file was closed or replaced/],
-        ['kept', 'info', /still here.*another controller/],
     ] as const) {
         const editsNews = { fields: ['polePairs' as const], id };
         const [notice] = show({ settings: { ...base.settings, editsNews } });
@@ -221,6 +221,49 @@ test('what happened to changes is told with their names', () => {
         assert.match(notice.text, reason);
         assert.ok(notice.text.includes(text('field.polePairs')));
     }
+});
+
+test('changes from another connection are told next to other news', () => {
+    const changed = {
+        ...loaded(null),
+        current: zeros().map((x, i) => (i === 47 ? 4 : x)),
+        original: zeros(),
+    };
+    const editsNews = {
+        fields: ['softStart' as const],
+        id: 'fileDiscarded' as const,
+    };
+
+    for (const where of ['controller', 'last'] as const) {
+        const of = (kept: boolean) =>
+            show({
+                settings: {
+                    ...base.settings,
+                    editsNews,
+                    [where]: { ...changed, kept },
+                },
+            });
+        const [news, notice] = of(true);
+        assert.equal(news.id, 'edits');
+        assert.deepEqual(
+            [notice.id, notice.level, notice.closable],
+            ['keptEdits', 'info', true]
+        );
+        assert.match(notice.text, /still here: Pole pairs\..*another contr/);
+        assert.equal(of(false).length, 1);
+    }
+});
+
+test('how old the settings are is only told where they are', () => {
+    const input = { settings: last, status: status('noAnswer') };
+    assert.deepEqual(
+        show(input).map((x) => x.id),
+        ['noAnswer', 'last']
+    );
+    assert.deepEqual(
+        show({ ...input, showsSettings: false }).map((x) => x.id),
+        ['noAnswer']
+    );
 });
 
 test('waiting for the last cable can be cancelled', () => {

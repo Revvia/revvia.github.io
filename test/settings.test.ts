@@ -267,16 +267,52 @@ test('changes that are kept for a new connection are reported', () => {
     service.dropController();
     service.load(FACTORY, fromController(), false);
     assert.equal(service.changes().length, 1);
-    assert.deepEqual(service.snapshot().editsNews, {
-        fields: ['polePairs'],
-        id: 'kept',
-    });
-    service.clearEditsNews();
-    assert.equal(service.snapshot().editsNews, null);
+    const kept = () => service.snapshot().controller!.kept;
+    assert.equal(kept(), true);
+    assert.equal(service.snapshot().viewed!.kept, true);
+    // Reading them again doesn't tell which controller this is.
+    service.load(FACTORY, fromController());
+    assert.equal(kept(), true);
+    service.dropController();
+    assert.equal(service.snapshot().last!.kept, true);
+    service.load(FACTORY, fromController());
+    assert.equal(kept(), true);
+    service.clearKeptEdits();
+    assert.equal(kept(), false);
+    service.load(FACTORY, fromController());
+    assert.equal(kept(), false, 'the user knows');
+    service.load(FACTORY, fromController(), false);
+    assert.equal(kept(), true, 'a new connection');
+    service.dropController();
+    service.clearKeptEdits();
+    assert.equal(service.snapshot().last!.kept, false);
     // Without changes there is nothing to report.
     service.revert();
     service.load(FACTORY, fromController(), false);
-    assert.equal(service.snapshot().editsNews, null);
+    assert.equal(kept(), false);
+});
+
+test('changes from another connection are known for as long as they exist', async () => {
+    const service = loaded();
+    service.setField('polePairs', 4);
+    service.setField('softStart', 0);
+    service.dropController();
+    service.load(FACTORY, fromController(), false);
+    const kept = () => service.snapshot().controller!.kept;
+    // News about a file has nothing to do with it.
+    await service.openFile(file(FACTORY.join('\n')));
+    service.setField('polePairs', 5);
+    service.closeFile();
+    assert.equal(service.snapshot().editsNews!.id, 'fileDiscarded');
+    assert.equal(kept(), true);
+    service.clearEditsNews();
+    assert.equal(kept(), true);
+    service.revert('polePairs');
+    assert.equal(kept(), true, 'one is left');
+    service.revert('softStart');
+    assert.equal(kept(), false);
+    service.setField('polePairs', 4);
+    assert.equal(kept(), false, 'this one is new');
 });
 
 test('changes are never discarded silently', async () => {
