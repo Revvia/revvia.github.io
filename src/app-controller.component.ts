@@ -1,10 +1,14 @@
 import { CaptureService } from './services/capture.service';
 import { Component, css, di, html } from 'fudgel';
-import { ControllerService } from './services/controller.service';
+import {
+    ControllerService,
+    ControllerState,
+    isConnected,
+} from './services/controller.service';
 import { downloadFile, fileTime } from './controller/download-file';
 import { I18nService } from './i18n/i18n.service';
 import { LayoutTab, settingsTabs } from './controller/layout';
-import { MessageService } from './services/message.service';
+import { SettingsService } from './services/settings.service';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
@@ -108,26 +112,39 @@ let lastTab = TAB_IDS[0];
         <div class="top">
             <div class="status">
                 <span class="badge {{connected ? 'connected' : ''}}"
-                    >{{text(connected ? 'controller.connected' :
-                    'controller.notConnected')}}</span
+                    >{{text('state.' + state)}}</span
                 >
                 <span>{{sourceText}}</span>
             </div>
             <div class="bad" role="alert" *if="error">
                 {{text('controller.problem')}} {{error}}
             </div>
+            <div class="bad" role="alert" *if="state === 'noAnswer'">
+                {{text('state.noAnswerHelp')}}
+            </div>
+            <div class="bad" role="alert" *if="fileError">
+                {{text('controller.problem')}} {{fileError}}
+            </div>
             <div class="toolbar">
-                <button *if="!connected" @click="connect()">
+                <button *if="state === 'notConnected'" @click="connect()">
                     {{text('controller.connect')}}
                 </button>
-                <button *if="connected" .disabled="reading" @click="read()">
-                    {{text('controller.read')}}
+                <button
+                    *if="connected"
+                    .disabled="state === 'reading'"
+                    @click="read()"
+                >
+                    {{text(state === 'noAnswer' ? 'controller.tryAgain' :
+                    'controller.read')}}
                 </button>
-                <button *if="connected" @click="disconnect()">
+                <button *if="state !== 'notConnected'" @click="disconnect()">
                     {{text('controller.disconnect')}}
                 </button>
                 <button @click="chooseFile()">
                     {{text('controller.open')}}
+                </button>
+                <button *if="canGoBack" @click="showController()">
+                    {{text('controller.backToController')}}
                 </button>
                 <button .disabled="!hasSettings" @click="save()">
                     {{text('controller.save')}}
@@ -169,19 +186,21 @@ let lastTab = TAB_IDS[0];
     `,
 })
 export class AppControllerComponent {
+    canGoBack = false;
     connected = false;
     eraseLabel = 'controller.eraseLog';
     error: string | null = null;
+    fileError: string | null = null;
     hasSettings = false;
     layout: LayoutTab | null = null;
-    reading = false;
     sourceText = '';
+    state: ControllerState = 'notConnected';
     tab = '';
     tabIds = TAB_IDS;
     private readonly _captureService = di(CaptureService);
     private readonly _controllerService = di(ControllerService);
     private readonly _i18nService = di(I18nService);
-    private readonly _messageService = di(MessageService);
+    private readonly _settingsService = di(SettingsService);
     private readonly _terminationSubject = new Subject<void>();
 
     constructor() {
@@ -189,20 +208,24 @@ export class AppControllerComponent {
         this._controllerService
             .status()
             .pipe(takeUntil(this._terminationSubject))
-            .subscribe(({ connected, error, reading, source }) => {
-                this.connected = connected;
+            .subscribe(({ error, state }) => {
+                this.connected = isConnected(state);
                 this.error = error;
-                this.reading = reading;
-                this.hasSettings = !!source;
-                this.sourceText = '';
-
-                if (reading) {
-                    this.sourceText = this.text('controller.reading');
-                } else if (source?.file) {
-                    this.sourceText = `${this.text('controller.fromFile')} ${source.file}`;
-                } else if (source) {
-                    this.sourceText = `${this.text('controller.fromController')} ${source.time.toLocaleTimeString()}`;
-                }
+                this.state = state;
+            });
+        this._settingsService
+            .state()
+            .pipe(takeUntil(this._terminationSubject))
+            .subscribe(({ controller, fileError, view, viewed }) => {
+                const source = viewed?.source;
+                this.canGoBack = view === 'file' && !!controller;
+                this.fileError = fileError;
+                this.hasSettings = !!viewed;
+                this.sourceText = !source
+                    ? ''
+                    : source.file !== null
+                      ? `${this.text('controller.fromFile')} ${source.file}`
+                      : `${this.text('controller.fromController')} ${source.time.toLocaleTimeString()}`;
             });
     }
 
@@ -214,11 +237,11 @@ export class AppControllerComponent {
     chooseFile() {
         const input = document.createElement('input');
         input.type = 'file';
-        input.addEventListener('change', async () => {
+        input.addEventListener('change', () => {
             const file = input.files?.[0];
 
             if (file) {
-                this._controllerService.openFile(file.name, await file.text());
+                this._settingsService.openFile(file);
             }
         });
         input.click();
@@ -229,7 +252,7 @@ export class AppControllerComponent {
     }
 
     disconnect() {
-        this._messageService.close();
+        this._controllerService.disconnect();
     }
 
     eraseLog() {
@@ -249,14 +272,9 @@ export class AppControllerComponent {
     }
 
     save() {
-        // The same as the original software writes, with Windows line endings
-        const ini = this._controllerService
-            .settings()
-            .toIni()
-            .replace(/\n/g, '\r\n');
         downloadFile(
             `revvia-settings-${fileTime()}.ini`,
-            `${ini}\r\n`,
+            this._settingsService.toIni(),
             // Android adds ".txt" to the name when this is plain text.
             'application/octet-stream'
         );
@@ -274,6 +292,10 @@ export class AppControllerComponent {
         lastTab = id;
         this.tab = id;
         this.layout = settingsTabs.find((x) => x.id === id) || null;
+    }
+
+    showController() {
+        this._settingsService.show('controller');
     }
 
     text(id: string) {

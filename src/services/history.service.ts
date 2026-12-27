@@ -1,28 +1,48 @@
 import { ControllerService } from './controller.service';
 import { di } from 'fudgel';
+import { FaultHistory } from '../controller/faults';
 import { History, Sample, toSample } from '../controller/history';
+import { steadyNow } from '../controller/clock';
 import { WakeLockService } from './wake-lock.service';
 
 // Remembers the live data for as long as the app is open, on every page.
 export class HistoryService {
+    faults = new FaultHistory();
     history = new History();
     latest: Sample | null = null;
-    private _live = false;
-    private _wakeLockService = di(WakeLockService);
+    private _recording = false;
 
-    constructor() {
-        const controllerService = di(ControllerService);
+    constructor(
+        controllerService = di(ControllerService),
+        private _wakeLockService = di(WakeLockService)
+    ) {
         controllerService.live().subscribe((live) => {
-            this.latest = toSample(live, Date.now());
+            const { connection } = controllerService.snapshot();
+
+            // The faults of another controller say nothing about this one.
+            if (this.latest && this.latest.connection !== connection) {
+                this.faults.clear();
+            }
+
+            this.latest = toSample(live, steadyNow(), connection);
             this.history.add(this.latest);
+            this.faults.add(live.faults, this.latest.time);
         });
 
         // A phone that goes to sleep stops recording.
-        controllerService.status().subscribe(({ live }) => {
-            if (live !== this._live) {
-                this._live = live;
+        controllerService.status().subscribe(({ state }) => {
+            const recording = !['notConnected', 'connecting', 'paused'].includes(
+                state
+            );
 
-                if (live) {
+            if (state !== 'live') {
+                this.faults.end();
+            }
+
+            if (recording !== this._recording) {
+                this._recording = recording;
+
+                if (recording) {
                     this._wakeLockService.request();
                 } else {
                     this._wakeLockService.release();
@@ -30,9 +50,15 @@ export class HistoryService {
             }
         });
         document.addEventListener('visibilitychange', () => {
-            if (this._live && document.visibilityState === 'visible') {
+            if (this._recording && document.visibilityState === 'visible') {
                 this._wakeLockService.request();
             }
         });
+    }
+
+    clear() {
+        this.faults.clear();
+        this.history.clear();
+        this.latest = null;
     }
 }

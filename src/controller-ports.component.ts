@@ -1,7 +1,8 @@
 import { Component, css, di, html } from 'fudgel';
-import { ControllerService } from './services/controller.service';
 import { I18nService } from './i18n/i18n.service';
-import { portFunctionNames, readPorts } from './controller/ports';
+import { portFunctionNames } from './controller/port-functions';
+import { readPorts } from './controller/ports';
+import { SettingsService } from './services/settings.service';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
@@ -64,46 +65,38 @@ export class ControllerPortsComponent {
         original: string;
         unused: boolean;
     }[] = [];
-    private readonly _controllerService = di(ControllerService);
     private readonly _i18nService = di(I18nService);
+    private readonly _settingsService = di(SettingsService);
     private readonly _terminationSubject = new Subject<void>();
 
     constructor() {
-        const settings = this._controllerService.settings();
-        settings
-            .getObservable()
+        this._settingsService
+            .state()
             .pipe(takeUntil(this._terminationSubject))
-            .subscribe((state) => {
-                this.ports = state
-                    ? readPorts((field) => settings.getField(field)).map(
-                          (port) => {
-                              const number = port.function;
-                              const name = portFunctionNames[number];
-                              const id = `portFunction.${number}`;
-                              const label = this.text(id);
-                              const options = [
-                                  port.io && 'IO',
-                                  port.sw && 'SW',
-                                  port.la && 'LA',
-                              ].filter(Boolean);
+            .subscribe(({ viewed }) => {
+                this.ports = (viewed ? readPorts(viewed.current) : []).map(
+                    (port) => {
+                        const number = port.function;
+                        const name = portFunctionNames[number];
+                        const options = [
+                            port.io && 'IO',
+                            port.sw && 'SW',
+                            port.la && 'LA',
+                        ].filter(Boolean);
 
-                              return {
-                                  label:
-                                      label === id
-                                          ? name ||
-                                            this.text('controller.unknownValue')
-                                          : label,
-                                  mode: port.mode,
-                                  name: port.name,
-                                  options:
-                                      options.join(', ') ||
-                                      this.text('ports.none'),
-                                  original: `${number + 1}: ${name || 'empty_func'}`,
-                                  unused: number === 0,
-                              };
-                          }
-                      )
-                    : [];
+                        return {
+                            label: name
+                                ? this.text(`portFunction.${number}`)
+                                : this.text('controller.unknownValue'),
+                            mode: port.mode,
+                            name: port.name,
+                            options:
+                                options.join(', ') || this.text('ports.none'),
+                            original: `${number + 1}: ${name || 'empty_func'}`,
+                            unused: number === 0,
+                        };
+                    }
+                );
             });
     }
 

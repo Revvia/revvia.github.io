@@ -2,6 +2,8 @@ import { LiveData, ShowKind } from './protocol';
 
 export interface Sample {
     time: number;
+    // Counts controllers. The data of two is never combined.
+    connection: number;
     // Null when a request wasn't about these
     voltage: number | null;
     current: number | null;
@@ -88,7 +90,11 @@ export interface Statistics {
     lowest: number;
 }
 
-export const toSample = (live: LiveData, time: number): Sample => {
+export const toSample = (
+    live: LiveData,
+    time: number,
+    connection: number
+): Sample => {
     const pair = (kind: ShowKind) =>
         live.kind === kind ? [live.first, live.second] : [null, null];
     const [voltage, current] = pair(ShowKind.BATTERY);
@@ -98,6 +104,7 @@ export const toSample = (live: LiveData, time: number): Sample => {
 
     return {
         time,
+        connection,
         voltage,
         current,
         qCurrent,
@@ -124,6 +131,13 @@ export class History {
     constructor(private _maxSamples = MAX_SAMPLES) {}
 
     add(sample: Sample) {
+        const last = this.samples[this.samples.length - 1];
+
+        // The samples of the other controller stay, for the graphs and the file.
+        if (last && last.connection !== sample.connection) {
+            this._totals.clear();
+        }
+
         this.samples.push(sample);
 
         // Not one at a time, because that moves the whole list every time.
@@ -167,11 +181,16 @@ export class History {
         let sum = 0;
         let count = 0;
 
+        const newest = this.samples[this.samples.length - 1];
+
         for (let i = this.samples.length - 1; i >= 0; i -= 1) {
             const value = metric.value(this.samples[i]);
-            const time = this.samples[i].time;
+            const { connection, time } = this.samples[i];
 
-            if (last !== null && time <= start) {
+            if (
+                connection !== newest.connection ||
+                (last !== null && time <= start)
+            ) {
                 break;
             }
 

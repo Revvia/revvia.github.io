@@ -1,116 +1,106 @@
-export interface FieldDefSourceBase {
+import { portFunctionNames, PortId, portIds } from './controller/port-functions';
+
+export interface FieldPosition {
     byte: number; // 0-based index for location of byte
     word?: boolean; // If true, the value is a 16-bit word (2 bytes)
     shift?: number; // Shift value's bits right, used with mask
     mask?: number; // Mask off bits after shifting
 }
 
-export interface FieldDefSourceByte {
-    byte: number;
-    word?: false | undefined;
-    shift?: undefined;
-    mask?: undefined;
+interface FieldBase extends FieldPosition {
+    // Reported by the controller. It isn't a setting.
+    readOnly?: boolean;
 }
 
-export interface FieldDefSourceWord {
-    byte: number;
-    word: true;
-    shift?: undefined;
-    mask?: undefined;
+export interface NumberField extends FieldBase {
+    type: 'number';
+    signed?: boolean; // If true, the value is signed
+    decimals?: number; // Number of decimal places, default is 0
+    unit?: string; // Unit of measurement, e.g., 'V', 'A', '%'
+    format?: FieldFormat; // How to show a value that isn't sent as is
+    // Limits from a manual, or because it is a percentage or an angle. Without
+    // these, no source has a limit. fieldRange() then has what can be stored.
+    // EM_V3-40 itself doesn't check anything.
+    min?: number;
+    max?: number;
 }
 
-export interface FieldDefSourceBits {
-    byte: number;
-    word?: false | undefined;
-    shift?: number | undefined;
-    mask: number;
+export interface OptionField extends FieldBase {
+    type: 'boolean' | 'list';
+    // Text for values, as IDs in the language file. Only these can be chosen.
+    // Booleans are off and on when this is missing.
+    options?: Record<number, string>;
 }
 
-export type FieldDefSource = FieldDefSourceBase &
-    (FieldDefSourceByte | FieldDefSourceWord | FieldDefSourceBits);
+export type FieldDef = NumberField | OptionField;
 
-// Conversions of values that the controller keeps in another scale. These are
-// only for showing, and are the same as in EM_V3-40. getField() and setField() use the controller's number.
+// Conversions of values that the controller keeps in another scale, the same as
+// in EM_V3-40. Everything else uses the controller's number. parse() returns
+// the number that show() had, so nothing changes when a value isn't edited.
 export const formats = {
-    boosterSpeed: (raw: number) => String(Math.floor(raw / 327)),
-    throttle: (raw: number) =>
-        ((Math.floor((raw * 550) / 255) + 2) / 100).toFixed(2),
+    boosterSpeed: {
+        decimals: 0,
+        show: (raw: number) => String(Math.floor(raw / 327)),
+        // EM_V3-40 also has 32768 for 100%. That is the highest bit, which may
+        // be a sign, so this stays below it.
+        parse: (shown: number) =>
+            shown === 100 ? 0x7fff : Math.floor((shown * 0x8000) / 100),
+    },
+    throttle: {
+        decimals: 2,
+        show: (raw: number) =>
+            ((Math.floor((raw * 550) / 255) + 2) / 100).toFixed(2),
+        // Hundredths first, because 1.1 * 255 isn't exact.
+        parse: (shown: number) =>
+            Math.floor((Math.round(shown * 100) * 255) / 550),
+    },
 };
 
 export type FieldFormat = keyof typeof formats;
 
-export const formatField = (field: FieldDef, value: number) =>
-    field.format
-        ? formats[field.format](value)
-        : value.toFixed(field.decimals || 0);
-
-export interface FieldDefDataBase {
-    signed?: boolean; // If true, the value is signed
-    decimals?: number; // Number of decimal places, default is 0
-    type: 'number' | 'boolean' | 'list';
-    unit?: string; // Unit of measurement, e.g., 'V', 'A', '%'
-    format?: FieldFormat; // How to show a value that isn't sent as is
-    min?: number; // Minimum value, default is 0
-    max?: number; // Maximum value, default is 255 (or 127 if signed)
-}
-
-export interface FieldDefDataNumber {
-    type: 'number';
-}
-
-export interface FieldDefDataBoolean {
-    signed?: false | undefined;
-    decimals?: false | undefined;
-    type: 'boolean';
-    unit?: false | undefined;
-    min?: false | undefined;
-    max?: false | undefined;
-}
-
-export interface FieldDefDataList {
-    signed?: false | undefined;
-    decimals?: false | undefined;
-    type: 'list';
-    unit?: false | undefined;
-    min?: false | undefined;
-    max?: false | undefined;
-}
-
-export const portSettings: Record<string, FieldDef> = {
-    sw: { byte: 0, mask: 0x01, type: 'boolean' },
-    fud: { byte: 0, shift: 1, mask: 0x03, type: 'list' },
-    la: { byte: 0, shift: 3, mask: 0x01, type: 'boolean' },
-    // Next 4 bits are unknown
-    program: { byte: 1, mask: 0x7f, type: 'list' },
-    io: { byte: 1, shift: 7, mask: 0x1, type: 'boolean' },
-};
-
-export interface FieldDefDataPortSettings {
-    signed?: false | undefined;
-    decimals?: false | undefined;
-    type: 'complex';
-    unit?: false | undefined;
-    min?: false | undefined;
-    max?: false | undefined;
-    fieldDefs: Record<string, FieldDef>;
-}
-
-export type FieldDefData = FieldDefDataBase &
-    (
-        | FieldDefDataNumber
-        | FieldDefDataBoolean
-        | FieldDefDataList
-    );
-
-export type FieldDef = FieldDefSource & FieldDefData;
-
 // Fields are listed in the same order as the bytes returned from LDGET request
-// through the serial protocol.
-export const fields: Record<string, FieldDef> = {
+// through the serial protocol. The ports, bytes 68 - 100, are below.
+const settings = {
     // Settings 1, byte indexes 0 - 16
-    model: { byte: 0, type: 'list' },
-    voltage: { byte: 1, shift: 0, mask: 0x0f, type: 'list' },
-    brand: { byte: 1, shift: 4, mask: 0x0f, type: 'list' },
+    model: {
+        byte: 0,
+        type: 'list',
+        options: {
+            5: 'option.model.5',
+            10: 'option.model.10',
+            20: 'option.model.20',
+            30: 'option.model.30',
+            40: 'option.model.40',
+        },
+        readOnly: true,
+    },
+    voltage: {
+        byte: 1,
+        shift: 0,
+        mask: 0x0f,
+        type: 'list',
+        options: {
+            0: 'option.voltage.0',
+            1: 'option.voltage.1',
+            2: 'option.voltage.2',
+            3: 'option.voltage.3',
+            4: 'option.voltage.4',
+        },
+    },
+    brand: {
+        byte: 1,
+        shift: 4,
+        mask: 0x0f,
+        type: 'list',
+        options: {
+            0: 'option.brand.0',
+            1: 'option.brand.1',
+            2: 'option.brand.2',
+            3: 'option.brand.3',
+            4: 'option.brand.4',
+            5: 'option.brand.5',
+        },
+    },
     overvoltage: {
         byte: 2,
         word: true,
@@ -135,34 +125,47 @@ export const fields: Record<string, FieldDef> = {
         type: 'number',
         unit: 'V',
     },
-    voltageCalibration: {
-        byte: 13,
-        word: true,
-        signed: true,
-        type: 'number',
-    },
-    currentCalibration: {
-        byte: 15,
-        word: true,
-        signed: true,
-        type: 'number',
-    },
+    voltageCalibration: { byte: 13, word: true, signed: true, type: 'number' },
+    currentCalibration: { byte: 15, word: true, signed: true, type: 'number' },
 
     // Settings 2, byte indexes 17 - 33
     sportCurrentLimit: { byte: 17, word: true, type: 'number', unit: 'A' },
     maxRpmGear1: { byte: 19, type: 'number', unit: '%', max: 100 },
     maxRpmGear2: { byte: 20, type: 'number', unit: '%', max: 100 },
     maxRpmGear3: { byte: 21, type: 'number', unit: '%', max: 100 },
-    fluxWeakening: { byte: 22, word: true, type: 'number' },
+    fluxWeakening: { byte: 22, word: true, type: 'number', max: 5000 },
     motorKP: { byte: 24, word: true, type: 'number' },
     startPhaseCurrent: { byte: 26, word: true, type: 'number' },
     speedLimiter: { byte: 28, shift: 0, mask: 0x01, type: 'boolean' },
-    defaultGear: { byte: 28, shift: 1, mask: 0x07, type: 'list' },
-    motorVType: { byte: 28, shift: 4, mask: 0x01, type: 'boolean' },
-    gearChangingSwitch: { byte: 28, shift: 5, mask: 0x01, type: 'boolean' },
+    defaultGear: {
+        byte: 28,
+        shift: 1,
+        mask: 0x07,
+        type: 'list',
+        options: {
+            1: 'option.gear.high',
+            2: 'option.gear.mid',
+            4: 'option.gear.low',
+        },
+    },
+    motorVType: {
+        byte: 28,
+        shift: 4,
+        mask: 0x01,
+        type: 'boolean',
+        options: { 0: 'option.motorSurface', 1: 'option.motorV' },
+    },
+    gearChangingSwitch: {
+        byte: 28,
+        shift: 5,
+        mask: 0x01,
+        type: 'boolean',
+        options: { 0: 'option.gearButton', 1: 'option.gearSwitch' },
+    },
     lowBrake: { byte: 28, shift: 6, mask: 0x01, type: 'boolean' },
     softStart: { byte: 28, shift: 7, mask: 0x01, type: 'boolean' },
     speedLimit: { byte: 29, type: 'number', unit: '%', max: 100 },
+    // From the protocol page
     softStartGrade: { byte: 30, type: 'number', max: 16, min: 1 },
     sportModeDuration: { byte: 31, type: 'number', unit: 's' },
     sportModeRecoveryTime: { byte: 32, type: 'number', unit: 's' },
@@ -192,11 +195,17 @@ export const fields: Record<string, FieldDef> = {
     exchangePhaseBlueGreen: { byte: 46, shift: 4, mask: 0x01, type: 'boolean' },
     exchangeHallYellowBlue: { byte: 46, shift: 5, mask: 0x01, type: 'boolean' },
     sportModeTimeLimit: { byte: 46, shift: 6, mask: 0x01, type: 'boolean' },
-    motorRotationReversed: { byte: 46, shift: 7, mask: 0x01, type: 'boolean' },
+    motorRotationReversed: {
+        byte: 46,
+        shift: 7,
+        mask: 0x01,
+        type: 'boolean',
+        options: { 0: 'option.forward', 1: 'option.reverse' },
+    },
     polePairs: { byte: 47, type: 'number' },
     regenerativeBrakingEBS: { byte: 48, type: 'number', unit: '%', max: 100 },
-    softwareVersion: { byte: 49, type: 'number', decimals: 2 },
-    hardwareVersion: { byte: 50, type: 'number', decimals: 2 },
+    softwareVersion: { byte: 49, type: 'number', decimals: 2, readOnly: true },
+    hardwareVersion: { byte: 50, type: 'number', decimals: 2, readOnly: true },
 
     // Settings 4, byte indexes 51 - 67
     movingVehicleBooster: { byte: 51, mask: 0x01, type: 'boolean' },
@@ -206,6 +215,7 @@ export const fields: Record<string, FieldDef> = {
         shift: 2,
         mask: 0x01,
         type: 'boolean',
+        options: { 0: 'option.speedometerHall', 1: 'option.speedometerOneLin' },
     },
     cruiseControl: { byte: 51, shift: 3, mask: 0x01, type: 'boolean' },
     doubleVoltageDetection: { byte: 51, shift: 4, mask: 0x01, type: 'boolean' },
@@ -214,6 +224,7 @@ export const fields: Record<string, FieldDef> = {
         shift: 5,
         mask: 0x01,
         type: 'boolean',
+        options: { 0: 'option.voltageLow', 1: 'option.voltageHigh' },
     },
     secureBoot: { byte: 51, shift: 6, mask: 0x01, type: 'boolean' },
     // unknown: { byte: 51, shift: 7, mask: 0x01, type: 'boolean' },
@@ -223,12 +234,9 @@ export const fields: Record<string, FieldDef> = {
         type: 'number',
         unit: '%',
         format: 'boosterSpeed',
+        max: 0x7fff,
     },
-    movingVehicleBoosterTorque: {
-        byte: 54,
-        word: true,
-        type: 'number',
-    },
+    movingVehicleBoosterTorque: { byte: 54, word: true, type: 'number' },
     hillDescentControlSpeed: {
         byte: 56,
         word: true,
@@ -237,123 +245,39 @@ export const fields: Record<string, FieldDef> = {
     },
     gear1AmpMax: { byte: 58, type: 'number', unit: '%', max: 100 },
     gear2AmpMax: { byte: 59, type: 'number', unit: '%', max: 100 },
-    overModulation: { byte: 60, type: 'number', unit: '%' },
-    fluxWeakeningKI: { byte: 61, word: true, type: 'number' },
+    overModulation: { byte: 60, type: 'number', unit: '%', max: 20 },
+    fluxWeakeningKI: {
+        byte: 61,
+        word: true,
+        type: 'number',
+        min: 100,
+        max: 1200,
+    },
     phaseLimitCurrent: { byte: 63, word: true, type: 'number' },
     phaseLimitTime: { byte: 65, word: true, type: 'number' },
     weakFluxCalibration: { byte: 67, type: 'number' },
 
-    // Settings 5, byte indexes 68 - 84
-    portPd0Sw: { byte: 68, mask: 0x01, type: 'boolean' },
-    portPd0Fud: { byte: 68, shift: 1, mask: 0x03, type: 'list' },
-    portPd0La: { byte: 68, shift: 3, mask: 0x01, type: 'boolean' },
-    // portPd0Unknown: { byte: 68, shift: 4, mask: 0x0f, type: 'number' },
-    portPd0Program: { byte: 69, mask: 0x7f, type: 'list' },
-    portPd0Io: { byte: 69, shift: 7, mask: 0x1, type: 'boolean' },
-    portJtckSw: { byte: 70, mask: 0x01, type: 'boolean' },
-    portJtckFud: { byte: 70, shift: 1, mask: 0x03, type: 'list' },
-    portJtckLa: { byte: 70, shift: 3, mask: 0x01, type: 'boolean' },
-    // portJtckUnknown: { byte: 70, shift: 4, mask: 0x0f, type: 'number' },
-    portJtckProgram: { byte: 71, mask: 0x7f, type: 'list' },
-    portJtckIo: { byte: 71, shift: 7, mask: 0x1, type: 'boolean' },
-    portSwdSw: { byte: 72, mask: 0x01, type: 'boolean' },
-    portSwdFud: { byte: 72, shift: 1, mask: 0x03, type: 'list' },
-    portSwdLa: { byte: 72, shift: 3, mask: 0x01, type: 'boolean' },
-    // portSwdUnknown: { byte: 72, shift: 4, mask: 0x0f, type: 'number' },
-    portSwdProgram: { byte: 73, mask: 0x7f, type: 'list' },
-    portSwdIo: { byte: 73, shift: 7, mask: 0x1, type: 'boolean' },
-    portPa11Sw: { byte: 74, mask: 0x01, type: 'boolean' },
-    portPa11Fud: { byte: 74, shift: 1, mask: 0x03, type: 'list' },
-    portPa11La: { byte: 74, shift: 3, mask: 0x01, type: 'boolean' },
-    // portPa11Unknown: { byte: 74, shift: 4, mask: 0x0f, type: 'number' },
-    portPa11Program: { byte: 75, mask: 0x7f, type: 'list' },
-    portPa11Io: { byte: 75, shift: 7, mask: 0x1, type: 'boolean' },
-    portPb3Sw: { byte: 76, mask: 0x01, type: 'boolean' },
-    portPb3Fud: { byte: 76, shift: 1, mask: 0x03, type: 'list' },
-    portPb3La: { byte: 76, shift: 3, mask: 0x01, type: 'boolean' },
-    // portPb3Unknown: { byte: 76, shift: 4, mask: 0x0f, type: 'number' },
-    portPb3Program: { byte: 77, mask: 0x7f, type: 'list' },
-    portPb3Io: { byte: 77, shift: 7, mask: 0x1, type: 'boolean' },
-    portPd1Sw: { byte: 78, mask: 0x01, type: 'boolean' },
-    portPd1Fud: { byte: 78, shift: 1, mask: 0x03, type: 'list' },
-    portPd1La: { byte: 78, shift: 3, mask: 0x01, type: 'boolean' },
-    // portPd1Unknown: { byte: 78, shift: 4, mask: 0x0f, type: 'number' },
-    portPd1Program: { byte: 79, mask: 0x7f, type: 'list' },
-    portPd1Io: { byte: 79, shift: 7, mask: 0x1, type: 'boolean' },
-    portPa12Sw: { byte: 80, mask: 0x01, type: 'boolean' },
-    portPa12Fud: { byte: 80, shift: 1, mask: 0x03, type: 'list' },
-    portPa12La: { byte: 80, shift: 3, mask: 0x01, type: 'boolean' },
-    // portPa12Unknown: { byte: 80, shift: 4, mask: 0x0f, type: 'number' },
-    portPa12Program: { byte: 81, mask: 0x7f, type: 'list' },
-    portPa12Io: { byte: 81, shift: 7, mask: 0x1, type: 'boolean' },
-    portPc15Sw: { byte: 82, mask: 0x01, type: 'boolean' },
-    portPc15Fud: { byte: 82, shift: 1, mask: 0x03, type: 'list' },
-    portPc15La: { byte: 82, shift: 3, mask: 0x01, type: 'boolean' },
-    // portPc15Unknown: { byte: 82, shift: 4, mask: 0x0f, type: 'number' },
-    portPc15Program: { byte: 83, mask: 0x7f, type: 'list' },
-    portPc15Io: { byte: 83, shift: 7, mask: 0x1, type: 'boolean' },
-    // unknown: { byte: 84, type: 'number' },
-
-    // Settings 6, byte indexes 85 - 101
-    portPa0Sw: { byte: 85, mask: 0x01, type: 'boolean' },
-    portPa0Fud: { byte: 85, shift: 1, mask: 0x03, type: 'list' },
-    portPa0La: { byte: 85, shift: 3, mask: 0x01, type: 'boolean' },
-    // portPa0Unknown: { byte: 85, shift: 4, mask: 0x0f, type: 'number' },
-    portPa0Program: { byte: 86, mask: 0x7f, type: 'list' },
-    portPa0Io: { byte: 86, shift: 7, mask: 0x1, type: 'boolean' },
-    portPb9Sw: { byte: 87, mask: 0x01, type: 'boolean' },
-    portPb9Fud: { byte: 87, shift: 1, mask: 0x03, type: 'list' },
-    portPb9La: { byte: 87, shift: 3, mask: 0x01, type: 'boolean' },
-    // portPb9Unknown: { byte: 87, shift: 4, mask: 0x0f, type: 'number' },
-    portPb9Program: { byte: 88, mask: 0x7f, type: 'list' },
-    portPb9Io: { byte: 88, shift: 7, mask: 0x1, type: 'boolean' },
-    portPb4Sw: { byte: 89, mask: 0x01, type: 'boolean' },
-    portPb4Fud: { byte: 89, shift: 1, mask: 0x03, type: 'list' },
-    portPb4La: { byte: 89, shift: 3, mask: 0x01, type: 'boolean' },
-    // portPb4Unknown: { byte: 89, shift: 4, mask: 0x0f, type: 'number' },
-    portPb4Program: { byte: 90, mask: 0x7f, type: 'list' },
-    portPb4Io: { byte: 90, shift: 7, mask: 0x1, type: 'boolean' },
-    portPa15Sw: { byte: 91, mask: 0x01, type: 'boolean' },
-    portPa15Fud: { byte: 91, shift: 1, mask: 0x03, type: 'list' },
-    portPa15La: { byte: 91, shift: 3, mask: 0x01, type: 'boolean' },
-    // portPa15Unknown: { byte: 91, shift: 4, mask: 0x0f, type: 'number' },
-    portPa15Program: { byte: 92, mask: 0x7f, type: 'list' },
-    portPa15Io: { byte: 92, shift: 7, mask: 0x1, type: 'boolean' },
-    portPb2Sw: { byte: 93, mask: 0x01, type: 'boolean' },
-    portPb2Fud: { byte: 93, shift: 1, mask: 0x03, type: 'list' },
-    portPb2La: { byte: 93, shift: 3, mask: 0x01, type: 'boolean' },
-    // portPb2Unknown: { byte: 93, shift: 4, mask: 0x0f, type: 'number' },
-    portPb2Program: { byte: 94, mask: 0x7f, type: 'list' },
-    portPb2Io: { byte: 94, shift: 7, mask: 0x1, type: 'boolean' },
-    portPc14Sw: { byte: 95, mask: 0x01, type: 'boolean' },
-    portPc14Fud: { byte: 95, shift: 1, mask: 0x03, type: 'list' },
-    portPc14La: { byte: 95, shift: 3, mask: 0x01, type: 'boolean' },
-    // portPc14Unknown: { byte: 95, shift: 4, mask: 0x0f, type: 'number' },
-    portPc14Program: { byte: 96, mask: 0x7f, type: 'list' },
-    portPc14Io: { byte: 96, shift: 7, mask: 0x1, type: 'boolean' },
-    portPb5Sw: { byte: 97, mask: 0x01, type: 'boolean' },
-    portPb5Fud: { byte: 97, shift: 1, mask: 0x03, type: 'list' },
-    portPb5La: { byte: 97, shift: 3, mask: 0x01, type: 'boolean' },
-    // portPb5Unknown: { byte: 97, shift: 4, mask: 0x0f, type: 'number' },
-    portPb5Program: { byte: 98, mask: 0x7f, type: 'list' },
-    portPb5Io: { byte: 98, shift: 7, mask: 0x1, type: 'boolean' },
-    portPd15Sw: { byte: 99, mask: 0x01, type: 'boolean' },
-    portPd15Fud: { byte: 99, shift: 1, mask: 0x03, type: 'list' },
-    portPd15La: { byte: 99, shift: 3, mask: 0x01, type: 'boolean' },
-    // portPd15Unknown: { byte: 99, shift: 4, mask: 0x0f, type: 'number' },
-    portPd15Program: { byte: 100, mask: 0x7f, type: 'list' },
-    portPd15Io: { byte: 100, shift: 7, mask: 0x1, type: 'boolean' },
-    // unknown: { byte: 101, type: 'number' },
+    // Settings 5 and 6, byte indexes 68 - 101, are the ports
 
     // Settings 7, byte indexes 102 - 118
     throttleStart: { byte: 102, type: 'number', unit: 'V', format: 'throttle' },
     throttleEnd: { byte: 103, type: 'number', unit: 'V', format: 'throttle' },
-    throttleLowProtect: { byte: 104, type: 'number', unit: 'V', format: 'throttle' },
-    throttleHighProtect: { byte: 105, type: 'number', unit: 'V', format: 'throttle' },
-    rateOfDecline: { byte: 106, type: 'number' },
-    rateOfRise: { byte: 107, type: 'number' },
+    throttleLowProtect: {
+        byte: 104,
+        type: 'number',
+        unit: 'V',
+        format: 'throttle',
+    },
+    throttleHighProtect: {
+        byte: 105,
+        type: 'number',
+        unit: 'V',
+        format: 'throttle',
+    },
+    rateOfDecline: { byte: 106, type: 'number', min: 10, max: 200 },
+    rateOfRise: { byte: 107, type: 'number', min: 10, max: 255 },
     startingTorque: { byte: 108, word: true, type: 'number' },
-    torqueSmoothingFactor: { byte: 110, word: true, type: 'number' },
+    torqueSmoothingFactor: { byte: 110, word: true, type: 'number', max: 350 },
     // unknown: { byte: 112, type: 'number' },
     // unknown: { byte: 113, type: 'number' },
     // unknown: { byte: 114, type: 'number' },
@@ -361,4 +285,52 @@ export const fields: Record<string, FieldDef> = {
     // unknown: { byte: 116, type: 'number' },
     // unknown: { byte: 117, type: 'number' },
     // unknown: { byte: 118, type: 'number' },
+} satisfies Record<string, FieldDef>;
+
+const portParts = {
+    Sw: { offset: 0, mask: 0x01, type: 'boolean' },
+    Fud: {
+        offset: 0,
+        shift: 1,
+        mask: 0x03,
+        type: 'list',
+        // Bits of U and D. Neither is F. Both isn't known to happen.
+        options: {
+            0: 'option.portMode.F',
+            1: 'option.portMode.U',
+            2: 'option.portMode.D',
+        },
+    },
+    La: { offset: 0, shift: 3, mask: 0x01, type: 'boolean' },
+    // The next 4 bits are unknown.
+    Program: {
+        offset: 1,
+        mask: 0x7f,
+        type: 'list',
+        options: Object.fromEntries(
+            Object.keys(portFunctionNames).map((x) => [x, `portFunction.${x}`])
+        ),
+    },
+    Io: { offset: 1, shift: 7, mask: 0x01, type: 'boolean' },
+} as const;
+
+type PortFieldName = `port${PortId}${keyof typeof portParts}`;
+
+// Every port has 2 bytes. Bytes 84 and 101 are at the end of a page and unknown.
+const portFields = Object.fromEntries(
+    portIds.flatMap((id, i) =>
+        Object.entries(portParts).map(([part, { offset, ...field }]) => [
+            `port${id}${part}`,
+            { ...field, byte: 68 + 2 * i + (i < 8 ? 0 : 1) + offset },
+        ])
+    )
+) as Record<PortFieldName, FieldDef>;
+
+export type FieldName = keyof typeof settings | PortFieldName;
+
+export const fields: Record<FieldName, FieldDef> = {
+    ...settings,
+    ...portFields,
 };
+
+export const fieldNames = Object.keys(fields) as FieldName[];

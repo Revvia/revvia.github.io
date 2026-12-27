@@ -1,11 +1,21 @@
-import { Chart, drawChart } from './controller/chart';
+import {
+    Chart,
+    chartRange,
+    drawChart,
+    drawInterval,
+} from './controller/chart';
 import { Component, css, di, html } from 'fudgel';
-import { ControllerService } from './services/controller.service';
+import {
+    ControllerService,
+    ControllerState,
+    isConnected,
+} from './services/controller.service';
 import { downloadFile, fileTime } from './controller/download-file';
-import { faultBits, flags } from './controller/faults';
+import { activeFlags, alarmBits } from './controller/faults';
 import { HistoryService } from './services/history.service';
 import { I18nService } from './i18n/i18n.service';
 import { metrics, Sample } from './controller/history';
+import { steadyNow } from './controller/clock';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
@@ -26,7 +36,6 @@ const AXES = [
     { id: 'dVoltage', unit: 'V' },
 ] as const;
 const RANGES = ['1', '5', '30', '0'];
-const DRAW_INTERVAL = 1000;
 
 @Component('controller-dashboard', {
     style: css`
@@ -58,11 +67,6 @@ const DRAW_INTERVAL = 1000;
             display: inline-flex;
             gap: 0.25em;
             min-height: 2.5em;
-        }
-
-        .warning {
-            background-color: #ff000040;
-            padding: 0.5em;
         }
 
         .flag {
@@ -111,11 +115,8 @@ const DRAW_INTERVAL = 1000;
         }
     `,
     template: html`
-        <div class="warning" role="alert" *if="silent">
-            {{text('dashboard.silent')}}
-        </div>
         <div class="bar">
-            <button *if="connected && !live" .disabled="reading" @click="start()">
+            <button *if="connected && !live" .disabled="state === 'reading'" @click="start()">
                 {{text('dashboard.start')}}
             </button>
             <button *if="live" @click="pause()">
@@ -197,9 +198,8 @@ export class ControllerDashboardComponent {
     live = false;
     range = RANGES[1];
     ranges = RANGES;
-    reading = false;
     showAxes = false;
-    silent = false;
+    state: ControllerState = 'notConnected';
     status = '';
     toText = '';
     private readonly _controllerService = di(ControllerService);
@@ -213,11 +213,10 @@ export class ControllerDashboardComponent {
         this._controllerService
             .status()
             .pipe(takeUntil(this._terminationSubject))
-            .subscribe(({ connected, live, liveSilent, reading }) => {
-                this.connected = connected;
-                this.live = live;
-                this.reading = reading;
-                this.silent = liveSilent;
+            .subscribe(({ state }) => {
+                this.connected = isConnected(state);
+                this.live = state === 'live';
+                this.state = state;
             });
         // The history service listens first, so it already has this data.
         this._controllerService
@@ -240,13 +239,13 @@ export class ControllerDashboardComponent {
         }
 
         this.clearLabel = 'dashboard.clear';
-        this._historyService.history.clear();
+        this._historyService.clear();
         this._lastDraw = 0;
         this._show();
     }
 
     pause() {
-        this._controllerService.stopLive();
+        this._controllerService.pause();
     }
 
     saveHistory() {
@@ -283,20 +282,18 @@ export class ControllerDashboardComponent {
 
         if (latest) {
             this._showState(latest, samples);
-            this._showCards(samples, latest.time);
+            this._showCards(samples);
         }
     }
 
-    _showCards(samples: Sample[], to: number) {
+    _showCards(samples: Sample[]) {
+        const range = chartRange(samples, +this.range);
+        const { from, to } = range;
         // The graphs are more work than the numbers.
-        const draw = Math.abs(Date.now() - this._lastDraw) >= DRAW_INTERVAL;
-        const minutes = +this.range;
-        const from = minutes
-            ? to - minutes * 60000
-            : Math.min(samples[0].time, to - 10000);
+        const draw = steadyNow() - this._lastDraw >= drawInterval(range);
 
         if (draw) {
-            this._lastDraw = Date.now();
+            this._lastDraw = steadyNow();
             const seconds = Math.round((to - from) / 1000);
             this.fromText =
                 (seconds < 120
@@ -343,10 +340,10 @@ export class ControllerDashboardComponent {
         const statusId = `status.${latest.status}`;
         const status = this.text(statusId);
         this.status = `${this.text('dashboard.status')}: ${status === statusId ? latest.status : status}`;
-        this.activeFlags = flags
-            .filter(({ bit }) => latest.flags & bit)
-            .map(({ id }) => this.text(`flag.${id}`));
-        this.faults = faultBits(latest.faults).map((bit) => {
+        this.activeFlags = activeFlags(latest.flags).map((id) =>
+            this.text(`flag.${id}`)
+        );
+        this.faults = alarmBits(latest.faults).map((bit) => {
             const id = `fault.${bit}`;
             const label = this.text(id);
 

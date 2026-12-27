@@ -1,8 +1,9 @@
 import { Component, css, di, html } from 'fudgel';
-import { ControllerService } from './services/controller.service';
-import { fields, formatField } from './fields';
+import { describeField, readField, Settings } from './controller/field-values';
+import { fields } from './fields';
 import { I18nService } from './i18n/i18n.service';
 import { LayoutRow, LayoutTab } from './controller/layout';
+import { SettingsService } from './services/settings.service';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
@@ -98,14 +99,13 @@ interface ShownRow {
 export class ControllerSettingsComponent {
     groups: { label: string; rows: ShownRow[] }[] = [];
     layout: LayoutTab | null = null;
-    private readonly _controllerService = di(ControllerService);
     private readonly _i18nService = di(I18nService);
+    private readonly _settingsService = di(SettingsService);
     private readonly _terminationSubject = new Subject<void>();
 
     onInit() {
-        this._controllerService
-            .settings()
-            .getObservable()
+        this._settingsService
+            .state()
             .pipe(takeUntil(this._terminationSubject))
             .subscribe(() => this._show());
     }
@@ -119,46 +119,41 @@ export class ControllerSettingsComponent {
         this._terminationSubject.complete();
     }
 
-    _row({ field, original, options }: LayoutRow): ShownRow {
+    _row(settings: Settings, { field, original }: LayoutRow): ShownRow {
         const definition = fields[field];
-        const number = this._controllerService.settings().getField(definition);
         const text = (id: string) => this._i18nService.get(id);
-        const texts =
-            options ||
-            (definition.type === 'boolean'
-                ? { 0: 'option.off', 1: 'option.on' }
-                : null);
-        let value = formatField(definition, number);
+        const shown = describeField(
+            definition,
+            readField(settings, definition)
+        );
+        let value = shown.text;
 
-        if (texts) {
-            value = texts[number as 0]
-                ? text(texts[number as 0])
-                : `${text('controller.unknownValue')} (${number})`;
+        if (shown.option) {
+            value = text(shown.option);
+        } else if (definition.type !== 'number') {
+            value = `${text('controller.unknownValue')} (${shown.text})`;
         }
 
         return {
             help: text(`fieldHelp.${field}`),
             label: text(`field.${field}`),
             original: `${text('controller.original')} ${original}`,
-            raw: definition.format ? `${text('controller.raw')} ${number}` : '',
-            unit: definition.unit || '',
+            raw:
+                shown.stored === null
+                    ? ''
+                    : `${text('controller.raw')} ${shown.stored}`,
+            unit: shown.unit,
             value,
         };
     }
 
     _show() {
-        let loaded = false;
-        this._controllerService
-            .settings()
-            .getObservable()
-            .subscribe((state) => (loaded = !!state))
-            .unsubscribe();
-
+        const settings = this._settingsService.snapshot().viewed?.current;
         this.groups =
-            loaded && this.layout
+            settings && this.layout
                 ? this.layout.groups.map((group) => ({
                       label: this._i18nService.get(`group.${group.id}`),
-                      rows: group.rows.map((row) => this._row(row)),
+                      rows: group.rows.map((row) => this._row(settings, row)),
                   }))
                 : [];
     }

@@ -1,8 +1,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { drawChart } from '../src/controller/chart';
+import {
+    CHART_WIDTH,
+    chartRange,
+    drawChart,
+    drawInterval,
+} from '../src/controller/chart';
 import { History, metrics, Sample, toSample } from '../src/controller/history';
 import { ShowKind } from '../src/controller/protocol';
+import { steadyNow } from '../src/controller/clock';
 
 const live = {
     kind: ShowKind.BATTERY,
@@ -12,13 +18,12 @@ const live = {
     rpm: 0,
     controllerTemp: 20,
     motorTemp: 20,
-    tempCoefficient: 0,
     gear: 0,
     flags: 0,
     status: 0,
 };
-const sample = (time: number, rpm: number): Sample =>
-    toSample({ ...live, rpm }, time);
+const sample = (time: number, rpm: number, connection = 1): Sample =>
+    toSample({ ...live, rpm }, time, connection);
 const metric = (id: string) => metrics.find((x) => x.id === id)!;
 
 test('max, average and the average of the last 5 seconds', () => {
@@ -40,7 +45,7 @@ test('power is calculated, and axis replies do not count for the battery', () =>
     const history = new History();
     history.add(sample(0, 5));
     history.add(
-        toSample({ ...live, kind: ShowKind.AXIS_CURRENT, first: 999, rpm: 7 }, 10)
+        toSample({ ...live, kind: ShowKind.AXIS_CURRENT, first: 999, rpm: 7 }, 10, 1)
     );
     const power = history.statistics(metric('power'))!;
     assert.equal(power.last, 0.8);
@@ -67,8 +72,8 @@ test('csv has a header and empty values', () => {
     const history = new History();
     history.add(sample(0, 5));
     const [header, row] = history.toCsv().split('\r\n');
-    assert.match(header, /^time,voltage,current,qCurrent/);
-    assert.match(row, /^1970-01-01T00:00:00.000Z,80,10,,,,,5,/);
+    assert.match(header, /^time,connection,voltage,current,qCurrent/);
+    assert.match(row, /^1970-01-01T00:00:00.000Z,1,80,10,,,,,5,/);
 });
 
 test('a chart keeps peaks, breaks at gaps and has finite numbers', () => {
@@ -101,4 +106,167 @@ test('flat values have a range, and nothing to draw is null', () => {
     assert.equal(chart.low, 0);
     assert.equal(chart.high, 100);
     assert.equal(drawChart([], metric('rpm'), 0, 1000), null);
+});
+
+test('the 5-second average has the samples of less than 5 seconds ago', () => {
+    const history = new History();
+    [
+        [0, 1000],
+        [5000, 100],
+        [5500, 200],
+        [10000, 300],
+    ].forEach(([time, rpm]) => history.add(sample(time, rpm)));
+    // 5 s ago is too old, 4.5 s ago isn't.
+    assert.equal(history.statistics(metric('rpm'))!.floating, 250);
+});
+
+test('axis values are kept apart', () => {
+    const of = (kind: ShowKind) => {
+        const { connection, dCurrent, dVoltage, qCurrent, qVoltage, time } =
+            toSample({ ...live, first: 1, kind, second: 2 }, 5, 3);
+        assert.deepEqual([time, connection], [5, 3]);
+
+        return { dCurrent, dVoltage, qCurrent, qVoltage };
+    };
+    const none = {
+        dCurrent: null,
+        dVoltage: null,
+        qCurrent: null,
+        qVoltage: null,
+    };
+    // The first is Q and the second is D.
+    assert.deepEqual(of(ShowKind.AXIS_CURRENT), {
+        ...none,
+        dCurrent: 2,
+        qCurrent: 1,
+    });
+    assert.deepEqual(of(ShowKind.AXIS_VOLTAGE), {
+        ...none,
+        dVoltage: 2,
+        qVoltage: 1,
+    });
+    assert.deepEqual(of(ShowKind.BATTERY), none);
+});
+
+test('statistics start over with another controller, samples stay', () => {
+    const history = new History();
+    history.add(sample(0, 5000));
+    history.add(sample(1000, 100, 2));
+    assert.deepEqual(history.statistics(metric('rpm')), {
+        average: 100,
+        floating: 100,
+        highest: 100,
+        last: 100,
+        lowest: 100,
+    });
+    assert.equal(history.samples.length, 2);
+    assert.match(history.toCsv(), /Z,1,80.*\r\n.*Z,2,80/);
+    // No battery values from the other one either
+    history.add(
+        toSample({ ...live, kind: ShowKind.AXIS_CURRENT }, 1100, 3)
+    );
+    assert.equal(history.statistics(metric('voltage')), null);
+});
+
+test('clearing also forgets the highest values', () => {
+    const history = new History();
+    history.add(sample(0, 5000));
+    history.clear();
+    history.add(sample(1, 10));
+    assert.equal(history.statistics(metric('rpm'))!.highest, 10);
+});
+
+test('a chart has the right shape', () => {
+    // From 0 to 100 and back to 50 in 3 samples, more than 5 seconds apart
+    const samples = [
+        sample(0, 0),
+        sample(6000, 100),
+        sample(12000, 50),
+    ];
+    const chart = drawChart(samples, metric('rpm'), 0, 12000)!;
+    assert.deepEqual([chart.low, chart.high], [0, 100]);
+    // The height is 80 with a border of 3, and 0 is at the top.
+    assert.deepEqual(
+        chart.points.map(({ average, x, y }) => [x, y, average]),
+        [
+            [0, 77, 0],
+            [150, 3, 100],
+            [300, 40, 50],
+        ]
+    );
+    // These are more than 5 seconds apart, so nothing connects them.
+    assert.equal(chart.line, 'M0.0 77.0h0.1M150.0 3.0h0.1M300.0 40.0h0.1');
+});
+
+test('the band goes from the lowest to the highest value', () => {
+    // Two columns of 1 s with 3 samples each. The first value isn't an extreme.
+    const samples = [
+        [0, 50],
+        [100, 0],
+        [200, 100],
+        [1000, 50],
+        [1100, 60],
+        [1200, 40],
+    ].map(([time, rpm]) => sample(time, rpm));
+    const chart = drawChart(samples, metric('rpm'), 0, CHART_WIDTH * 1000)!;
+    assert.equal(chart.points.length, 2);
+    // y is 77 for 0 and 3 for 100. Along the highest ones, and back.
+    assert.equal(chart.band, 'M0.0 3.0L1.0 32.6L1.0 47.4L0.0 77.0Z');
+    assert.equal(chart.line, 'M0.0 40.0L1.0 40.0h0.1');
+    // The point has the last value.
+    assert.equal(chart.points[0].value, 100);
+    assert.equal(chart.points[0].time, 200);
+});
+
+test('the line does not connect two controllers', () => {
+    const samples = [
+        sample(0, 1000),
+        sample(1000, 1000),
+        sample(2000, 100, 2),
+        sample(3000, 100, 2),
+    ];
+    const chart = drawChart(samples, metric('rpm'), 0, 10000)!;
+    assert.equal(chart.line.match(/M/g)!.length, 2);
+    // The average doesn't have values of the other one.
+    assert.equal(chart.points[2].average, 100);
+    // Also when both are in the same column
+    const short = drawChart(samples, metric('rpm'), 0, 10000000)!;
+    assert.equal(short.points.length, 2);
+});
+
+test('the range of the graphs', () => {
+    const samples = [sample(0, 0), sample(3600000, 0)];
+    assert.deepEqual(chartRange(samples, 5), { from: 3300000, to: 3600000 });
+    assert.deepEqual(chartRange(samples, 0), { from: 0, to: 3600000 });
+    // At least 10 seconds
+    assert.deepEqual(chartRange([sample(50000, 0)], 0), {
+        from: 40000,
+        to: 50000,
+    });
+});
+
+test('long graphs are not drawn as often', () => {
+    assert.equal(drawInterval({ from: 0, to: 60000 }), 1000);
+    assert.equal(drawInterval({ from: 0, to: 5 * 60000 }), 1000);
+    assert.equal(drawInterval({ from: 0, to: 30 * 60000 }), 6000);
+    assert.equal(drawInterval({ from: 0, to: 240 * 60000 }), 10000);
+});
+
+test('times never go back, also when the clock does', () => {
+    const realNow = Date.now;
+    let time = realNow() + 1000;
+    Date.now = () => time;
+
+    try {
+        const first = steadyNow();
+        assert.equal(first, time);
+        time -= 3600000;
+        assert.equal(steadyNow(), first);
+        time += 250;
+        assert.equal(steadyNow(), first + 250);
+        time += 250;
+        assert.equal(steadyNow(), first + 500);
+    } finally {
+        Date.now = realNow;
+    }
 });

@@ -1,0 +1,257 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import {
+    LoadedSettings,
+    SettingsService,
+} from '../src/services/settings.service';
+import { parseIni, toIni } from '../src/controller/ini';
+
+const COUNT = 119;
+const zeros = () => new Array<number>(COUNT).fill(0);
+const fromController = () => ({ file: null, time: new Date() });
+const file = (contents: string, name = 'my.ini', size = contents.length) => ({
+    name,
+    size,
+    text: async () => contents,
+});
+
+// The settings a 2021 Metacycle leaves the factory with, from
+// https://metacyclopedia.github.io/ (Factory 2021 Metacycle Settings.ini)
+const FACTORY = [
+    20, 2, 3, 92, 2, 58, 10, 0, 120, 34, 96, 2, 38, 5, 210, 0, 81,
+    0, 220, 80, 75, 100, 11, 184, 46, 224, 23, 112, 132, 37, 8, 120, 30, 10,
+    0, 120, 140, 175, 180, 0, 105, 36, 84, 36, 212, 10, 112, 16, 25, 232, 113,
+    6, 12, 204, 3, 232, 4, 176, 81, 68, 20, 1, 44, 19, 136, 0, 40, 10,
+    192, 0, 192, 0, 200, 128, 192, 11, 192, 37, 195, 17, 192, 0, 200, 0, 10,
+    192, 0, 192, 15, 192, 138, 194, 9, 193, 16, 194, 7, 192, 0, 203, 146, 32,
+    58, 199, 15, 223, 82, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+];
+
+const loaded = (bytes: number[] = FACTORY) => {
+    const service = new SettingsService();
+    service.load(bytes, fromController());
+
+    return service;
+};
+
+test('a file is written like the original software does', () => {
+    const contents = toIni(FACTORY);
+    assert.match(contents, /^20\r\n2\r\n3\r\n92\r\n/);
+    assert.match(contents, /\r\n0\r\n$/);
+    assert.equal(contents.split('\r\n').length, COUNT + 1);
+    assert.doesNotMatch(contents.replaceAll('\r\n', ''), /[\r\n]/);
+    assert.deepEqual(parseIni(contents), FACTORY);
+});
+
+test('ini files may have other line endings and blank lines', () => {
+    assert.deepEqual(parseIni(FACTORY.join('\n')), FACTORY);
+    assert.deepEqual(
+        parseIni(`\ufeff${FACTORY.join('\r\n')}\r\n\r\n`),
+        FACTORY
+    );
+});
+
+for (const bad of ['12.5', '12abc', '0x10', '1e2', '-1', '256', 'abc']) {
+    test(`ini rejects ${bad}`, async () => {
+        const lines: (number | string)[] = zeros();
+        lines[5] = bad;
+        assert.throws(() => parseIni(lines.join('\n')), /REV_7315 Line 6 /);
+        const service = new SettingsService();
+        await service.openFile(file(lines.join('\n')));
+        assert.match(service.snapshot().fileError!, /Line 6 .*REV_7315/);
+        assert.equal(service.snapshot().viewed, null);
+        assert.throws(() => service.toIni(), /REV_4641/);
+    });
+}
+
+test('rejects the wrong number of settings', () => {
+    assert.throws(() => parseIni('1\n2\n3'), /REV_3229/);
+    assert.throws(() => parseIni([...FACTORY, 0].join('\n')), /REV_3229/);
+    const service = new SettingsService();
+
+    for (const bad of [
+        FACTORY.slice(1),
+        [...FACTORY, 0],
+        [...FACTORY.slice(1), 256],
+        [...FACTORY.slice(1), -1],
+        [...FACTORY.slice(1), 1.5],
+        [...FACTORY.slice(1), NaN],
+    ]) {
+        assert.throws(() => service.load(bad, fromController()), /REV_1793/);
+    }
+
+    assert.equal(service.snapshot().viewed, null);
+});
+
+test('a wrong file is refused without repeating what is in it', async () => {
+    const service = loaded();
+    await service.openFile(file(FACTORY.join('\n'), 'good.ini'));
+    await service.openFile(file('wifi password: hunter2', 'secret.txt'));
+    const { fileError, viewed } = service.snapshot();
+    assert.match(fileError!, /not a settings file/);
+    assert.doesNotMatch(fileError!, /hunter2|wifi/);
+    assert.equal(viewed!.source.file, 'good.ini');
+    service.clearFileError();
+    assert.equal(service.snapshot().fileError, null);
+});
+
+test('a big file is refused before reading it', async () => {
+    const service = new SettingsService();
+    let read = false;
+    await service.openFile({
+        name: 'movie.mp4',
+        size: 4097,
+        text: async () => ((read = true), ''),
+    });
+    assert.equal(read, false);
+    assert.match(service.snapshot().fileError!, /too big.*REV_4031/);
+    await service.openFile(file(FACTORY.join('\r\n'), 'my.ini', 4096));
+    assert.equal(service.snapshot().fileError, null);
+    assert.ok(service.snapshot().viewed);
+});
+
+test('an unreadable file is a problem and not a crash', async () => {
+    const service = new SettingsService();
+    await service.openFile({
+        name: 'x.ini',
+        size: 5,
+        text: () => Promise.reject(new Error('NotReadableError')),
+    });
+    assert.match(service.snapshot().fileError!, /could not be read/);
+});
+
+test('changes keep the original and the bytes without a field', () => {
+    // Every byte is different from its neighbors.
+    const bytes = zeros().map((_zero, i) => (i * 37 + 11) & 0xff);
+    const service = loaded(bytes);
+    const before = service.snapshot().viewed!;
+    service.setField('overvoltage', 86.4);
+    service.setField('cruiseControl', service.getField('cruiseControl') ? 0 : 1);
+    const { current, original } = service.snapshot().viewed!;
+    assert.deepEqual(original, bytes);
+    assert.deepEqual(before.current, bytes, 'what was handed out never changes');
+    const expected = [...bytes];
+    expected[2] = 0x03;
+    expected[3] = 0x60;
+    expected[51] ^= 0x08;
+    assert.deepEqual(current, expected);
+    assert.throws(() => ((current as number[])[0] = 1), TypeError);
+    assert.throws(() => ((original as number[])[0] = 1), TypeError);
+    assert.deepEqual(
+        service.changes().map((x) => x.field),
+        ['overvoltage', 'cruiseControl']
+    );
+    assert.deepEqual(service.changes()[0], {
+        field: 'overvoltage',
+        from: ((bytes[2] << 8) | bytes[3]) / 10,
+        to: 86.4,
+    });
+    assert.deepEqual(parseIni(service.toIni()), expected);
+});
+
+test('a refused change changes nothing', () => {
+    const service = loaded();
+    const before = service.snapshot().viewed;
+    assert.throws(() => service.setField('voltage', 0x1f), /REV_4023/);
+    assert.throws(() => service.setField('overvoltage', NaN), /REV_4022/);
+    assert.throws(() => service.setField('softwareVersion', 2.4), /REV_4021/);
+    assert.equal(service.snapshot().viewed, before);
+    assert.throws(
+        () => new SettingsService().setField('overvoltage', 1),
+        /REV_4641/
+    );
+});
+
+test('changes can be undone for one field or all', () => {
+    // A level that can't be chosen, but that a controller may have
+    const bytes = [...FACTORY];
+    bytes[30] = 200;
+    const service = loaded(bytes);
+    service.setField('softStartGrade', 3);
+    service.setField('softStart', 0);
+    service.setField('polePairs', 4);
+    service.revert('softStartGrade');
+    assert.deepEqual(
+        service.changes().map((x) => x.field),
+        ['softStart', 'polePairs']
+    );
+    assert.equal(service.getField('softStartGrade'), 200);
+    service.revert();
+    assert.deepEqual(service.changes(), []);
+    assert.deepEqual(service.snapshot().viewed!.current, bytes);
+});
+
+test('a read does not replace a file that is shown', async () => {
+    const service = new SettingsService();
+    const other = [...FACTORY];
+    other[47] = 9;
+    await service.openFile(file(other.join('\n')));
+    service.setField('softStartGrade', 5);
+    service.load(FACTORY, fromController());
+    assert.equal(service.snapshot().view, 'file');
+    assert.equal(service.getField('polePairs'), 9);
+    assert.equal(service.changes().length, 1);
+    service.show('controller');
+    assert.equal(service.getField('polePairs'), 16);
+    assert.deepEqual(service.changes(), []);
+    service.show('file');
+    assert.equal(service.getField('softStartGrade'), 5);
+    service.closeFile();
+    assert.equal(service.snapshot().view, 'controller');
+    service.show('file');
+    assert.equal(service.snapshot().view, 'controller', 'there is no file');
+});
+
+test('the settings of a controller go away with it, a file stays', async () => {
+    const service = loaded();
+    service.dropController();
+    assert.equal(service.snapshot().controller, null);
+    assert.equal(service.snapshot().viewed, null);
+    await service.openFile(file(FACTORY.join('\n')));
+    service.load(FACTORY, fromController());
+    service.dropController();
+    assert.equal(service.snapshot().controller, null);
+    assert.equal(service.snapshot().viewed!.source.file, 'my.ini');
+    service.load(FACTORY, fromController());
+    service.show('controller');
+    service.dropController();
+    assert.equal(service.snapshot().view, null, 'not suddenly the file');
+    assert.ok(service.snapshot().file);
+});
+
+test('reading the same settings again keeps the changes', () => {
+    const service = loaded();
+    service.setField('polePairs', 4);
+    const again = [...FACTORY];
+    // Bytes without a field are different every time.
+    again[84] = 99;
+    again[118] = 7;
+    service.load(again, fromController());
+    assert.deepEqual(service.changes(), [
+        { field: 'polePairs', from: 16, to: 4 },
+    ]);
+    const { current } = service.snapshot().viewed!;
+    assert.equal(current[84], 99);
+    assert.equal(current[118], 7);
+});
+
+test('reading other settings drops the changes', () => {
+    const service = loaded();
+    service.setField('polePairs', 4);
+    const other = [...FACTORY];
+    other[14] = 211;
+    service.load(other, fromController());
+    assert.deepEqual(service.changes(), []);
+    assert.deepEqual(service.snapshot().viewed!.current, other);
+});
+
+test('observers get every change', () => {
+    const service = new SettingsService();
+    const seen: (LoadedSettings | null)[] = [];
+    service.state().subscribe(({ viewed }) => seen.push(viewed));
+    service.load(FACTORY, fromController());
+    service.setField('polePairs', 4);
+    assert.equal(seen.length, 3);
+    assert.equal(seen[1]!.current[47], 16);
+    assert.equal(seen[2]!.current[47], 4);
+});

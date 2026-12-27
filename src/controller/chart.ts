@@ -23,8 +23,28 @@ export const CHART_HEIGHT = 80;
 const PADDING = 3;
 // Longer than this without data is a gap in the line.
 const GAP_MS = 5000;
+const DRAW_INTERVAL_MS = 1000;
+const MAX_DRAW_INTERVAL_MS = 10000;
+
+// The range of the graphs. 0 minutes is everything.
+export const chartRange = (samples: Sample[], minutes: number) => {
+    const to = samples[samples.length - 1].time;
+    const from = minutes
+        ? to - minutes * 60000
+        : Math.min(samples[0].time, to - 10000);
+
+    return { from, to };
+};
+
+// How often drawing is useful. Long graphs are more work, and move less.
+export const drawInterval = ({ from, to }: { from: number; to: number }) =>
+    Math.max(
+        DRAW_INTERVAL_MS,
+        Math.min(MAX_DRAW_INTERVAL_MS, (to - from) / CHART_WIDTH)
+    );
 
 interface Bucket extends ChartPoint {
+    connection: number;
     high: number;
     low: number;
 }
@@ -43,6 +63,7 @@ export const drawChart = (
     let oldest = 0;
     let sum = 0;
     let column = -1;
+    let connection = -1;
 
     // The samples just before the start are part of the first averages.
     let index = samples.length;
@@ -57,6 +78,13 @@ export const drawChart = (
 
         if (value === null || time > to) {
             continue;
+        }
+
+        if (samples[index].connection !== connection) {
+            connection = samples[index].connection;
+            column = -1;
+            oldest = recent.length;
+            sum = 0;
         }
 
         recent.push({ time, value });
@@ -76,12 +104,24 @@ export const drawChart = (
         const last = buckets[buckets.length - 1];
 
         if (last && Math.floor(x) === column) {
-            Object.assign(last, { average, time, value });
+            // Object.assign() takes most of the time of a long graph.
+            last.average = average;
+            last.time = time;
+            last.value = value;
             last.high = Math.max(last.high, value);
             last.low = Math.min(last.low, value);
         } else {
             column = Math.floor(x);
-            buckets.push({ average, high: value, low: value, time, value, x, y: 0 });
+            buckets.push({
+                average,
+                connection,
+                high: value,
+                low: value,
+                time,
+                value,
+                x,
+                y: 0,
+            });
         }
     }
 
@@ -111,7 +151,13 @@ export const drawChart = (
         bucket.y = yOf(bucket.average);
         const run = runs[runs.length - 1];
 
-        if (run && bucket.time - run[run.length - 1].time <= Math.max(GAP_MS, (2 * span) / CHART_WIDTH)) {
+        const previous = run?.[run.length - 1];
+
+        if (
+            previous?.connection === bucket.connection &&
+            bucket.time - previous.time <=
+                Math.max(GAP_MS, (2 * span) / CHART_WIDTH)
+        ) {
             run.push(bucket);
         } else {
             runs.push([bucket]);

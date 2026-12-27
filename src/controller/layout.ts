@@ -1,14 +1,12 @@
-import { fields } from '../fields';
+import { FieldName, fieldNames, fields } from '../fields';
+import { fieldOptions } from './field-values';
 
 export interface LayoutRow {
-    // The name in fields.ts. The language file has "field.<name>" as the label
-    // and "fieldHelp.<name>" as the explanation.
-    field: string;
+    // The language file has "field.<name>" as the label and "fieldHelp.<name>"
+    // as the explanation.
+    field: FieldName;
     // Where it is in the EM_V3-40 software, with its Chinese label
     original: string;
-    // Text for values, as IDs in the language file. Booleans are on and off
-    // when this is missing.
-    options?: Record<number, string>;
 }
 
 export interface LayoutGroup {
@@ -23,11 +21,10 @@ export interface LayoutTab {
     groups: LayoutGroup[];
 }
 
-const row = (
-    field: string,
-    original: string,
-    options?: Record<number, string>
-): LayoutRow => ({ field, original, options });
+const row = (field: FieldName, original: string): LayoutRow => ({
+    field,
+    original,
+});
 
 // The settings on each tab. Move a line to move a setting. The ports aren't in
 // here, because they are all the same. See ports.ts.
@@ -38,13 +35,7 @@ export const settingsTabs: LayoutTab[] = [
             {
                 id: 'battery',
                 rows: [
-                    row('voltage', 'Page 1, Battery Voltage(V), 电池电压', {
-                        0: 'option.voltage.0',
-                        1: 'option.voltage.1',
-                        2: 'option.voltage.2',
-                        3: 'option.voltage.3',
-                        4: 'option.voltage.4',
-                    }),
+                    row('voltage', 'Page 1, Battery Voltage(V), 电池电压'),
                     row('overvoltage', 'Page 1, Overvoltage(V), 过压'),
                     row('softUndervoltage', 'Page 1, Soft undervoltage(V), 软欠压'),
                     row('underVoltage', 'Page 1, Undervoltage(V), 欠压'),
@@ -57,10 +48,7 @@ export const settingsTabs: LayoutTab[] = [
                         'doubleVoltageDetection',
                         'Page 3, Double-voltage, 双模使能'
                     ),
-                    row('doubleVoltageDetectHigh', 'Page 3, Low/Hige, 低压/高压', {
-                        0: 'option.voltageLow',
-                        1: 'option.voltageHigh',
-                    }),
+                    row('doubleVoltageDetectHigh', 'Page 3, Low/Hige, 低压/高压'),
                 ],
             },
             {
@@ -101,21 +89,8 @@ export const settingsTabs: LayoutTab[] = [
             {
                 id: 'device',
                 rows: [
-                    row('model', 'Page 1, Model, 产品型号', {
-                        5: 'option.model.5',
-                        10: 'option.model.10',
-                        20: 'option.model.20',
-                        30: 'option.model.30',
-                        40: 'option.model.40',
-                    }),
-                    row('brand', 'Page 1, brand, 厂家品牌', {
-                        0: 'option.brand.0',
-                        1: 'option.brand.1',
-                        2: 'option.brand.2',
-                        3: 'option.brand.3',
-                        4: 'option.brand.4',
-                        5: 'option.brand.5',
-                    }),
+                    row('model', 'Page 1, Model, 产品型号'),
+                    row('brand', 'Page 1, brand, 厂家品牌'),
                     row('softwareVersion', 'Page 1, SW, 软件版本'),
                     row('hardwareVersion', 'Page 1, HW, 硬件版本'),
                 ],
@@ -145,17 +120,11 @@ export const settingsTabs: LayoutTab[] = [
                 rows: [
                     row(
                         'gearChangingSwitch',
-                        'Page 2, Button/Switch 3 speed, 点动三速/拨动三速',
-                        { 0: 'option.gearButton', 1: 'option.gearSwitch' }
+                        'Page 2, Button/Switch 3 speed, 点动三速/拨动三速'
                     ),
                     row(
                         'defaultGear',
-                        'Page 2, Three speed default gear, 三速默认档位',
-                        {
-                            1: 'option.gear.high',
-                            2: 'option.gear.mid',
-                            4: 'option.gear.low',
-                        }
+                        'Page 2, Three speed default gear, 三速默认档位'
                     ),
                 ],
             },
@@ -223,10 +192,7 @@ export const settingsTabs: LayoutTab[] = [
             {
                 id: 'motorProfile',
                 rows: [
-                    row('motorVType', 'Page 3, Motor type, 电机类型', {
-                        0: 'option.motorSurface',
-                        1: 'option.motorV',
-                    }),
+                    row('motorVType', 'Page 3, Motor type, 电机类型'),
                     row('polePairs', 'Page 3, Pole pairs, 电机极对数'),
                     row('hallShiftAngle', 'Page 3, Hall shift Angle, 霍尔相移角'),
                     row(
@@ -239,8 +205,7 @@ export const settingsTabs: LayoutTab[] = [
                     ),
                     row(
                         'motorRotationReversed',
-                        'Page 3, positive inversion, 正反转',
-                        { 0: 'option.forward', 1: 'option.reverse' }
+                        'Page 3, positive inversion, 正反转'
                     ),
                 ],
             },
@@ -297,10 +262,7 @@ export const settingsTabs: LayoutTab[] = [
             {
                 id: 'speedometer',
                 rows: [
-                    row('speedometerOutputOneLin', 'Page 3, Out-put, 输出选择', {
-                        0: 'option.speedometerHall',
-                        1: 'option.speedometerOneLin',
-                    }),
+                    row('speedometerOutputOneLin', 'Page 3, Out-put, 输出选择'),
                     row('speedometerAdjustment', 'Page 3, T.C.3, 温度保护系数3'),
                 ],
             },
@@ -310,21 +272,21 @@ export const settingsTabs: LayoutTab[] = [
 
 // Checks at startup would only bother users, so test/layout.test.ts does this.
 export const layoutProblems = (language: Record<string, string>) => {
-    const rows = settingsTabs.flatMap((tab) =>
-        tab.groups.flatMap((group) => group.rows)
+    const shown = settingsTabs.flatMap((tab) =>
+        tab.groups.flatMap((group) => group.rows.map((x) => x.field))
     );
-    const shown = rows.map((x) => x.field);
-    const needed = Object.keys(fields).filter((x) => !x.startsWith('port'));
+    const needed = fieldNames.filter((x) => !x.startsWith('port'));
     const texts = [
         ...settingsTabs.map((x) => `tab.${x.id}`),
         ...settingsTabs.flatMap((x) => x.groups.map((y) => `group.${y.id}`)),
         ...shown.flatMap((x) => [`field.${x}`, `fieldHelp.${x}`]),
-        ...rows.flatMap((x) => Object.values(x.options || {})),
+        ...fieldNames.flatMap((x) =>
+            Object.values(fieldOptions(fields[x]) || {})
+        ),
     ];
 
     return [
         ...needed.filter((x) => !shown.includes(x)).map((x) => `not shown: ${x}`),
-        ...shown.filter((x) => !fields[x]).map((x) => `unknown field: ${x}`),
         ...shown
             .filter((x, i) => shown.indexOf(x) !== i)
             .map((x) => `shown twice: ${x}`),

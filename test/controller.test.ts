@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { fields } from '../src/fields';
+import { CaptureService } from '../src/services/capture.service';
+import { di } from 'fudgel';
+import { FieldName } from '../src/fields';
 import {
+    isReadRequest,
     ldgetPayload,
     LiveData,
     parseShowReply,
@@ -12,16 +15,32 @@ import {
 } from '../src/controller/protocol';
 import {
     ControllerService,
-    ControllerStatus,
+    ControllerState,
+    TransportState,
 } from '../src/services/controller.service';
+import { SettingsService } from '../src/services/settings.service';
 
 (globalThis as any).localStorage = { getItem: () => null, setItem: () => {} };
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+const until = async (what: string, condition: () => boolean) => {
+    for (let i = 0; i < 1000; i += 1) {
+        if (condition()) {
+            return;
+        }
+
+        await wait(1);
+    }
+
+    assert.fail(`Never happened: ${what}`);
+};
 // 119 settings with the calibration bytes from the documented example
 const settings = Array.from({ length: 119 }, (_ignore, i) => i);
 settings.splice(13, 4, 0x05, 0xd2, 0x00, 0x51);
 settings[33] = 0x0a;
+// Another controller
+const other = [...settings];
+other[14] = 0xd3;
 const pages = (from: number[]) =>
     Array.from({ length: 7 }, (_ignore, i) => [
         0x05,
@@ -34,49 +53,99 @@ const commandOf = (payload: Uint8Array) =>
     String.fromCharCode(...payload.slice(1, 5));
 
 type Answer = (command: string, payload: Uint8Array) => number[][];
-const goodAnswer: Answer = (command) =>
-    command === 'LDGE' ? pages(settings) : [showReply];
+const answerWith =
+    (from: number[]): Answer =>
+    (command) =>
+        command === 'LDGE' ? pages(from) : [showReply];
+const goodAnswer = answerWith(settings);
+// The value of the reply is the kind that was asked for.
+const kindAnswer: Answer = (command, payload) =>
+    command === 'LDGE'
+        ? pages(settings)
+        : [[0x0d, 0x59, 0x42, 0, payload[13], ...new Array(15).fill(0)]];
 
 const setup = (answer: Answer = goodAnswer) => {
-    const connected = new BehaviorSubject(false);
+    const transport = new BehaviorSubject<TransportState>('closed');
+    const lost = new Subject<Error>();
     const messages = new Subject<number[]>();
     const sent: Uint8Array[] = [];
-    const device = { answer, delay: 0 };
-    const service = new ControllerService({
-        connected,
-        events: new Subject<string>(),
-        messages,
-        raw: new Subject<Uint8Array>(),
-        send: async (payload) => {
-            sent.push(payload);
-            const replies = device.answer(commandOf(payload), payload);
-            setTimeout(
-                () => replies.forEach((reply) => messages.next(reply)),
-                device.delay
-            );
+    const device = {
+        answer,
+        closed: 0,
+        delay: 0,
+        send: null as (() => Promise<void>) | null,
+    };
+    const settingsService = new SettingsService();
+    const service = new ControllerService(
+        {
+            close: () => {
+                device.closed += 1;
+                transport.next('closed');
+            },
+            events: new Subject<string>(),
+            lost,
+            messages,
+            raw: new Subject<Uint8Array>(),
+            send: async (payload) => {
+                sent.push(payload);
+                // Nothing else may ever be sent.
+                assert.ok(isReadRequest(payload), toHex(payload));
+
+                if (device.send) {
+                    return device.send();
+                }
+
+                const replies = device.answer(commandOf(payload), payload);
+                setTimeout(
+                    () => replies.forEach((reply) => messages.next(reply)),
+                    device.delay
+                );
+            },
+            state: transport,
         },
-    });
+        settingsService
+    );
     service.timing = {
         liveInterval: 2,
         liveTimeout: 15,
         settle: 5,
         readTimeout: 15,
         readAttempts: 3,
+        retryInterval: 5,
+        trust: 200,
     };
     const live: LiveData[] = [];
     service.live().subscribe((x) => live.push(x));
-    let status!: ControllerStatus;
-    service.status().subscribe((x) => (status = x));
+    const states: ControllerState[] = [];
+    service
+        .status()
+        .subscribe(({ state }) => state === states.at(-1) || states.push(state));
 
     return {
-        connected,
+        connect: () => transport.next('open'),
         device,
+        disconnect: () => transport.next('closed'),
+        get: (field: FieldName) => settingsService.getField(field),
         live,
+        lost,
         messages,
         sent,
         service,
-        status: () => status,
+        settingsService,
+        shows: () => sent.filter((x) => commandOf(x) === 'SHOW'),
+        states,
+        status: () => service.snapshot(),
+        transport,
     };
+};
+const openFile = (service: SettingsService, bytes: number[], name = 'other.ini') => {
+    const contents = bytes.join('\r\n');
+
+    return service.openFile({
+        name,
+        size: contents.length,
+        text: async () => contents,
+    });
 };
 
 test('requests match the documented examples', () => {
@@ -88,6 +157,45 @@ test('requests match the documented examples', () => {
         toHex(showPayload(settings, ShowKind.BATTERY)),
         '02 53 48 4f 57 00 00 00 00 00 aa 00 00 00 0a aa 05 d2 00 51'
     );
+});
+
+test('only read requests are recognized as safe', () => {
+    const { AXIS_CURRENT, AXIS_VOLTAGE, BATTERY } = ShowKind;
+    const allowed = [
+        ldgetPayload(),
+        ...[BATTERY, AXIS_CURRENT, AXIS_VOLTAGE].map((kind) =>
+            showPayload(settings, kind)
+        ),
+    ];
+    // The byte of the kind, and the ones of the calibration
+    const free = [14, 16, 17, 18, 19];
+
+    for (const payload of allowed) {
+        assert.ok(isReadRequest(payload));
+        assert.ok(!isReadRequest(payload.slice(1)));
+        assert.ok(!isReadRequest(payload.slice(0, 19)));
+        assert.ok(!isReadRequest(Uint8Array.from([...payload, 0])));
+        const isShow = commandOf(payload) === 'SHOW';
+
+        for (let i = 0; i < 20; i += 1) {
+            for (let value = 0; value < 256; value += 1) {
+                const changed = payload.slice();
+                changed[i] = value;
+                const safe =
+                    value === payload[i] ||
+                    (isShow &&
+                        (free.includes(i) ||
+                            (i === 13 && [0x00, 0x08, 0x10].includes(value))));
+                assert.equal(isReadRequest(changed), safe, toHex(changed));
+            }
+        }
+    }
+
+    for (const text of ['P', 'RESET', 'CLERR', 'RESTT', 'BLOOD', 'CALIB']) {
+        const payload = new Uint8Array(20);
+        payload.set([2, ...[...text].map((x) => x.charCodeAt(0))]);
+        assert.ok(!isReadRequest(payload), text);
+    }
 });
 
 test('live data matches the documented example', () => {
@@ -110,151 +218,596 @@ test('live data matches the documented example', () => {
 });
 
 test('connecting reads the settings and starts live data', async () => {
-    const { connected, live, sent, service, status } = setup();
-    assert.equal(sent.length, 0);
-    connected.next(true);
-    await service.read();
-    assert.equal(status().error, null);
-    assert.equal(status().source?.file, null);
-    assert.equal(service.settings().getField(fields.voltageCalibration), 1490);
+    const t = setup();
+    assert.equal(t.sent.length, 0);
+    assert.equal(t.status().state, 'notConnected');
+    t.transport.next('connecting');
+    assert.equal(t.status().state, 'connecting');
+    t.connect();
+    assert.equal(t.status().state, 'reading');
+    await t.service.read();
+    assert.equal(t.status().error, null);
+    assert.equal(t.status().state, 'live');
+    assert.equal(t.settingsService.snapshot().viewed?.source.file, null);
+    assert.equal(t.get('voltageCalibration'), 1490);
+    await until('live data', () => t.live.length > 1);
+    assert.equal(t.live[0].first, 83.8);
+    t.disconnect();
+    assert.equal(t.status().state, 'notConnected');
+    const count = t.sent.length;
     await wait(40);
-    assert.ok(live.length > 1);
-    assert.equal(live[0].first, 83.8);
-    connected.next(false);
-    await wait(20);
-    const count = sent.length;
-    await wait(20);
-    assert.equal(sent.length, count, 'stops after disconnecting');
-    assert.equal(status().live, false);
-    // Read requests are the only thing that may ever be sent.
-    assert.deepEqual(new Set(sent.map(commandOf)), new Set(['LDGE', 'SHOW']));
+    assert.equal(t.sent.length, count, 'stops after disconnecting');
+    assert.deepEqual(
+        new Set(t.sent.map(commandOf)),
+        new Set(['LDGE', 'SHOW'])
+    );
 });
 
 test('tries again when pages are missing', async () => {
     let count = 0;
-    const { connected, service, status } = setup((command) =>
+    const t = setup((command) =>
         command === 'LDGE' && ++count < 3
             ? pages(settings).slice(1)
             : goodAnswer(command, new Uint8Array())
     );
-    connected.next(true);
-    await service.read();
+    t.connect();
+    await t.service.read();
     assert.equal(count, 3);
-    assert.ok(status().source);
-    connected.next(false);
+    assert.ok(t.settingsService.snapshot().viewed);
+    assert.deepEqual(t.states, ['notConnected', 'reading', 'live']);
+    t.disconnect();
 });
 
-test('reports a controller that does not answer', async () => {
-    const { connected, sent, service, status } = setup(() => []);
-    connected.next(true);
-    await service.read();
-    assert.match(status().error!, /did not send its settings/);
-    assert.equal(status().reading, false);
-    assert.equal(status().live, false);
-    assert.equal(sent.length, 3);
-    service.startLive();
-    await wait(10);
-    assert.equal(sent.length, 3, 'no live data without calibration');
-});
-
-test('a file never changes what is sent to the controller', async () => {
-    const { connected, sent, service, status } = setup();
-    const file = settings.map(() => 7).join('\r\n');
-    service.openFile('other.ini', file);
-    assert.equal(status().source?.file, 'other.ini');
-    assert.equal(sent.length, 0);
-    connected.next(true);
-    await service.read();
-    service.openFile('other.ini', file);
-    sent.length = 0;
+test('a silent vehicle is a state, and it keeps trying by itself', async () => {
+    const t = setup(() => []);
+    t.service.timing.retryInterval = 30;
+    t.connect();
+    await t.service.read();
+    assert.equal(t.status().state, 'noAnswer');
+    assert.equal(t.status().error, null);
+    assert.equal(t.sent.length, 3);
+    // Gently
     await wait(20);
-    assert.ok(sent.length);
+    assert.equal(t.sent.length, 3);
+    t.device.answer = goodAnswer;
+    await until('live data', () => t.live.length > 0);
+    assert.equal(t.status().state, 'live');
+    assert.equal(t.get('voltageCalibration'), 1490);
+    assert.ok(!t.states.includes('paused'));
+    // It didn't look like the user asked to read
+    assert.equal(t.states.filter((x) => x === 'reading').length, 1);
+    t.disconnect();
+});
 
-    for (const payload of sent) {
+test('Try Again and Start work after a failed first read', async () => {
+    for (const action of ['read', 'startLive'] as const) {
+        const t = setup(() => []);
+        t.service.timing.retryInterval = 60000;
+        t.connect();
+        await t.service.read();
+        assert.equal(t.status().state, 'noAnswer');
+        assert.equal(t.shows().length, 0, 'no live data without calibration');
+        t.device.answer = goodAnswer;
+        t.service[action]();
+        assert.equal(t.status().state, 'reading');
+        await until('live data', () => t.live.length > 0);
+        assert.equal(t.status().state, 'live');
+        t.disconnect();
+    }
+});
+
+test('a file never changes what is sent, and stays on screen', async () => {
+    const t = setup();
+    const bytes = settings.map(() => 7);
+    await openFile(t.settingsService, bytes);
+    assert.equal(t.sent.length, 0);
+    t.connect();
+    await t.service.read();
+    assert.equal(t.settingsService.snapshot().view, 'file');
+    assert.equal(t.get('polePairs'), 7);
+    await openFile(t.settingsService, bytes);
+    t.sent.length = 0;
+    await t.service.read();
+    await until('requests', () => t.shows().length > 3);
+
+    for (const payload of t.shows()) {
         assert.equal(toHex(payload.slice(16)), '05 d2 00 51');
     }
 
-    connected.next(false);
+    assert.equal(t.get('polePairs'), 7);
+    assert.ok(t.settingsService.snapshot().controller);
+    t.disconnect();
 });
 
-test('a bad file keeps the settings that were shown', () => {
-    const { service, status } = setup();
-    service.openFile('good.ini', settings.join('\n'));
-    service.openFile('bad.ini', 'hello');
-    assert.match(status().error!, /REV_7315/);
-    assert.equal(status().source?.file, 'good.ini');
-    assert.equal(service.settings().getField(fields.voltageCalibration), 1490);
+test('a file that is opened during a read is not replaced', async () => {
+    const t = setup();
+    t.device.delay = 8;
+    t.connect();
+    await openFile(t.settingsService, settings.map(() => 7), 'x.ini');
+    await t.service.read();
+    assert.equal(t.settingsService.snapshot().viewed!.source.file, 'x.ini');
+    assert.equal(t.get('polePairs'), 7);
+    t.settingsService.show('controller');
+    assert.equal(t.get('polePairs'), 47);
+    t.disconnect();
+});
+
+test('changes of the user are never sent', async () => {
+    const t = setup();
+    t.connect();
+    await t.service.read();
+    t.settingsService.setField('voltageCalibration', 1);
+    t.sent.length = 0;
+    await until('requests', () => t.shows().length > 3);
+    assert.ok(t.shows().every((x) => toHex(x.slice(16)) === '05 d2 00 51'));
+    t.disconnect();
+});
+
+test('settings go away with the connection', async () => {
+    const t = setup();
+    t.connect();
+    await t.service.read();
+    t.disconnect();
+    assert.equal(t.settingsService.snapshot().viewed, null);
+    t.device.answer = () => [];
+    t.connect();
+    await t.service.read();
+    assert.equal(t.status().state, 'noAnswer');
+    assert.equal(t.settingsService.snapshot().controller, null);
+    assert.equal(t.settingsService.snapshot().viewed, null);
+    t.disconnect();
 });
 
 test('nothing is mixed up when another controller connects while reading', async () => {
-    const { connected, device, sent, service, status } = setup();
-    device.delay = 8;
-    connected.next(true);
-    const first = service.read();
+    const t = setup();
+    t.device.delay = 8;
+    t.connect();
+    const first = t.service.read();
     await wait(2);
-    connected.next(false);
-    const other = [...settings];
-    other[14] = 0xd3;
-    device.answer = (command) =>
-        command === 'LDGE' ? pages(other) : [showReply];
+    t.disconnect();
+    await first;
+    t.device.answer = answerWith(other);
     await wait(10);
-    connected.next(true);
-    await Promise.all([first, service.read()]);
-    assert.equal(status().error, null);
-    assert.equal(service.settings().getField(fields.voltageCalibration), 1491);
-    await wait(15);
-    const shows = sent.filter((x) => commandOf(x) === 'SHOW');
-    assert.ok(shows.length);
-    assert.ok(shows.every((x) => x[17] === 0xd3));
-    connected.next(false);
+    t.connect();
+    await t.service.read();
+    assert.equal(t.status().error, null);
+    assert.equal(t.get('voltageCalibration'), 1491);
+    await until('requests', () => t.shows().length > 1);
+    assert.ok(t.shows().every((x) => x[17] === 0xd3));
+    t.disconnect();
+});
+
+test('the connection changes right after the last page', async () => {
+    for (let depth = 0; depth < 12; depth += 1) {
+        const t = setup();
+        t.connect();
+        const subscription = t.messages.subscribe((message) => {
+            if (message[2] !== 7) {
+                return;
+            }
+
+            subscription.unsubscribe();
+            let left = depth;
+            const step = () => {
+                if (left) {
+                    left -= 1;
+                    queueMicrotask(step);
+                } else {
+                    t.device.answer = () => [];
+                    t.disconnect();
+                    t.sent.length = 0;
+                    t.connect();
+                }
+            };
+            step();
+        });
+        await wait(12);
+        assert.equal(
+            t.settingsService.snapshot().controller,
+            null,
+            `after ${depth} microtasks`
+        );
+        assert.equal(t.shows().length, 0);
+        t.disconnect();
+    }
+});
+
+test('another controller behind the same adapter is noticed', async () => {
+    const t = setup();
+    t.connect();
+    await t.service.read();
+    await until('live data', () => t.live.length > 1);
+    const { connection } = t.status();
+    t.device.answer = () => [];
+    await until('silence', () => t.status().state === 'noAnswer');
+    t.sent.length = 0;
+    t.device.answer = answerWith(other);
+    t.live.length = 0;
+    await until('live data', () => t.live.length > 1);
+    assert.equal(t.get('voltageCalibration'), 1491);
+    assert.equal(t.status().connection, connection + 1);
+    // The settings are read before the first request with a calibration.
+    assert.equal(commandOf(t.sent[0]), 'LDGE');
+    assert.ok(t.shows().every((x) => x[17] === 0xd3));
+    t.disconnect();
+});
+
+test('a short silence of the same controller keeps changes', async () => {
+    const t = setup();
+    t.connect();
+    await t.service.read();
+    t.settingsService.setField('polePairs', 4);
+    const { connection } = t.status();
+    t.device.answer = () => [];
+    await until('silence', () => t.status().state === 'noAnswer');
+    assert.equal(t.get('polePairs'), 4, 'still shown');
+    t.device.answer = goodAnswer;
+    await until('live data', () => t.status().state === 'live');
+    assert.equal(t.get('polePairs'), 4);
+    assert.equal(t.status().connection, connection);
+    t.disconnect();
+});
+
+test('after a long pause, the settings are read before live data', async () => {
+    const t = setup();
+    t.service.timing.trust = 20;
+    t.connect();
+    await t.service.read();
+    await until('live data', () => t.live.length > 1);
+    t.service.pause();
+    assert.equal(t.status().state, 'paused');
+    await wait(30);
+    t.device.answer = answerWith(other);
+    t.sent.length = 0;
+    await wait(20);
+    assert.equal(t.sent.length, 0, 'pausing stops all requests');
+    t.service.startLive();
+    assert.equal(t.status().state, 'reading');
+    await until('requests', () => t.shows().length > 1);
+    assert.equal(commandOf(t.sent[0]), 'LDGE');
+    assert.ok(t.shows().every((x) => x[17] === 0xd3));
+    t.disconnect();
+});
+
+test('reading while paused stays paused', async () => {
+    const t = setup();
+    t.connect();
+    await t.service.read();
+    t.service.pause();
+    await wait(5);
+    t.sent.length = 0;
+    await t.service.read();
+    await wait(10);
+    assert.equal(t.status().state, 'paused');
+    assert.deepEqual(t.sent.map(commandOf), ['LDGE']);
+    t.service.startLive();
+    assert.equal(t.status().state, 'live');
+    t.disconnect();
+});
+
+test('reading waits for a request for live data', async () => {
+    const t = setup();
+    t.service.timing.liveTimeout = 5000;
+    t.connect();
+    await t.service.read();
+    await until('live data', () => t.live.length > 0);
+    // This request only gets a reply at the end of the test.
+    t.device.answer = (command) => (command === 'LDGE' ? pages(settings) : []);
+    t.sent.length = 0;
+    await until('a request', () => t.shows().length === 1);
+    const reading = t.service.read();
+    await wait(10);
+    assert.equal(t.sent.length, 1);
+    t.messages.next(showReply);
+    await reading;
+    assert.deepEqual(t.sent.slice(0, 2).map(commandOf), ['SHOW', 'LDGE']);
+    t.disconnect();
+});
+
+test('after the phone slept, the settings are read before live data', async () => {
+    const t = setup();
+    t.service.timing.trust = 60000;
+    t.connect();
+    await until('live data', () => t.live.length > 1);
+    const realNow = Date.now;
+
+    try {
+        // Nothing ran in this time, and another vehicle could be there now.
+        t.device.answer = answerWith(other);
+        t.sent.length = 0;
+        Date.now = () => realNow() + 3600000;
+        await until('requests', () => t.shows().length > 1);
+        const first = t.sent.findIndex((x) => commandOf(x) === 'LDGE');
+        // One may already have been on its way.
+        assert.ok(first === 0 || first === 1, `${first}`);
+        assert.ok(t.sent.slice(first + 1).every((x) => x[17] === 0xd3));
+    } finally {
+        Date.now = realNow;
+        t.disconnect();
+    }
+});
+
+test('live data that waited for another task does not use old settings', async () => {
+    const t = setup();
+    t.service.timing.trust = 300;
+    t.connect();
+    await until('live data', () => t.live.length > 1);
+    // Like writing, which takes long
+    const task = (t.service as any)._link.exclusive(async () => {
+        t.sent.length = 0;
+        await wait(400);
+        t.device.answer = answerWith(other);
+    });
+    await task;
+    await until('requests', () => t.shows().length > 1);
+    assert.equal(commandOf(t.sent[0]), 'LDGE');
+    assert.ok(t.shows().every((x) => x[17] === 0xd3));
+    t.disconnect();
+});
+
+test('reconnecting is the same controller, connecting is not', async () => {
+    const t = setup();
+    t.connect();
+    await t.service.read();
+    const { connection } = t.status();
+    t.transport.next('reconnecting');
+    assert.equal(t.status().state, 'reconnecting');
+    assert.equal(t.settingsService.snapshot().controller, null);
+    t.connect();
+    await t.service.read();
+    assert.equal(t.status().connection, connection);
+    t.transport.next('reconnecting');
+    t.device.answer = answerWith(other);
+    t.connect();
+    await t.service.read();
+    assert.equal(t.status().connection, connection + 1);
+    t.disconnect();
+    t.connect();
+    await t.service.read();
+    // It has the same settings, but so do many vehicles.
+    assert.equal(t.status().connection, connection + 2);
+    t.disconnect();
 });
 
 test('axis replies are not mistaken for battery values', async () => {
-    const { connected, live, service } = setup((command, payload) =>
-        command === 'LDGE'
-            ? pages(settings)
-            : [[0x0d, 0x59, 0x42, 0, payload[13], ...new Array(15).fill(0)]]
+    const t = setup(kindAnswer);
+    t.service.showAxes = true;
+    t.connect();
+    await until('all kinds', () => new Set(t.live.map((x) => x.kind)).size === 3);
+    await until('more data', () => t.live.length > 8);
+    t.disconnect();
+    assert.ok(t.live.every((x) => x.first === x.kind / 10));
+    // Half are for the battery, and the others take turns.
+    assert.deepEqual(
+        t.live.slice(0, 8).map((x) => x.kind),
+        [
+            ShowKind.BATTERY,
+            ShowKind.AXIS_CURRENT,
+            ShowKind.BATTERY,
+            ShowKind.AXIS_VOLTAGE,
+            ShowKind.BATTERY,
+            ShowKind.AXIS_CURRENT,
+            ShowKind.BATTERY,
+            ShowKind.AXIS_VOLTAGE,
+        ].map((x, i, all) => all[(i + all.indexOf(t.live[0].kind)) % 8])
     );
-    service.showAxes = true;
-    connected.next(true);
-    await service.read();
-    await wait(60);
-    connected.next(false);
-    assert.equal(new Set(live.map((x) => x.kind)).size, 3);
-    assert.ok(live.every((x) => x.first === x.kind / 10));
+});
+
+test('slow replies are still about the right thing', async () => {
+    const t = setup(kindAnswer);
+    t.service.timing.readTimeout = 100;
+    // Later than the timeout and this is not supported.
+    t.service.timing.settle = 40;
+    t.service.showAxes = true;
+    t.connect();
+    await until('axis values', () => t.live.some((x) => x.kind));
+    t.live.length = 0;
+    // Slower than the timeout
+    t.device.delay = 25;
+    await until('slow data', () => t.live.length > 5);
+    // Only one kind when it's slow
+    assert.ok(t.live.slice(1).every((x) => x.kind === ShowKind.BATTERY));
+    // Faster again, with replies that arrive at any time around the timeout
+    let count = 0;
+    t.device.answer = (command, payload) => {
+        t.device.delay = [1, 14, 22, 3, 16, 40, 2, 13][(count += 1) % 8];
+
+        return kindAnswer(command, payload);
+    };
+    t.live.length = 0;
+    await until('live data', () => t.live.length > 10);
+    t.disconnect();
+    assert.ok(t.live.every((x) => x.first === x.kind / 10));
+});
+
+test('a late reply does not count for the next request', async () => {
+    const t = setup();
+    t.service.timing.settle = 20;
+    t.connect();
+    await until('live data', () => t.live.length > 0);
+    let silent = true;
+    let shows = 0;
+    t.device.answer = (command) => {
+        if (command === 'LDGE') {
+            // The late replies come after the settings.
+            [2, 6, 12].forEach((ms) =>
+                setTimeout(() => t.messages.next(showReply), ms)
+            );
+
+            return pages(settings);
+        }
+
+        shows += 1;
+
+        return silent ? [] : [showReply];
+    };
+    await until('silence', () => t.status().state === 'noAnswer');
+    silent = false;
+    t.live.length = 0;
+    const before = shows;
+    await until('the settings', () => t.status().state === 'live');
+    await wait(15);
+    assert.equal(shows, before, 'waits until it is quiet');
+    assert.equal(t.live.length, 0);
+    await until('live data', () => t.live.length > 0);
+    t.disconnect();
 });
 
 test('says when live data stops, and recovers', async () => {
-    const { connected, device, service, status } = setup();
-    connected.next(true);
-    await service.read();
-    await wait(10);
-    device.answer = () => [];
-    await wait(40);
-    assert.equal(status().liveSilent, true);
-    device.answer = goodAnswer;
-    await wait(50);
-    assert.equal(status().liveSilent, false);
-    connected.next(false);
+    const t = setup();
+    t.connect();
+    await t.service.read();
+    await until('live data', () => t.live.length > 0);
+    t.device.answer = () => [];
+    await until('silence', () => t.status().state === 'noAnswer');
+    t.device.answer = goodAnswer;
+    await until('recovery', () => t.status().state === 'live');
+    assert.equal(t.status().error, null);
+    t.disconnect();
+});
+
+test('setting the clock back does not stop live data', async () => {
+    const t = setup();
+    t.device.delay = 5;
+    t.connect();
+    await t.service.read();
+    const realNow = Date.now;
+
+    try {
+        // While a reply is awaited
+        const count = t.sent.length;
+        await until('a request', () => t.sent.length > count);
+        Date.now = () => realNow() - 3600000;
+        const before = t.live.length;
+        await until('live data', () => t.live.length > before + 3);
+        await t.service.read();
+        t.disconnect();
+        t.connect();
+        await t.service.read();
+        assert.equal(t.status().state, 'live');
+    } finally {
+        Date.now = realNow;
+        t.disconnect();
+    }
+});
+
+test('a send that never finishes ends the connection', async () => {
+    const t = setup();
+    t.device.send = () => new Promise(() => {});
+    t.connect();
+    await t.service.read();
+    await until('the end', () => t.status().state === 'notConnected');
+    assert.equal(t.sent.length, 1);
+    assert.equal(t.device.closed, 1);
+    assert.match(t.status().error!, /stopped accepting data.*REV_4043/);
+    // Also while live data is running
+    t.device.send = null;
+    t.connect();
+    assert.equal(t.status().error, null);
+    await until('live data', () => t.live.length > 0);
+    t.device.send = () => new Promise(() => {});
+    await until('the end', () => t.status().state === 'notConnected');
+    assert.match(t.status().error!, /REV_4043/);
+});
+
+test('a failed send ends the connection', async () => {
+    const t = setup();
+    t.connect();
+    await until('live data', () => t.live.length > 0);
+    t.device.send = () => Promise.reject(new Error('gone'));
+    await until('the end', () => t.status().state === 'notConnected');
+    assert.equal(t.device.closed, 1);
+    assert.match(t.status().error!, /Sending to the adapter failed.*REV_4044/);
+    const count = t.sent.length;
+    await wait(20);
+    assert.equal(t.sent.length, count);
+});
+
+test('a normal disconnect is not a problem, a lost connection is', async () => {
+    const t = setup();
+    t.connect();
+    await until('live data', () => t.live.length > 0);
+    // Sending fails before the state changes.
+    t.device.send = async () => {
+        t.disconnect();
+        throw new Error('port is closed');
+    };
+    await until('the end', () => t.status().state === 'notConnected');
+    await wait(5);
+    assert.equal(t.status().error, null);
+    t.device.send = null;
+    t.connect();
+    t.disconnect();
+    t.lost.next(new Error('unplugged'));
+    assert.match(t.status().error!, /unplugged/);
+    t.transport.next('connecting');
+    assert.equal(t.status().error, null);
+});
+
+test('disconnecting closes the transport', () => {
+    const t = setup();
+    t.connect();
+    t.service.disconnect();
+    assert.equal(t.device.closed, 1);
+    assert.equal(t.status().state, 'notConnected');
 });
 
 test('pausing and starting quickly does not double the requests', async () => {
-    const { connected, sent, service } = setup();
-    connected.next(true);
-    await service.read();
-    service.timing.liveInterval = 20;
+    const t = setup();
+    t.connect();
+    await t.service.read();
+    t.service.timing.liveInterval = 20;
     await wait(10);
 
     for (let i = 0; i < 5; i += 1) {
-        service.stopLive();
-        service.startLive();
+        t.service.pause();
+        t.service.startLive();
     }
 
     await wait(25);
-    sent.length = 0;
+    t.sent.length = 0;
     await wait(100);
-    assert.ok(sent.length <= 6, `${sent.length} requests`);
-    connected.next(false);
+    assert.ok(t.sent.length <= 6, `${t.sent.length} requests`);
+    assert.ok(t.sent.length >= 2, `${t.sent.length} requests`);
+    t.disconnect();
+});
+
+test('requests for live data are not faster than the interval', () => {
+    const { timing } = new ControllerService(
+        {
+            close: () => {},
+            events: new Subject<string>(),
+            lost: new Subject<Error>(),
+            messages: new Subject<number[]>(),
+            raw: new Subject<Uint8Array>(),
+            send: async () => {},
+            state: new BehaviorSubject<TransportState>('closed'),
+        },
+        new SettingsService()
+    );
+    // 4 per second is as fast as the original software.
+    assert.equal(timing.liveInterval, 250);
+    assert.ok(timing.retryInterval >= 1000);
+    assert.ok(timing.trust > timing.liveInterval + timing.liveTimeout);
+});
+
+test('the capture has what was sent, the settings and the silence', async () => {
+    const capture = di(CaptureService);
+    capture.clear();
+    const t = setup();
+    t.connect();
+    await t.service.read();
+    await until('live data', () => t.live.length > 0);
+    t.device.answer = () => [];
+    await until('silence', () => t.status().state === 'noAnswer');
+    t.disconnect();
+    const text = capture.text();
+    assert.match(text, /NOTE Connected$/m);
+    assert.match(text, /TX 02 4c 44 47 45 54( 00){14}$/m);
+    assert.match(text, /TX 02 53 48 4f 57 .* 05 d2 00 51$/m);
+    assert.ok(text.includes(`NOTE SETTINGS ${toHex(settings)}`));
+    assert.match(text, /NOTE No answer to the request for live data$/m);
+    assert.match(text, /NOTE Disconnected$/m);
 });
 
 test('reads what a real Metacycle sent, last page first', async () => {
@@ -272,21 +825,19 @@ test('reads what a real Metacycle sent, last page first', async () => {
     const show = bytes(
         '0d 59 42 03 03 ff ff 00 00 00 00 00 00 00 32 32 00 00 59 00'
     );
-    const { connected, live, sent, service, status } = setup((command) =>
-        command === 'LDGE' ? recorded : [show]
+    const { connect, disconnect, get, live, service, shows, status } = setup(
+        (command) => (command === 'LDGE' ? recorded : [show])
     );
-    connected.next(true);
+    connect();
     await service.read();
     assert.equal(status().error, null);
-    const get = (id: keyof typeof fields) =>
-        service.settings().getField(fields[id]);
     assert.equal(get('busCurrentLimit'), 120);
     assert.equal(get('sportCurrentLimit'), 250);
     assert.equal(get('phaseCurrentMax'), 9960);
-    await wait(20);
-    connected.next(false);
+    await until('live data', () => live.length > 0);
+    disconnect();
     assert.equal(
-        toHex(sent.find((x) => commandOf(x) === 'SHOW')!),
+        toHex(shows()[0]),
         '02 53 48 4f 57 00 00 00 00 00 aa 00 00 00 0a aa 05 d2 00 51'
     );
     assert.equal(live[0].first, 77.1);

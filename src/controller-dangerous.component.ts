@@ -1,7 +1,7 @@
+import { canIdPorts } from './controller/ports';
 import { Component, css, di, html } from 'fudgel';
-import { ControllerService } from './services/controller.service';
 import { I18nService } from './i18n/i18n.service';
-import { readPorts } from './controller/ports';
+import { SettingsService } from './services/settings.service';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
@@ -48,24 +48,18 @@ import { takeUntil } from 'rxjs/operators';
 })
 export class ControllerDangerousComponent {
     canId = '';
-    private readonly _controllerService = di(ControllerService);
     private readonly _i18nService = di(I18nService);
+    private readonly _settingsService = di(SettingsService);
     private readonly _terminationSubject = new Subject<void>();
 
     constructor() {
-        const settings = this._controllerService.settings();
-        settings
-            .getObservable()
+        this._settingsService
+            .state()
             .pipe(takeUntil(this._terminationSubject))
-            .subscribe((state) => {
-                const selecting = state
-                    ? readPorts((field) => settings.getField(field)).filter(
-                          (port) => port.channel
-                      )
-                    : [];
-                this.canId = !state
+            .subscribe(({ viewed }) => {
+                this.canId = !viewed
                     ? ''
-                    : selecting
+                    : canIdPorts(viewed.current)
                           .map(
                               (port) =>
                                   `${port.channel}: ${this.text('dangerous.canIdPort')} ${port.name}`

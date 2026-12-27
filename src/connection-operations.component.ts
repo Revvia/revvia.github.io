@@ -1,5 +1,6 @@
 import { component, css, di, html } from 'fudgel';
-import { MessageService } from './services/message.service';
+import { ControllerService } from './services/controller.service';
+import { I18nService } from './i18n/i18n.service';
 
 component('connection-operations', {
     style: css`
@@ -8,13 +9,14 @@ component('connection-operations', {
         <button
             @click="close()"
         >
-            Disconnect
+            {{label}}
         </button>
     `,
 }, class {
-    _messageService = di(MessageService);
+    label = di(I18nService).get('controller.disconnect');
+    private _controllerService = di(ControllerService);
 
     close() {
-        this._messageService.close();
+        this._controllerService.disconnect();
     }
 });

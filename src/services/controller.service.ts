@@ -1,8 +1,17 @@
-import { BehaviorSubject, merge, Observable, Subject } from 'rxjs';
-import { BluetoothService } from './bluetooth.service';
+import {
+    BehaviorSubject,
+    combineLatest,
+    merge,
+    Observable,
+    Subject,
+} from 'rxjs';
+import { BluetoothService, BluetoothState } from './bluetooth.service';
 import { CaptureService } from './capture.service';
-import { ControllerStateService } from './controller-state.service';
+import { changedFields, Settings } from '../controller/field-values';
+import { ControllerLink, LinkSession } from '../controller/controller-link';
 import { di } from 'fudgel';
+import { distinctUntilChanged, map } from 'rxjs/operators';
+import { I18nService } from '../i18n/i18n.service';
 import {
     isSettingsPage,
     isShowReply,
@@ -17,62 +26,102 @@ import {
 } from '../controller/protocol';
 import { LogService } from './log.service';
 import { MessageService, MessageState } from './message.service';
-import { SerialService } from './serial.service';
+import { problemText } from '../controller/problem';
+import { SerialService, SerialState } from './serial.service';
+import { SettingsService } from './settings.service';
+import { steadyNow } from '../controller/clock';
+
+export type TransportState = 'closed' | 'connecting' | 'open' | 'reconnecting';
 
 export interface ControllerConnection {
-    // If messages can be sent
-    connected: Observable<boolean>;
+    close(): void;
     // What happens to the connection, to add to the capture
     events: Observable<string>;
+    // Why a connection ended, if the user didn't ask for it
+    lost: Observable<Error>;
     // Payloads of complete messages, 20 bytes each
     messages: Observable<number[]>;
     // Everything that arrives, exactly as it was delivered
     raw: Observable<Uint8Array>;
     send(payload: Uint8Array): Promise<void>;
+    state: Observable<TransportState>;
 }
 
-export interface SettingsSource {
-    // The name of a file, or null when read from the controller
-    file: string | null;
-    time: Date;
-}
+// The language file has "state.<state>" for each.
+export type ControllerState =
+    | 'notConnected'
+    | 'connecting'
+    // Bluetooth dropped and is trying to come back
+    | 'reconnecting'
+    | 'reading'
+    // Connected to the adapter, but the vehicle is silent. This keeps trying.
+    | 'noAnswer'
+    | 'live'
+    | 'paused';
 
 export interface ControllerStatus {
-    connected: boolean;
+    // Counts controllers. It changes when another one may be answering.
+    connection: number;
+    // Why the connection ended, in plain language. The next connection clears
+    // it. A silent vehicle is a state and not an error.
     error: string | null;
-    // Live data is being requested
-    live: boolean;
-    // Live data was requested but doesn't arrive
-    liveSilent: boolean;
-    reading: boolean;
-    source: SettingsSource | null;
+    state: ControllerState;
 }
 
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+export const isConnected = (state: ControllerState) =>
+    state === 'reading' ||
+    state === 'noAnswer' ||
+    state === 'live' ||
+    state === 'paused';
 
 const defaultConnection = (): ControllerConnection => {
+    const bluetoothService = di(BluetoothService);
     const messageService = di(MessageService);
+    const serialService = di(SerialService);
 
     return {
-        connected: new Observable((subscriber) =>
-            messageService
-                .state()
-                .subscribe((state) =>
-                    subscriber.next(state === MessageState.OPEN)
-                )
-        ),
+        close: () => {
+            bluetoothService.disconnect();
+            serialService.disconnect();
+        },
         events: di(LogService).events(),
+        lost: merge(bluetoothService.lost(), serialService.lost()),
         messages: messageService.listen(),
-        raw: merge(
-            di(BluetoothService).receive(),
-            di(SerialService).receive()
-        ),
+        raw: merge(bluetoothService.receive(), serialService.receive()),
         send: (payload) => messageService.sendMessage(payload),
+        state: combineLatest([
+            messageService.state(),
+            bluetoothService.state(),
+            serialService.state(),
+        ]).pipe(
+            map(([message, bluetooth, serial]): TransportState => {
+                if (message === MessageState.OPEN) {
+                    return 'open';
+                }
+
+                if (bluetooth === BluetoothState.RECONNECTING) {
+                    return 'reconnecting';
+                }
+
+                // Connected is for a moment, until messages can be sent.
+                return bluetooth !== BluetoothState.CLOSED ||
+                    serial === SerialState.PENDING ||
+                    serial === SerialState.CONNECTED
+                    ? 'connecting'
+                    : 'closed';
+            }),
+            distinctUntilChanged()
+        ),
     };
 };
 
 // Talks to the controller. It only sends LDGET and SHOW, which read. It never
 // sends P (program), RESET, or anything else that changes the controller.
+//
+// One loop runs for as long as there is a connection. It reads the settings and
+// then asks for live data. SHOW contains the calibration, so it may only be
+// sent to the controller that the calibration came from. After any silence that
+// could be another one, and the settings are read again first.
 export class ControllerService {
     timing = {
         liveInterval: 250,
@@ -81,275 +130,379 @@ export class ControllerService {
         settle: 300,
         readTimeout: 3000,
         readAttempts: 3,
+        // Between attempts while the vehicle is silent
+        retryInterval: 3000,
+        // How long after the last answer it is still the same controller
+        trust: 2000,
     };
     // Also request the values of the motor's Q and D axis
     showAxes = false;
+    // The user asked to read the settings.
+    private _asked: { done: () => void; promise: Promise<void> } | null = null;
+    // The settings that the connected controller sent. Null when that isn't
+    // certain. Never from a file, and without the changes of the user.
+    private _calibration: Settings | null = null;
     private _captureService = di(CaptureService);
-    // What the connected controller sent. Not from a file, because requests for
-    // live data must have the calibration of this controller.
-    private _controllerSettings: number[] | null = null;
+    private _i18nService = di(I18nService);
+    private _lastAnswer = 0;
+    // To notice another controller. Survives reconnecting.
+    private _lastRead: Settings | null = null;
+    private _link: ControllerLink;
     private _live = new Subject<LiveData>();
-    private _liveLoop: Promise<void> = Promise.resolve();
-    private _reading: Promise<void> | null = null;
-    // Changes with every connection, so nothing is mixed between controllers.
-    private _session = 0;
-    private _state = new ControllerStateService();
+    private _paused = false;
+    // Replies are late. Then only ask for one kind, and wait for longer.
+    private _slow = false;
     private _status = new BehaviorSubject<ControllerStatus>({
-        connected: false,
+        connection: 0,
         error: null,
-        live: false,
-        liveSilent: false,
-        reading: false,
-        source: null,
+        state: 'notConnected',
     });
+    // A request had no reply, which may still come.
+    private _unanswered = false;
+    private _wake = () => {};
 
     constructor(
-        private _connection: ControllerConnection = defaultConnection()
+        private _connection: ControllerConnection = defaultConnection(),
+        private _settingsService = di(SettingsService)
     ) {
-        this._connection.events.subscribe((message) =>
+        this._link = new ControllerLink(_connection, (payload) =>
+            this._captureService.data('TX', toHex(payload))
+        );
+        _connection.events.subscribe((message) =>
             this._captureService.note(message)
         );
-        this._connection.raw.subscribe((bytes) =>
+        _connection.raw.subscribe((bytes) =>
             this._captureService.data('RX', toHex(bytes))
         );
-        this._connection.connected.subscribe((connected) => {
-            if (connected === this._status.getValue().connected) {
-                return;
-            }
+        _connection.state.subscribe((state) => this._connectionChanged(state));
+        _connection.lost.subscribe((error) => this._fail(error));
+    }
 
-            this._session += 1;
-            this._controllerSettings = null;
-            this._reading = null;
-            this._update({
-                connected,
-                live: false,
-                liveSilent: false,
-                reading: false,
-            });
-            this._captureService.note(connected ? 'Connected' : 'Disconnected');
-
-            if (connected) {
-                this.read();
-            }
-        });
+    // Also stops connecting and reconnecting.
+    disconnect() {
+        this._connection.close();
     }
 
     live() {
         return this._live.asObservable();
     }
 
-    // Shows the settings in a file. These are not sent to the controller.
-    openFile(name: string, contents: string) {
-        try {
-            this._state.fromIni(contents);
-            this._update({
-                error: null,
-                source: { file: name, time: new Date() },
-            });
-        } catch (error) {
-            this._fail(error);
+    pause() {
+        this._paused = true;
+
+        if (this.snapshot().state === 'live') {
+            this._update({ state: 'paused' });
         }
+
+        this._wake();
     }
 
-    // Reads the settings and then starts the live data. Doesn't throw. Problems
-    // are in the status.
+    // Reads the settings now. This is also "Try Again" when there is no answer.
+    // Resolves when reading succeeded or failed. The status says which.
     read(): Promise<void> {
-        if (!this._status.getValue().connected) {
+        if (!isConnected(this.snapshot().state)) {
             return Promise.resolve();
         }
 
-        this._reading ??= this._read(this._session);
+        if (!this._asked) {
+            let done = () => {};
+            const promise = new Promise<void>((resolve) => (done = resolve));
+            this._asked = { done, promise };
+            this._update({ state: 'reading' });
+            this._wake();
+        }
 
-        return this._reading;
+        return this._asked.promise;
     }
 
-    settings() {
-        return this._state;
+    snapshot() {
+        return this._status.getValue();
     }
 
     startLive() {
-        const status = this._status.getValue();
+        this._paused = false;
 
-        if (
-            status.connected &&
-            !status.live &&
-            !status.reading &&
-            this._controllerSettings
-        ) {
-            this._update({ live: true, liveSilent: false });
-            const session = this._session;
-            this._liveLoop = this._liveLoop.then(() => this._runLive(session));
+        if (this._isTrusted() && this.snapshot().state === 'paused') {
+            this._update({ state: 'live' });
+        } else if (this.snapshot().state !== 'live') {
+            this.read();
         }
+
+        this._wake();
     }
 
     status() {
         return this._status.asObservable();
     }
 
-    stopLive() {
-        this._update({ live: false, liveSilent: false });
+    private _connectionChanged(transport: TransportState) {
+        const wasConnected = isConnected(this.snapshot().state);
+        this._link.end();
+        this._calibration = null;
+        this._asked?.done();
+        this._asked = null;
+        this._settingsService.dropController();
+
+        if (wasConnected) {
+            this._captureService.note('Disconnected');
+        }
+
+        if (transport === 'closed') {
+            // Another controller may be next, even if it has the same settings.
+            this._lastRead = null;
+            this._paused = false;
+            this._update({ state: 'notConnected' });
+        } else if (transport === 'open') {
+            this._captureService.note('Connected');
+            this._slow = false;
+            this._unanswered = false;
+            const signal = this._link.begin();
+            // This makes read() possible.
+            this._update({ error: null, state: 'reading' });
+            this.read();
+            this._run(signal);
+        } else {
+            this._update({ error: null, state: transport });
+        }
     }
 
-    _fail(error: unknown) {
-        const message = error instanceof Error ? error.message : String(error);
-        this._captureService.note(`FAILED ${message}`);
-        this._update({ error: message });
-    }
-
-    async _read(session: number) {
+    private _fail(error: unknown) {
+        this._captureService.note(
+            `FAILED ${error instanceof Error ? error.message : error}`
+        );
         this._update({
-            error: null,
-            live: false,
-            liveSilent: false,
-            reading: true,
+            error: problemText(error, (id) => this._i18nService.get(id)),
         });
-
-        try {
-            // Its last request has to finish first.
-            await this._liveLoop;
-            const settings = await this._readSettings(session);
-            this._controllerSettings = settings;
-            this._state.fromHex(toHex(settings).replace(/ /g, ''));
-            this._captureService.note(`SETTINGS ${toHex(settings)}`);
-            this._update({ source: { file: null, time: new Date() } });
-        } catch (error) {
-            if (session === this._session) {
-                this._fail(error);
-            }
-        }
-
-        if (session === this._session) {
-            this._reading = null;
-            this._update({ reading: false });
-            this.startLive();
-        }
     }
 
-    async _readSettings(session: number): Promise<number[]> {
-        for (let i = 1; i <= this.timing.readAttempts; i += 1) {
-            const pages = new Map<number, number[]>();
-
-            if (session !== this._session) {
-                throw new Error('Disconnected');
-            }
-
-            await this._request(ldgetPayload(), this.timing.readTimeout, (x) => {
-                if (isSettingsPage(x)) {
-                    pages.set(x[2], x.slice(3));
-                }
-
-                return pages.size === PAGES;
-            });
-
-            if (session !== this._session) {
-                throw new Error('Disconnected');
-            }
-
-            const settings = Array.from(
-                { length: PAGES },
-                (_ignore, page) => pages.get(page + 1) ?? []
-            ).flat();
-
-            if (settings.length === PAGES * PAGE_BYTES) {
-                return settings;
-            }
-
-            this._captureService.note(
-                `Read ${i}: got pages ${[...pages.keys()].join(', ') || 'none'}`
-            );
-        }
-
-        throw new Error('The controller did not send its settings');
+    private _isTrusted() {
+        return (
+            !!this._calibration &&
+            steadyNow() - this._lastAnswer <= this.timing.trust
+        );
     }
 
-    // Sends a request and waits until a reply is accepted. Returns false when
-    // there wasn't one in time.
-    async _request(
-        payload: Uint8Array,
-        timeout: number,
-        accept: (payload: number[]) => boolean
-    ): Promise<boolean> {
-        let done = (_accepted: boolean) => {};
-        const finished = new Promise<boolean>((resolve) => (done = resolve));
-        const subscription = this._connection.messages.subscribe((message) => {
-            if (accept(message)) {
-                done(true);
-            }
-        });
-        const timer = setTimeout(() => done(false), timeout);
-
-        try {
-            this._captureService.data('TX', toHex(payload));
-            await this._connection.send(payload);
-
-            return await finished;
-        } finally {
-            clearTimeout(timer);
-            subscription.unsubscribe();
-        }
-    }
-
-    async _runLive(session: number) {
-        const running = () =>
-            session === this._session && this._status.getValue().live;
-
-        try {
-            for (let count = 0; running(); count += 1) {
-                const started = Date.now();
-                const kind = this._nextKind(count);
-                const settings = this._controllerSettings!;
-                let reply: number[] | null = null;
-                await this._request(
-                    showPayload(settings, kind),
-                    this.timing.liveTimeout,
-                    (message) => {
-                        if (isShowReply(message)) {
-                            reply = message;
-                        }
-
-                        return !!reply;
-                    }
-                );
-
-                if (!running()) {
-                    return;
-                }
-
-                if (!!reply === this._status.getValue().liveSilent) {
-                    this._update({ liveSilent: !reply });
-                }
-
-                if (reply) {
-                    this._live.next(parseShowReply(reply, kind));
-                    await wait(
-                        Math.max(
-                            0,
-                            this.timing.liveInterval - (Date.now() - started)
-                        )
-                    );
-                } else {
-                    // A late reply must not be taken for the next one, because
-                    // it could be about something else.
-                    await wait(this.timing.settle);
-                }
-            }
-        } catch (error) {
-            if (session === this._session) {
-                this.stopLive();
-                this._fail(error);
-            }
-        }
-    }
-
-    _nextKind(count: number) {
-        if (!this.showAxes || count % 2 === 0) {
+    private _nextKind(count: number) {
+        if (!this.showAxes || this._slow || count % 2 === 0) {
             return ShowKind.BATTERY;
         }
 
         return count % 4 === 1 ? ShowKind.AXIS_CURRENT : ShowKind.AXIS_VOLTAGE;
     }
 
-    _update(changes: Partial<ControllerStatus>) {
-        this._status.next({ ...this._status.getValue(), ...changes });
+    // Reads once. The settings are null when there was no complete answer.
+    private async _readPages({ request }: LinkSession) {
+        const pages = new Map<number, number[]>();
+        await request(ldgetPayload(), this.timing.readTimeout, (payload) => {
+            if (isSettingsPage(payload)) {
+                pages.set(payload[2], payload.slice(3));
+            }
+
+            return pages.size === PAGES;
+        });
+        const settings = Array.from(
+            { length: PAGES },
+            (_ignore, page) => pages.get(page + 1) ?? []
+        ).flat();
+
+        if (settings.length === PAGES * PAGE_BYTES) {
+            return settings;
+        }
+
+        this._captureService.note(
+            `Reading failed: got pages ${[...pages.keys()].join(', ') || 'none'}`
+        );
+
+        return null;
+    }
+
+    private async _readSettings(signal: AbortSignal, attempts: number) {
+        for (let i = 0; i < attempts; i += 1) {
+            const settings = await this._link.exclusive((session) =>
+                this._readPages(session)
+            );
+            // The connection may have ended after the last page.
+            signal.throwIfAborted();
+
+            if (settings) {
+                this._useSettings(settings);
+
+                return true;
+            }
+        }
+
+        this._calibration = null;
+
+        return false;
+    }
+
+    // Waits, but not when there is something to do.
+    private _rest(signal: AbortSignal, ms: number) {
+        return new Promise<void>((resolve) => {
+            if (signal.aborted) {
+                resolve();
+
+                return;
+            }
+
+            const timer = setTimeout(() => this._wake(), ms);
+            this._wake = () => {
+                clearTimeout(timer);
+                signal.removeEventListener('abort', this._wake);
+                this._wake = () => {};
+                resolve();
+            };
+            signal.addEventListener('abort', this._wake);
+        });
+    }
+
+    private async _run(signal: AbortSignal) {
+        try {
+            for (let count = 0; !signal.aborted; count += 1) {
+                const asked = this._asked;
+
+                if (
+                    asked ||
+                    !this._calibration ||
+                    (!this._paused && !this._isTrusted())
+                ) {
+                    await this._runRead(signal, asked);
+                } else if (this._paused) {
+                    this._update({ state: 'paused' });
+                    // There is nothing to do. This is only a long time.
+                    await this._rest(signal, 60000);
+                } else {
+                    await this._runLive(signal, count);
+                }
+            }
+        } catch (error) {
+            // Everything that was started ends like this after disconnecting.
+            if (!signal.aborted) {
+                // It isn't known what was sent, so start over.
+                this._connection.close();
+                this._fail(error);
+            }
+        }
+    }
+
+    private async _runLive(signal: AbortSignal, count: number) {
+        const started = steadyNow();
+        const kind = this._nextKind(count);
+        const reply = await this._link.exclusive(async (session) => {
+            if (this._unanswered) {
+                await session.quiet(this.timing.settle);
+                this._unanswered = false;
+            }
+
+            return this._show(session, kind);
+        });
+        signal.throwIfAborted();
+
+        if (reply === 'untrusted') {
+            return;
+        }
+
+        if (!reply) {
+            this._calibration = null;
+            this._slow = true;
+            this._unanswered = true;
+            this._captureService.note('No answer to the request for live data');
+
+            if (!this._asked) {
+                this._update({ state: 'noAnswer' });
+            }
+
+            return;
+        }
+
+        if (this._paused) {
+            return;
+        }
+
+        this._live.next(parseShowReply(reply, kind));
+        // At most the interval, whatever the clock does
+        const elapsed = Math.max(0, steadyNow() - started);
+        await this._rest(signal, Math.max(0, this.timing.liveInterval - elapsed));
+    }
+
+    private async _runRead(signal: AbortSignal, asked: typeof this._asked) {
+        const success = await this._readSettings(
+            signal,
+            asked ? this.timing.readAttempts : 1
+        );
+
+        // The user may have asked again while this was trying by itself.
+        if (this._asked === asked) {
+            this._asked = null;
+
+            if (success) {
+                this._update({ state: this._paused ? 'paused' : 'live' });
+            } else {
+                this._update({ state: 'noAnswer' });
+            }
+        }
+
+        asked?.done();
+
+        if (!success && !this._asked) {
+            await this._rest(signal, this.timing.retryInterval);
+        }
+    }
+
+    private async _show({ request }: LinkSession, kind: ShowKind) {
+        // Something else could have used the link for a long time.
+        if (!this._calibration || !this._isTrusted()) {
+            return 'untrusted';
+        }
+
+        const sent = steadyNow();
+        let reply: number[] | null = null;
+        await request(
+            showPayload(this._calibration, kind),
+            this._slow ? this.timing.readTimeout : this.timing.liveTimeout,
+            (payload) => {
+                if (isShowReply(payload)) {
+                    reply = payload;
+                }
+
+                return !!reply;
+            }
+        );
+
+        if (reply) {
+            this._lastAnswer = steadyNow();
+            this._slow = this._lastAnswer - sent > this.timing.liveTimeout;
+        }
+
+        return reply as number[] | null;
+    }
+
+    private _update(changes: Partial<ControllerStatus>) {
+        const before = this.snapshot();
+        const after = { ...before, ...changes };
+
+        if (
+            after.connection !== before.connection ||
+            after.error !== before.error ||
+            after.state !== before.state
+        ) {
+            this._status.next(after);
+        }
+    }
+
+    private _useSettings(settings: number[]) {
+        this._calibration = Object.freeze(settings);
+        this._lastAnswer = steadyNow();
+        this._captureService.note(`SETTINGS ${toHex(settings)}`);
+
+        if (
+            !this._lastRead ||
+            changedFields(this._lastRead, settings).length
+        ) {
+            this._update({ connection: this.snapshot().connection + 1 });
+        }
+
+        this._lastRead = settings;
+        this._settingsService.load(settings, { file: null, time: new Date() });
     }
 }
