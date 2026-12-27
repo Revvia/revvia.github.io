@@ -12,6 +12,7 @@ import { tabForKey } from './controller/tabs';
 // One row of tabs, which scrolls sideways when it doesn't fit. Sends a "choose"
 // event with the ID. The content of the tabs has the ID "tab-panel".
 @Component('tab-bar', {
+    attr: ['label'],
     prop: ['tabs', 'selected'],
     style: css`
         :host {
@@ -60,7 +61,7 @@ import { tabForKey } from './controller/tabs';
         <div
             class="tabs"
             role="tablist"
-            aria-label="{{text('controller.title')}}"
+            aria-label="{{text(label)}}"
             @keydown="key($event)"
         >
             <button
@@ -79,6 +80,8 @@ import { tabForKey } from './controller/tabs';
     `,
 })
 export class TabBarComponent extends BaseComponent {
+    // An ID in the language file
+    label = 'controller.title';
     selected = '';
     tabs: string[] = [];
     [metadata]!: ControllerMetadata;

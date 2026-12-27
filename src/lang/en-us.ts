@@ -1,11 +1,13 @@
 import { html } from 'fudgel';
 import { enUSCapture } from './en-us-capture';
 import { enUSController } from './en-us-controller';
+import { enUSRide } from './en-us-ride';
 import type { LanguageData } from '../i18n/languages';
 
 export const enUS: LanguageData = {
     ...enUSCapture,
     ...enUSController,
+    ...enUSRide,
 
     // About page
     'about.build': 'Built {date} with Node.js {node} ({system})',
@@ -125,6 +127,7 @@ export const enUS: LanguageData = {
     'menu.capture': 'Capture',
     'menu.connect': 'Connection',
     'menu.controller': 'Controller',
+    'menu.ride': 'Ride',
     'menu.settings': 'App Settings',
     'menu.title': 'Menu',
 
@@ -135,6 +138,9 @@ export const enUS: LanguageData = {
     'settings.colors.system': 'Automatic',
     'settings.colorsHelp':
         'Automatic follows the phone or computer. Light is easier to read in the sun.',
+    'settings.speed': 'Speed and distance',
+    'settings.speedHelp':
+        'For GPS speed and rides, with km, m and kg, or miles, feet and pounds.',
     'settings.temperature': 'Temperature',
     'settings.temperatureHelp':
         'For live data, graphs, limits and saved live data. Settings files always stay in °C, like in the original software.',

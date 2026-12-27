@@ -101,11 +101,13 @@ import { TermsService } from './services/terms.service';
                 <div path="/changes" component="app-changes"></div>
                 <div path="/connect" component="app-connect"></div>
                 <div path="/controller" component="app-controller"></div>
+                <div path="/ride" component="app-ride"></div>
                 <div path="/settings" component="app-settings"></div>
                 <div path="**" component="app-redirect"></div>
             </app-router>
         </div>
         <changes-bar *if="accepted"></changes-bar>
+        <ride-bar *if="accepted"></ride-bar>
         <recording-bar *if="accepted"></recording-bar>
     `,
 })

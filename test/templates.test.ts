@@ -84,6 +84,29 @@ describe('bindings', () => {
             // It is there before its text, and also without the bar.
             /<\/div>\s*<div class="visually-hidden" role="status">\{\{announcement\}\}/,
         ],
+        'ride-controls.component.ts': [
+            /<span role="alert">\{\{error\}\}/,
+            /@click="start\(\)"/,
+            /\*if="phase === 'recording'"[^>]*@click="stop\(\)"/,
+        ],
+        'ride-list.component.ts': [
+            /question="ride\.deleteQuestion"/,
+            /\.details="item\.deleteDetails"\s+@confirm="remove\(item\.id\)"/,
+            /\*if="!item\.inOtherTab" class="buttons"/,
+        ],
+        'ride-speedometer.component.ts': [
+            // The explanation is before the button that asks.
+            /<i18n-html id="gps\.explainHtml"><\/i18n-html>[^]*@click="turnOn\(\)"/,
+            /class="speed">\{\{speed\}\}/,
+            /<p \*if="derived">\{\{text\('gps\.derived'\)\}\}/,
+            /<p>⚠ \{\{text\('gps\.notice'\)\}\}<\/p>/,
+        ],
+        'ride-view.component.ts': [
+            /\*for="warning of warnings[^>]*>\s*⚠ \{\{warning\}\}/,
+            /type="checkbox"\s+aria-describedby="positions-help"\s+\.checked="withPositions"\s+@change="includePositions\(\$event\.target\.checked\)"/,
+            /<p id="positions-help">\{\{text\('ride\.positionsHelp'\)\}\}/,
+            /\.details="deleteDetails"/,
+        ],
         'setting-field.component.ts': [
             /class="field \{\{field\.changed \? 'changed' : ''\}\}"/,
             /\.value="field\.text"\s+@pointerdown="press\(\$event\.target\)"\s+@click="tap\(\$event\.target\)"\s+@input="type\(\$event\.target\.value\)"\s+@keydown\.enter="commit\(\)"\s+@blur="commit\(\)"/,

@@ -30,6 +30,7 @@ import { TabService } from './services/tab.service';
         <div #ref="top" class="top {{pinned ? 'pinned' : ''}}">
             <page-notices></page-notices>
             <tab-bar
+                label="controller.title"
                 .tabs="tabs"
                 .selected="tab"
                 @choose="select($event.detail)"

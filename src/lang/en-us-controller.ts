@@ -261,11 +261,16 @@ export const enUSController: LanguageData = {
     'problem.usbLost':
         'The connection to the USB adapter was lost, so the recording ended. Everything until then is stored. Check the plug and start another one.',
     'problem.storageFull':
-        'There is no space left on this device, so nothing more can be stored. What was stored before is still there. Save your recordings as files, then delete them here.',
+        'There is no space left on this device, so nothing more can be stored. What was stored before is still there. Save your recordings and rides as files, then delete them here.',
     'problem.storageFailed':
-        'The browser could not store the recording. Private windows and full devices can be the reason. What was stored before is still there.',
+        'The browser could not store or read this. Private windows and full devices can be the reason. What was stored before is still there.',
     'problem.recordingDeleted':
-        'This recording is not on this device any more. Maybe it was deleted in another tab.',
+        'This is not on this device any more. Maybe it was deleted in another tab.',
+    'problem.rideFile':
+        'This is not a ride file from Revvia, or it was changed or damaged. Nothing was stored.',
+    'problem.rideFileSize': 'This file is too big for a ride.',
+    'problem.rideVersion':
+        'This ride file is from another version of Revvia. Update the app and try again.',
     'problem.fileSize':
         'This file is too big for a settings file. Choose an .ini file from this or the original software.',
     'problem.fileRead': 'The file could not be read. Choose it again.',
@@ -312,7 +317,7 @@ export const enUSController: LanguageData = {
     'dashboard.legend':
         'The line is the 5-second average. The shaded area goes from the lowest to the highest value.',
     'dashboard.historyNote':
-        'This is kept until the app is closed. To keep it longer, save it on the File tab.',
+        'This is kept until the app is closed. To keep it longer, record a ride on the Ride page, or save it on the File tab.',
     'chart.description':
         'Graph of {label}: now {last}, lowest {lowest}, highest {highest}. Use the arrow keys to read values.',
 

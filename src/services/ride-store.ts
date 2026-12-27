@@ -1,0 +1,19 @@
+import { LogStore } from './log-store';
+import type { RideEvent, RideInfo, RideRows } from '../ride/ride';
+
+// Rides, with all positions. Nothing of this leaves the device by itself.
+export class RideStore extends LogStore<RideInfo, RideEvent, RideRows> {
+    constructor() {
+        super('revvia-rides', 'rows', 'revvia-ride-');
+    }
+
+    // The number of a chunk is how many rows there are with it.
+    async append(info: RideInfo, rows: RideRows, events: RideEvent[]) {
+        await this._append({
+            chunk: rows.samples.length || rows.fixes.length ? rows : null,
+            count: info.rows,
+            events,
+            info,
+        });
+    }
+}

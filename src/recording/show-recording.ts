@@ -25,7 +25,7 @@ export interface ShownMark {
     undone: boolean;
 }
 
-const megabytes = (bytes: number, text: GetText) =>
+export const megabytes = (bytes: number, text: GetText) =>
     text('capture.megabytes', {
         count: (bytes / 1e6).toLocaleString([], {
             maximumFractionDigits: bytes < 10e6 ? 1 : 0,

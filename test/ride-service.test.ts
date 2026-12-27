@@ -1,0 +1,707 @@
+import 'fake-indexeddb/auto';
+import assert from 'node:assert/strict';
+import { IDBFactory } from 'fake-indexeddb';
+import { afterEach, beforeEach, test } from 'node:test';
+import { BehaviorSubject, Subject } from 'rxjs';
+import { di } from 'fudgel';
+import { EXAMPLE_PAGES, stopClocks, text, tick, until } from './helpers';
+import type { Fix, RideEvent, RideInfo, RideRows } from '../src/ride/ride';
+import { LiveData, ShowKind } from '../src/controller/protocol';
+import { rideToText } from '../src/ride/ride-file';
+import { simulateRide } from './ride-simulation';
+
+Object.assign(globalThis, {
+    __BUILD_DATE__: '2026-12-26',
+    __REVVIA_VERSION__: 'test',
+});
+
+const pageHide: (() => void)[] = [];
+(globalThis as any).addEventListener = (name: string, action: () => void) =>
+    name === 'pagehide' && pageHide.push(action);
+
+// A phone that can be moved
+class Phone {
+    asked = 0;
+    options: PositionOptions | undefined;
+    private _fail: PositionErrorCallback | null | undefined;
+    private _receive: PositionCallback | null = null;
+
+    get isWatched() {
+        return !!this._receive;
+    }
+
+    clearWatch() {
+        this._receive = null;
+    }
+
+    error(code: number) {
+        this._fail?.({ code } as GeolocationPositionError);
+    }
+
+    move(
+        changes: Partial<GeolocationCoordinates> = {},
+        timestamp = Date.now()
+    ) {
+        this._receive?.({
+            coords: {
+                accuracy: 5,
+                altitude: 200,
+                altitudeAccuracy: 4,
+                heading: 90,
+                latitude: 40,
+                longitude: -90,
+                speed: 10,
+                ...changes,
+            },
+            timestamp,
+        } as GeolocationPosition);
+    }
+
+    watchPosition(
+        receive: PositionCallback,
+        fail?: PositionErrorCallback | null,
+        options?: PositionOptions
+    ) {
+        this.asked += 1;
+        this._receive = receive;
+        this._fail = fail;
+        this.options = options;
+
+        return 1;
+    }
+}
+
+const { GpsService } = await import('../src/services/gps.service');
+const { HistoryService } = await import('../src/services/history.service');
+const { PreferenceService } =
+    await import('../src/services/preference.service');
+const { RecordingStore } = await import('../src/services/recording-store');
+const { RideService } = await import('../src/services/ride.service');
+const { RideStore } = await import('../src/services/ride-store');
+const { SettingsService } = await import('../src/services/settings.service');
+const { WakeLockService } = await import('../src/services/wake-lock.service');
+
+class TestStore extends RideStore {
+    fails: Error | null = null;
+    failsOnce = false;
+    writes = 0;
+
+    override async append(info: RideInfo, rows: RideRows, events: RideEvent[]) {
+        if (this.fails) {
+            const error = this.fails;
+            this.fails = this.failsOnce ? null : error;
+            throw error;
+        }
+
+        await super.append(info, rows, events);
+        this.writes += 1;
+    }
+}
+
+const settings = EXAMPLE_PAGES.flat();
+const live: LiveData = {
+    controllerTemp: 40,
+    faults: 0,
+    first: 80,
+    flags: 0,
+    gear: 1,
+    kind: ShowKind.BATTERY,
+    motorTemp: 50,
+    rpm: 1000,
+    second: 10,
+    status: 3,
+} as LiveData;
+
+let phone: Phone;
+let clocks: ReturnType<typeof stopClocks>;
+let store: TestStore;
+let controller: {
+    data: Subject<LiveData>;
+    status_: BehaviorSubject<{ connection: number; state: string }>;
+};
+let services: InstanceType<typeof RideService>[] = [];
+const gps = di(GpsService);
+gps.timing.tick = 2;
+
+const makeService = () => {
+    const data = new Subject<LiveData>();
+    const status_ = new BehaviorSubject({ connection: 1, state: 'live' });
+    const fake = {
+        data,
+        live: () => data.asObservable(),
+        snapshot: () => status_.getValue(),
+        status: () => status_.asObservable(),
+        status_,
+    };
+    controller = fake;
+    const service = new RideService(
+        store,
+        fake as any,
+        new HistoryService(fake as any)
+    );
+    // Only when a test says so
+    service.timing.store = 1e6;
+    services.push(service);
+
+    return service;
+};
+const hide = (state: 'hidden' | 'visible') => {
+    (document as any).visibilityState = state;
+    document.dispatchEvent(new Event('visibilitychange'));
+};
+// Like the timer that stores
+const storeNow = async (service: InstanceType<typeof RideService>) => {
+    (service as any)._save();
+    await (service as any)._writing;
+};
+const send = (changes: Partial<LiveData> = {}) =>
+    controller.data.next({ ...live, ...changes } as LiveData);
+const drive = (seconds: number) => {
+    for (let i = 0; i < seconds; i += 1) {
+        clocks.pass(1000);
+        send();
+        phone.move();
+    }
+};
+
+const says = (service: InstanceType<typeof RideService>, id: string) =>
+    assert.ok(service.snapshot().error?.startsWith(text(id)), id);
+
+beforeEach(() => {
+    globalThis.indexedDB = new IDBFactory();
+    phone = new Phone();
+    Object.defineProperty(globalThis.navigator, 'geolocation', {
+        configurable: true,
+        value: phone,
+    });
+    clocks = stopClocks();
+    store = new TestStore();
+    di(SettingsService).snapshot = () =>
+        ({ controller: { original: settings } }) as any;
+    gps.setEnabled(true);
+});
+afterEach(async () => {
+    for (const service of services) {
+        await service.stop();
+    }
+
+    services = [];
+    gps.release('test');
+    gps.setEnabled(false);
+    (document as any).visibilityState = 'visible';
+    clocks.restore();
+});
+
+test('asks for the position only when it is turned on and needed', () => {
+    gps.setEnabled(false);
+    gps.use('test');
+    assert.equal(phone.asked, 0);
+    assert.equal(gps.snapshot().signal, 'off');
+    gps.setEnabled(true);
+    assert.equal(phone.asked, 1);
+    assert.deepEqual(phone.options, {
+        enableHighAccuracy: true,
+        maximumAge: 0,
+    });
+    // Someone else needs it too.
+    gps.use('other');
+    gps.release('test');
+    assert.equal(phone.asked, 1);
+    assert.equal(phone.isWatched, true);
+    gps.release('other');
+    assert.equal(phone.isWatched, false);
+});
+
+test('says how good the signal is', async () => {
+    gps.use('test');
+    assert.equal(gps.snapshot().signal, 'waiting');
+    phone.move();
+    assert.deepEqual(
+        [gps.snapshot().signal, gps.snapshot().speed],
+        ['good', 10]
+    );
+    clocks.pass(1000);
+    phone.move({ accuracy: 21 });
+    assert.deepEqual(
+        [gps.snapshot().signal, gps.snapshot().speed],
+        ['weak', 10]
+    );
+    clocks.pass(1000);
+    phone.move({ accuracy: 51 });
+    assert.deepEqual(
+        [gps.snapshot().signal, gps.snapshot().speed],
+        ['weak', null]
+    );
+    clocks.pass(1000);
+    phone.move();
+    // A tunnel. The last speed must not stay.
+    clocks.pass(4000);
+    await tick();
+    assert.equal(gps.snapshot().signal, 'good');
+    clocks.pass(1);
+    await until('no signal', () => gps.snapshot().signal === 'lost');
+    assert.equal(gps.snapshot().speed, null);
+    // A device that repeats itself has no news.
+    phone.move({}, Date.now() - 4001);
+    assert.equal(gps.snapshot().signal, 'lost');
+    phone.move();
+    assert.equal(gps.snapshot().signal, 'good');
+});
+
+test('a refused permission is not the end', () => {
+    gps.use('test');
+    // Without a position for now. It keeps trying.
+    phone.error(2);
+    assert.equal(gps.snapshot().signal, 'waiting');
+    phone.error(1);
+    assert.equal(gps.snapshot().signal, 'denied');
+    gps.setEnabled(true);
+    assert.equal(phone.asked, 2);
+    assert.equal(gps.snapshot().signal, 'waiting');
+    phone.move();
+    assert.equal(gps.snapshot().signal, 'good');
+});
+
+test('a browser without location says so', () => {
+    Object.defineProperty(globalThis.navigator, 'geolocation', {
+        configurable: true,
+        value: undefined,
+    });
+    gps.use('test');
+    assert.equal(gps.snapshot().signal, 'unsupported');
+});
+
+test('works out a speed only from good positions', () => {
+    const fixes: Fix[] = [];
+    const subscription = gps.fixes().subscribe((x) => fixes.push(x));
+    gps.use('test');
+    const metersNorth = (m: number) => 40 + m / 111195;
+    const walk = (accuracy: number, metersPerSecond: number) => {
+        const from = fixes.length;
+
+        for (let i = 0; i < 12; i += 1) {
+            clocks.pass(1000);
+            phone.move({
+                accuracy,
+                latitude: metersNorth(i * metersPerSecond),
+                speed: null,
+            });
+        }
+
+        return fixes.slice(from);
+    };
+    const good = walk(3, 10);
+    // It needs 4 s.
+    assert.deepEqual(
+        good.map((x) => x.derived),
+        [...Array(4).fill(false), ...Array(8).fill(true)]
+    );
+    assert.equal(good[3].speed, null);
+    assert.ok(Math.abs(good[11].speed! - 10) < 0.01);
+    // Positions that differ less than their error are standing.
+    clocks.pass(10000);
+    assert.equal(walk(3, 0.5)[11].speed, 0);
+    // 2 positions that are 10 m off each, 4 s apart, are too bad.
+    clocks.pass(10000);
+    const bad = walk(10, 10);
+    assert.ok(bad.every((x) => x.speed === null && !x.derived));
+    // Not real positions
+    phone.move({ latitude: NaN });
+    phone.move({ longitude: 181 }, 5);
+    assert.equal(fixes.length, 36);
+    // The device's own speed is always better.
+    phone.move({ speed: 7 }, 6);
+    assert.deepEqual([fixes[36].speed, fixes[36].derived], [7, false]);
+    subscription.unsubscribe();
+});
+
+test('records a ride with everything and stores it while riding', async () => {
+    const service = makeService();
+    const wake = di(WakeLockService);
+    const calls: string[] = [];
+    wake.request = ((x: string) => calls.push(`+${x}`)) as any;
+    wake.release = ((x: string) => calls.push(`-${x}`)) as any;
+    di(PreferenceService).weight.setItem(200);
+    await service.start();
+    assert.equal(service.snapshot().phase, 'recording');
+    assert.ok(calls.includes('+ride'));
+    // Another start changes nothing.
+    await service.start();
+    drive(5);
+    await storeNow(service);
+    // Before it ends, it is all there.
+    const [info] = await store.list();
+    assert.deepEqual([info.rows, info.fixes, info.ended], [10, 5, null]);
+    drive(5);
+    assert.equal(await service.stop(), info.id);
+    assert.ok(calls.includes('-ride'));
+    assert.equal(phone.isWatched, false);
+    const ride = (await service.load(info.id))!;
+    assert.equal(ride.samples.length, 10);
+    assert.equal(ride.fixes.length, 10);
+    assert.deepEqual(ride.events, [
+        {
+            connection: 1,
+            kind: 'settings',
+            n: 1,
+            settings,
+            time: ride.samples[0].time,
+        },
+    ]);
+    assert.equal(ride.info.unfinished, false);
+    assert.equal(ride.info.ended! - ride.info.started, 10000);
+    // 10 positions at 10 m/s, and 9 s at 800 W
+    assert.equal(ride.info.distance, 90);
+    assert.equal(ride.info.positive!.toFixed(9), '2.000000000');
+    assert.equal(service.snapshot().phase, 'idle');
+    delete (wake as any).request;
+    delete (wake as any).release;
+});
+
+test('stores by itself every few seconds', async () => {
+    const service = makeService();
+    service.timing.store = 2;
+    await service.start();
+    drive(1);
+    await until('it is stored', () => store.writes > 2);
+    const [{ rows }] = await store.list();
+    assert.equal(rows, 2);
+});
+
+test('works without a controller, and without GPS', async () => {
+    const service = makeService();
+    await service.start();
+    clocks.pass(1000);
+    phone.move();
+    const onlyGps = (await service.load((await service.stop())!))!;
+    assert.deepEqual([onlyGps.samples, onlyGps.events], [[], []]);
+    assert.equal(onlyGps.info.positive, null);
+
+    gps.setEnabled(false);
+    await service.start();
+    send();
+    clocks.pass(1000);
+    send();
+    const onlyController = (await service.load((await service.stop())!))!;
+    assert.equal(onlyController.fixes.length, 0);
+    assert.equal(onlyController.info.distance, null);
+    assert.equal(onlyController.samples.length, 2);
+
+    // Without both, there is no ride.
+    await service.start();
+    assert.equal(await service.stop(), null);
+    assert.equal((await store.list()).length, 2);
+});
+
+test('keeps the settings of each connection, or none', async () => {
+    const service = makeService();
+    await service.start();
+    send();
+    send();
+    // Another one after a dropped connection, whose settings are different
+    controller.status_.next({ connection: 2, state: 'live' });
+    const other = settings.map((x, i) => (i ? x : 21));
+    di(SettingsService).snapshot = () =>
+        ({ controller: { original: other } }) as any;
+    send();
+    controller.status_.next({ connection: 3, state: 'live' });
+    di(SettingsService).snapshot = () => ({ controller: null }) as any;
+    send();
+    const ride = (await service.load((await service.stop())!))!;
+    assert.deepEqual(
+        ride.events.map((x: any) => [x.connection, x.settings[0]]),
+        [
+            [1, settings[0]],
+            [2, 21],
+        ]
+    );
+    assert.deepEqual(
+        ride.samples.map((x) => x.connection),
+        [1, 1, 2, 3]
+    );
+});
+
+test('says when the page was hidden, and stores before', async () => {
+    const service = makeService();
+    await service.start();
+    drive(2);
+    hide('hidden');
+    await until('it is stored', () => store.writes === 1);
+    clocks.pass(60000);
+    hide('visible');
+    drive(2);
+    const ride = (await service.load((await service.stop())!))!;
+    assert.deepEqual(
+        ride.events.slice(1).map((x) => x.kind),
+        ['hidden', 'shown']
+    );
+    assert.equal(ride.events[2].time - ride.events[1].time, 60000);
+    assert.equal(ride.info.hidden, 1);
+    // Nothing is made up for the minute.
+    assert.equal(ride.info.distance, 20);
+});
+
+test('stores everything when the page is closed', async () => {
+    const service = makeService();
+    await service.start();
+    drive(3);
+    pageHide.at(-1)!();
+    await until('it is stored', () => store.writes === 1);
+    assert.equal((await store.list())[0].rows, 6);
+});
+
+test('says when the clock was changed', async () => {
+    const service = makeService();
+    await service.start();
+    drive(1);
+    await storeNow(service);
+    // Forward by an hour
+    clocks.pass(3600000, false);
+    drive(1);
+    await storeNow(service);
+    clocks.pass(-3600000, false);
+    drive(1);
+    const ride = (await service.load((await service.stop())!))!;
+    // Backward is no jump: the time only stood still.
+    assert.equal(ride.info.clockJumps, 1);
+    const times = ride.samples.map((x) => x.time);
+    assert.deepEqual(times, [...times].sort());
+    assert.equal(ride.info.distance, 0);
+});
+
+test('a ride survives a crash', async () => {
+    const service = makeService();
+    await service.start();
+    drive(5);
+    await storeNow(service);
+    drive(1);
+    // Everything ends without a word. The browser gives the lock back.
+    (service as any)._subscriptions.unsubscribe();
+    (service as any)._release();
+    services = [];
+    clocks.pass(3600000);
+    const next = makeService();
+
+    for (;;) {
+        await next.refresh();
+
+        if (next.listSnapshot().all![0].ended !== null) {
+            break;
+        }
+
+        await tick();
+    }
+
+    const [info] = next.listSnapshot().all!;
+    assert.equal(info.unfinished, true);
+    assert.equal(info.ended! - info.started, 5000);
+    assert.equal((await next.load(info.id))!.samples.length, 5);
+});
+
+test('a ride of another tab is left alone', async () => {
+    const service = makeService();
+    await service.start();
+    drive(1);
+    await storeNow(service);
+    const { id } = service.snapshot().info!;
+    const other = makeService();
+
+    while (!(await store.held()).includes(id)) {
+        await tick();
+    }
+
+    await other.refresh();
+    assert.equal(other.listSnapshot().all![0].ended, null);
+    assert.deepEqual(other.listSnapshot().held, [id]);
+    await other.remove(id);
+    await service.remove(id);
+    assert.ok(await store.get(id));
+    await service.stop();
+    await service.remove(id);
+    assert.equal(await store.get(id), null);
+});
+
+test('full storage ends the ride and keeps what is there', async () => {
+    const { Problem } = await import('../src/controller/problem');
+    const service = makeService();
+    await service.start();
+    drive(4);
+    await storeNow(service);
+    store.fails = new Problem('storageFull', 'REV_6401');
+    drive(2);
+    await storeNow(service);
+    await until('it ended', () => service.snapshot().phase === 'idle');
+    await until('it says why', () => !!service.snapshot().error);
+    says(service, 'problem.storageFull');
+    assert.equal(phone.isWatched, false);
+    await service.refresh();
+    const [info] = service.listSnapshot().all!;
+    assert.deepEqual([info.unfinished, info.rows], [true, 8]);
+    const ride = (await service.load(info.id))!;
+    assert.equal(ride.samples.length, 4);
+    // The next one works again.
+    store.fails = null;
+    await service.start();
+    assert.equal(service.snapshot().error, null);
+    drive(1);
+    assert.ok(await service.stop());
+});
+
+test('nothing is stored after a part that is missing', async () => {
+    const service = makeService();
+    await service.start();
+    drive(1);
+    await storeNow(service);
+    store.fails = new Error('test');
+    store.failsOnce = true;
+    drive(1);
+    (service as any)._save();
+    drive(1);
+    (service as any)._save();
+    await until('it ended', () => service.snapshot().phase === 'idle');
+    await service.refresh();
+    const [info] = service.listSnapshot().all!;
+    assert.equal(store.writes, 1);
+    assert.deepEqual([info.unfinished, info.rows], [true, 2]);
+});
+
+test('a problem while stopping is not a complete ride', async () => {
+    const service = makeService();
+    await service.start();
+    drive(2);
+    await storeNow(service);
+    store.fails = new Error('test');
+    drive(1);
+    const id = (await service.stop())!;
+    await until('it says why', () => !!service.snapshot().error);
+
+    for (;;) {
+        await service.refresh();
+
+        if (service.listSnapshot().all![0].unfinished) {
+            break;
+        }
+
+        await tick();
+    }
+
+    assert.equal((await service.load(id))!.samples.length, 2);
+});
+
+test('note, weight and file', async () => {
+    const service = makeService();
+    await service.start();
+    drive(1);
+    const id = (await service.stop())!;
+    await service.markExported(id);
+    assert.equal((await store.get(id))!.exported, true);
+    // The file isn't up to date any more.
+    await service.setNote(id, 'x');
+    assert.deepEqual(
+        [(await store.get(id))!.note, (await store.get(id))!.exported],
+        ['x', false]
+    );
+    const { weight } = di(PreferenceService);
+    const set: (number | string)[] = [];
+    weight.setItem = (x) => set.push(x);
+    weight.reset = () => set.push('reset');
+    await service.setWeight(id, 190);
+    await service.setWeight(id, null);
+    assert.deepEqual(set, [190, 'reset']);
+    assert.equal((await store.get(id))!.weight, null);
+    // It was deleted in another tab.
+    await store.remove(id);
+    await service.setNote(id, 'y');
+    says(service, 'problem.recordingDeleted');
+    assert.equal(await store.get(id), null);
+    service.clearError();
+    assert.equal(await service.load(id), null);
+    says(service, 'problem.recordingDeleted');
+});
+
+test('opens a file with a long ride, or stores nothing of it', async () => {
+    const service = makeService();
+    const ride = simulateRide({ seconds: 1500 });
+    const contents = rideToText(ride, true);
+    const file = (value: string, size = value.length) => ({
+        size,
+        text: () => Promise.resolve(value),
+    });
+    const id = (await service.openFile(file(contents)))!;
+    const stored = (await service.load(id))!;
+    assert.deepEqual(stored.samples, ride.samples);
+    assert.equal(stored.fixes.length, 1501);
+    assert.equal(stored.events.length, 1);
+    assert.equal(stored.info.rows, 6001 + 1501);
+    assert.equal(stored.info.imported, true);
+
+    for (const [bad, problem] of [
+        [file('{}'), 'rideFile'],
+        [file(contents, 50e6 + 1), 'rideFileSize'],
+        [{ size: 1, text: () => Promise.reject(new Error('no')) }, 'fileRead'],
+    ] as const) {
+        assert.equal(await service.openFile(bad), null);
+        says(service, `problem.${problem}`);
+    }
+
+    // No space for the second part
+    const { append } = store;
+    let parts = 0;
+    store.append = (...values) => {
+        parts += 1;
+
+        return parts > 1
+            ? Promise.reject(new Error('full'))
+            : append.apply(store, values);
+    };
+    assert.equal(await service.openFile(file(contents)), null);
+    assert.equal((await store.list()).length, 1);
+});
+
+test('rides do not touch the recordings of the live version', async () => {
+    // As version 42e80ef makes it
+    const open = indexedDB.open('revvia-recordings', 1);
+    const old = await new Promise<IDBDatabase>((resolve) => {
+        open.onupgradeneeded = () => {
+            const database = open.result;
+            database.createObjectStore('info', {
+                autoIncrement: true,
+                keyPath: 'id',
+            });
+            database.createObjectStore('frames');
+            database.createObjectStore('events');
+        };
+        open.onsuccess = () => resolve(open.result);
+    });
+    const change = old.transaction(['info', 'frames', 'events'], 'readwrite');
+    const info = { app: 'old', ended: 5, frames: 1, started: 1 };
+    change.objectStore('info').add(info);
+    change.objectStore('frames').put(Uint8Array.of(1, 2, 3), [1, 1]);
+    change.objectStore('events').put({ kind: 'mark', n: 1 }, [1, 1]);
+    await new Promise((resolve) => (change.oncomplete = resolve));
+
+    // An old tab can still be open.
+    const service = makeService();
+    await service.start();
+    drive(1);
+    const id = (await service.stop())!;
+    assert.equal(id, 1);
+    const recordings = new RecordingStore();
+    const read = async () => {
+        const chunks: number[][] = [];
+        await recordings.forEachChunk(1, (x) => chunks.push([...x]));
+
+        return [await recordings.list(), chunks, await recordings.events(1)];
+    };
+    const expected = [
+        [{ ...info, id: 1 }],
+        [[1, 2, 3]],
+        [{ kind: 'mark', n: 1 }],
+    ];
+    assert.deepEqual(await read(), expected);
+    // The same ID in the other database
+    await service.remove(id);
+    assert.deepEqual(await store.list(), []);
+    assert.deepEqual(await read(), expected);
+    old.close();
+});

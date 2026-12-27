@@ -1,6 +1,6 @@
 import { changedFields } from '../controller/field-values';
 import { di } from 'fudgel';
-import { fileTime } from '../controller/time-text';
+import { fileTime, utcFileTime } from '../controller/time-text';
 import { FRAME_BYTES } from '../recording/frames';
 import { headerText, RecordingWriter } from '../recording/recording-text';
 import { HistoryService } from './history.service';
@@ -10,6 +10,8 @@ import { PreferenceService } from './preference.service';
 import { Problem } from '../controller/problem';
 import { RecordingStore } from './recording-store';
 import { ReportService } from './report.service';
+import { rideToText } from '../ride/ride-file';
+import { RideService } from './ride.service';
 import { savedText } from '../controller/show-fields';
 import { SettingsService } from './settings.service';
 import { ToastService } from './toast.service';
@@ -44,8 +46,14 @@ export class FileService {
     private _i18nService = di(I18nService);
     private _preferenceService = di(PreferenceService);
     private _recordingStore = di(RecordingStore);
+    private _rideService = di(RideService);
     private _settingsService = di(SettingsService);
     private _toastService = di(ToastService);
+
+    // Returns the ID of the stored ride, or null when it could not be used.
+    async openRide() {
+        return this._rideService.openFile(await chooseFile());
+    }
 
     async openSettings() {
         await this._settingsService.openFile(await chooseFile());
@@ -89,7 +97,7 @@ export class FileService {
             'text/plain',
             undefined,
             '',
-            new Date(info.started)
+            fileTime(new Date(info.started))
         );
 
         return frames === info.frames;
@@ -103,6 +111,25 @@ export class FileService {
             this._reportService.text(),
             'text/plain'
         );
+    }
+
+    // Everything about a ride. The positions are only in it when the user asked for
+    // them for this file.
+    async saveRide(id: number, withPositions: boolean) {
+        const ride = await this._rideService.load(id);
+
+        if (ride) {
+            this._save(
+                'ride',
+                'json',
+                rideToText(ride, withPositions),
+                'application/json',
+                undefined,
+                withPositions ? '-with-positions' : '',
+                utcFileTime(ride.info.started)
+            );
+            await this._rideService.markExported(id);
+        }
     }
 
     saveSettings() {
@@ -134,9 +161,9 @@ export class FileService {
         message = (name: string) =>
             this._i18nService.get('file.saved', { name }),
         suffix = '',
-        time = new Date()
+        time = fileTime(new Date())
     ) {
-        const name = `revvia-${kind}-${fileTime(time)}${suffix}.${extension}`;
+        const name = `revvia-${kind}-${time}${suffix}.${extension}`;
         download(name, contents, type);
         this._toastService.pop(message(name));
     }

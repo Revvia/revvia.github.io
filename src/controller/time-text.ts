@@ -25,6 +25,10 @@ export const fileTime = (time: Date) => {
     return `${date.join('-')}T${clock.map(two).join('-')}`;
 };
 
+// The same in UTC, such as "2026-12-26T23-50-12Z". It doesn't show the time zone.
+export const utcFileTime = (time: number) =>
+    `${new Date(time).toISOString().slice(0, 19).replace(/:/g, '-')}Z`;
+
 // Such as "1:05" or "1:02:05", for how long something takes
 export const passedTime = (ms: number) => {
     const seconds = Math.max(0, Math.floor(ms / 1000));

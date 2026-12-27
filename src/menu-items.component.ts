@@ -3,6 +3,7 @@ import { Component, css, html } from 'fudgel';
 const ITEMS = [
     { href: '/connect', label: 'menu.connect' },
     { href: '/controller', label: 'menu.controller' },
+    { href: '/ride', label: 'menu.ride' },
     { href: '/capture', label: 'menu.capture' },
     { href: '/settings', label: 'menu.settings' },
     { href: '/about', label: 'menu.about' },

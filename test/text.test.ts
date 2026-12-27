@@ -9,6 +9,11 @@ import { flags, knownFaultBits } from '../src/controller/faults';
 import { metrics } from '../src/controller/history';
 import { portFunctionNames } from '../src/controller/port-functions';
 import { settingsTabs } from '../src/controller/layout';
+import { drawRide, rideNumbers } from '../src/ride/show-ride';
+import { simulateRide } from './ride-simulation';
+import { analyzeRide } from '../src/ride/analysis';
+import { SpeedUnit } from '../src/ride/units';
+import { TemperatureUnit } from '../src/controller/temperature';
 import { tabIds } from '../src/controller/tabs';
 
 const src = new URL('../src/', import.meta.url);
@@ -25,6 +30,21 @@ const union = (type: string) =>
     ].map((x) => x[1]);
 const settingFields = fieldNames.filter((x) => !x.startsWith('port'));
 const adapters = [...code.matchAll(/\{ id: '(\w+)', image:/g)].map((x) => x[1]);
+
+// Everything that a ride with all data shows
+const rideTexts: string[] = [];
+const ride = simulateRide({ seconds: 60 });
+const rideFormat = {
+    speedUnit: SpeedUnit.KMH,
+    temperatureUnit: TemperatureUnit.CELSIUS,
+    text: (id: string) => {
+        rideTexts.push(id);
+
+        return id;
+    },
+};
+rideNumbers(ride, analyzeRide(ride), rideFormat);
+drawRide(ride, analyzeRide(ride), 'time', rideFormat);
 
 // IDs that the code puts together from parts
 const composed = [
@@ -80,6 +100,12 @@ const composed = [
         `capture.stepHelp.${x.id}`,
         ...x.marks.map((y) => `capture.quickMark.${y}`),
     ]),
+    ...union('GpsSignal').map((x) => `gps.signal.${x}`),
+    ...['speedometer', 'rides'].map((x) => `tab.${x}`),
+    ...['time', 'distance', 'energy'].map((x) => `ride.${x}`),
+    ...['time', 'distance'].map((x) => `ride.axis.${x}`),
+    ...['energy', 'heat'].map((x) => `ride.help.${x}`),
+    ...rideTexts,
     ...union('UnsavedReason').map((x) => `updatePwa.waiting.${x}`),
     ...[0, 1, 2, 3].map((x) => `gear.${x}`),
     ...[0, 1, 2, 3, 4, 5, 6, 7].map((x) => `status.${x}`),

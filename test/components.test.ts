@@ -4,6 +4,7 @@ import { di, metadata } from 'fudgel';
 import { EXAMPLE_PAGES, tick, valueOf } from './helpers';
 import type { FieldName } from '../src/fields';
 import type { Question } from '../src/services/confirm.service';
+import { SpeedUnit } from '../src/ride/units';
 import { ShowKind } from '../src/controller/protocol';
 import { ToastService } from '../src/services/toast.service';
 import { toSample } from '../src/controller/history';
@@ -449,7 +450,54 @@ test('arrow keys go through a graph', () => {
     assert.equal(page.readout, '');
 });
 
+test('all graphs of a page show the moment that the user points at', () => {
+    const rpm = metrics.find((x) => x.id === 'rpm')!;
+    const events: (number | null)[] = [];
+    const [first, second] = [100, 200].map((x) => {
+        const page = make(HistoryChartComponent);
+        page.format = (value) => `${value} RPM`;
+        page.where = ({ time }) => `after ${time} ms`;
+        page.chart = drawChart([sample(x), sample(x + 1, 9000)], rpm, 0, 9000);
+        page.onChange('chart');
+
+        return page;
+    });
+    (first as any)[metadata] = {
+        host: { dispatchEvent: (x: any) => events.push(x.detail) },
+    };
+    const { CustomEvent } = globalThis;
+    (globalThis as any).CustomEvent = class {
+        detail: unknown;
+        constructor(_name: string, options: { detail: unknown }) {
+            this.detail = options.detail;
+        }
+    };
+    first.key({ key: 'ArrowLeft', preventDefault: () => {} } as any);
+    first.leave();
+    globalThis.CustomEvent = CustomEvent;
+    delete (first as any)[metadata];
+    assert.deepEqual(events, [9000, null]);
+    second.selected = 9000;
+    second.onChange('selected');
+    assert.equal(second.readout, '201 RPM, after 9000 ms');
+    // Only the other one is read aloud.
+    assert.equal(second.isActive, false);
+    second.selected = null;
+    second.onChange('selected');
+    assert.equal(second.readout, '');
+});
+
 test('the preferences are saved', () => {
+    const units = make(AppSettingsComponent);
+    units.chooseSpeedUnit(SpeedUnit.MPH);
+    assert.equal(new PreferenceService('de').speedUnit(), 'mph');
+    units.chooseSpeedUnit(SpeedUnit.KMH);
+    assert.equal(new PreferenceService('en-US').speedUnit(), 'kmh');
+    // GPS stays off until somebody turns it on.
+    assert.equal(new PreferenceService('de').gps(), false);
+    di(PreferenceService).setGps(true);
+    assert.equal(new PreferenceService('de').gps(), true);
+    di(PreferenceService).setGps(false);
     const page = make(AppSettingsComponent);
     page.chooseUnit(TemperatureUnit.FAHRENHEIT);
     assert.equal(di(PreferenceService).temperatureUnit(), 'F');

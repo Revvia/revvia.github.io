@@ -1,0 +1,197 @@
+import { BehaviorSubject, Subject } from 'rxjs';
+import { di } from 'fudgel';
+import type { Fix } from '../ride/ride';
+import { GOOD_ACCURACY, toFix, usableSpeed } from '../ride/gps';
+import { PreferenceService } from './preference.service';
+import { steadyNow } from '../controller/clock';
+
+// The language file has "gps.signal.<signal>" for each.
+export type GpsSignal =
+    | 'denied'
+    | 'good'
+    | 'lost'
+    | 'off'
+    | 'unsupported'
+    | 'waiting'
+    // Not accurate, or without a speed
+    | 'weak';
+
+export interface GpsState {
+    // The last one, which can be old. See "signal".
+    fix: Fix | null;
+    signal: GpsSignal;
+    // In m/s, now. Null when nobody knows.
+    speed: number | null;
+}
+
+// How many positions are kept, to work out a speed. More than 8 s.
+const RECENT = 20;
+
+// Asks the phone or computer where it is, but only after the user turned it on,
+// and only while something needs it. Positions stay in this app.
+export class GpsService {
+    timing = {
+        // Without a new position for this long, there is no signal.
+        lost: 4000,
+        tick: 500,
+    };
+    private _failed: 'denied' | null = null;
+    private _fixes = new Subject<Fix>();
+    private _lastStamp = 0;
+    private _preferenceService = di(PreferenceService);
+    private _recent: Fix[] = [];
+    private _state = new BehaviorSubject<GpsState>({
+        fix: null,
+        signal: 'off',
+        speed: null,
+    });
+    private _stop: (() => void) | null = null;
+    private _users = new Set<string>();
+
+    constructor() {
+        this._show();
+    }
+
+    // Every new position
+    fixes() {
+        return this._fixes.asObservable();
+    }
+
+    release(user: string) {
+        this._users.delete(user);
+        this._update();
+    }
+
+    // Only for a button that says what it does. The browser asks too. This also
+    // tries again after it was refused.
+    setEnabled(enabled: boolean) {
+        this._preferenceService.setGps(enabled);
+        this._stop?.();
+        this._update();
+    }
+
+    snapshot() {
+        return this._state.getValue();
+    }
+
+    state() {
+        return this._state.asObservable();
+    }
+
+    // Until release() with the same name. Nothing happens while it is turned off.
+    use(user: string) {
+        this._users.add(user);
+        this._update();
+    }
+
+    private _receive(position: GeolocationPosition) {
+        // Some devices repeat the last one when they have nothing new.
+        if (position.timestamp === this._lastStamp) {
+            return;
+        }
+
+        this._lastStamp = position.timestamp;
+        const fix = toFix(position, steadyNow(), this._recent);
+        this._failed = null;
+
+        if (fix) {
+            this._recent = [...this._recent, fix].slice(-RECENT);
+            this._fixes.next(fix);
+        }
+
+        this._show();
+    }
+
+    // Only sends what is different.
+    private _show() {
+        const fix = this._recent[this._recent.length - 1] ?? null;
+        const signal = this._signal(fix);
+        const speed =
+            fix && (signal === 'good' || signal === 'weak')
+                ? usableSpeed(fix)
+                : null;
+        const last = this.snapshot();
+
+        if (
+            fix !== last.fix ||
+            signal !== last.signal ||
+            speed !== last.speed
+        ) {
+            this._state.next({ fix, signal, speed });
+        }
+    }
+
+    private _signal(fix: Fix | null): GpsSignal {
+        if (!navigator.geolocation) {
+            return 'unsupported';
+        }
+
+        if (!this._preferenceService.gps()) {
+            return 'off';
+        }
+
+        if (this._failed) {
+            return this._failed;
+        }
+
+        if (!fix) {
+            return 'waiting';
+        }
+
+        if (steadyNow() - fix.time > this.timing.lost) {
+            return 'lost';
+        }
+
+        return fix.accuracy <= GOOD_ACCURACY && usableSpeed(fix) !== null
+            ? 'good'
+            : 'weak';
+    }
+
+    private _start() {
+        const { geolocation } = navigator;
+        let isActive = true;
+        const only =
+            <T>(action: (value: T) => void) =>
+            (value: T) => {
+                if (isActive) {
+                    action(value);
+                }
+            };
+        const watch = geolocation.watchPosition(
+            only((position) => this._receive(position)),
+            only(({ code }) => {
+                // 1 is for a refused permission. Others can go away by themselves,
+                // and the browser keeps trying.
+                if (code === 1) {
+                    this._failed = 'denied';
+                    this._show();
+                }
+            }),
+            { enableHighAccuracy: true, maximumAge: 0 }
+        );
+        const timer = setInterval(() => this._show(), this.timing.tick);
+        this._stop = () => {
+            isActive = false;
+            geolocation.clearWatch(watch);
+            clearInterval(timer);
+            this._failed = null;
+            this._recent = [];
+            this._stop = null;
+        };
+    }
+
+    private _update() {
+        const isNeeded =
+            this._users.size > 0 &&
+            this._preferenceService.gps() &&
+            !!navigator.geolocation;
+
+        if (isNeeded && !this._stop) {
+            this._start();
+        } else if (!isNeeded) {
+            this._stop?.();
+        }
+
+        this._show();
+    }
+}

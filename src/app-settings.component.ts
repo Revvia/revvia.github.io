@@ -2,6 +2,7 @@ import { BaseComponent } from './shared/base-component';
 import { Component, css, di, html } from 'fudgel';
 import { LightDarkMode, showLightDarkMode } from './datatypes/light-dark-mode';
 import { PreferenceService } from './services/preference.service';
+import { SpeedUnit } from './ride/units';
 import { TemperatureUnit } from './controller/temperature';
 
 const SYSTEM = 'SYSTEM';
@@ -32,6 +33,14 @@ const SYSTEM = 'SYSTEM';
             @choose="chooseMode($event.detail)"
         ></choice-buttons>
         <p>{{text('settings.colorsHelp')}}</p>
+        <h2>{{text('settings.speed')}}</h2>
+        <choice-buttons
+            label="{{text('settings.speed')}}"
+            .choices="speedUnits"
+            .selected="speedUnit"
+            @choose="chooseSpeedUnit($event.detail)"
+        ></choice-buttons>
+        <p>{{text('settings.speedHelp')}}</p>
         <h2>{{text('settings.temperature')}}</h2>
         <choice-buttons
             label="{{text('settings.temperature')}}"
@@ -49,6 +58,11 @@ export class AppSettingsComponent extends BaseComponent {
         { id: LightDarkMode.LIGHT, label: this.text('settings.colors.light') },
         { id: LightDarkMode.DARK, label: this.text('settings.colors.dark') },
     ];
+    speedUnit: SpeedUnit;
+    speedUnits = [
+        { id: SpeedUnit.KMH, label: 'km/h' },
+        { id: SpeedUnit.MPH, label: 'mph' },
+    ];
     unit: TemperatureUnit;
     units = [
         { id: TemperatureUnit.CELSIUS, label: '°C' },
@@ -59,6 +73,7 @@ export class AppSettingsComponent extends BaseComponent {
     constructor() {
         super();
         this.mode = this._preferenceService.lightDarkMode.getItem() ?? SYSTEM;
+        this.speedUnit = this._preferenceService.speedUnit();
         this.unit = this._preferenceService.temperatureUnit();
     }
 
@@ -73,6 +88,11 @@ export class AppSettingsComponent extends BaseComponent {
         } else {
             lightDarkMode.reset();
         }
+    }
+
+    chooseSpeedUnit(unit: SpeedUnit) {
+        this.speedUnit = unit;
+        this._preferenceService.setSpeedUnit(unit);
     }
 
     chooseUnit(unit: TemperatureUnit) {
