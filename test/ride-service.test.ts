@@ -173,6 +173,11 @@ const use = async (user: string) => {
     gps.use(user);
     await tick();
 };
+// It was turned on during an earlier visit.
+const reload = () => {
+    gps.setEnabled(false);
+    di(PreferenceService).setGps(true);
+};
 const drive = (seconds: number) => {
     for (let i = 0; i < seconds; i += 1) {
         clocks.pass(1000);
@@ -243,7 +248,8 @@ test('asks for the position only when it is turned on and needed', async () => {
 });
 
 test('never makes the browser ask without saying what for', async () => {
-    // It was turned on weeks ago, but only for one visit.
+    reload();
+    // It was only allowed for one visit.
     permission = 'prompt';
     await use('test');
     assert.equal(phone.asked, 0);
@@ -257,15 +263,28 @@ test('never makes the browser ask without saying what for', async () => {
     assert.equal(gps.snapshot().signal, 'waiting');
     gps.release('test');
     gps.release('other');
-    // Each time, because it can end meanwhile
+    assert.equal(phone.isWatched, false);
+    // The user turned it on, so it doesn't go off when changing the page.
+    assert.equal(gps.snapshot().signal, 'waiting');
+    gps.use('ride');
+    assert.equal(phone.asked, 2);
+    phone.move();
+    gps.release('ride');
+    gps.use('ride');
+    assert.equal(phone.asked, 3);
+    // Until it is refused
+    phone.error(1);
+    gps.release('ride');
     await use('test');
-    assert.equal(phone.asked, 1);
+    assert.equal(phone.asked, 3);
+    assert.equal(gps.snapshot().signal, 'off');
     gps.release('test');
 
     // This browser doesn't say if it would ask.
     permission = new Error('unknown');
+    reload();
     await use('test');
-    assert.equal(phone.asked, 1);
+    assert.equal(phone.asked, 3);
     gps.release('test');
 
     // Then it doesn't ask, and the page says how to allow it.
@@ -276,6 +295,7 @@ test('never makes the browser ask without saying what for', async () => {
 });
 
 test('the user can be faster than the browser', async () => {
+    reload();
     permission = 'prompt';
     gps.use('test');
     gps.setEnabled(true);
@@ -285,11 +305,83 @@ test('the user can be faster than the browser', async () => {
     assert.equal(gps.snapshot().signal, 'waiting');
     // It isn't needed any more when the answer comes.
     gps.release('test');
+    reload();
     permission = 'granted';
     gps.use('test');
     gps.release('test');
     await tick();
     assert.equal(phone.isWatched, false);
+});
+
+test('knows before a ride if there will be positions', async () => {
+    const check = async (state: PermissionState | Error) => {
+        reload();
+        permission = state;
+        gps.check();
+        assert.equal(gps.snapshot().signal, 'checking');
+        await tick();
+
+        return gps.snapshot().signal;
+    };
+    assert.equal(await check('granted'), 'waiting');
+    assert.equal(await check(new Error('unknown')), 'off');
+    assert.equal(await check('denied'), 'denied');
+    assert.equal(await check('prompt'), 'off');
+    // It was allowed in the settings of the browser meanwhile.
+    permission = 'granted';
+    gps.check();
+    await tick();
+    assert.equal(gps.snapshot().signal, 'waiting');
+    assert.equal(phone.asked, 0);
+    // Someone else needs it too, and that interrupts nothing.
+    await use('ride');
+    phone.move();
+    gps.use('speedometer');
+    assert.equal(gps.snapshot().signal, 'good');
+    gps.release('ride');
+    gps.release('speedometer');
+    // It is still refused after a ride that found it out.
+    await check('denied');
+    await use('ride');
+    phone.error(1);
+    gps.release('ride');
+    await tick();
+    assert.equal(gps.snapshot().signal, 'denied');
+    phone.asked = 0;
+    // The button also helps after a refusal.
+    await check('denied');
+    gps.setEnabled(true);
+    assert.equal(gps.snapshot().signal, 'waiting');
+    // In another tab, it was turned off and on again.
+    permission = 'prompt';
+    const { getItem } = localStorage;
+
+    try {
+        for (const value of ['[1,false]', '[1,true]']) {
+            localStorage.getItem = (key) => (key === 'gps' ? value : null);
+            storage.forEach((x) => x({ key: 'gps' }));
+        }
+
+        phone.asked = 0;
+        await use('test');
+        assert.equal(gps.snapshot().signal, 'off');
+        assert.equal(phone.asked, 0);
+    } finally {
+        localStorage.getItem = getItem;
+    }
+});
+
+test('a ride has GPS right after it was turned on', async () => {
+    // The browser would ask again, although it was allowed for this visit.
+    permission = 'prompt';
+    await use('speedometer');
+    phone.move();
+    gps.release('speedometer');
+    const service = makeService();
+    await start(service);
+    drive(2);
+    const ride = (await service.load((await service.stop())!))!;
+    assert.equal(ride.fixes.length, 2);
 });
 
 test('turning GPS off in another tab is for this one too', async () => {
@@ -860,6 +952,8 @@ test('a file that was only stored in part does not stay', async () => {
     await service.refresh();
     const [{ ended, id }] = await store.list();
     assert.equal(ended, null);
+    // It isn't a ride to look at yet.
+    assert.deepEqual(service.listSnapshot().all, []);
     // Other tabs know that it isn't cut off.
     assert.deepEqual(await store.held(), [id]);
     // This one knows it in browsers without locks too.
@@ -890,6 +984,105 @@ test('a file that was only stored in part does not stay', async () => {
     assert.deepEqual(
         next.listSnapshot().all!.map((x) => x.id),
         [id]
+    );
+});
+
+test('only one file is opened at a time', async () => {
+    const service = makeService();
+    const contents = (seconds: number) => ({
+        size: 1,
+        text: async () =>
+            rideToText(simulateRide({ seconds }), {
+                hills: true,
+                positions: true,
+            }),
+    });
+    const states: boolean[] = [];
+    service.state().subscribe((x) => states.push(x.isOpening));
+    const first = service.openFile(contents(1500));
+    assert.equal(service.snapshot().isOpening, true);
+    assert.equal(await service.openFile(contents(5)), null);
+    const id = (await first)!;
+    assert.equal(service.snapshot().isOpening, false);
+    assert.equal((await service.load(id))!.samples.length, 6001);
+    assert.equal((await store.list()).length, 1);
+    // Also after one that can't be opened
+    assert.equal(await service.openFile({ ...contents(5), size: 1e9 }), null);
+    assert.equal(service.snapshot().isOpening, false);
+    says(service, 'problem.rideFileSize');
+    assert.ok(await service.openFile(contents(5)));
+});
+
+test('a ride that is gone while its file is opened does not come back', async () => {
+    const service = makeService();
+    const ride = simulateRide({ seconds: 3000 });
+    const file = {
+        size: 1,
+        text: async () => rideToText(ride, { hills: true, positions: true }),
+    };
+
+    // Before the first part, in the middle, and before the last one
+    for (const last of [0, 1, 2]) {
+        const { append } = store;
+        let parts = 0;
+        store.append = async (...values) => {
+            if (parts === last) {
+                // Another tab looked just before this one had its lock.
+                await store.remove(values[0].id, (x) => x.ended === null);
+            }
+
+            parts += 1;
+            await append.apply(store, values);
+        };
+        assert.equal(await service.openFile(file), null);
+        store.append = append;
+        assert.equal(parts, last + 1);
+        says(service, 'problem.rideOpening');
+        assert.deepEqual(await store.list(), []);
+        // Nothing is left without a ride either.
+        await store.forEachChunk(last + 1, () => assert.fail('It is there'));
+        assert.deepEqual(await store.events(last + 1), []);
+    }
+
+    // Not even until the service cleans up
+    const { fixes, info, samples } = ride;
+    await assert.rejects(
+        store.append({ ...info, id: 9, imported: true }, { fixes, samples }, [])
+    );
+    assert.equal(await store.get(9), null);
+});
+
+test('another tab never removes a ride that was just completed', async () => {
+    const make = async (imported: boolean) => {
+        const { id: _id, ...info } = simulateRide({ seconds: 5 }).info;
+
+        return store.create({ ...info, ended: null, imported });
+    };
+    const imported = await make(true);
+    const recorded = await make(false);
+    const cut = await make(true);
+    const other = makeService();
+    const { held } = store;
+    // Between reading the list and changing it, the first tab gets ready.
+    store.held = async () => {
+        for (const id of [imported, recorded]) {
+            await store.update(id, (x) => ({ ...x, ended: 5 }));
+        }
+
+        return [];
+    };
+    await other.refresh();
+    store.held = held;
+
+    for (const id of [imported, recorded]) {
+        const info = (await store.get(id))!;
+        assert.deepEqual([info.ended, info.unfinished], [5, false]);
+    }
+
+    assert.equal(await store.get(cut), null);
+    assert.deepEqual(
+        other.listSnapshot().all!.map((x) => x.id),
+        [recorded, imported]
     );
 });
 

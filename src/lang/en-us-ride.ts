@@ -31,6 +31,7 @@ export const enUSRide = {
     `,
     'gps.turnOn': 'Turn On GPS',
     'gps.turnOff': 'Turn Off GPS',
+    'gps.signal.checking': 'Checking the GPS',
     'gps.signal.denied':
         'The browser does not allow Revvia to use the location. Allow it in the settings of the browser for this site, and check that location is turned on.',
     'gps.signal.good': 'GPS signal good',
@@ -66,6 +67,16 @@ export const enUSRide = {
         'Nothing to record yet. Connect the controller, or allow the location for this site.',
     'ride.nothing.unsupported':
         'Nothing to record yet. Connect the controller.',
+    'ride.nothing.lost':
+        'Nothing is recorded yet. The GPS has no signal, and the controller is not connected.',
+    'ride.nothing.waiting':
+        'Nothing is recorded yet. The GPS has no signal, and the controller is not connected.',
+    'ride.lost':
+        'Nothing is recorded at the moment. The ride continues when the controller or the GPS is back.',
+    'ride.lost.controller':
+        'The controller is not connected any more. Only GPS is recorded until you connect it again.',
+    'ride.noSignal':
+        'The GPS has no signal, so there are no speed, distance and elevation until it is back. The controller is recorded.',
     'ride.onlyGps':
         'The controller is not connected, so only GPS is recorded, with your positions. They stay on this device. The controller is added when you connect.',
     'ride.withGps':
@@ -91,10 +102,11 @@ export const enUSRide = {
     'ride.energyUnknown': 'energy unknown',
     'ride.imported': 'from a file',
     'ride.cutOff': 'the end is missing',
-    'ride.inOtherTab': 'Being recorded in another tab',
+    'ride.inOtherTab': 'Being recorded or opened in another tab',
     'ride.open': 'Show',
     'ride.openNamed': 'Show the ride of {title}',
     'ride.openFile': 'Open Ride File',
+    'ride.opening': 'Opening the file. A long ride can take a moment.',
     'ride.space':
         'Rides use about {used}. There is room for about {left} more.',
     'ride.spaceUnknown': 'Rides use about {used}.',

@@ -269,6 +269,8 @@ export const enUSController: LanguageData = {
     'problem.rideFile':
         'This is not a ride file from Revvia, or it was changed or damaged. Nothing was stored.',
     'problem.rideFileSize': 'This file is too big for a ride.',
+    'problem.rideOpening':
+        'Another tab removed this ride while the file was being opened. Nothing of it was stored. Open the file again.',
     'problem.rideVersion':
         'This ride file is from another version of Revvia. Update the app and try again.',
     'problem.fileSize':

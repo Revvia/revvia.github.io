@@ -225,7 +225,8 @@ export class RideSpeedometerComponent extends BaseComponent {
     private _show({ fix, signal, speed }: GpsState) {
         const isKnown = signal === 'good' || signal === 'weak';
         this.signal = signal;
-        this.hasDial = isKnown || signal === 'lost' || signal === 'waiting';
+        this.hasDial =
+            isKnown || ['checking', 'lost', 'waiting'].includes(signal);
         this._keepAwake(this.hasDial);
         this.speed =
             speed === null

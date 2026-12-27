@@ -7,6 +7,8 @@ import { steadyNow } from '../controller/clock';
 
 // The language file has "gps.signal.<signal>" for each.
 export type GpsSignal =
+    // Not known yet if the browser allows it
+    | 'checking'
     | 'denied'
     | 'good'
     | 'lost'
@@ -39,6 +41,8 @@ export class GpsService {
     // must not ask before this app has explained what for.
     private _consent: 'checking' | 'given' | 'missing' | null = null;
     private _failed: 'denied' | null = null;
+    // The user turned it on since the page was loaded, so the browser can ask.
+    private _isExplained = false;
     private _fixes = new Subject<Fix>();
     private _lastStamp = 0;
     private _preferenceService = di(PreferenceService);
@@ -62,6 +66,13 @@ export class GpsService {
         this._show();
     }
 
+    // Finds out if there will be positions, before something needs them. The
+    // browser doesn't ask the user for this.
+    check() {
+        this._forget();
+        this._update();
+    }
+
     // Every new position
     fixes() {
         return this._fixes.asObservable();
@@ -77,6 +88,8 @@ export class GpsService {
     setEnabled(enabled: boolean) {
         this._preferenceService.setGps(enabled);
         this._stop?.();
+        this._failed = null;
+        this._isExplained = enabled;
         this._consent = enabled ? 'given' : null;
         this._update();
     }
@@ -92,6 +105,7 @@ export class GpsService {
     // Until release() with the same name. Nothing happens while it is turned off.
     // When the browser would ask, it is off until the user turns it on again.
     use(user: string) {
+        this._forget();
         this._users.add(user);
         this._update();
     }
@@ -112,7 +126,15 @@ export class GpsService {
         // The user can be faster.
         if (this._consent === 'checking') {
             this._consent = state === 'prompt' ? 'missing' : 'given';
+            this._failed = state === 'denied' ? 'denied' : null;
             this._update();
+        }
+    }
+
+    // While nothing uses it, the permission can change.
+    private _forget() {
+        if (!this._users.size) {
+            this._consent = this._isExplained ? 'given' : null;
         }
     }
 
@@ -166,6 +188,10 @@ export class GpsService {
             return this._failed;
         }
 
+        if (this._consent !== 'given') {
+            return 'checking';
+        }
+
         if (!fix) {
             return 'waiting';
         }
@@ -196,6 +222,7 @@ export class GpsService {
                 // and the browser keeps trying.
                 if (code === 1) {
                     this._failed = 'denied';
+                    this._isExplained = false;
                     this._show();
                 }
             }),
@@ -213,17 +240,24 @@ export class GpsService {
     }
 
     private _update() {
-        const isNeeded =
-            this._users.size > 0 &&
-            this._preferenceService.gps() &&
-            !!navigator.geolocation;
+        const isOn = this._preferenceService.gps() && !!navigator.geolocation;
 
-        if (!isNeeded) {
+        if (!isOn) {
             this._stop?.();
             this._consent = null;
-        } else if (!this._consent) {
+            this._isExplained = false;
+        } else if (!this._users.size && this._stop) {
+            this._stop();
+            this._forget();
+        }
+
+        if (isOn && !this._consent) {
             this._check();
-        } else if (this._consent === 'given' && !this._stop) {
+        } else if (
+            this._consent === 'given' &&
+            this._users.size &&
+            !this._stop
+        ) {
             this._start();
         }
 

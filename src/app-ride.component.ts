@@ -80,7 +80,11 @@ export class AppRideComponent extends BaseComponent {
     }
 
     compare(other: number) {
-        this.rides = [this.ride, other];
+        // The comparison is still there, and would look for a ride 0.
+        if (other) {
+            this.rides = [this.ride, other];
+        }
+
         this.other = other;
         this._scrollUp();
     }

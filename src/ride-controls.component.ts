@@ -1,7 +1,11 @@
 import { BaseComponent } from './shared/base-component';
 import { combineLatest } from 'rxjs';
 import { Component, css, di, emit, html } from 'fudgel';
-import { ControllerService, isConnected } from './services/controller.service';
+import {
+    ControllerService,
+    ControllerState,
+    isConnected,
+} from './services/controller.service';
 import { cutOffNews, RideService, RideState } from './services/ride.service';
 import { GpsService, GpsSignal } from './services/gps.service';
 import { focusHeading } from './shared/focus-heading';
@@ -12,6 +16,9 @@ import { steadyNow } from './controller/clock';
 
 // Until the question goes away by itself, in ms. The ride goes on meanwhile.
 const QUESTION_TIME = 20000;
+// A second tap within this time belongs to the first one, in ms. The page can
+// scroll, and then the other button is below the finger.
+const TOO_FAST = 700;
 
 // Starts and stops a ride, and says how it goes. Sends a "show" event with the ID
 // of a ride. Stopping takes two buttons, so that rain or a glove can't do it. The
@@ -93,6 +100,7 @@ const QUESTION_TIME = 20000;
         </button>
         <div
             *if="phase === 'recording' && isAsking"
+            #ref="question"
             role="group"
             aria-label="{{text('ride.stopQuestion')}}"
         >
@@ -117,7 +125,7 @@ const QUESTION_TIME = 20000;
         <p *if="stored">
             <button @click="show()">{{text('ride.showStored')}}</button>
         </p>
-        <p *if="hint" class="{{isMissing ? 'notice' : ''}}">{{hint}}</p>
+        <p *if="hint" class="{{isNotice ? 'notice' : ''}}">{{hint}}</p>
         <p *if="phase === 'recording'">{{text('ride.keepOpen')}}</p>
     `,
 })
@@ -127,12 +135,13 @@ export class RideControlsComponent extends BaseComponent {
     error = '';
     hint = '';
     isAsking = false;
-    // Neither the controller nor the GPS has data.
-    isMissing = false;
+    // The hint is about something that is missing.
+    isNotice = false;
     // Set by the template, like the other elements
     keepButton?: HTMLElement;
     numbers: { id: string; value: string }[] = [];
     phase: RideState['phase'] = 'idle';
+    question?: HTMLElement;
     result = '';
     resultText?: HTMLElement;
     stopButton?: HTMLElement;
@@ -141,20 +150,23 @@ export class RideControlsComponent extends BaseComponent {
     stored = 0;
     private readonly _preferenceService = di(PreferenceService);
     private readonly _rideService = di(RideService);
+    private _isTooFast = false;
     private _timer: ReturnType<typeof setTimeout> | undefined;
+    private _tooFastTimer: ReturnType<typeof setTimeout> | undefined;
 
     constructor() {
         super();
         const { controls } = this._rideService;
         controls.next(controls.value + 1);
+        di(GpsService).check();
         this._watch(
             combineLatest([
                 this._rideService.state(),
                 di(ControllerService).status(),
                 di(GpsService).state(),
             ]),
-            ([state, { state: connection }, { signal }]) =>
-                this._show(state, isConnected(connection), signal)
+            ([state, { state: controller }, { signal }]) =>
+                this._show(state, controller, signal)
         );
         this._watch(this._rideService.list(), (list) => {
             this.cutOff = cutOffNews(list).length > 0;
@@ -167,13 +179,18 @@ export class RideControlsComponent extends BaseComponent {
 
     override onDestroy() {
         super.onDestroy();
-        clearTimeout(this._timer);
+        this._endQuestion();
         const { controls } = this._rideService;
         controls.next(controls.value - 1);
     }
 
     ask() {
         this.isAsking = true;
+        this._isTooFast = true;
+        this._tooFastTimer = setTimeout(
+            () => (this._isTooFast = false),
+            TOO_FAST
+        );
         this._timer = setTimeout(() => {
             const { activeElement } = document;
             const isInside =
@@ -184,7 +201,10 @@ export class RideControlsComponent extends BaseComponent {
             this.keep(isInside);
         }, QUESTION_TIME);
         // It isn't there yet.
-        setTimeout(() => this.keepButton?.focus(), 0);
+        setTimeout(() => {
+            this.keepButton?.focus({ preventScroll: true });
+            this.question?.scrollIntoView({ block: 'nearest' });
+        }, 0);
     }
 
     clearCutOff() {
@@ -217,6 +237,10 @@ export class RideControlsComponent extends BaseComponent {
     }
 
     async stop() {
+        if (this._isTooFast) {
+            return;
+        }
+
         this._endQuestion();
         const id = await this._rideService.stop();
         this.stored = id ?? 0;
@@ -232,32 +256,60 @@ export class RideControlsComponent extends BaseComponent {
 
     private _endQuestion() {
         clearTimeout(this._timer);
+        clearTimeout(this._tooFastTimer);
         this.isAsking = false;
+        this._isTooFast = false;
     }
 
-    private _hint(hasController: boolean, signal: GpsSignal) {
-        const hasGps = !['off', 'denied', 'unsupported'].includes(signal);
-        this.isMissing = !hasController && !hasGps;
+    // The ID of the text, or null while nobody knows
+    private _hint(
+        { info }: RideState,
+        controller: ControllerState,
+        signal: GpsSignal
+    ) {
+        const hasController = isConnected(controller);
+        const hasSignal = signal === 'good' || signal === 'weak';
+        const isOn = hasSignal || signal === 'lost' || signal === 'waiting';
 
-        if (this.isMissing) {
-            return signal === 'off' ? 'ride.nothing' : `ride.nothing.${signal}`;
+        // Something was recorded, but not now.
+        if (info?.rows && controller !== 'live' && !hasSignal) {
+            return 'ride.lost';
         }
 
-        if (!hasGps) {
-            return 'ride.onlyController';
+        if (info && info.rows > info.fixes && !hasController) {
+            return 'ride.lost.controller';
         }
 
-        return hasController ? 'ride.withGps' : 'ride.onlyGps';
+        if (signal === 'checking') {
+            return null;
+        }
+
+        if (hasController) {
+            if (!isOn) {
+                return 'ride.onlyController';
+            }
+
+            return info && !hasSignal ? 'ride.noSignal' : 'ride.withGps';
+        }
+
+        if (isOn && (!info || hasSignal)) {
+            return 'ride.onlyGps';
+        }
+
+        return signal === 'off' ? 'ride.nothing' : `ride.nothing.${signal}`;
     }
 
     private _show(
-        { error, info, phase }: RideState,
-        hasController: boolean,
+        state: RideState,
+        controller: ControllerState,
         signal: GpsSignal
     ) {
+        const { error, info, phase } = state;
+        const hint = this._hint(state, controller, signal);
         this.error = error ?? '';
         this.phase = phase;
-        this.hint = this.text(this._hint(hasController, signal));
+        this.hint = hint ? this.text(hint) : '';
+        this.isNotice = !!hint && /^ride\.(lost|nothing)/.test(hint);
 
         if (phase !== 'recording' && this.isAsking) {
             // It ended because of a problem.

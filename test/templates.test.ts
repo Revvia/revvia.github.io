@@ -94,12 +94,16 @@ describe('bindings', () => {
             // The button at the place of the first one changes nothing.
             /\*if="phase === 'recording' && !isAsking"[^>]*@click="ask\(\)"/,
             /aria-label="\{\{text\('ride\.stopQuestion'\)\}\}"\s*>\s*<button #ref="keepButton" class="main" @click="keep\(\)">[^]*#ref="storeButton" class="main" @click="stop\(\)"/,
+            /isAsking"\s+#ref="question"/,
+            /class="\{\{isNotice \? 'notice' : ''\}\}">\{\{hint\}\}/,
             /<div \*if="cutOff" class="notice">\s*<span>⚠ \{\{text\('ride\.cutOffNews'\)\}\}/,
         ],
         'ride-list.component.ts': [
             /question="ride\.deleteQuestion"/,
             /\.details="item\.deleteDetails"\s+@confirm="remove\(item\.id\)"/,
             /\*if="!item\.inOtherTab" class="buttons"/,
+            /<button \.disabled="isOpening" @click="openFile\(\)">/,
+            /<p role="status">\{\{opening\}\}/,
         ],
         'ride-speedometer.component.ts': [
             // The explanation is before the button that asks.

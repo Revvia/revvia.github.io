@@ -105,7 +105,9 @@ const composed = [
     ...['time', 'distance', 'energy'].map((x) => `ride.${x}`),
     ...['time', 'distance'].map((x) => `ride.axis.${x}`),
     ...['energy', 'heat'].map((x) => `ride.help.${x}`),
-    ...['denied', 'unsupported'].map((x) => `ride.nothing.${x}`),
+    ...['denied', 'lost', 'unsupported', 'waiting'].map(
+        (x) => `ride.nothing.${x}`
+    ),
     ...rideTexts,
     ...union('UnsavedReason').map((x) => `updatePwa.waiting.${x}`),
     ...[0, 1, 2, 3].map((x) => `gear.${x}`),

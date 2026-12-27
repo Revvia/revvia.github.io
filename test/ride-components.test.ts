@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 import assert from 'node:assert/strict';
 import { afterEach, mock, test } from 'node:test';
 import { BehaviorSubject } from 'rxjs';
-import { di } from 'fudgel';
+import { di, metadata } from 'fudgel';
 import type { GpsState } from '../src/services/gps.service';
 import { rideToText } from '../src/ride/ride-file';
 import { simulateRide } from './ride-simulation';
@@ -109,6 +109,9 @@ test('the speedometer shows what the GPS says, or nothing', () => {
         ['–', '', false, 'none']
     );
     assert.equal(page.announcement, text('gps.signal.lost'));
+    // The place for the speed stays, so nothing jumps.
+    states.next({ fix: null, signal: 'checking', speed: null });
+    assert.deepEqual([page.hasDial, page.speed], [true, '–']);
     // Without a controller, there are no numbers from it.
     assert.deepEqual(page.numbers, []);
     page.onDestroy();
@@ -384,6 +387,20 @@ test('it takes two buttons to stop a ride', async () => {
         mock.timers.tick(15000);
         assert.equal(page.isAsking, true);
         page.keep(false);
+        // The page scrolls, so that both buttons are there.
+        const scrolled: unknown[] = [];
+        page.question = {
+            scrollIntoView: (x: unknown) => scrolled.push(x),
+        } as any;
+        page.ask();
+        mock.timers.tick(1);
+        assert.deepEqual(scrolled, [{ block: 'nearest' }]);
+        // So a second tap can hit the other button.
+        mock.timers.tick(698);
+        void page.stop();
+        assert.equal(service.snapshot().phase, 'recording');
+        assert.equal(page.isAsking, true);
+        page.keep(false);
     } finally {
         mock.timers.reset();
         delete (document as any).activeElement;
@@ -401,7 +418,10 @@ test('it takes two buttons to stop a ride', async () => {
     (service as any)._state.next({ ...state, phase: 'stopping' });
     assert.equal(page.isAsking, false);
     (service as any)._state.next(state);
+    mock.timers.enable({ apis: ['setTimeout'] });
     page.ask();
+    mock.timers.tick(700);
+    mock.timers.reset();
     await page.stop();
     assert.equal(page.isAsking, false);
     assert.equal(service.snapshot().phase, 'idle');
@@ -486,7 +506,22 @@ test('the controls say what is recorded', () => {
 
     try {
         const page = make(RideControlsComponent);
-        const hint = (signal: GpsState['signal'], state: string) => {
+        // How many rows there are of the GPS and of the controller, in a ride
+        const hint = (
+            signal: GpsState['signal'],
+            state: string,
+            rows?: [number, number]
+        ) => {
+            const [fixes, samples] = rows ?? [0, 0];
+            (service as any)._state.next({
+                ...service.snapshot(),
+                info: rows && {
+                    ...simulateRide({ seconds: 1 }).info,
+                    fixes,
+                    rows: fixes + samples,
+                },
+                phase: rows ? 'recording' : 'idle',
+            });
             connection.next({ state });
             states.next({ fix: null, signal, speed: null });
 
@@ -497,13 +532,112 @@ test('the controls say what is recorded', () => {
         // It is on, so that isn't what helps.
         assert.equal(hint('denied', no), text('ride.nothing.denied'));
         assert.equal(hint('unsupported', no), text('ride.nothing.unsupported'));
-        assert.equal(page.isMissing, true);
+        assert.equal(page.isNotice, true);
         assert.match(hint('good', no), /only GPS is recorded, with your pos/);
         assert.match(hint('good', 'live'), /a ride also has your positions/);
         assert.equal(hint('off', 'live'), text('ride.onlyController'));
-        assert.equal(page.isMissing, false);
+        assert.equal(page.isNotice, false);
+        // Nobody knows yet if there will be positions.
+        assert.equal(hint('checking', 'live'), '');
+        assert.equal(hint('checking', no), '');
+        assert.equal(page.isNotice, false);
+        // Before a ride, nothing listens to the GPS.
+        assert.equal(hint('waiting', no), text('ride.onlyGps'));
+
+        // While recording: what was there is gone.
+        for (const [signal, state] of [
+            ['lost', no],
+            ['off', no],
+            ['waiting', 'reconnecting'],
+            // Connected, but without data
+            ['lost', 'noAnswer'],
+        ] as const) {
+            assert.equal(hint(signal, state, [5, 5]), text('ride.lost'));
+            assert.equal(page.isNotice, true);
+        }
+
+        assert.equal(hint('good', no, [5, 5]), text('ride.lost.controller'));
+        assert.equal(hint('weak', no, [5, 1]), text('ride.lost.controller'));
+        assert.equal(page.isNotice, true);
+        // There was no controller, so none is lost.
+        assert.equal(hint('good', no, [5, 0]), text('ride.onlyGps'));
+        assert.equal(hint('lost', 'live', [5, 5]), text('ride.noSignal'));
+        assert.equal(hint('waiting', 'live', [0, 0]), text('ride.noSignal'));
+        assert.equal(hint('good', 'live', [5, 5]), text('ride.withGps'));
+        assert.equal(hint('off', 'live', [0, 5]), text('ride.onlyController'));
+        // Nothing was recorded yet, and nothing is now.
+        assert.equal(hint('waiting', no, [0, 0]), text('ride.nothing.waiting'));
+        assert.equal(hint('off', no, [0, 0]), text('ride.nothing'));
+        assert.equal(page.isNotice, true);
     } finally {
+        (service as any)._state.next({
+            ...service.snapshot(),
+            info: null,
+            phase: 'idle',
+        });
         delete (gps as any).state;
         di(ControllerService).status = status;
+    }
+});
+
+test('going back from the comparison is no problem', async () => {
+    const [first, second] = [await open(60, () => {}), await open(5, () => {})];
+    const page = make(AppRideComponent);
+    const compare = make(RideCompareComponent);
+    // Like the template: only something new is given to the component.
+    const show = () => {
+        if (compare.rides !== page.rides) {
+            compare.rides = page.rides;
+            compare.onChange('rides');
+        }
+    };
+    page.show(first);
+    page.compare(second);
+    show();
+    await until('it is shown', () => compare.titles.length === 2);
+    assert.deepEqual(page.rides, [first, second]);
+    compare.back();
+    page.compare(0);
+    show();
+    assert.deepEqual([page.ride, page.other], [first, 0]);
+    // Reading a ride would take this long.
+    await service.load(first);
+    await service.load(first);
+    assert.equal(service.snapshot().error, null);
+    await store.remove(first);
+    await store.remove(second);
+});
+
+test('the list says that a file is being opened', async () => {
+    const list = make(RideListComponent);
+    let scrolled = 0;
+    const shown: number[] = [];
+    list.show = (id) => shown.push(id);
+    (list as any)[metadata] = {
+        host: { scrollIntoView: () => (scrolled += 1) },
+    };
+    const files = di(FileService);
+    const contents = rideToText(simulateRide({ seconds: 5 }), NOTHING);
+    let file = { size: 1, text: async () => contents };
+    files.openRide = () => service.openFile(file);
+
+    try {
+        assert.deepEqual([list.isOpening, list.opening], [false, '']);
+        const opening = list.openFile();
+        assert.deepEqual(
+            [list.isOpening, list.opening],
+            [true, text('ride.opening')]
+        );
+        await opening;
+        assert.deepEqual([list.isOpening, list.opening], [false, '']);
+        assert.deepEqual([shown.length, scrolled], [1, 0]);
+        // The reason is at the top.
+        file = { ...file, size: 1e9 };
+        await list.openFile();
+        assert.deepEqual([shown.length, scrolled], [1, 1]);
+        service.clearError();
+        await store.remove(shown[0]);
+    } finally {
+        delete (files as any).openRide;
     }
 });

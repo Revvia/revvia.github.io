@@ -182,14 +182,14 @@ export abstract class LogStore<
         return changed as Info | null;
     }
 
-    // Stores all of it or nothing. Existing events are replaced.
-    protected async _append({
-        chunk,
-        count,
-        events,
-        info,
-    }: LogPart<Info, Event, Chunk>) {
-        await this._change((stores) => {
+    // Stores all of it or nothing. Existing events are replaced. With "mustExist",
+    // nothing is stored for a log that was removed. Returns if it was stored.
+    protected async _append(
+        { chunk, count, events, info }: LogPart<Info, Event, Chunk>,
+        mustExist = false
+    ) {
+        let isStored = true;
+        const store = (stores: Record<string, IDBObjectStore>) => {
             stores.info.put(info);
 
             if (chunk) {
@@ -202,7 +202,25 @@ export abstract class LogStore<
 
             // Without this, nothing arrives when the page is closing.
             stores.info.transaction.commit();
+        };
+        await this._change((stores) => {
+            if (!mustExist) {
+                store(stores);
+
+                return;
+            }
+
+            const request = stores.info.getKey(info.id);
+            request.onsuccess = () => {
+                isStored = request.result !== undefined;
+
+                if (isStored) {
+                    store(stores);
+                }
+            };
         });
+
+        return isStored;
     }
 
     private async _change(

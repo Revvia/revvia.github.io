@@ -23,6 +23,8 @@ export interface RideState {
     error: string | null;
     // The ride that is being recorded
     info: RideInfo | null;
+    // A file is being stored.
+    isOpening: boolean;
     phase: 'idle' | 'recording' | 'starting' | 'stopping';
 }
 
@@ -57,6 +59,8 @@ export class RideService {
     timing = {
         // The clock was set, or the phone slept
         clockJump: 1000,
+        // For the browser to show something
+        paint: 50,
         store: 2000,
         // For the last part to be stored
         write: 30000,
@@ -85,6 +89,7 @@ export class RideService {
     private _state = new BehaviorSubject<RideState>({
         error: null,
         info: null,
+        isOpening: false,
         phase: 'idle',
     });
     // What was stored last
@@ -165,9 +170,16 @@ export class RideService {
         return this._change(id, { exported: true });
     }
 
-    // Stores a ride from a file, and returns its ID. Null when that didn't work.
+    // Stores a ride from a file, and returns its ID. Null when that didn't work, or
+    // while another one is being stored.
     async openFile(file: Pick<File, 'size' | 'text'>) {
-        this.clearError();
+        if (this.snapshot().isOpening) {
+            return null;
+        }
+
+        this._update({ error: null, isOpening: true });
+        // Reading a long ride keeps the page busy, so it has to be visible before.
+        await new Promise((resolve) => setTimeout(resolve, this.timing.paint));
         let id: number | null = null;
         let release = () => {};
 
@@ -219,6 +231,7 @@ export class RideService {
         }
 
         await this.refresh();
+        this._update({ isOpening: false });
 
         return id;
     }
@@ -258,7 +271,9 @@ export class RideService {
 
             this._list.next({
                 // One from a file can be older than the others.
-                all: all.sort((a, b) => b.started - a.started),
+                all: all
+                    .filter((x) => x.id !== this._importing)
+                    .sort((a, b) => b.started - a.started),
                 held: held.filter((id) => id !== this._info?.id),
                 space: await this._store.space(),
             });

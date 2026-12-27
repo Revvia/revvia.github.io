@@ -88,7 +88,10 @@ import {
                 ></confirm-button>
             </div>
         </div>
-        <button @click="openFile()">{{text('ride.openFile')}}</button>
+        <button .disabled="isOpening" @click="openFile()">
+            {{text('ride.openFile')}}
+        </button>
+        <p role="status">{{opening}}</p>
     `,
 })
 export class RideListComponent extends BaseComponent {
@@ -97,6 +100,9 @@ export class RideListComponent extends BaseComponent {
     // Set by the template
     heading?: HTMLElement;
     isEmpty = false;
+    isOpening = false;
+    // Empty when no file is being opened
+    opening = '';
     rides: (ShownRide & { deleteDetails: string })[] = [];
     space = '';
     [metadata]!: ControllerMetadata;
@@ -121,6 +127,8 @@ export class RideListComponent extends BaseComponent {
                 const rides = (all ?? []).filter(
                     (x) => !isRiding(state) || x.id !== state.info?.id
                 );
+                this.isOpening = state.isOpening;
+                this.opening = state.isOpening ? this.text('ride.opening') : '';
                 this.isEmpty = !!all && !rides.length;
                 this.space = rides.length
                     ? rideSpace(rides, space, this._text)
@@ -149,6 +157,9 @@ export class RideListComponent extends BaseComponent {
 
         if (id !== null) {
             this.show(id);
+        } else if (!this.isOpening) {
+            // The reason is there, above all rides.
+            this[metadata]?.host.scrollIntoView();
         }
     }
 
