@@ -61,7 +61,7 @@ export const enUS: LanguageData = {
     'connect.wiringHelp':
         'A cable or adapter fits either the CAN bus or the serial connector of the controller, not both. Where those are depends on the vehicle, so look at its wiring diagram. Sometimes the plug fits, and sometimes you need to make a cable.',
     'connect.wiringMetacycle':
-        'The USB port is in the storage compartment, where you can charge a phone. The blue plug of the cable with a band of black tape does not go in there. It goes into your phone or computer. The port needs a second plug, from a USB data cable with a USB-A plug: cut off its other end, and connect its wires to the wires of the blue cable as in the guide below. This second plug only goes into the USB port of the Metacycle, never into a computer, phone or charger.',
+        'The USB port is in the storage compartment, where you can charge a phone. The blue plug of the cable with a band of black tape does not go in there. It goes into your phone or computer. The port needs a second plug, from a USB data cable with a USB-A plug: cut off its other end, and connect only its two data wires to the blue cable as in the guide below. Keep the red and black wires apart and insulated. This second plug only goes into the USB port of the Metacycle, never into a computer, phone or charger.',
     'connect.wiringPort':
         'It can not work when only two wires go to the USB port of your Metacycle, because those are for power. Four wires are needed.',
     'connect.wiringSafety':
