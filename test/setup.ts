@@ -36,6 +36,9 @@ globals.document ??= Object.assign(new EventTarget(), {
     visibilityState: 'visible',
 });
 globals.window ??= globals;
+// Of the window. Nothing resizes it here.
+globals.addEventListener ??= noop;
+globals.removeEventListener ??= noop;
 globals.customElements ??= { define: noop, get: noop };
 globals.Element ??= class extends EventTarget {};
 globals.HTMLElement ??= class {};

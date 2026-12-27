@@ -1,0 +1,289 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import {
+    activeFlags,
+    isAboutWiring,
+    knownFaultBits,
+} from '../src/controller/faults';
+import { enUS } from '../src/lang/en-us';
+import { FieldName, fields } from '../src/fields';
+import { portFunctionNames } from '../src/controller/port-functions';
+import { showFaults, showFlags, showPorts } from '../src/controller/show';
+import { ShowKind } from '../src/controller/protocol';
+import { text, zeros } from './helpers';
+import { toSample } from '../src/controller/history';
+import { fieldOptions, writeField } from '../src/controller/field-values';
+
+// What the numbers of a controller mean. These tables were written by hand from
+// https://metacyclopedia.github.io/serial-protocol/ and its "Fault Codes.xlsx".
+// Never fill them from the output of the code: a wrong text makes somebody
+// store a wrong value.
+
+const OPTIONS: Partial<Record<FieldName, Record<number, string>>> = {
+    brand: {
+        0: 'Common',
+        1: 'Lvyuan',
+        2: 'Lima',
+        3: 'Lvjia',
+        4: 'Lvjia-1',
+        5: 'Guangyang',
+    },
+    model: {
+        5: 'EM-30S',
+        10: 'EM-50S',
+        20: 'EM-100S',
+        30: 'EM-150S',
+        40: 'EM-200S',
+    },
+    voltage: { 0: '48 V', 1: '60 V', 2: '72 V', 3: '84 V', 4: '96 V' },
+};
+
+const GEARS = ['Low', 'Mid', 'High', 'Sport'];
+
+const STATUS = [
+    'Idle',
+    'Init',
+    'Start',
+    'Run',
+    'Stop',
+    'Brake',
+    'Wait',
+    'Fault',
+];
+
+const FLAGS = {
+    0x04: 'Reverse',
+    0x08: 'Park',
+    0x10: 'Brake',
+    0x20: 'Anti-theft lock',
+    0x40: 'Side stand',
+    0x80: 'Regen',
+};
+
+const FAULTS: Record<number, string> = {
+    0x01: 'Brake is on',
+    0x02: 'Overcurrent (hardware)',
+    0x04: 'Undervoltage',
+    0x08: 'Motor Hall sensor error',
+    0x10: 'Overvoltage',
+    0x20: 'Controller error',
+    0x40: 'Motor blocked',
+    0x80: 'Throttle error',
+    0x0100: 'Runaway',
+    0x0200: 'Writing to memory failed',
+    0x0800: 'Startup check failed',
+    0x1000: 'Controller overheating',
+    0x2000: 'Overcurrent (software)',
+    0x4000: 'Throttle failure',
+    0x8000: 'Current sensor error 1',
+    0x010000: 'Current sensor error 2',
+    0x020000: 'Brake failure',
+    0x040000: 'Hall sensor selection error',
+    0x080000: 'Driver failure',
+    0x100000: 'MOSFET high side short circuit',
+    0x200000: 'Phase wire not connected',
+    0x400000: 'Phase wire short circuit',
+    0x800000: 'Controller chip failure',
+    0x01000000: 'Pre-charge failure',
+    0x08000000: 'Motor overheating',
+    0x80000000: 'State of charge is 0',
+};
+
+// The number in the controller, the name in the original software, and what the
+// app shows. The sheet writes 37 as Ext_Temp_KTY83_122 and 42 as
+// 180_change_motor_direct.
+const PORT_FUNCTIONS: [number, string, string][] = [
+    [0x00, 'empty_func', 'Not used'],
+    [0x01, 'low_speed_switch', 'Low speed switch'],
+    [0x02, 'low_speed_indication', 'Low gear light'],
+    [0x03, 'mid_speed_indication', 'Mid gear light'],
+    [0x04, 'high_speed_indication', 'High gear light'],
+    [0x05, 'high_speed_switch', 'High speed switch'],
+    [0x06, 'egear_button', 'Gear button'],
+    [0x07, 'stealavoid', 'Anti-theft'],
+    [0x08, 'lamehome', 'Limp home'],
+    [0x09, 'reverse_set', 'Reverse'],
+    [0x0a, 'single_wire_communication', 'One-wire display'],
+    [0x0b, 'side_sustain', 'Side stand'],
+    [0x0c, 'hall_smulat_output', 'Hall speedometer output'],
+    [0x0d, 'soft_start_select', 'Soft start'],
+    [0x0e, 'cruise_button', 'Cruise control button'],
+    [0x0f, 'high_brake', 'Brake, active high'],
+    [0x10, 'park_input', 'Park'],
+    [0x11, 'sport_input', 'Sport mode'],
+    [0x12, 'undef_IO_option', 'Unknown function (19)'],
+    [0x13, 'emergency_stop', 'Emergency stop'],
+    [0x14, 'LY_undef_IO_option', 'Unknown function (21)'],
+    [0x15, 'LY_e_gear', 'Unknown function (22)'],
+    [0x16, 'LY_single_wire_communication', 'Unknown function (23)'],
+    [0x17, 'speed_limit', 'Speed limiter'],
+    [0x18, 'eabs_on_off', 'Electronic braking on or off'],
+    [0x19, 'cruise_with_lamehome', 'Cruise control and limp home'],
+    [0x1a, 'egear_with_lamehome', 'Gears and limp home'],
+    [0x1b, 'low_brake', 'Brake, active low'],
+    [0x1c, 'half_test_single_wire_communication', 'Unknown function (29)'],
+    [0x1d, 'park_with_lamehome', 'Park and limp home'],
+    [0x1e, 'reverse_pressed_run', 'Reverse while pressed'],
+    [0x1f, 'hill_down_disable', 'Hill descent off'],
+    [0x20, 'voltage_select', 'Voltage selection'],
+    [0x21, 'auto_cruise_enable', 'Automatic cruise control'],
+    [0x22, 'DRN_switch_D_button', 'Drive button'],
+    [0x23, 'DRN_switch_R_button', 'Reverse button'],
+    [0x24, 'ebrake_ctl_deal', 'Electronic brake control'],
+    [0x25, 'Ext_temp_KTY83_122', 'Motor temperature sensor KTY83-122'],
+    [0x26, 'pre_charger', 'Pre-charge'],
+    [0x27, 'main_relay_on_deal', 'Main relay'],
+    [0x28, 'high_brake_plus_deal', 'Unknown function (41)'],
+    [0x29, 'low_brake_plus_deal', 'Unknown function (42)'],
+    [0x2a, 'change_motor_direct', 'Unknown function (43)'],
+    [0x2b, 'low_speed_switch_button', 'Unknown function (44)'],
+    [0x2c, '120_change_motor_direct', 'Unknown function (45)'],
+    [0x2d, '60_change_motor_direct', 'Unknown function (46)'],
+    [0x2e, 'two_egear', 'Two gears'],
+    [0x2f, 'four_egear', 'Four gears'],
+    [0x30, 'egear_two_current', 'Unknown function (49)'],
+    [0x31, 'footplate_enable', 'Throttle enable'],
+    [0x32, 'coast_enable', 'Coasting enable'],
+    [0x33, 'Ext_temperature_KTY84_150', 'Motor temperature sensor KTY84-150'],
+    [
+        0x34,
+        'Ext_temperature_MF52_103_B3380',
+        'Motor temperature sensor MF52-103 (B3380)',
+    ],
+    [0x35, 'egear_add', 'Gear up'],
+    [0x36, 'egear_sub', 'Gear down'],
+    [0x37, 'park_with_auto_enter', 'Automatic park'],
+    [0x38, 'Lead_acid_Lithium_select', 'Lead-acid or lithium battery'],
+    [0x39, 'park_hold_detect', 'Unknown function (58)'],
+    [0x3a, 'cruise_with_reverse', 'Cruise control and reverse'],
+    [0x3b, 'remove_speed_limit_with_58', 'Unknown function (60)'],
+    [0x3c, 'seat_switch_detect', 'Seat switch'],
+    [0x3d, 'fan_ctrl', 'Fan'],
+    [0x3e, 'e_brake_ctl', 'Unknown function (63)'],
+    [0x3f, 'footplate_through_CAN', 'Unknown function (64)'],
+    [0x40, 'park_R_cruise_lamehome', 'Unknown function (65)'],
+    [0x41, 'TCS_off', 'Traction control off'],
+    [0x42, 'park_R_egear_lamehome', 'Unknown function (67)'],
+    [0x43, 'Key_power_InterLock', 'Unknown function (68)'],
+    [0x46, 'long_press_enter_Reverse', 'Unknown function (71)'],
+    [0x47, 'LED_ERR_flash', 'Unknown function (72)'],
+    [0x48, 'Res_VOL_ctl_output', 'Unknown function (73)'],
+    [0x49, 'Pb_Li_switch', 'Unknown function (74)'],
+    [0x4a, 'Vol_switch', 'Unknown function (75)'],
+    [0x76, 'Limited_Slip_Differential', 'Unknown function (119)'],
+    [0x77, 'accelerator_moden_select', 'Unknown function (120)'],
+    [0x78, 'H_CAN_ID', 'CAN ID H'],
+    [0x79, 'G_CAN_ID', 'CAN ID G'],
+    [0x7a, 'F_CAN_ID', 'CAN ID F'],
+    [0x7b, 'E_CAN_ID', 'CAN ID E'],
+    [0x7c, 'D_CAN_ID', 'CAN ID D'],
+    [0x7d, 'C_CAN_ID', 'CAN ID C'],
+    [0x7e, 'B_CAN_ID', 'CAN ID B'],
+    [0x7f, 'A_CAN_ID', 'CAN ID A'],
+];
+
+const sample = (changes: object) =>
+    toSample(
+        {
+            controllerTemp: 20,
+            faults: 0,
+            first: 80,
+            flags: 0,
+            gear: 0,
+            kind: ShowKind.BATTERY,
+            motorTemp: 20,
+            rpm: 0,
+            second: 10,
+            status: 0,
+            ...changes,
+        },
+        0,
+        1
+    );
+
+test('what can be chosen', () => {
+    for (const [name, expected] of Object.entries(OPTIONS)) {
+        const options = fieldOptions(fields[name as FieldName])!;
+        assert.deepEqual(
+            Object.fromEntries(
+                Object.entries(options).map(([key, id]) => [key, text(id)])
+            ),
+            expected,
+            name
+        );
+    }
+});
+
+test('the gear, status and flags of live data', () => {
+    GEARS.forEach((name, gear) =>
+        assert.equal(showFlags(sample({ gear }), text)[0], `Gear: ${name}`)
+    );
+    STATUS.forEach((name, status) =>
+        assert.equal(showFlags(sample({ status }), text)[1], `Status: ${name}`)
+    );
+    assert.match(showFlags(sample({ status: 8 }), text)[1], /: 8$/);
+
+    for (const [bit, name] of Object.entries(FLAGS)) {
+        assert.deepEqual(
+            activeFlags(+bit).map((id) => text(`flag.${id}`)),
+            [name]
+        );
+    }
+
+    assert.deepEqual(activeFlags(0x03), [], 'these are the gear');
+});
+
+test('the faults', () => {
+    const bits = Object.keys(FAULTS).map((mask) => Math.log2(+mask));
+    assert.deepEqual([...knownFaultBits], bits);
+
+    for (const [mask, name] of Object.entries(FAULTS)) {
+        assert.equal(text(`fault.${Math.log2(+mask)}`), name);
+    }
+});
+
+test('advice about wires has a warning, and starts with turning it off', () => {
+    for (const bit of knownFaultBits) {
+        const help = enUS[`faultHelp.${bit}`];
+
+        // What isn't advice about something to look at
+        if (bit === 0) {
+            continue;
+        }
+
+        const wiring = /\b(wires?|plugs?|relay|fuses?)\b/i.test(help);
+        assert.equal(isAboutWiring(bit), wiring, `${bit}: ${help}`);
+        const [fault] = showFaults(
+            [{ active: true, bit, first: 0, last: 0 }],
+            text
+        );
+        assert.equal(!!fault.warning, wiring);
+
+        if (wiring) {
+            assert.match(fault.warning, /high voltage/i);
+            assert.match(help, /turn (the vehicle|it) off/i, `${bit}`);
+        }
+    }
+
+    // It must not promise that anything is safe.
+    assert.match(text('safety.highVoltage'), /high voltage/);
+    assert.match(text('safety.highVoltage'), /off.*battery stays charged/);
+    assert.match(text('safety.highVoltage'), /controller can hold a charge/);
+    assert.match(text('safety.highVoltage'), /Do not touch/);
+});
+
+test('the functions of ports', () => {
+    assert.equal(PORT_FUNCTIONS.length, 83);
+    assert.deepEqual(
+        portFunctionNames,
+        Object.fromEntries(PORT_FUNCTIONS.map(([id, name]) => [id, name]))
+    );
+
+    for (const [id, name, shown] of PORT_FUNCTIONS) {
+        const settings = writeField(zeros(), fields.portPd0Program, id);
+        const port = showPorts(settings, text).find((x) => x.name === 'PD0')!;
+        assert.equal(port.label, shown);
+        // The original software counts from 1.
+        assert.equal(port.original, `${id + 1}: ${name}`);
+    }
+});

@@ -1,12 +1,15 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { BehaviorSubject, Subject } from 'rxjs';
 import {
     CHART_WIDTH,
     chartRange,
     drawChart,
     drawInterval,
+    isNewExtreme,
 } from '../src/controller/chart';
 import { History, metrics, Sample, toSample } from '../src/controller/history';
+import { HistoryService } from '../src/services/history.service';
 import { ShowKind } from '../src/controller/protocol';
 import { steadyNow } from '../src/controller/clock';
 import { TemperatureUnit } from '../src/controller/temperature';
@@ -333,5 +336,128 @@ test('times never go back, also when the clock does', () => {
         assert.equal(steadyNow(), first + 500);
     } finally {
         Date.now = realNow;
+    }
+});
+
+test('most samples stay when there are too many', () => {
+    const history = new History(100);
+
+    for (let i = 0; i <= 100; i += 1) {
+        history.add(sample(i, i));
+    }
+
+    // Removing some at once is less work, but only the oldest tenth.
+    assert.equal(history.samples.length, 90);
+    assert.equal(history.samples[0].time, 11);
+    assert.equal(history.samples.at(-1)!.time, 100);
+});
+
+test('a chart ends where it should, and is as high as it should be', () => {
+    const samples = [sample(0, 10), sample(1000, 40), sample(9000, 5000)];
+    const chart = drawChart(samples, metric('rpm'), 0, 2000)!;
+    assert.equal(chart.highest, 40);
+    assert.equal(chart.points.length, 2);
+    // At least 100 high. Nothing is below 0, so the rest is above.
+    assert.deepEqual([chart.low, chart.high], [0, 100]);
+    const above = drawChart([sample(0, 1000)], metric('rpm'), 0, 2000)!;
+    assert.deepEqual([above.low, above.high], [950, 1050]);
+    assert.deepEqual(
+        [9, 10, 25, 40, 41].map((x) => isNewExtreme(chart, x)),
+        [true, false, false, false, true]
+    );
+});
+
+const recorder = () => {
+    const status = new BehaviorSubject({
+        connection: 1,
+        state: 'notConnected',
+    });
+    const data = new Subject<any>();
+    const calls: string[] = [];
+    const service = new HistoryService(
+        {
+            live: () => data,
+            snapshot: () => status.getValue(),
+            status: () => status,
+        } as any,
+        {
+            release: () => calls.push('release'),
+            request: () => calls.push('request'),
+        } as any
+    );
+    const active: number[][] = [];
+    service.activeFaults().subscribe((x) => active.push(x));
+
+    return {
+        active,
+        calls,
+        service,
+        receive: (faults = 0) => data.next({ ...live, faults }),
+        state: (state: string, connection = 1) =>
+            status.next({ connection, state }),
+    };
+};
+
+test('old data is not live, also when live data starts', () => {
+    const t = recorder();
+    t.state('live');
+    assert.equal(t.service.isLive(), false, 'nothing arrived');
+    t.receive();
+    assert.equal(t.service.isLive(), true);
+    t.state('live');
+    assert.equal(t.service.isLive(), true);
+    t.state('paused');
+    assert.equal(t.service.isLive(), false);
+    t.state('live');
+    assert.equal(t.service.isLive(), false, 'this is from before the pause');
+    t.receive();
+    assert.equal(t.service.isLive(), true);
+    // Without another state in between
+    t.state('live', 2);
+    assert.equal(t.service.isLive(), false);
+});
+
+test('faults of another controller are gone', () => {
+    const t = recorder();
+    t.state('live');
+    t.receive(0b1100);
+    assert.deepEqual(t.active.at(-1), [2, 3]);
+    t.state('live', 2);
+    assert.deepEqual(t.active.at(-1), [], 'not active on this one');
+    assert.equal(t.service.faults.records().length, 2);
+    t.receive(0b10000);
+    assert.deepEqual(t.active.at(-1), [4]);
+    assert.deepEqual(
+        t.service.faults.records().map((x) => x.bit),
+        [4]
+    );
+});
+
+test('the screen stays on while recording', () => {
+    const t = recorder();
+    t.state('connecting');
+    assert.deepEqual(t.calls, [], 'not while choosing an adapter');
+    const show = (visibilityState: string) => {
+        (document as any).visibilityState = visibilityState;
+        document.dispatchEvent(new Event('visibilitychange'));
+    };
+
+    try {
+        show('visible');
+        assert.deepEqual(t.calls, []);
+        t.state('reading');
+        t.state('live');
+        assert.deepEqual(t.calls, ['request']);
+        // The browser turns it off when another app is used.
+        show('hidden');
+        assert.deepEqual(t.calls, ['request']);
+        show('visible');
+        assert.deepEqual(t.calls, ['request', 'request']);
+        t.state('paused');
+        assert.deepEqual(t.calls, ['request', 'request', 'release']);
+        show('visible');
+        assert.equal(t.calls.length, 3);
+    } finally {
+        (document as any).visibilityState = 'visible';
     }
 });

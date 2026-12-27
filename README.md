@@ -8,7 +8,6 @@ Use it at **<https://revvia.github.io/>** with a Chromium-based browser, such as
 
 The [serial protocol](https://metacyclopedia.github.io/serial-protocol/) is documented at Metacyclopedia.
 
-
 ## For Developers
 
 This project runs like most other typical Node.js projects. First clone or download the repository, then install packages, and finally serve content.
@@ -22,7 +21,7 @@ npm run start
 
 The server is started at `http://localhost:8080/` and only your computer can reach it. To test on other devices on your network, use `npm run start:network` instead. This exposes the server to everyone on your network. The IP address and port are displayed when the server starts.
 
-**Remote Tunnel:** This exposes your copy of the application to the whole internet behind an SSL-enabled website. Run `npm run start:tunnel` in one terminal and `npm run tunnel` in another. Go to the generated URL and enter your *public IP address* as the password. Stop both when you are done.
+**Remote Tunnel:** This exposes your copy of the application to the whole internet behind an SSL-enabled website. Run `npm run start:tunnel` in one terminal and `npm run tunnel` in another. Go to the generated URL and enter your _public IP address_ as the password. Stop both when you are done.
 
 **Android & Chrome:** The easiest way to test is to use a remote tunnel (see above). Another option is to go to `chrome://flags` and look for "Insecure origins treated as secure" (go there directly with `chrome://flags#unsafely-treat-insecure-origins-as-secure`). Start the server with `npm run start:network`, add your computer's URL to the exceptions box and change the option to Enabled. The screenshot is how it looks on my device; your IP address will likely be different. You can also hook up a USB cable and enable [remote debugging](https://developer.chrome.com/docs/devtools/remote-debugging).
 
@@ -30,11 +29,15 @@ The server is started at `http://localhost:8080/` and only your computer can rea
 
 **Debugging:** [Eruda](https://github.com/liriliri/eruda), a console for mobile browsers, is loaded when the URL contains "eruda", such as `http://localhost:8080/?eruda`. It is initialized before the application starts, so all messages and errors are logged. It only works with the development server and is not part of the published site.
 
-**Tests:** The tests cover the message envelope, settings encoding and the connection services. They use Node's test runner and simulated devices. This also type-checks everything, including the tests.
+**Tests:** The tests cover connecting with simulated cables and Bluetooth adapters, the messages, the encoding and meaning of settings, live data and its history, files, the texts and messages of the screens, updates, and the built site. They use Node's test runner without a browser, so look at changed screens yourself. A test that hangs is ended after 30 seconds. This also type-checks everything, including the tests.
 
 ```bash
 npm test
 ```
+
+`test/meaning.test.ts` and `test/fields.test.ts` have tables written by hand from the documentation of the protocol. Correct them from there, never from the output of the code.
+
+**Formatting:** Run `npm run format` before committing. GitHub Actions refuses code that is formatted differently.
 
 **Settings screens:** These are data driven. `src/fields.ts` says where each setting is in the controller's data, `src/controller/layout.ts` says on which tab it is shown, and `src/lang/en-us-controller.ts` has its label and explanation. Graphs are listed in `src/controller/history.ts`. A test reports settings that are missing from a tab or have no text.
 
@@ -42,12 +45,13 @@ npm test
 
 **Logs:** "Save Problem Report" on the File tab of the controller page writes everything that was sent and received to a file, which helps to find problems. The app only sends `LDGET` and `SHOW`, never a command that changes the controller.
 
+**Sending settings (planned):** Settings that were read are only certain while the controller keeps answering, because an adapter can move to another vehicle. Code that writes must check `settingsAreCurrent()` of `ControllerService` inside the same `exclusive()` task that sends, and wait for `quiet()` before it reads back what was written.
+
 **Updates:** A new version reloads the app in every open tab after the user agrees. Code that must not be interrupted calls `begin()` of `BusyService` (`src/pwa/busy.service.ts`) first, and the function it returns when done. Updates wait until no tab is busy.
 
 **Security:** The build adds a content security policy to every page (see `vite.config.ts`). It only allows files of the site itself and no inline scripts, so a script always needs its own file. The development server doesn't have the policy, so check new scripts, images and requests with `npm run build` as well.
 
 **Deploying:** Every push to `master` is type-checked, built and tested by GitHub Actions. When that succeeds, the result is pushed to the `gh-pages` branch, which GitHub Pages serves.
-
 
 ## License
 

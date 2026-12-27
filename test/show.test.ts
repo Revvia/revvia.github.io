@@ -10,6 +10,7 @@ import {
     showAxes,
     showCanId,
     showFaults,
+    showFieldNames,
     showFlags,
     showGroups,
     showPorts,
@@ -216,5 +217,53 @@ test('times, versions and names of files', () => {
     assert.equal(
         versionText('2026-12-26T18:50:12.000Z', '032aab2f00'),
         '2026-12-26 (032aab2)'
+    );
+});
+
+test('axis values are found in the last 8 samples', () => {
+    const history = new History();
+    // A battery reply is between two of these.
+    const kinds = [
+        ShowKind.AXIS_CURRENT,
+        ShowKind.BATTERY,
+        ShowKind.AXIS_VOLTAGE,
+        ...new Array(5).fill(ShowKind.BATTERY),
+    ];
+    kinds.forEach((kind, i) =>
+        history.add(toSample({ ...live, kind }, i * 250, 1))
+    );
+    const values = () => showAxes(history.samples, text).map((x) => x.value);
+    assert.deepEqual(values(), ['80.0 A', '10.0 A', '80.0 V', '10.0 V']);
+    history.add(toSample(live, 5000, 1));
+    assert.deepEqual(values(), ['-', '-', '80.0 V', '10.0 V'], 'too old');
+});
+
+test('settings that are not certain any more say so', () => {
+    const viewed = {
+        current: EMPTY,
+        original: EMPTY,
+        source: { file: null, time: new Date() },
+    };
+    const state = {
+        controller: viewed,
+        current: true,
+        editsNews: null,
+        file: null,
+        fileError: null,
+        last: null,
+        view: 'controller' as const,
+        viewed,
+    };
+    assert.doesNotMatch(sourceText(state, text), /may be different/);
+    assert.match(
+        sourceText({ ...state, current: false }, text),
+        /may be different/
+    );
+});
+
+test('names of settings in a message', () => {
+    assert.equal(
+        showFieldNames(['overvoltage', 'portPd0Program', 'portPd0Io'], text),
+        'Overvoltage limit, PD0'
     );
 });

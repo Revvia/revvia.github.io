@@ -192,3 +192,56 @@ test('tabs only stay in view when there is room for more', () => {
     assert.equal(canPin(100, 499), false);
     assert.equal(canPin(100, 500), true);
 });
+
+test('messages that only report something can be closed', () => {
+    for (const [id, changes] of [
+        ['fileError', { settings: { ...file, fileError: 'x: wrong' } }],
+        ['cancelled', { cancelled: true }],
+        ['connectError', { connectError: 'It broke.' }],
+        ['error', { status: { ...base.status, error: 'It broke.' } }],
+    ] as const) {
+        const notice = show(changes).find((x) => x.id === id)!;
+        assert.equal(notice.closable, true, id);
+    }
+});
+
+test('what happened to changes is told with their names', () => {
+    for (const [id, level, reason] of [
+        ['discarded', 'warning', /because the settings .* are not the same/],
+        ['fileDiscarded', 'warning', /file was closed or replaced/],
+        ['kept', 'info', /still here.*another controller/],
+    ] as const) {
+        const editsNews = { fields: ['polePairs' as const], id };
+        const [notice] = show({ settings: { ...base.settings, editsNews } });
+        assert.deepEqual(
+            [notice.id, notice.level, notice.closable],
+            ['edits', level, true]
+        );
+        assert.match(notice.text, reason);
+        assert.ok(notice.text.includes(text('field.polePairs')));
+    }
+});
+
+test('waiting for the last cable can be cancelled', () => {
+    const [notice, ...others] = show({ closing: true });
+    assert.deepEqual([notice.id, notice.action], ['waiting', 'cancel']);
+    assert.match(notice.text, /Closing the last connection/);
+    assert.deepEqual(others, []);
+});
+
+test('settings are from before when the controller does not answer', () => {
+    const settings = {
+        ...base.settings,
+        controller: loaded(null),
+        view: 'controller' as const,
+        viewed: loaded(null),
+    };
+    const ids = (current: boolean, state: ControllerState) =>
+        show({ settings: { ...settings, current }, status: status(state) }).map(
+            (x) => x.id
+        );
+    assert.deepEqual(ids(false, 'noAnswer'), ['noAnswer', 'last']);
+    assert.deepEqual(ids(true, 'live'), []);
+    // It is read again right now.
+    assert.deepEqual(ids(false, 'reading'), []);
+});
