@@ -83,6 +83,10 @@ export class BluetoothService implements MessageInterface {
         reconnect: 30000,
         // Between those attempts
         retry: 1000,
+        // Ending this much later than planned means that the phone slept.
+        slept: 1000,
+        // For more attempts after that
+        wake: 10000,
     };
     private _attempt = 0;
     private _characteristic: BluetoothRemoteGATTCharacteristic | null = null;
@@ -409,6 +413,7 @@ export class BluetoothService implements MessageInterface {
         const device = this._device!;
         this._reconnectUntil ??= steadyNow() + this.timing.reconnect;
         const left = () => this._reconnectUntil! - steadyNow();
+        let slept = false;
         let problem: unknown = new Error('REV_1010 It dropped again');
         this._state.next(BluetoothState.RECONNECTING);
 
@@ -430,6 +435,12 @@ export class BluetoothService implements MessageInterface {
             if (!cancelled()) {
                 device.gatt!.disconnect();
                 await pause(Math.max(0, Math.min(this.timing.retry, left())));
+            }
+
+            // The time passed without trying. Only once, so this always ends.
+            if (!cancelled() && !slept && left() < -this.timing.slept) {
+                slept = true;
+                this._reconnectUntil = steadyNow() + this.timing.wake;
             }
         }
 

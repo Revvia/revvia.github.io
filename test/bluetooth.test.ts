@@ -416,6 +416,73 @@ test('reconnecting pauses between attempts, and stops in time', async () => {
     assert.equal(lost.length, 1);
 });
 
+test('every drop has its own time to reconnect', async () => {
+    const { device, lost, service, states } = setup();
+    service.timing.reconnect = 60;
+    await service.connect();
+
+    for (let i = 0; i < 2; i += 1) {
+        device.drop();
+        await until(
+            'it works',
+            () => states.at(-1) === BluetoothState.CONNECTED
+        );
+        await service.sendBytes(Uint8Array.of(1));
+        await wait(80);
+    }
+
+    assert.equal(device.connects, 3);
+    assert.deepEqual(lost, []);
+    await service.disconnect();
+});
+
+test('a phone that slept while reconnecting tries again when it wakes', async () => {
+    const realNow = Date.now;
+
+    for (const during of ['a pause', 'an attempt']) {
+        for (const works of [true, false]) {
+            const { device, lost, service, states } = setup();
+            service.timing.retry = 20;
+            service.timing.wake = 60;
+            await service.connect();
+            device.failures = Infinity;
+            let fail = () => {};
+
+            if (during === 'an attempt') {
+                device.hold = new Promise(
+                    (_resolve, reject) => (fail = () => reject(new Error('x')))
+                );
+            }
+
+            device.drop();
+            await until('an attempt', () => device.connects === 2);
+            await settle();
+
+            try {
+                // Longer than timing.reconnect, and nothing ran.
+                Date.now = () => realNow() + 60000;
+                device.hold = null;
+                device.failures = works ? 0 : Infinity;
+                fail();
+                await until('the end', () =>
+                    [BluetoothState.CONNECTED, BluetoothState.CLOSED].includes(
+                        states.at(-1)!
+                    )
+                );
+                assert.ok(device.connects > 2, during);
+                assert.equal(
+                    states.at(-1),
+                    works ? BluetoothState.CONNECTED : BluetoothState.CLOSED
+                );
+                assert.equal(lost.length, works ? 0 : 1);
+            } finally {
+                Date.now = realNow;
+                await service.disconnect();
+            }
+        }
+    }
+});
+
 test('cancelling between attempts stops them', async () => {
     const { device, lost, service, states } = setup();
     service.timing.retry = 10;
@@ -531,6 +598,25 @@ test('a half-sent message is never continued after reconnecting', async () => {
         await service.disconnect();
         assert.equal(service.restart(), false);
     }
+});
+
+test('a message is not sent when the connection ends during its last part', async () => {
+    const { device, service, states } = setup();
+    await service.connect();
+    const { characteristic } = device;
+    let release = () => {};
+    characteristic.holdWrites = new Promise((resolve) => (release = resolve));
+    const refused = assert.rejects(
+        service.sendBytes(Uint8Array.of(1)),
+        /REV_8291/
+    );
+    await settle();
+    assert.equal(characteristic.writes.length, 1);
+    device.drop();
+    await until('it works', () => states.at(-1) === BluetoothState.CONNECTED);
+    release();
+    await refused;
+    await service.disconnect();
 });
 
 test('nothing arrives while reconnecting', async () => {
