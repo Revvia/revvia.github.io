@@ -535,6 +535,8 @@ test('a half-sent message is never continued after reconnecting', async () => {
 
 test('nothing arrives while reconnecting', async () => {
     const { device, received, service } = setup();
+    // Nothing stops this timer, so the test ends after it.
+    service.timing.reconnect = 50;
     await service.connect();
     device.hold = new Promise(() => {});
     device.drop();

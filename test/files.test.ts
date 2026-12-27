@@ -22,6 +22,10 @@ const saved = (action: () => void): Saved => {
     const results: Saved[] = [];
     const { createElement } = document;
     const { createObjectURL } = URL;
+    const { setTimeout } = globalThis;
+    // The browser keeps the contents for some seconds. This doesn't wait.
+    (globalThis as any).setTimeout = (action: () => void, ms: number) =>
+        setTimeout(action, ms).unref();
     let blob: Blob;
     URL.createObjectURL = (x) => {
         blob = x as Blob;
@@ -46,6 +50,7 @@ const saved = (action: () => void): Saved => {
     } finally {
         document.createElement = createElement;
         URL.createObjectURL = createObjectURL;
+        globalThis.setTimeout = setTimeout;
     }
 
     assert.equal(results.length, 1);

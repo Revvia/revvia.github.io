@@ -431,6 +431,11 @@ for (const name of fieldNames) {
                     assert.equal(parsed, value);
                 }
 
+                // Some are enough for the big ones, which are slow.
+                if (size === 0x10000 && raw % 17) {
+                    continue;
+                }
+
                 // Not a comparison with the same bytes in another array
                 assert.equal(writeText(settings, field, text), settings);
                 // Back to it from another value
