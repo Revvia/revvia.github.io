@@ -266,8 +266,8 @@ export type SlcanFirmware =
     // listens, so it is used as if it can't, and the user is asked.
     | { kind: 'first'; version: string };
 
-// "<commit or tag> <address of the source>". All versions in the source until b158aa7
-// have the commands that are used here. The address can be missing in a copy, but then
+// "<commit or tag> <address of the source>". All versions in the source with these USB
+// IDs have the commands that are used here. The address can be missing in a copy, but then
 // there is still a space, which no frame has.
 const FIRST_FIRMWARE =
     /^(?:(\S*[0-9a-f]{7}(?:-dirty)?) \S*|(\S+) \S*(?:github|canable)\S*)$/i;
