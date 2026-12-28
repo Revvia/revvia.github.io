@@ -73,7 +73,7 @@ The page is reached from the Dangerous tab. Steps:
 | A minute without a button                                                   | Gives the control back                             |
 | Connection lost, app crashed, a message stuck in the adapter                | The controller stops by itself after half a second |
 
-There is one gap: when the release of a key gets lost before the key repeats, or the system doesn't repeat keys, nothing ends the press. It then goes on until STOP, Escape, another window in front, or a limit. Fingers and the mouse don't have this gap.
+There is one gap: when the release of a key gets lost before the key repeats, or the system doesn't repeat keys, nothing ends the press. It then goes on, without a time limit, until STOP, Escape, another window in front, or a limit for speed or current. Fingers and the mouse don't have this gap.
 
 "Gives the control back" is one message with the throttle released and then normal requests, at least 100 ms after the last message. In a page that was just hidden, the browser can delay this. Then the controller stops by itself after half a second as well. After a pause of 2 s, such as a phone that slept, nothing is sent any more.
 

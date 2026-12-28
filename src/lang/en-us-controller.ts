@@ -783,7 +783,7 @@ export const enUSController: LanguageData = {
     'dashboard.gear': 'Gear',
     'dashboard.status': 'Status',
     'dashboard.legend':
-        'Line: 5-second average, with the lowest to the highest value around it. Red: beyond a limit in the settings, where the controller reduces or cuts the power, and parts or the battery can be damaged. Yellow: close to that.',
+        'Line: 5-second average, with the lowest to the highest value around it. Red: beyond a limit in the settings, parts or the battery can be damaged. Yellow: close to it, and power may already be reduced. Without colors, no limit is known or near.',
     'dashboard.historyNote':
         'Kept until the app is closed. To keep more, record a ride on the Ride page, or save it on the File tab.',
     'chart.danger': 'red area',
