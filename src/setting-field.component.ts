@@ -97,7 +97,7 @@ const isChoosing = (key: string) =>
         }
 
         .number,
-        select {
+        .choice {
             background-color: var(--bg-color);
             border: 1px solid var(--button-border);
             border-radius: 0.4rem;
@@ -115,19 +115,53 @@ const isChoosing = (key: string) =>
             width: 5.5rem;
         }
 
-        select {
-            max-width: min(15rem, 62vw);
+        /*
+         * A closed list shows one line and cuts the rest, and the ends of some
+         * texts are the only difference between them. So this shows the chosen
+         * text, and the list is on top of it, but can't be seen.
+         */
+        .choice {
+            align-items: center;
+            display: flex;
+            gap: 0.5rem;
+            position: relative;
         }
 
-        /*
-         * As wide as the chosen text, and below the name when that's long. The
-         * ends of some texts are the only difference between them.
-         */
-        @supports (field-sizing: content) {
-            select {
-                field-sizing: content;
-                max-width: 100%;
-            }
+        .choice:hover {
+            background-color: var(--hover-background-color);
+        }
+
+        .choice:has(:focus-visible) {
+            outline: 3px solid var(--link-color);
+            outline-offset: 2px;
+        }
+
+        .choice::after {
+            /* Not the short form. Fudgel would lose it, because of var(). */
+            border-color: var(--fg-color);
+            border-style: solid;
+            border-width: 0 2px 2px 0;
+            content: '';
+            flex: none;
+            height: 0.35rem;
+            transform: rotate(45deg) translate(-2px, -2px);
+            width: 0.35rem;
+        }
+
+        .chosen {
+            line-height: 1.25;
+            min-width: 0;
+            padding: 0.25rem 0;
+        }
+
+        select {
+            cursor: pointer;
+            font: inherit;
+            height: 100%;
+            inset: 0;
+            opacity: 0;
+            position: absolute;
+            width: 100%;
         }
 
         .invalid {
@@ -217,34 +251,39 @@ const isChoosing = (key: string) =>
                     >
                 </div>
                 <div *if="field.kind === 'choice'" class="control">
-                    <select
-                        aria-labelledby="{{field.id}}-label"
-                        aria-describedby="{{described}}"
-                        @pointerdown="point()"
-                        @keydown="key($event.key)"
-                        @change="choose($event.target.value)"
-                        @blur="commit()"
-                    >
-                        <option
-                            *for="choice of field.choices track choice.value"
-                            value="{{choice.value}}"
-                            .selected="choice.value === field.text"
+                    <div class="choice">
+                        <span class="chosen" aria-hidden="true"
+                            >{{chosen}}</span
                         >
-                            {{choice.label}}
-                        </option>
-                        <optgroup
-                            *if="field.unknownChoices.length"
-                            label="{{text('ports.unknownGroup')}}"
+                        <select
+                            aria-labelledby="{{field.id}}-label"
+                            aria-describedby="{{described}}"
+                            @pointerdown="point()"
+                            @keydown="key($event.key)"
+                            @change="choose($event.target.value)"
+                            @blur="commit()"
                         >
                             <option
-                                *for="choice of field.unknownChoices track choice.value"
+                                *for="choice of field.choices track choice.value"
                                 value="{{choice.value}}"
                                 .selected="choice.value === field.text"
                             >
                                 {{choice.label}}
                             </option>
-                        </optgroup>
-                    </select>
+                            <optgroup
+                                *if="field.unknownChoices.length"
+                                label="{{text('ports.unknownGroup')}}"
+                            >
+                                <option
+                                    *for="choice of field.unknownChoices track choice.value"
+                                    value="{{choice.value}}"
+                                    .selected="choice.value === field.text"
+                                >
+                                    {{choice.label}}
+                                </option>
+                            </optgroup>
+                        </select>
+                    </div>
                 </div>
                 <label *if="field.kind === 'switch'" class="control switch">
                     <input
@@ -298,11 +337,13 @@ const isChoosing = (key: string) =>
     `,
 })
 export class SettingFieldComponent extends BaseComponent {
+    // The text of the choice in the control
+    chosen = '';
     // IDs of what explains the control. Some of them are only there sometimes.
     described = '';
     error = '';
     field!: ShownField;
-    // The whole value, when the control may not show all of it
+    // The value also in the unit of the user, when that is another one
     full = '';
     open = false;
     remark = '';
@@ -428,8 +469,13 @@ export class SettingFieldComponent extends BaseComponent {
     // An unfinished number isn't a mistake. But a message that is there already
     // stays until the number is right.
     private _show() {
-        const { converted, error, kind, range, value } = this.field;
-        this.full = converted || kind === 'choice' ? value : '';
+        const { choices, converted, error, kind, range, text, value } =
+            this.field;
+        this.chosen =
+            [...choices, ...this.field.unknownChoices].find(
+                (x) => x.value === text
+            )?.label ?? '';
+        this.full = converted ? value : '';
         this.unlimited = kind === 'number' && !range;
 
         // Something else changed it, such as undoing everything.

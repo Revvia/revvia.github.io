@@ -8,11 +8,12 @@ import { fillText } from '../src/i18n/fill-text';
 import { fields } from '../src/fields';
 import { I18nService } from '../src/i18n/i18n.service';
 import { inUnit, SpeedUnit, units } from '../src/ride/units';
-import { LANGUAGES, Language } from '../src/i18n/languages';
+import { ALL_LANGUAGES, LANGUAGES, Language } from '../src/i18n/languages';
 import { parseField, parseTyped } from '../src/controller/field-values';
 import { History, toSample } from '../src/controller/history';
 import { ShowKind } from '../src/controller/protocol';
-import { showValue } from '../src/controller/show-fields';
+import { megabytes } from '../src/recording/show-recording';
+import { optionText, showValue } from '../src/controller/show-fields';
 import { TemperatureUnit } from '../src/controller/temperature';
 import { zeros } from './helpers';
 import { pseudoLanguage } from '../src/i18n/pseudo';
@@ -69,6 +70,11 @@ test('the browser chooses, in the order of the user', () => {
     assert.equal(chooseLanguage(['de', 'tr'], available), 'tr');
     assert.equal(chooseLanguage(['', 'ja'], available), '');
     assert.equal(chooseLanguage([], available), '');
+    const offered = Object.keys(ALL_LANGUAGES);
+    assert.equal(chooseLanguage(['in-ID', 'en'], offered), 'id');
+    assert.equal(chooseLanguage(['in'], offered), 'id');
+    assert.equal(chooseLanguage(['inh', 'tr'], offered), 'tr');
+    assert.equal(chooseLanguage(['zh-Hant-TW', 'en'], offered), 'zh');
 });
 
 test('a chosen language stays, until it is the one of the browser again', async () => {
@@ -290,6 +296,18 @@ test('from right to left, values are marked as something of their own', async ()
     setFormat('en-US', 'en-US', false);
     assert.equal(format.withUnit('-5', 'A'), '-5 A');
     assert.equal(fillText('{a}', { a: 1 }), '1');
+});
+
+test('options and sizes keep their order in Arabic', async () => {
+    const service = new I18nService();
+    await service.init(['ar']);
+    assert.equal(service.language, 'ar');
+    const text = service.get.bind(service);
+    assert.equal(optionText('voltage', 2, text), '\u206872 V\u2069');
+    assert.match(megabytes(5e5, text), /^\u2068[^]*0\.5[^]* MB\u2069$/);
+    await service.choose('en-US');
+    assert.equal(optionText('voltage', 2, text), '72 V');
+    assert.equal(megabytes(5e5, text), '0.5 MB');
 });
 
 // A setting that is ten or a thousand times too high can destroy a controller.

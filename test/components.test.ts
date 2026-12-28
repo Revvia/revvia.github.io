@@ -814,7 +814,8 @@ test('the first tap selects the number, and the next one does not', () => {
 test('the explanation has what the control may not show', () => {
     setUp();
     const open = (id: FieldName) => makeField(id).field;
-    assert.equal(open('defaultGear').full, 'Mid');
+    assert.equal(open('defaultGear').full, '');
+    assert.equal(open('defaultGear').chosen, 'Mid');
     assert.equal(open('polePairs').full, '');
     assert.equal(open('polePairs').unlimited, true);
     assert.equal(open('maxRpmGear1').unlimited, false);

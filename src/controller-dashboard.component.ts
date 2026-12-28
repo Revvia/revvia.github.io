@@ -159,9 +159,18 @@ const RANGES = ['1', '5', '30', '0'];
             overflow-x: auto;
         }
 
+        /*
+         * From right to left, the start of the last number is what would be
+         * cut, and "-2720 RPM" would look like "720 RPM".
+         */
+        .statistics table {
+            font-size: min(1em, 6vw);
+        }
+
         td {
             font-weight: bold;
-            white-space: nowrap;
+            /* Only between a number and its unit, never inside of a number */
+            overflow-wrap: normal;
         }
 
         .axes {

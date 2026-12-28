@@ -175,6 +175,31 @@ test('people can only choose languages that are finished', () => {
     }
 });
 
+test('every language has its name, direction and state', () => {
+    assert.deepEqual(
+        Object.entries(ALL_LANGUAGES).map(([tag, info]) => [
+            tag,
+            info.name,
+            info.dir,
+            !info.isUnfinished,
+        ]),
+        [
+            ['en-US', 'English', 'ltr', true],
+            ['ar', 'العربية', 'rtl', true],
+            ['de', 'Deutsch', 'ltr', true],
+            ['es', 'Español', 'ltr', true],
+            ['fr', 'Français', 'ltr', true],
+            ['id', 'Bahasa Indonesia', 'ltr', true],
+            ['ja', '日本語', 'ltr', true],
+            ['pt', 'Português', 'ltr', true],
+            ['ru', 'Русский', 'ltr', true],
+            ['tr', 'Türkçe', 'ltr', true],
+            ['vi', 'Tiếng Việt', 'ltr', true],
+            ['zh', '简体中文', 'ltr', true],
+        ]
+    );
+});
+
 test('English names what is on the screen', () => {
     for (const [id, names] of NAMED) {
         for (const name of names) {

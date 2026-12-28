@@ -1,5 +1,11 @@
 import { GetText } from '../i18n/fill-text';
-import { Count, longTime, showDate, showRounded } from '../i18n/format';
+import {
+    Count,
+    isolate,
+    longTime,
+    showDate,
+    showRounded,
+} from '../i18n/format';
 import {
     Mark,
     recordingBytes,
@@ -27,9 +33,11 @@ export interface ShownMark {
 }
 
 export const megabytes = (bytes: number, text: GetText) =>
-    text('capture.megabytes', {
-        count: showRounded(bytes / 1e6, bytes < 10e6 ? 1 : 0),
-    });
+    isolate(
+        text('capture.megabytes', {
+            count: showRounded(bytes / 1e6, bytes < 10e6 ? 1 : 0),
+        })
+    );
 
 export const recordingTime = (time: number) => ({
     date: showDate(time),
