@@ -189,7 +189,7 @@ const DEFAULT_LEVEL = '10';
                     @pointerup="release()"
                     @pointercancel="release()"
                     @lostpointercapture="release()"
-                    @keydown="key(button.id, $event)"
+                    @keydown="pressKey(button.id, $event)"
                     @keyup="release()"
                     @blur="release()"
                     @contextmenu.prevent="ignore()"
@@ -288,8 +288,9 @@ export class AppRemoteComponent extends BaseComponent {
         // A long press opens no menu.
     }
 
-    // Holding the key repeats it.
-    key(direction: Direction, event: KeyboardEvent) {
+    // Holding the key repeats it. The name can not be "key", because that is the index
+    // inside of *for.
+    pressKey(direction: Direction, event: KeyboardEvent) {
         if (event.key !== ' ' && event.key !== 'Enter') {
             return;
         }

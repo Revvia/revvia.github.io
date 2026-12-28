@@ -115,11 +115,11 @@ test('a button runs the motor until it is released', () => {
 
 test('keys do the same, and repeating is not pressing again', () => {
     setState({ phase: 'ready' });
-    page.key('reverse', key('Tab') as any);
+    page.pressKey('reverse', key('Tab') as any);
     assert.deepEqual(calls, []);
-    page.key('reverse', key(' ') as any);
-    page.key('reverse', key(' ', true) as any);
-    page.key('reverse', key('Enter') as any);
+    page.pressKey('reverse', key(' ') as any);
+    page.pressKey('reverse', key(' ', true) as any);
+    page.pressKey('reverse', key('Enter') as any);
     assert.deepEqual(calls, [
         ['prevented'],
         ['press', 'reverse'],
@@ -254,7 +254,8 @@ test('the throttle page compares, and only changes the settings', (t) => {
         fields.throttleEnd,
         fields.throttleHighProtect,
     ].map((x) => (readField(current, x) * 5.5) / 255);
-    [0.54, 1.2, 3.9, 4.5].forEach((x, i) =>
+    // Only what doesn't fit was changed.
+    [0.32, 1.25, 3.9, 4.81].forEach((x, i) =>
         assert.ok(Math.abs(volts[i] - x) < 0.04, `${volts[i]}`)
     );
     assert.equal(throttle.isGood, true);

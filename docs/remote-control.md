@@ -74,7 +74,7 @@ Gear L is never sent. It is M, or H if the vehicle was in H.
 
 Live data has no throttle voltage. Two bytes of it are unknown and were 0 in all recordings, also while the throttle was used, and nothing in version 94 writes them. A broadcast on the CAN bus has the throttle in steps of 0.5 %, but that is 0 for everything below the start voltage, and the usual adapters don't pass it on. So the user measures the voltage with a multimeter and enters it.
 
-The page compares it with the four settings, and suggests others. "Use These Values" changes them like the settings pages do, so the normal way with its warnings, backup and reading back writes them.
+The page compares it with the four settings, and suggests others. "Use the Suggested Values" changes the ones that don't fit, like the settings pages do, so the normal way with its warnings, backup and reading back writes them.
 
 | Setting | Suggestion | Why |
 | --- | --- | --- |

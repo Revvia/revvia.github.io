@@ -101,14 +101,14 @@ export const enUSRemote: LanguageData = {
     'throttle.allFit': 'The settings fit your throttle. No change is needed.',
     'throttle.useHelp':
         'This only changes the settings in the app. You see all changes before you write them. Lift the wheel for the first try after writing.',
-    'throttle.use': 'Use These Values',
+    'throttle.use': 'Use the Suggested Values',
     'throttle.verdict.creeps': 'Too low: the motor can turn by itself.',
     'throttle.verdict.early': 'Low: full throttle comes early.',
     'throttle.verdict.faults': 'Normal use causes a throttle fault.',
     'throttle.verdict.fits': 'Fits.',
     'throttle.verdict.late':
         'High: the first part of the throttle does nothing.',
-    'throttle.verdict.never': 'Too high: full throttle is never reached.',
+    'throttle.verdict.never': 'Too high: full throttle is not always reached.',
     'throttle.verdict.tight': 'Works, but only just.',
     'throttle.verdict.unnoticed':
         'A broken wire or a short circuit may not be noticed.',

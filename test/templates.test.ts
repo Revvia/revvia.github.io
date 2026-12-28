@@ -137,7 +137,7 @@ describe('bindings', () => {
             /\.disabled="!connected \|\| !isReady"\s+@click="start\(\)"/,
             /\.checked="isReady"\s+@change="setReady\(\$event\.target\.checked\)"/,
             /class="danger stop"\s+@pointerdown="stop\(\)"\s+@click="stop\(\)"/,
-            /\.disabled="!shown\.canPress"\s+@pointerdown="point\(button\.id, \$event\)"\s+@pointerup="release\(\)"\s+@pointercancel="release\(\)"\s+@lostpointercapture="release\(\)"\s+@keydown="key\(button\.id, \$event\)"\s+@keyup="release\(\)"\s+@blur="release\(\)"/,
+            /\.disabled="!shown\.canPress"\s+@pointerdown="point\(button\.id, \$event\)"\s+@pointerup="release\(\)"\s+@pointercancel="release\(\)"\s+@lostpointercapture="release\(\)"\s+@keydown="pressKey\(button\.id, \$event\)"\s+@keyup="release\(\)"\s+@blur="release\(\)"/,
             /touch-action: none;/,
             /\*if="shown\.mayTurn"[^>]*>\s*<b>⚠ \{\{text\('remote\.mayTurn'\)\}\}/,
             /\{\{shown\.status\}\}/,

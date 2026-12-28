@@ -156,7 +156,7 @@ const volts = (value: number) => withUnit(showDecimal(value, 2), 'V');
                     {{text('throttle.now', {value: row.now})}}
                     <b>{{row.verdict}}</b>
                 </div>
-                <div>
+                <div *if="row.suggested">
                     {{text('throttle.suggested', {value: row.suggested})}}
                 </div>
             </div>
@@ -164,8 +164,8 @@ const volts = (value: number) => withUnit(showDecimal(value, 2), 'V');
         <p *if="advice.length && source">
             {{text(isGood ? 'throttle.allFit' : 'throttle.useHelp')}}
         </p>
-        <p *if="advice.length && source">
-            <button class="{{isGood ? '' : 'primary'}}" @click="use()">
+        <p *if="advice.length && source && !isGood">
+            <button class="primary" @click="use()">
                 {{text('throttle.use')}}
             </button>
         </p>
@@ -208,8 +208,10 @@ export class AppThrottleComponent extends BaseComponent {
     // them, and nothing is written yet.
     use() {
         if (this._settings && this._suggestions.length) {
-            for (const { field, suggested } of this._suggestions) {
-                this._settingsService.setText(field, suggested.toFixed(2));
+            for (const { field, suggested, verdict } of this._suggestions) {
+                if (verdict !== 'fits') {
+                    this._settingsService.setText(field, suggested.toFixed(2));
+                }
             }
 
             history.pushState({}, '', '/changes');
@@ -243,7 +245,8 @@ export class AppThrottleComponent extends BaseComponent {
                 isGood: !verdict || verdict === 'fits',
                 label: this.text(`field.${field}`),
                 now: now === null ? '' : volts(now),
-                suggested: volts(suggested),
+                // There is no reason to change what fits.
+                suggested: verdict === 'fits' ? '' : volts(suggested),
                 verdict: verdict
                     ? this.text(`throttle.verdict.${verdict}`)
                     : '',
