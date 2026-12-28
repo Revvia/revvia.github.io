@@ -260,7 +260,7 @@ export const trController: LanguageData = {
     'problem.serialAccess':
         'Tarayıcı USB adaptörünü açamadı. Onu kullanan diğer programları ve sayfaları kapatın. Adaptörü az önce taktıysanız bir dakika bekleyin. Linux’ta izniniz olmalıdır, bu sayfadaki "Linux’ta USB CAN adaptörü" bölümüne bakın.',
     'problem.serialNotSilent':
-        'Bu USB adaptörünün yazılımının yalnızca dinlediği kesin değil. Aracın CAN hattını bozabilir, bu yüzden Revvia onu kullanmaz. Bu sayfadaki "CANable 2 için yazılım" bölümüne bakın.',
+        'Bu USB adaptörünün yazılımının yalnızca dinlediği kesin değil. Aracın CAN hattındaki iletişimi bozabilir, bu yüzden Revvia onu kullanmaz. Bu sayfadaki "CANable 2 için yazılım" bölümüne bakın.',
     'problem.serialUnknown':
         'Bu USB cihazı, Revvia’nın tanıdığı bir CAN adaptörü gibi yanıt vermedi. Çıkarıp tekrar takın ve yeniden deneyin veya diğer USB adaptörü türünü seçin. Bu sayfadaki "CANable 2 için yazılım" bölümüne de bakın.',
     'problem.usbSetup':

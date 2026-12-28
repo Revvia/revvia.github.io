@@ -19,7 +19,7 @@ export const trCapture: LanguageData = {
     'capture.sourceHelp.usb':
         'Bilgisayara takılı, candleLight yazılımlı (gs_usb) bir adaptör. Sizinki tarayıcının gösterdiği listede yoksa listeyi kapatın ve seri port olan seçeneği seçin. Motor sürücüsü için olan mavi USB kablosu burada çalışmaz.',
     'capture.sourceHelp.usbSerial':
-        'Bilgisayarda seri port olarak görünen bir CANable 2. Çoğunlukla birlikte satıldığı yazılım yalnızca dinlemekle kalmaz. Başkalarının mesajlarını onaylar. Sizinkinde bu yazılım varsa Revvia başlamadan önce size sorar. CANable 2.5 yazılımıyla yalnızca dinler. Aşağıdaki "CANable 2 için yazılım" bölümüne bakın. Sizinki tarayıcının gösterdiği listede yoksa listeyi kapatın ve candleLight olan seçeneği seçin. Motor sürücüsü için olan mavi USB kablosu burada çalışmaz.',
+        'Bilgisayarda seri port olarak görünen bir CANable 2. Sık sık birlikte satıldığı yazılım yalnızca dinlemekle kalmaz. Başkalarının mesajlarını onaylar. Sizinkinde bu yazılım varsa Revvia başlamadan önce size sorar. CANable 2.5 yazılımıyla yalnızca dinler. Aşağıdaki "CANable 2 için yazılım" bölümüne bakın. Sizinki tarayıcının gösterdiği listede yoksa listeyi kapatın ve candleLight olan seçeneği seçin. Motor sürücüsü için olan mavi USB kablosu burada çalışmaz.',
     'capture.unsupported.bluetooth':
         'Bu tarayıcıda Bluetooth yok. Android’de Chrome veya bilgisayarda Chrome ya da Edge kullanın.',
     'capture.unsupported.usb':
@@ -43,7 +43,7 @@ export const trCapture: LanguageData = {
             </li>
             <li>
                 Revvia adaptörle CAN hattına asla mesaj göndermez. Adaptör
-                yalnızca dinler, tek bir istisna vardır: çoğunlukla birlikte
+                yalnızca dinler, tek bir istisna vardır: sık sık birlikte
                 satıldığı yazılımı kullanan bir CANable 2, başkalarının
                 mesajlarını da onaylar. Revvia bunu fark eder ve önce size
                 sorar. Bluetooth adaptörü yalnızca dinleme modunda olduğunu
@@ -65,22 +65,22 @@ export const trCapture: LanguageData = {
     'capture.question': 'Bu adaptör yalnızca dinlemekle kalmıyor',
     'capture.questionHtml': html`
         <p>
-            Bu adaptörün yazılımı, yalnızca dinleme komutunu yok sayıyor. CAN
+            Bu adaptörün yazılımı, "yalnızca dinle" komutunu yok sayıyor. CAN
             hattındaki her cihaz gibi oradaki mesajları onaylıyor. Kendisi mesaj
             göndermez, Revvia da onunla mesaj göndermez.
         </p>
         <p>
-            Yanlış bir hızda aracın CAN hattını bozar. O zaman aracın parçaları
-            hata bildirebilir veya araç kapatılıp açılana kadar çalışmayı
-            durdurabilir. Adaptörün saati çok hassas değildir, bu yüzden doğru
-            hızda da mesajları bozabilir. Kötü bir adaptörle bu tekrar tekrar
-            olabilir.
+            Yanlış bir hızda aracın CAN hattındaki iletişimi bozar. O zaman
+            aracın parçaları hata bildirebilir veya araç kapatılıp açılana kadar
+            çalışmayı durdurabilir. Adaptörün saati çok hassas değildir, bu
+            yüzden doğru hızda da mesajları bozabilir. Kötü bir adaptörle bu
+            tekrar tekrar olabilir.
         </p>
         <p>
             Araç bir hata gösterirse kaydı durdurun, adaptörü bilgisayardan
             çıkarın ve aracı kapatıp açın. Bu sayfa çökerse veya yeniden
-            yüklenirse ya da adaptör artık yanıt vermezse adaptörü yine çıkarın.
-            Adaptör, Revvia olmadan da CAN hattında etkin kalabilir.
+            yüklenirse ya da adaptör artık yanıt vermezse adaptörü o zaman da
+            çıkarın. Adaptör, Revvia olmadan da CAN hattında etkin kalabilir.
         </p>
         <p>
             Adaptör henüz CAN hattında etkin değil. Emin değilseniz iptal edin.
@@ -101,7 +101,7 @@ export const trCapture: LanguageData = {
     'capture.bar.disconnected': 'Adaptör bağlantısı kesildi',
     'capture.bar.errors': 'Yalnızca hata, hız yanlış mı?',
     'capture.bar.quiet': 'Hiçbir şey alınmadı',
-    'capture.bar.wrongSpeed': 'Hiçbir şey alınmadı. Araç açıksa durdurun',
+    'capture.bar.wrongSpeed': 'Hiçbir şey alınmadı. Araç açıksa kaydı durdurun',
     'capture.bar.space': 'Az yer kaldı',
     'capture.bar.lost': 'Eksik çerçeve var',
     'capture.bar.maybe': 'Eksik çerçeve olabilir',
@@ -123,7 +123,7 @@ export const trCapture: LanguageData = {
     'capture.neverReceived':
         'Hiçbir şey alınmıyor. Araç açık mı? CAN H ve CAN L bağlı mı, yer değiştirmemiş mi? Bunlar doğruysa başka bir hız deneyin.',
     'capture.neverReceivedSpeed':
-        'Hiçbir şey alınmıyor. Araç henüz kapalıyken bu normaldir. Araç açıksa ve hâlâ hiçbir şey gelmiyorsa şimdi durdurun ve adaptörü bilgisayardan çıkarın. Hız muhtemelen yanlış ve bu durumda bu adaptör CAN hattını bozar. Bunu bildiremez. Onunla başka hızlar denemeyin. Başka bir kayıttan önce CAN H ve CAN L’nin bağlı olduğunu ve yer değiştirmediğini kontrol edin.',
+        'Hiçbir şey alınmıyor. Araç henüz kapalıyken bu normaldir. Araç açıksa ve hâlâ hiçbir şey gelmiyorsa kaydı şimdi durdurun ve adaptörü bilgisayardan çıkarın. Hız muhtemelen yanlış ve bu durumda bu adaptör CAN hattındaki iletişimi bozar. Bunu bildiremez. Onunla başka hızlar denemeyin. Başka bir kayıttan önce CAN H ve CAN L’nin bağlı olduğunu ve yer değiştirmediğini kontrol edin.',
     'capture.nothingNow':
         'Şu anda hiçbir şey alınmıyor. Araç hâlâ açık mı? Açıksa kaydı durdurun, araç park hâlindeyken adaptörü çıkarıp tekrar takın ve yeni bir kayıt başlatın.',
     'capture.busErrors':
@@ -200,7 +200,7 @@ export const trCapture: LanguageData = {
     'capture.emptyHelp':
         'Aracın açık ve kabloların bağlı olduğunu kontrol edin veya başka bir hız deneyin.',
     'capture.emptyHelpSpeed':
-        'Adaptörü bilgisayardan çıkarın. Sonra aracın açık ve kabloların bağlı olduğunu kontrol edin. Bu adaptörle başka hızlar denemeyin, çünkü yanlış bir hızda CAN hattını bozar. Araçta şimdi bir şey çalışmıyorsa aracı kapatıp açın.',
+        'Adaptörü bilgisayardan çıkarın. Sonra aracın açık ve kabloların bağlı olduğunu kontrol edin. Bu adaptörle başka hızlar denemeyin, çünkü yanlış bir hızda CAN hattındaki iletişimi bozar. Araçta şimdi bir şey çalışmıyorsa aracı kapatıp açın.',
     'capture.notesFirst':
         'Aşağıya her işarette ne olduğunu yazın, sonra dosyayı kaydedin.',
     'capture.share':
@@ -261,9 +261,10 @@ export const trCapture: LanguageData = {
     'capture.canable': 'CANable 2 için yazılım',
     'capture.canableHtml': html`
         <p>
-            Birçok CANable 2 adaptörü, yalnızca dinleme komutunu yok sayan bir
+            Birçok CANable 2 adaptörü, "yalnızca dinle" komutunu yok sayan bir
             yazılımla satılır. Bu yazılım CAN hattındaki her mesajı onaylar. Hız
-            yanlışsa hattı da bozar. Bu, <code>lsusb</code> çıktısındaki adı
+            yanlışsa hattaki iletişimi de bozar. Bu,
+            <code>lsusb</code> çıktısındaki adı
             <code>normaldotcom/canable2.git</code> ile biten yazılımdır. Revvia
             bunu fark eder ve başlamadan önce her seferinde size sorar.
         </p>
