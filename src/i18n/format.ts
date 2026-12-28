@@ -42,10 +42,32 @@ export const isRightToLeft = () => rightToLeft;
 // Between a value and the one that replaces it
 export const arrow = () => (rightToLeft ? '←' : '→');
 
+// True for a text that is made only of others with their own direction, such as
+// "120 A" and "90 A" with an arrow between them
+const hasOnlyIsolated = (text: string) => {
+    let rest = text;
+    let before = '';
+
+    // From the inside to the outside
+    while (rest !== before) {
+        before = rest;
+        rest = rest.replace(/[\u2066-\u2068][^\u2066-\u2069]*\u2069/g, '');
+    }
+
+    return rest !== text && !/\p{L}/u.test(rest);
+};
+
 // Invisible marks around a text that has its own direction. Without them, text
-// from right to left shows "-5 A" as "A 5-".
-export const isolate = (text: string) =>
-    rightToLeft ? `\u2068${text}\u2069` : text;
+// from right to left shows "-5 A" as "A 5-". The browser finds the direction with
+// the first letter, but not inside of other marks. Without a letter it would be
+// from left to right, and the arrow would point from the new value to the old one.
+export const isolate = (text: string) => {
+    if (!rightToLeft) {
+        return text;
+    }
+
+    return `${hasOnlyIsolated(text) ? '\u2067' : '\u2068'}${text}\u2069`;
+};
 
 // For what is always read from left to right, such as a number with its unit
 export const leftToRight = (text: string) =>

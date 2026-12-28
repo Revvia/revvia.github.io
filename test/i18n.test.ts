@@ -278,6 +278,15 @@ test('from right to left, values are marked as something of their own', async ()
     assert.equal(format.arrow(), '←');
     assert.match(service.get('changes.many', { count: 5 }), /\u20685\u2069/);
     assert.equal(service.english('changes.many', { count: 5 }), '5 changes');
+    // The arrow points to the left, so the old value has to be on the right.
+    const change = `${format.isolate('1 A')} ← ${format.isolate('2 A')}`;
+    assert.equal(format.isolate(change), `\u2067${change}\u2069`);
+    assert.equal(
+        format.isolate(format.isolate(change)),
+        `\u2067\u2067${change}\u2069\u2069`
+    );
+    // The first letter decides here.
+    assert.match(format.isolate(`now ${change}`), /^\u2068/);
     setFormat('en-US', 'en-US', false);
     assert.equal(format.withUnit('-5', 'A'), '-5 A');
     assert.equal(fillText('{a}', { a: 1 }), '1');
