@@ -84,6 +84,13 @@ export const deleteDetails = (info: RecordingInfo, text: GetText) =>
               ]),
     ].join('. ');
 
+// How many there are, for the question before all of them are deleted
+export const deleteAllDetails = (all: RecordingInfo[], text: GetText) =>
+    text('capture.deleteAllDetails', {
+        count: new Count(all.length),
+        unsaved: new Count(all.filter((x) => !x.exported).length),
+    });
+
 export const showRecording = (
     info: RecordingInfo,
     inOtherTab: boolean,

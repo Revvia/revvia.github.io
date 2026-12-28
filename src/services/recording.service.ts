@@ -328,20 +328,21 @@ export class RecordingService {
     // With "onlyCutOff", it stays when it turns out to be complete.
     async remove(id: number, onlyCutOff = false) {
         try {
-            // Never one that is still being made, here or in another tab.
-            const held = await this._store.held();
+            await this._remove(id, onlyCutOff);
+        } catch (error) {
+            this._update({ error: this._problem(error) });
+        }
 
-            if (held.includes(id) && !this._finished.has(id)) {
-                return;
-            }
+        await this.refresh();
+    }
 
-            await this._store.remove(
-                id,
-                (info) => !onlyCutOff || info.ended === null
-            );
-
-            if (!(await this._store.get(id))) {
-                this._forget(id);
+    // Only these, because there can be new ones since the user was asked. One after
+    // the other, so that a recording that is being made can store its parts
+    // meanwhile. When one fails, the rest stays.
+    async removeAll(ids: number[]) {
+        try {
+            for (const id of ids) {
+                await this._remove(id);
             }
         } catch (error) {
             this._update({ error: this._problem(error) });
@@ -775,6 +776,24 @@ export class RecordingService {
             time - this._lastStore >= this.timing.store
         ) {
             this._save();
+        }
+    }
+
+    private async _remove(id: number, onlyCutOff = false) {
+        // Never one that is still being made, here or in another tab.
+        const held = await this._store.held();
+
+        if (held.includes(id) && !this._finished.has(id)) {
+            return;
+        }
+
+        await this._store.remove(
+            id,
+            (info) => !onlyCutOff || info.ended === null
+        );
+
+        if (!(await this._store.get(id))) {
+            this._forget(id);
         }
     }
 
