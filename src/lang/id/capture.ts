@@ -18,8 +18,6 @@ export const idCapture: LanguageData = {
         'Adaptor buatan sendiri dengan perangkat lunak Revvia Adapter, bernama "BLE Adapter". Pertama kali, tahan tombol besarnya selama 3 detik sampai berkedip dengan warna sian (cyan). Kemudian mulai dalam 60 detik dan izinkan pemasangan (pairing). Adaptor Bluetooth yang biasa untuk konektor serial tidak berfungsi di sini.',
     'capture.sourceHelp.usb':
         'Adaptor dengan perangkat lunak candleLight (gs_usb), di komputer. Jika milik Anda tidak ada di daftar yang ditampilkan browser, tutup daftar itu dan pilih yang berupa port serial. Kabel USB biru untuk kontroler tidak berfungsi di sini.',
-    'capture.sourceHelp.usbSerial':
-        'CANable 2 yang muncul sebagai port serial, di komputer. Perangkat lunak yang sering disertakan saat dijual tidak hanya mendengarkan. Perangkat lunak itu mengonfirmasi pesan dari perangkat lain. Jika milik Anda memilikinya, Revvia bertanya kepada Anda sebelum memulai. Dengan perangkat lunak CANable 2.5, adaptor hanya mendengarkan. Lihat "Perangkat lunak untuk CANable 2" di bawah. Jika milik Anda tidak ada di daftar yang ditampilkan browser, tutup daftar itu dan pilih yang dengan candleLight. Kabel USB biru untuk kontroler tidak berfungsi di sini.',
     'capture.unsupported.bluetooth':
         'Browser ini tidak memiliki Bluetooth. Gunakan Chrome di Android, atau Chrome atau Edge di komputer.',
     'capture.unsupported.usb':
@@ -64,39 +62,8 @@ export const idCapture: LanguageData = {
     'capture.connecting': 'Menghubungkan ke adaptor',
     'capture.connectingHelp':
         'Jika browser menampilkan daftar, pilih adaptor Anda di daftar itu. Jika ponsel bertanya apakah akan memasangkan (pairing), izinkan.',
-    'capture.question': 'Adaptor ini tidak hanya mendengarkan',
-    'capture.questionHtml': html`
-        <p>
-            Perangkat lunak adaptor ini mengabaikan perintah untuk hanya
-            mendengarkan. Adaptor ini mengonfirmasi pesan di CAN bus, seperti
-            setiap perangkat lain di sana. Adaptor ini tidak mengirim pesannya
-            sendiri, dan Revvia tidak mengirim pesan dengannya.
-        </p>
-        <p>
-            Pada kecepatan yang salah, adaptor ini mengganggu CAN bus kendaraan.
-            Kemudian bagian-bagian kendaraan dapat melaporkan kesalahan, atau
-            berhenti berfungsi sampai kendaraan dimatikan lalu dihidupkan. Clock
-            adaptor ini tidak terlalu akurat, sehingga adaptor juga dapat
-            mengganggu pesan pada kecepatan yang benar. Dengan adaptor yang
-            buruk, itu dapat terjadi berulang kali.
-        </p>
-        <p>
-            Jika kendaraan menampilkan kesalahan, hentikan rekaman, cabut
-            adaptor dari komputer, lalu matikan dan hidupkan kendaraan. Cabut
-            juga adaptor jika halaman ini mogok atau dimuat ulang, atau jika
-            adaptor tidak menjawab lagi. Adaptor dapat tetap aktif di CAN bus
-            tanpa Revvia.
-        </p>
-        <p>
-            Adaptor belum aktif di CAN bus. Jika Anda tidak yakin, batalkan.
-            Dengan perangkat lunak lain, adaptor hanya mendengarkan. Itu
-            opsional, lihat "Perangkat lunak untuk CANable 2" di halaman ini.
-        </p>
-    `,
     'capture.questionParked':
         'Kendaraan diparkir, dan tetap diparkir selama perekaman.',
-    'capture.questionSpeed':
-        '{count} kbit/s adalah kecepatan yang benar untuk CAN bus kendaraan ini.',
     'capture.questionAgree': 'Rekam dengan adaptor ini',
     'capture.stopping':
         'Mengambil frame terakhir dari adaptor dan menyimpannya. Ini dapat memakan waktu beberapa detik.',
@@ -265,40 +232,6 @@ export const idCapture: LanguageData = {
         </p>
     `,
     'capture.canable': 'Perangkat lunak untuk CANable 2',
-    'capture.canableHtml': html`
-        <p>
-            Banyak adaptor CANable 2 dijual dengan perangkat lunak yang
-            mengabaikan perintah untuk hanya mendengarkan. Perangkat lunak itu
-            mengonfirmasi setiap pesan di CAN bus. Jika kecepatannya salah,
-            perangkat lunak itu juga mengganggu bus. Ini adalah perangkat lunak
-            yang namanya di <code>lsusb</code> berakhir dengan
-            <code>normaldotcom/canable2.git</code>. Revvia mendeteksinya, dan
-            bertanya kepada Anda setiap kali sebelum memulai.
-        </p>
-        <p>
-            CANable 2 mana pun dapat tetap aktif di CAN bus ketika halaman ini
-            mogok atau dimuat ulang, atau ketika adaptor tidak menjawab lagi.
-            Dalam hal itu, cabut dari komputer.
-        </p>
-        <p>
-            Dengan perangkat lunak lain, adaptor hanya mendengarkan. Ini
-            opsional, tetapi lebih aman untuk kendaraan. Misalnya, Revvia
-            berfungsi dengan
-            <a
-                href="https://github.com/Elmue/CANable-2.5-firmware-Slcan-and-Candlelight"
-                >CANable 2.5</a
-            >, yang menyatakan sendiri bahwa perangkat lunak itu hanya
-            mendengarkan. Perangkat lunak itu bukan dari pembuat Revvia.
-            Manualnya menjelaskan file mana yang cocok dengan adaptor Anda dan
-            cara memasangnya. Ambil file yang diawali dengan "Slcan2.5" untuk
-            menggunakan adaptor sebagai port serial. File yang diawali dengan
-            "Candlelight2.5" adalah untuk pilihan yang lain.
-        </p>
-        <p>
-            Lakukan ini saat adaptor tidak terhubung ke kendaraan. Nonaktifkan
-            lagi resistor terminasi jika Anda mengubah sakelar atau jumper.
-        </p>
-    `,
     'capture.linux': 'Adaptor CAN USB di Linux',
     'capture.linuxHtml': html`
         <h3>Sebagai port serial</h3>

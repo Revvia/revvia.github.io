@@ -139,7 +139,7 @@ The line `missing` has all reasons for gaps:
 
 When the recording is stopped, Revvia first gets what the homemade adapter still has in its memory, for at most 10 seconds. What does not come is in a `lost` event at the end, unless the adapter was disconnected then. In that case there is only an `interrupted` without `resumed`, and everything after it can be missing.
 
-USB adapters do not report every loss. Zeros mean less there. Those that are serial ports only say that something was lost, not how much, and the `lost` event can be up to some seconds later than the gap. The first software of the CANable 2 (`b158aa7`) never says anything about losses or errors. When it was too slow, there can also be `damaged` messages. Frames of CAN FD do not fit into this format. If there are any, they are counted as damaged messages. If a message that comes regularly is missing once, it may have been lost.
+USB adapters do not report every loss. Zeros mean less there. Those that are serial ports only say that something was lost, not how much, and the `lost` event can be up to some seconds later than the gap. The first CANable 2 software, in any version, never says anything about losses or errors. When it was too slow, there can also be `damaged` messages. Frames of CAN FD do not fit into this format. If there are any, they are counted as damaged messages. If a message that comes regularly is missing once, it may have been lost.
 
 ## Using It with Other Programs
 

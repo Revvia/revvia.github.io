@@ -18,8 +18,6 @@ export const zhCapture: LanguageData = {
         '装有 Revvia Adapter 软件的自制适配器，名称为“BLE Adapter”。首次使用时，请按住它的大按钮 3 秒，直到它闪烁青色。然后在 60 秒内开始，并允许配对。用于串口接头的常见蓝牙适配器在这里不起作用。',
     'capture.sourceHelp.usb':
         '装有 candleLight 软件 (gs_usb) 的适配器，在电脑上使用。如果浏览器显示的列表中没有您的适配器，请关闭列表，并选择作为串口的那一种。用于控制器的蓝色 USB 连接线在这里不起作用。',
-    'capture.sourceHelp.usbSerial':
-        '显示为串口的 CANable 2，在电脑上使用。它出售时常带的软件并不只是监听，还会应答其他设备的消息。如果您的适配器装有这种软件，Revvia 会在开始之前询问您。装有 CANable 2.5 软件时，它只监听。请参阅下面的“用于 CANable 2 的软件”。如果浏览器显示的列表中没有您的适配器，请关闭列表，并选择装有 candleLight 的那一种。用于控制器的蓝色 USB 连接线在这里不起作用。',
     'capture.unsupported.bluetooth':
         '此浏览器不支持蓝牙。请使用 Android 上的 Chrome，或电脑上的 Chrome 或 Edge。',
     'capture.unsupported.usb':
@@ -56,29 +54,7 @@ export const zhCapture: LanguageData = {
     'capture.connecting': '正在连接适配器',
     'capture.connectingHelp':
         '如果浏览器显示列表，请在其中选择您的适配器。如果手机询问是否配对，请允许。',
-    'capture.question': '此适配器并不只是监听',
-    'capture.questionHtml': html`
-        <p>
-            此适配器的软件会忽略只监听的命令。它会像 CAN
-            总线上的其他所有设备一样，应答总线上的消息。它自己不发送消息，Revvia
-            也不用它发送消息。
-        </p>
-        <p>
-            速率错误时，它会干扰车辆的 CAN
-            总线。这时车辆的某些部件可能会报告错误或停止工作，直到车辆电源关闭并重新打开为止。它的时钟不太精确，因此即使速率正确，它也可能干扰消息。如果适配器质量差，这种情况可能会反复发生。
-        </p>
-        <p>
-            如果车辆显示错误，请停止录制，将适配器从电脑上拔下，并将车辆电源关闭再打开。如果此页面崩溃或重新加载，或者适配器不再应答，也请拔下适配器。即使没有
-            Revvia，它也可能在 CAN 总线上保持活动。
-        </p>
-        <p>
-            适配器目前尚未在 CAN
-            总线上活动。如果您不确定，请取消。装上其他软件后，它只监听。这是可选的，请参阅此页面上的“用于
-            CANable 2 的软件”。
-        </p>
-    `,
     'capture.questionParked': '车辆已停好，并且在录制期间一直停着。',
-    'capture.questionSpeed': '{count} kbit/s 是这辆车 CAN 总线的正确速率。',
     'capture.questionAgree': '使用此适配器录制',
     'capture.stopping': '正在从适配器获取最后的帧并存储。这可能需要几秒钟。',
     // In the bar below every page, so these are short
@@ -234,32 +210,6 @@ export const zhCapture: LanguageData = {
         </p>
     `,
     'capture.canable': '用于 CANable 2 的软件',
-    'capture.canableHtml': html`
-        <p>
-            许多 CANable 2 适配器出售时所带的软件会忽略只监听的命令。它会应答
-            CAN 总线上的每条消息。速率错误时，它还会干扰总线。这种软件在
-            <code>lsusb</code> 中的名称以
-            <code>normaldotcom/canable2.git</code> 结尾。Revvia
-            会发现它，并在每次开始之前询问您。
-        </p>
-        <p>
-            当此页面崩溃或重新加载时，或者当适配器不再应答时，任何 CANable 2
-            都可能在 CAN 总线上保持活动。这时请将它从电脑上拔下。
-        </p>
-        <p>
-            装上其他软件后，适配器只监听。这是可选的，但对车辆更安全。例如，Revvia
-            可以与
-            <a
-                href="https://github.com/Elmue/CANable-2.5-firmware-Slcan-and-Candlelight"
-                >CANable 2.5</a
-            >
-            配合使用，它自己会说明它只监听。它不是由 Revvia
-            的作者制作的。它的手册说明了哪个文件适合您的适配器，以及如何安装。要把适配器用作串口，请选用以“Slcan2.5”开头的文件。以“Candlelight2.5”开头的文件用于另一种选择。
-        </p>
-        <p>
-            请在适配器没有连接到车辆时进行此操作。如果您改动了开关或跳线，请重新关闭终端电阻。
-        </p>
-    `,
     'capture.linux': 'Linux 上的 USB CAN 适配器',
     'capture.linuxHtml': html`
         <h3>作为串口</h3>

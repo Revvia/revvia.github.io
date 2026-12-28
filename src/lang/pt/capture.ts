@@ -18,8 +18,6 @@ export const ptCapture: LanguageData = {
         'O adaptador caseiro com o software Revvia Adapter, chamado "BLE Adapter". Na primeira vez, segure o botão grande dele por 3 segundos até piscar em ciano. Depois inicie em até 60 segundos e permita o pareamento. O adaptador Bluetooth comum para o conector serial não funciona aqui.',
     'capture.sourceHelp.usb':
         'Um adaptador com o software candleLight (gs_usb), em um computador. Se o seu não estiver na lista que o navegador mostra, feche a lista e escolha o que é uma porta serial. O cabo USB azul para o controlador não funciona aqui.',
-    'capture.sourceHelp.usbSerial':
-        'Um CANable 2 que aparece como porta serial, em um computador. O software com o qual ele costuma ser vendido não fica apenas escutando. Ele confirma as mensagens dos outros. Se o seu o tiver, o Revvia pergunta a você antes de iniciar. Com o software CANable 2.5, ele apenas escuta. Veja "Software para um CANable 2" abaixo. Se o seu não estiver na lista que o navegador mostra, feche a lista e escolha o que tem candleLight. O cabo USB azul para o controlador não funciona aqui.',
     'capture.unsupported.bluetooth':
         'Este navegador não tem Bluetooth. Use o Chrome no Android, ou o Chrome ou o Edge em um computador.',
     'capture.unsupported.usb':
@@ -63,39 +61,8 @@ export const ptCapture: LanguageData = {
     'capture.connecting': 'Conectando ao adaptador',
     'capture.connectingHelp':
         'Se o navegador mostrar uma lista, escolha nela o seu adaptador. Se o telefone perguntar se deve parear, permita.',
-    'capture.question': 'Este adaptador não fica apenas escutando',
-    'capture.questionHtml': html`
-        <p>
-            O software deste adaptador ignora a ordem de apenas escutar. Ele
-            confirma as mensagens no barramento CAN, como qualquer outro
-            dispositivo ali. Ele não envia nenhuma mensagem própria, e o Revvia
-            não envia nenhuma com ele.
-        </p>
-        <p>
-            Em uma velocidade errada, ele interfere no barramento CAN do
-            veículo. Então partes do veículo podem informar erros ou parar de
-            funcionar até o veículo ser desligado e ligado. O relógio dele não é
-            muito exato, por isso ele também pode interferir em mensagens na
-            velocidade certa. Com um adaptador ruim, isso pode acontecer
-            repetidamente.
-        </p>
-        <p>
-            Se o veículo mostrar um erro, pare o registro, desconecte o
-            adaptador do computador e desligue e ligue o veículo. Desconecte o
-            adaptador também se esta página travar ou for recarregada, ou se o
-            adaptador não responder mais. Ele pode continuar ativo no barramento
-            CAN sem o Revvia.
-        </p>
-        <p>
-            O adaptador ainda não está ativo no barramento CAN. Se você não
-            tiver certeza, cancele. Com outro software, ele apenas escuta. Isso
-            é opcional; veja "Software para um CANable 2" nesta página.
-        </p>
-    `,
     'capture.questionParked':
         'O veículo está estacionado e continua estacionado durante o registro.',
-    'capture.questionSpeed':
-        '{count} kbit/s é a velocidade certa para o barramento CAN deste veículo.',
     'capture.questionAgree': 'Registrar com este adaptador',
     'capture.stopping':
         'Obtendo os últimos quadros do adaptador e armazenando-os. Isto pode levar alguns segundos.',
@@ -273,40 +240,6 @@ export const ptCapture: LanguageData = {
         </p>
     `,
     'capture.canable': 'Software para um CANable 2',
-    'capture.canableHtml': html`
-        <p>
-            Muitos adaptadores CANable 2 são vendidos com um software que ignora
-            a ordem de apenas escutar. Ele confirma todas as mensagens no
-            barramento CAN. Quando a velocidade está errada, ele também
-            interfere no barramento. Este é o software cujo nome em
-            <code>lsusb</code> termina com
-            <code>normaldotcom/canable2.git</code>. O Revvia o percebe e
-            pergunta a você toda vez antes de iniciar.
-        </p>
-        <p>
-            Qualquer CANable 2 pode continuar ativo no barramento CAN quando
-            esta página trava ou é recarregada, ou quando o adaptador não
-            responde mais. Nesse caso, desconecte-o do computador.
-        </p>
-        <p>
-            Com outro software, o adaptador apenas escuta. Isso é opcional,
-            porém mais seguro para o veículo. Por exemplo, o Revvia funciona com
-            o
-            <a
-                href="https://github.com/Elmue/CANable-2.5-firmware-Slcan-and-Candlelight"
-                >CANable 2.5</a
-            >, que diz ele mesmo que apenas escuta. Ele não é do autor do
-            Revvia. O manual dele diz qual arquivo serve para o seu adaptador e
-            como instalá-lo. Escolha um arquivo que começa com "Slcan2.5" para
-            usar o adaptador como porta serial. Os que começam com
-            "Candlelight2.5" são para a outra opção.
-        </p>
-        <p>
-            Faça isso enquanto o adaptador não está conectado ao veículo.
-            Desative novamente o resistor de terminação se você mudou uma chave
-            ou um jumper.
-        </p>
-    `,
     'capture.linux': 'Adaptador USB CAN no Linux',
     'capture.linuxHtml': html`
         <h3>Como porta serial</h3>

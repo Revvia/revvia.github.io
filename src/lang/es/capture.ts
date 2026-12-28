@@ -18,8 +18,6 @@ export const esCapture: LanguageData = {
         'El adaptador casero con el software Revvia Adapter, llamado "BLE Adapter". La primera vez, mantenga pulsado su botón grande durante 3 segundos hasta que parpadee en cian. Después empiece en un plazo de 60 segundos y permita la vinculación. El adaptador Bluetooth habitual para el conector serie no funciona aquí.',
     'capture.sourceHelp.usb':
         'Un adaptador con el software candleLight (gs_usb), en una computadora. Si el suyo no está en la lista que muestra el navegador, cierre la lista y elija el que es un puerto serie. El cable USB azul para el controlador no funciona aquí.',
-    'capture.sourceHelp.usbSerial':
-        'Un CANable 2 que aparece como puerto serie, en una computadora. El software con el que se suele vender no se limita a escuchar. Confirma los mensajes de los demás. Si el suyo lo tiene, Revvia le pregunta antes de empezar. Con el software CANable 2.5, solo escucha. Vea "Software para un CANable 2" más abajo. Si el suyo no está en la lista que muestra el navegador, cierre la lista y elija el que tiene candleLight. El cable USB azul para el controlador no funciona aquí.',
     'capture.unsupported.bluetooth':
         'Este navegador no tiene Bluetooth. Use Chrome en Android, o Chrome o Edge en una computadora.',
     'capture.unsupported.usb':
@@ -62,39 +60,8 @@ export const esCapture: LanguageData = {
     'capture.connecting': 'Conectando con el adaptador',
     'capture.connectingHelp':
         'Si el navegador muestra una lista, elija en ella su adaptador. Si el teléfono pregunta si desea vincularlo, permítalo.',
-    'capture.question': 'Este adaptador no solo escucha',
-    'capture.questionHtml': html`
-        <p>
-            El software de este adaptador ignora la orden de solo escuchar.
-            Confirma los mensajes del bus CAN, como todos los demás dispositivos
-            conectados a él. No envía mensajes propios, y Revvia no envía
-            ninguno con él.
-        </p>
-        <p>
-            A una velocidad equivocada, perturba la comunicación del bus CAN del
-            vehículo. Entonces algunas partes del vehículo pueden indicar
-            errores, o dejar de funcionar hasta que el vehículo se apague y se
-            encienda. Su reloj no es muy exacto, así que también puede perturbar
-            mensajes a la velocidad correcta. Con un adaptador malo, eso puede
-            ocurrir una y otra vez.
-        </p>
-        <p>
-            Si el vehículo muestra un error, detenga la grabación, desenchufe el
-            adaptador de la computadora, y apague y encienda el vehículo.
-            Desenchufe también el adaptador si esta página se bloquea o se
-            vuelve a cargar, o si el adaptador ya no responde. Puede seguir
-            activo en el bus CAN sin Revvia.
-        </p>
-        <p>
-            El adaptador todavía no está activo en el bus CAN. Si no lo sabe con
-            seguridad, cancele. Con otro software, solo escucha. Eso es
-            opcional; vea "Software para un CANable 2" en esta página.
-        </p>
-    `,
     'capture.questionParked':
         'El vehículo está estacionado, y sigue estacionado durante la grabación.',
-    'capture.questionSpeed':
-        '{count} kbit/s es la velocidad correcta para el bus CAN de este vehículo.',
     'capture.questionAgree': 'Grabar con este adaptador',
     'capture.stopping':
         'Obteniendo las últimas tramas del adaptador y almacenándolas. Esto puede tardar algunos segundos.',
@@ -272,38 +239,6 @@ export const esCapture: LanguageData = {
         </p>
     `,
     'capture.canable': 'Software para un CANable 2',
-    'capture.canableHtml': html`
-        <p>
-            Muchos adaptadores CANable 2 se venden con un software que ignora la
-            orden de solo escuchar. Confirma cada mensaje del bus CAN. Cuando la
-            velocidad es equivocada, también perturba la comunicación del bus.
-            Este es el software cuyo nombre en <code>lsusb</code> termina en
-            <code>normaldotcom/canable2.git</code>. Revvia lo detecta, y le
-            pregunta cada vez antes de empezar.
-        </p>
-        <p>
-            Cualquier CANable 2 puede seguir activo en el bus CAN cuando esta
-            página se bloquea o se vuelve a cargar, o cuando el adaptador ya no
-            responde. Entonces desenchúfelo de la computadora.
-        </p>
-        <p>
-            Con otro software, el adaptador solo escucha. Esto es opcional, pero
-            más seguro para el vehículo. Por ejemplo, Revvia funciona con
-            <a
-                href="https://github.com/Elmue/CANable-2.5-firmware-Slcan-and-Candlelight"
-                >CANable 2.5</a
-            >, que indica por sí mismo que solo escucha. No es del autor de
-            Revvia. Su manual dice qué archivo corresponde a su adaptador y cómo
-            instalarlo. Tome un archivo que empiece por "Slcan2.5" para usar el
-            adaptador como puerto serie. Los que empiezan por "Candlelight2.5"
-            son para la otra opción.
-        </p>
-        <p>
-            Haga esto mientras el adaptador no está conectado al vehículo.
-            Vuelva a desactivar la resistencia de terminación si cambió un
-            interruptor o un puente.
-        </p>
-    `,
     'capture.linux': 'Adaptador USB CAN en Linux',
     'capture.linuxHtml': html`
         <h3>Como puerto serie</h3>

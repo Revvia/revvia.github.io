@@ -18,8 +18,6 @@ export const trCapture: LanguageData = {
         'Revvia Adapter yazılımlı, "BLE Adapter" adlı ev yapımı adaptör. İlk seferde büyük düğmesini, camgöbeği renkte yanıp sönene kadar 3 saniye basılı tutun. Sonra 60 saniye içinde başlatın ve eşleştirmeye izin verin. Seri bağlantı soketi için olan yaygın Bluetooth adaptörü burada çalışmaz.',
     'capture.sourceHelp.usb':
         'Bilgisayara takılı, candleLight yazılımlı (gs_usb) bir adaptör. Sizinki tarayıcının gösterdiği listede yoksa listeyi kapatın ve seri port olan seçeneği seçin. Motor sürücüsü için olan mavi USB kablosu burada çalışmaz.',
-    'capture.sourceHelp.usbSerial':
-        'Bilgisayarda seri port olarak görünen bir CANable 2. Sık sık birlikte satıldığı yazılım yalnızca dinlemekle kalmaz. Başkalarının mesajlarını onaylar. Sizinkinde bu yazılım varsa Revvia başlamadan önce size sorar. CANable 2.5 yazılımıyla yalnızca dinler. Aşağıdaki "CANable 2 için yazılım" bölümüne bakın. Sizinki tarayıcının gösterdiği listede yoksa listeyi kapatın ve candleLight olan seçeneği seçin. Motor sürücüsü için olan mavi USB kablosu burada çalışmaz.',
     'capture.unsupported.bluetooth':
         'Bu tarayıcıda Bluetooth yok. Android’de Chrome veya bilgisayarda Chrome ya da Edge kullanın.',
     'capture.unsupported.usb':
@@ -62,36 +60,8 @@ export const trCapture: LanguageData = {
     'capture.connecting': 'Adaptöre bağlanıyor',
     'capture.connectingHelp':
         'Tarayıcı bir liste gösterirse oradan adaptörünüzü seçin. Telefon eşleştirme izni isterse izin verin.',
-    'capture.question': 'Bu adaptör yalnızca dinlemekle kalmıyor',
-    'capture.questionHtml': html`
-        <p>
-            Bu adaptörün yazılımı, "yalnızca dinle" komutunu yok sayıyor. CAN
-            hattındaki her cihaz gibi oradaki mesajları onaylıyor. Kendisi mesaj
-            göndermez, Revvia da onunla mesaj göndermez.
-        </p>
-        <p>
-            Yanlış bir hızda aracın CAN hattındaki iletişimi bozar. O zaman
-            aracın parçaları hata bildirebilir veya araç kapatılıp açılana kadar
-            çalışmayı durdurabilir. Adaptörün saati çok hassas değildir, bu
-            yüzden doğru hızda da mesajları bozabilir. Kötü bir adaptörle bu
-            tekrar tekrar olabilir.
-        </p>
-        <p>
-            Araç bir hata gösterirse kaydı durdurun, adaptörü bilgisayardan
-            çıkarın ve aracı kapatıp açın. Bu sayfa çökerse veya yeniden
-            yüklenirse ya da adaptör artık yanıt vermezse adaptörü o zaman da
-            çıkarın. Adaptör, Revvia olmadan da CAN hattında etkin kalabilir.
-        </p>
-        <p>
-            Adaptör henüz CAN hattında etkin değil. Emin değilseniz iptal edin.
-            Başka bir yazılımla yalnızca dinler. Bu isteğe bağlıdır, bu
-            sayfadaki "CANable 2 için yazılım" bölümüne bakın.
-        </p>
-    `,
     'capture.questionParked':
         'Araç park hâlinde ve kayıt sırasında park hâlinde kalacak.',
-    'capture.questionSpeed':
-        'Bu aracın CAN hattı için doğru hız {count} kbit/s.',
     'capture.questionAgree': 'Bu Adaptörle Kaydet',
     'capture.stopping':
         'Son çerçeveler adaptörden alınıyor ve saklanıyor. Bu birkaç saniye sürebilir.',
@@ -259,38 +229,6 @@ export const trCapture: LanguageData = {
         </p>
     `,
     'capture.canable': 'CANable 2 için yazılım',
-    'capture.canableHtml': html`
-        <p>
-            Birçok CANable 2 adaptörü, "yalnızca dinle" komutunu yok sayan bir
-            yazılımla satılır. Bu yazılım CAN hattındaki her mesajı onaylar. Hız
-            yanlışsa hattaki iletişimi de bozar. Bu,
-            <code>lsusb</code> çıktısındaki adı
-            <code>normaldotcom/canable2.git</code> ile biten yazılımdır. Revvia
-            bunu fark eder ve başlamadan önce her seferinde size sorar.
-        </p>
-        <p>
-            Bu sayfa çöktüğünde veya yeniden yüklendiğinde ya da adaptör artık
-            yanıt vermediğinde her CANable 2, CAN hattında etkin kalabilir. O
-            zaman onu bilgisayardan çıkarın.
-        </p>
-        <p>
-            Başka bir yazılımla adaptör yalnızca dinler. Bu isteğe bağlıdır, ama
-            araç için daha güvenlidir. Örneğin Revvia,
-            <a
-                href="https://github.com/Elmue/CANable-2.5-firmware-Slcan-and-Candlelight"
-                >CANable 2.5</a
-            >
-            ile çalışır; bu yazılım yalnızca dinlediğini kendisi bildirir.
-            Revvia’nın geliştiricisine ait değildir. Adaptörünüze hangi dosyanın
-            uyduğunu ve nasıl yükleneceğini kılavuzu anlatır. Adaptörü seri port
-            olarak kullanmak için adı "Slcan2.5" ile başlayan bir dosya alın.
-            "Candlelight2.5" ile başlayanlar diğer seçenek içindir.
-        </p>
-        <p>
-            Bunu adaptör araca bağlı değilken yapın. Bir anahtarı veya köprüyü
-            değiştirdiyseniz sonlandırma direncini tekrar kapatın.
-        </p>
-    `,
     'capture.linux': 'Linux’ta USB CAN adaptörü',
     'capture.linuxHtml': html`
         <h3>Seri port olarak</h3>

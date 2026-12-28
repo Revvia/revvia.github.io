@@ -18,8 +18,6 @@ export const viCapture: LanguageData = {
         'Bộ chuyển đổi tự làm có phần mềm Revvia Adapter, tên là "BLE Adapter". Lần đầu, hãy giữ nút lớn của nó trong 3 giây cho đến khi nó nháy màu xanh lơ. Sau đó bắt đầu trong vòng 60 giây và cho phép ghép đôi. Bộ chuyển đổi Bluetooth thông dụng cho giắc nối tiếp không hoạt động ở đây.',
     'capture.sourceHelp.usb':
         'Bộ chuyển đổi có phần mềm candleLight (gs_usb), trên máy tính. Nếu bộ của bạn không có trong danh sách mà trình duyệt hiện ra, hãy đóng danh sách và chọn loại dạng cổng nối tiếp. Cáp USB màu xanh dương dành cho bộ điều khiển không hoạt động ở đây.',
-    'capture.sourceHelp.usbSerial':
-        'Một CANable 2 hiện ra như một cổng nối tiếp, trên máy tính. Phần mềm thường được bán kèm theo nó không chỉ nghe. Nó xác nhận các thông điệp của thiết bị khác. Nếu bộ của bạn có phần mềm này, Revvia hỏi bạn trước khi bắt đầu. Với phần mềm CANable 2.5, nó chỉ nghe. Xem "Phần mềm cho CANable 2" bên dưới. Nếu bộ của bạn không có trong danh sách mà trình duyệt hiện ra, hãy đóng danh sách và chọn loại có candleLight. Cáp USB màu xanh dương dành cho bộ điều khiển không hoạt động ở đây.',
     'capture.unsupported.bluetooth':
         'Trình duyệt này không có Bluetooth. Hãy dùng Chrome trên Android hoặc Chrome hay Edge trên máy tính.',
     'capture.unsupported.usb':
@@ -61,36 +59,7 @@ export const viCapture: LanguageData = {
     'capture.connecting': 'Đang kết nối với bộ chuyển đổi',
     'capture.connectingHelp':
         'Nếu trình duyệt hiện một danh sách, hãy chọn bộ chuyển đổi của bạn trong đó. Nếu điện thoại hỏi có ghép đôi không, hãy cho phép.',
-    'capture.question': 'Bộ chuyển đổi này không chỉ nghe',
-    'capture.questionHtml': html`
-        <p>
-            Phần mềm của bộ chuyển đổi này bỏ qua lệnh chỉ nghe. Nó xác nhận các
-            thông điệp trên bus CAN, giống như mọi thiết bị khác ở đó. Nó không
-            gửi thông điệp nào của riêng mình, và Revvia không gửi thông điệp
-            nào bằng nó.
-        </p>
-        <p>
-            Khi sai tốc độ, nó gây nhiễu bus CAN của xe. Khi đó các bộ phận của
-            xe có thể báo lỗi, hoặc ngừng hoạt động cho đến khi tắt xe rồi bật
-            lại. Xung nhịp của nó không thật chính xác, nên nó cũng có thể gây
-            nhiễu các thông điệp ở tốc độ đúng. Với một bộ chuyển đổi kém, điều
-            đó có thể xảy ra lặp đi lặp lại.
-        </p>
-        <p>
-            Nếu xe báo lỗi, hãy dừng thu, rút bộ chuyển đổi khỏi máy tính, và
-            tắt xe rồi bật lại. Cũng hãy rút bộ chuyển đổi nếu trang này bị sập
-            hoặc được tải lại, hoặc nếu bộ chuyển đổi không còn trả lời. Nó có
-            thể tiếp tục hoạt động trên bus CAN ngay cả khi không có Revvia.
-        </p>
-        <p>
-            Bộ chuyển đổi chưa hoạt động trên bus CAN. Nếu bạn không chắc, hãy
-            hủy. Với phần mềm khác, nó chỉ nghe. Việc đó là tùy chọn, xem "Phần
-            mềm cho CANable 2" trên trang này.
-        </p>
-    `,
     'capture.questionParked': 'Xe đang đỗ, và vẫn đỗ trong khi thu.',
-    'capture.questionSpeed':
-        '{count} kbit/s là tốc độ đúng cho bus CAN của chiếc xe này.',
     'capture.questionAgree': 'Thu bằng bộ chuyển đổi này',
     'capture.stopping':
         'Đang lấy các khung cuối từ bộ chuyển đổi và lưu chúng. Việc này có thể mất vài giây.',
@@ -256,37 +225,6 @@ export const viCapture: LanguageData = {
         </p>
     `,
     'capture.canable': 'Phần mềm cho CANable 2',
-    'capture.canableHtml': html`
-        <p>
-            Nhiều bộ chuyển đổi CANable 2 được bán với phần mềm bỏ qua lệnh chỉ
-            nghe. Nó xác nhận mọi thông điệp trên bus CAN. Khi sai tốc độ, nó
-            còn gây nhiễu bus. Đó là phần mềm có tên trong
-            <code>lsusb</code> kết thúc bằng
-            <code>normaldotcom/canable2.git</code>. Revvia nhận ra nó, và hỏi
-            bạn mỗi lần trước khi bắt đầu.
-        </p>
-        <p>
-            Bất kỳ CANable 2 nào cũng có thể tiếp tục hoạt động trên bus CAN khi
-            trang này bị sập hoặc được tải lại, hoặc khi bộ chuyển đổi không còn
-            trả lời. Khi đó hãy rút nó khỏi máy tính.
-        </p>
-        <p>
-            Với phần mềm khác, bộ chuyển đổi chỉ nghe. Việc này là tùy chọn,
-            nhưng an toàn hơn cho xe. Ví dụ, Revvia hoạt động với
-            <a
-                href="https://github.com/Elmue/CANable-2.5-firmware-Slcan-and-Candlelight"
-                >CANable 2.5</a
-            >, phần mềm tự cho biết rằng nó chỉ nghe. Nó không phải của tác giả
-            Revvia. Hướng dẫn của nó cho biết tệp nào phù hợp với bộ chuyển đổi
-            của bạn và cách cài. Hãy lấy tệp bắt đầu bằng "Slcan2.5" để dùng bộ
-            chuyển đổi như một cổng nối tiếp. Những tệp bắt đầu bằng
-            "Candlelight2.5" dành cho lựa chọn kia.
-        </p>
-        <p>
-            Hãy làm việc này khi bộ chuyển đổi không được nối với xe. Hãy tắt
-            lại điện trở đầu cuối nếu bạn đã thay đổi một công tắc hoặc jumper.
-        </p>
-    `,
     'capture.linux': 'Bộ chuyển đổi USB CAN trên Linux',
     'capture.linuxHtml': html`
         <h3>Dạng cổng nối tiếp</h3>
