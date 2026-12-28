@@ -17,17 +17,17 @@ export const viRide: LanguageData = {
         </p>
         <ul>
             <li>
-                Vị trí của bạn chỉ được lưu trong các chuyến đi mà bạn ghi lại,
-                trên thiết bị này. Revvia không bao giờ tải nó lên, và không có
-                bản đồ.
+                Vị trí của bạn chỉ được lưu trong các chuyến đi mà bạn thu, trên
+                thiết bị này. Revvia không bao giờ tải nó lên, và không có bản
+                đồ.
             </li>
             <li>
                 Khi bạn lưu một chuyến đi thành tệp để chia sẻ, vị trí và dốc
                 được bỏ ra, trừ khi bạn chọn đưa chúng vào.
             </li>
             <li>
-                GPS chỉ được dùng khi đồng hồ tốc độ đang mở hoặc khi đang ghi
-                lại một chuyến đi. Bạn có thể tắt lại GPS ở đây.
+                GPS chỉ được dùng khi đồng hồ tốc độ đang mở hoặc khi đang thu
+                một chuyến đi. Bạn có thể tắt lại GPS ở đây.
             </li>
         </ul>
     `,
@@ -55,8 +55,8 @@ export const viRide: LanguageData = {
     // Recording
     'ride.start': 'Bắt đầu chuyến đi',
     'ride.stop': 'Dừng chuyến đi',
-    'ride.stopQuestion': 'Kết thúc chuyến đi này? Nó vẫn đang được ghi lại.',
-    'ride.keep': 'Tiếp tục ghi lại',
+    'ride.stopQuestion': 'Kết thúc chuyến đi này? Dữ liệu vẫn đang được thu.',
+    'ride.keep': 'Tiếp tục thu',
     'ride.stopStore': 'Dừng và lưu',
     'ride.stopping': 'Đang lưu chuyến đi',
     'ride.stored': 'Chuyến đi đã được lưu trên thiết bị này.',
@@ -65,36 +65,34 @@ export const viRide: LanguageData = {
     'ride.distance': 'Quãng đường',
     'ride.energy': 'Năng lượng đã dùng',
     'ride.nothing':
-        'Chưa có gì để ghi lại. Hãy kết nối bộ điều khiển, hoặc bật GPS trong tab Đồng hồ tốc độ.',
+        'Chưa có gì để thu. Hãy kết nối bộ điều khiển, hoặc bật GPS trong tab Đồng hồ tốc độ.',
     'ride.nothing.denied':
-        'Chưa có gì để ghi lại. Hãy kết nối bộ điều khiển, hoặc cho phép trang này dùng vị trí.',
-    'ride.nothing.unsupported':
-        'Chưa có gì để ghi lại. Hãy kết nối bộ điều khiển.',
+        'Chưa có gì để thu. Hãy kết nối bộ điều khiển, hoặc cho phép trang này dùng vị trí.',
+    'ride.nothing.unsupported': 'Chưa có gì để thu. Hãy kết nối bộ điều khiển.',
     'ride.nothing.lost':
-        'Chưa có gì được ghi lại. GPS không có tín hiệu, và bộ điều khiển chưa được kết nối.',
+        'Chưa có gì được thu. GPS không có tín hiệu, và bộ điều khiển chưa được kết nối.',
     'ride.nothing.waiting':
-        'Chưa có gì được ghi lại. GPS không có tín hiệu, và bộ điều khiển chưa được kết nối.',
+        'Chưa có gì được thu. GPS không có tín hiệu, và bộ điều khiển chưa được kết nối.',
     'ride.lost':
-        'Hiện không có gì được ghi lại. Chuyến đi sẽ tiếp tục khi bộ điều khiển hoặc GPS trở lại.',
+        'Hiện không có gì được thu. Chuyến đi sẽ tiếp tục khi bộ điều khiển hoặc GPS trở lại.',
     'ride.lost.controller':
-        'Bộ điều khiển không còn được kết nối. Chỉ GPS được ghi lại cho đến khi bạn kết nối lại.',
+        'Bộ điều khiển không còn được kết nối. Chỉ dữ liệu GPS được thu cho đến khi bạn kết nối lại.',
     'ride.noSignal':
-        'GPS không có tín hiệu, nên không có tốc độ, quãng đường và độ cao cho đến khi có lại. Bộ điều khiển vẫn được ghi lại.',
+        'GPS không có tín hiệu, nên không có tốc độ, quãng đường và độ cao cho đến khi có lại. Dữ liệu của bộ điều khiển vẫn được thu.',
     'ride.onlyGps':
-        'Bộ điều khiển chưa được kết nối, nên chỉ GPS được ghi lại, cùng với các vị trí của bạn. Chúng ở lại trên thiết bị này. Bộ điều khiển sẽ được thêm vào khi bạn kết nối.',
+        'Bộ điều khiển chưa được kết nối, nên chỉ dữ liệu GPS được thu, cùng với các vị trí của bạn. Chúng ở lại trên thiết bị này. Dữ liệu của bộ điều khiển sẽ được thêm vào khi bạn kết nối.',
     'ride.withGps':
         'GPS đang bật, nên chuyến đi cũng có các vị trí của bạn. Chúng ở lại trên thiết bị này.',
     'ride.onlyController':
         'Nếu không có GPS, sẽ không có tốc độ, quãng đường hoặc độ cao. Bạn có thể bật GPS trong tab Đồng hồ tốc độ.',
     'ride.keepOpen':
         'Hãy giữ Revvia mở và ở phía trước. Trình duyệt không cung cấp dữ liệu cho các trang bị ẩn.',
-    'ride.empty':
-        'Không có gì để ghi lại, nên không có chuyến đi nào được lưu.',
-    'ride.bar': 'Đang ghi lại chuyến đi',
+    'ride.empty': 'Không có gì để thu, nên không có chuyến đi nào được lưu.',
+    'ride.bar': 'Đang thu chuyến đi',
     'ride.bar.cutOff': 'Chuyến đi trước bị ngắt giữa chừng.',
     'ride.bar.problem': 'Đã có sự cố với một chuyến đi.',
     'ride.cutOffNews':
-        'Chuyến đi trước bị ngắt giữa chừng, vì trang đã bị đóng hoặc tải lại. Mọi thứ cho đến lúc đó đã được lưu. Hiện không có gì được ghi lại. Hãy bắt đầu một chuyến đi mới để tiếp tục.',
+        'Chuyến đi trước bị ngắt giữa chừng, vì trang đã bị đóng hoặc tải lại. Mọi thứ cho đến lúc đó đã được lưu. Hiện không có gì được thu. Hãy bắt đầu một chuyến đi mới để tiếp tục.',
 
     // List
     'ride.list': 'Các chuyến đi trên thiết bị này',
@@ -106,7 +104,7 @@ export const viRide: LanguageData = {
     'ride.energyUnknown': 'không rõ năng lượng',
     'ride.imported': 'từ một tệp',
     'ride.cutOff': 'thiếu phần cuối',
-    'ride.inOtherTab': 'Đang được ghi lại hoặc mở trong một tab khác',
+    'ride.inOtherTab': 'Đang được thu hoặc mở trong một tab khác',
     'ride.open': 'Xem',
     'ride.openNamed': 'Xem chuyến đi {title}',
     'ride.openFile': 'Mở tệp chuyến đi',

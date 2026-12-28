@@ -44,7 +44,7 @@ export const viController: LanguageData = {
     'edit.range': '{min} đến {max}',
     'edit.riskAction': 'Thay đổi',
     'edit.riskNote':
-        'Việc này chưa thay đổi bộ điều khiển. Bạn sẽ ghi tất cả các thay đổi cùng lúc sau.',
+        'Việc này chưa thay đổi bộ điều khiển. Sau này bạn sẽ ghi tất cả các thay đổi cùng một lúc.',
     'edit.rounded':
         'Bộ điều khiển không thể lưu chính xác {typed}. Giá trị sẽ là {stored}.',
     'edit.still': 'Không được dùng, vẫn là {value}',
@@ -775,7 +775,7 @@ export const viController: LanguageData = {
     'dashboard.legend':
         'Đường kẻ là giá trị trung bình trong 5 giây. Vùng tô màu kéo dài từ giá trị thấp nhất đến giá trị cao nhất.',
     'dashboard.historyNote':
-        'Dữ liệu này được giữ cho đến khi đóng ứng dụng. Để giữ lâu hơn, hãy ghi lại một chuyến đi trên trang Chuyến đi, hoặc lưu dữ liệu trong tab Tệp.',
+        'Dữ liệu này được giữ cho đến khi đóng ứng dụng. Để giữ lâu hơn, hãy thu một chuyến đi trên trang Chuyến đi, hoặc lưu dữ liệu trong tab Tệp.',
     'chart.description':
         'Biểu đồ {label}: hiện tại {last}, thấp nhất {lowest}, cao nhất {highest}. Dùng các phím mũi tên để đọc giá trị.',
 
@@ -949,8 +949,8 @@ export const viController: LanguageData = {
     'option.gear.low': 'Thấp',
     'option.motorSurface': 'Nam châm bề mặt',
     'option.motorV': 'Loại chữ V',
-    'option.forward': 'Tiến',
-    'option.reverse': 'Ngược lại',
+    'option.forward': 'Thuận',
+    'option.reverse': 'Ngược',
     'option.portMode.F': 'F',
     'option.portMode.U': 'U',
     'option.portMode.D': 'D',

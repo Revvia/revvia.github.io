@@ -1,8 +1,9 @@
 # Vietnamese (`vi`)
 
 - **Made by:** Machine
+- **Checked by a second translator:** Yes, all texts, by an AI (Claude) and not by a native speaker, on 2026-12-28
 - **Checked by a native speaker:** No
-- **Terms translated back by a second translator:** No
+- **Terms translated back by a second translator:** Version 2: yes, by an AI (Claude) and not by a native speaker, on 2026-12-28
 
 Texts with a number need only one form.
 
@@ -26,7 +27,7 @@ What the words mean is in [the shared glossary](../README.md#glossary). Fill in 
 | author                                  | tác giả                                                                                                |
 | to store                                | lưu (trên thiết bị này, trong bộ điều khiển)                                                           |
 | to save                                 | lưu thành tệp                                                                                          |
-| to record, recording                    | CAN: thu, bản thu. Ride: ghi lại, bản ghi. Never only "ghi" for CAN, because that is to write          |
+| to record, recording                    | thu, bản thu, for CAN and rides. Never "ghi" or "ghi lại", because that is to write (again)            |
 | to upload                               | tải lên. Firmware: nạp                                                                                 |
 | to discard                              | bỏ                                                                                                     |
 | to undo                                 | hoàn tác                                                                                               |

@@ -147,7 +147,7 @@ export const viCapture: LanguageData = {
     'capture.markKey': 'Alt+M',
     'capture.marks': 'Các dấu',
     'capture.marksHelp':
-        'Nhấn "Đánh dấu" đúng lúc có gì đó xảy ra, chẳng hạn khi bạn bóp phanh. Bạn có thể ghi chú đó là gì sau.',
+        'Nhấn "Đánh dấu" đúng lúc có gì đó xảy ra, chẳng hạn khi bạn bóp phanh. Đó là việc gì thì bạn có thể viết sau.',
     'capture.markSet': 'Dấu {mark} lúc {time}',
     'capture.markTitle': 'Dấu {mark}',
     'capture.markTime': '{time} ({passed} sau khi bắt đầu)',

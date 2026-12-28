@@ -217,7 +217,7 @@ export const strings: LanguageData = {
     'updatePwa.waiting.edits':
         'Bản cập nhật chờ cho đến khi không còn cài đặt nào đã thay đổi.',
     'updatePwa.waiting.recording':
-        'Bản cập nhật chờ cho đến khi việc thu hoặc ghi lại kết thúc.',
+        'Bản cập nhật chờ cho đến khi việc thu kết thúc.',
     'updatePwa.waiting.writing':
         'Bản cập nhật chờ cho đến khi cài đặt được ghi vào bộ điều khiển.',
 
