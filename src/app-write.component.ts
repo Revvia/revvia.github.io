@@ -102,8 +102,8 @@ const editedOrFile = ({ view, viewed }: SettingsState) =>
 
         .risk {
             background-color: var(--warning-bg);
-            border-left: 6px solid var(--warning);
-            padding-left: 0.4rem;
+            border-inline-start: 6px solid var(--warning);
+            padding-inline-start: 0.4rem;
         }
 
         .reasons {

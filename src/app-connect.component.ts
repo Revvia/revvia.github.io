@@ -78,6 +78,8 @@ const GUIDES = [
             border-top: var(--table-border);
             display: flex;
             gap: 1em;
+            /* Some languages have very long words. */
+            overflow-wrap: anywhere;
             padding: 0.5rem 0;
         }
 

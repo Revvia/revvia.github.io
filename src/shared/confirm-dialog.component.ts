@@ -53,7 +53,7 @@ const isTyping = ({ altKey, ctrlKey, key, metaKey }: KeyboardEvent) =>
 
         .warning {
             background-color: var(--warning-bg);
-            border-left: 6px solid var(--warning);
+            border-inline-start: 6px solid var(--warning);
             padding: 0.25rem 0.5rem;
         }
 
