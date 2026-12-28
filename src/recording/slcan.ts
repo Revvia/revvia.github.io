@@ -262,12 +262,15 @@ export class SlcanReader {
 export type SlcanFirmware =
     // It can listen without disturbing the bus.
     | { kind: 'silent'; version: string }
-    // It can't, and doesn't say so, but it is known what it does.
-    | { kind: 'first' }
-    // Another version or a copy of it. Nobody has read what that does.
-    | { kind: 'notSilent' };
+    // The first firmware, in any version or copy. It doesn't say whether it only
+    // listens, so it is used as if it can't, and the user is asked.
+    | { kind: 'first'; version: string };
 
-const FIRST_FIRMWARE = 'b158aa7 github.com/normaldotcom/canable2.git';
+// "<commit or tag> <address of the source>". All versions in the source with these USB
+// IDs have the commands that are used here. The address can be missing in a copy, but then
+// there is still a space, which no frame has.
+const FIRST_FIRMWARE =
+    /^(?:(\S*[0-9a-f]{7}(?:-dirty)?) \S*|(\S+) \S*(?:github|canable)\S*)$/i;
 
 // Finds the answer to VERSION. Null for everything else.
 export const parseVersion = (text: string): SlcanFirmware | null => {
@@ -277,12 +280,7 @@ export const parseVersion = (text: string): SlcanFirmware | null => {
         return { kind: 'silent', version: version[1] };
     }
 
-    if (text === FIRST_FIRMWARE) {
-        return { kind: 'first' };
-    }
+    const first = FIRST_FIRMWARE.exec(text);
 
-    // "<commit> <address of the source>"
-    return /^\S+ \S*(github|canable)/i.test(text)
-        ? { kind: 'notSilent' }
-        : null;
+    return first ? { kind: 'first', version: first[1] ?? first[2] } : null;
 };

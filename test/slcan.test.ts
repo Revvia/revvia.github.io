@@ -272,18 +272,23 @@ test('reads what the adapter says about itself', () => {
         kind: 'silent',
         version: '107',
     });
-    assert.deepEqual(
-        parseVersion('b158aa7 github.com/normaldotcom/canable2.git'),
-        { kind: 'first' }
-    );
 
-    // Nobody has read what these do.
-    for (const text of [
-        'b158aa7-dirty github.com/normaldotcom/canable2.git',
-        'b158aa7 github.com/someone/canable2.git',
-        '9fddea4 github.com/normaldotcom/canable-fw.git',
+    // Any version of the first firmware, and copies of it
+    for (const [version, source] of [
+        ['b158aa7', 'github.com/normaldotcom/canable2.git'],
+        // From a real adapter
+        ['16e7497-dirty', 'github.com/normaldotcom/canable2.git'],
+        ['b158aa7', 'github.com/someone/canable2.git'],
+        ['9fddea4', 'github.com/normaldotcom/canable-fw.git'],
+        ['v1.2-3-gb158aa7-dirty', 'git@example.com:someone/adapter.git'],
+        ['v1.2', 'github.com/someone/adapter.git'],
+        ['b158aa7', ''],
     ]) {
-        assert.deepEqual(parseVersion(text), { kind: 'notSilent' }, text);
+        assert.deepEqual(
+            parseVersion(`${version} ${source}`),
+            { kind: 'first', version },
+            version
+        );
     }
 
     for (const text of [
@@ -292,6 +297,9 @@ test('reads what the adapter says about itself', () => {
         `${board}Clock: 160`,
         `${board}Slcan: 1234567\tClock: 160`,
         't1230',
+        't12381122334455667788',
+        'b158aa7',
+        'OK then',
         'OK',
     ]) {
         assert.equal(parseVersion(text), null, text);
@@ -441,7 +449,7 @@ test('records with the first firmware after the user agreed', async () => {
     t.give(250);
     assert.equal(
         await started,
-        'CAN adapter USB 16d0:117e, slcan protocol, first CANable 2 software b158aa7, it does not only listen but confirms frames, sample point 88.2 %, it reports no losses and no errors, times from when frames arrived'
+        'CAN adapter USB 16d0:117e, slcan protocol, first CANable 2 software b158aa7, it does not only listen but confirms frames, sample point probably 88.2 %, it reports no losses and no errors, times from when frames arrived'
     );
     await until('it is open', () => t.first.bus === 'normal');
     assert.equal(t.port.written, `${ASKED}${SETTINGS}O\r`);
@@ -475,6 +483,18 @@ test('records with the first firmware after the user agreed', async () => {
     await until('it is open', () => t.first.bus === 'normal');
     assert.equal(t.first.speed, 500);
     assert.deepEqual(t.first.transmitted, []);
+});
+
+test('records with another version of the first firmware', async () => {
+    const t = setupFirst();
+    t.first.version = '16e7497-dirty github.com/normaldotcom/canable2.git';
+    const started = t.source.start(250, t.sink, t.agree);
+    await until('the question', () => t.asked.length === 1);
+    assert.deepEqual(t.first.modes, []);
+    t.give(250);
+    assert.match((await started)!, /first CANable 2 software 16e7497-dirty, /);
+    await until('it is open', () => t.first.bus === 'normal');
+    assert.equal(t.port.written, `${ASKED}${SETTINGS}O\r`);
 });
 
 test('only opens the first firmware with the speed that was confirmed', async () => {
@@ -544,15 +564,7 @@ test('the adapter can go away during the question', async () => {
     assert.doesNotMatch(second.port.written, /O\r/);
 });
 
-test('refuses other versions, and does not ask for CANable 2.5', async () => {
-    const t = setupFirst(250);
-    t.first.version = 'abcdef0 github.com/normaldotcom/canable2.git';
-    await assert.rejects(
-        t.source.start(250, t.sink, t.agree),
-        problem('serialNotSilent')
-    );
-    assert.deepEqual([t.asked, t.port.written], [[], ASKED]);
-
+test('does not ask for CANable 2.5, which only listens', async () => {
     const newer = setup();
     await newer.source.start(250, newer.sink, () =>
         assert.fail('It only listens.')
