@@ -2,7 +2,7 @@
 
 - **Made by:** Machine
 - **Checked by a native speaker:** No
-- **Terms translated back by a second translator:** No
+- **Terms translated back by a second translator:** Version 2: yes, by an AI, on 2026-12-28. It checked all other texts too. It is not a native speaker
 
 Texts with a number have more forms: one. See "Plurals" in the shared rules.
 
@@ -29,7 +29,7 @@ What the words mean is in [the shared glossary](../README.md#glossary). The spac
 | to record, recording                    | enregistrer, enregistrement                                                         |
 | to upload                               | envoyer sur Internet. For firmware: téléversement                                   |
 | to discard                              | abandonner                                                                          |
-| to undo                                 | annuler. The same word as for "Cancel", as in most programs                         |
+| to undo                                 | annuler. The same word as for "Cancel", as in most programs.                        |
 | battery                                 | batterie                                                                            |
 | battery current, bus current            | courant de batterie, courant de bus                                                 |
 | phase current                           | courant de phase                                                                    |
@@ -95,4 +95,6 @@ What the words mean is in [the shared glossary](../README.md#glossary). The spac
 | factory mode                            | mode usine                                                                          |
 | data without a known meaning            | données sans signification connue                                                   |
 
-**For a native speaker who knows Votol to decide:** "niveau de vitesse" for gear, "défluxage" or "affaiblissement de flux" for flux weakening, "mode dégradé" for limp home, "verrouillage par clé" for key interlock, "détection du maintien en parking" for park hold detection, "surmodulation" for overmodulation, and "moteur à réducteur" for a motor with a gearbox.
+"Annuler" for "Undo" and for "Cancel" can never be used at the same time: "Cancel" is only in dialogs in front of the page, and while connecting, when there are no marks or changes to undo beside it.
+
+**For a native speaker who knows Votol to decide:** "niveau de vitesse" for gear, "défluxage" or "affaiblissement de flux" for flux weakening, "mode dégradé" for limp home, "verrouillage par clé" for key interlock, "détection du maintien en parking" for park hold detection, "surmodulation" for overmodulation, "limite de sous-tension (puissance réduite)" for the soft undervoltage limit, "frein à l’état bas" for low brake, "panne de l’étage de commande (driver)" for driver failure (`fault.19`), "commune" for the brand "Common" (`option.brand.0`), and "moteur à réducteur" for a motor with a gearbox.

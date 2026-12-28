@@ -142,7 +142,7 @@ export const frCapture: LanguageData = {
     'capture.lowSpace':
         'Il reste peu d’espace sur cet appareil. L’enregistrement se termine quand il est plein.',
     'capture.warning.lost':
-        'Des trames manquent dans cet enregistrement, car l’adaptateur ou la connexion était trop lent.',
+        'Des trames manquent dans cet enregistrement, car l’adaptateur ou la connexion étaient trop lents.',
     'capture.warning.lostUnknown':
         'Des trames manquent dans cet enregistrement, et personne ne sait combien.',
     'capture.warning.damaged':
@@ -179,7 +179,7 @@ export const frCapture: LanguageData = {
         'Seul l’adaptateur est connecté, et pas le câble du contrôleur. Le véhicule est allumé et stationné. Ne touchez à rien pendant une minute. Cela montre ce qui est envoyé sans être demandé.',
     'capture.step.actions': 'Frein, mode et batterie',
     'capture.stepHelp.actions':
-        'Faites une seule chose à la fois, appuyez à ce moment sur son bouton, et attendez quelques secondes entre chaque. Gardez le levier de frein serré un moment. Pour la batterie, écrivez dans la note le niveau affiché sur l’écran du véhicule.',
+        'Faites une seule chose à la fois, appuyez à ce moment sur son bouton, et attendez quelques secondes entre chaque action. Gardez le levier de frein serré un moment. Pour la batterie, écrivez dans la note le niveau affiché sur l’écran du véhicule.',
     'capture.quickMark.brake': 'Frein',
     'capture.quickMark.mode': 'Mode changé',
     'capture.quickMark.battery': 'Niveau de batterie',

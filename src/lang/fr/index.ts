@@ -72,15 +72,15 @@ export const strings: LanguageData = {
         <ul>
             <li>
                 <a href="https://apps.apple.com/us/app/id1492822055">Bluefy</a>,
-                un navigateur séparé, gratuit dans l’App Store  : sa politique
-                de confidentialité lui permet de collecter des identifiants
+                un navigateur séparé, gratuit dans l’App Store : sa politique de
+                confidentialité lui permet de collecter des identifiants
                 d’appareil, des données d’utilisation et les noms de domaine des
                 sites web. Comme c’est un navigateur séparé, il ne voit que ce
                 que vous y ouvrez.
             </li>
             <li>
                 <a href="https://apps.apple.com/us/app/id6761301368">beacio</a>,
-                une extension pour Safari, gratuite dans l’App Store  : elle
+                une extension pour Safari, gratuite dans l’App Store : elle
                 indique à son éditeur quels sites web utilisent le Bluetooth,
                 avec votre adresse IP et un identifiant, et vous ne pouvez pas
                 désactiver cela. Autorisez-la seulement pour Revvia, pas pour

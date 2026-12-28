@@ -127,11 +127,11 @@ export const frController: LanguageData = {
     'write.origin.wanted':
         'Voici ce que ce contrôleur devrait contenir. Cela a été envoyé, mais n’a peut-être jamais été dans le contrôleur.',
     'write.origin.otherBackup':
-        'Ces réglages ont été lus dans un contrôleur avec cet appareil, mais Revvia ne sait pas si c’était celui-ci. L’étalonnage et les réglages du bus CAN restent donc tels quels, sauf si vous choisissez autre chose.',
+        'Ces réglages ont été lus avec cet appareil dans un contrôleur, mais Revvia ne sait pas si c’était ce contrôleur-ci. L’étalonnage et les réglages du bus CAN restent donc tels quels, sauf si vous choisissez autre chose.',
     'write.origin.file':
         'Revvia ne sait pas d’où viennent ces réglages. L’étalonnage et les réglages du bus CAN restent donc tels quels, sauf si vous choisissez autre chose.',
     'write.blindOrigin.backup':
-        'Ces réglages ont été lus dans un contrôleur avec cet appareil, mais Revvia ne sait pas si c’était celui-ci. Tout leur contenu est envoyé, y compris l’étalonnage et les réglages du bus CAN, qui sont propres à un seul contrôleur.',
+        'Ces réglages ont été lus avec cet appareil dans un contrôleur, mais Revvia ne sait pas si c’était ce contrôleur-ci. Tout leur contenu est envoyé, y compris l’étalonnage et les réglages du bus CAN, qui sont propres à un seul contrôleur.',
     'write.blindOrigin.file':
         'Revvia ne sait pas d’où viennent ces réglages. Tout leur contenu est envoyé, y compris l’étalonnage et les réglages du bus CAN, qui sont propres à un seul contrôleur.',
     'write.edited': 'C’est votre propre modification. Avant, c’était : {value}',
@@ -209,7 +209,7 @@ export const frController: LanguageData = {
     'write.silent':
         'Allumez le véhicule et vérifiez les connecteurs. S’il ne répond jamais, par exemple après l’écriture d’un mauvais ID CAN, vous pouvez lui envoyer des réglages sans le lire d’abord.',
     'write.silentRestart':
-        'C’est normal tant que le véhicule est éteint. Rallumez-le après 10 secondes, et Revvia continue tout seul. Seulement s’il ne répond jamais, vous pouvez lui envoyer des réglages sans le lire d’abord.',
+        'C’est normal tant que le véhicule est éteint. Rallumez-le après 10 secondes, et Revvia continue tout seul. C’est seulement s’il ne répond jamais que vous pouvez lui envoyer des réglages sans le lire d’abord.',
     'write.unreadable.title': 'Une donnée stockée ici ne peut pas être lue',
     'write.unreadable.some':
         'Cet appareil a stocké quelque chose à propos d’une écriture ou d’une sauvegarde que cette version de Revvia ne peut pas lire. C’est peut-être endommagé, et cela concerne peut-être un problème qui n’est pas résolu. Revvia le garde tel quel.',
@@ -242,6 +242,8 @@ export const frController: LanguageData = {
     'write.pages': 'Parties envoyées : {count} sur {total}.',
     'write.interrupted':
         'Cette écriture a été interrompue après {count} parties sur {total}. Ce qui devait changer est là, mais seul un redémarrage montre si cela reste.',
+    'write.interrupted#count.one':
+        'Cette écriture a été interrompue après {count} partie sur {total}. Ce qui devait changer est là, mais seul un redémarrage montre si cela reste.',
     'write.failed.interrupted': 'L’écriture a été interrompue',
     'write.failed.refused': 'Rien n’a été envoyé cette fois',
     'write.failed.compare': 'La comparaison n’a pas fonctionné',
@@ -323,7 +325,7 @@ export const frController: LanguageData = {
     'write.left.details':
         'Cette partie des réglages ouverts n’a pas été écrite. Le contrôleur a toujours : {fields}.',
     'write.memory.details':
-        'Ils ont été relus et sont comme prévu. Le contrôleur signale aussi le défaut 9, « Écriture en mémoire ». Dans le firmware de deux versions, chaque écriture le déclenche jusqu’à un redémarrage. Il ne dit donc rien sur la mémorisation des réglages, et seul le redémarrage la montre.',
+        'Ils ont été relus et sont comme prévu. Le contrôleur signale aussi le défaut 9, « Écriture en mémoire ». Dans le firmware de deux versions, chaque écriture le déclenche jusqu’à un redémarrage. Il ne dit donc pas si les réglages ont été mémorisés, et seul le redémarrage le montre.',
     'write.waits':
         'Tout n’est pas tel que cela a été envoyé. Jusqu’à un redémarrage, cela ne dit rien sur ce qui a été mémorisé.',
     'write.fault9':
@@ -514,7 +516,7 @@ export const frController: LanguageData = {
     'risk.throttleEnd':
         'Le contrôleur donne la pleine puissance à partir de cette tension. Si elle est plus basse, tourner un peu l’accélérateur peut déjà donner la pleine puissance.',
     'risk.throttlePort':
-        'D’après son nom, cette fonction prend l’accélérateur dans des messages sur le bus CAN. Le moteur peut tourner sans que l’on utilise l’accélérateur, ou ne pas le suivre.',
+        'D’après son nom, cette fonction prend la commande d’accélérateur dans des messages sur le bus CAN. Le moteur peut tourner sans que l’on utilise l’accélérateur, ou ne pas le suivre.',
     'risk.throttleProtect':
         'Il se peut que le contrôleur ne remarque plus un fil d’accélérateur coupé. Le moteur pourrait tourner sans que l’on utilise l’accélérateur.',
     'risk.throttleStart':
@@ -889,13 +891,13 @@ export const frController: LanguageData = {
     'faultHelp.6':
         'Le moteur n’a pas pu tourner. Vérifiez que rien ne bloque le moteur ou ce qu’il entraîne, et que les freins ne sont pas coincés.',
     'faultHelp.7':
-        'La tension de l’accélérateur est hors de ses limites. Relâchez l’accélérateur, puis éteignez et rallumez le véhicule. Si le défaut revient, éteignez-le et regardez le connecteur de l’accélérateur.',
+        'La tension de l’accélérateur est hors de ses limites. Relâchez l’accélérateur, puis éteignez et rallumez le véhicule. Si le défaut revient, éteignez le véhicule et regardez le connecteur de l’accélérateur.',
     'faultHelp.8':
         'Le moteur a tourné alors qu’il ne devait pas. N’utilisez pas le véhicule. Vérifiez l’accélérateur et les réglages du moteur.',
     'faultHelp.9':
         'Après l’écriture de réglages, ou après l’auto-apprentissage, c’est normal jusqu’à un redémarrage. Si le défaut est toujours là ensuite, la raison n’est pas connue, et il y a peut-être un problème avec les réglages mémorisés. N’utilisez pas le véhicule avant de l’avoir éteint et rallumé, et d’avoir comparé les réglages.',
     'faultHelp.11':
-        'La liste des défauts n’explique pas celui-ci. Ceci peut aider : éteignez le véhicule, et rallumez-le sans toucher à l’accélérateur ni aux freins. Si le défaut revient, éteignez-le et regardez leurs connecteurs.',
+        'La liste des défauts n’explique pas celui-ci. Ceci peut aider : éteignez le véhicule, et rallumez-le sans toucher à l’accélérateur ni aux freins. Si le défaut revient, éteignez le véhicule et regardez leurs connecteurs.',
     'faultHelp.12':
         'Arrêtez-vous et laissez refroidir le contrôleur. Vérifiez que l’air peut l’atteindre.',
     'faultHelp.13':
@@ -993,7 +995,7 @@ export const frController: LanguageData = {
     'field.overvoltage': 'Limite de surtension',
     'fieldHelp.overvoltage':
         'Au-dessus de cette tension, le contrôleur n’alimente pas le moteur. Une valeur trop haute peut endommager le contrôleur. Une valeur trop basse cause des problèmes avec une batterie pleine.',
-    'field.softUndervoltage': 'Limite de sous-tension douce',
+    'field.softUndervoltage': 'Limite de sous-tension (puissance réduite)',
     'fieldHelp.softUndervoltage':
         'En dessous de cette tension, le contrôleur réduit la puissance pour protéger la batterie.',
     'field.underVoltage': 'Limite de sous-tension',
@@ -1179,13 +1181,13 @@ export const frController: LanguageData = {
         'Le moteur ne reçoit aucune puissance à cette température.',
     'field.controllerTempLimit': 'Contrôleur : début de réduction de puissance',
     'fieldHelp.controllerTempLimit':
-        'Le contrôleur s’arrête complètement à 20 °C (36 °F) au-dessus de cette valeur.',
+        'Le contrôleur s’arrête complètement à 20 °C (36 °F) au-dessus de cette valeur.',
     'field.regenerativeBrakingEBS': 'Freinage régénératif (EBS)',
     'fieldHelp.regenerativeBrakingEBS':
         'La force avec laquelle le moteur freine et charge la batterie. 0 signifie désactivé, pour les batteries qui ne peuvent pas être chargées de cette manière.',
-    'field.lowBrake': 'Frein bas (Low brake)',
+    'field.lowBrake': 'Frein à l’état bas (Low brake)',
     'fieldHelp.lowBrake':
-        'Le libellé chinois est « activation du frein bas », c’est-à-dire un contacteur de frein relié à la masse. D’autres versions appellent cela « Motor noise reduction », et disent que le moteur tourne trop vite à haute vitesse si la compensation du défluxage n’est pas augmentée de 25.',
+        'Le libellé chinois est « activation du frein à l’état bas », c’est-à-dire un contacteur de frein relié à la masse. D’autres versions appellent cela « Motor noise reduction », et disent que le moteur tourne trop vite à haute vitesse si la compensation du défluxage n’est pas augmentée de 25.',
     'field.speedometerOutputOneLin': 'Signal du compteur de vitesse',
     'fieldHelp.speedometerOutputOneLin':
         'Ce dont l’écran du véhicule a besoin. La fonction d’un port doit y correspondre. La Sondors Metacycle utilise le signal à un fil.',
@@ -1323,7 +1325,7 @@ export const frController: LanguageData = {
         'Ces réglages peuvent faire bouger un véhicule, ou empêcher un contrôleur de fonctionner. Ils demandent une confirmation, et une autre avant d’être écrits dans le contrôleur.',
     'dangerous.canId': 'ID CAN',
     'dangerous.canIdHelp':
-        'Pour modifier cela, choisissez la fonction d’un port dans l’onglet « Ports ». Le contrôleur écoute probablement l’un de huit ID CAN. Un port avec une fonction de « ID CAN A » à « ID CAN H » le sélectionne probablement. Quand cela change, il se peut qu’un programme qui utilise l’ancien ID ne puisse plus joindre le contrôleur, qui semble alors en panne.',
+        'Pour modifier cela, choisissez la fonction d’un port dans l’onglet « Ports ». Le contrôleur écoute probablement un ID CAN parmi huit. Un port avec une fonction de « ID CAN A » à « ID CAN H » le sélectionne probablement. Quand cela change, il se peut qu’un programme qui utilise l’ancien ID ne puisse plus joindre le contrôleur, qui semble alors en panne.',
     'dangerous.canIdNone':
         'Aucun port n’en sélectionne un, donc la valeur par défaut (A) est probable.',
     'dangerous.canIdPort': 'sélectionné par le port {name}',
