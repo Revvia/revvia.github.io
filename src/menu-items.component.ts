@@ -5,7 +5,8 @@ const ITEMS = [
     { href: '/controller', label: 'menu.controller' },
     { href: '/ride', label: 'menu.ride' },
     { href: '/capture', label: 'menu.capture' },
-    { href: '/settings', label: 'menu.settings' },
+    // The globe is for whoever looks for the language and can't read this one.
+    { href: '/settings', icon: '🌐', label: 'menu.settings' },
     { href: '/about', label: 'menu.about' },
 ];
 
@@ -20,6 +21,10 @@ const ITEMS = [
             margin: 0.25rem;
             min-height: 44px;
             padding: 0 0.5em;
+        }
+
+        .icon {
+            margin-inline-start: 0.5em;
         }
 
         a:hover {
@@ -37,7 +42,10 @@ const ITEMS = [
             href="{{item.href}}"
             aria-current="{{item.href === path ? 'page' : null}}"
             ><i18n-label id="{{item.label}}"></i18n-label
-        ></a>
+            ><span *if="item.icon" class="icon" aria-hidden="true"
+                >{{item.icon}}</span
+            ></a
+        >
     `,
 })
 export class MenuItemsComponent {

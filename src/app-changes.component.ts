@@ -1,3 +1,4 @@
+import { arrow } from './i18n/format';
 import { BaseComponent } from './shared/base-component';
 import { Component, ControllerMetadata, css, di, html, metadata } from 'fudgel';
 import { EditService } from './services/edit.service';
@@ -60,8 +61,8 @@ import { sourceText } from './controller/show';
 
         .risk {
             background-color: var(--warning-bg);
-            border-left: 6px solid var(--warning);
-            padding-left: 0.4rem;
+            border-inline-start: 6px solid var(--warning);
+            padding-inline-start: 0.4rem;
         }
 
         .reasons {
@@ -70,8 +71,8 @@ import { sourceText } from './controller/show';
 
         .problem {
             background-color: var(--danger-bg);
-            border-left: 6px solid var(--danger);
-            padding-left: 0.4rem;
+            border-inline-start: 6px solid var(--danger);
+            padding-inline-start: 0.4rem;
         }
     `,
     template: html`
@@ -91,11 +92,12 @@ import { sourceText } from './controller/show';
                 <div class="text">
                     <div>{{row.label}}</div>
                     <div>
-                        {{row.from}} <span aria-hidden="true">→</span
+                        <bdi>{{row.from}}</bdi>
+                        <span aria-hidden="true">{{arrow}}</span
                         ><span class="visually-hidden"
                             >{{text('changes.to')}}</span
                         >
-                        <b>{{row.to}}</b>
+                        <b><bdi>{{row.to}}</bdi></b>
                     </div>
                     <div *if="row.problem" class="problem">{{row.problem}}</div>
                     <div *if="row.risk" class="risk">
@@ -116,6 +118,7 @@ import { sourceText } from './controller/show';
     `,
 })
 export class AppChangesComponent extends BaseComponent {
+    arrow = arrow();
     // The settings that would not be in a saved file
     missing = '';
     source = '';

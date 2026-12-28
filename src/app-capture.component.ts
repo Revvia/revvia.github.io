@@ -28,6 +28,7 @@ import {
     warningTexts,
 } from './recording/show-recording';
 import { problemText } from './controller/problem';
+import { Count } from './i18n/format';
 import { focusHeading, showTop } from './shared/focus-heading';
 import { steadyNow } from './controller/clock';
 
@@ -79,14 +80,14 @@ interface ShownStep {
 
         .notice {
             background-color: var(--warning-bg);
-            border-left: 6px solid var(--warning);
+            border-inline-start: 6px solid var(--warning);
             margin: 0.5rem 0;
             padding: 0.25rem 0.5rem;
         }
 
         .error {
             background-color: var(--danger-bg);
-            border-left-color: var(--danger);
+            border-inline-start-color: var(--danger);
         }
 
         .main {
@@ -270,7 +271,7 @@ interface ShownStep {
                     <button
                         *for="quick of step.marks track quick.id"
                         class="primary"
-                        @click="mark(quick.label)"
+                        @click="mark(quick.id)"
                     >
                         {{quick.label}}
                     </button>
@@ -531,8 +532,9 @@ export class AppCaptureComponent extends BaseComponent {
         this._draft = null;
     }
 
-    mark(text: string) {
-        this._recordingService.mark(text);
+    // The note goes into the file, so it is in English.
+    mark(id: string) {
+        this._recordingService.markQuick(id);
     }
 
     async open(id: number) {
@@ -664,8 +666,8 @@ export class AppCaptureComponent extends BaseComponent {
 
         this.numbers = [
             { id: 'time', value: passedTime(steadyNow() - info.started) },
-            { id: 'frames', value: info.frames.toLocaleString() },
-            { id: 'rate', value: state.rate.toLocaleString() },
+            { id: 'frames', value: `${new Count(info.frames)}` },
+            { id: 'rate', value: `${new Count(state.rate)}` },
             { id: 'missing', value: missingText(info, this._text) },
         ];
         this.problems = this._problems(state);

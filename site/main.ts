@@ -1,4 +1,4 @@
-import { bootstrap } from '../src/index';
+import { bootstrap, LANGUAGES } from '../src/index';
 
 // Handle 404 redirections for hosting a single page app on GitHub.
 // https://www.smashingmagazine.com/2016/08/sghpa-single-page-app-hack-github-pages/
@@ -26,5 +26,11 @@ if (import.meta.env.DEV && window.location.href.includes('eruda')) {
     }
 }
 
-bootstrap();
-document.body.append(document.createElement('app-root'));
+// Choose it in the app settings, to test the layout from right to left.
+if (import.meta.env.DEV) {
+    const { PSEUDO_LANGUAGE, pseudoLanguage } =
+        await import('../src/i18n/pseudo');
+    LANGUAGES[PSEUDO_LANGUAGE] = pseudoLanguage;
+}
+
+await bootstrap();

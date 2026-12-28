@@ -19,12 +19,12 @@ const isChoosing = (key: string) =>
         }
 
         .field {
-            border-left: 5px solid transparent;
+            border-inline-start: 5px solid transparent;
             padding: 0 0.5rem 0 0.25rem;
         }
 
         .changed {
-            border-left-color: var(--link-color);
+            border-inline-start-color: var(--link-color);
         }
 
         .main {
@@ -43,7 +43,7 @@ const isChoosing = (key: string) =>
             justify-content: flex-start;
             min-width: 0;
             padding: 0.125rem 0;
-            text-align: left;
+            text-align: start;
         }
 
         .name:hover {
@@ -110,7 +110,7 @@ const isChoosing = (key: string) =>
         }
 
         .number {
-            text-align: right;
+            text-align: end;
             width: 5.5rem;
         }
 
@@ -184,7 +184,7 @@ const isChoosing = (key: string) =>
                         ></span
                     >
                 </button>
-                <div *if="field.kind === 'number'" class="control">
+                <div *if="field.kind === 'number'" class="control" dir="ltr">
                     <input
                         type="text"
                         class="number {{error ? 'invalid' : ''}}"

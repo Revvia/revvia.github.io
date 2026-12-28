@@ -195,7 +195,9 @@ export class RecordingService {
         if (step) {
             this._update({ step: null });
             this.mark(
-                this._text('capture.stepEnd', { step: this._stepName(step.id) })
+                this._english('capture.stepEnd', {
+                    step: this._stepName(step.id),
+                })
             );
         }
     }
@@ -247,6 +249,11 @@ export class RecordingService {
         // For somebody who looks at the brake and not at the screen. Browsers
         // without it ignore this.
         navigator.vibrate?.(50);
+    }
+
+    // A mark of a guided step, such as "Brake". The note goes into the file.
+    markQuick(id: string) {
+        this.mark(this._english(`capture.quickMark.${id}`));
     }
 
     // Remembers that there is a file of it.
@@ -418,7 +425,7 @@ export class RecordingService {
 
         this.endStep();
         this.mark(
-            this._text('capture.stepStart', { step: this._stepName(id) })
+            this._english('capture.stepStart', { step: this._stepName(id) })
         );
         const started = {
             ends: step.seconds ? steadyNow() + step.seconds * 1000 : null,
@@ -907,8 +914,12 @@ export class RecordingService {
     }
 
     private _stepName(id: string) {
-        return this._text(`capture.step.${id}`);
+        return this._english(`capture.step.${id}`);
     }
+
+    // The marks go into the file.
+    private readonly _english: GetText = (id, values) =>
+        this._i18nService.english(id, values);
 
     private readonly _text: GetText = (id, values) =>
         this._i18nService.get(id, values);

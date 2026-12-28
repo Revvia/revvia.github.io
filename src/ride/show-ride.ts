@@ -11,12 +11,20 @@ import { Fix, Ride, RideInfo, rideSettings } from './ride';
 import { GetText } from '../i18n/fill-text';
 import { inUnit, SpeedUnit, Units, units } from './units';
 import { HeightRange, liftEnergy } from './hills';
-import { longTime, passedTime, shortTime } from '../controller/time-text';
+import {
+    leftToRight,
+    longTime,
+    shortTime,
+    showDate,
+    showDecimal,
+    withUnit,
+} from '../i18n/format';
 import { metrics, Sample } from '../controller/history';
 import { metricText } from '../controller/show';
 import { megabytes } from '../recording/show-recording';
 import { hasHills } from './ride-file';
 import { NEAR_LIMIT } from './heat';
+import { passedTime } from '../controller/time-text';
 import { usableSpeed } from './gps';
 
 // Turns rides into the texts and graphs of the screen.
@@ -37,11 +45,11 @@ const rideBytes = ({ rows }: RideInfo) => Math.max(1e5, rows * ROW_BYTES);
 const energy = (
     wh: number | null,
     decimals = wh !== null && wh < 100 ? 1 : 0
-) => (wh === null ? NONE : `${wh.toFixed(decimals)} Wh`);
+) => (wh === null ? NONE : withUnit(showDecimal(wh, decimals), 'Wh'));
 
 export const rideTitle = ({ started }: RideInfo, text: GetText) =>
     text('ride.title', {
-        date: new Date(started).toLocaleDateString(),
+        date: showDate(started),
         time: shortTime(started),
     });
 
@@ -174,7 +182,7 @@ export interface RideGroup {
 }
 
 const ratio = (value: number, unit: SpeedUnit) =>
-    (value / units[unit].speed.factor).toFixed(1);
+    showDecimal(value / units[unit].speed.factor, 1);
 
 // The same numbers for one ride and for two next to each other
 export const rideNumbers = (
@@ -201,7 +209,10 @@ export const rideNumbers = (
     const per = (value?: number) =>
         value === undefined
             ? null
-            : `${(value / distance.factor).toFixed(1)} Wh/${distance.unit}`;
+            : withUnit(
+                  showDecimal(value / distance.factor, 1),
+                  `Wh/${distance.unit}`
+              );
     // Never narrower than it is
     const range = (value: HeightRange | null, factor: number, unit: string) =>
         value
@@ -218,7 +229,7 @@ export const rideNumbers = (
     const temperature = (value: number) => {
         const { convert, unit } = displayUnit('°C', temperatureUnit);
 
-        return `${convert(value).toFixed(0)} ${unit}`;
+        return withUnit(showDecimal(convert(value), 0), unit);
     };
 
     return [
@@ -257,7 +268,9 @@ export const rideNumbers = (
             rpmPerMph: rpmPerSpeed && ratio(rpmPerSpeed.middle, SpeedUnit.MPH),
             rpmSpread:
                 rpmPerSpeed &&
-                `${ratio(rpmPerSpeed.low, speedUnit)} – ${ratio(rpmPerSpeed.high, speedUnit)}`,
+                leftToRight(
+                    `${ratio(rpmPerSpeed.low, speedUnit)} – ${ratio(rpmPerSpeed.high, speedUnit)}`
+                ),
             speedAt: rpmPerSpeed && inUnit(1000 / rpmPerSpeed.middle, speed, 1),
         }),
         group('hills', {
@@ -306,8 +319,8 @@ export const rideHelp = (
 // The margin below a limit, as a difference and not as a temperature
 export const metricMargin = (temperatureUnit: TemperatureUnit) =>
     temperatureUnit === TemperatureUnit.FAHRENHEIT
-        ? `${(NEAR_LIMIT * 9) / 5} °F`
-        : `${NEAR_LIMIT} °C`;
+        ? withUnit(`${(NEAR_LIMIT * 9) / 5}`, '°F')
+        : withUnit(`${NEAR_LIMIT}`, '°C');
 
 export interface RideChart {
     chart: Chart | null;

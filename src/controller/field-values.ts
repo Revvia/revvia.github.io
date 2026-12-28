@@ -187,15 +187,13 @@ const typedDecimals = (field: FieldDef) =>
 // keyboards of phones only have that. But "1,000" and "1.000" mean 1 or 1000,
 // depending on the country, so more digits than the field has are refused. This
 // is only for what a user types. Files have the bytes, see ini.ts.
-export const parseNumber = (field: FieldDef, text: string) => {
+export const parseTyped = (text: string, decimals: number) => {
     const [, sign, digits, rest] =
         /^(-?)(\d*)[.,]?(\d*)$/.exec(text.trim()) ?? [];
 
     if (!digits && !rest) {
         throw new Problem('notANumber', 'REV_4026 Not a number');
     }
-
-    const decimals = typedDecimals(field);
 
     if (rest.length > decimals) {
         throw new Problem(
@@ -207,6 +205,9 @@ export const parseNumber = (field: FieldDef, text: string) => {
 
     return Number(`${sign}${digits}.${rest}`);
 };
+
+export const parseNumber = (field: FieldDef, text: string) =>
+    parseTyped(text, typedDecimals(field));
 
 // The value for text from a user. Throws a Problem when it isn't a number or
 // can't be chosen. The text of an option is its number. This isn't the opposite

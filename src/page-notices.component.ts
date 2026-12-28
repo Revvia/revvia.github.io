@@ -19,7 +19,7 @@ import { TabService } from './services/tab.service';
 
         .notice {
             align-items: center;
-            border-left: 6px solid var(--muted);
+            border-inline-start: 6px solid var(--muted);
             display: flex;
             flex-wrap: wrap;
             gap: 0 0.5rem;
@@ -32,12 +32,12 @@ import { TabService } from './services/tab.service';
 
         .warning {
             background-color: var(--warning-bg);
-            border-left-color: var(--warning);
+            border-inline-start-color: var(--warning);
         }
 
         .error {
             background-color: var(--danger-bg);
-            border-left-color: var(--danger);
+            border-inline-start-color: var(--danger);
         }
 
         .text {

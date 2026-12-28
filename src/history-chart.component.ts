@@ -86,7 +86,8 @@ import { longTime } from './controller/time-text';
         }
     `,
     template: html`
-        <div class="plot">
+        <!-- Time goes from left to right in every language. -->
+        <div class="plot" dir="ltr">
             <svg
                 viewBox="${`0 0 ${CHART_WIDTH} ${CHART_HEIGHT}`}"
                 preserveAspectRatio="none"
@@ -107,7 +108,7 @@ import { longTime } from './controller/time-text';
             <span class="high">{{high}}</span>
             <span class="low">{{low}}</span>
         </div>
-        <div class="axis">
+        <div class="axis" dir="ltr">
             <span>{{fromText}}</span>
             <span aria-live="{{isActive ? 'polite' : 'off'}}">{{readout}}</span>
             <span>{{toText}}</span>

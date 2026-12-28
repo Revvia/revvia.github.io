@@ -27,7 +27,7 @@ import { TermsService } from './services/terms.service';
 
         .unsupported {
             background-color: var(--warning-bg);
-            border-left: 6px solid var(--warning);
+            border-inline-start: 6px solid var(--warning);
             padding: 0.5rem;
         }
 
@@ -38,12 +38,13 @@ import { TermsService } from './services/terms.service';
     `,
     template: html`
         <h1>{{text('welcome.title')}}</h1>
+        <language-choice></language-choice>
         <p>{{text('welcome.summary')}}</p>
         <p *if="!supported" class="unsupported">
             {{text('welcome.unsupported')}}
         </p>
         <h2>{{text('welcome.terms')}}</h2>
-        <i18n-html id="welcome.termsOfUseHtml"></i18n-html>
+        <terms-text></terms-text>
         <button class="primary" @click="accept()">
             {{text(supported ? 'welcome.accept' : 'welcome.acceptUnsupported')}}
         </button>

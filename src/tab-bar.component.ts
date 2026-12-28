@@ -7,6 +7,7 @@ import {
     html,
     metadata,
 } from 'fudgel';
+import { isRightToLeft } from './i18n/format';
 import { tabForKey } from './controller/tabs';
 
 // One row of tabs, which scrolls sideways when it doesn't fit. Sends a "choose"
@@ -24,13 +25,13 @@ import { tabForKey } from './controller/tabs';
             display: flex;
             /* The fade at the end shows that there is more. */
             mask-image: linear-gradient(
-                to right,
+                var(--to-end),
                 black calc(100% - 1.5rem),
                 transparent
             );
             overflow-x: auto;
             overscroll-behavior-x: contain;
-            padding-right: 1.5rem;
+            padding-inline-end: 1.5rem;
             scrollbar-width: none;
         }
 
@@ -101,7 +102,12 @@ export class TabBarComponent extends BaseComponent {
     }
 
     key(event: KeyboardEvent) {
-        const id = tabForKey(this.tabs, this.selected, event.key);
+        const id = tabForKey(
+            this.tabs,
+            this.selected,
+            event.key,
+            isRightToLeft()
+        );
 
         if (id) {
             event.preventDefault();

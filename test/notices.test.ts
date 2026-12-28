@@ -174,6 +174,10 @@ test('keys go to other tabs and around the ends', () => {
     assert.equal(tabForKey(ids, 'b', 'Home'), 'a');
     assert.equal(tabForKey(ids, 'b', 'End'), 'c');
     assert.equal(tabForKey(ids, 'b', 'Enter'), null);
+    // The next tab is on the left in languages from right to left.
+    assert.equal(tabForKey(ids, 'a', 'ArrowLeft', true), 'b');
+    assert.equal(tabForKey(ids, 'a', 'ArrowRight', true), 'c');
+    assert.equal(tabForKey(ids, 'b', 'Home', true), 'a');
 });
 
 test('the owner wants these tabs in this order', () => {

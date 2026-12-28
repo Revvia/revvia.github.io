@@ -59,7 +59,7 @@ const RANGES = ['1', '5', '30', '0'];
 
         .stale {
             background-color: var(--warning-bg);
-            border-left: 6px solid var(--warning);
+            border-inline-start: 6px solid var(--warning);
             margin: 0 0 0.5rem;
             padding: 0.25rem 0.5rem;
         }
@@ -73,7 +73,7 @@ const RANGES = ['1', '5', '30', '0'];
 
         .danger-note {
             background-color: var(--danger-bg);
-            border-left: 6px solid var(--danger);
+            border-inline-start: 6px solid var(--danger);
             margin: 0.5rem 0;
             padding: 0.25rem 0.5rem;
         }
@@ -135,7 +135,7 @@ const RANGES = ['1', '5', '30', '0'];
 
         th {
             font-weight: normal;
-            text-align: left;
+            text-align: start;
         }
 
         thead th {
@@ -150,7 +150,7 @@ const RANGES = ['1', '5', '30', '0'];
         th + th,
         th + td,
         td + td {
-            padding-left: 0.4rem;
+            padding-inline-start: 0.4rem;
         }
 
         /* Large text on a small phone. */
