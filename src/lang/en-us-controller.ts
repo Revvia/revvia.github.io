@@ -90,6 +90,8 @@ export const enUSController: LanguageData = {
     'write.allKnown':
         'All settings are sent. Compared to what was read from this controller, {time}: {changes}',
     'write.allUnknown': 'All settings are sent. What changes is not known',
+    'write.allUnknownEdited':
+        'All settings are sent. What changes is not known. Your own changes: {changes}',
     'write.offline': 'Connect to the controller to write to it.',
     'write.cannot.noChanges': 'There are no changes to write.',
     'write.onlyLeftOut':
@@ -104,7 +106,9 @@ export const enUSController: LanguageData = {
     'write.cannot.which':
         'First say which controller this is. The question is above.',
     'write.calibration':
-        'Write the calibration, too: {fields}. It belongs to one controller, so only do this with settings that are from this one.',
+        'Write the calibration, too: {fields}. It belongs to one controller, and these settings may be from another one.',
+    'write.calibrationBack':
+        'Write the calibration back, too: {fields}. It was read from this controller before.',
     'write.can':
         'Write the CAN bus settings, too: probably {can}. With a wrong one, no CAN adapter may reach the controller any more.',
     'write.origin.backup':
@@ -115,6 +119,11 @@ export const enUSController: LanguageData = {
         'These settings were read from a controller with this device, but Revvia does not know that it was this one. So the calibration and the CAN bus settings stay as they are, unless you choose something else.',
     'write.origin.file':
         'Revvia does not know where these settings are from. So the calibration and the CAN bus settings stay as they are, unless you choose something else.',
+    'write.blindOrigin.backup':
+        'These settings were read from a controller with this device, but Revvia does not know that it was this one. Everything in them is sent, also the calibration and the CAN bus settings, which belong to one controller.',
+    'write.blindOrigin.file':
+        'Revvia does not know where these settings are from. Everything in them is sent, also the calibration and the CAN bus settings, which belong to one controller.',
+    'write.edited': 'This is your own change. Before, it was: {value}',
     'write.unknownStays':
         'Data without a known meaning is also different. That is not written, because nobody knows what it does.',
     'can.setting': 'channel {id}, {speed} (number {raw})',
@@ -148,18 +157,20 @@ export const enUSController: LanguageData = {
     'write.check.oldFunction': '{ports} I want the new functions.',
     'write.check.otherModel':
         'The model number is different: {now} in the controller, {other} in these settings. I am sure that the settings are for this controller. Some software changes an unknown number to another one.',
+    'write.check.otherModelStays':
+        'The model number is different: {now} in the controller, {other} in these settings. I am sure that the settings are for this controller. The model number itself is not written and stays as it is.',
     'write.oldFunction':
         '{port} was "{old}" before self-learning, and becomes "{new}".',
     'write.check.otherVersion':
         'The settings are from another hardware or software version, and may mean something else in this controller. I checked every one.',
     'write.check.sameController':
-        'These settings are from this controller, not only from the same kind.',
+        'These settings are from this controller, not only from the same kind. The calibration is replaced, too, and with the one of another controller, voltage and current are measured wrong.',
     'write.check.standing':
         'The vehicle is parked and can not fall or roll away. The driven wheel is off the ground or can turn freely. Nobody touches the throttle.',
     'write.check.unknown':
-        'What the controller has now is not known, so Revvia can not show what changes. I checked all settings in the list above.',
+        'What the controller has now is not known, so Revvia can not show what changes. I checked all settings in the list above. Data without a known meaning is not in the list, and is sent, too.',
     'write.check.unknownBackup':
-        'What the controller has now is not known, so Revvia can not show what changes. These settings were kept on this device before, and I want all of them.',
+        'What the controller has now is not known, so Revvia can not show what changes. These settings were kept on this device before, with the changes in the list above, and I want all of them. Data without a known meaning is sent, too.',
     'write.check.unknownData':
         'Data without a known meaning is different, too. This controller had it like that before, and I want it back.',
     'write.backupHelp':
@@ -173,7 +184,9 @@ export const enUSController: LanguageData = {
     'write.blindHelp':
         'Only for a controller that does not answer at all. All settings are sent, not only the changes, and there is no backup. If it answers after all, nothing is written.',
     'write.blindOpen':
-        'Choose what to send: a settings file, or a backup from the end of this page. Without that, it is what you see in the list.',
+        'Choose what to send: a settings file, or a backup from the end of this page.',
+    'write.blindList':
+        'If you choose nothing else, the settings in the list below are sent.',
     'write.notBlind': 'Do Not Do That',
     'write.silentTitle': 'The controller does not answer',
     'write.silent':
@@ -211,20 +224,30 @@ export const enUSController: LanguageData = {
     'write.failed.compare': 'Comparing did not work',
     'write.notCompared':
         'So this says nothing new about what the controller has. Check the connection, and compare again.',
-    'write.earlier': 'Stored at {time}, not checked since',
+    'write.earlier': 'Last compared at {time}',
     'write.earlier.details':
-        'The last comparison was at {time}. It says nothing about what just failed, or about the controller now.',
+        'The last comparison was at {time}. It does not say what the controller has now.',
+    'write.earlier.different':
+        'The last comparison was at {time}. The settings that Revvia has read from a controller are not the same, so this may not be true any more.',
     'write.otherOpenTitle': 'Another problem is not solved',
     'write.otherOpen':
         'A controller still has a problem from another write. Do not use that vehicle.',
     'write.showOther': 'Show That One',
     'write.which':
+        'Revvia wrote to a controller at {time}: {what}. Is the one that is connected now the same? And was it turned off and on since {since}?',
+    'write.whichSilent':
         'Revvia wrote to a controller at {time}: {what}. Is the one that is connected now the same?',
+    'write.whichDifferent':
+        'The settings are not the ones that Revvia knew at {since}.',
     'write.whichTitle': 'Which controller is this?',
     'write.whichHelp':
-        'If it is, Revvia also compares it. Two of the same kind look the same to Revvia. If you are not sure, leave the vehicle as it is and find out first.',
-    'write.isSame': 'Yes, the Same One',
-    'write.isAnother': 'No, Another One',
+        'Two of the same kind look the same to Revvia. If you say that it is the same one and that is wrong, Revvia offers settings for it that belong to the other one. If you are not sure, leave the vehicle as it is and find out first.',
+    'write.whichOff':
+        'If you do not know if it was off, say that it was not. You can turn it off and on later.',
+    'write.isSame': 'The Same One',
+    'write.isSameOff': 'The Same One, It Was Off',
+    'write.isSameOn': 'The Same One, It Was Not Off',
+    'write.isAnother': 'Another One',
     'write.notConnected':
         'This is not about the controller that is connected now.',
     'write.notStored':
@@ -237,9 +260,14 @@ export const enUSController: LanguageData = {
     'write.unknownData': 'data without a known meaning',
     'write.verdict.stored': 'The controller has the new settings',
     'write.verdict.kept': 'The controller kept the new settings',
+    'write.verdict.storedBack':
+        'The controller has the settings from before again',
+    'write.verdict.keptBack': 'The controller kept the settings from before',
     'write.verdict.storedAccepted': 'The controller has what you chose to keep',
     'write.verdict.keptAccepted': 'The controller kept what you chose to keep',
-    'write.verdict.left': 'Not everything of the backup was written',
+    'write.verdict.left': 'Not everything of these settings was written',
+    'write.verdict.otherData':
+        'The settings are right, but other data is different',
     'write.verdict.learned': 'Self-learning changed the settings',
     'write.verdict.memory': 'Only a restart shows if the settings were stored',
     'write.verdict.failed': 'The controller could not store the settings',
@@ -251,10 +279,16 @@ export const enUSController: LanguageData = {
     'write.verdict.unknown': 'It is not known what the controller has now',
     'write.stored.details':
         'They were read back twice, and everything is as it should be.',
+    'write.stored.others':
+        'The settings were read back twice, and everything else is as it should be.',
+    'write.otherData.details':
+        'They were read back twice, and every setting with a known meaning is as it should be. Something else is different:',
+    'write.otherData.meaning':
+        'Revvia does not know what this does. Others have seen such differences after a write that worked, so it may be normal. But nobody can promise that.',
     'write.accepted.details':
         'You chose to keep what the controller has: {fields}. It is not what was sent.',
     'write.left.details':
-        'Not written, because you left it out. It is still: {fields}.',
+        'This part of the opened settings was not written. The controller still has: {fields}.',
     'write.memory.details':
         'They were read back and are as they should be. But the controller reports a fault with writing to its memory. After a write, that may be normal until it is restarted, or it may mean that storing failed. Nobody can tell before the restart.',
     'write.fault9':
@@ -262,12 +296,12 @@ export const enUSController: LanguageData = {
     'write.failed.details':
         'The controller still reports a fault with writing to its memory after a restart. So storing the settings failed, or its memory is broken.',
     'write.kept.details':
-        'They were compared at {time}, after the controller was off or did not answer for some time, and are still the same.',
+        'They were compared at {time}, after the controller was off and on, and are as they should be.',
     'write.learned.details': 'Self-learning found these: {values}.',
     'write.old.details':
         'They were read back twice. They are the last ones that were right, from before this write or an earlier one that went wrong.',
     'write.old.kept':
-        'They were compared again after the controller was off or did not answer for some time. They are the last ones that were right, from before.',
+        'They were read after the controller was off and on. They are the last ones that were right, from before.',
     'write.old.refused':
         'What was to change is not there, although everything was sent. Some controllers do not allow their settings to be changed.',
     'write.old.interrupted':
@@ -297,10 +331,11 @@ export const enUSController: LanguageData = {
     'write.step.doNotDriveThat':
         'Do not use that vehicle, and keep its driven wheel off the ground.',
     'write.step.keepOn': 'If you can, leave the vehicle on for now.',
-    'write.step.connect':
-        'Check the plugs, and connect again. The first button below does that.',
+    'write.step.connect': 'Check the plugs, and connect again.',
     'write.step.compare':
         'Read the controller and compare. That changes nothing.',
+    'write.step.compareAfter':
+        'When it answers, say that it is the same controller and that it was off. Then it is compared.',
     'write.step.restart':
         'Turn the vehicle off, wait 10 seconds, and turn it on.',
     'write.step.restartToUse':
@@ -312,15 +347,15 @@ export const enUSController: LanguageData = {
     'write.step.learningPort':
         'When the motor is done, set this port back to its old function, and write that: {ports}. Do not write the whole backup, because it would undo what was learned.',
     'write.step.checkAgain':
-        'When Revvia asks, say if it is the same controller. It is then compared again, and only that shows that the settings were kept. If Revvia does not ask, use "It Was Off and On, Compare".',
+        'When Revvia asks, say that it is the same controller and that it was off. It is then compared again, and only that shows that the settings were kept. If Revvia does not ask, use "It Was Off and On, Compare".',
     'write.step.checkMemory':
-        'When Revvia asks, say if it is the same controller. It is then compared again. If Revvia does not ask, use "It Was Off and On, Compare".',
+        'When Revvia asks, say that it is the same controller and that it was off. It is then compared again. If Revvia does not ask, use "It Was Off and On, Compare".',
     'write.step.checkOld':
-        'When Revvia asks, say if it is the same controller. It is then compared again, and only that shows that the old settings stay. After that, the vehicle is as it was before this write. If Revvia does not ask, use "It Was Off and On, Compare".',
+        'When Revvia asks, say that it is the same controller and that it was off. It is then compared again, and only that shows that the old settings stay. If Revvia does not ask, use "It Was Off and On, Compare".',
+    'write.step.checkOther':
+        'When Revvia asks, say that it is the same controller and that it was off. It is then compared again. Maybe the difference is gone then. If Revvia does not ask, use "It Was Off and On, Compare".',
     'write.step.test':
         'Test the brakes and the throttle with the driven wheel off the ground.',
-    'write.step.wasOff':
-        'If the vehicle was not off since the write, turn it off and on, and compare once more.',
     'write.step.testAndUse':
         'Test the brakes and the throttle with the driven wheel off the ground before you ride. Then this is done.',
     'write.step.canId':
@@ -328,7 +363,9 @@ export const enUSController: LanguageData = {
     'write.step.power':
         'If it does not answer, turn the vehicle off, wait 10 seconds, turn it on, and connect again.',
     'write.step.oldAgain':
-        'Nothing has changed, so the vehicle is as it was before this write. You can try to write once more.',
+        'The controller has the settings from before, and nothing of what was sent since. You can try to write once more.',
+    'write.step.tryAgain':
+        'To try the new settings once more, use "Open What It Should Have", and write that.',
     'write.step.memoryStays':
         'Until then, nobody knows if the settings stay. If the fault is still there after the restart, storing failed.',
     'write.step.repair':
@@ -337,14 +374,18 @@ export const enUSController: LanguageData = {
         'Keep what the controller has, if it never takes these values, or if you changed them with other software. Only do this if you know that they are safe.',
     'write.step.keep':
         'What is still different can not be written by Revvia. If you know that it is safe for this vehicle, keep what the controller has.',
+    'write.step.keepOther':
+        'If the difference stays and everything works, use "Keep What the Controller Has". Then Revvia does not warn about it any more.',
+    'write.step.report': 'Save the problem report, and ask for help with it.',
+    'write.step.wrongOne':
+        'These values were right before. If this is another controller after all, do not write to it. Connect again, and choose "Another One" when Revvia asks.',
     'write.step.model':
         'Revvia never writes the model number after reading. The original software changes one that it does not know to 5, and then it stays like that.',
     'write.step.maybeLearned':
-        'If self-learning has run since the write, it may have found these values. Then keep what the controller has.',
-    'write.step.writeAgain':
-        'Open what it should have, and write that. The first button below does that.',
+        'Self-learning may have found the values that are different, or the controller did not keep what was sent. Revvia can not know which. If the motor did its self-learning since the write, use "Keep What the Controller Has". If it did not, use "Open What It Should Have", and write that.',
+    'write.step.writeAgain': 'Use "Open What It Should Have", and write that.',
     'write.step.restore':
-        'Go back: open the settings from before, and write those.',
+        'Go back: use "Open the Settings From Before", and write those.',
     'write.step.noBackup':
         'There is no backup from this write. To go back, open a settings file and write it.',
     'write.step.connectThat':
@@ -471,6 +512,8 @@ export const enUSController: LanguageData = {
         'The controller has the settings from before the last write. Turn the vehicle off and on, connect, and compare.',
     'notice.write.memory':
         'After the last write, the controller reports a fault with its memory. Do not use the vehicle before you turned it off and on and compared.',
+    'notice.write.otherData':
+        'After the last write, some data without a known meaning is different in the controller. That may be normal. See what to do.',
     'notice.write.unreadable':
         'This device has stored something about a write that can not be read. It may be about a problem that is not solved.',
     'notice.silent':
@@ -642,13 +685,15 @@ export const enUSController: LanguageData = {
         'You said that this is another controller. Connect the one that was written to compare it.',
     'problem.writeWhich':
         'First say if this is the controller that was written before.',
+    'problem.writeCompared':
+        'The controller was compared first, and does not have what was written before. Look at that on this page, and then decide what to write.',
     'problem.writeUnreadable':
         'This device has stored something about writes that can not be read, and Revvia does not overwrite it. Put it aside first. The button for that is on this page.',
     'problem.fileSize':
         'This file is too big for a settings file. Choose an .ini file from this or the original software.',
     'problem.fileRead': 'The file could not be read. Choose it again.',
     'problem.fileLine':
-        'This is not a settings file. Line {line} is not a number from 0 to 255.',
+        'This is not a settings file. Line {line} is not a number from -128 to 255.',
     'problem.fileCount':
         'This is not a complete settings file. It has {count} numbers instead of {expected}.',
     'problem.fileUnchanged': 'Nothing was changed.',

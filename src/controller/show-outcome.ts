@@ -8,7 +8,7 @@ import {
     showValue,
 } from './show-fields';
 import { Differences, hasUnknownOf, isSameSettings } from './write-order';
-import { FieldName, fields } from '../fields';
+import { FieldName } from '../fields';
 import { GetText } from '../i18n/fill-text';
 import { learningPorts, selectsCanId } from './write-plan';
 import { PAGES } from './protocol';
@@ -50,12 +50,14 @@ export type WriteButton =
     | 'wanted';
 
 export interface WriteOutcome {
-    // The first one is what the user should do now.
     buttons: WriteButton[];
     details: string[];
     level: 'ok' | 'problem' | 'warning';
     // What the user can do instead of the steps
     others: string[];
+    // The button for the next step. Null when that isn't on this page, such as
+    // turning the vehicle off, or when the user has to choose.
+    primary: WriteButton | null;
     // What to do now, in this order
     steps: string[];
     title: string;
@@ -161,7 +163,7 @@ const canWriteAgain = (record: ControllerRecord) => {
     const { bytes, fields: names } = deviations(record);
 
     return (
-        names.some((x) => !fields[x].readOnly) ||
+        names.some((x) => x !== 'model') ||
         bytes.includes(CAN_BYTE) ||
         (bytes.length > 0 &&
             !!record.base &&
@@ -173,11 +175,17 @@ export const writeOutcome = (
     {
         contact,
         failure,
+        isAsked = false,
         isConnected,
+        isOutdated = false,
         isStored,
         record,
     }: Pick<WriteState, 'contact' | 'failure' | 'isStored' | 'record'> & {
+        // The page asks if this is the one that is connected.
+        isAsked?: boolean;
         isConnected: boolean;
+        // The settings that this app has aren't the ones that were compared.
+        isOutdated?: boolean;
     },
     temperatureUnit: TemperatureUnit,
     text: GetText
@@ -187,7 +195,8 @@ export const writeOutcome = (
     }
 
     const { accepted, base, fault, faultStays, isRestarted, now } = record;
-    const { arrived, confirmed, fields: names, left, pages } = record.write;
+    const { arrived, confirmed, isBack, left, pages } = record.write;
+    const names = record.write.fields;
     const verdict = writeVerdict(record);
     const different = deviations(record);
     const values = showDeviations(record, different, temperatureUnit, text);
@@ -245,9 +254,11 @@ export const writeOutcome = (
         !base ||
         base[CAN_BYTE] !== record.wanted[CAN_BYTE];
     const isWritable = canWriteAgain(record);
-    // It is no way back when it is there already.
+    // It is no way back when it is there already, or when going back is what was
+    // written.
     const hasBase =
         !!base &&
+        !isBack &&
         !isSameSettings(base, record.wanted) &&
         (record.isUnread || !now || !isSameSettings(base, now));
     const common = [
@@ -265,6 +276,13 @@ export const writeOutcome = (
             !confirmed &&
             text('write.notConfirmed'),
     ];
+    const isChoice = mayBeLearned(record);
+    const connect = !isConnected && text('write.step.connect');
+    const rightDetails = text(
+        isAny(accepted) || isAny(left)
+            ? 'write.stored.others'
+            : 'write.stored.details'
+    );
     const restart = [
         stopLearning,
         text(learning ? 'write.step.learningRestart' : 'write.step.restart'),
@@ -284,7 +302,7 @@ export const writeOutcome = (
             level: 'ok',
             steps: learning
                 ? [stopLearning, setPortBack]
-                : [text('write.step.wasOff'), text('write.step.testAndUse')],
+                : [text('write.step.testAndUse')],
         }),
         learned: () => ({
             details: [
@@ -307,6 +325,7 @@ export const writeOutcome = (
             steps: [
                 doNotDrive,
                 ...restart,
+                connect,
                 text('write.step.checkMemory'),
                 text('write.step.memoryStays'),
             ],
@@ -323,9 +342,42 @@ export const writeOutcome = (
                           : 'write.old.refused'
                 ),
             ],
+            others: [!isRestarted && text('write.step.tryAgain')],
             steps: isRestarted
                 ? [stopLearning, text('write.step.oldAgain')]
-                : [...restart, text('write.step.checkOld')],
+                : [
+                      doNotDrive,
+                      ...restart,
+                      connect,
+                      text('write.step.checkOld'),
+                  ],
+        }),
+        otherData: () => ({
+            details: [
+                ...common,
+                text('write.otherData.details'),
+                ...values,
+                text('write.otherData.meaning'),
+            ],
+            others: [
+                hasBase && text('write.step.restore'),
+                text('write.step.report'),
+            ],
+            steps: isRestarted
+                ? [
+                      stopLearning,
+                      !learning && text('write.step.test'),
+                      text('write.step.keepOther'),
+                      setPortBack,
+                  ]
+                : [
+                      ...restart,
+                      connect,
+                      text('write.step.checkOther'),
+                      !learning && text('write.step.test'),
+                      text('write.step.keepOther'),
+                      setPortBack,
+                  ],
         }),
         partly: () => ({
             details: [
@@ -343,36 +395,41 @@ export const writeOutcome = (
             level: 'problem',
             others: [
                 hasBase && text('write.step.restore'),
-                mayBeLearned(record) && text('write.step.maybeLearned'),
-                isWritable && text('write.step.accept'),
+                isWritable && !isChoice && text('write.step.accept'),
                 !base && text('write.step.noBackup'),
+                // It was right before.
+                arrived && text('write.step.wrongOne'),
             ],
             steps: [
                 doNotDrive,
                 stopLearning,
-                text(isWritable ? 'write.step.writeAgain' : 'write.step.keep'),
+                connect,
+                text(
+                    isChoice
+                        ? 'write.step.maybeLearned'
+                        : isWritable
+                          ? 'write.step.writeAgain'
+                          : 'write.step.keep'
+                ),
                 different.fields.includes('model') && text('write.step.model'),
             ],
         }),
         stored: () => ({
-            details: [...common, text('write.stored.details')],
+            details: [...common, rightDetails],
             level: 'ok',
             steps: learning
                 ? [...restart, setPortBack]
                 : [
                       text('write.step.restartToUse'),
+                      connect,
                       text('write.step.checkAgain'),
                       mayMoveCanId && text('write.step.canId'),
                       text('write.step.test'),
                   ],
         }),
         unchecked: () => ({
-            details: [
-                ...common,
-                text('write.stored.details'),
-                text('write.noMemoryState'),
-            ],
-            steps: [...restart, text('write.step.checkAgain')],
+            details: [...common, rightDetails, text('write.noMemoryState')],
+            steps: [...restart, connect, text('write.step.checkAgain')],
         }),
         unknown: () => {
             // Everything was sent to a controller that didn't answer before.
@@ -394,12 +451,17 @@ export const writeOutcome = (
                     text(isBlind ? 'write.step.blindHelp' : 'write.step.blind'),
                 ],
                 steps: isBlind
-                    ? [doNotDrive, ...restart, text('write.step.compare')]
+                    ? [
+                          doNotDrive,
+                          ...restart,
+                          connect,
+                          text('write.step.compareAfter'),
+                      ]
                     : [
                           doNotDrive,
                           stopLearning,
                           text('write.step.keepOn'),
-                          !isConnected && text('write.step.connect'),
+                          connect,
                           text('write.step.compare'),
                           text('write.step.power'),
                       ],
@@ -418,31 +480,32 @@ export const writeOutcome = (
             canOpen &&
             (verdict === 'old' ||
                 verdict === 'unknown' ||
-                (verdict === 'partly' && isWritable)),
+                (['otherData', 'partly'].includes(verdict) && isWritable)),
     };
-    // What comes first is what the first step needs.
     const order: Record<WriteVerdict, WriteButton[]> = {
         failed: ['compare', 'base'],
         kept: ['close', 'compare', 'base'],
         learned: ['compare'],
-        memory: ['compare', 'restarted', 'base'],
+        memory: ['restarted', 'compare', 'base'],
         old: isRestarted
             ? ['wanted', 'compare']
-            : ['compare', 'restarted', 'wanted'],
-        partly: isWritable
-            ? ['wanted', 'base', 'accept', 'compare', 'restarted']
-            : ['accept', 'base', 'compare', 'restarted'],
-        stored: ['compare', 'restarted', 'base'],
-        unchecked: ['compare', 'restarted', 'base'],
-        unknown: ['compare', 'wanted', 'base'],
+            : ['restarted', 'compare', 'wanted'],
+        otherData: isRestarted
+            ? ['accept', 'compare', 'wanted', 'base']
+            : ['restarted', 'compare', 'accept', 'wanted', 'base'],
+        partly:
+            isWritable && !isChoice
+                ? ['wanted', 'base', 'accept', 'compare']
+                : ['accept', 'wanted', 'base', 'compare'],
+        stored: ['restarted', 'compare', 'base'],
+        unchecked: ['restarted', 'compare', 'base'],
+        unknown: ['compare', 'restarted', 'wanted', 'base'],
     };
     const isPossible: Partial<Record<WriteButton, boolean>> = {
         accept: canAccept(record),
-        compare: isConnected,
-        // Self-learning only counts after a restart, so it is asked for that, too.
-        restarted:
-            isConnected &&
-            (learning || (!isRestarted && task !== null && task !== 'problem')),
+        // First the question has to be answered.
+        compare: isConnected && !isAsked,
+        restarted: isConnected && !isAsked,
         ...isOpenable,
     };
     const buttons: WriteButton[] = isOther
@@ -462,26 +525,50 @@ export const writeOutcome = (
         buttons.push('close');
     }
 
+    const isOld = isOutdated || isAsked;
+    // What the next step needs. Before a restart, that is at the vehicle.
+    const next: Partial<Record<WriteVerdict, WriteButton>> = {
+        kept: learning ? undefined : 'close',
+        old: isRestarted ? 'wanted' : undefined,
+        partly: isChoice ? undefined : isWritable ? 'wanted' : 'accept',
+        unknown: !names && pages === PAGES ? undefined : 'compare',
+    };
+    const wantedButton =
+        !isConnected && (isOld || verdict !== 'kept')
+            ? 'connect'
+            : isOld && verdict !== 'partly'
+              ? 'compare'
+              : (next[verdict] ?? null);
+    const primary =
+        !isAsked && wantedButton && buttons.includes(wantedButton) && !isOther
+            ? wantedButton
+            : null;
+
     // Nothing is green next to something that went wrong now.
     const isGreen =
         level === 'ok' &&
         !failure &&
+        !isOld &&
         isStored &&
         !learning &&
         // Until a restart shows that it stayed
         (!isInterrupted || isRestarted) &&
         !isAny(left);
     const isDone = verdict === 'stored' || verdict === 'kept';
+    // What was found out before may not be true any more.
+    const isEarlier = level !== 'problem' && (isOld || !!failure);
     const title =
-        failure && level === 'ok'
-            ? text('write.earlier', { time })
+        isEarlier && (isDone || isOld)
+            ? text('write.earlier', { time: readTime })
             : isDone && isAny(left)
               ? text('write.verdict.left')
               : isDone && isAny(accepted)
                 ? text(`write.verdict.${verdict}Accepted`)
-                : verdict === 'old' && arrived
-                  ? text('write.verdict.lost')
-                  : text(`write.verdict.${verdict}`);
+                : isDone && isBack
+                  ? text(`write.verdict.${verdict}Back`)
+                  : verdict === 'old' && arrived
+                    ? text('write.verdict.lost')
+                    : text(`write.verdict.${verdict}`);
 
     return {
         buttons,
@@ -489,20 +576,32 @@ export const writeOutcome = (
             !isStored && text('write.notStored'),
             failure?.id === 'interrupted' && failure.text,
             ...details,
-            !!failure &&
-                level === 'ok' &&
-                text('write.earlier.details', { time: readTime }),
+            isEarlier &&
+                (isDone || isOld) &&
+                text(
+                    isOutdated
+                        ? 'write.earlier.different'
+                        : 'write.earlier.details',
+                    { time: readTime }
+                ),
         ]),
         level: level === 'ok' && !isGreen ? 'warning' : level,
-        others: isOther ? [] : isTexts(others),
+        others: isOther || isOld ? [] : isTexts(others),
+        primary,
         steps: isTexts(
-            isOther && (task || isOpen(record))
+            isAsked || (isOther && (task || isOpen(record)))
                 ? [
                       isOpen(record) && doNotDrive,
                       stopLearning,
-                      text('write.step.connectThat'),
+                      text(
+                          isAsked
+                              ? 'write.cannot.which'
+                              : 'write.step.connectThat'
+                      ),
                   ]
-                : steps
+                : isOutdated && level !== 'problem'
+                  ? [stopLearning, connect, text('write.step.compare')]
+                  : steps
         ),
         title,
         values,

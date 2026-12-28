@@ -44,6 +44,10 @@ test('a file is written like the original software does', () => {
 });
 
 test('ini files may have other line endings and blank lines', () => {
+    // Other programs write the same bytes with a sign.
+    const signed = FACTORY.map((x) => (x > 127 ? x - 256 : x));
+    assert.ok(signed.some((x) => x < 0));
+    assert.deepEqual(parseIni(signed.join('\n')), FACTORY);
     assert.deepEqual(parseIni(FACTORY.join('\n')), FACTORY);
     assert.deepEqual(
         parseIni(`\ufeff${FACTORY.join('\r\n')}\r\n\r\n`),
@@ -51,7 +55,7 @@ test('ini files may have other line endings and blank lines', () => {
     );
 });
 
-for (const bad of ['12.5', '12abc', '0x10', '1e2', '-1', '256', 'abc']) {
+for (const bad of ['12.5', '12abc', '0x10', '1e2', '-129', '256', 'abc']) {
     test(`ini rejects ${bad}`, async () => {
         const lines: (number | string)[] = zeros();
         lines[5] = bad;

@@ -65,7 +65,10 @@ const composed = [
         (x) => `notice.write.${x}`
     ),
     ...union('WriteVerdict').map((x) => `write.verdict.${x}`),
-    ...['stored', 'kept'].map((x) => `write.verdict.${x}Accepted`),
+    ...['stored', 'kept'].flatMap((x) => [
+        `write.verdict.${x}Accepted`,
+        `write.verdict.${x}Back`,
+    ]),
     ...['compare', 'interrupted', 'refused'].map((x) => `write.failed.${x}`),
     ...['Fud', 'Io', 'La', 'Program', 'Sw'].flatMap((x) => [
         `portPart.${x}`,

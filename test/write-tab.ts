@@ -134,11 +134,20 @@ export const openTab = (locks: LockManager | null = navigator.locks) => {
             TemperatureUnit.CELSIUS,
             text
         );
-    const passes = (ms: number) => {
-        for (let rest = ms; rest > 0; rest -= 500) {
-            passed += Math.min(500, rest);
-            presence.tick();
-        }
+    const passes = (ms: number) => void (passed += ms);
+    // What the user would answer
+    let wasOff = false;
+    // What the page may ask before writing, or null
+    const asked = (isWriting = true) => {
+        const { contact, records } = write.snapshot();
+        const { controller: read, current } = settings.snapshot();
+
+        return askAbout(
+            contact,
+            records,
+            isWriting,
+            read && current ? read.original : null
+        );
     };
     whenDone(disconnect);
 
@@ -156,19 +165,21 @@ export const openTab = (locks: LockManager | null = navigator.locks) => {
                 () => !['reading'].includes(controller.snapshot().state)
             );
         },
+        asked,
         controller,
         disconnect,
         form,
         // The user says that this is the controller of this record, and none of
-        // the others. Then it is compared.
+        // the others, and if it was off. Then it is compared.
         isSame: async (id = write.snapshot().record!.id) => {
             for (;;) {
-                const { contact, records } = write.snapshot();
-                const asked = askAbout(contact, records, true);
-                assert.ok(asked, 'there is a question');
-                await write.answer(asked.id, asked.id === id);
+                const about = asked();
+                assert.ok(about, 'there is a question');
+                await write.answer(about.id, about.id === id, wasOff);
 
-                if (asked.id === id) {
+                if (about.id === id) {
+                    wasOff = false;
+
                     return;
                 }
             }
@@ -178,7 +189,7 @@ export const openTab = (locks: LockManager | null = navigator.locks) => {
             const { work } = form({ blind: true });
             assert.ok(work?.kind === 'blind', 'there is something to write');
 
-            return write.writeBlind(work.settings, work.before);
+            return write.writeBlind(work.settings);
         },
         plan: (choices: Partial<WriteChoices> = {}) => {
             const { work } = form(choices);
@@ -195,16 +206,14 @@ export const openTab = (locks: LockManager | null = navigator.locks) => {
                 () => controller.snapshot().state === 'noAnswer'
             );
             passes(ms);
+            wasOff = true;
             device.silent = false;
             await until('live', () => controller.snapshot().state === 'live');
         },
-        // The page is awake for this long.
         passes,
         presence,
         raw: (bytes: Uint8Array) => raw.next(bytes),
         settings,
-        // Nothing of the page runs, but the time goes on.
-        sleeps: (ms: number) => void (passed += ms),
         source,
         tabLock,
         unplug,

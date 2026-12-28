@@ -55,7 +55,8 @@ export interface PreparedWrite {
     // The CAN bus settings in the file are different.
     canDiffers: boolean;
     cannot: CannotWrite | null;
-    // What a backup has, and that isn't written
+    // What the opened settings have, and that isn't written. Of a file from
+    // elsewhere, only the model number.
     left: Differences;
     // It has another model number. That is never written after reading.
     otherModel: boolean;
@@ -146,8 +147,11 @@ export const prepareWrite = (
     const isOwn = ['backup', 'wanted'].includes(source.origin);
     const withCalibration = options.withCalibration ?? isOwn;
     const withCan = options.withCan ?? isOwn;
-    const different = changedFields(before, desired).filter(
-        (x) => !fields[x].readOnly
+    const all = changedFields(before, desired);
+    // The versions are only written back to the controller that had them, like the
+    // original software does it. The model number is never written.
+    const different = all.filter(
+        (x) => !fields[x].readOnly || (isFile && isOwn && x !== 'model')
     );
     const calibration = isFile
         ? different.filter((x) => CALIBRATION.includes(x))
@@ -171,13 +175,13 @@ export const prepareWrite = (
         cannot: isPlan ? null : 'noChanges',
         left:
             source.origin === 'file'
-                ? NOTHING.left
+                ? { bytes: [], fields: all.filter((x) => x === 'model') }
                 : {
                       bytes: [
                           ...(goesBack ? [] : unknown),
                           ...(canDiffers && !withCan ? [CAN_BYTE] : []),
                       ],
-                      fields: withCalibration ? [] : calibration,
+                      fields: all.filter((x) => !names.includes(x)),
                   },
         otherModel: differs(before, desired, ['model']),
         otherVersion: differs(before, desired, [
@@ -201,57 +205,61 @@ export const prepareWrite = (
 };
 
 export interface PreparedBlindWrite {
-    // The last that is known. Null when nothing was read before.
+    // What was read last from this controller. Null when nobody knows.
     before: Settings | null;
     cannot: CannotWrite | null;
-    // Nothing was sent since "before" was read.
-    isCertain: boolean;
+    // What it has now, if nothing was sent since then
+    now: Settings | null;
     otherModel: boolean;
     otherVersion: boolean;
     settings: Settings | null;
-    // Data without a known meaning is different too, and isn't written.
+    // Data without a known meaning is different too, and is written or not.
+    unknownDiffers: boolean;
     unknownStays: boolean;
 }
 
 // Without reading, only everything can be written: a file, or the last known
-// settings, with the changes of the user. Settings that were read during another
-// connection say nothing about this controller, unless the user said that it is
-// the same one.
+// settings, with the changes of the user. A silent controller can always be
+// another one than the one that was read, also on the same connection. So what is
+// known about it is only what the user has said it is.
 export const prepareBlindWrite = (
     state: SettingsState,
     source: WriteSource
 ): PreparedBlindWrite => {
-    const { controller, viewed } = state;
+    const { viewed } = state;
     const { had, known } = source;
-    const before = controller?.original ?? known?.now ?? null;
+    const before = known?.now ?? null;
+    const now = known?.isUnread ? null : before;
     const cannot = refusal(state, before, source);
-    const isCertain = !!before && !known?.isUnread;
 
     if (!viewed || cannot) {
         return {
             before,
             cannot,
-            isCertain,
+            now,
             otherModel: false,
             otherVersion: false,
             settings: null,
+            unknownDiffers: false,
             unknownStays: false,
         };
     }
 
     const desired = viewed.current;
-    const sets = before ? [before, ...had] : had;
+    const isUnknown = had.length > 0 && !hasUnknownOf(desired, had);
 
     return {
         before,
         cannot: null,
-        isCertain,
+        now,
         otherModel: !!before && differs(before, desired, ['model']),
         otherVersion:
             !!before &&
             differs(before, desired, ['hardwareVersion', 'softwareVersion']),
-        settings: blindSettings(desired, sets),
-        unknownStays: sets.length > 0 && !hasUnknownOf(desired, sets),
+        settings: blindSettings(desired, had),
+        unknownDiffers:
+            !!before && !isUnknown && unknownBytes(before, desired).length > 0,
+        unknownStays: isUnknown,
     };
 };
 

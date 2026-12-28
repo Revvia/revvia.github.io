@@ -2,9 +2,10 @@ import assert from 'node:assert/strict';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { BehaviorSubject, Subject } from 'rxjs';
 import {
-    askAbout,
     ControllerRecord,
+    isAnother,
     isOpen,
+    isOutdated,
     writeTask,
     writeVerdict,
 } from '../src/controller/write-state';
@@ -27,7 +28,8 @@ import { WriteOutcome, writeOutcome } from '../src/controller/show-outcome';
 // it to have. It uses nothing of write-state.ts for that. After every step it
 // judges what the page says:
 //
-// - never better than the truth
+// - never better than the truth, and never green when it has read something else
+// - an answer of the user is enough, and nothing that is different stays hidden
 // - no unsolved problem disappears
 // - following the page solves everything in the end
 //
@@ -270,6 +272,8 @@ class Vehicle {
     history: string[] = [];
     // The settings changed by themselves at a start.
     hasLearned = false;
+    // Nobody has decided yet if that is what the user wants.
+    isLearnedOpen = false;
     // The user closed the message.
     isClosed = false;
     // The user kept what it has since the last write.
@@ -280,7 +284,7 @@ class Vehicle {
     isUnread = false;
     // It had the memory fault when it was read after a restart.
     hasFailed = false;
-    // How often it was off, or silent for so long that nobody can know better
+    // How often it was off. The page can't know that, but the user can.
     offs = 0;
     offsAtRead = 0;
     offsAtWrite = 0;
@@ -343,6 +347,7 @@ class Vehicle {
     // Off for some seconds
     async restarts(ms: number) {
         this.offs += 1;
+        const { silent } = this.device;
         this.device.silent = true;
         await passes(ms);
         this.device.restart();
@@ -353,12 +358,13 @@ class Vehicle {
             )
         ) {
             this.hasLearned = true;
+            this.isLearnedOpen = true;
             const { byte } = fields.polePairs;
             this.device.running[byte] = (this.device.running[byte] % 30) + 1;
             this.device.memory = [...this.device.running];
         }
 
-        this.device.silent = false;
+        this.device.silent = silent;
     }
 }
 
@@ -440,10 +446,24 @@ const makeTab = (locks: Locks) => {
 
 const inTab = <T>(tab: Tab, task: () => T) => running.run(tab, task);
 const factsOf = (tab: Tab) => tab.app.write.snapshot();
-const pageOf = (tab: Tab): WriteOutcome | null =>
-    writeOutcome(
+const askedBy = (tab: Tab, isWriting: boolean) => tab.app.asked(isWriting);
+const pageOf = (tab: Tab): WriteOutcome | null => {
+    const facts = factsOf(tab);
+    const { contact, record } = facts;
+    const { controller, current, last } = tab.app.settings.snapshot();
+    const isPaused = tab.app.controller.snapshot().state === 'paused';
+
+    return writeOutcome(
         {
-            ...factsOf(tab),
+            ...facts,
+            isAsked:
+                !!record &&
+                (current || (!!controller && isPaused)) &&
+                askedBy(tab, false)?.id === record.id,
+            isOutdated:
+                !!record &&
+                !isAnother(contact, record) &&
+                isOutdated(record, controller ?? last),
             isConnected: ![
                 'connecting',
                 'notConnected',
@@ -453,6 +473,7 @@ const pageOf = (tab: Tab): WriteOutcome | null =>
         TemperatureUnit.CELSIUS,
         text
     );
+};
 
 const usual: FieldName[] = [
     'busCurrentLimit',
@@ -494,6 +515,8 @@ class Game {
     private _known: readonly ControllerRecord[] = [];
     // Settings when the first page was sent
     private _sentFrom: number[] = [];
+    // What each tab has read last, and from which one
+    private _loaded = new WeakMap<Tab, { from: Vehicle; settings: string }>();
     private _tabs: Tab[] = [];
     private _vehicles: Vehicle[];
 
@@ -587,6 +610,7 @@ class Game {
             again: [3, () => this._writesAgain('wanted')],
             back: [4, () => this._writesAgain('base')],
             backup: [2, () => this._writesBackup()],
+            blink: [5, () => this._blinks()],
             blind: [2, () => this._writesBlind()],
             cable: [4, () => this._pullsCable()],
             closes: [2, () => this._closes()],
@@ -635,23 +659,44 @@ class Game {
         return 'done';
     }
 
-    // The user knows which vehicle it is.
+    // Off for so short that the page may not notice it
+    private async _blinks() {
+        const ms = 300 + this._below(2700);
+        await this._vehicle.restarts(ms);
+        await passes(4000);
+
+        return ms;
+    }
+
+    // The user knows which vehicle it is, and nearly always if it was off.
     private async _answers(isWriting: boolean) {
         const tab = this._tab;
 
         for (let i = 0; i < 9; i += 1) {
-            const { contact, records } = factsOf(tab);
-            const asked = askAbout(contact, records, isWriting);
+            const asked = askedBy(tab, isWriting);
 
             if (!asked) {
                 return;
             }
 
-            const isSame = this._owners.get(asked.id) === tab.vehicle;
-            await this._does((x) => x.write.answer(asked.id, isSame));
+            const vehicle = tab.vehicle!;
+            const isSame = this._owners.get(asked.id) === vehicle;
+            const wasOff =
+                vehicle.offs >
+                Math.max(vehicle.offsAtRead, vehicle.offsAtWrite);
+            const isSilent = vehicle.device.silent;
+            await this._does((x) =>
+                x.write.answer(
+                    asked.id,
+                    isSame,
+                    isSilent ? null : wasOff && this._is(0.9)
+                )
+            );
 
-            // It is asked again when it can't be read.
-            if (isSame && askAbout(factsOf(tab).contact, records, isWriting)) {
+            // Once is enough, also while the live data is stopped.
+            if (isSame && askedBy(tab, isWriting)?.id === asked.id) {
+                this.bad.push('it asks the same again');
+
                 return;
             }
         }
@@ -804,18 +849,13 @@ class Game {
         return isOff ? 'and off' : 'and silent';
     }
 
-    // It is still on, but nobody can know that. The page may call it a restart.
+    // It is still on, but the page can't know that.
     private async _isSilent() {
         const isLong = this._is(0.5);
         const { device } = this._vehicle;
         device.silent = true;
         await passes(isLong ? 12000 : 1500);
         device.silent = false;
-
-        if (isLong) {
-            this._vehicle.offs += 1;
-        }
-
         await passes(4000);
 
         return isLong ? 'long' : 'short';
@@ -840,8 +880,19 @@ class Game {
         const { controller } = this._tab.app;
         inTab(this._tab, () => controller.pause());
         await passes(this._below(9000));
+        const isOff = this._is(0.5);
+
+        // Nothing is asked for, so the page doesn't see that.
+        if (isOff) {
+            await this._vehicle.restarts(5000);
+        }
+
+        const result = this._is(0.7) ? await this._compares() : '';
+        this._judge();
         inTab(this._tab, () => controller.startLive());
         await passes(4000);
+
+        return `${isOff ? 'and off' : ''} ${result}`;
     }
 
     private async _plugsIn(tab: Tab, vehicle: Vehicle) {
@@ -938,10 +989,6 @@ class Game {
         this._tabs.forEach((x) => x.plugInto(null));
         await passes(5000 + this._below(9000));
         this._tabs.forEach((x) => x.plugInto(next));
-
-        // Every silence is a restart for the page. It can't know better.
-        this._vehicles.forEach((x) => (x.offs += 1));
-
         await passes(5000);
 
         return next.name;
@@ -1026,11 +1073,16 @@ class Game {
     }
 
     private async _writesBlind() {
+        // The same cable can be in another one by now.
+        if (this._is(0.4)) {
+            const next = this._pick(this._vehicles);
+            this._tabs.forEach((x) => x.plugInto(next));
+        }
+
         const vehicle = this._vehicle;
         const { device } = vehicle;
         device.silent = true;
         await passes(14000);
-        vehicle.offs += 1;
 
         if (this._is(0.3)) {
             const file = [...vehicle.device.memory];
@@ -1170,6 +1222,7 @@ class Game {
                 off: () => {
                     device.silent = true;
                     device.restart();
+                    vehicle.offs += 1;
                 },
                 'other tab': () => {
                     if (other) {
@@ -1194,9 +1247,7 @@ class Game {
         this._trouble = null;
         device.loss = () => 'ok';
 
-        // The end of a write takes longer than what counts as a restart.
         if (device.silent) {
-            vehicle.offs += 1;
             await passes(5000);
             device.silent = false;
         }
@@ -1263,14 +1314,17 @@ class Game {
         }
 
         await this._answers(true);
-        const { contact, records } = factsOf(tab);
+        const { records } = factsOf(tab);
 
-        if (askAbout(contact, records, true)) {
+        if (askedBy(tab, true)) {
             return 'it still asks';
         }
 
         this._known = records;
-        const { cannot, work } = tab.app.form({ faults: [9], ...choices });
+        const { cannot, count, work } = tab.app.form({
+            faults: [9],
+            ...choices,
+        });
 
         if (!work) {
             return `cannot: ${cannot}`;
@@ -1287,7 +1341,16 @@ class Game {
             };
             await this._does((x) => x.write.write(work.plan, work.left));
         } else {
-            const isKnown = !!tab.app.source().known;
+            const { known } = tab.app.source();
+            const isKnown = !!known;
+
+            if (
+                /what was read from this/.test(count) &&
+                (!known || this._owners.get(known.id) !== vehicle)
+            ) {
+                this.bad.push('compared with another controller');
+            }
+
             const isRead = vehicle.history.some((x) =>
                 x
                     .split(',')
@@ -1309,9 +1372,7 @@ class Game {
                 isLeft: false,
                 isWhole: true,
             };
-            await this._does((x) =>
-                x.write.writeBlind(work.settings, work.before)
-            );
+            await this._does((x) => x.write.writeBlind(work.settings));
         }
 
         this._order = null;
@@ -1325,6 +1386,17 @@ class Game {
     // Everything that a tab sends
     private _sees(tab: Tab, bytes: number[]) {
         const page = bytes[4];
+
+        if (
+            String.fromCharCode(...bytes.slice(3, 8)) === 'LDGET' &&
+            tab.vehicle &&
+            !tab.vehicle.device.silent
+        ) {
+            this._loaded.set(tab, {
+                from: tab.vehicle,
+                settings: seen(tab.vehicle.device.running),
+            });
+        }
 
         if (dead.has(tab) || bytes[3] !== 0x50 || page < 1 || page > 7) {
             return;
@@ -1388,6 +1460,17 @@ class Game {
         }
 
         const now = [...vehicle.device.running];
+        const { read: shown } = vehicle;
+
+        // What the page showed last is what is there, or nothing is wrong.
+        if (
+            order.bytes &&
+            vehicle.wanted &&
+            (owner || !vehicle.isClosed) &&
+            (shown ? !same(shown, now) : !same(vehicle.wanted, now))
+        ) {
+            this.bad.push('a difference that nobody was told about');
+        }
 
         if (!owner) {
             // Without anything to do, other settings are another controller for
@@ -1536,6 +1619,13 @@ class Game {
         vehicle.isUnread = false;
         vehicle.isClosed = false;
         vehicle.read = now;
+
+        const { byte } = fields.polePairs;
+
+        if (vehicle.wanted?.[byte] === now[byte]) {
+            vehicle.isLearnedOpen = false;
+        }
+
         vehicle.isRead();
         vehicle.wasFaulty = !!vehicle.device.faults;
 
@@ -1568,6 +1658,25 @@ class Game {
 
             if (record && page) {
                 this._judgePage(record, page, isStored);
+                const loaded = this._loaded.get(tab);
+                const isRead =
+                    record.isUnread || loaded?.settings === seen(record.now!);
+
+                if (
+                    page.level === 'ok' &&
+                    loaded?.from === this._owners.get(record.id) &&
+                    !isRead
+                ) {
+                    bad.push('green, but it has read something else');
+                }
+            }
+
+            for (const { base, id } of records) {
+                const owner = this._owners.get(id);
+
+                if (base && owner && !owner.history.includes(seen(base))) {
+                    bad.push('a way back that it never had');
+                }
             }
 
             for (const vehicle of this._vehicles) {
@@ -1602,7 +1711,7 @@ class Game {
 
     private _judgePage(
         record: ControllerRecord,
-        { level, title }: WriteOutcome,
+        { level, primary, title }: WriteOutcome,
         isStored: boolean
     ) {
         const { bad } = this;
@@ -1625,6 +1734,14 @@ class Game {
             (!isRight || !isStored || isLeft || vehicle.wasFaulty)
         ) {
             bad.push('green, but it is not');
+        }
+
+        if (vehicle.isLearnedOpen && verdict === 'partly' && !!read) {
+            const { byte } = fields.polePairs;
+
+            if (read[byte] !== wanted[byte] && primary === 'wanted') {
+                bad.push('it says to write over what was learned');
+            }
         }
 
         if (
@@ -1722,9 +1839,16 @@ class Game {
         }
 
         const page = pageOf(tab)!;
-        const [first] = page.buttons;
+        const has = (...ids: string[]) =>
+            ids.some((x) => page.steps.includes(text(x)));
 
-        if (page.steps.includes(text('write.step.learning'))) {
+        if (has('write.step.maybeLearned')) {
+            return vehicle.hasLearned || vehicle.isLearnedOpen
+                ? `learned ${await this._accepts()}`
+                : `not learned ${await this._writesSettings(record.wanted, false, {})}`;
+        }
+
+        if (has('write.step.learning')) {
             const { settings } = tab.app;
             inTab(tab, () => {
                 settings.closeFile();
@@ -1737,40 +1861,49 @@ class Game {
             }
         }
 
-        if (first === 'wanted' || first === 'base') {
-            return `${first} ${await this._writesSettings(record[first]!, false, {})}`;
+        if (page.primary === 'wanted') {
+            return `wanted ${await this._writesSettings(record.wanted, false, {})}`;
         }
 
-        if (first === 'isSame') {
-            const isSame = this._owners.get(record.id) === vehicle;
-            await this._does((x) => x.write.answer(record.id, isSame));
+        if (page.buttons.includes('isSame')) {
+            inTab(tab, () => tab.app.write.askAgain(record.id));
+            await this._answers(false);
 
-            return `the same: ${isSame}`;
+            return 'asked again';
         }
 
-        if (first === 'accept') {
+        if (page.primary === 'accept' || has('write.step.keepOther')) {
             return `accept ${await this._accepts()}`;
         }
 
-        if (first === 'compare') {
-            const isAsked = [
-                'write.step.restart',
-                'write.step.restartToUse',
-                'write.step.learningRestart',
-            ].some((x) => page.steps.includes(text(x)));
-
-            if (isAsked) {
-                await vehicle.restarts(9000);
-                await passes(4000);
-                await this._answers(false);
-            }
-
+        if (page.primary === 'compare') {
             await this._does((x) => x.write.check());
 
-            return `compare ${isAsked ? 'after a restart' : ''}`;
+            return 'compare';
         }
 
-        return `the button ${first}`;
+        if (
+            has(
+                'write.step.restart',
+                'write.step.restartToUse',
+                'write.step.learningRestart'
+            )
+        ) {
+            // Whatever the page can see of it
+            const ms = this._pick([1000, 9000]);
+            await vehicle.restarts(ms);
+            await passes(4000);
+
+            if (askedBy(tab, false)) {
+                await this._answers(false);
+            } else {
+                await this._does((x) => x.write.check(true));
+            }
+
+            return `compare after ${ms}`;
+        }
+
+        return `the button ${page.primary}`;
     }
 
     private _note(step: string) {

@@ -1,5 +1,6 @@
 import { CAN_BYTE, canText } from './can-setting';
 import { changedFields, readField, Settings } from './field-values';
+import { Edited, editedFields } from './edits';
 import {
     countText,
     optionText,
@@ -9,7 +10,13 @@ import {
     showFieldNames,
     showValue,
 } from './show-fields';
-import { applyPlan, Differences, differences, WritePlan } from './write-order';
+import {
+    applyPlan,
+    Differences,
+    differences,
+    isSameSettings,
+    WritePlan,
+} from './write-order';
 import {
     CannotWrite,
     learningPorts,
@@ -44,6 +51,8 @@ export type WriteCheck =
     | 'learning'
     | 'oldFunction'
     | 'otherModel'
+    // The same, and the number isn't written.
+    | 'otherModelStays'
     | 'otherVersion'
     | 'sameController'
     | 'sameInFile'
@@ -56,6 +65,8 @@ export type WriteCheck =
     | 'unknownData';
 
 export interface WriteFormRow extends ShownChange {
+    // It is a change of the user, when it isn't known what the controller has.
+    edited: string;
     // The user has to confirm it.
     needsTick: boolean;
     // This app would not allow the value.
@@ -64,12 +75,12 @@ export interface WriteFormRow extends ShownChange {
 
 // What would be sent
 export type WriteWork =
-    | { before: Settings | null; kind: 'blind'; settings: Settings }
+    | { kind: 'blind'; settings: Settings }
     | { kind: 'plan'; left: Differences; plan: WritePlan };
 
 export interface WriteForm {
-    // Only settings that were opened have these two: calibration and CAN bus
-    // settings that are different, which the user can leave out
+    // Only settings that were opened have these two: a question about calibration
+    // and one about CAN bus settings that are different, which can be left out
     calibration: string;
     can: string;
     cannot: CannotWrite | null;
@@ -120,9 +131,11 @@ const emptyForm = (cannot: CannotWrite): WriteForm => ({
     work: null,
 });
 
-// "from" is null when it isn't known what the controller has.
+// "from" is null when it isn't known what the controller has. Then "edited" has the
+// changes of the user.
 const fillForm = (
     from: Settings | null,
+    edited: Edited,
     to: Settings,
     count: number,
     checks: WriteForm['checks'],
@@ -131,6 +144,7 @@ const fillForm = (
     text: GetText
 ): WriteForm => {
     const unusual = unusualFields(to);
+    const own = from ? [] : editedFields(edited);
     const shown = from
         ? showChanges(
               { current: to, entries: {}, original: from },
@@ -141,10 +155,22 @@ const fillForm = (
     const tabs = shown.map((tab) => ({
         ...tab,
         rows: tab.rows.map((row) => {
-            const isUnusual = unusual.includes(row.id);
+            // The versions can't be chosen, and only go back. They have a box.
+            const isUnusual =
+                unusual.includes(row.id) && !fields[row.id].readOnly;
 
             return {
                 ...row,
+                edited: own.includes(row.id)
+                    ? text('write.edited', {
+                          value: showValue(
+                              edited.original,
+                              row.id,
+                              temperatureUnit,
+                              text
+                          ),
+                      })
+                    : '',
                 // Without knowing what changes, most values are the usual ones.
                 needsTick:
                     isUnusual ||
@@ -182,8 +208,6 @@ export const writeForm = (
     text: GetText
 ): WriteForm => {
     const { known, origin } = source;
-    const originText =
-        state.view === 'file' ? text(`write.origin.${origin}`) : '';
     const check = (id: WriteCheck, isNeeded = true, values = {}) =>
         isNeeded ? [{ id, text: text(`write.check.${id}`, values) }] : [];
 
@@ -254,10 +278,11 @@ export const writeForm = (
         const {
             before,
             cannot,
-            isCertain,
+            now: from,
             otherModel,
             otherVersion,
             settings,
+            unknownDiffers,
             unknownStays,
         } = prepareBlindWrite(state, source);
 
@@ -265,11 +290,13 @@ export const writeForm = (
             return emptyForm(cannot!);
         }
 
-        // Only then, it is known what changes.
-        const from = isCertain ? before : null;
-        const isBackup = origin !== 'file' || state.view === 'last';
+        // Read by this device, but maybe from another controller
+        const isBackup = origin !== 'file' || state.view !== 'file';
+        const isOwn = origin === 'backup' || origin === 'wanted';
+        const edited = state.viewed!;
         const form = fillForm(
             from,
+            edited,
             settings,
             from ? changedFields(from, settings).length : 0,
             [
@@ -279,6 +306,7 @@ export const writeForm = (
                     ? check('otherModel', otherModel, model(before, settings))
                     : []),
                 ...check('otherVersion', otherVersion),
+                ...check('unknownData', unknownDiffers),
                 ...check('backup'),
                 ...check(
                     'canSetting',
@@ -296,7 +324,7 @@ export const writeForm = (
                 ...(before ? oldFunction(before, settings) : []),
                 ...check('standing'),
             ],
-            { before, kind: 'blind', settings },
+            { kind: 'blind', settings },
             temperatureUnit,
             text
         );
@@ -306,18 +334,27 @@ export const writeForm = (
             (x) =>
                 `${text(`field.${x}`)}: ${showValue(settings, x, temperatureUnit, text)}`
         );
-        const time = state.controller?.source.time ?? known?.readTime;
+        const ownCount = from ? 0 : editedFields(edited).length;
 
         return {
             ...form,
             count: from
                 ? text('write.allKnown', {
                       changes: form.count,
-                      time: dayTime(time!),
+                      time: dayTime(known!.readTime),
                   })
-                : text('write.allUnknown'),
+                : text(
+                      ownCount ? 'write.allUnknownEdited' : 'write.allUnknown',
+                      { changes: countText(ownCount, text) }
+                  ),
             isLong: isBackup && !from,
-            origin: originText,
+            origin: isOwn
+                ? ''
+                : text(
+                      isBackup
+                          ? 'write.blindOrigin.backup'
+                          : 'write.blindOrigin.file'
+                  ),
             source: from ? '' : about.join(', '),
             unknownStays,
         };
@@ -335,10 +372,22 @@ export const writeForm = (
         ...included
     } = prepareWrite(state, source, { faults, withCalibration, withCan });
     const notes = {
-        calibration: showFieldNames(calibration, text),
-        can: canDiffers ? canText(state.viewed!.current, text) : '',
+        calibration: calibration.length
+            ? text(
+                  origin === 'backup'
+                      ? 'write.calibrationBack'
+                      : 'write.calibration',
+                  { fields: showFieldNames(calibration, text) }
+              )
+            : '',
+        can: canDiffers
+            ? text('write.can', { can: canText(state.viewed!.current, text) })
+            : '',
         // Not when there is nothing that the user could write
-        origin: plan || calibration.length || canDiffers ? originText : '',
+        origin:
+            state.view === 'file' && (plan || calibration.length || canDiffers)
+                ? text(`write.origin.${origin}`)
+                : '',
         unknownStays,
         ...included,
     };
@@ -352,6 +401,7 @@ export const writeForm = (
     return {
         ...fillForm(
             plan.before,
+            state.viewed!,
             planned,
             plan.fields.length,
             [
@@ -359,7 +409,7 @@ export const writeForm = (
                     faults: faults.map((x) => faultName(x, text)).join(', '),
                 }),
                 ...check(
-                    'otherModel',
+                    'otherModelStays',
                     otherModel,
                     model(plan.before, plan.desired)
                 ),
@@ -418,9 +468,25 @@ export const showBackups = (
     }));
 };
 
-// Which write a question is about
-export const showQuestion = ({ write }: ControllerRecord, text: GetText) =>
-    text('write.which', {
+// Which write a question is about. A silent controller can't be compared, so it
+// doesn't matter if it was off. "now" is what it has, when that is known.
+export const showQuestion = (
+    { isUnread, now: last, readTime, write }: ControllerRecord,
+    isSilent: boolean,
+    now: Settings | null,
+    text: GetText
+) => {
+    const values = {
+        since: dayTime(isUnread ? write.time : readTime),
         time: dayTime(write.time),
         what: whatText(write.fields, text),
-    });
+    };
+    const question = text(
+        isSilent ? 'write.whichSilent' : 'write.which',
+        values
+    );
+
+    return now && last && !isUnread && !isSameSettings(last, now)
+        ? `${text('write.whichDifferent', values)} ${question}`
+        : question;
+};

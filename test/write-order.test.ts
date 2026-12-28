@@ -24,6 +24,7 @@ import { ControllerRecord } from '../src/controller/write-state';
 import { TemperatureUnit } from '../src/controller/temperature';
 import {
     prepareBlindWrite,
+    prepareWrite,
     selectsCanId,
     startsLearning,
     unusualFields,
@@ -322,12 +323,22 @@ const recordFor = (now: readonly number[]): ControllerRecord => ({
         arrived: true,
         confirmed: true,
         fields: null,
+        isBack: false,
         left: { bytes: [], fields: [] },
         pages: 7,
         time: 1,
     },
 });
 const unknown: WriteSource = { had: [], known: null, origin: 'file' };
+// The user said that it is the controller that was read last.
+const saidToBe = (now: readonly number[]): WriteSource => ({
+    ...unknown,
+    had: [now],
+    known: {
+        ...recordFor(now),
+        write: { ...recordFor(now).write, fields: ['polePairs'] },
+    },
+});
 const usual: WriteChoices = {
     blind: false,
     faults: [],
@@ -411,22 +422,22 @@ test('self-learning and CAN IDs are noticed', () => {
 
 test('writing without reading still looks at what is known', () => {
     const changed = change(EXAMPLE, 'polePairs', 17);
+    const said = saidToBe(EXAMPLE);
     assert.deepEqual(
-        prepareBlindWrite(stateOf(EXAMPLE, changed), unknown).settings,
+        prepareBlindWrite(stateOf(EXAMPLE, changed), said).settings,
         changed
     );
     assert.equal(
-        prepareBlindWrite(stateOf(EXAMPLE, changed.with(0, 99)), unknown)
-            .cannot,
+        prepareBlindWrite(stateOf(EXAMPLE, changed.with(0, 99)), said).cannot,
         'otherModel'
     );
     assert.equal(
-        prepareBlindWrite(stateOf(EXAMPLE, changed.with(49, 99)), unknown)
+        prepareBlindWrite(stateOf(EXAMPLE, changed.with(49, 99)), said)
             .otherVersion,
         true
     );
     assert.equal(
-        prepareBlindWrite(stateOf(EXAMPLE, changed.with(50, 99)), unknown)
+        prepareBlindWrite(stateOf(EXAMPLE, changed.with(50, 99)), said)
             .otherVersion,
         true
     );
@@ -439,20 +450,22 @@ test('writing without reading still looks at what is known', () => {
                     entries: { polePairs: 'x' },
                 },
             },
-            unknown
+            said
         ).cannot,
         'unused'
     );
     assert.equal(
-        prepareBlindWrite({ ...stateOf(EXAMPLE), viewed: null }, unknown)
-            .cannot,
+        prepareBlindWrite({ ...stateOf(EXAMPLE), viewed: null }, said).cannot,
         'noSettings'
     );
     assert.equal(
         form({ ...stateOf(EXAMPLE), viewed: null }, true).cannot,
         'noSettings'
     );
-    const { key, tabs } = form(stateOf(EXAMPLE, changed), true);
+    const { key, tabs } = formWith(stateOf(EXAMPLE, changed), {
+        blind: true,
+        source: said,
+    });
     assert.deepEqual(
         tabs.flatMap((x) => x.rows.map((y) => y.id)),
         ['polePairs']
@@ -531,7 +544,10 @@ test('each calibration and each version is noticed on its own', () => {
             readField(EXAMPLE, fields[name]) + 1
         );
         assert.equal(formOf(bytes, false).cannot, 'noChanges');
-        assert.equal(formOf(bytes, false).calibration, text(`field.${name}`));
+        assert.equal(
+            formOf(bytes, false).calibration,
+            text('write.calibration', { fields: text(`field.${name}`) })
+        );
         const { ticks, work } = formOf(bytes, true);
         assert.ok(ticks.includes(`field:${name}`));
         assert.deepEqual((work as any).plan.fields, [name]);
@@ -542,7 +558,10 @@ test('each calibration and each version is noticed on its own', () => {
             i === byte ? x + 1 : x
         );
         const ids = (blind: boolean) =>
-            form(stateOf(EXAMPLE, bytes), blind).checks.map((x) => x.id);
+            formWith(stateOf(EXAMPLE, bytes), {
+                blind,
+                source: saidToBe(EXAMPLE),
+            }).checks.map((x) => x.id);
         assert.ok(ids(false).includes('otherVersion'), `${byte}`);
         assert.ok(ids(true).includes('otherVersion'), `${byte}`);
     }
@@ -588,12 +607,12 @@ test('only what was known last is used without reading', () => {
     // Unless the user said that it is the same one.
     const known = recordFor(EXAMPLE);
     const said = prepareBlindWrite(state, { ...unknown, known });
-    assert.deepEqual([said.before, said.isCertain], [EXAMPLE, true]);
+    assert.deepEqual([said.before, said.now], [EXAMPLE, EXAMPLE]);
     // Something was sent since then.
     const sent = { ...known, isUnread: true };
     assert.equal(
-        prepareBlindWrite(state, { ...unknown, known: sent }).isCertain,
-        false
+        prepareBlindWrite(state, { ...unknown, known: sent }).now,
+        null
     );
 });
 
@@ -663,7 +682,8 @@ const KEPT = change(EXAMPLE, 'polePairs', 17)
 
 test('without reading, unknown data of a file stays out when the own is known', () => {
     const state = stateOf(EXAMPLE, OTHER);
-    const shown = form(state, true);
+    const said = saidToBe(EXAMPLE);
+    const shown = formWith(state, { blind: true, source: said });
     assert.equal(shown.unknownStays, true);
     assert.deepEqual((shown.work as any).settings, KEPT);
     // The same as the normal way, with the CAN bus settings
@@ -678,18 +698,30 @@ test('without reading, unknown data of a file stays out when the own is known', 
         ),
         KEPT
     );
-    assert.equal(form(stateOf(EXAMPLE, KEPT), true).unknownStays, false);
+    const kept = stateOf(EXAMPLE, KEPT);
+    assert.equal(
+        formWith(kept, { blind: true, source: said }).unknownStays,
+        false
+    );
     // Going back to an own backup
-    const source: WriteSource = { ...unknown, had: [OTHER], origin: 'backup' };
+    const source: WriteSource = {
+        ...said,
+        had: [EXAMPLE, OTHER],
+        origin: 'backup',
+    };
     const own = formWith(state, { blind: true, source });
     assert.equal(own.unknownStays, false);
+    // It isn't in the list, so it has a box.
+    assert.ok(own.checks.some((x) => x.id === 'unknownData'));
+    assert.ok(!shown.checks.some((x) => x.id === 'unknownData'));
     // Only what is left over from another page is different each time.
     assert.deepEqual((own.work as any).settings, OTHER.with(112, EXAMPLE[112]));
     // Nothing is known, so everything is sent, and the user has to agree to it.
     const alone = form(stateOf(null, OTHER), true);
     assert.equal(alone.unknownStays, false);
     assert.deepEqual((alone.work as any).settings, OTHER);
-    assert.ok(alone.checks.some((x) => x.id === 'unknown'));
+    const { text: about } = alone.checks.find((x) => x.id === 'unknown')!;
+    assert.match(about, /without a known meaning.* is sent, too/);
 });
 
 test('there is no order for unknown data of somebody else', () => {
@@ -781,7 +813,11 @@ test('another model is only written back, never from somewhere else', () => {
         { known },
     ]) {
         const { checks, work } = of(source);
-        assert.ok(checks.some((x) => x.id === 'otherModel'));
+        assert.match(
+            checks.find((x) => x.id === 'otherModelStays')!.text,
+            /not written/
+        );
+        assert.deepEqual((work as any).left.fields, ['model']);
         // Its number stays.
         assert.deepEqual((work as any).plan.fields, ['polePairs']);
         assert.equal(of(source, true).cannot, null);
@@ -816,10 +852,93 @@ test('without knowing what changes, everything that can be dangerous is marked',
     }
 
     assert.equal(row('softStartGrade').risk, '');
+    assert.equal(row('softStartGrade').edited, '');
     // The remote throttle needs a tick, and what is usual doesn't.
     assert.ok(ticks.includes('field:portPd0Program'));
     assert.ok(!ticks.includes('field:hallShiftAngle'));
     assert.equal(count, text('write.allUnknown'));
+});
+
+test('without reading, nothing from before says what a controller has', () => {
+    // It was read on this connection, and became silent. By now, it can be another.
+    const changed = change(EXAMPLE, 'polePairs', 17);
+    const state = stateOf(EXAMPLE);
+    const viewed = { ...state.controller!, current: changed };
+    const { checks, count, isLong, origin, tabs, work } = form(
+        { ...state, current: false, file: null, view: 'controller', viewed },
+        true
+    );
+    assert.deepEqual(
+        checks.map((x) => x.id),
+        ['unknownBackup', 'sameController', 'backup', 'canSetting', 'standing']
+    );
+    assert.deepEqual((work as any).settings, changed);
+    assert.equal(origin, text('write.blindOrigin.backup'));
+    // The changes of the user are never folded away.
+    assert.ok(isLong);
+    assert.match(count, /not known.*own changes: 1 change/);
+    const edited = tabs.flatMap((x) => x.rows).filter((x) => x.edited);
+    assert.deepEqual(
+        edited.map((x) => x.id),
+        ['polePairs']
+    );
+    assert.match(edited[0].edited, /: 16$/);
+});
+
+test('without reading, the page does not say that something stays', () => {
+    const originWith = (source: Partial<WriteSource>) =>
+        formWith(stateOf(null, EXAMPLE), {
+            blind: true,
+            source: { ...unknown, ...source },
+        }).origin;
+    assert.equal(originWith({}), text('write.blindOrigin.file'));
+    assert.equal(
+        originWith({ origin: 'otherBackup' }),
+        text('write.blindOrigin.backup')
+    );
+    assert.equal(originWith({ origin: 'backup' }), '');
+
+    for (const id of ['write.blindOrigin.file', 'write.blindOrigin.backup']) {
+        assert.match(text(id), /Everything in them is sent.*calibration.*CAN/);
+    }
+});
+
+test('going back also writes the versions, and names the model number', () => {
+    const now = change(EXAMPLE, 'polePairs', 17)
+        .with(0, 5)
+        .with(49, 9)
+        .with(50, 9);
+    const of = (origin: WriteSource['origin']) =>
+        prepareWrite(
+            stateOf(now, EXAMPLE),
+            {
+                ...unknown,
+                had: [EXAMPLE],
+                known: recordFor(now),
+                origin,
+            },
+            { faults: [], withCalibration: null, withCan: null }
+        );
+    const own = of('backup');
+    const names = ['polePairs', 'softwareVersion', 'hardwareVersion'];
+    assert.deepEqual(own.plan!.fields.toSorted(), names.toSorted());
+    assert.deepEqual(own.left, { bytes: [], fields: ['model'] });
+    const next = checkWrite(own.plan!, {
+        ...evidence,
+        reads: [now, now],
+    });
+    assert.deepEqual(
+        [next[0], next[49], next[50]],
+        [5, ...EXAMPLE.slice(49, 51)]
+    );
+    // Never the ones of another controller
+    assert.deepEqual(of('file').plan!.fields, ['polePairs']);
+    assert.deepEqual(of('file').left.fields, ['model']);
+    assert.deepEqual(of('otherBackup').left.fields.toSorted(), [
+        'hardwareVersion',
+        'model',
+        'softwareVersion',
+    ]);
 });
 
 test('without reading, the page says with what it compares', () => {

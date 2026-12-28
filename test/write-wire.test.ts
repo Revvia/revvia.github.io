@@ -187,7 +187,7 @@ test('CAN bus settings that change by themselves are noticed', async () => {
     settings.setText('polePairs', '17');
     device.stores = (next) => next.with(101, 0x21);
     await write.write(plan());
-    assert.equal(verdictOf(write), 'partly');
+    assert.equal(verdictOf(write), 'otherData');
 });
 
 test('live data is asked for with the calibration of the controller', async () => {
@@ -213,9 +213,7 @@ test('the times that were not changed for tests', async () => {
     assert.equal(standard.answer, 3000);
     assert.deepEqual(presence.timing, {
         gone: 3000,
-        off: 7000,
         slept: 30000,
-        step: 1000,
     });
     assert.equal(standard.reads, 6);
     assert.equal(standard.silentReads, 3);

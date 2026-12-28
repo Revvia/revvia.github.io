@@ -296,7 +296,7 @@ for (const [name, locks] of [
 }
 
 test('only what is shown is closed or accepted', async () => {
-    const { device, next, write } = await writeAgain(() => {});
+    const { device, isSame, next, write } = await writeAgain(() => {});
     const { byte } = fields.softStartGrade;
     const { id } = write.snapshot().record!;
     const old = next.write.snapshot().record!;
@@ -311,10 +311,12 @@ test('only what is shown is closed or accepted', async () => {
     // The same for a problem
     device.running = device.running.with(byte, 5);
     await write.check();
+    await isSame();
     next.write.show(id);
     await until('news', () => verdictOf(next.write) === 'partly');
     device.running = device.running.with(byte, 6);
     await write.check();
+    await isSame();
     next.write.accept();
     assert.equal(verdictOf(next.write), 'partly');
     assert.equal(next.write.snapshot().record!.now![byte], 6);

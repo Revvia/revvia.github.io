@@ -109,6 +109,12 @@ const NOTHING: Differences = { bytes: [], fields: [] };
 const isBusy = (state: ControllerState) =>
     state === 'comparing' || state === 'writing';
 
+const isDifferent = (record: ControllerRecord) => {
+    const { bytes, fields } = deviations(record);
+
+    return bytes.length + fields.length > 0;
+};
+
 const hasMemoryFault = ({ faults }: LiveData) =>
     !!((faults >>> MEMORY_FAULT) & 1);
 
@@ -168,7 +174,6 @@ export class WriteService {
         unreadable: null,
     });
     private _store = new WriteStore();
-    private _ticker: ReturnType<typeof setTimeout> | undefined;
     private _timer: ReturnType<typeof setTimeout> | undefined;
     private _wakeLockService = di(WakeLockService);
 
@@ -176,7 +181,7 @@ export class WriteService {
         controllerService = di(ControllerService),
         settingsService = di(SettingsService),
         private _tabLock = di(TabLockService),
-        // If it is still the same controller, and if it may have been off
+        // If it is still the same controller
         readonly presence = new Presence()
     ) {
         this._controllerService = controllerService;
@@ -184,22 +189,20 @@ export class WriteService {
         combineLatest([
             controllerService.status(),
             settingsService.state(),
-        ]).subscribe(([{ state }, { current }]) => {
-            if (current && !isBusy(state)) {
+        ]).subscribe(([{ state }, { controller, current }]) => {
+            if (isBusy(state)) {
+                return;
+            }
+
+            if (current) {
                 this._answered();
+                this._found(controller!.original);
             } else {
-                this._quiet(state);
+                presence.quiet(state);
+                this._showContact();
             }
         });
-        // These come before the answer that they are.
-        controllerService.raw().subscribe(() => presence.received());
         controllerService.live().subscribe(() => this._answered());
-        // A page that nobody sees may be asleep.
-        document.addEventListener('visibilitychange', () => {
-            if (!settingsService.snapshot().current) {
-                this._quiet(controllerService.snapshot().state);
-            }
-        });
         // Another tab wrote something.
         window.addEventListener('storage', ({ key }) => {
             if ([BACKUPS_KEY, STATE_KEY, null].includes(key)) {
@@ -214,13 +217,14 @@ export class WriteService {
     accept() {
         this._changeShown((record) => {
             const { fields } = deviations(record);
-            const { view } = this._settingsService.snapshot();
 
             // They would be offered for writing again.
-            if (view === 'controller') {
-                fields.forEach((x) => this._settingsService.revert(x));
-            } else if (view === 'file') {
+            if (this._settingsService.snapshot().view === 'file') {
                 this._settingsService.closeFile();
+            }
+
+            if (this._settingsService.snapshot().viewed) {
+                fields.forEach((x) => this._settingsService.revert(x));
             }
 
             this._note('accepted what the controller has');
@@ -229,20 +233,23 @@ export class WriteService {
         });
     }
 
-    // If the controller that is connected is the one of this record. Only the
-    // user can know that after a silence. Then it is compared, if it answers.
-    async answer(id: number, isSame: boolean) {
+    // If the controller that is connected is the one of this record, and if it was
+    // off since it was read last. Only the user can know that after a silence.
+    // Then it is compared, if it answers.
+    async answer(id: number, isSame: boolean, wasOff: boolean | null = false) {
         const { contact, phase } = this.snapshot();
 
         if (phase !== 'idle') {
             return;
         }
 
-        this._note(`controller ${id}: ${isSame ? 'the same' : 'another one'}`);
+        this._note(
+            `controller ${id}: ${isSame ? `the same, off: ${wasOff}` : 'another one'}`
+        );
         const others = contact.others.filter((x) => x !== id);
         this._setContact(
             isSame
-                ? { doubt: null, id, others }
+                ? { doubt: null, id, others, wasOff }
                 : { ...contact, doubt: null, others: [...others, id] }
         );
 
@@ -280,13 +287,24 @@ export class WriteService {
         }
     }
 
+    // Asks once more, for when the user said "another one" by mistake.
+    askAgain(id: number) {
+        const { contact, phase } = this.snapshot();
+
+        if (phase === 'idle') {
+            this._shownId = id;
+            this._ask(id, contact);
+            this._refresh();
+        }
+    }
+
     // Reads the settings, to find out what the controller has. "wasOff" is when
     // the user says that it was turned off and on since the last time.
     async check(wasOff = false) {
         const { record } = this.snapshot();
 
         if (record) {
-            await this._compare(record.id, wasOff);
+            await this._compare(record.id, wasOff || null);
         }
     }
 
@@ -341,7 +359,8 @@ export class WriteService {
             const evidence = { live, reads };
             const settings = checkWrite(plan, evidence);
             const before = reads[1]!;
-            this._checkContact();
+            this._found(before);
+            this._checkContact(before);
             this._load();
             const { had, known } = this.source(null, before);
 
@@ -359,10 +378,19 @@ export class WriteService {
                 readBack(known, {
                     fault: hasMemoryFault(live!),
                     isFirst: false,
-                    isRestart: this._wasOff(known),
+                    isRestart: !!this.snapshot().contact.wasOff,
                     settings: before,
                     time,
                 });
+
+            // It would be written over before the user knows about it.
+            if (last && !isAsRead(known, before) && isDifferent(last)) {
+                this._store.put(last);
+                this._shownId = last.id;
+                this._setContact({ ...this.presence.contact, wasOff: null });
+                throw new Problem('writeCompared', 'REV_4731 It is different');
+            }
+
             await this._send(session, {
                 approve: (backup) => approveWrite(plan, evidence, backup),
                 backup: {
@@ -375,6 +403,7 @@ export class WriteService {
                 names: plan.fields,
                 record: startWrite(last, {
                     before,
+                    had,
                     id: this._store.nextId(),
                     left,
                     plan,
@@ -387,15 +416,16 @@ export class WriteService {
 
     // Everything is replaced, and there is no backup. So this is only for a
     // controller that doesn't say anything. When it does after all, the user has
-    // to go the normal way, which stores what it has. "before" is what is known
-    // from before, to keep the changes of the user.
-    async writeBlind(confirmed: Settings, before: Settings | null) {
+    // to go the normal way, which stores what it has.
+    async writeBlind(confirmed: Settings) {
         await this._run('reading', 'refused', async (session) => {
-            this._checkContact();
+            this._checkContact(null);
             this._load();
             const { had, known: last } = this.source(null, null);
-            const known = before ? [before, ...had] : had;
-            const wanted = blindSettings(confirmed, known);
+            const wanted = blindSettings(confirmed, had);
+            // The changes of the user may be in the controller after this.
+            const { controller, last: old } = this._settingsService.snapshot();
+            const edited = (controller ?? old)?.original;
             // What is left over from other pages is different each time. When
             // something else is, there is no order for it.
             const settings = isSameSettings(wanted, confirmed)
@@ -421,7 +451,7 @@ export class WriteService {
                 const time = steadyNow();
                 await this._send(session, {
                     approve: () =>
-                        approveBlindWrite(settings, known, {
+                        approveBlindWrite(settings, had, {
                             answers: answers.count,
                             bytes: bytes.count,
                             live,
@@ -433,9 +463,9 @@ export class WriteService {
                         time,
                     },
                     last,
-                    names: before ? changedFields(before, settings) : [],
+                    names: edited ? changedFields(edited, settings) : [],
                     record: startWrite(last, {
-                        before,
+                        before: null,
                         id: this._store.nextId(),
                         plan: null,
                         settings,
@@ -479,9 +509,41 @@ export class WriteService {
         return isSame;
     }
 
-    private _checkContact() {
-        if (askAbout(this.snapshot().contact, this._store.records(), true)) {
+    private _ask(id: number, contact: Contact) {
+        this._setContact({
+            doubt: id,
+            id: null,
+            others: contact.others.filter((x) => x !== id),
+            wasOff: null,
+        });
+    }
+
+    // "now" is what the controller has, when that is known.
+    private _checkContact(now: Settings | null) {
+        const { contact } = this.snapshot();
+
+        if (askAbout(contact, this._store.records(), true, now)) {
             throw new Problem('writeWhich', 'REV_4725 Which controller?');
+        }
+    }
+
+    // Every time that the settings were read, whatever that was for. When they
+    // aren't the ones that were read last from this controller, only the user
+    // can know why.
+    private _found(now: Settings) {
+        const { contact, record: shown } = this.snapshot();
+        const id = contact.id ?? shown?.id;
+        const record = id === undefined ? null : this._store.get(id);
+
+        if (
+            record &&
+            !record.isUnread &&
+            contact.wasOff === null &&
+            contact.doubt !== record.id &&
+            !isAnother(contact, record) &&
+            !isAsRead(record, now)
+        ) {
+            this._ask(record.id, contact);
         }
     }
 
@@ -513,20 +575,13 @@ export class WriteService {
         }
     }
 
-    private _compare(id: number, wasOff = false) {
-        return this._run('comparing', 'compare', (session) =>
-            this._verify(session, id, { isFirst: false, wasOff })
-        );
-    }
+    private _compare(id: number, wasOff: true | null = null) {
+        return this._run('comparing', 'compare', (session) => {
+            // It is as the user said until this ends, however long it takes.
+            this.presence.hold(this.snapshot().contact.wasOff !== null);
 
-    private _quiet(state: ControllerState) {
-        if (isBusy(state)) {
-            return;
-        }
-
-        this.presence.quiet(state, document.hidden, this._store.revision());
-        this._showContact();
-        this._tick();
+            return this._verify(session, id, { isFirst: false, wasOff });
+        });
     }
 
     private _setContact(contact: Contact) {
@@ -542,19 +597,6 @@ export class WriteService {
         }
     }
 
-    // As long as this goes on, the page is awake.
-    private _tick() {
-        clearTimeout(this._ticker);
-
-        if (this.presence.isSilent) {
-            this.presence.tick();
-            this._ticker = setTimeout(
-                () => this._tick(),
-                this.presence.timing.step
-            );
-        }
-    }
-
     private async _read(session: WriteSession) {
         const settings = await session.read();
 
@@ -563,11 +605,6 @@ export class WriteService {
         }
 
         return settings;
-    }
-
-    // If this page saw a silence since it was read
-    private _wasOff(record: ControllerRecord) {
-        return this.presence.wasOff(this._store.revision(record));
     }
 
     // One at a time, also with other tabs
@@ -611,7 +648,7 @@ export class WriteService {
             });
         } finally {
             this._wakeLockService.release('writing');
-            this.presence.sending(false);
+            this.presence.hold(false);
             this._update({ phase: 'idle' });
             await this._refresh();
         }
@@ -668,7 +705,7 @@ export class WriteService {
             );
             this._settingsService.expectWritten(names);
             this._shownId = id;
-            this._setContact({ ...contact, id });
+            this._setContact({ ...contact, doubt: null, id, wasOff: null });
             this._update({ phase: 'sending', record });
 
             for (let page = 1; page <= PAGES; page += 1) {
@@ -676,7 +713,7 @@ export class WriteService {
                 // Only now, because something can arrive until here.
                 order ??= approve(stored);
                 this._failureId = 'interrupted';
-                this.presence.sending(true);
+                this.presence.hold(true);
 
                 if (page === 1 && !last) {
                     this._closeDone(id, contact);
@@ -743,11 +780,11 @@ export class WriteService {
             isFirst,
             memoryFault = false,
             reads = this.timing.reads,
-            wasOff = false,
+            wasOff = null,
         }: Pick<Reading, 'isFirst'> & {
             memoryFault?: boolean;
             reads?: number;
-            wasOff?: boolean;
+            wasOff?: true | null;
         }
     ) {
         let last: Settings | null = null;
@@ -775,26 +812,41 @@ export class WriteService {
 
         const record = this._store.get(id)!;
         const { contact } = this.snapshot();
+        const isCertain = contact.id === id;
+        const isRestart = wasOff || contact.wasOff;
 
-        if (contact.id !== id) {
-            if (isAnother(contact, record)) {
-                throw new Problem('writeOther', 'REV_4726 Another controller');
-            }
+        // What is on the screen is what was read now. But after sending, only
+        // when it is certainly the same one.
+        if (!isFirst || isCertain) {
+            session.finish(now, isFirst);
+        }
 
-            const isDone = !writeTask(record) && !isOpen(record);
+        if (isAnother(contact, record)) {
+            throw new Problem('writeOther', 'REV_4726 Another controller');
+        }
 
-            if (!isDone || !isAsRead(record, now)) {
-                // The question is about this one, also when it is done.
-                this._setContact({ ...contact, doubt: id });
+        const isNew = !isAsRead(record, now);
+        const isDone = !writeTask(record) && !isOpen(record);
 
-                throw new Problem('writeWhich', 'REV_4725 Which controller?');
-            }
+        // The user has to say first which one it is, and if it was off.
+        if (
+            isCertain
+                ? isNew && !record.isUnread && isRestart === null
+                : isNew || !isDone
+        ) {
+            this._ask(id, contact);
+
+            return;
+        }
+
+        if (isCertain) {
+            this._setContact({ ...contact, wasOff: null });
         }
 
         const next = readBack(record, {
             fault: memoryFault || (live && hasMemoryFault(live)),
             isFirst,
-            isRestart: wasOff || this._wasOff(record),
+            isRestart: !!isRestart,
             settings: now,
             time: steadyNow(),
         });
@@ -807,7 +859,6 @@ export class WriteService {
         );
 
         if (isFirst) {
-            session.finish(now);
             const { file, view } = this._settingsService.snapshot();
 
             // It was a file or a backup, and is in the controller now.

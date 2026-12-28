@@ -70,6 +70,7 @@ const WRITE_LEVELS = {
     compareOld: 'warning',
     learning: 'warning',
     memory: 'warning',
+    otherData: 'warning',
     problem: 'error',
     running: 'info',
     unreadable: 'error',

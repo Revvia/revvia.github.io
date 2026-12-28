@@ -145,7 +145,7 @@ test('says what it is doing, and keeps the screen on', async () => {
     assert.equal(write.snapshot().page, 0);
     // Nothing is green next to a failure.
     assert.equal(outcomeOf(write)!.level, 'warning');
-    assert.match(outcomeOf(write)!.title, /^Stored at .*, not checked since$/);
+    assert.match(outcomeOf(write)!.title, /^Last compared at /);
 });
 
 test('what was read before is not current any more while sending', async () => {
@@ -496,7 +496,7 @@ for (const storesAtEnd of [true, false]) {
                 await next.connect(device);
                 // It can be another one.
                 await next.write.check();
-                assert.match(next.write.snapshot().failure!.text, /REV_4725/);
+                assert.equal(next.asked(false)!.id, record!.id);
                 assert.equal(verdictOf(next.write), 'unknown', about);
                 await next.isSame();
                 await until(
@@ -566,7 +566,8 @@ test('changes stay after a break, and can be written again', async () => {
 });
 
 test('another controller says nothing about the one that was written', async () => {
-    const { connect, device, isSame, plan, settings, write } = await start();
+    const tab = await start();
+    const { connect, device, isSame, plan, settings, write } = tab;
     settings.setText('polePairs', '17');
     device.before = (_count, command) => {
         if (command.startsWith('P\u0004')) {
@@ -577,7 +578,7 @@ test('another controller says nothing about the one that was written', async () 
     await connect(new SimulatedController(EXAMPLE.with(4, 77)));
     await write.check();
     // It is a problem already, so this isn't even compared.
-    assert.match(write.snapshot().failure!.text, /REV_4725/);
+    assert.ok(tab.asked(false));
     assert.equal(verdictOf(write), 'unknown');
     // With the right one, it is known.
     await connect(device);
@@ -604,13 +605,16 @@ test('one that has other settings is maybe another one', async () => {
         await write.check();
         // The page asks about it, although nothing is left to do for it. Until
         // then, nothing is known that is new.
-        assert.match(write.snapshot().failure!.text, /REV_4725/);
+        assert.equal(write.snapshot().failure, null);
         assert.equal(verdictOf(write), 'kept');
-        assert.notEqual(outcomeOf(write)!.level, 'ok');
-        const { contact, records } = write.snapshot();
-        assert.equal(askAbout(contact, records, false)!.id, id);
+        const ask = () => {
+            const { contact, records } = write.snapshot();
+
+            return askAbout(contact, records, false, null);
+        };
+        assert.equal(ask()!.id, id);
         await write.answer(id, isSame);
-        assert.equal(askAbout(write.snapshot().contact, records, false), null);
+        assert.equal(ask(), null);
         assert.equal(verdictOf(write), isSame ? 'partly' : 'kept');
     }
 
@@ -677,14 +681,14 @@ test('a phone that slept while it was read back knows nothing', async () => {
     }
 
     // The same settings, but maybe another controller
-    assert.match(write.snapshot().failure!.text, /REV_4725/);
+    assert.ok(tab.asked(false));
     assert.equal(verdictOf(write), 'unknown');
     await tab.isSame();
     assert.equal(verdictOf(write), 'stored');
 });
 
 test('a phone that slept between two readings knows nothing', async () => {
-    const { device, plan, settings, write } = await start();
+    const { asked, device, plan, settings, write } = await start();
     settings.setText('polePairs', '17');
     const clock = stopClocks();
     let isSent = false;
@@ -711,7 +715,7 @@ test('a phone that slept between two readings knows nothing', async () => {
     }
 
     assert.equal(isLost, true);
-    assert.match(write.snapshot().failure!.text, /REV_4725/);
+    assert.ok(asked(false));
     assert.equal(verdictOf(write), 'unknown');
 });
 
@@ -864,7 +868,8 @@ test('changes stay when the controller also changed something else', async () =>
 });
 
 test('only a write explains other settings', async () => {
-    const { controller, device, plan, settings, write } = await start();
+    const tab = await start();
+    const { controller, device, plan, settings, write } = tab;
     settings.setText('polePairs', '17');
     await write.write(plan());
     settings.setText('softStartGrade', '9');
@@ -878,6 +883,9 @@ test('only a write explains other settings', async () => {
     );
     assert.equal(settings.snapshot().editsNews?.id, 'discarded');
     assert.deepEqual(settings.changes(), []);
+    // The user says if it was off, before it is compared.
+    assert.equal(verdictOf(write), 'stored');
+    await tab.isSame();
     assert.equal(verdictOf(write), 'partly');
 });
 
@@ -1134,7 +1142,8 @@ test('the old state does not stay when the new one does not fit', () => {
                 .records()
                 .map((x) => x.id)
                 .toSorted(),
-            [1, 2, 3]
+            // Nothing was sent to the second one.
+            [1, 3]
         );
     } finally {
         localStorage.setItem = setItem;
@@ -1302,7 +1311,8 @@ test('without reading first, everything is replaced', async () => {
     const { checks } = form({ blind: true });
     assert.deepEqual(
         checks.map((x) => x.id),
-        ['sameController', 'backup', 'standing']
+        // It can be another one by now.
+        ['unknownBackup', 'sameController', 'backup', 'canSetting', 'standing']
     );
     device.received = [];
     await blindly();
@@ -1452,8 +1462,7 @@ for (let seed = first; seed < first + seeds; seed += 1) {
         const owners = new Map<number, SimulatedController>();
         const answerTruly = async () => {
             for (;;) {
-                const { contact, records } = tab.write.snapshot();
-                const asked = askAbout(contact, records, true);
+                const asked = tab.asked();
 
                 if (!asked) {
                     return;

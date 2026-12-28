@@ -5,6 +5,7 @@ import { EXAMPLE_PAGES, text } from './helpers';
 import { fields } from '../src/fields';
 import type { Question } from '../src/services/confirm.service';
 import { readField, writeField } from '../src/controller/field-values';
+import { NO_CONTACT } from '../src/controller/write-state';
 
 // The page for writing, without its template: what the buttons and boxes do.
 
@@ -106,6 +107,7 @@ const record = (changes: object = {}) => ({
         arrived: false,
         confirmed: true,
         fields: ['polePairs'],
+        isBack: false,
         left: { bytes: [], fields: [] },
         pages: 7,
         time: 1e12,
@@ -212,9 +214,7 @@ test('writing without reading is only there when it can help', async () => {
     tickAll();
     await page.write();
     assert.match(questions[0].details!, /^All settings are sent/);
-    assert.deepEqual(written, [
-        ['blind', settings.snapshot().viewed!.current, EXAMPLE],
-    ]);
+    assert.deepEqual(written, [['blind', settings.snapshot().viewed!.current]]);
     setState('live');
     assert.equal(page.blind, false);
     assert.equal(page.canBeBlind, false);
@@ -401,8 +401,11 @@ test('stopped live data can be started here', () => {
 });
 
 test('new changes are more important than what is done', () => {
-    setWrite({ contact: { doubt: null, id: 3, others: [] } });
+    setWrite({ contact: { ...NO_CONTACT, id: 3 } });
     setRecords(record(good));
+    // The app has read something else since then.
+    assert.equal(page.outcome!.level, 'warning');
+    settings.load(SENT, { file: null, time: new Date() });
     assert.equal(page.outcome!.level, 'ok');
     assert.equal(page.isFolded, false);
     settings.setText('softStartGrade', '9');
@@ -434,30 +437,41 @@ test('which controller it is has to be answered first', async () => {
     assert.match(page.question, /Revvia wrote to a controller.*Pole pairs/);
     assert.equal(page.form.cannot, 'which');
     const compare = () => page.buttons.find((x) => x.id === 'compare');
-    assert.equal(compare()!.isDisabled, true);
+    assert.equal(compare(), undefined);
     // The question is what comes next.
     assert.ok(!page.buttons.some((x) => x.isPrimary));
     const answers: unknown[][] = [];
     service.answer = (...x: unknown[]) => void answers.push(x);
-    page.answer(true);
+    page.answer(true, true);
+    page.answer(true, false);
     page.answer(false);
     assert.deepEqual(answers, [
-        [3, true],
-        [3, false],
+        [3, true, true],
+        [3, true, false],
+        [3, false, null],
     ]);
-    setWrite({ contact: { doubt: null, id: 3, others: [] } });
+    // It also asks while the live data is stopped, and gets the focus once.
+    const focused: string[][] = [];
+    (page as any)._focus = (names: string[]) => void focused.push(names);
+    setWrite({ contact: { ...NO_CONTACT, id: 3 } });
+    setState('paused');
+    settings.expire();
+    assert.equal(page.question, '');
+    setWrite({ contact: NO_CONTACT });
+    assert.ok(page.question);
+    assert.deepEqual(focused, [['.question']]);
+    settings.load(EXAMPLE, { file: null, time: new Date() });
+    setState('live');
+    assert.deepEqual(focused, [['.question']]);
+    setWrite({ contact: { ...NO_CONTACT, id: 3 } });
     assert.equal(page.question, '');
     assert.equal(page.form.cannot, null);
-    assert.equal(compare()!.isDisabled, false);
-    assert.deepEqual(
-        page.buttons.map((x) => x.isPrimary),
-        page.buttons.map((_x, i) => !i)
-    );
+    assert.equal(compare()!.isPrimary, true);
     assert.equal(page.isAnother, false);
 
     for (const contact of [
-        { doubt: null, id: null, others: [3] },
-        { doubt: null, id: 4, others: [] },
+        { ...NO_CONTACT, others: [3] },
+        { ...NO_CONTACT, id: 4 },
     ]) {
         setWrite({ contact });
         assert.equal(page.question, '');
@@ -467,22 +481,29 @@ test('which controller it is has to be answered first', async () => {
         // It would be written to the wrong one.
         const { buttons, steps } = page.outcome!;
         assert.deepEqual(buttons, ['isSame', 'report', 'close']);
+        // Nearly always, that is the wrong button.
+        assert.ok(!page.buttons.some((x) => x.isPrimary));
         assert.ok(steps.includes(text('write.step.connectThat')));
         assert.ok(steps.includes(text('write.step.doNotDriveThat')));
     }
 
-    // A wrong tap can be taken back.
+    // A wrong tap can be taken back, and then it is asked once more.
+    let again = 0;
+    service.askAgain = (id: number) => (again = id);
     page.press('isSame');
-    assert.deepEqual(answers.at(-1), [3, true]);
+    assert.equal(again, 3);
+    assert.equal(answers.length, 3);
 
     // It is only asked when it can be known what is connected.
-    setWrite({ contact: { doubt: null, id: null, others: [] } });
+    setWrite({ contact: NO_CONTACT });
     setState('noAnswer');
     settings.expire();
     assert.equal(page.question, '');
     setRecords(record(good));
     page.setBlind(true);
     assert.ok(page.question);
+    // It can't be compared, so it doesn't matter if it was off.
+    assert.doesNotMatch(page.question, /turned off/);
     assert.equal(page.form.cannot, 'which');
 });
 

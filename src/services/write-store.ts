@@ -43,6 +43,7 @@ const isWrite = (x: any): x is LastWrite =>
     !!x &&
     isFlag(x.arrived) &&
     isFlag(x.confirmed) &&
+    isFlag(x.isBack) &&
     isDifferences(x.left) &&
     (x.fields === null || isNames(x.fields)) &&
     isNumbers([x.pages, x.time]);
@@ -57,6 +58,8 @@ const isStored = (x: any): x is Stored =>
     isSettings(x.wanted) &&
     isNames(x.learned) &&
     isDifferences(x.accepted) &&
+    // Only what is known can be accepted.
+    (x.now !== null || !(x.accepted.bytes.length + x.accepted.fields.length)) &&
     !!x.portsBefore &&
     isNames(Object.keys(x.portsBefore)) &&
     isNumbers(Object.values(x.portsBefore)) &&
@@ -158,8 +161,12 @@ export class WriteStore {
 
         const id = newId();
         this._saveBackups([{ ...backup, id }, ...this.backups()]);
-        this.put(record);
         const stored = this.backups().find((x) => x.id === id);
+
+        // Without the backup, there is nothing to take back.
+        if (stored) {
+            this.put(record);
+        }
 
         if (!stored || !this.isStored) {
             throw new Problem(
@@ -191,7 +198,7 @@ export class WriteStore {
     put(record: ControllerRecord) {
         this._own.set(record.id, {
             ...record,
-            revision: this.revision() + 1,
+            revision: Math.max(0, ...this._all().map((x) => x.revision)) + 1,
         });
         this._save();
     }
@@ -224,13 +231,6 @@ export class WriteStore {
     // The last one that was written is the first.
     records(): ControllerRecord[] {
         return this._all();
-    }
-
-    // The number of the last change of any of them
-    revision(record?: ControllerRecord) {
-        return record
-            ? (record as Stored).revision
-            : Math.max(0, ...this._all().map((x) => x.revision));
     }
 
     // For when nothing was sent after all. "last" is what was known before.

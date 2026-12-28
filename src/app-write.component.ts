@@ -40,11 +40,12 @@ import {
     askAbout,
     ControllerRecord,
     isAnother,
+    isOutdated,
     writeTask,
 } from './controller/write-state';
 
 const isUnsolved = (record: ControllerRecord) =>
-    ['memory', 'problem'].includes(writeTask(record) ?? '');
+    ['memory', 'otherData', 'problem'].includes(writeTask(record) ?? '');
 
 const editedOrFile = ({ view, viewed }: SettingsState) =>
     view === 'file' || (!!viewed && editedFields(viewed).length > 0);
@@ -162,21 +163,28 @@ const editedOrFile = ({ view, viewed }: SettingsState) =>
                 </button>
             </div>
         </section>
-        <div role="alert">
-            <section *if="question" class="warning">
-                <h2 class="question">{{text('write.whichTitle')}}</h2>
-                <div class="body">
-                    <p>{{question}}</p>
-                    <p>{{text('write.whichHelp')}}</p>
+        <section *if="question" class="warning">
+            <h2 class="question">{{text('write.whichTitle')}}</h2>
+            <div class="body">
+                <p>{{question}}</p>
+                <p>{{text('write.whichHelp')}}</p>
+                <p *if="!blind">{{text('write.whichOff')}}</p>
+                <div class="buttons">
+                    <button *if="!blind" @click="answer(true, true)">
+                        {{text('write.isSameOff')}}
+                    </button>
+                    <button *if="!blind" @click="answer(true, false)">
+                        {{text('write.isSameOn')}}
+                    </button>
+                    <button *if="blind" @click="answer(true, null)">
+                        {{text('write.isSame')}}
+                    </button>
+                    <button @click="answer(false)">
+                        {{text('write.isAnother')}}
+                    </button>
                 </div>
-            </section>
-        </div>
-        <div *if="question" class="buttons">
-            <button class="primary" @click="answer(true)">
-                {{text('write.isSame')}}
-            </button>
-            <button @click="answer(false)">{{text('write.isAnother')}}</button>
-        </div>
+            </div>
+        </section>
         <div role="alert">
             <section *if="failure" class="problem">
                 <h2 class="failure">{{text('write.failed.' + failure.id)}}</h2>
@@ -187,31 +195,30 @@ const editedOrFile = ({ view, viewed }: SettingsState) =>
                     </p>
                 </div>
             </section>
-            <section *if="outcome" class="{{outcome.level}}">
-                <h2 class="outcome">{{outcome.title}}</h2>
-                <div class="body">
-                    <p *if="isAnother">{{text('write.notConnected')}}</p>
-                    <p *for="detail of outcome.details">{{detail}}</p>
-                    <ol *if="!isFolded">
-                        <li *for="step of outcome.steps">{{step}}</li>
-                    </ol>
-                    <div *if="outcome.others.length">
-                        <p>{{text('write.others')}}</p>
-                        <ul>
-                            <li *for="other of outcome.others">{{other}}</li>
-                        </ul>
-                    </div>
-                    <button *if="isFolded" @click="unfold()">
-                        {{text('write.showSteps')}}
-                    </button>
-                </div>
-            </section>
         </div>
+        <section *if="outcome" class="{{outcome.level}}">
+            <h2 class="outcome">{{outcome.title}}</h2>
+            <div class="body">
+                <p *if="isAnother">{{text('write.notConnected')}}</p>
+                <p *for="detail of outcome.details">{{detail}}</p>
+                <ol *if="!isFolded">
+                    <li *for="step of outcome.steps">{{step}}</li>
+                </ol>
+                <div *if="outcome.others.length">
+                    <p>{{text('write.others')}}</p>
+                    <ul>
+                        <li *for="other of outcome.others">{{other}}</li>
+                    </ul>
+                </div>
+                <button *if="isFolded" @click="unfold()">
+                    {{text('write.showSteps')}}
+                </button>
+            </div>
+        </section>
         <div *if="outcome" class="buttons">
             <button
                 *for="button of buttons track button.id"
                 class="{{button.isPrimary ? 'primary' : ''}}"
-                .disabled="button.isDisabled"
                 @click="press(button.id)"
             >
                 {{button.label}}
@@ -253,6 +260,7 @@ const editedOrFile = ({ view, viewed }: SettingsState) =>
             <div *if="blind">
                 <p class="risk">{{text('write.blindHelp')}}</p>
                 <p>{{text('write.blindOpen')}}</p>
+                <p *if="form.work">{{text('write.blindList')}}</p>
                 <div class="buttons">
                     <button @click="openFile()">{{text('file.open')}}</button>
                     <button @click="setBlind(false)">
@@ -270,15 +278,14 @@ const editedOrFile = ({ view, viewed }: SettingsState) =>
                     type="checkbox"
                     .checked="form.withCalibration"
                     @change="setCalibration($event.target.checked)"
-                />{{text('write.calibration', {fields:
-                form.calibration})}}</label
+                />{{form.calibration}}</label
             >
             <label *if="form.can" class="check"
                 ><input
                     type="checkbox"
                     .checked="form.withCan"
                     @change="setCan($event.target.checked)"
-                />{{text('write.can', {can: form.can})}}</label
+                />{{form.can}}</label
             >
             <div *if="isPaused" class="warning body">
                 <p>{{text('write.paused')}}</p>
@@ -307,13 +314,14 @@ const editedOrFile = ({ view, viewed }: SettingsState) =>
                         >
                         <b>{{row.to}}</b>
                     </div>
-                    <div *if="row.needsTick" class="risk">
+                    <div *if="row.edited">{{row.edited}}</div>
+                    <div *if="row.needsTick || row.risk" class="risk">
                         <div *if="row.risk">
                             <b>⚠ {{text('changes.dangerous')}}</b>
                             <span class="reasons">{{row.risk}}</span>
                         </div>
                         <div *if="row.unusual">⚠ {{text('write.unusual')}}</div>
-                        <label class="check"
+                        <label *if="row.needsTick" class="check"
                             ><input
                                 type="checkbox"
                                 class="tick"
@@ -407,7 +415,6 @@ export class AppWriteComponent extends BaseComponent {
     blind = false;
     buttons: {
         id: WriteButton;
-        isDisabled: boolean;
         isPrimary: boolean;
         label: string;
     }[] = [];
@@ -513,18 +520,22 @@ export class AppWriteComponent extends BaseComponent {
         }
     }
 
-    async answer(isSame: boolean) {
-        const done = this._writeService.answer(this._asked, isSame);
+    async answer(isSame: boolean, wasOff: boolean | null = null) {
+        const done = this._writeService.answer(this._asked, isSame, wasOff);
         showTop();
         await done;
-        this._focus(this.blind ? ['.form'] : ['.failure', '.outcome', '.form']);
+        this._focus(
+            this.blind
+                ? ['.question', '.form']
+                : ['.question', '.failure', '.outcome', '.form']
+        );
     }
 
     async check(wasOff = false) {
         const done = this._writeService.check(wasOff);
         showTop();
         await done;
-        this._focus(['.failure', '.outcome']);
+        this._focus(['.question', '.failure', '.outcome']);
     }
 
     // The offer to write without reading also ends with this.
@@ -594,10 +605,7 @@ export class AppWriteComponent extends BaseComponent {
             close: () => this.close(),
             compare: () => this.check(),
             connect: () => history.pushState({}, '', '/connect'),
-            isSame: () => {
-                this._asked = record!.id;
-                this.answer(true);
-            },
+            isSame: () => this._writeService.askAgain(record!.id),
             report: () => this._fileService.saveReport(),
             restarted: () => this.check(true),
             wanted: () => this.openWanted(),
@@ -736,10 +744,10 @@ export class AppWriteComponent extends BaseComponent {
         if (work.kind === 'plan') {
             await this._writeService.write(work.plan, work.left);
         } else {
-            await this._writeService.writeBlind(work.settings, work.before);
+            await this._writeService.writeBlind(work.settings);
         }
 
-        this._focus(['.failure', '.outcome']);
+        this._focus(['.question', '.failure', '.outcome']);
     }
 
     private _backup(id: number) {
@@ -846,20 +854,35 @@ export class AppWriteComponent extends BaseComponent {
         // Something is about to be written, or it can be compared. A paused one
         // answered before.
         const isWriting = this.blind || !!editedOrFile(settings);
+        const now = settings.current ? settings.controller!.original : null;
         const asked =
             phase === 'idle' &&
             (this.blind ||
                 settings.current ||
                 (settings.controller && state === 'paused'))
-                ? askAbout(contact, records, isWriting)
+                ? askAbout(contact, records, isWriting, now)
                 : null;
+        const isNewQuestion = !!asked && asked.id !== this._asked;
         this._asked = asked?.id ?? 0;
-        this.question = asked ? showQuestion(asked, this._text) : '';
+        this.question = asked
+            ? showQuestion(asked, this.blind, now, this._text)
+            : '';
         this.isAnother = !!record && isAnother(contact, record);
         this.outcome =
             phase === 'idle'
                 ? writeOutcome(
-                      { ...write, isConnected: this.connected },
+                      {
+                          ...write,
+                          isAsked: !!asked && asked.id === record?.id,
+                          isConnected: this.connected,
+                          isOutdated:
+                              !!record &&
+                              !this.isAnother &&
+                              isOutdated(
+                                  record,
+                                  settings.controller ?? settings.last
+                              ),
+                      },
                       this._temperatureUnit,
                       this._text
                   )
@@ -867,11 +890,9 @@ export class AppWriteComponent extends BaseComponent {
         // The outcome has this one.
         this.failure =
             failure?.id === 'interrupted' && this.outcome ? null : failure;
-        this.buttons = (this.outcome?.buttons ?? []).map((id, i) => ({
+        this.buttons = (this.outcome?.buttons ?? []).map((id) => ({
             id,
-            // First the question has to be answered.
-            isDisabled: !!asked && ['compare', 'restarted'].includes(id),
-            isPrimary: !i && !asked,
+            isPrimary: !asked && id === this.outcome!.primary,
             label: this.text(`write.button.${id}`),
         }));
         this.isOtherOpen =
@@ -915,11 +936,16 @@ export class AppWriteComponent extends BaseComponent {
             ? form.tabs
                   .map((x) => ({
                       ...x,
-                      rows: x.rows.filter((row) => row.needsTick),
+                      rows: x.rows.filter((row) => row.needsTick || row.edited),
                   }))
                   .filter((x) => x.rows.length)
             : form.tabs;
         this._updateReady();
+
+        // It is above what the user looks at, such as after a restart.
+        if (isNewQuestion) {
+            this._focus(['.question']);
+        }
     }
 
     // After something was opened

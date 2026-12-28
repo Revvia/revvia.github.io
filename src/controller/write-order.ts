@@ -140,10 +140,7 @@ export const checkWrite = (
         throw new Problem('writeFault', `REV_4707 Fault ${fault}`);
     }
 
-    if (
-        names.some((x) => fields[x].readOnly) ||
-        !(names.length || others.length)
-    ) {
+    if (names.includes('model') || !(names.length || others.length)) {
         throw new Error('REV_4708 Nothing that can be written');
     }
 

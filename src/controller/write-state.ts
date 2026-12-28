@@ -27,7 +27,9 @@ export interface LastWrite {
     confirmed: boolean;
     // What was to be changed. Null when that was everything, without reading.
     fields: readonly FieldName[] | null;
-    // What the user left out of a backup, and that stays different
+    // Settings that were read from this controller before went back completely.
+    isBack: boolean;
+    // What was not written of the opened settings, and stays different
     left: Differences;
     // How many of the 7 pages were sent completely
     pages: number;
@@ -47,7 +49,7 @@ export interface ControllerRecord {
     id: number;
     // The user doesn't want to be reminded until the next write.
     isClosed: boolean;
-    // It was read once more after a restart, and was still the same.
+    // What it has now was read after a restart, or is still the same since then.
     isRestarted: boolean;
     isUnread: boolean;
     // What self-learning has changed
@@ -72,6 +74,9 @@ export type WriteVerdict =
     | 'memory'
     // As before the last write, and that was right
     | 'old'
+    // Everything with a known meaning is as wanted, but other data is different.
+    // That may be normal.
+    | 'otherData'
     // Different from what is wanted
     | 'partly'
     // As wanted
@@ -91,6 +96,8 @@ export type WriteTask =
     | 'learning'
     // The same as "compare", and don't use the vehicle before that
     | 'memory'
+    // Data without a known meaning is different.
+    | 'otherData'
     // Don't use the vehicle
     | 'problem';
 
@@ -118,10 +125,16 @@ export const writeVerdict = (record: ControllerRecord): WriteVerdict => {
         return 'unknown';
     }
 
-    if (hasAny(deviations(record))) {
-        return base && isSameSettings(base, now) && fault === false
-            ? 'old'
-            : 'partly';
+    const different = deviations(record);
+
+    if (hasAny(different)) {
+        return fault !== false
+            ? 'partly'
+            : base && isSameSettings(base, now)
+              ? 'old'
+              : different.fields.length
+                ? 'partly'
+                : 'otherData';
     }
 
     if (fault !== false) {
@@ -137,19 +150,15 @@ export const writeVerdict = (record: ControllerRecord): WriteVerdict => {
 
 // Not solved, also when the user doesn't want to be reminded (rule 2)
 export const isOpen = (record: ControllerRecord) =>
-    ['failed', 'memory', 'partly', 'unknown'].includes(writeVerdict(record));
-
-// Everything that is different is something that self-learning finds. Only the user
-// can know if it ran.
-export const mayBeLearned = (record: ControllerRecord) => {
-    const { bytes, fields: names } = deviations(record);
-
-    return (
-        isLearning(record) &&
-        !bytes.length &&
-        names.every((x) => LEARNED.includes(x))
+    ['failed', 'memory', 'otherData', 'partly', 'unknown'].includes(
+        writeVerdict(record)
     );
-};
+
+// Something is different that self-learning finds, and it was on. Only the user can
+// know if it ran.
+export const mayBeLearned = (record: ControllerRecord) =>
+    (isLearning(record) || Object.keys(record.portsBefore).length > 0) &&
+    deviations(record).fields.some((x) => LEARNED.includes(x));
 
 // The motor may turn by itself at the next start.
 export const isLearning = (record: ControllerRecord) =>
@@ -163,7 +172,7 @@ export const writeTask = (record: ControllerRecord): WriteTask | null => {
         return null;
     }
 
-    if (isOpen(record) && verdict !== 'memory') {
+    if (['failed', 'partly', 'unknown'].includes(verdict)) {
         return 'problem';
     }
 
@@ -171,8 +180,8 @@ export const writeTask = (record: ControllerRecord): WriteTask | null => {
         return 'learning';
     }
 
-    if (verdict === 'memory') {
-        return 'memory';
+    if (verdict === 'memory' || verdict === 'otherData') {
+        return verdict;
     }
 
     if (record.isRestarted && verdict !== 'unchecked') {
@@ -183,7 +192,14 @@ export const writeTask = (record: ControllerRecord): WriteTask | null => {
 };
 
 // The most important one of them comes first.
-const TASKS = ['problem', 'memory', 'learning', 'compare', 'compareOld'];
+const TASKS = [
+    'problem',
+    'memory',
+    'otherData',
+    'learning',
+    'compare',
+    'compareOld',
+];
 
 export const mostImportant = (records: readonly ControllerRecord[]) =>
     TASKS.map((task) => records.find((x) => writeTask(x) === task)).find(
@@ -195,7 +211,7 @@ export interface Reading {
     fault: boolean | null;
     // Right after sending. So nothing was learned yet.
     isFirst: boolean;
-    // Turned off and on since the last reading
+    // Turned off and on since the last reading. Only the user knows that.
     isRestart: boolean;
     settings: Settings;
     time: number;
@@ -205,6 +221,13 @@ export const isAsRead = (
     { isUnread, now }: ControllerRecord,
     settings: Settings
 ) => !!now && !isUnread && isSameSettings(now, settings);
+
+// The app has read other settings since they were compared. That may have been from
+// this controller.
+export const isOutdated = (
+    record: ControllerRecord,
+    read: { original: Settings } | null
+) => !record.isUnread && !!read && !isAsRead(record, read.original);
 
 // What only self-learning can have changed. That happens at a start, so these were
 // right before a restart, and are different after it. A value that the controller
@@ -255,9 +278,7 @@ export const readBack = (
             (record.faultStays || (isRestart && fault === true)),
         isClosed: false,
         isRestarted:
-            isAsRead(record, settings) &&
-            // A restart can hide a fault that nobody has seen.
-            (record.isRestarted || (isRestart && record.fault !== null)),
+            isRestart || (record.isRestarted && isAsRead(record, settings)),
         isUnread: false,
         learned: [...new Set([...record.learned, ...learned])],
         now: settings,
@@ -305,6 +326,8 @@ export interface StartedWrite {
     plan: Plan | null;
     // What it had, or the last that is known. Null when nobody knows.
     before: Settings | null;
+    // What was read from this controller at some time
+    had?: readonly Settings[];
     id: number;
     left?: Differences;
     settings: Settings;
@@ -315,7 +338,7 @@ export interface StartedWrite {
 // right before this write.
 export const startWrite = (
     last: ControllerRecord | null,
-    { before, id, left = NONE, plan, settings, time }: StartedWrite
+    { before, had = [], id, left = NONE, plan, settings, time }: StartedWrite
 ): ControllerRecord => {
     const verdict = last && writeVerdict(last);
     // What it should have until now. A write that didn't arrive changes nothing.
@@ -362,13 +385,21 @@ export const startWrite = (
         isUnread: true,
         learned: startsLearning(wanted) ? (last?.learned ?? []) : [],
         now: last ? last.now : before,
-        portsBefore,
+        portsBefore: {
+            // Until it is known if that found something
+            ...(last && mayBeLearned(last) && last.portsBefore),
+            ...portsBefore,
+        },
         readTime: last?.readTime ?? time,
         wanted,
         write: {
             arrived: false,
             confirmed: false,
             fields: plan && [...plan.fields],
+            isBack:
+                !!plan?.isWhole &&
+                !hasAny(left) &&
+                had.some((x) => isSameSettings(x, wanted)),
             left,
             pages: 0,
             time,
@@ -379,7 +410,7 @@ export const startWrite = (
 // The user can go on with what the controller has, when that is known. Another
 // model number, too, because nothing here can change it back.
 export const canAccept = (record: ControllerRecord) =>
-    writeVerdict(record) === 'partly';
+    ['otherData', 'partly'].includes(writeVerdict(record));
 
 export const accept = (record: ControllerRecord): ControllerRecord => {
     if (!canAccept(record)) {
@@ -402,36 +433,58 @@ export const accept = (record: ControllerRecord): ControllerRecord => {
 
 // What is known about the controller that is connected now
 export interface Contact {
-    // One that was compared, and that has other settings than it should. So
-    // it may be another one.
+    // The controller has other settings than the ones that were read last from
+    // this one. So it was off, or something else changed it, or it is another.
     doubt: number | null;
     // The record of it, when that is certain: it was written since the last
     // silence, or the user said so.
     id: number | null;
     // The user said that it is none of these.
     others: readonly number[];
+    // If it was off and on since it was read last, as the user said. Null when
+    // nobody was asked, or when it was compared since.
+    wasOff: boolean | null;
 }
 
-export const NO_CONTACT: Contact = { doubt: null, id: null, others: [] };
+export const NO_CONTACT: Contact = {
+    doubt: null,
+    id: null,
+    others: [],
+    wasOff: null,
+};
 
 // Certainly not the one of this record
 export const isAnother = ({ id, others }: Contact, record: ControllerRecord) =>
     others.includes(record.id) || (id !== null && id !== record.id);
 
 // The one that the user has to be asked about before anything is decided about it.
-// "withClosed" is before writing: a problem that the user closed isn't solved.
+// "now" is what the controller has, when that is known. Before writing, also a
+// problem that the user closed isn't solved, and one that has other settings than
+// before may be the same one.
 export const askAbout = (
-    { doubt, id, others }: Contact,
+    contact: Contact,
     records: readonly ControllerRecord[],
-    withClosed: boolean
-) =>
-    (id === null &&
+    isWriting: boolean,
+    now: Settings | null
+) => {
+    const { doubt, id, others } = contact;
+
+    if (id !== null) {
+        return null;
+    }
+
+    const isFound = !!now && !!recordOf(contact, records, now);
+
+    return (
         records.find(
             (x) =>
                 !others.includes(x.id) &&
-                (writeTask(x) || x.id === doubt || (withClosed && isOpen(x)))
-        )) ||
-    null;
+                (writeTask(x) ||
+                    x.id === doubt ||
+                    (isWriting && (isOpen(x) || !(x.isClosed || isFound))))
+        ) ?? null
+    );
+};
 
 // The record of the controller with these settings. Without an answer, that can
 // only be one where nothing is left to do.

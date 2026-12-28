@@ -93,8 +93,8 @@ export const isConnected = (state: ControllerState) =>
 // What a write can do while nothing else uses the connection. Everything fails
 // after the connection ended.
 export interface WriteSession {
-    // The controller has these now, because of the write.
-    finish(settings: Settings): void;
+    // The controller has these now, because of a write or not.
+    finish(settings: Settings, isWritten: boolean): void;
     // Null without an answer. Only right after read().
     live(): Promise<LiveData | null>;
     messages: Observable<number[]>;
@@ -324,12 +324,12 @@ export class ControllerService {
             await this._link.exclusive(
                 (session) =>
                     task(
-                        this._writeSession(session, (settings) => {
+                        this._writeSession(session, (settings, isWritten) => {
                             isFinished = true;
                             // Only live data shows when the vehicle is turned
                             // off, which is needed next.
-                            this._paused = false;
-                            this._useSettings(settings, true);
+                            this._paused &&= !isWritten;
+                            this._useSettings(settings, isWritten);
                         })
                     ),
                 true
@@ -350,7 +350,7 @@ export class ControllerService {
                 this._reserved = null;
 
                 if (isFinished && this._isTrusted()) {
-                    this._update({ state: 'live' });
+                    this._update({ state: this._paused ? 'paused' : 'live' });
                 } else {
                     this._update({ state: 'reading' });
                     this.read();
@@ -688,7 +688,7 @@ export class ControllerService {
 
     private _writeSession(
         session: LinkSession,
-        finish: (settings: Settings) => void
+        finish: WriteSession['finish']
     ): WriteSession {
         // The last sign that this is still the same controller. When a phone
         // sleeps for a moment, the adapter can be on another one after that.

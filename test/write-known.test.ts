@@ -48,43 +48,43 @@ test('a memory fault that could not be checked is no success', async () => {
         assert.ok(
             outcomeOf(write)!.details.includes(text('write.noMemoryState'))
         );
-        // The restart may have hidden a fault. So this is only what the next
-        // one is compared with.
+        // What it has after a restart is what it has stored.
         device.loss = () => 'ok';
         await write.check(true);
-        assert.equal(verdictOf(write), refuses ? 'partly' : 'stored');
+        assert.equal(verdictOf(write), refuses ? 'partly' : 'kept');
         stored.clear();
     }
 });
 
-test('done after a restart that was seen, and not without one', async () => {
-    const { isSame, passes, plan, settings, turnsOff, write } = await start();
+test('done after a restart, and not without one', async () => {
+    const { asked, isSame, passes, plan, settings, turnsOff, write } =
+        await start();
     settings.setText('polePairs', '17');
     await write.write(plan());
     await write.check();
     assert.equal(verdictOf(write), 'stored', 'it was never off');
     assert.equal(write.snapshot().task, 'compare');
-    // A short silence is no restart.
+    // Nobody has to be asked after a short silence.
     await turnsOff(1000);
+    assert.equal(asked(), null);
     await write.check();
-    assert.equal(write.snapshot().failure, null, 'nobody has to be asked');
     assert.equal(verdictOf(write), 'stored');
-    // Not a silence that is long enough together with the time in between
-    passes(3000);
-    await write.check();
-    await turnsOff(1000);
-    assert.equal(verdictOf(write), 'stored');
+    // A long one can be a restart or not, and hide another controller.
     await turnsOff();
+    assert.ok(asked());
     await write.check();
-    assert.match(write.snapshot().failure!.text, /REV_4725/);
+    assert.ok(asked(), 'the question is not lost');
+    assert.equal(write.snapshot().failure, null);
     assert.equal(verdictOf(write), 'stored');
     await isSame();
+    assert.equal(asked(), null);
     assert.equal(verdictOf(write), 'kept');
     assert.equal(write.snapshot().task, null);
     assert.equal(
         outcomeOf(write)!.title,
         'The controller kept the new settings'
     );
+    passes(1);
     await write.check();
     assert.equal(verdictOf(write), 'kept');
     // Nothing is left to say after a reload.
@@ -93,7 +93,7 @@ test('done after a restart that was seen, and not without one', async () => {
     assert.equal(next.write.snapshot().record, null);
 });
 
-test('a lost connection, sleep and a hidden page are no restart', async () => {
+test('after every interruption, only the user knows if it was off', async () => {
     const ends: Record<
         string,
         (tab: Awaited<ReturnType<typeof start>>) => Promise<void>
@@ -103,73 +103,37 @@ test('a lost connection, sleep and a hidden page are no restart', async () => {
             passes(5000);
             await connect(device);
         },
-        // The first answer was lost already, and then the user disconnects.
-        disconnect: async (tab) => {
-            tab.device.silent = true;
-            await until(
-                'silence',
-                () => tab.controller.snapshot().state === 'noAnswer'
-            );
-            tab.disconnect();
-            tab.passes(600000);
-            tab.device.silent = false;
-            await tab.connect(tab.device);
-        },
-        hidden: async ({ controller, device, passes }) => {
-            const page = document as any;
+        silence: async ({ turnsOff }) => turnsOff(),
+        sleep: async ({ controller, device, passes }) => {
             device.silent = true;
             await until(
                 'silence',
                 () => controller.snapshot().state === 'noAnswer'
             );
-            passes(1000);
-            page.hidden = true;
-            page.dispatchEvent(new Event('visibilitychange'));
-            passes(5000);
-            page.hidden = false;
-            page.dispatchEvent(new Event('visibilitychange'));
-            passes(1000);
-            device.silent = false;
-        },
-        // It breaks off after a silence that was long enough.
-        lost: async (tab) => {
-            tab.device.silent = true;
-            await until(
-                'silence',
-                () => tab.controller.snapshot().state === 'noAnswer'
-            );
-            tab.passes(5000);
-            tab.unplug();
-            tab.device.silent = false;
-            await tab.connect(tab.device);
-        },
-        sleep: async ({ controller, device, passes, sleeps }) => {
-            device.silent = true;
-            await until(
-                'silence',
-                () => controller.snapshot().state === 'noAnswer'
-            );
-            passes(1000);
-            sleeps(600000);
-            passes(1000);
+            passes(600000);
             device.silent = false;
         },
     };
 
     for (const [name, end] of Object.entries(ends)) {
-        const tab = await start();
-        const { controller, isSame, plan, settings, write } = tab;
-        settings.setText('polePairs', '17');
-        await write.write(plan());
-        assert.equal(verdictOf(write), 'stored', name);
-        await end(tab);
-        await until('live', () => controller.snapshot().state === 'live');
-        await isSame();
-        assert.equal(verdictOf(write), 'stored', name);
-        assert.equal(write.snapshot().task, 'compare', name);
-        assert.ok(outcomeOf(write)!.buttons.includes('restarted'), name);
-        tab.disconnect();
-        stored.clear();
+        for (const wasOff of [false, true]) {
+            const tab = await start();
+            const { asked, controller, plan, settings, write } = tab;
+            settings.setText('polePairs', '17');
+            await write.write(plan());
+            assert.equal(verdictOf(write), 'stored', name);
+            await end(tab);
+            await until('live', () => controller.snapshot().state === 'live');
+            await write.answer(asked()!.id, true, wasOff);
+            assert.equal(verdictOf(write), wasOff ? 'kept' : 'stored', name);
+            assert.equal(
+                write.snapshot().task,
+                wasOff ? null : 'compare',
+                name
+            );
+            tab.disconnect();
+            stored.clear();
+        }
     }
 });
 
@@ -190,42 +154,6 @@ test('a page that did not see the restart asks the user', async () => {
     await next.write.check(true);
     assert.equal(verdictOf(next.write), 'kept');
     assert.equal(next.write.snapshot().task, null);
-});
-
-test('the silence of one controller is no restart of another one', async () => {
-    const { connect, device, isSame, plan, settings, turnsOff, write } =
-        await start();
-    settings.setText('polePairs', '17');
-    await write.write(plan());
-    const { id } = write.snapshot().record!;
-    const other = new SimulatedController(EXAMPLE);
-    await connect(other);
-    await write.answer(id, false);
-    await turnsOff();
-    await connect(device);
-    await isSame(id);
-    assert.equal(verdictOf(write), 'stored');
-    assert.equal(write.snapshot().task, 'compare');
-});
-
-test('a controller that sends damaged answers is not off', async () => {
-    const { controller, device, isSame, passes, plan, raw, settings, write } =
-        await start();
-    settings.setText('polePairs', '17');
-    await write.write(plan());
-    device.loss = (way) => (way === 'out' ? 'damaged' : 'ok');
-    await until('silence', () => controller.snapshot().state === 'noAnswer');
-
-    for (let i = 0; i < 5; i += 1) {
-        passes(2000);
-        raw(new Uint8Array([1]));
-    }
-
-    device.loss = () => 'ok';
-    await until('live', () => controller.snapshot().state === 'live');
-    await isSame();
-    assert.equal(verdictOf(write), 'stored');
-    assert.equal(write.snapshot().task, 'compare');
 });
 
 test('a refused value is accepted, and nothing is sent for that', async () => {
@@ -302,7 +230,7 @@ test('two of the same model are not mixed up', async () => {
     await connect(twin);
     // The page doesn't know it, so it neither writes nor compares.
     await write.check();
-    assert.match(write.snapshot().failure!.text, /REV_4725/);
+    assert.equal(tab.asked(false)!.id, id);
     settings.setText('softStartGrade', '9');
     await write.write(plan());
     assert.match(write.snapshot().failure!.text, /REV_4725/);
@@ -323,14 +251,14 @@ test('two of the same model are not mixed up', async () => {
     await connect(device);
     device.running = [...SENT];
     await write.check();
-    assert.match(write.snapshot().failure!.text, /REV_4725/);
+    assert.ok(tab.asked(false));
     await tab.isSame(id);
     assert.equal(verdictOf(write), 'stored');
     assert.equal(write.snapshot().task, 'compare');
 });
 
 test('without storage, nothing old and green is left', async () => {
-    const { device, plan, settings, write } = await start();
+    const { device, isSame, plan, settings, write } = await start();
     settings.setText('polePairs', '17');
     await write.write(plan());
     assert.equal(outcomeOf(write)!.level, 'ok');
@@ -342,12 +270,14 @@ test('without storage, nothing old and green is left', async () => {
         };
         device.running = withPoles(5);
         await write.check();
+        await isSame();
         assert.equal(verdictOf(write), 'partly');
         await until('news', () => !write.snapshot().isStored);
         assert.ok(outcomeOf(write)!.details.includes(text('write.notStored')));
         assert.equal(openTab().write.snapshot().record, null);
         device.running = [...SENT];
         await write.check();
+        await isSame();
         assert.equal(verdictOf(write), 'stored');
         assert.notEqual(outcomeOf(write)!.level, 'ok');
     } finally {
@@ -380,6 +310,7 @@ test('a full device takes nothing away from what this tab knows', () => {
             arrived: false,
             confirmed: false,
             fields: null,
+            isBack: false,
             left: { bytes: [], fields: [] },
             pages: 7,
             time: 1,
@@ -503,14 +434,14 @@ test('a problem stays after a reload and a refused attempt', async () => {
 });
 
 test('one lost answer after the write does not matter', async () => {
-    const { device, plan, settings, sleeps, write } = await start();
+    const { device, plan, settings, passes, write } = await start();
     settings.setText('polePairs', '17');
     let isSent = false;
     let lost = 0;
     device.before = (_count, command) => {
         isSent ||= command.startsWith('P');
         // After sending, a silence is normal, and it is still the same one.
-        sleeps(isSent ? 5000 : 0);
+        passes(isSent ? 5000 : 0);
     };
     device.loss = (_way, x) =>
         isSent && x[3] === 0x59 && x[4] === 0x42 && (lost += 1) < 3
@@ -570,7 +501,8 @@ test('settings that take a moment are read until they stay', async () => {
 });
 
 test('a pause is no restart', async () => {
-    const { controller, passes, plan, settings, write } = await start();
+    const tab = await start();
+    const { controller, passes, plan, settings, write } = tab;
     settings.setText('polePairs', '17');
     await write.write(plan());
     controller.pause();
@@ -579,9 +511,18 @@ test('a pause is no restart', async () => {
     passes(5000);
     // It may be another one by now, so it isn't even compared.
     await write.check();
-    assert.match(write.snapshot().failure!.text, /REV_4725/);
+    const { id } = write.snapshot().record!;
+    assert.equal(tab.asked(false)!.id, id);
+    assert.equal(verdictOf(write), 'stored');
+    // It can be answered while the live data is stopped, and stays stopped.
+    await write.answer(id, true);
+    assert.equal(controller.snapshot().state, 'paused');
+    assert.equal(tab.asked(false), null);
+    assert.equal(write.snapshot().failure, null);
     assert.equal(verdictOf(write), 'stored');
     assert.equal(write.snapshot().task, 'compare');
+    await write.check(true);
+    assert.equal(verdictOf(write), 'kept');
 });
 
 test('self-learning explains nothing that the controller refused', async () => {

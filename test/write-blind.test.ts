@@ -37,7 +37,7 @@ const silent = async () => {
     return {
         ...tab,
         // The settings that the page had when the user pressed the button
-        send: () => tab.write.writeBlind(work.settings, work.before),
+        send: () => tab.write.writeBlind(work.settings),
     };
 };
 
@@ -171,7 +171,7 @@ test('an unknown calibration is not sent to one that answers', async () => {
     const { current } = settings.snapshot().viewed!;
     device.silent = false;
     // The simulated controller complains about it.
-    await write.writeBlind(current, EXAMPLE);
+    await write.writeBlind(current);
     assert.equal(write.snapshot().failure!.id, 'refused');
     assert.deepEqual(device.wrong, []);
 });
@@ -278,12 +278,16 @@ test('without reading, it has to be known which controller it is, too', async ()
     device.silent = true;
     await next.connect(device);
     await until('the record', () => !!next.write.snapshot().record);
+    await until(
+        'silence',
+        () => next.controller.snapshot().state === 'noAnswer'
+    );
     device.pages = [];
-    await next.write.writeBlind(EXAMPLE, null);
+    await next.write.writeBlind(EXAMPLE);
     assert.match(next.write.snapshot().failure!.text, /REV_4725/);
     assert.deepEqual(device.pages, []);
-    await next.write.answer(id, true);
-    await next.write.writeBlind(EXAMPLE, null);
+    await next.write.answer(id, true, null);
+    await next.write.writeBlind(EXAMPLE);
     assert.equal(device.pages.length, 7);
     // It is still one record, which knows what it had before.
     const { record, records } = next.write.snapshot();
@@ -345,7 +349,7 @@ test('unknown data of a file is only sent when it is from an own backup', async 
         device.pages = [];
         const { work } = form({ blind: true, ...choices });
         assert.ok(work?.kind === 'blind');
-        await write.writeBlind(work.settings, work.before);
+        await write.writeBlind(work.settings);
 
         return device.pages[2]?.bytes[46 - 34];
     };
