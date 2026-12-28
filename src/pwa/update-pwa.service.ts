@@ -1,10 +1,13 @@
 import { BusyService } from './busy.service';
 import { di } from 'fudgel';
+import { first, map } from 'rxjs';
+import { isRemoteActive, RemoteService } from '../services/remote.service';
 import { registerSW } from 'virtual:pwa-register';
 import { scheduleUpdateChecks } from './update-check';
 
 export class UpdatePwaService {
     private _busyService = di(BusyService);
+    private _remoteService = di(RemoteService);
     private _updateSW: ReturnType<typeof registerSW> | null = null;
 
     listenForEvents() {
@@ -46,6 +49,14 @@ export class UpdatePwaService {
     }
 
     private _showCustomUi() {
-        document.body.appendChild(document.createElement('update-pwa'));
+        const active = this._remoteService.state().pipe(map(isRemoteActive));
+
+        // Nothing may cover the STOP button of remote control. When this goes
+        // away early, the app asks again the next time it is opened.
+        active.pipe(first((x) => !x)).subscribe(() => {
+            const element = document.createElement('update-pwa');
+            document.body.appendChild(element);
+            active.pipe(first((x) => x)).subscribe(() => element.remove());
+        });
     }
 }

@@ -584,9 +584,9 @@ describe('holding a button', () => {
 
     for (const limits of REMOTE_LEVELS) {
         for (const direction of ['forward', 'reverse'] as const) {
-            test(`five minutes, ${limits.throttle} %, ${direction}`, () => {
+            test(`half an hour, ${limits.throttle} %, ${direction}`, () => {
                 const bench = new Bench(new RemoteController(), limits);
-                bench.toReady().toRunning(direction, 300_000);
+                bench.toReady().toRunning(direction, 1_800_000);
                 // toRunning() checks that it still runs.
                 assert.equal(bench.control.phase, 'running');
                 assert.equal(bench.control.reason, null);

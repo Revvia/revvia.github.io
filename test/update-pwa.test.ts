@@ -18,7 +18,7 @@ const hooks = registerHooks({
             : nextResolve(specifier, context),
 });
 
-let options: { onNeedReload: () => void };
+let options: { onNeedRefresh: () => void; onNeedReload: () => void };
 let activated = 0;
 let reloads = 0;
 let service: { listenForEvents(): void; performUpdate(): void };
@@ -94,4 +94,38 @@ test('"Reload Now" says when the update waits for changes', async () => {
     assert.equal(activated, 0);
     done();
     await tick();
+});
+
+test('the question about an update never covers remote control', async () => {
+    const { RemoteService } = await import('../src/services/remote.service');
+    const state = (di(RemoteService) as any)._state;
+    const idle = state.getValue();
+    const drawers = new Set<object>();
+    const old = globals.document;
+    globals.document = {
+        body: { appendChild: (x: object) => drawers.add(x) },
+        createElement: () => {
+            const element = { remove: () => drawers.delete(element) };
+
+            return element;
+        },
+    };
+
+    try {
+        state.next({ ...idle, phase: 'running' });
+        options.onNeedRefresh();
+        assert.equal(drawers.size, 0);
+        state.next({ ...idle, phase: 'done' });
+        assert.equal(drawers.size, 1);
+        // It is open when remote control begins.
+        state.next({ ...idle, phase: 'reading' });
+        assert.equal(drawers.size, 0);
+        state.next(idle);
+        assert.equal(drawers.size, 0);
+        options.onNeedRefresh();
+        assert.equal(drawers.size, 1);
+    } finally {
+        state.next(idle);
+        globals.document = old;
+    }
 });

@@ -282,13 +282,13 @@ export const rideNumbers = (
     ].filter((x) => x.numbers.length);
 };
 
-// What the numbers of a group mean, for one ride or for two. Empty when there is
-// nothing to say.
 // Whether a group has no values, because the ride has too little data
 export const lacksData = (id: string, analyses: RideAnalysis[]) =>
     (id === 'hills' && !analyses.some((x) => x.hills)) ||
     (id === 'rpm' && !analyses.some((x) => x.rpmPerSpeed));
 
+// What the numbers of a group mean, for one ride or for two. Empty when there is
+// nothing to say.
 export const rideHelp = (
     id: string,
     analyses: RideAnalysis[],

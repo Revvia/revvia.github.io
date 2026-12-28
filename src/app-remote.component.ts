@@ -130,8 +130,26 @@ const findLimits = (level: string) =>
                 min-height: 0;
             }
 
+            /* The buttons for the throttle are next to STOP, and say "%". */
+            .top {
+                align-items: center;
+                display: flex;
+                gap: 0.75rem;
+            }
+
+            .level {
+                flex: none;
+                margin: 0;
+            }
+
+            .level-label {
+                display: none;
+            }
+
             .stop {
+                flex: 1;
                 min-height: 52px;
+                width: auto;
             }
 
             .hold {
@@ -187,19 +205,27 @@ const findLimits = (level: string) =>
                     <dd>{{value.value}}</dd>
                 </div>
             </dl>
-            <div class="level">
-                <span aria-hidden="true">{{text('remote.level')}}</span>
-                <choice-buttons
-                    label="{{text('remote.level')}}"
-                    .choices="levels"
-                    .disabled="!shown.canChangeLevel"
-                    .selected="level"
-                    @choose="setLevel($event.detail)"
-                ></choice-buttons>
+            <div class="top">
+                <div class="level">
+                    <span class="level-label" aria-hidden="true"
+                        >{{text('remote.level')}}</span
+                    >
+                    <choice-buttons
+                        label="{{text('remote.level')}}"
+                        .choices="levels"
+                        .disabled="!shown.canChangeLevel"
+                        .selected="level"
+                        @choose="setLevel($event.detail)"
+                    ></choice-buttons>
+                </div>
+                <button
+                    class="danger stop"
+                    @pointerdown="stop()"
+                    @click="stop()"
+                >
+                    {{text('remote.stop')}}
+                </button>
             </div>
-            <button class="danger stop" @pointerdown="stop()" @click="stop()">
-                {{text('remote.stop')}}
-            </button>
             <div *if="shown.hasButtons" class="directions">
                 <button
                     *for="button of directions track button.id"
