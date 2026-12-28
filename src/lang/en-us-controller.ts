@@ -19,6 +19,7 @@ export const enUSController: LanguageData = {
     'state.paused': 'Paused',
     'state.writing': 'Writing',
     'state.comparing': 'Comparing',
+    'state.remote': 'Remote control',
     'header.connection': 'Connection:',
     'header.fault': 'Fault. Show it on the dashboard.',
 

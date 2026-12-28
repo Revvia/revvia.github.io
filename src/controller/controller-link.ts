@@ -1,5 +1,6 @@
 import { Observable } from 'rxjs';
 import { Problem } from './problem';
+import { RemoteOrder } from './remote-control';
 import { within } from './async';
 import { WriteOrder } from './write-order';
 
@@ -10,6 +11,11 @@ export interface LinkTransport {
     // Sends the next page of settings. "sending" gets it right before that.
     sendPage(
         order: WriteOrder,
+        sending: (payload: Uint8Array) => void
+    ): Promise<void>;
+    // The same for a message of remote control
+    sendRemote(
+        order: RemoteOrder,
         sending: (payload: Uint8Array) => void
     ): Promise<void>;
 }
@@ -30,6 +36,8 @@ export interface LinkSession {
     // Sends the next page of settings, without waiting for an answer. Rejects
     // like request().
     sendPage(order: WriteOrder, timeout: number): Promise<void>;
+    // The same for a message of remote control
+    sendRemote(order: RemoteOrder, timeout: number): Promise<void>;
 }
 
 // Runs a task while other tabs don't send, or not at the same time when it has to
@@ -120,7 +128,13 @@ export class ControllerLink {
             request: (payload, timeout, accept) =>
                 this._request(signal, payload, timeout, accept),
             sendPage: (order, timeout) =>
-                this._sendPage(signal, order, timeout),
+                this._sendOrder(signal, timeout, () =>
+                    this._transport.sendPage(order, this._sending)
+                ),
+            sendRemote: (order, timeout) =>
+                this._sendOrder(signal, timeout, () =>
+                    this._transport.sendRemote(order, this._sending)
+                ),
         };
     }
 
@@ -194,17 +208,15 @@ export class ControllerLink {
         }
     }
 
-    private async _sendPage(
+    private async _sendOrder(
         signal: AbortSignal,
-        order: WriteOrder,
-        timeout: number
+        timeout: number,
+        send: () => Promise<void>
     ) {
         signal.throwIfAborted();
-        const sending = this._transport
-            .sendPage(order, this._sending)
-            .catch((error) => {
-                throw failed(error);
-            });
+        const sending = send().catch((error) => {
+            throw failed(error);
+        });
 
         return unlessAborted(signal, within(sending, timeout, stuck));
     }

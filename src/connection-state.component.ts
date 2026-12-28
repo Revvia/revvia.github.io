@@ -17,6 +17,7 @@ const ICONS: Record<ControllerState, string> = {
     paused: '‖',
     reading: '…',
     reconnecting: '…',
+    remote: '…',
     writing: '…',
 };
 

@@ -239,5 +239,6 @@ export const emptyText = (state: ControllerStatus['state']) =>
         paused: 'empty.waiting',
         reading: 'empty.waiting',
         reconnecting: 'empty.waiting',
+        remote: 'empty.waiting',
         writing: 'empty.waiting',
     })[state];

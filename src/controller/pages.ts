@@ -6,8 +6,10 @@ const titles = new Map([
     ['changes', 'changes.title'],
     ['connect', 'connect.title'],
     ['controller', 'controller.title'],
+    ['remote', 'remote.title'],
     ['ride', 'ride.page'],
     ['settings', 'settings.title'],
+    ['throttle', 'throttle.title'],
     ['write', 'write.title'],
 ]);
 

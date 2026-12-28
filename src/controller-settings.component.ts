@@ -38,6 +38,12 @@ import { showGroups, ShownGroup } from './controller/show-fields';
             border-top: var(--table-border);
         }
 
+        .tool {
+            border-top: var(--table-border);
+            margin: 0;
+            padding: 0.5rem;
+        }
+
         .note {
             margin: 0 0 0.5rem;
         }
@@ -51,6 +57,11 @@ import { showGroups, ShownGroup } from './controller/show-fields';
                     *for="row of group.rows track row.id"
                     .field="row"
                 ></setting-field>
+                <p *if="group.id === 'throttle'" class="tool">
+                    <a class="button" href="/throttle"
+                        >{{text('throttle.open')}}</a
+                    >
+                </p>
             </section>
         </div>
     `,

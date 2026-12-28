@@ -2,6 +2,7 @@ import { BehaviorSubject, Observable, Subject, Subscription } from 'rxjs';
 import { di } from 'fudgel';
 import { isReadRequest, toHex } from '../controller/protocol';
 import { LogService } from './log.service';
+import { RemoteOrder } from '../controller/remote-control';
 import { WriteOrder } from '../controller/write-order';
 
 export enum MessageState {
@@ -66,6 +67,18 @@ export class MessageService {
         }
 
         await this._send(bytes);
+    }
+
+    // The only way to control the vehicle: one message that was decided just now,
+    // see remote-control.ts. There is no way to choose the bytes here.
+    async sendRemote(
+        order: RemoteOrder,
+        sending: (payload: Uint8Array) => void
+    ): Promise<void> {
+        this._checkOpen();
+        const payload = RemoteOrder.take(order, performance.now());
+        sending(payload.slice());
+        await this._send(payload);
     }
 
     // The only way to send something that changes the controller: the next page

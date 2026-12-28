@@ -9,7 +9,7 @@ import { BluetoothService, BluetoothState } from './bluetooth.service';
 import { changedFields, Settings } from '../controller/field-values';
 import { ControllerLink, LinkSession } from '../controller/controller-link';
 import { di } from 'fudgel';
-import { distinctUntilChanged, map } from 'rxjs/operators';
+import { distinctUntilChanged, filter, map } from 'rxjs/operators';
 import { I18nService } from '../i18n/i18n.service';
 import {
     isShowReply,
@@ -24,6 +24,7 @@ import {
 import { LogService } from './log.service';
 import { MessageService, MessageState } from './message.service';
 import { Problem, problemText } from '../controller/problem';
+import { RemoteOrder } from '../controller/remote-control';
 import { ReportService } from './report.service';
 import { SerialService, SerialState } from './serial.service';
 import { SettingsService } from './settings.service';
@@ -52,6 +53,11 @@ export interface ControllerConnection {
         order: WriteOrder,
         sending: (payload: Uint8Array) => void
     ): Promise<void>;
+    // The same for a message of remote control
+    sendRemote(
+        order: RemoteOrder,
+        sending: (payload: Uint8Array) => void
+    ): Promise<void>;
     state: Observable<TransportState>;
 }
 
@@ -68,7 +74,9 @@ export type ControllerState =
     | 'paused'
     // Settings are read to compare them. Nothing else is sent meanwhile.
     | 'comparing'
-    // The same, before, during and after writing them
+    // The app controls the motor.
+    | 'remote'
+    // Like comparing, before, during and after writing them
     | 'writing';
 
 export interface ControllerStatus {
@@ -88,7 +96,19 @@ export const isConnected = (state: ControllerState) =>
     state === 'live' ||
     state === 'paused' ||
     state === 'comparing' ||
+    state === 'remote' ||
     state === 'writing';
+
+// What remote control can do while nothing else uses the connection. Everything
+// fails after the connection ended.
+export interface RemoteSession {
+    // What the controller says to each message
+    answers: Observable<LiveData>;
+    // Null without a complete answer
+    read(): Promise<Settings | null>;
+    // Resolves when it was sent, and doesn't wait for the answer
+    send(order: RemoteOrder): Promise<void>;
+}
 
 // What a write can do while nothing else uses the connection. Everything fails
 // after the connection ended.
@@ -128,6 +148,8 @@ const defaultConnection = (): ControllerConnection => {
         restart: () => bluetoothService.restart(),
         send: (payload) => messageService.sendMessage(payload),
         sendPage: (order, sending) => messageService.sendPage(order, sending),
+        sendRemote: (order, sending) =>
+            messageService.sendRemote(order, sending),
         state: combineLatest([
             messageService.state(),
             bluetoothService.state(),
@@ -155,8 +177,9 @@ const defaultConnection = (): ControllerConnection => {
 };
 
 // Talks to the controller. By itself, it only sends LDGET and SHOW, which read.
-// WriteService sends settings, with whileWriting(). Nothing ever sends RESET or
-// anything else that changes the controller.
+// WriteService sends settings, with whileWriting(), and RemoteService controls the
+// motor, with whileRemote(). Nothing ever sends RESET or anything else that changes
+// the controller.
 //
 // One loop runs for as long as there is a connection. It reads the settings and
 // then asks for live data. SHOW contains the calibration, so it may only be
@@ -176,6 +199,9 @@ export class ControllerService {
         trust: 2000,
         // For sending one page of settings
         writeTimeout: 2000,
+        // For sending one message of remote control. The controller stops by itself
+        // after half a second.
+        remoteTimeout: 1000,
     };
     // Also request the values of the motor's Q and D axis
     showAxes = false;
@@ -188,8 +214,8 @@ export class ControllerService {
     private _i18nService = di(I18nService);
     // Pages of the last read may still come, even on the next connection.
     private _incomplete = false;
-    // Only WriteService sends something.
-    private _reserved: 'comparing' | 'writing' | null = null;
+    // Only WriteService or RemoteService sends something.
+    private _reserved: 'comparing' | 'remote' | 'writing' | null = null;
     private _lastAnswer = 0;
     // To notice another controller. Survives reconnecting.
     private _lastRead: Settings | null = null;
@@ -305,12 +331,53 @@ export class ControllerService {
         return this._isTrusted() && this._settingsService.snapshot().current;
     }
 
+    // Only for RemoteService. The same as whileWriting(). The settings are read
+    // again after it.
+    async whileRemote(
+        task: (session: RemoteSession) => Promise<void>
+    ): Promise<void> {
+        await this._whileReserved('remote', (session) =>
+            task({
+                answers: this._connection.messages.pipe(
+                    filter(isShowReply),
+                    map((x) => parseShowReply(x, ShowKind.BATTERY))
+                ),
+                read: () => {
+                    // Not a late answer to another request
+                    this._incomplete = true;
+
+                    return this._readPages(session);
+                },
+                send: (order) =>
+                    session.sendRemote(order, this.timing.remoteTimeout),
+            })
+        );
+    }
+
     // Only for WriteService. Nothing else is sent until the task ends, also not by
     // other tabs, and the live data stops. When the connection ends, this rejects
     // right away.
     async whileWriting(
         task: (session: WriteSession) => Promise<void>,
         state: 'comparing' | 'writing' = 'writing'
+    ): Promise<void> {
+        await this._whileReserved(state, (session, finish) =>
+            task(
+                this._writeSession(session, (settings, isWritten) => {
+                    finish();
+                    // Only live data shows when the vehicle is turned off, which
+                    // is needed next.
+                    this._paused &&= !isWritten;
+                    this._useSettings(settings, isWritten);
+                })
+            )
+        );
+    }
+
+    // Reads the settings again after it, unless "finish" was called.
+    private async _whileReserved(
+        state: NonNullable<typeof this._reserved>,
+        task: (session: LinkSession, finish: () => void) => Promise<void>
     ): Promise<void> {
         if (this._reserved || !isConnected(this.snapshot().state)) {
             throw new Problem('writeOffline', 'REV_4720 Not connected');
@@ -322,16 +389,7 @@ export class ControllerService {
 
         try {
             await this._link.exclusive(
-                (session) =>
-                    task(
-                        this._writeSession(session, (settings, isWritten) => {
-                            isFinished = true;
-                            // Only live data shows when the vehicle is turned
-                            // off, which is needed next.
-                            this._paused &&= !isWritten;
-                            this._useSettings(settings, isWritten);
-                        })
-                    ),
+                (session) => task(session, () => (isFinished = true)),
                 true
             );
         } catch (error) {

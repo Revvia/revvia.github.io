@@ -1,0 +1,86 @@
+# Remote control and throttle calibration
+
+How Revvia turns the motor, what is known about it, and why it does it in this way.
+
+- **Recording**: seen in a recording of the CAN bus of a Sondors Metacycle on 2026-12-28, mostly while the original software (EM_V3-40 and V3-50) controlled it.
+- **Code**: read in the program of the EM150-3, version 94, and where it says so also in version 30. The one in the Metacycle is close to them, but not the same.
+- **Guess**: nobody checked it.
+
+## What the controller does
+
+| What | Answer | From |
+| --- | --- | --- |
+| Request | `SHOW` with `55` instead of `aa` in payload byte 10, the throttle in 11-12, and gear, brake and direction in 13. The answer is normal live data | Recording, code |
+| Throttle | Replaces the measured one. Unit: byte of the throttle settings x 128, about 5945 for each volt | Recording, code |
+| Park | It goes from park to driving by itself, and back to park afterwards | Recording |
+| Throttle grip, brake lever, side stand | Ignored | Code |
+| End | 0.46 to 0.51 s after the last request, or at once with a normal request | Recording |
+| Gear | The one in the request. It stays afterwards | Recording |
+
+### Fault 7, "Throttle error"
+
+**The controller raises fault 7 by itself each time remote control begins and each time it ends.** It says nothing about the throttle.
+
+- Code: the main loop calls the function for faults with `80` when the flag for remote control goes on, and again when it goes off (version 94 at `0800ea4a`, version 30 at the same place of its loop). The power stage is off until the fault is gone.
+- Recording: every begin and every end shows it, also with the original software. The status of the live data goes to 7 (fault), and back to 0 after 0.5 to 0.8 s.
+- It ends when the wheel stands, the throttle in the request is released and between the low and the high fault voltage, and about 0.6 s are over. With the throttle not released it stays: in one recording the original software began with 10 %, and the status was 7 until it stopped.
+- **The fault bit is not the same as the fault.** Live data has a copy of the faults, which is only cleared when the motor starts or the controller restarts. So the bit can be there for hours. The status says if the fault is still active.
+
+So Revvia accepts fault 7 before it begins, if the status isn't 7. The original software does the same. After taking control it waits until the status isn't 7 any more. Every other fault stops it, and so does fault 7 when it comes later.
+
+### Timing
+
+The original software sends a request every 250 to 266 ms, in some recordings every 140 ms. The two CAN frames of each are 0 to 2 ms apart. Revvia sends one every 250 ms, and "released" and "stop" sooner, but never less than 100 ms after the last one. With 50 ms, the blue adapter dropped frames in a test.
+
+One lost request changes nothing. After two, the controller ends remote control by itself.
+
+### The last 7 bytes of the settings
+
+They are no settings. They are what is left of the message before, so they differ when live data came before the read. Two reads are compared without them.
+
+## How Revvia does it
+
+- `src/controller/remote-control.ts` decides everything: messages, limits and when to stop. It has no timers and no connection.
+- `src/services/remote.service.ts` connects it with the controller, the clock and the page.
+- `MessageService.sendRemote()` only sends a `RemoteOrder`, which only the first file can make. Each can be used once, and one with throttle only right after it was made.
+- `ControllerService.whileRemote()` keeps everything else from sending, also other tabs.
+
+The page is reached from the Dangerous tab. Steps:
+
+1. The user confirms that the wheel hangs free, and chooses the highest throttle.
+2. Revvia reads the settings twice, and watches live data for a moment.
+3. It takes control with the throttle released, and waits until fault 7 is over.
+4. Forward and Reverse work for as long as they are held. The throttle rises slowly.
+5. Stop gives the control back, and Revvia watches until the wheel stands.
+
+### When it stops
+
+| What happens | What Revvia does |
+| --- | --- |
+| Finger lifted or moved by the system, key released, another window in front | Throttle released |
+| 20 s in one go | Throttle released |
+| Page hidden, screen off, another page, closing | Gives the control back |
+| Both directions at once, Escape | Gives the control back |
+| A fault, too fast, too much current | Gives the control back |
+| No answer for 0.7 s, or the browser paused for 0.4 s | Gives the control back |
+| A minute without a button | Gives the control back |
+| Connection lost, app crashed | The controller stops by itself after half a second |
+
+The limits for speed and current are guesses from what the Metacycle did without load: 10 % was about 290 RPM and 6 A at most, and 47 % was 1320 RPM.
+
+Gear L is never sent. It is M, or H if the vehicle was in H.
+
+## Throttle calibration
+
+Live data has no throttle voltage. Two bytes of it are unknown and were 0 in all recordings, also while the throttle was used, and nothing in version 94 writes them. A broadcast on the CAN bus has the throttle in steps of 0.5 %, but that is 0 for everything below the start voltage, and the usual adapters don't pass it on. So the user measures the voltage with a multimeter and enters it.
+
+The page compares it with the four settings, and suggests others. "Use These Values" changes them like the settings pages do, so the normal way with its warnings, backup and reading back writes them.
+
+| Setting | Suggestion | Why |
+| --- | --- | --- |
+| Low fault voltage | 0.3 V below the lowest closed reading, at least 0.25 V | A broken wire is about 0 V |
+| Start voltage | 0.3 V above the highest closed reading | The motor must not creep |
+| Full throttle voltage | 0.2 V below the lowest open reading | Full power is reached |
+| High fault voltage | 0.3 V above the highest open reading, at most 4.85 V | A short circuit is about 5 V |
+
+These margins are guesses. Some people suggest 0.5 V for the start, because of water in the throttle, and 0.25 V for the end.
