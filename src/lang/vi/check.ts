@@ -5,4 +5,4 @@
 export const not = /(?<!\p{L})(?:không|chưa|đừng|chớ|chẳng)(?!\p{L})/giu;
 
 // Longer texts and warnings that are the same as in English on purpose
-export const same: string[] = [];
+export const same: string[] = ['dangerous.canId'];
