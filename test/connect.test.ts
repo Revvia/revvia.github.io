@@ -96,6 +96,17 @@ test('offers the apps with Bluetooth only on an iPhone or iPad without it', (t) 
     }
 });
 
+test('notices Bluetooth that an extension adds after the start', () => {
+    const { bluetooth, serial } = setup();
+    serial.supported = () => false;
+    const late = new ConnectService(bluetooth as any, serial as any, {} as any);
+    assert.equal(late.supported, false);
+    bluetooth.supported = () => true;
+    assert.equal(late.supported, true);
+    assert.equal(late.bluetoothSupported, true);
+    assert.equal(late.bluetoothApps, false);
+});
+
 test('connects again with the last adapter', async () => {
     const t = setup();
     assert.equal(await t.service.reconnect(), false, 'there is none yet');

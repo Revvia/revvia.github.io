@@ -66,14 +66,17 @@ export const enUS: LanguageData = {
         <ul>
             <li>
                 <a href="https://apps.apple.com/us/app/id1492822055">Bluefy</a>,
-                a separate free browser: Its privacy policy lets it collect
-                device IDs and usage data. It only sees what you open in it.
+                a separate browser, free in the App Store: Its privacy policy
+                lets it collect device IDs, usage data and the domain names of
+                websites. As a separate browser, it only sees what you open in
+                it.
             </li>
             <li>
                 <a href="https://apps.apple.com/us/app/id6761301368">beacio</a>,
-                an extension for Safari: It tells its maker which websites use
-                Bluetooth, with your IP address and an ID, and you can not turn
-                that off. Allow it only for Revvia, not for every website.
+                an extension for Safari, free in the App Store: It tells its
+                maker which websites use Bluetooth, with your IP address and an
+                ID, and you can not turn that off. Allow it only for Revvia, not
+                for every website.
             </li>
         </ul>
         <p>
