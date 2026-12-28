@@ -194,6 +194,9 @@ describe('bindings', () => {
         ],
         'setting-field.component.ts': [
             /class="field \{\{field\.changed \? 'changed' : ''\}\}"/,
+            // One button with the icon, the name, and the icon in words
+            /<button\s+class="name"\s+aria-expanded="\{\{open \? 'true' : 'false'\}\}"\s+@click="toggle\(\)"\s*>\s*<info-icon \.careful="field\.careful\.length > 0"><\/info-icon>\s*<span class="title"[^]*?<span class="visually-hidden"\s*>\{\{text\(field\.careful\.length \? 'info\.careful' :\s*'info\.plain'\)\}\}<\/span\s*>\s*<\/button>/,
+            /\*for="risk of field\.careful track risk\.text"\s+class="careful"\s*>\s*<b\s*><info-icon \.careful="true"><\/info-icon\s*><span>\{\{risk\.title\}\}<\/span><\/b\s*>\s*\{\{risk\.text\}\}/,
             /\.value="field\.text"\s+@pointerdown="press\(\$event\.target\)"\s+@click="tap\(\$event\.target\)"\s+@input="type\(\$event\.target\.value\)"\s+@keydown\.enter="commit\(\)"\s+@blur="commit\(\)"/,
             /@change="choose\(\$event\.target\.value\)"\s+@blur="commit\(\)"/,
             /\*if="error"[^>]*>\s*<span role="alert">⚠ \{\{error\}\}/,
@@ -202,6 +205,15 @@ describe('bindings', () => {
             /<optgroup\s+\*if="field\.unknownChoices\.length"/,
             // It has to be there before its text, to be announced.
             /<div\s+id="\{\{field\.id\}\}-remark"[^>]*role="status"\s*>\s*\{\{remark\}\}/,
+        ],
+        'shared/info-icon.component.ts': [
+            /aria-hidden="true"/,
+            /class="\{\{careful \? 'careful' : ''\}\}"/,
+            /<path d="\{\{careful \? triangle : circle\}\}">/,
+        ],
+        'controller-ports.component.ts': [/<setting-legend><\/setting-legend>/],
+        'controller-settings.component.ts': [
+            /<setting-legend><\/setting-legend>/,
         ],
         'shared/confirm-dialog.component.ts': [
             /<button #ref="keep" @click="cancel\(\)">\s*\{\{text\('action\.keep'\)\}\}/,

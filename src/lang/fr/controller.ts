@@ -990,210 +990,78 @@ export const frController: LanguageData = {
 
     // Settings and what they do
     'field.voltage': 'Tension nominale de la batterie',
-    'fieldHelp.voltage':
-        'La catégorie de tension de la batterie. Un manuel dit qu’elle ne doit pas être supérieure à celle pour laquelle le contrôleur est prévu.',
     'field.overvoltage': 'Limite de surtension',
-    'fieldHelp.overvoltage':
-        'Au-dessus de cette tension, le contrôleur n’alimente pas le moteur. Une valeur trop haute peut endommager le contrôleur. Une valeur trop basse cause des problèmes avec une batterie pleine.',
     'field.softUndervoltage': 'Limite de sous-tension (puissance réduite)',
-    'fieldHelp.softUndervoltage':
-        'En dessous de cette tension, le contrôleur réduit la puissance pour protéger la batterie.',
     'field.underVoltage': 'Limite de sous-tension',
-    'fieldHelp.underVoltage':
-        'En dessous de cette tension, le contrôleur cesse d’alimenter le moteur.',
     'field.undervoltageVariation': 'Reprise après sous-tension',
-    'fieldHelp.undervoltageVariation':
-        'Après un arrêt pour sous-tension, la tension doit remonter de cette valeur avant que le véhicule fonctionne à nouveau.',
     'field.voltageCalibration': 'Étalonnage de la tension',
-    'fieldHelp.voltageCalibration':
-        'Corrige la tension mesurée de la batterie. C’est un nombre sans unité. Les manuels disent qu’il n’est pas nécessaire de le modifier. Une valeur fausse peut causer de faux défauts de sous-tension ou de surtension.',
     'field.doubleVoltageDetection': 'Détection de double tension',
-    'fieldHelp.doubleVoltageDetection':
-        'Permet une batterie d’une catégorie de tension au-dessus ou en dessous de la tension nominale.',
     'field.doubleVoltageDetectHigh': 'Double tension, valeur par défaut',
-    'fieldHelp.doubleVoltageDetectHigh':
-        'Indique si la tension nominale est la plus basse ou la plus haute des deux.',
     'field.busCurrentLimit': 'Limite du courant de batterie',
-    'fieldHelp.busCurrentLimit':
-        'La limite du courant entre la batterie et le contrôleur. Le libellé chinois est « limite du courant de bus », mais d’autres versions du logiciel et un manuel appellent cela le courant de régénération : le courant le plus élevé pour charger la batterie.',
     'field.phaseCurrentMax': 'Limite du courant de phase',
-    'fieldHelp.phaseCurrentMax':
-        'La limite du courant vers le moteur. C’est un nombre sans unité, car aucun manuel ne dit quel est son rapport avec les ampères. Les manuels disent de seulement la réduire à partir de la valeur propre au contrôleur. Une valeur trop haute fait surchauffer et détruit le contrôleur.',
     'field.currentCalibration': 'Étalonnage du courant',
-    'fieldHelp.currentCalibration':
-        'Corrige le courant mesuré de la batterie. C’est un nombre sans unité. Les manuels disent qu’il n’est pas nécessaire de le modifier.',
     'field.throttleLowProtect': 'Tension de défaut basse',
-    'fieldHelp.throttleLowProtect':
-        'Une tension d’accélérateur plus basse est un défaut de l’accélérateur, par exemple un fil coupé.',
     'field.throttleStart': 'Tension de départ',
-    'fieldHelp.throttleStart':
-        'Le moteur démarre au-dessus de cette tension. Elle doit être supérieure à la tension de l’accélérateur relâché.',
     'field.throttleEnd': 'Tension à fond',
-    'fieldHelp.throttleEnd':
-        'À partir de cette tension, l’accélérateur est à 100 %.',
     'field.throttleHighProtect': 'Tension de défaut haute',
-    'fieldHelp.throttleHighProtect':
-        'Une tension d’accélérateur plus haute est un défaut de l’accélérateur, par exemple un court-circuit.',
     'field.startingTorque': 'Couple de démarrage',
-    'fieldHelp.startingTorque':
-        'Couple au moment où le véhicule se met en mouvement. C’est pour les moteurs à réducteur et devrait normalement être 0.',
     'field.torqueSmoothingFactor': 'Couple d’engrènement',
-    'fieldHelp.torqueSmoothingFactor':
-        'Adoucit le moment où les engrenages d’un moteur à réducteur entrent en prise. 0 signifie sans adoucissement.',
     'field.rateOfRise': 'Rapidité d’accélération',
-    'fieldHelp.rateOfRise':
-        'La rapidité avec laquelle la puissance suit quand on ouvre l’accélérateur. Plus la valeur est haute, plus c’est rapide.',
     'field.rateOfDecline': 'Rapidité de décélération',
-    'fieldHelp.rateOfDecline':
-        'La rapidité avec laquelle la puissance baisse quand on relâche l’accélérateur. Plus la valeur est haute, plus c’est rapide.',
     'field.softStart': 'Démarrage progressif',
-    'fieldHelp.softStart': 'Accélère en douceur à partir de l’arrêt.',
     'field.softStartGrade': 'Niveau du démarrage progressif',
-    'fieldHelp.softStartGrade':
-        'Le manuel dit qu’un niveau plus élevé donne plus de puissance au démarrage.',
     'field.secureBoot': 'Démarrage sécurisé',
-    'fieldHelp.secureBoot':
-        'L’interrupteur de sécurité doit être utilisé avant que le véhicule fonctionne. Le logiciel d’origine appelle cela « Secure boot », mais cela n’a rien à voir avec la sécurité informatique.',
     'field.model': 'Modèle',
-    'fieldHelp.model':
-        'Le modèle que le contrôleur indique. Un EM-200/2SP indique EM-100S.',
     'field.brand': 'Marque',
-    'fieldHelp.brand':
-        'Le constructeur du véhicule. L’effet de la plupart des numéros est inconnu. Le numéro 15 n’est pas une marque : dans le firmware de deux versions, il signifie qu’une écriture ne mémorise aucun des réglages, seulement le modèle et des limites supérieures cachées. Le contrôleur semble alors être en lecture seule. Cela a été trouvé dans le code et n’a pas été essayé. Revvia avertit avant d’écrire 15.',
     'field.softwareVersion': 'Version du firmware',
-    'fieldHelp.softwareVersion': 'La version du logiciel dans le contrôleur.',
     'field.hardwareVersion': 'Version du matériel',
-    'fieldHelp.hardwareVersion': 'La version du contrôleur lui-même.',
 
     'field.maxRpmGear1': 'Vitesse du niveau bas',
-    'fieldHelp.maxRpmGear1': 'Pourcentage de la vitesse maximale du moteur.',
     'field.maxRpmGear2': 'Vitesse du niveau moyen',
-    'fieldHelp.maxRpmGear2': 'Pourcentage de la vitesse maximale du moteur.',
     'field.maxRpmGear3': 'Vitesse du niveau haut',
-    'fieldHelp.maxRpmGear3': 'Pourcentage de la vitesse maximale du moteur.',
     'field.gear1AmpMax': 'Courant du niveau bas',
-    'fieldHelp.gear1AmpMax': 'Pourcentage du courant de batterie maximal.',
     'field.gear2AmpMax': 'Courant du niveau moyen',
-    'fieldHelp.gear2AmpMax': 'Pourcentage du courant de batterie maximal.',
     'field.gearChangingSwitch': 'Commande des niveaux',
-    'fieldHelp.gearChangingSwitch':
-        'La façon de changer de niveau. La fonction d’un port doit y correspondre.',
     'field.defaultGear': 'Niveau à l’allumage',
-    'fieldHelp.defaultGear':
-        'Utilisé seulement quand on change de niveau avec un bouton-poussoir.',
     'field.sportCurrentLimit': 'Limite de courant du mode sport',
-    'fieldHelp.sportCurrentLimit':
-        'Le courant de batterie maximal en mode sport. Dans le logiciel d’origine, c’est dans le groupe « Sport mode ».',
     'field.fluxWeakening': 'Défluxage du mode sport',
-    'fieldHelp.fluxWeakening':
-        'Fait tourner le moteur plus vite au détriment du couple. Plus la valeur est haute, plus c’est rapide, jusqu’à 5000.',
     'field.sportModeTimeLimit': 'Le mode sport a une limite de temps',
-    'fieldHelp.sportModeTimeLimit':
-        'Quitte le mode sport après la durée ci-dessous. Le logiciel d’origine appelle cela « Automatic logout ».',
     'field.sportModeDuration': 'Durée du mode sport',
-    'fieldHelp.sportModeDuration':
-        'La durée maximale en mode sport, s’il y a une limite de temps.',
     'field.sportModeRecoveryTime': 'Temps de récupération du mode sport',
-    'fieldHelp.sportModeRecoveryTime':
-        'Après la limite de temps, le temps jusqu’à ce que le mode sport fonctionne à nouveau.',
     'field.speedLimiter': 'Limiteur de vitesse',
-    'fieldHelp.speedLimiter':
-        'Limite la vitesse du véhicule. Le limiteur peut aussi être une fonction d’un port.',
     'field.speedLimit': 'Vitesse limitée',
-    'fieldHelp.speedLimit':
-        'Pourcentage de la vitesse maximale quand elle est limitée.',
     'field.reverseSpeedMax': 'Vitesse en marche arrière',
-    'fieldHelp.reverseSpeedMax':
-        'Pourcentage de la vitesse maximale en marche arrière. Un manuel dit de ne pas utiliser plus de 30 %, à cause des accidents.',
     'field.cruiseControl': 'Régulateur de vitesse',
-    'fieldHelp.cruiseControl':
-        'Nécessite un port avec une fonction de régulateur de vitesse.',
     'field.hillDescentControlHDC': 'Contrôle de descente (HDC)',
-    'fieldHelp.hillDescentControlHDC':
-        'Freine avec le moteur au-dessus de la vitesse ci-dessous. Sondors a utilisé cela pour limiter la vitesse maximale. Un manuel dit que cela ne convient pas aux moteurs-roues, car l’arbre du moteur peut se desserrer.',
     'field.hillDescentControlSpeed': 'Vitesse du contrôle de descente',
-    'fieldHelp.hillDescentControlSpeed':
-        'La vitesse du moteur la plus basse à laquelle le contrôle de descente commence à freiner.',
     'field.hillHoldControlHHC': 'Maintien en côte (HHC)',
-    'fieldHelp.hillHoldControlHHC':
-        'Maintient le véhicule immobile lors d’un démarrage en côte. Cela chauffe le contrôleur. Un manuel dit que c’est pour les véhicules à trois roues.',
     'field.movingVehicleBooster': 'Aide à la poussée',
-    'fieldHelp.movingVehicleBooster':
-        'Le moteur aide quand on pousse le véhicule. Le logiciel d’origine appelle cela « Moving vehicle booster ».',
     'field.movingVehicleBoosterSpeed': 'Vitesse de l’aide à la poussée',
-    'fieldHelp.movingVehicleBoosterSpeed':
-        'Pourcentage de la vitesse maximale du moteur.',
     'field.movingVehicleBoosterTorque': 'Couple de l’aide à la poussée',
-    'fieldHelp.movingVehicleBoosterTorque':
-        'Le couple maximal de l’aide. C’est un nombre sans unité.',
 
     'field.motorVType': 'Type de moteur',
-    'fieldHelp.motorVType':
-        'La façon dont les aimants sont montés. Les moteurs-roues ont généralement des aimants en surface et les moteurs centraux des aimants en V.',
     'field.polePairs': 'Paires de pôles',
-    'fieldHelp.polePairs':
-        'Nombre de paires de pôles du moteur. Une valeur fausse donne une vitesse fausse.',
     'field.hallShiftAngle': 'Angle des capteurs Hall',
-    'fieldHelp.hallShiftAngle':
-        'Doit correspondre au moteur. Une valeur fausse peut provoquer l’emballement du moteur.',
     'field.exchangeHallYellowBlue': 'Inverser les fils Hall jaune et bleu',
-    'fieldHelp.exchangeHallYellowBlue':
-        'Adapte le contrôleur au moteur sans changer les fils.',
     'field.exchangePhaseBlueGreen': 'Inverser les fils de phase bleu et vert',
-    'fieldHelp.exchangePhaseBlueGreen':
-        'Adapte le contrôleur au moteur sans changer les fils.',
     'field.motorRotationReversed': 'Sens de rotation du moteur',
-    'fieldHelp.motorRotationReversed': 'Le sens dans lequel le moteur tourne.',
     'field.motorKP': 'KP du moteur',
-    'fieldHelp.motorKP':
-        'Ajuste le bruit et la résonance du moteur au démarrage. Réduisez-le pour un moteur bruyant. Le logiciel d’origine appelle cela à tort « High Flux-Weakening Value ».',
     'field.fluxWeakeningKI': 'KI du défluxage',
-    'fieldHelp.fluxWeakeningKI':
-        'Règle les vibrations à haute vitesse. De 100 à 1200 par pas de 50.',
     'field.weakFluxCalibration': 'Coefficient de flux faible',
-    'fieldHelp.weakFluxCalibration':
-        'Ajuste la tension et le courant des axes D et Q quand le défluxage accélère le moteur. Le manuel règle cela en observant les valeurs des axes du moteur.',
     'field.fluxCompensation': 'Compensation du défluxage',
-    'fieldHelp.fluxCompensation':
-        'D’autres versions appellent cela MTPA, couple maximal par ampère : le plus de couple pour le moins de courant de phase.',
     'field.overModulation': 'Surmodulation (KD)',
-    'fieldHelp.overModulation':
-        'Augmente la vitesse nominale du moteur et réduit son courant à vide. Le manuel dit 0 à 14 pour les moteurs-roues et 10 à 20 pour les moteurs centraux.',
     'field.damping': 'Amortissement',
-    'fieldHelp.damping':
-        'Empêche le moteur de tourner tout seul. Le manuel dit 10 à 30, mais d’autres versions utilisent cela pour l’antipatinage, avec des nombres beaucoup plus élevés.',
     'field.startPhaseCurrent': 'Courant de phase au démarrage',
-    'fieldHelp.startPhaseCurrent':
-        'Limite du courant de phase pour la première partie de l’accélération. Ne doit pas être supérieure à la limite du courant de phase. Le logiciel d’origine appelle cela à tort « Mid Flux-Weakening Value ».',
     'field.phaseLimitCurrent': 'Courant de phase réduit',
-    'fieldHelp.phaseLimitCurrent':
-        'Probablement la limite du courant de phase après le temps de protection. Le logiciel d’origine appelle cela à tort « High Flux-Weakening Value ».',
     'field.phaseLimitTime': 'Temps de protection',
-    'fieldHelp.phaseLimitTime':
-        'Combien de temps le courant de phase maximal est autorisé, pour protéger les condensateurs. Le logiciel d’origine appelle cela à tort « Mid Flux-Weakening Value ».',
     'field.motorHighTemp': 'Moteur : début de réduction de puissance',
-    'fieldHelp.motorHighTemp':
-        'Le premier niveau de protection. Nécessite un port avec le bon capteur de température du moteur.',
     'field.motorOverTemp': 'Moteur : réduction de puissance plus forte',
-    'fieldHelp.motorOverTemp': 'Le deuxième niveau de protection.',
     'field.motorMaxTemp': 'Moteur : arrêt',
-    'fieldHelp.motorMaxTemp':
-        'Le moteur ne reçoit aucune puissance à cette température.',
     'field.controllerTempLimit': 'Contrôleur : début de réduction de puissance',
-    'fieldHelp.controllerTempLimit':
-        'Le contrôleur s’arrête complètement à 20 °C (36 °F) au-dessus de cette valeur.',
     'field.regenerativeBrakingEBS': 'Freinage régénératif (EBS)',
-    'fieldHelp.regenerativeBrakingEBS':
-        'La force avec laquelle le moteur freine et charge la batterie. 0 signifie désactivé, pour les batteries qui ne peuvent pas être chargées de cette manière.',
     'field.lowBrake': 'Frein à l’état bas (Low brake)',
-    'fieldHelp.lowBrake':
-        'Le libellé chinois est « activation du frein à l’état bas », c’est-à-dire un contacteur de frein relié à la masse. D’autres versions appellent cela « Motor noise reduction », et disent que le moteur tourne trop vite à haute vitesse si la compensation du défluxage n’est pas augmentée de 25.',
     'field.speedometerOutputOneLin': 'Signal du compteur de vitesse',
-    'fieldHelp.speedometerOutputOneLin':
-        'Ce dont l’écran du véhicule a besoin. La fonction d’un port doit y correspondre. La Sondors Metacycle utilise le signal à un fil.',
     'field.speedometerAdjustment': 'Correction du compteur de vitesse',
-    'fieldHelp.speedometerAdjustment':
-        'Corrige la vitesse sur l’écran du véhicule. C’est la vitesse réelle divisée par la vitesse affichée, multipliée par 16384.',
 
     // Ports
     'ports.intro':
@@ -1202,14 +1070,10 @@ export const frController: LanguageData = {
     'portPartHelp.Fud':
         'Certaines fonctions ont des variantes. Le logiciel d’origine les appelle seulement F, U et D. Avec la sortie Hall du compteur de vitesse, F est pour un nombre et U pour la vitesse.',
     'portPart.Io': 'Direction',
-    'portPartHelp.Io':
-        'Indique si le contrôleur lit cette broche ou la commande. Cela doit correspondre à la fonction.',
     'portPart.La': 'Autre niveau actif',
     'portPartHelp.La':
         'Inverse la tension qui active la fonction. Le logiciel d’origine appelle cela LA.',
     'portPart.Program': 'Fonction',
-    'portPartHelp.Program':
-        'À quoi sert cette broche. Cela doit correspondre à ce qui y est connecté, et aux autres réglages qui vont avec la fonction.',
     'portPart.Sw': 'À impulsion',
     'portPartHelp.Sw':
         'Pour un bouton qui revient tout seul, au lieu d’un interrupteur. Le logiciel d’origine appelle cela SW.',

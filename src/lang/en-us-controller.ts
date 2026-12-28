@@ -38,6 +38,17 @@ export const enUSController: LanguageData = {
     'action.showWrite': 'Show',
     'action.tryAgain': 'Try Again',
 
+    // The icons next to settings. Screen readers say these, too.
+    'info.plain': 'What it does',
+    'info.careful': 'What it does, and what to be careful about',
+    // Titles of the warnings in the explanations. The texts are "risk.<id>".
+    'careful.any': 'Be careful',
+    'careful.higher': 'Be careful with higher values',
+    'careful.lower': 'Be careful with lower values',
+    'careful.on': 'Be careful when turning this on',
+    'careful.off': 'Be careful when turning this off',
+    'careful.output': 'Be careful with "Output"',
+
     // Changing settings
     'edit.onlyFits':
         'That is only what can be stored. No source says which values are safe.',
@@ -501,6 +512,13 @@ export const enUSController: LanguageData = {
         'If this is below the voltage of the closed throttle, the motor can start by itself as soon as the vehicle is on.',
     'risk.undervoltage':
         'The battery can be drained too far. When its protection turns it off under load, the controller can burn out.',
+    // Only in the explanations
+    'risk.brand':
+        'The number 15 is no brand: in the firmware of two versions, it means that a write stores none of the settings, only the model and hidden upper limits. The controller then seems to be read-only. This was found in the code and not tried. Revvia warns before it writes 15.',
+    'risk.hillDescent':
+        'A manual says that this is not suitable for hub motors, because the motor shaft can become loose.',
+    'risk.startingTorque':
+        'With more than 0, the vehicle might drive away by itself when it is turned on.',
 
     // Electrical safety. The second is next to every advice about faults
     // that is about wires, plugs or the relay. The first is above those faults.
@@ -959,205 +977,219 @@ export const enUSController: LanguageData = {
     // Settings and what they do
     'field.voltage': 'Rated battery voltage',
     'fieldHelp.voltage':
-        'The voltage category of the battery. A manual says that it must not be higher than what the controller is made for.',
+        'What kind of battery the vehicle has, by its rated voltage. A full battery has a higher voltage than this. A manual says that it must not be higher than what the controller is made for. Revvia does not change the voltage limits below when you change this.',
     'field.overvoltage': 'Overvoltage limit',
     'fieldHelp.overvoltage':
-        'Above this voltage, the controller does not power the motor. Too high can damage the controller. Too low causes problems with a full battery.',
+        'When the battery voltage is above this, the controller does not power the motor. Too low causes problems with a full battery: the vehicle may not drive. A manual says to set it for the battery that you have.',
     'field.softUndervoltage': 'Soft undervoltage limit',
     'fieldHelp.softUndervoltage':
-        'Below this voltage, the controller reduces power to protect the battery.',
+        'When the battery voltage falls below this, the controller reduces power to protect the battery, so the vehicle gets slower before it stops. The manuals say to set it 3 V above the undervoltage limit. One of them says that the controller turns the power off at this voltage already.',
     'field.underVoltage': 'Undervoltage limit',
     'fieldHelp.underVoltage':
-        'Below this voltage, the controller stops powering the motor.',
+        'When the battery voltage falls below this, the controller stops powering the motor. With a higher value, the vehicle stops earlier and leaves more in the battery. A manual says to set it for the battery that you have.',
     'field.undervoltageVariation': 'Undervoltage recovery',
     'fieldHelp.undervoltageVariation':
-        'After stopping for undervoltage, the voltage must rise by this much before the vehicle runs again.',
+        'After stopping for undervoltage, the voltage must rise by this much before the vehicle runs again. This keeps the motor from turning off and on again and again with an empty battery. One manual says that 1 V is normal, another one 3 V.',
     'field.voltageCalibration': 'Voltage calibration',
     'fieldHelp.voltageCalibration':
-        'Corrects the measured battery voltage. This is a number without a unit. The manuals say that there is no need to change it. A wrong value can cause false undervoltage or overvoltage faults.',
+        'Corrects the battery voltage that the controller measures, so that it is the same as the real one. This is a number without a unit. A wrong value can cause false undervoltage or overvoltage faults.',
     'field.doubleVoltageDetection': 'Dual voltage detection',
     'fieldHelp.doubleVoltageDetection':
-        'Allows a battery that is one voltage category above or below the rated voltage.',
+        'For vehicles that are used with two kinds of battery. Allows a battery that is one voltage category above or below the rated voltage. A manual says that a port needs the function for this, too.',
     'field.doubleVoltageDetectHigh': 'Dual voltage default',
     'fieldHelp.doubleVoltageDetectHigh':
-        'If the rated voltage is the lower or the higher of the two.',
+        'Only for vehicles that are used with two kinds of battery. This says if the rated voltage is the lower or the higher of the two.',
     'field.busCurrentLimit': 'Battery current limit',
     'fieldHelp.busCurrentLimit':
-        'The limit for the current between battery and controller. The Chinese label is "bus current limit", but other versions of the software and a manual call this the regenerative current: the highest current for charging the battery.',
+        'The limit for the current between battery and controller. It is not certain in which direction. The Chinese label is "bus current limit", but other versions of the software and a manual call this the regenerative current: the highest current for charging the battery, when the motor brakes. That manual says to use 0 for a battery that can not be charged in this way.',
     'field.phaseCurrentMax': 'Phase current limit',
     'fieldHelp.phaseCurrentMax':
-        'The limit for the current to the motor. This is a number without a unit, because no manual says how it relates to amps. The manuals say to only lower it from the value that belongs to the controller. Too high overheats and destroys the controller.',
+        'Phase current flows between controller and motor, and makes the torque. This is its limit. Higher accelerates more strongly, but makes the controller and the motor hotter. This is a number without a unit, because no manual says how it relates to amps. The highest value depends on the model of the controller.',
     'field.currentCalibration': 'Current calibration',
     'fieldHelp.currentCalibration':
-        'Corrects the measured battery current. This is a number without a unit. The manuals say that there is no need to change it.',
+        'Corrects the battery current that the controller measures, so that it is the same as the real one. This is a number without a unit.',
     'field.throttleLowProtect': 'Low fault voltage',
     'fieldHelp.throttleLowProtect':
-        'A lower throttle voltage is a throttle fault, such as a broken wire.',
+        'The throttle gives a voltage that rises when you turn it. A voltage below this is a throttle fault, such as a broken wire. It must be lower than the voltage of a closed throttle.',
     'field.throttleStart': 'Start voltage',
     'fieldHelp.throttleStart':
-        'The motor starts above this voltage. It must be higher than the voltage of a closed throttle.',
+        'The motor starts above this voltage and stops below it. It must be higher than the voltage of a closed throttle. When it is much higher, you have to turn the throttle further before the vehicle moves.',
     'field.throttleEnd': 'Full throttle voltage',
-    'fieldHelp.throttleEnd': 'This voltage and higher is 100% throttle.',
+    'fieldHelp.throttleEnd':
+        'This voltage and higher is 100% throttle. A manual says to use the highest voltage that your throttle gives. When this is higher than that, you never get full power.',
     'field.throttleHighProtect': 'High fault voltage',
     'fieldHelp.throttleHighProtect':
-        'A higher throttle voltage is a throttle fault, such as a short circuit.',
+        'A voltage above this is a throttle fault, such as a short circuit, and the motor stops. It must be higher than the voltage of a fully opened throttle. The throttle runs on 5 V, so a limit above that can not find a short circuit.',
     'field.startingTorque': 'Starting torque',
     'fieldHelp.startingTorque':
-        'Torque when starting to move. This is for motors with a gearbox and should normally be 0.',
+        'How strongly the motor pulls right when it starts, to close the small gap between the teeth of its gears. This is for motors with a gearbox. The manuals say that it is usually 0.',
     'field.torqueSmoothingFactor': 'Engagement torque',
     'fieldHelp.torqueSmoothingFactor':
-        'Smooths the moment that the gears of a motor with a gearbox engage. 0 is no smoothing.',
+        'Lets the gears of a motor with a gearbox engage gently, without a jerk. With a higher value, the full torque comes later. 0 is no smoothing.',
     'field.rateOfRise': 'Acceleration rate',
     'fieldHelp.rateOfRise':
-        'How quickly power follows when opening the throttle. Higher is faster.',
+        'How quickly power follows when opening the throttle. Higher is faster, and lower is gentler.',
     'field.rateOfDecline': 'Deceleration rate',
     'fieldHelp.rateOfDecline':
-        'How quickly power drops when closing the throttle. Higher is faster.',
+        'How quickly power drops when closing the throttle. Higher is faster, so the vehicle slows down more clearly. With a lower value, it rolls on for longer.',
     'field.softStart': 'Soft start',
-    'fieldHelp.softStart': 'Accelerates gently from a standstill.',
+    'fieldHelp.softStart':
+        'Accelerates gently from a standstill. Without it, the power is there at once.',
     'field.softStartGrade': 'Soft start level',
     'fieldHelp.softStartGrade':
-        'The manual says that a higher level gives more power when starting.',
+        'How strong the start is while soft start is on. The manual says that a higher level gives more power when starting, so a lower one is gentler.',
     'field.secureBoot': 'Safe start',
     'fieldHelp.secureBoot':
-        'The safety switch must be used before the vehicle runs. The original calls this "Secure boot", but it has nothing to do with software security.',
+        'The safety switch must be used before the vehicle runs. This is to keep it from driving off right after turning it on. A vehicle without such a switch may not run while this is on. The original calls this "Secure boot", but it has nothing to do with software security.',
     'field.model': 'Model',
     'fieldHelp.model':
-        'The model that the controller reports. An EM-200/2SP reports EM-100S.',
+        'The model that the controller reports. You can not change it. An EM-200/2SP reports EM-100S.',
     'field.brand': 'Brand',
     'fieldHelp.brand':
-        'The vehicle manufacturer. The effect of most numbers is unknown. The number 15 is no brand: in the firmware of two versions, it means that a write stores none of the settings, only the model and hidden upper limits. The controller then seems to be read-only. This was found in the code and not tried. Revvia warns before it writes 15.',
+        'The vehicle manufacturer. The effect of most numbers is unknown.',
     'field.softwareVersion': 'Firmware version',
     'fieldHelp.softwareVersion':
-        'The version of the software in the controller.',
+        'The version of the software in the controller. A few settings mean something else in other versions. Their explanations say so when it is known.',
     'field.hardwareVersion': 'Hardware version',
-    'fieldHelp.hardwareVersion': 'The version of the controller itself.',
+    'fieldHelp.hardwareVersion':
+        'The version of the controller itself, not of its software.',
 
     'field.maxRpmGear1': 'Low gear speed',
-    'fieldHelp.maxRpmGear1': 'Percentage of the highest motor speed.',
+    'fieldHelp.maxRpmGear1':
+        'How fast the motor may turn in low gear, as a percentage of the highest motor speed. A manual uses the setting "Hill descent speed" as this highest speed.',
     'field.maxRpmGear2': 'Mid gear speed',
-    'fieldHelp.maxRpmGear2': 'Percentage of the highest motor speed.',
+    'fieldHelp.maxRpmGear2':
+        'How fast the motor may turn in mid gear, as a percentage of the highest motor speed. A manual uses the setting "Hill descent speed" as this highest speed.',
     'field.maxRpmGear3': 'High gear speed',
-    'fieldHelp.maxRpmGear3': 'Percentage of the highest motor speed.',
+    'fieldHelp.maxRpmGear3':
+        'How fast the motor may turn in high gear, as a percentage of the highest motor speed. A manual uses the setting "Hill descent speed" as this highest speed.',
     'field.gear1AmpMax': 'Low gear current',
-    'fieldHelp.gear1AmpMax': 'Percentage of the highest battery current.',
+    'fieldHelp.gear1AmpMax':
+        'How much current low gear may take from the battery, as a percentage of the highest battery current. Lower means less power.',
     'field.gear2AmpMax': 'Mid gear current',
-    'fieldHelp.gear2AmpMax': 'Percentage of the highest battery current.',
+    'fieldHelp.gear2AmpMax':
+        'How much current mid gear may take from the battery, as a percentage of the highest battery current. Lower means less power.',
     'field.gearChangingSwitch': 'Gear control',
     'fieldHelp.gearChangingSwitch':
-        'How gears are changed. The function of a port must match this.',
+        'How gears are changed: with a button that you press again for the next gear, or with a switch that has a position for each gear. The function of a port must match this.',
     'field.defaultGear': 'Gear when turned on',
-    'fieldHelp.defaultGear': 'Only used when gears change with a push button.',
+    'fieldHelp.defaultGear':
+        'The gear that the vehicle has after turning it on. Only used when gears change with a push button.',
     'field.sportCurrentLimit': 'Sport mode current limit',
     'fieldHelp.sportCurrentLimit':
-        'The highest battery current in sport mode. This is in the "Sport mode" group in the original.',
+        'The highest battery current in sport mode. Higher gives more power and more heat. This is in the "Sport mode" group in the original. A newer manual calls it the highest battery current, and calculates the current of the other gears from it, so it may be a limit for all gears.',
     'field.fluxWeakening': 'Sport mode flux weakening',
     'fieldHelp.fluxWeakening':
-        'Spins the motor faster at the cost of torque. Higher is faster, up to 5000.',
+        'The magnets of a motor limit how fast it can turn. Flux weakening uses some of the current to work against their field. This spins the motor faster at the cost of torque. Higher is faster, up to 5000.',
     'field.sportModeTimeLimit': 'Sport mode has a time limit',
     'fieldHelp.sportModeTimeLimit':
-        'Leaves sport mode after the time below. The original calls this "Automatic logout".',
+        'Leaves sport mode after the time below. This protects the battery, the controller and the motor, because they get hot when sport mode is on for long. The original calls this "Automatic logout".',
     'field.sportModeDuration': 'Sport mode duration',
     'fieldHelp.sportModeDuration':
-        'The longest time in sport mode, if there is a time limit.',
+        'The longest time in sport mode, if it has a time limit.',
     'field.sportModeRecoveryTime': 'Sport mode recovery time',
     'fieldHelp.sportModeRecoveryTime':
-        'After the time limit, how long until sport mode works again.',
+        'After the time limit, how long you have to wait until sport mode works again.',
     'field.speedLimiter': 'Speed limiter',
     'fieldHelp.speedLimiter':
-        'Limits the speed of the vehicle. The limiter can also be a function of a port.',
+        'Limits the speed of the vehicle to the percentage below. The limiter can also be a function of a port, such as for a switch.',
     'field.speedLimit': 'Limited speed',
-    'fieldHelp.speedLimit': 'Percentage of the highest speed when limited.',
+    'fieldHelp.speedLimit':
+        'How fast the vehicle can go while the speed limiter is on, as a percentage of the highest speed.',
     'field.reverseSpeedMax': 'Reverse speed',
     'fieldHelp.reverseSpeedMax':
-        'Percentage of the highest speed in reverse. A manual says not to use more than 30 %, because of accidents.',
+        'How fast the vehicle can go in reverse, as a percentage of the highest speed.',
     'field.cruiseControl': 'Cruise control',
-    'fieldHelp.cruiseControl': 'Needs a port with a cruise function.',
+    'fieldHelp.cruiseControl':
+        'Keeps the speed without holding the throttle. Needs a port with a cruise function, such as for a button.',
     'field.hillDescentControlHDC': 'Hill descent control (HDC)',
     'fieldHelp.hillDescentControlHDC':
-        'Brakes with the motor above the speed below. Sondors used this to limit the top speed. A manual says that it is not suitable for hub motors, because the motor shaft can become loose.',
+        'Keeps the vehicle from running away on a steep descent. When the motor turns faster than the speed below, it brakes. This also works on a flat road: Sondors used it to limit the top speed.',
     'field.hillDescentControlSpeed': 'Hill descent speed',
     'fieldHelp.hillDescentControlSpeed':
-        'The lowest motor speed at which hill descent control starts to brake.',
+        'The lowest motor speed at which hill descent control starts to brake. With a lower value, the vehicle is held at a lower speed. This is how fast the motor turns, not the speed of the vehicle. A manual says that it is really the highest speed of the motor.',
     'field.hillHoldControlHHC': 'Hill hold control (HHC)',
     'fieldHelp.hillHoldControlHHC':
-        'Holds the vehicle still when starting on a hill. This heats the controller. A manual says it is for three-wheelers.',
+        'Holds the vehicle still when starting on a hill, so that it does not roll back between the brake and the throttle. How long it holds depends on the hill, so it does not replace the brake. This heats the controller. A manual says it is for three-wheelers.',
     'field.movingVehicleBooster': 'Walk assist',
     'fieldHelp.movingVehicleBooster':
-        'The motor helps when pushing the vehicle. The original calls this "Moving vehicle booster".',
+        'The motor turns slowly to help when you push the vehicle. The original calls this "Moving vehicle booster".',
     'field.movingVehicleBoosterSpeed': 'Walk assist speed',
     'fieldHelp.movingVehicleBoosterSpeed':
-        'Percentage of the highest motor speed.',
+        'How fast the motor turns when it helps you to push, as a percentage of the highest motor speed. The manuals want walking speed, not more than 3 km/h.',
     'field.movingVehicleBoosterTorque': 'Walk assist torque',
     'fieldHelp.movingVehicleBoosterTorque':
-        'The highest torque when helping. This is a number without a unit.',
+        'How strongly the motor pulls at most when it helps you to push. Higher helps more on a slope. This is a number without a unit.',
 
     'field.motorVType': 'Motor type',
     'fieldHelp.motorVType':
-        'How the magnets are attached. Hub motors are usually surface-mount and mid-drive motors V-type.',
+        'How the magnets are attached in the motor: on the surface of its rotor, or inside of it in the shape of a V. Hub motors, which are in the wheel, are usually surface-mount. Mid-drive motors, which are in the frame, are usually V-type.',
     'field.polePairs': 'Pole pairs',
     'fieldHelp.polePairs':
-        'Number of pole pairs in the motor. A wrong value gives a wrong speed.',
+        'How many pairs of magnetic poles the motor has, north and south. This belongs to the motor, so its maker knows the number. A wrong value gives a wrong speed.',
     'field.hallShiftAngle': 'Hall sensor angle',
     'fieldHelp.hallShiftAngle':
-        'Must match the motor. A wrong value can make the motor run away.',
+        'Hall sensors are in the motor and tell the controller which position it has. This angle says how they are placed, so it must match the motor. The manuals say that it is usually -60 for hub motors.',
     'field.exchangeHallYellowBlue': 'Swap yellow and blue Hall wires',
     'fieldHelp.exchangeHallYellowBlue':
-        'Matches the controller to the motor without changing the wires.',
+        'Hall sensors tell the controller which position the motor has. This has the same effect as swapping two of their thin wires. It matches the controller to the motor without changing the wires.',
     'field.exchangePhaseBlueGreen': 'Swap blue and green phase wires',
     'fieldHelp.exchangePhaseBlueGreen':
-        'Matches the controller to the motor without changing the wires.',
+        'The three thick phase wires bring the power to the motor. This has the same effect as swapping two of them. It matches the controller to the motor without changing the wires.',
     'field.motorRotationReversed': 'Motor direction',
-    'fieldHelp.motorRotationReversed': 'Which way the motor turns.',
+    'fieldHelp.motorRotationReversed':
+        'Which way the motor turns when the vehicle drives forward. The right one depends on how the motor is mounted.',
     'field.motorKP': 'Motor KP',
     'fieldHelp.motorKP':
-        'Adjusts sound and resonance of the motor when starting. Lower it for a loud motor. The original wrongly calls this "High Flux-Weakening Value".',
+        'The controller measures the motor current all the time and corrects it. KP is how strongly it reacts to a difference. This adjusts sound and resonance of the motor when starting. Lower it for a loud motor. The original wrongly calls this "High Flux-Weakening Value", and one manual says not to change it.',
     'field.fluxWeakeningKI': 'Flux weakening KI',
     'fieldHelp.fluxWeakeningKI':
-        'Tunes vibrations at high speed. From 100 to 1200 in steps of 50.',
+        'The controller measures the motor current all the time and corrects it. KI is how strongly it corrects a difference that stays. This tunes vibrations at high speed. The manuals do not agree if higher or lower helps, so try small steps. From 100 to 1200 in steps of 50.',
     'field.weakFluxCalibration': 'Weak flux coefficient',
     'fieldHelp.weakFluxCalibration':
-        'Adjusts the voltage and current of the D and Q axis when flux weakening makes the motor faster. The manual tunes this while looking at the motor axis values.',
+        'Fine-tunes the motor when flux weakening makes it faster. The controller splits the motor current into two parts: the Q axis makes the torque, and the D axis changes the magnetic field. This adjusts the voltage and current of both. The manual tunes this while looking at the motor axis values, and also says that there is no need to change it.',
     'field.fluxCompensation': 'Flux weakening compensation',
     'fieldHelp.fluxCompensation':
-        'Other versions call this MTPA, maximum torque per ampere: the most torque for the least phase current.',
+        'How the motor current is divided, to get the most torque for the least phase current. Phase current flows between controller and motor. Other versions call this MTPA, maximum torque per ampere. For hub motors, one manual says 15 and another one 10 to 20. Mid-drive motors need more.',
     'field.overModulation': 'Overmodulation (KD)',
     'fieldHelp.overModulation':
-        'Raises the rated speed of the motor and lowers its current without load. The manual says 0 to 14 for hub motors and 10 to 20 for mid-drive motors.',
+        'Gets a little more speed out of the motor by using more of the battery voltage. The manual says that this raises the rated speed and lowers the current without load. It says 0 to 14 for hub motors and 10 to 20 for mid-drive motors. Another manual suggests not to change it.',
     'field.damping': 'Damping',
     'fieldHelp.damping':
-        'Prevents the motor from turning by itself. The manual says 10 to 30, but other versions use this for traction control, with much higher numbers.',
+        'Prevents the motor from turning by itself. When it is too high, the motor stops too quickly and makes a sound while standing. The manual says 10 to 30, but other versions use this for traction control, with much higher numbers.',
     'field.startPhaseCurrent': 'Starting phase current',
     'fieldHelp.startPhaseCurrent':
-        'Phase current limit for the first part of accelerating. Must not be higher than the phase current limit. The original wrongly calls this "Mid Flux-Weakening Value".',
+        'Phase current flows between controller and motor, and makes the torque. This is its limit for the first part of accelerating. Higher starts more strongly. The original wrongly calls this "Mid Flux-Weakening Value".',
     'field.phaseLimitCurrent': 'Reduced phase current',
     'fieldHelp.phaseLimitCurrent':
-        'Probably the phase current limit after the protection time. The original wrongly calls this "High Flux-Weakening Value".',
+        'Probably the limit for the current to the motor after the protection time below, when the highest one was used for too long. The original wrongly calls this "High Flux-Weakening Value".',
     'field.phaseLimitTime': 'Protection time',
     'fieldHelp.phaseLimitTime':
-        'How long the highest phase current is allowed, to protect the capacitors. The original wrongly calls this "Mid Flux-Weakening Value".',
+        'How long the highest current to the motor is allowed. This protects the capacitors, which are parts of the controller that get hot. It is a number without a unit. The original wrongly calls this "Mid Flux-Weakening Value".',
     'field.motorHighTemp': 'Motor: start reducing power',
     'fieldHelp.motorHighTemp':
-        'The first stage of protection. Needs a port with the right motor temperature sensor.',
+        'When the motor is this hot, the controller starts to reduce power. This is the first of three stages of protection. Needs a port with the right motor temperature sensor.',
     'field.motorOverTemp': 'Motor: reduce power more',
-    'fieldHelp.motorOverTemp': 'The second stage of protection.',
+    'fieldHelp.motorOverTemp':
+        'When the motor is this hot, the controller reduces power more. This is the second of three stages of protection, so it belongs between the other two.',
     'field.motorMaxTemp': 'Motor: stop',
-    'fieldHelp.motorMaxTemp': 'The motor gets no power at this temperature.',
+    'fieldHelp.motorMaxTemp':
+        'The motor gets no power at this temperature. This is the last of three stages of protection. Needs a port with the right motor temperature sensor.',
     'field.controllerTempLimit': 'Controller: start reducing power',
     'fieldHelp.controllerTempLimit':
-        'The controller stops completely at 20 °C (36 °F) above this.',
+        'When the controller itself is this hot, it starts to reduce power. It stops completely at 20 °C (36 °F) above this.',
     'field.regenerativeBrakingEBS': 'Regenerative braking (EBS)',
     'fieldHelp.regenerativeBrakingEBS':
-        'How strongly the motor brakes and charges the battery. 0 is off, for batteries that can not be charged in this way.',
+        'How strongly the motor brakes. It then works as a generator and charges the battery. For two wheels, one manual says 8 to 20 % and another one 15 to 20 %. For three or four wheels, both say 20 to 30 %. 0 is off, for batteries that can not be charged in this way.',
     'field.lowBrake': 'Low brake',
     'fieldHelp.lowBrake':
-        'The Chinese label is "low brake enable", which is a brake switch that connects to ground. Other versions call this "Motor noise reduction", and say that the motor turns too fast at high speed unless flux weakening compensation is raised by 25.',
+        'How the brake switch is connected. The Chinese label is "low brake enable", which is a brake switch that connects to ground. Other versions call this "Motor noise reduction", and say that the motor turns too fast at high speed unless flux weakening compensation is raised by 25.',
     'field.speedometerOutputOneLin': 'Speedometer signal',
     'fieldHelp.speedometerOutputOneLin':
-        'What the display needs. The function of a port must match this. The Sondors Metacycle uses the one-wire signal.',
+        'How the controller tells the display the speed: with pulses, like from a Hall sensor, or with messages on one wire. It must be what the display needs, and the function of a port must match this. The Sondors Metacycle uses the one-wire signal.',
     'field.speedometerAdjustment': 'Speedometer correction',
     'fieldHelp.speedometerAdjustment':
-        'Corrects the speed on the display. This is the real speed divided by the shown speed, times 16384.',
+        'Corrects the speed on the display when it is wrong. The vehicle does not get faster or slower. This is the real speed divided by the shown speed, times 16384. In some versions, a part of this number may be for traction control.',
 
     // Ports
     'ports.intro':
@@ -1167,13 +1199,13 @@ export const enUSController: LanguageData = {
         'Some functions have variants. The original software only calls them F, U and D. With the Hall speedometer output, F is for a number and U for the speed.',
     'portPart.Io': 'Direction',
     'portPartHelp.Io':
-        'Whether the controller reads this pin or drives it. It must match the function.',
+        'Whether the controller reads this pin, such as from a switch, or drives it, such as for a light. It must match the function.',
     'portPart.La': 'Other active level',
     'portPartHelp.La':
         'Reverses which voltage turns the function on. The original software calls this LA.',
     'portPart.Program': 'Function',
     'portPartHelp.Program':
-        'What this pin is for. It must match what is connected to it, and other settings that belong to the function.',
+        'What this pin is for. It must match what is connected to it, and other settings that belong to the function. Do not choose a CAN ID by accident: then programs may not reach the controller any more.',
     'portPart.Sw': 'Momentary',
     'portPartHelp.Sw':
         'For a button that springs back, instead of a switch. The original software calls this SW.',

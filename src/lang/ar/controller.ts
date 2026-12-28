@@ -973,205 +973,78 @@ export const arController: LanguageData = {
 
     // Settings and what they do
     'field.voltage': 'جهد البطارية الاسمي',
-    'fieldHelp.voltage':
-        'فئة جهد البطارية. يقول أحد كتيّبات الاستخدام إنه يجب ألا يكون أعلى مما صُنعت له وحدة التحكم.',
     'field.overvoltage': 'حد الجهد الزائد',
-    'fieldHelp.overvoltage':
-        'فوق هذا الجهد، لا تغذّي وحدة التحكم المحرك. القيمة العالية جدًا يمكن أن تتلف وحدة التحكم. والقيمة المنخفضة جدًا تسبب مشكلات مع بطارية ممتلئة.',
     'field.softUndervoltage': 'حد الجهد المنخفض التمهيدي',
-    'fieldHelp.softUndervoltage':
-        'تحت هذا الجهد، تخفّض وحدة التحكم القدرة لحماية البطارية.',
     'field.underVoltage': 'حد الجهد المنخفض',
-    'fieldHelp.underVoltage':
-        'تحت هذا الجهد، تتوقف وحدة التحكم عن تغذية المحرك.',
     'field.undervoltageVariation': 'التعافي من الجهد المنخفض',
-    'fieldHelp.undervoltageVariation':
-        'بعد التوقف بسبب الجهد المنخفض، يجب أن يرتفع الجهد بهذا المقدار قبل أن تعمل المركبة مرة أخرى.',
     'field.voltageCalibration': 'معايرة الجهد',
-    'fieldHelp.voltageCalibration':
-        'تصحّح جهد البطارية المقاس. هذا رقم بدون وحدة قياس. تقول كتيّبات الاستخدام إنه لا حاجة إلى تغييره. يمكن أن تسبب القيمة الخاطئة أعطال جهد منخفض أو جهد زائد غير حقيقية.',
     'field.doubleVoltageDetection': 'كشف الجهد المزدوج',
-    'fieldHelp.doubleVoltageDetection':
-        'يسمح باستخدام بطارية أعلى أو أقل من الجهد الاسمي بفئة جهد واحدة.',
     'field.doubleVoltageDetectHigh': 'الجهد المزدوج الافتراضي',
-    'fieldHelp.doubleVoltageDetectHigh':
-        'هل الجهد الاسمي هو الأقل أم الأعلى من الاثنين.',
     'field.busCurrentLimit': 'حد تيار البطارية',
-    'fieldHelp.busCurrentLimit':
-        'حد التيار بين البطارية ووحدة التحكم. التسمية الصينية هي "حد تيار الناقل"، لكن إصدارات أخرى من البرنامج وأحد كتيّبات الاستخدام تسمي هذا التيار الاسترجاعي: أعلى تيار لشحن البطارية.',
     'field.phaseCurrentMax': 'حد تيار الطور',
-    'fieldHelp.phaseCurrentMax':
-        'حد التيار إلى المحرك. هذا رقم بدون وحدة قياس، لأنه لا يذكر أي كتيّب علاقته بالأمبير. تقول كتيّبات الاستخدام إنه يُخفَّض فقط ولا يُرفع عن القيمة الخاصة بوحدة التحكم. القيمة العالية جدًا تسخّن وحدة التحكم بإفراط وتدمرها.',
     'field.currentCalibration': 'معايرة التيار',
-    'fieldHelp.currentCalibration':
-        'تصحّح تيار البطارية المقاس. هذا رقم بدون وحدة قياس. تقول كتيّبات الاستخدام إنه لا حاجة إلى تغييره.',
     'field.throttleLowProtect': 'جهد العطل الأدنى',
-    'fieldHelp.throttleLowProtect':
-        'إذا كان جهد مقبض التسارع أقل من ذلك، فهذا عطل في مقبض التسارع، مثل سلك مقطوع.',
     'field.throttleStart': 'جهد البدء',
-    'fieldHelp.throttleStart':
-        'يبدأ المحرك فوق هذا الجهد. يجب أن يكون أعلى من جهد مقبض التسارع المغلق.',
     'field.throttleEnd': 'جهد أقصى فتح لمقبض التسارع',
-    'fieldHelp.throttleEnd':
-        'هذا الجهد وما فوقه يعني فتح مقبض التسارع بنسبة 100%.',
     'field.throttleHighProtect': 'جهد العطل الأعلى',
-    'fieldHelp.throttleHighProtect':
-        'إذا كان جهد مقبض التسارع أعلى من ذلك، فهذا عطل في مقبض التسارع، مثل دائرة قصيرة.',
     'field.startingTorque': 'عزم الانطلاق',
-    'fieldHelp.startingTorque':
-        'العزم عند بدء الحركة. هذا مخصص للمحركات بعلبة تروس، وينبغي أن يكون 0 عادةً.',
     'field.torqueSmoothingFactor': 'عزم التعشيق',
-    'fieldHelp.torqueSmoothingFactor':
-        'ينعّم لحظة تعشيق التروس في محرك بعلبة تروس. القيمة 0 تعني بدون تنعيم.',
     'field.rateOfRise': 'معدل التسارع',
-    'fieldHelp.rateOfRise':
-        'مدى سرعة استجابة القدرة عند فتح مقبض التسارع. القيمة الأعلى أسرع.',
     'field.rateOfDecline': 'معدل التباطؤ',
-    'fieldHelp.rateOfDecline':
-        'مدى سرعة انخفاض القدرة عند إغلاق مقبض التسارع. القيمة الأعلى أسرع.',
     'field.softStart': 'الانطلاق الناعم',
-    'fieldHelp.softStart': 'تسارع لطيف من وضع التوقف.',
     'field.softStartGrade': 'مستوى الانطلاق الناعم',
-    'fieldHelp.softStartGrade':
-        'يقول كتيّب الاستخدام إن المستوى الأعلى يعطي قدرة أكبر عند الانطلاق.',
     'field.secureBoot': 'البدء الآمن',
-    'fieldHelp.secureBoot':
-        'يجب استخدام مفتاح السلامة قبل أن تسير المركبة. يسميه البرنامج الأصلي "Secure boot"، لكن لا علاقة له بأمن البرمجيات.',
     'field.model': 'الطراز',
-    'fieldHelp.model':
-        'الطراز الذي تُبلغ عنه وحدة التحكم. الطراز EM-200/2SP يُبلغ عن EM-100S.',
     'field.brand': 'العلامة التجارية',
-    'fieldHelp.brand':
-        'الشركة المصنّعة للمركبة. تأثير معظم الأرقام غير معروف. الرقم 15 ليس علامة تجارية: في البرنامج الثابت لإصدارين، يعني أن الكتابة لا تخزّن أيًّا من الإعدادات، بل فقط الطراز وحدودًا عليا مخفية. وعندها تبدو وحدة التحكم كأنها للقراءة فقط. اكتُشف هذا في الشيفرة البرمجية ولم يُجرَّب. يحذّر Revvia قبل أن يكتب 15.',
     'field.softwareVersion': 'إصدار البرنامج الثابت',
-    'fieldHelp.softwareVersion': 'إصدار البرنامج الموجود في وحدة التحكم.',
     'field.hardwareVersion': 'إصدار العتاد',
-    'fieldHelp.hardwareVersion': 'إصدار وحدة التحكم نفسها.',
 
     'field.maxRpmGear1': 'سرعة الغيار المنخفض',
-    'fieldHelp.maxRpmGear1': 'نسبة مئوية من أعلى سرعة للمحرك.',
     'field.maxRpmGear2': 'سرعة الغيار المتوسط',
-    'fieldHelp.maxRpmGear2': 'نسبة مئوية من أعلى سرعة للمحرك.',
     'field.maxRpmGear3': 'سرعة الغيار العالي',
-    'fieldHelp.maxRpmGear3': 'نسبة مئوية من أعلى سرعة للمحرك.',
     'field.gear1AmpMax': 'تيار الغيار المنخفض',
-    'fieldHelp.gear1AmpMax': 'نسبة مئوية من أعلى تيار للبطارية.',
     'field.gear2AmpMax': 'تيار الغيار المتوسط',
-    'fieldHelp.gear2AmpMax': 'نسبة مئوية من أعلى تيار للبطارية.',
     'field.gearChangingSwitch': 'أداة تبديل الغيار',
-    'fieldHelp.gearChangingSwitch':
-        'كيفية تبديل الغيارات. يجب أن تطابق وظيفة أحد المنافذ هذا الإعداد.',
     'field.defaultGear': 'الغيار عند التشغيل',
-    'fieldHelp.defaultGear': 'يُستخدم فقط عندما تُبدَّل الغيارات بزر ضغط.',
     'field.sportCurrentLimit': 'حد التيار في الوضع الرياضي',
-    'fieldHelp.sportCurrentLimit':
-        'أعلى تيار للبطارية في الوضع الرياضي. في البرنامج الأصلي، يوجد هذا في المجموعة "Sport mode".',
     'field.fluxWeakening': 'إضعاف الفيض في الوضع الرياضي',
-    'fieldHelp.fluxWeakening':
-        'يدير المحرك أسرع على حساب العزم. القيمة الأعلى أسرع، حتى 5000.',
     'field.sportModeTimeLimit': 'للوضع الرياضي حد زمني',
-    'fieldHelp.sportModeTimeLimit':
-        'يخرج من الوضع الرياضي بعد المدة أدناه. يسميه البرنامج الأصلي "Automatic logout".',
     'field.sportModeDuration': 'مدة الوضع الرياضي',
-    'fieldHelp.sportModeDuration':
-        'أطول مدة في الوضع الرياضي، إذا كان هناك حد زمني.',
     'field.sportModeRecoveryTime': 'مدة استعادة الوضع الرياضي',
-    'fieldHelp.sportModeRecoveryTime':
-        'المدة بعد انتهاء الحد الزمني حتى يعمل الوضع الرياضي مرة أخرى.',
     'field.speedLimiter': 'محدّد السرعة',
-    'fieldHelp.speedLimiter':
-        'يحدّ من سرعة المركبة. يمكن أن يكون المحدّد أيضًا وظيفة لأحد المنافذ.',
     'field.speedLimit': 'السرعة المحدودة',
-    'fieldHelp.speedLimit': 'نسبة مئوية من أعلى سرعة عند تفعيل المحدّد.',
     'field.reverseSpeedMax': 'سرعة الرجوع للخلف',
-    'fieldHelp.reverseSpeedMax':
-        'نسبة مئوية من أعلى سرعة عند الرجوع للخلف. يقول أحد كتيّبات الاستخدام إنه يجب عدم استخدام أكثر من 30 %، بسبب الحوادث.',
     'field.cruiseControl': 'مثبّت السرعة',
-    'fieldHelp.cruiseControl': 'يحتاج إلى منفذ له وظيفة تثبيت السرعة.',
     'field.hillDescentControlHDC': 'التحكم في نزول المنحدرات (HDC)',
-    'fieldHelp.hillDescentControlHDC':
-        'يكبح بواسطة المحرك فوق السرعة أدناه. استخدمت Sondors هذا للحد من السرعة القصوى. يقول أحد كتيّبات الاستخدام إنه غير مناسب لمحركات العجلة (hub)، لأن عمود المحرك يمكن أن يرتخي.',
     'field.hillDescentControlSpeed': 'سرعة نزول المنحدرات',
-    'fieldHelp.hillDescentControlSpeed':
-        'أقل سرعة للمحرك يبدأ عندها التحكم في نزول المنحدرات بالكبح.',
     'field.hillHoldControlHHC': 'التثبيت على المنحدرات (HHC)',
-    'fieldHelp.hillHoldControlHHC':
-        'يثبّت المركبة في مكانها عند الانطلاق على منحدر. وهذا يسخّن وحدة التحكم. يقول أحد كتيّبات الاستخدام إنه مخصص للمركبات ثلاثية العجلات.',
     'field.movingVehicleBooster': 'المساعدة عند الدفع',
-    'fieldHelp.movingVehicleBooster':
-        'يساعد المحرك عند دفع المركبة باليد. يسميه البرنامج الأصلي "Moving vehicle booster".',
     'field.movingVehicleBoosterSpeed': 'سرعة المساعدة عند الدفع',
-    'fieldHelp.movingVehicleBoosterSpeed': 'نسبة مئوية من أعلى سرعة للمحرك.',
     'field.movingVehicleBoosterTorque': 'عزم المساعدة عند الدفع',
-    'fieldHelp.movingVehicleBoosterTorque':
-        'أعلى عزم عند المساعدة. هذا رقم بدون وحدة قياس.',
 
     'field.motorVType': 'نوع المحرك',
-    'fieldHelp.motorVType':
-        'كيفية تثبيت المغناطيسات. تكون محركات العجلة (hub) عادةً بمغناطيسات سطحية، والمحركات الوسطية (mid-drive) من نوع V.',
     'field.polePairs': 'أزواج الأقطاب',
-    'fieldHelp.polePairs':
-        'عدد أزواج الأقطاب في المحرك. القيمة الخاطئة تعطي سرعة خاطئة.',
     'field.hallShiftAngle': 'زاوية حساس هول',
-    'fieldHelp.hallShiftAngle':
-        'يجب أن تطابق المحرك. يمكن أن تجعل القيمة الخاطئة المحرك يخرج عن السيطرة.',
     'field.exchangeHallYellowBlue': 'تبديل سلكي هول الأصفر والأزرق',
-    'fieldHelp.exchangeHallYellowBlue':
-        'يوائم وحدة التحكم مع المحرك بدون تغيير الأسلاك.',
     'field.exchangePhaseBlueGreen': 'تبديل سلكي الطور الأزرق والأخضر',
-    'fieldHelp.exchangePhaseBlueGreen':
-        'يوائم وحدة التحكم مع المحرك بدون تغيير الأسلاك.',
     'field.motorRotationReversed': 'اتجاه المحرك',
-    'fieldHelp.motorRotationReversed': 'الاتجاه الذي يدور فيه المحرك.',
     'field.motorKP': 'KP للمحرك',
-    'fieldHelp.motorKP':
-        'يضبط صوت المحرك ورنينه عند الانطلاق. اخفضه إذا كان المحرك عالي الصوت. يسميه البرنامج الأصلي خطأً "High Flux-Weakening Value".',
     'field.fluxWeakeningKI': 'KI لإضعاف الفيض',
-    'fieldHelp.fluxWeakeningKI':
-        'يضبط الاهتزازات عند السرعة العالية. من 100 إلى 1200 بخطوات مقدارها 50.',
     'field.weakFluxCalibration': 'معامل الفيض الضعيف',
-    'fieldHelp.weakFluxCalibration':
-        'يضبط جهد وتيار المحورين D وQ عندما يجعل إضعاف الفيض المحرك أسرع. بحسب كتيّب الاستخدام، يُضبط هذا أثناء مراقبة قيم محاور المحرك.',
     'field.fluxCompensation': 'تعويض إضعاف الفيض',
-    'fieldHelp.fluxCompensation':
-        'تسميه إصدارات أخرى MTPA، أي أقصى عزم لكل أمبير: أكبر عزم بأقل تيار طور.',
     'field.overModulation': 'التضمين الزائد (KD)',
-    'fieldHelp.overModulation':
-        'يرفع السرعة الاسمية للمحرك ويخفض تياره بدون حمل. يقول كتيّب الاستخدام من 0 إلى 14 لمحركات العجلة (hub)، ومن 10 إلى 20 للمحركات الوسطية (mid-drive).',
     'field.damping': 'التخميد',
-    'fieldHelp.damping':
-        'يمنع المحرك من الدوران من تلقاء نفسه. يقول كتيّب الاستخدام من 10 إلى 30، لكن إصدارات أخرى تستخدم هذا للتحكم في الجر، بأرقام أعلى بكثير.',
     'field.startPhaseCurrent': 'تيار الطور عند الانطلاق',
-    'fieldHelp.startPhaseCurrent':
-        'حد تيار الطور للجزء الأول من التسارع. يجب ألا يكون أعلى من حد تيار الطور. يسميه البرنامج الأصلي خطأً "Mid Flux-Weakening Value".',
     'field.phaseLimitCurrent': 'تيار الطور المخفّض',
-    'fieldHelp.phaseLimitCurrent':
-        'على الأرجح حد تيار الطور بعد مدة الحماية. يسميه البرنامج الأصلي خطأً "High Flux-Weakening Value".',
     'field.phaseLimitTime': 'مدة الحماية',
-    'fieldHelp.phaseLimitTime':
-        'المدة المسموح بها لأعلى تيار طور، لحماية المكثفات. يسميها البرنامج الأصلي خطأً "Mid Flux-Weakening Value".',
     'field.motorHighTemp': 'المحرك: بدء خفض القدرة',
-    'fieldHelp.motorHighTemp':
-        'المرحلة الأولى من الحماية. تحتاج إلى منفذ مضبوط على حساس حرارة المحرك الصحيح.',
     'field.motorOverTemp': 'المحرك: خفض القدرة أكثر',
-    'fieldHelp.motorOverTemp': 'المرحلة الثانية من الحماية.',
     'field.motorMaxTemp': 'المحرك: إيقاف',
-    'fieldHelp.motorMaxTemp': 'لا يحصل المحرك على أي قدرة عند هذه الحرارة.',
     'field.controllerTempLimit': 'وحدة التحكم: بدء خفض القدرة',
-    'fieldHelp.controllerTempLimit':
-        'تتوقف وحدة التحكم تمامًا عند ‎20 °C (36 °F) فوق هذه القيمة.',
     'field.regenerativeBrakingEBS': 'الكبح الاسترجاعي (EBS)',
-    'fieldHelp.regenerativeBrakingEBS':
-        'مدى قوة كبح المحرك وشحنه للبطارية. القيمة 0 تعني معطّل، للبطاريات التي لا يمكن شحنها بهذه الطريقة.',
     'field.lowBrake': 'الفرامل المنخفضة',
-    'fieldHelp.lowBrake':
-        'التسمية الصينية هي "تفعيل الفرامل المنخفضة"، أي مفتاح فرامل يوصل بالأرضي. تسميه إصدارات أخرى "تقليل ضجيج المحرك"، وتقول إن المحرك يدور أسرع من اللازم عند السرعة العالية ما لم يُرفع تعويض إضعاف الفيض بمقدار 25.',
     'field.speedometerOutputOneLin': 'إشارة عدّاد السرعة',
-    'fieldHelp.speedometerOutputOneLin':
-        'ما تحتاج إليه شاشة المركبة. يجب أن تطابق وظيفة أحد المنافذ هذا الإعداد. تستخدم Sondors Metacycle إشارة السلك الواحد.',
     'field.speedometerAdjustment': 'تصحيح عدّاد السرعة',
-    'fieldHelp.speedometerAdjustment':
-        'يصحّح السرعة على شاشة المركبة. وهو السرعة الحقيقية مقسومة على السرعة المعروضة، مضروبة في 16384.',
 
     // Ports
     'ports.intro':
@@ -1180,14 +1053,10 @@ export const arController: LanguageData = {
     'portPartHelp.Fud':
         'لبعض الوظائف أنواع فرعية. يسميها البرنامج الأصلي فقط F وU وD. مع خرج عدّاد السرعة بإشارة هول، يكون F لرقم وU للسرعة.',
     'portPart.Io': 'الاتجاه',
-    'portPartHelp.Io':
-        'هل تقرأ وحدة التحكم هذا الطرف أم تُخرج جهدًا عليه. يجب أن يطابق ذلك الوظيفة.',
     'portPart.La': 'المستوى الفعّال الآخر',
     'portPartHelp.La':
         'يعكس الجهد الذي يفعّل الوظيفة. يسميه البرنامج الأصلي LA.',
     'portPart.Program': 'الوظيفة',
-    'portPartHelp.Program':
-        'الغرض من هذا الطرف. يجب أن يطابق ما هو موصول به، والإعدادات الأخرى المرتبطة بالوظيفة.',
     'portPart.Sw': 'زر لحظي',
     'portPartHelp.Sw':
         'لزر يعود إلى وضعه بعد تركه، بدلًا من مفتاح ثابت. يسميه البرنامج الأصلي SW.',

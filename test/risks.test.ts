@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { changeRisks } from '../src/controller/risks';
+import { changeRisks, RiskId, standingRisks } from '../src/controller/risks';
 import { EXAMPLE_PAGES, zeros } from './helpers';
 import { FieldName, fieldNames, fields } from '../src/fields';
 import { portFunctionNames } from '../src/controller/port-functions';
@@ -196,4 +196,69 @@ test('no change is no risk', () => {
     for (const name of fieldNames) {
         assert.deepEqual(changeRisks(EXAMPLE, EXAMPLE, name), []);
     }
+});
+
+test('the warning triangle is only at settings that need it', () => {
+    const shown = fieldNames
+        .filter((x) => !x.startsWith('port'))
+        .flatMap((x) =>
+            standingRisks(EXAMPLE, x).map((y) => `${x} ${y.risk} ${y.when}`)
+        );
+    // Whoever adds one has to add it here, because too many mean nothing.
+    assert.deepEqual(shown.sort(), [
+        'brand brand any',
+        'busCurrentLimit batteryCurrent higher',
+        'controllerTempLimit temperature higher',
+        'currentCalibration calibration any',
+        'exchangeHallYellowBlue motorMatch any',
+        'exchangePhaseBlueGreen motorMatch any',
+        'fluxWeakening fluxWeakening higher',
+        'hallShiftAngle motorMatch any',
+        'hillDescentControlHDC hillDescent on',
+        'lowBrake brakeSwitch any',
+        'motorMaxTemp temperature higher',
+        'motorRotationReversed motorMatch any',
+        'overvoltage overvoltage higher',
+        'phaseCurrentMax phaseCurrent higher',
+        'phaseLimitCurrent phaseCurrent higher',
+        'phaseLimitTime phaseCurrent higher',
+        'regenerativeBrakingEBS regeneration higher',
+        'reverseSpeedMax reverseSpeed higher',
+        'secureBoot secureBoot off',
+        'sportCurrentLimit batteryCurrent higher',
+        'startPhaseCurrent startPhaseCurrent higher',
+        'startingTorque startingTorque higher',
+        'throttleEnd throttleEnd lower',
+        'throttleHighProtect throttleProtect higher',
+        'throttleLowProtect throttleProtect lower',
+        'throttleStart throttleStart lower',
+        'underVoltage undervoltage lower',
+        'voltageCalibration calibration any',
+    ]);
+});
+
+test('a port warns about the function that it has', () => {
+    const risks = (name: FieldName, program: number): RiskId[] =>
+        standingRisks(
+            set(EXAMPLE, { portPd0Program: program, portPd0Io: 1 }),
+            name
+        ).map((x) => x.risk);
+    assert.deepEqual(risks('portPd0Program', 2), []);
+    assert.deepEqual(risks('portPd0Program', 15), ['safetyPort']);
+    assert.deepEqual(risks('portPd0Program', 51), ['temperaturePort']);
+    assert.deepEqual(risks('portPd0Program', 16), ['interlockPort']);
+    assert.deepEqual(risks('portPd0Program', 21), ['selfLearning']);
+    assert.deepEqual(risks('portPd0Program', 120), ['canId']);
+    assert.deepEqual(risks('portPd0La', 15), ['safetyPort']);
+    assert.deepEqual(risks('portPd0La', 2), []);
+    assert.deepEqual(risks('portPd0La', 51), []);
+    // The function above says it already.
+    assert.deepEqual(risks('portPd0Sw', 15), []);
+    assert.deepEqual(risks('portPd0Fud', 15), []);
+    assert.deepEqual(risks('portPd0Io', 15), ['outputPort']);
+    assert.deepEqual(risks('portPd0Io', 2), ['outputPort']);
+    assert.deepEqual(
+        standingRisks(set(EXAMPLE, { portPd0Io: 0 }), 'portPd0Io').at(-1),
+        { risk: 'outputPort', when: 'output' }
+    );
 });

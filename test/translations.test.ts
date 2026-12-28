@@ -132,6 +132,12 @@ const NAMED: [string, string[]][] = [
     ['problem.serialUnknown', ['capture.canable']],
     ['problem.usbAccess', ['capture.linux']],
     ['problem.usbBusy', ['capture.linux']],
+    ...[
+        'fieldHelp.maxRpmGear1',
+        'fieldHelp.maxRpmGear2',
+        'fieldHelp.maxRpmGear3',
+    ].map((id): [string, string[]] => [id, ['field.hillDescentControlSpeed']]),
+    ['careful.output', ['option.output']],
     ['ride.nothing', ['tab.speedometer']],
     ['ride.onlyController', ['tab.speedometer']],
     [

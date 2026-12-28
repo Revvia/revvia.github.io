@@ -961,204 +961,78 @@ export const viController: LanguageData = {
 
     // Settings and what they do
     'field.voltage': 'Điện áp định mức của pin',
-    'fieldHelp.voltage':
-        'Hạng điện áp của pin. Một tài liệu hướng dẫn nói rằng nó không được cao hơn mức mà bộ điều khiển được thiết kế để dùng.',
     'field.overvoltage': 'Giới hạn quá áp',
-    'fieldHelp.overvoltage':
-        'Trên điện áp này, bộ điều khiển không cấp điện cho động cơ. Quá cao có thể làm hỏng bộ điều khiển. Quá thấp gây trục trặc khi pin đầy.',
     'field.softUndervoltage': 'Giới hạn thấp áp mềm',
-    'fieldHelp.softUndervoltage':
-        'Dưới điện áp này, bộ điều khiển giảm công suất để bảo vệ pin.',
     'field.underVoltage': 'Giới hạn thấp áp',
-    'fieldHelp.underVoltage':
-        'Dưới điện áp này, bộ điều khiển ngừng cấp điện cho động cơ.',
     'field.undervoltageVariation': 'Phục hồi sau thấp áp',
-    'fieldHelp.undervoltageVariation':
-        'Sau khi dừng vì thấp áp, điện áp phải tăng thêm chừng này thì xe mới chạy lại.',
     'field.voltageCalibration': 'Hiệu chuẩn điện áp',
-    'fieldHelp.voltageCalibration':
-        'Hiệu chỉnh điện áp pin đo được. Đây là một số không có đơn vị. Các tài liệu hướng dẫn nói rằng không cần thay đổi nó. Giá trị sai có thể gây báo lỗi thấp áp hoặc quá áp giả.',
     'field.doubleVoltageDetection': 'Nhận biết điện áp kép',
-    'fieldHelp.doubleVoltageDetection':
-        'Cho phép dùng pin cao hơn hoặc thấp hơn điện áp định mức một hạng điện áp.',
     'field.doubleVoltageDetectHigh': 'Mặc định của điện áp kép',
-    'fieldHelp.doubleVoltageDetectHigh':
-        'Điện áp định mức là mức thấp hơn hay cao hơn trong hai mức.',
     'field.busCurrentLimit': 'Giới hạn dòng pin',
-    'fieldHelp.busCurrentLimit':
-        'Giới hạn dòng điện giữa pin và bộ điều khiển. Nhãn tiếng Trung là "giới hạn dòng bus", nhưng các phiên bản khác của phần mềm và một tài liệu hướng dẫn gọi đây là dòng tái sinh: dòng cao nhất để sạc pin.',
     'field.phaseCurrentMax': 'Giới hạn dòng pha',
-    'fieldHelp.phaseCurrentMax':
-        'Giới hạn dòng điện đến động cơ. Đây là một số không có đơn vị, vì không tài liệu hướng dẫn nào cho biết nó liên hệ với ampe như thế nào. Các tài liệu hướng dẫn nói rằng chỉ được giảm nó so với giá trị thuộc về bộ điều khiển. Quá cao sẽ làm bộ điều khiển quá nhiệt và phá hỏng nó.',
     'field.currentCalibration': 'Hiệu chuẩn dòng điện',
-    'fieldHelp.currentCalibration':
-        'Hiệu chỉnh dòng pin đo được. Đây là một số không có đơn vị. Các tài liệu hướng dẫn nói rằng không cần thay đổi nó.',
     'field.throttleLowProtect': 'Điện áp báo lỗi thấp',
-    'fieldHelp.throttleLowProtect':
-        'Điện áp tay ga thấp hơn mức này là lỗi tay ga, chẳng hạn đứt dây.',
     'field.throttleStart': 'Điện áp bắt đầu',
-    'fieldHelp.throttleStart':
-        'Động cơ bắt đầu chạy trên điện áp này. Nó phải cao hơn điện áp khi tay ga nhả hết.',
     'field.throttleEnd': 'Điện áp hết ga',
-    'fieldHelp.throttleEnd': 'Từ điện áp này trở lên là 100% ga.',
     'field.throttleHighProtect': 'Điện áp báo lỗi cao',
-    'fieldHelp.throttleHighProtect':
-        'Điện áp tay ga cao hơn mức này là lỗi tay ga, chẳng hạn chập mạch.',
     'field.startingTorque': 'Mô-men xoắn khởi hành',
-    'fieldHelp.startingTorque':
-        'Mô-men xoắn khi bắt đầu di chuyển. Mục này dành cho động cơ có hộp số và thông thường nên là 0.',
     'field.torqueSmoothingFactor': 'Mô-men xoắn khi ăn khớp',
-    'fieldHelp.torqueSmoothingFactor':
-        'Làm êm thời điểm các bánh răng của động cơ có hộp số ăn khớp. 0 là không làm êm.',
     'field.rateOfRise': 'Tốc độ tăng công suất',
-    'fieldHelp.rateOfRise':
-        'Công suất tăng theo nhanh thế nào khi vặn ga. Càng cao càng nhanh.',
     'field.rateOfDecline': 'Tốc độ giảm công suất',
-    'fieldHelp.rateOfDecline':
-        'Công suất giảm nhanh thế nào khi nhả ga. Càng cao càng nhanh.',
     'field.softStart': 'Khởi động êm',
-    'fieldHelp.softStart': 'Tăng tốc nhẹ nhàng từ trạng thái đứng yên.',
     'field.softStartGrade': 'Mức khởi động êm',
-    'fieldHelp.softStartGrade':
-        'Tài liệu hướng dẫn nói rằng mức cao hơn cho nhiều công suất hơn khi khởi hành.',
     'field.secureBoot': 'Khởi động an toàn',
-    'fieldHelp.secureBoot':
-        'Phải dùng công tắc an toàn trước thì xe mới chạy. Phần mềm gốc gọi đây là "Secure boot", nhưng nó không liên quan gì đến bảo mật phần mềm.',
     'field.model': 'Mẫu',
-    'fieldHelp.model': 'Mẫu mà bộ điều khiển báo. EM-200/2SP báo là EM-100S.',
     'field.brand': 'Hãng',
-    'fieldHelp.brand':
-        'Hãng sản xuất xe. Tác dụng của hầu hết các số chưa được biết. Số 15 không phải là hãng: trong firmware của hai phiên bản, nó có nghĩa là một lần ghi không lưu cài đặt nào, chỉ lưu mẫu và các giới hạn trên bị ẩn. Khi đó bộ điều khiển có vẻ như chỉ cho đọc. Điều này được tìm thấy trong mã và chưa được thử. Revvia cảnh báo trước khi ghi 15.',
     'field.softwareVersion': 'Phiên bản firmware',
-    'fieldHelp.softwareVersion': 'Phiên bản của phần mềm trong bộ điều khiển.',
     'field.hardwareVersion': 'Phiên bản phần cứng',
-    'fieldHelp.hardwareVersion': 'Phiên bản của chính bộ điều khiển.',
 
     'field.maxRpmGear1': 'Tốc độ ở cấp thấp',
-    'fieldHelp.maxRpmGear1': 'Phần trăm của tốc độ động cơ cao nhất.',
     'field.maxRpmGear2': 'Tốc độ ở cấp trung bình',
-    'fieldHelp.maxRpmGear2': 'Phần trăm của tốc độ động cơ cao nhất.',
     'field.maxRpmGear3': 'Tốc độ ở cấp cao',
-    'fieldHelp.maxRpmGear3': 'Phần trăm của tốc độ động cơ cao nhất.',
     'field.gear1AmpMax': 'Dòng điện ở cấp thấp',
-    'fieldHelp.gear1AmpMax': 'Phần trăm của dòng pin cao nhất.',
     'field.gear2AmpMax': 'Dòng điện ở cấp trung bình',
-    'fieldHelp.gear2AmpMax': 'Phần trăm của dòng pin cao nhất.',
     'field.gearChangingSwitch': 'Cách chuyển cấp',
-    'fieldHelp.gearChangingSwitch':
-        'Cách chuyển cấp tốc độ. Chức năng của một cổng phải khớp với mục này.',
     'field.defaultGear': 'Cấp tốc độ khi bật xe',
-    'fieldHelp.defaultGear': 'Chỉ dùng khi chuyển cấp bằng nút nhấn.',
     'field.sportCurrentLimit': 'Giới hạn dòng ở chế độ thể thao',
-    'fieldHelp.sportCurrentLimit':
-        'Dòng pin cao nhất ở chế độ thể thao. Trong phần mềm gốc, mục này nằm ở nhóm "Sport mode".',
     'field.fluxWeakening': 'Giảm từ thông ở chế độ thể thao',
-    'fieldHelp.fluxWeakening':
-        'Làm động cơ quay nhanh hơn, đổi lại mô-men xoắn giảm. Càng cao càng nhanh, đến 5000.',
     'field.sportModeTimeLimit': 'Chế độ thể thao có giới hạn thời gian',
-    'fieldHelp.sportModeTimeLimit':
-        'Thoát chế độ thể thao sau khoảng thời gian bên dưới. Phần mềm gốc gọi đây là "Automatic logout".',
     'field.sportModeDuration': 'Thời lượng chế độ thể thao',
-    'fieldHelp.sportModeDuration':
-        'Thời gian dài nhất ở chế độ thể thao, nếu có giới hạn thời gian.',
     'field.sportModeRecoveryTime': 'Thời gian phục hồi chế độ thể thao',
-    'fieldHelp.sportModeRecoveryTime':
-        'Sau khi hết giới hạn thời gian, bao lâu thì chế độ thể thao hoạt động lại.',
     'field.speedLimiter': 'Giới hạn tốc độ',
-    'fieldHelp.speedLimiter':
-        'Giới hạn tốc độ của xe. Chức năng này cũng có thể là chức năng của một cổng.',
     'field.speedLimit': 'Tốc độ khi bị giới hạn',
-    'fieldHelp.speedLimit': 'Phần trăm của tốc độ cao nhất khi bị giới hạn.',
     'field.reverseSpeedMax': 'Tốc độ lùi',
-    'fieldHelp.reverseSpeedMax':
-        'Phần trăm của tốc độ cao nhất khi lùi. Một tài liệu hướng dẫn nói rằng đừng dùng quá 30 %, vì có thể xảy ra tai nạn.',
     'field.cruiseControl': 'Giữ tốc độ (cruise)',
-    'fieldHelp.cruiseControl': 'Cần một cổng có chức năng giữ tốc độ (cruise).',
     'field.hillDescentControlHDC': 'Kiểm soát xuống dốc (HDC)',
-    'fieldHelp.hillDescentControlHDC':
-        'Phanh bằng động cơ khi vượt tốc độ bên dưới. Sondors đã dùng chức năng này để giới hạn tốc độ tối đa. Một tài liệu hướng dẫn nói rằng nó không phù hợp với động cơ trong bánh xe (hub), vì trục động cơ có thể bị lỏng.',
     'field.hillDescentControlSpeed': 'Tốc độ kiểm soát xuống dốc',
-    'fieldHelp.hillDescentControlSpeed':
-        'Tốc độ động cơ thấp nhất mà tại đó chức năng kiểm soát xuống dốc bắt đầu phanh.',
     'field.hillHoldControlHHC': 'Giữ xe trên dốc (HHC)',
-    'fieldHelp.hillHoldControlHHC':
-        'Giữ xe đứng yên khi khởi hành trên dốc. Việc này làm nóng bộ điều khiển. Một tài liệu hướng dẫn nói rằng nó dành cho xe ba bánh.',
     'field.movingVehicleBooster': 'Hỗ trợ dắt xe',
-    'fieldHelp.movingVehicleBooster':
-        'Động cơ hỗ trợ khi đẩy xe. Phần mềm gốc gọi đây là "Moving vehicle booster".',
     'field.movingVehicleBoosterSpeed': 'Tốc độ hỗ trợ dắt xe',
-    'fieldHelp.movingVehicleBoosterSpeed':
-        'Phần trăm của tốc độ động cơ cao nhất.',
     'field.movingVehicleBoosterTorque': 'Mô-men xoắn hỗ trợ dắt xe',
-    'fieldHelp.movingVehicleBoosterTorque':
-        'Mô-men xoắn cao nhất khi hỗ trợ. Đây là một số không có đơn vị.',
 
     'field.motorVType': 'Loại động cơ',
-    'fieldHelp.motorVType':
-        'Cách gắn nam châm. Động cơ trong bánh xe (hub) thường là loại nam châm bề mặt, còn động cơ đặt giữa (mid-drive) thường là loại chữ V.',
     'field.polePairs': 'Số cặp cực',
-    'fieldHelp.polePairs':
-        'Số cặp cực trong động cơ. Giá trị sai cho tốc độ sai.',
     'field.hallShiftAngle': 'Góc cảm biến Hall',
-    'fieldHelp.hallShiftAngle':
-        'Phải khớp với động cơ. Giá trị sai có thể làm động cơ quay mất kiểm soát.',
     'field.exchangeHallYellowBlue': 'Đổi dây Hall vàng và xanh dương',
-    'fieldHelp.exchangeHallYellowBlue':
-        'Làm bộ điều khiển khớp với động cơ mà không cần đổi dây.',
     'field.exchangePhaseBlueGreen': 'Đổi dây pha xanh dương và xanh lá',
-    'fieldHelp.exchangePhaseBlueGreen':
-        'Làm bộ điều khiển khớp với động cơ mà không cần đổi dây.',
     'field.motorRotationReversed': 'Chiều quay động cơ',
-    'fieldHelp.motorRotationReversed': 'Động cơ quay theo chiều nào.',
     'field.motorKP': 'KP động cơ',
-    'fieldHelp.motorKP':
-        'Điều chỉnh tiếng ồn và cộng hưởng của động cơ khi khởi hành. Hãy giảm nếu động cơ kêu to. Phần mềm gốc gọi nhầm mục này là "High Flux-Weakening Value".',
     'field.fluxWeakeningKI': 'KI giảm từ thông',
-    'fieldHelp.fluxWeakeningKI':
-        'Tinh chỉnh rung động ở tốc độ cao. Từ 100 đến 1200 theo bước 50.',
     'field.weakFluxCalibration': 'Hệ số từ thông yếu',
-    'fieldHelp.weakFluxCalibration':
-        'Điều chỉnh điện áp và dòng điện của trục D và Q khi giảm từ thông làm động cơ nhanh hơn. Tài liệu hướng dẫn tinh chỉnh mục này trong khi quan sát các giá trị trục động cơ.',
     'field.fluxCompensation': 'Bù giảm từ thông',
-    'fieldHelp.fluxCompensation':
-        'Các phiên bản khác gọi đây là MTPA, mô-men xoắn tối đa trên mỗi ampe: mô-men xoắn lớn nhất với dòng pha nhỏ nhất.',
     'field.overModulation': 'Quá điều chế (KD)',
-    'fieldHelp.overModulation':
-        'Tăng tốc độ định mức của động cơ và giảm dòng không tải của nó. Tài liệu hướng dẫn nói 0 đến 14 cho động cơ trong bánh xe (hub) và 10 đến 20 cho động cơ đặt giữa (mid-drive).',
     'field.damping': 'Giảm chấn',
-    'fieldHelp.damping':
-        'Ngăn động cơ tự quay. Tài liệu hướng dẫn nói 10 đến 30, nhưng các phiên bản khác dùng mục này cho kiểm soát lực kéo, với các số cao hơn nhiều.',
     'field.startPhaseCurrent': 'Dòng pha khởi động',
-    'fieldHelp.startPhaseCurrent':
-        'Giới hạn dòng pha cho giai đoạn đầu khi tăng tốc. Không được cao hơn giới hạn dòng pha. Phần mềm gốc gọi nhầm mục này là "Mid Flux-Weakening Value".',
     'field.phaseLimitCurrent': 'Dòng pha sau khi giảm',
-    'fieldHelp.phaseLimitCurrent':
-        'Nhiều khả năng là giới hạn dòng pha sau thời gian bảo vệ. Phần mềm gốc gọi nhầm mục này là "High Flux-Weakening Value".',
     'field.phaseLimitTime': 'Thời gian bảo vệ',
-    'fieldHelp.phaseLimitTime':
-        'Dòng pha cao nhất được phép kéo dài bao lâu, để bảo vệ các tụ điện. Phần mềm gốc gọi nhầm mục này là "Mid Flux-Weakening Value".',
     'field.motorHighTemp': 'Động cơ: bắt đầu giảm công suất',
-    'fieldHelp.motorHighTemp':
-        'Mức bảo vệ thứ nhất. Cần một cổng có đúng cảm biến nhiệt độ động cơ.',
     'field.motorOverTemp': 'Động cơ: giảm công suất thêm',
-    'fieldHelp.motorOverTemp': 'Mức bảo vệ thứ hai.',
     'field.motorMaxTemp': 'Động cơ: dừng',
-    'fieldHelp.motorMaxTemp': 'Ở nhiệt độ này, động cơ không được cấp điện.',
     'field.controllerTempLimit': 'Bộ điều khiển: bắt đầu giảm công suất',
-    'fieldHelp.controllerTempLimit':
-        'Bộ điều khiển dừng hoàn toàn khi cao hơn mức này 20 °C (36 °F).',
     'field.regenerativeBrakingEBS': 'Phanh tái sinh (EBS)',
-    'fieldHelp.regenerativeBrakingEBS':
-        'Động cơ phanh và sạc pin mạnh đến mức nào. 0 là tắt, dành cho pin không thể sạc theo cách này.',
     'field.lowBrake': 'Phanh mức thấp',
-    'fieldHelp.lowBrake':
-        'Nhãn tiếng Trung là "bật phanh mức thấp", tức là công tắc phanh nối xuống mass. Các phiên bản khác gọi đây là "Motor noise reduction", và nói rằng động cơ quay quá nhanh ở tốc độ cao trừ khi tăng bù giảm từ thông thêm 25.',
     'field.speedometerOutputOneLin': 'Tín hiệu đồng hồ tốc độ',
-    'fieldHelp.speedometerOutputOneLin':
-        'Loại tín hiệu mà màn hình của xe cần. Chức năng của một cổng phải khớp với mục này. Sondors Metacycle dùng tín hiệu một dây.',
     'field.speedometerAdjustment': 'Hiệu chỉnh đồng hồ tốc độ',
-    'fieldHelp.speedometerAdjustment':
-        'Hiệu chỉnh tốc độ trên màn hình của xe. Đây là tốc độ thật chia cho tốc độ hiển thị, nhân với 16384.',
 
     // Ports
     'ports.intro':
@@ -1167,14 +1041,10 @@ export const viController: LanguageData = {
     'portPartHelp.Fud':
         'Một số chức năng có các biến thể. Phần mềm gốc chỉ gọi chúng là F, U và D. Với đầu ra đồng hồ tốc độ Hall, F dành cho một con số và U dành cho tốc độ.',
     'portPart.Io': 'Hướng tín hiệu',
-    'portPartHelp.Io':
-        'Bộ điều khiển đọc chân này hay xuất tín hiệu ra nó. Mục này phải khớp với chức năng.',
     'portPart.La': 'Mức tích cực ngược lại',
     'portPartHelp.La':
         'Đảo ngược mức điện áp dùng để bật chức năng. Phần mềm gốc gọi đây là LA.',
     'portPart.Program': 'Chức năng',
-    'portPartHelp.Program':
-        'Chân này dùng để làm gì. Mục này phải khớp với những gì được nối vào chân, và với các cài đặt khác thuộc về chức năng đó.',
     'portPart.Sw': 'Nhấn nhả',
     'portPartHelp.Sw':
         'Dành cho nút tự bật trở lại khi nhả, thay vì công tắc. Phần mềm gốc gọi đây là SW.',

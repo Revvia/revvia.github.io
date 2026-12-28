@@ -967,212 +967,78 @@ export const idController: LanguageData = {
 
     // Settings and what they do
     'field.voltage': 'Tegangan nominal baterai',
-    'fieldHelp.voltage':
-        'Kategori tegangan baterai. Sebuah manual menyebutkan bahwa ini tidak boleh lebih tinggi dari yang menjadi rancangan kontroler.',
     'field.overvoltage': 'Batas tegangan lebih',
-    'fieldHelp.overvoltage':
-        'Di atas tegangan ini, kontroler tidak memberi tenaga ke motor penggerak. Terlalu tinggi dapat merusak kontroler. Terlalu rendah menyebabkan masalah dengan baterai penuh.',
     'field.softUndervoltage': 'Batas awal tegangan kurang',
-    'fieldHelp.softUndervoltage':
-        'Di bawah tegangan ini, kontroler mengurangi tenaga untuk melindungi baterai.',
     'field.underVoltage': 'Batas tegangan kurang',
-    'fieldHelp.underVoltage':
-        'Di bawah tegangan ini, kontroler berhenti memberi tenaga ke motor penggerak.',
     'field.undervoltageVariation': 'Pemulihan tegangan kurang',
-    'fieldHelp.undervoltageVariation':
-        'Setelah berhenti karena tegangan kurang, tegangan harus naik sebesar ini sebelum kendaraan berjalan lagi.',
     'field.voltageCalibration': 'Kalibrasi tegangan',
-    'fieldHelp.voltageCalibration':
-        'Mengoreksi tegangan baterai yang diukur. Ini angka tanpa satuan. Manual-manual menyebutkan bahwa ini tidak perlu diubah. Nilai yang salah dapat menyebabkan gangguan tegangan kurang atau tegangan lebih yang palsu.',
     'field.doubleVoltageDetection': 'Deteksi tegangan ganda',
-    'fieldHelp.doubleVoltageDetection':
-        'Mengizinkan baterai yang satu kategori tegangan di atas atau di bawah tegangan nominal.',
     'field.doubleVoltageDetectHigh': 'Standar tegangan ganda',
-    'fieldHelp.doubleVoltageDetectHigh':
-        'Apakah tegangan nominal adalah yang lebih rendah atau yang lebih tinggi dari keduanya.',
     'field.busCurrentLimit': 'Batas arus baterai',
-    'fieldHelp.busCurrentLimit':
-        'Batas arus antara baterai dan kontroler. Label bahasa Tionghoanya adalah "batas arus bus", tetapi versi lain dari perangkat lunak itu dan sebuah manual menyebutnya arus regeneratif: arus tertinggi untuk mengisi baterai.',
     'field.phaseCurrentMax': 'Batas arus fase',
-    'fieldHelp.phaseCurrentMax':
-        'Batas arus ke motor penggerak. Ini angka tanpa satuan, karena tidak ada manual yang menyebutkan hubungannya dengan ampere. Manual-manual menyebutkan bahwa ini hanya boleh diturunkan dari nilai yang sesuai dengan kontroler. Terlalu tinggi membuat kontroler terlalu panas dan hancur.',
     'field.currentCalibration': 'Kalibrasi arus',
-    'fieldHelp.currentCalibration':
-        'Mengoreksi arus baterai yang diukur. Ini angka tanpa satuan. Manual-manual menyebutkan bahwa ini tidak perlu diubah.',
     'field.throttleLowProtect': 'Tegangan gangguan bawah',
-    'fieldHelp.throttleLowProtect':
-        'Tegangan gas yang lebih rendah adalah gangguan gas, misalnya kabel putus.',
     'field.throttleStart': 'Tegangan mulai',
-    'fieldHelp.throttleStart':
-        'Motor penggerak mulai berputar di atas tegangan ini. Nilainya harus lebih tinggi dari tegangan gas tertutup.',
     'field.throttleEnd': 'Tegangan gas penuh',
-    'fieldHelp.throttleEnd':
-        'Tegangan ini dan yang lebih tinggi adalah gas 100%.',
     'field.throttleHighProtect': 'Tegangan gangguan atas',
-    'fieldHelp.throttleHighProtect':
-        'Tegangan gas yang lebih tinggi adalah gangguan gas, misalnya korsleting.',
     'field.startingTorque': 'Torsi awal',
-    'fieldHelp.startingTorque':
-        'Torsi saat mulai bergerak. Ini untuk motor dengan girboks dan biasanya harus 0.',
     'field.torqueSmoothingFactor': 'Torsi pertautan roda gigi',
-    'fieldHelp.torqueSmoothingFactor':
-        'Menghaluskan saat roda gigi pada motor dengan girboks mulai bertautan. 0 berarti tanpa penghalusan.',
     'field.rateOfRise': 'Laju akselerasi',
-    'fieldHelp.rateOfRise':
-        'Seberapa cepat tenaga mengikuti saat gas dibuka. Lebih tinggi berarti lebih cepat.',
     'field.rateOfDecline': 'Laju deselerasi',
-    'fieldHelp.rateOfDecline':
-        'Seberapa cepat tenaga turun saat gas ditutup. Lebih tinggi berarti lebih cepat.',
     'field.softStart': 'Start halus',
-    'fieldHelp.softStart': 'Berakselerasi dengan halus dari keadaan diam.',
     'field.softStartGrade': 'Tingkat start halus',
-    'fieldHelp.softStartGrade':
-        'Manual menyebutkan bahwa tingkat yang lebih tinggi memberi lebih banyak tenaga saat start.',
     'field.secureBoot': 'Start aman',
-    'fieldHelp.secureBoot':
-        'Sakelar pengaman harus digunakan sebelum kendaraan berjalan. Perangkat lunak asli menyebutnya "Secure boot", tetapi ini tidak ada hubungannya dengan keamanan perangkat lunak.',
     'field.model': 'Model',
-    'fieldHelp.model':
-        'Model yang dilaporkan kontroler. EM-200/2SP melaporkan EM-100S.',
     'field.brand': 'Merek',
-    'fieldHelp.brand':
-        'Produsen kendaraan. Pengaruh sebagian besar angka tidak diketahui. Angka 15 bukan merek: di firmware dua versi, angka itu berarti bahwa penulisan tidak menyimpan satu pun pengaturan, hanya model dan batas atas tersembunyi. Kontroler kemudian tampak hanya dapat dibaca. Ini ditemukan di dalam kode dan belum dicoba. Revvia memperingatkan sebelum menulis 15.',
     'field.softwareVersion': 'Versi firmware',
-    'fieldHelp.softwareVersion': 'Versi perangkat lunak di kontroler.',
     'field.hardwareVersion': 'Versi perangkat keras',
-    'fieldHelp.hardwareVersion': 'Versi kontroler itu sendiri.',
 
     'field.maxRpmGear1': 'Kecepatan gigi rendah',
-    'fieldHelp.maxRpmGear1':
-        'Persentase dari putaran tertinggi motor penggerak.',
     'field.maxRpmGear2': 'Kecepatan gigi sedang',
-    'fieldHelp.maxRpmGear2':
-        'Persentase dari putaran tertinggi motor penggerak.',
     'field.maxRpmGear3': 'Kecepatan gigi tinggi',
-    'fieldHelp.maxRpmGear3':
-        'Persentase dari putaran tertinggi motor penggerak.',
     'field.gear1AmpMax': 'Arus gigi rendah',
-    'fieldHelp.gear1AmpMax': 'Persentase dari arus baterai tertinggi.',
     'field.gear2AmpMax': 'Arus gigi sedang',
-    'fieldHelp.gear2AmpMax': 'Persentase dari arus baterai tertinggi.',
     'field.gearChangingSwitch': 'Pengendali gigi',
-    'fieldHelp.gearChangingSwitch':
-        'Cara gigi dipindahkan. Fungsi sebuah port harus cocok dengan ini.',
     'field.defaultGear': 'Gigi saat dihidupkan',
-    'fieldHelp.defaultGear':
-        'Hanya digunakan jika gigi dipindahkan dengan tombol tekan.',
     'field.sportCurrentLimit': 'Batas arus mode sport',
-    'fieldHelp.sportCurrentLimit':
-        'Arus baterai tertinggi dalam mode sport. Di perangkat lunak asli, ini ada di grup "Sport mode".',
     'field.fluxWeakening': 'Pelemahan fluks mode sport',
-    'fieldHelp.fluxWeakening':
-        'Memutar motor penggerak lebih cepat dengan mengorbankan torsi (flux weakening). Lebih tinggi berarti lebih cepat, hingga 5000.',
     'field.sportModeTimeLimit': 'Mode sport memiliki batas waktu',
-    'fieldHelp.sportModeTimeLimit':
-        'Keluar dari mode sport setelah waktu di bawah ini. Perangkat lunak asli menyebutnya "Automatic logout".',
     'field.sportModeDuration': 'Durasi mode sport',
-    'fieldHelp.sportModeDuration':
-        'Waktu terlama dalam mode sport, jika ada batas waktu.',
     'field.sportModeRecoveryTime': 'Waktu pemulihan mode sport',
-    'fieldHelp.sportModeRecoveryTime':
-        'Setelah batas waktu, berapa lama sampai mode sport berfungsi lagi.',
     'field.speedLimiter': 'Pembatas kecepatan',
-    'fieldHelp.speedLimiter':
-        'Membatasi kecepatan kendaraan. Pembatas ini juga dapat menjadi fungsi sebuah port.',
     'field.speedLimit': 'Kecepatan terbatas',
-    'fieldHelp.speedLimit':
-        'Persentase dari kecepatan tertinggi saat dibatasi.',
     'field.reverseSpeedMax': 'Kecepatan mundur',
-    'fieldHelp.reverseSpeedMax':
-        'Persentase dari kecepatan tertinggi saat mundur. Sebuah manual menyebutkan agar tidak menggunakan lebih dari 30 %, karena adanya kecelakaan.',
     'field.cruiseControl': 'Cruise control',
-    'fieldHelp.cruiseControl': 'Memerlukan port dengan fungsi cruise control.',
     'field.hillDescentControlHDC': 'Kontrol turunan (HDC)',
-    'fieldHelp.hillDescentControlHDC':
-        'Mengerem dengan motor penggerak di atas kecepatan di bawah ini. Sondors menggunakannya untuk membatasi kecepatan tertinggi. Sebuah manual menyebutkan bahwa ini tidak cocok untuk motor hub, karena poros motor penggerak dapat menjadi longgar.',
     'field.hillDescentControlSpeed': 'Kecepatan kontrol turunan',
-    'fieldHelp.hillDescentControlSpeed':
-        'Putaran terendah motor penggerak saat kontrol turunan mulai mengerem.',
     'field.hillHoldControlHHC': 'Penahan di tanjakan (HHC)',
-    'fieldHelp.hillHoldControlHHC':
-        'Menahan kendaraan tetap diam saat start di tanjakan. Ini memanaskan kontroler. Sebuah manual menyebutkan bahwa ini untuk kendaraan roda tiga.',
     'field.movingVehicleBooster': 'Bantuan dorong',
-    'fieldHelp.movingVehicleBooster':
-        'Motor penggerak membantu saat mendorong kendaraan. Perangkat lunak asli menyebutnya "Moving vehicle booster".',
     'field.movingVehicleBoosterSpeed': 'Kecepatan bantuan dorong',
-    'fieldHelp.movingVehicleBoosterSpeed':
-        'Persentase dari putaran tertinggi motor penggerak.',
     'field.movingVehicleBoosterTorque': 'Torsi bantuan dorong',
-    'fieldHelp.movingVehicleBoosterTorque':
-        'Torsi tertinggi saat membantu. Ini angka tanpa satuan.',
 
     'field.motorVType': 'Jenis motor penggerak',
-    'fieldHelp.motorVType':
-        'Cara magnet dipasang. Motor hub biasanya bermagnet permukaan (surface-mount) dan motor mid-drive tipe V.',
     'field.polePairs': 'Pasang kutub',
-    'fieldHelp.polePairs':
-        'Jumlah pasang kutub di motor penggerak. Nilai yang salah memberikan kecepatan yang salah.',
     'field.hallShiftAngle': 'Sudut sensor Hall',
-    'fieldHelp.hallShiftAngle':
-        'Harus cocok dengan motor penggerak. Nilai yang salah dapat membuat motor penggerak berputar tak terkendali.',
     'field.exchangeHallYellowBlue': 'Tukar kabel Hall kuning dan biru',
-    'fieldHelp.exchangeHallYellowBlue':
-        'Mencocokkan kontroler dengan motor penggerak tanpa mengubah kabel.',
     'field.exchangePhaseBlueGreen': 'Tukar kabel fase biru dan hijau',
-    'fieldHelp.exchangePhaseBlueGreen':
-        'Mencocokkan kontroler dengan motor penggerak tanpa mengubah kabel.',
     'field.motorRotationReversed': 'Arah motor penggerak',
-    'fieldHelp.motorRotationReversed': 'Ke arah mana motor penggerak berputar.',
     'field.motorKP': 'KP motor',
-    'fieldHelp.motorKP':
-        'Menyesuaikan suara dan resonansi motor penggerak saat start. Turunkan untuk motor penggerak yang berisik. Perangkat lunak asli secara keliru menyebutnya "High Flux-Weakening Value".',
     'field.fluxWeakeningKI': 'KI pelemahan fluks',
-    'fieldHelp.fluxWeakeningKI':
-        'Menyetel getaran pada kecepatan tinggi. Dari 100 sampai 1200 dengan langkah 50.',
     'field.weakFluxCalibration': 'Koefisien fluks lemah',
-    'fieldHelp.weakFluxCalibration':
-        'Menyesuaikan tegangan dan arus sumbu D dan Q ketika pelemahan fluks membuat motor penggerak lebih cepat. Manual menyetelnya sambil melihat nilai sumbu motor penggerak.',
     'field.fluxCompensation': 'Kompensasi pelemahan fluks',
-    'fieldHelp.fluxCompensation':
-        'Versi lain menyebutnya MTPA, torsi maksimum per ampere: torsi terbesar dengan arus fase terkecil.',
     'field.overModulation': 'Overmodulasi (KD)',
-    'fieldHelp.overModulation':
-        'Menaikkan putaran nominal motor penggerak dan menurunkan arusnya tanpa beban. Manual menyebutkan 0 sampai 14 untuk motor hub dan 10 sampai 20 untuk motor mid-drive.',
     'field.damping': 'Peredaman',
-    'fieldHelp.damping':
-        'Mencegah motor penggerak berputar sendiri. Manual menyebutkan 10 sampai 30, tetapi versi lain menggunakannya untuk kontrol traksi, dengan angka yang jauh lebih tinggi.',
     'field.startPhaseCurrent': 'Arus fase awal',
-    'fieldHelp.startPhaseCurrent':
-        'Batas arus fase untuk bagian pertama akselerasi. Tidak boleh lebih tinggi dari batas arus fase. Perangkat lunak asli secara keliru menyebutnya "Mid Flux-Weakening Value".',
     'field.phaseLimitCurrent': 'Arus fase yang dikurangi',
-    'fieldHelp.phaseLimitCurrent':
-        'Kemungkinan batas arus fase setelah waktu proteksi. Perangkat lunak asli secara keliru menyebutnya "High Flux-Weakening Value".',
     'field.phaseLimitTime': 'Waktu proteksi',
-    'fieldHelp.phaseLimitTime':
-        'Berapa lama arus fase tertinggi diizinkan, untuk melindungi kapasitor. Perangkat lunak asli secara keliru menyebutnya "Mid Flux-Weakening Value".',
     'field.motorHighTemp': 'Motor penggerak: mulai mengurangi tenaga',
-    'fieldHelp.motorHighTemp':
-        'Tahap pertama proteksi. Memerlukan port dengan sensor suhu motor penggerak yang benar.',
     'field.motorOverTemp': 'Motor penggerak: kurangi tenaga lebih banyak',
-    'fieldHelp.motorOverTemp': 'Tahap kedua proteksi.',
     'field.motorMaxTemp': 'Motor penggerak: berhenti',
-    'fieldHelp.motorMaxTemp':
-        'Motor penggerak tidak mendapat tenaga pada suhu ini.',
     'field.controllerTempLimit': 'Kontroler: mulai mengurangi tenaga',
-    'fieldHelp.controllerTempLimit':
-        'Kontroler berhenti sepenuhnya pada 20 °C (36 °F) di atas ini.',
     'field.regenerativeBrakingEBS': 'Pengereman regeneratif (EBS)',
-    'fieldHelp.regenerativeBrakingEBS':
-        'Seberapa kuat motor penggerak mengerem dan mengisi baterai. 0 berarti nonaktif, untuk baterai yang tidak dapat diisi dengan cara ini.',
     'field.lowBrake': 'Rem low',
-    'fieldHelp.lowBrake':
-        'Label bahasa Tionghoanya adalah "aktifkan rem low", yaitu sakelar rem yang terhubung ke ground. Versi lain menyebutnya "Motor noise reduction" (peredam bising motor penggerak), dan menyebutkan bahwa motor penggerak berputar terlalu cepat pada kecepatan tinggi kecuali jika kompensasi pelemahan fluks dinaikkan sebesar 25.',
     'field.speedometerOutputOneLin': 'Sinyal spidometer',
-    'fieldHelp.speedometerOutputOneLin':
-        'Apa yang diperlukan layar kendaraan. Fungsi sebuah port harus cocok dengan ini. Sondors Metacycle menggunakan sinyal satu kabel.',
     'field.speedometerAdjustment': 'Koreksi spidometer',
-    'fieldHelp.speedometerAdjustment':
-        'Mengoreksi kecepatan di layar kendaraan. Ini adalah kecepatan sebenarnya dibagi kecepatan yang ditampilkan, dikali 16384.',
 
     // Ports
     'ports.intro':
@@ -1181,14 +1047,10 @@ export const idController: LanguageData = {
     'portPartHelp.Fud':
         'Sebagian fungsi memiliki varian. Perangkat lunak asli hanya menyebutnya F, U, dan D. Dengan keluaran spidometer Hall, F adalah untuk angka dan U untuk kecepatan.',
     'portPart.Io': 'Arah',
-    'portPartHelp.Io':
-        'Apakah kontroler membaca pin ini atau memberi keluaran padanya. Ini harus cocok dengan fungsinya.',
     'portPart.La': 'Level aktif lain',
     'portPartHelp.La':
         'Membalik tegangan mana yang mengaktifkan fungsi. Perangkat lunak asli menyebutnya LA.',
     'portPart.Program': 'Fungsi',
-    'portPartHelp.Program':
-        'Untuk apa pin ini. Ini harus cocok dengan apa yang terhubung ke pin itu, dan dengan pengaturan lain yang berkaitan dengan fungsi tersebut.',
     'portPart.Sw': 'Momentary (kembali sendiri)',
     'portPartHelp.Sw':
         'Untuk tombol yang kembali sendiri setelah ditekan, bukan sakelar. Perangkat lunak asli menyebutnya SW.',

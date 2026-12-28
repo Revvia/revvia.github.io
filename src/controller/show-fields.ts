@@ -1,5 +1,5 @@
 import { changedFields, describeField, fieldOptions } from './field-values';
-import { changeRisks, RiskId, unknownRisks } from './risks';
+import { changeRisks, RiskId, standingRisks, unknownRisks } from './risks';
 import { displayUnit, TemperatureUnit } from './temperature';
 import { Edited, editedFields, entryProblem, unusedFields } from './edits';
 import { FieldDef, FieldName, fieldNames, fields } from '../fields';
@@ -26,6 +26,9 @@ export interface FieldChoice {
 }
 
 export interface ShownField {
+    // What can go wrong with this setting, whatever its value is. The icon is a
+    // warning when there is something.
+    careful: { text: string; title: string }[];
     // The user changed it, or typed something that isn't used yet.
     changed: boolean;
     choices: FieldChoice[];
@@ -218,6 +221,10 @@ const showField = (
     const value = showValue(current, name, temperatureUnit, text);
 
     return {
+        careful: standingRisks(current, name).map(({ risk, when }) => ({
+            text: text(`risk.${risk}`),
+            title: text(`careful.${when}`),
+        })),
         changed:
             entries[name] !== undefined ||
             changedFields(edited.original, current).includes(name),

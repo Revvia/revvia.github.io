@@ -40,7 +40,11 @@ export type RiskId =
     | 'temperature'
     | 'throttlePort'
     | 'throttleProtect'
-    | 'throttleStart';
+    | 'throttleStart'
+    // Only in the explanations, see EXPLAINED
+    | 'brand'
+    | 'hillDescent'
+    | 'startingTorque';
 
 type Direction = 'any' | 'higher' | 'lower';
 
@@ -100,6 +104,26 @@ const RISKS: Partial<Record<FieldName, Risk>> = {
     motorMaxTemp: ['temperature', 'higher'],
     motorOverTemp: ['temperature', 'higher'],
 };
+
+// What the explanation of a setting warns about, although changing it doesn't
+// ask. Brand 15 has questions of its own before writing.
+const EXPLAINED: Partial<Record<FieldName, Risk>> = {
+    // From the firmware of two versions
+    brand: ['brand', 'any'],
+    // "the motor shaft can become loose", from a manual, about hub motors
+    hillDescentControlHDC: ['hillDescent', 'higher'],
+    // From Metacyclopedia: the vehicle "might drive away when powered on"
+    startingTorque: ['startingTorque', 'higher'],
+};
+
+// Changing these asks, but they have no warning triangle, because it only helps
+// when few settings have it. The stop at the highest temperature still protects
+// the motor, and no source says that the last one can damage something.
+const ONLY_ASKED: FieldName[] = [
+    'motorHighTemp',
+    'motorOverTemp',
+    'weakFluxCalibration',
+];
 
 // Functions of ports, see port-functions.ts. This is about a port that gets the
 // function, that loses it, or both. A port that has it also "loses" it when
@@ -214,5 +238,61 @@ export const changeRisks = (
 
     return direction === 'any' || (direction === 'higher') === after > before
         ? [risk]
+        : [];
+};
+
+// The language file has "careful.<when>" as the title of a warning.
+export type CarefulWhen = 'any' | 'higher' | 'lower' | 'off' | 'on' | 'output';
+
+export interface StandingRisk {
+    risk: RiskId;
+    when: CarefulWhen;
+}
+
+const carefulWhen = (name: FieldName, direction: Direction): CarefulWhen => {
+    if (direction === 'any' || fields[name].type === 'number') {
+        return direction;
+    }
+
+    return direction === 'higher' ? 'on' : 'off';
+};
+
+// These can also come from the wrong active level. The other settings of a port
+// don't repeat what its function warns about.
+const LEVEL_RISKS: RiskId[] = [
+    'directionPort',
+    'interlockPort',
+    'powerPort',
+    'safetyPort',
+];
+
+// What the explanation of a setting always warns about, without a change. For a
+// port, this is about the function that it has now.
+export const standingRisks = (
+    settings: Settings,
+    name: FieldName
+): StandingRisk[] => {
+    if (name.startsWith('port')) {
+        // Also for an input, because it can become an output.
+        if (name.endsWith('Io')) {
+            return [{ risk: 'outputPort', when: 'output' }];
+        }
+
+        const risks = portRisks(settings, settings, name).filter(
+            (x) =>
+                name.endsWith('Program') ||
+                (name.endsWith('La') && LEVEL_RISKS.includes(x))
+        );
+
+        return risks.map((risk) => ({ risk, when: 'any' }));
+    }
+
+    const [risk, direction] =
+        EXPLAINED[name] ??
+        (ONLY_ASKED.includes(name) ? undefined : RISKS[name]) ??
+        [];
+
+    return risk && direction
+        ? [{ risk, when: carefulWhen(name, direction) }]
         : [];
 };

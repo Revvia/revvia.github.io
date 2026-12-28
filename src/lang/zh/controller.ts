@@ -896,191 +896,78 @@ export const zhController: LanguageData = {
 
     // Settings and what they do
     'field.voltage': '电池额定电压',
-    'fieldHelp.voltage':
-        '电池的电压等级。有一份手册说，它不得高于控制器的设计电压。',
     'field.overvoltage': '过压限值',
-    'fieldHelp.overvoltage':
-        '高于此电压时，控制器不给电机供电。设得过高可能会损坏控制器。设得过低会在电池充满时引起问题。',
     'field.softUndervoltage': '软欠压限值',
-    'fieldHelp.softUndervoltage': '低于此电压时，控制器会降低功率以保护电池。',
     'field.underVoltage': '欠压限值',
-    'fieldHelp.underVoltage': '低于此电压时，控制器停止给电机供电。',
     'field.undervoltageVariation': '欠压回差',
-    'fieldHelp.undervoltageVariation':
-        '因欠压停止后，电压必须回升这么多，车辆才会重新运行。',
     'field.voltageCalibration': '电压标定值',
-    'fieldHelp.voltageCalibration':
-        '校正测得的电池电压。这是没有单位的数值。各手册都说没有必要更改它。错误的值可能会引起误报的欠压或过压故障。',
     'field.doubleVoltageDetection': '双电压检测',
-    'fieldHelp.doubleVoltageDetection':
-        '允许使用比额定电压高一个或低一个电压等级的电池。',
     'field.doubleVoltageDetectHigh': '双电压默认值',
-    'fieldHelp.doubleVoltageDetectHigh':
-        '额定电压是两个电压中较低的还是较高的。',
     'field.busCurrentLimit': '电池电流限值',
-    'fieldHelp.busCurrentLimit':
-        '电池与控制器之间电流的限值。中文标签是“母线限流”，但该软件的其他版本和一份手册称之为再生电流：给电池充电的最大电流。',
     'field.phaseCurrentMax': '相线电流限值',
-    'fieldHelp.phaseCurrentMax':
-        '流向电机的电流的限值。这是没有单位的数值，因为没有任何手册说明它与安培的关系。各手册都说，只能从控制器原配的值往下调。设得过高会使控制器过热并毁坏。',
     'field.currentCalibration': '电流标定值',
-    'fieldHelp.currentCalibration':
-        '校正测得的电池电流。这是没有单位的数值。各手册都说没有必要更改它。',
     'field.throttleLowProtect': '低保护值',
-    'fieldHelp.throttleLowProtect': '转把电压低于此值即为转把故障，例如断线。',
     'field.throttleStart': '起始电压',
-    'fieldHelp.throttleStart':
-        '高于此电压时，电机启动。它必须高于转把松开时的电压。',
     'field.throttleEnd': '转把到底电压',
-    'fieldHelp.throttleEnd': '达到或高于此电压即为 100% 转把。',
     'field.throttleHighProtect': '高保护值',
-    'fieldHelp.throttleHighProtect': '转把电压高于此值即为转把故障，例如短路。',
     'field.startingTorque': '起始扭矩',
-    'fieldHelp.startingTorque':
-        '起步时的扭矩。这适用于带变速箱的电机，通常应为 0。',
     'field.torqueSmoothingFactor': '结合扭矩',
-    'fieldHelp.torqueSmoothingFactor':
-        '使带变速箱的电机在齿轮啮合的瞬间更平顺。0 表示不进行平顺处理。',
     'field.rateOfRise': '上升斜率',
-    'fieldHelp.rateOfRise': '拧动转把时，功率跟随的快慢。值越大越快。',
     'field.rateOfDecline': '下降斜率',
-    'fieldHelp.rateOfDecline': '松开转把时，功率下降的快慢。值越大越快。',
     'field.softStart': '软启动',
-    'fieldHelp.softStart': '从静止状态平缓地加速。',
     'field.softStartGrade': '软启动级别',
-    'fieldHelp.softStartGrade': '手册说，级别越高，起步时的动力越大。',
     'field.secureBoot': '安全启动',
-    'fieldHelp.secureBoot':
-        '必须先操作安全开关，车辆才会运行。原版软件称之为“Secure boot”（安全启动使能），但它与软件安全无关。',
     'field.model': '产品型号',
-    'fieldHelp.model': '控制器报告的型号。EM-200/2SP 会报告 EM-100S。',
     'field.brand': '厂家品牌',
-    'fieldHelp.brand':
-        '车辆制造商。大多数编号的作用未知。编号 15 不是品牌：在两个版本的固件中，它表示写入不会存储任何设置，只存储型号和隐藏的上限。之后控制器看起来就像是只读的。这是在代码中发现的，没有试过。Revvia 在写入 15 之前会发出警告。',
     'field.softwareVersion': '固件版本',
-    'fieldHelp.softwareVersion': '控制器中软件的版本。',
     'field.hardwareVersion': '硬件版本',
-    'fieldHelp.hardwareVersion': '控制器本身的版本。',
 
     'field.maxRpmGear1': '低速档速度',
-    'fieldHelp.maxRpmGear1': '占电机最高转速的百分比。',
     'field.maxRpmGear2': '中速档速度',
-    'fieldHelp.maxRpmGear2': '占电机最高转速的百分比。',
     'field.maxRpmGear3': '高速档速度',
-    'fieldHelp.maxRpmGear3': '占电机最高转速的百分比。',
     'field.gear1AmpMax': '低速档电流',
-    'fieldHelp.gear1AmpMax': '占最大电池电流的百分比。',
     'field.gear2AmpMax': '中速档电流',
-    'fieldHelp.gear2AmpMax': '占最大电池电流的百分比。',
     'field.gearChangingSwitch': '换档方式',
-    'fieldHelp.gearChangingSwitch': '如何换档。某个端口的功能必须与此匹配。',
     'field.defaultGear': '默认档位',
-    'fieldHelp.defaultGear': '车辆电源打开时的档位。仅在用点动按钮换档时使用。',
     'field.sportCurrentLimit': '运动模式限流',
-    'fieldHelp.sportCurrentLimit':
-        '运动模式下的最大电池电流。在原版软件中，它位于“Sport mode”组。',
     'field.fluxWeakening': '运动模式弱磁值',
-    'fieldHelp.fluxWeakening':
-        '以扭矩为代价使电机转得更快。值越大越快，最大为 5000。',
     'field.sportModeTimeLimit': '运动模式有时间限制',
-    'fieldHelp.sportModeTimeLimit':
-        '在下面的时间之后退出运动模式。原版软件称之为“Automatic logout”（自动退出使能）。',
     'field.sportModeDuration': '运动模式持续时间',
-    'fieldHelp.sportModeDuration': '有时间限制时，运动模式的最长时间。',
     'field.sportModeRecoveryTime': '运动模式恢复时间',
-    'fieldHelp.sportModeRecoveryTime':
-        '达到时间限制后，要经过多久才能重新使用运动模式。',
     'field.speedLimiter': '限速',
-    'fieldHelp.speedLimiter': '限制车辆的速度。限速也可以是某个端口的功能。',
     'field.speedLimit': '限速比例',
-    'fieldHelp.speedLimit': '限速时占最高速度的百分比。',
     'field.reverseSpeedMax': '倒车限速',
-    'fieldHelp.reverseSpeedMax':
-        '倒车时占最高速度的百分比。有一份手册说，为避免事故，不要使用超过 30 % 的值。',
     'field.cruiseControl': '巡航',
-    'fieldHelp.cruiseControl': '需要一个具有巡航功能的端口。',
     'field.hillDescentControlHDC': '下坡电刹车辅助 (HDC)',
-    'fieldHelp.hillDescentControlHDC':
-        '高于下面的速度时，用电机制动。Sondors 曾用它来限制最高速度。有一份手册说，它不适用于轮毂电机，因为电机轴可能会松动。',
     'field.hillDescentControlSpeed': '下坡电刹车速度',
-    'fieldHelp.hillDescentControlSpeed':
-        '下坡电刹车辅助开始制动的最低电机转速。',
     'field.hillHoldControlHHC': '坡道驻车辅助 (HHC)',
-    'fieldHelp.hillHoldControlHHC':
-        '在坡上起步时使车辆保持不动。这会使控制器发热。有一份手册说它适用于三轮车。',
     'field.movingVehicleBooster': '移车助力',
-    'fieldHelp.movingVehicleBooster':
-        '推车时由电机提供助力。原版软件称之为“Moving vehicle booster”（移车助力使能）。',
     'field.movingVehicleBoosterSpeed': '移车助力限速',
-    'fieldHelp.movingVehicleBoosterSpeed': '占电机最高转速的百分比。',
     'field.movingVehicleBoosterTorque': '移车助力扭矩',
-    'fieldHelp.movingVehicleBoosterTorque':
-        '助力时的最大扭矩。这是没有单位的数值。',
 
     'field.motorVType': '电机类型',
-    'fieldHelp.motorVType':
-        '磁铁的安装方式。轮毂电机通常是表贴式，中置电机通常是 V 型。',
     'field.polePairs': '电机极对数',
-    'fieldHelp.polePairs': '电机的极对数。错误的值会得出错误的速度。',
     'field.hallShiftAngle': '霍尔相移角',
-    'fieldHelp.hallShiftAngle': '必须与电机匹配。错误的值可能会使电机飞车。',
     'field.exchangeHallYellowBlue': '霍尔黄蓝对调',
-    'fieldHelp.exchangeHallYellowBlue':
-        '无需改动接线，即可使控制器与电机匹配。',
     'field.exchangePhaseBlueGreen': '相线蓝绿对调',
-    'fieldHelp.exchangePhaseBlueGreen':
-        '无需改动接线，即可使控制器与电机匹配。',
     'field.motorRotationReversed': '电机方向',
-    'fieldHelp.motorRotationReversed': '电机朝哪个方向转动。',
     'field.motorKP': '电机 KP',
-    'fieldHelp.motorKP':
-        '调整电机启动时的声音和共振。如果电机噪声大，请调低它。原版软件误称之为“High Flux-Weakening Value”。',
     'field.fluxWeakeningKI': '弱磁 KI',
-    'fieldHelp.fluxWeakeningKI':
-        '调整高速时的振动。从 100 到 1200，步长为 50。',
     'field.weakFluxCalibration': '弱磁系数值',
-    'fieldHelp.weakFluxCalibration':
-        '弱磁使电机转得更快时，调整 D 轴和 Q 轴的电压和电流。手册中是一边观察电机轴的值，一边调整它。',
     'field.fluxCompensation': '弱磁补偿系数',
-    'fieldHelp.fluxCompensation':
-        '其他版本称之为 MTPA，即最大扭矩电流比：以最小的相线电流获得最大的扭矩。',
     'field.overModulation': '过调制 (KD)',
-    'fieldHelp.overModulation':
-        '提高电机的额定转速，并降低其空载电流。手册说，轮毂电机为 0 到 14，中置电机为 10 到 20。',
     'field.damping': '阻尼',
-    'fieldHelp.damping':
-        '防止电机自行转动。手册说使用 10 到 30，但其他版本将它用于牵引力控制，数值要大得多。',
     'field.startPhaseCurrent': '起步相线电流',
-    'fieldHelp.startPhaseCurrent':
-        '加速初段的相线电流限值。不得高于相线电流限值。原版软件误称之为“Mid Flux-Weakening Value”。',
     'field.phaseLimitCurrent': '降低后的相线电流',
-    'fieldHelp.phaseLimitCurrent':
-        '很可能是保护时间过后的相线电流限值。原版软件误称之为“High Flux-Weakening Value”。',
     'field.phaseLimitTime': '保护时间',
-    'fieldHelp.phaseLimitTime':
-        '允许最大相线电流持续多久，以保护电容。原版软件误称之为“Mid Flux-Weakening Value”。',
     'field.motorHighTemp': '电机：开始降低功率',
-    'fieldHelp.motorHighTemp':
-        '第一级保护。需要一个设为正确的电机温度传感器的端口。',
     'field.motorOverTemp': '电机：进一步降低功率',
-    'fieldHelp.motorOverTemp': '第二级保护。',
     'field.motorMaxTemp': '电机：停止',
-    'fieldHelp.motorMaxTemp': '达到此温度时，不给电机供电。',
     'field.controllerTempLimit': '控制器：开始降低功率',
-    'fieldHelp.controllerTempLimit':
-        '比此温度高 20 °C (36 °F) 时，控制器完全停止。',
     'field.regenerativeBrakingEBS': '再生制动 (EBS)',
-    'fieldHelp.regenerativeBrakingEBS':
-        '电机制动并给电池充电的强度。0 表示关闭，适用于不能以这种方式充电的电池。',
     'field.lowBrake': '低刹',
-    'fieldHelp.lowBrake':
-        '中文标签是“低刹使能”，即接地的刹车开关。其他版本称之为“电机降噪”，并说除非把弱磁补偿系数提高 25，否则电机在高速时会转得过快。',
     'field.speedometerOutputOneLin': '车速表信号',
-    'fieldHelp.speedometerOutputOneLin':
-        '仪表所需的信号。某个端口的功能必须与此匹配。Sondors Metacycle 使用一线通信号。',
     'field.speedometerAdjustment': '车速表校正',
-    'fieldHelp.speedometerAdjustment':
-        '校正仪表上的速度。它等于实际速度除以显示的速度，再乘以 16384。',
 
     // Ports
     'ports.intro':
@@ -1089,12 +976,9 @@ export const zhController: LanguageData = {
     'portPartHelp.Fud':
         '有些功能有多个变体。原版软件只称它们为 F、U 和 D。对于霍尔车速表输出，F 用于数字，U 用于速度。',
     'portPart.Io': '方向',
-    'portPartHelp.Io': '控制器是读取此引脚还是驱动它。它必须与功能匹配。',
     'portPart.La': '另一种有效电平',
     'portPartHelp.La': '反转使功能开启的电压。原版软件称之为 LA。',
     'portPart.Program': '功能',
-    'portPartHelp.Program':
-        '此引脚的用途。它必须与所接的部件匹配，也必须与属于该功能的其他设置匹配。',
     'portPart.Sw': '点动',
     'portPartHelp.Sw': '用于会自动弹回的按钮，而不是开关。原版软件称之为 SW。',
     'portPartOriginal.Fud': 'Page 5, F/U/D',

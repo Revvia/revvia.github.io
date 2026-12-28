@@ -821,6 +821,16 @@ test('the explanation has what the control may not show', () => {
     assert.equal(open('softStart').unlimited, false);
 });
 
+test('the name opens and closes the explanation', () => {
+    setUp();
+    const { field } = makeField('overvoltage');
+    assert.equal(field.open, false);
+    field.toggle();
+    assert.equal(field.open, true);
+    field.toggle();
+    assert.equal(field.open, false);
+});
+
 test('a switch and a choice are used right away', async () => {
     setUp();
     const settings = di(SettingsService);

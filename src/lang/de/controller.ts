@@ -995,210 +995,78 @@ export const deController: LanguageData = {
 
     // Settings and what they do
     'field.voltage': 'Nennspannung des Akkus',
-    'fieldHelp.voltage':
-        'Die Spannungsklasse des Akkus. Ein Handbuch sagt, dass sie nicht höher sein darf als die, für die der Controller gebaut ist.',
     'field.overvoltage': 'Überspannungs-Grenzwert',
-    'fieldHelp.overvoltage':
-        'Über dieser Spannung versorgt der Controller den Motor nicht. Zu hoch kann den Controller beschädigen. Zu niedrig verursacht Probleme mit einem vollen Akku.',
     'field.softUndervoltage': 'Weicher Unterspannungs-Grenzwert',
-    'fieldHelp.softUndervoltage':
-        'Unter dieser Spannung verringert der Controller die Leistung, um den Akku zu schützen.',
     'field.underVoltage': 'Unterspannungs-Grenzwert',
-    'fieldHelp.underVoltage':
-        'Unter dieser Spannung versorgt der Controller den Motor nicht mehr.',
     'field.undervoltageVariation': 'Erholung nach Unterspannung',
-    'fieldHelp.undervoltageVariation':
-        'Nach dem Anhalten wegen Unterspannung muss die Spannung um so viel steigen, bevor das Fahrzeug wieder läuft.',
     'field.voltageCalibration': 'Spannungskalibrierung',
-    'fieldHelp.voltageCalibration':
-        'Korrigiert die gemessene Akkuspannung. Das ist eine Zahl ohne Einheit. Die Handbücher sagen, dass es nicht nötig ist, sie zu ändern. Ein falscher Wert kann falsche Unter- oder Überspannungsfehler verursachen.',
     'field.doubleVoltageDetection': 'Doppelspannungs-Erkennung',
-    'fieldHelp.doubleVoltageDetection':
-        'Erlaubt einen Akku, der eine Spannungsklasse über oder unter der Nennspannung liegt.',
     'field.doubleVoltageDetectHigh': 'Doppelspannung, Standard',
-    'fieldHelp.doubleVoltageDetectHigh':
-        'Ob die Nennspannung die niedrigere oder die höhere der beiden ist.',
     'field.busCurrentLimit': 'Akkustrom-Grenzwert',
-    'fieldHelp.busCurrentLimit':
-        'Der Grenzwert für den Strom zwischen Akku und Controller. Die chinesische Bezeichnung ist „Busstrom-Grenzwert“, aber andere Versionen der Software und ein Handbuch nennen das den Rekuperationsstrom: den höchsten Strom zum Laden des Akkus.',
     'field.phaseCurrentMax': 'Phasenstrom-Grenzwert',
-    'fieldHelp.phaseCurrentMax':
-        'Der Grenzwert für den Strom zum Motor. Das ist eine Zahl ohne Einheit, weil kein Handbuch sagt, wie sie mit Ampere zusammenhängt. Die Handbücher sagen, dass man sie gegenüber dem Wert, der zum Controller gehört, nur senken soll. Zu hoch überhitzt und zerstört den Controller.',
     'field.currentCalibration': 'Stromkalibrierung',
-    'fieldHelp.currentCalibration':
-        'Korrigiert den gemessenen Akkustrom. Das ist eine Zahl ohne Einheit. Die Handbücher sagen, dass es nicht nötig ist, sie zu ändern.',
     'field.throttleLowProtect': 'Untere Fehlerspannung',
-    'fieldHelp.throttleLowProtect':
-        'Eine niedrigere Gasgriff-Spannung ist ein Gasgriff-Fehler, zum Beispiel eine gebrochene Leitung.',
     'field.throttleStart': 'Startspannung',
-    'fieldHelp.throttleStart':
-        'Der Motor läuft über dieser Spannung an. Sie muss höher sein als die Spannung bei geschlossenem Gasgriff.',
     'field.throttleEnd': 'Vollgas-Spannung',
-    'fieldHelp.throttleEnd': 'Diese Spannung und höhere sind 100 % Gas.',
     'field.throttleHighProtect': 'Obere Fehlerspannung',
-    'fieldHelp.throttleHighProtect':
-        'Eine höhere Gasgriff-Spannung ist ein Gasgriff-Fehler, zum Beispiel ein Kurzschluss.',
     'field.startingTorque': 'Anfahr-Drehmoment',
-    'fieldHelp.startingTorque':
-        'Drehmoment beim Losfahren. Das ist für Motoren mit Getriebe und sollte normalerweise 0 sein.',
     'field.torqueSmoothingFactor': 'Einrück-Drehmoment',
-    'fieldHelp.torqueSmoothingFactor':
-        'Glättet den Moment, in dem die Zahnräder eines Motors mit Getriebe ineinandergreifen. 0 ist keine Glättung.',
     'field.rateOfRise': 'Beschleunigungsrate',
-    'fieldHelp.rateOfRise':
-        'Wie schnell die Leistung beim Öffnen des Gasgriffs folgt. Höher ist schneller.',
     'field.rateOfDecline': 'Verzögerungsrate',
-    'fieldHelp.rateOfDecline':
-        'Wie schnell die Leistung beim Schließen des Gasgriffs abfällt. Höher ist schneller.',
     'field.softStart': 'Sanftanlauf',
-    'fieldHelp.softStart': 'Beschleunigt sanft aus dem Stand.',
     'field.softStartGrade': 'Stufe des Sanftanlaufs',
-    'fieldHelp.softStartGrade':
-        'Das Handbuch sagt, dass eine höhere Stufe beim Anfahren mehr Leistung gibt.',
     'field.secureBoot': 'Sicherer Start',
-    'fieldHelp.secureBoot':
-        'Der Sicherheitsschalter muss benutzt werden, bevor das Fahrzeug läuft. Das Original nennt das „Secure boot“, aber es hat nichts mit Softwaresicherheit zu tun.',
     'field.model': 'Modell',
-    'fieldHelp.model':
-        'Das Modell, das der Controller meldet. Ein EM-200/2SP meldet EM-100S.',
     'field.brand': 'Marke',
-    'fieldHelp.brand':
-        'Der Hersteller des Fahrzeugs. Die Wirkung der meisten Nummern ist unbekannt. Die Nummer 15 ist keine Marke: In der Firmware von zwei Versionen bedeutet sie, dass ein Schreibvorgang keine der Einstellungen speichert, nur das Modell und verborgene Obergrenzen. Der Controller scheint dann schreibgeschützt zu sein. Das wurde im Code gefunden und nicht ausprobiert. Revvia warnt, bevor es 15 schreibt.',
     'field.softwareVersion': 'Firmwareversion',
-    'fieldHelp.softwareVersion': 'Die Version der Software im Controller.',
     'field.hardwareVersion': 'Hardwareversion',
-    'fieldHelp.hardwareVersion': 'Die Version des Controllers selbst.',
 
     'field.maxRpmGear1': 'Drehzahl in Stufe Niedrig',
-    'fieldHelp.maxRpmGear1': 'Prozent der höchsten Motordrehzahl.',
     'field.maxRpmGear2': 'Drehzahl in Stufe Mittel',
-    'fieldHelp.maxRpmGear2': 'Prozent der höchsten Motordrehzahl.',
     'field.maxRpmGear3': 'Drehzahl in Stufe Hoch',
-    'fieldHelp.maxRpmGear3': 'Prozent der höchsten Motordrehzahl.',
     'field.gear1AmpMax': 'Strom in Stufe Niedrig',
-    'fieldHelp.gear1AmpMax': 'Prozent des höchsten Akkustroms.',
     'field.gear2AmpMax': 'Strom in Stufe Mittel',
-    'fieldHelp.gear2AmpMax': 'Prozent des höchsten Akkustroms.',
     'field.gearChangingSwitch': 'Fahrstufen-Bedienung',
-    'fieldHelp.gearChangingSwitch':
-        'Wie die Fahrstufen gewechselt werden. Die Funktion eines Ports muss dazu passen.',
     'field.defaultGear': 'Fahrstufe beim Einschalten',
-    'fieldHelp.defaultGear':
-        'Nur verwendet, wenn die Fahrstufen mit einem Drucktaster gewechselt werden.',
     'field.sportCurrentLimit': 'Strom-Grenzwert im Sportmodus',
-    'fieldHelp.sportCurrentLimit':
-        'Der höchste Akkustrom im Sportmodus. Im Original steht das in der Gruppe „Sport mode“.',
     'field.fluxWeakening': 'Feldschwächung im Sportmodus',
-    'fieldHelp.fluxWeakening':
-        'Dreht den Motor schneller, auf Kosten des Drehmoments. Höher ist schneller, bis 5000.',
     'field.sportModeTimeLimit': 'Sportmodus ist zeitlich begrenzt',
-    'fieldHelp.sportModeTimeLimit':
-        'Verlässt den Sportmodus nach der Zeit unten. Das Original nennt das „Automatic logout“.',
     'field.sportModeDuration': 'Dauer des Sportmodus',
-    'fieldHelp.sportModeDuration':
-        'Die längste Zeit im Sportmodus, wenn er zeitlich begrenzt ist.',
     'field.sportModeRecoveryTime': 'Erholungszeit des Sportmodus',
-    'fieldHelp.sportModeRecoveryTime':
-        'Wie lange es nach Ablauf der Zeit dauert, bis der Sportmodus wieder funktioniert.',
     'field.speedLimiter': 'Geschwindigkeitsbegrenzer',
-    'fieldHelp.speedLimiter':
-        'Begrenzt die Geschwindigkeit des Fahrzeugs. Der Begrenzer kann auch eine Funktion eines Ports sein.',
     'field.speedLimit': 'Begrenzte Geschwindigkeit',
-    'fieldHelp.speedLimit':
-        'Prozent der höchsten Geschwindigkeit, wenn begrenzt wird.',
     'field.reverseSpeedMax': 'Geschwindigkeit rückwärts',
-    'fieldHelp.reverseSpeedMax':
-        'Prozent der höchsten Geschwindigkeit bei Rückwärtsfahrt. Ein Handbuch sagt, dass man wegen der Unfallgefahr nicht mehr als 30 % verwenden soll.',
     'field.cruiseControl': 'Tempomat',
-    'fieldHelp.cruiseControl':
-        'Braucht einen Port mit einer Tempomat-Funktion.',
     'field.hillDescentControlHDC': 'Bergabfahrhilfe (HDC)',
-    'fieldHelp.hillDescentControlHDC':
-        'Bremst oberhalb der Drehzahl unten mit dem Motor. Sondors hat das benutzt, um die Höchstgeschwindigkeit zu begrenzen. Ein Handbuch sagt, dass es für Radnabenmotoren nicht geeignet ist, weil sich die Motorwelle lockern kann.',
     'field.hillDescentControlSpeed': 'Drehzahl der Bergabfahrhilfe',
-    'fieldHelp.hillDescentControlSpeed':
-        'Die niedrigste Motordrehzahl, bei der die Bergabfahrhilfe zu bremsen beginnt.',
     'field.hillHoldControlHHC': 'Berganfahrhilfe (HHC)',
-    'fieldHelp.hillHoldControlHHC':
-        'Hält das Fahrzeug beim Anfahren am Berg fest. Das erwärmt den Controller. Ein Handbuch sagt, dass es für Dreiräder ist.',
     'field.movingVehicleBooster': 'Schiebehilfe',
-    'fieldHelp.movingVehicleBooster':
-        'Der Motor hilft beim Schieben des Fahrzeugs. Das Original nennt das „Moving vehicle booster“.',
     'field.movingVehicleBoosterSpeed': 'Drehzahl der Schiebehilfe',
-    'fieldHelp.movingVehicleBoosterSpeed':
-        'Prozent der höchsten Motordrehzahl.',
     'field.movingVehicleBoosterTorque': 'Drehmoment der Schiebehilfe',
-    'fieldHelp.movingVehicleBoosterTorque':
-        'Das höchste Drehmoment beim Helfen. Das ist eine Zahl ohne Einheit.',
 
     'field.motorVType': 'Motortyp',
-    'fieldHelp.motorVType':
-        'Wie die Magnete befestigt sind. Radnabenmotoren haben meistens Oberflächenmagnete, und Mittelmotoren sind meistens vom V-Typ.',
     'field.polePairs': 'Polpaare',
-    'fieldHelp.polePairs':
-        'Anzahl der Polpaare im Motor. Ein falscher Wert ergibt eine falsche Geschwindigkeit.',
     'field.hallShiftAngle': 'Hallsensor-Winkel',
-    'fieldHelp.hallShiftAngle':
-        'Muss zum Motor passen. Mit einem falschen Wert kann der Motor durchgehen.',
     'field.exchangeHallYellowBlue': 'Gelbe und blaue Hall-Leitung tauschen',
-    'fieldHelp.exchangeHallYellowBlue':
-        'Passt den Controller an den Motor an, ohne die Leitungen zu ändern.',
     'field.exchangePhaseBlueGreen': 'Blaue und grüne Phasenleitung tauschen',
-    'fieldHelp.exchangePhaseBlueGreen':
-        'Passt den Controller an den Motor an, ohne die Leitungen zu ändern.',
     'field.motorRotationReversed': 'Drehrichtung des Motors',
-    'fieldHelp.motorRotationReversed':
-        'In welche Richtung sich der Motor dreht.',
     'field.motorKP': 'Motor-KP',
-    'fieldHelp.motorKP':
-        'Passt Geräusch und Resonanz des Motors beim Anfahren an. Senken Sie den Wert bei einem lauten Motor. Das Original nennt das fälschlich „High Flux-Weakening Value“.',
     'field.fluxWeakeningKI': 'Feldschwächung KI',
-    'fieldHelp.fluxWeakeningKI':
-        'Stimmt Vibrationen bei hoher Geschwindigkeit ab. Von 100 bis 1200 in Schritten von 50.',
     'field.weakFluxCalibration': 'Feldschwächungs-Koeffizient',
-    'fieldHelp.weakFluxCalibration':
-        'Passt Spannung und Strom der D- und Q-Achse an, wenn die Feldschwächung den Motor schneller macht. Laut Handbuch stimmt man das ab, während man die Achsenwerte des Motors beobachtet.',
     'field.fluxCompensation': 'Feldschwächungs-Kompensation',
-    'fieldHelp.fluxCompensation':
-        'Andere Versionen nennen das MTPA, maximales Drehmoment pro Ampere: das meiste Drehmoment für den geringsten Phasenstrom.',
     'field.overModulation': 'Übermodulation (KD)',
-    'fieldHelp.overModulation':
-        'Erhöht die Nenndrehzahl des Motors und senkt seinen Strom ohne Last. Das Handbuch sagt 0 bis 14 für Radnabenmotoren und 10 bis 20 für Mittelmotoren.',
     'field.damping': 'Dämpfung',
-    'fieldHelp.damping':
-        'Verhindert, dass sich der Motor von selbst dreht. Das Handbuch sagt 10 bis 30, aber andere Versionen verwenden das für die Traktionskontrolle, mit viel höheren Zahlen.',
     'field.startPhaseCurrent': 'Anfahr-Phasenstrom',
-    'fieldHelp.startPhaseCurrent':
-        'Phasenstrom-Grenzwert für den ersten Teil des Beschleunigens. Darf nicht höher sein als der Phasenstrom-Grenzwert. Das Original nennt das fälschlich „Mid Flux-Weakening Value“.',
     'field.phaseLimitCurrent': 'Verringerter Phasenstrom',
-    'fieldHelp.phaseLimitCurrent':
-        'Wahrscheinlich der Phasenstrom-Grenzwert nach der Schutzzeit. Das Original nennt das fälschlich „High Flux-Weakening Value“.',
     'field.phaseLimitTime': 'Schutzzeit',
-    'fieldHelp.phaseLimitTime':
-        'Wie lange der höchste Phasenstrom erlaubt ist, um die Kondensatoren zu schützen. Das Original nennt das fälschlich „Mid Flux-Weakening Value“.',
     'field.motorHighTemp': 'Motor: Leistung verringern ab',
-    'fieldHelp.motorHighTemp':
-        'Die erste Schutzstufe. Braucht einen Port mit dem richtigen Motortemperatursensor.',
     'field.motorOverTemp': 'Motor: Leistung stärker verringern ab',
-    'fieldHelp.motorOverTemp': 'Die zweite Schutzstufe.',
     'field.motorMaxTemp': 'Motor: Stopp ab',
-    'fieldHelp.motorMaxTemp':
-        'Bei dieser Temperatur bekommt der Motor keine Leistung.',
     'field.controllerTempLimit': 'Controller: Leistung verringern ab',
-    'fieldHelp.controllerTempLimit':
-        'Der Controller stoppt ganz bei 20 °C (36 °F) darüber.',
     'field.regenerativeBrakingEBS': 'Rekuperation (EBS)',
-    'fieldHelp.regenerativeBrakingEBS':
-        'Wie stark der Motor bremst und den Akku lädt. 0 ist aus, für Akkus, die nicht auf diese Weise geladen werden können.',
     'field.lowBrake': 'Low-Bremse',
-    'fieldHelp.lowBrake':
-        'Die chinesische Bezeichnung ist „Low-Bremse aktivieren“. Das ist ein Bremsschalter, der gegen Masse schaltet. Andere Versionen nennen das „Motor noise reduction“ (Geräuschminderung des Motors) und sagen, dass sich der Motor bei hoher Geschwindigkeit zu schnell dreht, wenn die Feldschwächungs-Kompensation nicht um 25 erhöht wird.',
     'field.speedometerOutputOneLin': 'Tachosignal',
-    'fieldHelp.speedometerOutputOneLin':
-        'Was das Display braucht. Die Funktion eines Ports muss dazu passen. Die Sondors Metacycle verwendet das Eindraht-Signal.',
     'field.speedometerAdjustment': 'Tachokorrektur',
-    'fieldHelp.speedometerAdjustment':
-        'Korrigiert die Geschwindigkeit auf dem Display. Das ist die echte Geschwindigkeit geteilt durch die angezeigte Geschwindigkeit, mal 16384.',
 
     // Ports
     'ports.intro':
@@ -1207,14 +1075,10 @@ export const deController: LanguageData = {
     'portPartHelp.Fud':
         'Manche Funktionen haben Varianten. Die Originalsoftware nennt sie nur F, U und D. Beim Hall-Tachoausgang steht F für eine Zahl und U für die Geschwindigkeit.',
     'portPart.Io': 'Richtung',
-    'portPartHelp.Io':
-        'Ob der Controller diesen Pin liest oder ansteuert. Das muss zur Funktion passen.',
     'portPart.La': 'Anderer aktiver Pegel',
     'portPartHelp.La':
         'Kehrt um, welche Spannung die Funktion einschaltet. Die Originalsoftware nennt das LA.',
     'portPart.Program': 'Funktion',
-    'portPartHelp.Program':
-        'Wofür dieser Pin ist. Das muss zu dem passen, was daran angeschlossen ist, und zu anderen Einstellungen, die zu der Funktion gehören.',
     'portPart.Sw': 'Taster',
     'portPartHelp.Sw':
         'Für eine Taste, die zurückspringt, statt eines Schalters. Die Originalsoftware nennt das SW.',
