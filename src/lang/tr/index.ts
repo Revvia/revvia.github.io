@@ -20,11 +20,11 @@ export const strings: LanguageData = {
     'about.html': html`
         <p>
             Revvia, Votol motor sürücülerinin ayarlarını ve canlı verilerini
-            gösteren ücretsiz ve açık kaynaklı bir uygulamadır. Bu sürücüler
-            motosikletlerde, scooterlarda, go-kartlarda ve Sondors Metacycle
-            gibi diğer elektrikli araçlarda bulunur. Uygulama henüz motor
-            sürücüsünü değiştirmez. Ayarları ekranda değiştirebilir ve dosya
-            olarak kaydedebilirsiniz; motor sürücüsüne yazma özelliği
+            gösteren ücretsiz ve açık kaynaklı bir uygulamadır. Bu motor
+            sürücüleri motosikletlerde, scooterlarda, go-kartlarda ve Sondors
+            Metacycle gibi diğer elektrikli araçlarda bulunur. Uygulama henüz
+            motor sürücüsünü değiştirmez. Ayarları ekranda değiştirebilir ve
+            dosya olarak kaydedebilirsiniz; motor sürücüsüne yazma özelliği
             planlanmaktadır. Yüklenerek veya yüklenmeden kullanılabilir. Bir kez
             açıldıktan sonra çevrimdışı da çalışır.
         </p>
@@ -76,7 +76,7 @@ export const strings: LanguageData = {
     'connect.wiringPort':
         'Metacycle’ınızın USB portuna yalnızca iki tel gidiyorsa bu çalışamaz, çünkü onlar besleme içindir. Dört tel gerekir.',
     'connect.wiringSafety':
-        'Önce aracı kapatın ve kabloları hiçbir yere takılı değilken yapın. Aracın diğer kablolarında ve fişlerinde tehlikeli bir voltaj vardır: 48 ile 96 V, dolu bataryada daha fazlası, araç kapalıyken de. Onlara dokunmayın ve onları sökmeyin.',
+        'Önce aracı kapatın ve kabloları hiçbir yere takılı değilken yapın. Aracın diğer kablolarında ve fişlerinde tehlikeli bir voltaj vardır: 48 ile 96 V arası, dolu bataryada daha fazlası, araç kapalıyken de. Onlara dokunmayın ve onları sökmeyin.',
     'connect.wiringTitle': 'Sondors Metacycle',
     'connect.which': 'Hangi adaptöre sahibim?',
     'adapter.bluetooth': 'Bluetooth adaptörü',
@@ -145,6 +145,7 @@ export const strings: LanguageData = {
             bildirin.
         </p>
     `,
+    'language.loading': 'Dil yükleniyor ...',
     'language.title': 'Dil',
 
     // Menu - Navigation between pages
@@ -202,6 +203,7 @@ export const strings: LanguageData = {
     // Above the terms
     'welcome.termsEnglish':
         'Kullanım koşulları şimdilik yalnızca İngilizce olarak mevcuttur.',
+    'welcome.termsOriginal': 'Bu, geçerli olan İngilizce metindir.',
     'welcome.termsShowEnglish': 'İngilizce Koşulları Göster',
     'welcome.termsShowTranslation': 'Çeviriyi Göster',
     'welcome.termsTranslated':

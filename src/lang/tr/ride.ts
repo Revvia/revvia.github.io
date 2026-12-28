@@ -173,7 +173,7 @@ export const trRide: LanguageData = {
     'ride.number.rpmPerMph': 'Her mph için RPM',
     'ride.number.rpmSpread': 'Olağan aralık, her {speed} için',
     'ride.number.speedAt': '1000 RPM’deki hız',
-    'ride.number.climb': 'Çıkış',
+    'ride.number.climb': 'Tırmanış',
     'ride.number.descent': 'İniş',
     'ride.number.lift': 'Yukarı çıkmak için enerji',
     'ride.number.drop': 'Aşağı inerken açığa çıkan enerji',
@@ -188,7 +188,7 @@ export const trRide: LanguageData = {
     'ride.help.rpmMissing':
         'Bunun için en az 20 km/h (12 mph) sabit hızla geçen, 5 saniyelik en az 5 bölüm, iyi bir GPS sinyali ve motor sürücüsü gerekir.',
     'ride.help.hills':
-        'Telefonun verdiği yükseklik çoğu zaman 10 m (33 ft) yanlıştır ve bu hata yavaş değiştiği için yokuş gibi görünür. Bu yüzden bir telefon küçük yokuşları gösteremez. İlk sayıda yalnızca en az {threshold} olan yokuşlar vardır. İkincisinde hatalar da dahil her küçük değişim vardır. Gerçek değer büyük olasılıkla ikisinin arasındadır, ama çok kısa yokuşlar ikisinde de eksik olabilir. Bir sürüşün ilk yükseklikleri çoğu zaman yanlıştır, bu yüzden yalnızca ilk 2 dakikada olan bir yokuş sayılmaz. İkisi birbirinden çok uzaksa veya büyük bir yokuş yoksa sayı gösterilmez. Enerji yalnızca ağırlık çarpı yüksekliktir. Batarya bundan fazlasını verir, çünkü bir kısmı ısı olarak kaybolur. Aşağı inmek aracı da hareket ettirir, bu yüzden sürüşleri karşılaştırırken bunu kullanılan enerjiden çıkarmayın.',
+        'Telefonun verdiği yükseklik çoğu zaman 10 m (33 ft) yanlıştır ve bu hata yavaş değiştiği için yokuş gibi görünür. Bu yüzden bir telefon küçük yokuşları gösteremez. İlk sayıda yalnızca en az {threshold} olan yokuşlar vardır. İkincisinde hatalar da dahil her küçük değişim vardır. Gerçek değer büyük olasılıkla ikisinin arasındadır, ama çok kısa yokuşlar ikisinde de eksik olabilir. Bir sürüşün ilk yükseklikleri çoğu zaman yanlıştır, bu yüzden yalnızca ilk 2 dakikada olan bir yokuş sayılmaz. İkisi birbirinden çok uzaksa veya büyük bir yokuş yoksa sayı gösterilmez. Enerji yalnızca ağırlık çarpı yüksekliktir. Batarya bundan fazlasını verir, çünkü bir kısmı ısı olarak kaybolur. Aşağı inmek aynı zamanda aracı hareket ettirir, bu yüzden sürüşleri karşılaştırırken bunu kullanılan enerjiden çıkarmayın.',
     'ride.help.hillsMissing':
         'Bunun için sürüşün neredeyse tamamında yükseklik ve iyi bir GPS sinyali ile en az 500 m (0,3 mi) gerekir. Telefon, sürüş sırasında bir dakikadan uzun süre aynı yüksekliği tekrarlarsa bu yükseklik kullanılmaz.',
     'ride.weight': 'Toplam ağırlık, {unit}: araç, kullanıcı ve yük',

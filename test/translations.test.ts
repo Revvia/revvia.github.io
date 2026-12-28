@@ -12,6 +12,12 @@ import { enUS } from '../src/lang/en-us';
 import { pseudoLanguage, PSEUDO_LANGUAGE } from '../src/i18n/pseudo';
 import { TERMS_ID, usableTerms } from '../src/i18n/terms';
 import { TERMS_VERSION } from '../src/services/terms.service';
+import {
+    compareMarks,
+    currentMarks,
+    readMarks,
+    updateMarks,
+} from './translated';
 import { VARIANT } from '../src/i18n/plural';
 
 const matches = (text: string, pattern: RegExp) =>
@@ -19,8 +25,27 @@ const matches = (text: string, pattern: RegExp) =>
 const placeholders = (text: string) =>
     // Not the ones in code, such as ATTRS{idVendor}
     matches(text.replace(/<code[^]*?<\/code\s*>/g, ''), /\{\w+\}/g);
-const tags = (text: string) =>
-    matches(text.replace(/\s+/g, ' ').toLowerCase(), /<\/?[a-z]\w*/g);
+const allTags = (text: string) =>
+    text.toLowerCase().match(/<\/?[a-z]\w*/g) ?? [];
+const tags = (text: string) => allTags(text).sort();
+// Words can change places in a sentence, and their tags with them. Paragraphs and
+// lists can't.
+const INLINE = /^<\/?(a|b|br|code)$/;
+const blocks = (text: string) => allTags(text).filter((x) => !INLINE.test(x));
+// Tags that were not closed, or closed before they were opened
+const wrongTags = (text: string) => {
+    const open: string[] = [];
+
+    for (const tag of allTags(text).filter((x) => x !== '<br')) {
+        if (!tag.startsWith('</')) {
+            open.push(tag.slice(1));
+        } else if (open.pop() !== tag.slice(2)) {
+            return [tag];
+        }
+    }
+
+    return open;
+};
 const links = (text: string) => matches(text, /\s(?:href|src)="[^"]*"/g);
 const codes = (text: string) =>
     [...text.matchAll(/<code[^>]*>([^]*?)<\/code\s*>/g)]
@@ -34,7 +59,18 @@ const quotedNumbers = (text: string) =>
 const isSafety = (id: string) =>
     /^(safety|risk|faultHelp|dangerous)\./.test(id) ||
     [
+        'capture.bar.cutOffUsb',
+        'capture.bar.wrongSpeed',
+        'capture.canableHtml',
+        'capture.emptyHelpSpeed',
+        'capture.neverReceivedSpeed',
+        'capture.question',
+        'capture.questionHtml',
+        'capture.questionParked',
+        'capture.questionSpeed',
         'capture.safetyHtml',
+        'capture.sourceHelp.usbSerial',
+        'capture.unfinishedUsb',
         'connect.wiringMetacycle',
         'connect.wiringPort',
         'connect.wiringSafety',
@@ -42,7 +78,23 @@ const isSafety = (id: string) =>
         'edit.riskNote',
         'edit.unlimited',
         'gps.notice',
+        'problem.serialNotSilent',
+        'problem.usbLost',
+        'problem.usbNotSilent',
     ].includes(id);
+
+// Words that say "not", to notice when one is lost in a warning. This only counts
+// them, so it can't find everything. Each language needs its own, and may find too
+// many in a text, but never too few in a right one.
+const ENGLISH_NOT = /\b(not|never|no|nothing|nobody|cannot|without)\b|n't\b/gi;
+const NOT: Record<string, RegExp> = {
+    tr: /\p{L}*(?:ma|me)(?:y(?:[ae]bil|[ıi]n|[ae]c|[ae]n|[ıi]p)|z|d[ıi]|m[ae]|d[ae]n)\p{L}*|\p{L}+m[ıiuü]yor\p{L}*|(?<!\p{L})(?:değil|yok|olmadan|asla|hiç)\p{L}*/giu,
+};
+
+// More than this can't be the same in two languages by chance.
+const LONG = 40;
+// Longer texts and warnings that are the same as in English on purpose
+const SAME: string[] = [];
 
 // Texts that name a button, a tab or something else on the screen
 const NAMED: [string, string[]][] = [
@@ -52,7 +104,9 @@ const NAMED: [string, string[]][] = [
     ['adapter.blackHtml', ['connect.cable']],
     ['capture.marksHelp', ['capture.mark']],
     ['capture.notReport', ['tab.file']],
+    ['capture.questionHtml', ['capture.canable']],
     ['capture.share', ['menu.about']],
+    ['capture.sourceHelp.usbSerial', ['capture.canable']],
     [
         'dangerous.canIdHelp',
         ['tab.ports', 'portFunction.120', 'portFunction.127'],
@@ -61,6 +115,10 @@ const NAMED: [string, string[]][] = [
     ['faultHelp.unknown', ['tab.file']],
     ['gps.units', ['menu.settings']],
     ['problem.adapterUnsupported', ['tab.file']],
+    ['problem.cableIsCanAdapter', ['menu.capture']],
+    ['problem.serialAccess', ['capture.linux']],
+    ['problem.serialNotSilent', ['capture.canable']],
+    ['problem.serialUnknown', ['capture.canable']],
     ['problem.usbAccess', ['capture.linux']],
     ['problem.usbBusy', ['capture.linux']],
     ['ride.nothing', ['tab.speedometer']],
@@ -140,6 +198,8 @@ for (const [tag, { strings }] of loaded) {
                 const english = enUS[base];
                 assert.deepEqual(placeholders(text), placeholders(english), id);
                 assert.deepEqual(tags(text), tags(english), id);
+                assert.deepEqual(blocks(text), blocks(english), id);
+                assert.deepEqual(wrongTags(text), wrongTags(english), id);
                 assert.deepEqual(links(text), links(english), id);
                 assert.deepEqual(codes(text), codes(english), id);
             }
@@ -173,14 +233,75 @@ for (const tag of languages) {
             );
         });
 
-        test('warnings have the same numbers', () => {
-            for (const id of Object.keys(enUS).filter(isSafety)) {
+        test('has the same numbers', () => {
+            for (const id of Object.keys(enUS)) {
                 assert.deepEqual(
                     quotedNumbers(find(strings, id)),
                     quotedNumbers(enUS[id]),
                     id
                 );
             }
+        });
+
+        test('warnings have at least as many words for "not"', () => {
+            assert.ok(NOT[tag], 'add the words for this language to NOT');
+            const count = (text: string, pattern: RegExp) =>
+                (text.match(pattern) ?? []).length;
+
+            for (const id of Object.keys(enUS).filter(isSafety)) {
+                const expected = count(enUS[id], ENGLISH_NOT);
+                assert.ok(
+                    !strings[id] || count(strings[id], NOT[tag]) >= expected,
+                    `${id} has ${expected} in English`
+                );
+            }
+        });
+
+        test('no warning and no long text is still English', () => {
+            for (const [id, text] of Object.entries(strings)) {
+                assert.ok(
+                    SAME.includes(id) ||
+                        (!isSafety(id) && text.length <= LONG) ||
+                        text !== enUS[id],
+                    id
+                );
+            }
+        });
+
+        test('nothing is from another language', async () => {
+            for (const other of languages.filter((x) => x !== tag)) {
+                const { strings: others, terms: otherTerms } =
+                    loaded.get(other)!;
+                assert.deepEqual(
+                    Object.keys(strings).filter(
+                        (id) =>
+                            strings[id].length > LONG &&
+                            strings[id] === others[id]
+                    ),
+                    [],
+                    `the same as ${other}`
+                );
+                assert.ok(!terms || terms.html !== otherTerms?.html);
+            }
+
+            assert.notEqual(terms?.html, enUS[TERMS_ID]);
+        });
+
+        // What to do is in src/lang/README.md, "When a text changes".
+        test('every translation belongs to the present English text', () => {
+            const marks = compareMarks(
+                readMarks(tag),
+                currentMarks({ strings, terms })
+            );
+            const redo = `look at them, then: npm run translated -- ${tag}`;
+            assert.deepEqual(
+                marks.outdated,
+                [],
+                `The English changed. Translate these again, or delete them to show English. Then ${redo} <IDs>`
+            );
+            assert.deepEqual(marks.changed, [], `Changed, ${redo} <IDs>`);
+            assert.deepEqual(marks.unmarked, [], `New, ${redo} new`);
+            assert.deepEqual(marks.gone, [], `Deleted, ${redo} <IDs>`);
         });
 
         test('names what is on the screen', () => {
@@ -223,4 +344,42 @@ test('terms are shown completely or not at all', () => {
     const part = html.replace(/<li>[^]*?<\/li>/, '');
     assert.notEqual(part, html);
     assert.equal(usableTerms({ ...good, html: part }), null);
+});
+
+test('marks find what changed, and are only updated for what was named', () => {
+    const language = (texts: LanguageData) => ({ strings: texts });
+    const marks = updateMarks(
+        {},
+        currentMarks(language({ 'option.off': 'x', 'option.on': 'y' })),
+        ['new']
+    );
+    const now = currentMarks(
+        language({ 'option.on': 'z', 'tab.file': 'new', 'tab.ports': 'p' })
+    );
+    const old = {
+        ...marks,
+        'tab.ports': `00000000 ${now['tab.ports'].slice(9)}`,
+    };
+    assert.deepEqual(compareMarks(old, now), {
+        changed: ['option.on'],
+        gone: ['option.off'],
+        outdated: ['tab.ports'],
+        unmarked: ['tab.file'],
+    });
+    // "new" never hides what is outdated.
+    const next = updateMarks(old, now, ['new']);
+    assert.deepEqual(compareMarks(next, now), {
+        changed: ['option.on'],
+        gone: [],
+        outdated: ['tab.ports'],
+        unmarked: [],
+    });
+    assert.deepEqual(updateMarks(old, now, Object.keys(now)), now);
+    assert.throws(() => updateMarks(old, now, []), /which/);
+    assert.throws(() => updateMarks(old, now, ['nothing']), /nothing/);
+    // Moving a text to other lines changes nothing.
+    assert.deepEqual(
+        currentMarks(language({ 'option.on': 'a\n   b' })),
+        currentMarks(language({ 'option.on': 'a b' }))
+    );
 });

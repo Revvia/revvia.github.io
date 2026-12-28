@@ -4,25 +4,40 @@ The English texts are in `en-us*.ts` in this folder. Every other language has a 
 
 ## Adding a language
 
-1. Copy the folder `tr`, translate the texts, and rename `trRide` and the others. Start with the safety texts: everything that starts with `safety.`, `risk.`, `faultHelp.` and `dangerous.`, then `connect.wiringSafety`, `connect.wiringMetacycle`, `capture.safetyHtml` and `gps.notice`.
-2. Add it to `LANGUAGES` in `src/i18n/languages.ts`, with its name in the language itself and its direction.
-3. Add a column to the glossary below first, and use those words everywhere.
-4. Run `npm test`. It fails for unknown IDs, empty texts, and other placeholders, tags or links than in English. It lists texts that are missing. Those are shown in English, so a language doesn't have to be complete.
-5. Look at every page on a small phone (375 px) and with large text. The header, the tabs and the bar below the page have little room.
-6. Add the language to the README of the project.
+1. Add a column to the glossary below first, and use those words everywhere.
+2. Make a folder with the same files as `tr`, but without any texts, and without `terms.ts` and its line in `index.ts`. Never start with the texts of another language: what isn't translated yet would be shown in that one. A missing text is shown in English.
+3. Add it to `LANGUAGES` in `src/i18n/languages.ts`, with its name in the language itself and its direction. Add its words for "not" to `NOT` in `test/translations.test.ts`.
+4. Translate. Start with the safety texts: everything that starts with `safety.`, `risk.`, `faultHelp.` and `dangerous.`, then the others in `isSafety()` in `test/translations.test.ts`. A language doesn't have to be complete.
+5. Run `npm run translated -- <language> new`, then `npm test`. See below for what the tests find.
+6. Look at every page: `npm install`, `npm start`, then open the address that it says and choose the language in the App Settings. Open a settings file on the File tab and a ride file on the Ride page to see most texts without a vehicle. Use a small screen (375 px) and large text too. The header, the tabs and the bar below the page have little room.
+7. Translate the terms of use, see below, and add the language to "State" below and to the README of the project.
+
+## When a text changes
+
+`english.json` in the folder of a language has two marks for every translated text: one of the English text that was translated, and one of the translation. `npm test` fails when either of them changed, and names the IDs.
+
+- **The English text changed:** translate it again, or delete the translation. Then English is shown until somebody translates it. Never leave the old one: it can say that something is safe that isn't any more.
+- **Only the translation changed:** compare it with the English text again.
+
+Then say that you did that: `npm run translated -- tr edit.riskNote ports.intro`. It wants the IDs, so that nobody marks all of them by accident. `new` stands for all that have no mark yet.
+
+## What the tests can't find
+
+The tests find missing placeholders, tags, links and numbers, wrong names of buttons, English warnings, texts of another language, and most warnings that lost a "not". They only count such words. They can't tell whether a sentence means the same: swapped texts, "above" instead of "below", a "not" at the wrong place, or a warning that became weaker. Only a second translator finds those, who reads every safety text and translates the terms back.
 
 ## Rules
 
 - **Never make a warning weaker or stronger.** People change motor controllers with this. Keep "may", "can" and "probably": they say what nobody knows for sure. Keep who says it, such as "A manual says". Don't leave out anything, also when it seems to be said twice.
 - When something is unclear, ask instead of guessing. A missing text is shown in English, which is better than a wrong one.
-- When a text names a button, a tab or a page, use exactly the text of that button. `npm test` checks the ones that it knows (`NAMED` in `test/translations.test.ts`).
+- When a text names a button, a tab, a page or a part of a page, use exactly the text that is there. `npm test` checks the ones that it knows (`NAMED` in `test/translations.test.ts`).
 - Be polite and simple. Short sentences, no slang, and the words that people use who build electric motorcycles.
 - `{name}` is replaced by a value. Keep all of them. They can be in another place in the sentence. Values have no grammar, so write the sentence in a way that needs no ending on them, such as "Undo: {field}".
 - Some texts are put into others: `{changes}` is `changes.one`, `changes.many` or `changes.some`, `{size}`, `{used}` and `{left}` are `capture.megabytes`, and `{step}` is the name of a step.
+- When the English text starts with a space, the translation has to as well.
 - `edit.range` has a unit after it, such as "0 to 100 %".
 - Numbers in a text have the decimal sign of the language. But settings always have a point, on the screen and in what the user types, so the texts about fields say "point".
 - These stay as they are: units (km/h, RPM, V, A), names of products and models, "Revvia Adapter", "BLE Adapter", commands and file names, and names from the original software in quotes, such as "Secure boot". People look for those in the original software.
-- Texts of the original software, such as "Page 2, Low(%) left, 低速", are not in the language files, because they are only for finding a setting there.
+- `portPartOriginal.*` keeps the English "Page 5". Texts of the original software, such as "Page 2, Low(%) left, 低速", are not in the language files, because they are only for finding a setting there.
 - `ENGLISH_ONLY` in `src/i18n/languages.ts` has the texts that go into files. The author has to read those, so they are not translated.
 
 ## Plurals
@@ -41,9 +56,10 @@ They are in `terms.ts` of a language, and not with its other texts. They have ru
 
 - Translate them completely and exactly: the same sections in the same order, nothing added, left out, softened or made stricter. The legal meaning is more important than a nice style.
 - A second translator, who didn't make the translation, checks every version of it. They translate it back to English without looking at the English text, and then both are compared, sentence by sentence. Do this again after every change, also a small one.
+- Never make `terms.ts` before they are translated and checked, and never copy it from another language.
 - The app says above them that this is a translation made with machine help, and that the English text applies if they differ. The English terms are one tap away. Don't remove that.
 - `version` is the `TERMS_VERSION` that was translated, and `english` is the hash of those English terms. A translation that belongs to another version, or doesn't have the same parts, isn't shown at all. Then everybody sees the English terms, never a mixture.
-- When the English terms change, `npm test` fails until `TERMS_VERSION` is increased. That makes all translations outdated. Only change `version` and `english` of a translation after it was translated and checked again.
+- When the English terms change, `npm test` fails until `TERMS_VERSION` is increased. That makes all translations outdated. Only change `version` and `english` of a translation after it was translated and checked again. After every change of a translation, `npm run translated -- <language> terms`.
 - A translation is no reason to increase `TERMS_VERSION`. Nobody has to agree again because of another language.
 
 ## State
@@ -126,3 +142,5 @@ They are in `terms.ts` of a language, and not with its other texts. They have ru
 | tab, page                               | Of the app                                                                 | sekme, sayfa                                |
 | backup                                  | A file with the settings                                                   | yedek                                       |
 | terms of use                            |                                                                            | kullanım koşulları                          |
+
+**For a native speaker who knows Votol to decide:** "motor sürücüsü" or "kontrolcü" for controller, "eve dönüş modu" for limp home, "park tutma algılama" for park hold detection, "kontak blokajı" for key interlock, "sönümleme" for damping, "zayıf akı" for weak flux, "yumuşak düşük voltaj" for soft undervoltage, and "sürme devresi arızası" (`fault.19`).

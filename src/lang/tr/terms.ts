@@ -6,7 +6,7 @@ export const terms: TranslatedTerms = {
     english: '207fdedca475dad6',
     html: html`
         <p>
-            Bu yazılımı kullanarak, kişi veya kuruluş ("kullanıcı") aşağıdaki
+            Bu yazılımı kullanarak, kişi veya tüzel kişi ("kullanıcı") aşağıdaki
             koşulları kabul eder:
         </p>
         <ul>

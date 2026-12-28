@@ -77,7 +77,7 @@ export const trController: LanguageData = {
     'risk.calibration':
         'Kılavuzlar bunu değiştirmeye gerek olmadığını söylüyor. Voltaj ve akım sınırları muhtemelen düzeltilmiş değerleri kullanır; bu yüzden yanlış bir sayı ile bataryayı ve motor sürücüsünü korumayabilirler.',
     'risk.canId':
-        'Bu, muhtemelen motor sürücüsünün dinlediği CAN kimliğini değiştirir. Sonra Revvia, diğer programlar ve gösterge motor sürücüsüne artık ulaşamayabilir ve sürücü bozuk gibi görünür.',
+        'Bu, muhtemelen motor sürücüsünün dinlediği CAN kimliğini değiştirir. Sonra Revvia, diğer programlar ve gösterge motor sürücüsüne artık ulaşamayabilir ve motor sürücüsü bozuk gibi görünür.',
     'risk.directionPort':
         'Adına göre bu işlev motorun yönünü, belki de bir açı kadar, değiştirir. Bu, motorla uyuşmazsa motor sarsılabilir, yanlış yöne dönebilir veya kontrolden çıkabilir; belki sürüş sırasında da. Tahrik tekerleği yerden kaldırılmış durumdayken test edin.',
     'risk.fluxWeakening':
@@ -99,9 +99,9 @@ export const trController: LanguageData = {
     'risk.reverseSpeed':
         'Bir kılavuz, kaza tehlikesi nedeniyle geri viteste %30’dan fazlasının kullanılmamasını söylüyor.',
     'risk.safetyPort':
-        'Bu port bir frenle, yan ayakla veya acil durdurmayla ilgilidir. Yanlış bir ayarla motor durması gerektiğinde çalışmaya devam edebilir veya fren sürüş sırasında devreye girebilir.',
+        'Bu port bir frenle, yan ayakla veya acil durdurmayla ilgilidir. Yanlış bir ayarla motor, durması gerektiğinde çalışmaya devam edebilir veya fren sürüş sırasında devreye girebilir.',
     'risk.secureBoot':
-        'Bu olmadan araç, önce güvenlik anahtarı kullanılmadan, açılır açılmaz sürüşe hazır olabilir. Motor bu durumda beklemediğiniz bir anda dönebilir.',
+        'Bu olmadan araç, önce emniyet anahtarı kullanılmadan, açılır açılmaz sürüşe hazır olabilir. Motor bu durumda beklemediğiniz bir anda dönebilir.',
     'risk.selfLearning':
         'Motor sürücüsü bir sonraki açılışında, motorun açısını ve kutup çiftlerini öğrenmek için motoru kendiliğinden döndürebilir. Kılavuz, sarsılmayı önlemek için önce motorun sabitlenmesini söylüyor. Motor sağlam biçimde monte edilmiş olmalıdır; onu asla elinizle tutmayın. Tahrik tekerleğini yerden kaldırılmış durumda tutun, ellerinizi ve giysilerinizi ondan uzak tutun. Sonrasında porta eski işlevini geri verin.',
     'risk.startPhaseCurrent':
@@ -123,7 +123,7 @@ export const trController: LanguageData = {
 
     // Electrical safety
     'safety.highVoltage':
-        'Tehlike, yüksek voltaj: 48 ile 96 V, dolu bataryada daha fazlası. Elektrik çarpması veya kısa devre, araç kapalıyken de öldürebilir. Aracı kapatın ve yalnızca bakın. Hiçbir şeye dokunmayın, hiçbir şeyi sökmeyin veya açmayın. Gerisini elektrikli araç servisine bırakın.',
+        'Tehlike, yüksek voltaj: 48 ile 96 V arası, dolu bataryada daha fazlası. Elektrik çarpması veya kısa devre, araç kapalıyken de öldürebilir. Aracı kapatın ve yalnızca bakın. Hiçbir şeye dokunmayın, hiçbir şeyi sökmeyin veya açmayın. Gerisini elektrikli araç servisine bırakın.',
     'safety.wiring':
         'Yüksek voltaj, araç kapalıyken de. Yalnızca bakın, dokunmayın.',
 
@@ -131,7 +131,7 @@ export const trController: LanguageData = {
     'notice.cancelled':
         'Adaptör seçilmedi. Listede yoksa takılı olduğunu ve elektrik aldığını kontrol edin.',
     'notice.closing':
-        'Son bağlantı kapatılıyor. Yeni bağlantı bundan sonra başlar.',
+        'Önceki bağlantı kapatılıyor. Yeni bağlantı bundan sonra başlar.',
     'notice.connecting':
         'Bağlanıyor. Tarayıcı bir liste gösterirse oradan adaptörünüzü seçin.',
     'notice.file':
@@ -225,6 +225,8 @@ export const trController: LanguageData = {
         'Kabloyla bağlantı koptu. USB fişini kontrol edin ve yeniden bağlanın.',
     'problem.cableOpen':
         'Kablo açılamadı. Onu kullanan diğer programları ve sayfaları kapatın, kabloyu çıkarın, tekrar takın ve yeniden deneyin.',
+    'problem.cableIsCanAdapter':
+        'Bu, CAN Kaydı sayfası için olan CAN adaptörü. Motor sürücüsü için olan mavi kabloyu seçin.',
     'problem.cableUnsupported':
         'Bu USB cihazı bu şekilde çalışmıyor. Diğer bağlantı yöntemini veya başka bir kabloyu deneyin.',
     'problem.sendStuck':
@@ -232,15 +234,15 @@ export const trController: LanguageData = {
     'problem.sendFailed':
         'Adaptöre gönderme başarısız oldu, bu yüzden bağlantısı kesildi. Yeniden bağlanın.',
     'problem.notPaired':
-        'Adaptör bu cihazı henüz tanımıyor. Büyük düğmesini, camgöbeği renkte yanıp sönene kadar 3 saniye basılı tutun, 60 saniye içinde yeniden başlatın ve eşleştirmeye izin verin.',
+        'Adaptör bu cihazı henüz tanımıyor. Büyük düğmesini, camgöbeği renkte yanıp sönene kadar 3 saniye basılı tutun, 60 saniye içinde kaydı tekrar başlatın ve eşleştirmeye izin verin.',
     'problem.notListening':
         'Adaptör yalnızca dinlediğini onaylamıyor, bu yüzden hiçbir şey kaydedilmiyor. Adaptörü araçtan ayırın.',
     'problem.notRecordingAdapter':
-        'Bu cihaz, Revvia Adapter yazılımlı bir CAN adaptörü değil. Yeniden başlatın ve başka birini seçin.',
+        'Bu cihaz, Revvia Adapter yazılımlı bir CAN adaptörü değil. Kaydı tekrar başlatın ve başka birini seçin.',
     'problem.adapterFormat':
         'Adaptörün yazılımı Revvia’nın bu sürümüne uymuyor. İkisini de güncelleyin.',
     'problem.adapterSettings':
-        'Adaptör ayarları kabul etmedi. Araç park hâlindeyken adaptörü kapatıp açın ve yeniden başlatın.',
+        'Adaptör ayarları kabul etmedi. Araç park hâlindeyken adaptörü kapatıp açın ve kaydı tekrar başlatın.',
     'problem.adapterChanged':
         'Başka bir sayfa veya program adaptörün ayarlarını değiştirdi, bu yüzden kayıt sona erdi. O ana kadarki her şey saklandı. O sayfayı veya programı kapatın ve yeni bir kayıt başlatın.',
     'problem.adapterInUse':
@@ -250,15 +252,23 @@ export const trController: LanguageData = {
     'problem.usbBusy':
         'Başka bir program veya aygıt sürücüsü USB adaptörünü kullanıyor. Onu kapatın. Linux’ta bu genellikle gs_usb aygıt sürücüsüdür, bu sayfadaki "Linux’ta USB CAN adaptörü" bölümüne bakın.',
     'problem.usbUnknown':
-        'Bu USB cihazı burada CAN adaptörü olarak çalışmıyor. candleLight yazılımı (gs_usb) gerekir.',
+        'Bu USB cihazı burada CAN adaptörü olarak çalışmıyor. candleLight yazılımı (gs_usb) gerekir. Sizinki seri port gibi görünüyorsa diğer USB adaptörü türünü seçin.',
     'problem.usbNotSilent':
-        'Bu USB adaptörü yalnızca dinleme yapamıyor, bu yüzden kullanılmaz. Yazılımı çok eski olabilir.',
+        'Bu USB adaptörü yalnızca dinleme moduna geçemiyor, bu yüzden kullanılmaz. Yazılımı çok eski olabilir.',
     'problem.usbBitRate':
         'Bu USB adaptörü bu hızı kullanamaz. Başka birini seçin.',
+    'problem.serialAccess':
+        'Tarayıcı USB adaptörünü açamadı. Onu kullanan diğer programları ve sayfaları kapatın. Adaptörü az önce taktıysanız bir dakika bekleyin. Linux’ta izniniz olmalıdır, bu sayfadaki "Linux’ta USB CAN adaptörü" bölümüne bakın.',
+    'problem.serialNotSilent':
+        'Bu USB adaptörünün yazılımının yalnızca dinlediği kesin değil. Aracın CAN hattını bozabilir, bu yüzden Revvia onu kullanmaz. Bu sayfadaki "CANable 2 için yazılım" bölümüne bakın.',
+    'problem.serialUnknown':
+        'Bu USB cihazı, Revvia’nın tanıdığı bir CAN adaptörü gibi yanıt vermedi. Çıkarıp tekrar takın ve yeniden deneyin veya diğer USB adaptörü türünü seçin. Bu sayfadaki "CANable 2 için yazılım" bölümüne de bakın.',
     'problem.usbSetup':
         'USB adaptörü ayarları kabul etmedi. Çıkarıp tekrar takın ve yeniden deneyin.',
     'problem.usbLost':
-        'USB adaptörüyle bağlantı koptu, bu yüzden kayıt sona erdi. O ana kadarki her şey saklandı. Fişi kontrol edin ve yeni bir kayıt başlatın.',
+        'USB adaptörüyle bağlantı koptu, bu yüzden kayıt sona erdi. O ana kadarki her şey saklandı. Adaptörü bilgisayardan çıkarın, çünkü CAN hattında hâlâ etkin olabilir. Sonra tekrar takın ve yeni bir kayıt başlatın.',
+    'problem.usbUnplugged':
+        'USB adaptörü kayıt başlamadan önce çıkarıldı veya bağlantısı koptu. Tekrar takın ve yeniden deneyin.',
     'problem.storageFull':
         'Bu cihazda yer kalmadı, bu yüzden artık hiçbir şey saklanamıyor. Daha önce saklananlar duruyor. Kayıtlarınızı ve sürüşlerinizi dosya olarak kaydedin, sonra buradan silin.',
     'problem.storageFailed':
@@ -372,7 +382,7 @@ export const trController: LanguageData = {
     'fault.5': 'Motor sürücüsü hatası',
     'fault.6': 'Motor sıkışmış',
     'fault.7': 'Gaz kolu hatası',
-    'fault.8': 'Kontrolsüz çalışma',
+    'fault.8': 'Motor kontrolden çıktı',
     'fault.9': 'Belleğe yazma başarısız',
     'fault.11': 'Açılış kontrolü başarısız',
     'fault.12': 'Motor sürücüsü aşırı ısındı',
@@ -473,8 +483,8 @@ export const trController: LanguageData = {
     'option.voltage.2': '72 V',
     'option.voltage.3': '84 V',
     'option.voltage.4': '96 V',
-    'option.voltageLow': 'Düşük voltaj',
-    'option.voltageHigh': 'Yüksek voltaj',
+    'option.voltageLow': 'Düşük olan voltaj',
+    'option.voltageHigh': 'Yüksek olan voltaj',
     'option.model.5': 'EM-30S',
     'option.model.10': 'EM-50S',
     'option.model.20': 'EM-100S',
@@ -533,7 +543,7 @@ export const trController: LanguageData = {
         'Batarya ile motor sürücüsü arasındaki akımın sınırı. Çince etiketi "bara akımı sınırı"dır, ama yazılımın başka sürümleri ve bir kılavuz buna rejeneratif akım diyor: bataryayı şarj ederken izin verilen en yüksek akım.',
     'field.phaseCurrentMax': 'Faz akımı sınırı',
     'fieldHelp.phaseCurrentMax':
-        'Motora giden akımın sınırı. Bu, birimi olmayan bir sayıdır, çünkü hiçbir kılavuz bunun ampere nasıl karşılık geldiğini söylemiyor. Kılavuzlar, motor sürücüsüne ait değerden yalnızca aşağıya inilmesini söylüyor. Çok yüksek bir değer motor sürücüsünü aşırı ısıtır ve bozar.',
+        'Motora giden akımın sınırı. Bu, birimi olmayan bir sayıdır, çünkü hiçbir kılavuz bunun ampere nasıl karşılık geldiğini söylemiyor. Kılavuzlar, motor sürücüsüne ait değerden yalnızca aşağıya inilmesini söylüyor. Çok yüksek bir değer motor sürücüsünü aşırı ısıtır ve kullanılamaz hâle getirir.',
     'field.currentCalibration': 'Akım kalibrasyonu',
     'fieldHelp.currentCalibration':
         'Ölçülen batarya akımını düzeltir. Bu, birimi olmayan bir sayıdır. Kılavuzlar bunu değiştirmeye gerek olmadığını söylüyor.',
@@ -561,13 +571,13 @@ export const trController: LanguageData = {
     'fieldHelp.rateOfDecline':
         'Gaz kapatılırken gücün ne kadar çabuk azaldığı. Daha yüksek değer daha hızlıdır.',
     'field.softStart': 'Yumuşak kalkış',
-    'fieldHelp.softStart': 'Dururken yumuşak bir şekilde hızlanır.',
+    'fieldHelp.softStart': 'Duruştan yumuşak bir şekilde hızlanır.',
     'field.softStartGrade': 'Yumuşak kalkış kademesi',
     'fieldHelp.softStartGrade':
         'Kılavuz, daha yüksek kademenin kalkışta daha fazla güç verdiğini söylüyor.',
     'field.secureBoot': 'Güvenli başlatma',
     'fieldHelp.secureBoot':
-        'Araç çalışmadan önce güvenlik anahtarının kullanılması gerekir. Orijinal yazılım buna "Secure boot" diyor, ama yazılım güvenliğiyle ilgisi yoktur.',
+        'Araç çalışmadan önce emniyet anahtarının kullanılması gerekir. Orijinal yazılım buna "Secure boot" diyor, ama yazılım güvenliğiyle ilgisi yoktur.',
     'field.model': 'Model',
     'fieldHelp.model':
         'Motor sürücüsünün bildirdiği model. EM-200/2SP, kendini EM-100S olarak bildirir.',
@@ -647,12 +657,14 @@ export const trController: LanguageData = {
     'field.hallShiftAngle': 'Hall sensörü açısı',
     'fieldHelp.hallShiftAngle':
         'Motora uymalıdır. Yanlış bir değer motorun kontrolden çıkmasına neden olabilir.',
-    'field.exchangeHallYellowBlue': 'Sarı ve mavi Hall kablolarını değiştir',
+    'field.exchangeHallYellowBlue':
+        'Sarı ve mavi Hall kablolarının yerini değiştir',
     'fieldHelp.exchangeHallYellowBlue':
-        'Kabloları değiştirmeden motor sürücüsünü motora uydurur.',
-    'field.exchangePhaseBlueGreen': 'Mavi ve yeşil faz kablolarını değiştir',
+        'Kabloların yerini değiştirmeden motor sürücüsünü motora uydurur.',
+    'field.exchangePhaseBlueGreen':
+        'Mavi ve yeşil faz kablolarının yerini değiştir',
     'fieldHelp.exchangePhaseBlueGreen':
-        'Kabloları değiştirmeden motor sürücüsünü motora uydurur.',
+        'Kabloların yerini değiştirmeden motor sürücüsünü motora uydurur.',
     'field.motorRotationReversed': 'Motor yönü',
     'fieldHelp.motorRotationReversed': 'Motorun hangi yöne döndüğü.',
     'field.motorKP': 'Motor KP',
@@ -723,11 +735,11 @@ export const trController: LanguageData = {
     'portPart.Sw': 'Yaylı buton',
     'portPartHelp.Sw':
         'Anahtar yerine, bırakılınca geri dönen bir buton için. Orijinal yazılım buna SW diyor.',
-    'portPartOriginal.Fud': 'Sayfa 5, F/U/D',
-    'portPartOriginal.Io': 'Sayfa 5, IO',
-    'portPartOriginal.La': 'Sayfa 5, LA',
-    'portPartOriginal.Program': 'Sayfa 5, {number}: {name}',
-    'portPartOriginal.Sw': 'Sayfa 5, SW',
+    'portPartOriginal.Fud': 'Page 5, F/U/D',
+    'portPartOriginal.Io': 'Page 5, IO',
+    'portPartOriginal.La': 'Page 5, LA',
+    'portPartOriginal.Program': 'Page 5, {number}: {name}',
+    'portPartOriginal.Sw': 'Page 5, SW',
     'ports.activeLevel': 'diğer etkin seviye (LA)',
     'ports.input': 'Giriş',
     'ports.momentary': 'yaylı buton (SW)',
@@ -795,7 +807,7 @@ export const trController: LanguageData = {
     'portFunction.63': 'CAN üzerinden gaz',
     'portFunction.64': 'Park, geri, hız sabitleyici ve eve dönüş modu',
     'portFunction.66': 'Park, geri, vitesler ve eve dönüş modu',
-    'portFunction.67': 'Kontak kilidi',
+    'portFunction.67': 'Kontak blokajı (key interlock)',
     // The number is the one in the original software, which counts from 1.
     'portFunction.18': 'Bilinmeyen işlev (19)',
     'portFunction.20': 'Bilinmeyen işlev (21)',
@@ -827,7 +839,7 @@ export const trController: LanguageData = {
         'Bunlar bir aracı hareket ettirebilir veya bir motor sürücüsünü çalışamaz hâle getirebilir. Onay gerektirirler. Revvia henüz motor sürücüsünü değiştirmez, bu yüzden CAN kimliğindeki bir değişiklik şimdilik yalnızca dosyalara yazılır.',
     'dangerous.canId': 'CAN kimliği',
     'dangerous.canIdHelp':
-        'Bunu değiştirmek için Portlar sekmesinde bir portun işlevini seçin. Motor sürücüsü muhtemelen sekiz CAN kimliğinden birini dinler. İşlevi "CAN kimliği A" ile "CAN kimliği H" arasında olan bir port muhtemelen onu seçer. Bu değişirse eski kimliği kullanan bir program motor sürücüsüne artık ulaşamayabilir ve sürücü bozuk gibi görünür.',
+        'Bunu değiştirmek için Portlar sekmesinde bir portun işlevini seçin. Motor sürücüsü muhtemelen sekiz CAN kimliğinden birini dinler. İşlevi "CAN kimliği A" ile "CAN kimliği H" arasında olan bir port muhtemelen onu seçer. Bu değişirse eski kimliği kullanan bir program motor sürücüsüne artık ulaşamayabilir ve motor sürücüsü bozuk gibi görünür.',
     'dangerous.canIdNone':
         'Hiçbir port seçim yapmıyor, bu yüzden büyük olasılıkla varsayılan (A) geçerlidir.',
     'dangerous.canIdPort': 'seçen port: {name}',
