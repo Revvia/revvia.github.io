@@ -1,6 +1,6 @@
 # Arabic (`ar`)
 
-- **Made by:** Nobody yet
+- **Made by:** Machine
 - **Checked by a native speaker:** No
 - **Terms translated back by a second translator:** No
 
@@ -8,91 +8,91 @@ Texts with a number have more forms: zero, one, two, few and many. See "Plurals"
 
 ## Glossary
 
-What the words mean is in [the shared glossary](../README.md#glossary). Fill in the second column first.
+What the words mean is in [the shared glossary](../README.md#glossary).
 
-| English                                 | Arabic |
-| --------------------------------------- | ------ |
-| controller                              |        |
-| driver (software)                       |        |
-| rider, driver                           |        |
-| vehicle                                 |        |
-| original software                       |        |
-| settings                                |        |
-| live data                               |        |
-| dashboard                               |        |
-| display, speedometer                    |        |
-| fault                                   |        |
-| problem report                          |        |
-| author                                  |        |
-| to store                                |        |
-| to save                                 |        |
-| to record, recording                    |        |
-| to upload                               |        |
-| to discard                              |        |
-| to undo                                 |        |
-| battery                                 |        |
-| battery current, bus current            |        |
-| phase current                           |        |
-| voltage                                 |        |
-| rated voltage                           |        |
-| overvoltage, undervoltage               |        |
-| overcurrent                             |        |
-| limit                                   |        |
-| throttle                                |        |
-| closed throttle, full throttle          |        |
-| gear: low, mid, high, sport             |        |
-| motor with a gearbox                    |        |
-| reverse                                 |        |
-| park                                    |        |
-| side stand                              |        |
-| brake lever, brake switch               |        |
-| regenerative braking, regen             |        |
-| flux weakening                          |        |
-| pole pairs                              |        |
-| Hall sensor                             |        |
-| to run away                             |        |
-| driven wheel                            |        |
-| hub motor, mid-drive motor              |        |
-| soft start                              |        |
-| safe start                              |        |
-| walk assist                             |        |
-| cruise control                          |        |
-| speed limiter                           |        |
-| hill descent control, hill hold control |        |
-| limp home                               |        |
-| main relay, pre-charge                  |        |
-| port                                    |        |
-| function (of a port)                    |        |
-| momentary                               |        |
-| active high, active low                 |        |
-| calibration                             |        |
-| CAN bus                                 |        |
-| CAN ID                                  |        |
-| serial port                             |        |
-| to confirm (frames)                     |        |
-| to disturb (the CAN bus)                |        |
-| to only listen, listen-only             |        |
-| frame                                   |        |
-| adapter                                 |        |
-| plug                                    |        |
-| serial connector                        |        |
-| terminating resistor                    |        |
-| mark                                    |        |
-| ride                                    |        |
-| elevation                               |        |
-| hill, climb, descent                    |        |
-| key interlock                           |        |
-| position                                |        |
-| graph                                   |        |
-| tab, page                               |        |
-| backup                                  |        |
-| terms of use                            |        |
-| to restart, restart                     |        |
-| to write, a write                       |        |
-| to read back                            |        |
-| self-learning                           |        |
-| brand                                   |        |
-| factory mode                            |        |
-| data without a known meaning            |        |
+| English                                 | Arabic                                                                                             |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| controller                              | وحدة التحكم                                                                                        |
+| driver (software)                       | برنامج التشغيل                                                                                     |
+| rider, driver                           | السائق                                                                                             |
+| vehicle                                 | المركبة                                                                                            |
+| original software                       | البرنامج الأصلي                                                                                    |
+| settings                                | الإعدادات                                                                                          |
+| live data                               | البيانات المباشرة                                                                                  |
+| dashboard                               | لوحة المعلومات                                                                                     |
+| display, speedometer                    | شاشة المركبة، عدّاد السرعة                                                                          |
+| fault                                   | عطل (أعطال)                                                                                        |
+| problem report                          | تقرير المشكلة                                                                                      |
+| author                                  | المطوّر (in the terms: المؤلف)                                                                      |
+| to store                                | التخزين                                                                                            |
+| to save                                 | الحفظ                                                                                              |
+| to record, recording                    | التسجيل، تسجيل                                                                                     |
+| to upload                               | الرفع. For firmware: تحميل البرنامج الثابت إلى وحدة التحكم                                         |
+| to discard                              | التخلي عن التغييرات                                                                                |
+| to undo                                 | التراجع                                                                                            |
+| battery                                 | البطارية                                                                                           |
+| battery current, bus current            | تيار البطارية، تيار الناقل                                                                         |
+| phase current                           | تيار الطور                                                                                         |
+| voltage                                 | الجهد                                                                                              |
+| rated voltage                           | الجهد الاسمي                                                                                       |
+| overvoltage, undervoltage               | الجهد الزائد، الجهد المنخفض                                                                        |
+| overcurrent                             | التيار الزائد                                                                                      |
+| limit                                   | الحد                                                                                               |
+| throttle                                | مقبض التسارع                                                                                       |
+| closed throttle, full throttle          | مقبض التسارع المغلق، أقصى فتح لمقبض التسارع                                                        |
+| gear: low, mid, high, sport             | الغيار: منخفض، متوسط، عالٍ، رياضي                                                                   |
+| motor with a gearbox                    | محرك بعلبة تروس                                                                                    |
+| reverse                                 | الرجوع للخلف                                                                                       |
+| park                                    | وضع الركن. The vehicle is parked: المركبة مركونة                                                   |
+| side stand                              | المسند الجانبي                                                                                     |
+| brake lever, brake switch               | ذراع الفرامل، مفتاح الفرامل                                                                        |
+| regenerative braking, regen             | الكبح الاسترجاعي                                                                                   |
+| flux weakening                          | إضعاف الفيض                                                                                        |
+| pole pairs                              | أزواج الأقطاب                                                                                      |
+| Hall sensor                             | حساس هول (Hall)                                                                                    |
+| to run away                             | الخروج عن السيطرة                                                                                  |
+| driven wheel                            | عجلة الدفع. Not عجلة القيادة, which is the steering wheel                                          |
+| hub motor, mid-drive motor              | محرك العجلة (hub)، المحرك الوسطي (mid-drive)                                                       |
+| soft start                              | الانطلاق الناعم                                                                                    |
+| safe start                              | البدء الآمن. The switch is مفتاح السلامة, not مفتاح الأمان, which is also a security key           |
+| walk assist                             | المساعدة عند الدفع                                                                                 |
+| cruise control                          | مثبّت السرعة                                                                                        |
+| speed limiter                           | محدّد السرعة                                                                                        |
+| hill descent control, hill hold control | التحكم في نزول المنحدرات، التثبيت على المنحدرات                                                    |
+| limp home                               | العودة البطيئة (limp home)                                                                         |
+| main relay, pre-charge                  | المرحّل الرئيسي، الشحن المسبق                                                                       |
+| port                                    | المنفذ                                                                                             |
+| function (of a port)                    | الوظيفة                                                                                            |
+| momentary                               | زر لحظي                                                                                            |
+| active high, active low                 | فعّال عند الجهد العالي، فعّال عند الجهد المنخفض                                                      |
+| calibration                             | المعايرة                                                                                           |
+| CAN bus                                 | ناقل CAN                                                                                           |
+| CAN ID                                  | معرّف CAN. The functions of the ports stay "CAN ID A" to "CAN ID H", because "CAN H" is also a wire |
+| serial port                             | المنفذ التسلسلي                                                                                    |
+| to confirm (frames)                     | تأكيد استلام الرسائل                                                                               |
+| to disturb (the CAN bus)                | التشويش على ناقل CAN                                                                               |
+| to only listen, listen-only             | الاستماع فقط                                                                                       |
+| frame                                   | إطار (إطارات)                                                                                      |
+| adapter                                 | المحوّل                                                                                             |
+| plug                                    | القابس                                                                                             |
+| serial connector                        | الموصّل التسلسلي                                                                                    |
+| terminating resistor                    | مقاومة الإنهاء                                                                                     |
+| mark                                    | علامة                                                                                              |
+| ride                                    | رحلة                                                                                               |
+| elevation                               | الارتفاع                                                                                           |
+| hill, climb, descent                    | منحدر، صعود، نزول                                                                                  |
+| key interlock                           | قفل منع التشغيل (key interlock). Unsure, see below                                                 |
+| position                                | الموقع                                                                                             |
+| graph                                   | الرسم البياني                                                                                      |
+| tab, page                               | علامة التبويب، الصفحة                                                                              |
+| backup                                  | النسخة الاحتياطية                                                                                  |
+| terms of use                            | شروط الاستخدام                                                                                     |
+| to restart, restart                     | إعادة التشغيل                                                                                      |
+| to write, a write                       | الكتابة، عملية كتابة                                                                               |
+| to read back                            | إعادة القراءة                                                                                      |
+| self-learning                           | التعلّم الذاتي                                                                                      |
+| brand                                   | العلامة التجارية                                                                                   |
+| factory mode                            | وضع المصنع                                                                                         |
+| data without a known meaning            | بيانات غير معروفة المعنى                                                                           |
 
-**For a native speaker who knows Votol to decide:** nothing yet.
+**For a native speaker who knows Votol to decide:** "وحدة التحكم" or "الكنترولر" for controller, "الغيار" for gear (a speed level), "العودة البطيئة" for limp home, "قفل منع التشغيل" for key interlock, "كشف التثبيت في وضع الركن" for park hold detection, "معامل الفيض الضعيف" for weak flux, "التخميد" for damping, "حد الجهد المنخفض التمهيدي" for soft undervoltage, and "عطل دائرة قيادة المحرك" (`fault.19`).
