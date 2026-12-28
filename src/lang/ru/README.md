@@ -2,7 +2,8 @@
 
 - **Made by:** Machine
 - **Checked by a native speaker:** No
-- **Terms translated back by a second translator:** No
+- **Checked by a second translator:** Yes, on 2026-12-28, by an AI and not by a native speaker: every text against the English
+- **Terms translated back by a second translator:** Version 2: yes, on 2026-12-28, by an AI and not by a native speaker
 
 Texts with a number have more forms: one, few and many. See "Plurals" in the shared rules.
 
@@ -95,11 +96,14 @@ What the words mean is in [the shared glossary](../README.md#glossary). Fill in 
 | factory mode                            | заводской режим                                                    |
 | data without a known meaning            | данные неизвестного назначения                                     |
 
-The app says "вы" with a small letter. Names of buttons, tabs and pages are in «these quotes». The software of an adapter is called "прошивка", as people say for such devices.
+The app says "вы" with a small letter. Names of buttons, tabs and pages are in «these quotes».
+
+**"запись" alone always means a recording, never writing to the controller.** A write is always "запись в контроллер" ("запись … в него" when the controller was just named), and the short state in the header is "Отправка". Outside of the page «Запись CAN», a recording is "запись CAN" or "запись поездки". The name of fault 9 is "Запись в память". The software of an adapter is called "прошивка", as people say for such devices.
 
 **For a native speaker who knows Votol to decide:**
 
 - "передача" for the speed levels (low, mid, high, sport). They are no real gears. The other word would be "режим скорости".
-- "запись" means both writing to the controller and recording. The texts say "запись в контроллер" or "запись CAN" where it could be mixed up.
+- "движение накатом" for coasting (port function 50), and "удержание на парковке (park hold)" for port function 57. Nobody knows for sure what the second one does.
+- "основное из двух напряжений" for the dual voltage default, and "тормоз по низкому уровню" for the low brake.
 - "пойти вразнос" and "вращаться неуправляемо" for a motor that runs away.
 - "аварийный ход" for limp home, "помощь при толкании" for walk assist, and "концевик тормоза" for the brake switch.
