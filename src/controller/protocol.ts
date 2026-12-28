@@ -63,7 +63,7 @@ export const showPayload = (settings: readonly number[], kind: ShowKind) =>
 
 // If this is exactly LDGET, or SHOW without anything that controls the vehicle or
 // saves the calibration. These only read. MessageService sends nothing else
-// without a WriteOrder.
+// without a WriteOrder or a RemoteOrder.
 export const isReadRequest = (payload: Uint8Array) => {
     // Only these bytes of SHOW may vary: the kind, and 5 for the calibration.
     const settings = new Array<number>(PAGES * PAGE_BYTES).fill(0);

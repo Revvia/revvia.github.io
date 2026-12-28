@@ -115,7 +115,9 @@ const FAULTS: Record<number, string> = {
     0x8000: 'Current sensor error 1',
     0x010000: 'Current sensor error 2',
     0x020000: 'Brake failure',
-    0x040000: 'Hall sensor selection error',
+    // The documentation says "Selection of the Hall sensors". The program of the
+    // controller sets it for the main relay, and the other apps of Votol agree.
+    0x040000: 'Main relay (contactor) error',
     0x080000: 'Driver failure',
     0x100000: 'MOSFET high side short circuit',
     0x200000: 'Phase wire not connected',

@@ -35,8 +35,8 @@ import { showCanId } from './controller/show';
         </section>
         <section>
             <h2>{{text('dangerous.remote')}}</h2>
-            <div class="value">{{text('dangerous.unavailable')}}</div>
-            <div>{{text('dangerous.remoteHelp')}}</div>
+            <p>{{text('dangerous.remoteHelp')}}</p>
+            <a class="button" href="/remote">{{text('remote.open')}}</a>
         </section>
         <section>
             <h2>{{text('dangerous.firmware')}}</h2>

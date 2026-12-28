@@ -377,7 +377,6 @@ export const trController: LanguageData = {
     'fault.15': 'Akım sensörü hatası 1',
     'fault.16': 'Akım sensörü hatası 2',
     'fault.17': 'Fren arızası',
-    'fault.18': 'Hall sensörü seçim hatası',
     'fault.19': 'Sürme devresi arızası',
     'fault.20': 'MOSFET üst taraf kısa devresi',
     'fault.21': 'Faz kablosu bağlı değil',
@@ -419,8 +418,6 @@ export const trController: LanguageData = {
         'Motor sürücüsü akımı ölçemiyor. Aracı kapatıp açın. Arıza geri gelirse motor sürücüsünün onarılması gerekebilir.',
     'faultHelp.17':
         'Fren anahtarlarının çalıştığını ve frenin sürekli basılı olmadığını kontrol edin. Aracı kullanmadan önce frenleri test edin.',
-    'faultHelp.18':
-        'Hall sensörleri ayarlarla uyuşmuyor. Motor ayarlarını kontrol edin. Aracı kapatın ve sensörlerin fişine bakın.',
     'faultHelp.19':
         'Motor sürücüsünün motoru besleyen bölümü bir arıza bildiriyor. Nedeni motor veya kabloları da olabilir. Aracı kapatın ve önce kalın motor kablolarına bakın. İyi görünüyorlarsa motoru ve motor sürücüsünü kontrol ettirin.',
     'faultHelp.20':

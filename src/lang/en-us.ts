@@ -1,12 +1,14 @@
 import { html } from 'fudgel';
 import { enUSCapture } from './en-us-capture';
 import { enUSController } from './en-us-controller';
+import { enUSRemote } from './en-us-remote';
 import { enUSRide } from './en-us-ride';
 import type { LanguageData } from '../i18n/languages';
 
 export const enUS: LanguageData = {
     ...enUSCapture,
     ...enUSController,
+    ...enUSRemote,
     ...enUSRide,
 
     // About page

@@ -83,6 +83,7 @@ export const openTab = (locks: LockManager | null = navigator.locks) => {
             restart: () => false,
             send: (x) => messages.sendMessage(x),
             sendPage: (order, sending) => messages.sendPage(order, sending),
+            sendRemote: () => assert.fail('This controls nothing'),
             state: transport,
         },
         settings,
@@ -98,6 +99,7 @@ export const openTab = (locks: LockManager | null = navigator.locks) => {
         settle: 3,
         trust: 1000,
         writeTimeout: 50,
+        remoteTimeout: 50,
     };
     // No test waits for a silence. The clock moves instead.
     let passed = 0;

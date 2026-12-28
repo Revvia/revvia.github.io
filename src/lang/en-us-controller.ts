@@ -19,6 +19,7 @@ export const enUSController: LanguageData = {
     'state.paused': 'Paused',
     'state.writing': 'Writing',
     'state.comparing': 'Comparing',
+    'state.remote': 'Remote control',
     'header.connection': 'Connection:',
     'header.fault': 'Fault. Show it on the dashboard.',
 
@@ -834,7 +835,7 @@ export const enUSController: LanguageData = {
     'fault.15': 'Current sensor error 1',
     'fault.16': 'Current sensor error 2',
     'fault.17': 'Brake failure',
-    'fault.18': 'Hall sensor selection error',
+    'fault.18': 'Main relay (contactor) error',
     'fault.19': 'Driver failure',
     'fault.20': 'MOSFET high side short circuit',
     'fault.21': 'Phase wire not connected',
@@ -879,7 +880,7 @@ export const enUSController: LanguageData = {
     'faultHelp.17':
         'Check that the brake switches work and that the brake is not on all the time. Test the brakes before using the vehicle.',
     'faultHelp.18':
-        'The Hall sensors do not match the settings. Check the motor settings. Turn the vehicle off, and look at the plug of the sensors.',
+        'The main relay closed too early, or it is stuck. Turn the vehicle off and on. If it comes back, turn the vehicle off, and look at the main relay and its plugs.',
     'faultHelp.19':
         'The part of the controller that drives the motor reports a failure. The cause can also be the motor or its wires. Turn the vehicle off, and look at the thick motor wires first. If they look good, have the motor and the controller checked.',
     'faultHelp.20':

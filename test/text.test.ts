@@ -75,6 +75,16 @@ const composed = [
         `portPartHelp.${x}`,
         `portPartOriginal.${x}`,
     ]),
+    ...union('RemoteReasonId').map((x) => `remote.reason.${x}`),
+    ...union('RemotePhase')
+        .filter((x) => x !== 'done')
+        .map((x) => `remote.phase.${x}`),
+    'remote.phase.reading',
+    ...union('VoltageVerdict').map((x) => `throttle.verdict.${x}`),
+    ...[
+        ...union('ReadingProblem').filter((x) => x !== 'missing'),
+        'number',
+    ].map((x) => `throttle.problem.${x}`),
     'notice.connecting',
     'notice.reconnecting',
     ...tabIds.map((x) => `tab.${x}`),
