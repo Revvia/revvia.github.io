@@ -260,7 +260,7 @@ test('the region comes from the browser when the language is the same', () => {
 
 test('without a translation, dates stay as the browser has them', async () => {
     const service = new I18nService();
-    await service.init(['de-DE']);
+    await service.init(['nl-NL']);
     assert.equal(service.language, 'en-US');
     assert.equal(format.shortTime(new Date(2026, 4, 6, 18, 5)), '18:05');
     assert.equal(showDecimal(1.5, 1), '1.5');
