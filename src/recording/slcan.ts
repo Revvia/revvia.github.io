@@ -263,11 +263,18 @@ export type SlcanFirmware =
     // It can listen without disturbing the bus.
     | { kind: 'silent'; version: string }
     // It can't, and doesn't say so, but it is known what it does.
-    | { kind: 'first' }
+    | { kind: 'first'; version: string }
     // Another version or a copy of it. Nobody has read what that does.
     | { kind: 'notSilent' };
 
-const FIRST_FIRMWARE = 'b158aa7 github.com/normaldotcom/canable2.git';
+// A CANable 2 of a user answers with the second one, but its USB IDs and its USB name
+// are those of b158aa7. So it probably is b158aa7 with a part that was not built again.
+// Between the two, the code for the CAN bus and for these commands is the same. What
+// "dirty" stands for, a change that was not committed, is not known.
+const FIRST_FIRMWARE = ['b158aa7', '16e7497-dirty'].map((version) => ({
+    text: `${version} github.com/normaldotcom/canable2.git`,
+    version,
+}));
 
 // Finds the answer to VERSION. Null for everything else.
 export const parseVersion = (text: string): SlcanFirmware | null => {
@@ -277,8 +284,10 @@ export const parseVersion = (text: string): SlcanFirmware | null => {
         return { kind: 'silent', version: version[1] };
     }
 
-    if (text === FIRST_FIRMWARE) {
-        return { kind: 'first' };
+    const first = FIRST_FIRMWARE.find((x) => x.text === text);
+
+    if (first) {
+        return { kind: 'first', version: first.version };
     }
 
     // "<commit> <address of the source>"

@@ -156,7 +156,7 @@ export class SerialSource implements RecordingSource {
                           'it may not report every loss',
                       ]
                     : [
-                          'first CANable 2 software b158aa7',
+                          `first CANable 2 software ${firmware.version}`,
                           'it does not only listen but confirms frames',
                           'sample point 88.2 %',
                           'it reports no losses and no errors',

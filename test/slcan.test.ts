@@ -274,13 +274,20 @@ test('reads what the adapter says about itself', () => {
     });
     assert.deepEqual(
         parseVersion('b158aa7 github.com/normaldotcom/canable2.git'),
-        { kind: 'first' }
+        { kind: 'first', version: 'b158aa7' }
+    );
+    // From a real adapter
+    assert.deepEqual(
+        parseVersion('16e7497-dirty github.com/normaldotcom/canable2.git'),
+        { kind: 'first', version: '16e7497-dirty' }
     );
 
     // Nobody has read what these do.
     for (const text of [
         'b158aa7-dirty github.com/normaldotcom/canable2.git',
         'b158aa7 github.com/someone/canable2.git',
+        '16e7497 github.com/normaldotcom/canable2.git',
+        '16e7497-dirty github.com/someone/canable2.git',
         '9fddea4 github.com/normaldotcom/canable-fw.git',
     ]) {
         assert.deepEqual(parseVersion(text), { kind: 'notSilent' }, text);
@@ -475,6 +482,18 @@ test('records with the first firmware after the user agreed', async () => {
     await until('it is open', () => t.first.bus === 'normal');
     assert.equal(t.first.speed, 500);
     assert.deepEqual(t.first.transmitted, []);
+});
+
+test('records with a first firmware that says an older version', async () => {
+    const t = setupFirst();
+    t.first.version = '16e7497-dirty github.com/normaldotcom/canable2.git';
+    const started = t.source.start(250, t.sink, t.agree);
+    await until('the question', () => t.asked.length === 1);
+    assert.deepEqual(t.first.modes, []);
+    t.give(250);
+    assert.match((await started)!, /first CANable 2 software 16e7497-dirty, /);
+    await until('it is open', () => t.first.bus === 'normal');
+    assert.equal(t.port.written, `${ASKED}${SETTINGS}O\r`);
 });
 
 test('only opens the first firmware with the speed that was confirmed', async () => {
