@@ -10,22 +10,9 @@ export const enUSRide = {
     'gps.title': 'Speed from GPS',
     'gps.explainHtml': html`
         <p>
-            Speed, distance and elevation from this device. Your browser asks
-            for permission next.
+            Speed, distance and elevation. Your position is only stored in rides
+            that you record, on this device, and never uploaded.
         </p>
-        <ul>
-            <li>
-                Your position is only stored in rides that you record, on this
-                device. Revvia never uploads it.
-            </li>
-            <li>
-                Files of rides only have positions and hills if you choose that.
-            </li>
-            <li>
-                GPS is only used by the speedometer and while recording. You can
-                turn it off here.
-            </li>
-        </ul>
     `,
     'gps.turnOn': 'Turn On GPS',
     'gps.turnOff': 'Turn Off GPS',

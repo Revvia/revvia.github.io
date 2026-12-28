@@ -32,7 +32,7 @@ const findLimits = (level: string) =>
 
         p,
         ul {
-            margin: 0.25rem 0 0.5rem;
+            margin: 0.5rem 0;
             overflow-wrap: anywhere;
         }
 

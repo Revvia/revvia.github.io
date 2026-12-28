@@ -181,14 +181,6 @@ interface ShownStep {
         .undone {
             text-decoration: line-through;
         }
-
-        summary {
-            align-items: center;
-            display: flex;
-            font-weight: bold;
-            gap: 0.5rem;
-            min-height: 48px;
-        }
     `,
     template: html`
         <page-title id="capture.title"></page-title>
@@ -396,6 +388,7 @@ interface ShownStep {
             >
                 {{text('capture.start')}}
             </button>
+            <docs-link page="capturing"></docs-link>
         </div>
         <h2 #ref="listHeading" tabindex="-1">{{text('capture.recordings')}}</h2>
         <p *if="listError" class="notice error" role="alert">{{listError}}</p>
@@ -450,7 +443,6 @@ interface ShownStep {
                 <span *if="saving === item.id">{{progress}}</span>
             </div>
         </div>
-        <docs-link page="capturing"></docs-link>
     `,
 })
 export class AppCaptureComponent extends BaseComponent {

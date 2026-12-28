@@ -23,9 +23,10 @@ import { ToastService } from './services/toast.service';
         }
 
         section {
-            border-bottom: var(--table-border);
+            border: var(--table-border);
+            border-radius: var(--radius);
             margin-bottom: 0.75rem;
-            padding-bottom: 0.75rem;
+            padding: 0.5rem;
         }
 
         p {

@@ -81,6 +81,13 @@ const volts = (value: number) => withUnit(showDecimal(value, 2), 'V');
             display: block;
         }
 
+        summary {
+            align-items: center;
+            color: var(--link-color);
+            display: flex;
+            min-height: 44px;
+        }
+
         input {
             background-color: var(--bg-color);
             border: 1px solid var(--button-border);
