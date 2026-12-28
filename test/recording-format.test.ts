@@ -910,8 +910,8 @@ test('shows a recording', () => {
     assert.deepEqual(
         marks.map((x) => [x.id, x.undone]),
         [
-            [2, true],
             [1, false],
+            [2, true],
         ]
     );
     assert.match(marks[0].time, /\(1:05 after the start\)/);

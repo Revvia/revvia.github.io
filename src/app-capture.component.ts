@@ -177,6 +177,20 @@ interface ShownStep {
             min-height: 48px;
         }
 
+        .quick {
+            /* For mark-label */
+            position: relative;
+            touch-action: manipulation;
+        }
+
+        .quick:active {
+            filter: brightness(0.7);
+        }
+
+        .newest {
+            margin-bottom: 0.5rem;
+        }
+
         .undone {
             text-decoration: line-through;
         }
@@ -318,10 +332,13 @@ interface ShownStep {
                     <span *if="step.active" class="running">{{step.left}}</span>
                     <button
                         *for="quick of step.marks track quick.id"
-                        class="primary"
+                        class="primary quick"
                         @click="mark(quick.id)"
                     >
-                        {{quick.label}}
+                        <mark-label
+                            .label="quick.label"
+                            .quick="quick.id"
+                        ></mark-label>
                     </button>
                     <button *if="step.active" @click="toggleStep(step)">
                         {{text('capture.stepEndButton')}}
@@ -333,6 +350,10 @@ interface ShownStep {
             <h2 #ref="marksHeading" tabindex="-1">{{marksTitle}}</h2>
             <p *if="phase === 'recording'">{{text('capture.marksHelp')}}</p>
             <p *if="!marks.length">{{text('capture.noMarks')}}</p>
+            <button *if="marks.length" class="newest" @click="showNewest()">
+                {{text('capture.markNote', {mark: marks[marks.length - 1].id})}}
+                <span aria-hidden="true">&nbsp;↓</span>
+            </button>
             <div
                 *for="mark of marks track mark.id"
                 class="row"
@@ -346,6 +367,7 @@ interface ShownStep {
                 <div class="buttons">
                     <span *if="mark.undone">{{text('capture.undone')}}</span>
                     <input
+                        id="note-{{mark.id}}"
                         class="note"
                         type="text"
                         maxlength="500"
@@ -698,6 +720,15 @@ export class AppCaptureComponent extends BaseComponent {
         this._draft = { mark, text };
         this._isStored = false;
         this._draftTimer ??= setTimeout(() => this.storeNote(), NOTE_DELAY);
+    }
+
+    // It is at the end of the list. The button for it is there from the first
+    // mark on, so that a new mark never moves a note that is being written.
+    showNewest() {
+        const id = this.marks[this.marks.length - 1]?.id;
+        const note = document.querySelector<HTMLElement>(`#note-${id}`);
+        note?.scrollIntoView({ block: 'center' });
+        note?.focus({ preventScroll: true });
     }
 
     // The button that was used is gone.

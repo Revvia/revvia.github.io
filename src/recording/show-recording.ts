@@ -126,16 +126,14 @@ export const spaceText = (
         : text('capture.space', { left: megabytes(space, text), used });
 };
 
-// The newest first, because that is the one to write about
+// The oldest first, in the order in which it happened
 export const showMarks = (marks: Mark[], started: number, text: GetText) =>
-    marks
-        .map(({ mark, text: note, time, undone = false }): ShownMark => ({
-            id: mark,
-            note,
-            time: text('capture.markTime', {
-                passed: passedTime(time - started),
-                time: longTime(time),
-            }),
-            undone,
-        }))
-        .reverse();
+    marks.map(({ mark, text: note, time, undone = false }): ShownMark => ({
+        id: mark,
+        note,
+        time: text('capture.markTime', {
+            passed: passedTime(time - started),
+            time: longTime(time),
+        }),
+        undone,
+    }));
