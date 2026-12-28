@@ -47,7 +47,8 @@ export const MEMORY_FAULT = 9;
 export const isLocked = (settings: Settings) =>
     readField(settings, fields.brand) === 15;
 
-// An undervoltage of 2.1 V does the same, but isn't kept.
+// In version 94, an undervoltage of 2.1 V does the same, but isn't kept. Version 30
+// uses it as the real limit.
 export const isFactoryWrite = (settings: Settings) =>
     isLocked(settings) || readField(settings, fields.underVoltage) === 2.1;
 

@@ -216,10 +216,10 @@ export const enUSController: LanguageData = {
         'Leave the vehicle and the adapter on until this is done. It takes a few seconds, or up to a minute with a bad connection. What an interrupted write leaves in the controller is not known.',
     'write.factory.title': 'Write, although it may not be stored?',
     'write.factory.question':
-        'The number 15 as the brand, or an undervoltage of exactly 2.1 V, can be a factory mode. That is so in the firmware of two versions, and other controllers may be different.\n\nThen a write stores none of the settings. It only changes the model and hidden upper limits, such as for the overvoltage and the current, and nobody can read those. The new values look right until a restart. After it, the old ones are back. The controller can keep the number 15, and then it seems to be read-only.\n\nTo avoid this, cancel, and change that value.',
+        'The number 15 as the brand can be a factory mode. That is so in the firmware of two versions, 30 and 94. An undervoltage of exactly 2.1 V is the same in version 94. Version 30 stores it as the real limit, so the battery is hardly protected from being drained too far. Other controllers may be different.\n\nIn the factory mode, a write stores none of the settings. It only changes the model and hidden upper limits, such as for the overvoltage and the current, and nobody can read those. The new values look right until a restart. After it, the old ones are back. The controller can keep the number 15, and then it seems to be read-only.\n\nTo avoid this, cancel, and change that value.',
     'write.factory.action': 'Write Anyway',
     'write.factory.sent':
-        'The number 15 as the brand, or an undervoltage of exactly 2.1 V, can be a factory mode that stores none of the settings. Until a restart, nobody can see that.',
+        'The number 15 as the brand can be a factory mode that stores none of the settings. In some versions, an undervoltage of exactly 2.1 V is the same, and in others it is the real limit, which hardly protects the battery. Until a restart, nobody can see which.',
     'write.questionTitle': 'Write to the controller now?',
     'write.learningNote':
         '⚠ Self-learning is on. The motor may turn by itself at the next start. Mount it firmly and keep everybody away from the wheel.',
@@ -407,7 +407,7 @@ export const enUSController: LanguageData = {
     'write.step.stop':
         'Do not write the same again, because it did not work. Save the problem report, and ask for help with it.',
     'write.step.factory':
-        'Do not write the same again. The number 15 as the brand, or an undervoltage of exactly 2.1 V, can be a factory mode: in the firmware of two versions, a write then stores none of the settings, and only changes hidden upper limits. A controller can keep the number 15, and then it seems to be read-only. The link below shows how others repaired that.',
+        'Do not write the same again. The number 15 as the brand can be a factory mode, as in the firmware of two versions. An undervoltage of exactly 2.1 V is the same in one of them. A write then stores none of the settings, and only changes hidden upper limits. A controller can keep the number 15, and then it seems to be read-only. The link below shows how others repaired that.',
     'write.step.limited':
         'Do not write the same again. The controller may have a hidden upper limit for this, and may have lowered the value to it. Revvia can not read or change such a limit. Save the problem report, or go on with the lower value.',
     'write.step.restore':
