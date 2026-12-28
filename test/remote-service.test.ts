@@ -18,7 +18,7 @@ import { until, wait } from './helpers';
 // Remote control in real time: everything between the port and the page is real.
 
 const LIMITS = REMOTE_LEVELS[1];
-const connect = async (t: TestContext) => {
+const connect = async (t: TestContext, locks: LockManager | null = null) => {
     const vehicle = new RemoteController();
     const { port, ready } = remotePort(vehicle);
     const messages = new MessageService();
@@ -44,7 +44,7 @@ const connect = async (t: TestContext) => {
             state: transport,
         },
         settings,
-        new TabLockService(null)
+        new TabLockService(locks)
     );
     const remote = new RemoteService(controller);
     const unplug = () => {
@@ -58,7 +58,16 @@ const connect = async (t: TestContext) => {
     messages.open(port as any);
     await until('live', () => controller.snapshot().state === 'live');
 
-    return { controller, messages, remote, settings, unplug, vehicle };
+    return {
+        controller,
+        messages,
+        port,
+        ready,
+        remote,
+        settings,
+        unplug,
+        vehicle,
+    };
 };
 type Tab = Awaited<ReturnType<typeof connect>>;
 
@@ -168,6 +177,38 @@ describe('other ends', { concurrency: true }, () => {
         await wait(600);
         step(tab.vehicle);
         assert.equal(tab.vehicle.isRemote, false);
+    });
+
+    test('the lock for sending is free after the connection was lost', async (t) => {
+        const tab = await connect(t, navigator.locks);
+        const done = run(tab);
+        await until('it turns', () => tab.vehicle.rpm > 5);
+        // Between two messages
+        const count = tab.vehicle.received.length;
+        await until('sent', () => tab.vehicle.received.length > count);
+        await wait(50);
+        tab.unplug();
+        await done;
+        tab.ready.next(true);
+        tab.messages.open(tab.port as any);
+        await until(
+            'live again',
+            () => tab.controller.snapshot().state === 'live'
+        );
+    });
+
+    test('why it stopped stays, when the connection ends after it', async (t) => {
+        const tab = await connect(t);
+        const done = run(tab);
+        await until('it turns', () => tab.vehicle.rpm > 5);
+        tab.remote.stop({ id: 'idle' });
+        // The page knows it at once.
+        assert.equal(tab.remote.snapshot().phase, 'stopping');
+        assert.equal(tab.remote.snapshot().reason?.id, 'idle');
+        tab.unplug();
+        await done;
+        assert.deepEqual(tab.remote.snapshot().reason, { id: 'idle' });
+        assert.equal(tab.remote.snapshot().mayTurn, true);
     });
 
     test('stopping while the settings are read', async (t) => {

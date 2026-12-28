@@ -137,6 +137,9 @@ const DEFAULT_LEVEL = '10';
             <p>{{text('remote.intro')}}</p>
             <div class="box">
                 <h2>⚠ {{text('remote.dangerTitle')}}</h2>
+                <p>
+                    <b>{{text('remote.untested')}}</b>
+                </p>
                 <ul>
                     <li>{{text('remote.dangerWheel')}}</li>
                     <li>{{text('remote.dangerSwitch')}}</li>
@@ -189,9 +192,11 @@ const DEFAULT_LEVEL = '10';
                     @pointerup="release()"
                     @pointercancel="release()"
                     @lostpointercapture="release()"
+                    @pointermove="move($event)"
+                    @mouseup="release()"
                     @keydown="pressKey(button.id, $event)"
                     @keyup="release()"
-                    @blur="release()"
+                    @blur="blur(button.id)"
                     @contextmenu.prevent="ignore()"
                 >
                     {{button.label}}
@@ -206,6 +211,7 @@ const DEFAULT_LEVEL = '10';
                 <p class="ended">{{shown.status}}</p>
             </div>
             <p *if="shown.hasOldFault">{{text('remote.oldFault')}}</p>
+            <p *if="shown.changesGear">{{text('remote.gear')}}</p>
             <button @click="again()">{{text('remote.again')}}</button>
         </div>
         <p *if="shown.view !== 'control'">
@@ -284,6 +290,14 @@ export class AppRemoteComponent extends BaseComponent {
         this._remoteService.close();
     }
 
+    // The focus moves to the button that was just pressed. That is no reason to
+    // release that one.
+    blur(direction: Direction) {
+        if (this.held === direction) {
+            this.release();
+        }
+    }
+
     ignore() {
         // A long press opens no menu.
     }
@@ -299,6 +313,14 @@ export class AppRemoteComponent extends BaseComponent {
 
         if (!event.repeat) {
             this._press(direction);
+        }
+    }
+
+    // Without this, a mouse only tells that its left button is up after the other
+    // buttons are up too.
+    move(event: PointerEvent) {
+        if (this.held && !(event.buttons & 1)) {
+            this.release();
         }
     }
 
@@ -342,9 +364,15 @@ export class AppRemoteComponent extends BaseComponent {
 
     private _press(direction: Direction) {
         const isRunning = this._remoteService.press(direction);
-        this.held = isRunning ? direction : '';
+        const { phase } = this._remoteService.snapshot();
+
+        // A second finger on the same button changes nothing.
+        if (isRunning || phase !== 'running') {
+            this.held = isRunning ? direction : '';
+        }
+
         this.hint =
-            !isRunning && this._remoteService.snapshot().phase === 'ready'
+            !isRunning && phase === 'ready'
                 ? this.text('remote.stillTurning')
                 : '';
     }

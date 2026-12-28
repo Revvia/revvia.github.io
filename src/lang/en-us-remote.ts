@@ -7,6 +7,8 @@ export const enUSRemote: LanguageData = {
     'remote.intro':
         'Turns the motor from the app, to test it. It only runs while you hold a button.',
     'remote.dangerTitle': 'The wheel will turn',
+    'remote.untested':
+        'This is new, and nobody has tried it on a real vehicle yet.',
     'remote.dangerWheel':
         'The driven wheel must hang free in the air. Put the vehicle on a stand that can not tip over, and keep hands, clothes and cables away from the wheel.',
     'remote.dangerSwitch':
@@ -38,6 +40,8 @@ export const enUSRemote: LanguageData = {
         'The wheel may still turn. Switch the vehicle off, and do not touch the wheel before it stands.',
     'remote.oldFault':
         'The controller now shows the fault "Throttle error". It does that after each remote control, and the fault goes away when you drive or restart the vehicle.',
+    'remote.gear':
+        'The controller is in gear Mid now, not in the one from before. Choose the gear again before you drive.',
     'remote.again': 'Start Again',
 
     // Why it stopped, or never began

@@ -30,9 +30,9 @@ So Revvia accepts fault 7 before it begins, if the status isn't 7. The original 
 
 ### Timing
 
-The original software sends a request every 250 to 266 ms, in some recordings every 140 ms. The two CAN frames of each are 0 to 2 ms apart. Revvia sends one every 250 ms, and "released" and "stop" sooner, but never less than 100 ms after the last one. With 50 ms, the blue adapter dropped frames in a test.
+The original software sends a request every 250 to 266 ms, in some recordings every 140 ms. The two CAN frames of each are 0 to 2 ms apart. Revvia sends one every 200 to 220 ms, and "released" and "stop" sooner, but never less than 100 ms after the last one. With 50 ms, the blue adapter dropped frames in a test.
 
-One lost request changes nothing. After two, the controller ends remote control by itself.
+So one lost request changes nothing: the gap is at most 440 ms, and the controller waits for at least 460. After two, it ends remote control by itself. The next request would begin it again. So Revvia stops when its last message is more than 420 ms old, and then doesn't send "released" either, because that is a message of remote control too.
 
 ### The last 7 bytes of the settings
 
@@ -62,9 +62,13 @@ The page is reached from the Dangerous tab. Steps:
 | Page hidden, screen off, another page, closing | Gives the control back |
 | Both directions at once, Escape | Gives the control back |
 | A fault, too fast, too much current | Gives the control back |
-| No answer for 0.7 s, or the browser paused for 0.4 s | Gives the control back |
+| No answer for 0.7 s, or the browser or the adapter paused for 0.4 s | Gives the control back |
 | A minute without a button | Gives the control back |
-| Connection lost, app crashed | The controller stops by itself after half a second |
+| Connection lost, app crashed, a message stuck in the adapter | The controller stops by itself after half a second |
+
+"Gives the control back" is one message with the throttle released and then normal requests, at least 100 ms after the last message. In a page that was just hidden, the browser can delay this. Then the controller stops by itself after half a second as well. After a pause of 2 s, such as a phone that slept, nothing is sent any more.
+
+Other tabs can't send meanwhile. Browsers without Web Locks can't do that, and there a normal request of another tab would end remote control.
 
 The limits for speed and current are guesses from what the Metacycle did without load: 10 % was about 290 RPM and 6 A at most, and 47 % was 1320 RPM.
 

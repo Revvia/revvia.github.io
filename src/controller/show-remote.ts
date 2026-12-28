@@ -11,6 +11,7 @@ import { TemperatureUnit } from './temperature';
 
 export interface ShownRemote {
     canPress: boolean;
+    changesGear: boolean;
     hasButtons: boolean;
     // The controller still shows fault 7, because remote control ended.
     hasOldFault: boolean;
@@ -54,6 +55,7 @@ export const showRemote = (state: RemoteState, text: GetText): ShownRemote => {
 
     return {
         canPress,
+        changesGear: isDone && wasInControl && state.changesGear,
         hasButtons: canPress || phase === 'taking',
         hasOldFault:
             isDone &&

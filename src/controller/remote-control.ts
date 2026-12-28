@@ -8,6 +8,7 @@
 
 import { activeFlags, alarmBits } from './faults';
 import { isSettings, Settings } from './field-values';
+import { isLowFarFromStart, isStartFarFromEnd } from './throttle-calibration';
 import { LiveData, ShowKind, showPayload, toHex } from './protocol';
 
 export type Direction = 'forward' | 'reverse';
@@ -34,9 +35,10 @@ export const RISE_TIME = 5000;
 export const MAX_RUN = 20_000;
 // Without a button. Then the user may have forgotten it.
 export const MAX_IDLE = 60_000;
-// The same as the original software. The controller ends remote control 500 ms after
-// the last request, so one can get lost.
-export const INTERVAL = 250;
+// The controller ends remote control 460 to 510 ms after the last request. So one can
+// get lost: with the 20 ms of the timer, twice this is 440 ms. The original software
+// has 250 ms, and in one recording 140 ms.
+export const INTERVAL = 200;
 // Between two messages when something can't wait. With 50 ms, the blue adapter can
 // drop a part of a message. With 100 ms, all were complete.
 export const MIN_GAP = 100;
@@ -44,6 +46,12 @@ export const MIN_GAP = 100;
 export const LOST_ANSWER = 700;
 // Between two calls of tick(). Longer means that the browser was busy or asleep.
 export const MAX_PAUSE = 400;
+// Between two messages while in control. After more, the controller may have ended
+// it, and the next one would begin it again.
+export const MAX_GAP = 420;
+// After a pause like this while it stops, nothing is sent any more. The vehicle may
+// be in use, or be another one.
+export const MAX_STOP_PAUSE = 2000;
 // The controller raises fault 7 when it gets into remote control, and it is over
 // after 0.5 to 0.8 s.
 export const TAKE_TIME = 1000;
@@ -110,9 +118,13 @@ export const settingsProblem = (settings: Settings): RemoteReason | null => {
         (x) => settings[x]
     );
 
-    // At least 0.4 V between the low fault voltage and the start, for a safe value
-    // between them
-    if (low < 5 || start < low + 20 || end < start + 40 || high <= end) {
+    // There has to be room for a safe value between the first two.
+    if (
+        low < 5 ||
+        !isLowFarFromStart(low, start) ||
+        !isStartFarFromEnd(start, end) ||
+        high <= end
+    ) {
         return { id: 'throttle' };
     }
 
@@ -273,6 +285,8 @@ export type RemotePhase =
 const IN_CONTROL: readonly RemotePhase[] = ['taking', 'ready', 'running'];
 
 export class RemoteControl {
+    // The vehicle was in L or Sport, and stays in M now.
+    changesGear = false;
     // Has the last answer
     live: LiveData | null = null;
     // Nobody knows if the wheel stands.
@@ -290,6 +304,8 @@ export class RemoteControl {
     private _lastSent = -Infinity;
     private _lastTick: number;
     private _lastWall: number | null = null;
+    // When the last message was made, by both clocks
+    private _madeAt: { now: number; wall: number } | null = null;
     private _nextSend: number;
     private _phaseStart: number;
     private _standing = 0;
@@ -307,6 +323,12 @@ export class RemoteControl {
         this._lastTick = now;
         this._nextSend = now;
         this._phaseStart = now;
+
+        // The check of each message uses these too.
+        if (!REMOTE_LEVELS.includes(_limits)) {
+            throw new Error('REV_4805 Unknown limits');
+        }
+
         const problem = settingsProblem(_settings);
 
         if (problem) {
@@ -332,6 +354,7 @@ export class RemoteControl {
                 this.stop(problem, now);
             } else if (this.isStanding) {
                 this._gear = remoteGear(live);
+                this.changesGear = this._gear !== live.gear;
                 this._wasParked = activeFlags(live.flags).includes('park');
                 this._enter('taking', now);
             }
@@ -404,16 +427,26 @@ export class RemoteControl {
         );
         this._lastTick = now;
         this._lastWall = wall;
-        this._advance(now, pause);
+        const gap = this._madeAt
+            ? Math.max(now - this._madeAt.now, wall - this._madeAt.wall)
+            : 0;
+        this._advance(now, pause, gap);
 
         if (this.phase === 'done' || now < this._nextSend) {
             return null;
         }
 
         this._lastSent = now;
+        this._madeAt = { now, wall };
         this._nextSend = now + INTERVAL;
 
         if (this.phase === 'stopping') {
+            // This one is a message of remote control too. When the controller may
+            // have ended that by itself, it would begin again.
+            if (this._toSend[0] === 'released' && gap > MAX_GAP) {
+                this._toSend.shift();
+            }
+
             const next = this._toSend.shift();
             this._nextSend = now + MIN_GAP;
 
@@ -428,22 +461,28 @@ export class RemoteControl {
         return this._order(IN_CONTROL.includes(this.phase), this.percent, now);
     }
 
-    private _advance(now: number, pause: number) {
+    private _advance(now: number, pause: number, gap: number) {
         const time = now - this._phaseStart;
         const silence = now - this._lastAnswer;
 
         if (IN_CONTROL.includes(this.phase) || this.phase === 'watching') {
-            if (pause > MAX_PAUSE) {
-                this.stop(
-                    { id: 'paused', values: { ms: Math.round(pause) } },
-                    now
-                );
+            const isLate = this.phase !== 'watching' && gap > MAX_GAP;
+
+            if (pause > MAX_PAUSE || isLate) {
+                const ms = Math.round(Math.max(pause, isLate ? gap : 0));
+                this.stop({ id: 'paused', values: { ms } }, now);
             } else if (silence > LOST_ANSWER) {
                 this.stop({ id: 'answer' }, now);
             }
         }
 
-        if (this.phase === 'taking') {
+        if (
+            (this.phase === 'stopping' || this.phase === 'coasting') &&
+            pause > MAX_STOP_PAUSE
+        ) {
+            this.mayTurn = true;
+            this._enter('done', now);
+        } else if (this.phase === 'taking') {
             this._finishTaking(now, time);
         } else if (this.phase === 'ready' && time > MAX_IDLE) {
             this.stop({ id: 'idle' }, now);

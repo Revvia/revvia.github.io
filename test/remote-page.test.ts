@@ -21,6 +21,7 @@ const { SettingsService } = await import('../src/services/settings.service');
 const { showRemote } = await import('../src/controller/show-remote');
 
 const IDLE: RemoteState = {
+    changesGear: false,
     isStanding: false,
     live: null,
     mayTurn: false,
@@ -129,6 +130,32 @@ test('keys do the same, and repeating is not pressing again', () => {
     ]);
 });
 
+test('one button of a mouse, while another one is down', () => {
+    setState({ phase: 'ready' });
+    page.move({ buttons: 0 } as any);
+    assert.equal(calls.length, 0);
+    page.point('forward', pointer() as any);
+    calls.length = 0;
+    page.move({ buttons: 3 } as any);
+    assert.equal(calls.length, 0);
+    page.move({ buttons: 2 } as any);
+    assert.deepEqual(calls, [['release']]);
+});
+
+test('the focus of the other button, and a second finger', () => {
+    setState({ phase: 'running' });
+    page.point('forward', pointer() as any);
+    calls.length = 0;
+    page.blur('reverse');
+    assert.equal(calls.length, 0);
+    accepts = false;
+    page.pressKey('forward', key(' ') as any);
+    assert.equal(page.held, 'forward');
+    calls.length = 0;
+    page.blur('forward');
+    assert.deepEqual(calls, [['release']]);
+});
+
 test('says why the other direction does not work yet', () => {
     setState({ phase: 'ready' });
     accepts = false;
@@ -175,6 +202,7 @@ test('what it shows', () => {
         assert.deepEqual([hasButtons, view], [false, 'control']);
     }
 
+    assert.equal(show({ changesGear: true, phase: 'done' }).changesGear, false);
     const done = { live: LIVE, phase: 'done', wasInControl: true } as const;
     assert.equal(show(done).hasOldFault, true);
     assert.equal(show({ ...done, wasInControl: false }).hasOldFault, false);
@@ -183,6 +211,8 @@ test('what it shows', () => {
         false
     );
     assert.match(show(done).status, /You stopped it/);
+    assert.equal(show({ ...done, changesGear: true }).changesGear, true);
+    assert.equal(show(done).changesGear, false);
     assert.equal(show({ ...done, mayTurn: true }).mayTurn, true);
     const fault = show({ ...done, reason: { faults: [7, 18], id: 'fault' } });
     assert.match(fault.status, /Throttle error, /);

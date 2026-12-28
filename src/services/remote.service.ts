@@ -18,6 +18,8 @@ import { WakeLockService } from './wake-lock.service';
 export interface RemoteState {
     // The wheel stands, so the direction can change.
     isStanding: boolean;
+    // The vehicle was in L or Sport, and stays in M now.
+    changesGear: boolean;
     live: LiveData | null;
     // Nobody knows if the wheel stands.
     mayTurn: boolean;
@@ -30,6 +32,7 @@ export interface RemoteState {
 }
 
 const IDLE: RemoteState = {
+    changesGear: false,
     isStanding: false,
     live: null,
     mayTurn: false,
@@ -70,14 +73,14 @@ export class RemoteService {
     // A button is held, until release(). Returns false when that isn't possible now.
     press(direction: Direction) {
         const isRunning = !!this._control?.press(direction, performance.now());
-        this._pump();
+        this._showNow();
 
         return isRunning;
     }
 
     release() {
         this._control?.release(performance.now());
-        this._pump();
+        this._showNow();
     }
 
     snapshot() {
@@ -105,18 +108,20 @@ export class RemoteService {
             this._reportService.note(
                 `FAILED ${error instanceof Error ? error.message : error}`
             );
-            const { wasInControl } = this.snapshot();
+            const { reason, wasInControl } = this.snapshot();
             this._update({
                 mayTurn: wasInControl,
                 phase: 'done',
-                reason: { id: 'lost' },
+                // Why it stopped before that is more important.
+                reason: reason ?? { id: 'lost' },
             });
         } finally {
             const { mayTurn, reason } = this.snapshot();
             this._reportService.note(
                 `REMOTE ended: ${JSON.stringify(reason)}${mayTurn ? ', the wheel may turn' : ''}`
             );
-            // The task may still wait for something after the connection ended.
+            // After the connection ended, the task still waits. It has to end, because
+            // it holds the lock for sending of all tabs.
             this._cleanUp();
             this._listen(false);
             this._wakeLockService.release('remote');
@@ -132,8 +137,9 @@ export class RemoteService {
     stop(reason: RemoteReason | null = null) {
         if (this._control) {
             this._control.stop(reason, performance.now());
-            // At once, because timers are slow in a hidden page.
-            this._pump();
+            // Not only with the timer, which is slow in a hidden page. When the last
+            // message is too new, the controller may stop by itself before the next.
+            this._showNow();
         } else if (this._stopped === undefined) {
             this._stopped = reason;
         }
@@ -201,15 +207,18 @@ export class RemoteService {
             this._pump();
         });
         const timer = setInterval(() => this._pump(), TICK);
+        let end = () => {};
         this._cleanUp = () => {
             clearInterval(timer);
             answers.unsubscribe();
             this._control = null;
             this._pump = () => {};
             this._cleanUp = () => {};
+            end();
         };
 
         await new Promise<void>((resolve, reject) => {
+            end = resolve;
             this._pump = () => {
                 try {
                     this._send(session, control, reject);
@@ -252,8 +261,17 @@ export class RemoteService {
     }
 
     private _show(control: RemoteControl) {
-        const { isStanding, live, mayTurn, percent, phase, reason } = control;
+        const {
+            changesGear,
+            isStanding,
+            live,
+            mayTurn,
+            percent,
+            phase,
+            reason,
+        } = control;
         this._update({
+            changesGear,
             isStanding,
             live,
             mayTurn,
@@ -264,6 +282,14 @@ export class RemoteService {
                 this.snapshot().wasInControl ||
                 ['ready', 'running', 'taking'].includes(phase),
         });
+    }
+
+    // After the user did something
+    private _showNow() {
+        if (this._control) {
+            this._show(this._control);
+            this._pump();
+        }
     }
 
     private _update(changes: Partial<RemoteState>) {

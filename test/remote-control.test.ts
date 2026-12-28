@@ -39,9 +39,12 @@ class Bench {
     // How long until an answer arrives
     delay = 30;
     isLost = false;
+    // How many requests get lost
+    lostRequests = 0;
     now = 0;
     // How much longer the phone slept than "now" knows
     slept = 0;
+    readonly times: number[] = [];
     private _arriving: { payload: number[]; time: number }[] = [];
 
     constructor(
@@ -80,11 +83,16 @@ class Bench {
             return;
         }
 
-        const last = this.sent.at(-1)?.time ?? -Infinity;
+        const last = this.times.at(-1) ?? -Infinity;
         const payload = [...RemoteOrder.take(order, this.now)];
         // The blue adapter can drop a part of messages that are closer together.
         assert.ok(this.now - last >= MIN_GAP, `${this.now - last}`);
-        const answers = this.controller.receive(payload, this.now);
+        const isGone = this.lostRequests > 0;
+        this.lostRequests -= isGone ? 1 : 0;
+        const answers = isGone
+            ? []
+            : this.controller.receive(payload, this.now);
+        this.times.push(this.now);
         this.control.sent(this.now);
 
         for (const answer of this.isLost ? [] : answers) {
@@ -321,7 +329,7 @@ describe('taking control', () => {
         new Bench(controller).toReady().toRunning();
     });
 
-    test('the timing is the one of the original software', () => {
+    test('two requests are closer than the timeout of the controller', () => {
         const bench = new Bench().toReady();
         bench.run(3000);
         const times = bench.sent.slice(-8).map((x) => x.time);
@@ -341,6 +349,7 @@ describe('taking control', () => {
             const controller = new RemoteController();
             controller.gear = gear;
             const bench = new Bench(controller).toReady().toRunning();
+            assert.equal(bench.control.changesGear, gear !== used);
             assert.deepEqual(
                 [
                     ...new Set(
@@ -477,11 +486,6 @@ const stops: Record<
         max: 400,
     },
     speed: { act: (x) => (x.controller.power = 500), id: 'speed', max: 1000 },
-    'a phone that slept': { act: (x) => (x.now += 450), id: 'paused' },
-    'a phone that slept while its clock stood still': {
-        act: (x) => (x.slept += 5000),
-        id: 'paused',
-    },
 };
 
 describe('stopping', () => {
@@ -528,6 +532,85 @@ describe('stopping', () => {
         assert.equal(bench.control.phase, 'ready');
         bench.checkStop(bench.now, 150);
         assert.equal(bench.control.reason?.id, 'idle');
+    });
+
+    test('one lost request changes nothing, wherever it is', () => {
+        for (let ms = 0; ms < 1500; ms += 70) {
+            const bench = new Bench().toReady().toRunning('forward', 1000 + ms);
+            // The timer of the app isn't exact.
+            bench.now += 20;
+            bench.lostRequests = 1;
+            bench.run(2000);
+            assert.equal(bench.lostRequests, 0);
+            assert.equal(bench.control.phase, 'running', `${ms}`);
+            assert.equal(bench.controller.faults, 0, `${ms}`);
+        }
+    });
+
+    test('never begins again after the controller may have ended it', () => {
+        for (const isRunning of [true, false]) {
+            for (const pause of [380, 390, 600, 1900]) {
+                const bench = new Bench().toReady();
+
+                if (isRunning) {
+                    bench.toRunning();
+                }
+
+                // Just before the next message, where a pause of the timer that is
+                // allowed makes the longest gap
+                bench.run(1000, () => bench.now - bench.times.at(-1)! === 190);
+
+                // The clock can stand still while a phone sleeps.
+                if (pause > 1000) {
+                    bench.slept += pause;
+                    bench.now += 10;
+                } else {
+                    bench.now += pause;
+                }
+
+                const from = bench.now;
+                bench.pump();
+                assert.equal(bench.control.reason?.id, 'paused');
+                bench.run(30_000);
+                const after = bench.sent.filter((x) => x.time >= from);
+                assert.ok(after.length >= 5);
+                assert.ok(after.every((x) => !x.isRemote));
+                assert.equal(bench.control.phase, 'done');
+            }
+        }
+    });
+
+    test('an adapter that needs long for each message', () => {
+        const bench = new Bench().toReady().toRunning();
+        bench.run(1000, () => bench.now === bench.times.at(-1));
+        // The time when it was made counts, not when the adapter had it.
+        bench.control.sent(bench.now + 390);
+        bench.now += 390;
+        bench.run(1000, () => bench.control.phase === 'stopping');
+        assert.equal(bench.control.reason?.id, 'paused');
+        assert.ok(bench.now - bench.times.at(-1)! <= 440);
+    });
+
+    test('a phone that sleeps while it stops sends nothing after it', () => {
+        for (const phase of ['stopping', 'coasting']) {
+            const bench = new Bench().toReady().toRunning();
+            bench.control.stop({ id: 'hidden' }, bench.now);
+            bench.run(3000, () => bench.control.phase === phase);
+            const count = bench.sent.length;
+            bench.slept += 3_600_000;
+            bench.run(5000);
+            assert.equal(bench.sent.length, count);
+            assert.equal(bench.control.phase, 'done');
+            assert.equal(bench.control.mayTurn, true);
+            assert.equal(bench.control.reason?.id, 'hidden');
+        }
+    });
+
+    test('only with the limits that exist', () => {
+        assert.throws(
+            () => new Bench(undefined, { ...LIMITS, throttle: 100 }),
+            /REV_4805/
+        );
     });
 
     test('one lost answer changes nothing, two stop it', () => {
