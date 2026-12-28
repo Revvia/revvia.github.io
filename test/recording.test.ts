@@ -646,6 +646,69 @@ test('a recording that was cut off can be kept or deleted', async () => {
     assert.equal(other.service.snapshot().info, null);
 });
 
+test('deletes many recordings, but none that is being made', async () => {
+    const t = setup();
+    const other = setup(t.store);
+
+    for (let i = 0; i < 4; i += 1) {
+        await t.service.start('usb', 250);
+        t.send(frame(i));
+        await t.service.stop();
+    }
+
+    // The fifth is being made, and the fourth came after the question.
+    await t.service.open(1);
+    await t.service.start('usb', 250);
+    t.send(frame(1));
+    await until('stored', () => t.store.frames(5).length === 1);
+    await untilHeld(t.store, 5);
+    await other.service.open(1);
+    await t.service.removeAll([5, 3, 1]);
+    await other.service.removeAll([5]);
+    assert.deepEqual(
+        t.service.listSnapshot().all!.map((x) => x.id),
+        [5, 4, 2]
+    );
+    assert.equal(t.service.snapshot().phase, 'recording');
+    // Nothing is left of the deleted ones, and the others have everything.
+    assert.deepEqual(await t.store.events(3), []);
+    await t.store.forEachChunk(3, () => assert.fail('has frames'));
+    assert.equal(t.store.frames(2).length, 1);
+
+    // The shown one is gone too.
+    await t.service.stop();
+    assert.equal(t.service.snapshot().info!.id, 5);
+    await t.service.removeAll([5, 4, 2]);
+    assert.deepEqual(t.service.listSnapshot().all, []);
+    assert.equal(t.service.snapshot().info, null);
+    await t.service.removeAll([]);
+    assert.equal(t.service.snapshot().error, null);
+});
+
+test('says when not all recordings could be deleted', async () => {
+    const t = setup();
+
+    for (let i = 0; i < 3; i += 1) {
+        await t.service.start('usb', 250);
+        await t.service.stop();
+    }
+
+    const remove = t.store.remove.bind(t.store);
+    t.store.remove = async (id, condition) => {
+        if (id === 2) {
+            throw new Problem('storageFailed', 'REV_6402 test');
+        }
+
+        await remove(id, condition);
+    };
+    await t.service.removeAll([3, 2, 1]);
+    assert.match(t.service.snapshot().error!, /could not store/);
+    assert.deepEqual(
+        t.service.listSnapshot().all!.map((x) => x.id),
+        [2]
+    );
+});
+
 test('says when the list can not be read', async () => {
     const t = setup();
     t.store.list = async () => {

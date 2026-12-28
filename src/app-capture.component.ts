@@ -2,11 +2,12 @@ import { BaseComponent } from './shared/base-component';
 import { Choice } from './shared/choice-buttons.component';
 import { combineLatest } from 'rxjs';
 import { Component, ControllerMetadata, css, di, html, metadata } from 'fudgel';
+import { ConfirmService } from './services/confirm.service';
 import { ControllerService, isConnected } from './services/controller.service';
 import { FileService } from './services/file.service';
 import { guidedSteps } from './recording/steps';
 import { passedTime } from './controller/time-text';
-import { isUsb, Mark, SourceKind } from './recording/recording';
+import { isUsb, Mark, RecordingInfo, SourceKind } from './recording/recording';
 import { distinctUntilChanged, map } from 'rxjs/operators';
 import {
     isActive,
@@ -16,6 +17,7 @@ import {
     RecordingState,
 } from './services/recording.service';
 import {
+    deleteAllDetails,
     deleteDetails,
     missingText,
     recordingTime,
@@ -220,7 +222,7 @@ interface ShownStep {
             <div *if="!result.isEmpty" class="buttons">
                 <button
                     class="primary main"
-                    .disabled="saving"
+                    .disabled="saving || isDeleting"
                     @click="save(result.id)"
                 >
                     {{text('capture.save')}}
@@ -412,6 +414,14 @@ interface ShownStep {
             <p>{{text('capture.share')}}</p>
             <p>{{text('capture.private')}}</p>
         </div>
+        <button
+            *if="deletable.length"
+            .disabled="saving || isDeleting"
+            @click="removeAll()"
+        >
+            {{text('capture.deleteAll')}}
+        </button>
+        <p role="status">{{isDeleting ? text('capture.deletingAll') : ''}}</p>
         <div
             *for="item of recordings track item.id"
             class="row"
@@ -425,10 +435,14 @@ interface ShownStep {
             </div>
             <div *if="item.inOtherTab">{{text('capture.inOtherTab')}}</div>
             <div *if="!item.inOtherTab" class="buttons">
-                <button .disabled="saving" @click="save(item.id)">
+                <button .disabled="saving || isDeleting" @click="save(item.id)">
                     {{text('capture.save')}}
                 </button>
-                <button *if="phase === 'idle'" @click="open(item.id)">
+                <button
+                    *if="phase === 'idle'"
+                    .disabled="isDeleting"
+                    @click="open(item.id)"
+                >
                     {{text('capture.showMarks')}}
                 </button>
                 <confirm-button
@@ -436,7 +450,7 @@ interface ShownStep {
                     question="capture.deleteQuestion"
                     action="capture.delete"
                     .details="item.deleteDetails"
-                    .disabled="saving"
+                    .disabled="saving || isDeleting"
                     @confirm="remove(item.id)"
                 ></confirm-button>
                 <span *if="saving === item.id">{{progress}}</span>
@@ -462,7 +476,11 @@ export class AppCaptureComponent extends BaseComponent {
         id: `${count}`,
         label: this.text('capture.kbit', { count }),
     }));
+    // All that are stored, without those that are still being made
+    deletable: RecordingInfo[] = [];
     error = '';
+    // All of them are being deleted.
+    isDeleting = false;
     isEmpty = false;
     // What the user confirms for an adapter that can't only listen
     isParked = false;
@@ -512,6 +530,7 @@ export class AppCaptureComponent extends BaseComponent {
     // The note that is being written. The field keeps it, whatever else happens.
     private _draft: { mark: number; text: string } | null = null;
     private _draftTimer: ReturnType<typeof setTimeout> | undefined;
+    private readonly _confirmService = di(ConfirmService);
     private readonly _fileService = di(FileService);
     // False until the first state is shown. That one isn't news.
     private _isReady = false;
@@ -617,8 +636,37 @@ export class AppCaptureComponent extends BaseComponent {
         this._focusList();
     }
 
+    // Only what the question counted. A recording can end while it is open.
+    async removeAll() {
+        const recordings = this.deletable;
+        const isPossible = () => !this.saving && !this.isDeleting;
+        const isSure = await this._confirmService.ask(
+            {
+                action: this.text('capture.deleteAll'),
+                details: deleteAllDetails(recordings, this._text),
+                question: this.text('capture.deleteAllQuestion'),
+                title: this.text('capture.deleteAll'),
+            },
+            isPossible
+        );
+
+        if (!isSure || !isPossible()) {
+            return;
+        }
+
+        const { error, phase } = this;
+        this.isDeleting = true;
+        await this._recordingService.removeAll(recordings.map((x) => x.id));
+        this.isDeleting = false;
+
+        // It can take a while. Not away from a note, a new recording or an error.
+        if (!this._draft && this.error === error && this.phase === phase) {
+            this._focusList();
+        }
+    }
+
     async save(id: number) {
-        if (this.saving) {
+        if (this.saving || this.isDeleting) {
             return;
         }
 
@@ -836,6 +884,7 @@ export class AppCaptureComponent extends BaseComponent {
         const all = (list.all ?? []).filter((x) => x.id !== current);
         const unfinished = list.unfinished.filter((x) => x.id !== current);
         const cutOff = unfinished.map((x) => x.id);
+        this.deletable = all.filter((x) => !list.held.includes(x.id));
         this.listError = list.error ?? '';
         this.isEmpty = !!list.all && !all.length;
         this.recordings = all

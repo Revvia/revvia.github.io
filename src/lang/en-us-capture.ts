@@ -234,6 +234,12 @@ export const enUSCapture = {
     'capture.deleteQuestion':
         'Delete this recording from this device? This can not be undone. Files that you saved stay.',
     'capture.deleteDetails': '{date}, {time}, {duration}, {frames} frames',
+    'capture.deleteAll': 'Delete All Recordings',
+    'capture.deleteAllQuestion':
+        'Delete all of these recordings from this device? This can not be undone. Files that you saved stay. A recording that is still being made stays too.',
+    'capture.deleteAllDetails':
+        'Recordings: {count}. Not saved as a file, or changed since then: {unsaved}.',
+    'capture.deletingAll': 'Deleting the recordings',
     'capture.notExported': 'You have not saved it as a file.',
     'capture.changedSinceExport':
         'You have not saved it as a file since the last change.',

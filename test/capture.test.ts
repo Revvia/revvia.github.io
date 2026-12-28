@@ -48,6 +48,7 @@ for (const name of [
     'markExported',
     'refresh',
     'remove',
+    'removeAll',
     'setNote',
     'start',
     'startStep',
@@ -677,6 +678,134 @@ test('the focus goes to the list when a button is gone', async () => {
         ['remove', 3, false],
     ]);
     page.onDestroy();
+});
+
+test('deletes all recordings after one question', async () => {
+    const confirm = di(ConfirmService);
+    const { ask } = confirm;
+    const page = new AppCaptureComponent();
+    let focused = 0;
+    page.listHeading = { focus: () => (focused += 1) } as any;
+    const at = (id: number, changes = {}) => ({ ...info, id, ...changes });
+    const questions: string[] = [];
+    let answer = false;
+    let meanwhile = () => {};
+    confirm.ask = async ({ details, question }, isNeeded) => {
+        assert.equal(isNeeded!(), true);
+        questions.push(`${details} ${question}`);
+        meanwhile();
+
+        return answer;
+    };
+
+    try {
+        // Nothing to delete, so there is no button.
+        assert.deepEqual(page.deletable, []);
+
+        // 5 is recorded in another tab, 3 here, and 1 was cut off.
+        state.next(recording);
+        const before = {
+            all: [at(5), at(4, { exported: true }), at(3), at(2), at(1)],
+            error: null,
+            held: [5],
+            space: null,
+            unfinished: [at(1)],
+        };
+        list.next(before);
+        calls.splice(0);
+        await page.removeAll();
+        assert.match(questions[0], /^Recordings: 3\. .*: 2\. Delete all/);
+        assert.deepEqual([calls, focused], [[], 0]);
+
+        // What ends while the question is open was not counted.
+        answer = true;
+        meanwhile = () => {
+            state.next(idle);
+            list.next({ ...before, held: [] });
+        };
+        await page.removeAll();
+        assert.deepEqual(calls, [['removeAll', [4, 2, 1]]]);
+        assert.deepEqual([page.isDeleting, focused], [false, 1]);
+
+        // Not while a file is made of one
+        calls.splice(0);
+        meanwhile = () => (page.saving = 4);
+        await page.removeAll();
+        assert.deepEqual(calls, []);
+    } finally {
+        confirm.ask = ask;
+        page.onDestroy();
+    }
+});
+
+test('makes no file while all recordings are deleted', async () => {
+    const confirm = di(ConfirmService);
+    const { ask } = confirm;
+    const { removeAll } = service;
+    const files = di(FileService);
+    const { saveRecording } = files;
+    const page = new AppCaptureComponent();
+    list.next({
+        all: [info],
+        error: null,
+        held: [],
+        space: null,
+        unfinished: [],
+    });
+    let release = () => {};
+    let saved = 0;
+    let focused = 0;
+    page.listHeading = { focus: () => (focused += 1) } as any;
+    confirm.ask = async () => true;
+    service.removeAll = () => new Promise<void>((x) => (release = x));
+    files.saveRecording = async () => {
+        saved += 1;
+
+        return true;
+    };
+
+    try {
+        const removed = page.removeAll();
+        await until('deleting', () => page.isDeleting);
+        await page.save(3);
+        assert.equal(saved, 0);
+        // Not twice either
+        let isAsked = false;
+        confirm.ask = async (_question, isNeeded) => (isAsked = isNeeded!());
+        await page.removeAll();
+        assert.equal(isAsked, false);
+        confirm.ask = async () => true;
+        release();
+        await removed;
+        assert.equal(focused, 1);
+
+        // The user does something else meanwhile, or has to see an error.
+        const changes = [
+            () => page.type(1, 'x'),
+            () => state.next({ ...idle, error: 'test' }),
+            () => state.next(recording),
+        ];
+
+        for (const change of changes) {
+            state.next(idle);
+            const again = page.removeAll();
+            await until('deleting', () => page.isDeleting);
+            change();
+            release();
+            await again;
+            page.leaveNote();
+        }
+
+        assert.equal(focused, 1);
+        state.next(idle);
+        await page.save(3);
+        assert.equal(saved, 1);
+    } finally {
+        confirm.ask = ask;
+        service.removeAll = removeAll;
+        files.saveRecording = saveRecording;
+        page.onDestroy();
+    }
 });
 
 test('the question before deleting says which one it is', async () => {

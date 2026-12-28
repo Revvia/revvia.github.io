@@ -328,23 +328,30 @@ export class RecordingService {
     // With "onlyCutOff", it stays when it turns out to be complete.
     async remove(id: number, onlyCutOff = false) {
         try {
-            // Never one that is still being made, here or in another tab.
-            const held = await this._store.held();
-
-            if (held.includes(id) && !this._finished.has(id)) {
-                return;
-            }
-
-            await this._store.remove(
-                id,
-                (info) => !onlyCutOff || info.ended === null
-            );
-
-            if (!(await this._store.get(id))) {
-                this._forget(id);
-            }
+            await this._remove(id, onlyCutOff);
         } catch (error) {
             this._update({ error: this._problem(error) });
+        }
+
+        await this.refresh();
+    }
+
+    // Only these, because there can be new ones since the user was asked. One after
+    // the other, so that a recording that is being made can store its parts
+    // meanwhile. One that fails doesn't keep the others.
+    async removeAll(ids: number[]) {
+        let failure: unknown;
+
+        for (const id of ids) {
+            try {
+                await this._remove(id);
+            } catch (error) {
+                failure ??= error;
+            }
+        }
+
+        if (failure) {
+            this._update({ error: this._problem(failure) });
         }
 
         await this.refresh();
@@ -775,6 +782,24 @@ export class RecordingService {
             time - this._lastStore >= this.timing.store
         ) {
             this._save();
+        }
+    }
+
+    private async _remove(id: number, onlyCutOff = false) {
+        // Never one that is still being made, here or in another tab.
+        const held = await this._store.held();
+
+        if (held.includes(id) && !this._finished.has(id)) {
+            return;
+        }
+
+        await this._store.remove(
+            id,
+            (info) => !onlyCutOff || info.ended === null
+        );
+
+        if (!(await this._store.get(id))) {
+            this._forget(id);
         }
     }
 
