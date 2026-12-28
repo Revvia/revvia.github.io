@@ -162,7 +162,7 @@ describe('bindings', () => {
             /<div \*if="!result\.isEmpty" class="buttons">/,
             /\.value="mark\.note"/,
             /@click="setUndone\(mark\.id, !mark\.undone\)"/,
-            /<button\s+\*if="marks\.length"\s+class="newest"\s+@click="showNewest\(\)">/,
+            /<button\s+\*if="marks\.length"\s+class="newest"\s+@click="showNewest\(\)">\s*\{\{text\('capture\.markNote', \{mark: marks\[marks\.length - 1\]\.id\}\)\}\}/,
             /id="note-\{\{mark\.id\}\}"/,
             /@click="mark\(quick\.id\)"\s*>\s*<mark-label\s+\.label="quick\.label"\s+\.quick="quick\.id"/,
             /@confirm="remove\(item\.id\)"/,
@@ -191,6 +191,8 @@ describe('bindings', () => {
             /<div #ref="terms" lang="\{\{language\}\}" dir="\{\{direction\}\}">/,
         ],
         'mark-label.component.ts': [
+            // Without this, a press on the old confirmation can set no mark.
+            /:host \{[^}]*\n\s*pointer-events: none;/,
             // A new element for each mark, so that the next one is noticed. The
             // recording bar already tells screen readers.
             /\*for="mark of shown track mark\.id"\s+class="set"\s+aria-hidden="true"/,

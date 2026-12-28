@@ -20,6 +20,9 @@ export const WIDE_TIME = new Date(2026, 11, 28, 22, 58, 58);
             line-height: 1.2;
             min-width: 0;
             overflow-wrap: anywhere;
+            /* The press belongs to the button. There is no click when it starts
+               on something that is gone before the finger goes up. */
+            pointer-events: none;
         }
 
         .label,

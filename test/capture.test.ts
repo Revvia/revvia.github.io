@@ -331,6 +331,13 @@ test('the bar marks when the button went down', () => {
         [true, 'Recording CAN', '', '1:05']
     );
     assert.match(bar.news, /^Mark 1 at /);
+    const second = { ...mark, mark: 2 };
+    state.next({
+        ...recording,
+        lastSet: { mark: second, quick: '' },
+        marks: [mark, second],
+    });
+    assert.match(bar.news, /^Mark 2 at /);
     state.next({ ...recording, info: { ...info, lost: 1 } });
     assert.equal(bar.missing, 'Frames missing');
     state.next({ ...recording, info: { ...info, background: 1 } });
