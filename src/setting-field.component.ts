@@ -41,7 +41,9 @@ const isChoosing = (key: string) =>
             border-radius: 0;
             flex: 1 1 6rem;
             justify-content: flex-start;
-            min-width: 0;
+            max-width: 100%;
+            /* The control goes below instead of cutting a long word. */
+            min-width: min-content;
             padding: 0.125rem 0;
             text-align: start;
         }
@@ -57,7 +59,6 @@ const isChoosing = (key: string) =>
         .name > span {
             line-height: 1.25;
             min-width: 0;
-            overflow-wrap: anywhere;
         }
 
         .name::after {
@@ -116,6 +117,17 @@ const isChoosing = (key: string) =>
 
         select {
             max-width: min(15rem, 62vw);
+        }
+
+        /*
+         * As wide as the chosen text, and below the name when that's long. The
+         * ends of some texts are the only difference between them.
+         */
+        @supports (field-sizing: content) {
+            select {
+                field-sizing: content;
+                max-width: 100%;
+            }
         }
 
         .invalid {

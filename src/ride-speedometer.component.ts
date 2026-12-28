@@ -69,7 +69,8 @@ const CONTROLLER_VALUES = ['rpm', 'power', 'controllerTemp', 'motorTemp'];
 
         .none {
             background-color: var(--danger-bg);
-            font-size: 1.3em;
+            /* Long words still fit with large text. */
+            font-size: min(1.3em, 6.5vw);
             font-weight: bold;
         }
 

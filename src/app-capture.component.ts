@@ -92,7 +92,7 @@ interface ShownStep {
         }
 
         .main {
-            font-size: 1.2em;
+            font-size: min(1.2em, 9vw);
             margin: 0.5rem 0;
             min-height: 60px;
         }

@@ -23,10 +23,6 @@ const ITEMS = [
             padding: 0 0.5em;
         }
 
-        .icon {
-            margin-inline-start: 0.5em;
-        }
-
         a:hover {
             background-color: var(--hover-background-color);
         }
@@ -41,9 +37,11 @@ const ITEMS = [
             *for="item of items track item.href"
             href="{{item.href}}"
             aria-current="{{item.href === path ? 'page' : null}}"
-            ><i18n-label id="{{item.label}}"></i18n-label
-            ><span *if="item.icon" class="icon" aria-hidden="true"
-                >{{item.icon}}</span
+            ><span
+                ><i18n-label id="{{item.label}}"></i18n-label>
+                <span *if="item.icon" aria-hidden="true"
+                    >{{item.icon}}</span
+                ></span
             ></a
         >
     `,

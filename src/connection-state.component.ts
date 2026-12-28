@@ -53,6 +53,8 @@ const ICONS: Record<ControllerState, string> = {
 
         .state {
             flex-wrap: wrap;
+            /* Large text still fits, also a long word such as "Reconnecting". */
+            font-size: min(1em, 6.5vw);
             font-weight: bold;
             line-height: 1.1;
             padding: 0 0.6em;

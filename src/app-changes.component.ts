@@ -49,12 +49,14 @@ import { sourceText } from './controller/show';
             align-items: center;
             border-top: var(--table-border);
             display: flex;
+            flex-wrap: wrap;
             gap: 0.5rem;
             padding: 0.25rem 0.5rem;
         }
 
         .text {
-            flex: 1;
+            /* With large text, the button goes below instead of cutting words. */
+            flex: 1 1 11rem;
             min-width: 0;
             overflow-wrap: anywhere;
         }

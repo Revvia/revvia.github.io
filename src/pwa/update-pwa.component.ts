@@ -11,18 +11,13 @@ import { UpdatePwaService } from './update-pwa.service';
             padding: 0 0.3em;
         }
 
-        .space {
-            min-width: 2em;
-            flex-grow: 1;
-        }
-
+        /* Long texts and large text go below each other. */
         .buttons {
             display: flex;
-            justify-content: space-between;
-        }
-
-        .button {
-            text-align: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            justify-content: space-around;
+            margin-top: 0.25rem;
         }
 
         .drawer {
@@ -39,17 +34,12 @@ import { UpdatePwaService } from './update-pwa.service';
                     <i18n-label id="updatePwa.message"></i18n-label>
                 </div>
                 <div class="buttons">
-                    <div class="button">
-                        <button @click="reload()">
-                            <i18n-label id="updatePwa.reload"></i18n-label>
-                        </button>
-                    </div>
-                    <div class="space"></div>
-                    <div class="button">
-                        <button @click="skip()">
-                            <i18n-label id="updatePwa.skip"></i18n-label>
-                        </button>
-                    </div>
+                    <button @click="reload()">
+                        <i18n-label id="updatePwa.reload"></i18n-label>
+                    </button>
+                    <button @click="skip()">
+                        <i18n-label id="updatePwa.skip"></i18n-label>
+                    </button>
                 </div>
             </div>
         </bottom-drawer>

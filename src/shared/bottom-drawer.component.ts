@@ -30,7 +30,10 @@ let lock = Promise.resolve();
             box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.25);
             display: flex;
             align-items: center;
+            /* With large text, a button goes below. */
+            flex-wrap: wrap;
             gap: var(--space-3);
+            max-width: 100vw;
             min-width: min(22rem, 92vw);
             box-sizing: border-box;
         }

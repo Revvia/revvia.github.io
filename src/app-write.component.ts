@@ -414,13 +414,15 @@ const editedOrFile = ({ view, viewed }: SettingsState) =>
                         {{text('write.save')}}
                     </button>
                 </div>
-                <button @click="openFile()">{{text('file.open')}}</button>
-                <button
-                    *if="shownBackups.length < backups.length"
-                    @click="showAllBackups()"
-                >
-                    {{text('write.showAll')}}
-                </button>
+                <div class="buttons">
+                    <button @click="openFile()">{{text('file.open')}}</button>
+                    <button
+                        *if="shownBackups.length < backups.length"
+                        @click="showAllBackups()"
+                    >
+                        {{text('write.showAll')}}
+                    </button>
+                </div>
             </div>
         </section>
         <a class="button" href="/controller">{{text('changes.back')}}</a>

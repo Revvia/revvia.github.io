@@ -77,7 +77,8 @@ const GUIDES = [
             align-items: flex-start;
             border-top: var(--table-border);
             display: flex;
-            gap: 1em;
+            flex-wrap: wrap;
+            gap: 0.5rem 1em;
             /* Some languages have very long words. */
             overflow-wrap: anywhere;
             padding: 0.5rem 0;
@@ -88,6 +89,12 @@ const GUIDES = [
             max-width: 25%;
             object-fit: contain;
             width: 8em;
+        }
+
+        /* Below the picture with large text */
+        .adapter > div {
+            flex: 1 1 12rem;
+            min-width: 0;
         }
 
         .safety {

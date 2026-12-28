@@ -161,6 +161,7 @@ const RANGES = ['1', '5', '30', '0'];
 
         td {
             font-weight: bold;
+            white-space: nowrap;
         }
 
         .axes {
