@@ -51,8 +51,6 @@ export const trRide: LanguageData = {
     'ride.bar': 'Sürüş kaydediliyor',
     'ride.bar.cutOff': 'Son sürüş yarıda kesildi.',
     'ride.bar.problem': 'Bir sürüşte sorun oldu.',
-    'ride.cutOffNews':
-        'Sayfa kapatıldığı veya yeniden yüklendiği için son sürüş yarıda kesildi. O ana kadarki her şey saklandı. Şu anda hiçbir şey kaydedilmiyor. Devam etmek için yeni bir sürüş başlatın.',
 
     // List
     'ride.list': 'Bu cihazdaki sürüşler',

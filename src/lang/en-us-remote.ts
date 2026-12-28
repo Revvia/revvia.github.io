@@ -17,7 +17,6 @@ export const enUSRemote: LanguageData = {
         'The wheel hangs free, nobody is near it, and I can reach the switch.',
     'remote.level': 'Highest throttle',
     // On the screen with the buttons
-    'remote.levelNow': 'Highest throttle (reverse: {reverse}% at most)',
     'remote.levelHelp':
         'Start low. The throttle rises to this within 5 seconds, in reverse to {reverse}% at most. You can change it later, between two presses.',
     'remote.percent': '{percent}%',
@@ -41,7 +40,7 @@ export const enUSRemote: LanguageData = {
     'remote.mayTurn':
         'The wheel may still turn. Switch the vehicle off, and do not touch the wheel before it stands.',
     'remote.oldFault':
-        'The controller now shows the fault "Throttle error" ("Hall Fault" in the original software). That is normal after remote control. It goes away when you drive or restart the vehicle.',
+        'The controller now shows "Throttle error" ("Hall Fault" in the original software). That is normal after remote control, and goes away when you drive or restart the vehicle.',
     'remote.gear':
         'The controller is in gear Mid now. Choose your gear again before you drive.',
     'remote.again': 'Start Again',
@@ -114,7 +113,7 @@ export const enUSRemote: LanguageData = {
     'throttle.allFit': 'The settings fit your throttle. No change is needed.',
     'throttle.someWrong': 'Settings that do not fit your throttle: {count}',
     'throttle.useHelp':
-        'Changes the settings that do not fit, only in the app. You see all changes before you write them. After writing, lift the wheel for the first try.',
+        'Only changes the app. You see all changes before you write them. After writing, lift the wheel for the first try.',
     'throttle.use': 'Use the Suggested Values',
     'throttle.verdict.close': 'Too close to the setting next to it.',
     'throttle.verdict.creeps': 'Too low: the motor can turn by itself.',
@@ -135,7 +134,7 @@ export const enUSRemote: LanguageData = {
     'throttle.problem.range':
         'Closed and open throttle are too close to each other for safe settings. Measure again, and check the throttle.',
     'throttle.problem.swapped':
-        'The voltage must rise when the throttle opens. Measure again, and do not just swap the numbers. If it really falls, these settings can not work with this throttle, and the motor could start at full power.',
+        'The voltage must rise when the throttle opens. Measure again, and do not just swap the numbers. If it really falls, do not use these settings: the motor could start at full power.',
     'throttle.problem.voltage':
         'These voltages are not possible for a throttle. The supply is 3 to 5.5 V, and the signal is lower.',
 };

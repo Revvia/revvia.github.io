@@ -189,7 +189,7 @@ describe('bindings', () => {
         ],
         'shared/choice-buttons.component.ts': [/\.disabled="disabled"/],
         'app-remote.component.ts': [
-            /class="level">[^]*text\('remote\.levelNow'[^]*\.disabled="!shown\.canChangeLevel"\s+\.selected="level"\s+@choose="setLevel\(\$event\.detail\)"[^]*class="danger stop"/,
+            /class="level">[^]*text\('remote\.level'\)[^]*\.disabled="!shown\.canChangeLevel"\s+\.selected="level"\s+@choose="setLevel\(\$event\.detail\)"[^]*class="danger stop"/,
             /\.disabled="!connected \|\| !isReady"\s+@click="start\(\)"/,
             /\.checked="isReady"\s+@change="setReady\(\$event\.target\.checked\)"/,
             /class="danger stop"\s+@pointerdown="stop\(\)"\s+@click="stop\(\)"/,

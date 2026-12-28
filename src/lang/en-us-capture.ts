@@ -14,11 +14,11 @@ export const enUSCapture = {
     'capture.source.usb': 'USB CAN Adapter with candleLight',
     'capture.source.usbSerial': 'USB CAN Adapter as serial port',
     'capture.sourceHelp.bluetooth':
-        'The homemade "BLE Adapter" with the Revvia Adapter software. The first time, hold its large button for 3 seconds until it blinks in cyan, start within 60 seconds, and allow pairing.',
+        'The homemade "BLE Adapter". The first time, hold its large button for 3 seconds until it blinks in cyan, start within 60 seconds, and allow pairing.',
     'capture.sourceHelp.usb':
-        'An adapter with candleLight software (gs_usb), on a computer. If the browser does not list it, try the one that is a serial port. The blue USB adapter for the controller does not work here.',
+        'With candleLight software (gs_usb), on a computer. Not the blue USB adapter for the controller.',
     'capture.sourceHelp.usbSerial':
-        'A CANable 2 that is a serial port, on a computer. With the software that it is often sold with, it does not only listen, but also confirms the messages of others. Revvia asks you before it starts one of those. See "Software for a CANable 2" below. If the browser does not list yours, try the one with candleLight. The blue USB adapter for the controller does not work here.',
+        'A CANable 2 on a computer. Not the blue USB adapter for the controller. Many also confirm the messages of others. Revvia asks before it starts one of those, see "Software for a CANable 2" below.',
     'capture.unsupported.bluetooth':
         'This browser has no Bluetooth. Use Chrome on Android, or Chrome or Edge on a computer.',
     'capture.unsupported.usb':
@@ -33,19 +33,17 @@ export const enUSCapture = {
     'capture.safetyHtml': html`
         <ul>
             <li>
-                Connect the adapter only while the vehicle is parked. Never plug
-                it in or reset it while riding.
+                Connect it only while the vehicle is parked. Never plug it in or
+                reset it while riding.
             </li>
             <li>
                 Turn off its terminating resistor (120 ohms, often a small
-                switch or jumper). The vehicle has its own.
+                switch or jumper).
             </li>
             <li>
-                Revvia never sends messages with this adapter. It only listens,
-                except for a CANable 2 with the software that it is often sold
-                with: that also confirms the messages of others, and Revvia asks
-                you first. One with candleLight can not confirm that it only
-                listens.
+                It only listens, except for many CANable 2: those also confirm
+                the messages of others, and Revvia asks you first. One with
+                candleLight can not prove that it only listens.
             </li>
         </ul>
     `,
@@ -59,24 +57,22 @@ export const enUSCapture = {
     'capture.question': 'This adapter does not only listen',
     'capture.questionHtml': html`
         <p>
-            It ignores the command to only listen, and confirms the messages on
-            the CAN bus, like every other device there. It sends no messages of
-            its own, and Revvia sends none with it.
+            It does not only listen, but confirms the messages of others. It
+            sends none of its own.
         </p>
         <p>
             At a wrong speed, it disturbs the CAN bus. Parts of the vehicle can
             then report errors, or stop working until the vehicle is switched
-            off and on. Its clock is not very exact, so a bad adapter can do
-            that again and again, also at the right speed.
+            off and on. A bad adapter can do that at the right speed, too.
         </p>
         <p>
             If the vehicle shows an error: stop, unplug the adapter from the
             computer, and switch the vehicle off and on. Also unplug it if this
             page crashes or is reloaded, or if the adapter does not answer any
-            more. It can stay active on the CAN bus without Revvia.
+            more. It can stay active without Revvia.
         </p>
         <p>
-            It is not active yet. If you are not sure, cancel. Other software
+            It is not active yet. If you are not sure, cancel. For software that
             only listens, see "Software for a CANable 2" on this page.
         </p>
     `,
@@ -114,7 +110,7 @@ export const enUSCapture = {
     'capture.neverReceived':
         'Nothing is received. Is the vehicle on? Are CAN H and CAN L connected, and not swapped? If so, try another speed.',
     'capture.neverReceivedSpeed':
-        'Nothing is received. This is normal while the vehicle is off. If it is on, stop now and unplug the adapter from the computer: the speed is probably wrong, and this adapter then disturbs the CAN bus without reporting it. Do not try other speeds with it. First check that CAN H and CAN L are connected and not swapped.',
+        'Nothing is received. This is normal while the vehicle is off. If it is on, stop now and unplug the adapter from the computer: the speed is probably wrong, and it disturbs the CAN bus. Do not try other speeds. First check that CAN H and CAN L are connected and not swapped.',
     'capture.nothingNow':
         'Nothing is received now. If the vehicle is still on, stop, plug the adapter in again while the vehicle is parked, and start another recording.',
     'capture.busErrors':
@@ -158,10 +154,10 @@ export const enUSCapture = {
         'Optional. Each one sets a mark at its start and its end.',
     'capture.step.quiet': 'Quiet minute',
     'capture.stepHelp.quiet':
-        'Shows what is sent without being asked. Disconnect the adapter of the controller, leave the vehicle on and parked, and do not touch anything for a minute.',
+        'Disconnect the adapter of the controller. Leave the vehicle on and parked, and touch nothing for a minute.',
     'capture.step.actions': 'Brake, mode and battery',
     'capture.stepHelp.actions':
-        'One thing at a time: press its button in that moment, then wait some seconds. Hold the brake lever for a while. For the battery, note the level on the display.',
+        'One at a time: press its button in that moment, then wait some seconds. For the battery, note the level on the display.',
     'capture.quickMark.brake': 'Brake',
     'capture.quickMark.mode': 'Mode changed',
     'capture.quickMark.battery': 'Battery level',
@@ -193,7 +189,7 @@ export const enUSCapture = {
     'capture.emptyHelp':
         'Check that the vehicle is on and the wires are connected, or try another speed.',
     'capture.emptyHelpSpeed':
-        'Unplug the adapter from the computer. Then check that the vehicle is on and the wires are connected. Do not try other speeds with this adapter: a wrong one disturbs the CAN bus. If something in the vehicle does not work now, switch the vehicle off and on.',
+        'Unplug the adapter from the computer, then check the wires and that the vehicle is on. Do not try other speeds with this adapter: a wrong one disturbs the CAN bus. If something in the vehicle does not work now, switch it off and on.',
     'capture.notesFirst':
         'Write what happened at each mark below, then save the file.',
     'capture.share':
@@ -228,7 +224,7 @@ export const enUSCapture = {
     'capture.deleteDetails': '{date}, {time}, {duration}, {frames} frames',
     'capture.deleteAll': 'Delete All Recordings',
     'capture.deleteAllQuestion':
-        'Delete all of these recordings from this device? This can not be undone. Files that you saved stay, and so does a recording that is still being made.',
+        'Delete all of these recordings from this device? This can not be undone. Saved files stay, and so does a recording that is still being made.',
     'capture.deleteAllDetails':
         'Recordings: {count}. Not saved as a file, or changed since then: {unsaved}.',
     'capture.deletingAll': 'Deleting the recordings',
@@ -236,7 +232,7 @@ export const enUSCapture = {
     'capture.changedSinceExport':
         'You have not saved it as a file since the last change.',
     'capture.private':
-        'Before you share a file: it has everything that the vehicle sent on the CAN bus, your notes and, with the controller connected, its settings. If a firmware upload was recorded, it can contain the firmware.',
+        'Before you share a file: it has all messages of the vehicle, your notes and, with the controller connected, its settings. A recorded firmware upload can contain the firmware.',
 
     // Help
     'capture.how': 'How do I connect the adapters?',
@@ -247,42 +243,35 @@ export const enUSCapture = {
             adapter for the controller to the same two wires.
         </p>
         <p>
-            On a Sondors Metacycle, they are in the USB port in the storage
-            compartment. Two adapters need a splitter there that connects all
-            four contacts, not a USB hub.
+            Sondors Metacycle: they are in the USB port in the storage
+            compartment. For two adapters, use a splitter that connects all four
+            contacts, not a USB hub.
         </p>
-        <p>
-            Keep Revvia open and in front while recording. You can use its other
-            pages.
-        </p>
+        <p>Keep Revvia open and in front while recording.</p>
     `,
     'capture.canable': 'Software for a CANable 2',
     'capture.canableHtml': html`
         <p>
-            Many CANable 2 adapters are sold with software that ignores the
-            command to only listen. It confirms every message on the CAN bus,
-            and disturbs the bus at a wrong speed. Its name in
-            <code>lsusb</code> ends with <code>normaldotcom/canable2.git</code>.
-            Revvia asks you each time before it starts one.
+            Many are sold with software that does not only listen. It confirms
+            every message, and disturbs the CAN bus at a wrong speed. Its name
+            in <code>lsusb</code> ends with
+            <code>normaldotcom/canable2.git</code>. Revvia asks before it starts
+            one.
         </p>
         <p>
-            Any CANable 2 can stay active on the CAN bus when this page crashes
-            or is reloaded, or when it does not answer any more. Then unplug it
-            from the computer.
+            Any CANable 2 can stay active when this page crashes or is reloaded,
+            or when it does not answer any more. Then unplug it from the
+            computer.
         </p>
         <p>
-            Safer for the vehicle is software that only listens, such as
+            Safer is software that only listens, such as
             <a
                 href="https://github.com/Elmue/CANable-2.5-firmware-Slcan-and-Candlelight"
                 >CANable 2.5</a
-            >. It is not from the author of Revvia. Its manual says how to
-            install it and which file fits: "Slcan2.5" for a serial port,
-            "Candlelight2.5" for the other choice.
-        </p>
-        <p>
-            Install it while the adapter is not connected to the vehicle. Turn
-            off the terminating resistor again if you changed a switch or
-            jumper.
+            >, which is not from the author of Revvia. Install it while the
+            adapter is not connected to the vehicle, as its manual says:
+            "Slcan2.5" for a serial port, or "Candlelight2.5". Then turn off the
+            terminating resistor again if you changed a switch or jumper.
         </p>
     `,
     'capture.linux': 'USB CAN adapter on Linux',

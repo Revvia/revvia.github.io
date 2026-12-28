@@ -190,7 +190,7 @@ const findLimits = (level: string) =>
                 </div>
             </dl>
             <div class="level">
-                <span>{{text('remote.levelNow', {reverse: maxReverse})}}</span>
+                <span aria-hidden="true">{{text('remote.level')}}</span>
                 <choice-buttons
                     label="{{text('remote.level')}}"
                     .choices="levels"

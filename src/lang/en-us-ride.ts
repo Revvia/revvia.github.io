@@ -10,8 +10,8 @@ export const enUSRide = {
     'gps.title': 'Speed from GPS',
     'gps.explainHtml': html`
         <p>
-            Speed, distance and elevation from your phone or computer. Your
-            browser asks for permission next.
+            Speed, distance and elevation from this device. Your browser asks
+            for permission next.
         </p>
         <ul>
             <li>
@@ -19,12 +19,11 @@ export const enUSRide = {
                 device. Revvia never uploads it.
             </li>
             <li>
-                Files of rides leave out positions and hills, unless you choose
-                to include them.
+                Files of rides only have positions and hills if you choose that.
             </li>
             <li>
-                GPS is only used while the speedometer is open or a ride is
-                recorded. You can turn it off here.
+                GPS is only used by the speedometer and while recording. You can
+                turn it off here.
             </li>
         </ul>
     `,
@@ -88,7 +87,7 @@ export const enUSRide = {
     'ride.bar.cutOff': 'The last ride was cut off.',
     'ride.bar.problem': 'There was a problem with a ride.',
     'ride.cutOffNews':
-        'The last ride was cut off, because the page was closed or loaded again. Everything until then is stored. Nothing is recorded now. Start a new ride to continue.',
+        'The last ride was cut off, because the page was closed or loaded again. Everything until then is stored. Nothing is recorded now.',
 
     // List
     'ride.list': 'Rides on this device',
@@ -179,11 +178,11 @@ export const enUSRide = {
     'ride.help.rpm':
         'From parts with a steady speed of at least 20 km/h (12 mph) and good GPS. To check the display, divide the motor speed (RPM) by the speed on it at the same moment. If that is lower than the number here, the display shows too much. Never read numbers while you ride. Let a passenger or a camera do it.',
     'ride.help.rpmMissing':
-        'Not enough data: this needs the controller, good GPS, and at least 5 parts of 5 seconds with a steady speed of at least 20 km/h (12 mph).',
+        'Not enough data: needs the controller, good GPS, and at least 5 parts of 5 seconds at a steady 20 km/h (12 mph) or more.',
     'ride.help.hills':
-        'The elevation from a phone is often wrong by 10 m (33 ft), which can look like hills. The first number only has hills of at least {threshold}, the second one every small change, errors too. The real value is most likely between them, but very short hills can be missing in both. Hills that are only in the first 2 minutes, or in the 2 minutes after a lost signal, do not count. Without a large hill, or when the two are too far apart, there is no number. The energy is only weight times height. The battery gives more, because of losses. Going down also moves the vehicle, so do not subtract this from the energy used to compare rides.',
+        'Elevation from a phone is often wrong by 10 m (33 ft). The first number only has hills of at least {threshold}, the second one every small change, errors too. The real value is most likely between them. Very short hills, and those in the first 2 minutes or after a lost signal, can be missing. The energy is only weight times height. The battery gives more, because of losses. Going down also moves the vehicle, so do not subtract this from the energy used.',
     'ride.help.hillsMissing':
-        'Not enough data: this needs good GPS with elevations for nearly the whole ride, and at least 500 m (0.3 mi).',
+        'Not enough data: needs good GPS with elevations for nearly the whole ride, and at least 500 m (0.3 mi).',
     'ride.weight': 'Total weight in {unit}: vehicle, rider and load',
     'ride.weightInvalid': 'Enter a weight from {min} to {max} {unit}.',
     'ride.charts': 'Graphs',
@@ -198,11 +197,11 @@ export const enUSRide = {
     // File
     'ride.file': 'Save as a file',
     'ride.fileHelp':
-        'For a backup, another device, or somebody who helps you. Nothing is uploaded. The file has your note, the weight, date and time, the settings of the controller, and all other values. Positions and hills are only in it when you choose them here.',
+        'For a backup, another device, or somebody who helps you. Revvia uploads nothing.',
     'ride.includeHills': 'Include hills',
     'ride.includePositions': 'Include positions',
     'ride.placesHelp':
-        'Only share this file with people you trust. It always has your note, weight, speed, distance and power. With a map, a program can sometimes work out your route from these, and so where you live. With hills, that is much easier. Positions show it directly. For a backup, include both.',
+        'Only share this file with people you trust. It always has your note, weight, the time, speed, distance, power and the settings of the controller. With a map, a program can sometimes work out your route from these, and so where you live. With hills, that is much easier. Positions show it directly. For a backup, include both.',
     'ride.save': 'Save Ride File',
 
     // Comparing
