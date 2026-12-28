@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { changeRisks } from '../src/controller/risks';
+import {
+    changeRisks,
+    limitRisks,
+    RiskId,
+    standingRisks,
+    unknownRisks,
+} from '../src/controller/risks';
 import { EXAMPLE_PAGES, zeros } from './helpers';
 import { FieldName, fieldNames, fields } from '../src/fields';
 import { portFunctionNames } from '../src/controller/port-functions';
@@ -28,7 +34,7 @@ test('dangerous changes, in the direction that is dangerous', () => {
         ['sportCurrentLimit', '', 'batteryCurrent'],
         ['phaseCurrentMax', '', 'phaseCurrent'],
         ['phaseLimitCurrent', '', 'phaseCurrent'],
-        ['phaseLimitTime', '', 'phaseCurrent'],
+        ['phaseLimitTime', '', 'phaseTime'],
         ['fluxWeakening', '', 'fluxWeakening'],
         ['regenerativeBrakingEBS', '', 'regeneration'],
         ['currentCalibration', 'calibration', 'calibration'],
@@ -36,6 +42,7 @@ test('dangerous changes, in the direction that is dangerous', () => {
         ['overvoltage', '', 'overvoltage'],
         ['underVoltage', 'undervoltage', ''],
         ['hallShiftAngle', 'motorMatch', 'motorMatch'],
+        ['weakFluxCalibration', 'weakFlux', 'weakFlux'],
         ['throttleStart', 'throttleStart', ''],
         ['throttleEnd', 'throttleEnd', ''],
         ['throttleLowProtect', 'throttleProtect', ''],
@@ -82,6 +89,28 @@ test('switches that have to match the motor or the brake', () => {
     );
     assert.equal(risk('secureBoot', 1, set(EXAMPLE, { secureBoot: 0 })), '');
     assert.equal(risk('cruiseControl', 0), '');
+});
+
+test('without hill descent control, nothing limits the speed', () => {
+    const name = 'hillDescentControlHDC';
+    const on = set(EXAMPLE, { [name]: 1 });
+    const off = set(EXAMPLE, { [name]: 0 });
+    assert.equal(risk(name, 0, on), 'speedLimitsOff');
+    // The hub motor is only in the explanation.
+    assert.equal(risk(name, 1, off), '');
+
+    // Also when nobody knows what was there, but only when it is off
+    for (const risks of [limitRisks, unknownRisks]) {
+        assert.deepEqual(risks(off, name), ['speedLimitsOff']);
+        assert.deepEqual(risks(on, name), []);
+    }
+});
+
+test('a protection time of 0 is no protection', () => {
+    const some = set(EXAMPLE, { phaseLimitTime: 50 });
+    assert.equal(risk('phaseLimitTime', 0, some), 'phaseTime');
+    const none = set(EXAMPLE, { phaseLimitTime: 0 });
+    assert.equal(risk('phaseLimitTime', 50, none), '');
 });
 
 test('some values are only dangerous above a limit', () => {
@@ -144,8 +173,8 @@ test('functions of ports that are a risk', () => {
         ['powerPort', 'any', [38, 39]],
         // The direction of the motor
         ['directionPort', 'any', [42, 44, 45]],
-        // The throttle through CAN bus
-        ['throttlePort', 'gets', [63]],
+        // The throttle through CAN bus. It is 62 in some programs.
+        ['throttlePort', 'gets', [62, 63]],
         // Park, throttle enable, seat switch, key interlock
         ['interlockPort', 'loses', [16, 29, 49, 55, 57, 60, 64, 66, 67]],
     ];
@@ -196,4 +225,77 @@ test('no change is no risk', () => {
     for (const name of fieldNames) {
         assert.deepEqual(changeRisks(EXAMPLE, EXAMPLE, name), []);
     }
+});
+
+test('the warning triangle is only at settings that need it', () => {
+    const shown = fieldNames
+        .filter((x) => !x.startsWith('port'))
+        .flatMap((x) =>
+            standingRisks(EXAMPLE, x).map((y) => `${x} ${y.risk} ${y.when}`)
+        );
+    // Whoever adds one has to add it here, because too many mean nothing.
+    assert.deepEqual(shown.sort(), [
+        'busCurrentLimit batteryCurrent higher',
+        'controllerTempLimit temperature higher',
+        'currentCalibration calibration any',
+        'exchangeHallYellowBlue motorMatch any',
+        'exchangePhaseBlueGreen motorMatch any',
+        'fluxWeakening fluxWeakening higher',
+        'hallShiftAngle motorMatch any',
+        'hillDescentControlHDC hillDescent on',
+        'hillDescentControlHDC speedLimitsOff off',
+        'hillHoldControlHHC hillHold on',
+        'lowBrake brakeSwitch any',
+        'motorMaxTemp temperature higher',
+        'motorOverTemp temperature higher',
+        'motorRotationReversed motorMatch any',
+        'overvoltage overvoltage higher',
+        'phaseCurrentMax phaseCurrent higher',
+        'phaseLimitCurrent phaseCurrent higher',
+        'phaseLimitTime phaseTime any',
+        'rateOfDecline rateOfDecline lower',
+        'regenerativeBrakingEBS regeneration higher',
+        'reverseSpeedMax reverseSpeed higher',
+        'secureBoot secureBoot off',
+        'sportCurrentLimit batteryCurrent higher',
+        'sportModeTimeLimit currentTimeOff off',
+        'startPhaseCurrent startPhaseCurrent higher',
+        'startingTorque startingTorque higher',
+        'throttleEnd throttleEnd lower',
+        'throttleHighProtect throttleProtect higher',
+        'throttleLowProtect throttleProtect lower',
+        'throttleStart throttleStart lower',
+        'underVoltage undervoltage lower',
+        'voltageCalibration calibration any',
+    ]);
+    // Only the brand that locks the settings. It is no option, so nobody can choose it.
+    const locked = [...EXAMPLE];
+    locked[fields.brand.byte] = 0xf2;
+    assert.deepEqual(standingRisks(locked, 'brand'), [
+        { risk: 'brand', when: 'any' },
+    ]);
+    assert.deepEqual(standingRisks(set(EXAMPLE, { brand: 5 }), 'brand'), []);
+});
+
+test('a port warns about the function that it has', () => {
+    const risks = (name: FieldName, program: number): RiskId[] =>
+        standingRisks(
+            set(EXAMPLE, { portPd0Program: program, portPd0Io: 1 }),
+            name
+        ).map((x) => x.risk);
+    assert.deepEqual(risks('portPd0Program', 2), []);
+    assert.deepEqual(risks('portPd0Program', 15), ['safetyPort']);
+    assert.deepEqual(risks('portPd0Program', 51), ['temperaturePort']);
+    assert.deepEqual(risks('portPd0Program', 16), ['interlockPort']);
+    assert.deepEqual(risks('portPd0Program', 21), ['selfLearning']);
+    assert.deepEqual(risks('portPd0Program', 120), ['canId']);
+    assert.deepEqual(risks('portPd0La', 15), ['safetyPort']);
+    assert.deepEqual(risks('portPd0La', 2), []);
+    assert.deepEqual(risks('portPd0La', 51), []);
+    // The function above says it already.
+    assert.deepEqual(risks('portPd0Sw', 15), []);
+    assert.deepEqual(risks('portPd0Fud', 15), []);
+    // The text above the ports says it once for all. Changing it still asks.
+    assert.deepEqual(risks('portPd0Io', 15), []);
+    assert.deepEqual(risks('portPd0Io', 2), []);
 });

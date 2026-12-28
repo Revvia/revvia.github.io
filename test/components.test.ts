@@ -836,6 +836,16 @@ test('the explanation has what the control may not show', () => {
     assert.equal(open('softStart').unlimited, false);
 });
 
+test('the name opens and closes the explanation', () => {
+    setUp();
+    const { field } = makeField('overvoltage');
+    assert.equal(field.open, false);
+    field.toggle();
+    assert.equal(field.open, true);
+    field.toggle();
+    assert.equal(field.open, false);
+});
+
 test('a switch and a choice are used right away', async () => {
     setUp();
     const settings = di(SettingsService);
@@ -965,7 +975,7 @@ test('undoing in the review goes on with the next one', () => {
     assert.deepEqual(saves, ['saveSettings']);
     assert.equal(page.missing, '');
     settings.setEntry('motorKP', 'x');
-    assert.match(page.missing, /^Not in the file, .*: Motor KP\.$/);
+    assert.match(page.missing, /^Not in the file, .*: Current control KP\.$/);
     settings.revert('motorKP');
     let focused = '';
     const button = (id: string) => ({ focus: () => (focused = id) });

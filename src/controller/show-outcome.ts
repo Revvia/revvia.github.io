@@ -138,7 +138,7 @@ export const changesText = (
 const isStillOld = ({ base, now }: ControllerRecord, name: FieldName) =>
     !!base && readField(base, fields[name]) === readField(now!, fields[name]);
 
-// "Battery current limit: still 120 A. It should be 140 A."
+// "Charging current limit: still 120 A. It should be 140 A."
 export const showDeviations = (
     record: ControllerRecord,
     { bytes, fields: names }: Differences,
@@ -183,7 +183,7 @@ export const showDeviations = (
     ];
 };
 
-// "Battery current limit: 120 A", as the controller has it
+// "Charging current limit: 120 A", as the controller has it
 const showNow = (
     { now }: ControllerRecord,
     { bytes, fields: names }: Differences,

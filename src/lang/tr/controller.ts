@@ -442,10 +442,6 @@ export const trController: LanguageData = {
     'write.saveLabel': 'Dosya olarak kaydet: {name}',
 
     // What a dangerous change can do
-    'risk.batteryCurrent':
-        'Çok yüksek batarya akımı motor sürücüsünü yakabilir. Ayrıca bataryanın korumasının sürüş sırasında gücü kesmesine neden olabilir.',
-    'risk.brakeSwitch':
-        'Bir kılavuz, bunun fren anahtarının türü olduğunu söylüyor. Uyuşmazsa motor sürücüsü freni fark etmeyebilir ve motor çekmeye devam edebilir. Freni, tahrik tekerleği yerden kaldırılmış durumdayken test edin. Başka sürümlerde bu, motor gürültüsünü azaltma ayarıdır. Bu ayarın yardımına bakın.',
     'risk.calibration':
         'Kılavuzlar bunu değiştirmeye gerek olmadığını söylüyor. Voltaj ve akım sınırları muhtemelen düzeltilmiş değerleri kullanır; bu yüzden yanlış bir sayı ile bataryayı ve motor sürücüsünü korumayabilirler.',
     'risk.canId':
@@ -474,8 +470,6 @@ export const trController: LanguageData = {
         'Bu port bir frenle, yan ayakla veya acil durdurmayla ilgilidir. Yanlış bir ayarla motor, durması gerektiğinde çalışmaya devam edebilir veya fren sürüş sırasında devreye girebilir.',
     'risk.secureBoot':
         'Bu olmadan araç, önce emniyet anahtarı kullanılmadan, açılır açılmaz sürüşe hazır olabilir. Motor bu durumda beklemediğiniz bir anda dönebilir.',
-    'risk.selfLearning':
-        'Motor sürücüsü bir sonraki açılışında, motorun açısını ve kutup çiftlerini öğrenmek için motoru kendiliğinden döndürebilir. Kılavuz, sarsılmayı önlemek için önce motorun sabitlenmesini söylüyor. Motor sağlam biçimde monte edilmiş olmalıdır; onu asla elinizle tutmayın. Tahrik tekerleğini yerden kaldırılmış durumda tutun, ellerinizi ve giysilerinizi ondan uzak tutun. Sonrasında porta eski işlevini geri verin.',
     'risk.startPhaseCurrent':
         'Bir kılavuz, kalkış faz akımının faz akımı sınırından yüksek olmaması gerektiğini söylüyor. Motor sürücüsü aşırı ısınabilir ve yanabilir.',
     'risk.temperature':
@@ -484,8 +478,6 @@ export const trController: LanguageData = {
         'Bu portta motor sıcaklık sensörü var. Doğru işlev olmadan motor sürücüsü motorun çok ısındığını fark etmeyebilir. Kılavuzlar bu portun değiştirilemeyeceğini söylüyor.',
     'risk.throttleEnd':
         'Motor sürücüsü bu voltajdan itibaren tam güç verir. Bu değer düşürülürse gaz kolunu biraz çevirmek bile tam güç verebilir.',
-    'risk.throttlePort':
-        'Adına göre bu işlev, gaz bilgisini CAN hattındaki mesajlardan alır. Motor, gaz kolu kullanılmadan dönebilir veya gaz kolunu izlemeyebilir.',
     'risk.throttleProtect':
         'Motor sürücüsü, gaz kolunun kopuk bir kablosunu artık fark etmeyebilir. Motor, gaz kolu kullanılmadan çalışabilir.',
     'risk.throttleStart':
@@ -821,20 +813,17 @@ export const trController: LanguageData = {
     'fault.9':
         'Belleğe yazma: bir yazmadan sonra yeniden başlatmaya kadar normal',
     'fault.11': 'Açılış kontrolü başarısız',
-    'fault.12': 'Motor sürücüsü aşırı ısındı',
     'fault.13': 'Aşırı akım (yazılım)',
     'fault.14': 'Gaz kolu arızası',
     'fault.15': 'Akım sensörü hatası 1',
     'fault.16': 'Akım sensörü hatası 2',
     'fault.17': 'Fren arızası',
-    'fault.18': 'Hall sensörü seçim hatası',
     'fault.19': 'Sürme devresi arızası',
     'fault.20': 'MOSFET üst taraf kısa devresi',
     'fault.21': 'Faz kablosu bağlı değil',
     'fault.22': 'Faz kablosu kısa devresi',
     'fault.23': 'Motor sürücüsü işlemci arızası',
     'fault.24': 'Ön şarj arızası',
-    'fault.27': 'Motor aşırı ısındı',
     'fault.31': 'Şarj durumu 0',
     'fault.unknown': 'Bilinmeyen arıza {bit}',
 
@@ -847,8 +836,6 @@ export const trController: LanguageData = {
         'Aracı kapatın ve motorun Hall sensörlerinin fişinde ve ince kablolarında su veya hasar olup olmadığına bakın.',
     'faultHelp.4':
         'Batarya voltajı çok yüksek. Dolu bataryayla frenlerken olabilir. Değilse şarj cihazını ve aşırı voltaj sınırını kontrol edin.',
-    'faultHelp.5':
-        'Motor sürücüsü kendinde bir sorun buldu. Aracı kapatıp açın. Arıza geri gelirse motor sürücüsünün onarılması gerekebilir.',
     'faultHelp.6':
         'Motor dönemedi. Motoru veya döndürdüğü parçaları hiçbir şeyin engellemediğini ve frenlerin takılı kalmadığını kontrol edin.',
     'faultHelp.7':
@@ -859,8 +846,6 @@ export const trController: LanguageData = {
         'Ayarlar yazıldıktan veya kendi kendine öğrenmeden sonra bu, yeniden başlatmaya kadar normaldir. Ondan sonra hâlâ varsa nedeni bilinmiyor ve belki saklanan ayarlarda bir sorun vardır. Aracı kapatıp açmadan ve ayarları karşılaştırmadan önce kullanmayın.',
     'faultHelp.11':
         'Arıza listesi bunu açıklamıyor. Şu yardımcı olabilir: aracı kapatın ve gaz koluna ve frenlere dokunmadan tekrar açın. Arıza geri gelirse aracı kapatın ve bunların fişlerine bakın.',
-    'faultHelp.12':
-        'Durun ve motor sürücüsünün soğumasını bekleyin. Ona hava ulaşabildiğini kontrol edin.',
     'faultHelp.13':
         'Akım sınırın üstündeydi. Daha yumuşak hızlanın. Arıza geri gelirse aracı kapatın ve motor kablolarına bakın.',
     'faultHelp.14':
@@ -871,21 +856,16 @@ export const trController: LanguageData = {
         'Motor sürücüsü akımı ölçemiyor. Aracı kapatıp açın. Arıza geri gelirse motor sürücüsünün onarılması gerekebilir.',
     'faultHelp.17':
         'Fren anahtarlarının çalıştığını ve frenin sürekli basılı olmadığını kontrol edin. Aracı kullanmadan önce frenleri test edin.',
-    'faultHelp.18':
-        'Hall sensörleri ayarlarla uyuşmuyor. Motor ayarlarını kontrol edin. Aracı kapatın ve sensörlerin fişine bakın.',
     'faultHelp.19':
         'Motor sürücüsünün motoru besleyen bölümü bir arıza bildiriyor. Nedeni motor veya kabloları da olabilir. Aracı kapatın ve önce kalın motor kablolarına bakın. İyi görünüyorlarsa motoru ve motor sürücüsünü kontrol ettirin.',
     'faultHelp.20':
         'Motor sürücüsündeki bir güç transistörü bozuldu veya motor kabloları birbirine değiyor. Aracı kapatın ve uzağa götürmeyin. Motor sürücüsünün onarılması gerekebilir.',
     'faultHelp.21':
         'Üç kalın motor kablosundan biri temas etmiyor. Aracı kapatın ve kablolara bakın.',
-    'faultHelp.22':
-        'Kalın motor kabloları birbirine veya başka bir metale değiyor ya da motor sürücüsü bozuldu. Aracı kapatın ve kablolara bakın.',
     'faultHelp.23':
         'Motor sürücüsünün içinde bir arıza var. Aracı kapatıp açın. Arıza geri gelirse motor sürücüsünün onarılması gerekir.',
     'faultHelp.24':
         'Motor sürücüsü açılırken kondansatörlerini şarj edemedi. Aracı kapatın ve bataryanın ve ana rölenin fişlerine bakın.',
-    'faultHelp.27': 'Durun ve motorun soğumasını bekleyin.',
     'faultHelp.31':
         'Batarya boş olduğunu bildiriyor. Şarj edin. Doluysa aracı kapatın ve bataryanın fişlerine bakın.',
     'faultHelp.unknown':
@@ -951,224 +931,84 @@ export const trController: LanguageData = {
 
     // Settings and what they do
     'field.voltage': 'Bataryanın nominal voltajı',
-    'fieldHelp.voltage':
-        'Bataryanın voltaj sınıfı. Bir kılavuz, bunun motor sürücüsünün tasarlandığı değerden yüksek olmaması gerektiğini söylüyor.',
     'field.overvoltage': 'Aşırı voltaj sınırı',
-    'fieldHelp.overvoltage':
-        'Bu voltajın üstünde motor sürücüsü motora güç vermez. Çok yüksek bir değer motor sürücüsüne zarar verebilir. Çok düşük bir değer dolu bataryada sorun çıkarır.',
     'field.softUndervoltage': 'Yumuşak düşük voltaj sınırı',
-    'fieldHelp.softUndervoltage':
-        'Bu voltajın altında motor sürücüsü bataryayı korumak için gücü azaltır.',
     'field.underVoltage': 'Düşük voltaj sınırı',
-    'fieldHelp.underVoltage':
-        'Bu voltajın altında motor sürücüsü motora güç vermeyi keser.',
     'field.undervoltageVariation': 'Düşük voltajdan çıkış farkı',
-    'fieldHelp.undervoltageVariation':
-        'Düşük voltaj nedeniyle durduktan sonra aracın tekrar çalışması için voltajın bu kadar yükselmesi gerekir.',
     'field.voltageCalibration': 'Voltaj kalibrasyonu',
-    'fieldHelp.voltageCalibration':
-        'Ölçülen batarya voltajını düzeltir. Bu, birimi olmayan bir sayıdır. Kılavuzlar bunu değiştirmeye gerek olmadığını söylüyor. Yanlış bir değer, gerçekte olmayan düşük voltaj veya aşırı voltaj arızalarına neden olabilir.',
     'field.doubleVoltageDetection': 'Çift voltaj algılama',
-    'fieldHelp.doubleVoltageDetection':
-        'Nominal voltajın bir sınıf üstünde veya altında bir batarya kullanılmasına izin verir.',
     'field.doubleVoltageDetectHigh': 'Çift voltaj varsayılanı',
-    'fieldHelp.doubleVoltageDetectHigh':
-        'Nominal voltajın ikisinden düşük olanı mı yoksa yüksek olanı mı olduğu.',
-    'field.busCurrentLimit': 'Batarya akımı sınırı',
-    'fieldHelp.busCurrentLimit':
-        'Batarya ile motor sürücüsü arasındaki akımın sınırı. Çince etiketi "bara akımı sınırı"dır, ama yazılımın başka sürümleri ve bir kılavuz buna rejeneratif akım diyor: bataryayı şarj ederken izin verilen en yüksek akım.',
     'field.phaseCurrentMax': 'Faz akımı sınırı',
-    'fieldHelp.phaseCurrentMax':
-        'Motora giden akımın sınırı. Bu, birimi olmayan bir sayıdır, çünkü hiçbir kılavuz bunun ampere nasıl karşılık geldiğini söylemiyor. Kılavuzlar, motor sürücüsüne ait değerden yalnızca aşağıya inilmesini söylüyor. Çok yüksek bir değer motor sürücüsünü aşırı ısıtır ve kullanılamaz hâle getirir.',
     'field.currentCalibration': 'Akım kalibrasyonu',
-    'fieldHelp.currentCalibration':
-        'Ölçülen batarya akımını düzeltir. Bu, birimi olmayan bir sayıdır. Kılavuzlar bunu değiştirmeye gerek olmadığını söylüyor.',
     'field.throttleLowProtect': 'Alt arıza voltajı',
-    'fieldHelp.throttleLowProtect':
-        'Gaz kolu voltajının bundan düşük olması, kopuk kablo gibi bir gaz kolu arızası sayılır.',
     'field.throttleStart': 'Başlangıç voltajı',
-    'fieldHelp.throttleStart':
-        'Motor bu voltajın üstünde çalışmaya başlar. Kapalı gaz kolunun voltajından yüksek olmalıdır.',
     'field.throttleEnd': 'Tam gaz voltajı',
-    'fieldHelp.throttleEnd': 'Bu voltaj ve üstü %100 gazdır.',
     'field.throttleHighProtect': 'Üst arıza voltajı',
-    'fieldHelp.throttleHighProtect':
-        'Gaz kolu voltajının bundan yüksek olması, kısa devre gibi bir gaz kolu arızası sayılır.',
     'field.startingTorque': 'Kalkış torku',
-    'fieldHelp.startingTorque':
-        'Harekete başlarken verilen tork. Bu, dişli kutulu motorlar içindir ve normalde 0 olmalıdır.',
     'field.torqueSmoothingFactor': 'Dişli kavrama torku',
-    'fieldHelp.torqueSmoothingFactor':
-        'Dişli kutulu bir motorda dişlilerin kavrama anını yumuşatır. 0, yumuşatma yok demektir.',
     'field.rateOfRise': 'Hızlanma oranı',
-    'fieldHelp.rateOfRise':
-        'Gaz açılırken gücün ne kadar çabuk arttığı. Daha yüksek değer daha hızlıdır.',
     'field.rateOfDecline': 'Yavaşlama oranı',
-    'fieldHelp.rateOfDecline':
-        'Gaz kapatılırken gücün ne kadar çabuk azaldığı. Daha yüksek değer daha hızlıdır.',
     'field.softStart': 'Yumuşak kalkış',
-    'fieldHelp.softStart': 'Duruştan yumuşak bir şekilde hızlanır.',
     'field.softStartGrade': 'Yumuşak kalkış kademesi',
-    'fieldHelp.softStartGrade':
-        'Kılavuz, daha yüksek kademenin kalkışta daha fazla güç verdiğini söylüyor.',
     'field.secureBoot': 'Güvenli başlatma',
-    'fieldHelp.secureBoot':
-        'Araç çalışmadan önce emniyet anahtarının kullanılması gerekir. Orijinal yazılım buna "Secure boot" diyor, ama yazılım güvenliğiyle ilgisi yoktur.',
     'field.model': 'Model',
-    'fieldHelp.model':
-        'Motor sürücüsünün bildirdiği model. EM-200/2SP, kendini EM-100S olarak bildirir.',
     'field.brand': 'Marka',
-    'fieldHelp.brand':
-        'Aracın üreticisi. Çoğu sayının etkisi bilinmiyor. 15 sayısı bir marka değildir: iki sürümün yazılımında, bir yazmanın ayarların hiçbirini saklamadığı, yalnızca modeli ve gizli üst sınırları sakladığı anlamına gelir. Motor sürücüsü o zaman salt okunur gibi görünür. Bu, kodda bulundu ve denenmedi. Revvia, 15 yazmadan önce uyarır.',
     'field.softwareVersion': 'Yazılım sürümü',
-    'fieldHelp.softwareVersion': 'Motor sürücüsündeki yazılımın sürümü.',
     'field.hardwareVersion': 'Donanım sürümü',
-    'fieldHelp.hardwareVersion': 'Motor sürücüsünün kendisinin sürümü.',
 
     'field.maxRpmGear1': 'Düşük vites hızı',
-    'fieldHelp.maxRpmGear1': 'En yüksek motor devrinin yüzdesi.',
     'field.maxRpmGear2': 'Orta vites hızı',
-    'fieldHelp.maxRpmGear2': 'En yüksek motor devrinin yüzdesi.',
     'field.maxRpmGear3': 'Yüksek vites hızı',
-    'fieldHelp.maxRpmGear3': 'En yüksek motor devrinin yüzdesi.',
     'field.gear1AmpMax': 'Düşük vites akımı',
-    'fieldHelp.gear1AmpMax': 'En yüksek batarya akımının yüzdesi.',
     'field.gear2AmpMax': 'Orta vites akımı',
-    'fieldHelp.gear2AmpMax': 'En yüksek batarya akımının yüzdesi.',
     'field.gearChangingSwitch': 'Vites kontrolü',
-    'fieldHelp.gearChangingSwitch':
-        'Viteslerin nasıl değiştirildiği. Bir portun işlevi buna uymalıdır.',
     'field.defaultGear': 'Açılış vitesi',
-    'fieldHelp.defaultGear':
-        'Yalnızca vitesler bir butonla değiştiriliyorsa kullanılır.',
     'field.sportCurrentLimit': 'Spor modu akım sınırı',
-    'fieldHelp.sportCurrentLimit':
-        'Spor modundaki en yüksek batarya akımı. Orijinal yazılımda bu, "Sport mode" grubundadır.',
     'field.fluxWeakening': 'Spor modu akı zayıflatma',
-    'fieldHelp.fluxWeakening':
-        'Torktan kaybederek motoru daha hızlı döndürür. Daha yüksek değer daha hızlıdır, en fazla 5000.',
     'field.sportModeTimeLimit': 'Spor modunun süre sınırı var',
-    'fieldHelp.sportModeTimeLimit':
-        'Aşağıdaki süre dolunca spor modundan çıkar. Orijinal yazılım buna "Automatic logout" diyor.',
     'field.sportModeDuration': 'Spor modu süresi',
-    'fieldHelp.sportModeDuration':
-        'Süre sınırı varsa spor modunda kalınabilecek en uzun süre.',
     'field.sportModeRecoveryTime': 'Spor modu bekleme süresi',
-    'fieldHelp.sportModeRecoveryTime':
-        'Süre sınırı dolduktan sonra spor modunun tekrar çalışmasına kadar geçen süre.',
     'field.speedLimiter': 'Hız sınırlayıcı',
-    'fieldHelp.speedLimiter':
-        'Aracın hızını sınırlar. Sınırlayıcı bir portun işlevi de olabilir.',
     'field.speedLimit': 'Sınırlı hız',
-    'fieldHelp.speedLimit': 'Hız sınırlıyken en yüksek hızın yüzdesi.',
     'field.reverseSpeedMax': 'Geri vites hızı',
-    'fieldHelp.reverseSpeedMax':
-        'Geri viteste en yüksek hızın yüzdesi. Bir kılavuz, kaza tehlikesi nedeniyle %30’dan fazlasının kullanılmamasını söylüyor.',
     'field.cruiseControl': 'Hız sabitleyici',
-    'fieldHelp.cruiseControl':
-        'Hız sabitleyici işlevi olan bir port gerektirir.',
     'field.hillDescentControlHDC': 'Yokuş iniş kontrolü (HDC)',
-    'fieldHelp.hillDescentControlHDC':
-        'Aşağıdaki hızın üstünde motorla fren yapar. Sondors bunu en yüksek hızı sınırlamak için kullandı. Bir kılavuz, motor mili gevşeyebileceği için bunun hub motorlara uygun olmadığını söylüyor.',
     'field.hillDescentControlSpeed': 'Yokuş iniş hızı',
-    'fieldHelp.hillDescentControlSpeed':
-        'Yokuş iniş kontrolünün fren yapmaya başladığı en düşük motor devri.',
     'field.hillHoldControlHHC': 'Yokuşta tutma kontrolü (HHC)',
-    'fieldHelp.hillHoldControlHHC':
-        'Yokuşta kalkarken aracı sabit tutar. Bu, motor sürücüsünü ısıtır. Bir kılavuz, bunun üç tekerlekli araçlar için olduğunu söylüyor.',
     'field.movingVehicleBooster': 'İtme desteği',
-    'fieldHelp.movingVehicleBooster':
-        'Aracı iterken motor yardım eder. Orijinal yazılım buna "Moving vehicle booster" diyor.',
     'field.movingVehicleBoosterSpeed': 'İtme desteği hızı',
-    'fieldHelp.movingVehicleBoosterSpeed': 'En yüksek motor devrinin yüzdesi.',
     'field.movingVehicleBoosterTorque': 'İtme desteği torku',
-    'fieldHelp.movingVehicleBoosterTorque':
-        'Yardım ederken verilen en yüksek tork. Bu, birimi olmayan bir sayıdır.',
 
     'field.motorVType': 'Motor tipi',
-    'fieldHelp.motorVType':
-        'Mıknatısların nasıl yerleştirildiği. Hub motorlar genellikle yüzey mıknatıslı, orta motorlar V tipidir.',
     'field.polePairs': 'Kutup çifti',
-    'fieldHelp.polePairs':
-        'Motordaki kutup çiftlerinin sayısı. Yanlış bir değer yanlış bir hız gösterir.',
     'field.hallShiftAngle': 'Hall sensörü açısı',
-    'fieldHelp.hallShiftAngle':
-        'Motora uymalıdır. Yanlış bir değer motorun kontrolden çıkmasına neden olabilir.',
     'field.exchangeHallYellowBlue':
         'Sarı ve mavi Hall kablolarının yerini değiştir',
-    'fieldHelp.exchangeHallYellowBlue':
-        'Kabloların yerini değiştirmeden motor sürücüsünü motora uydurur.',
     'field.exchangePhaseBlueGreen':
         'Mavi ve yeşil faz kablolarının yerini değiştir',
-    'fieldHelp.exchangePhaseBlueGreen':
-        'Kabloların yerini değiştirmeden motor sürücüsünü motora uydurur.',
     'field.motorRotationReversed': 'Motor yönü',
-    'fieldHelp.motorRotationReversed': 'Motorun hangi yöne döndüğü.',
-    'field.motorKP': 'Motor KP',
-    'fieldHelp.motorKP':
-        'Kalkışta motorun sesini ve rezonansını ayarlar. Motor çok ses çıkarıyorsa düşürün. Orijinal yazılım buna yanlışlıkla "High Flux-Weakening Value" diyor.',
-    'field.fluxWeakeningKI': 'Akı zayıflatma KI',
-    'fieldHelp.fluxWeakeningKI':
-        'Yüksek hızdaki titreşimlerin ince ayarı. 100 ile 1200 arası, 50’lik adımlarla.',
-    'field.weakFluxCalibration': 'Zayıf akı katsayısı',
-    'fieldHelp.weakFluxCalibration':
-        'Akı zayıflatma motoru hızlandırırken D ve Q ekseninin voltajını ve akımını ayarlar. Kılavuz, bu ayarı motor ekseni değerlerine bakarak yapıyor.',
     'field.fluxCompensation': 'Akı zayıflatma kompanzasyonu',
-    'fieldHelp.fluxCompensation':
-        'Başka sürümler buna MTPA, yani amper başına en yüksek tork diyor: en az faz akımıyla en fazla tork.',
     'field.overModulation': 'Aşırı modülasyon (KD)',
-    'fieldHelp.overModulation':
-        'Motorun nominal hızını yükseltir ve yüksüz akımını düşürür. Kılavuz, hub motorlar için 0 ile 14, orta motorlar için 10 ile 20 arasını söylüyor.',
     'field.damping': 'Sönümleme',
-    'fieldHelp.damping':
-        'Motorun kendiliğinden dönmesini önler. Kılavuz 10 ile 30 arasını söylüyor, ama başka sürümler bunu çok daha yüksek sayılarla çekiş kontrolü için kullanıyor.',
     'field.startPhaseCurrent': 'Kalkış faz akımı',
-    'fieldHelp.startPhaseCurrent':
-        'Hızlanmanın ilk bölümü için faz akımı sınırı. Faz akımı sınırından yüksek olmamalıdır. Orijinal yazılım buna yanlışlıkla "Mid Flux-Weakening Value" diyor.',
     'field.phaseLimitCurrent': 'Azaltılmış faz akımı',
-    'fieldHelp.phaseLimitCurrent':
-        'Muhtemelen koruma süresinden sonraki faz akımı sınırı. Orijinal yazılım buna yanlışlıkla "High Flux-Weakening Value" diyor.',
     'field.phaseLimitTime': 'Koruma süresi',
-    'fieldHelp.phaseLimitTime':
-        'Kondansatörleri korumak için en yüksek faz akımına ne kadar süre izin verildiği. Orijinal yazılım buna yanlışlıkla "Mid Flux-Weakening Value" diyor.',
     'field.motorHighTemp': 'Motor: gücü azaltmaya başla',
-    'fieldHelp.motorHighTemp':
-        'Korumanın ilk kademesi. Doğru motor sıcaklık sensörü olan bir port gerektirir.',
-    'field.motorOverTemp': 'Motor: gücü daha fazla azalt',
-    'fieldHelp.motorOverTemp': 'Korumanın ikinci kademesi.',
-    'field.motorMaxTemp': 'Motor: dur',
-    'fieldHelp.motorMaxTemp': 'Bu sıcaklıkta motora güç verilmez.',
     'field.controllerTempLimit': 'Motor sürücüsü: gücü azaltmaya başla',
-    'fieldHelp.controllerTempLimit':
-        'Motor sürücüsü bunun 20 °C (36 °F) üstünde tamamen durur.',
     'field.regenerativeBrakingEBS': 'Rejeneratif frenleme (EBS)',
-    'fieldHelp.regenerativeBrakingEBS':
-        'Motorun ne kadar güçlü fren yaptığı ve bataryayı şarj ettiği. 0 kapalıdır; bu şekilde şarj edilemeyen bataryalar içindir.',
     'field.lowBrake': 'Düşük seviyeli fren',
-    'fieldHelp.lowBrake':
-        'Çince etiketi "düşük seviyeli freni etkinleştir"dir; bu, şaseye bağlanan bir fren anahtarıdır. Başka sürümler buna "Motor gürültüsünü azaltma" diyor ve akı zayıflatma kompanzasyonu 25 artırılmazsa motorun yüksek hızda fazla hızlı döndüğünü söylüyor.',
     'field.speedometerOutputOneLin': 'Hız göstergesi sinyali',
-    'fieldHelp.speedometerOutputOneLin':
-        'Göstergenin ihtiyaç duyduğu sinyal. Bir portun işlevi buna uymalıdır. Sondors Metacycle tek hat sinyalini kullanır.',
     'field.speedometerAdjustment': 'Hız göstergesi düzeltmesi',
-    'fieldHelp.speedometerAdjustment':
-        'Göstergedeki hızı düzeltir. Bu, gerçek hızın gösterilen hıza bölünüp 16384 ile çarpılmasıdır.',
-    'ports.intro':
-        'Motor sürücüsünün her pininin ne yaptığı. Kullanılanlar öndedir. Ne yaptığını görmek için bir pinin veya ayarın adına dokunun. Değişiklikleriniz, siz onları motor sürücüsüne yazana veya dosya olarak kaydedene kadar uygulamada kalır.',
 
     // Ports
     'portPart.Fud': 'Çeşit',
     'portPartHelp.Fud':
         'Bazı işlevlerin çeşitleri vardır. Orijinal yazılım bunlara yalnızca F, U ve D diyor. Hall hız göstergesi çıkışında F bir sayı, U ise hız içindir.',
     'portPart.Io': 'Yön',
-    'portPartHelp.Io':
-        'Motor sürücüsünün bu pini okuduğu mu yoksa ona çıkış mı verdiği. İşleve uymalıdır.',
     'portPart.La': 'Diğer etkin seviye',
     'portPartHelp.La':
         'İşlevi hangi voltajın açtığını tersine çevirir. Orijinal yazılım buna LA diyor.',
     'portPart.Program': 'İşlev',
-    'portPartHelp.Program':
-        'Bu pinin ne için olduğu. Pine bağlı olan şeye ve işlevle ilgili diğer ayarlara uymalıdır.',
     'portPart.Sw': 'Yaylı buton',
     'portPartHelp.Sw':
         'Anahtar yerine, bırakılınca geri dönen bir buton için. Orijinal yazılım buna SW diyor.',

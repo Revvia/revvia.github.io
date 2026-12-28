@@ -449,10 +449,6 @@ export const jaController: LanguageData = {
     'write.saveLabel': 'ファイルとして保存:{name}',
 
     // What a dangerous change can do. See controller/risks.ts for the sources.
-    'risk.batteryCurrent':
-        'バッテリー電流が大きすぎると、コントローラーが焼損することがあります。また、走行中にバッテリーの保護機能が働いて電源が切れることもあります。',
-    'risk.brakeSwitch':
-        'あるマニュアルによると、これはブレーキスイッチの種類です。合っていないと、コントローラーがブレーキを認識せず、モーターが駆動し続けるおそれがあります。駆動輪を地面から浮かせた状態でブレーキをテストしてください。ほかのバージョンでは、これはモーターの騒音低減です。この設定のヘルプを参照してください。',
     'risk.calibration':
         '各マニュアルには、これを変更する必要はないと書かれています。電圧と電流の制限にはおそらく補正後の値が使われるため、数値を誤ると、バッテリーとコントローラーが保護されないおそれがあります。',
     'risk.canId':
@@ -481,8 +477,6 @@ export const jaController: LanguageData = {
         'このポートは、ブレーキ、サイドスタンド、または緊急停止に関係しています。設定を誤ると、停止すべきときにモーターが動き続ける、または走行中にブレーキがかかるおそれがあります。',
     'risk.secureBoot':
         'これがないと、先に安全スイッチを操作しなくても、電源を入れた直後から車両が走行可能な状態になるおそれがあります。その場合、予期しないときにモーターが回転するおそれがあります。',
-    'risk.selfLearning':
-        '次にコントローラーが起動したとき、角度と極対数を学習するために、モーターがひとりでに回転するおそれがあります。マニュアルには、振動を防ぐため、先にモーターを固定するように書かれています。モーターはしっかり取り付けられている必要があるため、決して手で押さえないでください。駆動輪を地面から浮かせ、手や衣服を近づけないでください。終わったら、ポートを元の機能に戻してください。',
     'risk.startPhaseCurrent':
         'あるマニュアルには、始動時の相電流は相電流の上限より大きくしてはならないと書かれています。コントローラーが過熱して焼損するおそれがあります。',
     'risk.temperature':
@@ -491,8 +485,6 @@ export const jaController: LanguageData = {
         'このポートにはモーターの温度センサーがあります。正しい機能が設定されていないと、モーターが熱すぎることをコントローラーが認識しないおそれがあります。各マニュアルには、このポートは変更できないと書かれています。',
     'risk.throttleEnd':
         'コントローラーは、この電圧から上で全出力を出します。低くすると、スロットルを少し開けただけで全出力になるおそれがあります。',
-    'risk.throttlePort':
-        '名前からすると、この機能は、スロットルの値をCANバスのメッセージから受け取ります。スロットルを操作しなくてもモーターが回転する、またはモーターがスロットルに従わないおそれがあります。',
     'risk.throttleProtect':
         'コントローラーがスロットルの断線を認識しなくなるおそれがあります。スロットルを操作しなくてもモーターが動く可能性があります。',
     'risk.throttleStart':
@@ -829,20 +821,17 @@ export const jaController: LanguageData = {
     'fault.8': '暴走',
     'fault.9': 'メモリーへの書き込み中:書き込み後、再起動するまでは正常',
     'fault.11': '起動時の点検に失敗',
-    'fault.12': 'コントローラーの過熱',
     'fault.13': '過電流(ソフトウェア)',
     'fault.14': 'スロットルの故障',
     'fault.15': '電流センサーのエラー1',
     'fault.16': '電流センサーのエラー2',
     'fault.17': 'ブレーキの故障',
-    'fault.18': 'ホールセンサーの選択エラー',
     'fault.19': '駆動回路の故障',
     'fault.20': 'MOSFETハイサイドの短絡',
     'fault.21': '相線の未接続',
     'fault.22': '相線の短絡',
     'fault.23': 'コントローラーのチップの故障',
     'fault.24': 'プリチャージの失敗',
-    'fault.27': 'モーターの過熱',
     'fault.31': 'バッテリー残量が0',
     'fault.unknown': '不明な異常{bit}',
 
@@ -855,8 +844,6 @@ export const jaController: LanguageData = {
         '車両の電源を切り、モーターのホールセンサーのプラグと細い電線に、水や損傷がないか目で確認してください。',
     'faultHelp.4':
         'バッテリー電圧が高すぎます。満充電のバッテリーでブレーキをかけたときに起こることがあります。そうでなければ、充電器と過電圧の上限を確認してください。',
-    'faultHelp.5':
-        'コントローラーが自身の問題を検出しました。車両の電源を入れ直してください。再び発生する場合は、コントローラーの修理が必要かもしれません。',
     'faultHelp.6':
         'モーターが回転できませんでした。モーターやモーターが動かす部分を妨げているものがないか、ブレーキが固着していないかを確認してください。',
     'faultHelp.7':
@@ -867,8 +854,6 @@ export const jaController: LanguageData = {
         '設定を書き込んだ後や自己学習の後は、再起動するまでこれが正常です。その後も出ている場合、理由は不明で、保存された設定に問題があるのかもしれません。電源を入れ直して設定を比較するまで、車両を使用しないでください。',
     'faultHelp.11':
         '異常の一覧には、この異常の説明がありません。次の方法が役立つかもしれません。車両の電源を切り、スロットルとブレーキに触れずに電源を入れてください。再び発生する場合は、電源を切り、それらのプラグを目で確認してください。',
-    'faultHelp.12':
-        '停車して、コントローラーを冷ましてください。コントローラーに空気が当たることを確認してください。',
     'faultHelp.13':
         '電流が上限を超えました。もっと緩やかに加速してください。再び発生する場合は、車両の電源を切り、モーターの電線を目で確認してください。',
     'faultHelp.14':
@@ -879,21 +864,16 @@ export const jaController: LanguageData = {
         'コントローラーが電流を測定できません。車両の電源を入れ直してください。再び発生する場合は、コントローラーの修理が必要かもしれません。',
     'faultHelp.17':
         'ブレーキスイッチが機能すること、ブレーキが常に作動したままになっていないことを確認してください。車両を使用する前に、ブレーキをテストしてください。',
-    'faultHelp.18':
-        'ホールセンサーが設定と合っていません。モーターの設定を確認してください。車両の電源を切り、センサーのプラグを目で確認してください。',
     'faultHelp.19':
         'コントローラーの、モーターを駆動する部分が故障を報告しています。原因はモーターやその電線である可能性もあります。車両の電源を切り、まずモーターの太い電線を目で確認してください。問題がなさそうなら、モーターとコントローラーの点検を依頼してください。',
     'faultHelp.20':
         'コントローラー内のパワートランジスターが故障したか、モーターの電線同士が接触しています。車両の電源を切り、車両を遠くまで動かさないでください。コントローラーの修理が必要かもしれません。',
     'faultHelp.21':
         'モーターの太い電線三本のうち一本がつながっていません。車両の電源を切り、電線を目で確認してください。',
-    'faultHelp.22':
-        'モーターの太い電線同士が接触しているか、ほかの金属に接触しているか、またはコントローラーが故障しています。車両の電源を切り、電線を目で確認してください。',
     'faultHelp.23':
         'コントローラーの内部に欠陥があります。車両の電源を入れ直してください。再び発生する場合は、コントローラーの修理が必要です。',
     'faultHelp.24':
         '電源を入れたときに、コントローラーがコンデンサーを充電できませんでした。車両の電源を切り、バッテリーとメインリレーのプラグを目で確認してください。',
-    'faultHelp.27': '停車して、モーターを冷ましてください。',
     'faultHelp.31':
         'バッテリーが、残量がないと報告しています。充電してください。満充電の場合は、車両の電源を切り、バッテリーのプラグを目で確認してください。',
     'faultHelp.unknown':
@@ -959,224 +939,82 @@ export const jaController: LanguageData = {
 
     // Settings and what they do
     'field.voltage': 'バッテリー定格電圧',
-    'fieldHelp.voltage':
-        'バッテリーの電圧区分です。あるマニュアルには、コントローラーの対応電圧より高くしてはならないと書かれています。',
     'field.overvoltage': '過電圧の上限',
-    'fieldHelp.overvoltage':
-        'この電圧を超えると、コントローラーはモーターに電力を供給しません。高すぎると、コントローラーが損傷することがあります。低すぎると、満充電のバッテリーで問題が起こります。',
     'field.softUndervoltage': '低電圧の出力制限',
-    'fieldHelp.softUndervoltage':
-        'この電圧を下回ると、コントローラーはバッテリーを保護するために出力を下げます。',
     'field.underVoltage': '低電圧の下限',
-    'fieldHelp.underVoltage':
-        'この電圧を下回ると、コントローラーはモーターへの電力供給を止めます。',
     'field.undervoltageVariation': '低電圧からの復帰',
-    'fieldHelp.undervoltageVariation':
-        '低電圧で停止した後、車両が再び動くために必要な電圧の上昇幅です。',
     'field.voltageCalibration': '電圧の校正',
-    'fieldHelp.voltageCalibration':
-        '測定されたバッテリー電圧を補正します。単位のない数値です。各マニュアルには、変更する必要はないと書かれています。値を誤ると、実際には起きていない低電圧や過電圧の異常が出ることがあります。',
     'field.doubleVoltageDetection': '二電圧検出',
-    'fieldHelp.doubleVoltageDetection':
-        '定格電圧より一つ上または一つ下の電圧区分のバッテリーを使えるようにします。',
     'field.doubleVoltageDetectHigh': '二電圧の既定値',
-    'fieldHelp.doubleVoltageDetectHigh':
-        '定格電圧が、二つのうち低いほうか高いほうかを示します。',
-    'field.busCurrentLimit': 'バッテリー電流の上限',
-    'fieldHelp.busCurrentLimit':
-        'バッテリーとコントローラーの間の電流の上限です。中国語の表示は「バス電流の制限」ですが、ほかのバージョンのソフトウェアとあるマニュアルでは、これを回生電流、つまりバッテリーを充電する最大電流と呼んでいます。',
     'field.phaseCurrentMax': '相電流の上限',
-    'fieldHelp.phaseCurrentMax':
-        'モーターへの電流の上限です。アンペアとの関係を示すマニュアルがないため、単位のない数値です。各マニュアルには、コントローラー本来の値から下げるだけにするように書かれています。高すぎると、コントローラーが過熱して壊れます。',
     'field.currentCalibration': '電流の校正',
-    'fieldHelp.currentCalibration':
-        '測定されたバッテリー電流を補正します。単位のない数値です。各マニュアルには、変更する必要はないと書かれています。',
     'field.throttleLowProtect': '異常と判定する下限電圧',
-    'fieldHelp.throttleLowProtect':
-        'スロットル電圧がこれより低いと、断線などのスロットルの異常と判定されます。',
     'field.throttleStart': '始動電圧',
-    'fieldHelp.throttleStart':
-        'この電圧を超えるとモーターが動き出します。スロットル全閉時の電圧より高くなければなりません。',
     'field.throttleEnd': 'スロットル全開電圧',
-    'fieldHelp.throttleEnd': 'この電圧以上で、スロットルは100%になります。',
     'field.throttleHighProtect': '異常と判定する上限電圧',
-    'fieldHelp.throttleHighProtect':
-        'スロットル電圧がこれより高いと、短絡などのスロットルの異常と判定されます。',
     'field.startingTorque': '始動トルク',
-    'fieldHelp.startingTorque':
-        '動き出すときのトルクです。ギアボックス付きモーター用で、通常は0にします。',
     'field.torqueSmoothingFactor': 'かみ合いトルク',
-    'fieldHelp.torqueSmoothingFactor':
-        'ギアボックス付きモーターのギアがかみ合う瞬間を滑らかにします。0では滑らかにしません。',
     'field.rateOfRise': '加速の速さ',
-    'fieldHelp.rateOfRise':
-        'スロットルを開けたときに、出力がどれだけ速く追従するかです。大きいほど速くなります。',
     'field.rateOfDecline': '減速の速さ',
-    'fieldHelp.rateOfDecline':
-        'スロットルを閉じたときに、出力がどれだけ速く下がるかです。大きいほど速くなります。',
     'field.softStart': 'ソフトスタート',
-    'fieldHelp.softStart': '停止状態から緩やかに加速します。',
     'field.softStartGrade': 'ソフトスタートのレベル',
-    'fieldHelp.softStartGrade':
-        'マニュアルには、レベルが高いほど始動時の出力が大きくなると書かれています。',
     'field.secureBoot': 'セーフスタート',
-    'fieldHelp.secureBoot':
-        '車両が動く前に、安全スイッチを操作する必要があります。純正ソフトウェアでは「Secure boot」と呼ばれていますが、ソフトウェアのセキュリティとは関係ありません。',
     'field.model': 'モデル',
-    'fieldHelp.model':
-        'コントローラーが報告するモデルです。EM-200/2SPはEM-100Sと報告します。',
     'field.brand': 'ブランド',
-    'fieldHelp.brand':
-        '車両のメーカーです。ほとんどの番号の働きは不明です。番号15はブランドではありません。二つのバージョンのファームウェアでは、書き込んでも設定は一つも保存されず、モデルと隠れた上限だけが保存されることを意味します。その場合、コントローラーは読み取り専用のように見えます。これはコード内で見つかったもので、試されてはいません。Revviaは15を書き込む前に警告します。',
     'field.softwareVersion': 'ファームウェアのバージョン',
-    'fieldHelp.softwareVersion':
-        'コントローラー内のソフトウェアのバージョンです。',
     'field.hardwareVersion': 'ハードウェアのバージョン',
-    'fieldHelp.hardwareVersion': 'コントローラー自体のバージョンです。',
 
     'field.maxRpmGear1': 'ローギアの速度',
-    'fieldHelp.maxRpmGear1': 'モーターの最高回転数に対する割合です。',
     'field.maxRpmGear2': 'ミドルギアの速度',
-    'fieldHelp.maxRpmGear2': 'モーターの最高回転数に対する割合です。',
     'field.maxRpmGear3': 'ハイギアの速度',
-    'fieldHelp.maxRpmGear3': 'モーターの最高回転数に対する割合です。',
     'field.gear1AmpMax': 'ローギアの電流',
-    'fieldHelp.gear1AmpMax': '最大バッテリー電流に対する割合です。',
     'field.gear2AmpMax': 'ミドルギアの電流',
-    'fieldHelp.gear2AmpMax': '最大バッテリー電流に対する割合です。',
     'field.gearChangingSwitch': 'ギアの操作方法',
-    'fieldHelp.gearChangingSwitch':
-        'ギアを切り替える方法です。ポートの機能をこれに合わせる必要があります。',
     'field.defaultGear': '電源を入れたときのギア',
-    'fieldHelp.defaultGear':
-        '押しボタンでギアを切り替える場合にだけ使用されます。',
     'field.sportCurrentLimit': 'スポーツモードの電流の上限',
-    'fieldHelp.sportCurrentLimit':
-        'スポーツモードでの最大バッテリー電流です。純正ソフトウェアでは「Sport mode」グループにあります。',
     'field.fluxWeakening': 'スポーツモードの弱め界磁',
-    'fieldHelp.fluxWeakening':
-        'トルクと引き換えに、モーターをより速く回します。大きいほど速くなり、最大は5000です。',
     'field.sportModeTimeLimit': 'スポーツモードの時間制限',
-    'fieldHelp.sportModeTimeLimit':
-        '下の時間が過ぎると、スポーツモードを終了します。純正ソフトウェアでは「Automatic logout」と呼ばれています。',
     'field.sportModeDuration': 'スポーツモードの継続時間',
-    'fieldHelp.sportModeDuration':
-        '時間制限がある場合に、スポーツモードを続けられる最長時間です。',
     'field.sportModeRecoveryTime': 'スポーツモードの回復時間',
-    'fieldHelp.sportModeRecoveryTime':
-        '時間制限に達した後、スポーツモードを再び使えるようになるまでの時間です。',
     'field.speedLimiter': '速度リミッター',
-    'fieldHelp.speedLimiter':
-        '車両の速度を制限します。リミッターはポートの機能にすることもできます。',
     'field.speedLimit': '制限時の速度',
-    'fieldHelp.speedLimit': '制限時の、最高速度に対する割合です。',
     'field.reverseSpeedMax': '後進速度',
-    'fieldHelp.reverseSpeedMax':
-        '後進時の、最高速度に対する割合です。あるマニュアルには、事故を防ぐため、30%を超えて使用しないように書かれています。',
     'field.cruiseControl': 'クルーズコントロール',
-    'fieldHelp.cruiseControl': 'クルーズ機能を設定したポートが必要です。',
     'field.hillDescentControlHDC': 'ヒルディセントコントロール(HDC)',
-    'fieldHelp.hillDescentControlHDC':
-        '下の速度を超えると、モーターでブレーキをかけます。Sondorsはこれを最高速度の制限に使っていました。あるマニュアルには、モーターの軸が緩むことがあるため、ハブモーターには適さないと書かれています。',
     'field.hillDescentControlSpeed': 'ヒルディセントの速度',
-    'fieldHelp.hillDescentControlSpeed':
-        'ヒルディセントコントロールがブレーキをかけ始める、最も低いモーター回転数です。',
     'field.hillHoldControlHHC': 'ヒルホールドコントロール(HHC)',
-    'fieldHelp.hillHoldControlHHC':
-        '坂道で発進するときに、車両を停止状態に保ちます。コントローラーが熱くなります。あるマニュアルには、三輪車用と書かれています。',
     'field.movingVehicleBooster': '押し歩きアシスト',
-    'fieldHelp.movingVehicleBooster':
-        '車両を押すときにモーターが補助します。純正ソフトウェアでは「Moving vehicle booster」と呼ばれています。',
     'field.movingVehicleBoosterSpeed': '押し歩きアシストの速度',
-    'fieldHelp.movingVehicleBoosterSpeed':
-        'モーターの最高回転数に対する割合です。',
     'field.movingVehicleBoosterTorque': '押し歩きアシストのトルク',
-    'fieldHelp.movingVehicleBoosterTorque':
-        '補助するときの最大トルクです。単位のない数値です。',
 
     'field.motorVType': 'モーターの種類',
-    'fieldHelp.motorVType':
-        '磁石の取り付け方です。通常、ハブモーターは表面磁石型、ミッドドライブモーターはV型です。',
     'field.polePairs': '極対数',
-    'fieldHelp.polePairs':
-        'モーターの極対の数です。値を誤ると、速度が正しくなくなります。',
     'field.hallShiftAngle': 'ホールセンサーの角度',
-    'fieldHelp.hallShiftAngle':
-        'モーターに合っている必要があります。値を誤ると、モーターが暴走することがあります。',
     'field.exchangeHallYellowBlue': 'ホール線の黄と青を入れ替え',
-    'fieldHelp.exchangeHallYellowBlue':
-        '配線を変えずに、コントローラーをモーターに合わせます。',
     'field.exchangePhaseBlueGreen': '相線の青と緑を入れ替え',
-    'fieldHelp.exchangePhaseBlueGreen':
-        '配線を変えずに、コントローラーをモーターに合わせます。',
     'field.motorRotationReversed': 'モーターの回転方向',
-    'fieldHelp.motorRotationReversed': 'モーターが回転する向きです。',
-    'field.motorKP': 'モーターKP',
-    'fieldHelp.motorKP':
-        '始動時のモーターの音と共振を調整します。モーターの音が大きい場合は下げてください。純正ソフトウェアでは、誤って「High Flux-Weakening Value」と呼ばれています。',
-    'field.fluxWeakeningKI': '弱め界磁KI',
-    'fieldHelp.fluxWeakeningKI':
-        '高速時の振動を調整します。100から1200まで、50刻みです。',
-    'field.weakFluxCalibration': '弱め磁束係数',
-    'fieldHelp.weakFluxCalibration':
-        '弱め界磁でモーターが速くなるときの、D軸とQ軸の電圧と電流を調整します。マニュアルでは、モーターの軸の値を見ながら調整します。',
     'field.fluxCompensation': '弱め界磁の補償',
-    'fieldHelp.fluxCompensation':
-        'ほかのバージョンでは、MTPA(電流あたり最大トルク)と呼ばれています。最小の相電流で最大のトルクを得るものです。',
     'field.overModulation': '過変調(KD)',
-    'fieldHelp.overModulation':
-        'モーターの定格回転数を上げ、負荷がないときの電流を下げます。マニュアルでは、ハブモーターは0~14、ミッドドライブモーターは10~20とされています。',
     'field.damping': 'ダンピング',
-    'fieldHelp.damping':
-        'モーターがひとりでに回転するのを防ぎます。マニュアルでは10~30とされていますが、ほかのバージョンではこれをトラクションコントロールに使い、数値もはるかに大きくなります。',
     'field.startPhaseCurrent': '始動時の相電流',
-    'fieldHelp.startPhaseCurrent':
-        '加速の最初の段階での相電流の上限です。相電流の上限より大きくしてはなりません。純正ソフトウェアでは、誤って「Mid Flux-Weakening Value」と呼ばれています。',
     'field.phaseLimitCurrent': '低減後の相電流',
-    'fieldHelp.phaseLimitCurrent':
-        'おそらく、保護時間が過ぎた後の相電流の上限です。純正ソフトウェアでは、誤って「High Flux-Weakening Value」と呼ばれています。',
     'field.phaseLimitTime': '保護時間',
-    'fieldHelp.phaseLimitTime':
-        'コンデンサーを保護するため、最大の相電流が許される時間です。純正ソフトウェアでは、誤って「Mid Flux-Weakening Value」と呼ばれています。',
     'field.motorHighTemp': 'モーター:出力低減の開始',
-    'fieldHelp.motorHighTemp':
-        '保護の第一段階です。正しいモーター温度センサーを設定したポートが必要です。',
-    'field.motorOverTemp': 'モーター:出力をさらに低減',
-    'fieldHelp.motorOverTemp': '保護の第二段階です。',
-    'field.motorMaxTemp': 'モーター:停止',
-    'fieldHelp.motorMaxTemp':
-        'この温度になると、モーターに電力が供給されなくなります。',
     'field.controllerTempLimit': 'コントローラー:出力低減の開始',
-    'fieldHelp.controllerTempLimit':
-        'これより20 °C(36 °F)高くなると、コントローラーは完全に停止します。',
     'field.regenerativeBrakingEBS': '回生ブレーキ(EBS)',
-    'fieldHelp.regenerativeBrakingEBS':
-        'モーターがブレーキをかけてバッテリーを充電する強さです。0はオフで、この方法で充電できないバッテリー用です。',
     'field.lowBrake': 'ローブレーキ',
-    'fieldHelp.lowBrake':
-        '中国語の表示は「ローブレーキ有効」で、これはグラウンドに接続するブレーキスイッチのことです。ほかのバージョンでは「Motor noise reduction」と呼ばれ、弱め界磁の補償を25上げないと、高速時にモーターが速く回りすぎるとされています。',
     'field.speedometerOutputOneLin': 'スピードメーターの信号',
-    'fieldHelp.speedometerOutputOneLin':
-        'ディスプレイに必要な信号です。ポートの機能をこれに合わせる必要があります。Sondors Metacycleは一線式の信号を使います。',
     'field.speedometerAdjustment': 'スピードメーターの補正',
-    'fieldHelp.speedometerAdjustment':
-        'ディスプレイの速度を補正します。実際の速度を表示速度で割り、16384を掛けた値です。',
 
     // Ports
-    'ports.intro':
-        'コントローラーの各ピンの働きです。使用中のピンが先に表示されます。ピンや設定の名前をタップすると、その働きが表示されます。変更は、コントローラーに書き込むかファイルとして保存するまで、アプリ内にとどまります。',
     'portPart.Fud': 'バリエーション',
     'portPartHelp.Fud':
         '一部の機能にはバリエーションがあります。純正ソフトウェアでは、F、U、Dとしか呼ばれていません。ホール式スピードメーター出力では、Fは数値用、Uは速度用です。',
     'portPart.Io': '方向',
-    'portPartHelp.Io':
-        'コントローラーがこのピンを読み取るか、このピンに出力するかです。機能と合っている必要があります。',
     'portPart.La': '逆のアクティブレベル',
     'portPartHelp.La':
         'どちらの電圧で機能がオンになるかを逆にします。純正ソフトウェアではLAと呼ばれています。',
     'portPart.Program': '機能',
-    'portPartHelp.Program':
-        'このピンの用途です。ピンに接続されているものと、その機能に関係するほかの設定に合っている必要があります。',
     'portPart.Sw': 'モーメンタリ',
     'portPartHelp.Sw':
         '切り替えスイッチではなく、離すと戻るボタン用です。純正ソフトウェアではSWと呼ばれています。',

@@ -452,10 +452,6 @@ export const esController: LanguageData = {
     'write.saveLabel': 'Guardar como archivo: {name}',
 
     // What a dangerous change can do. See controller/risks.ts for the sources.
-    'risk.batteryCurrent':
-        'Demasiada corriente de batería puede quemar el controlador. También puede hacer que la protección de la batería corte la energía durante la marcha.',
-    'risk.brakeSwitch':
-        'Un manual dice que este es el tipo del interruptor de freno. Cuando no coincide, puede que el controlador no detecte el freno y que el motor siga empujando. Pruebe el freno con la rueda motriz levantada del suelo. En otras versiones, esto es la reducción del ruido del motor. Vea la ayuda de este ajuste.',
     'risk.calibration':
         'Los manuales dicen que no hace falta cambiar esto. Los límites de voltaje y corriente probablemente usan los valores corregidos, así que con un número equivocado puede que no protejan la batería ni el controlador.',
     'risk.canId':
@@ -484,8 +480,6 @@ export const esController: LanguageData = {
         'Este puerto tiene que ver con un freno, el caballete lateral o la parada de emergencia. Con un ajuste equivocado, puede que el motor siga funcionando cuando tiene que parar, o que el freno se active durante la marcha.',
     'risk.secureBoot':
         'Sin esto, puede que el vehículo esté listo para circular en cuanto se enciende, sin usar antes el interruptor de seguridad. Entonces el motor puede girar cuando usted no lo espera.',
-    'risk.selfLearning':
-        'El motor puede girar por sí solo la próxima vez que arranque el controlador, para aprender su ángulo y sus pares de polos. El manual dice que primero se sujete el motor, para evitar que vibre. Tiene que estar montado firmemente, así que nunca lo sujete con la mano. Mantenga la rueda motriz levantada del suelo, y mantenga las manos y la ropa lejos de ella. Después, devuelva al puerto su función anterior.',
     'risk.startPhaseCurrent':
         'Un manual dice que la corriente de fase de arranque no debe ser mayor que el límite de corriente de fase. El controlador puede sobrecalentarse y quemarse.',
     'risk.temperature':
@@ -494,8 +488,6 @@ export const esController: LanguageData = {
         'Este puerto tiene el sensor de temperatura del motor. Sin la función correcta, puede que el controlador no detecte que el motor está demasiado caliente. Los manuales dicen que este puerto no se puede cambiar.',
     'risk.throttleEnd':
         'El controlador da toda la potencia a partir de este voltaje. Cuando es más bajo, girar un poco el acelerador puede dar ya toda la potencia.',
-    'risk.throttlePort':
-        'Por su nombre, esta función toma el acelerador de los mensajes del bus CAN. El motor puede girar sin que se use el acelerador, o no obedecerlo.',
     'risk.throttleProtect':
         'Puede que el controlador ya no detecte un cable roto del acelerador. El motor podría funcionar sin que se use el acelerador.',
     'risk.throttleStart':
@@ -834,20 +826,17 @@ export const esController: LanguageData = {
     'fault.9':
         'Escritura en memoria: normal después de una escritura hasta que se reinicia',
     'fault.11': 'La comprobación de arranque falló',
-    'fault.12': 'Sobrecalentamiento del controlador',
     'fault.13': 'Sobrecorriente (software)',
     'fault.14': 'Avería del acelerador',
     'fault.15': 'Error del sensor de corriente 1',
     'fault.16': 'Error del sensor de corriente 2',
     'fault.17': 'Avería del freno',
-    'fault.18': 'Error de selección del sensor Hall',
     'fault.19': 'Fallo de la etapa de potencia',
     'fault.20': 'Cortocircuito del MOSFET del lado alto',
     'fault.21': 'Cable de fase no conectado',
     'fault.22': 'Cortocircuito de un cable de fase',
     'fault.23': 'Avería del chip del controlador',
     'fault.24': 'Fallo de precarga',
-    'fault.27': 'Sobrecalentamiento del motor',
     'fault.31': 'El estado de carga es 0',
     'fault.unknown': 'Fallo desconocido {bit}',
 
@@ -860,8 +849,6 @@ export const esController: LanguageData = {
         'Apague el vehículo y mire si hay agua o daños en el conector y los cables finos de los sensores Hall del motor.',
     'faultHelp.4':
         'El voltaje de la batería es demasiado alto. Puede ocurrir al frenar con la batería llena. Si no es eso, compruebe el cargador y el límite de sobrevoltaje.',
-    'faultHelp.5':
-        'El controlador encontró un problema en sí mismo. Apague y encienda el vehículo. Si vuelve a aparecer, puede que haya que reparar el controlador.',
     'faultHelp.6':
         'El motor no pudo girar. Compruebe que nada bloquea el motor ni lo que este mueve, y que los frenos no están atascados.',
     'faultHelp.7':
@@ -872,8 +859,6 @@ export const esController: LanguageData = {
         'Después de escribir ajustes, o después del autoaprendizaje, esto es normal hasta que se reinicia. Cuando sigue ahí después de eso, no se conoce la razón, y quizás haya algo mal en los ajustes almacenados. No use el vehículo antes de haberlo apagado y encendido y de haber comparado los ajustes.',
     'faultHelp.11':
         'La lista de fallos no explica este. Esto puede ayudar: apague el vehículo y vuelva a encenderlo sin tocar el acelerador ni los frenos. Si vuelve a aparecer, apáguelo y mire sus conectores.',
-    'faultHelp.12':
-        'Deténgase y deje que el controlador se enfríe. Compruebe que le llega aire.',
     'faultHelp.13':
         'La corriente superó el límite. Acelere con más suavidad. Si vuelve a aparecer, apague el vehículo y mire los cables del motor.',
     'faultHelp.14':
@@ -884,21 +869,16 @@ export const esController: LanguageData = {
         'El controlador no puede medir la corriente. Apague y encienda el vehículo. Si vuelve a aparecer, puede que haya que reparar el controlador.',
     'faultHelp.17':
         'Compruebe que los interruptores de freno funcionan y que el freno no está activado todo el tiempo. Pruebe los frenos antes de usar el vehículo.',
-    'faultHelp.18':
-        'Los sensores Hall no coinciden con los ajustes. Compruebe los ajustes del motor. Apague el vehículo y mire el conector de los sensores.',
     'faultHelp.19':
         'La parte del controlador que alimenta el motor informa de un fallo. La causa también puede ser el motor o sus cables. Apague el vehículo y mire primero los cables gruesos del motor. Si tienen buen aspecto, haga revisar el motor y el controlador.',
     'faultHelp.20':
         'Un transistor de potencia del controlador falló, o los cables del motor se tocan. Apague el vehículo y no lo mueva lejos. Puede que haya que reparar el controlador.',
     'faultHelp.21':
         'Uno de los tres cables gruesos del motor no hace contacto. Apague el vehículo y mírelos.',
-    'faultHelp.22':
-        'Los cables gruesos del motor se tocan entre sí o tocan otro metal, o el controlador falló. Apague el vehículo y mire los cables.',
     'faultHelp.23':
         'El controlador tiene un defecto interno. Apague y encienda el vehículo. Si vuelve a aparecer, hay que reparar el controlador.',
     'faultHelp.24':
         'El controlador no pudo cargar sus condensadores al encenderse. Apague el vehículo, y mire los conectores de la batería y el relé principal.',
-    'faultHelp.27': 'Deténgase y deje que el motor se enfríe.',
     'faultHelp.31':
         'La batería informa de que está vacía. Cárguela. Si está llena, apague el vehículo y mire sus conectores.',
     'faultHelp.unknown':
@@ -964,226 +944,84 @@ export const esController: LanguageData = {
 
     // Settings and what they do
     'field.voltage': 'Voltaje nominal de la batería',
-    'fieldHelp.voltage':
-        'La categoría de voltaje de la batería. Un manual dice que no debe ser mayor que aquello para lo que está hecho el controlador.',
     'field.overvoltage': 'Límite de sobrevoltaje',
-    'fieldHelp.overvoltage':
-        'Por encima de este voltaje, el controlador no alimenta el motor. Demasiado alto puede dañar el controlador. Demasiado bajo causa problemas con la batería llena.',
     'field.softUndervoltage': 'Límite suave de subvoltaje',
-    'fieldHelp.softUndervoltage':
-        'Por debajo de este voltaje, el controlador reduce la potencia para proteger la batería.',
     'field.underVoltage': 'Límite de subvoltaje',
-    'fieldHelp.underVoltage':
-        'Por debajo de este voltaje, el controlador deja de alimentar el motor.',
     'field.undervoltageVariation': 'Recuperación de subvoltaje',
-    'fieldHelp.undervoltageVariation':
-        'Después de parar por subvoltaje, el voltaje tiene que subir esta cantidad antes de que el vehículo vuelva a funcionar.',
     'field.voltageCalibration': 'Calibración del voltaje',
-    'fieldHelp.voltageCalibration':
-        'Corrige el voltaje medido de la batería. Es un número sin unidad. Los manuales dicen que no hace falta cambiarlo. Un valor equivocado puede causar fallos falsos de subvoltaje o sobrevoltaje.',
     'field.doubleVoltageDetection': 'Detección de doble voltaje',
-    'fieldHelp.doubleVoltageDetection':
-        'Permite una batería que está una categoría de voltaje por encima o por debajo del voltaje nominal.',
     'field.doubleVoltageDetectHigh': 'Doble voltaje predeterminado',
-    'fieldHelp.doubleVoltageDetectHigh':
-        'Si el voltaje nominal es el más bajo o el más alto de los dos.',
-    'field.busCurrentLimit': 'Límite de corriente de batería',
-    'fieldHelp.busCurrentLimit':
-        'El límite de la corriente entre la batería y el controlador. La etiqueta en chino es "límite de corriente de bus", pero otras versiones del software y un manual lo llaman corriente regenerativa: la corriente más alta para cargar la batería.',
     'field.phaseCurrentMax': 'Límite de corriente de fase',
-    'fieldHelp.phaseCurrentMax':
-        'El límite de la corriente hacia el motor. Es un número sin unidad, porque ningún manual dice qué relación tiene con los amperios. Los manuales dicen que solo se debe bajar desde el valor que corresponde al controlador. Demasiado alto sobrecalienta y destruye el controlador.',
     'field.currentCalibration': 'Calibración de la corriente',
-    'fieldHelp.currentCalibration':
-        'Corrige la corriente medida de la batería. Es un número sin unidad. Los manuales dicen que no hace falta cambiarlo.',
     'field.throttleLowProtect': 'Voltaje bajo de fallo',
-    'fieldHelp.throttleLowProtect':
-        'Un voltaje del acelerador más bajo es un fallo del acelerador, por ejemplo un cable roto.',
     'field.throttleStart': 'Voltaje de inicio',
-    'fieldHelp.throttleStart':
-        'El motor arranca por encima de este voltaje. Tiene que ser mayor que el voltaje del acelerador cerrado.',
     'field.throttleEnd': 'Voltaje del acelerador a fondo',
-    'fieldHelp.throttleEnd':
-        'Este voltaje y los superiores son el 100% del acelerador.',
     'field.throttleHighProtect': 'Voltaje alto de fallo',
-    'fieldHelp.throttleHighProtect':
-        'Un voltaje del acelerador más alto es un fallo del acelerador, por ejemplo un cortocircuito.',
     'field.startingTorque': 'Par de arranque',
-    'fieldHelp.startingTorque':
-        'Par al empezar a moverse. Es para motores con reductora y normalmente debería ser 0.',
     'field.torqueSmoothingFactor': 'Par de acoplamiento',
-    'fieldHelp.torqueSmoothingFactor':
-        'Suaviza el momento en que engranan los engranajes de un motor con reductora. 0 es sin suavizado.',
     'field.rateOfRise': 'Rapidez de aceleración',
-    'fieldHelp.rateOfRise':
-        'Con qué rapidez responde la potencia al abrir el acelerador. Más alto es más rápido.',
     'field.rateOfDecline': 'Rapidez de deceleración',
-    'fieldHelp.rateOfDecline':
-        'Con qué rapidez baja la potencia al cerrar el acelerador. Más alto es más rápido.',
     'field.softStart': 'Arranque suave',
-    'fieldHelp.softStart': 'Acelera con suavidad desde parado.',
     'field.softStartGrade': 'Nivel de arranque suave',
-    'fieldHelp.softStartGrade':
-        'El manual dice que un nivel más alto da más potencia al arrancar.',
     'field.secureBoot': 'Arranque seguro',
-    'fieldHelp.secureBoot':
-        'Hay que usar el interruptor de seguridad antes de que el vehículo funcione. El original lo llama "Secure boot", pero no tiene nada que ver con la seguridad informática.',
     'field.model': 'Modelo',
-    'fieldHelp.model':
-        'El modelo que indica el controlador. Un EM-200/2SP indica EM-100S.',
     'field.brand': 'Marca del vehículo',
-    'fieldHelp.brand':
-        'El fabricante del vehículo. No se conoce el efecto de la mayoría de los números. El número 15 no es una marca: en el firmware de dos versiones, significa que una escritura no almacena ninguno de los ajustes, solo el modelo y unos límites superiores ocultos. El controlador entonces parece ser de solo lectura. Esto se encontró en el código y no se ha probado. Revvia advierte antes de escribir 15.',
     'field.softwareVersion': 'Versión de firmware',
-    'fieldHelp.softwareVersion': 'La versión del software del controlador.',
     'field.hardwareVersion': 'Versión de hardware',
-    'fieldHelp.hardwareVersion': 'La versión del propio controlador.',
 
     'field.maxRpmGear1': 'Velocidad de la marcha baja',
-    'fieldHelp.maxRpmGear1': 'Porcentaje de la velocidad máxima del motor.',
     'field.maxRpmGear2': 'Velocidad de la marcha media',
-    'fieldHelp.maxRpmGear2': 'Porcentaje de la velocidad máxima del motor.',
     'field.maxRpmGear3': 'Velocidad de la marcha alta',
-    'fieldHelp.maxRpmGear3': 'Porcentaje de la velocidad máxima del motor.',
     'field.gear1AmpMax': 'Corriente de la marcha baja',
-    'fieldHelp.gear1AmpMax': 'Porcentaje de la corriente máxima de batería.',
     'field.gear2AmpMax': 'Corriente de la marcha media',
-    'fieldHelp.gear2AmpMax': 'Porcentaje de la corriente máxima de batería.',
     'field.gearChangingSwitch': 'Control de marchas',
-    'fieldHelp.gearChangingSwitch':
-        'Cómo se cambian las marchas. La función de un puerto tiene que coincidir con esto.',
     'field.defaultGear': 'Marcha al encender',
-    'fieldHelp.defaultGear':
-        'Solo se usa cuando las marchas se cambian con un pulsador.',
     'field.sportCurrentLimit': 'Límite de corriente del modo sport',
-    'fieldHelp.sportCurrentLimit':
-        'La corriente de batería más alta en modo sport. En el original, esto está en el grupo "Sport mode".',
     'field.fluxWeakening': 'Debilitamiento de campo del modo sport',
-    'fieldHelp.fluxWeakening':
-        'Hace girar el motor más rápido a costa del par. Más alto es más rápido, hasta 5000.',
     'field.sportModeTimeLimit': 'El modo sport tiene límite de tiempo',
-    'fieldHelp.sportModeTimeLimit':
-        'Sale del modo sport después del tiempo de abajo. El original lo llama "Automatic logout".',
     'field.sportModeDuration': 'Duración del modo sport',
-    'fieldHelp.sportModeDuration':
-        'El tiempo máximo en modo sport, si hay un límite de tiempo.',
     'field.sportModeRecoveryTime': 'Tiempo de recuperación del modo sport',
-    'fieldHelp.sportModeRecoveryTime':
-        'Después del límite de tiempo, cuánto tarda el modo sport en volver a funcionar.',
     'field.speedLimiter': 'Limitador de velocidad',
-    'fieldHelp.speedLimiter':
-        'Limita la velocidad del vehículo. El limitador también puede ser una función de un puerto.',
     'field.speedLimit': 'Velocidad limitada',
-    'fieldHelp.speedLimit':
-        'Porcentaje de la velocidad máxima cuando está limitada.',
     'field.reverseSpeedMax': 'Velocidad en marcha atrás',
-    'fieldHelp.reverseSpeedMax':
-        'Porcentaje de la velocidad máxima en marcha atrás. Un manual dice que no se use más del 30 %, por los accidentes.',
     'field.cruiseControl': 'Control de crucero',
-    'fieldHelp.cruiseControl': 'Necesita un puerto con una función de crucero.',
     'field.hillDescentControlHDC': 'Control de descenso (HDC)',
-    'fieldHelp.hillDescentControlHDC':
-        'Frena con el motor por encima de la velocidad de abajo. Sondors usó esto para limitar la velocidad máxima. Un manual dice que no es adecuado para motores de buje, porque el eje del motor puede aflojarse.',
     'field.hillDescentControlSpeed': 'Velocidad de descenso',
-    'fieldHelp.hillDescentControlSpeed':
-        'La velocidad más baja del motor a la que el control de descenso empieza a frenar.',
     'field.hillHoldControlHHC': 'Retención en pendiente (HHC)',
-    'fieldHelp.hillHoldControlHHC':
-        'Mantiene el vehículo quieto al arrancar en una cuesta. Esto calienta el controlador. Un manual dice que es para vehículos de tres ruedas.',
     'field.movingVehicleBooster': 'Asistencia al empujar',
-    'fieldHelp.movingVehicleBooster':
-        'El motor ayuda al empujar el vehículo. El original lo llama "Moving vehicle booster".',
     'field.movingVehicleBoosterSpeed': 'Velocidad de la asistencia al empujar',
-    'fieldHelp.movingVehicleBoosterSpeed':
-        'Porcentaje de la velocidad máxima del motor.',
     'field.movingVehicleBoosterTorque': 'Par de la asistencia al empujar',
-    'fieldHelp.movingVehicleBoosterTorque':
-        'El par más alto al ayudar. Es un número sin unidad.',
 
     'field.motorVType': 'Tipo de motor',
-    'fieldHelp.motorVType':
-        'Cómo están fijados los imanes. Los motores de buje suelen ser de montaje superficial y los motores centrales, de tipo V.',
     'field.polePairs': 'Pares de polos',
-    'fieldHelp.polePairs':
-        'Número de pares de polos del motor. Un valor equivocado da una velocidad equivocada.',
     'field.hallShiftAngle': 'Ángulo del sensor Hall',
-    'fieldHelp.hallShiftAngle':
-        'Tiene que coincidir con el motor. Un valor equivocado puede hacer que el motor gire sin control.',
     'field.exchangeHallYellowBlue':
         'Intercambiar los cables Hall amarillo y azul',
-    'fieldHelp.exchangeHallYellowBlue':
-        'Adapta el controlador al motor sin cambiar los cables.',
     'field.exchangePhaseBlueGreen':
         'Intercambiar los cables de fase azul y verde',
-    'fieldHelp.exchangePhaseBlueGreen':
-        'Adapta el controlador al motor sin cambiar los cables.',
     'field.motorRotationReversed': 'Sentido de giro del motor',
-    'fieldHelp.motorRotationReversed': 'En qué sentido gira el motor.',
-    'field.motorKP': 'KP del motor',
-    'fieldHelp.motorKP':
-        'Ajusta el sonido y la resonancia del motor al arrancar. Bájelo si el motor es ruidoso. El original lo llama por error "High Flux-Weakening Value".',
-    'field.fluxWeakeningKI': 'KI del debilitamiento de campo',
-    'fieldHelp.fluxWeakeningKI':
-        'Ajusta las vibraciones a alta velocidad. De 100 a 1200 en pasos de 50.',
-    'field.weakFluxCalibration': 'Coeficiente de flujo débil',
-    'fieldHelp.weakFluxCalibration':
-        'Ajusta el voltaje y la corriente de los ejes D y Q cuando el debilitamiento de campo hace que el motor vaya más rápido. El manual lo ajusta mirando los valores de los ejes del motor.',
     'field.fluxCompensation': 'Compensación del debilitamiento de campo',
-    'fieldHelp.fluxCompensation':
-        'Otras versiones lo llaman MTPA, par máximo por amperio: el mayor par con la menor corriente de fase.',
     'field.overModulation': 'Sobremodulación (KD)',
-    'fieldHelp.overModulation':
-        'Sube la velocidad nominal del motor y baja su corriente sin carga. El manual dice de 0 a 14 para motores de buje y de 10 a 20 para motores centrales.',
     'field.damping': 'Amortiguación',
-    'fieldHelp.damping':
-        'Evita que el motor gire por sí solo. El manual dice de 10 a 30, pero otras versiones usan esto para el control de tracción, con números mucho más altos.',
     'field.startPhaseCurrent': 'Corriente de fase de arranque',
-    'fieldHelp.startPhaseCurrent':
-        'Límite de corriente de fase para la primera parte de la aceleración. No debe ser mayor que el límite de corriente de fase. El original lo llama por error "Mid Flux-Weakening Value".',
     'field.phaseLimitCurrent': 'Corriente de fase reducida',
-    'fieldHelp.phaseLimitCurrent':
-        'Probablemente el límite de corriente de fase después del tiempo de protección. El original lo llama por error "High Flux-Weakening Value".',
     'field.phaseLimitTime': 'Tiempo de protección',
-    'fieldHelp.phaseLimitTime':
-        'Cuánto tiempo se permite la corriente de fase más alta, para proteger los condensadores. El original lo llama por error "Mid Flux-Weakening Value".',
     'field.motorHighTemp': 'Motor: empezar a reducir la potencia',
-    'fieldHelp.motorHighTemp':
-        'La primera etapa de protección. Necesita un puerto con el sensor de temperatura del motor correcto.',
-    'field.motorOverTemp': 'Motor: reducir más la potencia',
-    'fieldHelp.motorOverTemp': 'La segunda etapa de protección.',
-    'field.motorMaxTemp': 'Motor: parar',
-    'fieldHelp.motorMaxTemp': 'El motor no recibe potencia a esta temperatura.',
     'field.controllerTempLimit': 'Controlador: empezar a reducir la potencia',
-    'fieldHelp.controllerTempLimit':
-        'El controlador se para por completo a 20 °C (36 °F) por encima de esto.',
     'field.regenerativeBrakingEBS': 'Frenado regenerativo (EBS)',
-    'fieldHelp.regenerativeBrakingEBS':
-        'Con qué fuerza frena el motor y carga la batería. 0 es desactivado, para baterías que no se pueden cargar de esta manera.',
     'field.lowBrake': 'Freno bajo',
-    'fieldHelp.lowBrake':
-        'La etiqueta en chino es "activar freno bajo", que es un interruptor de freno que conecta a masa. Otras versiones lo llaman "Motor noise reduction", y dicen que el motor gira demasiado rápido a alta velocidad a menos que se suba en 25 la compensación del debilitamiento de campo.',
     'field.speedometerOutputOneLin': 'Señal del velocímetro',
-    'fieldHelp.speedometerOutputOneLin':
-        'Lo que necesita la pantalla. La función de un puerto tiene que coincidir con esto. La Sondors Metacycle usa la señal de un hilo.',
     'field.speedometerAdjustment': 'Corrección del velocímetro',
-    'fieldHelp.speedometerAdjustment':
-        'Corrige la velocidad de la pantalla. Es la velocidad real dividida por la velocidad mostrada, multiplicada por 16384.',
 
     // Ports
-    'ports.intro':
-        'Lo que hace cada pin del controlador. Los usados aparecen primero. Toque el nombre de un pin o de un ajuste para ver qué hace. Sus cambios se quedan en la app hasta que los escriba en el controlador o los guarde como archivo.',
     'portPart.Fud': 'Variante',
     'portPartHelp.Fud':
         'Algunas funciones tienen variantes. El software original solo las llama F, U y D. Con la salida Hall del velocímetro, F es para un número y U para la velocidad.',
     'portPart.Io': 'Dirección',
-    'portPartHelp.Io':
-        'Si el controlador lee este pin o lo alimenta. Tiene que coincidir con la función.',
     'portPart.La': 'Otro nivel activo',
     'portPartHelp.La':
         'Invierte el voltaje que activa la función. El software original lo llama LA.',
     'portPart.Program': 'Función',
-    'portPartHelp.Program':
-        'Para qué sirve este pin. Tiene que coincidir con lo que está conectado a él, y con otros ajustes que pertenecen a la función.',
     'portPart.Sw': 'Momentáneo',
     'portPartHelp.Sw':
         'Para un pulsador que vuelve por sí solo a su posición, en lugar de un interruptor. El software original lo llama SW.',

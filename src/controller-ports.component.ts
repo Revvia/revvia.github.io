@@ -49,6 +49,7 @@ import { SettingsService } from './services/settings.service';
     `,
     template: html`
         <p class="note">{{text('ports.intro')}}</p>
+        <setting-legend></setting-legend>
         <div class="ports">
             <div
                 *for="port of ports track port.id"

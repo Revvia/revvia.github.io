@@ -66,6 +66,33 @@ test('every field has a control that shows its value', () => {
     }
 });
 
+test('what to be careful about is in the explanation, with a title', () => {
+    const all = shown(change({}));
+    const only = (name: FieldName) => all.get(name)!.careful;
+    assert.deepEqual(only('polePairs'), []);
+    assert.deepEqual(only('overvoltage'), [
+        { text: text('risk.overvoltage'), title: text('careful.higher') },
+    ]);
+    assert.equal(only('secureBoot')[0].title, text('careful.off'));
+    assert.deepEqual(only('hillDescentControlHDC'), [
+        { text: text('risk.speedLimitsOff'), title: text('careful.off') },
+        { text: text('risk.hillDescent'), title: text('careful.on') },
+    ]);
+
+    for (const [name, { careful, help }] of all) {
+        for (const warning of careful) {
+            assert.ok(warning.text && warning.title, name);
+            assert.ok(!help.includes(warning.text), `${name} says it once`);
+        }
+    }
+
+    const brake = shown(change({ portPd0Program: '15' }));
+    assert.deepEqual(
+        brake.get('portPd0Program')!.careful.map((x) => x.text),
+        [text('risk.safetyPort')]
+    );
+});
+
 test('the kind of control and the keyboard', () => {
     const all = shown(change({}));
 
@@ -177,7 +204,7 @@ test('a choice that nobody knows stays, and can be chosen again', () => {
     assert.equal(shown(changed).get('voltage')!.choices.at(-1)!.value, '9');
     assert.deepEqual([...enterText(changed, 'voltage', '9')], bytes);
     // The controller doesn't have it, so it isn't in the list.
-    assert.equal(shown(change({})).get('voltage')!.choices.length, 5);
+    assert.equal(shown(change({})).get('voltage')!.choices.length, 6);
 });
 
 test('functions that nobody knows are after the others', () => {
@@ -254,7 +281,7 @@ test('the review has every change once, by tab', () => {
                 'Motor',
                 'Pole pairs: 16 → 300',
                 'Hall sensor angle: 120 ° → -60 °',
-                'Motor: stop: 180 °C (356 °F) → 185 °C (365 °F)',
+                'Motor: end of reducing power: 180 °C (356 °F) → 185 °C (365 °F)',
             ],
             [
                 'Ports',
