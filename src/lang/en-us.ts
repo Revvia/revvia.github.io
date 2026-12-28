@@ -216,6 +216,15 @@ export const enUS: LanguageData = {
                 user's own risk.
             </li>
             <li>
+                <b>SETTINGS:</b> This software can change the settings of a
+                motor controller. Wrong settings or a failed write can make a
+                vehicle dangerous, damage it, or make the controller unusable,
+                and the user is responsible for checking the settings and
+                testing the vehicle safely before using it. The author and
+                contributors try to avoid mistakes, but take no responsibility
+                for any damage done by this software.
+            </li>
+            <li>
                 <b>LEGALITY:</b> This software must only be used for lawful and
                 ethical purposes. It may not be used in any jurisdiction where
                 such use is unlawful or imposes obligations on the author or

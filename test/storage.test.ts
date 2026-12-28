@@ -88,11 +88,38 @@ test('the terms are only asked again when they changed', () => {
     assert.equal(accepted(), false, 'another version');
 });
 
+test('new terms are asked once, and nothing that is stored gets lost', () => {
+    const before = {
+        lightDarkMode: '[1,"dark"]',
+        other: 'x',
+        termsAccepted: '[1,1]',
+    };
+    const saved: Record<string, string> = { ...before };
+    globals.localStorage = {
+        clear: () => assert.fail('never clear everything'),
+        getItem: (key: string) => saved[key] ?? null,
+        removeItem: (key: string) => assert.fail(`removed ${key}`),
+        setItem: (key: string, value: string) => void (saved[key] = value),
+    };
+    const seen: boolean[] = [];
+    const service = new TermsService();
+    service.accepted().subscribe((x) => seen.push(x));
+    assert.deepEqual(saved, before, 'asking changes nothing');
+    service.accept();
+    assert.deepEqual(seen, [false, true]);
+    assert.deepEqual(saved, {
+        ...before,
+        termsAccepted: `[1,${TERMS_VERSION}]`,
+    });
+    new TermsService().accepted().subscribe((x) => seen.push(x));
+    assert.equal(seen[2], true);
+});
+
 test('a change of the terms needs a new version', () => {
     // If this fails, increase TERMS_VERSION and put the new hash here.
     const words = enUS['welcome.termsOfUseHtml'].replace(/\s+/g, ' ').trim();
     const hash = createHash('sha256').update(words).digest('hex').slice(0, 16);
-    assert.deepEqual([TERMS_VERSION, hash], [1, '207fdedca475dad6']);
+    assert.deepEqual([TERMS_VERSION, hash], [2, '55cb23de79381e6a']);
 });
 
 test('the unit for temperatures comes from the country, until it is chosen', () => {

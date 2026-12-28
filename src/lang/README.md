@@ -64,9 +64,9 @@ They are in `terms.ts` of a language, and not with its other texts. They have ru
 
 ## State
 
-| Language       | Made by | Checked by a native speaker | Terms translated back by a second translator |
-| -------------- | ------- | --------------------------- | -------------------------------------------- |
-| Turkish (`tr`) | Machine | No                          | Yes, by machine, on 2026-12-27               |
+| Language       | Made by | Checked by a native speaker | Terms translated back by a second translator                                                                  |
+| -------------- | ------- | --------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Turkish (`tr`) | Machine | No                          | Version 1: yes, by machine, on 2026-12-27. Version 2 (new: SETTINGS): not yet, so the English terms are shown |
 
 ## Glossary
 

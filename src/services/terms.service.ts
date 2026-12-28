@@ -3,7 +3,7 @@ import { LocalStorageService } from './local-storage.service';
 
 // Increase this when "welcome.termsOfUseHtml" changes, so that everybody is
 // asked again. A test reminds of this.
-export const TERMS_VERSION = 1;
+export const TERMS_VERSION = 2;
 
 // Remembers that the user agreed to the terms, for as long as they are the same.
 export class TermsService {

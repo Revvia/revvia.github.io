@@ -17,6 +17,16 @@ export const terms: TranslatedTerms = {
                 kullanıcının kendisine aittir.
             </li>
             <li>
+                <b>AYARLAR:</b> Bu yazılım bir motor sürücüsünün ayarlarını
+                değiştirebilir. Yanlış ayarlar veya başarısız bir yazma işlemi
+                bir aracı tehlikeli hâle getirebilir, araca zarar verebilir veya
+                motor sürücüsünü kullanılamaz hâle getirebilir; ayarları kontrol
+                etmek ve aracı kullanmadan önce güvenli bir şekilde test etmek
+                kullanıcının sorumluluğundadır. Yazar ve katkıda bulunanlar
+                hatalardan kaçınmaya çalışır, ancak bu yazılımın neden olduğu
+                hiçbir zarar için sorumluluk kabul etmez.
+            </li>
+            <li>
                 <b>YASALLIK:</b> Bu yazılım yalnızca yasal ve etik amaçlarla
                 kullanılmalıdır. Bu tür bir kullanımın yasa dışı olduğu veya
                 yazara ya da katkıda bulunanlara yükümlülükler getirdiği hiçbir

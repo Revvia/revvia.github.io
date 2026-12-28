@@ -16,6 +16,7 @@ import {
     compareMarks,
     currentMarks,
     readMarks,
+    TERMS_MARK,
     updateMarks,
 } from './translated';
 import { VARIANT } from '../src/i18n/plural';
@@ -289,10 +290,17 @@ for (const tag of languages) {
 
         // What to do is in src/lang/README.md, "When a text changes".
         test('every translation belongs to the present English text', () => {
-            const marks = compareMarks(
-                readMarks(tag),
-                currentMarks({ strings, terms })
-            );
+            const known = readMarks(tag);
+            const current = currentMarks({ strings, terms });
+
+            // Outdated terms aren't shown. They get their mark together with
+            // their new version, after a second translator checked them.
+            if (terms && terms.version < TERMS_VERSION) {
+                delete known[TERMS_MARK];
+                delete current[TERMS_MARK];
+            }
+
+            const marks = compareMarks(known, current);
             const redo = `look at them, then: npm run translated -- ${tag}`;
             assert.deepEqual(
                 marks.outdated,
