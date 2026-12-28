@@ -45,6 +45,11 @@ import {
     writeTask,
 } from './controller/write-state';
 
+// What others found out about controllers that keep no settings
+const REPAIR_PAGE = 'https://metacyclopedia.github.io/problems/';
+// Before a write that may start the factory mode, in seconds
+const FACTORY_WAIT = 15;
+
 const isUnsolved = (record: ControllerRecord) =>
     ['memory', 'otherData', 'problem'].includes(writeTask(record) ?? '');
 
@@ -211,6 +216,14 @@ const editedOrFile = ({ view, viewed }: SettingsState) =>
                         <li *for="other of outcome.others">{{other}}</li>
                     </ul>
                 </div>
+                <p *if="outcome.isFactory">
+                    <a
+                        href="{{repairPage}}"
+                        rel="noopener noreferrer"
+                        target="_blank"
+                        >{{text('write.repairLink')}}</a
+                    >
+                </p>
                 <button *if="isFolded" @click="unfold()">
                     {{text('write.showSteps')}}
                 </button>
@@ -455,6 +468,7 @@ export class AppWriteComponent extends BaseComponent {
     progress = '';
     // Which controller it is
     question = '';
+    readonly repairPage = REPAIR_PAGE;
     shownBackups: ShownBackup[] = [];
     summary = '';
     tabs: WriteForm['tabs'] = [];
@@ -720,7 +734,7 @@ export class AppWriteComponent extends BaseComponent {
     }
 
     async write() {
-        const { count, key, work } = this.form;
+        const { count, factory, key, work } = this.form;
 
         if (!work || !this.isReady) {
             return;
@@ -730,10 +744,24 @@ export class AppWriteComponent extends BaseComponent {
         const isLearning = this.form.checks.some((x) => x.id === 'learning');
         const isSure = await this._confirmService.ask(
             {
-                action: this.text('write.start'),
-                details: count,
-                question: this.text('write.question'),
-                title: this.text('write.questionTitle'),
+                ...(factory
+                    ? {
+                          action: this.text('write.factory.action'),
+                          details: `${count} (${factory.values})`,
+                          link: {
+                              text: this.text('write.repairLink'),
+                              url: REPAIR_PAGE,
+                          },
+                          question: this.text('write.factory.question'),
+                          title: this.text('write.factory.title'),
+                          wait: FACTORY_WAIT,
+                      }
+                    : {
+                          action: this.text('write.start'),
+                          details: count,
+                          question: this.text('write.question'),
+                          title: this.text('write.questionTitle'),
+                      }),
                 warning: isLearning ? this.text('write.learningNote') : '',
             },
             isSame
@@ -747,9 +775,15 @@ export class AppWriteComponent extends BaseComponent {
         showTop();
 
         if (work.kind === 'plan') {
-            await this._writeService.write(work.plan, work.left);
+            const plan = factory
+                ? { ...work.plan, factory: factory.settings }
+                : work.plan;
+            await this._writeService.write(plan, work.left);
         } else {
-            await this._writeService.writeBlind(work.settings);
+            await this._writeService.writeBlind(
+                work.settings,
+                factory?.settings
+            );
         }
 
         this._focus(['.question', '.failure', '.outcome']);

@@ -180,6 +180,72 @@ test('a question is only answered with yes by its button', () => {
     assert.deepEqual(answers, [false, true]);
 });
 
+test('a question with a wait can not be answered early', () => {
+    const { now } = performance;
+    const { clearInterval: clear, setInterval: set } = globalThis;
+    const timers = new Set<() => void>();
+    let time = 5000;
+    performance.now = () => time;
+    globalThis.setInterval = ((run: () => void) => {
+        timers.add(run);
+
+        return run;
+    }) as any;
+    globalThis.clearInterval = ((run: () => void) => timers.delete(run)) as any;
+    restore.push(() => {
+        performance.now = now;
+        Object.assign(globalThis, { clearInterval: clear, setInterval: set });
+    });
+    const passes = (ms: number) => {
+        time += ms;
+        [...timers].forEach((run) => run());
+    };
+    const answers: unknown[] = [];
+    const focused: unknown[] = [];
+    const ask = () => {
+        const page = make(ConfirmDialogComponent);
+        const host = new Element();
+        host.addEventListener('answer', (event) =>
+            answers.push((event as CustomEvent).detail)
+        );
+        (page as any)[metadata] = { host };
+        page.question = { action: '', question: '', title: '', wait: 15 };
+        page.dialog = { close: () => {}, showModal: () => {} } as any;
+        page.keep = { focus: (x: unknown) => focused.push(x) } as any;
+        page.onViewInit();
+
+        return page;
+    };
+    const page = ask();
+    assert.equal(page.left, 15);
+    // On Cancel, and the text stays in view
+    assert.deepEqual(focused, [{ preventScroll: true }]);
+    passes(14900);
+    assert.equal(page.left, 1);
+    page.confirm();
+    assert.deepEqual(answers, []);
+    // Cancel works at once.
+    page.cancel();
+    assert.deepEqual(answers, [false]);
+    assert.equal(timers.size, 0);
+    // The next one starts again.
+    const next = ask();
+    assert.equal(next.left, 15);
+    passes(1000);
+    next.confirm();
+    assert.deepEqual(answers, [false]);
+    passes(14000);
+    assert.equal(next.left, 0);
+    assert.equal(timers.size, 0);
+    next.confirm();
+    assert.deepEqual(answers, [false, true]);
+    // Nothing runs on when it is gone.
+    const gone = ask();
+    assert.equal(timers.size, 1);
+    gone.onDestroy();
+    assert.equal(timers.size, 0);
+});
+
 test('typing on does not end up on a button of a question', () => {
     const page = make(ConfirmDialogComponent);
     let focused = 0;

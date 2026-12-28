@@ -566,7 +566,6 @@ export const trController: LanguageData = {
     'fieldHelp.model':
         'Motor sürücüsünün bildirdiği model. EM-200/2SP, kendini EM-100S olarak bildirir.',
     'field.brand': 'Marka',
-    'fieldHelp.brand': 'Aracın üreticisi. Etkisi bilinmiyor.',
     'field.softwareVersion': 'Yazılım sürümü',
     'fieldHelp.softwareVersion': 'Motor sürücüsündeki yazılımın sürümü.',
     'field.hardwareVersion': 'Donanım sürümü',

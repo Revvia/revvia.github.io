@@ -431,7 +431,8 @@ export class WriteService {
     // Everything is replaced, and there is no backup. So this is only for a
     // controller that doesn't say anything. When it does after all, the user has
     // to go the normal way, which stores what it has.
-    async writeBlind(confirmed: Settings) {
+    // "factory" is the same as in a plan.
+    async writeBlind(confirmed: Settings, factory?: Settings) {
         await this._run('reading', 'refused', async (session) => {
             this._checkContact(null);
             this._load();
@@ -465,11 +466,16 @@ export class WriteService {
                 const time = steadyNow();
                 await this._send(session, {
                     approve: () =>
-                        approveBlindWrite(settings, had, {
-                            answers: answers.count,
-                            bytes: bytes.count,
-                            live,
-                        }),
+                        approveBlindWrite(
+                            settings,
+                            had,
+                            {
+                                answers: answers.count,
+                                bytes: bytes.count,
+                                live,
+                            },
+                            factory
+                        ),
                     backup: {
                         before: null,
                         fields: null,

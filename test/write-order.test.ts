@@ -4,6 +4,7 @@ import { EXAMPLE_PAGES, fromHex, text } from './helpers';
 import { FieldName, fieldNames, fields } from '../src/fields';
 import {
     copyDifferences,
+    applyPlan,
     approveBlindWrite,
     approveWrite,
     assertOnly,
@@ -108,7 +109,14 @@ test('only the bits of the chosen fields come from the other settings', () => {
     const inverted = EXAMPLE.map((x) => x ^ 0xff);
 
     for (const name of fieldNames.filter((x) => !fields[x].readOnly)) {
-        const bytes = checkWrite(planFor(inverted, [name]), evidence);
+        const bytes = checkWrite(
+            // The brand becomes the one of the factory mode.
+            {
+                ...planFor(inverted, [name]),
+                factory: applyPlan(EXAMPLE, planFor(inverted, [name])),
+            },
+            evidence
+        );
         const bits = fieldBits([name], 119);
         bytes.forEach((x, i) =>
             assert.equal(x ^ EXAMPLE[i], bits[i], `${name}, byte ${i}`)
@@ -118,6 +126,41 @@ test('only the bits of the chosen fields come from the other settings', () => {
             readField(inverted, fields[name])
         );
     }
+});
+
+test('the factory mode needs a confirmation of exactly these settings', () => {
+    const brand = EXAMPLE.with(1, EXAMPLE[1] | 0xf0);
+    const voltage = EXAMPLE.with(11, 0).with(12, 21);
+    const nothing: number[][] = [];
+    const silence = { answers: 0, bytes: 0, live: null };
+
+    for (const [settings, name] of [
+        [brand, 'brand'],
+        [voltage, 'underVoltage'],
+    ] as const) {
+        const plan = planFor(settings, [name]);
+
+        for (const factory of [undefined, EXAMPLE, settings.with(4, 77)]) {
+            assert.throws(
+                () => checkWrite({ ...plan, factory }, evidence),
+                /REV_4732/
+            );
+            assert.throws(
+                () => approveBlindWrite(settings, nothing, silence, factory),
+                /REV_4732/
+            );
+        }
+
+        // The leftovers are different each time.
+        const factory = settings.with(115, 99);
+        assert.deepEqual(checkWrite({ ...plan, factory }, evidence), settings);
+        assert.ok(approveBlindWrite(settings, nothing, silence, settings));
+    }
+
+    // Close to it is something else.
+    const near = EXAMPLE.with(1, 0xe2).with(11, 0).with(12, 22);
+    assert.ok(checkWrite(planFor(near, ['brand', 'underVoltage']), evidence));
+    assert.ok(approveBlindWrite(near, nothing, silence));
 });
 
 test('the bits of fields are right for a few that were written by hand', () => {

@@ -107,7 +107,7 @@ const FAULTS: Record<number, string> = {
     0x0100: 'Runaway',
     // The original software calls it a failure. After a write, it may only mean
     // that a restart is needed, see docs/writing.md.
-    0x0200: 'Writing to memory: failed, or needs a restart after a write',
+    0x0200: 'Writing to memory: normal after a write until a restart',
     0x0800: 'Startup check failed',
     0x1000: 'Controller overheating',
     0x2000: 'Overcurrent (software)',

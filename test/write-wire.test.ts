@@ -200,6 +200,8 @@ test('CAN bus settings that change by themselves are noticed', async () => {
     settings.setText('polePairs', '17');
     device.stores = (next) => next.with(101, 0x21);
     await write.write(plan());
+    assert.equal(verdictOf(write), 'memory');
+    await write.check(true);
     assert.equal(verdictOf(write), 'otherData');
 });
 

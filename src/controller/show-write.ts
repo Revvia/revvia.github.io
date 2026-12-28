@@ -14,6 +14,8 @@ import {
     applyPlan,
     Differences,
     differences,
+    isFactoryWrite,
+    isLocked,
     isSameSettings,
     WritePlan,
 } from './write-order';
@@ -90,6 +92,9 @@ export interface WriteForm {
     // For everything that isn't about one setting
     checks: { id: WriteCheck; text: string }[];
     count: string;
+    // What is sent may start the factory mode, because of these values. The user
+    // has to confirm exactly these settings.
+    factory: { settings: Settings; values: string } | null;
     // All settings of a backup, which nobody has to check one by one
     isLong: boolean;
     // What was ticked is only for this. It is different for other settings.
@@ -118,12 +123,28 @@ export interface WriteChoices extends WriteOptions {
 
 const VERSIONS: FieldName[] = ['hardwareVersion', 'softwareVersion'];
 
+const showValues = (
+    settings: Settings,
+    names: FieldName[],
+    temperatureUnit: TemperatureUnit,
+    text: GetText
+) =>
+    names
+        .map((x) =>
+            text('write.valueNow', {
+                field: text(`field.${x}`),
+                value: showValue(settings, x, temperatureUnit, text),
+            })
+        )
+        .join(', ');
+
 const emptyForm = (cannot: CannotWrite): WriteForm => ({
     calibration: '',
     can: '',
     cannot,
     checks: [],
     count: '',
+    factory: null,
     isLong: false,
     key: '',
     origin: '',
@@ -233,6 +254,17 @@ const fillForm = (
         cannot: null,
         checks,
         count: countText(rows.length, text),
+        factory: isFactoryWrite(to)
+            ? {
+                  settings: to,
+                  values: showValues(
+                      to,
+                      isLocked(to) ? ['brand'] : ['underVoltage'],
+                      temperatureUnit,
+                      text
+                  ),
+              }
+            : null,
         key: JSON.stringify(work),
         tabs: from ? tabs : markedFirst(tabs, text),
         ticks: [
@@ -316,16 +348,6 @@ export const writeForm = (
         other: showValue(to, 'model', temperatureUnit, text),
     });
 
-    const showValues = (settings: Settings, names: FieldName[]) =>
-        names
-            .map((x) =>
-                text('write.valueNow', {
-                    field: text(`field.${x}`),
-                    value: showValue(settings, x, temperatureUnit, text),
-                })
-            )
-            .join(', ');
-
     if (blind) {
         const {
             before,
@@ -401,7 +423,14 @@ export const writeForm = (
                           ? 'write.blindOrigin.backup'
                           : 'write.blindOrigin.file'
                   ),
-            source: from ? '' : showValues(settings, ['model', ...VERSIONS]),
+            source: from
+                ? ''
+                : showValues(
+                      settings,
+                      ['model', ...VERSIONS],
+                      temperatureUnit,
+                      text
+                  ),
             unknownStays,
         };
     }
@@ -462,8 +491,18 @@ export const writeForm = (
                 ),
                 ...check('otherVersion', otherVersion && !versionStays),
                 ...check('otherVersionStays', versionStays, {
-                    now: showValues(plan.before, VERSIONS),
-                    other: showValues(plan.desired, VERSIONS),
+                    now: showValues(
+                        plan.before,
+                        VERSIONS,
+                        temperatureUnit,
+                        text
+                    ),
+                    other: showValues(
+                        plan.desired,
+                        VERSIONS,
+                        temperatureUnit,
+                        text
+                    ),
                 }),
                 ...check(
                     'unknownData',

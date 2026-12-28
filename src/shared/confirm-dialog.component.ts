@@ -72,7 +72,7 @@ const isTyping = ({ altKey, ctrlKey, key, metaKey }: KeyboardEvent) =>
         <dialog
             #ref="dialog"
             aria-labelledby="confirm-title"
-            aria-describedby="confirm-warning confirm-details confirm-question confirm-note"
+            aria-describedby="confirm-warning confirm-details confirm-question confirm-note confirm-wait"
             @cancel.prevent="cancel()"
             @close="cancel()"
             @keydown="key($event)"
@@ -88,9 +88,32 @@ const isTyping = ({ altKey, ctrlKey, key, metaKey }: KeyboardEvent) =>
             </p>
             <p id="confirm-question" class="question">{{question.question}}</p>
             <p *if="question.note" id="confirm-note">{{question.note}}</p>
+            <p *if="question.link">
+                <a
+                    href="{{question.link.url}}"
+                    rel="noopener noreferrer"
+                    target="_blank"
+                    >{{question.link.text}}</a
+                >
+            </p>
+            <div *if="question.wait">
+                <p id="confirm-wait" class="visually-hidden">
+                    {{text('confirm.wait', {count: question.wait})}}
+                </p>
+                <!-- It changes every second, so it isn't read out. -->
+                <p aria-hidden="true">
+                    {{text(left ? 'confirm.left' : 'confirm.ready', {count:
+                    left})}}
+                </p>
+                <div class="visually-hidden" role="status">
+                    {{left ? '' : text('confirm.ready')}}
+                </div>
+            </div>
             <div class="buttons">
-                <button @click="cancel()">{{text('action.keep')}}</button>
-                <button class="danger" @click="confirm()">
+                <button #ref="keep" @click="cancel()">
+                    {{text('action.keep')}}
+                </button>
+                <button class="danger" .disabled="left > 0" @click="confirm()">
                     {{question.action}}
                 </button>
             </div>
@@ -100,15 +123,31 @@ const isTyping = ({ altKey, ctrlKey, key, metaKey }: KeyboardEvent) =>
 export class ConfirmDialogComponent extends BaseComponent {
     dialog: HTMLDialogElement | null = null;
     heading: HTMLElement | null = null;
+    keep: HTMLElement | null = null;
+    // Seconds until the button can be used
+    left = 0;
     question: Question = { action: '', question: '', title: '' };
     private _isAnswered = false;
     private _shownAt = 0;
+    private _timer: ReturnType<typeof setInterval> | undefined;
 
     // The title gets the focus, where the Enter key does nothing. So somebody
     // who types on without looking doesn't answer anything.
     onViewInit() {
         this._shownAt = performance.now();
+        this._count();
         this.dialog?.showModal();
+
+        if (this.left) {
+            this._timer = setInterval(() => this._count(), 200);
+            // The text above stays in view on a small screen.
+            this.keep?.focus({ preventScroll: true });
+        }
+    }
+
+    override onDestroy() {
+        clearInterval(this._timer);
+        super.onDestroy();
     }
 
     // Also the Escape key and the back button of a phone. The event "close" of
@@ -119,7 +158,12 @@ export class ConfirmDialogComponent extends BaseComponent {
     }
 
     confirm() {
-        if (performance.now() - this._shownAt >= MIN_READING_TIME) {
+        this._count();
+
+        if (
+            !this.left &&
+            performance.now() - this._shownAt >= MIN_READING_TIME
+        ) {
             this._finish(true);
         }
     }
@@ -132,9 +176,19 @@ export class ConfirmDialogComponent extends BaseComponent {
         }
     }
 
+    private _count() {
+        const passed = (performance.now() - this._shownAt) / 1000;
+        this.left = Math.max(0, Math.ceil((this.question.wait ?? 0) - passed));
+
+        if (!this.left) {
+            clearInterval(this._timer);
+        }
+    }
+
     private _finish(answer: boolean) {
         if (!this._isAnswered) {
             this._isAnswered = true;
+            clearInterval(this._timer);
             // This gives back the focus.
             this.dialog?.close();
             emit(this as any, 'answer', answer);

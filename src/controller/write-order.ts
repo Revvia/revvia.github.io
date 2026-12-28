@@ -4,6 +4,7 @@ import {
     copyField,
     fieldBits,
     isSettings,
+    readField,
     Settings,
 } from './field-values';
 import { faultBits } from './faults';
@@ -39,6 +40,28 @@ export const forbiddenFaults = (faults: readonly number[]) =>
 // to be restarted, see docs/writing.md.
 export const MEMORY_FAULT = 9;
 
+// This brand is none, but the factory mode of the firmware. Then a write stores no
+// settings, only the model and hidden upper limits, and after a restart the old
+// ones are back. A controller that keeps this brand does that with every write that
+// has it. See docs/writing.md.
+export const isLocked = (settings: Settings) =>
+    readField(settings, fields.brand) === 15;
+
+// An undervoltage of 2.1 V does the same, but isn't kept.
+export const isFactoryWrite = (settings: Settings) =>
+    isLocked(settings) || readField(settings, fields.underVoltage) === 2.1;
+
+// Other controllers may use them as normal values. So they can be sent, but only
+// after the user confirmed exactly these settings.
+const checkFactory = (settings: Settings, confirmed?: Settings) => {
+    if (
+        isFactoryWrite(settings) &&
+        !(confirmed && isSameSettings(confirmed, settings))
+    ) {
+        throw new Problem('writeFactory', 'REV_4732 Factory mode');
+    }
+};
+
 // The bits that belong to a field
 const USED = fieldBits(fieldNames, COUNT);
 
@@ -53,6 +76,8 @@ export interface WritePlan {
     // Bytes that are written too, although no field has all of them: the CAN bus
     // settings, and data without a known meaning that this controller had before
     bytes: readonly number[];
+    // The result, when that may start the factory mode and the user confirmed it
+    factory?: Settings;
     fields: readonly FieldName[];
     // The user wants everything of it, because it is from a file or a backup. So
     // what the controller has already is wanted, too.
@@ -146,6 +171,7 @@ export const checkWrite = (
 
     const bytes = applyPlan(second, plan);
     assertOnly(second, bytes, plan);
+    checkFactory(bytes, plan.factory);
 
     return bytes;
 };
@@ -244,7 +270,9 @@ export const blindSettings = (
 export const approveBlindWrite = (
     settings: Settings,
     had: readonly Settings[],
-    { answers, bytes, live }: SilenceEvidence
+    { answers, bytes, live }: SilenceEvidence,
+    // The same as in a plan
+    factory?: Settings
 ) => {
     if (live && live.rpm !== 0) {
         throw new Problem('writeMotor', `REV_4713 Motor at ${live.rpm} RPM`);
@@ -259,6 +287,8 @@ export const approveBlindWrite = (
     if (bytes) {
         throw new Problem('writeNoise', `REV_4715 ${bytes} bytes, no answer`);
     }
+
+    checkFactory(settings, factory);
 
     if (blindSettings(settings, had).join() !== settings.join()) {
         throw new Error(

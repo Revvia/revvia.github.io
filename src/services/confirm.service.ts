@@ -3,11 +3,15 @@ export interface Question {
     action: string;
     // Such as the old and the new value
     details?: string;
+    // Below the question, opens another page
+    link?: { text: string; url: string };
     // Below the question
     note?: string;
     // Can have more than one line
     question: string;
     title: string;
+    // How many seconds the button to do it can't be used
+    wait?: number;
     // Above everything else, for what can hurt somebody
     warning?: string;
 }

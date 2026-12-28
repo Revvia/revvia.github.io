@@ -183,6 +183,81 @@ test('a No writes nothing, and neither does an old Yes', async () => {
     assert.deepEqual(written, []);
 });
 
+test('what may start the factory mode has its own question, with a wait', async () => {
+    // Typed, and from a file. The brand can't be typed.
+    for (const change of [
+        () => settings.setText('underVoltage', '2.1'),
+        () =>
+            settings.load(EXAMPLE.with(1, EXAMPLE[1] | 0xf0), {
+                file: 'x',
+                time: new Date(),
+            }),
+    ]) {
+        settings.revert();
+        change();
+        tickAll();
+        answer = false;
+        await page.write();
+        const { action, details, link, question, title, wait } =
+            questions.at(-1)!;
+        assert.equal(wait, 15);
+        assert.equal(action, text('write.factory.action'));
+        assert.equal(title, text('write.factory.title'));
+        assert.equal(question, text('write.factory.question'));
+        assert.equal(link!.url, 'https://metacyclopedia.github.io/problems/');
+        // Only the value that is the reason
+        assert.match(
+            details!,
+            /^1 change \((Brand: Unknown \(15\)|Undervoltage[^:,]*: 2\.1 V)\)$/
+        );
+        assert.deepEqual(written, []);
+        // Other values by the time of the answer, or the page is gone
+        answer = () => {
+            settings.setText('polePairs', '18');
+
+            return true;
+        };
+        await page.write();
+        assert.deepEqual(written, []);
+        settings.revert('polePairs');
+        tickAll();
+        answer = true;
+        await page.write();
+        const [[, plan]] = written.splice(0) as any;
+        assert.deepEqual(plan.factory, settings.snapshot().viewed!.current);
+    }
+
+    tickAll();
+    answer = () => {
+        page.onDestroy();
+
+        return true;
+    };
+    await page.write();
+    assert.deepEqual(written, []);
+});
+
+test('a write without reading has the same question', async () => {
+    settings.setText('underVoltage', '2.1');
+    setState('noAnswer');
+    settings.expire();
+    page.setBlind(true);
+    tickAll();
+    await page.write();
+    assert.equal(questions[0].wait, 15);
+    const { current } = settings.snapshot().viewed!;
+    assert.deepEqual(written, [['blind', current, current]]);
+});
+
+test('no other write has to wait', async () => {
+    settings.setText('underVoltage', '2.2');
+    tickAll();
+    await page.write();
+    assert.equal(questions[0].wait, undefined);
+    assert.equal(questions[0].action, text('write.start'));
+    assert.equal((written[0][1] as any).factory, undefined);
+});
+
 test('other settings have to be ticked again', () => {
     settings.setText('polePairs', '17');
     tickAll();
@@ -216,7 +291,9 @@ test('writing without reading is only there when it can help', async () => {
     tickAll();
     await page.write();
     assert.match(questions[0].details!, /^All settings are sent/);
-    assert.deepEqual(written, [['blind', settings.snapshot().viewed!.current]]);
+    assert.deepEqual(written, [
+        ['blind', settings.snapshot().viewed!.current, undefined],
+    ]);
     setState('live');
     assert.equal(page.blind, false);
     assert.equal(page.canBeBlind, false);
@@ -403,6 +480,7 @@ test('stopped live data can be started here', () => {
 });
 
 test('new changes are more important than what is done', () => {
+    const good = { isRestarted: true, isUnread: false, now: SENT };
     setWrite({ contact: { ...NO_CONTACT, id: 3 } });
     setRecords(record(good));
     // The app has read something else since then.

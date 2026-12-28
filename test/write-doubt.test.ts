@@ -88,7 +88,7 @@ test('another reading of the app is no secret', async () => {
         assert.equal(device.pages.length, length);
         await write.answer(id, true, wasOff);
         assert.equal(asked(false), null);
-        assert.equal(verdictOf(write), 'partly');
+        assert.equal(verdictOf(write), wasOff ? 'partly' : 'memory');
         assert.equal(write.snapshot().record!.now![76], EXAMPLE[76]);
         // "Kept" is over, although the settings are the right ones again.
         await readsAgain(tab, () => (device.running = withPoles(17)));
@@ -135,7 +135,7 @@ test('a write takes no difference as agreed that nobody saw', async () => {
         assert.equal(device.pages.length, length);
     }
 
-    assert.equal(verdictOf(write), 'partly');
+    assert.equal(verdictOf(write), 'memory');
     const { now, wanted } = write.snapshot().record!;
     assert.notEqual(now![byte], wanted[byte]);
 });
@@ -156,7 +156,7 @@ test('self-learning is explained by what the user says', async () => {
         });
         assert.equal(asked(false)!.id, id);
         await write.answer(id, true, wasOff);
-        assert.equal(verdictOf(write), wasOff ? 'learned' : 'partly');
+        assert.equal(verdictOf(write), wasOff ? 'learned' : 'memory');
         assert.equal(asked(false), null);
 
         if (!wasOff) {
@@ -172,10 +172,11 @@ test('self-learning is explained by what the user says', async () => {
                 TemperatureUnit.CELSIUS,
                 text
             )!;
-            // Writing the old one is never what the page recommends.
+            // Nobody can judge that before a restart.
             assert.equal(primary, null);
-            assert.equal(buttons[0], 'accept');
-            assert.ok(steps.includes(text('write.step.maybeLearned')));
+            assert.equal(buttons[0], 'restarted');
+            assert.ok(steps.includes(text('write.step.learningRestart')));
+            assert.ok(!buttons.includes('wanted'));
         }
 
         tab.disconnect();

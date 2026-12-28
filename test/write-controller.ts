@@ -56,6 +56,16 @@ export class SimulatedController {
     rpm = 0;
     // After the last page. Otherwise after each one.
     storesAtEnd = true;
+    // How many may have started the factory mode
+    factoryWrites = 0;
+    // Every write sets fault 9 until a restart.
+    setsFault = false;
+    // New settings are only used, and returned, after a restart.
+    usesLater = false;
+    // Hidden upper limits, for the first byte of a number. They cut what is stored,
+    // and no answer has them. From the firmware of two versions, like the factory
+    // mode below.
+    limits: Record<number, number> = {};
     // It only keeps what this returns.
     stores: (next: number[], now: number[]) => number[] = (next) => next;
     // Restarting forgets what was written.
@@ -93,6 +103,10 @@ export class SimulatedController {
     restart() {
         this._draft.clear();
         this.running = [...this.memory];
+
+        if (this.setsFault) {
+            this.faults &= ~(1 << 9);
+        }
     }
 
     private _receive(bytes: number[]) {
@@ -203,14 +217,36 @@ export class SimulatedController {
         }
 
         const isDone = page === 7 && this._draft.size === 7;
-        this.running = this.stores(next, this.running);
+        const kept = this.stores(next, this.running);
+        this.running = this.usesLater ? this.running : kept;
 
-        if (!this.forgets) {
-            this.memory = [...this.running];
+        // The brand 15 or an undervoltage of 2.1 V: no settings are stored.
+        const isFactory =
+            next[1] >> 4 === 15 || next[11] * 256 + next[12] === 21;
+
+        if (isDone && isFactory) {
+            this.factoryWrites += 1;
+        }
+
+        if (!this.forgets && !isFactory) {
+            // A brand of 15 that is stored stays, and nobody sees that yet.
+            const brand = this.memory[1] >> 4 === 15 ? 0xf0 : 0;
+            this.memory = [...kept];
+            this.memory[1] |= brand;
+
+            for (const [at, limit] of Object.entries(this.limits)) {
+                if (this.memory[+at] * 256 + this.memory[+at + 1] > limit) {
+                    this.memory.splice(+at, 2, limit >> 8, limit & 0xff);
+                }
+            }
         }
 
         if (isDone) {
             this._draft.clear();
+
+            if (this.setsFault) {
+                this.faults |= 1 << 9;
+            }
 
             if (this.answer) {
                 this._send(this.answer);

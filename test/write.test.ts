@@ -99,7 +99,11 @@ test('writes one setting, and nothing else', async () => {
     assert.match(report, /byte 67: 3 before, 10 sent/);
     assert.match(report, /byte 67 is 3/);
     assert.equal(outcomeOf(write)!.title, text('write.verdict.stored'));
-    assert.equal(outcomeOf(write)!.level, 'ok');
+    // Only a restart shows if it stays.
+    assert.equal(outcomeOf(write)!.level, 'warning');
+    assert.ok(
+        outcomeOf(write)!.details.includes(text('write.stored.unproven'))
+    );
 });
 
 test('says what it is doing, and keeps the screen on', async () => {
@@ -313,6 +317,8 @@ test('a controller that keeps only some of the settings', async () => {
     const { byte } = fields.softStartGrade;
     device.stores = (next, now) => next.with(byte, now[byte]);
     await write.write(plan());
+    assert.equal(verdictOf(write), 'memory');
+    await write.check(true);
     assert.equal(verdictOf(write), 'partly');
     assert.deepEqual(deviations(write.snapshot().record!), {
         bytes: [],
@@ -348,6 +354,7 @@ test('a controller that changes something else', async () => {
     settings.setText('polePairs', '17');
     device.stores = (next) => next.with(68, next[68] ^ 0x80).with(4, 99);
     await write.write(plan());
+    await write.check(true);
     const { bytes, fields: names } = deviations(write.snapshot().record!);
     assert.equal(verdictOf(write), 'partly');
     assert.deepEqual(bytes, [68]);
@@ -372,7 +379,11 @@ test('the answer is not proof, and it can be missing', async () => {
     assert.equal(verdictOf(second.write), 'old');
     const { details, title } = outcomeOf(second.write)!;
     assert.equal(title, 'The controller still has the old settings');
-    assert.ok(details.includes(text('write.old.refused')));
+    assert.ok(details.includes(text('write.old.waits')));
+    await second.write.check(true);
+    assert.ok(
+        outcomeOf(second.write)!.details.includes(text('write.old.refused'))
+    );
 });
 
 test('a fault of the memory is never a success', async () => {
@@ -615,7 +626,7 @@ test('one that has other settings is maybe another one', async () => {
         assert.equal(ask()!.id, id);
         await write.answer(id, isSame);
         assert.equal(ask(), null);
-        assert.equal(verdictOf(write), isSame ? 'partly' : 'kept');
+        assert.equal(verdictOf(write), isSame ? 'memory' : 'kept');
     }
 
     // It is the same one, but it can't be compared now.
@@ -859,6 +870,7 @@ test('changes stay when the controller also changed something else', async () =>
     const { byte } = fields.softStartGrade;
     device.stores = (next, now) => next.with(byte, now[byte]).with(4, 99);
     await write.write(plan());
+    await write.check(true);
     assert.deepEqual(
         settings.changes().map((x) => x.field),
         ['softStartGrade']
@@ -886,7 +898,7 @@ test('only a write explains other settings', async () => {
     // The user says if it was off, before it is compared.
     assert.equal(verdictOf(write), 'stored');
     await tab.isSame();
-    assert.equal(verdictOf(write), 'partly');
+    assert.equal(verdictOf(write), 'memory');
 });
 
 test('a fault of the memory is also noticed after a blind write', async () => {

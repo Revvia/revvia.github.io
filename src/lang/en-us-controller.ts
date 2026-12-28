@@ -28,6 +28,9 @@ export const enUSController: LanguageData = {
     'action.closeFile': 'Close File',
     'action.connect': 'Connect',
     'action.disconnect': 'Disconnect',
+    'confirm.wait': 'The button to go on can be used after {count} seconds.',
+    'confirm.left': 'The button to go on can be used in {count} s.',
+    'confirm.ready': 'The button to go on can be used now.',
     'action.keep': 'Cancel',
     'action.reconnect': 'Reconnect',
     'action.showFaults': 'Show',
@@ -93,6 +96,8 @@ export const enUSController: LanguageData = {
     'write.allUnknownEdited':
         'All settings are sent. What changes is not known. Your own changes: {changes}',
     'write.offline': 'Connect to the controller to write to it.',
+    'write.repairLink':
+        'How others repaired a controller that keeps no settings',
     'write.cannot.noChanges': 'There are no changes to write.',
     'write.onlyLeftOut':
         'Nothing else is different. Tick the box above if you want to write that.',
@@ -148,7 +153,7 @@ export const enUSController: LanguageData = {
     'write.check.canSetting':
         'This is probably the CAN bus setting, and it changes from {from} to {to}. The controller may not be reachable with a CAN adapter after that.',
     'write.check.fault':
-        'The controller reports: {faults}. With this fault, it may store the settings wrong or not at all, or the motor may turn when it should not. I want to write anyway.',
+        'The controller reports: {faults}. With this fault, it may store the settings wrong or not at all, or the motor may turn when it should not. After an earlier write, "Writing to memory" is normal until a restart, so turn the vehicle off and on first. I want to write anyway.',
     'write.check.backup':
         'There is no new backup, so what the controller has now can be lost for good.',
     'write.check.canId':
@@ -171,7 +176,7 @@ export const enUSController: LanguageData = {
     'write.check.sameController':
         'These settings are from this controller, not only from the same kind. The calibration is replaced, too, and with the one of another controller, voltage and current are measured wrong.',
     'write.check.standing':
-        'The vehicle is parked and can not fall or roll away. The driven wheel is off the ground or can turn freely. Nobody touches the throttle.',
+        'The vehicle is parked and can not fall or roll away. The driven wheel is off the ground or can turn freely. Nobody touches the throttle. A write is used at once and cuts the drive, also while the motor turns.',
     'write.check.unknown':
         'What the controller has now is not known, so Revvia can not show what changes. I checked all settings in the list above. Data without a known meaning is not in the list, and is sent, too.',
     'write.check.unknownBackup':
@@ -209,6 +214,12 @@ export const enUSController: LanguageData = {
     'write.everything': 'All settings are replaced',
     'write.question':
         'Leave the vehicle and the adapter on until this is done. It takes a few seconds, or up to a minute with a bad connection. What an interrupted write leaves in the controller is not known.',
+    'write.factory.title': 'Write, although it may not be stored?',
+    'write.factory.question':
+        'The number 15 as the brand, or an undervoltage of exactly 2.1 V, can be a factory mode. That is so in the firmware of two versions, and other controllers may be different.\n\nThen a write stores none of the settings. It only changes the model and hidden upper limits, such as for the overvoltage and the current, and nobody can read those. The new values look right until a restart. After it, the old ones are back. The controller can keep the number 15, and then it seems to be read-only.\n\nTo avoid this, cancel, and change that value.',
+    'write.factory.action': 'Write Anyway',
+    'write.factory.sent':
+        'The number 15 as the brand, or an undervoltage of exactly 2.1 V, can be a factory mode that stores none of the settings. Until a restart, nobody can see that.',
     'write.questionTitle': 'Write to the controller now?',
     'write.learningNote':
         '⚠ Self-learning is on. The motor may turn by itself at the next start. Mount it firmly and keep everybody away from the wheel.',
@@ -264,10 +275,10 @@ export const enUSController: LanguageData = {
     'write.canSettings': 'probably the CAN bus settings',
     'write.withoutField': 'CAN bus settings or data without a known meaning',
     'write.unknownData': 'data without a known meaning',
-    'write.verdict.stored': 'The controller has the new settings',
+    'write.verdict.stored': 'The controller has the new settings for now',
     'write.verdict.kept': 'The controller kept the new settings',
     'write.verdict.storedBack':
-        'The controller has the settings from before again',
+        'The controller has the settings from before again, for now',
     'write.verdict.keptBack': 'The controller kept the settings from before',
     'write.verdict.storedAccepted': 'The controller has what you chose to keep',
     'write.verdict.keptAccepted': 'The controller kept what you chose to keep',
@@ -276,7 +287,7 @@ export const enUSController: LanguageData = {
         'The settings are right, but other data is different',
     'write.verdict.learned': 'Self-learning changed the settings',
     'write.verdict.memory': 'Only a restart shows if the settings were stored',
-    'write.verdict.failed': 'The controller could not store the settings',
+    'write.verdict.failed': 'The controller may not have stored the settings',
     'write.verdict.old': 'The controller still has the old settings',
     'write.verdict.lost': 'The controller has the old settings again',
     'write.verdict.partly': 'Not everything is as it should be',
@@ -285,6 +296,8 @@ export const enUSController: LanguageData = {
     'write.verdict.unknown': 'It is not known what the controller has now',
     'write.stored.details':
         'They were read back twice, and everything is as it should be.',
+    'write.stored.unproven':
+        'Until a restart, the controller can show what was sent, also when it did not store it. Only a restart shows if the settings stay.',
     'write.stored.others':
         'The settings were read back twice, and everything else is as it should be.',
     'write.otherData.details':
@@ -296,11 +309,13 @@ export const enUSController: LanguageData = {
     'write.left.details':
         'This part of the opened settings was not written. The controller still has: {fields}.',
     'write.memory.details':
-        'They were read back and are as they should be. But the controller reports a fault with writing to its memory. After a write, that may be normal until it is restarted, or it may mean that storing failed. Nobody can tell before the restart.',
+        'They were read back and are as they should be. The controller also reports fault 9, "Writing to memory". In the firmware of two versions, every write sets that until a restart. So it says nothing about whether the settings were stored, and only the restart shows that.',
+    'write.waits':
+        'Not everything is as it was sent. Until a restart, that says nothing about what was stored.',
     'write.fault9':
-        'The controller also reports a fault with writing to its memory. That may be normal until it is restarted, or it may mean that storing failed.',
+        'The controller also reports fault 9, "Writing to memory". That is normal after a write until a restart, and says nothing about whether the settings were stored.',
     'write.failed.details':
-        'The controller still reports a fault with writing to its memory after a restart. So storing the settings failed, or its memory is broken.',
+        'The controller still reports fault 9, "Writing to memory", after a restart. That is not expected, and the reason is not known. Maybe something is wrong with the stored settings.',
     'write.kept.details':
         'They were compared at {time}, after the controller was off and on, and are as they should be.',
     'write.learned.details': 'Self-learning found these: {values}.',
@@ -308,6 +323,8 @@ export const enUSController: LanguageData = {
         'They were read back twice. They are the last ones that were right, from before this write or an earlier one that went wrong.',
     'write.old.kept':
         'They were read after the controller was off and on. They are the last ones that were right, from before.',
+    'write.old.waits':
+        'What was to change is not there now. Only a restart shows what was stored.',
     'write.old.refused':
         'What was to change is not there, although everything was sent. Some controllers do not allow their settings to be changed.',
     'write.old.interrupted':
@@ -320,10 +337,9 @@ export const enUSController: LanguageData = {
     'write.alsoOther': 'Also different: {fields}.',
     'write.canOther':
         'Probably the CAN bus settings: now {now}. It should be {wanted}.',
-    'write.noMemoryState':
-        'The controller did not say if writing to its memory worked.',
+    'write.noMemoryState': 'The controller did not say if it has a fault.',
     'write.notConfirmed':
-        'The controller did not confirm that it stored them. That may be normal for this version, but check them again after a restart.',
+        'The controller did not confirm that it received them. That may be normal for this version, but check them again after a restart.',
     'write.otherBytes':
         'Data without a known meaning has changed, at: {bytes}.',
     'write.unknown.details':
@@ -358,8 +374,6 @@ export const enUSController: LanguageData = {
         'When Revvia asks, say that it is the same controller and that it was off. It is then compared again. If Revvia does not ask, use "It Was Off and On, Compare".',
     'write.step.checkOld':
         'When Revvia asks, say that it is the same controller and that it was off. It is then compared again, and only that shows that the old settings stay. If Revvia does not ask, use "It Was Off and On, Compare".',
-    'write.step.checkOther':
-        'When Revvia asks, say that it is the same controller and that it was off. It is then compared again. Maybe the difference is gone then. If Revvia does not ask, use "It Was Off and On, Compare".',
     'write.step.test':
         'Test the brakes and the throttle with the driven wheel off the ground.',
     'write.step.testAndUse':
@@ -373,7 +387,7 @@ export const enUSController: LanguageData = {
     'write.step.tryAgain':
         'To try the new settings once more, use "Open What It Should Have", and write that.',
     'write.step.memoryStays':
-        'Until then, nobody knows if the settings stay. If the fault is still there after the restart, storing failed.',
+        'Until then, nobody knows if the settings stay. If the fault is still there after the restart, maybe something is wrong with the stored settings.',
     'write.step.repair':
         'The controller may need to be repaired. You can restart it and compare once more.',
     'write.step.accept':
@@ -392,6 +406,10 @@ export const enUSController: LanguageData = {
     'write.step.writeAgain': 'Use "Open What It Should Have", and write that.',
     'write.step.stop':
         'Do not write the same again, because it did not work. Save the problem report, and ask for help with it.',
+    'write.step.factory':
+        'Do not write the same again. The number 15 as the brand, or an undervoltage of exactly 2.1 V, can be a factory mode: in the firmware of two versions, a write then stores none of the settings, and only changes hidden upper limits. A controller can keep the number 15, and then it seems to be read-only. The link below shows how others repaired that.',
+    'write.step.limited':
+        'Do not write the same again. The controller may have a hidden upper limit for this, and may have lowered the value to it. Revvia can not read or change such a limit. Save the problem report, or go on with the lower value.',
     'write.step.restore':
         'Go back: use "Open the Settings From Before", and write those.',
     'write.step.noBackup':
@@ -519,7 +537,7 @@ export const enUSController: LanguageData = {
     'notice.write.compareOld':
         'The controller has the settings from before the last write. Turn the vehicle off and on, connect, and compare.',
     'notice.write.memory':
-        'After the last write, the controller reports a fault with its memory. Do not use the vehicle before you turned it off and on and compared.',
+        'Only a restart shows what the last write stored. Do not use the vehicle before you turned it off and on and compared.',
     'notice.write.otherData':
         'After the last write, some data without a known meaning is different in the controller. That may be normal. See what to do.',
     'notice.write.unreadable':
@@ -685,6 +703,8 @@ export const enUSController: LanguageData = {
         'The motor is turning. Wait until it stands still, and do not touch the throttle.',
     'problem.writeFault':
         'The controller reports a fault with itself, its memory, or a motor that ran away, that was not there when you confirmed. Turn the vehicle off and on. If the fault stays, the page asks if you want to write anyway.',
+    'problem.writeFactory':
+        'Nothing was sent. These settings can start a factory mode that stores none of them, and that was not confirmed for exactly these values. Start the write again, and read the warning.',
     'problem.writeNoBackup':
         'The backup could not be stored on this device. Private windows and full devices can be the reason.',
     'problem.writeSlept':
@@ -806,7 +826,7 @@ export const enUSController: LanguageData = {
     'fault.6': 'Motor blocked',
     'fault.7': 'Throttle error',
     'fault.8': 'Runaway',
-    'fault.9': 'Writing to memory: failed, or needs a restart after a write',
+    'fault.9': 'Writing to memory: normal after a write until a restart',
     'fault.11': 'Startup check failed',
     'fault.12': 'Controller overheating',
     'fault.13': 'Overcurrent (software)',
@@ -843,7 +863,7 @@ export const enUSController: LanguageData = {
     'faultHelp.8':
         'The motor turned when it should not. Do not use the vehicle. Check the throttle and the motor settings.',
     'faultHelp.9':
-        'The controller could not save something. Right after settings were written, it may also only mean that a restart is needed. Do not use the vehicle before you turned it off and on, and compared the settings.',
+        'After settings were written, or after self-learning, this is normal until a restart. When it is still there after that, the reason is not known, and maybe something is wrong with the stored settings. Do not use the vehicle before you turned it off and on, and compared the settings.',
     'faultHelp.11':
         'The list of faults does not explain this one. This may help: turn the vehicle off, and on again without touching the throttle and brakes. If it comes back, turn it off and look at their plugs.',
     'faultHelp.12':
@@ -1005,7 +1025,8 @@ export const enUSController: LanguageData = {
     'fieldHelp.model':
         'The model that the controller reports. An EM-200/2SP reports EM-100S.',
     'field.brand': 'Brand',
-    'fieldHelp.brand': 'The vehicle manufacturer. The effect is unknown.',
+    'fieldHelp.brand':
+        'The vehicle manufacturer. The effect of most numbers is unknown. The number 15 is no brand: in the firmware of two versions, it means that a write stores none of the settings, only the model and hidden upper limits. The controller then seems to be read-only. This was found in the code and not tried. Revvia warns before it writes 15.',
     'field.softwareVersion': 'Firmware version',
     'fieldHelp.softwareVersion':
         'The version of the software in the controller.',

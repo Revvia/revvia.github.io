@@ -19,9 +19,12 @@ import {
     deviations,
     hasAny,
     isAnother,
+    isFactory,
     isInVain,
     isLearning,
+    isLimited,
     isOpen,
+    isWaiting,
     mayBeLearned,
     writeTask,
     WriteVerdict,
@@ -57,6 +60,8 @@ export type WriteButton =
 export interface WriteOutcome {
     buttons: WriteButton[];
     details: string[];
+    // How others repaired one in the factory mode may help.
+    isFactory: boolean;
     level: 'ok' | 'problem' | 'warning';
     // What the user can do instead of the steps
     others: string[];
@@ -252,13 +257,10 @@ export const writeOutcome = (
     const learning = isLearning(record);
     // Everything that is written now would go to another one.
     const isOther = isAnother(contact, record);
-    const isRight = [
-        'kept',
-        'learned',
-        'memory',
-        'stored',
-        'unchecked',
-    ].includes(verdict);
+    const isRight =
+        ['kept', 'learned', 'memory', 'stored', 'unchecked'].includes(
+            verdict
+        ) && !hasAny(different);
     const time = dayTime(record.write.time);
     const backup = backups.find(
         (x) => x.controller === record.id && x.time === record.write.time
@@ -333,7 +335,31 @@ export const writeOutcome = (
             !confirmed &&
             text('write.notConfirmed'),
     ];
+    const waits = isWaiting(record);
     const isStuck = isInVain(record);
+    const mayBeFactory = isFactory(record);
+    // Going back would not work either.
+    const isBroken = faultStays || mayBeFactory;
+    const stop = text(
+        mayBeFactory
+            ? 'write.step.factory'
+            : !faultStays && isLimited(record)
+              ? 'write.step.limited'
+              : 'write.step.stop'
+    );
+    const counts = [
+        !!names &&
+            count! < names.length &&
+            text('write.count', { count: count!, total: names.length }),
+        isInterrupted && parts,
+        ...values,
+        ...(leftOut || []),
+    ];
+    const faultText =
+        fault === null
+            ? text('write.noMemoryState')
+            : fault &&
+              text(faultStays ? 'write.failed.details' : 'write.fault9');
     const isChoice = !isStuck && mayBeLearned(record);
     // Something was right before, or has a value that this one never had.
     const mayBeOther =
@@ -382,9 +408,12 @@ export const writeOutcome = (
                 : [text('write.step.test')],
         }),
         memory: () => ({
-            details: [...common, text('write.memory.details')],
+            details: isRight
+                ? [...common, text('write.memory.details')]
+                : [was, text('write.waits'), ...counts, faultText],
             steps: [
                 doNotDrive,
+                !isRight && mayBeOther && text('write.step.wrongOne'),
                 ...restart,
                 connect,
                 text('write.step.checkMemory'),
@@ -396,25 +425,24 @@ export const writeOutcome = (
                 was,
                 text(isRestarted ? 'write.old.kept' : 'write.old.details'),
                 text(
-                    arrived
-                        ? 'write.old.lost'
-                        : isInterrupted
-                          ? 'write.old.interrupted'
-                          : 'write.old.refused'
+                    waits && !isInterrupted
+                        ? 'write.old.waits'
+                        : arrived
+                          ? 'write.old.lost'
+                          : isInterrupted
+                            ? 'write.old.interrupted'
+                            : 'write.old.refused'
                 ),
+                faultText,
             ],
-            others: [!isRestarted && !isStuck && text('write.step.tryAgain')],
+            others: [!isRestarted && !waits && text('write.step.tryAgain')],
             steps: isRestarted
-                ? [
-                      stopLearning,
-                      text(isStuck ? 'write.step.stop' : 'write.step.oldAgain'),
-                  ]
+                ? [stopLearning, isStuck ? stop : text('write.step.oldAgain')]
                 : [
                       doNotDrive,
                       ...restart,
                       connect,
                       text('write.step.checkOld'),
-                      isStuck && text('write.step.stop'),
                   ],
         }),
         otherData: () => ({
@@ -428,64 +456,44 @@ export const writeOutcome = (
                 hasBase && text('write.step.restore'),
                 text('write.step.report'),
             ],
-            steps: isRestarted
-                ? [
-                      stopLearning,
-                      !learning && text('write.step.test'),
-                      text('write.step.keepOther'),
-                      setPortBack,
-                  ]
-                : [
-                      ...restart,
-                      connect,
-                      text('write.step.checkOther'),
-                      !learning && text('write.step.test'),
-                      text('write.step.keepOther'),
-                      setPortBack,
-                  ],
+            steps: [
+                stopLearning,
+                !learning && text('write.step.test'),
+                text('write.step.keepOther'),
+                setPortBack,
+            ],
         }),
         partly: () => ({
-            details: [
-                was,
-                !!names &&
-                    count! < names.length &&
-                    text('write.count', { count: count!, total: names.length }),
-                isInterrupted && parts,
-                ...values,
-                ...(leftOut || []),
-                fault === true &&
-                    text(faultStays ? 'write.failed.details' : 'write.fault9'),
-                fault === null && text('write.noMemoryState'),
-            ],
+            details: [was, ...counts, faultText],
             level: 'problem',
             others: [
-                // Not with a memory that fails
-                hasBase && !faultStays && text('write.step.restore'),
+                hasBase && !isBroken && text('write.step.restore'),
                 (isStuck || (isWritable && !isChoice)) &&
                     text('write.step.accept'),
-                !base && !faultStays && text('write.step.noBackup'),
+                !base && !isBroken && text('write.step.noBackup'),
             ],
             steps: [
                 doNotDrive,
                 stopLearning,
                 connect,
                 mayBeOther && text('write.step.wrongOne'),
-                text(
-                    isStuck
-                        ? 'write.step.stop'
-                        : isChoice
-                          ? 'write.step.maybeLearned'
-                          : isWritable
-                            ? 'write.step.writeAgain'
-                            : 'write.step.keep'
-                ),
+                isStuck
+                    ? stop
+                    : text(
+                          isChoice
+                              ? 'write.step.maybeLearned'
+                              : isWritable
+                                ? 'write.step.writeAgain'
+                                : 'write.step.keep'
+                      ),
                 faultStays && text('write.step.repair'),
                 different.fields.includes('model') && text('write.step.model'),
             ],
         }),
+        // What is read before a restart can be what was sent, also when nothing of
+        // it was stored. So this isn't green.
         stored: () => ({
-            details: [...common, rightDetails],
-            level: 'ok',
+            details: [...common, rightDetails, text('write.stored.unproven')],
             steps: learning
                 ? [...restart, setPortBack]
                 : [
@@ -547,7 +555,7 @@ export const writeOutcome = (
         base: hasBase && canOpen,
         wanted:
             canOpen &&
-            (verdict === 'old' ||
+            ((verdict === 'old' && !waits) ||
                 verdict === 'unknown' ||
                 (['otherData', 'partly'].includes(verdict) && isWritable)),
     };
@@ -559,9 +567,7 @@ export const writeOutcome = (
         old: isRestarted
             ? ['wanted', 'compare']
             : ['restarted', 'compare', 'wanted'],
-        otherData: isRestarted
-            ? ['accept', 'compare', 'wanted', 'base']
-            : ['restarted', 'compare', 'accept', 'wanted', 'base'],
+        otherData: ['accept', 'compare', 'wanted', 'base'],
         partly:
             isWritable && !isChoice && !isStuck
                 ? ['wanted', 'base', 'accept', 'compare']
@@ -625,8 +631,6 @@ export const writeOutcome = (
         !isOld &&
         isStored &&
         !learning &&
-        // Until a restart shows that it stayed
-        (!isInterrupted || isRestarted) &&
         !hasAny(left);
     // Also when the memory fails
     const isOldAgain =
@@ -657,6 +661,7 @@ export const writeOutcome = (
             !isStored && text('write.notStored'),
             failure?.id === 'interrupted' && failure.text,
             ...details,
+            mayBeFactory && !isRestarted && text('write.factory.sent'),
             isEarlier &&
                 (isDone || isOld) &&
                 text(
@@ -666,6 +671,7 @@ export const writeOutcome = (
                     { time: readTime }
                 ),
         ]),
+        isFactory: mayBeFactory && level !== 'ok',
         level: level === 'ok' && !isGreen ? 'warning' : level,
         others: isOther || isOld ? [] : isTexts(others),
         primary,

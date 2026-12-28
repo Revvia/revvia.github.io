@@ -381,7 +381,6 @@
     "field.voltage": "0f8c6d56 32fd67de",
     "field.voltageCalibration": "497859f5 15a01ef6",
     "field.weakFluxCalibration": "81e27341 1c623f1b",
-    "fieldHelp.brand": "0e2a1e57 582262c4",
     "fieldHelp.busCurrentLimit": "65180346 d6e319a3",
     "fieldHelp.controllerTempLimit": "0079a447 3fcac5fb",
     "fieldHelp.cruiseControl": "cbbee8cd b16272da",

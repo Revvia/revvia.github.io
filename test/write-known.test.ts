@@ -43,8 +43,8 @@ test('a memory fault that could not be checked is no success', async () => {
         };
         device.loss = (_way, x) => (isSent && x[3] === 0x59 ? 'lost' : 'ok');
         await write.write(plan());
-        assert.equal(verdictOf(write), refuses ? 'partly' : 'unchecked');
-        assert.equal(outcomeOf(write)!.level, refuses ? 'problem' : 'warning');
+        assert.equal(verdictOf(write), refuses ? 'memory' : 'unchecked');
+        assert.equal(outcomeOf(write)!.level, 'warning');
         assert.ok(
             outcomeOf(write)!.details.includes(text('write.noMemoryState'))
         );
@@ -54,6 +54,123 @@ test('a memory fault that could not be checked is no success', async () => {
         assert.equal(verdictOf(write), refuses ? 'partly' : 'kept');
         stored.clear();
     }
+});
+
+// The reviewer's case: nothing is wrong with this one.
+test('new values only after a restart, with fault 9 until then', async () => {
+    for (const [name, value] of [
+        ['softStartGrade', '9'],
+        ['weakFluxCalibration', '11'],
+    ] as const) {
+        const { device, plan, settings, write } = await start();
+        device.setsFault = true;
+        device.usesLater = true;
+        settings.setText(name, value);
+        await write.write(plan());
+        const { buttons, level, others, primary, steps } = outcomeOf(write)!;
+        assert.equal(level, 'warning');
+        assert.equal(primary, null);
+        assert.ok(steps.includes(text('write.step.restart')));
+        assert.ok(buttons.includes('restarted'));
+        assert.ok(!buttons.includes('wanted'));
+
+        for (const id of ['stop', 'tryAgain', 'writeAgain', 'repair']) {
+            assert.ok(
+                ![...others, ...steps].includes(text(`write.step.${id}`)),
+                id
+            );
+        }
+
+        device.restart();
+        await write.check(true);
+        assert.equal(verdictOf(write), 'kept');
+        assert.equal(outcomeOf(write)!.level, 'ok');
+        assert.equal(device.pages.length, 7);
+        stored.clear();
+    }
+});
+
+test('a write in factory mode looks right until the restart', async () => {
+    const { device, plan, settings, write } = await start();
+    const before = [...device.memory];
+    settings.setText('polePairs', '17');
+    settings.setText('underVoltage', '2.1');
+    await write.write(plan());
+    assert.match(write.snapshot().failure!.text, /REV_4732/);
+    assert.deepEqual(device.pages, []);
+    const confirmed = plan();
+    await write.write({ ...confirmed, factory: confirmed.desired });
+    assert.equal(device.factoryWrites, 1);
+    assert.equal(verdictOf(write), 'stored');
+    assert.equal(outcomeOf(write)!.level, 'warning');
+    assert.ok(outcomeOf(write)!.details.includes(text('write.factory.sent')));
+    device.restart();
+    assert.deepEqual(device.running, before);
+    await write.check(true);
+    assert.equal(verdictOf(write), 'old');
+    const { primary, steps } = outcomeOf(write)!;
+    assert.equal(primary, 'report');
+    assert.ok(steps.includes(text('write.step.factory')));
+    assert.ok(!steps.includes(text('write.step.oldAgain')));
+});
+
+test('a controller with hidden limits lowers a value', async () => {
+    const { device, plan, settings, write } = await start();
+    device.limits[2] = 870;
+    settings.setText('overvoltage', '90');
+    await write.write(plan());
+    assert.equal(verdictOf(write), 'stored');
+    device.restart();
+    await write.check(true);
+    assert.equal(verdictOf(write), 'partly');
+    const { primary, steps } = outcomeOf(write)!;
+    assert.equal(primary, 'report');
+    assert.ok(steps.includes(text('write.step.limited')));
+});
+
+// The controller takes the weak flux of a request for axis values at once.
+test('live data after a write never has the old calibration', async () => {
+    const { controller, device, plan, settings, write } = await start();
+    controller.showAxes = true;
+    const flux = () =>
+        device.received.flatMap((x) => (x[3] === 0x53 ? [x[16]] : []));
+    const kinds = () =>
+        device.received.flatMap((x) => (x[3] === 0x53 ? [x[15]] : []));
+    await until('axis values', () => kinds().some((x) => x > 0));
+    assert.deepEqual([...new Set(flux())], [10]);
+    settings.setText('weakFluxCalibration', '11');
+    await write.write(plan());
+    const first = device.received.findIndex((x) => x[3] === 0x50);
+    const after = () =>
+        device.received.slice(first).filter((x) => x[3] !== 0x50);
+    await until(
+        'all kinds',
+        () => new Set(after().map((x) => (x[3] === 0x53 ? x[15] : -1))).size > 3
+    );
+    // First the settings are read, and everything has the new one then.
+    assert.equal(String.fromCharCode(...after()[0].slice(3, 8)), 'LDGET');
+    assert.ok(after().every((x) => x[3] !== 0x53 || x[16] === 11));
+    await write.check();
+    assert.equal(verdictOf(write), 'stored');
+    assert.deepEqual(device.wrong, []);
+});
+
+test('no live data after a write that could not be read back', async () => {
+    const { controller, device, plan, settings, write } = await start();
+    controller.showAxes = true;
+    settings.setText('weakFluxCalibration', '11');
+    let isSent = false;
+    device.before = (_count, command) => {
+        isSent ||= command.startsWith('P');
+    };
+    // The pages of settings get lost.
+    device.loss = (way, x) =>
+        way === 'out' && isSent && x[3] === 0x52 ? 'lost' : 'ok';
+    await write.write(plan());
+    assert.equal(verdictOf(write), 'unknown');
+    await wait(30);
+    const first = device.received.findIndex((x) => x[3] === 0x50);
+    assert.ok(!device.received.slice(first).some((x) => x[3] === 0x53));
 });
 
 test('a memory fault from before the first write is not forgotten', async () => {
@@ -178,6 +295,9 @@ test('a refused value is accepted, and nothing is sent for that', async () => {
     const { byte } = fields.softStartGrade;
     device.stores = (next, now) => next.with(byte, now[byte]).with(101, 0x11);
     await write.write(plan());
+    // Not before a restart
+    assert.ok(!outcomeOf(write)!.buttons.includes('accept'));
+    await write.check(true);
     assert.ok(outcomeOf(write)!.buttons.includes('accept'));
     device.rpm = 5;
     await write.write(plan());
@@ -185,8 +305,8 @@ test('a refused value is accepted, and nothing is sent for that', async () => {
     const pages = device.pages.length;
     write.accept();
     assert.equal(write.snapshot().failure, null);
-    await until('news', () => verdictOf(write) === 'stored');
-    assert.equal(write.snapshot().task, 'compare');
+    await until('news', () => verdictOf(write) === 'kept');
+    assert.equal(write.snapshot().task, null);
     assert.deepEqual(settings.changes(), []);
     assert.equal(device.pages.length, pages);
     const { buttons, details, level, title } = outcomeOf(write)!;
@@ -194,7 +314,7 @@ test('a refused value is accepted, and nothing is sent for that', async () => {
     assert.match(details.join(' '), /chose to keep.*Soft start/);
     assert.equal(level, 'ok');
     // Not "the new settings", because it doesn't have all of them.
-    assert.equal(title, text('write.verdict.storedAccepted'));
+    assert.equal(title, text('write.verdict.keptAccepted'));
     // It stays accepted, also in another tab.
     device.rpm = 0;
     await write.check(true);
@@ -208,17 +328,20 @@ test('a problem stays until it is solved, whatever is written', async () => {
     settings.setText('polePairs', '17');
     device.stores = (next) => next.with(47, 5);
     await write.write(plan());
+    await write.check(true);
     assert.equal(verdictOf(write), 'partly');
     // One that doesn't arrive
     device.stores = (_next, now) => now;
     settings.setText('overvoltage', '87');
     await write.write(plan());
+    await write.check(true);
     assert.equal(verdictOf(write), 'partly');
     // One that has nothing to do with it
     device.stores = (next) => next;
     settings.revert();
     settings.setText('softStartGrade', '7');
     await write.write(plan());
+    await write.check(true);
     assert.equal(verdictOf(write), 'partly');
     assert.equal(write.snapshot().task, 'problem');
     assert.deepEqual(deviations(write.snapshot().record!).fields.toSorted(), [
@@ -240,6 +363,7 @@ test('two of the same model are not mixed up', async () => {
     settings.setText('polePairs', '17');
     device.stores = (next) => next.with(47, 5);
     await write.write(plan());
+    await write.check(true);
     assert.equal(verdictOf(write), 'partly');
     const { id } = write.snapshot().record!;
     await connect(twin);
@@ -276,6 +400,7 @@ test('without storage, nothing old and green is left', async () => {
     const { device, isSame, plan, settings, write } = await start();
     settings.setText('polePairs', '17');
     await write.write(plan());
+    await write.check(true);
     assert.equal(outcomeOf(write)!.level, 'ok');
     const { setItem } = localStorage;
 
@@ -286,7 +411,7 @@ test('without storage, nothing old and green is left', async () => {
         device.running = withPoles(5);
         await write.check();
         await isSame();
-        assert.equal(verdictOf(write), 'partly');
+        assert.equal(verdictOf(write), 'memory');
         await until('news', () => !write.snapshot().isStored);
         assert.ok(outcomeOf(write)!.details.includes(text('write.notStored')));
         assert.equal(openTab().write.snapshot().record, null);
@@ -299,7 +424,7 @@ test('without storage, nothing old and green is left', async () => {
         localStorage.setItem = setItem;
     }
 
-    await write.check();
+    await write.check(true);
     await until('stored', () => write.snapshot().isStored);
     assert.equal(outcomeOf(write)!.level, 'ok');
 });
@@ -367,11 +492,12 @@ test('an accepted value of a file is not offered again', async () => {
     settings.load(withPoles(17), { file: 'x', time: new Date() });
     device.stores = (_next, now) => now.with(fields.polePairs.byte, 5);
     await write.write(plan());
+    await write.check(true);
     assert.equal(verdictOf(write), 'partly');
     assert.equal(settings.snapshot().view, 'file');
     write.accept();
     assert.equal(settings.snapshot().file, null);
-    await until('news', () => write.snapshot().task === 'compare');
+    await until('news', () => !write.snapshot().task);
 });
 
 test('a message that another tab closed is gone here, too', async () => {
@@ -418,6 +544,11 @@ test('a problem stays after a reload and a refused attempt', async () => {
         const wanted = plan();
         prepare(device);
         await write.write(wanted);
+
+        if (verdict === 'partly') {
+            await write.check(true);
+        }
+
         assert.equal(verdictOf(write), verdict);
         const { id } = write.snapshot().record!;
         device.silent = false;
@@ -549,12 +680,12 @@ test('self-learning explains nothing that the controller refused', async () => {
     settings.setText('portPa11Program', '21');
     device.stores = (next, now) => next.with(byte, now[byte]);
     await write.write(plan());
-    assert.equal(verdictOf(write), 'partly');
+    assert.equal(verdictOf(write), 'memory');
 
     for (const wasOff of [false, true]) {
         await write.check(wasOff);
-        assert.equal(verdictOf(write), 'partly');
-        assert.equal(outcomeOf(write)!.level, 'problem');
+        assert.equal(verdictOf(write), wasOff ? 'partly' : 'memory');
+        assert.equal(outcomeOf(write)!.level, wasOff ? 'problem' : 'warning');
         assert.match(
             outcomeOf(write)!.details.join(' '),
             /still 16.*should be 17/
@@ -571,6 +702,9 @@ test('self-learning explains nothing that the controller refused', async () => {
     // Everything is as before the first write, and the new value isn't there.
     assert.equal(verdictOf(write), 'old');
     assert.equal(outcomeOf(write)!.level, 'warning');
+    assert.ok(outcomeOf(write)!.details.includes(text('write.old.waits')));
+    assert.ok(!outcomeOf(write)!.buttons.includes('wanted'));
+    await write.check(true);
     assert.ok(outcomeOf(write)!.details.includes(text('write.old.refused')));
     assert.ok(outcomeOf(write)!.buttons.includes('wanted'));
 });
@@ -645,6 +779,7 @@ test('a write that ends before the first page forgets no problem', async () => {
     settings.setText('polePairs', '17');
     device.stores = (next) => next.with(47, 5);
     await write.write(plan());
+    await write.check(true);
     assert.equal(verdictOf(write), 'partly');
     settings.setText('softStartGrade', '9');
     endsBeforeFirstPage(tab);
@@ -672,7 +807,7 @@ test('two equal readings, and then another one', async () => {
     device.loss = (_way, x) =>
         isSent && reads < 3 && x[3] === 0x59 ? 'lost' : 'ok';
     await write.write(plan());
-    assert.equal(verdictOf(write), 'partly');
+    assert.equal(verdictOf(write), 'memory');
 });
 
 // Otherwise another tab could write while this one still does something.

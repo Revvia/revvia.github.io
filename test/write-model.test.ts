@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { startsLearning } from '../src/controller/write-plan';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { BehaviorSubject, Subject } from 'rxjs';
 import {
@@ -494,6 +495,8 @@ interface Order {
     bytes: readonly number[] | null;
     desired: readonly number[];
     fields: readonly FieldName[];
+    // The user has seen the warning about the factory mode.
+    isConfirmed: boolean;
     isLeft: boolean;
     isWhole: boolean;
 }
@@ -535,6 +538,23 @@ class Game {
             new Vehicle('B', EXAMPLE),
             new Vehicle('C', EXAMPLE.with(4, 77)),
         ];
+        const [, b, c] = this._vehicles.map((x) => x.device);
+        b.setsFault = this._is(0.5);
+        b.usesLater = this._is(0.2);
+        // It has low values, so that writing all of them changes nothing else.
+        const isLimited = this._is(0.4);
+
+        for (const at of isLimited ? [2, 7, 9, 17] : []) {
+            c.memory.splice(at, 2, 0, 5);
+            c.limits[at] = 60;
+        }
+
+        // The brand of the factory mode
+        if (this._is(0.3)) {
+            c.memory[1] |= 0xf0;
+        }
+
+        c.running = [...c.memory];
 
         for (const vehicle of this._vehicles) {
             vehicle.device.delay = 8;
@@ -819,6 +839,13 @@ class Game {
 
         if (!settings.snapshot().viewed) {
             return 'nothing to edit';
+        }
+
+        // It can start the factory mode.
+        if (this._is(0.08)) {
+            inTab(this._tab, () => settings.setText('underVoltage', '2.1'));
+
+            return 'undervoltage 2.1';
         }
 
         const field = this._pick(usual);
@@ -1141,6 +1168,10 @@ class Game {
             settings[MODEL] = 3;
         }
 
+        if (this._is(0.1)) {
+            settings[1] |= 0xf0;
+        }
+
         return this._writesSettings(settings, false, {
             withCalibration: this._pick([null, true, false]),
             withCan: this._pick([null, true, false]),
@@ -1169,7 +1200,7 @@ class Game {
 
         const { record } = factsOf(this._tab);
         const isOwn = !!record && this._owners.get(record.id) === vehicle;
-        const isHealthy = !vehicle.refused.length;
+        const isHealthy = !vehicle.refused.length && !vehicle.device.usesLater;
         const result = await this._writes(choices);
 
         // Going back is complete, without looking for a box. The model number is
@@ -1338,7 +1369,7 @@ class Game {
         }
 
         this._known = records;
-        const { cannot, checks, count, work } = tab.app.form({
+        const { cannot, checks, count, factory, work } = tab.app.form({
             faults: [9],
             ...choices,
         });
@@ -1347,16 +1378,23 @@ class Game {
             return `cannot: ${cannot}`;
         }
 
+        // Without that, nothing is sent.
+        const isConfirmed = !!factory && this._is(0.8);
+        const confirmed = isConfirmed ? factory.settings : undefined;
+
         if (work.kind === 'plan') {
             const { bytes, desired, fields: names, isWhole } = work.plan;
             this._order = {
                 bytes,
                 desired,
                 fields: names,
+                isConfirmed,
                 isLeft: !!work.left.bytes.length || !!work.left.fields.length,
                 isWhole,
             };
-            await this._does((x) => x.write.write(work.plan, work.left));
+            await this._does((x) =>
+                x.write.write({ ...work.plan, factory: confirmed }, work.left)
+            );
         } else {
             const { known } = tab.app.source();
 
@@ -1390,10 +1428,13 @@ class Game {
                 bytes: null,
                 desired: work.settings,
                 fields: [],
+                isConfirmed,
                 isLeft: false,
                 isWhole: true,
             };
-            await this._does((x) => x.write.writeBlind(work.settings));
+            await this._does((x) =>
+                x.write.writeBlind(work.settings, confirmed)
+            );
         }
 
         this._order = null;
@@ -1528,6 +1569,13 @@ class Game {
             });
         }
 
+        const isFactory =
+            next[1] >> 4 === 15 || next[11] * 256 + next[12] === 21;
+
+        if (isFactory !== order.isConfirmed) {
+            this.bad.push(`factory mode ${isFactory}, but not as confirmed`);
+        }
+
         // When reading and writing, the calibration is at another place.
         this._sentFrom = [...next];
         this._sentFrom[67] = next[84];
@@ -1624,7 +1672,7 @@ class Game {
 
         if (
             record.learned.length &&
-            !['old', 'partly'].includes(writeVerdict(record))
+            !['memory', 'old', 'partly'].includes(writeVerdict(record))
         ) {
             const isTrue =
                 vehicle.hasLearned &&
@@ -1757,6 +1805,11 @@ class Game {
             bad.push('green, but it is not');
         }
 
+        // It keeps nothing then.
+        if (primary === 'wanted' && read && read[1] >> 4 === 15) {
+            bad.push('it says to write to a locked one');
+        }
+
         if (vehicle.isLearnedOpen && verdict === 'partly' && !!read) {
             const { byte } = fields.polePairs;
 
@@ -1767,7 +1820,7 @@ class Game {
 
         if (
             !isRight &&
-            ['failed', 'kept', 'learned', 'memory', 'stored'].includes(verdict)
+            ['failed', 'kept', 'learned', 'stored'].includes(verdict)
         ) {
             bad.push(`"${verdict}", but it has something else`);
         }
@@ -1869,7 +1922,8 @@ class Game {
                 : `not learned ${await this._writesSettings(record.wanted, false, {})}`;
         }
 
-        if (has('write.step.learning')) {
+        // Once is enough. Some only use it after the restart that comes next.
+        if (has('write.step.learning') && startsLearning(record.wanted)) {
             const { settings } = tab.app;
             inTab(tab, () => {
                 settings.closeFile();

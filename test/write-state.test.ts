@@ -107,6 +107,11 @@ const writing = (
     });
 };
 
+// The user said that it was off and on since the write.
+const DONE = { isRestarted: true };
+// Only a part was sent.
+const CUT = { ...record().write, pages: 3 };
+
 test('how the write went does not matter after a restart', () => {
     for (const isRestarted of [true, false]) {
         const said = (write: Partial<ControllerRecord['write']>, id: string) =>
@@ -145,18 +150,38 @@ test('every verdict, and what is left to do', () => {
         ['unchecked', 'compare', { fault: null, isRestarted: true }],
         ['old', 'compareOld', { now: EXAMPLE }],
         ['old', null, { isRestarted: true, now: EXAMPLE }],
+        // Every write sets the fault, so it says nothing before a restart.
+        ['old', 'compareOld', { fault: true, now: EXAMPLE }],
+        ['old', 'compareOld', { fault: null, now: EXAMPLE }],
         // It has the old ones, but that is not all.
-        ['partly', 'problem', { fault: true, now: EXAMPLE }],
-        ['partly', 'problem', { fault: null, now: EXAMPLE }],
+        ['partly', 'problem', { ...DONE, fault: true, now: EXAMPLE }],
+        ['partly', 'problem', { ...DONE, fault: null, now: EXAMPLE }],
         // Nobody knows what it had.
-        ['partly', 'problem', { base: null, now: EXAMPLE }],
-        ['partly', 'problem', { now: SENT.with(4, 77) }],
-        ['partly', 'problem', { now: EXAMPLE.with(101, 1) }],
+        ['partly', 'problem', { ...DONE, base: null, now: EXAMPLE }],
+        ['partly', 'problem', { ...DONE, now: SENT.with(4, 77) }],
+        ['partly', 'problem', { ...DONE, now: EXAMPLE.with(101, 1) }],
+        // Before a restart, nobody can judge any of them.
+        ['memory', 'memory', { base: null, now: EXAMPLE }],
+        ['memory', 'memory', { now: SENT.with(4, 77) }],
+        ['memory', 'memory', { fault: true, now: SENT.with(4, 77) }],
+        ['memory', 'memory', { fault: null, now: SENT.with(4, 77) }],
+        ['memory', 'memory', { now: SENT.with(101, 1) }],
+        // Except when some pages weren't sent
+        ['partly', 'problem', { now: SENT.with(4, 77), write: CUT }],
+        [
+            'memory',
+            'memory',
+            { fault: true, now: SENT.with(4, 77), write: CUT },
+        ],
         // Every setting with a known meaning is right.
-        ['otherData', 'otherData', { now: SENT.with(101, 1) }],
-        ['otherData', 'otherData', { now: SENT.with(46, SENT[46] ^ 1) }],
-        ['partly', 'problem', { fault: true, now: SENT.with(101, 1) }],
-        ['partly', null, { isClosed: true, now: EXAMPLE.with(47, 9) }],
+        ['otherData', 'otherData', { ...DONE, now: SENT.with(101, 1) }],
+        [
+            'otherData',
+            'otherData',
+            { ...DONE, now: SENT.with(46, SENT[46] ^ 1) },
+        ],
+        ['partly', 'problem', { ...DONE, fault: true, now: SENT.with(101, 1) }],
+        ['partly', null, { ...DONE, isClosed: true, now: EXAMPLE.with(47, 9) }],
         ['stored', 'learning', { now: LEARNING, wanted: LEARNING }],
         [
             'kept',
@@ -225,8 +250,20 @@ test('what is said is never better than what is known, in every combination', ()
                 now.with(101, 0).with(46, now[46] & 0xf8),
                 [...wanted].with(101, 0).with(46, wanted[46] & 0xf8)
             );
+        // Every write sets the fault, and only a restart shows what was stored.
+        // When a part wasn't sent, that is why something is different.
+        const isTooEarly =
+            !!now &&
+            !isUnread &&
+            !x.isRestarted &&
+            !x.faultStays &&
+            (x.write.pages === 7 || fault !== false || isRight || isOtherData);
         const isAsBefore =
-            !!now && !!base && !isUnread && fault === false && same(now, base);
+            !!now &&
+            !!base &&
+            !isUnread &&
+            (fault === false || isTooEarly) &&
+            same(now, base);
         const hasPort = (y: readonly number[] | null) =>
             !!y && readField(y, fields.portPa11Program) === 21;
         // Nobody can say that the motor won't turn by itself.
@@ -236,13 +273,13 @@ test('what is said is never better than what is known, in every combination', ()
 
         if (x.isClosed) {
             assert.equal(task, null);
-        } else if (!isRight && !isAsBefore && !isOtherData) {
+        } else if (!isRight && !isAsBefore && !isOtherData && !isTooEarly) {
             assert.equal(task, 'problem');
         } else if (isRight && fault && x.faultStays) {
             assert.equal(task, 'problem');
         } else if (mayLearn) {
             assert.equal(task, 'learning');
-        } else if (isRight && fault) {
+        } else if (isRight ? fault : isTooEarly && !isAsBefore) {
             assert.equal(task, 'memory');
         } else if (isOtherData && !isAsBefore) {
             assert.equal(task, 'otherData');
@@ -280,8 +317,8 @@ test('what is said is never better than what is known, in every combination', ()
                 !mayLearn &&
                 !failure &&
                 isStored &&
-                // Nobody saw yet if a part of it stays.
-                (x.write.pages === 7 || x.isRestarted) &&
+                // Nobody saw yet if it stays.
+                x.isRestarted &&
                 !x.learned.length,
             about
         );
@@ -289,6 +326,7 @@ test('what is said is never better than what is known, in every combination', ()
             level === 'problem',
             !(isRight && !(fault && x.faultStays)) &&
                 !(isAsBefore && !isRight) &&
+                !isTooEarly &&
                 !isOtherData,
             about
         );
@@ -301,6 +339,32 @@ test('what is said is never better than what is known, in every combination', ()
             assert.ok(!says('write.verdict.kept'), about);
             assert.ok(!says('write.step.testAndUse'), about);
             assert.ok(!says('write.step.test') || isOtherData, about);
+        }
+
+        // Nothing is judged before a restart, and that is the only next step.
+        if (isTooEarly && !isOther) {
+            for (const id of [
+                'write.failed.details',
+                'write.old.refused',
+                'write.step.accept',
+                'write.step.limited',
+                'write.step.factory',
+                'write.step.oldAgain',
+                'write.step.repair',
+                'write.step.restore',
+                'write.step.stop',
+                'write.step.tryAgain',
+                'write.step.writeAgain',
+            ]) {
+                assert.ok(!says(id), `${id}: ${about}`);
+            }
+
+            assert.ok(!buttons.includes('wanted'), about);
+            assert.equal(primary, isConnected ? null : 'connect', about);
+            assert.ok(
+                steps.some((y) => y.startsWith('Turn the vehicle off, wait')),
+                about
+            );
         }
 
         assert.ok(
@@ -320,6 +384,7 @@ test('what is said is never better than what is known, in every combination', ()
         const isBad =
             level === 'problem' ||
             (isRight && !!fault) ||
+            (!isRight && isTooEarly) ||
             (isAsBefore && !isRight && !x.isRestarted);
         assert.equal(says('write.step.doNotDrive'), isBad && !isOther, about);
         // The highlighted button is there, and never about the wrong one.
@@ -627,8 +692,10 @@ test('self-learning explains its own settings, and only later', () => {
         ),
         readBack({ ...last, now: null }, reading(learned, { isRestart: true })),
     ]) {
-        assert.equal(writeVerdict(wrong), 'partly');
-        assert.equal(writeTask(wrong), 'problem');
+        assert.equal(
+            writeVerdict(wrong),
+            wrong.isRestarted ? 'partly' : 'memory'
+        );
     }
 
     assert.equal(writeVerdict(of(learned.with(101, 1))), 'otherData');
@@ -661,6 +728,7 @@ test('only what self-learning finds counts as learned', () => {
 test('a value that may be learned is kept or written again by choice', () => {
     const now = set('polePairs', 76, LEARNING);
     const wrong = {
+        ...DONE,
         now,
         portsBefore: { portPa11Program: 0 },
         wanted: LEARNING,
@@ -677,20 +745,23 @@ test('a value that may be learned is kept or written again by choice', () => {
     const noPort = set('portPa11Program', 0, now);
     const back = readBack(
         writing(record(wrong), now, { portPa11Program: 0 }),
-        reading(noPort, { isFirst: true })
+        reading(noPort, { isRestart: true })
     );
     assert.equal(writeVerdict(back), 'partly');
     assert.equal(show(back).primary, null);
     const again = readBack(
         writing(back, noPort, { softStartGrade: 9 }),
-        reading(set('softStartGrade', 9, noPort), { isFirst: true })
+        reading(set('softStartGrade', 9, noPort), { isRestart: true })
     );
     assert.equal(show(again).primary, null);
     // The user decided.
     const kept = writing(accept(again), again.now!, { softStartGrade: 8 });
     assert.deepEqual(kept.portsBefore, {});
     // Nothing of that when it was never on
-    assert.equal(show({ now: set('polePairs', 76) }).primary, 'wanted');
+    assert.equal(
+        show({ ...DONE, now: set('polePairs', 76) }).primary,
+        'wanted'
+    );
 });
 
 test('a refused or lost value is never what self-learning found', () => {
@@ -872,7 +943,7 @@ test('kept is only what was right after a restart', () => {
     assert.equal(writeVerdict(readBack(other, reading(SENT))), 'stored');
 
     // Going back to what was before the write is a mistake by now.
-    const lost = readBack(kept, reading(EXAMPLE));
+    const lost = readBack(kept, reading(EXAMPLE, restarted));
     assert.equal(writeVerdict(lost), 'partly');
 });
 
@@ -959,7 +1030,7 @@ test('which controller it is', () => {
 test('what the controller has can be accepted, whatever it is', () => {
     const sent = set('softStartGrade', 9, SENT);
     const of = (now: readonly number[], changes = {}) =>
-        record({ now, wanted: sent, ...changes });
+        record({ ...DONE, now, wanted: sent, ...changes });
 
     for (const now of [
         SENT,
@@ -971,7 +1042,7 @@ test('what the controller has can be accepted, whatever it is', () => {
         SENT.with(0, 5),
     ]) {
         const next = accept(of(now));
-        assert.equal(writeVerdict(next), 'stored');
+        assert.equal(writeVerdict(next), 'kept');
         assert.deepEqual(next.wanted, now);
         assert.deepEqual(next.accepted, deviations(of(now)));
         // A fault isn't accepted with it.
@@ -987,7 +1058,7 @@ test('what the controller has can be accepted, whatever it is', () => {
 
     const accepted = accept(of(SENT.with(101, 1).with(46, SENT[46] ^ 1)));
     const { details, title } = show(accepted);
-    assert.equal(title, text('write.verdict.storedAccepted'));
+    assert.equal(title, text('write.verdict.keptAccepted'));
     // With what it has, and never "Written"
     const all = details.join('\n');
     assert.match(all, /^Sent at/);
@@ -1003,9 +1074,9 @@ test('what the controller has can be accepted, whatever it is', () => {
 test('going back after keeping something is no deviation from nothing', () => {
     // Keeping it makes this the last good state. The one from before that is a
     // mistake when it comes back by itself.
-    const partly = record({ now: SENT.with(4, 77) });
+    const partly = record({ ...DONE, now: SENT.with(4, 77) });
     const next = accept(partly);
-    const again = readBack(next, reading(EXAMPLE));
+    const again = readBack(next, reading(EXAMPLE, { isRestart: true }));
     assert.equal(writeVerdict(again), 'partly');
 });
 
@@ -1064,6 +1135,17 @@ test('fault 9 only means that storing failed after a restart', () => {
     // It stays, until the controller says something else.
     const later = readBack(failed, reading(SENT, { fault: null }));
     assert.equal(writeVerdict(later), 'failed');
+    // The next write sets it again, so only another restart can judge that one.
+    const next = readBack(
+        writing(failed, SENT, { softStartGrade: 9 }),
+        reading(set('softStartGrade', 9, SENT), { fault: true, isFirst: true })
+    );
+    assert.equal(writeVerdict(next), 'memory');
+    // The old settings and the fault are not solved before the restart either.
+    const lost = readBack(first, reading(EXAMPLE, { fault: true }));
+    assert.equal(writeVerdict(lost), 'old');
+    assert.equal(isOpen(lost), true);
+    assert.equal(isOpen({ ...lost, fault: false }), false);
     const gone = readBack(first, reading(SENT, { isRestart: true }));
     assert.equal(writeVerdict(gone), 'kept');
     assert.equal(shown(gone).level, 'ok');
@@ -1108,12 +1190,12 @@ test('settings that were there and are gone did arrive', () => {
 });
 
 test('a different model number has a way out', () => {
-    const only = show({ now: SENT.with(0, 5) });
+    const only = show({ ...DONE, now: SENT.with(0, 5) });
     assert.equal(only.buttons[0], 'accept');
     assert.ok(only.steps.includes(text('write.step.keep')));
     assert.ok(only.steps.includes(text('write.step.model')));
     // The rest can still be written.
-    const more = show({ now: SENT.with(0, 5).with(4, 77) });
+    const more = show({ ...DONE, now: SENT.with(0, 5).with(4, 77) });
     assert.equal(more.buttons[0], 'wanted');
     assert.ok(more.buttons.includes('accept'));
     assert.ok(more.steps.includes(text('write.step.model')));
@@ -1132,6 +1214,7 @@ test('dates are there when it was not today', () => {
 test('values with their names and numbers', () => {
     const wanted = set('softStartGrade', 9, SENT);
     const { details, others, steps } = show({
+        ...DONE,
         now: set('polePairs', 5)
             .with(101, 0x11)
             .with(46, EXAMPLE[46] ^ 1),
@@ -1156,8 +1239,8 @@ test('values with their names and numbers', () => {
     // Data without a known meaning can go back to what was read before, and to
     // nothing else.
     const now = SENT.with(46, SENT[46] ^ 1);
-    assert.ok(show({ now }).buttons.includes('wanted'));
-    const unknown = show({ base: now.with(46, SENT[46] ^ 2), now });
+    assert.ok(show({ ...DONE, now }).buttons.includes('wanted'));
+    const unknown = show({ ...DONE, base: now.with(46, SENT[46] ^ 2), now });
     assert.ok(!unknown.buttons.includes('wanted'));
     assert.ok(unknown.buttons.includes('accept'));
     // That is described calmly, but not as if all was well.
@@ -1166,12 +1249,14 @@ test('values with their names and numbers', () => {
     assert.ok(unknown.details.includes(text('write.otherData.meaning')));
     assert.ok(!unknown.steps.includes(text('write.step.doNotDrive')));
     // The model number is never written.
-    const model = show({ now: SENT.with(0, 5) });
+    const model = show({ ...DONE, now: SENT.with(0, 5) });
     assert.ok(model.steps.includes(text('write.step.keep')));
     assert.equal(model.primary, 'accept');
     // Too many of them are only names.
-    const inverted = EXAMPLE.map((x, i) => (i === 0 ? x : x ^ 0xff));
-    const many = show({ base: null, now: inverted, wanted: EXAMPLE });
+    const inverted = EXAMPLE.map((x, i) =>
+        i === 0 ? x : i === 1 ? x ^ 0x7f : x ^ 0xff
+    );
+    const many = show({ ...DONE, base: null, now: inverted, wanted: EXAMPLE });
     assert.equal(many.details.filter((x) => /should be/.test(x)).length, 9);
     assert.ok(many.details.some((x) => /^Also different: /.test(x)));
     assert.ok(many.others.includes(text('write.step.noBackup')));
@@ -1191,17 +1276,14 @@ test('what the page offers fits to what is known', () => {
     assert.deepEqual(buttons({ isRestarted: true }), ['compare', 'base']);
     assert.equal(show({ isRestarted: true }).buttons[0], 'close');
     // They are what it should have, and that has its own button.
-    assert.deepEqual(buttons({ base: SENT, now: SENT.with(47, 3) }), [
+    assert.deepEqual(buttons({ ...DONE, base: SENT, now: SENT.with(47, 3) }), [
         'wanted',
         'accept',
         'compare',
     ]);
     // It has those from before already.
-    assert.deepEqual(buttons({ now: EXAMPLE }), [
-        'restarted',
-        'compare',
-        'wanted',
-    ]);
+    assert.deepEqual(buttons({ now: EXAMPLE }), ['restarted', 'compare']);
+    assert.deepEqual(buttons({ ...DONE, now: EXAMPLE }), ['wanted', 'compare']);
     assert.deepEqual(buttons({ isUnread: true }), [
         'compare',
         'restarted',
@@ -1209,7 +1291,7 @@ test('what the page offers fits to what is known', () => {
         'base',
     ]);
     // The recommended one first, and keeping what is wrong after going back
-    assert.deepEqual(buttons({ now: SENT.with(47, 3) }), [
+    assert.deepEqual(buttons({ ...DONE, now: SENT.with(47, 3) }), [
         'wanted',
         'base',
         'accept',
@@ -1230,7 +1312,7 @@ test('what the page offers fits to what is known', () => {
 
 test('the highlighted button is the next step', () => {
     const LOST = { now: EXAMPLE };
-    const WRONG = { now: SENT.with(47, 3) };
+    const WRONG = { ...DONE, now: SENT.with(47, 3) };
     const cases: [string | null, Partial<ControllerRecord>][] = [
         // It is at the vehicle: off and on.
         [null, {}],
@@ -1242,6 +1324,8 @@ test('the highlighted button is the next step', () => {
         ['wanted', { ...LOST, isRestarted: true }],
         ['wanted', WRONG],
         ['compare', { isUnread: true }],
+        [null, { now: WRONG.now }],
+        [null, { ...LOST, fault: true }],
     ];
 
     for (const [button, changes] of cases) {
@@ -1287,7 +1371,10 @@ const said = (
 
 test('nothing is green when the app has read something else', () => {
     for (const changes of [{}, { isRestarted: true }]) {
-        assert.equal(said(changes, {}).level, 'ok');
+        assert.equal(
+            said(changes, {}).level,
+            record(changes).isRestarted ? 'ok' : 'warning'
+        );
 
         for (const now of [{ isAsked: true }, { isOutdated: true }]) {
             const { level, title } = said(changes, now);
@@ -1427,12 +1514,12 @@ test('a value that never changes is not tried for ever', () => {
         assert.ok(!twice.steps.includes(advice));
     }
 
-    // Once is enough for this one, also before the restart.
+    // Once is enough for this one, but only a restart shows if it is there.
     const flux = tries({ weakFluxCalibration: 11 }, EXAMPLE, 1);
     assert.equal(show(flux).primary, 'report');
     const early = show({ ...flux, isRestarted: false });
     assert.equal(early.primary, null);
-    assert.ok(early.steps.includes(stop));
+    assert.ok(!early.steps.includes(stop));
     assert.ok(early.steps.includes(text('write.step.restart')));
     assert.ok(!early.others.includes(text('write.step.tryAgain')));
     // Not when it was interrupted, or for another value
@@ -1445,6 +1532,7 @@ test('a value that never changes is not tried for ever', () => {
     const changed = { base: kept, now: EXAMPLE, wanted: kept };
     assert.equal(
         show({
+            ...DONE,
             ...changed,
             write: { ...record().write, fields: ['weakFluxCalibration'] },
         }).primary,
@@ -1452,9 +1540,101 @@ test('a value that never changes is not tried for ever', () => {
     );
 });
 
+test('a lower value of a limited setting is explained', () => {
+    const of = (
+        name: FieldName,
+        value: number,
+        now: number,
+        changes: Partial<ControllerRecord> = {}
+    ) =>
+        show({
+            ...DONE,
+            now: set(name, now),
+            wanted: set(name, value),
+            write: { ...record().write, fields: [name] },
+            ...changes,
+        });
+    const limited = text('write.step.limited');
+    const said = (x: ReturnType<typeof show>) => x.steps.includes(limited);
+
+    for (const name of [
+        'busCurrentLimit',
+        'overvoltage',
+        'phaseCurrentMax',
+        'sportCurrentLimit',
+    ] as const) {
+        const old = readField(EXAMPLE, fields[name]);
+        // Cut to something between, or to what it was
+        for (const now of [old + 1, old]) {
+            const x = of(name, old + 9, now);
+            assert.ok(said(x), `${name} ${now}`);
+            assert.equal(x.primary, 'report');
+            assert.ok(!x.steps.includes(text('write.step.writeAgain')));
+        }
+
+        assert.ok(!said(of(name, old + 9, old + 1, { isRestarted: false })));
+        // A higher one is no limit, and neither is one that wasn't written.
+        assert.ok(!said(of(name, old + 5, old + 9)));
+        assert.ok(
+            !said(
+                of(name, old + 9, old + 1, {
+                    write: { ...CUT, fields: [name] },
+                })
+            )
+        );
+        assert.ok(!said(of(name, old + 9, old + 1, { write: record().write })));
+    }
+
+    // Something else is wrong, too.
+    const wanted = set('softStartGrade', 9, set('overvoltage', 99));
+    const write = {
+        ...record().write,
+        fields: ['overvoltage', 'softStartGrade'] as FieldName[],
+    };
+    assert.ok(!said(show({ ...DONE, now: EXAMPLE, wanted, write })));
+    assert.ok(!said(of('speedLimit', 99, 9)));
+});
+
+test('the factory mode is explained instead of writing again', () => {
+    const step = text('write.step.factory');
+    const sent = text('write.factory.sent');
+    const brand = SENT.with(1, SENT[1] | 0xf0);
+    const voltage = set('underVoltage', 2.1, SENT);
+
+    for (const wanted of [brand, voltage]) {
+        const early = show({ now: wanted, wanted });
+        assert.equal(early.level, 'warning');
+        assert.ok(early.details.includes(sent));
+        assert.ok(!early.steps.includes(step));
+
+        for (const now of [EXAMPLE, set('softStartGrade', 9), brand]) {
+            if (now === wanted) {
+                continue;
+            }
+
+            const late = show({ ...DONE, now, wanted });
+            assert.ok(late.steps.includes(step));
+            assert.equal(late.isFactory, true);
+            assert.equal(late.primary, 'report');
+            assert.ok(!late.others.includes(text('write.step.restore')));
+        }
+
+        // Another firmware may keep it as a normal value.
+        const kept = show({ ...DONE, now: wanted, wanted });
+        assert.equal(kept.level, 'ok');
+        assert.equal(kept.isFactory, false);
+    }
+
+    // The controller has the brand, although another one was written.
+    const locked = show({ ...DONE, now: brand });
+    assert.ok(locked.steps.includes(step));
+    assert.equal(show({}).isFactory, false);
+});
+
 test('versions that the controller ignores are not sent again and again', () => {
     const wanted = SENT.with(49, 9);
     const { buttons, primary, steps } = show({
+        ...DONE,
         now: SENT,
         wanted,
         write: { ...record().write, arrived: false, fields: null },
@@ -1513,7 +1693,7 @@ test('it says that it may be another controller when others values are there', (
     const hint = text('write.step.wrongOne');
     const write = { ...record().write, arrived: false };
     const has = (changes: Partial<ControllerRecord>) => {
-        const { primary, steps } = show({ write, ...changes });
+        const { primary, steps } = show({ ...DONE, write, ...changes });
         assert.equal(primary, 'wanted');
 
         return steps.includes(hint);

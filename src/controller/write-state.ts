@@ -4,6 +4,8 @@ import {
     copyDifferences,
     Differences,
     differences,
+    isFactoryWrite,
+    isLocked,
     isSameSettings,
     WritePlan,
 } from './write-order';
@@ -47,7 +49,7 @@ export interface ControllerRecord {
     base: Settings | null;
     // The controller reports something about its memory. Null when it didn't say.
     fault: boolean | null;
-    // Also after a restart. Before that, it may be normal after a write.
+    // Also after a restart. Before that, it is normal after a write.
     faultStays: boolean;
     id: number;
     // The user doesn't want to be reminded until the next write.
@@ -72,8 +74,8 @@ export type WriteVerdict =
     | 'kept'
     // As wanted, with what self-learning found out
     | 'learned'
-    // As wanted, but the controller reports the memory fault. That may be normal
-    // until it is restarted.
+    // Different from what is wanted, or with the memory fault. That is normal until
+    // it is restarted, so nobody can judge it yet.
     | 'memory'
     // As before the last write, and that was right
     | 'old'
@@ -118,6 +120,13 @@ const TRIED_ONCE: FieldName[] = [
     'hardwareVersion',
     'softwareVersion',
 ];
+// The firmware cuts these to limits that can't be read.
+const LIMITED: FieldName[] = [
+    'busCurrentLimit',
+    'overvoltage',
+    'phaseCurrentMax',
+    'sportCurrentLimit',
+];
 const NONE: Differences = { bytes: [], fields: [] };
 
 // What isn't as it should be, as far as that is known
@@ -126,6 +135,26 @@ export const deviations = ({ isUnread, now, wanted }: ControllerRecord) =>
 
 export const hasAny = ({ bytes, fields: names }: Differences) =>
     bytes.length + names.length > 0;
+
+// It may be in the factory mode, which stores none of the settings.
+export const isFactory = ({ now, wanted }: ControllerRecord) =>
+    isFactoryWrite(wanted) || (!!now && isLocked(now));
+
+// Every write sets the memory fault, and a controller can show what was sent or what
+// it had, whatever it stored. So before a restart, a difference says nothing. Only
+// when a write broke off, the pages that weren't sent are the simple reason.
+export const isWaiting = (record: ControllerRecord) => {
+    const { fault, faultStays, isRestarted, write } = record;
+
+    return (
+        !isRestarted &&
+        !faultStays &&
+        (write.pages === PAGES ||
+            fault !== false ||
+            !deviations(record).fields.length ||
+            isFactory(record))
+    );
+};
 
 export const writeVerdict = (record: ControllerRecord): WriteVerdict => {
     const { base, fault, faultStays, isRestarted, isUnread, learned, now } =
@@ -138,20 +167,26 @@ export const writeVerdict = (record: ControllerRecord): WriteVerdict => {
     const different = deviations(record);
 
     if (hasAny(different)) {
-        return fault !== false
-            ? 'partly'
-            : base && isSameSettings(base, now)
-              ? 'old'
-              : different.fields.length
-                ? 'partly'
-                : 'otherData';
+        const waits = isWaiting(record);
+
+        if ((waits || fault === false) && base && isSameSettings(base, now)) {
+            return 'old';
+        }
+
+        if (waits) {
+            return 'memory';
+        }
+
+        return fault === false && !different.fields.length
+            ? 'otherData'
+            : 'partly';
     }
 
     if (fault !== false) {
         return fault ? (faultStays ? 'failed' : 'memory') : 'unchecked';
     }
 
-    if (learned.length) {
+    if (learned.length && isRestarted) {
         return 'learned';
     }
 
@@ -159,10 +194,16 @@ export const writeVerdict = (record: ControllerRecord): WriteVerdict => {
 };
 
 // Not solved, also when the user doesn't want to be reminded (rule 2)
-export const isOpen = (record: ControllerRecord) =>
-    ['failed', 'memory', 'otherData', 'partly', 'unknown'].includes(
-        writeVerdict(record)
+export const isOpen = (record: ControllerRecord) => {
+    const verdict = writeVerdict(record);
+
+    return (
+        ['failed', 'memory', 'otherData', 'partly', 'unknown'].includes(
+            verdict
+        ) ||
+        (verdict === 'old' && record.fault !== false)
     );
+};
 
 // Something is different that self-learning finds, and it was on. Only the user can
 // know if it ran.
@@ -170,24 +211,48 @@ export const mayBeLearned = (record: ControllerRecord) =>
     (isLearning(record) || Object.keys(record.portsBefore).length > 0) &&
     deviations(record).fields.some((x) => LEARNED.includes(x));
 
-// Something is different, and writing the same again would not help: the memory of
-// the controller fails, or it was tried often enough.
-export const isInVain = (record: ControllerRecord) => {
-    const { base, faultStays, wanted, write } = record;
-    const { fields: names, pages, repeated } = write;
-    const isNew = (x: FieldName) =>
-        !base || readField(base, fields[x]) !== readField(wanted, fields[x]);
+// The last write sent it completely, and it was no older value of the controller.
+const wasTried = (
+    { base, wanted, write: { fields: names, pages } }: ControllerRecord,
+    x: FieldName
+) =>
+    pages === PAGES &&
+    (!names || names.includes(x)) &&
+    (!base || readField(base, fields[x]) !== readField(wanted, fields[x]));
+
+// Only such values are different, and lower than they were sent.
+export const isLimited = (record: ControllerRecord) => {
+    const { fields: names } = deviations(record);
 
     return (
-        hasAny(deviations(record)) &&
+        names.length > 0 &&
+        names.every(
+            (x) =>
+                LIMITED.includes(x) &&
+                wasTried(record, x) &&
+                readField(record.now!, fields[x]) <
+                    readField(record.wanted, fields[x])
+        )
+    );
+};
+
+// Something is different, and writing the same again would not help: a fault stays
+// after a restart, the factory mode, or it was tried often enough.
+export const isInVain = (record: ControllerRecord) => {
+    const { faultStays, write } = record;
+    const different = deviations(record);
+
+    return (
+        hasAny(different) &&
+        !isWaiting(record) &&
         (faultStays ||
-            (pages === PAGES &&
-                deviations(record).fields.some(
+            isFactory(record) ||
+            isLimited(record) ||
+            (write.pages === PAGES &&
+                different.fields.some(
                     (x) =>
-                        repeated.includes(x) ||
-                        (TRIED_ONCE.includes(x) &&
-                            (!names || names.includes(x)) &&
-                            isNew(x))
+                        write.repeated.includes(x) ||
+                        (TRIED_ONCE.includes(x) && wasTried(record, x))
                 )))
     );
 };
@@ -421,7 +486,8 @@ export const startWrite = (
         accepted: NONE,
         base,
         fault: last ? last.fault : hadFault || null,
-        faultStays: last?.faultStays ?? false,
+        // This write sets it again, so only the next restart shows if it stays.
+        faultStays: false,
         id: last?.id ?? id,
         isClosed: false,
         isRestarted: false,
