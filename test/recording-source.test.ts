@@ -102,7 +102,7 @@ test('the adapter records over Bluetooth', async () => {
     assert.equal(source.supported(), true);
     assert.equal(
         await source.start(250, sink),
-        'Bluetooth adapter, firmware 1.0.0'
+        'Bluetooth adapter, firmware 1.0.0, features 0x3'
     );
     assert.deepEqual(requests[0].filters, [{ name: 'BLE Adapter' }]);
     adapter.receive([frame(2, 1, 2), frame(EXTENDED + 3)]);
@@ -601,6 +601,171 @@ test('it starts the frames again when another program stopped them', async () =>
     await until('it is back', () => events.includes('4'));
 });
 
+test('it asks for the memory unless the adapter says it can not', async () => {
+    for (const { features, says } of [
+        { features: null, says: '' },
+        { features: 0x82, says: ', features 0x82' },
+        { features: 0, says: ', features 0x0' },
+        { features: 0x81, says: ', features 0x81' },
+    ]) {
+        const { adapter, events, sink, source } = bluetooth();
+        const hasHistory = features === null || !!(features & 2);
+        adapter.features = features;
+        assert.equal(
+            await source.start(250, sink),
+            `Bluetooth adapter, firmware 1.0.0${says}`
+        );
+        adapter.receive([frame(1)]);
+        adapter.drop();
+        adapter.receive([frame(2)]);
+        await until('it is back', () => events.includes('resumed'));
+        adapter.receive([frame(3)]);
+        // Another program stops the frames.
+        adapter.command([4]);
+        adapter.receive([frame(4)]);
+        adapter.sendStatus();
+        await until(
+            'it is back again',
+            () => events.filter((x) => x === 'resumed').length === 2
+        );
+        adapter.receive([frame(5)]);
+        const missed = (id: string) => (hasHistory ? id : 'lost 1');
+        assert.deepEqual(
+            events.filter((x) => x !== 'resumed'),
+            [
+                '1',
+                'interrupted',
+                missed('2'),
+                '3',
+                'interrupted',
+                missed('4'),
+                '5',
+            ]
+        );
+        const last = hasHistory ? 1 : 0;
+        assert.deepEqual(
+            adapter.commands.filter(([x]) => x === 3),
+            [
+                [3, 0],
+                [3, last],
+                [3, last],
+            ]
+        );
+        // It didn't have to connect again for the second one.
+        assert.equal(adapter.connects, 2);
+    }
+});
+
+test('it goes on without the memory when the adapter refuses it', async () => {
+    for (const features of [null, 3]) {
+        const { adapter, events, sink, source } = bluetooth();
+        adapter.features = features;
+        adapter.refusesHistory = true;
+        await source.start(250, sink);
+        adapter.receive([frame(1)]);
+        const starts = () => adapter.commands.filter(([x]) => x === 3);
+
+        // The first time in this connection, and then the second one
+        for (const count of [1, 2]) {
+            adapter.command([4]);
+            adapter.receive([frame(9)]);
+            adapter.sendStatus();
+            await until(
+                'it is back',
+                () => events.filter((x) => x === 'resumed').length === count
+            );
+            adapter.receive([frame(2)]);
+        }
+
+        assert.deepEqual(starts(), [
+            [3, 0],
+            [3, 1],
+            [3, 0],
+            [3, 0],
+        ]);
+        assert.equal(adapter.connects, 1);
+
+        // Another connection tries it again, only once.
+        adapter.drop();
+        adapter.receive([frame(9)]);
+        await until(
+            'it connected again',
+            () => events.filter((x) => x === 'resumed').length === 3
+        );
+        adapter.receive([frame(3)]);
+        assert.equal(adapter.connects, 2);
+        assert.deepEqual(starts().slice(4), [
+            [3, 1],
+            [3, 0],
+        ]);
+        assert.deepEqual(
+            events.filter((x) => x !== 'resumed'),
+            [
+                '1',
+                'interrupted',
+                'lost 1',
+                '2',
+                'interrupted',
+                'lost 1',
+                '2',
+                'interrupted',
+                'lost 1',
+                '3',
+            ]
+        );
+    }
+});
+
+test('without the memory, a drop before the first frame may lose nothing', async () => {
+    for (const hasStatus of [true, false]) {
+        for (const missed of [0, 1]) {
+            const { adapter, events, sink, source } = bluetooth();
+            const { sendStatus } = adapter;
+            adapter.features = 1;
+            // These were on the bus before.
+            adapter.receive([frame(8), frame(8)]);
+
+            if (!hasStatus) {
+                adapter.sendStatus = () => {};
+            }
+
+            await source.start(250, sink);
+            adapter.drop();
+            adapter.sendStatus = sendStatus;
+            adapter.receive(Array(missed).fill(frame(9)));
+            await until('it is back', () => events.includes('resumed'));
+            adapter.receive([frame(1)]);
+            assert.deepEqual(events, [
+                'interrupted',
+                'resumed',
+                ...(missed ? ['lost null'] : []),
+                '1',
+            ]);
+        }
+    }
+});
+
+test('it asks for the features again after a reconnect', async () => {
+    const { adapter, events, sink, source } = bluetooth();
+    const starts = () => adapter.commands.filter(([x]) => x === 3);
+    await source.start(250, sink);
+    const back = async (count: number) =>
+        until(
+            'it is back',
+            () => events.filter((x) => x === 'resumed').length === count
+        );
+    adapter.drop();
+    adapter.features = 1;
+    adapter.firmware = [1, 1, 0];
+    await back(1);
+    assert.deepEqual(starts().at(-1), [3, 0]);
+    assert.equal((source as any)._version.firmware, '1.1.0');
+    adapter.drop();
+    adapter.features = 3;
+    await back(2);
+    assert.deepEqual(starts().at(-1), [3, 1]);
+});
+
 test('it ends when another program changed the settings', async () => {
     for (const change of [
         (x: SimAdapter) => (x.bitRate = 500),
@@ -832,6 +997,43 @@ test('on a busy bus, a newer frame shows that all came', async () => {
     }
 
     assert.equal(events.includes('lost null'), false);
+});
+
+test('at the end, a restart that is not sure counts no frames', async () => {
+    for (const { features, missed, says } of [
+        // Nothing is missing, and nothing says how much could be.
+        { features: 1, missed: 0, says: [] },
+        // This one came after the restart, and the connection lost it.
+        { features: 1, missed: 1, says: ['lost 1'] },
+        // The memory was asked for, and nothing of it came.
+        { features: 3, missed: 0, says: ['lost null'] },
+    ]) {
+        const { adapter, events, sink, source } = bluetooth();
+        source.timing.drain = 150;
+        adapter.features = features;
+        // These were on the bus before.
+        adapter.receive(Array(52).fill(frame(8)));
+        const time = stopClocks();
+
+        try {
+            await source.start(250, sink);
+            adapter.isSlow = true;
+            adapter.drop();
+            time.pass(60000, false);
+            await until('it is back', () => events.includes('resumed'));
+        } finally {
+            time.restore();
+        }
+
+        adapter.receive(Array(missed).fill(frame(9)));
+        await source.finish();
+        assert.deepEqual(events, [
+            'interrupted',
+            'maybe restarted',
+            'resumed',
+            ...says,
+        ]);
+    }
 });
 
 test('at the end, it says what did not come in time', async () => {

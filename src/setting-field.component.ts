@@ -129,6 +129,7 @@ const isChoosing = (key: string) =>
             content: '';
             flex: none;
             height: 0.35rem;
+            pointer-events: none;
             transform: rotate(45deg) translate(-2px, -2px);
             width: 0.35rem;
         }

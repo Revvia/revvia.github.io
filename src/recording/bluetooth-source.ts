@@ -2,11 +2,13 @@ import {
     ADAPTER_NAME,
     ADAPTER_SERVICE,
     AdapterStatus,
+    AdapterVersion,
     assertCommand,
     COMMAND_CHARACTERISTIC,
     commands,
     FrameNumbers,
     FRAMES_CHARACTERISTIC,
+    HAS_HISTORY,
     parsePacket,
     parseStatus,
     parseVersion,
@@ -20,6 +22,9 @@ import { Problem } from '../controller/problem';
 import { RecordingSource, SourceSink } from './source';
 import { steadyNow } from '../controller/clock';
 import { within } from '../controller/async';
+
+// The result of a command with a value that the adapter doesn't know
+const WRONG_VALUE = 3;
 
 const pause = (ms: number) =>
     new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -76,11 +81,11 @@ export class BluetoothSource implements RecordingSource {
     // Bus errors and losses that were counted already
     private _counted = { busErrors: 0, lostEarly: 0 };
     private _device: BluetoothDevice | null = null;
-    private _firmware = '';
     // The adapter's time when the recording began. After a reconnect, its memory
     // can have older frames. Null when it started again after that.
     private _from: number | null = null;
-    // After a reconnect, the frames begin with the oldest one in memory.
+    // The frames were asked for with those in the adapter's memory, so they begin
+    // with the oldest one there. Only after an interruption.
     private _hasHistory = false;
     // The first status from after the end was asked for
     private _last: AdapterStatus | null = null;
@@ -105,10 +110,13 @@ export class BluetoothSource implements RecordingSource {
     // When the last question was sent whose answer arrived. The next status is
     // from after that.
     private _sent: number | null = null;
+    // If the memory is worth asking for, until the adapter disconnects
+    private _sendsHistory = true;
     private _startingAgain = false;
     // How many frames the adapter had stored when the recording began. Null until
     // the first status after that.
     private _storedBefore: number | null = null;
+    private _version: AdapterVersion | null = null;
 
     async finish() {
         const live = this._live;
@@ -146,9 +154,7 @@ export class BluetoothSource implements RecordingSource {
 
             await this._connect(bitRate, sink, cancelled, false);
 
-            return cancelled()
-                ? null
-                : `Bluetooth adapter, firmware ${this._firmware}`;
+            return cancelled() ? null : this._describe(this._version!);
         } catch (error) {
             if (cancelled()) {
                 return null;
@@ -330,7 +336,7 @@ export class BluetoothSource implements RecordingSource {
             this._receiveFrames(value, sink)
         );
         // What was missed meanwhile may still be in the adapter's memory.
-        await this._send(commands.start(again));
+        await this._startFrames(again);
         check();
         started = true;
         this._closed = null;
@@ -369,6 +375,13 @@ export class BluetoothSource implements RecordingSource {
             await pause(this.timing.retry / 4);
             check();
         }
+    }
+
+    private _describe({ features, firmware }: AdapterVersion) {
+        const more =
+            features === null ? '' : `, features 0x${features.toString(16)}`;
+
+        return `Bluetooth adapter, firmware ${firmware}${more}`;
     }
 
     private _do<T>(operation: () => Promise<T>): Promise<T> {
@@ -521,7 +534,9 @@ export class BluetoothSource implements RecordingSource {
         }
 
         this._seen = null;
-        this._storedBefore = 0;
+        // The unknown loss is all that is known until the next status, or until the
+        // memory was asked for.
+        this._storedBefore = isCertain ? 0 : null;
         sink.restarted(isCertain);
     }
 
@@ -604,7 +619,11 @@ export class BluetoothSource implements RecordingSource {
             );
         }
 
-        this._firmware = version.firmware;
+        this._version = version;
+        // Unknown features are tried.
+        this._sendsHistory = !!(
+            (version.features ?? HAS_HISTORY) & HAS_HISTORY
+        );
 
         return version;
     }
@@ -731,7 +750,8 @@ export class BluetoothSource implements RecordingSource {
         cancelled: () => boolean
     ) {
         this._command = null;
-        this._hasHistory = true;
+        // It can have dropped before the first status.
+        this._storedBefore ??= this._seen?.status.stored ?? null;
         sink.interrupted();
 
         while (!cancelled()) {
@@ -781,11 +801,10 @@ export class BluetoothSource implements RecordingSource {
         }
 
         this._startingAgain = true;
-        this._hasHistory = true;
         sink.interrupted();
 
         try {
-            await this._send(commands.start(true));
+            await this._startFrames(true);
             sink.resumed();
         } catch (_ignore) {
             // This connects again, unless that happened already.
@@ -795,6 +814,29 @@ export class BluetoothSource implements RecordingSource {
         }
 
         this._startingAgain = false;
+    }
+
+    // With those in the adapter's memory, if it can send them
+    private async _startFrames(history: boolean) {
+        // Before the answer, because the frames come right after it.
+        this._hasHistory = history && this._sendsHistory;
+
+        if (this._hasHistory) {
+            const answer = await this._send(commands.start(true), WRONG_VALUE);
+
+            if (answer.getUint8(1) === 0) {
+                // All of it can still come.
+                this._storedBefore ??= 0;
+
+                return;
+            }
+
+            // It didn't say that it can't.
+            this._hasHistory = false;
+            this._sendsHistory = false;
+        }
+
+        await this._send(commands.start(false));
     }
 
     // At least this many frames got a number and did not arrive. Null when nobody
@@ -807,8 +849,9 @@ export class BluetoothSource implements RecordingSource {
         return stored < arrived ? null : stored - arrived;
     }
 
-    // Writes one command and waits for its answer. Rejects when it isn't ok.
-    private _send(bytes: Uint8Array<ArrayBuffer>) {
+    // Writes one command and waits for its answer. Rejects when it isn't ok, or the
+    // other result that is expected.
+    private _send(bytes: Uint8Array<ArrayBuffer>, expected = 0) {
         assertCommand(bytes);
         const command = this._command;
 
@@ -843,7 +886,7 @@ export class BluetoothSource implements RecordingSource {
                 }
             });
 
-            if (answer.getUint8(1) !== 0) {
+            if (![0, expected].includes(answer.getUint8(1))) {
                 throw new Problem(
                     'adapterSettings',
                     `REV_6214 Command ${bytes[0]} failed with ${answer.getUint8(1)}`

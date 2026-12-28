@@ -69,9 +69,10 @@ export const enUSCapture = {
             this.
         </p>
         <p>
-            <b>The speed has to be right.</b> Look in the manual, or on a page
-            about your vehicle or controller. For example, owners of the Sondors
-            Metacycle report 250 kbit/s. Do not guess or try several speeds.
+            <b>The speed has to be right.</b> A wrong speed disturbs the
+            vehicle. Look in the manual, or on a page about your vehicle or
+            controller. For example, owners of the Sondors Metacycle report 250
+            kbit/s. Do not guess or try several speeds.
         </p>
         <p>
             <b>If the vehicle shows warnings or stops working,</b> or is on but
