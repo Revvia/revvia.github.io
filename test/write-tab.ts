@@ -84,6 +84,7 @@ export const openTab = (locks: LockManager | null = navigator.locks) => {
             send: (x) => messages.sendMessage(x),
             sendPage: (order, sending) => messages.sendPage(order, sending),
             sendRemote: () => assert.fail('This controls nothing'),
+            sendRestart: (sending) => messages.sendRestart(sending),
             state: transport,
         },
         settings,
@@ -111,6 +112,10 @@ export const openTab = (locks: LockManager | null = navigator.locks) => {
         pause: 1,
         reads: 6,
         silentReads: 3,
+        store: 5,
+        start: 20,
+        look: 10,
+        looks: 3,
     };
     const source = () => write.source();
     const form = (choices: Partial<WriteChoices> = {}) =>

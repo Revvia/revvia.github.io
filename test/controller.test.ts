@@ -106,6 +106,7 @@ const setup = (answer: Answer = goodAnswer) => {
             },
             sendPage: () => assert.fail('This never writes'),
             sendRemote: () => assert.fail('This controls nothing'),
+            sendRestart: () => assert.fail('This never restarts'),
             state: transport,
         },
         settingsService
@@ -889,6 +890,7 @@ test('requests for live data are not faster than the interval', () => {
             send: async () => {},
             sendPage: async () => {},
             sendRemote: async () => {},
+            sendRestart: async () => {},
             state: new BehaviorSubject<TransportState>('closed'),
         },
         new SettingsService()

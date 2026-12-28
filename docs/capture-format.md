@@ -13,7 +13,7 @@ Every line is one of these:
 # Revvia CAN recording, format 1
 # description: https://github.com/Revvia/revvia.github.io/blob/master/docs/capture-format.md
 # app: Revvia 2026-12-26 (1a2b3c4)
-# source: Bluetooth adapter, firmware 1.0.0
+# source: Bluetooth adapter, firmware 1.0.0, features 0x3
 # bit rate: 250 kbit/s
 # listen-only: yes, confirmed by the adapter
 # ID filter: off
@@ -23,7 +23,7 @@ Every line is one of these:
 # missing: 12 counted, 0 times an unknown number, 0 interruptions, 0 damaged messages, 0 times in the background
 # marks: 2
 # clock 1: time = adapter * 1.000021000 + 1798311000.120000, accuracy about 0.009000 s
-# (1798311000.000000) source Bluetooth adapter, firmware 1.0.0
+# (1798311000.000000) source Bluetooth adapter, firmware 1.0.0, features 0x3
 # (1798311000.000000) controller live
 (1798311000.250113) can0 123#0102030405060708
 (1798311000.260240) can0 18FF1234#00FF
@@ -60,7 +60,7 @@ In all cases, Revvia never sends frames with the adapter. So all frames come fro
 | Name               | Meaning                                                                                                                                                                                           |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `app`              | Version of Revvia                                                                                                                                                                                 |
-| `source`           | The kind of adapter, and what is special about it                                                                                                                                                 |
+| `source`           | The kind of adapter, and what is special about it. For `features`, see below                                                                                                                      |
 | `bit rate`         | Speed of the bus                                                                                                                                                                                  |
 | `listen-only`      | `yes` and then how sure that is, or `no`, see above.                                                                                                                                              |
 | `ID filter`        | Always `off`: no ID was left out.                                                                                                                                                                 |
@@ -70,6 +70,8 @@ In all cases, Revvia never sends frames with the adapter. So all frames come fro
 | `missing`          | What can be the reason for gaps, see below                                                                                                                                                        |
 | `marks`            | Number of marks, with the undone ones                                                                                                                                                             |
 | `clock`            | How the times were calculated, see "Clocks"                                                                                                                                                       |
+
+`features` in the `source` line is what the homemade adapter said that it can do when the recording began. It is a hexadecimal number with a bit for each feature: `0x1` finds the bit rate by itself, `0x2` can send the frames in its memory, `0x4` has software that can send on the CAN bus. So `0x3` is the first two. Other bits are from newer adapters. Without `features`, the adapter did not say it, so they are unknown.
 
 ## Events
 
@@ -102,7 +104,7 @@ The texts are in the language of the app.
 
 ## Messages of the Controller
 
-`sent` and `received` have what Revvia and the controller said to each other. The meaning of the bytes is in the [documentation of the serial protocol](https://metacyclopedia.github.io/serial-protocol/). A USB adapter for CAN bus turns them into CAN frames and back. So the same bytes should be in frames shortly after a `sent` and shortly before a `received`, maybe split into several frames, and maybe with other bytes around them. This is how to find the IDs that carry settings and live data. In `sent`, the first two bytes (`c9 14`) and the last two (checksum and `0d`) of the message are left out. `received` has all bytes as they arrived, so one line can be a part of a message or more than one. Revvia sends `LDGET` and `SHOW`. Only when the user writes settings, it also sends `P` (`02 50`), one message for each of the 7 pages, with their number in the next byte. Those change the controller, and [writing.md](writing.md) describes them. `controller writing` is before them.
+`sent` and `received` have what Revvia and the controller said to each other. The meaning of the bytes is in the [documentation of the serial protocol](https://metacyclopedia.github.io/serial-protocol/), and what is known about the frames in the one of the [CAN bus](https://metacyclopedia.github.io/can-bus/). A USB adapter for CAN bus turns them into CAN frames and back. So the same bytes should be in frames shortly after a `sent` and shortly before a `received`, maybe split into several frames, and maybe with other bytes around them. This is how to find the IDs that carry settings and live data. In `sent`, the first two bytes (`c9 14`) and the last two (checksum and `0d`) of the message are left out. `received` has all bytes as they arrived, so one line can be a part of a message or more than one. Revvia sends `LDGET` and `SHOW`. Only when the user writes settings, it also sends `P` (`02 50`), one message for each of the 7 pages, with their number in the next byte. Those change the controller, and [writing.md](writing.md) describes them. `controller writing` is before them.
 
 These times are from the app and not from the bus. They are later or earlier than the frames by some milliseconds with a USB adapter, and by up to some hundred with Bluetooth.
 
@@ -139,7 +141,7 @@ The line `missing` has all reasons for gaps:
 
 When the recording is stopped, Revvia first gets what the homemade adapter still has in its memory, for at most 10 seconds. What does not come is in a `lost` event at the end, unless the adapter was disconnected then. In that case there is only an `interrupted` without `resumed`, and everything after it can be missing.
 
-USB adapters do not report every loss. Zeros mean less there. Those that are serial ports only say that something was lost, not how much, and the `lost` event can be up to some seconds later than the gap. The first software of the CANable 2 (`b158aa7`) never says anything about losses or errors. When it was too slow, there can also be `damaged` messages. Frames of CAN FD do not fit into this format. If there are any, they are counted as damaged messages. If a message that comes regularly is missing once, it may have been lost.
+USB adapters do not report every loss. Zeros mean less there. Those that are serial ports only say that something was lost, not how much, and the `lost` event can be up to some seconds later than the gap. The first CANable 2 software, in any version, never says anything about losses or errors. When it was too slow, there can also be `damaged` messages. Frames of CAN FD do not fit into this format. If there are any, they are counted as damaged messages. If a message that comes regularly is missing once, it may have been lost.
 
 ## Using It with Other Programs
 

@@ -1214,11 +1214,64 @@ test('the phone vibrates for a mark, and only for one', async () => {
         t.service.mark();
         await t.service.start('usb', 250);
         assert.deepEqual(times, []);
-        t.service.mark();
+        await t.service.mark();
+        assert.deepEqual(times, [50]);
+        t.store.fails = new Error('full');
+        await t.service.mark();
         assert.deepEqual(times, [50]);
     } finally {
         delete (navigator as any).vibrate;
     }
+});
+
+test('a mark is confirmed when it is stored, and not before', async () => {
+    const t = setup();
+    t.service.timing.store = 1e9;
+    await t.service.start('usb', 250);
+    const lastSet = () => {
+        const { lastSet } = t.service.snapshot();
+
+        return lastSet && [lastSet.mark.mark, lastSet.quick];
+    };
+    let release = () => {};
+    t.store.hold_ = new Promise((resolve) => (release = resolve));
+    const first = t.service.mark();
+    const second = t.service.markQuick('brake');
+    await wait(20);
+    assert.equal(lastSet(), null);
+    release();
+    await first;
+    assert.deepEqual(lastSet(), [1, '']);
+    await second;
+    assert.deepEqual(lastSet(), [2, 'brake']);
+
+    t.store.fails = new Error('full');
+    await t.service.mark();
+    assert.deepEqual(lastSet(), [2, 'brake']);
+    await until('it ended', () => t.service.snapshot().phase === 'idle');
+
+    // The next recording starts without one.
+    t.store.fails = null;
+    await t.service.start('usb', 250);
+    assert.equal(lastSet(), null);
+});
+
+test('a mark that is stored too late is not confirmed in the next recording', async () => {
+    const t = setup();
+    Object.assign(t.service.timing, { quiet: 20, store: 1e9, write: 20 });
+    await t.service.start('usb', 250);
+    await until('the start is stored', () => t.store.writes > 0);
+    let release = () => {};
+    t.store.hold_ = new Promise((resolve) => (release = resolve));
+    const late = t.service.mark();
+    await t.service.stop();
+    await until('it ended', () => t.service.snapshot().phase === 'idle');
+    t.store.hold_ = null;
+    await t.service.start('usb', 250);
+    assert.equal(t.service.snapshot().phase, 'recording');
+    release();
+    await late;
+    assert.equal(t.service.snapshot().lastSet, null);
 });
 
 test('a small change of the clock counts as well', async () => {

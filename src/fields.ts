@@ -91,6 +91,8 @@ const settings = {
             2: 'option.voltage.2',
             3: 'option.voltage.3',
             4: 'option.voltage.4',
+            // Not in EM_V3-40. From a table in firmware 94.
+            5: 'option.voltage.5',
         },
     },
     brand: {

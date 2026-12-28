@@ -44,6 +44,7 @@ const OPTIONS: Partial<Record<FieldName, Record<number, string>>> = {
         2: '72 V',
         3: '84 V',
         4: '96 V',
+        5: '108 V',
     },
 
     // "Bit 02, 04, 08: Default gear. 02 = high, 04 = mid, 08 = low." The number

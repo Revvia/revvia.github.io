@@ -46,6 +46,36 @@ const canWrite = (characteristic: BluetoothRemoteGATTCharacteristic) =>
     characteristic.properties.write ||
     characteristic.properties.writeWithoutResponse;
 
+// writeValue() is not the same everywhere: beacio, which adds Bluetooth to Safari,
+// always waits for a response. So the kind is chosen here when there is only one.
+// With both, it stays with writeValue(), because no other call does the same as
+// Chrome does with it: on Android it writes without response, and on Windows and
+// macOS with response. Older browsers only have writeValue().
+const write = (
+    characteristic: BluetoothRemoteGATTCharacteristic,
+    chunk: Uint8Array<ArrayBuffer>
+) => {
+    const { write, writeWithoutResponse } = characteristic.properties;
+
+    if (
+        write &&
+        !writeWithoutResponse &&
+        characteristic.writeValueWithResponse
+    ) {
+        return characteristic.writeValueWithResponse(chunk);
+    }
+
+    if (
+        writeWithoutResponse &&
+        !write &&
+        characteristic.writeValueWithoutResponse
+    ) {
+        return characteristic.writeValueWithoutResponse(chunk);
+    }
+
+    return characteristic.writeValue(chunk);
+};
+
 const describeCharacteristic = (
     characteristic: BluetoothRemoteGATTCharacteristic
 ) => {
@@ -481,8 +511,7 @@ export class BluetoothService implements MessageInterface {
         const characteristic = this._writeCharacteristic!;
 
         try {
-            // writeValue() picks the kind of write that is supported.
-            await characteristic.writeValue(chunk);
+            await write(characteristic, chunk);
         } catch (error) {
             throw new Error(
                 `REV_1007 Sending ${chunk.length} bytes to ${describeCharacteristic(characteristic)} failed: ${error}`

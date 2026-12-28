@@ -28,7 +28,7 @@ export const enUSCapture = {
     'capture.connecting': 'Connecting to the adapter',
     'capture.connectingHelp':
         'Choose your adapter in the list. If the phone asks whether to pair, allow it.',
-    'capture.question': 'This adapter does not only listen',
+    'capture.question': 'This adapter can disturb the vehicle',
     'capture.questionHtml': html`
         <p>
             It confirms the messages of others. At a wrong speed, it disturbs
@@ -47,7 +47,7 @@ export const enUSCapture = {
     'capture.questionParked':
         'The vehicle is parked, and stays parked while recording.',
     'capture.questionSpeed':
-        '{count} kbit/s is the right speed for the CAN bus of this vehicle.',
+        'I looked it up: the CAN bus of this vehicle has a speed of {count} kbit/s.',
     'capture.questionAgree': 'Record With This Adapter',
     'capture.stopping': 'Storing the last frames. This can take some seconds.',
     // In the bar below every page, so these are short

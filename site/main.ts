@@ -26,11 +26,15 @@ if (import.meta.env.DEV && window.location.href.includes('eruda')) {
     }
 }
 
-// Choose it in the app settings, to test the layout from right to left.
+// Choose them in the app settings: the unfinished languages for their translators,
+// and one to test the layout from right to left.
 if (import.meta.env.DEV) {
     const { PSEUDO_LANGUAGE, pseudoLanguage } =
         await import('../src/i18n/pseudo');
-    LANGUAGES[PSEUDO_LANGUAGE] = pseudoLanguage;
+    const { ALL_LANGUAGES } = await import('../src/i18n/languages');
+    Object.assign(LANGUAGES, ALL_LANGUAGES, {
+        [PSEUDO_LANGUAGE]: pseudoLanguage,
+    });
 }
 
 await bootstrap();

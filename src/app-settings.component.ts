@@ -1,3 +1,4 @@
+import { AfterWriting } from './datatypes/after-writing';
 import { BaseComponent } from './shared/base-component';
 import { Component, css, di, html } from 'fudgel';
 import { LightDarkMode, showLightDarkMode } from './datatypes/light-dark-mode';
@@ -48,15 +49,42 @@ const SYSTEM = 'SYSTEM';
             .selected="unit"
             @choose="chooseUnit($event.detail)"
         ></choice-buttons>
+        <p>{{text('settings.temperatureHelp')}}</p>
+        <h2>{{text('settings.afterWriting')}}</h2>
+        <choice-buttons
+            label="{{text('settings.afterWriting')}}"
+            .choices="afterWritings"
+            .selected="afterWriting"
+            @choose="chooseAfterWriting($event.detail)"
+        ></choice-buttons>
+        <p>{{text('settings.afterWritingHelp')}}</p>
+        <h2>{{text('settings.restartProof')}}</h2>
+        <choice-buttons
+            label="{{text('settings.restartProof')}}"
+            .choices="proofs"
+            .selected="proof"
+            @choose="chooseProof($event.detail)"
+        ></choice-buttons>
+        <p>{{text('settings.restartProofHelp')}}</p>
     `,
 })
 export class AppSettingsComponent extends BaseComponent {
+    afterWriting: AfterWriting;
+    afterWritings = [AfterWriting.RESTART, AfterWriting.ASK].map((id) => ({
+        id,
+        label: this.text(`settings.afterWriting.${id}`),
+    }));
     mode: string;
     modes = [
         { id: SYSTEM, label: this.text('settings.colors.system') },
         { id: LightDarkMode.LIGHT, label: this.text('settings.colors.light') },
         { id: LightDarkMode.DARK, label: this.text('settings.colors.dark') },
     ];
+    proof: string;
+    proofs = ['on', 'off'].map((id) => ({
+        id,
+        label: this.text(`option.${id}`),
+    }));
     speedUnit: SpeedUnit;
     speedUnits = [
         { id: SpeedUnit.KMH, label: 'km/h' },
@@ -71,9 +99,16 @@ export class AppSettingsComponent extends BaseComponent {
 
     constructor() {
         super();
+        this.afterWriting = this._preferenceService.afterWriting();
         this.mode = this._preferenceService.lightDarkMode.getItem() ?? SYSTEM;
+        this.proof = this._preferenceService.needsProof() ? 'on' : 'off';
         this.speedUnit = this._preferenceService.speedUnit();
         this.unit = this._preferenceService.temperatureUnit();
+    }
+
+    chooseAfterWriting(id: AfterWriting) {
+        this.afterWriting = id;
+        this._preferenceService.setAfterWriting(id);
     }
 
     chooseMode(id: string) {
@@ -87,6 +122,11 @@ export class AppSettingsComponent extends BaseComponent {
         } else {
             lightDarkMode.reset();
         }
+    }
+
+    chooseProof(id: string) {
+        this.proof = id;
+        this._preferenceService.setNeedsProof(id === 'on');
     }
 
     chooseSpeedUnit(unit: SpeedUnit) {

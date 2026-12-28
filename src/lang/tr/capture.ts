@@ -16,11 +16,8 @@ export const trCapture: LanguageData = {
     'capture.start': 'Kaydı Başlat',
     'capture.stop': 'Kaydı Durdur',
     'capture.connecting': 'Adaptöre bağlanıyor',
-    'capture.question': 'Bu adaptör yalnızca dinlemekle kalmıyor',
     'capture.questionParked':
         'Araç park hâlinde ve kayıt sırasında park hâlinde kalacak.',
-    'capture.questionSpeed':
-        'Bu aracın CAN hattı için doğru hız {count} kbit/s.',
     'capture.questionAgree': 'Bu Adaptörle Kaydet',
     // In the bar below every page, so these are short
     'capture.bar.recording': 'CAN kaydediliyor',

@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { startsLearning } from '../src/controller/write-plan';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { BehaviorSubject, Subject } from 'rxjs';
+import { di } from 'fudgel';
+import { PreferenceService } from '../src/services/preference.service';
 import {
     ControllerRecord,
     isAnother,
@@ -297,6 +299,8 @@ class Vehicle {
     settled = new Set<string>();
     // What the user wants it to have. Null when nothing was written.
     wanted: number[] | null = null;
+    // The user goes on without a proof of a restart.
+    isUnproven = false;
     // It reported the memory fault when it was read.
     wasFaulty = false;
 
@@ -307,6 +311,20 @@ class Vehicle {
         this.device = new SimulatedController(settings);
         this.device.stores = (next, now) =>
             next.map((x, i) => (this.refused.includes(i) ? now[i] : x));
+        this.device.rebootDelay = 1000;
+        this.device.rebooted = () => {
+            if (
+                learningFields.some(
+                    (x) =>
+                        readField(this.device.running, fields[x]) === LEARNING
+                )
+            ) {
+                this.device.wrong.push('The motor turned by itself');
+            }
+
+            this.offs += 1;
+            this.device.restart();
+        };
     }
 
     get now() {
@@ -317,7 +335,7 @@ class Vehicle {
         return (
             !!this.wanted &&
             (this.isUnread ||
-                this.wasFaulty ||
+                (this.wasFaulty && !this.isUnproven) ||
                 (!same(this.read!, this.wanted) &&
                     !this.settled.has(seen(this.read!))))
         );
@@ -441,6 +459,10 @@ const makeTab = (locks: Locks) => {
             pause: 100,
             reads: 6,
             silentReads: 3,
+            store: 1000,
+            start: 4000,
+            look: 2000,
+            looks: 4,
         };
     });
 
@@ -542,6 +564,9 @@ class Game {
         const [, b, c] = this._vehicles.map((x) => x.device);
         b.setsFault = this._is(0.5);
         b.usesLater = this._is(0.2);
+        b.obeysReset = this._is(0.8);
+        b.answersReset = this._is(0.8);
+        di(PreferenceService).setNeedsProof(this._is(0.7));
         // It has low values, so that writing all of them changes nothing else.
         const isLimited = this._is(0.4);
 
@@ -775,7 +800,10 @@ class Game {
             return 'not possible';
         }
 
-        await this._does((x) => x.write.check(wasOff));
+        const isAnyway = !wasOff && buttons.includes('anyway') && this._is(0.3);
+        await this._does((x) =>
+            isAnyway ? x.write.checkAnyway() : x.write.check(wasOff)
+        );
 
         return wasOff ? 'after a restart' : '';
     }
@@ -1193,15 +1221,32 @@ class Game {
             })
         );
         const vehicle = this._vehicle;
-        const { origin } = this._tab.app.source();
+        const { known, origin } = this._tab.app.source();
+        const owner = known && this._owners.get(known.id);
+        // Nobody can tell two apart that have the same settings, when nothing is
+        // left to do. See _begins().
+        const isTwin =
+            !!owner &&
+            owner !== vehicle &&
+            !writeTask(known) &&
+            !isOpen(known) &&
+            same(known.now!, vehicle.now);
 
-        if (origin === 'backup' && !vehicle.history.includes(seen(settings))) {
+        if (
+            origin === 'backup' &&
+            !isTwin &&
+            !vehicle.history.includes(seen(settings))
+        ) {
             this.bad.push('a backup that was never read from this one');
         }
 
         const { record } = factsOf(this._tab);
         const isOwn = !!record && this._owners.get(record.id) === vehicle;
-        const isHealthy = !vehicle.refused.length && !vehicle.device.usesLater;
+        const isHealthy =
+            !vehicle.refused.length &&
+            !vehicle.device.usesLater &&
+            // The app may restart it.
+            !vehicle.device.forgets;
         const result = await this._writes(choices);
 
         // Going back is complete, without looking for a box. The model number is
@@ -1394,7 +1439,11 @@ class Game {
                 isWhole,
             };
             await this._does((x) =>
-                x.write.write({ ...work.plan, factory: confirmed }, work.left)
+                x.write.write(
+                    { ...work.plan, factory: confirmed },
+                    work.left,
+                    this._is(0.5)
+                )
             );
         } else {
             const { known } = tab.app.source();
@@ -1697,6 +1746,7 @@ class Game {
         }
 
         vehicle.isRead();
+        vehicle.isUnproven = writeVerdict(record) === 'unproven';
         vehicle.wasFaulty = !!vehicle.device.faults;
 
         if (vehicle.wanted && same(now, vehicle.wanted) && !vehicle.wasFaulty) {
@@ -1821,7 +1871,9 @@ class Game {
 
         if (
             !isRight &&
-            ['failed', 'kept', 'learned', 'stored'].includes(verdict)
+            ['failed', 'kept', 'learned', 'stored', 'unproven'].includes(
+                verdict
+            )
         ) {
             bad.push(`"${verdict}", but it has something else`);
         }

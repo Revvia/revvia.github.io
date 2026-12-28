@@ -1,0 +1,147 @@
+import type { LanguageData } from '../../i18n/languages';
+
+// The Vietnamese texts of en-us-ride.ts, in the same order
+export const viRide: LanguageData = {
+    'ride.page': 'Chuyến đi',
+    'tab.speedometer': 'Đồng hồ tốc độ',
+    'tab.rides': 'Các chuyến đi',
+
+    // GPS
+    'gps.title': 'Tốc độ từ GPS',
+    'gps.turnOn': 'Bật GPS',
+    'gps.turnOff': 'Tắt GPS',
+    'gps.signal.checking': 'Đang kiểm tra GPS',
+    'gps.signal.good': 'Tín hiệu GPS tốt',
+    'gps.signal.lost': 'Không có tín hiệu GPS',
+    'gps.signal.off': 'GPS đang tắt',
+    'gps.signal.unsupported':
+        'Trình duyệt này không cung cấp vị trí cho trang web.',
+    'gps.signal.waiting': 'Đang chờ GPS. Ở ngoài trời là tốt nhất.',
+    'gps.signal.weak': 'Tín hiệu GPS yếu',
+    'gps.accuracy': 'vị trí ± {accuracy}',
+    'gps.retry': 'Thử lại',
+    'gps.unknownSpeed': 'Không rõ tốc độ',
+
+    // Recording
+    'ride.start': 'Bắt đầu chuyến đi',
+    'ride.stop': 'Dừng chuyến đi',
+    'ride.stopQuestion': 'Kết thúc chuyến đi này? Dữ liệu vẫn đang được thu.',
+    'ride.keep': 'Tiếp tục thu',
+    'ride.stopStore': 'Dừng và lưu',
+    'ride.stopping': 'Đang lưu chuyến đi',
+    'ride.stored': 'Chuyến đi đã được lưu trên thiết bị này.',
+    'ride.showStored': 'Xem chuyến đi này',
+    'ride.time': 'Thời gian',
+    'ride.distance': 'Quãng đường',
+    'ride.energy': 'Năng lượng đã dùng',
+    'ride.nothing':
+        'Chưa có gì để thu. Hãy kết nối bộ điều khiển, hoặc bật GPS trong tab Đồng hồ tốc độ.',
+    'ride.nothing.denied':
+        'Chưa có gì để thu. Hãy kết nối bộ điều khiển, hoặc cho phép trang này dùng vị trí.',
+    'ride.nothing.unsupported': 'Chưa có gì để thu. Hãy kết nối bộ điều khiển.',
+    'ride.lost.controller':
+        'Bộ điều khiển không còn được kết nối. Chỉ dữ liệu GPS được thu cho đến khi bạn kết nối lại.',
+    'ride.empty': 'Không có gì để thu, nên không có chuyến đi nào được lưu.',
+    'ride.bar': 'Đang thu chuyến đi',
+    'ride.bar.cutOff': 'Chuyến đi trước bị ngắt giữa chừng.',
+    'ride.bar.problem': 'Đã có sự cố với một chuyến đi.',
+
+    // List
+    'ride.list': 'Các chuyến đi trên thiết bị này',
+    'ride.none': 'Chưa có chuyến đi nào.',
+    'ride.title': '{date}, {time}',
+    'ride.noGps': 'không có GPS',
+    'ride.distanceUnknown': 'không rõ quãng đường',
+    'ride.noController': 'không có bộ điều khiển',
+    'ride.energyUnknown': 'không rõ năng lượng',
+    'ride.imported': 'từ một tệp',
+    'ride.cutOff': 'thiếu phần cuối',
+    'ride.inOtherTab': 'Đang được thu hoặc mở trong một tab khác',
+    'ride.open': 'Xem',
+    'ride.openNamed': 'Xem chuyến đi {title}',
+    'ride.openFile': 'Mở tệp chuyến đi',
+    'ride.opening': 'Đang mở tệp. Chuyến đi dài có thể mất một lúc.',
+    'ride.space':
+        'Các chuyến đi dùng khoảng {used}. Còn chỗ cho khoảng {left} nữa.',
+    'ride.spaceUnknown': 'Các chuyến đi dùng khoảng {used}.',
+    'ride.delete': 'Xóa chuyến đi',
+    'ride.deleteQuestion':
+        'Xóa chuyến đi này khỏi thiết bị này? Không thể hoàn tác việc này. Các tệp bạn đã lưu vẫn còn.',
+    'ride.notExported':
+        'Nó chưa có trong tệp nào, hoặc đã bị thay đổi từ lúc đó',
+
+    // One ride
+    'ride.back': 'Tất cả chuyến đi',
+    'ride.loading': 'Đang tải chuyến đi',
+    'ride.note': 'Ghi chú',
+    'ride.warning.cutOff':
+        'Thiếu phần cuối, vì trang đã bị đóng hoặc không thể lưu thêm gì.',
+    'ride.warning.clock':
+        'Đồng hồ của thiết bị này đã bị thay đổi, hoặc thiết bị đã ngủ. Các mốc giờ và thời lượng có thể sai.',
+    'ride.warning.settings':
+        'Cài đặt hoặc bộ điều khiển đã thay đổi trong chuyến đi này.',
+    'ride.group.ride': 'Chuyến đi',
+    'ride.group.energy': 'Năng lượng pin',
+    'ride.group.heat': 'Nhiệt',
+    'ride.group.rpm': 'Tốc độ động cơ và tốc độ GPS',
+    'ride.group.hills': 'Dốc (ước tính)',
+    'ride.number.duration': 'Thời lượng',
+    'ride.number.distance': 'Quãng đường',
+    'ride.number.averageSpeed': 'Tốc độ trung bình',
+    'ride.number.highestSpeed': 'Tốc độ cao nhất',
+    'ride.number.positive': 'Đã dùng (dòng dương)',
+    'ride.number.positivePer': 'Đã dùng trên mỗi {distance}',
+    'ride.number.negative': 'Đã thu hồi (dòng âm)',
+    'ride.number.negativePer': 'Đã thu hồi trên mỗi {distance}',
+    'ride.number.controllerTempHighest': 'Bộ điều khiển, cao nhất',
+    'ride.number.controllerTempLimit': 'Bộ điều khiển, giới hạn',
+    'ride.number.controllerTempNear':
+        'Bộ điều khiển, thời gian cách giới hạn trong khoảng {margin}',
+    'ride.number.controllerTempOver':
+        'Bộ điều khiển, thời gian ở mức giới hạn trở lên',
+    'ride.number.motorTempHighest': 'Động cơ, cao nhất',
+    'ride.number.motorTempLimit': 'Động cơ, giới hạn đầu tiên',
+    'ride.number.motorTempNear':
+        'Động cơ, thời gian cách giới hạn trong khoảng {margin}',
+    'ride.number.motorTempOver': 'Động cơ, thời gian ở mức giới hạn trở lên',
+    'ride.number.rpmPerKmh': 'RPM trên mỗi km/h',
+    'ride.number.rpmPerMph': 'RPM trên mỗi mph',
+    'ride.number.rpmSpread': 'Khoảng thường gặp, trên mỗi {speed}',
+    'ride.number.speedAt': 'Tốc độ ở 1000 RPM',
+    'ride.number.climb': 'Lên',
+    'ride.number.descent': 'Xuống',
+    'ride.number.lift': 'Năng lượng để đi lên',
+    'ride.number.drop': 'Năng lượng giải phóng khi đi xuống',
+    'ride.range': '{low} đến {high} {unit}',
+    'ride.tooRough': 'Quá thô để xác định',
+    'ride.weight': 'Tổng trọng lượng tính bằng {unit}: xe, người lái và hàng',
+    'ride.weightInvalid': 'Hãy nhập trọng lượng từ {min} đến {max} {unit}.',
+    'ride.charts': 'Biểu đồ',
+    'ride.axis': 'Biểu đồ theo',
+    'ride.axis.time': 'Thời gian',
+    'ride.axis.distance': 'Quãng đường',
+    'ride.chartHelp':
+        'Chỉ vào một biểu đồ để xem cùng thời điểm đó trong tất cả biểu đồ. Độ cao được tính từ điểm bắt đầu.',
+    'metric.gpsSpeed': 'Tốc độ GPS',
+    'metric.elevation': 'Thay đổi độ cao',
+
+    // File
+    'ride.file': 'Lưu thành tệp',
+    'ride.includeHills': 'Đưa dốc vào',
+    'ride.includePositions': 'Đưa vị trí vào',
+    'ride.save': 'Lưu tệp chuyến đi',
+
+    // Comparing
+    'ride.compare': 'So sánh',
+    'ride.compareWith': 'Chuyến đi khác',
+    'ride.compareNone': 'Cần có chuyến đi thứ hai.',
+    'ride.compareTitle': 'Hai chuyến đi',
+    'ride.compareBack': 'Quay lại chuyến đi',
+    'ride.first': 'Thứ nhất',
+    'ride.second': 'Thứ hai',
+    'ride.value': 'Giá trị',
+    'ride.settings': 'Các cài đặt khác nhau',
+    'ride.settingsSame': 'Các cài đặt giống nhau.',
+    'ride.settingsUnknown':
+        'Cài đặt của một trong hai chuyến đi này chưa được đọc, nên không thể so sánh chúng.',
+};

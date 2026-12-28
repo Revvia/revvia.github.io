@@ -1,6 +1,6 @@
 import { BaseComponent } from './base-component';
 import { Component, css, emit, html } from 'fudgel';
-import type { Question } from '../services/confirm.service';
+import type { Answer, Question } from '../services/confirm.service';
 
 // Nobody can read a question faster than this. It is long enough for the rest
 // of a double tap, and for what was typed before the question was seen.
@@ -18,7 +18,7 @@ const isTyping = ({ altKey, ctrlKey, key, metaKey }: KeyboardEvent) =>
         ));
 
 // A question that is open as soon as this is on the page. Sends an "answer"
-// event with true or false. Use ConfirmService to ask something.
+// event with an Answer. Use ConfirmService to ask something.
 @Component('confirm-dialog', {
     prop: ['question'],
     style: css`
@@ -53,7 +53,7 @@ const isTyping = ({ altKey, ctrlKey, key, metaKey }: KeyboardEvent) =>
 
         .warning {
             background-color: var(--warning-bg);
-            border-left: 6px solid var(--warning);
+            border-inline-start: 6px solid var(--warning);
             padding: 0.25rem 0.5rem;
         }
 
@@ -111,7 +111,10 @@ const isTyping = ({ altKey, ctrlKey, key, metaKey }: KeyboardEvent) =>
             </div>
             <div class="buttons">
                 <button #ref="keep" @click="cancel()">
-                    {{text('action.keep')}}
+                    {{question.cancel || text('action.keep')}}
+                </button>
+                <button *if="question.other" @click="confirm('other')">
+                    {{question.other}}
                 </button>
                 <button class="danger" .disabled="left > 0" @click="confirm()">
                     {{question.action}}
@@ -157,14 +160,14 @@ export class ConfirmDialogComponent extends BaseComponent {
         this._finish(false);
     }
 
-    confirm() {
+    confirm(answer: Answer = true) {
         this._count();
 
         if (
             !this.left &&
             performance.now() - this._shownAt >= MIN_READING_TIME
         ) {
-            this._finish(true);
+            this._finish(answer);
         }
     }
 
@@ -185,7 +188,7 @@ export class ConfirmDialogComponent extends BaseComponent {
         }
     }
 
-    private _finish(answer: boolean) {
+    private _finish(answer: Answer) {
         if (!this._isAnswered) {
             this._isAnswered = true;
             clearInterval(this._timer);

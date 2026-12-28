@@ -79,7 +79,8 @@ export const optionText = (name: FieldName, value: number, text: GetText) => {
     const { option } = describeField(fields[name], value);
 
     if (option) {
-        return text(option);
+        // Such as "72 V", also in a list
+        return isolate(text(option));
     }
 
     // The original software counts the functions of ports from 1.

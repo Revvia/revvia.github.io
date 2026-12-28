@@ -1,5 +1,5 @@
 import { currentMarks, marksFile, readMarks, updateMarks } from './translated';
-import { LANGUAGES } from '../src/i18n/languages';
+import { ALL_LANGUAGES } from '../src/i18n/languages';
 import { writeFileSync } from 'node:fs';
 
 // npm run translated -- <language> <IDs, or "new">
@@ -7,13 +7,13 @@ import { writeFileSync } from 'node:fs';
 const [tag, ...ids] = process.argv.slice(2);
 
 try {
-    if (!tag || !LANGUAGES[tag] || tag === 'en-US') {
+    if (!tag || !ALL_LANGUAGES[tag] || tag === 'en-US') {
         throw new Error(`Not a translated language: ${tag}`);
     }
 
     const marks = updateMarks(
         readMarks(tag),
-        currentMarks(await LANGUAGES[tag].load()),
+        currentMarks(await ALL_LANGUAGES[tag].load()),
         ids
     );
     writeFileSync(marksFile(tag), `${JSON.stringify(marks, null, 4)}\n`);

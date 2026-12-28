@@ -201,10 +201,22 @@ test('reads the status', () => {
 
 test('reads the version and refuses other formats', () => {
     // The example in docs/protocol.md of the adapter's project
-    assert.deepEqual(
-        parseVersion(view(...fromHex('81 00 01 00 00 01 c3 00 10 20'))),
-        { firmware: '1.0.0', memory: 4096 }
-    );
+    const example = fromHex('81 00 01 00 00 01 c3 00 10 20 03 00 00 00');
+    const expected = { features: 3, firmware: '1.0.0', memory: 4096 };
+    assert.deepEqual(parseVersion(view(...example)), expected);
+    // A later version can add something.
+    assert.deepEqual(parseVersion(view(...example, 1, 2)), expected);
+
+    // Without all of the features, they are unknown.
+    for (const length of [9, 10, 13]) {
+        assert.deepEqual(parseVersion(view(...example.slice(0, length))), {
+            ...expected,
+            features: null,
+        });
+    }
+
+    const others = [...example.slice(0, 10), 1, 2, 3, 0x84];
+    assert.equal(parseVersion(view(...others))!.features, 0x84030201);
     assert.equal(parseVersion(view(0x81, 0, 1, 2, 3, 2, 0xc3, 0, 1, 1)), null);
     assert.equal(parseVersion(view(0x81, 0, 1, 2, 3, 1, 0xc4, 0, 1, 1)), null);
     assert.equal(parseVersion(view(0x81, 0, 1, 2, 3)), null);
@@ -898,8 +910,8 @@ test('shows a recording', () => {
     assert.deepEqual(
         marks.map((x) => [x.id, x.undone]),
         [
-            [2, true],
             [1, false],
+            [2, true],
         ]
     );
     assert.match(marks[0].time, /\(1:05 after the start\)/);

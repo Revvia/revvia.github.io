@@ -1,0 +1,89 @@
+import type { LanguageData } from '../../i18n/languages';
+import { ruCapture } from './capture';
+import { ruController } from './controller';
+import { ruRide } from './ride';
+
+export { terms } from './terms';
+
+// The Russian texts of en-us.ts, in the same order
+export const strings: LanguageData = {
+    ...ruCapture,
+    ...ruController,
+    ...ruRide,
+
+    // About page
+    'about.build': 'Сборка {date}, Node.js {node} ({system})',
+    'about.changes': 'Изменения в этой версии',
+    'about.copied': 'Версия скопирована',
+    'about.copy': 'Скопировать версию',
+    'about.notCopied': 'Браузер не разрешает копирование',
+    'about.title': 'О программе',
+    'about.version': 'Версия {version}',
+
+    // Application-related and global strings
+    'app.pageTitle': '{page} - Revvia',
+    'app.subtitle': ' - настройки и текущие данные контроллеров Votol',
+    'app.title': 'Revvia',
+
+    // Connection page
+    'connect.bluetooth': 'Bluetooth-адаптер',
+    // Only on iPhones and iPads, when the browser has no Bluetooth
+    'connect.otherCable': 'Попробовать другой способ USB',
+    'connect.show': 'Показать настройки и текущие данные',
+    'connect.title': 'Подключение',
+
+    // Install
+    'installPwa.action': 'Установить',
+    'installPwa.message': 'Установить на главный экран',
+
+    // Choosing a language. The languages have their own names.
+    'language.auto': 'Как в браузере ({name})',
+    'language.failed':
+        'Не удалось загрузить этот язык. Проверьте подключение к интернету и повторите попытку.',
+    'language.loading': 'Язык загружается ...',
+    'language.title': 'Язык',
+
+    // Menu - Navigation between pages
+    'menu.about': 'О программе',
+    'menu.capture': 'Запись CAN',
+    'menu.connect': 'Подключение',
+    'menu.controller': 'Контроллер',
+    'menu.ride': 'Поездка',
+    'menu.settings': 'Настройки приложения',
+    'menu.title': 'Меню',
+
+    // Settings
+    'settings.colors': 'Цвета',
+    'settings.colors.dark': 'Тёмные',
+    'settings.colors.light': 'Светлые',
+    'settings.colors.system': 'Автоматически',
+    'settings.speed': 'Скорость и расстояние',
+    'settings.temperature': 'Температура',
+    'settings.title': 'Настройки приложения',
+
+    // Services
+    'service.wakeLock.released': 'Экран может выключаться',
+    'service.wakeLock.obtained': 'Экран остаётся включённым',
+
+    // Update
+    'updatePwa.message': 'Есть обновление!',
+    'updatePwa.reload': 'Загрузить сейчас',
+    'updatePwa.skip': 'При следующем запуске',
+    'updatePwa.waiting.edits':
+        'Обновление ждёт, пока не останется изменённых настроек.',
+    'updatePwa.waiting.recording':
+        'Обновление ждёт, пока не закончится запись CAN или поездки.',
+
+    // Welcome page
+    'welcome.accept': 'Я принимаю эти условия',
+    'welcome.acceptUnsupported': 'Я принимаю, продолжить без подключения',
+    'welcome.terms': 'Условия использования',
+    // Above the terms in other languages
+    'welcome.termsEnglish': 'Пока условия доступны только на английском языке.',
+    'welcome.termsOriginal': 'Это английский текст, действует именно он.',
+    'welcome.termsShowEnglish': 'Показать условия на английском',
+    'welcome.termsShowTranslation': 'Показать перевод',
+    'welcome.termsTranslated':
+        'Это перевод, сделанный с помощью машины. Если он отличается от английского текста, действует английский текст.',
+    'welcome.title': 'Добро пожаловать в Revvia',
+};

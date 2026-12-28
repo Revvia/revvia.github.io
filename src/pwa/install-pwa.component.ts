@@ -10,11 +10,8 @@ import { InstallPwaService } from './install-pwa.service';
         }
 
         .install-text {
+            flex: 1 1 7rem;
             padding: 0 0.3em;
-        }
-
-        .space {
-            flex-grow: 1;
         }
     `,
     template: html`
@@ -23,7 +20,6 @@ import { InstallPwaService } from './install-pwa.service';
             <div class="install-text">
                 <i18n-label id="installPwa.message"></i18n-label>
             </div>
-            <div class="space"></div>
             <div class="install-button">
                 <button @click="install()">
                     <i18n-label id="installPwa.action"></i18n-label>

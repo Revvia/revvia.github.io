@@ -21,7 +21,7 @@ export interface RemoteLimits {
     throttle: number;
 }
 
-// What the user can choose, for both directions. Without load, a Metacycle did 290
+// What the user can choose, for both directions. Without load, a vehicle did 290
 // rpm with 10 %, 1320 rpm with 47 %, and reached 21 A and 706 rpm while it sped up
 // to 25 %. Its controller holds reverse back: 77 rpm and 1.6 A with 10 %. So these are
 // far above that.

@@ -72,6 +72,7 @@ import { SerialMethod, SerialService } from './services/serial.service';
                     <div *if="!cable">{{text('connect.cableUnsupported')}}</div>
                 </div>
             </div>
+            <p *if="bluetoothApps">{{text('connect.iphone')}}</p>
             <div *if="otherCable">
                 <button @click="connect(otherCable)">
                     {{text('connect.otherCable')}}
@@ -94,6 +95,7 @@ import { SerialMethod, SerialService } from './services/serial.service';
     `,
 })
 export class AppConnectComponent extends BaseComponent {
+    bluetoothApps: boolean;
     bluetoothSupported: boolean;
     cable: SerialMethod | null;
     connected = false;
@@ -104,6 +106,7 @@ export class AppConnectComponent extends BaseComponent {
 
     constructor() {
         super();
+        this.bluetoothApps = this._connectService.bluetoothApps;
         this.bluetoothSupported = this._connectService.bluetoothSupported;
         this.cable = di(SerialService).methods()[0] ?? null;
         this._watch(di(ControllerService).status(), ({ state }) => {

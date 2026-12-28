@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
-import { beforeEach, test } from 'node:test';
+import { beforeEach, mock, test } from 'node:test';
 import { BehaviorSubject } from 'rxjs';
 import { di } from 'fudgel';
 import { readFile } from 'node:fs/promises';
 import type { Mark, RecordingInfo } from '../src/recording/recording';
+import { longTime } from '../src/i18n/format';
 import { steadyNow } from '../src/controller/clock';
 import { stopClocks, until, wait } from './helpers';
 
@@ -15,6 +16,7 @@ Object.assign(globalThis, {
 const { AppCaptureComponent } = await import('../src/app-capture.component');
 const { RecordingBarComponent } =
     await import('../src/recording-bar.component');
+const { MarkLabelComponent } = await import('../src/mark-label.component');
 const { ControllerService } =
     await import('../src/services/controller.service');
 const { RecordingService } = await import('../src/services/recording.service');
@@ -269,6 +271,23 @@ test('new numbers do not disturb a note that is being written', () => {
     page.onDestroy();
 });
 
+test('goes to the note of the newest mark, at the end of the list', () => {
+    const page = new AppCaptureComponent();
+    state.next({ ...recording, marks: [mark, { ...mark, mark: 2 }] });
+    const { querySelector } = document;
+    const asked: string[] = [];
+    (document as any).querySelector = (selector: string) => {
+        asked.push(selector);
+
+        return querySelector.call(document, selector);
+    };
+    tops.splice(0);
+    page.showNewest();
+    (document as any).querySelector = querySelector;
+    assert.deepEqual([asked, tops], [['#note-2'], ['scroll', 'focus']]);
+    page.onDestroy();
+});
+
 test('lists the recordings, without the current one', () => {
     const page = new AppCaptureComponent();
     const at = (id: number) => ({ ...info, id });
@@ -299,12 +318,27 @@ test('the bar marks when the button went down', () => {
     calls.splice(0);
     assert.equal(bar.active, false);
     const time = since65();
+    // Not before it is stored
     state.next({ ...recording, info: time.info, marks: [mark] });
+    assert.equal(bar.news, '');
+    state.next({
+        ...recording,
+        info: time.info,
+        lastSet: { mark, quick: '' },
+        marks: [mark],
+    });
     assert.deepEqual(
         [bar.active, bar.label, bar.missing, bar.time],
         [true, 'Recording CAN', '', '1:05']
     );
     assert.match(bar.news, /^Mark 1 at /);
+    const second = { ...mark, mark: 2 };
+    state.next({
+        ...recording,
+        lastSet: { mark: second, quick: '' },
+        marks: [mark, second],
+    });
+    assert.match(bar.news, /^Mark 2 at /);
     state.next({ ...recording, info: { ...info, lost: 1 } });
     assert.equal(bar.missing, 'Frames missing');
     state.next({ ...recording, info: { ...info, background: 1 } });
@@ -342,6 +376,48 @@ test('the bar marks when the button went down', () => {
     state.next(recording);
     key({});
     assert.equal(calls.length, 1);
+});
+
+test('each press is confirmed on its button for some seconds', () => {
+    const set = (number: number, quick = '') =>
+        state.next({
+            ...recording,
+            lastSet: { mark: { ...mark, mark: number }, quick },
+        });
+    set(1);
+    mock.timers.enable({ apis: ['setTimeout'] });
+    const bar = new MarkLabelComponent();
+    const brake = new MarkLabelComponent();
+    brake.quick = 'brake';
+    const shown = () => [bar, brake].map((x) => x.shown.map((y) => y.id));
+
+    try {
+        // One from before is no news.
+        assert.deepEqual(shown(), [[], []]);
+        set(2);
+        assert.deepEqual(shown(), [[2], []]);
+        assert.equal(bar.shown[0].time, longTime(mark.time));
+        // Everything else changes all the time.
+        mock.timers.tick(1500);
+        state.next({ ...state.getValue(), rate: 9 });
+        assert.deepEqual(shown(), [[2], []]);
+        // The next one has its own time.
+        set(3, 'brake');
+        assert.deepEqual(shown(), [[3], [3]]);
+        mock.timers.tick(2000);
+        assert.deepEqual(shown(), [[3], [3]]);
+        set(4, 'mode');
+        assert.deepEqual(shown(), [[4], []]);
+        mock.timers.tick(3000);
+        assert.deepEqual(shown(), [[], []]);
+        set(5);
+        state.next(idle);
+        assert.deepEqual(shown(), [[], []]);
+    } finally {
+        bar.onDestroy();
+        brake.onDestroy();
+        mock.timers.reset();
+    }
 });
 
 test('the page stays while recording', () => {
@@ -551,7 +627,7 @@ test('a note survives everything that happens while it is written', async () => 
     state.next({ ...recording, marks: [...marks, second] });
     assert.deepEqual(
         page.marks.map((x) => x.note),
-        ['', 'brake half ']
+        ['brake half ', '']
     );
     // Stored soon, also without leaving the field
     await until('it is stored', () => calls.length > 0);

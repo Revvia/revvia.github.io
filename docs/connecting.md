@@ -4,7 +4,7 @@ Revvia talks to Votol motor controllers through an adapter, over Bluetooth or US
 
 ## What you need
 
-- **A browser that can use adapters:** Chrome on Android, or Chrome or Edge on a computer. No browser on iPhones and iPads can do it.
+- **A browser that can use adapters:** Chrome on Android, or Chrome or Edge on a computer. For the others, see [iPhones and iPads](#iphones-and-ipads).
 - **An adapter that fits the connection of the controller.** There are two kinds, and one can't replace the other:
 
 | The controller has | Wires              | Adapter                                       |
@@ -12,7 +12,7 @@ Revvia talks to Votol motor controllers through an adapter, over Bluetooth or US
 | Serial connector   | TXD, RXD, 5 V, GND | Bluetooth adapter, or a USB to serial adapter |
 | CAN bus            | CAN H, CAN L       | USB to CAN adapter                            |
 
-The wiring diagram of your vehicle shows which of them you can reach, and where. Sometimes you have to make a cable.
+The label or manual of the controller says which model it is and what it has. The wiring diagram of your vehicle shows which of them you can reach, and where. Sometimes you have to make a cable.
 
 ## Safety
 
@@ -53,14 +53,21 @@ Not supported yet, but you can try it. It has no CAN bus. It is for EM25P, EM30S
 
 Not supported yet, but you can try it. It should have CAN bus. It is for EM50 (EM50S), EM100 (EM100S), EM100-4P, EM150 (EM150SP) and EM200 (EM200SP).
 
+## iPhones and iPads
+
+Safari has no Bluetooth for websites. One of these apps can add it. Only Bluetooth adapters work there, not USB. Nobody has tried Revvia with them yet, so please [report](https://github.com/Revvia/revvia.github.io/issues) how it went.
+
+- [Bluefy](https://apps.apple.com/us/app/id1492822055), a separate browser, free in the App Store: Its privacy policy lets it collect device IDs, usage data and the domain names of websites. As a separate browser, it only sees what you open in it.
+- [beacio](https://apps.apple.com/us/app/id6761301368), an extension for Safari, free in the App Store: It tells its maker which websites use Bluetooth, with your IP address and an ID, and you can't turn that off. Allow it only for Revvia, not for every website.
+
+Both are from other companies. They could read what Revvia stores and change what it sends. Settings and rides that are stored in one browser are not in the other. Try reading the settings before you write any.
+
 ## When it doesn't work
 
 - **The adapter isn't in the list:** check its plug and its power. Close other programs and pages that use it.
 - **It connects, but the controller doesn't answer:** turn the vehicle on, check that the adapter fits the connection (serial or CAN), and that CAN H and CAN L, or TXD and RXD, aren't swapped.
 - **Linux:** you need permission to use serial ports. On most systems, the group `dialout` has it: `sudo usermod -aG dialout $USER`, then log out and in again. Wait a minute after plugging it in, because ModemManager may be using it.
 
-## Instructions for specific vehicles
+## Examples
 
-These pages are from other projects.
-
-- Sondors Metacycle: [USB](https://metacyclopedia.github.io/connect-through-usb-port/), [Bluetooth](https://metacyclopedia.github.io/connect-via-bluetooth/)
+Every vehicle has its connector at another place. These pages of Metacyclopedia show, for one vehicle with an EM controller, how others made the connection: [CAN bus](https://metacyclopedia.github.io/connect-through-usb-port/) and [serial connector with Bluetooth](https://metacyclopedia.github.io/connect-via-bluetooth/). The plugs and wire colors of yours are probably different.

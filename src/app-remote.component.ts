@@ -163,9 +163,6 @@ const findLimits = (level: string) =>
         <div *if="shown.view === 'form'">
             <div class="box">
                 <h2>⚠ {{text('remote.dangerTitle')}}</h2>
-                <p>
-                    <b>{{text('remote.untested')}}</b>
-                </p>
                 <ul>
                     <li>{{text('remote.dangerWheel')}}</li>
                     <li>{{text('remote.dangerSwitch')}}</li>

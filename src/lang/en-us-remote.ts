@@ -5,8 +5,6 @@ export const enUSRemote: LanguageData = {
     'remote.title': 'Remote Control',
     'remote.open': 'Open Remote Control',
     'remote.dangerTitle': 'The wheel will turn',
-    'remote.untested':
-        'This is new. It was only tried on one vehicle, a Sondors Metacycle, with the wheel in the air.',
     'remote.dangerWheel':
         'The driven wheel must hang free, on a stand that can not tip over. Keep hands, clothes and cables away.',
     'remote.dangerSwitch':

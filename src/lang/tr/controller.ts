@@ -15,6 +15,8 @@ export const trController: LanguageData = {
     'state.noAnswer': 'Yanıt yok',
     'state.live': 'Canlı',
     'state.paused': 'Duraklatıldı',
+    'state.writing': 'Yazılıyor',
+    'state.comparing': 'Karşılaştırılıyor',
     'header.connection': 'Bağlantı:',
     'header.fault': 'Arıza var. Gösterge panelinde göster.',
 
@@ -24,10 +26,15 @@ export const trController: LanguageData = {
     'action.closeFile': 'Dosyayı Kapat',
     'action.connect': 'Bağlan',
     'action.disconnect': 'Bağlantıyı Kes',
+    'confirm.wait': 'Devam etme düğmesi {count} saniye sonra kullanılabilir.',
+    'confirm.left':
+        'Devam etme düğmesinin kullanılabilmesine kalan süre: {count} sn.',
+    'confirm.ready': 'Devam etme düğmesi artık kullanılabilir.',
     'action.keep': 'İptal',
     'action.reconnect': 'Yeniden Bağlan',
     'action.showFaults': 'Göster',
     'action.showVehicle': 'Motor Sürücüsünün Ayarlarını Göster',
+    'action.showWrite': 'Göster',
     'action.tryAgain': 'Tekrar Dene',
 
     // Changing settings
@@ -35,6 +42,8 @@ export const trController: LanguageData = {
         'Bu yalnızca saklanabilen değerin sınırıdır. Hangi değerlerin güvenli olduğunu hiçbir kaynak söylemiyor.',
     'edit.range': '{min} – {max}',
     'edit.riskAction': 'Değiştir',
+    'edit.riskNote':
+        'Bu, motor sürücüsünü henüz değiştirmez. Tüm değişiklikleri daha sonra birlikte yazarsınız.',
     'edit.rounded':
         'Motor sürücüsü {typed} değerini tam olarak saklayamaz. Saklanacak değer: {stored}.',
     'edit.still': 'Kullanılmadı, geçerli değer hâlâ {value}',
@@ -48,6 +57,7 @@ export const trController: LanguageData = {
     'changes.discard': 'Tümünden Vazgeç',
     'changes.inFile': 'Açılan dosyada da değişiklikleriniz var.',
     'changes.many': '{count} değişiklik',
+    'changes.maybeInController': '{changes}, motor sürücüsünde olabilir',
     'changes.none': 'Değişiklik yok.',
     'changes.notInController': '{changes}, motor sürücüsünde değil',
     'changes.one': '1 değişiklik',
@@ -57,12 +67,162 @@ export const trController: LanguageData = {
     'changes.title': 'Değişiklikleri Gözden Geçir',
     'changes.to': 'yeni değer:',
     'changes.unused': 'Henüz kullanılmadı.',
+    'changes.write': 'Motor Sürücüsüne Yaz ...',
+    'write.title': 'Motor Sürücüsüne Yaz',
+    'write.summary': '{count}. Bu listede işaretlenecek kutu sayısı: {needed}.',
+    'write.allKnown':
+        'Tüm ayarlar gönderilir. Bu motor sürücüsünden okunanlara göre fark ({time}): {changes}',
+    'write.allUnknown': 'Tüm ayarlar gönderilir. Neyin değişeceği bilinmiyor',
+    'write.allUnknownEdited':
+        'Tüm ayarlar gönderilir. Neyin değişeceği bilinmiyor. Sizin değişiklikleriniz: {changes}',
+    'write.cannot.noChanges': 'Yazılacak değişiklik yok.',
+    'write.cannot.noSettings': 'Yazılacak ayar yok.',
+    'can.setting': 'kanal {id}, {speed} (sayı {raw})',
+    'can.automatic': 'kanal {id}, otomatik hız (sayı {raw})',
+    'write.tick': 'Bu değişikliği istiyorum',
+    'write.tickField': 'Bu değişikliği istiyorum: {field}',
+    'write.checks': 'Yazmadan önce',
+    'write.missingOne': '1 kutu işaretli değil.',
+    'write.missingMany': '{count} kutu işaretli değil.',
+    'write.showMissing': 'İlkine Git',
+    'write.check.sameInFile':
+        '{values} Dosyada, motor sürücüsündekinin aynısı var. Bunun böyle kalmasını istiyorum.',
+    'write.check.oldFunction': '{ports} Yeni işlevleri istiyorum.',
+    'write.oldFunction':
+        '{port}: kendi kendine öğrenmeden önce "{old}" idi, şimdi "{new}" olur.',
+    'write.check.unknownData':
+        'Anlamı bilinmeyen veriler de farklı. Bu motor sürücüsünde daha önce böyleydi ve onu geri istiyorum.',
+    'write.saveNow': 'Şu Anki Ayarları Kaydet',
+    'write.start': 'Motor Sürücüsüne Yaz',
+    'write.blind': 'Önce Okumadan Yaz',
+    'write.blindTitle': 'Önce okumadan yaz',
+    'write.formTitle': 'Yazılacaklar',
+    'write.showForm': 'Yazılacak Diğer Değişiklikleri Göster',
+    'write.notBlind': 'Bunu Yapma',
+    'write.silentTitle': 'Motor sürücüsü yanıt vermiyor',
+    'write.unreadable.title': 'Burada saklanan bir şey okunamıyor',
+    'write.unreadable.action': 'Bir Kenara Koy',
+    'write.everything': 'Tüm ayarlar değiştirilir',
+    'write.factory.title': 'Saklanmayabileceği hâlde yazılsın mı?',
+    'write.factory.action': 'Yine de Yaz',
+    'write.questionTitle': 'Şimdi motor sürücüsüne yazılsın mı?',
+    'write.learningNote':
+        '⚠ Kendi kendine öğrenme açık. Motor bir sonraki açılışta kendiliğinden dönebilir. Motoru sağlam biçimde monte edin ve herkesi tekerlekten uzak tutun.',
+    'write.phase.reading': 'Motor sürücüsü okunuyor ve kontrol ediliyor',
+    'write.phase.comparing': 'Okunuyor ve karşılaştırılıyor',
+    'write.phase.sending': 'Yazılıyor',
+    'write.phase.verifying': 'Geri okunuyor ve karşılaştırılıyor',
+    'write.attempt': 'Deneme: {count} / {total}. Bu yarım dakikayı bulabilir.',
+    'write.keepOpen':
+        'Aracı kapatmayın, hiçbir fişi çıkarmayın ve bu sayfayı kapatmayın.',
+    'write.phaseCompare': 'Motor sürücüsünde hiçbir şey değiştirilmiyor.',
+    'write.pages': 'Gönderilen parçalar: {count} / {total}.',
+    'write.failed.interrupted': 'Yazma yarıda kesildi',
+    'write.failed.refused': 'Bu sefer hiçbir şey gönderilmedi',
+    'write.failed.compare': 'Karşılaştırma başarısız oldu',
+    'write.earlier': 'Son karşılaştırma: {time}',
+    'write.otherOpenTitle': 'Başka bir sorun çözülmedi',
+    'write.otherOpen':
+        'Bir motor sürücüsünde başka bir yazmadan kalan bir sorun hâlâ var. O aracı kullanmayın.',
+    'write.showOther': 'Onu Göster',
+    'write.whichDifferent':
+        'Ayarlar, Revvia’nın o zaman ({since}) bildiği ayarlar değil.',
+    'write.whichTitle': 'Bu hangi motor sürücüsü?',
+    'write.isSame': 'Aynısı',
+    'write.isSameOff': 'Aynısı, Kapatıldı',
+    'write.isSameOn': 'Aynısı, Kapatılmadı',
+    'write.isAnother': 'Başka Bir Motor Sürücüsü',
+    'write.notConnected':
+        'Bu, şu anda bağlı olan motor sürücüsüyle ilgili değil.',
+    'write.written': 'Yazıldı ({time}): {what}.',
+    'write.sent': 'Gönderildi ({time}): {what}.',
+    'write.started': 'Başlatıldı ({time}): {what}.',
+    'write.valueNow': '{field}: {value}',
+    'write.canSettings': 'muhtemelen CAN hattı ayarları',
+    'write.withoutField': 'CAN hattı ayarları veya anlamı bilinmeyen veriler',
+    'write.unknownData': 'anlamı bilinmeyen veriler',
+    'write.verdict.stored': 'Motor sürücüsünde şimdilik yeni ayarlar var',
+    'write.verdict.kept': 'Motor sürücüsü yeni ayarları korudu',
+    'write.verdict.storedBack':
+        'Motor sürücüsünde şimdilik yine önceki ayarlar var',
+    'write.verdict.keptBack': 'Motor sürücüsü önceki ayarları korudu',
+    'write.verdict.storedAccepted':
+        'Motor sürücüsünde, korumayı seçtikleriniz var',
+    'write.verdict.keptAccepted':
+        'Motor sürücüsü, korumayı seçtiklerinizi korudu',
+    'write.verdict.left': 'Bu ayarların bir kısmı yazılmadı',
+    'write.verdict.otherData': 'Ayarlar doğru, ama başka veriler farklı',
+    'write.verdict.learned': 'Kendi kendine öğrenme ayarları değiştirdi',
+    'write.verdict.memory':
+        'Ayarların saklanıp saklanmadığını yalnızca yeniden başlatma gösterir',
+    'write.verdict.failed': 'Motor sürücüsü ayarları saklamamış olabilir',
+    'write.verdict.old': 'Motor sürücüsünde hâlâ eski ayarlar var',
+    'write.verdict.lost': 'Motor sürücüsünde yine eski ayarlar var',
+    'write.verdict.partly': 'Bazı şeyler olması gerektiği gibi değil',
+    'write.verdict.unchecked': 'Ayarlar geri okundu, ama bir kontrol eksik',
+    'write.verdict.unknown': 'Motor sürücüsünde şu anda ne olduğu bilinmiyor',
+    'write.learned.details': 'Kendi kendine öğrenmenin buldukları: {values}.',
+    'write.old.interrupted':
+        'Yazma yarıda kesildi ve ondan hiçbir şey yerinde değil.',
+    'write.count': 'Gönderildiği gibi olanlar: {count} / {total}.',
+    'write.stillOld': '{field}: hâlâ {now}. Olması gereken: {wanted}.',
+    'write.isOther': '{field}: şu anda {now}. Olması gereken: {wanted}.',
+    'write.alsoOther': 'Ayrıca farklı olanlar: {fields}.',
+    'write.canOther':
+        'Muhtemelen CAN hattı ayarları: şu anda {now}. Olması gereken: {wanted}.',
+    'write.noMemoryState':
+        'Motor sürücüsü bir arızası olup olmadığını söylemedi.',
+    'write.otherBytes': 'Anlamı bilinmeyen veriler değişti, yerleri: {bytes}.',
+    'write.step.doNotDrive':
+        'Aracı kullanmayın ve tahrik tekerleğini yerden kaldırılmış durumda tutun.',
+    'write.step.doNotDriveThat':
+        'O aracı kullanmayın ve tahrik tekerleğini yerden kaldırılmış durumda tutun.',
+    'write.step.keepOn': 'Mümkünse aracı şimdilik açık bırakın.',
+    'write.step.connect': 'Fişleri kontrol edin ve tekrar bağlanın.',
+    'write.step.learningRestart':
+        'Aracı kapatın, 10 saniye bekleyin ve açın. Motorun bitirmesini bekleyin.',
+    'write.step.test':
+        'Frenleri ve gaz kolunu, tahrik tekerleği yerden kaldırılmış durumdayken test edin.',
+    'write.step.power':
+        'Yanıt vermezse aracı kapatın, 10 saniye bekleyin, açın ve tekrar bağlanın.',
+    'write.step.memoryStays':
+        'O zamana kadar ayarların kalıp kalmayacağını kimse bilmez. Arıza yeniden başlatmadan sonra hâlâ varsa belki saklanan ayarlarda bir sorun vardır.',
+    'write.step.report': 'Sorun raporunu kaydedin ve onunla yardım isteyin.',
+    'write.step.writeAgain':
+        '"Olması Gerekenleri Aç" düğmesini kullanın ve bunları yazın.',
+    'write.step.stop':
+        'Aynısını tekrar yazmayın, çünkü işe yaramadı. Sorun raporunu kaydedin ve onunla yardım isteyin.',
+    'write.button.compare': 'Oku ve Karşılaştır',
+    'write.button.connect': 'Bağlan',
+    'write.button.isSame': 'Aslında Aynısı',
+    'write.button.report': 'Sorun Raporunu Kaydet',
+    'write.button.restarted': 'Kapatılıp Açıldı, Karşılaştır',
+    'write.button.accept': 'Motor Sürücüsündekini Koru',
+    'write.showSteps': 'Sonra Ne Yapılacağını Göster',
+    'write.button.base': 'Önceki Ayarları Aç',
+    'write.button.wanted': 'Olması Gerekenleri Aç',
+    'write.button.close': 'Bu Mesajı Kapat',
+    'write.closeTitle': 'Bu uyarı kapatılsın mı?',
+    'write.closeAction': 'Uyarıyı Kapat',
+    'write.acceptTitle': 'Motor sürücüsündeki korunsun mu?',
+    'write.backups': 'Bu cihazdaki yedekler',
+    'write.backupLabel': '{time}, şu değişiklikten önce: {what}',
+    'write.sentName': 'İstenen ({time})',
+    'write.beforeName': 'Öncesi ({time})',
+    'write.open': 'Aç',
+    'write.openLabel': 'Aç: {name}',
+    'write.showAll': 'Tümünü Göster',
+    'write.showRows': 'Tüm Ayarları Göster',
+    'write.save': 'Dosya Olarak Kaydet',
+    'write.saveLabel': 'Dosya olarak kaydet: {name}',
 
     // What a dangerous change can do
     'risk.phaseCurrent':
         'Kılavuzlar faz akımının yalnızca düşürülmesini söylüyor. Fazlası veya çok uzun sürmesi motor sürücüsünü aşırı ısıtır ve yakar.',
     'risk.reverseSpeed':
         'Bir kılavuz, kaza tehlikesi nedeniyle geri viteste %30’dan fazlasının kullanılmamasını söylüyor.',
+    'risk.startPhaseCurrent':
+        'Bir kılavuz, kalkış faz akımının faz akımı sınırından yüksek olmaması gerektiğini söylüyor. Motor sürücüsü aşırı ısınabilir ve yanabilir.',
     'risk.temperature':
         'Motor veya motor sürücüsü, koruma devreye girmeden önce daha fazla ısınır ve zarar görebilir.',
     'risk.throttleStart':
@@ -73,6 +233,16 @@ export const trController: LanguageData = {
         'Yüksek voltaj, araç kapalıyken de. Yalnızca bakın, dokunmayın.',
 
     // Messages above the tabs
+    'notice.fileSame':
+        'Gösterilen dosya: {name}. Motor sürücüsünde aynı ayarlar var.',
+    'notice.write.compare':
+        'Yeni ayarlar bir yeniden başlatmadan sonra henüz karşılaştırılmadı. Aracı kapatıp açın, bağlanın ve karşılaştırın.',
+    'notice.write.compareOld':
+        'Motor sürücüsünde son yazmadan önceki ayarlar var. Aracı kapatıp açın, bağlanın ve karşılaştırın.',
+    'notice.write.memory':
+        'Son yazmanın neyi sakladığını yalnızca yeniden başlatma gösterir. Aracı kapatıp açmadan ve karşılaştırma yapmadan önce kullanmayın.',
+    'notice.write.learning':
+        'Bir port hâlâ kendi kendine öğrenmeye ayarlı. Motor bir sonraki açılışta kendiliğinden dönebilir. Bittiğinde porta eski işlevini geri verin.',
     'notice.reconnecting': 'Bluetooth bağlantısı koptu. Yeniden bağlanıyor ...',
 
     // What happened to changes that were not stored in the controller
@@ -91,6 +261,8 @@ export const trController: LanguageData = {
     'file.saveSettings': 'Ayar Dosyasını Kaydet',
     'file.read': 'Tekrar Oku',
     'file.showFile': 'Açılan Dosyayı Göster',
+    'file.writing': 'Yedekler ve yazma',
+    'file.backups': 'Yedekler ve Yazma',
     'file.live': 'Canlı veriler',
     'file.saveLive': 'Canlı Verileri Kaydet (CSV)',
     'file.clearLive': 'Canlı Verileri Sil',
@@ -104,6 +276,7 @@ export const trController: LanguageData = {
     'file.saved': 'İndirilenlere kaydedildi: {name}',
     'file.without': 'Kullanılamadığı için dosyada olmayanlar: {fields}.',
     'source.none': 'Henüz kaydedilecek ayar yok.',
+    'source.file': 'Şu an gösterilen: {name} dosyası, motor sürücüsü değil.',
 
     // Problems. The code of the problem is added to these.
     'problem.unknown': 'Bir şeyler ters gitti. Ayrıntılar:',
@@ -117,7 +290,23 @@ export const trController: LanguageData = {
     'problem.usbSetup':
         'USB adaptörü ayarları kabul etmedi. Çıkarıp tekrar takın ve yeniden deneyin.',
     'problem.rideFileSize': 'Bu dosya bir sürüş için çok büyük.',
+    'problem.disconnected': 'Motor sürücüsüyle bağlantı sona erdi.',
+    'problem.writeOffline': 'Motor sürücüsüyle bağlantı yok.',
+    'problem.writeNoRead':
+        'Motor sürücüsü ayarlarını göndermedi. Bağlantıyı kontrol edin ve tekrar deneyin.',
+    'problem.writeNoLive':
+        'Motor sürücüsü motorun durup durmadığını söylemedi. Tekrar deneyin.',
+    'problem.writeMotor':
+        'Motor dönüyor. Durana kadar bekleyin ve gaz koluna dokunmayın.',
+    'problem.writeSlept':
+        'Bu cihaz uykudaydı veya çok yavaştı, bu yüzden işlem durdu. Ekranı açık tutun.',
+    'problem.writeOtherTab':
+        'Revvia’nın başka bir sekmesi yazıyor. O sekmeye gidin.',
+    'problem.writeWhich':
+        'Önce bunun daha önce yazılan motor sürücüsü olup olmadığını söyleyin.',
     'problem.fileRead': 'Dosya okunamadı. Tekrar seçin.',
+    'problem.fileLine':
+        'Bu bir ayar dosyası değil. {line}. satır, -128 ile 255 arasında bir sayı değil.',
     'problem.fileUnchanged': 'Hiçbir şey değiştirilmedi.',
     'problem.readOnly': 'Bu değiştirilemez.',
     'problem.notANumber':
@@ -206,6 +395,8 @@ export const trController: LanguageData = {
     'fault.6': 'Motor sıkışmış',
     'fault.7': 'Gaz kolu hatası',
     'fault.8': 'Motor kontrolden çıktı',
+    'fault.9':
+        'Belleğe yazma: bir yazmadan sonra yeniden başlatmaya kadar normal',
     'fault.11': 'Açılış kontrolü başarısız',
     'fault.13': 'Aşırı akım (yazılım)',
     'fault.14': 'Gaz kolu arızası',
@@ -238,8 +429,6 @@ export const trController: LanguageData = {
         'Motor sürücüsündeki bir güç transistörü bozuldu veya motor kabloları birbirine değiyor. Aracı kapatın ve uzağa götürmeyin. Motor sürücüsünün onarılması gerekebilir.',
     'faultHelp.21':
         'Üç kalın motor kablosundan biri temas etmiyor. Aracı kapatın ve kablolara bakın.',
-    'faultHelp.22':
-        'Kalın motor kabloları birbirine veya başka bir metale değiyor ya da motor sürücüsü bozuldu. Aracı kapatın ve kablolara bakın.',
     'faultHelp.24':
         'Motor sürücüsü açılırken kondansatörlerini şarj edemedi. Aracı kapatın ve bataryanın ve ana rölenin fişlerine bakın.',
     'faultHelp.31':
@@ -323,7 +512,6 @@ export const trController: LanguageData = {
     'field.rateOfRise': 'Hızlanma oranı',
     'field.rateOfDecline': 'Yavaşlama oranı',
     'field.softStart': 'Yumuşak kalkış',
-    'fieldHelp.softStart': 'Duruştan yumuşak bir şekilde hızlanır.',
     'field.softStartGrade': 'Yumuşak kalkış kademesi',
     'field.secureBoot': 'Güvenli başlatma',
     'field.model': 'Model',
@@ -338,8 +526,6 @@ export const trController: LanguageData = {
     'field.gear2AmpMax': 'Orta vites akımı',
     'field.gearChangingSwitch': 'Vites kontrolü',
     'field.defaultGear': 'Açılış vitesi',
-    'fieldHelp.defaultGear':
-        'Yalnızca vitesler bir butonla değiştiriliyorsa kullanılır.',
     'field.sportCurrentLimit': 'Spor modu akım sınırı',
     'field.fluxWeakening': 'Spor modu akı zayıflatma',
     'field.sportModeTimeLimit': 'Spor modunun süre sınırı var',

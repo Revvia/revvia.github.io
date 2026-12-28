@@ -38,6 +38,9 @@ export interface RecordingState {
     info: RecordingInfo | null;
     // The source is trying to come back.
     interrupted: boolean;
+    // The newest mark that is really stored, and the quick mark that was pressed
+    // for it, or ''. Not changed when it is undone.
+    lastSet: { mark: Mark; quick: string } | null;
     lowSpace: boolean;
     // Those of "info"
     marks: Mark[];
@@ -161,6 +164,7 @@ export class RecordingService {
         failed: null,
         info: null,
         interrupted: false,
+        lastSet: null,
         lowSpace: false,
         marks: [],
         phase: 'idle',
@@ -250,7 +254,7 @@ export class RecordingService {
     }
 
     // Stored right away. The time is from when the button was pressed.
-    mark(text = '', time = steadyNow()) {
+    async mark(text = '', time = steadyNow(), quick = '') {
         if (!this._info || this.snapshot().phase !== 'recording') {
             return;
         }
@@ -266,15 +270,29 @@ export class RecordingService {
         this._nextMark += 1;
         this._events.push(mark);
         this._update({ marks: [...this.snapshot().marks, mark] });
-        this._save();
-        // For somebody who looks at the brake and not at the screen. Browsers
-        // without it ignore this.
-        navigator.vibrate?.(50);
+        const { id } = this._info;
+        const isStored = await this._save();
+
+        // Nothing may confirm a mark that is lost.
+        if (
+            isStored &&
+            this._info?.id === id &&
+            this.snapshot().phase === 'recording'
+        ) {
+            this._update({ lastSet: { mark, quick } });
+            // For somebody who looks at the brake and not at the screen.
+            // Browsers without it ignore this.
+            navigator.vibrate?.(50);
+        }
     }
 
     // A mark of a guided step, such as "Brake". The note goes into the file.
-    markQuick(id: string) {
-        this.mark(this._english(`capture.quickMark.${id}`));
+    async markQuick(id: string) {
+        await this.mark(
+            this._english(`capture.quickMark.${id}`),
+            undefined,
+            id
+        );
     }
 
     // Remembers that there is a file of it.
@@ -827,6 +845,7 @@ export class RecordingService {
         this._update({
             busErrors: false,
             interrupted: false,
+            lastSet: null,
             lowSpace: false,
             question: null,
             quiet: false,
@@ -836,10 +855,10 @@ export class RecordingService {
     }
 
     // Stores everything since the last time. The parts wait for each other, so
-    // that nothing is missing in the middle.
-    private _save() {
+    // that nothing is missing in the middle. Tells if this part is stored.
+    private async _save(): Promise<boolean> {
         if (!this._info || this._broken) {
-            return;
+            return false;
         }
 
         if (this._busErrors) {
@@ -869,7 +888,8 @@ export class RecordingService {
         };
         this._lastStore = steadyNow();
         this._waiting += 1;
-        this._writing = this._writing.then(async () => {
+        let isStored = false;
+        const writing = this._writing.then(async () => {
             if (this._broken) {
                 return;
             }
@@ -878,16 +898,22 @@ export class RecordingService {
                 await this._store.append(part);
                 this._stored = part.info;
                 this._waiting -= 1;
+                isStored = true;
             } catch (error) {
                 this._storageFailed(error as Error);
             }
         });
+        this._writing = writing;
 
         if (this._waiting > this.timing.maxWaiting) {
             this._storageFailed(
                 new Problem('storageFailed', 'REV_6403 Storing takes too long')
             );
         }
+
+        await writing;
+
+        return isStored;
     }
 
     private _sink(attempt: number): SourceSink {

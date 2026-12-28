@@ -32,6 +32,9 @@ export type RiskId =
     | 'secureBoot'
     | 'throttleEnd'
     | 'weakFlux'
+    // From the firmware, only read and never tried
+    | 'phaseTime'
+    | 'speedLimitsOff'
     // Reasoned from what the setting does, or from the name of the function
     | 'directionPort'
     | 'interlockPort'
@@ -48,14 +51,13 @@ export type RiskId =
     | 'currentTimeOff'
     | 'hillDescent'
     | 'hillHold'
-    | 'phaseTime'
     | 'rateOfDecline'
-    | 'speedLimitsOff'
     | 'startingTorque';
 
 type Direction = 'any' | 'higher' | 'lower';
 
-// The last one is for values that are only dangerous above another one.
+// The last one is for values that are only dangerous beyond another one: above it,
+// or below it when the direction is "lower".
 type Risk = [RiskId, Direction, ((to: Settings) => number)?];
 
 const RISKS: Partial<Record<FieldName, Risk>> = {
@@ -66,7 +68,8 @@ const RISKS: Partial<Record<FieldName, Risk>> = {
     // while, and how long that takes.
     phaseCurrentMax: ['phaseCurrent', 'higher'],
     phaseLimitCurrent: ['phaseCurrent', 'higher'],
-    phaseLimitTime: ['phaseCurrent', 'higher'],
+    // In firmware 94, 0 skips the protection, see amount().
+    phaseLimitTime: ['phaseTime', 'higher'],
     // "Starting phase current ≤ controller maximum phase current value setting"
     startPhaseCurrent: [
         'startPhaseCurrent',
@@ -89,6 +92,9 @@ const RISKS: Partial<Record<FieldName, Risk>> = {
     voltageCalibration: ['calibration', 'any'],
     // The original software only has it on the panel for debugging.
     weakFluxCalibration: ['weakFlux', 'any'],
+    // In firmware 30 and 94, everything that limits the speed is skipped without
+    // it. It is dangerous whatever was there before.
+    hillDescentControlHDC: ['speedLimitsOff', 'lower', () => 1],
     // "brake signal high and low brake, high brake as default, check low brake".
     // Other software calls it noise reduction, see windows-software of
     // Metacyclopedia.
@@ -119,14 +125,13 @@ const EXPLAINED: Partial<Record<FieldName, [RiskId, Direction][]>> = {
     // From all firmware that could be read. Writing 15 has questions of its own.
     brand: [['brand', 'any']],
     hillDescentControlHDC: [
-        // From firmware 30 and 94: what limits the speed is skipped without it.
         ['speedLimitsOff', 'lower'],
         // "the motor shaft can become loose", from a manual, about hub motors
         ['hillDescent', 'higher'],
     ],
     // From the help in EM_V3-50: it stops holding when the controller is too hot.
     hillHoldControlHHC: [['hillHold', 'higher']],
-    // Higher is longer, and in firmware 94, 0 skips the protection.
+    // Higher is longer, and 0 is without end.
     phaseLimitTime: [['phaseTime', 'any']],
     // From what the setting does
     rateOfDecline: [['rateOfDecline', 'lower']],
@@ -144,7 +149,9 @@ const EXPLAINED: Partial<Record<FieldName, [RiskId, Direction][]>> = {
 // function, that loses it, or both. A port that has it also "loses" it when
 // another signal is needed for it.
 export const SELF_LEARNING = 21;
-const REMOTE_THROTTLE = 63;
+// 62 is the throttle in EM_V3-49, but an error light in EM_V3-40 and a brake in
+// EM_V3-50. 63 is the throttle in EM_V3-50.
+const REMOTE_THROTTLES = [62, 63];
 const PORT_RISKS: [RiskId, 'any' | 'gets' | 'loses', number[]][] = [
     // "The motor starts self-learning by rotating", from the manual about
     // self-learning. It shows this function as "22:LY_e_gear".
@@ -159,7 +166,7 @@ const PORT_RISKS: [RiskId, 'any' | 'gets' | 'loses', number[]][] = [
     // Like motorRotationReversed and hallShiftAngle, but with a switch
     ['directionPort', 'any', [42, 44, 45]],
     // The throttle through CAN bus
-    ['throttlePort', 'gets', [REMOTE_THROTTLE]],
+    ['throttlePort', 'gets', REMOTE_THROTTLES],
     // Park, throttle enable, the seat switch, and the key interlock
     ['interlockPort', 'loses', [16, 29, 49, 55, 57, 60, 64, 66, 67]],
 ];
@@ -189,17 +196,26 @@ const portRisks = (from: Settings, to: Settings, name: FieldName): RiskId[] => {
     return risks;
 };
 
+// 0 is no limit for the time.
+const amount = (settings: Settings, name: FieldName) => {
+    const value = readField(settings, fields[name]);
+
+    return name === 'phaseLimitTime' && value === 0 ? Infinity : value;
+};
+
 // What is dangerous whatever was there before. That needs an answer of its own,
 // also when nobody knows what was there.
 export const limitRisks = (to: Settings, name: FieldName): RiskId[] => {
-    const [risk, , limit] = RISKS[name] ?? [];
+    const [risk, direction, limit] = RISKS[name] ?? [];
 
-    if (risk && limit && readField(to, fields[name]) > limit(to)) {
-        return [risk];
+    if (risk && limit) {
+        const beyond = amount(to, name) - limit(to);
+
+        return (direction === 'lower' ? -beyond : beyond) > 0 ? [risk] : [];
     }
 
     return name.endsWith('Program') &&
-        readField(to, fields[name]) === REMOTE_THROTTLE
+        REMOTE_THROTTLES.includes(readField(to, fields[name]))
         ? ['throttlePort']
         : [];
 };
@@ -225,8 +241,8 @@ export const changeRisks = (
     to: Settings,
     name: FieldName
 ): RiskId[] => {
-    const before = readField(from, fields[name]);
-    const after = readField(to, fields[name]);
+    const before = amount(from, name);
+    const after = amount(to, name);
 
     if (before === after) {
         return [];
@@ -247,7 +263,7 @@ export const changeRisks = (
 
     const [risk, direction, limit] = RISKS[name] ?? [];
 
-    if (!risk || (limit && after <= limit(to))) {
+    if (!risk || (limit && !limitRisks(to, name).length)) {
         return [];
     }
 

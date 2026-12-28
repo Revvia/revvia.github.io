@@ -16,7 +16,8 @@ export function chooseLanguage(
             continue;
         }
 
-        const wanted = preference.toLowerCase();
+        // Some browsers still use the old code of Indonesian.
+        const wanted = preference.toLowerCase().replace(/^in(?=-|$)/, 'id');
         const exact = lower.indexOf(wanted);
 
         if (exact >= 0) {

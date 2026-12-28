@@ -1,7 +1,8 @@
 import { BaseComponent } from './base-component';
 import { Component, css, html } from 'fudgel';
 
-const DOCS = 'https://github.com/Revvia/revvia.github.io/blob/master/docs/';
+export const DOCS =
+    'https://github.com/Revvia/revvia.github.io/blob/master/docs/';
 
 // Leads from a page of the app to one in docs/, where all the background is.
 @Component('docs-link', {

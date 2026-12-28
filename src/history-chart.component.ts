@@ -123,9 +123,11 @@ import { Component, css, emit, html } from 'fudgel';
             <span class="low">{{low}}</span>
         </div>
         <div class="axis" dir="ltr">
-            <span>{{fromText}}</span>
-            <span aria-live="{{isActive ? 'polite' : 'off'}}">{{readout}}</span>
-            <span>{{toText}}</span>
+            <span dir="auto">{{fromText}}</span>
+            <span aria-live="{{isActive ? 'polite' : 'off'}}" dir="auto"
+                >{{readout}}</span
+            >
+            <span dir="auto">{{toText}}</span>
         </div>
     `,
 })

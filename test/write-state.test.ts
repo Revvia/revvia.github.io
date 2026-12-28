@@ -21,6 +21,7 @@ import {
 import { beginTest, endTest, EXAMPLE } from './write-tab';
 import { canText } from '../src/controller/can-setting';
 import { FieldName, fields } from '../src/fields';
+import { mayRestart } from '../src/controller/write-plan';
 import { readField, writeField } from '../src/controller/field-values';
 import { TemperatureUnit } from '../src/controller/temperature';
 import { showDate } from '../src/i18n/format';
@@ -188,6 +189,17 @@ test('every verdict, and what is left to do', () => {
             'learning',
             { isRestarted: true, now: LEARNING, wanted: LEARNING },
         ],
+        // The user goes on without a proof of a restart.
+        ['unproven', null, { isUnproven: true }],
+        ['unproven', null, { fault: true, isUnproven: true }],
+        ['unproven', null, { fault: null, isUnproven: true }],
+        ['kept', null, { isRestarted: true, isUnproven: true }],
+        [
+            'failed',
+            'problem',
+            { fault: true, faultStays: true, isUnproven: true },
+        ],
+        ['memory', 'memory', { isUnproven: true, now: SENT.with(4, 77) }],
         // These places have no meaning, or are different each time.
         ['stored', 'compare', { now: SENT.with(67, 99).with(115, 99) }],
     ];
@@ -211,6 +223,33 @@ const failures: (WriteFailure | null)[] = [
 ];
 
 // The rules are written from what the user needs, not from the code.
+test('going on without a proof is only offered where it helps', () => {
+    const has = (changes: Partial<ControllerRecord>, isConnected = true) =>
+        show(changes, null, true, NO_CONTACT, isConnected).buttons.includes(
+            'anyway'
+        );
+    const locked = SENT.with(1, SENT[1] | 0xf0);
+    assert.ok(has({}));
+    assert.ok(has({ fault: true }));
+    assert.ok(has({ fault: null }));
+    assert.equal(show({}).steps.at(-1), text('write.step.anyway'));
+    assert.ok(!show(DONE).steps.includes(text('write.step.anyway')));
+    assert.ok(!has({}, false));
+
+    for (const changes of [
+        DONE,
+        { now: EXAMPLE },
+        { now: SENT.with(4, 77) },
+        { write: CUT },
+        { isUnproven: true },
+        { now: LEARNING, wanted: LEARNING },
+        { now: locked, wanted: locked },
+        { isUnread: true },
+    ]) {
+        assert.ok(!has(changes), JSON.stringify(Object.keys(changes)));
+    }
+});
+
 test('what is said is never better than what is known, in every combination', () => {
     const seen = new Set<string>();
     const nows = pick(
@@ -362,7 +401,7 @@ test('what is said is never better than what is known, in every combination', ()
             assert.ok(!buttons.includes('wanted'), about);
             assert.equal(primary, isConnected ? null : 'connect', about);
             assert.ok(
-                steps.some((y) => y.startsWith('Turn the vehicle off, wait')),
+                steps.some((y) => y.startsWith('Turn the vehicle off, ')),
                 about
             );
         }
@@ -1269,10 +1308,18 @@ test('what the page offers fits to what is known', () => {
         show(changes, null, true, NO_CONTACT, isConnected).buttons.filter(
             (x) => x !== 'close' && x !== 'report'
         );
-    assert.deepEqual(buttons({}), ['restarted', 'compare', 'base']);
+    assert.deepEqual(buttons({}), ['restarted', 'compare', 'anyway', 'base']);
     assert.deepEqual(buttons({}, false), ['connect', 'base']);
-    assert.deepEqual(buttons({ base: null }), ['restarted', 'compare']);
-    assert.deepEqual(buttons({ base: SENT }), ['restarted', 'compare']);
+    assert.deepEqual(buttons({ base: null }), [
+        'restarted',
+        'compare',
+        'anyway',
+    ]);
+    assert.deepEqual(buttons({ base: SENT }), [
+        'restarted',
+        'compare',
+        'anyway',
+    ]);
     assert.deepEqual(buttons({ isRestarted: true }), ['compare', 'base']);
     assert.equal(show({ isRestarted: true }).buttons[0], 'close');
     // They are what it should have, and that has its own button.
@@ -1720,4 +1767,60 @@ test('the problem report can always be saved', () => {
         const { buttons } = show(changes);
         assert.equal(buttons.filter((x) => x === 'report').length, 1);
     }
+});
+
+test('settings with the memory fault are no way back, also without a proof', () => {
+    const open = record({ fault: true, isUnproven: true });
+    assert.equal(writeVerdict(open), 'unproven');
+    assert.equal(writing(open, SENT, { polePairs: 18 }).base, EXAMPLE);
+    const fine = record({ isUnproven: true });
+    assert.equal(writing(fine, SENT, { polePairs: 18 }).base, SENT);
+    // Every write needs a new answer.
+    assert.equal(writing(open, SENT, { polePairs: 18 }).isUnproven, false);
+});
+
+test('the app may restart it again after a restart', () => {
+    const locked = record({ base: EXAMPLE.with(1, EXAMPLE[1] | 0xf0) });
+    const next = writing(locked, SENT, { polePairs: 18 });
+    const more = writing(
+        { ...next, isUnread: false, now: next.wanted },
+        next.wanted,
+        { polePairs: 19 }
+    );
+    assert.deepEqual([next.isByHand, more.isByHand], [true, true]);
+    const read = readBack(more, reading(more.wanted));
+    assert.equal(read.isByHand, true);
+    const restarted = readBack(more, reading(more.wanted, { isRestart: true }));
+    assert.equal(restarted.isByHand, false);
+    assert.equal(writing(record(), SENT, { polePairs: 18 }).isByHand, false);
+});
+
+test('what is known about a restart is only said about that controller', () => {
+    const says = (id: number, changes: Partial<ControllerRecord> = {}) =>
+        writeOutcome(
+            {
+                contact: NO_CONTACT,
+                failure: null,
+                isConnected: true,
+                isStored: true,
+                record: record(changes),
+                unproven: { hadFault: false, id, isAnswered: true },
+            },
+            TemperatureUnit.CELSIUS,
+            text
+        )!.details.includes(text('write.restart.answered'));
+    assert.equal(says(1), true);
+    assert.equal(says(9), false);
+    assert.equal(says(1, DONE), false);
+});
+
+test('keeping what it has does not say what is stored', () => {
+    const locked = EXAMPLE.with(1, EXAMPLE[1] | 0xf0);
+    // From the brand 15 to another one, and it broke off.
+    const cut = record({ base: locked, now: SENT.with(4, 77), write: CUT });
+    assert.equal(canAccept(cut), true);
+    assert.equal(mayRestart(null, accept(cut)), false);
+    // After a restart, it is what is stored.
+    assert.equal(mayRestart(null, accept({ ...cut, ...DONE })), true);
+    assert.equal(mayRestart(null, accept({ ...cut, base: EXAMPLE })), true);
 });

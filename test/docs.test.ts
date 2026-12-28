@@ -19,7 +19,12 @@ test('every page of docs/ that the app links to exists', () => {
 });
 
 test('links and pictures between the pages exist', () => {
-    for (const page of ['capturing', 'connecting']) {
+    for (const page of [
+        'capturing',
+        'connecting',
+        'read-only-settings',
+        'writing',
+    ]) {
         for (const [, file] of read(`docs/${page}.md`).matchAll(
             /\]\((?!https:)([^)#]+)/g
         )) {
@@ -37,4 +42,12 @@ test('the warnings about wires are there, before anything is connected', () => {
     assert.match(text, /connect only CAN H and CAN L/);
     assert.match(text, /Turn the vehicle off before you plug in/);
     assert.match(read('docs/capturing.md'), /\(connecting\.md#safety\)/);
+});
+
+test('the page about read-only settings says what can go wrong', () => {
+    const text = read('docs/read-only-settings.md');
+    assert.match(text, /can make the controller unusable/);
+    assert.match(text, /The higher limits stay/);
+    assert.match(text, /links to no firmware files/);
+    assert.doesNotMatch(text, /metacyclopedia/i);
 });

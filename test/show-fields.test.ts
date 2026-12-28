@@ -204,7 +204,7 @@ test('a choice that nobody knows stays, and can be chosen again', () => {
     assert.equal(shown(changed).get('voltage')!.choices.at(-1)!.value, '9');
     assert.deepEqual([...enterText(changed, 'voltage', '9')], bytes);
     // The controller doesn't have it, so it isn't in the list.
-    assert.equal(shown(change({})).get('voltage')!.choices.length, 5);
+    assert.equal(shown(change({})).get('voltage')!.choices.length, 6);
 });
 
 test('functions that nobody knows are after the others', () => {

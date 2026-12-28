@@ -133,6 +133,44 @@ test('delivers only the bytes of the notification', async () => {
     assert.deepEqual(received, [[1, 2, 3]]);
 });
 
+test('writes in the only way that the adapter has, else like before', async () => {
+    const without = { notify: true, writeWithoutResponse: true };
+    const withResponse = { notify: true, write: true };
+
+    for (const [properties, modern, expected] of [
+        [without, true, 'writeValueWithoutResponse'],
+        [withResponse, true, 'writeValueWithResponse'],
+        // Chrome chooses then, and not the same on every system.
+        [{ ...without, ...withResponse }, true, 'writeValue'],
+        [without, false, 'writeValue'],
+        [withResponse, false, 'writeValue'],
+    ] as const) {
+        const { device, service } = setup();
+        const characteristic = new Characteristic('ffe1', properties);
+        device.characteristics = [characteristic];
+        const calls: unknown[] = [];
+
+        for (const name of [
+            'writeValue',
+            ...(modern
+                ? ['writeValueWithResponse', 'writeValueWithoutResponse']
+                : []),
+        ]) {
+            Object.assign(characteristic, {
+                async [name](this: unknown, chunk: Uint8Array) {
+                    assert.equal(this, characteristic);
+                    calls.push([name, ...chunk]);
+                },
+            });
+        }
+
+        await service.connect();
+        await service.sendBytes(Uint8Array.of(1, 2));
+        assert.deepEqual(calls, [[expected, 1, 2]]);
+        await service.disconnect();
+    }
+});
+
 test('reconnects once per drop and does not duplicate bytes', async () => {
     const { device, received, service, states } = setup();
     await service.connect();

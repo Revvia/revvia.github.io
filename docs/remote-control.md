@@ -2,11 +2,11 @@
 
 How Revvia turns the motor, what is known about it, and why it does it in this way.
 
-- **Recording**: seen in a recording of the CAN bus of a Sondors Metacycle on 2026-12-28, mostly while the original software (EM_V3-40 and V3-50) controlled it.
-- **Code**: read in the program of the EM150-3, version 94, and where it says so also in version 30. The one in the Metacycle is close to them, but not the same.
+- **Recording**: seen in a recording of the CAN bus of a vehicle with a Votol controller on 2026-12-28, mostly while the original software (EM_V3-40 and V3-50) controlled it.
+- **Code**: read in the program of the EM150-3, version 94, and where it says so also in version 30. The one in that vehicle is close to them, but not the same.
 - **Guess**: nobody checked it.
 
-Remote control was tried with Revvia on one Sondors Metacycle on 2026-12-28, with the wheel in the air: with 5 % and 30 %, forward and reverse. Nobody has tried the throttle calibration on a vehicle yet.
+Remote control was tried with Revvia on one vehicle on 2026-12-28, with the wheel in the air: with 5 % and 30 %, forward and reverse. Nobody has tried the throttle calibration on a vehicle yet.
 
 ## What the controller does
 
@@ -56,7 +56,7 @@ The page is reached from the Dangerous tab. Steps:
 1. The user confirms that the wheel hangs free, and chooses the highest throttle.
 2. Revvia reads the settings twice, and watches live data for a moment.
 3. It takes control with the throttle released, and waits until fault 7 is over.
-4. Forward and Reverse work for as long as they are held, with the same highest throttle. It is reached after 5 s. The controller holds reverse back by itself: there, the motor of a Metacycle got faster and slower again and again, with 77 rpm at most at 5 to 10 %. The highest throttle can be changed while neither is held.
+4. Forward and Reverse work for as long as they are held, with the same highest throttle. It is reached after 5 s. The controller holds reverse back by itself: there, the motor of that vehicle got faster and slower again and again, with 77 rpm at most at 5 to 10 %. The highest throttle can be changed while neither is held.
 5. Stop gives the control back, and Revvia watches until the wheel stands.
 
 ### When it stops
@@ -79,7 +79,7 @@ There is one gap: when the release of a key gets lost before the key repeats, or
 
 Other tabs can't send meanwhile. Browsers without Web Locks can't do that, and there a normal request of another tab would end remote control.
 
-The limits for speed and current are guesses from what the Metacycle did without load: 10 % was about 290 RPM and 6 A at most, and 47 % was 1320 RPM.
+The limits for speed and current are guesses from what that vehicle did without load: 10 % was about 290 RPM and 6 A at most, and 47 % was 1320 RPM.
 
 `changeLimits()` changes the highest throttle, and with it all limits: speed and current, the same for both directions. It only works in the phase `ready`, so never while a button is held or while it stops, and it sends nothing. The new limits count from the next press on. Until then the old ones stay, because the wheel can still turn as fast as they allowed. If it is too fast for the new ones, a press does nothing until it is slower.
 

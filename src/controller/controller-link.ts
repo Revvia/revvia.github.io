@@ -18,6 +18,8 @@ export interface LinkTransport {
         order: RemoteOrder,
         sending: (payload: Uint8Array) => void
     ): Promise<void>;
+    // The same for the message that restarts the controller
+    sendRestart(sending: (payload: Uint8Array) => void): Promise<void>;
 }
 
 export interface LinkSession {
@@ -38,6 +40,8 @@ export interface LinkSession {
     sendPage(order: WriteOrder, timeout: number): Promise<void>;
     // The same for a message of remote control
     sendRemote(order: RemoteOrder, timeout: number): Promise<void>;
+    // The same for the message that restarts the controller
+    sendRestart(timeout: number): Promise<void>;
 }
 
 // Runs a task while other tabs don't send, or not at the same time when it has to
@@ -128,12 +132,16 @@ export class ControllerLink {
             request: (payload, timeout, accept) =>
                 this._request(signal, payload, timeout, accept),
             sendPage: (order, timeout) =>
-                this._sendOrder(signal, timeout, () =>
+                this._sendOnce(signal, timeout, () =>
                     this._transport.sendPage(order, this._sending)
                 ),
             sendRemote: (order, timeout) =>
-                this._sendOrder(signal, timeout, () =>
+                this._sendOnce(signal, timeout, () =>
                     this._transport.sendRemote(order, this._sending)
+                ),
+            sendRestart: (timeout) =>
+                this._sendOnce(signal, timeout, () =>
+                    this._transport.sendRestart(this._sending)
                 ),
         };
     }
@@ -208,7 +216,7 @@ export class ControllerLink {
         }
     }
 
-    private async _sendOrder(
+    private async _sendOnce(
         signal: AbortSignal,
         timeout: number,
         send: () => Promise<void>

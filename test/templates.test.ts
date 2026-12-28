@@ -120,10 +120,12 @@ describe('bindings', () => {
             /@change="tick\('check:' \+ check\.id, \$event\.target\.checked\)"/,
             /\{\{check\.text\}\}/,
             /\*if="outcome\.isFactory">\s*<a\s+href="\{\{repairPage\}\}"/,
-            /<p \*if="form\.work" class="warning untested">\s*\{\{text\('write\.untested'\)\}\}/,
             /<p>\{\{failure\.text\}\}<\/p>/,
             /\*if="outcome" class="\{\{outcome\.level\}\}"/,
             /<h2 class="outcome">\{\{outcome\.title\}\}/,
+            /\*if="phase === 'restarting'" class="body">\s*\{\{text\('write\.keepStill'\)\}\}/,
+            /\*if="restarts">\{\{text\('write\.helpRestart'\)\}\}/,
+            /\*if="isRestartMissing">\s*\{\{text\('write\.notRestarted'\)\}\}/,
             /<h2 class="failure">\{\{text\('write\.failed\.' \+ failure\.id\)\}\}/,
             /\*if="question" class="warning">[^]*<p>\{\{question\}\}<\/p>/,
             /\*if="!blind" @click="answer\(true, true\)">\s*\{\{text\('write\.isSameOff'\)\}\}/,
@@ -179,6 +181,9 @@ describe('bindings', () => {
             /<div \*if="!result\.isEmpty" class="buttons">/,
             /\.value="mark\.note"/,
             /@click="setUndone\(mark\.id, !mark\.undone\)"/,
+            /<button\s+\*if="marks\.length"\s+class="newest"\s+@click="showNewest\(\)">\s*\{\{text\('capture\.markNote', \{mark: marks\[marks\.length - 1\]\.id\}\)\}\}/,
+            /id="note-\{\{mark\.id\}\}"/,
+            /@click="mark\(quick\.id\)"\s*>\s*<mark-label\s+\.label="quick\.label"\s+\.quick="quick\.id"/,
             /@confirm="remove\(item\.id\)"/,
             /@confirm="remove\(cut\.id, true\)"/,
             /<button\s+\*if="deletable\.length"\s+\.disabled="saving \|\| isDeleting"\s+@click="removeAll\(\)"/,
@@ -200,9 +205,13 @@ describe('bindings', () => {
             /\*if="shown\.mayTurn"[^>]*>\s*<b>⚠ \{\{text\('remote\.mayTurn'\)\}\}/,
             /\{\{shown\.status\}\}/,
             /\*if="shown\.hasOldFault">\{\{text\('remote\.oldFault'\)\}\}/,
-            /text\('remote\.untested'\)[^]*text\('remote\.dangerWheel'\)[^]*text\('remote\.dangerSwitch'\)[^]*text\('remote\.dangerIgnored'\)/,
+            /text\('remote\.dangerWheel'\)[^]*text\('remote\.dangerSwitch'\)[^]*text\('remote\.dangerIgnored'\)/,
         ],
-        'app-settings.component.ts': [/<language-choice><\/language-choice>/],
+        'app-settings.component.ts': [
+            /<language-choice><\/language-choice>/,
+            /@choose="chooseAfterWriting\(\$event\.detail\)"/,
+            /@choose="chooseProof\(\$event\.detail\)"/,
+        ],
         'app-welcome.component.ts': [
             /<language-choice><\/language-choice>/,
             /<terms-text><\/terms-text>/,
@@ -218,7 +227,16 @@ describe('bindings', () => {
             /<button \*if="hasTranslation" @click="toggle\(\)">/,
             /<div #ref="terms" lang="\{\{language\}\}" dir="\{\{direction\}\}">/,
         ],
+        'mark-label.component.ts': [
+            // Without this, a press on the old confirmation can set no mark.
+            /:host \{[^}]*\n\s*pointer-events: none;/,
+            // A new element for each mark, so that the next one is noticed. The
+            // recording bar already tells screen readers.
+            /\*for="mark of shown track mark\.id"\s+class="set"\s+aria-hidden="true"/,
+            /class="size" aria-hidden="true"/,
+        ],
         'recording-bar.component.ts': [
+            /<mark-label\s+\.label="text\('capture\.mark'\)"/,
             /@pointerdown="press\(\$event\)"\s+@click="mark\(\$event\)"/,
             /<div role="status">\{\{news\}\}/,
             /@click="close\(\)"/,
@@ -302,7 +320,8 @@ describe('bindings', () => {
             /<docs-link page="connecting"><\/docs-link>/,
         ],
         'shared/confirm-dialog.component.ts': [
-            /<button #ref="keep" @click="cancel\(\)">\s*\{\{text\('action\.keep'\)\}\}/,
+            /<button #ref="keep" @click="cancel\(\)">\s*\{\{question\.cancel \|\| text\('action\.keep'\)\}\}/,
+            /<button \*if="question\.other" @click="confirm\('other'\)">\s*\{\{question\.other\}\}/,
             /<button\s+class="danger"\s+\.disabled="left > 0"\s+@click="confirm\(\)"\s*>\s*\{\{question\.action\}\}/,
             // The seconds are only shown, and the end of them is said once.
             /<p id="confirm-wait" class="visually-hidden">\s*\{\{text\('confirm\.wait'/,

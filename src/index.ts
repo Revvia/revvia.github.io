@@ -22,6 +22,7 @@ export * from './controller-settings.component';
 export * from './flyout-menu.component';
 export * from './history-chart.component';
 export * from './i18n/i18n.module';
+export * from './mark-label.component';
 export * from './menu-items.component';
 export * from './page-notices.component';
 export * from './page-title.component';

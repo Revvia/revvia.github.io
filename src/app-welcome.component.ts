@@ -43,6 +43,10 @@ import { TermsService } from './services/terms.service';
         <p *if="!supported" class="unsupported">
             {{text('welcome.unsupported')}}
         </p>
+        <div *if="bluetoothApps">
+            {{text('connect.iphone')}}
+            <docs-link page="connecting"></docs-link>
+        </div>
         <h2>{{text('welcome.terms')}}</h2>
         <terms-text></terms-text>
         <button class="primary" @click="accept()">
@@ -52,6 +56,7 @@ import { TermsService } from './services/terms.service';
     `,
 })
 export class AppWelcomeComponent extends BaseComponent {
+    bluetoothApps = di(ConnectService).bluetoothApps;
     supported = di(ConnectService).supported;
     private readonly _termsService = di(TermsService);
 

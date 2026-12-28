@@ -1,5 +1,11 @@
 import { GetText } from '../i18n/fill-text';
-import { Count, longTime, showDate, showRounded } from '../i18n/format';
+import {
+    Count,
+    isolate,
+    longTime,
+    showDate,
+    showRounded,
+} from '../i18n/format';
 import {
     Mark,
     recordingBytes,
@@ -27,9 +33,11 @@ export interface ShownMark {
 }
 
 export const megabytes = (bytes: number, text: GetText) =>
-    text('capture.megabytes', {
-        count: showRounded(bytes / 1e6, bytes < 10e6 ? 1 : 0),
-    });
+    isolate(
+        text('capture.megabytes', {
+            count: showRounded(bytes / 1e6, bytes < 10e6 ? 1 : 0),
+        })
+    );
 
 export const recordingTime = (time: number) => ({
     date: showDate(time),
@@ -125,16 +133,14 @@ export const spaceText = (
         : text('capture.space', { left: megabytes(space, text), used });
 };
 
-// The newest first, because that is the one to write about
+// The oldest first, in the order in which it happened
 export const showMarks = (marks: Mark[], started: number, text: GetText) =>
-    marks
-        .map(({ mark, text: note, time, undone = false }): ShownMark => ({
-            id: mark,
-            note,
-            time: text('capture.markTime', {
-                passed: passedTime(time - started),
-                time: longTime(time),
-            }),
-            undone,
-        }))
-        .reverse();
+    marks.map(({ mark, text: note, time, undone = false }): ShownMark => ({
+        id: mark,
+        note,
+        time: text('capture.markTime', {
+            passed: passedTime(time - started),
+            time: longTime(time),
+        }),
+        undone,
+    }));

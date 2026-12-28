@@ -41,6 +41,7 @@ const connect = async (t: TestContext, locks: LockManager | null = null) => {
             send: (x) => messages.sendMessage(x),
             sendPage: () => assert.fail('This never writes'),
             sendRemote: (order, sending) => messages.sendRemote(order, sending),
+            sendRestart: () => assert.fail('This never restarts'),
             state: transport,
         },
         settings,

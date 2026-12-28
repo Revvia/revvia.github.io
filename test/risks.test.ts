@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { changeRisks, RiskId, standingRisks } from '../src/controller/risks';
+import {
+    changeRisks,
+    limitRisks,
+    RiskId,
+    standingRisks,
+    unknownRisks,
+} from '../src/controller/risks';
 import { EXAMPLE_PAGES, zeros } from './helpers';
 import { FieldName, fieldNames, fields } from '../src/fields';
 import { portFunctionNames } from '../src/controller/port-functions';
@@ -28,7 +34,7 @@ test('dangerous changes, in the direction that is dangerous', () => {
         ['sportCurrentLimit', '', 'batteryCurrent'],
         ['phaseCurrentMax', '', 'phaseCurrent'],
         ['phaseLimitCurrent', '', 'phaseCurrent'],
-        ['phaseLimitTime', '', 'phaseCurrent'],
+        ['phaseLimitTime', '', 'phaseTime'],
         ['fluxWeakening', '', 'fluxWeakening'],
         ['regenerativeBrakingEBS', '', 'regeneration'],
         ['currentCalibration', 'calibration', 'calibration'],
@@ -83,6 +89,28 @@ test('switches that have to match the motor or the brake', () => {
     );
     assert.equal(risk('secureBoot', 1, set(EXAMPLE, { secureBoot: 0 })), '');
     assert.equal(risk('cruiseControl', 0), '');
+});
+
+test('without hill descent control, nothing limits the speed', () => {
+    const name = 'hillDescentControlHDC';
+    const on = set(EXAMPLE, { [name]: 1 });
+    const off = set(EXAMPLE, { [name]: 0 });
+    assert.equal(risk(name, 0, on), 'speedLimitsOff');
+    // The hub motor is only in the explanation.
+    assert.equal(risk(name, 1, off), '');
+
+    // Also when nobody knows what was there, but only when it is off
+    for (const risks of [limitRisks, unknownRisks]) {
+        assert.deepEqual(risks(off, name), ['speedLimitsOff']);
+        assert.deepEqual(risks(on, name), []);
+    }
+});
+
+test('a protection time of 0 is no protection', () => {
+    const some = set(EXAMPLE, { phaseLimitTime: 50 });
+    assert.equal(risk('phaseLimitTime', 0, some), 'phaseTime');
+    const none = set(EXAMPLE, { phaseLimitTime: 0 });
+    assert.equal(risk('phaseLimitTime', 50, none), '');
 });
 
 test('some values are only dangerous above a limit', () => {
@@ -145,8 +173,8 @@ test('functions of ports that are a risk', () => {
         ['powerPort', 'any', [38, 39]],
         // The direction of the motor
         ['directionPort', 'any', [42, 44, 45]],
-        // The throttle through CAN bus
-        ['throttlePort', 'gets', [63]],
+        // The throttle through CAN bus. It is 62 in some programs.
+        ['throttlePort', 'gets', [62, 63]],
         // Park, throttle enable, seat switch, key interlock
         ['interlockPort', 'loses', [16, 29, 49, 55, 57, 60, 64, 66, 67]],
     ];

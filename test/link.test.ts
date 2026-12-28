@@ -20,6 +20,7 @@ const setup = () => {
             },
             sendPage: async () => {},
             sendRemote: async () => {},
+            sendRestart: async () => {},
         },
         () => {}
     );

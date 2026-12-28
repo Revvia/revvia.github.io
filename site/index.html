@@ -25,6 +25,8 @@
                 overflow: hidden;
                 font-family: system-ui, sans-serif;
                 line-height: 1.4;
+                /* A word that is longer than the line, with large text */
+                overflow-wrap: break-word;
             }
 
             /* On the root, because the build puts the colors there. */
@@ -78,7 +80,7 @@
                 --header-height: max(50px, 2.5rem);
                 --menu-bg-color: var(--surface);
                 --menu-border: var(--table-border);
-                --menu-width: max(160px, min(10rem, 40vw));
+                --menu-width: max(180px, min(11rem, 40vw));
 
                 --space-3: 0.75rem;
                 --space-4: 1rem;
@@ -92,6 +94,17 @@
                 /* The direction that the text goes */
                 --forward: 1;
                 --to-end: to right;
+            }
+
+            /* Lines end between phrases, where the browser can do that, and not
+               before the last letter of a word. A phrase can be longer than
+               the line, and must not make its box wider. */
+            :root:lang(ja) {
+                word-break: auto-phrase;
+            }
+
+            :root:lang(ja) body {
+                overflow-wrap: anywhere;
             }
 
             :root[dir='rtl'] {

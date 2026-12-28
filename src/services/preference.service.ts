@@ -1,3 +1,4 @@
+import { AfterWriting } from '../datatypes/after-writing';
 import {
     defaultTemperatureUnit,
     TemperatureUnit,
@@ -13,8 +14,18 @@ export class PreferenceService {
     lightDarkMode: LocalStorageInterface<LightDarkMode>;
     // The last total weight that was entered, in kg
     weight = LocalStorageService.number('rideWeight');
+    private _afterWriting: AfterWriting;
+    private _afterWritingStorage = LocalStorageService.enum<AfterWriting>(
+        'afterWriting',
+        AfterWriting
+    );
     private _gps = false;
     private _gpsStorage = LocalStorageService.list('gps', [true, false]);
+    private _needsProof: boolean;
+    private _proofStorage = LocalStorageService.list('restartProof', [
+        true,
+        false,
+    ]);
     private _speedStorage = LocalStorageService.enum<SpeedUnit>(
         'speedUnit',
         SpeedUnit
@@ -37,8 +48,15 @@ export class PreferenceService {
             this._temperatureStorage.getItem() ??
             defaultTemperatureUnit(language);
         this.readGps();
+        this._afterWriting =
+            this._afterWritingStorage.getItem() ?? AfterWriting.RESTART;
+        this._needsProof = this._proofStorage.getItem() ?? true;
         this._speedUnit =
             this._speedStorage.getItem() ?? defaultSpeedUnit(language);
+    }
+
+    afterWriting() {
+        return this._afterWriting;
     }
 
     // The user turned it on.
@@ -46,14 +64,30 @@ export class PreferenceService {
         return this._gps;
     }
 
+    // Settings only count as kept when something proves that the controller has
+    // restarted.
+    needsProof() {
+        return this._needsProof;
+    }
+
     // Another tab can change it.
     readGps() {
         this._gps = this._gpsStorage.getItem() ?? false;
     }
 
+    setAfterWriting(value: AfterWriting) {
+        this._afterWriting = value;
+        this._afterWritingStorage.setItem(value);
+    }
+
     setGps(enabled: boolean) {
         this._gps = enabled;
         this._gpsStorage.setItem(enabled);
+    }
+
+    setNeedsProof(needsProof: boolean) {
+        this._needsProof = needsProof;
+        this._proofStorage.setItem(needsProof);
     }
 
     // Also for distances, heights and weights
