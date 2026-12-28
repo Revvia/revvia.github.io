@@ -1,6 +1,6 @@
 # Portuguese (`pt`)
 
-- **Made by:** Nobody yet
+- **Made by:** Claude (AI), 2026-12-28
 - **Checked by a native speaker:** No
 - **Terms translated back by a second translator:** No
 
@@ -8,91 +8,98 @@ Texts with a number have more forms: one. See "Plurals" in the shared rules.
 
 ## Glossary
 
-What the words mean is in [the shared glossary](../README.md#glossary). Fill in the second column first.
+What the words mean is in [the shared glossary](../README.md#glossary). The words are Brazilian, and the texts say "você".
 
-| English                                 | Portuguese |
-| --------------------------------------- | ---------- |
-| controller                              |            |
-| driver (software)                       |            |
-| rider, driver                           |            |
-| vehicle                                 |            |
-| original software                       |            |
-| settings                                |            |
-| live data                               |            |
-| dashboard                               |            |
-| display, speedometer                    |            |
-| fault                                   |            |
-| problem report                          |            |
-| author                                  |            |
-| to store                                |            |
-| to save                                 |            |
-| to record, recording                    |            |
-| to upload                               |            |
-| to discard                              |            |
-| to undo                                 |            |
-| battery                                 |            |
-| battery current, bus current            |            |
-| phase current                           |            |
-| voltage                                 |            |
-| rated voltage                           |            |
-| overvoltage, undervoltage               |            |
-| overcurrent                             |            |
-| limit                                   |            |
-| throttle                                |            |
-| closed throttle, full throttle          |            |
-| gear: low, mid, high, sport             |            |
-| motor with a gearbox                    |            |
-| reverse                                 |            |
-| park                                    |            |
-| side stand                              |            |
-| brake lever, brake switch               |            |
-| regenerative braking, regen             |            |
-| flux weakening                          |            |
-| pole pairs                              |            |
-| Hall sensor                             |            |
-| to run away                             |            |
-| driven wheel                            |            |
-| hub motor, mid-drive motor              |            |
-| soft start                              |            |
-| safe start                              |            |
-| walk assist                             |            |
-| cruise control                          |            |
-| speed limiter                           |            |
-| hill descent control, hill hold control |            |
-| limp home                               |            |
-| main relay, pre-charge                  |            |
-| port                                    |            |
-| function (of a port)                    |            |
-| momentary                               |            |
-| active high, active low                 |            |
-| calibration                             |            |
-| CAN bus                                 |            |
-| CAN ID                                  |            |
-| serial port                             |            |
-| to confirm (frames)                     |            |
-| to disturb (the CAN bus)                |            |
-| to only listen, listen-only             |            |
-| frame                                   |            |
-| adapter                                 |            |
-| plug                                    |            |
-| serial connector                        |            |
-| terminating resistor                    |            |
-| mark                                    |            |
-| ride                                    |            |
-| elevation                               |            |
-| hill, climb, descent                    |            |
-| key interlock                           |            |
-| position                                |            |
-| graph                                   |            |
-| tab, page                               |            |
-| backup                                  |            |
-| terms of use                            |            |
-| to restart, restart                     |            |
-| to write, a write                       |            |
-| to read back                            |            |
-| self-learning                           |            |
-| brand                                   |            |
-| factory mode                            |            |
-| data without a known meaning            |            |
+| English                                 | Portuguese                                                      |
+| --------------------------------------- | --------------------------------------------------------------- |
+| controller                              | controlador (some sellers say "controladora")                   |
+| driver (software)                       | driver                                                          |
+| rider, driver                           | condutor                                                        |
+| vehicle                                 | veículo                                                         |
+| original software                       | software original                                               |
+| settings                                | configurações                                                   |
+| live data                               | dados ao vivo                                                   |
+| dashboard                               | painel                                                          |
+| display, speedometer                    | display do veículo, velocímetro                                 |
+| fault                                   | falha                                                           |
+| problem report                          | relatório de problema                                           |
+| author                                  | autor                                                           |
+| to store                                | armazenar                                                       |
+| to save                                 | salvar                                                          |
+| to record, recording                    | registrar, registro (never "gravar", which is "to write")       |
+| to upload                               | enviar pela internet; firmware: carregar no controlador         |
+| to discard                              | descartar                                                       |
+| to undo                                 | desfazer                                                        |
+| battery                                 | bateria                                                         |
+| battery current, bus current            | corrente da bateria, corrente do barramento                     |
+| phase current                           | corrente de fase                                                |
+| voltage                                 | tensão                                                          |
+| rated voltage                           | tensão nominal                                                  |
+| overvoltage, undervoltage               | sobretensão, subtensão                                          |
+| overcurrent                             | sobrecorrente                                                   |
+| limit                                   | limite                                                          |
+| throttle                                | acelerador                                                      |
+| closed throttle, full throttle          | acelerador solto, acelerador no máximo                          |
+| gear: low, mid, high, sport             | marcha: baixa, média, alta, sport                               |
+| motor with a gearbox                    | motor com câmbio                                                |
+| reverse                                 | ré                                                              |
+| park                                    | estacionamento (P)                                              |
+| side stand                              | descanso lateral                                                |
+| brake lever, brake switch               | manete de freio, interruptor do freio                           |
+| regenerative braking, regen             | frenagem regenerativa, regeneração                              |
+| flux weakening                          | enfraquecimento de campo                                        |
+| pole pairs                              | pares de polos                                                  |
+| Hall sensor                             | sensor Hall                                                     |
+| to run away                             | disparar (girar sem controle)                                   |
+| driven wheel                            | roda motriz                                                     |
+| hub motor, mid-drive motor              | motor no cubo da roda, motor central                            |
+| soft start                              | partida suave                                                   |
+| safe start                              | partida segura                                                  |
+| walk assist                             | auxílio para empurrar                                           |
+| cruise control                          | piloto automático                                               |
+| speed limiter                           | limitador de velocidade                                         |
+| hill descent control, hill hold control | controle de descida (HDC), assistente de partida em rampa (HHC) |
+| limp home                               | modo de emergência (limp home)                                  |
+| main relay, pre-charge                  | relé principal, pré-carga                                       |
+| port                                    | porta                                                           |
+| function (of a port)                    | função                                                          |
+| momentary                               | pulsante                                                        |
+| active high, active low                 | ativo em nível alto, ativo em nível baixo                       |
+| calibration                             | calibração                                                      |
+| CAN bus                                 | barramento CAN                                                  |
+| CAN ID                                  | ID CAN                                                          |
+| serial port                             | porta serial                                                    |
+| to confirm (frames)                     | confirmar                                                       |
+| to disturb (the CAN bus)                | interferir (no barramento CAN)                                  |
+| to only listen, listen-only             | apenas escutar                                                  |
+| frame                                   | quadro                                                          |
+| adapter                                 | adaptador                                                       |
+| plug                                    | conector; for USB: plugue                                       |
+| serial connector                        | conector serial                                                 |
+| terminating resistor                    | resistor de terminação                                          |
+| mark                                    | marcação (button: Marcar)                                       |
+| ride                                    | trajeto                                                         |
+| elevation                               | altitude                                                        |
+| hill, climb, descent                    | ladeira, subida, descida                                        |
+| key interlock                           | intertravamento por chave                                       |
+| position                                | posição                                                         |
+| graph                                   | gráfico                                                         |
+| tab, page                               | aba, página                                                     |
+| backup                                  | backup                                                          |
+| terms of use                            | termos de uso                                                   |
+| to restart, restart                     | reiniciar, reinício (desligar e ligar)                          |
+| to write, a write                       | gravar, gravação                                                |
+| to read back                            | reler                                                           |
+| self-learning                           | autoaprendizado                                                 |
+| brand                                   | marca                                                           |
+| factory mode                            | modo de fábrica                                                 |
+| data without a known meaning            | dados sem significado conhecido                                 |
 
-**For a native speaker who knows Votol to decide:** nothing yet.
+**For a native speaker who knows Votol to decide:**
+
+- "Controlador" or "controladora"
+- "Marcha" for the speed levels, or "velocidade"
+- "Modo de emergência" for limp home, next to "parada de emergência" for the emergency stop
+- "Auxílio para empurrar" for walk assist
+- "Intertravamento por chave" for key interlock
+- "Registrar" for recording CAN frames and rides, so that "gravar" only means writing to the controller
