@@ -11,15 +11,20 @@ export const enUSCapture = {
     // Choices
     'capture.adapter': 'Adapter',
     'capture.source.bluetooth': 'Bluetooth CAN Adapter',
-    'capture.source.usb': 'USB CAN Adapter',
+    'capture.source.usb': 'USB CAN Adapter with candleLight',
+    'capture.source.usbSerial': 'USB CAN Adapter as serial port',
     'capture.sourceHelp.bluetooth':
         'The homemade adapter with the Revvia Adapter software, named "BLE Adapter". The first time, hold its large button for 3 seconds until it blinks in cyan. Then start within 60 seconds and allow pairing. The usual Bluetooth adapter for the serial connector does not work here.',
     'capture.sourceHelp.usb':
-        'A CANable or another adapter with candleLight software (gs_usb), on a computer. The blue USB cable for the controller does not work here.',
+        'An adapter with candleLight software (gs_usb), on a computer. If yours is not in the list that the browser shows, close the list and choose the one that is a serial port. The blue USB cable for the controller does not work here.',
+    'capture.sourceHelp.usbSerial':
+        'A CANable 2 that shows up as a serial port, on a computer. The software that it is often sold with does not only listen. It confirms the messages of others. If yours has it, Revvia asks you before it starts. With CANable 2.5 software, it only listens. See "Software for a CANable 2" below. If yours is not in the list that the browser shows, close the list and choose the one with candleLight. The blue USB cable for the controller does not work here.',
     'capture.unsupported.bluetooth':
         'This browser has no Bluetooth. Use Chrome on Android or Chrome or Edge on a computer.',
     'capture.unsupported.usb':
         'This browser can not use USB devices. Use Chrome or Edge on a computer.',
+    'capture.unsupported.usbSerial':
+        'This browser can not use serial ports. Use Chrome or Edge on a computer.',
     'capture.bitRate': 'Speed of the CAN bus',
     'capture.kbit': '{count} kbit/s',
     'capture.bitRateHelp':
@@ -36,10 +41,15 @@ export const enUSCapture = {
                 often a small switch or jumper). The vehicle has its own.
             </li>
             <li>
-                The adapter only listens. Revvia never sends anything on the CAN
-                bus with it. The Bluetooth adapter confirms that it only
-                listens, or Revvia does not start. A USB adapter is always told
-                to only listen, but it can not confirm that it does.
+                Revvia never sends any messages on the CAN bus with the adapter.
+                The adapter only listens, with one exception: a CANable 2 with
+                the software that it is often sold with also confirms the
+                messages of others. Revvia notices that and asks you first. The
+                Bluetooth adapter confirms that it only listens, or Revvia does
+                not start. Any other USB adapter that is a serial port has to
+                say so too, but Revvia can not check its hardware. One with
+                candleLight is always told to only listen, but it can not
+                confirm that it does.
             </li>
         </ul>
     `,
@@ -50,6 +60,38 @@ export const enUSCapture = {
     'capture.connecting': 'Connecting to the adapter',
     'capture.connectingHelp':
         'If the browser shows a list, choose your adapter in it. If the phone asks whether to pair, allow it.',
+    'capture.question': 'This adapter does not only listen',
+    'capture.questionHtml': html`
+        <p>
+            The software of this adapter ignores the command to only listen. It
+            confirms the messages on the CAN bus, like every other device there.
+            It sends no messages of its own, and Revvia sends none with it.
+        </p>
+        <p>
+            At a wrong speed, it disturbs the CAN bus of the vehicle. Then parts
+            of the vehicle can report errors, or stop working until the vehicle
+            is switched off and on. Its clock is not very exact, so it can also
+            disturb messages at the right speed. With a bad adapter, that can
+            happen again and again.
+        </p>
+        <p>
+            If the vehicle shows an error, stop the recording, unplug the
+            adapter from the computer, and switch the vehicle off and on. Also
+            unplug the adapter if this page crashes or is reloaded, or if the
+            adapter does not answer any more. It can stay active on the CAN bus
+            without Revvia.
+        </p>
+        <p>
+            The adapter is not active on the CAN bus yet. If you are not sure,
+            cancel. With other software, it only listens. That is optional, see
+            "Software for a CANable 2" on this page.
+        </p>
+    `,
+    'capture.questionParked':
+        'The vehicle is parked, and stays parked while recording.',
+    'capture.questionSpeed':
+        '{count} kbit/s is the right speed for the CAN bus of this vehicle.',
+    'capture.questionAgree': 'Record With This Adapter',
     'capture.stopping':
         'Getting the last frames from the adapter and storing them. This can take some seconds.',
     // In the bar below every page, so these are short
@@ -58,6 +100,7 @@ export const enUSCapture = {
     'capture.bar.disconnected': 'Adapter disconnected',
     'capture.bar.errors': 'Only errors, wrong speed?',
     'capture.bar.quiet': 'Nothing received',
+    'capture.bar.wrongSpeed': 'Nothing received. Stop if the vehicle is on',
     'capture.bar.space': 'Little space left',
     'capture.bar.lost': 'Frames missing',
     'capture.bar.maybe': 'Frames may be missing',
@@ -76,6 +119,8 @@ export const enUSCapture = {
     'capture.missingUnknown': '{count}, maybe more',
     'capture.neverReceived':
         'Nothing is received. Is the vehicle on? Are CAN H and CAN L connected, and not swapped? If that is right, try another speed.',
+    'capture.neverReceivedSpeed':
+        'Nothing is received. This is normal while the vehicle is still off. If it is on and still nothing arrives, stop now and unplug the adapter from the computer. The speed is probably wrong, and then this adapter disturbs the CAN bus. It can not report that. Do not try other speeds with it. Before another recording, check that CAN H and CAN L are connected and not swapped.',
     'capture.nothingNow':
         'Nothing is received at the moment. Is the vehicle still on? If it is, stop, plug the adapter in again while the vehicle is parked, and start another recording.',
     'capture.busErrors':
@@ -153,6 +198,8 @@ export const enUSCapture = {
     'capture.result.empty': 'Nothing was received, so this recording is empty.',
     'capture.emptyHelp':
         'Check that the vehicle is on and the wires are connected, or try another speed.',
+    'capture.emptyHelpSpeed':
+        'Unplug the adapter from the computer. Then check that the vehicle is on and the wires are connected. Do not try other speeds with this adapter, because it disturbs the CAN bus at a wrong one. If something in the vehicle does not work now, switch the vehicle off and on.',
     'capture.notesFirst':
         'Write what happened at each mark below, then save the file.',
     'capture.share':
@@ -207,8 +254,54 @@ export const enUSCapture = {
             other pages of Revvia meanwhile.
         </p>
     `,
+    'capture.canable': 'Software for a CANable 2',
+    'capture.canableHtml': html`
+        <p>
+            Many CANable 2 adapters are sold with software that ignores the
+            command to only listen. It confirms every message on the CAN bus.
+            When the speed is wrong, it also disturbs the bus. This is the
+            software whose name in <code>lsusb</code> ends with
+            <code>normaldotcom/canable2.git</code>. Revvia notices it, and asks
+            you each time before it starts.
+        </p>
+        <p>
+            Any CANable 2 can stay active on the CAN bus when this page crashes
+            or is reloaded, or when the adapter does not answer any more. Then
+            unplug it from the computer.
+        </p>
+        <p>
+            With other software, the adapter only listens. This is optional, but
+            safer for the vehicle. For example, Revvia works with
+            <a
+                href="https://github.com/Elmue/CANable-2.5-firmware-Slcan-and-Candlelight"
+                >CANable 2.5</a
+            >, which says itself that it only listens. It is not from the author
+            of Revvia. Its manual tells which file fits your adapter and how to
+            install it. Take a file that begins with "Slcan2.5" to use the
+            adapter as a serial port. Those that begin with "Candlelight2.5" are
+            for the other choice.
+        </p>
+        <p>
+            Do this while the adapter is not connected to the vehicle. Turn off
+            the terminating resistor again if you changed a switch or jumper.
+        </p>
+    `,
     'capture.linux': 'USB CAN adapter on Linux',
     'capture.linuxHtml': html`
+        <h3>As serial port</h3>
+        <p>
+            You need permission to use serial ports. On most systems, the group
+            <code>dialout</code> has it. Only once, do this and then log out and
+            in again:
+        </p>
+        <p><code>sudo usermod -aG dialout $USER</code></p>
+        <p>
+            Nothing else is needed. Do not use <code>slcand</code> at the same
+            time. If the adapter can not be opened right after you plugged it
+            in, wait a minute and try again. The service ModemManager looks for
+            modems and may be using it.
+        </p>
+        <h3>With candleLight</h3>
         <p>
             Linux has its own driver for these adapters, named gs_usb. While it
             uses the adapter, the browser can not. The browser also needs

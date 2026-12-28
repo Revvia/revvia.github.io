@@ -90,7 +90,7 @@ const composed = [
     ...['qCurrent', 'dCurrent', 'qVoltage', 'dVoltage'].map(
         (x) => `metric.${x}`
     ),
-    ...['bluetooth', 'usb'].flatMap((x) => [
+    ...union('SourceKind').flatMap((x) => [
         `capture.source.${x}`,
         `capture.sourceHelp.${x}`,
         `capture.unsupported.${x}`,
@@ -104,6 +104,7 @@ const composed = [
         'errors',
         'notStarted',
         'quiet',
+        'wrongSpeed',
         'recording',
         'space',
         'stopping',

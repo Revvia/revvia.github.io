@@ -606,6 +606,8 @@ export const enUSController: LanguageData = {
         'The connection to the cable was lost. Check the USB plug and connect again.',
     'problem.cableOpen':
         'The cable could not be opened. Close other programs and pages that use it, unplug it, plug it in again and retry.',
+    'problem.cableIsCanAdapter':
+        'That is the CAN adapter for the Capture page. Choose the blue cable for the controller.',
     'problem.cableUnsupported':
         'This USB device does not work in this way. Try the other way to connect, or another cable.',
     'problem.sendStuck':
@@ -631,15 +633,23 @@ export const enUSController: LanguageData = {
     'problem.usbBusy':
         'Another program or driver uses the USB adapter. Close it. On Linux, this is usually the driver gs_usb, see "USB CAN adapter on Linux" on this page.',
     'problem.usbUnknown':
-        'This USB device does not work as a CAN adapter here. It needs candleLight software (gs_usb).',
+        'This USB device does not work as a CAN adapter here. It needs candleLight software (gs_usb). If yours looks like a serial port, choose the other kind of USB adapter.',
     'problem.usbNotSilent':
         'This USB adapter can not only listen, so it is not used. Its software may be too old.',
     'problem.usbBitRate':
         'This USB adapter can not use this speed. Choose another one.',
+    'problem.serialAccess':
+        'The browser could not open the USB adapter. Close other programs and pages that use it. If you just plugged it in, wait a minute. On Linux, you need permission, see "USB CAN adapter on Linux" on this page.',
+    'problem.serialNotSilent':
+        'It is not certain that the software of this USB adapter only listens. It may disturb the CAN bus of the vehicle, so Revvia does not use it. See "Software for a CANable 2" on this page.',
+    'problem.serialUnknown':
+        'This USB device did not answer like a CAN adapter that Revvia knows. Plug it in again and retry, or choose the other kind of USB adapter. See also "Software for a CANable 2" on this page.',
     'problem.usbSetup':
         'The USB adapter did not take the settings. Plug it in again and retry.',
     'problem.usbLost':
-        'The connection to the USB adapter was lost, so the recording ended. Everything until then is stored. Check the plug and start another one.',
+        'The connection to the USB adapter was lost, so the recording ended. Everything until then is stored. Unplug the adapter from the computer, because it can still be active on the CAN bus. Then plug it in again and start another recording.',
+    'problem.usbUnplugged':
+        'The USB adapter was unplugged before the recording started, or its connection was lost. Plug it in again and retry.',
     'problem.storageFull':
         'There is no space left on this device, so nothing more can be stored. What was stored before is still there. Save your recordings and rides as files, then delete them here.',
     'problem.storageFailed':

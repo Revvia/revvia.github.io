@@ -49,7 +49,11 @@ The IDs and data in it are made up. They are not from a vehicle.
 | `#R4`                 | A remote frame that asks for 4 bytes. It has no data.                            |
 | `_9` at the end       | The length code, when it was above 8. There are still 8 bytes.                   |
 
-The adapter is always told to only listen, so it should never send anything, not even an acknowledgement. The homemade Bluetooth adapter reads this back from its hardware, and Revvia does not record without that. A USB adapter has to offer the mode and is always started with it, but it has no way to confirm it. So all frames come from other devices, unless the software of a USB adapter is faulty. Nothing in a frame tells which device sent it.
+With `listen-only: yes`, the adapter was told to only listen, so it should never send anything, not even an acknowledgement. The homemade Bluetooth adapter reads this back from its hardware, and Revvia does not record without that. A USB adapter with candleLight software has to offer the mode and is always started with it, but it has no way to confirm it. A USB adapter that is a serial port says in which mode it started, or Revvia does not record. That is what its software says, and nobody asks the hardware.
+
+With `listen-only: no`, the adapter was a CANable 2 with its first software (`b158aa7` in the `source` line), which can not only listen. The user agreed to that. It acknowledged the frames of others like any other device on the bus. So a device whose frames nobody else acknowledges looks normal in this recording, although it would repeat its frames or report errors without the adapter. At a wrong bit rate, or when its clock is not exact enough, the adapter also sends error frames, which destroy the frames of others. It can not report that. A recording without any frames may mean this.
+
+In all cases, Revvia never sends frames with the adapter. So all frames come from other devices, unless the software of a USB adapter is faulty. Nothing in a frame tells which device sent it.
 
 ## The First Lines
 
@@ -58,7 +62,7 @@ The adapter is always told to only listen, so it should never send anything, not
 | `app`              | Version of Revvia                                                                                                                                                                                 |
 | `source`           | The kind of adapter, and what is special about it                                                                                                                                                 |
 | `bit rate`         | Speed of the bus                                                                                                                                                                                  |
-| `listen-only`      | Always `yes`, and then whether the adapter confirms it, see above.                                                                                                                                |
+| `listen-only`      | `yes` and then how sure that is, or `no`, see above.                                                                                                                                              |
 | `ID filter`        | Always `off`: no ID was left out.                                                                                                                                                                 |
 | `started`, `ended` | In UTC. With `cut off`, the end is missing, because the page was closed or crashed or nothing more could be stored. That is usually a few seconds, but it can be about a minute on a slow device. |
 | `frames`           | Number of frames in this file                                                                                                                                                                     |
@@ -104,7 +108,7 @@ These times are from the app and not from the bus. They are later or earlier tha
 
 ## Clocks
 
-Frames get their time from the clock of the adapter when it has one, so the distance between two frames is usually exact to less than a millisecond. The homemade adapter takes the time when its software gets a frame. After a busy moment, several frames can have almost the same time, although they were not that close on the bus. Only their order is always right, so do not trust a single distance when you measure periods or how fast something answers. Some USB adapters have no clock. Then the `source` line says `times from when frames arrived`, and distances can be wrong by many milliseconds. Marks and other events get theirs from the clock of the phone or computer, in milliseconds.
+Frames get their time from the clock of the adapter when it has one, so the distance between two frames is usually exact to less than a millisecond. The homemade adapter takes the time when its software gets a frame. After a busy moment, several frames can have almost the same time, although they were not that close on the bus. Only their order is always right, so do not trust a single distance when you measure periods or how fast something answers. Some USB adapters have no clock, and those that are serial ports never send a time. Then the `source` line says `times from when frames arrived`, and distances can be wrong by many milliseconds. All frames that the browser gets together have exactly the same time, but they are in the right order. The formula below changes nothing then, and the accuracy is unknown. Marks and other events get theirs from the clock of the phone or computer, in milliseconds.
 
 To put both in one order, Revvia estimates how the clocks belong together, and writes the result for each clock:
 
@@ -135,7 +139,7 @@ The line `missing` has all reasons for gaps:
 
 When the recording is stopped, Revvia first gets what the homemade adapter still has in its memory, for at most 10 seconds. What does not come is in a `lost` event at the end, unless the adapter was disconnected then. In that case there is only an `interrupted` without `resumed`, and everything after it can be missing.
 
-USB adapters with candleLight software do not report every loss. Zeros mean less there. If a message that comes regularly is missing once, it may have been lost.
+USB adapters do not report every loss. Zeros mean less there. Those that are serial ports only say that something was lost, not how much, and the `lost` event can be up to some seconds later than the gap. The first software of the CANable 2 (`b158aa7`) never says anything about losses or errors. When it was too slow, there can also be `damaged` messages. Frames of CAN FD do not fit into this format. If there are any, they are counted as damaged messages. If a message that comes regularly is missing once, it may have been lost.
 
 ## Using It with Other Programs
 

@@ -18,6 +18,7 @@ import { Problem, problemText } from '../controller/problem';
 import { RecordingSource, SourceSink } from '../recording/source';
 import { RecordingStore } from './recording-store';
 import { ReportService } from './report.service';
+import { SerialSource } from '../recording/serial-source';
 import { steadyNow } from '../controller/clock';
 import { UsbSource } from '../recording/usb-source';
 import { versionText } from '../controller/version';
@@ -41,6 +42,8 @@ export interface RecordingState {
     // Those of "info"
     marks: Mark[];
     phase: RecordingPhase;
+    // The adapter can't only listen. It waits until the user agrees, or stops it.
+    question: { bitRate: number } | null;
     // Nothing arrived for some seconds.
     quiet: boolean;
     // Frames per second
@@ -89,7 +92,8 @@ const ENDED_BY_PROBLEM = 'the recording ended because of a problem';
 export const isActive = ({ phase }: RecordingState) => phase !== 'idle';
 
 // Records what is on the CAN bus, together with what this app and the controller
-// say to each other. It only listens to both and never sends to a controller. It
+// say to each other. It never sends anything to both, and an adapter that doesn't only
+// listen is only used when the user agrees. It
 // continues on every page of the app.
 export class RecordingService {
     timing = {
@@ -108,7 +112,10 @@ export class RecordingService {
         clockJump: 50,
         tick: 500,
     };
+    // What the source waits for while there is a question
+    private _agree: (bitRate: number) => void = () => {};
     private _attempt = 0;
+    private _confirmsFrames = false;
     private _broken = false;
     private _buffer = new FrameBuffer();
     // Since the last time that it was written down
@@ -154,6 +161,7 @@ export class RecordingService {
         lowSpace: false,
         marks: [],
         phase: 'idle',
+        question: null,
         quiet: false,
         rate: 0,
         result: null,
@@ -171,6 +179,7 @@ export class RecordingService {
         private _sources: Record<SourceKind, RecordingSource> = {
             bluetooth: new BluetoothSource(),
             usb: new UsbSource(),
+            usbSerial: new SerialSource(),
         },
         private _store = di(RecordingStore),
         private _controllerService = di(ControllerService)
@@ -183,6 +192,15 @@ export class RecordingService {
             this._closing.forEach((action) => action());
             this._save();
         });
+    }
+
+    // The user knows that the adapter confirms frames, and that this speed is right.
+    agree(bitRate: number) {
+        if (this.snapshot().question) {
+            this._confirmsFrames = true;
+            this._update({ question: null });
+            this._agree(bitRate);
+        }
     }
 
     clearError() {
@@ -366,7 +384,7 @@ export class RecordingService {
         try {
             // Tabs share the connection to a Bluetooth device, so another one
             // would change its settings and stop it. The browser doesn't let two
-            // tabs open the same USB device.
+            // tabs open the same USB device or serial port.
             if (kind === 'bluetooth') {
                 await this._claim(kind, attempt);
 
@@ -377,7 +395,8 @@ export class RecordingService {
 
             const description = await source.start(
                 bitRate,
-                this._sink(attempt)
+                this._sink(attempt),
+                (rate) => this._ask(rate, attempt)
             );
 
             // Cancelled, here or in the list
@@ -393,6 +412,7 @@ export class RecordingService {
         } catch (error) {
             if (attempt === this._attempt) {
                 this._attempt += 1;
+                this._update({ question: null });
                 await source.stop();
                 this._update({
                     error: this._problem(error),
@@ -448,7 +468,7 @@ export class RecordingService {
 
         if (phase === 'connecting') {
             this._attempt += 1;
-            this._update({ phase: 'stopping' });
+            this._update({ phase: 'stopping', question: null });
             await this._limit(this._source!.stop(), this.timing.stop);
             this._update({ phase: 'idle' });
         } else if (phase === 'recording') {
@@ -458,6 +478,15 @@ export class RecordingService {
 
     supported(kind: SourceKind) {
         return this._sources[kind].supported();
+    }
+
+    private _ask(bitRate: number, attempt: number) {
+        return new Promise<number>((resolve) => {
+            if (attempt === this._attempt) {
+                this._agree = resolve;
+                this._update({ question: { bitRate } });
+            }
+        });
     }
 
     private async _begin(
@@ -471,6 +500,7 @@ export class RecordingService {
             ...this._tally,
             app: versionText(__BUILD_DATE__, __REVVIA_VERSION__),
             bitRate,
+            ...(this._confirmsFrames && { confirmsFrames: true }),
             ended: null,
             saved: time,
             segments: [],
@@ -744,6 +774,7 @@ export class RecordingService {
         this._busErrors = 0;
         this._clocks = [new ClockEstimator()];
         this._clockSkew = steadyNow() - performance.now();
+        this._confirmsFrames = false;
         this._counts = [];
         this._damaged = 0;
         this._events = [];
@@ -762,6 +793,7 @@ export class RecordingService {
             busErrors: false,
             interrupted: false,
             lowSpace: false,
+            question: null,
             quiet: false,
             rate: 0,
             step: null,
