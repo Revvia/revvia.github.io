@@ -438,7 +438,11 @@ interface ShownStep {
                 <button .disabled="saving || isDeleting" @click="save(item.id)">
                     {{text('capture.save')}}
                 </button>
-                <button *if="phase === 'idle'" @click="open(item.id)">
+                <button
+                    *if="phase === 'idle'"
+                    .disabled="isDeleting"
+                    @click="open(item.id)"
+                >
                     {{text('capture.showMarks')}}
                 </button>
                 <confirm-button
@@ -650,10 +654,15 @@ export class AppCaptureComponent extends BaseComponent {
             return;
         }
 
+        const { error, phase } = this;
         this.isDeleting = true;
         await this._recordingService.removeAll(recordings.map((x) => x.id));
         this.isDeleting = false;
-        this._focusList();
+
+        // It can take a while. Not away from a note, a new recording or an error.
+        if (!this._draft && this.error === error && this.phase === phase) {
+            this._focusList();
+        }
     }
 
     async save(id: number) {
