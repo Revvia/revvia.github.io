@@ -30,6 +30,7 @@ export const LANGUAGES: { [tag: string]: LanguageInfo } = {
         load: async () => ({ strings: enUS }),
         name: 'English',
     },
+    tr: { dir: 'ltr', load: () => import('../lang/tr'), name: 'Türkçe' },
 };
 
 // These are never translated. The notes for steps are stored and go into files,
