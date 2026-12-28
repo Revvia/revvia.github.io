@@ -1,7 +1,8 @@
+import { shortTime } from '../src/i18n/format';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { enUS } from '../src/lang/en-us';
-import { duration, fileTime, shortTime } from '../src/controller/time-text';
+import { duration, fileTime } from '../src/controller/time-text';
 import { fields } from '../src/fields';
 import { History, metrics, toSample } from '../src/controller/history';
 import { settingsTabs } from '../src/controller/layout';

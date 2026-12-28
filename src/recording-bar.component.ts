@@ -1,14 +1,15 @@
+import { longTime } from './i18n/format';
 import { BaseComponent } from './shared/base-component';
 import { combineLatest } from 'rxjs';
 import { Component, css, di, html } from 'fudgel';
 import { focusHeading } from './shared/focus-heading';
-import { longTime, passedTime } from './controller/time-text';
+import { passedTime } from './controller/time-text';
 import {
     isActive,
     RecordingService,
     RecordingState,
 } from './services/recording.service';
-import { RecordingInfo, recordingWarnings } from './recording/recording';
+import { isUsb, RecordingInfo, recordingWarnings } from './recording/recording';
 import { steadyNow } from './controller/clock';
 
 // When it happened, also when the browser was too busy to tell this right away
@@ -146,8 +147,7 @@ export class RecordingBarComponent extends BaseComponent {
     time = '';
     // When each text was announced
     private _announced = new Map<string, number>();
-    private _closedCutOff: number[] = [];
-    private _cutOff: number[] = [];
+    private _cutOff: RecordingInfo[] = [];
     private readonly _keyListener = (event: KeyboardEvent) => {
         if (
             this.active &&
@@ -174,9 +174,7 @@ export class RecordingBarComponent extends BaseComponent {
             ]),
             ([state, { unfinished }]) => {
                 // Not while recording: the list can be older than its start.
-                this._cutOff = isActive(state)
-                    ? []
-                    : unfinished.map(({ id }) => id);
+                this._cutOff = isActive(state) ? [] : unfinished;
                 this._show();
             }
         );
@@ -193,7 +191,7 @@ export class RecordingBarComponent extends BaseComponent {
     }
 
     close() {
-        this._closedCutOff = this._cutOff;
+        this._recordingService.closedCutOff = this._cutOff.map((x) => x.id);
         // This shows the bar again, or not.
         this._recordingService.clearError();
         // The button is gone.
@@ -273,6 +271,8 @@ export class RecordingBarComponent extends BaseComponent {
         this.time =
             isRunning && info ? passedTime(steadyNow() - info.started) : '';
         this.missing = isRunning && info && !problem ? this._missing(info) : '';
+        const { closedCutOff } = this._recordingService;
+        const cutOff = this._cutOff.filter((x) => !closedCutOff.includes(x.id));
         let id = '';
 
         if (this.active) {
@@ -283,10 +283,8 @@ export class RecordingBarComponent extends BaseComponent {
             // The page itself says more about these.
             if (failed) {
                 id = failed === 'start' ? 'notStarted' : 'ended';
-            } else if (
-                this._cutOff.some((x) => !this._closedCutOff.includes(x))
-            ) {
-                id = 'cutOff';
+            } else if (cutOff.length) {
+                id = cutOff.some(isUsb) ? 'cutOffUsb' : 'cutOff';
             }
         }
 

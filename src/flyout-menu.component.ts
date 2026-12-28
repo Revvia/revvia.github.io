@@ -17,7 +17,7 @@ import { Component, css, html } from 'fudgel';
             background: var(--menu-bg-color);
             border: 0;
             border-radius: 0;
-            border-right: var(--menu-border);
+            border-inline-end: var(--menu-border);
             display: flex;
             flex-direction: column;
             gap: 5px;
@@ -55,10 +55,10 @@ import { Component, css, html } from 'fudgel';
         nav {
             background: var(--menu-bg-color);
             border-bottom: var(--menu-border);
-            border-right: var(--menu-border);
-            border-bottom-right-radius: 10px;
+            border-inline-end: var(--menu-border);
+            border-end-end-radius: 10px;
             box-sizing: border-box;
-            left: 0;
+            inset-inline-start: 0;
             max-height: calc(100% - var(--header-height));
             max-width: 90vw;
             min-width: var(--menu-width);
@@ -72,7 +72,7 @@ import { Component, css, html } from 'fudgel';
 
         /* Nothing in it gets the focus while it's closed. */
         .closed {
-            transform: translateX(-100%);
+            transform: translateX(calc(-100% * var(--forward)));
             visibility: hidden;
         }
 

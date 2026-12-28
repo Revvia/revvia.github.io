@@ -8,6 +8,7 @@ import { inUnit, units } from './ride/units';
 import { metrics } from './controller/history';
 import { metricText } from './controller/show';
 import { PreferenceService } from './services/preference.service';
+import { showDecimal } from './i18n/format';
 import { WakeLockService } from './services/wake-lock.service';
 
 const USER = 'speedometer';
@@ -231,7 +232,7 @@ export class RideSpeedometerComponent extends BaseComponent {
         this.speed =
             speed === null
                 ? '–'
-                : (speed * this._units.speed.factor).toFixed(0);
+                : showDecimal(speed * this._units.speed.factor, 0);
         this.accuracy =
             isKnown && fix
                 ? this.text('gps.accuracy', {

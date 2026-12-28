@@ -80,6 +80,20 @@
                 --space-4: 1rem;
                 --radius-l: 18px;
                 color-scheme: light dark;
+
+                /* The direction that the text goes */
+                --forward: 1;
+                --to-end: to right;
+            }
+
+            :root[dir='rtl'] {
+                --forward: -1;
+                --to-end: to left;
+            }
+
+            code {
+                direction: ltr;
+                unicode-bidi: isolate;
             }
 
             @media (max-height: 400px) {

@@ -99,6 +99,7 @@ const composed = [
     ...union('WarningId').map((x) => `capture.warning.${x}`),
     ...[
         'cutOff',
+        'cutOffUsb',
         'disconnected',
         'ended',
         'errors',

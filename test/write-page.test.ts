@@ -5,6 +5,7 @@ import { EXAMPLE_PAGES, text } from './helpers';
 import { fields } from '../src/fields';
 import type { Question } from '../src/services/confirm.service';
 import { readField, writeField } from '../src/controller/field-values';
+import { I18nService } from '../src/i18n/i18n.service';
 import { NO_CONTACT } from '../src/controller/write-state';
 
 // The page for writing, without its template: what the buttons and boxes do.
@@ -852,4 +853,48 @@ test('where settings are from is only said when they can be written', () => {
     assert.equal(page.form.origin, '');
     settings.load(EXAMPLE.with(101, 1), { file: 'other', time: new Date() });
     assert.equal(page.form.origin, text('write.origin.file'));
+});
+
+// See test/write-language.test.ts for the write itself.
+test('a page that is made again in another language is at the same place', async () => {
+    const i18n = di(I18nService);
+    settings.setText('polePairs', '18');
+    setRecords(record());
+    assert.ok(page.question);
+    const { form, outcome, question } = page;
+    const again = () => {
+        page.onDestroy();
+        page = new AppWriteComponent();
+    };
+
+    try {
+        await i18n.choose('tr');
+        again();
+        assert.ok(page.question);
+        assert.equal(page.form.cannot, form.cannot);
+        assert.deepEqual(page.outcome!.buttons, outcome!.buttons);
+        // The changes are still there, and what a box is for doesn't depend on
+        // the language.
+        setWrite({ contact: { ...NO_CONTACT, id: 3 } });
+        const { key, ticks } = page.form;
+        assert.equal(settings.changes().length, 1);
+        await i18n.choose('en-US');
+        again();
+        assert.equal(page.form.key, key);
+        assert.deepEqual(page.form.ticks, ticks);
+
+        // It is still written then.
+        for (const phase of ['reading', 'sending', 'verifying', 'comparing']) {
+            setWrite({ phase });
+            again();
+            assert.equal(page.phase, phase);
+            assert.equal(page.isReady, false);
+            assert.equal(service.snapshot().phase, phase);
+        }
+
+        setWrite({ contact: NO_CONTACT, phase: 'idle' });
+        assert.equal(page.question, question);
+    } finally {
+        await i18n.choose('en-US');
+    }
 });

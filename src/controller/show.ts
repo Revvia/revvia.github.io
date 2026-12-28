@@ -8,8 +8,8 @@ import { canIdPorts } from './ports';
 import { displayUnit, TemperatureUnit } from './temperature';
 import { GetText } from '../i18n/fill-text';
 import { History, Metric, Sample } from './history';
-import { longTime, shortTime } from './time-text';
 import { Settings } from './field-values';
+import { longTime, shortTime, showDecimal, withUnit } from '../i18n/format';
 import { SettingsState } from '../services/settings.service';
 
 // Turns data into the text of the screens. Everything here is a pure function,
@@ -37,7 +37,7 @@ export const metricText = (
     const { convert, unit } = displayUnit(metric.unit, temperatureUnit);
 
     return (value: number) =>
-        `${convert(value).toFixed(metric.decimals)} ${unit}`;
+        withUnit(showDecimal(convert(value), metric.decimals), unit);
 };
 
 export interface ShownFault {
@@ -96,7 +96,7 @@ export const showAxes = (samples: Sample[], text: GetText) => {
 
         return {
             label: text(`metric.${id}`),
-            value: value == null ? '-' : `${value.toFixed(1)} ${unit}`,
+            value: value == null ? '-' : withUnit(showDecimal(value, 1), unit),
         };
     });
 };

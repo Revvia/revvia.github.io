@@ -28,6 +28,12 @@ describe('event handlers in templates', () => {
     }
 });
 
+// These need the plugin for the PWA, so no test can run this file.
+it('the app is made again for another language', () => {
+    const code = readFileSync(new URL('bootstrap.ts', src), 'utf8');
+    assert.match(code, /\.changed\(\)\.subscribe\(showAppAgain\)/);
+});
+
 // Fudgel copies the styles through the browser's text for them. A short form
 // with var() is empty there, when a part of it is set again after it.
 it('no style sets a part of a short form with var() again', () => {
@@ -123,7 +129,24 @@ describe('bindings', () => {
             /@click="setUndone\(mark\.id, !mark\.undone\)"/,
             /@confirm="remove\(item\.id\)"/,
             /@confirm="remove\(cut\.id, true\)"/,
+            /<p \*if="cut\.isUsb">⚠ \{\{text\('capture\.unfinishedUsb'\)\}\}/,
             /@click="keep\(cut\.id\)"/,
+        ],
+        'app-settings.component.ts': [/<language-choice><\/language-choice>/],
+        'app-welcome.component.ts': [
+            /<language-choice><\/language-choice>/,
+            /<terms-text><\/terms-text>/,
+        ],
+        'i18n/language-choice.component.ts': [
+            /@change="choose\(\$event\.target\)"/,
+            /\.selected="item\.id === selected"/,
+            /<div role="status">\s*<span \*if="isLoading">\{\{text\('language\.loading'\)\}\}/,
+            /<div \*if="isMissing && !isLoading">[^]*language\.failed[^]*@click="retry\(\)"/,
+        ],
+        'i18n/terms-text.component.ts': [
+            /<p \*if="isForeign">\{\{text\(note\)\}\}<\/p>/,
+            /<button \*if="hasTranslation" @click="toggle\(\)">/,
+            /<div #ref="terms" lang="\{\{language\}\}" dir="\{\{direction\}\}">/,
         ],
         'recording-bar.component.ts': [
             /@pointerdown="press\(\$event\)"\s+@click="mark\(\$event\)"/,

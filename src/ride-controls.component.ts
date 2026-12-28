@@ -12,6 +12,7 @@ import { focusHeading } from './shared/focus-heading';
 import { inUnit, units } from './ride/units';
 import { passedTime } from './controller/time-text';
 import { PreferenceService } from './services/preference.service';
+import { showDecimal, withUnit } from './i18n/format';
 import { steadyNow } from './controller/clock';
 
 // Until the question goes away by itself, in ms. The ride goes on meanwhile.
@@ -59,7 +60,7 @@ const TOO_FAST = 700;
 
         .notice {
             background-color: var(--warning-bg);
-            border-left: 6px solid var(--warning);
+            border-inline-start: 6px solid var(--warning);
             margin-bottom: 0.5rem;
             padding: 0.25rem 0.5rem;
         }
@@ -71,7 +72,7 @@ const TOO_FAST = 700;
 
         .error {
             background-color: var(--danger-bg);
-            border-left-color: var(--danger);
+            border-inline-start-color: var(--danger);
         }
     `,
     template: html`
@@ -332,7 +333,7 @@ export class RideControlsComponent extends BaseComponent {
                     value:
                         info.positive === null
                             ? '-'
-                            : `${info.positive.toFixed(0)} Wh`,
+                            : withUnit(showDecimal(info.positive, 0), 'Wh'),
                 },
             ];
         }

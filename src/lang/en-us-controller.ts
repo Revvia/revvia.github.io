@@ -255,6 +255,7 @@ export const enUSController: LanguageData = {
     'write.written': 'Written at {time}: {what}.',
     'write.sent': 'Sent at {time}: {what}.',
     'write.started': 'Started at {time}: {what}.',
+    'write.valueNow': '{field}: {value}',
     'write.canSettings': 'probably the CAN bus settings',
     'write.withoutField': 'CAN bus settings or data without a known meaning',
     'write.unknownData': 'data without a known meaning',

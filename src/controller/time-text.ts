@@ -1,25 +1,14 @@
 import { GetText } from '../i18n/fill-text';
+import { shortTime, showDate } from '../i18n/format';
 
-type Time = Date | number;
+// The date, too, when it wasn't today: "Dec 26, 2026 6:50 PM"
+export const dayTime = (time: number, now: number = Date.now()) => {
+    const date = showDate(time);
 
-// Such as "6:50 PM"
-export const shortTime = (time: Time) =>
-    new Date(time).toLocaleTimeString([], {
-        hour: 'numeric',
-        minute: '2-digit',
-    });
-
-// The same, with the date when it wasn't today: "12/26/2026 6:50 PM"
-export const dayTime = (time: Time, now: Time = Date.now()) => {
-    const date = new Date(time).toLocaleDateString();
-
-    return date === new Date(now).toLocaleDateString()
+    return date === showDate(now)
         ? shortTime(time)
         : `${date} ${shortTime(time)}`;
 };
-
-// Such as "6:50:12 PM"
-export const longTime = (time: Time) => new Date(time).toLocaleTimeString();
 
 // For names of files, in the time of the user, such as "2026-12-26T18-50-12"
 export const fileTime = (time: Date) => {

@@ -25,6 +25,8 @@ const SYSTEM = 'SYSTEM';
     `,
     template: html`
         <page-title id="settings.title"></page-title>
+        <language-choice></language-choice>
+        <i18n-html id="language.helpHtml"></i18n-html>
         <h2>{{text('settings.colors')}}</h2>
         <choice-buttons
             label="{{text('settings.colors')}}"

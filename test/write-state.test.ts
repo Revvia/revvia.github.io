@@ -23,6 +23,7 @@ import { canText } from '../src/controller/can-setting';
 import { FieldName, fields } from '../src/fields';
 import { readField, writeField } from '../src/controller/field-values';
 import { TemperatureUnit } from '../src/controller/temperature';
+import { showDate } from '../src/i18n/format';
 import { text } from './helpers';
 import type { WriteFailure } from '../src/services/write.service';
 import { writeOutcome } from '../src/controller/show-outcome';
@@ -1109,12 +1110,10 @@ test('a different model number has a way out', () => {
 test('dates are there when it was not today', () => {
     const today = { ...record().write, time: Date.now() };
     const time = Date.now() - 48 * 3600 * 1000;
-    const day = new Date(time).toLocaleDateString();
+    const day = showDate(time);
     assert.ok(show({ write: { ...today, time } }).details[0].includes(day));
     assert.ok(
-        !show({ write: today }).details[0].includes(
-            new Date().toLocaleDateString()
-        )
+        !show({ write: today }).details[0].includes(showDate(Date.now()))
     );
 });
 

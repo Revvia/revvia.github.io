@@ -1,3 +1,5 @@
+import { showDecimal, withUnit } from '../i18n/format';
+
 export enum SpeedUnit {
     KMH = 'kmh',
     MPH = 'mph',
@@ -37,4 +39,4 @@ export const units: Record<SpeedUnit, Units> = {
 };
 
 export const inUnit = (value: number, { factor, unit }: Unit, decimals = 0) =>
-    `${(value * factor).toFixed(decimals)} ${unit}`;
+    withUnit(showDecimal(value * factor, decimals), unit);

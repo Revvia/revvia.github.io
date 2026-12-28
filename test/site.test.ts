@@ -52,6 +52,23 @@ test('every page has a policy before anything that it is about', () => {
     }
 });
 
+test('each language is a file of its own that is kept for offline use', async () => {
+    const files = await readdir(join(folder, 'assets'));
+    const read = (name: string) => readFile(join(folder, name), 'utf8');
+    const worker = await read('sw.js');
+    const main = files.find((x) => /^index-.*\.js$/.test(x))!;
+    const start = await read(`assets/${main}`);
+    assert.ok(!start.includes('Gösterge Paneli'), 'not loaded in English');
+    const turkish = files.find((x) => /^tr-.*\.js$/.test(x))!;
+    assert.match(await read(`assets/${turkish}`), /Gösterge Paneli/);
+    assert.ok(worker.includes(`assets/${turkish}`));
+
+    for (const name of files.filter((x) => x.endsWith('.js'))) {
+        const code = await read(`assets/${name}`);
+        assert.ok(!code.includes('ar-XB'), `${name} has the pseudo language`);
+    }
+});
+
 test('the policy allows no scripts except the files of this site', () => {
     for (const { html, name } of pages) {
         const policy = /Policy" content="([^"]+)"/.exec(html)![1];

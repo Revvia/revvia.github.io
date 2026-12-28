@@ -1,3 +1,4 @@
+import { longTime } from './i18n/format';
 import { BaseComponent } from './shared/base-component';
 import {
     Chart,
@@ -6,7 +7,6 @@ import {
     ChartPoint,
 } from './controller/chart';
 import { Component, css, emit, html } from 'fudgel';
-import { longTime } from './controller/time-text';
 
 // One graph. The numbers next to it belong to the page that has it. Sends a
 // "pick" event with the time of the selected point, or null. A page that gives
@@ -86,7 +86,8 @@ import { longTime } from './controller/time-text';
         }
     `,
     template: html`
-        <div class="plot">
+        <!-- Time goes from left to right in every language. -->
+        <div class="plot" dir="ltr">
             <svg
                 viewBox="${`0 0 ${CHART_WIDTH} ${CHART_HEIGHT}`}"
                 preserveAspectRatio="none"
@@ -107,7 +108,7 @@ import { longTime } from './controller/time-text';
             <span class="high">{{high}}</span>
             <span class="low">{{low}}</span>
         </div>
-        <div class="axis">
+        <div class="axis" dir="ltr">
             <span>{{fromText}}</span>
             <span aria-live="{{isActive ? 'polite' : 'off'}}">{{readout}}</span>
             <span>{{toText}}</span>

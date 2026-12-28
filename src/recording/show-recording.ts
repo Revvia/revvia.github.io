@@ -1,11 +1,12 @@
 import { GetText } from '../i18n/fill-text';
-import { longTime, passedTime } from '../controller/time-text';
+import { Count, longTime, showDate, showRounded } from '../i18n/format';
 import {
     Mark,
     recordingBytes,
     RecordingInfo,
     recordingWarnings,
 } from './recording';
+import { passedTime } from '../controller/time-text';
 
 // Turns recordings into the texts of the screen.
 
@@ -27,13 +28,11 @@ export interface ShownMark {
 
 export const megabytes = (bytes: number, text: GetText) =>
     text('capture.megabytes', {
-        count: (bytes / 1e6).toLocaleString([], {
-            maximumFractionDigits: bytes < 10e6 ? 1 : 0,
-        }),
+        count: showRounded(bytes / 1e6, bytes < 10e6 ? 1 : 0),
     });
 
 export const recordingTime = (time: number) => ({
-    date: new Date(time).toLocaleDateString(),
+    date: showDate(time),
     time: longTime(time),
 });
 
@@ -49,13 +48,13 @@ export const missingText = (info: RecordingInfo, text: GetText) => {
         interrupted ||
         lostUnknown ||
         info.sourceKind === 'usbSerial'
-        ? text('capture.missingUnknown', { count: lost.toLocaleString() })
-        : lost.toLocaleString();
+        ? text('capture.missingUnknown', { count: new Count(lost) })
+        : `${new Count(lost)}`;
 };
 
 const durationAndFrames = (info: RecordingInfo) => ({
     duration: passedTime((info.ended ?? info.saved) - info.started),
-    frames: info.frames.toLocaleString(),
+    frames: new Count(info.frames),
 });
 
 export const resultTitle = (

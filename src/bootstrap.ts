@@ -3,18 +3,25 @@ import { di } from 'fudgel';
 import { HistoryService } from './services/history.service';
 import { I18nService } from './i18n/i18n.module';
 import { InstallPwaService, UpdatePwaService } from './pwa/pwa.module';
+import { showApp, showAppAgain } from './show-app';
 import { showLightDarkMode } from './datatypes/light-dark-mode';
 import { PreferenceService } from './services/preference.service';
 import { UnsavedService } from './services/unsaved.service';
 
-export const bootstrap = () => {
+export const bootstrap = async () => {
     showLightDarkMode(di(PreferenceService).lightDarkMode.getItem());
 
-    di(I18nService).set(navigator.language || '');
     // These listen from the start, no matter which page is shown.
     di(ControllerService);
     di(HistoryService);
     di(InstallPwaService).listenForEvents();
     di(UnsavedService).listenForEvents();
     di(UpdatePwaService).listenForEvents();
+
+    // Not shown before that, so the first page has the right language already.
+    const { language, languages } = navigator;
+    const i18nService = di(I18nService);
+    await i18nService.init(languages?.length ? languages : [language || '']);
+    showApp();
+    i18nService.changed().subscribe(showAppAgain);
 };

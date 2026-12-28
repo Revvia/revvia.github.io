@@ -30,6 +30,7 @@ import {
 } from './write-plan';
 import { fields } from '../fields';
 import { dayTime } from './time-text';
+import { longTime, shortTime, showDate } from '../i18n/format';
 import { GetText } from '../i18n/fill-text';
 import { faultName } from './show';
 import { limitRisks } from './risks';
@@ -330,9 +331,11 @@ export const writeForm = (
         );
         const about = (
             ['model', 'hardwareVersion', 'softwareVersion'] as const
-        ).map(
-            (x) =>
-                `${text(`field.${x}`)}: ${showValue(settings, x, temperatureUnit, text)}`
+        ).map((x) =>
+            text('write.valueNow', {
+                field: text(`field.${x}`),
+                value: showValue(settings, x, temperatureUnit, text),
+            })
         );
         const ownCount = from ? 0 : editedFields(edited).length;
 
@@ -444,17 +447,11 @@ export const showBackups = (
     records: Backup[],
     text: GetText
 ): ShownBackup[] => {
-    const label = (
-        { fields: names, time }: Backup,
-        options: Intl.DateTimeFormatOptions = { timeStyle: 'short' }
-    ) => {
-        const date = new Date(time);
-
-        return text('write.backupLabel', {
-            time: `${date.toLocaleDateString()} ${date.toLocaleTimeString([], options)}`,
+    const label = ({ fields: names, time }: Backup, showTime = shortTime) =>
+        text('write.backupLabel', {
+            time: `${showDate(time)} ${showTime(time)}`,
             what: whatText(names, text),
         });
-    };
     const backups = records.filter((x) => x.before);
     const labels = backups.map((x) => label(x));
 
@@ -463,7 +460,7 @@ export const showBackups = (
         // With the seconds when there are two of them
         label:
             labels.filter((y) => y === labels[i]).length > 1
-                ? label(x, { timeStyle: 'medium' })
+                ? label(x, longTime)
                 : labels[i],
     }));
 };

@@ -4,6 +4,7 @@ import { displayUnit, TemperatureUnit } from './temperature';
 import { Edited, editedFields, entryProblem, unusedFields } from './edits';
 import { FieldDef, FieldName, fieldNames, fields } from '../fields';
 import { fieldRange, parseNumber, readField, Settings } from './field-values';
+import { arrow, isolate, leftToRight, withUnit } from '../i18n/format';
 import { GetText } from '../i18n/fill-text';
 import { LayoutTab, settingsTabs } from './layout';
 import {
@@ -62,9 +63,6 @@ export interface ShownGroup {
     rows: ShownField[];
 }
 
-const withUnit = (value: string, unit: string) =>
-    unit ? `${value} ${unit}` : value;
-
 const inFahrenheit = (
     { text, unit }: { text: string; unit: string },
     temperatureUnit: TemperatureUnit
@@ -104,7 +102,9 @@ export const showValue = (
     const shown = describeField(field, value);
     const converted = inFahrenheit(shown, temperatureUnit);
 
-    return `${withUnit(shown.text, shown.unit)}${converted && ` (${converted})`}`;
+    const main = withUnit(shown.text, shown.unit);
+
+    return converted ? leftToRight(`${main} (${converted})`) : main;
 };
 
 const fieldKind = (field: FieldDef): ShownField['kind'] => {
@@ -173,13 +173,12 @@ const rangeText = (field: FieldDef, text: GetText) => {
 
     const highest = describeField(field, max);
 
-    return withUnit(
-        text('edit.range', {
-            max: highest.text,
-            min: describeField(field, min).text,
-        }),
-        highest.unit
-    );
+    const range = text('edit.range', {
+        max: highest.text,
+        min: describeField(field, min).text,
+    });
+
+    return highest.unit ? `${range} ${isolate(highest.unit)}` : range;
 };
 
 const errorText = (edited: Edited, name: FieldName, text: GetText) => {
@@ -232,7 +231,7 @@ const showField = (
         keyboard: fieldKeyboard(field),
         kind,
         label,
-        original: `${text('controller.original')} ${original}`,
+        original: `${text('controller.original')} ${leftToRight(original)}`,
         range: rangeText(field, text),
         raw:
             shown.stored === null
@@ -522,7 +521,7 @@ export const riskQuestion = (
 
     return {
         action: text('edit.riskAction'),
-        details: `${from} → ${showValue(next, name, temperatureUnit, text)}`,
+        details: `${isolate(from)} ${arrow()} ${isolate(showValue(next, name, temperatureUnit, text))}`,
         note: text('edit.riskNote'),
         question: riskText(risks, text),
         title: `⚠ ${label}`,

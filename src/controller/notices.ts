@@ -1,8 +1,8 @@
+import { shortTime } from '../i18n/format';
 import { ControllerStatus } from '../services/controller.service';
 import { editedFields } from './edits';
 import { GetText } from '../i18n/fill-text';
 import { SettingsState } from '../services/settings.service';
-import { shortTime } from './time-text';
 import { showFieldNames } from './show-fields';
 import { isSameSettings } from './write-order';
 import type { WriteTask } from './write-state';

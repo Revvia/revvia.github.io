@@ -5,6 +5,7 @@ import { afterEach, test } from 'node:test';
 import { BehaviorSubject } from 'rxjs';
 import { CanFrame, FRAME_BYTES, readFrame } from '../src/recording/frames';
 import { di } from 'fudgel';
+import { I18nService } from '../src/i18n/i18n.service';
 import { frame } from './recording-devices';
 import { headerText, RecordingWriter } from '../src/recording/recording-text';
 import {
@@ -720,6 +721,29 @@ test('the source can end the recording, also at once', async () => {
     t.source.sink.failed(new Problem('storageFull', 'REV_6401 test'));
     await until('it ended', () => t.service.snapshot().phase === 'idle');
     assert.match(t.service.snapshot().error!, /was lost/);
+});
+
+test('marks that the app sets are English, because files are', async () => {
+    const i18n = di(I18nService);
+    await i18n.choose('tr');
+
+    try {
+        const t = setup();
+        await t.service.start('usb', 250);
+        t.service.startStep('actions');
+        t.service.markQuick('brake');
+        t.service.endStep();
+        assert.deepEqual(
+            t.service.snapshot().marks.map((x) => x.text),
+            [
+                'Start: Brake, mode and battery',
+                'Brake',
+                'End: Brake, mode and battery',
+            ]
+        );
+    } finally {
+        await i18n.choose(null);
+    }
 });
 
 test('guided steps set marks', async () => {

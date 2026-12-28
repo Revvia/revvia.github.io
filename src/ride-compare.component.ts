@@ -56,13 +56,13 @@ interface ComparedChart {
 
         .notice {
             background-color: var(--warning-bg);
-            border-left: 6px solid var(--warning);
+            border-inline-start: 6px solid var(--warning);
             padding: 0.25rem 0.5rem;
         }
 
         .error {
             background-color: var(--danger-bg);
-            border-left-color: var(--danger);
+            border-inline-start-color: var(--danger);
         }
 
         /* Large text on a small phone scrolls instead of cutting words. */
@@ -82,7 +82,7 @@ interface ComparedChart {
         th {
             border-bottom: var(--table-border);
             padding: 0.25rem 0.4rem 0.25rem 0;
-            text-align: left;
+            text-align: start;
             vertical-align: top;
         }
 

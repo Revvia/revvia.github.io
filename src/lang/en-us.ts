@@ -123,6 +123,24 @@ export const enUS: LanguageData = {
     'installPwa.action': 'Install',
     'installPwa.message': 'Install to Home Screen',
 
+    // Choosing a language. The languages have their own names.
+    'language.auto': 'Same as the browser ({name})',
+    'language.failed':
+        'This language could not be loaded. Check the internet connection and try again.',
+    'language.helpHtml': html`
+        <p>
+            All languages except English were translated with machine help, and
+            no native speaker has checked them yet. If in doubt, compare with
+            the English text. Please report mistakes on
+            <a href="https://github.com/Revvia/revvia.github.io/issues"
+                >GitHub</a
+            >
+            or <a href="mailto:fidian@rumkin.com">to the author</a>.
+        </p>
+    `,
+    'language.loading': 'Loading the language ...',
+    'language.title': 'Language',
+
     // Menu - Navigation between pages
     'menu.about': 'About',
     'menu.capture': 'Capture',
@@ -178,6 +196,13 @@ export const enUS: LanguageData = {
     'welcome.summary':
         'Shows and changes the settings of the Votol motor controller in your electric vehicle, such as a motorcycle, scooter or go-kart. It also shows live data. You can save settings as a file, or write them to the controller. It never writes anything unless you ask for it and confirm it. Wrong settings can make a vehicle dangerous or damage it.',
     'welcome.terms': 'Terms of use',
+    // Above the terms in other languages
+    'welcome.termsEnglish': 'The terms are only available in English for now.',
+    'welcome.termsOriginal': 'This is the English text, which applies.',
+    'welcome.termsShowEnglish': 'Show the English Terms',
+    'welcome.termsShowTranslation': 'Show the Translation',
+    'welcome.termsTranslated':
+        'This is a translation made with machine help. If it differs from the English text, the English text applies.',
     'welcome.termsOfUseHtml': html`
         <p>
             By using this software, the individual or entity ("the user") agrees

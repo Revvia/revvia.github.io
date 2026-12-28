@@ -30,6 +30,7 @@ import { versionText } from './controller/version';
             <button @click="copy()">{{text('about.copy')}}</button>
         </div>
         <i18n-html id="about.html"></i18n-html>
+        <i18n-html id="language.helpHtml"></i18n-html>
         <a
             class="commit"
             href="https://github.com/Revvia/revvia.github.io/commit/{{commit}}"

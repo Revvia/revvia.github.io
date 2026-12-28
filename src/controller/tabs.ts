@@ -10,12 +10,20 @@ export const tabIds = [
 ];
 
 // The tab to go to with a key, or null when it isn't for tabs.
-export const tabForKey = (ids: string[], current: string, key: string) => {
+// From right to left, the next one is on the left.
+export const tabForKey = (
+    ids: string[],
+    current: string,
+    key: string,
+    isRtl = false
+) => {
     const { length } = ids;
     const index = ids.indexOf(current);
+    const before = (index + length - 1) % length;
+    const after = (index + 1) % length;
     const next = {
-        ArrowLeft: (index + length - 1) % length,
-        ArrowRight: (index + 1) % length,
+        ArrowLeft: isRtl ? after : before,
+        ArrowRight: isRtl ? before : after,
         End: length - 1,
         Home: 0,
     }[key];

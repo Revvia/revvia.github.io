@@ -31,7 +31,7 @@ export interface Choice {
                 aria-pressed="{{choice.id === selected ? 'true' : 'false'}}"
                 @click="choose(choice.id)"
             >
-                {{choice.label}}
+                <bdi>{{choice.label}}</bdi>
             </button>
         </div>
     `,

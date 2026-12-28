@@ -11,6 +11,7 @@
         "start:network": "vite --host",
         "start:tunnel": "vite --mode tunnel",
         "test": "npm run typecheck && node --import tsx --import ./test/setup.ts --test --test-timeout=30000 test/*.test.ts",
+        "translated": "node --import tsx --import ./test/setup.ts test/mark-translated.ts",
         "tunnel": "echo \"Your tunnel password: $(curl https://loca.lt/mytunnelpassword)\" && npx localtunnel@2.0.2 -p 8080",
         "typecheck": "tsc && tsc -p tsconfig.test.json"
     },

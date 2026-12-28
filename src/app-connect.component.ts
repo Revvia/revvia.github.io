@@ -90,7 +90,7 @@ const GUIDES = [
 
         .safety {
             background-color: var(--danger-bg);
-            border-left: 6px solid var(--danger);
+            border-inline-start: 6px solid var(--danger);
             padding: 0.25rem 0.5rem;
         }
 

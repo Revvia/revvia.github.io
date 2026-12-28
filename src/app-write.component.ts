@@ -15,6 +15,7 @@ import { PAGES } from './controller/protocol';
 import { PreferenceService } from './services/preference.service';
 import { Settings } from './controller/field-values';
 import { SettingsService, SettingsState } from './services/settings.service';
+import { arrow } from './i18n/format';
 import { dayTime } from './controller/time-text';
 import { focusNew, showTop } from './shared/focus-heading';
 import {
@@ -307,7 +308,8 @@ const editedOrFile = ({ view, viewed }: SettingsState) =>
                     <div>{{row.label}}</div>
                     <div>
                         <span *if="row.from"
-                            >{{row.from}} <span aria-hidden="true">→</span
+                            >{{row.from}}
+                            <span aria-hidden="true">{{arrow}}</span
                             ><span class="visually-hidden"
                                 >{{text('changes.to')}}</span
                             ></span
@@ -434,6 +436,7 @@ export class AppWriteComponent extends BaseComponent {
     // A problem is more important than other changes.
     isFormFolded = false;
     // Nobody checks more than a hundred settings of an own backup.
+    arrow = arrow();
     isListFolded = false;
     // Another controller has a problem.
     isOtherOpen = false;

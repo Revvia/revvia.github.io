@@ -143,12 +143,19 @@ const showNow = (
     text: GetText
 ) =>
     [
-        ...names.map(
-            (x) =>
-                `${fieldLabel(x, text)}: ${showValue(now!, x, temperatureUnit, text)}`
+        ...names.map((x) =>
+            text('write.valueNow', {
+                field: fieldLabel(x, text),
+                value: showValue(now!, x, temperatureUnit, text),
+            })
         ),
         ...(bytes.includes(CAN_BYTE)
-            ? [`${text('write.canSettings')}: ${canText(now!, text)}`]
+            ? [
+                  text('write.valueNow', {
+                      field: text('write.canSettings'),
+                      value: canText(now!, text),
+                  }),
+              ]
             : []),
         ...(bytes.some((x) => x !== CAN_BYTE)
             ? [text('write.unknownData')]
@@ -231,7 +238,10 @@ export const writeOutcome = (
 
                     return old === undefined
                         ? port
-                        : `${port}: ${optionText(x, old, text)}`;
+                        : text('write.valueNow', {
+                              field: port,
+                              value: optionText(x, old, text),
+                          });
                 })
                 .join(', '),
         });

@@ -21,6 +21,7 @@ import { FileService } from './services/file.service';
 import { hasHills, hasPositions, RidePlaces } from './ride/ride-file';
 import { inUnit, units } from './ride/units';
 import { NOTE_LENGTH, Ride } from './ride/ride';
+import { parseTyped } from './controller/field-values';
 import { passedTime } from './controller/time-text';
 import { PreferenceService } from './services/preference.service';
 import { RideService } from './services/ride.service';
@@ -30,6 +31,16 @@ const NOTE_DELAY = 500;
 // In kg
 const MIN_WEIGHT = 20;
 const MAX_WEIGHT = 5000;
+
+// "1,250" and "1.250" could be more than a ton or not much more than 1, so
+// neither is used.
+const typedWeight = (text: string) => {
+    try {
+        return parseTyped(text, 2);
+    } catch (_ignore) {
+        return NaN;
+    }
+};
 
 // Everything about one ride. Sends "back", and "compare" with the ID of another
 // ride.
@@ -86,13 +97,13 @@ const MAX_WEIGHT = 5000;
 
         .notice {
             background-color: var(--warning-bg);
-            border-left: 6px solid var(--warning);
+            border-inline-start: 6px solid var(--warning);
             padding: 0.25rem 0.5rem;
         }
 
         .error {
             background-color: var(--danger-bg);
-            border-left-color: var(--danger);
+            border-inline-start-color: var(--danger);
         }
 
         .buttons {
@@ -209,6 +220,7 @@ const MAX_WEIGHT = 5000;
                         <input
                             class="input weight"
                             type="text"
+                            dir="ltr"
                             inputmode="decimal"
                             autocomplete="off"
                             .value="weight"
@@ -393,7 +405,7 @@ export class RideViewComponent extends BaseComponent {
     async enterWeight(text: string) {
         const { factor, unit } = this._weightUnit();
         const isEmpty = !text.trim();
-        const weight = +text.trim().replace(',', '.') / factor;
+        const weight = typedWeight(text) / factor;
 
         if (!isEmpty && !(weight >= MIN_WEIGHT && weight <= MAX_WEIGHT)) {
             this.weightError = this.text('ride.weightInvalid', {
