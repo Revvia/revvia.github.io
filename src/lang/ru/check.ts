@@ -6,4 +6,4 @@ export const not =
     /(?<!\p{L})(?:не|нет|ни|нельзя|без|неизвестн\p{L}*|невозможн\p{L}*)(?!\p{L})/giu;
 
 // Longer texts and warnings that are the same as in English on purpose
-export const same: string[] = [];
+export const same: string[] = ['dangerous.canId'];
