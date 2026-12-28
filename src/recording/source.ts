@@ -8,13 +8,22 @@ export interface RecordingSource {
     // seconds, and what doesn't come is reported as lost.
     finish(): Promise<void>;
     // Chooses a device if there is none yet, and starts. Must be called right
-    // after a tap. Resolves to the description of the source for the file, or
+    // after a tap. Only uses "agree" for an adapter that can't only listen. Resolves to the description of the source for the file, or
     // null when the user cancelled it. Rejects with a Problem.
-    start(bitRate: number, sink: SourceSink): Promise<string | null>;
+    start(
+        bitRate: number,
+        sink: SourceSink,
+        agree: AskToAgree
+    ): Promise<string | null>;
     // Never rejects. Also stops connecting.
     stop(): Promise<void>;
     supported(): boolean;
 }
+
+// Asks the user whether to use an adapter that confirms frames, and whether the bit
+// rate is right. Resolves to the bit rate that the user confirmed. It never does when
+// the user doesn't want to. Then stop() is called.
+export type AskToAgree = (bitRate: number) => Promise<number>;
 
 export interface SourceSink {
     // Errors on the bus since the last time. Usually the bit rate is wrong.

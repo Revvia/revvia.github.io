@@ -101,7 +101,9 @@ export const headerText = (
         `# app: Revvia ${info.app}`,
         `# source: ${info.source}`,
         `# bit rate: ${info.bitRate} kbit/s`,
-        `# listen-only: yes, ${LISTEN_ONLY[info.sourceKind]}`,
+        info.confirmsFrames
+            ? '# listen-only: no, the adapter confirmed the frames of others'
+            : `# listen-only: yes, ${LISTEN_ONLY[info.sourceKind]}`,
         '# ID filter: off',
         `# started: ${new Date(info.started).toISOString()}`,
         `# ended: ${new Date(end).toISOString()}${info.unfinished || info.ended === null ? ', cut off' : ''}`,

@@ -17,7 +17,11 @@ export abstract class SimFirmware {
     modes: Mode[] = [];
     // It sent these on the bus, or would when it is opened.
     sent: string[] = [];
+    // These really were on the bus.
+    transmitted: string[] = [];
     say = (_text: string) => {};
+    // The main loop, which runs between packets
+    loop() {}
     abstract take(byte: number): void;
 
     frameText({ data, dlc, id }: CanFrame) {
@@ -44,14 +48,36 @@ export abstract class SimFirmware {
     }
 }
 
+const SPEEDS: Record<string, number> = { 4: 125, 5: 250, 6: 500, 8: 1000 };
+
 const FIRST_MTU = 138 + 1 + 16;
 
 // The one that the CANable 2 is sold with, commit b158aa7. Line numbers are from it.
 export class FirstFirmware extends SimFirmware {
+    version = 'b158aa7 github.com/normaldotcom/canable2.git';
     // slcan_str and slcan_str_index in usbd_cdc_if.c. It is never cleared.
     private _index = 0;
     private _memory = new Array(FIRST_MTU).fill('\0');
     private _mode: Mode = 'normal';
+    private _queue: string[] = [];
+    autoRetry = true;
+    speed = 125;
+
+    // It adds what is left in its memory to remote frames.
+    override frameText(frame: CanFrame) {
+        const text = super.frameText(frame);
+
+        return frame.id & 0x40000000 ? text + 'EE'.repeat(frame.dlc) : text;
+    }
+
+    // can_process(). The hardware takes nothing while it is closed.
+    override loop() {
+        const frames = this._queue.splice(0);
+
+        if (this.bus) {
+            this.transmitted.push(...frames);
+        }
+    }
 
     // cdc_process(), lines 211 to 237
     take(byte: number) {
@@ -82,16 +108,20 @@ export class FirstFirmware extends SimFirmware {
             this.bus = null;
         } else if (command === 'M' && !this.bus) {
             this._mode = value === '1' ? 'silent' : 'normal';
+        } else if (command === 'S' && !this.bus) {
+            this.speed = SPEEDS[value];
+        } else if (command === 'A' && !this.bus) {
+            this.autoRetry = value === '1';
         } else if (command === 'V') {
-            this.say('b158aa7 github.com/normaldotcom/canable2.git\r');
+            this.say(`${this.version}\r`);
         } else if ('tTrRdDbB'.includes(command)) {
             // can_tx() keeps it until the bus is open.
-            this.sent.push(this._memory.join('').replaceAll('\0', ''));
+            const text = this._memory.join('').replaceAll('\0', '');
+            this.sent.push(text);
+            this._queue.push(text);
         }
     }
 }
-
-const SPEEDS: Record<string, number> = { 4: 125, 5: 250, 6: 500, 8: 1000 };
 
 // Slcan of CANable 2.5
 export class NewFirmware extends SimFirmware {
@@ -253,6 +283,7 @@ export class SimPort extends EventTarget {
     written = '';
     private _controller: ReadableStreamDefaultController<Uint8Array> | null =
         null;
+    private _isGone = false;
     // Not sent yet. Closing the port throws it away.
     private _queue: Uint8Array[] = [];
 
@@ -305,11 +336,16 @@ export class SimPort extends EventTarget {
             await new Promise<void>((done) => (this.finishOpening = done));
         }
 
+        this._isGone = false;
         this.options = options;
         this._makeReadable();
         this.writable = new WritableStream({
             close: async () => this._send(),
             write: async (chunk) => {
+                if (this._isGone) {
+                    throw new DOMException('Lost', 'NetworkError');
+                }
+
                 this._queue.push(chunk);
                 setTimeout(() => this._send());
             },
@@ -332,6 +368,8 @@ export class SimPort extends EventTarget {
     unplug() {
         const controller = this._controller;
         this._controller = null;
+        this._isGone = true;
+        this._queue = [];
         this.readable = null;
         controller?.error(
             new DOMException('The device has been lost.', 'NetworkError')
@@ -349,7 +387,14 @@ export class SimPort extends EventTarget {
             this.written += String.fromCharCode(...chunk);
 
             if (!this.isDead) {
-                chunk.forEach((x) => this.firmware.take(x));
+                chunk.forEach((x, i) => {
+                    if (i % 64 === 0) {
+                        this.firmware.loop();
+                    }
+
+                    this.firmware.take(x);
+                });
+                this.firmware.loop();
             }
         }
     }

@@ -261,7 +261,7 @@ export const enUSController: LanguageData = {
     'problem.serialAccess':
         'The browser could not open the USB adapter. Close other programs and pages that use it. If you just plugged it in, wait a minute. On Linux, you need permission, see "USB CAN adapter on Linux" on this page.',
     'problem.serialNotSilent':
-        'The software of this USB adapter ignores the command to only listen. It would answer on the CAN bus of the vehicle, so Revvia does not use it. See "Software for a CANable 2" on this page.',
+        'It is not certain that the software of this USB adapter only listens. It may disturb the CAN bus of the vehicle, so Revvia does not use it. See "Software for a CANable 2" on this page.',
     'problem.serialUnknown':
         'This USB device did not answer like a CAN adapter that Revvia knows. Plug it in again and retry, or choose the other kind of USB adapter. See also "Software for a CANable 2" on this page.',
     'problem.usbSetup':

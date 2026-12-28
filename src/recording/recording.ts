@@ -12,6 +12,9 @@ export interface RecordingInfo {
     // How often the page was hidden
     background: number;
     bitRate: number;
+    // The adapter was not only listening. It confirmed the frames of others, and the
+    // user agreed to that.
+    confirmsFrames?: boolean;
     // Messages of the adapter that could not be read
     damaged: number;
     // When it ended, in ms since 1970. Null while recording, and when the page

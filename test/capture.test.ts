@@ -40,6 +40,7 @@ const list = (service as any)._list as BehaviorSubject<any>;
 const status = (di(ControllerService) as any)._status as BehaviorSubject<any>;
 
 for (const name of [
+    'agree',
     'endStep',
     'keep',
     'mark',
@@ -139,6 +140,44 @@ test('starts with what was chosen, and says what is wrong', () => {
     const again = new AppCaptureComponent();
     assert.deepEqual([again.source, again.bitRate], ['usb', '500']);
     again.onDestroy();
+});
+
+test('asks before it uses an adapter that confirms frames', () => {
+    const page = new AppCaptureComponent();
+    const agreed = () => calls.filter(([x]) => x === 'agree');
+    const ask = (bitRate: number) =>
+        state.next({ ...idle, phase: 'connecting', question: { bitRate } });
+    ask(250);
+    page.agree();
+    page.setParked(true);
+    page.agree();
+    page.setParked(false);
+    page.setSpeedRight(true);
+    page.agree();
+    assert.deepEqual(agreed(), []);
+    page.setParked(true);
+    page.agree();
+    assert.deepEqual(agreed(), [['agree', 250]]);
+
+    // The next one starts without answers.
+    ask(500);
+    assert.deepEqual([page.isParked, page.isSpeedRight], [false, false]);
+    page.agree();
+    assert.equal(agreed().length, 1);
+
+    // Nothing arrives.
+    const normal = { ...info, confirmsFrames: true, frames: 0 };
+    state.next({ ...recording, info: normal, quiet: true });
+    assert.equal(page.question, null);
+    assert.match(page.problems[0], /^Nothing is received. Better stop now/);
+    const bar = new RecordingBarComponent();
+    assert.equal(bar.label, 'Nothing received, better stop');
+    bar.onDestroy();
+    state.next({ ...idle, info: normal, result: 'stored' });
+    assert.equal(page.result?.emptyHelp, 'capture.emptyHelpSpeed');
+    state.next({ ...idle, info, result: 'stored' });
+    assert.equal(page.result?.emptyHelp, 'capture.emptyHelp');
+    page.onDestroy();
 });
 
 test('steps for the controller need it', () => {

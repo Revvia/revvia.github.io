@@ -229,7 +229,7 @@ test('reads frames', () => {
         't1232AAB',
         't123GAA',
         't12320Ag0',
-        'r1231AA',
+        'r1231AABB',
         `t1239${eight}AA`,
         'x1230',
         ' t1230',
@@ -274,8 +274,17 @@ test('reads what the adapter says about itself', () => {
     });
     assert.deepEqual(
         parseVersion('b158aa7 github.com/normaldotcom/canable2.git'),
-        { kind: 'notSilent' }
+        { kind: 'first' }
     );
+
+    // Nobody has read what these do.
+    for (const text of [
+        'b158aa7-dirty github.com/normaldotcom/canable2.git',
+        'b158aa7 github.com/someone/canable2.git',
+        '9fddea4 github.com/normaldotcom/canable-fw.git',
+    ]) {
+        assert.deepEqual(parseVersion(text), { kind: 'notSilent' }, text);
+    }
 
     for (const text of ['', 'V1013', `${board}Clock: 160`, 't1230', 'OK']) {
         assert.equal(parseVersion(text), null, text);
@@ -326,7 +335,7 @@ test('records frames, and only listens', async () => {
     const before = steadyNow() * 1000;
     assert.equal(
         await source.start(250, sink),
-        'CAN adapter USB 16d0:117e, slcan protocol, CANable 2.5 software with version 107, times from when frames arrived, sample point 75.0 %, it may not report every loss'
+        'CAN adapter USB 16d0:117e, slcan protocol, CANable 2.5 software with version 107, sample point 75.0 %, it may not report every loss, times from when frames arrived'
     );
     assert.deepEqual(requests, [
         { filters: [{ usbProductId: 0x117e, usbVendorId: 0x16d0 }] },
@@ -376,13 +385,13 @@ test('records frames, and only listens', async () => {
     assert.equal(events.includes('failed'), false);
 });
 
-test('does not use the first firmware, which would not be silent', async () => {
+test('does not use the first firmware without asking', async () => {
     const { events, port, requests, sink, source } = setup(
         new SimPort(new FirstFirmware())
     );
     const firmware = port.firmware;
     await assert.rejects(source.start(250, sink), problem('serialNotSilent'));
-    assert.equal(port.written, ASKED);
+    assert.equal(port.written, `${ASKED}C\r`);
     assert.deepEqual([firmware.modes, firmware.sent], [[], []]);
     assert.equal(port.isOpen, false);
     assert.deepEqual(events, []);
@@ -393,6 +402,177 @@ test('does not use the first firmware, which would not be silent', async () => {
     // This is the reason: it takes M1, and is not silent.
     'M1\rO\r'.split('').forEach((x) => firmware.take(x.charCodeAt(0)));
     assert.deepEqual(firmware.modes, ['normal']);
+});
+
+// An adapter with the first firmware. Without "answer", the user has not answered.
+const setupFirst = (answer?: number) => {
+    const t = setup(new SimPort(new FirstFirmware()));
+    const first = t.port.firmware as FirstFirmware;
+    const asked: number[] = [];
+    let give = (_bitRate: number) => {};
+    const agree = (bitRate: number) => {
+        asked.push(bitRate);
+
+        return answer
+            ? Promise.resolve(answer)
+            : new Promise<number>((resolve) => (give = resolve));
+    };
+
+    return { ...t, agree, asked, first, give: (x: number) => give(x) };
+};
+
+const SETTINGS = 'C\rA0\rS5\rM1\rV\r';
+
+test('records with the first firmware after the user agreed', async () => {
+    const t = setupFirst();
+    const started = t.source.start(250, t.sink, t.agree);
+    await until('the question', () => t.asked.length === 1);
+    await wait(20);
+    // It is off the bus, however long this takes.
+    assert.equal(t.port.written, ASKED);
+    assert.deepEqual([t.asked, t.first.modes], [[250], []]);
+    t.give(250);
+    assert.equal(
+        await started,
+        'CAN adapter USB 16d0:117e, slcan protocol, first CANable 2 software b158aa7, it does not only listen but confirms frames, sample point 88.2 %, it reports no losses and no errors, times from when frames arrived'
+    );
+    await until('it is open', () => t.first.bus === 'normal');
+    assert.equal(t.port.written, `${ASKED}${SETTINGS}O\r`);
+    assert.deepEqual([t.first.speed, t.first.autoRetry], [250, false]);
+    t.first.receive(frame(1, 5), { ...frame(REMOTE + 2), dlc: 3 });
+    await until('they arrived', () => t.frames.length === 2);
+    assert.deepEqual(
+        t.frames.map((x) => [x.id, x.dlc, ...x.data]),
+        [
+            [1, 1, 5],
+            [REMOTE + 2, 3],
+        ]
+    );
+    // An answer that is late isn't a frame that is missing.
+    t.port.say(`${t.first.version}\r`);
+    await t.source.finish();
+    assert.deepEqual(t.events, ['1', `${REMOTE + 2}`]);
+    assert.equal(t.port.written, `${ASKED}${SETTINGS}O\rC\rA1\r`);
+    assert.deepEqual(
+        [t.first.bus, t.first.autoRetry, t.port.isOpen],
+        [null, true, false]
+    );
+    checkHarmless(t.port.written);
+
+    // It asks again each time.
+    const again = t.source.start(500, t.sink, t.agree);
+    await until('the question', () => t.asked.length === 2);
+    assert.deepEqual([t.asked, t.first.bus], [[250, 500], null]);
+    t.give(500);
+    await again;
+    await until('it is open', () => t.first.bus === 'normal');
+    assert.equal(t.first.speed, 500);
+    assert.deepEqual(t.first.transmitted, []);
+});
+
+test('only opens the first firmware with the speed that was confirmed', async () => {
+    const t = setupFirst(500);
+    await assert.rejects(
+        t.source.start(250, t.sink, t.agree),
+        problem('usbSetup')
+    );
+    assert.deepEqual([t.first.modes, t.port.isOpen], [[], false]);
+    assert.ok(t.port.written.endsWith('V\rC\rA1\r'));
+
+    const commands = new SlcanCommands();
+    const refuses = (...x: string[]) =>
+        assert.throws(() => commands.bytes(...x), /REV_6601/);
+    commands.confirmNormal(250);
+    refuses('O');
+    commands.bytes('S6');
+    refuses('O');
+    commands.bytes('S5');
+    refuses('OS');
+    // The speed is changed after that.
+    refuses('S6', 'O');
+    commands.bytes('S5', 'O');
+    // Only once
+    refuses('O');
+    commands.confirmNormal(250);
+    refuses('C', 'O');
+    refuses('S5', 'O');
+    commands.confirmNormal(750);
+    refuses('O');
+});
+
+test('cancelling the question sends nothing but closing', async () => {
+    const t = setupFirst();
+    const started = t.source.start(250, t.sink, t.agree);
+    await until('the question', () => t.asked.length === 1);
+    await t.source.stop();
+    assert.equal(await started, null);
+    assert.equal(t.port.written, `${ASKED}C\r`);
+    assert.deepEqual([t.first.modes, t.port.isOpen], [[], false]);
+    // An answer that comes too late
+    t.give(250);
+    await wait(20);
+    assert.equal(t.port.written, `${ASKED}C\r`);
+    assert.deepEqual(t.events, []);
+});
+
+test('the adapter can go away during the question', async () => {
+    const t = setupFirst();
+    const started = t.source.start(250, t.sink, t.agree);
+    await until('the question', () => t.asked.length === 1);
+    t.unplug(t.port);
+    await assert.rejects(started, problem('usbSetup'));
+    t.give(250);
+    await wait(20);
+    assert.equal(t.port.written, ASKED);
+    assert.deepEqual([t.first.modes, t.port.isOpen], [[], false]);
+
+    // It hangs when the answer comes.
+    const second = setupFirst();
+    const other = second.source.start(250, second.sink, second.agree);
+    await until('the question', () => second.asked.length === 1);
+    second.source.timing.answer = 50;
+    second.port.isDead = true;
+    second.give(250);
+    await assert.rejects(other, problem('usbSetup'));
+    assert.doesNotMatch(second.port.written, /O\r/);
+});
+
+test('refuses other versions, and does not ask for CANable 2.5', async () => {
+    const t = setupFirst(250);
+    t.first.version = 'abcdef0 github.com/normaldotcom/canable2.git';
+    await assert.rejects(
+        t.source.start(250, t.sink, t.agree),
+        problem('serialNotSilent')
+    );
+    assert.deepEqual([t.asked, t.port.written], [[], ASKED]);
+
+    const newer = setup();
+    await newer.source.start(250, newer.sink, () =>
+        assert.fail('It only listens.')
+    );
+    assert.equal(newer.firmware.bus, 'silent');
+});
+
+test('frames that another program left are never sent', async () => {
+    const t = setupFirst(250);
+    't1230\rt4560\rT1'.split('').forEach((x) => t.first.take(x.charCodeAt(0)));
+    await t.source.start(250, t.sink, t.agree);
+    await until('it is open', () => t.first.bus === 'normal');
+    t.first.loop();
+    assert.deepEqual(t.first.transmitted, []);
+    assert.equal(t.first.sent.length, 2);
+});
+
+test('a first firmware that hangs is not a quiet bus', async () => {
+    const t = setupFirst(250);
+    Object.assign(t.source.timing, { answer: 200, check: 10 });
+    await t.source.start(250, t.sink, t.agree);
+    await until('some questions', () => /O\r(V\r){2,}$/.test(t.port.written));
+    assert.deepEqual([t.events, t.first.bus], [[], 'normal']);
+    Object.assign(t.source.timing, { answer: 20, close: 20 });
+    t.port.isDead = true;
+    await until('it noticed', () => t.events.includes('failed'));
+    assert.deepEqual(t.events, ['lost null', 'failed']);
 });
 
 test('ends what another program left in the adapter', async () => {
@@ -662,6 +842,27 @@ test('closes the adapter when the page is left', async () => {
     }
 });
 
+test('the question does not disturb the port of the controller', async () => {
+    const t = setupFirst();
+    const blue = new SimPort();
+    Object.assign(blue, { usbProductId: 0x55d8, usbVendorId: 0x1a86 });
+    t.ports.unshift(blue);
+    const serial = new SerialService();
+    running.push(() => serial.disconnect());
+    await serial.connect();
+    const started = t.source.start(250, t.sink, t.agree);
+    await until('the question', () => t.asked.length === 1);
+    await serial.sendBytes(Uint8Array.of(0xc9));
+    await until('it was sent', () => blue.written === '\xc9');
+    // Nor the other way round
+    t.unplug(blue);
+    await serial.disconnect();
+    t.give(250);
+    assert.ok(await started);
+    await until('it is open', () => t.first.bus === 'normal');
+    assert.equal(blue.written, '\xc9');
+});
+
 test('the port of the controller and this one do not disturb each other', async () => {
     const blue = new SimPort();
     Object.assign(blue, { usbProductId: 0x55d8, usbVendorId: 0x1a86 });
@@ -791,4 +992,73 @@ test('a recording that could not start does not leave the adapter open', async (
     assert.match(service.snapshot().error!, /could not store/);
     assert.deepEqual(firmware.modes, ['silent']);
     assert.deepEqual([firmware.bus, port.isOpen], [null, false]);
+});
+
+test('the service asks, and the recording says that it agreed', async () => {
+    const port = new SimPort(new FirstFirmware());
+    const { firmware } = setup(port);
+    const source = new SerialSource();
+    const infos: any[] = [];
+    const service = new RecordingService(
+        { bluetooth: source, usb: source, usbSerial: source },
+        {
+            // Nothing after this matters here.
+            create: async (info: object) => {
+                infos.push(info);
+                throw new Problem('storageFailed', 'REV_0000 test');
+            },
+            protect: () => {},
+        } as any,
+        { status: () => new BehaviorSubject({ state: 'notConnected' }) } as any
+    );
+    const ask = async () => {
+        const started = service.start('usbSerial', 250);
+        await until('the question', () => !!service.snapshot().question);
+        assert.deepEqual(service.snapshot().question, { bitRate: 250 });
+
+        return started;
+    };
+    // Nothing to agree to
+    service.agree(250);
+
+    let started = ask();
+    await until('the question', () => !!service.snapshot().question);
+    await service.stop();
+    await started;
+    assert.deepEqual(
+        [service.snapshot().phase, service.snapshot().question],
+        ['idle', null]
+    );
+    service.agree(250);
+    await wait(10);
+    assert.deepEqual([infos, firmware.modes], [[], []]);
+
+    // The speed of the answer counts, and not what was asked for.
+    started = ask();
+    await until('the question', () => !!service.snapshot().question);
+    service.agree(500);
+    await started;
+    assert.deepEqual([infos, firmware.modes], [[], []]);
+    assert.equal(service.snapshot().question, null);
+
+    started = ask();
+    await until('the question', () => !!service.snapshot().question);
+    service.agree(250);
+    await started;
+    assert.deepEqual(firmware.modes, ['normal']);
+    assert.equal(firmware.bus, null);
+    assert.equal(infos[0].confirmsFrames, true);
+    assert.match(
+        headerText({ ...infos[0], segments: [] }, 0),
+        /\n# source: .*b158aa7.*\n(.*\n)*# listen-only: no, the adapter confirmed the frames of others\n/
+    );
+
+    // Unplugged during the question
+    started = ask();
+    await until('the question', () => !!service.snapshot().question);
+    port.unplug();
+    await started;
+    const { error, phase, question } = service.snapshot();
+    assert.deepEqual([phase, question], ['idle', null]);
+    assert.match(error!, /did not take the settings/);
 });

@@ -87,6 +87,7 @@ const composed = [
         'errors',
         'notStarted',
         'quiet',
+        'wrongSpeed',
         'recording',
         'space',
         'stopping',

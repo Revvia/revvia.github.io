@@ -9,11 +9,12 @@ import {
     SLCAN_DEVICES,
     SlcanCommand,
     SlcanCommands,
+    SlcanFirmware,
     SlcanMessage,
     SlcanReader,
     speedCommand,
 } from './slcan';
-import { RecordingSource, SourceSink } from './source';
+import { AskToAgree, RecordingSource, SourceSink } from './source';
 import { steadyNow } from '../controller/clock';
 import { usbId } from '../services/usb-serial-port';
 import { within } from '../controller/async';
@@ -23,10 +24,15 @@ const MAX_UNANSWERED = 3;
 // The browser only has room for 255 bytes otherwise, which is 11 frames.
 const BUFFER_BYTES = 65536;
 
+const refuse: AskToAgree = () =>
+    Promise.reject(
+        new Problem('serialNotSilent', 'REV_6619 There is nobody to ask')
+    );
+
 interface Opened {
+    // What to send at the end
+    closing: string[];
     commands: SlcanCommands;
-    // It may be on the bus.
-    isStarted: boolean;
     port: SerialPort;
     reader: ReadableStreamDefaultReader<Uint8Array> | null;
     // The loop that reads. Never rejects.
@@ -43,8 +49,9 @@ interface Waiting {
 }
 
 // USB CAN adapters that look like a serial port, over Web Serial. See slcan.ts.
-// Only with software that is known to be able to only listen, and that says so
-// after it started. This has its own port and doesn't know the one of the
+// The software has to say after it started that it only listens. The first one of the
+// CANable 2 can't do that, so the user is asked before each start with it. All others
+// are refused. This has its own port and doesn't know the one of the
 // controller, which belongs to SerialService.
 export class SerialSource implements RecordingSource {
     timing = {
@@ -79,8 +86,8 @@ export class SerialSource implements RecordingSource {
             window.addEventListener('pagehide', () => {
                 const opened = this._opened;
 
-                if (opened?.isStarted) {
-                    this._write(opened, SlcanCommand.CLOSE).catch(() => {});
+                if (opened?.closing.length) {
+                    this._write(opened, ...opened.closing).catch(() => {});
                 }
             });
         }
@@ -96,7 +103,7 @@ export class SerialSource implements RecordingSource {
         await this.stop();
     }
 
-    async start(bitRate: number, sink: SourceSink) {
+    async start(bitRate: number, sink: SourceSink, agree = refuse) {
         const run = (this._run += 1);
         const cancelled = () => run !== this._run;
 
@@ -124,8 +131,13 @@ export class SerialSource implements RecordingSource {
                 return null;
             }
 
-            const version = await this._identify(opened);
-            await this._listen(opened, bitRate, sink);
+            const firmware = await this._identify(opened);
+
+            if (firmware.kind === 'silent') {
+                await this._listen(opened, bitRate, sink);
+            } else {
+                await this._openNormal(opened, bitRate, sink, agree);
+            }
 
             if (cancelled()) {
                 await this._close();
@@ -133,14 +145,23 @@ export class SerialSource implements RecordingSource {
                 return null;
             }
 
-            this._watch(opened);
+            this._watch(opened, firmware);
 
             return [
                 `CAN adapter ${usbId(SLCAN_DEVICES[0].usbVendorId, SLCAN_DEVICES[0].usbProductId)}, slcan protocol`,
-                `CANable 2.5 software with version ${version}`,
+                ...(firmware.kind === 'silent'
+                    ? [
+                          `CANable 2.5 software with version ${firmware.version}`,
+                          'sample point 75.0 %',
+                          'it may not report every loss',
+                      ]
+                    : [
+                          'first CANable 2 software b158aa7',
+                          'it does not only listen but confirms frames',
+                          'sample point 88.2 %',
+                          'it reports no losses and no errors',
+                      ]),
                 'times from when frames arrived',
-                'sample point 75.0 %',
-                'it may not report every loss',
             ].join(', ');
         } catch (error) {
             const wasCancelled = cancelled();
@@ -234,7 +255,7 @@ export class SerialSource implements RecordingSource {
     // Finds out what it is, while it is off the bus. Everything that is sent before
     // that is harmless: a line that is no command, "close", and the question.
     private async _identify(opened: Opened) {
-        let version = '';
+        let found: SlcanFirmware | null = null;
         await this._ask(
             opened,
             [CLEAR_LINE, SlcanCommand.CLOSE, SlcanCommand.VERSION],
@@ -244,11 +265,11 @@ export class SerialSource implements RecordingSource {
                 if (firmware?.kind === 'notSilent') {
                     throw new Problem(
                         'serialNotSilent',
-                        'REV_6608 This firmware ignores the silent mode'
+                        'REV_6608 This firmware may ignore the silent mode'
                     );
                 }
 
-                version = firmware?.version ?? '';
+                found = firmware;
 
                 return !!firmware;
             },
@@ -259,7 +280,7 @@ export class SerialSource implements RecordingSource {
                 )
         );
 
-        return version;
+        return found! as Exclude<SlcanFirmware, { kind: 'notSilent' }>;
     }
 
     private _isDone(command: string, { kind, text }: SlcanMessage) {
@@ -271,22 +292,14 @@ export class SerialSource implements RecordingSource {
     }
 
     private async _listen(opened: Opened, bitRate: number, sink: SourceSink) {
-        const speed = speedCommand(bitRate);
-
-        if (!speed) {
-            throw new Problem(
-                'usbBitRate',
-                `REV_6611 No command for ${bitRate} kbit/s`
-            );
-        }
-
+        const speed = this._speed(bitRate);
         await this._command(opened, SlcanCommand.REPORTS);
         await this._command(opened, speed);
         await this._command(opened, SlcanCommand.SILENT);
         opened.commands.confirmSilent();
         // The first frames can arrive before the answer.
         opened.sink = sink;
-        opened.isStarted = true;
+        opened.closing = [SlcanCommand.CLOSE];
         await this._ask(
             opened,
             [SlcanCommand.OPEN_SILENT],
@@ -366,8 +379,8 @@ export class SerialSource implements RecordingSource {
         }
 
         const opened: Opened = {
+            closing: [],
             commands: new SlcanCommands(),
-            isStarted: false,
             port,
             reader: null,
             reading: Promise.resolve(),
@@ -380,6 +393,37 @@ export class SerialSource implements RecordingSource {
         opened.reading = this._read(opened);
 
         return opened;
+    }
+
+    // For the first firmware. It answers nothing but the question for its version.
+    private async _openNormal(
+        opened: Opened,
+        bitRate: number,
+        sink: SourceSink,
+        agree: AskToAgree
+    ) {
+        const speed = this._speed(bitRate);
+        // It is closed already. This is for when the user cancels it.
+        opened.closing = [SlcanCommand.CLOSE];
+        const confirmed = await this._untilLost(agree(bitRate));
+        opened.closing = [SlcanCommand.CLOSE, SlcanCommand.AUTO_RETRY_ON];
+        // The answer means that it took what was before the question. A later version
+        // may take SILENT too.
+        await this._ask(
+            opened,
+            [
+                SlcanCommand.CLOSE,
+                SlcanCommand.AUTO_RETRY_OFF,
+                speed,
+                SlcanCommand.SILENT,
+                SlcanCommand.VERSION,
+            ],
+            ({ text }) => parseVersion(text)?.kind === 'first',
+            () => new Error('REV_6620 No answer before opening')
+        );
+        opened.commands.confirmNormal(confirmed);
+        opened.sink = sink;
+        await this._write(opened, SlcanCommand.OPEN_NORMAL);
     }
 
     private async _read(opened: Opened) {
@@ -446,6 +490,11 @@ export class SerialSource implements RecordingSource {
                 continue;
             }
 
+            // An answer that came too late
+            if (parseVersion(message.text)) {
+                continue;
+            }
+
             flush();
 
             if (message.kind === 'damaged') {
@@ -465,23 +514,17 @@ export class SerialSource implements RecordingSource {
     }
 
     // Nothing in here can wait forever, and it never rejects.
-    private async _shut({
-        isStarted,
-        port,
-        reading,
-        writer,
-        ...opened
-    }: Opened) {
+    private async _shut({ closing, port, reading, writer, ...opened }: Opened) {
         const { close } = this.timing;
         const limit = (action: Promise<unknown>) =>
             within(action, close, () => new Error('Too long')).catch(() => {});
 
-        if (isStarted) {
+        if (closing.length) {
             // Closing the port alone would throw away what wasn't sent yet. Closing
             // the writer waits for it.
             await limit(
                 writer
-                    .write(opened.commands.bytes(SlcanCommand.CLOSE))
+                    .write(opened.commands.bytes(...closing))
                     .then(() => writer.close())
             );
         }
@@ -490,6 +533,19 @@ export class SerialSource implements RecordingSource {
         await limit(opened.reader?.cancel() ?? Promise.resolve());
         await limit(reading);
         await limit(port.close());
+    }
+
+    private _speed(bitRate: number) {
+        const speed = speedCommand(bitRate);
+
+        if (!speed) {
+            throw new Problem(
+                'usbBitRate',
+                `REV_6611 No command for ${bitRate} kbit/s`
+            );
+        }
+
+        return speed;
     }
 
     private _takeAnswer(message: SlcanMessage) {
@@ -514,9 +570,19 @@ export class SerialSource implements RecordingSource {
         return true;
     }
 
+    // Waits for something that isn't from the adapter. Fails when that is unplugged or
+    // closed meanwhile.
+    private _untilLost<T>(action: Promise<T>) {
+        return new Promise<T>((resolve, reject) => {
+            this._waiting = { accept: () => false, done: reject };
+            action.then(resolve, reject);
+        }).finally(() => (this._waiting = null));
+    }
+
     // An adapter that hangs, or that left the bus because the computer slept, would
     // look like a quiet bus.
-    private async _watch(opened: Opened) {
+    private async _watch(opened: Opened, { kind }: SlcanFirmware) {
+        const canSayIfOpen = kind === 'silent';
         let unanswered = 0;
 
         for (;;) {
@@ -536,11 +602,16 @@ export class SerialSource implements RecordingSource {
             let code = '';
 
             try {
-                // Nothing changes while it is open. It only says that it is.
+                // Nothing changes while it is open. It only says that it is. The
+                // first firmware only says that it still works.
                 await this._ask(
                     opened,
-                    [SlcanCommand.SILENT],
+                    [canSayIfOpen ? SlcanCommand.SILENT : SlcanCommand.VERSION],
                     (message) => {
+                        if (!canSayIfOpen) {
+                            return !!parseVersion(message.text);
+                        }
+
                         code = message.kind === 'answer' ? message.code : '';
 
                         return message.kind === 'answer';
@@ -552,7 +623,8 @@ export class SerialSource implements RecordingSource {
                 unanswered += 1;
             }
 
-            const isClosed = !unanswered && code !== ADAPTER_IS_OPEN;
+            const isClosed =
+                canSayIfOpen && !unanswered && code !== ADAPTER_IS_OPEN;
 
             if (
                 (isClosed || unanswered >= MAX_UNANSWERED) &&

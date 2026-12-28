@@ -168,6 +168,13 @@ interface ShownStep {
             color: var(--muted);
         }
 
+        .agree {
+            align-items: center;
+            display: flex;
+            gap: 0.5rem;
+            min-height: 48px;
+        }
+
         .undone {
             text-decoration: line-through;
         }
@@ -204,7 +211,7 @@ interface ShownStep {
         <div *if="result" class="result {{result.isEmpty ? 'empty' : ''}}">
             <h2>{{result.title}}</h2>
             <p *for="warning of result.warnings track warning">⚠ {{warning}}</p>
-            <p *if="result.isEmpty">{{text('capture.emptyHelp')}}</p>
+            <p *if="result.isEmpty">{{text(result.emptyHelp)}}</p>
             <p *if="!result.isEmpty && marks.length">
                 {{text('capture.notesFirst')}}
             </p>
@@ -224,7 +231,36 @@ interface ShownStep {
             <p *if="!result.isEmpty">{{text('capture.share')}}</p>
             <p *if="!result.isEmpty">{{text('capture.private')}}</p>
         </div>
-        <div *if="phase === 'connecting'">
+        <div *if="question" class="notice">
+            <h2>⚠ {{text('capture.question')}}</h2>
+            <i18n-html id="capture.questionHtml"></i18n-html>
+            <label class="agree"
+                ><input
+                    type="checkbox"
+                    .checked="isParked"
+                    @change="setParked($event.target.checked)"
+                />
+                {{text('capture.questionParked')}}</label
+            >
+            <label class="agree"
+                ><input
+                    type="checkbox"
+                    .checked="isSpeedRight"
+                    @change="setSpeedRight($event.target.checked)"
+                />
+                {{text('capture.questionSpeed', {count:
+                question.bitRate})}}</label
+            >
+            <div class="buttons">
+                <button class="primary main" @click="stop()">
+                    {{text('action.cancel')}}
+                </button>
+                <button .disabled="!isParked || !isSpeedRight" @click="agree()">
+                    {{text('capture.questionAgree')}}
+                </button>
+            </div>
+        </div>
+        <div *if="phase === 'connecting' && !question">
             <p role="status">{{text('capture.connecting')}}</p>
             <p>{{text('capture.connectingHelp')}}</p>
             <button @click="stop()">{{text('action.cancel')}}</button>
@@ -416,8 +452,11 @@ export class AppCaptureComponent extends BaseComponent {
     }));
     error = '';
     isEmpty = false;
+    // What the user confirms for an adapter that can't only listen
+    isParked = false;
     // With the result, so the list doesn't need to say it again
     isShareShown = false;
+    isSpeedRight = false;
     listError = '';
     marks: ShownMark[] = [];
     // Set by the template
@@ -429,9 +468,11 @@ export class AppCaptureComponent extends BaseComponent {
     phase: RecordingPhase = 'idle';
     problems: string[] = [];
     progress = '';
+    question: { bitRate: number } | null = null;
     recordings: ShownRecording[] = [];
     // The recording that just ended
     result: {
+        emptyHelp: string;
         id: number;
         isEmpty: boolean;
         title: string;
@@ -510,6 +551,13 @@ export class AppCaptureComponent extends BaseComponent {
         this._closing();
     }
 
+    // For the speed that the question names
+    agree() {
+        if (this.question && this.isParked && this.isSpeedRight) {
+            this._recordingService.agree(this.question.bitRate);
+        }
+    }
+
     chooseBitRate(bitRate: string) {
         this.bitRate = bitRate;
     }
@@ -580,6 +628,14 @@ export class AppCaptureComponent extends BaseComponent {
         this.saving = 0;
     }
 
+    setParked(isParked: boolean) {
+        this.isParked = isParked;
+    }
+
+    setSpeedRight(isSpeedRight: boolean) {
+        this.isSpeedRight = isSpeedRight;
+    }
+
     setUndone(mark: number, undone: boolean) {
         this._recordingService.setUndone(mark, undone);
     }
@@ -625,15 +681,28 @@ export class AppCaptureComponent extends BaseComponent {
     }
 
     private _show(state: RecordingState, connected: boolean) {
-        const { info, marks, phase, result, step } = state;
+        const { info, marks, phase, question, result, step } = state;
         const error = state.error ?? '';
         const isNews =
-            phase !== this.phase || (!!error && error !== this.error);
+            phase !== this.phase ||
+            (!!error && error !== this.error) ||
+            (!!question && question !== this.question);
+
+        // Each question starts without any answers.
+        if (question !== this.question) {
+            this.isParked = false;
+            this.isSpeedRight = false;
+            this.question = question;
+        }
+
         this.error = error;
         this.phase = phase;
         this.result =
             info && result
                 ? {
+                      emptyHelp: info.confirmsFrames
+                          ? 'capture.emptyHelpSpeed'
+                          : 'capture.emptyHelp',
                       id: info.id,
                       isEmpty: !info.frames,
                       title: resultTitle(info, result, this._text),
@@ -725,9 +794,13 @@ export class AppCaptureComponent extends BaseComponent {
             problems.unshift(this.text('capture.busErrors'));
         } else if (state.quiet) {
             problems.unshift(
-                info.frames
-                    ? this.text('capture.nothingNow')
-                    : this.text('capture.neverReceived')
+                this.text(
+                    info.frames
+                        ? 'capture.nothingNow'
+                        : info.confirmsFrames
+                          ? 'capture.neverReceivedSpeed'
+                          : 'capture.neverReceived'
+                )
             );
         }
 
