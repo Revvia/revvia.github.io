@@ -67,7 +67,7 @@ export const strings: LanguageData = {
             Bitte berichten Sie auf
             <a href="https://github.com/Revvia/revvia.github.io/issues"
                 >GitHub</a
-            >, wie es ging.
+            >, wie es gelaufen ist.
         </p>
         <ul>
             <li>

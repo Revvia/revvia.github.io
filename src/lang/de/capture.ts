@@ -73,7 +73,7 @@ export const deCapture: LanguageData = {
             mit ihr keine.
         </p>
         <p>
-            Bei einer falschen Geschwindigkeit stört er den CAN-Bus des
+            Bei einer falschen Geschwindigkeit stört der Adapter den CAN-Bus des
             Fahrzeugs. Dann können Teile des Fahrzeugs Fehler melden oder nicht
             mehr funktionieren, bis das Fahrzeug aus- und wieder eingeschaltet
             wird. Seine Uhr ist nicht sehr genau, daher kann er auch bei der

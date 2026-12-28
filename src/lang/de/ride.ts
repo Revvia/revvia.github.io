@@ -160,7 +160,7 @@ export const deRide: LanguageData = {
     'ride.group.hills': 'Hügel (Schätzung)',
     'ride.number.duration': 'Dauer',
     'ride.number.distance': 'Strecke',
-    'ride.number.averageSpeed': 'Durchschnittsgeschwindigkeit',
+    'ride.number.averageSpeed': 'Mittlere Geschwindigkeit',
     'ride.number.highestSpeed': 'Höchste Geschwindigkeit',
     'ride.number.positive': 'Verbraucht (positiver Strom)',
     'ride.number.positivePer': 'Verbraucht je {distance}',

@@ -244,7 +244,7 @@ export const deController: LanguageData = {
     'write.attempt':
         'Versuch {count} von {total}. Das kann bis zu einer halben Minute dauern.',
     'write.keepOpen':
-        'Schalten Sie das Fahrzeug nicht aus, ziehen Sie keinen Stecker und schließen Sie diese Seite nicht.',
+        'Schalten Sie das Fahrzeug nicht aus, stecken Sie nichts ab und schließen Sie diese Seite nicht.',
     'write.phaseCompare': 'Im Controller wird nichts geändert.',
     'write.pages': 'Gesendete Teile: {count} von {total}.',
     'write.interrupted':
@@ -270,7 +270,7 @@ export const deController: LanguageData = {
     'write.whichSilent':
         'Revvia hat in einen Controller geschrieben ({time}): {what}. Ist der jetzt verbundene derselbe?',
     'write.whichDifferent':
-        'Die Einstellungen sind nicht die, die Revvia zuletzt kannte ({since}).',
+        'Die Einstellungen sind nicht die, die Revvia zu diesem Zeitpunkt kannte: {since}.',
     'write.whichTitle': 'Welcher Controller ist das?',
     'write.whichHelp':
         'Zwei der gleichen Art sehen für Revvia gleich aus. Wenn Sie sagen, dass es derselbe ist, und das falsch ist, bietet Revvia für ihn Einstellungen an, die zu dem anderen gehören. Wenn Sie nicht sicher sind, lassen Sie das Fahrzeug, wie es ist, und finden Sie es zuerst heraus.',
@@ -504,7 +504,7 @@ export const deController: LanguageData = {
     'risk.phaseCurrent':
         'Die Handbücher sagen, dass man den Phasenstrom nur senken soll. Zu viel oder zu lange überhitzt den Controller und lässt ihn durchbrennen.',
     'risk.powerPort':
-        'Dieser Port hat mit dem Hauptrelais oder seiner Vorladung zu tun. Mit einer falschen Einstellung lässt sich das Fahrzeug möglicherweise nicht einschalten, verliert während der Fahrt die Stromversorgung oder beschädigt das Relais.',
+        'Dieser Port hat mit dem Hauptrelais oder seiner Vorladung zu tun. Mit einer falschen Einstellung kann es sein, dass sich das Fahrzeug nicht einschalten lässt, während der Fahrt die Stromversorgung verliert oder das Relais beschädigt.',
     'risk.regeneration':
         'Das lädt den Akku. Wenn es mehr ist, als der Akku aufnehmen kann, kann die Schutzschaltung des Akkus ihn abschalten, und der Controller kann durchbrennen.',
     'risk.reverseSpeed':
@@ -575,7 +575,7 @@ export const deController: LanguageData = {
     'notice.silent':
         'Wenn der Controller nie antwortet, können Sie auch Einstellungen in ihn schreiben, ohne sie vorher zu lesen.',
     'notice.write.learning':
-        'Ein Port ist noch auf Selbstlernen eingestellt. Der Motor kann sich beim nächsten Start von selbst drehen. Stellen Sie den Port zurück, wenn es fertig ist.',
+        'Ein Port ist noch auf Selbstlernen eingestellt. Der Motor kann sich beim nächsten Start von selbst drehen. Stellen Sie den Port zurück, wenn das Selbstlernen fertig ist.',
     'notice.reconnecting':
         'Die Bluetooth-Verbindung ist abgebrochen. Verbindet neu ...',
 
@@ -734,7 +734,7 @@ export const deController: LanguageData = {
     'problem.writeMotor':
         'Der Motor dreht sich. Warten Sie, bis er stillsteht, und berühren Sie den Gasgriff nicht.',
     'problem.writeFault':
-        'Der Controller meldet einen Fehler, der noch nicht da war, als Sie bestätigt haben: bei sich selbst, bei seinem Speicher oder einen durchgegangenen Motor. Schalten Sie das Fahrzeug aus und wieder ein. Wenn der Fehler bleibt, fragt die Seite, ob Sie trotzdem schreiben möchten.',
+        'Der Controller meldet einen Fehler, der noch nicht da war, als Sie bestätigt haben: ein Problem mit sich selbst, mit seinem Speicher oder mit einem durchgegangenen Motor. Schalten Sie das Fahrzeug aus und wieder ein. Wenn der Fehler bleibt, fragt die Seite, ob Sie trotzdem schreiben möchten.',
     'problem.writeFactory':
         'Es wurde nichts gesendet. Diese Einstellungen können einen Werksmodus starten, der keine davon speichert, und das wurde nicht für genau diese Werte bestätigt. Starten Sie das Schreiben noch einmal und lesen Sie die Warnung.',
     'problem.writeNoBackup':
@@ -1151,13 +1151,13 @@ export const deController: LanguageData = {
         'In welche Richtung sich der Motor dreht.',
     'field.motorKP': 'Motor-KP',
     'fieldHelp.motorKP':
-        'Passt Geräusch und Resonanz des Motors beim Anfahren an. Senken Sie ihn bei einem lauten Motor. Das Original nennt das fälschlich „High Flux-Weakening Value“.',
+        'Passt Geräusch und Resonanz des Motors beim Anfahren an. Senken Sie den Wert bei einem lauten Motor. Das Original nennt das fälschlich „High Flux-Weakening Value“.',
     'field.fluxWeakeningKI': 'Feldschwächung KI',
     'fieldHelp.fluxWeakeningKI':
         'Stimmt Vibrationen bei hoher Geschwindigkeit ab. Von 100 bis 1200 in Schritten von 50.',
     'field.weakFluxCalibration': 'Feldschwächungs-Koeffizient',
     'fieldHelp.weakFluxCalibration':
-        'Passt Spannung und Strom der D- und Q-Achse an, wenn die Feldschwächung den Motor schneller macht. Das Handbuch stimmt das ab, während man die Achsenwerte des Motors beobachtet.',
+        'Passt Spannung und Strom der D- und Q-Achse an, wenn die Feldschwächung den Motor schneller macht. Laut Handbuch stimmt man das ab, während man die Achsenwerte des Motors beobachtet.',
     'field.fluxCompensation': 'Feldschwächungs-Kompensation',
     'fieldHelp.fluxCompensation':
         'Andere Versionen nennen das MTPA, maximales Drehmoment pro Ampere: das meiste Drehmoment für den geringsten Phasenstrom.',
