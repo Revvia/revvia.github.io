@@ -202,7 +202,7 @@ export const enUSController: LanguageData = {
     'write.silent':
         'Turn the vehicle on and check the plugs. If it never answers, such as after a wrong CAN ID was written, you can send settings to it without reading it first.',
     'write.silentRestart':
-        'That is normal while the vehicle is off. Turn it on after 10 seconds, and Revvia goes on by itself. Only if it never answers, you can send settings to it without reading it first.',
+        'That is normal while the vehicle is off. Turn it on again, and Revvia goes on by itself. Only if it never answers, you can send settings to it without reading it first.',
     'write.unreadable.title': 'Something stored here can not be read',
     'write.unreadable.some':
         'This device has stored something about a write or a backup that this version of Revvia can not read. It may be damaged, and it may be about a problem that is not solved. Revvia keeps it as it is.',
@@ -214,6 +214,11 @@ export const enUSController: LanguageData = {
     'write.everything': 'All settings are replaced',
     'write.question':
         'Leave the vehicle and the adapter on until this is done. It takes a few seconds, or up to a minute with a bad connection. What an interrupted write leaves in the controller is not known.',
+    'write.restartNote':
+        'Then Revvia restarts the controller and checks if it kept the settings, about 10 seconds more. This cuts the drive. Keep the vehicle still and secured, and do not touch the throttle until it is done.',
+    'write.helpRestart':
+        'Then it restarts the controller, and compares again to see if the settings were kept.',
+    'write.keepStill': 'Keep the vehicle still, and do not touch the throttle.',
     'write.factory.title': 'Write, although it may not be stored?',
     'write.factory.question':
         'The number 15 as the brand can be a factory mode. That is so in the firmware of two versions, 30 and 94. An undervoltage of exactly 2.1 V is the same in version 94. Version 30 stores it as the real limit, so the battery is hardly protected from being drained too far. Other controllers may be different.\n\nIn the factory mode, a write stores none of the settings. It only changes the model and hidden upper limits, such as for the overvoltage and the current, and nobody can read those. The new values look right until a restart. After it, the old ones are back. The controller can keep the number 15, and then it seems to be read-only.\n\nTo avoid this, cancel, and change that value.',
@@ -225,6 +230,7 @@ export const enUSController: LanguageData = {
         '⚠ Self-learning is on. The motor may turn by itself at the next start. Mount it firmly and keep everybody away from the wheel.',
     'write.phase.reading': 'Reading and checking the controller',
     'write.phase.comparing': 'Reading and comparing',
+    'write.phase.restarting': 'Restarting the controller',
     'write.phase.sending': 'Writing',
     'write.phase.verifying': 'Reading back and comparing',
     'write.attempt':
@@ -238,6 +244,20 @@ export const enUSController: LanguageData = {
     'write.failed.interrupted': 'The write was interrupted',
     'write.failed.refused': 'Nothing was sent this time',
     'write.failed.compare': 'Comparing did not work',
+    'write.failed.restart': 'The restart was not confirmed',
+    'write.failed.notRestarted': 'The controller was not restarted',
+    'write.notRestarted':
+        'Revvia does not send anything again by itself. What you can do is below.',
+    'write.anyway.title': 'Check without proof of a restart?',
+    'write.anyway.question':
+        'Revvia reads the settings and compares them. If they match, it does not ask for a restart any more. But before a restart, a controller can show settings that it did not store, and some controllers never show that they have restarted.\n\n"Always Do That" also turns off "Require proof of a restart" in the App Settings.',
+    'write.anyway.always': 'Always Do That',
+    'write.after.title': 'The settings were sent. What next?',
+    'write.after.note':
+        '"Restart" restarts the controller, which cuts the drive, and then compares. Only that shows if the settings stay. Keep the vehicle still and secured, and do not touch the throttle. "Check" reads and compares, without a restart.',
+    'write.after.restart': 'Restart',
+    'write.after.check': 'Check',
+    'write.after.done': 'Done',
     'write.notCompared':
         'So this says nothing new about what the controller has. Check the connection, and compare again.',
     'write.earlier': 'Last compared at {time}',
@@ -293,11 +313,21 @@ export const enUSController: LanguageData = {
     'write.verdict.partly': 'Not everything is as it should be',
     'write.verdict.unchecked':
         'The settings were read back, but one check is missing',
+    'write.verdict.unproven':
+        'The settings match, but the restart was not confirmed',
     'write.verdict.unknown': 'It is not known what the controller has now',
     'write.stored.details':
         'They were read back twice, and everything is as it should be.',
     'write.stored.unproven':
         'Until a restart, the controller can show what was sent, also when it did not store it. Only a restart shows if the settings stay.',
+    'write.restart.noFault':
+        'This controller did not report fault 9 after the write. That is normal for many, but then Revvia can not be sure that it restarted.',
+    'write.restart.answered':
+        'It answered the restart. That is a good sign, but no proof.',
+    'write.restart.silent':
+        'It did not answer the restart. Some controllers never do.',
+    'write.unproven.details':
+        'Before a restart, a controller can show what was sent, also when it did not store it.',
     'write.stored.others':
         'The settings were read back twice, and everything else is as it should be.',
     'write.otherData.details':
@@ -317,12 +347,12 @@ export const enUSController: LanguageData = {
     'write.failed.details':
         'The controller still reports fault 9, "Writing to memory", after a restart. That is not expected, and the reason is not known. Maybe something is wrong with the stored settings.',
     'write.kept.details':
-        'They were compared at {time}, after the controller was off and on, and are as they should be.',
+        'They were compared at {time}, after a restart of the controller, and are as they should be.',
     'write.learned.details': 'Self-learning found these: {values}.',
     'write.old.details':
         'They were read back twice. They are the last ones that were right, from before this write or an earlier one that went wrong.',
     'write.old.kept':
-        'They were read after the controller was off and on. They are the last ones that were right, from before.',
+        'They were read after a restart of the controller. They are the last ones that were right, from before.',
     'write.old.waits':
         'What was to change is not there now. Only a restart shows what was stored.',
     'write.old.refused':
@@ -359,9 +389,12 @@ export const enUSController: LanguageData = {
     'write.step.compareAfter':
         'When it answers, say that it is the same controller and that it was off. Then it is compared. If Revvia does not ask, use "It Was Off and On, Compare".',
     'write.step.restart':
-        'Turn the vehicle off, wait 10 seconds, and turn it on.',
+        'Turn the vehicle off, give it a few seconds, and turn it on.',
+    'write.step.anyway':
+        'Or use "Check Anyway", if it is enough for you that the settings match now.',
+    'write.step.restartNow': 'Turn the vehicle off and on again.',
     'write.step.restartToUse':
-        'Turn the vehicle off, wait 10 seconds, and turn it on. Some settings may only be used after that.',
+        'Turn the vehicle off, give it a few seconds, and turn it on. Some settings may only be used after that.',
     'write.step.learning':
         '⚠ Before the next start: self-learning is on, so the motor may turn by itself. Mount it firmly, lift the driven wheel, and keep everybody away.',
     'write.step.learningRestart':
@@ -427,6 +460,7 @@ export const enUSController: LanguageData = {
     'write.button.restarted': 'It Was Off and On, Compare',
     'write.button.accept': 'Keep What the Controller Has',
     'write.showSteps': 'Show What to Do Next',
+    'write.button.anyway': 'Check Anyway',
     'write.button.base': 'Open the Settings From Before',
     'write.button.wanted': 'Open What It Should Have',
     'write.button.close': 'Close This Message',
@@ -711,6 +745,10 @@ export const enUSController: LanguageData = {
         'This device was asleep or too slow, so it stopped. Keep the screen on.',
     'problem.writeNotRead':
         'The controller did not send its settings, or not two times the same.',
+    'problem.writeNotRestarted':
+        'The controller gave no sign that it has restarted.',
+    'problem.writeOnlyByHand':
+        'Self-learning or the factory mode may be on. So Revvia does not restart this controller by itself.',
     'problem.writeOtherTab':
         'Another tab of Revvia is writing. Go to that one.',
     'problem.writeTabBusy':

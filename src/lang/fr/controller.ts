@@ -208,8 +208,6 @@ export const frController: LanguageData = {
     'write.silentTitle': 'Le contrôleur ne répond pas',
     'write.silent':
         'Allumez le véhicule et vérifiez les connecteurs. S’il ne répond jamais, par exemple après l’écriture d’un mauvais ID CAN, vous pouvez lui envoyer des réglages sans le lire d’abord.',
-    'write.silentRestart':
-        'C’est normal tant que le véhicule est éteint. Rallumez-le après 10 secondes, et Revvia continue tout seul. C’est seulement s’il ne répond jamais que vous pouvez lui envoyer des réglages sans le lire d’abord.',
     'write.unreadable.title': 'Une donnée stockée ici ne peut pas être lue',
     'write.unreadable.some':
         'Cet appareil a stocké quelque chose à propos d’une écriture ou d’une sauvegarde que cette version de Revvia ne peut pas lire. C’est peut-être endommagé, et cela concerne peut-être un problème qui n’est pas résolu. Revvia le garde tel quel.',
@@ -332,13 +330,9 @@ export const frController: LanguageData = {
         'Le contrôleur signale aussi le défaut 9, « Écriture en mémoire ». C’est normal après une écriture jusqu’à un redémarrage, et cela ne dit rien sur la mémorisation des réglages.',
     'write.failed.details':
         'Le contrôleur signale toujours le défaut 9, « Écriture en mémoire », après un redémarrage. Ce n’est pas attendu, et la raison n’est pas connue. Il y a peut-être un problème avec les réglages mémorisés.',
-    'write.kept.details':
-        'Ils ont été comparés à {time}, après que le contrôleur a été éteint et rallumé, et sont comme prévu.',
     'write.learned.details': 'L’auto-apprentissage a trouvé : {values}.',
     'write.old.details':
         'Ils ont été relus deux fois. Ce sont les derniers qui étaient corrects, d’avant cette écriture ou d’avant une écriture précédente qui a mal tourné.',
-    'write.old.kept':
-        'Ils ont été lus après que le contrôleur a été éteint et rallumé. Ce sont les derniers qui étaient corrects, d’avant.',
     'write.old.waits':
         'Ce qui devait changer n’est pas là maintenant. Seul un redémarrage montre ce qui a été mémorisé.',
     'write.old.refused':
@@ -378,10 +372,6 @@ export const frController: LanguageData = {
         'Lisez le contrôleur et comparez. Cela ne modifie rien.',
     'write.step.compareAfter':
         'Quand il répond, dites que c’est le même contrôleur et qu’il a été éteint. Il est alors comparé. Si Revvia ne pose pas la question, utilisez « Éteint et rallumé, comparer ».',
-    'write.step.restart':
-        'Éteignez le véhicule, attendez 10 secondes, et rallumez-le.',
-    'write.step.restartToUse':
-        'Éteignez le véhicule, attendez 10 secondes, et rallumez-le. Certains réglages ne sont peut-être utilisés qu’après cela.',
     'write.step.learning':
         '⚠ Avant le prochain démarrage : l’auto-apprentissage est activé, donc le moteur peut se mettre à tourner tout seul. Fixez-le solidement, soulevez la roue motrice, et tenez tout le monde éloigné.',
     'write.step.learningRestart':

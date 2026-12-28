@@ -206,8 +206,6 @@ export const esController: LanguageData = {
     'write.silentTitle': 'El controlador no responde',
     'write.silent':
         'Encienda el vehículo y compruebe los conectores. Si nunca responde, por ejemplo después de escribir un ID CAN equivocado, puede enviarle ajustes sin leerlo antes.',
-    'write.silentRestart':
-        'Eso es normal mientras el vehículo está apagado. Enciéndalo después de 10 segundos, y Revvia continúa automáticamente. Solo si nunca responde, puede enviarle ajustes sin leerlo antes.',
     'write.unreadable.title': 'Algo almacenado aquí no se puede leer',
     'write.unreadable.some':
         'Este dispositivo tiene almacenado algo sobre una escritura o una copia de seguridad que esta versión de Revvia no puede leer. Puede estar dañado, y puede tratar de un problema que no está resuelto. Revvia lo conserva como está.',
@@ -328,13 +326,9 @@ export const esController: LanguageData = {
         'El controlador también informa del fallo 9, "Escritura en memoria". Eso es normal después de una escritura hasta que se reinicia, y no dice nada sobre si los ajustes se almacenaron.',
     'write.failed.details':
         'El controlador todavía informa del fallo 9, "Escritura en memoria", después de un reinicio. Eso no es lo esperado, y no se conoce la razón. Quizás haya algo mal en los ajustes almacenados.',
-    'write.kept.details':
-        'Se compararon ({time}) después de apagar y encender el controlador, y están como deberían.',
     'write.learned.details': 'El autoaprendizaje encontró estos: {values}.',
     'write.old.details':
         'Se volvieron a leer dos veces. Son los últimos que eran correctos, de antes de esta escritura o de una anterior que salió mal.',
-    'write.old.kept':
-        'Se leyeron después de apagar y encender el controlador. Son los últimos que eran correctos, de antes.',
     'write.old.waits':
         'Lo que debía cambiar no está ahí ahora. Solo un reinicio muestra lo que se almacenó.',
     'write.old.refused':
@@ -369,10 +363,6 @@ export const esController: LanguageData = {
     'write.step.compare': 'Lea el controlador y compare. Eso no cambia nada.',
     'write.step.compareAfter':
         'Cuando responda, diga que es el mismo controlador y que estuvo apagado. Entonces se compara. Si Revvia no pregunta, use "Se apagó y encendió, comparar".',
-    'write.step.restart':
-        'Apague el vehículo, espere 10 segundos y enciéndalo.',
-    'write.step.restartToUse':
-        'Apague el vehículo, espere 10 segundos y enciéndalo. Puede que algunos ajustes solo se apliquen después de eso.',
     'write.step.learning':
         '⚠ Antes del próximo arranque: el autoaprendizaje está activado, así que el motor puede girar por sí solo. Móntelo firmemente, levante la rueda motriz y mantenga a todo el mundo alejado.',
     'write.step.learningRestart':

@@ -201,8 +201,6 @@ export const trController: LanguageData = {
     'write.silentTitle': 'Motor sürücüsü yanıt vermiyor',
     'write.silent':
         'Aracı açın ve fişleri kontrol edin. Motor sürücüsü, örneğin yanlış bir CAN kimliği yazıldıktan sonra, hiç yanıt vermiyorsa ona önce okumadan ayar gönderebilirsiniz.',
-    'write.silentRestart':
-        'Araç kapalıyken bu normaldir. 10 saniye sonra aracı açın; Revvia kendiliğinden devam eder. Yalnızca hiç yanıt vermiyorsa motor sürücüsüne önce okumadan ayar gönderebilirsiniz.',
     'write.unreadable.title': 'Burada saklanan bir şey okunamıyor',
     'write.unreadable.some':
         'Bu cihazda, bir yazma veya yedekle ilgili, Revvia’nın bu sürümünün okuyamadığı bir şey saklanıyor. Bozulmuş olabilir ve çözülmemiş bir sorunla ilgili olabilir. Revvia onu olduğu gibi bırakıyor.',
@@ -316,13 +314,9 @@ export const trController: LanguageData = {
         'Motor sürücüsü ayrıca arıza 9’u, "Belleğe yazma", bildiriyor. Bu, bir yazmadan sonra yeniden başlatmaya kadar normaldir ve ayarların saklanıp saklanmadığı hakkında hiçbir şey söylemez.',
     'write.failed.details':
         'Motor sürücüsü, yeniden başlatmadan sonra hâlâ arıza 9’u, "Belleğe yazma", bildiriyor. Bu beklenen bir durum değil ve nedeni bilinmiyor. Belki saklanan ayarlarda bir sorun vardır.',
-    'write.kept.details':
-        'Motor sürücüsü kapatılıp açıldıktan sonra karşılaştırıldılar ({time}) ve olmaları gerektiği gibiler.',
     'write.learned.details': 'Kendi kendine öğrenmenin buldukları: {values}.',
     'write.old.details':
         'İki kez geri okundular. Bunlar, bu yazmadan veya yanlış giden daha önceki bir yazmadan önceki, doğru olan son ayarlar.',
-    'write.old.kept':
-        'Motor sürücüsü kapatılıp açıldıktan sonra okundular. Bunlar, önceki, doğru olan son ayarlar.',
     'write.old.waits':
         'Değişmesi gerekenler şu anda yerinde değil. Neyin saklandığını yalnızca yeniden başlatma gösterir.',
     'write.old.refused':
@@ -358,9 +352,6 @@ export const trController: LanguageData = {
         'Motor sürücüsünü okuyun ve karşılaştırın. Bu hiçbir şeyi değiştirmez.',
     'write.step.compareAfter':
         'Motor sürücüsü yanıt verdiğinde aynı motor sürücüsü olduğunu ve kapatıldığını söyleyin. Sonra karşılaştırılır. Revvia sormazsa "Kapatılıp Açıldı, Karşılaştır" düğmesini kullanın.',
-    'write.step.restart': 'Aracı kapatın, 10 saniye bekleyin ve açın.',
-    'write.step.restartToUse':
-        'Aracı kapatın, 10 saniye bekleyin ve açın. Bazı ayarlar belki ancak bundan sonra kullanılır.',
     'write.step.learning':
         '⚠ Bir sonraki açılıştan önce: kendi kendine öğrenme açık, bu yüzden motor kendiliğinden dönebilir. Motoru sağlam biçimde monte edin, tahrik tekerleğini yerden kaldırın ve herkesi uzak tutun.',
     'write.step.learningRestart':

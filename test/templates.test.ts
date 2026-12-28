@@ -74,6 +74,9 @@ describe('bindings', () => {
             /<p>\{\{failure\.text\}\}<\/p>/,
             /\*if="outcome" class="\{\{outcome\.level\}\}"/,
             /<h2 class="outcome">\{\{outcome\.title\}\}/,
+            /\*if="phase === 'restarting'" class="body">\s*\{\{text\('write\.keepStill'\)\}\}/,
+            /\*if="restarts">\{\{text\('write\.helpRestart'\)\}\}/,
+            /\*if="isRestartMissing">\s*\{\{text\('write\.notRestarted'\)\}\}/,
             /<h2 class="failure">\{\{text\('write\.failed\.' \+ failure\.id\)\}\}/,
             /\*if="question" class="warning">[^]*<p>\{\{question\}\}<\/p>/,
             /\*if="!blind" @click="answer\(true, true\)">\s*\{\{text\('write\.isSameOff'\)\}\}/,
@@ -133,7 +136,11 @@ describe('bindings', () => {
             /<p \*if="cut\.isUsb">⚠ \{\{text\('capture\.unfinishedUsb'\)\}\}/,
             /@click="keep\(cut\.id\)"/,
         ],
-        'app-settings.component.ts': [/<language-choice><\/language-choice>/],
+        'app-settings.component.ts': [
+            /<language-choice><\/language-choice>/,
+            /@choose="chooseAfterWriting\(\$event\.detail\)"/,
+            /@choose="chooseProof\(\$event\.detail\)"/,
+        ],
         'app-welcome.component.ts': [
             /<language-choice><\/language-choice>/,
             /<terms-text><\/terms-text>/,
@@ -204,7 +211,8 @@ describe('bindings', () => {
             /<div\s+id="\{\{field\.id\}\}-remark"[^>]*role="status"\s*>\s*\{\{remark\}\}/,
         ],
         'shared/confirm-dialog.component.ts': [
-            /<button #ref="keep" @click="cancel\(\)">\s*\{\{text\('action\.keep'\)\}\}/,
+            /<button #ref="keep" @click="cancel\(\)">\s*\{\{question\.cancel \|\| text\('action\.keep'\)\}\}/,
+            /<button \*if="question\.other" @click="confirm\('other'\)">\s*\{\{question\.other\}\}/,
             /<button\s+class="danger"\s+\.disabled="left > 0"\s+@click="confirm\(\)"\s*>\s*\{\{question\.action\}\}/,
             // The seconds are only shown, and the end of them is said once.
             /<p id="confirm-wait" class="visually-hidden">\s*\{\{text\('confirm\.wait'/,

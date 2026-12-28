@@ -188,8 +188,6 @@ export const zhController: LanguageData = {
     'write.silentTitle': '控制器没有应答',
     'write.silent':
         '请打开车辆电源并检查插头。如果控制器始终没有应答，例如在写入了错误的 CAN ID 之后，您可以不先读取就向它发送设置。',
-    'write.silentRestart':
-        '车辆电源关闭时，这是正常的。请在 10 秒后打开车辆电源，Revvia 会自动继续。只有当控制器始终没有应答时，您才可以不先读取就向它发送设置。',
     'write.unreadable.title': '此处存储的某些内容无法读取',
     'write.unreadable.some':
         '本设备存储了有关某次写入或备份的内容，此版本的 Revvia 无法读取。它可能已损坏，也可能涉及尚未解决的问题。Revvia 会让它保持原样。',
@@ -294,13 +292,9 @@ export const zhController: LanguageData = {
         '控制器还报告了故障 9“写入存储器”。写入后到重启前，这是正常的，不能说明设置是否已存储。',
     'write.failed.details':
         '重启后，控制器仍报告故障 9“写入存储器”。这不符合预期，原因未知。也许存储的设置有问题。',
-    'write.kept.details':
-        '在控制器关闭并重新打开之后，已于 {time} 进行比较，内容符合预期。',
     'write.learned.details': '自学习得出了以下值：{values}。',
     'write.old.details':
         '已回读两次。它们是最后一次正确的设置，来自这次写入之前，或来自更早一次出错的写入之前。',
-    'write.old.kept':
-        '它们是在控制器关闭并重新打开之后读取的。它们是之前最后一次正确的设置。',
     'write.old.waits':
         '要更改的内容现在不在控制器中。只有重启才能知道存储了什么。',
     'write.old.refused':
@@ -328,9 +322,6 @@ export const zhController: LanguageData = {
     'write.step.compare': '读取控制器并比较。这不会改变任何内容。',
     'write.step.compareAfter':
         '当控制器应答时，请说明它是同一个控制器，并且曾关闭过。然后会进行比较。如果 Revvia 没有询问，请使用“已关闭并重新打开，比较”。',
-    'write.step.restart': '关闭车辆电源，等待 10 秒，再打开。',
-    'write.step.restartToUse':
-        '关闭车辆电源，等待 10 秒，再打开。有些设置可能在此之后才会生效。',
     'write.step.learning':
         '⚠ 下次启动之前：自学习已开启，因此电机可能会自行转动。请牢固安装电机，抬起驱动轮，并让所有人远离。',
     'write.step.learningRestart':

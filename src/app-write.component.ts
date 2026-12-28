@@ -1,3 +1,4 @@
+import { AfterWriting } from './datatypes/after-writing';
 import { BaseComponent } from './shared/base-component';
 import { combineLatest } from 'rxjs';
 import { Component, ControllerMetadata, css, di, html, metadata } from 'fudgel';
@@ -11,6 +12,7 @@ import { editedFields } from './controller/edits';
 import { FileService } from './services/file.service';
 import { forbiddenFaults } from './controller/write-order';
 import { HistoryService } from './services/history.service';
+import { mayRestart } from './controller/write-plan';
 import { PAGES } from './controller/protocol';
 import { PreferenceService } from './services/preference.service';
 import { Settings } from './controller/field-values';
@@ -157,6 +159,9 @@ const editedOrFile = ({ view, viewed }: SettingsState) =>
                     {{text(phase === 'comparing' ? 'write.phaseCompare' :
                     'write.keepOpen')}}
                 </p>
+                <p *if="phase === 'restarting'" class="body">
+                    {{text('write.keepStill')}}
+                </p>
             </div>
             <p *if="progress" class="body">{{progress}}</p>
         </section>
@@ -199,6 +204,7 @@ const editedOrFile = ({ view, viewed }: SettingsState) =>
                     <p *if="failure.id === 'compare'">
                         {{text('write.notCompared')}}
                     </p>
+                    <p *if="isRestartMissing">{{text('write.notRestarted')}}</p>
                 </div>
             </section>
         </div>
@@ -287,6 +293,7 @@ const editedOrFile = ({ view, viewed }: SettingsState) =>
                 {{text('write.source', {source: form.source})}}
             </p>
             <p *if="form.work && !blind">{{text('write.help')}}</p>
+            <p *if="restarts">{{text('write.helpRestart')}}</p>
             <label *if="form.calibration" class="check"
                 ><input
                     type="checkbox"
@@ -459,18 +466,23 @@ export class AppWriteComponent extends BaseComponent {
     isOtherOpen = false;
     isPaused = false;
     isReady = false;
+    // Everything was sent, and nobody saw a restart.
+    isRestartMissing = false;
     // The user was told to turn it off and on, so silence is no surprise.
     isRestartNext = false;
     // The settings were read again, and are the same.
     isTickedAgain = false;
     // How many boxes are left
     missing = '';
+    needsProof = true;
     outcome: WriteOutcome | null = null;
     phase: WritePhase = 'idle';
     progress = '';
     // Which controller it is
     question = '';
     readonly repairPage = REPAIR_PAGE;
+    // The write that is shown ends with a restart.
+    restarts = false;
     shownBackups: ShownBackup[] = [];
     summary = '';
     tabs: WriteForm['tabs'] = [];
@@ -489,7 +501,9 @@ export class AppWriteComponent extends BaseComponent {
     // What the boxes were ticked for
     private _key = '';
     private readonly _settingsService = di(SettingsService);
-    private readonly _temperatureUnit = di(PreferenceService).temperatureUnit();
+    private readonly _preferenceService = di(PreferenceService);
+    private readonly _temperatureUnit =
+        this._preferenceService.temperatureUnit();
     private _unfolded = 0;
     // The problem that the user wants to write something else next to
     private _unfoldedForm = 0;
@@ -550,6 +564,34 @@ export class AppWriteComponent extends BaseComponent {
                 ? ['.question', '.form']
                 : ['.question', '.failure', '.outcome', '.form']
         );
+    }
+
+    // Compares without a proof of a restart, only now or from now on
+    async checkAnyway() {
+        const { record } = this._writeService.snapshot();
+        const isSame = () => this._writeService.snapshot().record === record;
+        const answer = await this._confirmService.choose(
+            {
+                action: this.text('write.button.anyway'),
+                other: this.text('write.anyway.always'),
+                question: this.text('write.anyway.question'),
+                title: this.text('write.anyway.title'),
+            },
+            isSame
+        );
+
+        if (!answer || !isSame()) {
+            return;
+        }
+
+        if (answer === 'other') {
+            this._preferenceService.setNeedsProof(false);
+        }
+
+        const done = this._writeService.checkAnyway();
+        showTop();
+        await done;
+        this._focus(['.question', '.failure', '.outcome']);
     }
 
     async check(wasOff = false) {
@@ -622,6 +664,7 @@ export class AppWriteComponent extends BaseComponent {
         const { record } = this._writeService.snapshot();
         const actions: Record<WriteButton, () => void> = {
             accept: () => this.accept(),
+            anyway: () => this.checkAnyway(),
             base: () => this.openBase(),
             close: () => this.close(),
             compare: () => this.check(),
@@ -743,6 +786,8 @@ export class AppWriteComponent extends BaseComponent {
         }
 
         const isSame = () => this.isReady && this.form.key === key;
+        const isAsking = !this.restarts && this._mayRestart();
+        const { restarts } = this;
         const isLearning = this.form.checks.some((x) => x.id === 'learning');
         const isSure = await this._confirmService.ask(
             {
@@ -764,6 +809,7 @@ export class AppWriteComponent extends BaseComponent {
                           question: this.text('write.question'),
                           title: this.text('write.questionTitle'),
                       }),
+                note: restarts ? this.text('write.restartNote') : '',
                 warning: isLearning ? this.text('write.learningNote') : '',
             },
             isSame
@@ -780,7 +826,15 @@ export class AppWriteComponent extends BaseComponent {
             const plan = factory
                 ? { ...work.plan, factory: factory.settings }
                 : work.plan;
-            await this._writeService.write(plan, work.left);
+            await this._writeService.write(plan, work.left, restarts);
+
+            // When it was not sent, there is a second chance.
+            if (
+                isAsking ||
+                this._writeService.snapshot().failure?.id === 'notRestarted'
+            ) {
+                await this._askAfterWriting();
+            }
         } else {
             await this._writeService.writeBlind(
                 work.settings,
@@ -789,6 +843,60 @@ export class AppWriteComponent extends BaseComponent {
         }
 
         this._focus(['.question', '.failure', '.outcome']);
+    }
+
+    // Until the user is done, or there is something else to do first
+    private async _askAfterWriting() {
+        const { record: first } = this._writeService.snapshot();
+        const isOpen = () => {
+            const { contact, failure, phase, record } =
+                this._writeService.snapshot();
+
+            return (
+                !this._isGone &&
+                phase === 'idle' &&
+                // Without a restart, there is still something to choose.
+                (!failure || failure.id === 'notRestarted') &&
+                !!record &&
+                record.id === first?.id &&
+                contact.id === record.id &&
+                !record.isClosed &&
+                !record.isRestarted &&
+                !record.isUnread
+            );
+        };
+
+        while (isOpen()) {
+            const answer = await this._confirmService.choose(
+                {
+                    action: this.text('write.after.restart'),
+                    cancel: this.text('write.after.done'),
+                    details: this.outcome?.title,
+                    other: this.text('write.after.check'),
+                    question: this.text('write.after.note'),
+                    title: this.text('write.after.title'),
+                    warning: this._writeService.snapshot().failure?.text,
+                },
+                isOpen
+            );
+
+            if (!answer || !isOpen()) {
+                return;
+            }
+
+            showTop();
+
+            if (answer === true) {
+                await this._writeService.restart();
+
+                // It was sent, and is never sent again.
+                if (!this._writeService.snapshot().failure) {
+                    return;
+                }
+            } else {
+                await this._writeService.check();
+            }
+        }
     }
 
     private _backup(id: number) {
@@ -800,6 +908,15 @@ export class AppWriteComponent extends BaseComponent {
         if (!this._isGone) {
             names.some((x) => focusNew(this[metadata]?.host, x));
         }
+    }
+
+    private _mayRestart() {
+        const { work } = this.form;
+
+        return (
+            work?.kind === 'plan' &&
+            mayRestart(work.plan, this._writeService.source().known)
+        );
     }
 
     private _isOtherProblem(record: ControllerRecord) {
@@ -885,6 +1002,7 @@ export class AppWriteComponent extends BaseComponent {
         this.canBeBlind = state === 'noAnswer' && phase === 'idle';
         this.blind = this.blind && state === 'noAnswer';
         this.phase = phase;
+        this.needsProof = this._preferenceService.needsProof();
         this.progress = this._progress(write);
         this.unreadable = phase === 'idle' ? write.unreadable : null;
         // Something is about to be written, or it can be compared. A paused one
@@ -911,6 +1029,7 @@ export class AppWriteComponent extends BaseComponent {
                           ...write,
                           isAsked: !!asked && asked.id === record?.id,
                           isConnected: this.connected,
+                          needsProof: this.needsProof,
                           isOutdated:
                               !!record &&
                               !this.isAnother &&
@@ -926,6 +1045,9 @@ export class AppWriteComponent extends BaseComponent {
         // The outcome has this one.
         this.failure =
             failure?.id === 'interrupted' && this.outcome ? null : failure;
+        this.isRestartMissing = ['notRestarted', 'restart'].includes(
+            failure?.id ?? ''
+        );
         this.buttons = (this.outcome?.buttons ?? []).map((id) => ({
             id,
             isPrimary: !asked && id === this.outcome!.primary,
@@ -946,6 +1068,10 @@ export class AppWriteComponent extends BaseComponent {
             this._updateTicks(form.key);
             this.form = form;
         }
+
+        this.restarts =
+            this._preferenceService.afterWriting() === AfterWriting.RESTART &&
+            this._mayRestart();
 
         // Everything has to be confirmed again after every write.
         if (phase !== 'idle') {

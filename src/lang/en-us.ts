@@ -185,12 +185,20 @@ export const enUS: LanguageData = {
     'menu.title': 'Menu',
 
     // Settings
+    'settings.afterWriting': 'After writing settings',
+    'settings.afterWriting.ask': 'Let me decide',
+    'settings.afterWriting.restart': 'Restart and check',
+    'settings.afterWritingHelp':
+        'Revvia can restart the controller after a write and check if it kept the settings, or ask you what to do. After some writes, you always have to turn the vehicle off and on yourself.',
     'settings.colors': 'Colors',
     'settings.colors.dark': 'Dark',
     'settings.colors.light': 'Light',
     'settings.colors.system': 'Automatic',
     'settings.colorsHelp':
         'Automatic follows the phone or computer. Light is easier to read in the sun.',
+    'settings.restartProof': 'Require proof of a restart',
+    'settings.restartProofHelp':
+        'After a restart, Revvia looks for signs that it really happened. Some controllers never give them. When this is off, Revvia does not insist on them, and matching settings are enough.',
     'settings.speed': 'Speed and distance',
     'settings.speedHelp':
         'For GPS speed and rides, with km, m and kg, or miles, feet and pounds.',

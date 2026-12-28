@@ -205,8 +205,6 @@ export const idController: LanguageData = {
     'write.silentTitle': 'Kontroler tidak menjawab',
     'write.silent':
         'Hidupkan kendaraan dan periksa konektornya. Jika kontroler tidak pernah menjawab, misalnya setelah CAN ID yang salah ditulis, Anda dapat mengirim pengaturan ke kontroler tanpa membacanya dahulu.',
-    'write.silentRestart':
-        'Itu normal selama kendaraan mati. Hidupkan setelah 10 detik, dan Revvia melanjutkan dengan sendirinya. Hanya jika kontroler tidak pernah menjawab, Anda dapat mengirim pengaturan ke kontroler tanpa membacanya dahulu.',
     'write.unreadable.title':
         'Sesuatu yang disimpan di sini tidak dapat dibaca',
     'write.unreadable.some':
@@ -325,13 +323,9 @@ export const idController: LanguageData = {
         'Kontroler juga melaporkan gangguan 9, "Menulis ke memori". Itu normal setelah penulisan sampai kontroler dimulai ulang, dan tidak menunjukkan apa pun tentang apakah pengaturan telah disimpan.',
     'write.failed.details':
         'Kontroler masih melaporkan gangguan 9, "Menulis ke memori", setelah dimulai ulang. Itu tidak diharapkan, dan alasannya tidak diketahui. Mungkin ada yang salah dengan pengaturan yang disimpan.',
-    'write.kept.details':
-        'Pengaturan dibandingkan pada {time}, setelah kontroler dimatikan lalu dihidupkan, dan seperti yang seharusnya.',
     'write.learned.details': 'Self-learning menemukan ini: {values}.',
     'write.old.details':
         'Pengaturan telah dibaca kembali dua kali. Ini adalah pengaturan terakhir yang benar, dari sebelum penulisan ini atau penulisan terdahulu yang gagal.',
-    'write.old.kept':
-        'Pengaturan dibaca setelah kontroler dimatikan lalu dihidupkan. Ini adalah pengaturan terakhir yang benar, dari sebelumnya.',
     'write.old.waits':
         'Yang seharusnya berubah tidak ada di sana sekarang. Hanya mulai ulang yang menunjukkan apa yang telah disimpan.',
     'write.old.refused':
@@ -368,9 +362,6 @@ export const idController: LanguageData = {
         'Baca kontroler dan bandingkan. Itu tidak mengubah apa pun.',
     'write.step.compareAfter':
         'Ketika kontroler menjawab, nyatakan bahwa ini kontroler yang sama dan bahwa kontroler sudah dimatikan. Kemudian kontroler dibandingkan. Jika Revvia tidak bertanya, gunakan "Sudah dimatikan dan dihidupkan, bandingkan".',
-    'write.step.restart': 'Matikan kendaraan, tunggu 10 detik, lalu hidupkan.',
-    'write.step.restartToUse':
-        'Matikan kendaraan, tunggu 10 detik, lalu hidupkan. Sebagian pengaturan mungkin baru digunakan setelah itu.',
     'write.step.learning':
         '⚠ Sebelum dihidupkan berikutnya: self-learning aktif, sehingga motor penggerak mungkin berputar sendiri. Pasang motor penggerak dengan kuat, angkat roda penggerak, dan jauhkan semua orang.',
     'write.step.learningRestart':

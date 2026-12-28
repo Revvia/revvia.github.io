@@ -1,12 +1,19 @@
+// "other" is the button of that name.
+export type Answer = boolean | 'other';
+
 export interface Question {
     // The text of the button to do it
     action: string;
+    // The text of the button not to do it, instead of the usual one
+    cancel?: string;
     // Such as the old and the new value
     details?: string;
     // Below the question, opens another page
     link?: { text: string; url: string };
     // Below the question
     note?: string;
+    // The text of one more button, for another way to do it
+    other?: string;
     // Can have more than one line
     question: string;
     title: string;
@@ -23,7 +30,12 @@ export class ConfirmService {
 
     // Resolves to false when the user doesn't want it, and also when it isn't
     // needed any more once it would be asked.
-    ask(question: Question, isNeeded = () => true): Promise<boolean> {
+    async ask(question: Question, isNeeded = () => true): Promise<boolean> {
+        return (await this.choose(question, isNeeded)) === true;
+    }
+
+    // The same with one more button
+    choose(question: Question, isNeeded = () => true): Promise<Answer> {
         const answer = this._last
             // Leaving a field can be the reason for asking. The dialog has to
             // open after the focus moved, to give it back to the right place.
@@ -40,14 +52,14 @@ export class ConfirmService {
     }
 
     private _show(question: Question) {
-        return new Promise<boolean>((resolve) => {
+        return new Promise<Answer>((resolve) => {
             const dialog = Object.assign(
                 document.createElement('confirm-dialog'),
                 { question }
             );
             dialog.addEventListener('answer', (event) => {
                 dialog.remove();
-                resolve((event as CustomEvent<boolean>).detail);
+                resolve((event as CustomEvent<Answer>).detail);
             });
             document.body.append(dialog);
         });

@@ -29,6 +29,7 @@ const { ReportService } = await import('../src/services/report.service');
 const { ChangesBarComponent } = await import('../src/changes-bar.component');
 const { ConfirmButtonComponent } =
     await import('../src/shared/confirm-button.component');
+const { AfterWriting } = await import('../src/datatypes/after-writing');
 const { ConfirmDialogComponent } =
     await import('../src/shared/confirm-dialog.component');
 const { ConfirmService } = await import('../src/services/confirm.service');
@@ -178,6 +179,10 @@ test('a question is only answered with yes by its button', () => {
     time += 200;
     page.confirm();
     assert.deepEqual(answers, [false, true]);
+    const other = ask();
+    time += 800;
+    other.confirm('other');
+    assert.deepEqual(answers, [false, true, 'other']);
 });
 
 test('a question with a wait can not be answered early', () => {
@@ -559,6 +564,15 @@ test('the preferences are saved', () => {
     assert.equal(new PreferenceService('de').speedUnit(), 'mph');
     units.chooseSpeedUnit(SpeedUnit.KMH);
     assert.equal(new PreferenceService('en-US').speedUnit(), 'kmh');
+    assert.equal(new PreferenceService('de').afterWriting(), 'restart');
+    units.chooseAfterWriting(AfterWriting.ASK);
+    assert.equal(new PreferenceService('de').afterWriting(), 'ask');
+    units.chooseAfterWriting(AfterWriting.RESTART);
+    assert.equal(new PreferenceService('de').needsProof(), true);
+    units.chooseProof('off');
+    assert.equal(new PreferenceService('de').needsProof(), false);
+    units.chooseProof('on');
+    assert.equal(new PreferenceService('de').needsProof(), true);
     // GPS stays off until somebody turns it on.
     assert.equal(new PreferenceService('de').gps(), false);
     di(PreferenceService).setGps(true);

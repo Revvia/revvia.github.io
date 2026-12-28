@@ -12,6 +12,8 @@ export interface LinkTransport {
         order: WriteOrder,
         sending: (payload: Uint8Array) => void
     ): Promise<void>;
+    // The same for the message that restarts the controller
+    sendRestart(sending: (payload: Uint8Array) => void): Promise<void>;
 }
 
 export interface LinkSession {
@@ -30,6 +32,8 @@ export interface LinkSession {
     // Sends the next page of settings, without waiting for an answer. Rejects
     // like request().
     sendPage(order: WriteOrder, timeout: number): Promise<void>;
+    // The same for the message that restarts the controller
+    sendRestart(timeout: number): Promise<void>;
 }
 
 // Runs a task while other tabs don't send, or not at the same time when it has to
@@ -120,7 +124,13 @@ export class ControllerLink {
             request: (payload, timeout, accept) =>
                 this._request(signal, payload, timeout, accept),
             sendPage: (order, timeout) =>
-                this._sendPage(signal, order, timeout),
+                this._sendOnce(signal, timeout, () =>
+                    this._transport.sendPage(order, this._sending)
+                ),
+            sendRestart: (timeout) =>
+                this._sendOnce(signal, timeout, () =>
+                    this._transport.sendRestart(this._sending)
+                ),
         };
     }
 
@@ -194,17 +204,15 @@ export class ControllerLink {
         }
     }
 
-    private async _sendPage(
+    private async _sendOnce(
         signal: AbortSignal,
-        order: WriteOrder,
-        timeout: number
+        timeout: number,
+        send: () => Promise<void>
     ) {
         signal.throwIfAborted();
-        const sending = this._transport
-            .sendPage(order, this._sending)
-            .catch((error) => {
-                throw failed(error);
-            });
+        const sending = send().catch((error) => {
+            throw failed(error);
+        });
 
         return unlessAborted(signal, within(sending, timeout, stuck));
     }
