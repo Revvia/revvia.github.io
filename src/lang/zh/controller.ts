@@ -111,7 +111,7 @@ export const zhController: LanguageData = {
     'write.origin.backup':
         '这些设置是以前从此控制器读取的。所有不同的内容都会写回，包括标定值。',
     'write.origin.wanted':
-        '这是此控制器应有的内容。它已经发送过，但也许从未存入控制器。',
+        '这是此控制器应有的内容。它已经发送过，但控制器中也许从未有过这些设置。',
     'write.origin.otherBackup':
         '这些设置是用本设备从某个控制器读取的，但 Revvia 不知道是不是这一个。因此，除非您另行选择，标定值和 CAN 总线设置保持原样。',
     'write.origin.file':
@@ -786,7 +786,7 @@ export const zhController: LanguageData = {
 
     // What to check
     'faultHelp.1':
-        '电流远远过高。请停车，关闭车辆电源，查看电机线是否损坏或相碰。',
+        '电流严重过高。请停车，关闭车辆电源，查看电机线是否损坏或相碰。',
     'faultHelp.2':
         '电池电压过低。请给电池充电。如果电池已充满，请关闭车辆电源并查看电池的插头。',
     'faultHelp.3':
@@ -876,7 +876,7 @@ export const zhController: LanguageData = {
     'option.brand.2': '立马 (Lima)',
     'option.brand.3': '绿佳 (Lvjia)',
     'option.brand.4': '绿佳 (Lvjia-1)',
-    'option.brand.5': '光阳 (Guangyang)',
+    'option.brand.5': 'Guangyang',
     'option.gearButton': '点动按钮',
     'option.gearSwitch': '三档拨动开关',
     'option.gear.high': '高速',
@@ -1204,7 +1204,7 @@ export const zhController: LanguageData = {
         '这些功能可能会使车辆移动，或使控制器停止工作。它们需要确认，并且在写入控制器之前需要再次确认。',
     'dangerous.canId': 'CAN ID',
     'dangerous.canIdHelp':
-        '要更改此项，请在“端口”标签页上选择某个端口的功能。控制器很可能只监听八个 CAN ID 中的一个。功能为“CAN ID A”到“CAN ID H”之一的端口很可能用于选择它。更改之后，使用旧 ID 的程序可能无法再连接到控制器，看起来就像它坏了一样。',
+        '要更改此项，请在“端口”标签页上选择某个端口的功能。控制器很可能监听八个 CAN ID 中的一个。功能为“CAN ID A”到“CAN ID H”之一的端口很可能用于选择它。更改之后，使用旧 ID 的程序可能无法再连接到控制器，看起来就像它坏了一样。',
     'dangerous.canIdNone': '没有端口选择 CAN ID，因此很可能是默认值 (A)。',
     'dangerous.canIdPort': '由端口 {name} 选择',
     'dangerous.remote': '远程控制',

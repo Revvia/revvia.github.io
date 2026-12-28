@@ -2,7 +2,8 @@
 
 - **Made by:** Machine
 - **Checked by a native speaker:** No
-- **Terms translated back by a second translator:** No
+- **Checked by a second translator:** Yes, on 2026-12-28, by an AI and not by a native speaker: every text against the English
+- **Terms translated back by a second translator:** Version 2: yes, on 2026-12-28, by an AI and not by a native speaker
 
 Texts with a number need only one form.
 
@@ -99,4 +100,4 @@ Words of the original software in Chinese (see `src/controller/layout.ts`) are u
 
 Texts in HTML must not have a line break between two Chinese characters: the browser shows it as a space.
 
-**For a native speaker who knows Votol to decide:** "跛行模式" for limp home, "钥匙联锁" for key interlock, "驻车保持检测" for park hold detection, "阻尼" for damping, "过调制" for overmodulation, "滑行使能" for coasting enable, "驱动故障" (`fault.19`), "双模" or "双电压" for dual voltage, and the brands 绿源, 立马, 绿佳 and 光阳 (`option.brand`), which are only known as Lvyuan, Lima, Lvjia and Guangyang.
+**For a native speaker who knows Votol to decide:** "跛行模式" for limp home, "钥匙联锁" for key interlock, "驻车保持检测" for park hold detection, "阻尼" for damping, "过调制" for overmodulation, "滑行使能" for coasting enable, "驱动故障" (`fault.19`), "双模" or "双电压" for dual voltage, and the brands 绿源, 立马 and 绿佳 (`option.brand`), which are only known as Lvyuan, Lima and Lvjia. The Chinese name of Guangyang is not certain (maybe 光阳), so it stays in Latin letters.
