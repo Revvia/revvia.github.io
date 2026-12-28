@@ -94,7 +94,13 @@ export const parseStatus = (view: DataView): AdapterStatus | null => {
     };
 };
 
+// Bit 1 of the features: the adapter can send the frames in its memory.
+export const HAS_HISTORY = 0x02;
+
 export interface AdapterVersion {
+    // Also with bits that are unknown here. Null when the adapter doesn't say it,
+    // which doesn't mean that it has none.
+    features: number | null;
     firmware: string;
     // How many frames fit into the memory
     memory: number;
@@ -106,6 +112,8 @@ export const parseVersion = (answer: DataView): AdapterVersion | null =>
     answer.getUint8(5) === STATUS_FORMAT &&
     answer.getUint8(6) === FRAME_FORMAT
         ? {
+              features:
+                  answer.byteLength >= 14 ? answer.getUint32(10, true) : null,
               firmware: [2, 3, 4].map((at) => answer.getUint8(at)).join('.'),
               memory: answer.getUint16(7, true) || DEFAULT_MEMORY,
           }

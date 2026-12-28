@@ -13,7 +13,7 @@ Every line is one of these:
 # Revvia CAN recording, format 1
 # description: https://github.com/Revvia/revvia.github.io/blob/master/docs/capture-format.md
 # app: Revvia 2026-12-26 (1a2b3c4)
-# source: Bluetooth adapter, firmware 1.0.0
+# source: Bluetooth adapter, firmware 1.0.0, features 0x3
 # bit rate: 250 kbit/s
 # listen-only: yes, confirmed by the adapter
 # ID filter: off
@@ -23,7 +23,7 @@ Every line is one of these:
 # missing: 12 counted, 0 times an unknown number, 0 interruptions, 0 damaged messages, 0 times in the background
 # marks: 2
 # clock 1: time = adapter * 1.000021000 + 1798311000.120000, accuracy about 0.009000 s
-# (1798311000.000000) source Bluetooth adapter, firmware 1.0.0
+# (1798311000.000000) source Bluetooth adapter, firmware 1.0.0, features 0x3
 # (1798311000.000000) controller live
 (1798311000.250113) can0 123#0102030405060708
 (1798311000.260240) can0 18FF1234#00FF
@@ -60,7 +60,7 @@ In all cases, Revvia never sends frames with the adapter. So all frames come fro
 | Name               | Meaning                                                                                                                                                                                           |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `app`              | Version of Revvia                                                                                                                                                                                 |
-| `source`           | The kind of adapter, and what is special about it                                                                                                                                                 |
+| `source`           | The kind of adapter, and what is special about it. For `features`, see below                                                                                                                      |
 | `bit rate`         | Speed of the bus                                                                                                                                                                                  |
 | `listen-only`      | `yes` and then how sure that is, or `no`, see above.                                                                                                                                              |
 | `ID filter`        | Always `off`: no ID was left out.                                                                                                                                                                 |
@@ -70,6 +70,8 @@ In all cases, Revvia never sends frames with the adapter. So all frames come fro
 | `missing`          | What can be the reason for gaps, see below                                                                                                                                                        |
 | `marks`            | Number of marks, with the undone ones                                                                                                                                                             |
 | `clock`            | How the times were calculated, see "Clocks"                                                                                                                                                       |
+
+`features` in the `source` line is what the homemade adapter said that it can do when the recording began. It is a hexadecimal number with a bit for each feature: `0x1` finds the bit rate by itself, `0x2` can send the frames in its memory, `0x4` has software that can send on the CAN bus. So `0x3` is the first two. Other bits are from newer adapters. Without `features`, the adapter did not say it, so they are unknown.
 
 ## Events
 
