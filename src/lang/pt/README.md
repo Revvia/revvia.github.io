@@ -1,8 +1,9 @@
 # Portuguese (`pt`)
 
 - **Made by:** Claude (AI), 2026-12-28
+- **Checked by a second translator:** Yes, all texts, by an AI (Claude) and not by a native speaker, on 2026-12-28
 - **Checked by a native speaker:** No
-- **Terms translated back by a second translator:** No
+- **Terms translated back by a second translator:** Version 2: yes, by an AI (Claude) and not by a native speaker, on 2026-12-28
 
 Texts with a number have more forms: one. See "Plurals" in the shared rules.
 
@@ -102,4 +103,6 @@ What the words mean is in [the shared glossary](../README.md#glossary). The word
 - "Modo de emergência" for limp home, next to "parada de emergência" for the emergency stop
 - "Auxílio para empurrar" for walk assist
 - "Intertravamento por chave" for key interlock
+- "Rodagem livre" for coasting, and "retenção do estacionamento" for park hold, both names of port functions with the English in brackets
+- "Driver do motor" in fault 19, the electronics that drive the motor
 - "Registrar" for recording CAN frames and rides, so that "gravar" only means writing to the controller

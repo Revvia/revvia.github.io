@@ -392,7 +392,7 @@ export const ptController: LanguageData = {
     'write.step.testAndUse':
         'Teste os freios e o acelerador com a roda motriz fora do chão antes de andar com o veículo. Depois disso, está concluído.',
     'write.step.canId':
-        'Se o controlador não responder após a partida, o ID CAN ou as configurações do barramento CAN dele podem estar diferentes agora. Conecte-se pelo conector serial ou grave as configurações antigas sem ler antes.',
+        'Se o controlador não responder após a partida, o ID CAN ou as configurações do barramento CAN dele podem estar diferentes agora. Nesse caso, conecte-se pelo conector serial ou grave as configurações antigas sem ler antes.',
     'write.step.power':
         'Se ele não responder, desligue o veículo, espere 10 segundos, ligue-o e conecte novamente.',
     'write.step.oldAgain':
@@ -455,7 +455,7 @@ export const ptController: LanguageData = {
         'O que um controlador tinha antes de cada gravação. Abra um para gravá-lo de volta. Os mais antigos são excluídos após 20 gravações, e todos quando os dados desta página são apagados.',
     'write.backupLabel': '{time}, antes de alterar: {what}',
     'write.sentName': 'Desejado ({time})',
-    'write.beforeName': 'Antes ({time})',
+    'write.beforeName': 'Antes de {time}',
     'write.open': 'Abrir',
     'write.openLabel': 'Abrir: {name}',
     'write.showAll': 'Mostrar tudo',
@@ -1246,7 +1246,7 @@ export const ptController: LanguageData = {
     'portFunction.46': 'Duas marchas',
     'portFunction.47': 'Quatro marchas',
     'portFunction.49': 'Habilitar acelerador',
-    'portFunction.50': 'Habilitar rodar livre (sem tração)',
+    'portFunction.50': 'Habilitar rodagem livre (coasting)',
     'portFunction.51': 'Sensor de temperatura do motor KTY84-150',
     'portFunction.52': 'Sensor de temperatura do motor MF52-103 (B3380)',
     'portFunction.53': 'Aumentar marcha',
@@ -1266,7 +1266,7 @@ export const ptController: LanguageData = {
     'portFunction.42': 'Sentido do motor (+180° em algumas versões)',
     'portFunction.44': 'Sentido do motor (120, ou 120N em algumas versões)',
     'portFunction.45': 'Sentido do motor (60, ou 120P em algumas versões)',
-    'portFunction.57': 'Detecção de retenção do estacionamento (P)',
+    'portFunction.57': 'Detecção de retenção do estacionamento (park hold)',
     'portFunction.63': 'Acelerador via CAN',
     'portFunction.64':
         'Estacionamento (P), ré, piloto automático e modo de emergência (limp home)',
