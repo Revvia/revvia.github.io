@@ -39,11 +39,11 @@ const isChoosing = (key: string) =>
             background: none;
             border: 0;
             border-radius: 0;
-            flex: 1 1 6rem;
+            /* The control goes below instead of cutting a long word. */
+            flex: 1 1 min-content;
             justify-content: flex-start;
             max-width: 100%;
-            /* The control goes below instead of cutting a long word. */
-            min-width: min-content;
+            min-width: min(6rem, 100%);
             padding: 0.125rem 0;
             text-align: start;
         }
