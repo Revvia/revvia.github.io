@@ -3,6 +3,8 @@ import type { LanguageData } from '../../i18n/languages';
 // The Turkish texts of en-us-controller.ts, in the same order
 export const trController: LanguageData = {
     'controller.title': 'Motor Sürücüsü',
+    'controller.editing':
+        'Bir ayarın ne yaptığını görmek için adına dokunun. Değişiklikleriniz, siz onları motor sürücüsüne yazana veya dosya olarak kaydedene kadar uygulamada kalır.',
     'controller.original': 'Orijinal yazılım:',
     'controller.raw': 'Kayıtlı değer:',
     'controller.unknownValue': 'Bilinmiyor',
@@ -15,6 +17,8 @@ export const trController: LanguageData = {
     'state.noAnswer': 'Yanıt yok',
     'state.live': 'Canlı',
     'state.paused': 'Duraklatıldı',
+    'state.writing': 'Yazılıyor',
+    'state.comparing': 'Karşılaştırılıyor',
     'header.connection': 'Bağlantı:',
     'header.fault': 'Arıza var. Gösterge panelinde göster.',
 
@@ -24,10 +28,15 @@ export const trController: LanguageData = {
     'action.closeFile': 'Dosyayı Kapat',
     'action.connect': 'Bağlan',
     'action.disconnect': 'Bağlantıyı Kes',
+    'confirm.wait': 'Devam etme düğmesi {count} saniye sonra kullanılabilir.',
+    'confirm.left':
+        'Devam etme düğmesinin kullanılabilmesine kalan süre: {count} sn.',
+    'confirm.ready': 'Devam etme düğmesi artık kullanılabilir.',
     'action.keep': 'İptal',
     'action.reconnect': 'Yeniden Bağlan',
     'action.showFaults': 'Göster',
     'action.showVehicle': 'Motor Sürücüsünün Ayarlarını Göster',
+    'action.showWrite': 'Göster',
     'action.tryAgain': 'Tekrar Dene',
 
     // Changing settings
@@ -35,6 +44,8 @@ export const trController: LanguageData = {
         'Bu yalnızca saklanabilen değerin sınırıdır. Hangi değerlerin güvenli olduğunu hiçbir kaynak söylemiyor.',
     'edit.range': '{min} – {max}',
     'edit.riskAction': 'Değiştir',
+    'edit.riskNote':
+        'Bu, motor sürücüsünü henüz değiştirmez. Tüm değişiklikleri daha sonra birlikte yazarsınız.',
     'edit.rounded':
         'Motor sürücüsü {typed} değerini tam olarak saklayamaz. Saklanacak değer: {stored}.',
     'edit.still': 'Kullanılmadı, geçerli değer hâlâ {value}',
@@ -52,9 +63,14 @@ export const trController: LanguageData = {
         'Okunan veya açılan ayarlara geri dönülsün mü? Bundan sonra değişiklikleriniz kaybolur.',
     'changes.inController':
         'Motor sürücüsünün ayarlarında da değişiklikleriniz var. Bunlar motor sürücüsünde değil.',
+    'changes.inControllerMaybe':
+        'Motor sürücüsünün ayarlarında da değişiklikleriniz var. Bunlar motor sürücüsünde olabilir.',
     'changes.inFile': 'Açılan dosyada da değişiklikleriniz var.',
     'changes.many': '{count} değişiklik',
+    'changes.maybeInController': '{changes}, motor sürücüsünde olabilir',
     'changes.none': 'Değişiklik yok.',
+    'changes.notWritten':
+        'Bu değişiklikler yalnızca uygulamada. Sonraki sayfa, siz onayladıktan sonra onları motor sürücüsüne yazar. Onları dosya olarak da kaydedebilirsiniz.',
     'changes.notInController': '{changes}, motor sürücüsünde değil',
     'changes.one': '1 değişiklik',
     'changes.review': 'Gözden Geçir',
@@ -63,6 +79,377 @@ export const trController: LanguageData = {
     'changes.title': 'Değişiklikleri Gözden Geçir',
     'changes.to': 'yeni değer:',
     'changes.unused': 'Henüz kullanılmadı.',
+    'changes.write': 'Motor Sürücüsüne Yaz ...',
+    'write.title': 'Motor Sürücüsüne Yaz',
+    'write.untested':
+        'Yazma henüz gerçek bir motor sürücüsünde denenmedi, yalnızca simüle edilmiş birinde denendi. Orijinal yazılım hakkında bilinenlere göre yapıldı. Ona güvenmeyin.',
+    'write.help':
+        'Motor sürücüsünde bu ayarlar değişir. Diğerlerinin hepsi olduğu gibi kalır. Revvia önce ayarları tekrar okur ve bir yedek saklar, sonra yazar ve karşılaştırmak için ayarları geri okur.',
+    'write.paused':
+        'Canlı veriler durduruldu, bu yüzden ayarlar şu anda okunmuyor. Devam etmek için onları başlatın.',
+    'write.source':
+        'Bu ayarların geldiği motor sürücüsünün özellikleri: {source}',
+    'write.summary': '{count}. Bu listede işaretlenecek kutu sayısı: {needed}.',
+    'write.allKnown':
+        'Tüm ayarlar gönderilir. Bu motor sürücüsünden okunanlara göre fark ({time}): {changes}',
+    'write.allUnknown': 'Tüm ayarlar gönderilir. Neyin değişeceği bilinmiyor',
+    'write.allUnknownEdited':
+        'Tüm ayarlar gönderilir. Neyin değişeceği bilinmiyor. Sizin değişiklikleriniz: {changes}',
+    'write.offline': 'Motor sürücüsüne yazmak için ona bağlanın.',
+    'write.repairLink':
+        'Başkaları, hiçbir ayarı saklamayan bir motor sürücüsünü nasıl onardı',
+    'write.cannot.noChanges': 'Yazılacak değişiklik yok.',
+    'write.onlyLeftOut':
+        'Başka hiçbir şey farklı değil. Onu yazmak istiyorsanız yukarıdaki kutuyu işaretleyin.',
+    'write.cannot.noController':
+        'Motor sürücüsünün ayarları şu anda bilinmiyor. Yazmadan önce okunmaları gerekir. Motor sürücüsü yanıt verdiği sürece bu kendiliğinden olur.',
+    'write.cannot.noSettings': 'Yazılacak ayar yok.',
+    'write.cannot.otherModel':
+        'Bu ayarlar başka bir model motor sürücüsünden, bu yüzden buna yazılamazlar.',
+    'write.cannot.unused':
+        'Girdiğiniz bir şey kullanılamıyor. Önce onu tamamlayın veya geri alın.',
+    'write.cannot.which':
+        'Önce bunun hangi motor sürücüsü olduğunu belirtin. Soru yukarıda.',
+    'write.calibration':
+        'Kalibrasyonu da yaz: {fields}. Kalibrasyon tek bir motor sürücüsüne aittir ve bu ayarlar başka birinden olabilir.',
+    'write.calibrationBack':
+        'Kalibrasyonu da geri yaz: {fields}. Daha önce bu motor sürücüsünden okundu.',
+    'write.can':
+        'CAN hattı ayarlarını da yaz: muhtemelen {can}. Yanlış bir ayarla hiçbir CAN adaptörü motor sürücüsüne artık ulaşamayabilir.',
+    'write.origin.backup':
+        'Bu ayarlar daha önce bu motor sürücüsünden okundu. Kalibrasyon da dahil, farklı olan her şey geri yazılır.',
+    'write.origin.wanted':
+        'Bu motor sürücüsünde olması gerekenler bunlar. Gönderildiler, ama belki hiç motor sürücüsünde olmadılar.',
+    'write.origin.otherBackup':
+        'Bu ayarlar bu cihazla bir motor sürücüsünden okundu, ama Revvia bunun o motor sürücüsü olduğunu bilmiyor. Bu yüzden siz başka bir seçim yapmadıkça kalibrasyon ve CAN hattı ayarları olduğu gibi kalır.',
+    'write.origin.file':
+        'Revvia bu ayarların nereden geldiğini bilmiyor. Bu yüzden siz başka bir seçim yapmadıkça kalibrasyon ve CAN hattı ayarları olduğu gibi kalır.',
+    'write.blindOrigin.backup':
+        'Bu ayarlar bu cihazla bir motor sürücüsünden okundu, ama Revvia bunun o motor sürücüsü olduğunu bilmiyor. İçlerindeki her şey gönderilir; tek bir motor sürücüsüne ait olan kalibrasyon ve CAN hattı ayarları da.',
+    'write.blindOrigin.file':
+        'Revvia bu ayarların nereden geldiğini bilmiyor. İçlerindeki her şey gönderilir; tek bir motor sürücüsüne ait olan kalibrasyon ve CAN hattı ayarları da.',
+    'write.edited': 'Bu sizin değişikliğiniz. Önceki değer: {value}',
+    'write.unknownStays':
+        'Anlamı bilinmeyen veriler de farklı. Ne yaptıklarını kimse bilmediği için bunlar yazılmaz.',
+    'write.unknownBlind':
+        'Bir istisna var: anlamı bilinmeyen veriler de farklı ve bunlar bu ayarlarda olduğu gibi değil, bu motor sürücüsünde daha önce olduğu gibi gönderilir.',
+    'can.setting': 'kanal {id}, {speed} (sayı {raw})',
+    'can.automatic': 'kanal {id}, otomatik hız (sayı {raw})',
+    'write.unusual':
+        'Revvia bu değere izin vermezdi veya ne yaptığını bilmiyor. Bozuk bir dosyadan geliyor olabilir.',
+    'write.riskAbove': 'Neler olabileceği daha yukarıda açıklanıyor.',
+    'write.tick': 'Bu değişikliği istiyorum',
+    'write.tickField': 'Bu değişikliği istiyorum: {field}',
+    'write.checks': 'Yazmadan önce',
+    'write.tickedAgain':
+        'Ayarlar tekrar okundu ve aynı. Lütfen yalnızca bunları tekrar onaylayın.',
+    'write.tabs':
+        'Revvia’nın diğer tüm sekmelerini ve pencerelerini kapatın. Eski sürümlü bir sekme, bu sekme yazarken beklemesi gerektiğini bilmez.',
+    'write.noLocks':
+        'Bu tarayıcı, bu sekme yazarken Revvia’nın diğer sekmelerinin veri göndermesini engelleyemez. Bu yüzden kapalı olmaları önemlidir.',
+    'write.missingOne': '1 kutu işaretli değil.',
+    'write.missingMany': '{count} kutu işaretli değil.',
+    'write.showMissing': 'İlkine Git',
+    'write.check.canSetting':
+        'Bu muhtemelen CAN hattı ayarı. Şu anki: {from}. Yeni: {to}. Bundan sonra motor sürücüsüne bir CAN adaptörüyle ulaşılamayabilir.',
+    'write.check.fault':
+        'Motor sürücüsünün bildirdiği arızalar: {faults}. Bu durumda ayarları yanlış saklayabilir veya hiç saklamayabilir ya da motor dönmemesi gerekirken dönebilir. Önceki bir yazmadan sonra "Belleğe yazma" yeniden başlatmaya kadar normaldir, bu yüzden önce aracı kapatıp açın. Yine de yazmak istiyorum.',
+    'write.check.backup':
+        'Yeni bir yedek yok, bu yüzden motor sürücüsünde şu anda olanlar tamamen kaybolabilir.',
+    'write.check.canId':
+        'Bir port bir CAN kimliği seçiyor. Bundan sonra motor sürücüsüne bu adaptörle ulaşılamayabilir.',
+    'write.check.learning':
+        'Bir port kendi kendine öğrenmeye ayarlı. Motor sürücüsü bir sonraki açılışında motor kendiliğinden dönebilir. Motor sağlam biçimde monte edilmiş ve tekerleğin yakınında kimse yok.',
+    'write.check.sameInFile':
+        '{values} Dosyada, motor sürücüsündekinin aynısı var. Bunun böyle kalmasını istiyorum.',
+    'write.check.oldFunction': '{ports} Yeni işlevleri istiyorum.',
+    'write.check.otherModel':
+        'Model numarası farklı: motor sürücüsünde {now}, bu ayarlarda {other}. Ayarların bu motor sürücüsü için olduğundan eminim. Bazı yazılımlar bilmedikleri bir numarayı başka bir numarayla değiştirir.',
+    'write.check.otherModelStays':
+        'Model numarası farklı: motor sürücüsünde {now}, bu ayarlarda {other}. Ayarların bu motor sürücüsü için olduğundan eminim. Model numarasının kendisi yazılmaz ve olduğu gibi kalır.',
+    'write.oldFunction':
+        '{port}: kendi kendine öğrenmeden önce "{old}" idi, şimdi "{new}" olur.',
+    'write.check.otherVersion':
+        'Ayarlar başka bir donanım veya yazılım sürümünden ve bu motor sürücüsünde başka bir anlama gelebilir. Her birini kontrol ettim.',
+    'write.check.otherVersionStays':
+        'Ayarlar başka bir donanım veya yazılım sürümünden ({other}) ve bu motor sürücüsünde başka bir anlama gelebilir. Her birini kontrol ettim. Sürüm numaralarının kendisi yazılmaz ve olduğu gibi kalır ({now}).',
+    'write.check.sameController':
+        'Bu ayarlar yalnızca aynı türden bir motor sürücüsünden değil, tam olarak bu motor sürücüsünden. Kalibrasyon da değiştirilir; başka bir motor sürücüsünün kalibrasyonuyla voltaj ve akım yanlış ölçülür.',
+    'write.check.standing':
+        'Araç park hâlinde; devrilemez ve kendiliğinden hareket edemez. Tahrik tekerleği yerden kaldırılmış veya serbestçe dönebiliyor. Kimse gaz koluna dokunmuyor. Yazılanlar hemen kullanılır ve motor dönerken de tahriki keser.',
+    'write.check.unknown':
+        'Motor sürücüsünde şu anda ne olduğu bilinmiyor, bu yüzden Revvia neyin değişeceğini gösteremiyor. Yukarıdaki listede bulunan tüm ayarları kontrol ettim. Anlamı bilinmeyen veriler listede yok ve onlar da gönderilir.',
+    'write.check.unknownBackup':
+        'Motor sürücüsünde şu anda ne olduğu bilinmiyor, bu yüzden Revvia neyin değişeceğini gösteremiyor. Bu ayarlar daha önce, yukarıdaki listede bulunan değişikliklerle bu cihazda saklandı ve hepsini istiyorum. Anlamı bilinmeyen veriler de gönderilir.',
+    'write.check.unknownData':
+        'Anlamı bilinmeyen veriler de farklı. Bu motor sürücüsünde daha önce böyleydi ve onu geri istiyorum.',
+    'write.backupHelp':
+        'Yazmadan önce, motor sürücüsünde şu anda olan ayarlar bu cihazda saklanır. Bu cihazın bozulması ihtimaline karşı onları dosya olarak da kaydedin.',
+    'write.saveNow': 'Şu Anki Ayarları Kaydet',
+    'write.start': 'Motor Sürücüsüne Yaz',
+    'write.blind': 'Önce Okumadan Yaz',
+    'write.blindTitle': 'Önce okumadan yaz',
+    'write.formTitle': 'Yazılacaklar',
+    'write.showForm': 'Yazılacak Diğer Değişiklikleri Göster',
+    'write.blindHelp':
+        'Yalnızca hiç yanıt vermeyen bir motor sürücüsü için. Yalnızca değişiklikler değil, tüm ayarlar gönderilir ve yedek yoktur. Motor sürücüsü yine de yanıt verirse hiçbir şey yazılmaz.',
+    'write.blindOpen':
+        'Ne gönderileceğini seçin: bir ayar dosyası veya bu sayfanın sonundaki yedeklerden biri.',
+    'write.blindList':
+        'Başka bir şey seçmezseniz aşağıdaki listede bulunan ayarlar gönderilir.',
+    'write.notBlind': 'Bunu Yapma',
+    'write.silentTitle': 'Motor sürücüsü yanıt vermiyor',
+    'write.silent':
+        'Aracı açın ve fişleri kontrol edin. Motor sürücüsü, örneğin yanlış bir CAN kimliği yazıldıktan sonra, hiç yanıt vermiyorsa ona önce okumadan ayar gönderebilirsiniz.',
+    'write.silentRestart':
+        'Araç kapalıyken bu normaldir. 10 saniye sonra aracı açın; Revvia kendiliğinden devam eder. Yalnızca hiç yanıt vermiyorsa motor sürücüsüne önce okumadan ayar gönderebilirsiniz.',
+    'write.unreadable.title': 'Burada saklanan bir şey okunamıyor',
+    'write.unreadable.some':
+        'Bu cihazda, bir yazma veya yedekle ilgili, Revvia’nın bu sürümünün okuyamadığı bir şey saklanıyor. Bozulmuş olabilir ve çözülmemiş bir sorunla ilgili olabilir. Revvia onu olduğu gibi bırakıyor.',
+    'write.unreadable.all':
+        'Bu cihazda yazmalar ve yedeklerle ilgili saklananlar okunamıyor. Bozulmuş veya Revvia’nın daha yeni bir sürümünden olabilirler ve çözülmemiş bir sorunla ilgili olabilirler. Revvia bunları değiştirmez, bu yüzden şu anda hiçbir şey yazılamaz. Daha yeni bir sürüm varsa bu sayfayı yeniden yükleyin.',
+    'write.unreadable.action': 'Bir Kenara Koy',
+    'write.unreadable.question':
+        'Revvia bundan sonra onsuz başlar ve içindekiler hakkında uyarmaz. Silinmez: başka bir adla bu sayfanın deposunda kalır.',
+    'write.everything': 'Tüm ayarlar değiştirilir',
+    'write.question':
+        'Bu bitene kadar aracı ve adaptörü açık bırakın. Birkaç saniye, kötü bir bağlantıda ise bir dakika kadar sürebilir. Yarıda kesilen bir yazmanın motor sürücüsünde ne bıraktığı bilinmiyor.',
+    'write.factory.title': 'Saklanmayabileceği hâlde yazılsın mı?',
+    'write.factory.question':
+        'Marka olarak 15 sayısı bir fabrika modu olabilir. İki sürümün, 30 ve 94’ün yazılımında bu böyledir. 94 sürümünde tam 2,1 V olan bir düşük voltaj sınırı da aynı anlama gelir. 30 sürümü bunu gerçek sınır olarak saklar, bu yüzden batarya aşırı boşalmaya karşı neredeyse hiç korunmaz. Diğer motor sürücüleri farklı olabilir. Fabrika modunda bir yazma, ayarların hiçbirini saklamaz. Yalnızca modeli ve aşırı voltaj ve akım gibi değerler için gizli üst sınırları değiştirir ve bunları kimse okuyamaz. Yeni değerler yeniden başlatmaya kadar doğru görünür. Ondan sonra eskileri geri gelir. Motor sürücüsü 15 sayısını koruyabilir ve o zaman salt okunur gibi görünür. Bunu önlemek için iptal edin ve o değeri değiştirin.',
+    'write.factory.action': 'Yine de Yaz',
+    'write.factory.sent':
+        'Marka olarak 15 sayısı, ayarların hiçbirini saklamayan bir fabrika modu olabilir. Bazı sürümlerde tam 2,1 V olan bir düşük voltaj sınırı da aynı anlama gelir, diğerlerinde ise bataryayı neredeyse hiç korumayan gerçek sınırdır. Hangisinin geçerli olduğunu yeniden başlatmaya kadar kimse göremez.',
+    'write.questionTitle': 'Şimdi motor sürücüsüne yazılsın mı?',
+    'write.learningNote':
+        '⚠ Kendi kendine öğrenme açık. Motor bir sonraki açılışta kendiliğinden dönebilir. Motoru sağlam biçimde monte edin ve herkesi tekerlekten uzak tutun.',
+    'write.phase.reading': 'Motor sürücüsü okunuyor ve kontrol ediliyor',
+    'write.phase.comparing': 'Okunuyor ve karşılaştırılıyor',
+    'write.phase.sending': 'Yazılıyor',
+    'write.phase.verifying': 'Geri okunuyor ve karşılaştırılıyor',
+    'write.attempt':
+        'Deneme: {count} / {total}. Bu yarım dakika kadar sürebilir.',
+    'write.keepOpen':
+        'Aracı kapatmayın, hiçbir fişi çıkarmayın ve bu sayfayı kapatmayın.',
+    'write.phaseCompare': 'Motor sürücüsünde hiçbir şey değiştirilmiyor.',
+    'write.pages': 'Gönderilen parçalar: {count} / {total}.',
+    'write.interrupted':
+        'O yazma yarıda kesildi, gönderilen parçalar: {count} / {total}. Değişmesi gerekenler yerinde, ama kalıp kalmadıklarını yalnızca yeniden başlatma gösterir.',
+    'write.failed.interrupted': 'Yazma yarıda kesildi',
+    'write.failed.refused': 'Bu sefer hiçbir şey gönderilmedi',
+    'write.failed.compare': 'Karşılaştırma başarısız oldu',
+    'write.notCompared':
+        'Bu yüzden bu, motor sürücüsünde ne olduğu hakkında yeni bir şey söylemiyor. Bağlantıyı kontrol edin ve tekrar karşılaştırın.',
+    'write.earlier': 'Son karşılaştırma: {time}',
+    'write.earlier.details':
+        'Son karşılaştırmanın zamanı: {time}. Motor sürücüsünde şu anda ne olduğunu söylemez.',
+    'write.earlier.different':
+        'Son karşılaştırmanın zamanı: {time}. Revvia’nın bir motor sürücüsünden okuduğu ayarlar aynı değil, bu yüzden bu artık doğru olmayabilir.',
+    'write.otherOpenTitle': 'Başka bir sorun çözülmedi',
+    'write.otherOpen':
+        'Bir motor sürücüsünde başka bir yazmadan kalan bir sorun hâlâ var. O aracı kullanmayın.',
+    'write.showOther': 'Onu Göster',
+    'write.which':
+        'Revvia bir motor sürücüsüne yazdı ({time}): {what}. Şu anda bağlı olan aynısı mı? Peki şu zamandan beri kapatılıp açıldı mı: {since}?',
+    'write.whichSilent':
+        'Revvia bir motor sürücüsüne yazdı ({time}): {what}. Şu anda bağlı olan aynısı mı?',
+    'write.whichDifferent':
+        'Ayarlar, Revvia’nın o zaman ({since}) bildiği ayarlar değil.',
+    'write.whichTitle': 'Bu hangi motor sürücüsü?',
+    'write.whichHelp':
+        'Aynı türden iki motor sürücüsü Revvia’ya aynı görünür. Aynısı olduğunu söylerseniz ve bu yanlışsa Revvia buna, diğerine ait olan ayarları önerir. Emin değilseniz aracı olduğu gibi bırakın ve önce bunu öğrenin.',
+    'write.whichOff':
+        'Kapatılıp kapatılmadığını bilmiyorsanız kapatılmadığını söyleyin. Daha sonra kapatıp açabilirsiniz.',
+    'write.isSame': 'Aynısı',
+    'write.isSameOff': 'Aynısı, Kapatıldı',
+    'write.isSameOn': 'Aynısı, Kapatılmadı',
+    'write.isAnother': 'Başka Biri',
+    'write.notConnected':
+        'Bu, şu anda bağlı olan motor sürücüsüyle ilgili değil.',
+    'write.notStored':
+        'Bu, bu cihazda saklanamadı. Revvia bunu yalnızca bu sayfa kapatılana veya yeniden yüklenene kadar bilir. Biraz yer açın veya gizli pencereden çıkın.',
+    'write.written': 'Yazıldı ({time}): {what}.',
+    'write.sent': 'Gönderildi ({time}): {what}.',
+    'write.started': 'Başlatıldı ({time}): {what}.',
+    'write.valueNow': '{field}: {value}',
+    'write.canSettings': 'muhtemelen CAN hattı ayarları',
+    'write.withoutField': 'CAN hattı ayarları veya anlamı bilinmeyen veriler',
+    'write.unknownData': 'anlamı bilinmeyen veriler',
+    'write.verdict.stored': 'Motor sürücüsünde şimdilik yeni ayarlar var',
+    'write.verdict.kept': 'Motor sürücüsü yeni ayarları korudu',
+    'write.verdict.storedBack':
+        'Motor sürücüsünde şimdilik yine önceki ayarlar var',
+    'write.verdict.keptBack': 'Motor sürücüsü önceki ayarları korudu',
+    'write.verdict.storedAccepted':
+        'Motor sürücüsünde, korumayı seçtikleriniz var',
+    'write.verdict.keptAccepted':
+        'Motor sürücüsü, korumayı seçtiklerinizi korudu',
+    'write.verdict.left': 'Bu ayarların hepsi yazılmadı',
+    'write.verdict.otherData': 'Ayarlar doğru, ama başka veriler farklı',
+    'write.verdict.learned': 'Kendi kendine öğrenme ayarları değiştirdi',
+    'write.verdict.memory':
+        'Ayarların saklanıp saklanmadığını yalnızca yeniden başlatma gösterir',
+    'write.verdict.failed': 'Motor sürücüsü ayarları saklamamış olabilir',
+    'write.verdict.old': 'Motor sürücüsünde hâlâ eski ayarlar var',
+    'write.verdict.lost': 'Motor sürücüsünde yine eski ayarlar var',
+    'write.verdict.partly': 'Her şey olması gerektiği gibi değil',
+    'write.verdict.unchecked': 'Ayarlar geri okundu, ama bir kontrol eksik',
+    'write.verdict.unknown': 'Motor sürücüsünde şu anda ne olduğu bilinmiyor',
+    'write.stored.details':
+        'İki kez geri okundular ve her şey olması gerektiği gibi.',
+    'write.stored.unproven':
+        'Motor sürücüsü, yeniden başlatmaya kadar, gönderilenleri saklamamış olsa bile gösterebilir. Ayarların kalıp kalmadığını yalnızca yeniden başlatma gösterir.',
+    'write.stored.others':
+        'Ayarlar iki kez geri okundu ve diğer her şey olması gerektiği gibi.',
+    'write.otherData.details':
+        'İki kez geri okundular ve anlamı bilinen her ayar olması gerektiği gibi. Başka bir şey farklı:',
+    'write.otherData.meaning':
+        'Revvia bunun ne yaptığını bilmiyor. Başkaları, başarılı olan bir yazmadan sonra böyle farklar gördü, bu yüzden normal olabilir. Ama bunu kimse garanti edemez.',
+    'write.accepted.details':
+        'Motor sürücüsünde olanı korumayı seçtiniz: {fields}. Bu, gönderilen değil.',
+    'write.left.details':
+        'Açılan ayarların bu kısmı yazılmadı. Motor sürücüsünde hâlâ olan: {fields}.',
+    'write.memory.details':
+        'Geri okundular ve olmaları gerektiği gibiler. Motor sürücüsü ayrıca arıza 9’u, "Belleğe yazma", bildiriyor. İki sürümün yazılımında her yazma, yeniden başlatmaya kadar bunu ayarlar. Bu yüzden ayarların saklanıp saklanmadığı hakkında hiçbir şey söylemez; bunu yalnızca yeniden başlatma gösterir.',
+    'write.waits':
+        'Her şey gönderildiği gibi değil. Yeniden başlatmaya kadar bu, neyin saklandığı hakkında hiçbir şey söylemez.',
+    'write.fault9':
+        'Motor sürücüsü ayrıca arıza 9’u, "Belleğe yazma", bildiriyor. Bu, bir yazmadan sonra yeniden başlatmaya kadar normaldir ve ayarların saklanıp saklanmadığı hakkında hiçbir şey söylemez.',
+    'write.failed.details':
+        'Motor sürücüsü, yeniden başlatmadan sonra hâlâ arıza 9’u, "Belleğe yazma", bildiriyor. Bu beklenen bir durum değil ve nedeni bilinmiyor. Belki saklanan ayarlarda bir sorun vardır.',
+    'write.kept.details':
+        'Motor sürücüsü kapatılıp açıldıktan sonra karşılaştırıldılar ({time}) ve olmaları gerektiği gibiler.',
+    'write.learned.details': 'Kendi kendine öğrenmenin buldukları: {values}.',
+    'write.old.details':
+        'İki kez geri okundular. Bunlar, bu yazmadan veya yanlış giden daha önceki bir yazmadan önceki, doğru olan son ayarlar.',
+    'write.old.kept':
+        'Motor sürücüsü kapatılıp açıldıktan sonra okundular. Bunlar, önceki, doğru olan son ayarlar.',
+    'write.old.waits':
+        'Değişmesi gerekenler şu anda yerinde değil. Neyin saklandığını yalnızca yeniden başlatma gösterir.',
+    'write.old.refused':
+        'Her şey gönderildiği hâlde değişmesi gerekenler yerinde değil. Bazı motor sürücüleri ayarlarının değiştirilmesine izin vermez.',
+    'write.old.interrupted':
+        'Yazma yarıda kesildi ve ondan hiçbir şey yerinde değil.',
+    'write.old.lost':
+        'Yeni ayarlar yazmadan sonra motor sürücüsündeydi, ama motor sürücüsü onları korumadı.',
+    'write.count': 'Gönderildiği gibi olanlar: {count} / {total}.',
+    'write.stillOld': '{field}: hâlâ {now}. Olması gereken: {wanted}.',
+    'write.isOther': '{field}: şu anda {now}. Olması gereken: {wanted}.',
+    'write.alsoOther': 'Ayrıca farklı olanlar: {fields}.',
+    'write.canOther':
+        'Muhtemelen CAN hattı ayarları: şu anda {now}. Olması gereken: {wanted}.',
+    'write.noMemoryState':
+        'Motor sürücüsü bir arızası olup olmadığını söylemedi.',
+    'write.notConfirmed':
+        'Motor sürücüsü ayarları aldığını onaylamadı. Bu, bu sürüm için normal olabilir, ama yeniden başlatmadan sonra onları tekrar kontrol edin.',
+    'write.otherBytes': 'Anlamı bilinmeyen veriler değişti, yerleri: {bytes}.',
+    'write.unknown.details':
+        'Ayarlar gönderildi, ama geri okunamadı. Motor sürücüsünde hepsi, bir kısmı veya hiçbiri olabilir.',
+    'write.unknown.blind':
+        'Her şey gönderildi, ama motor sürücüsü yanıt vermedi. Yeniden başlatılana kadar bu normaldir.',
+    'write.others':
+        'Bu işe yaramazsa veya istediğiniz bu değilse bunun yerine şunlardan biri:',
+    'write.step.doNotDrive':
+        'Aracı kullanmayın ve tahrik tekerleğini yerden kaldırılmış durumda tutun.',
+    'write.step.doNotDriveThat':
+        'O aracı kullanmayın ve tahrik tekerleğini yerden kaldırılmış durumda tutun.',
+    'write.step.keepOn': 'Mümkünse aracı şimdilik açık bırakın.',
+    'write.step.connect': 'Fişleri kontrol edin ve tekrar bağlanın.',
+    'write.step.compare':
+        'Motor sürücüsünü okuyun ve karşılaştırın. Bu hiçbir şeyi değiştirmez.',
+    'write.step.compareAfter':
+        'Motor sürücüsü yanıt verdiğinde aynı motor sürücüsü olduğunu ve kapatıldığını söyleyin. Sonra karşılaştırılır. Revvia sormazsa "Kapatılıp Açıldı, Karşılaştır" düğmesini kullanın.',
+    'write.step.restart': 'Aracı kapatın, 10 saniye bekleyin ve açın.',
+    'write.step.restartToUse':
+        'Aracı kapatın, 10 saniye bekleyin ve açın. Bazı ayarlar ancak bundan sonra kullanılabilir.',
+    'write.step.learning':
+        '⚠ Bir sonraki açılıştan önce: kendi kendine öğrenme açık, bu yüzden motor kendiliğinden dönebilir. Motoru sağlam biçimde monte edin, tahrik tekerleğini yerden kaldırın ve herkesi uzak tutun.',
+    'write.step.learningRestart':
+        'Aracı kapatın, 10 saniye bekleyin ve açın. Motorun bitirmesini bekleyin.',
+    'write.step.learningPort':
+        'Motor bitirdiğinde bu porta eski işlevini geri verin ve bunu yazın: {ports}. Yedeğin tamamını yazmayın, çünkü bu, öğrenilenleri geri alır.',
+    'write.step.checkAgain':
+        'Revvia sorduğunda aynı motor sürücüsü olduğunu ve kapatıldığını söyleyin. Sonra tekrar karşılaştırılır ve ayarların korunduğunu yalnızca bu gösterir. Revvia sormazsa "Kapatılıp Açıldı, Karşılaştır" düğmesini kullanın.',
+    'write.step.checkMemory':
+        'Revvia sorduğunda aynı motor sürücüsü olduğunu ve kapatıldığını söyleyin. Sonra tekrar karşılaştırılır. Revvia sormazsa "Kapatılıp Açıldı, Karşılaştır" düğmesini kullanın.',
+    'write.step.checkOld':
+        'Revvia sorduğunda aynı motor sürücüsü olduğunu ve kapatıldığını söyleyin. Sonra tekrar karşılaştırılır ve eski ayarların kaldığını yalnızca bu gösterir. Revvia sormazsa "Kapatılıp Açıldı, Karşılaştır" düğmesini kullanın.',
+    'write.step.test':
+        'Frenleri ve gaz kolunu, tahrik tekerleği yerden kaldırılmış durumdayken test edin.',
+    'write.step.testAndUse':
+        'Sürüşe çıkmadan önce frenleri ve gaz kolunu, tahrik tekerleği yerden kaldırılmış durumdayken test edin. Sonra bu iş tamamdır.',
+    'write.step.canId':
+        'Motor sürücüsü açılıştan sonra yanıt vermezse CAN kimliği veya CAN hattı ayarları artık farklı olabilir. Bunun yerine seri bağlantı soketiyle bağlanın veya eski ayarları önce okumadan yazın.',
+    'write.step.power':
+        'Yanıt vermezse aracı kapatın, 10 saniye bekleyin, açın ve tekrar bağlanın.',
+    'write.step.oldAgain':
+        'Motor sürücüsünde önceki ayarlar var, o zamandan beri gönderilenlerden ise hiçbiri yok. Bir kez daha yazmayı deneyebilirsiniz.',
+    'write.step.tryAgain':
+        'Yeni ayarları bir kez daha denemek için "Olması Gerekenleri Aç" düğmesini kullanın ve bunları yazın.',
+    'write.step.memoryStays':
+        'O zamana kadar ayarların kalıp kalmayacağını kimse bilmez. Arıza yeniden başlatmadan sonra hâlâ varsa belki saklanan ayarlarda bir sorun vardır.',
+    'write.step.repair':
+        'Motor sürücüsünün onarılması gerekebilir. Onu yeniden başlatıp bir kez daha karşılaştırabilirsiniz.',
+    'write.step.accept':
+        'Motor sürücüsü bu değerleri hiç kabul etmiyorsa veya onları başka bir yazılımla değiştirdiyseniz motor sürücüsünde olanı koruyun. Bunu yalnızca güvenli olduklarını biliyorsanız yapın.',
+    'write.step.keep':
+        'Hâlâ farklı olan şey Revvia tarafından yazılamaz. Bunun bu araç için güvenli olduğunu biliyorsanız motor sürücüsünde olanı koruyun.',
+    'write.step.keepOther':
+        'Fark kalırsa ve her şey çalışıyorsa "Motor Sürücüsündekini Koru" düğmesini kullanın. O zaman Revvia artık bu konuda uyarmaz.',
+    'write.step.report': 'Sorun raporunu kaydedin ve onunla yardım isteyin.',
+    'write.step.wrongOne':
+        'Bu aslında başka bir motor sürücüsüyse ona yazmayın. Tekrar bağlanın ve Revvia sorduğunda "Başka Biri" seçeneğini seçin.',
+    'write.step.model':
+        'Revvia, okuduktan sonra model numarasını asla yazmaz. Orijinal yazılım bilmediği bir numarayı 5 yapar ve sonra öyle kalır.',
+    'write.step.maybeLearned':
+        'Farklı olan değerleri kendi kendine öğrenme bulmuş olabilir veya motor sürücüsü gönderilenleri korumamıştır. Revvia hangisi olduğunu bilemez. Motor, yazmadan sonra kendi kendine öğrenmeyi yaptıysa "Motor Sürücüsündekini Koru" düğmesini kullanın. Yapmadıysa "Olması Gerekenleri Aç" düğmesini kullanın ve bunları yazın.',
+    'write.step.writeAgain':
+        '"Olması Gerekenleri Aç" düğmesini kullanın ve bunları yazın.',
+    'write.step.stop':
+        'Aynısını tekrar yazmayın, çünkü işe yaramadı. Sorun raporunu kaydedin ve onunla yardım isteyin.',
+    'write.step.factory':
+        'Aynısını tekrar yazmayın. Marka olarak 15 sayısı, iki sürümün yazılımında olduğu gibi, bir fabrika modu olabilir. Bunlardan birinde tam 2,1 V olan bir düşük voltaj sınırı da aynı anlama gelir. O zaman bir yazma, ayarların hiçbirini saklamaz ve yalnızca gizli üst sınırları değiştirir. Bir motor sürücüsü 15 sayısını koruyabilir ve o zaman salt okunur gibi görünür. Aşağıdaki bağlantı, başkalarının bunu nasıl onardığını gösterir.',
+    'write.step.limited':
+        'Aynısını tekrar yazmayın. Motor sürücüsünün bunun için gizli bir üst sınırı olabilir ve değeri o sınıra düşürmüş olabilir. Revvia böyle bir sınırı okuyamaz veya değiştiremez. Sorun raporunu kaydedin veya düşük değerle devam edin.',
+    'write.step.restore':
+        'Geri dönün: "Önceki Ayarları Aç" düğmesini kullanın ve onları yazın.',
+    'write.step.noBackup':
+        'Bu yazmadan bir yedek yok. Geri dönmek için bir ayar dosyası açın ve onu yazın.',
+    'write.step.connectThat':
+        'Yazılan motor sürücüsünü bağlayın. Sonra aynısı olduğunu söyleyin; ardından karşılaştırılır.',
+    'write.step.blind':
+        'Motor sürücüsü hiç yanıt vermiyorsa aşağıdaki düğmelerle ayarlardan birini açın ve önce okumadan yazın. Bu, motor sürücüsü bağlıyken ve yanıt vermezken burada sunulur.',
+    'write.step.blindHelp':
+        'Motor sürücüsünün seri bağlantı soketini kullanın veya yardım isteyin. Sorun raporu buna yardımcı olur; aşağıda bunun için bir düğme var.',
+    'write.button.compare': 'Oku ve Karşılaştır',
+    'write.button.connect': 'Bağlan',
+    'write.button.isSame': 'Aslında Aynısı',
+    'write.button.report': 'Sorun Raporunu Kaydet',
+    'write.button.restarted': 'Kapatılıp Açıldı, Karşılaştır',
+    'write.button.accept': 'Motor Sürücüsündekini Koru',
+    'write.showSteps': 'Sonra Ne Yapılacağını Göster',
+    'write.button.base': 'Önceki Ayarları Aç',
+    'write.button.wanted': 'Olması Gerekenleri Aç',
+    'write.button.close': 'Bu Mesajı Kapat',
+    'write.closeTitle': 'Bu uyarı kapatılsın mı?',
+    'write.closeQuestion':
+        'Sorun çözülmedi. Revvia size bunu bir daha hatırlatmaz. Yalnızca bir sonraki yazmadan önce bunun hangi motor sürücüsü olduğunu sorar.',
+    'write.closeAction': 'Uyarıyı Kapat',
+    'write.acceptTitle': 'Motor sürücüsündeki korunsun mu?',
+    'write.acceptQuestion':
+        'Revvia bundan sonra bu değerleri doğru kabul eder ve artık onlar hakkında uyarmaz. Bunu yalnızca bu araç için güvenli olduklarını biliyorsanız yapın.',
+    'write.backups': 'Bu cihazdaki yedekler',
+    'write.backupsHelp':
+        'Her yazmadan önce bir motor sürücüsünde olanlar. Geri yazmak için birini açın. En eskileri 20 yazmadan sonra, hepsi ise bu sayfanın verileri temizlendiğinde silinir.',
+    'write.backupLabel': '{time}, şu değişiklikten önce: {what}',
+    'write.sentName': 'İstenen ({time})',
+    'write.beforeName': 'Öncesi ({time})',
+    'write.open': 'Aç',
+    'write.openLabel': 'Aç: {name}',
+    'write.showAll': 'Tümünü Göster',
+    'write.showRows': 'Tüm Ayarları Göster',
+    'write.save': 'Dosya Olarak Kaydet',
+    'write.saveLabel': 'Dosya olarak kaydet: {name}',
 
     // What a dangerous change can do
     'risk.batteryCurrent':
@@ -131,12 +518,34 @@ export const trController: LanguageData = {
         'Bağlanıyor. Tarayıcı bir liste gösterirse oradan adaptörünüzü seçin.',
     'notice.file':
         'Gösterilen dosya: {name}. Motor sürücüsündeki ayarlar bunlar değil.',
+    'notice.fileUnknown':
+        'Gösterilen dosya: {name}. Motor sürücüsünde aynısının olup olmadığı bilinmiyor.',
+    'notice.fileSame':
+        'Gösterilen dosya: {name}. Motor sürücüsünde aynı ayarlar var.',
     'notice.last':
         'Bu ayarlar şu saatte okundu: {time}. Canlı değiller ve şu anda farklı olabilirler.',
     'notice.noAnswer':
         'Motor sürücüsü yanıt vermiyor. Aracı açın ve adaptörün takılı olduğunu kontrol edin. Deneme sürüyor.',
     'notice.noAnswerBluetooth':
         'Yaygın Bluetooth adaptörü, motor sürücüsünün seri bağlantı soketine takılmalıdır. CAN hattından, örneğin Sondors Metacycle’ın USB portundan, yanıt alamaz.',
+    'notice.write.running':
+        'Ayarlar motor sürücüsüne yazılıyor. Aracı açık bırakın.',
+    'notice.write.problem':
+        'Bir motor sürücüsüne yazma iyi bitmedi. Bu çözülene kadar o aracı kullanmayın.',
+    'notice.write.compare':
+        'Yeni ayarlar bir yeniden başlatmadan sonra henüz karşılaştırılmadı. Aracı kapatıp açın, bağlanın ve karşılaştırın.',
+    'notice.write.compareOld':
+        'Motor sürücüsünde son yazmadan önceki ayarlar var. Aracı kapatıp açın, bağlanın ve karşılaştırın.',
+    'notice.write.memory':
+        'Son yazmanın neyi sakladığını yalnızca yeniden başlatma gösterir. Aracı kapatıp açmadan ve karşılaştırma yapmadan önce kullanmayın.',
+    'notice.write.otherData':
+        'Son yazmadan sonra motor sürücüsünde anlamı bilinmeyen bazı veriler farklı. Bu normal olabilir. Ne yapılacağına bakın.',
+    'notice.write.unreadable':
+        'Bu cihazda, bir yazmayla ilgili, okunamayan bir şey saklanıyor. Çözülmemiş bir sorunla ilgili olabilir.',
+    'notice.silent':
+        'Motor sürücüsü hiç yanıt vermiyorsa ona, ayarlarını önce okumadan da ayar yazabilirsiniz.',
+    'notice.write.learning':
+        'Bir port hâlâ kendi kendine öğrenmeye ayarlı. Motor bir sonraki açılışta kendiliğinden dönebilir. Bittiğinde porta eski işlevini geri verin.',
     'notice.reconnecting': 'Bluetooth bağlantısı koptu. Yeniden bağlanıyor ...',
 
     // What happened to changes that were not stored in the controller
@@ -165,8 +574,14 @@ export const trController: LanguageData = {
     'file.settings': 'Ayarlar',
     'file.open': 'Ayar Dosyası Aç',
     'file.saveSettings': 'Ayar Dosyasını Kaydet',
+    'file.changes':
+        'Kaydedilen dosyanın içeriği: {changes}. Kaydetmek motor sürücüsünü değiştirmez.',
     'file.read': 'Tekrar Oku',
     'file.showFile': 'Açılan Dosyayı Göster',
+    'file.writing': 'Yedekler ve yazma',
+    'file.writingHelp':
+        'Burada ayarları yazabilir ve yedekleri bulabilirsiniz. Her yazma önce bu cihazda bir yedek saklar; yalnızca yanıt vermeyen bir motor sürücüsüne okumadan yazılırken saklamaz.',
+    'file.backups': 'Yedekler ve Yazma',
     'file.live': 'Canlı veriler',
     'file.liveHelp':
         'Uygulama açıldığından beri gelen her şey, hesap tablosu için. Uygulama kapatılınca silinir.',
@@ -184,6 +599,8 @@ export const trController: LanguageData = {
         'Sorun raporu silinsin mi? Bir sorunu tekrar oluşturmak zor olabilir. Bu geri alınamaz.',
     'file.reportErased': 'Sorun raporu silindi',
     'file.saved': 'İndirilenlere kaydedildi: {name}',
+    'file.savedChanges':
+        'Kaydedildi: {name}, içeriği: {changes}. Kaydetmek motor sürücüsünü değiştirmez.',
     'file.without': 'Kullanılamadığı için dosyada olmayanlar: {fields}.',
     'file.unfinished':
         'Girişini tamamlamadığınız için dosyada olmayanlar: {fields}.',
@@ -192,6 +609,7 @@ export const trController: LanguageData = {
         'Şu an gösterilen: motor sürücüsünden okunan ayarlar, saat {time}.',
     'source.expired':
         'Şu an gösterilen: motor sürücüsünden okunan ayarlar, saat {time}. O zamandan beri kesintisiz yanıt vermedi, bu yüzden ayarlar şu anda farklı olabilir.',
+    'source.file': 'Şu an gösterilen: {name} dosyası, motor sürücüsü değil.',
     'source.last':
         'Şu an gösterilen: bağlantı kesilmeden önce motor sürücüsünden okunan ayarlar, saat {time}. Canlı değil.',
 
@@ -271,9 +689,49 @@ export const trController: LanguageData = {
         'Dosya açılırken başka bir sekme bu sürüşü sildi. Ondan hiçbir şey saklanmadı. Dosyayı tekrar açın.',
     'problem.rideVersion':
         'Bu sürüş dosyası Revvia’nın başka bir sürümünden. Uygulamayı güncelleyin ve tekrar deneyin.',
+    'problem.disconnected': 'Motor sürücüsüyle bağlantı sona erdi.',
+    'problem.writeOffline': 'Motor sürücüsüyle bağlantı yok.',
+    'problem.writeNoRead':
+        'Motor sürücüsü ayarlarını göndermedi. Bağlantıyı kontrol edin ve tekrar deneyin.',
+    'problem.writeReadsDiffer':
+        'Ayarlar iki kez okundu ve aynı değildi. Bağlantı kötü olabilir. Fişleri kontrol edin ve tekrar deneyin.',
+    'problem.writeChanged':
+        'Motor sürücüsünde ekrandakilerden başka ayarlar var. Başka bir motor sürücüsü olabilir. Listeye tekrar bakın.',
+    'problem.writeNoLive':
+        'Motor sürücüsü motorun durup durmadığını söylemedi. Tekrar deneyin.',
+    'problem.writeMotor':
+        'Motor dönüyor. Durana kadar bekleyin ve gaz koluna dokunmayın.',
+    'problem.writeFault':
+        'Motor sürücüsü kendisiyle, belleğiyle veya kontrolden çıkan bir motorla ilgili, siz onayladığınızda olmayan bir arıza bildiriyor. Aracı kapatıp açın. Arıza kalırsa sayfa yine de yazmak isteyip istemediğinizi sorar.',
+    'problem.writeFactory':
+        'Hiçbir şey gönderilmedi. Bu ayarlar, hiçbirini saklamayan bir fabrika modunu başlatabilir ve bu, tam olarak bu değerler için onaylanmadı. Yazmayı tekrar başlatın ve uyarıyı okuyun.',
+    'problem.writeNoBackup':
+        'Yedek bu cihazda saklanamadı. Gizli pencereler ve dolu cihazlar buna neden olabilir.',
+    'problem.writeSlept':
+        'Bu cihaz uykudaydı veya çok yavaştı, bu yüzden işlem durdu. Ekranı açık tutun.',
+    'problem.writeNotRead':
+        'Motor sürücüsü ayarlarını göndermedi veya iki kez aynısını göndermedi.',
+    'problem.writeOtherTab':
+        'Revvia’nın başka bir sekmesi yazıyor. O sekmeye gidin.',
+    'problem.writeTabBusy':
+        'Revvia’nın başka bir sekmesi bağlantıyı kullanıyor ve durmuyor. Diğer tüm sekmeleri kapatın ve tekrar deneyin.',
+    'problem.writeAnswers':
+        'Motor sürücüsü yine de yanıt veriyor, bu yüzden yedek olmadan hiçbir şey yazılmadı. Ayarları gösterilene kadar bekleyin ve normal şekilde yazın. Hiç görünmezlerse fişleri kontrol edin.',
+    'problem.writeNoise':
+        'Bir şey geldi, ama tam bir yanıt gelmedi. Ya bağlantı kötü ya da adaptör gönderilen her şeyi tekrarlıyor. Bu yüzden motor sürücüsünün gerçekten yanıt vermediği bilinmiyor ve hiçbir şey yazılmadı. Fişleri kontrol edin veya başka bir adaptör kullanın.',
+    'problem.writeOther':
+        'Bunun başka bir motor sürücüsü olduğunu söylediniz. Karşılaştırmak için yazılan motor sürücüsünü bağlayın.',
+    'problem.writeWhich':
+        'Önce bunun daha önce yazılan motor sürücüsü olup olmadığını söyleyin.',
+    'problem.writeCompared':
+        'Önce motor sürücüsü karşılaştırıldı ve içinde daha önce yazılanlar yok. Buna bu sayfada bakın ve sonra ne yazacağınıza karar verin.',
+    'problem.writeUnreadable':
+        'Bu cihazda yazmalarla ilgili, okunamayan bir şey saklanıyor ve Revvia onun üzerine yazmaz. Önce onu bir kenara koyun. Bunun düğmesi bu sayfada.',
     'problem.fileSize':
         'Bu dosya bir ayar dosyası için çok büyük. Bu yazılımdan veya orijinal yazılımdan bir .ini dosyası seçin.',
     'problem.fileRead': 'Dosya okunamadı. Tekrar seçin.',
+    'problem.fileLine':
+        'Bu bir ayar dosyası değil. {line}. satır -128 ile 255 arasında bir sayı değil.',
     'problem.fileCount':
         'Bu eksiksiz bir ayar dosyası değil. İçindeki sayı adedi {count}, olması gereken {expected}.',
     'problem.fileUnchanged': 'Hiçbir şey değiştirilmedi.',
@@ -370,6 +828,8 @@ export const trController: LanguageData = {
     'fault.6': 'Motor sıkışmış',
     'fault.7': 'Gaz kolu hatası',
     'fault.8': 'Motor kontrolden çıktı',
+    'fault.9':
+        'Belleğe yazma: bir yazmadan sonra yeniden başlatmaya kadar normal',
     'fault.11': 'Açılış kontrolü başarısız',
     'fault.12': 'Motor sürücüsü aşırı ısındı',
     'fault.13': 'Aşırı akım (yazılım)',
@@ -405,6 +865,8 @@ export const trController: LanguageData = {
         'Gaz kolu voltajı sınırlarının dışında. Gaz kolunu bırakın, aracı kapatıp açın. Arıza geri gelirse aracı kapatın ve gaz kolunun fişine bakın.',
     'faultHelp.8':
         'Motor dönmemesi gerekirken döndü. Aracı kullanmayın. Gaz kolunu ve motor ayarlarını kontrol edin.',
+    'faultHelp.9':
+        'Ayarlar yazıldıktan veya kendi kendine öğrenmeden sonra bu, yeniden başlatmaya kadar normaldir. Ondan sonra hâlâ varsa nedeni bilinmiyor ve belki saklanan ayarlarda bir sorun vardır. Aracı kapatıp açmadan ve ayarları karşılaştırmadan önce kullanmayın.',
     'faultHelp.11':
         'Arıza listesi bunu açıklamıyor. Şu yardımcı olabilir: aracı kapatın ve gaz koluna ve frenlere dokunmadan tekrar açın. Arıza geri gelirse aracı kapatın ve bunların fişlerine bakın.',
     'faultHelp.12':
@@ -566,6 +1028,8 @@ export const trController: LanguageData = {
     'fieldHelp.model':
         'Motor sürücüsünün bildirdiği model. EM-200/2SP, kendini EM-100S olarak bildirir.',
     'field.brand': 'Marka',
+    'fieldHelp.brand':
+        'Aracın üreticisi. Çoğu sayının etkisi bilinmiyor. 15 sayısı bir marka değildir: iki sürümün yazılımında, bir yazmanın ayarların hiçbirini saklamadığı, yalnızca modeli ve gizli üst sınırları sakladığı anlamına gelir. Motor sürücüsü o zaman salt okunur gibi görünür. Bu, kodda bulundu ve denenmedi. Revvia, 15 yazmadan önce uyarır.',
     'field.softwareVersion': 'Yazılım sürümü',
     'fieldHelp.softwareVersion': 'Motor sürücüsündeki yazılımın sürümü.',
     'field.hardwareVersion': 'Donanım sürümü',
@@ -699,6 +1163,8 @@ export const trController: LanguageData = {
     'field.speedometerAdjustment': 'Hız göstergesi düzeltmesi',
     'fieldHelp.speedometerAdjustment':
         'Göstergedeki hızı düzeltir. Bu, gerçek hızın gösterilen hıza bölünüp 16384 ile çarpılmasıdır.',
+    'ports.intro':
+        'Motor sürücüsünün her pininin ne yaptığı. Kullanılanlar öndedir. Ne yaptığını görmek için bir pinin veya ayarın adına dokunun. Değişiklikleriniz, siz onları motor sürücüsüne yazana veya dosya olarak kaydedene kadar uygulamada kalır.',
 
     // Ports
     'portPart.Fud': 'Çeşit',
@@ -814,6 +1280,8 @@ export const trController: LanguageData = {
     'portFunction.125': 'CAN kimliği C',
     'portFunction.126': 'CAN kimliği B',
     'portFunction.127': 'CAN kimliği A',
+    'dangerous.intro':
+        'Bunlar bir aracı hareket ettirebilir veya bir motor sürücüsünü çalışamaz hâle getirebilir. Onay gerektirirler; motor sürücüsüne yazılmadan önce bir onay daha gerekir.',
 
     // Dangerous
     'dangerous.canId': 'CAN kimliği',

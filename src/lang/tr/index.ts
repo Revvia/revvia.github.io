@@ -17,6 +17,27 @@ export const strings: LanguageData = {
     'about.changes': 'Bu sürümdeki değişiklikler',
     'about.copied': 'Sürüm kopyalandı',
     'about.copy': 'Sürümü Kopyala',
+    'about.html': html`
+        <p>
+            Revvia, Votol motor sürücülerinin ayarlarını gösteren ve değiştiren,
+            canlı verilerini de gösteren ücretsiz ve açık kaynaklı bir
+            uygulamadır. Bu motor sürücüleri motosikletlerde, scooterlarda,
+            go-kartlarda ve Sondors Metacycle gibi diğer elektrikli araçlarda
+            bulunur. Değişiklikler, siz onları dosya olarak kaydedene veya motor
+            sürücüsüne yazana kadar ekranda kalır. Yanlış ayarlar bir aracı
+            tehlikeli hâle getirebilir veya ona zarar verebilir. Yüklenerek veya
+            yüklenmeden kullanılabilir. Bir kez açıldıktan sonra çevrimdışı da
+            çalışır.
+        </p>
+        <p>
+            Bir öneriniz, hata bildiriminiz veya bu yazılımı daha iyi yapacak
+            başka bir fikriniz mi var? Projenin
+            <a href="https://github.com/Revvia/revvia.github.io/">GitHub</a>
+            sayfasına gidin ve bir kayıt (issue) açın. Geliştiriciye doğrudan
+            <a href="mailto:fidian@rumkin.com">e-posta ile</a> de
+            ulaşabilirsiniz.
+        </p>
+    `,
     'about.notCopied': 'Tarayıcı kopyalamaya izin vermiyor',
     'about.title': 'Hakkında',
     'about.version': 'Sürüm {version}',
@@ -196,6 +217,8 @@ export const strings: LanguageData = {
     'updatePwa.waiting.edits':
         'Güncelleme, değiştirilmiş ayar kalmayana kadar bekler.',
     'updatePwa.waiting.recording': 'Güncelleme, kayıt sona erene kadar bekler.',
+    'updatePwa.waiting.writing':
+        'Güncelleme, ayarlar motor sürücüsüne yazılana kadar bekler.',
 
     // Welcome page
     'welcome.accept': 'Bu Koşulları Kabul Ediyorum',
@@ -210,6 +233,8 @@ export const strings: LanguageData = {
             veya <a href="mailto:fidian@rumkin.com">geliştiriciye</a> gönderin.
         </p>
     `,
+    'welcome.summary':
+        'Motosiklet, scooter veya go-kart gibi elektrikli aracınızdaki Votol motor sürücüsünün ayarlarını gösterir ve değiştirir. Canlı verileri de gösterir. Ayarları dosya olarak kaydedebilir veya motor sürücüsüne yazabilirsiniz. Siz istemeden ve onaylamadan asla hiçbir şey yazmaz. Yanlış ayarlar bir aracı tehlikeli hâle getirebilir veya ona zarar verebilir.',
     'welcome.terms': 'Kullanım koşulları',
     // Above the terms
     'welcome.termsEnglish':
