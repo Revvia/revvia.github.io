@@ -66,6 +66,14 @@ export class SimulatedController {
     // and no answer has them. From the firmware of two versions, like the factory
     // mode below.
     limits: Record<number, number> = {};
+    // What RESET does, and how long after its answer. Until then, the settings are
+    // still the ones that were sent.
+    rebooted = () => this.restart();
+    rebootDelay = 10;
+    // It can also refuse, without saying so.
+    obeysReset = true;
+    // How often RESET arrived
+    resets = 0;
     // It only keeps what this returns.
     stores: (next: number[], now: number[]) => number[] = (next) => next;
     // Restarting forgets what was written.
@@ -178,6 +186,27 @@ export class SimulatedController {
             );
             data.splice(12, 2, (this.rpm >> 8) & 0xff, this.rpm & 0xff);
             this._send(frame(data));
+        } else if (text === 'RESET') {
+            this.resets += 1;
+
+            if (bytes.slice(8, 22).some(Boolean)) {
+                this.wrong.push(`RESET with something else: ${bytes}`);
+            }
+
+            // Also pages that got lost on the way
+            const last = this.received.findLast((x) => x[3] === 0x50);
+
+            if (this.rpm || last?.[4] !== 7) {
+                this.wrong.push('RESET at the wrong time');
+            }
+
+            if (this.obeysReset) {
+                // Before it restarts, so this proves nothing
+                const data = new Array<number>(20).fill(0);
+                data.splice(0, 3, 0x0d, 0xfe, 0xef);
+                this._send(frame(data));
+                setTimeout(() => this.rebooted(), this.rebootDelay);
+            }
         } else if (bytes[3] === 0x50 && bytes[4] >= 1 && bytes[4] <= 7) {
             this._program(bytes[4], bytes.slice(5, 22));
         } else {

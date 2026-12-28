@@ -325,13 +325,9 @@ export const idController: LanguageData = {
         'Kontroler juga melaporkan gangguan 9, "Menulis ke memori". Itu normal setelah penulisan sampai kontroler dimulai ulang, dan tidak menunjukkan apa pun tentang apakah pengaturan telah disimpan.',
     'write.failed.details':
         'Kontroler masih melaporkan gangguan 9, "Menulis ke memori", setelah dimulai ulang. Itu tidak diharapkan, dan alasannya tidak diketahui. Mungkin ada yang salah dengan pengaturan yang disimpan.',
-    'write.kept.details':
-        'Pengaturan dibandingkan pada {time}, setelah kontroler dimatikan lalu dihidupkan, dan seperti yang seharusnya.',
     'write.learned.details': 'Self-learning menemukan ini: {values}.',
     'write.old.details':
         'Pengaturan telah dibaca kembali dua kali. Ini adalah pengaturan terakhir yang benar, dari sebelum penulisan ini atau penulisan terdahulu yang gagal.',
-    'write.old.kept':
-        'Pengaturan dibaca setelah kontroler dimatikan lalu dihidupkan. Ini adalah pengaturan terakhir yang benar, dari sebelumnya.',
     'write.old.waits':
         'Yang seharusnya berubah tidak ada di sana sekarang. Hanya mulai ulang yang menunjukkan apa yang telah disimpan.',
     'write.old.refused':

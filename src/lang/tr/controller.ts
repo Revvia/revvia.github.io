@@ -316,13 +316,9 @@ export const trController: LanguageData = {
         'Motor sürücüsü ayrıca arıza 9’u, "Belleğe yazma", bildiriyor. Bu, bir yazmadan sonra yeniden başlatmaya kadar normaldir ve ayarların saklanıp saklanmadığı hakkında hiçbir şey söylemez.',
     'write.failed.details':
         'Motor sürücüsü, yeniden başlatmadan sonra hâlâ arıza 9’u, "Belleğe yazma", bildiriyor. Bu beklenen bir durum değil ve nedeni bilinmiyor. Belki saklanan ayarlarda bir sorun vardır.',
-    'write.kept.details':
-        'Motor sürücüsü kapatılıp açıldıktan sonra karşılaştırıldılar ({time}) ve olmaları gerektiği gibiler.',
     'write.learned.details': 'Kendi kendine öğrenmenin buldukları: {values}.',
     'write.old.details':
         'İki kez geri okundular. Bunlar, bu yazmadan veya yanlış giden daha önceki bir yazmadan önceki, doğru olan son ayarlar.',
-    'write.old.kept':
-        'Motor sürücüsü kapatılıp açıldıktan sonra okundular. Bunlar, önceki, doğru olan son ayarlar.',
     'write.old.waits':
         'Değişmesi gerekenler şu anda yerinde değil. Neyin saklandığını yalnızca yeniden başlatma gösterir.',
     'write.old.refused':

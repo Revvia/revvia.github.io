@@ -40,6 +40,15 @@ export const ldgetPayload = () => {
     return payload;
 };
 
+// Restarts the controller, and cuts the drive. Votol's apps send exactly this. Only
+// MessageService.sendRestart() uses it. See docs/writing.md for its answer.
+export const resetPayload = () => {
+    const payload = new Uint8Array(20);
+    payload.set([0x02, ...ascii('RESET')]);
+
+    return payload;
+};
+
 // The controller uses the calibration values in this request, so they must be
 // the ones that were just read from it. The first "aa" is local mode: the
 // throttle and gear in the request are ignored. The second one means that the

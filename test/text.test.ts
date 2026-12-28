@@ -56,9 +56,10 @@ const composed = [
     ...union('CannotWrite').map((x) => `write.cannot.${x}`),
     ...union('WriteCheck').map((x) => `write.check.${x}`),
     ...union('WriteButton').map((x) => `write.button.${x}`),
+    ...['ask', 'restart'].map((x) => `settings.afterWriting.${x}`),
     ...union('Origin').map((x) => `write.origin.${x}`),
     ...['all', 'some'].map((x) => `write.unreadable.${x}`),
-    ...['comparing', 'reading', 'sending', 'verifying'].map(
+    ...['comparing', 'reading', 'restarting', 'sending', 'verifying'].map(
         (x) => `write.phase.${x}`
     ),
     ...['running', 'unreadable', ...union('WriteTask')].map(
@@ -69,7 +70,9 @@ const composed = [
         `write.verdict.${x}Accepted`,
         `write.verdict.${x}Back`,
     ]),
-    ...['compare', 'interrupted', 'refused'].map((x) => `write.failed.${x}`),
+    ...['compare', 'interrupted', 'refused', 'restart'].map(
+        (x) => `write.failed.${x}`
+    ),
     ...['Fud', 'Io', 'La', 'Program', 'Sw'].flatMap((x) => [
         `portPart.${x}`,
         `portPartHelp.${x}`,

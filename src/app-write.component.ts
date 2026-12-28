@@ -1,3 +1,4 @@
+import { AfterWriting } from './datatypes/after-writing';
 import { BaseComponent } from './shared/base-component';
 import { combineLatest } from 'rxjs';
 import { Component, ControllerMetadata, css, di, html, metadata } from 'fudgel';
@@ -11,6 +12,7 @@ import { editedFields } from './controller/edits';
 import { FileService } from './services/file.service';
 import { forbiddenFaults } from './controller/write-order';
 import { HistoryService } from './services/history.service';
+import { mayRestart } from './controller/write-plan';
 import { PAGES } from './controller/protocol';
 import { PreferenceService } from './services/preference.service';
 import { Settings } from './controller/field-values';
@@ -198,6 +200,9 @@ const editedOrFile = ({ view, viewed }: SettingsState) =>
                     <p>{{failure.text}}</p>
                     <p *if="failure.id === 'compare'">
                         {{text('write.notCompared')}}
+                    </p>
+                    <p *if="failure.id === 'restart'">
+                        {{text('write.notRestarted')}}
                     </p>
                 </div>
             </section>
@@ -487,7 +492,9 @@ export class AppWriteComponent extends BaseComponent {
     // What the boxes were ticked for
     private _key = '';
     private readonly _settingsService = di(SettingsService);
-    private readonly _temperatureUnit = di(PreferenceService).temperatureUnit();
+    private readonly _preferenceService = di(PreferenceService);
+    private readonly _temperatureUnit =
+        this._preferenceService.temperatureUnit();
     private _unfolded = 0;
     // The problem that the user wants to write something else next to
     private _unfoldedForm = 0;
@@ -741,6 +748,10 @@ export class AppWriteComponent extends BaseComponent {
         }
 
         const isSame = () => this.isReady && this.form.key === key;
+        const isAllowed = work.kind === 'plan' && mayRestart(work.plan);
+        const isAsking =
+            this._preferenceService.afterWriting() === AfterWriting.ASK;
+        const restarts = isAllowed && !isAsking;
         const isLearning = this.form.checks.some((x) => x.id === 'learning');
         const isSure = await this._confirmService.ask(
             {
@@ -762,6 +773,7 @@ export class AppWriteComponent extends BaseComponent {
                           question: this.text('write.question'),
                           title: this.text('write.questionTitle'),
                       }),
+                note: restarts ? this.text('write.restartNote') : '',
                 warning: isLearning ? this.text('write.learningNote') : '',
             },
             isSame
@@ -778,7 +790,11 @@ export class AppWriteComponent extends BaseComponent {
             const plan = factory
                 ? { ...work.plan, factory: factory.settings }
                 : work.plan;
-            await this._writeService.write(plan, work.left);
+            await this._writeService.write(plan, work.left, restarts);
+
+            if (isAllowed && isAsking) {
+                await this._askAfterWriting();
+            }
         } else {
             await this._writeService.writeBlind(
                 work.settings,
@@ -787,6 +803,56 @@ export class AppWriteComponent extends BaseComponent {
         }
 
         this._focus(['.question', '.failure', '.outcome']);
+    }
+
+    // Until the user is done, or there is something else to do first
+    private async _askAfterWriting() {
+        const { record: first } = this._writeService.snapshot();
+        const isOpen = () => {
+            const { contact, failure, phase, record } =
+                this._writeService.snapshot();
+
+            return (
+                !this._isGone &&
+                phase === 'idle' &&
+                !failure &&
+                !!record &&
+                record.id === first?.id &&
+                contact.id === record.id &&
+                !record.isClosed &&
+                !record.isRestarted &&
+                !record.isUnread
+            );
+        };
+
+        while (isOpen()) {
+            const answer = await this._confirmService.choose(
+                {
+                    action: this.text('write.after.restart'),
+                    cancel: this.text('write.after.done'),
+                    details: this.outcome?.title,
+                    note: this.text('write.after.note'),
+                    other: this.text('write.after.check'),
+                    question: this.text('write.after.question'),
+                    title: this.text('write.after.title'),
+                },
+                isOpen
+            );
+
+            if (!answer || !isOpen()) {
+                return;
+            }
+
+            showTop();
+
+            if (answer === true) {
+                await this._writeService.restart();
+
+                return;
+            }
+
+            await this._writeService.check();
+        }
     }
 
     private _backup(id: number) {

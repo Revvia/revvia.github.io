@@ -294,13 +294,9 @@ export const zhController: LanguageData = {
         '控制器还报告了故障 9“写入存储器”。写入后到重启前，这是正常的，不能说明设置是否已存储。',
     'write.failed.details':
         '重启后，控制器仍报告故障 9“写入存储器”。这不符合预期，原因未知。也许存储的设置有问题。',
-    'write.kept.details':
-        '在控制器关闭并重新打开之后，已于 {time} 进行比较，内容符合预期。',
     'write.learned.details': '自学习得出了以下值：{values}。',
     'write.old.details':
         '已回读两次。它们是最后一次正确的设置，来自这次写入之前，或来自更早一次出错的写入之前。',
-    'write.old.kept':
-        '它们是在控制器关闭并重新打开之后读取的。它们是之前最后一次正确的设置。',
     'write.old.waits':
         '要更改的内容现在不在控制器中。只有重启才能知道存储了什么。',
     'write.old.refused':

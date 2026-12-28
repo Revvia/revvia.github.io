@@ -332,13 +332,9 @@ export const ptController: LanguageData = {
         'O controlador também informa a falha 9, "Gravando na memória". Isso é normal após uma gravação até um reinício, e não diz nada sobre se as configurações foram armazenadas.',
     'write.failed.details':
         'O controlador ainda informa a falha 9, "Gravando na memória", após um reinício. Isso não é esperado, e o motivo não é conhecido. Talvez haja algo errado com as configurações armazenadas.',
-    'write.kept.details':
-        'Elas foram comparadas ({time}) depois que o controlador foi desligado e ligado, e estão como deveriam.',
     'write.learned.details': 'O autoaprendizado encontrou estes: {values}.',
     'write.old.details':
         'Elas foram relidas duas vezes. São as últimas que estavam certas, de antes desta gravação ou de uma anterior que deu errado.',
-    'write.old.kept':
-        'Elas foram lidas depois que o controlador foi desligado e ligado. São as últimas que estavam certas, de antes.',
     'write.old.waits':
         'O que deveria mudar não está lá agora. Só um reinício mostra o que foi armazenado.',
     'write.old.refused':

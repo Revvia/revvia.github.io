@@ -214,6 +214,8 @@ export const enUSController: LanguageData = {
     'write.everything': 'All settings are replaced',
     'write.question':
         'Leave the vehicle and the adapter on until this is done. It takes a few seconds, or up to a minute with a bad connection. What an interrupted write leaves in the controller is not known.',
+    'write.restartNote':
+        'After that, Revvia restarts the controller and checks if it kept the settings. This usually takes about 10 seconds more. A restart cuts the drive, so the vehicle must stand still and be secured until this is done. Do not touch the throttle.',
     'write.factory.title': 'Write, although it may not be stored?',
     'write.factory.question':
         'The number 15 as the brand can be a factory mode. That is so in the firmware of two versions, 30 and 94. An undervoltage of exactly 2.1 V is the same in version 94. Version 30 stores it as the real limit, so the battery is hardly protected from being drained too far. Other controllers may be different.\n\nIn the factory mode, a write stores none of the settings. It only changes the model and hidden upper limits, such as for the overvoltage and the current, and nobody can read those. The new values look right until a restart. After it, the old ones are back. The controller can keep the number 15, and then it seems to be read-only.\n\nTo avoid this, cancel, and change that value.',
@@ -225,6 +227,7 @@ export const enUSController: LanguageData = {
         '⚠ Self-learning is on. The motor may turn by itself at the next start. Mount it firmly and keep everybody away from the wheel.',
     'write.phase.reading': 'Reading and checking the controller',
     'write.phase.comparing': 'Reading and comparing',
+    'write.phase.restarting': 'Restarting the controller',
     'write.phase.sending': 'Writing',
     'write.phase.verifying': 'Reading back and comparing',
     'write.attempt':
@@ -238,6 +241,17 @@ export const enUSController: LanguageData = {
     'write.failed.interrupted': 'The write was interrupted',
     'write.failed.refused': 'Nothing was sent this time',
     'write.failed.compare': 'Comparing did not work',
+    'write.failed.restart': 'The restart was not confirmed',
+    'write.notRestarted':
+        'So nobody knows yet if the settings stay. Turn the vehicle off for 10 seconds and on again, and then compare. Revvia does not send anything again by itself.',
+    'write.after.title': 'The settings were sent. What next?',
+    'write.after.question':
+        'The settings are only proven when they are still there after a restart.',
+    'write.after.note':
+        '"Restart" restarts the controller, which cuts the drive, and then compares. The vehicle must stand still and be secured. "Check" reads and compares, without a restart.',
+    'write.after.restart': 'Restart',
+    'write.after.check': 'Check',
+    'write.after.done': 'Done',
     'write.notCompared':
         'So this says nothing new about what the controller has. Check the connection, and compare again.',
     'write.earlier': 'Last compared at {time}',
@@ -317,12 +331,12 @@ export const enUSController: LanguageData = {
     'write.failed.details':
         'The controller still reports fault 9, "Writing to memory", after a restart. That is not expected, and the reason is not known. Maybe something is wrong with the stored settings.',
     'write.kept.details':
-        'They were compared at {time}, after the controller was off and on, and are as they should be.',
+        'They were compared at {time}, after a restart of the controller, and are as they should be.',
     'write.learned.details': 'Self-learning found these: {values}.',
     'write.old.details':
         'They were read back twice. They are the last ones that were right, from before this write or an earlier one that went wrong.',
     'write.old.kept':
-        'They were read after the controller was off and on. They are the last ones that were right, from before.',
+        'They were read after a restart of the controller. They are the last ones that were right, from before.',
     'write.old.waits':
         'What was to change is not there now. Only a restart shows what was stored.',
     'write.old.refused':
@@ -711,6 +725,8 @@ export const enUSController: LanguageData = {
         'This device was asleep or too slow, so it stopped. Keep the screen on.',
     'problem.writeNotRead':
         'The controller did not send its settings, or not two times the same.',
+    'problem.writeNotRestarted':
+        'The controller gave no sign that it has restarted.',
     'problem.writeOtherTab':
         'Another tab of Revvia is writing. Go to that one.',
     'problem.writeTabBusy':

@@ -320,14 +320,10 @@ export const viController: LanguageData = {
         'Bộ điều khiển cũng báo lỗi 9, "Đang ghi vào bộ nhớ". Điều đó là bình thường sau một lần ghi cho đến khi khởi động lại, và không cho biết gì về việc cài đặt có được lưu hay không.',
     'write.failed.details':
         'Bộ điều khiển vẫn báo lỗi 9, "Đang ghi vào bộ nhớ", sau khi khởi động lại. Điều đó không như dự kiến, và chưa biết nguyên nhân. Có thể có gì đó không ổn với các cài đặt đã lưu.',
-    'write.kept.details':
-        'Chúng đã được so sánh lúc {time}, sau khi bộ điều khiển được tắt rồi bật lại, và đúng như phải có.',
     'write.learned.details':
         'Chế độ tự học đã tìm ra các giá trị này: {values}.',
     'write.old.details':
         'Chúng đã được đọc ngược lại hai lần. Đó là những cài đặt đúng gần nhất, từ trước lần ghi này hoặc trước một lần ghi bị trục trặc sớm hơn.',
-    'write.old.kept':
-        'Chúng đã được đọc sau khi bộ điều khiển được tắt rồi bật lại. Đó là những cài đặt đúng gần nhất, từ trước đó.',
     'write.old.waits':
         'Những gì cần thay đổi hiện không có ở đó. Chỉ khi khởi động lại mới biết những gì đã được lưu.',
     'write.old.refused':

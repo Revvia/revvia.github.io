@@ -341,13 +341,9 @@ export const deController: LanguageData = {
         'Der Controller meldet außerdem Fehler 9, „Schreiben in den Speicher“. Das ist nach einem Schreibvorgang bis zu einem Neustart normal und sagt nichts darüber, ob die Einstellungen gespeichert wurden.',
     'write.failed.details':
         'Der Controller meldet nach einem Neustart immer noch Fehler 9, „Schreiben in den Speicher“. Das ist nicht zu erwarten, und der Grund ist nicht bekannt. Vielleicht stimmt etwas mit den gespeicherten Einstellungen nicht.',
-    'write.kept.details':
-        'Sie wurden verglichen ({time}), nachdem der Controller aus und wieder an war, und sind, wie sie sein sollten.',
     'write.learned.details': 'Das Selbstlernen hat diese ermittelt: {values}.',
     'write.old.details':
         'Sie wurden zweimal zurückgelesen. Es sind die letzten, die richtig waren, von vor diesem Schreibvorgang oder vor einem früheren, der schiefging.',
-    'write.old.kept':
-        'Sie wurden gelesen, nachdem der Controller aus und wieder an war. Es sind die letzten, die richtig waren, von vorher.',
     'write.old.waits':
         'Was sich ändern sollte, ist jetzt nicht da. Nur ein Neustart zeigt, was gespeichert wurde.',
     'write.old.refused':

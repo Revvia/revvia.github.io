@@ -24,6 +24,27 @@ Settings are 119 bytes, in 7 pages of 17 bytes. They are at the same places as i
 - The original programs also accept `0d 45 31` and `0d 45 32` ("E1", "E2") as live data. Their meaning is unknown, and Revvia ignores them.
 - What a controller answers when it refuses or can't store something: not known.
 
+## Restarting the controller
+
+Votol's apps restart the controller with one frame, `c9 14 02 52 45 53 45 54 00 ... 00 8a 0d` ("RESET"). It was read in their code, and nobody has tried it with Revvia on a real controller.
+
+- Some look for `c0 14 0d fe ef` and call it "the controller has restarted". In the firmware, the controller answers, waits about 1 second, and only then restarts. Until then, reading returns what was sent. So this answer proves nothing, and Revvia doesn't use it. It is in the problem report.
+- The firmware only restarts when it is nearly standing still. A refusal may give no sign.
+- A write is stored about 0.6 seconds later, with the speed 0 and the throttle released.
+- **The proof is fault bit 9:** set in the live data right before `RESET`, and not set after it. A start of the drive also clears what is shown of it, so the motor has to stand still then.
+
+After a write, `_restart()` in `WriteService` does this:
+
+1. The settings were sent and read back, as without a restart. Wait 1 second, like Votol's apps do in self-learning.
+2. Read, and ask for live data. If the motor turns, or without an answer, nothing is sent.
+3. Send `RESET`, once. Nothing sends it again, or the settings.
+4. Wait 4 seconds, like Votol's apps, and look for the proof. If it isn't there, look up to 3 more times, 2 seconds apart.
+5. Read twice and compare. With the proof, this counts as after a restart. Without it, everything stays as before a restart, and the user has to turn the vehicle off and on. The same when the connection ends.
+
+This isn't done by itself when a port is set to self-learning, before or with the write, because the motor may turn at the next start. Also not when the settings may start the factory mode or are in it, and not after a write without reading first. `mayRestart()` in `write-plan.ts` decides this. For these, the user turns the vehicle off and on.
+
+With "Let me decide" in the App Settings, a dialog after the write offers "Restart", which does the steps above, "Check", which only reads and compares, and "Done", which leaves everything as it is.
+
 ## Two layouts
 
 The calibration for flux weakening ("weak flux", 弱磁系数值) is read from one place and written to another. This was seen in all programs, and found twice, independently. The addresses are from EM_V3-40.
@@ -75,7 +96,7 @@ The controller has to be restarted after writing. Documented.
 - It reads back, and only that decides if something was stored. The answer is extra information.
 - It refuses with the faults 5, 8, 9 and 23, unless the user confirms them by name. No source asks for that. It is Revvia's own choice, because the controller says then that it, its memory or the motor can't be trusted.
 - Other tabs send nothing during a write. Two tabs can share a Bluetooth adapter, and a request in the middle of a page would destroy it. This needs Web Locks. In a browser without them, the page says that it can't stop the other tabs.
-- It never sends `RESET`. The user turns the vehicle off and on.
+- It can [restart the controller](#restarting-the-controller) after a write and compare again. The original software only does that with a button.
 
 ## Assumptions
 
@@ -85,6 +106,7 @@ The controller has to be restarted after writing. Documented.
 | `LDGET` may return what is in use, and not what is stored permanently                                                                         | The app asks to turn the vehicle off and on, and to compare again                                                      |
 | The controller uses byte 67 of a write for the calibration that it returns at 84                                                              | `toWriteLayout()`. If not, comparing after a change of it finds that                                                   |
 | The bytes 112 to 118 are leftovers without a meaning                                                                                          | `NOT_COMPARED` in `write-order.ts`                                                                                     |
+| `RESET` restarts the controller through every adapter, and the connection survives it                                                         | `_restart()` of `WriteService`. If not, the user turns the vehicle off and on                                          |
 | The controller accepts pages 100 ms apart also through Bluetooth or a slow CAN cable                                                          | `timing` of `WriteService`                                                                                             |
 | 3 seconds are enough for the answer                                                                                                           | `timing` of `WriteService`. Without it, the app says that it wasn't confirmed                                          |
 | Fault bit 9 after a write is normal, see [below](#what-the-firmware-does)                                                                     | `MEMORY_FAULT` in `write-order.ts`, `isWaiting()` and `faultStays` in `write-state.ts`. It only counts after a restart |
@@ -125,7 +147,7 @@ Revvia doesn't refuse the factory mode, because other controllers may use these 
 | `unchecked` | Everything is as it should be, but the controller didn't say if it has the fault | Compare after a restart                   |
 | `stored`    | Everything is as it should be                                                    | The same                                  |
 | `old`       | The same as before the write. After a restart, without the fault                 | Compare after a restart, then write again |
-| `kept`      | `stored`, and the user said that it was off since then                           | Nothing                                   |
+| `kept`      | `stored`, after a restart                                                        | Nothing                                   |
 | `learned`   | Self-learning was on, and changed something at a restart                         | Set the port back                         |
 
 The rules:
@@ -133,7 +155,7 @@ The rules:
 1. **Nothing is said that is better than what is known.** Only `kept` is green, and only when everything that was to be written is what was read back. After the user kept what the controller has, or a part of the opened settings was not written, the title says that instead. The same when everything is as it was before an earlier write: it isn't called new. Nothing is green before a restart, while self-learning is on, next to something that failed, or when it could not be stored on this device.
 2. **Every complete reading counts**, whatever it was for: after connecting, for the live data, before a write or to compare. When it isn't what was read last from this controller, nothing stays green, and the page asks about it. A write that finds such a difference stores it, shows it, and sends nothing. So nothing that is different is ever taken as agreed. Closing the message before a restart was compared doesn't end this: when a later reading is different, the page for writing asks about that one, and nothing is written before the answer.
 3. **`unknown`, `partly`, `memory` and `failed` stay open** until a comparison finds everything right, or the user keeps what the controller has. A fault can't be kept. Another write doesn't hide them. Closing the message only ends the reminders. The page asks about a closed one again before the next write, because it could be the same controller.
-4. **A restart** is only what the user says. A silence can be a restart, a bad cable, or another controller, and a short restart isn't seen at all. So the page never guesses. When it asks which controller it is, it also asks if it was off, before anything is compared. It has three answers: the same one and it was off, the same one and it was not, or another one. There is also a button for a restart that the page didn't notice.
+4. **A restart** is only what the user says, or what Revvia did itself [with a proof](#restarting-the-controller). A silence can be a restart, a bad cable, or another controller, and a short restart isn't seen at all. So the page never guesses. When it asks which controller it is, it also asks if it was off, before anything is compared. It has three answers: the same one and it was off, the same one and it was not, or another one. There is also a button for a restart that the page didn't notice.
 5. **Which controller it is:** they have no number of their own, and two of the same kind look the same. It is certainly the same one as long as it goes on answering. `src/controller/presence.ts` decides this: 3 seconds without an answer are too long, and so are a connection that ended and a phone that slept. After that, the page asks before it compares or writes, as long as anything is open or left to do for a controller that it knows. It asks once, also while the live data is stopped, and the answer is only for this connection. Without anything left to do, it counts as the same when it still has all the same settings. When it has others, the page asks. After an answer, the page still says that it may be another controller, when something is different that was right before, or that has neither the old nor the new value. As long as the controller of a problem isn't the connected one, the page offers nothing to write for it. "It Is the Same After All" is never the highlighted button then, and it asks once more.
 6. **Going back is complete.** Settings that were read from this controller, and what it should have, are written with everything that is different: also the calibration, the CAN bus settings, the version numbers, and data without a known meaning. Only the model number stays. When it is different, the page names it, and doesn't say that everything is as before. Dangerous parts are in the list and have to be confirmed. When the user leaves out the calibration or the CAN bus settings, the result says so and isn't green. A file from elsewhere, also a backup of another controller, leaves these out unless the user wants them, and never writes data without a known meaning after reading. The model and version numbers of it are not written after reading either. When they are different, the result names them, and isn't green.
 7. **An own backup** is only what was read from this controller. What was only sent isn't one. It can be written again completely, but data without a known meaning only when this controller had the same before.
@@ -165,8 +187,8 @@ What a careful first write to a real controller looks like. Use only Revvia for 
 
 1. Read the settings with Revvia and save them as a file, on two devices. This is the backup. Open the original software, only read, and compare "weak flux" on its advanced panel with "Weak flux coefficient" in Revvia. Both have to be the same number. If they aren't, stop: then what is known about this value is wrong, and nothing should be written. A file that was saved with it shows what it would write, so it is different from the one of Revvia in the bytes that are listed above. That is no fault of the controller.
 2. If possible, record the bus or the serial line from now on.
-3. Lift the driven wheel. Change one harmless setting with Revvia, such as the soft start, and write it.
-4. Save the problem report, with the button below the result. Then turn the vehicle off for 10 seconds and turn it on, whatever else the page shows. The page asks which controller it is. Answer "The Same One, It Was Off", and it compares by itself. If it didn't notice the restart, use "It Was Off and On, Compare". Then do what the page says, and save the settings as a file again, on the File tab of the controller page.
+3. In the App Settings, choose "Let me decide" for "After writing settings", so that the restart is a step of its own. Lift the driven wheel. Change one harmless setting with Revvia, such as the soft start, and write it.
+4. Choose "Done". Save the problem report, with the button below the result. Then turn the vehicle off for 10 seconds and turn it on, whatever else the page shows. The page asks which controller it is. Answer "The Same One, It Was Off", and it compares by itself. If it didn't notice the restart, use "It Was Off and On, Compare". Then do what the page says, and save the settings as a file again, on the File tab of the controller page.
 5. Compare the files from before and after, all 119 numbers. Only the changed setting, maybe line 68 (byte 67), and the last 7 lines may be different. Lines 83 (byte 82), 85 (byte 84) and 102 (byte 101) must be the same.
 6. Test the brakes and the throttle with the wheel off the ground. Write the old value back, and compare again. If something is wrong, write the backup of Revvia back with Revvia.
-7. Only after that, change a second setting. Then change the calibration, for example from 10 to 11, compare, and write 10 again. This is the only proof for the [two layouts](#two-layouts): Revvia sends 11 at byte 67 and 10 at byte 84, and the next reading shows which one counts. If the value doesn't change, don't write it again: then what is known about it is wrong. Save the problem report and stop. The same is true for every other value that doesn't change after a second try. If all of this worked, remove `write.untested` from the language file and the page, its line in `test/templates.test.ts`, and the sentences about it in `README.md` and at the top of this file.
+7. Only after that, change a second setting, and use "Restart" in the dialog. The problem report says `restart seen: true` if fault bit 9 was there before and not after. Look for `0d fe ef` in it, and if the connection stayed. Then change the calibration, for example from 10 to 11, compare, and write 10 again. This is the only proof for the [two layouts](#two-layouts): Revvia sends 11 at byte 67 and 10 at byte 84, and the next reading shows which one counts. If the value doesn't change, don't write it again: then what is known about it is wrong. Save the problem report and stop. The same is true for every other value that doesn't change after a second try. If all of this worked, remove `write.untested` from the language file and the page, its line in `test/templates.test.ts`, and the sentences about it in `README.md` and at the top of this file.

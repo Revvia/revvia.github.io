@@ -332,13 +332,9 @@ export const frController: LanguageData = {
         'Le contrôleur signale aussi le défaut 9, « Écriture en mémoire ». C’est normal après une écriture jusqu’à un redémarrage, et cela ne dit rien sur la mémorisation des réglages.',
     'write.failed.details':
         'Le contrôleur signale toujours le défaut 9, « Écriture en mémoire », après un redémarrage. Ce n’est pas attendu, et la raison n’est pas connue. Il y a peut-être un problème avec les réglages mémorisés.',
-    'write.kept.details':
-        'Ils ont été comparés à {time}, après que le contrôleur a été éteint et rallumé, et sont comme prévu.',
     'write.learned.details': 'L’auto-apprentissage a trouvé : {values}.',
     'write.old.details':
         'Ils ont été relus deux fois. Ce sont les derniers qui étaient corrects, d’avant cette écriture ou d’avant une écriture précédente qui a mal tourné.',
-    'write.old.kept':
-        'Ils ont été lus après que le contrôleur a été éteint et rallumé. Ce sont les derniers qui étaient corrects, d’avant.',
     'write.old.waits':
         'Ce qui devait changer n’est pas là maintenant. Seul un redémarrage montre ce qui a été mémorisé.',
     'write.old.refused':

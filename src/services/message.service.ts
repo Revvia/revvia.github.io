@@ -1,6 +1,6 @@
 import { BehaviorSubject, Observable, Subject, Subscription } from 'rxjs';
 import { di } from 'fudgel';
-import { isReadRequest, toHex } from '../controller/protocol';
+import { isReadRequest, resetPayload, toHex } from '../controller/protocol';
 import { LogService } from './log.service';
 import { WriteOrder } from '../controller/write-order';
 
@@ -68,15 +68,23 @@ export class MessageService {
         await this._send(bytes);
     }
 
-    // The only way to send something that changes the controller: the next page
-    // of settings that were approved, see write-order.ts. There is no way to
-    // choose the bytes here. Never add RESET, BLOOD or others.
+    // The only way to send something that changes the settings: the next page of
+    // those that were approved, see write-order.ts. There is no way to choose the
+    // bytes here. Never add BLOOD or others.
     async sendPage(
         order: WriteOrder,
         sending: (payload: Uint8Array) => void
     ): Promise<void> {
         this._checkOpen();
         const payload = WriteOrder.take(order);
+        sending(payload.slice());
+        await this._send(payload);
+    }
+
+    // Restarts the controller. Only WriteService may do that, after a write.
+    async sendRestart(sending: (payload: Uint8Array) => void): Promise<void> {
+        this._checkOpen();
+        const payload = resetPayload();
         sending(payload.slice());
         await this._send(payload);
     }

@@ -307,6 +307,20 @@ class Vehicle {
         this.device = new SimulatedController(settings);
         this.device.stores = (next, now) =>
             next.map((x, i) => (this.refused.includes(i) ? now[i] : x));
+        this.device.rebootDelay = 1000;
+        this.device.rebooted = () => {
+            if (
+                learningFields.some(
+                    (x) =>
+                        readField(this.device.running, fields[x]) === LEARNING
+                )
+            ) {
+                this.device.wrong.push('The motor turned by itself');
+            }
+
+            this.offs += 1;
+            this.device.restart();
+        };
     }
 
     get now() {
@@ -440,6 +454,10 @@ const makeTab = (locks: Locks) => {
             pause: 100,
             reads: 6,
             silentReads: 3,
+            store: 1000,
+            start: 4000,
+            look: 2000,
+            looks: 4,
         };
     });
 
@@ -541,6 +559,7 @@ class Game {
         const [, b, c] = this._vehicles.map((x) => x.device);
         b.setsFault = this._is(0.5);
         b.usesLater = this._is(0.2);
+        b.obeysReset = this._is(0.8);
         // It has low values, so that writing all of them changes nothing else.
         const isLimited = this._is(0.4);
 
@@ -1393,7 +1412,11 @@ class Game {
                 isWhole,
             };
             await this._does((x) =>
-                x.write.write({ ...work.plan, factory: confirmed }, work.left)
+                x.write.write(
+                    { ...work.plan, factory: confirmed },
+                    work.left,
+                    this._is(0.5)
+                )
             );
         } else {
             const { known } = tab.app.source();

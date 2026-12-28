@@ -328,13 +328,9 @@ export const esController: LanguageData = {
         'El controlador también informa del fallo 9, "Escritura en memoria". Eso es normal después de una escritura hasta que se reinicia, y no dice nada sobre si los ajustes se almacenaron.',
     'write.failed.details':
         'El controlador todavía informa del fallo 9, "Escritura en memoria", después de un reinicio. Eso no es lo esperado, y no se conoce la razón. Quizás haya algo mal en los ajustes almacenados.',
-    'write.kept.details':
-        'Se compararon ({time}) después de apagar y encender el controlador, y están como deberían.',
     'write.learned.details': 'El autoaprendizaje encontró estos: {values}.',
     'write.old.details':
         'Se volvieron a leer dos veces. Son los últimos que eran correctos, de antes de esta escritura o de una anterior que salió mal.',
-    'write.old.kept':
-        'Se leyeron después de apagar y encender el controlador. Son los últimos que eran correctos, de antes.',
     'write.old.waits':
         'Lo que debía cambiar no está ahí ahora. Solo un reinicio muestra lo que se almacenó.',
     'write.old.refused':

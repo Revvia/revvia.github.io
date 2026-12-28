@@ -63,17 +63,24 @@ import {
     WRITTEN_WEAK_FLUX_BYTE,
 } from '../controller/write-layout';
 import { Backup, BACKUPS_KEY, STATE_KEY, WriteStore } from './write-store';
-import type { WriteSource } from '../controller/write-plan';
+import { mayRestart, WriteSource } from '../controller/write-plan';
 
 // The language file has "write.phase.<phase>" for all but the first.
 export type WritePhase =
     // Only reads, without a write before
-    'comparing' | 'idle' | 'reading' | 'sending' | 'verifying';
+    | 'comparing'
+    | 'idle'
+    | 'reading'
+    // Until it was seen that the controller has restarted, or not
+    | 'restarting'
+    | 'sending'
+    | 'verifying';
 
 export interface WriteFailure {
-    // Comparing did not work, writing ended early, or nothing was sent. The
-    // language file has "write.failed.<id>".
-    id: 'compare' | 'interrupted' | 'refused';
+    // Comparing did not work, writing ended early, nothing was sent, or everything
+    // was sent but nobody knows if the controller restarted. The language file
+    // has "write.failed.<id>".
+    id: 'compare' | 'interrupted' | 'refused' | 'restart';
     text: string;
 }
 
@@ -133,6 +140,8 @@ const countAll = <T>(source: Observable<T>, size: (x: T) => number) => {
 //    or writeBlind: make sure that the controller really doesn't say anything
 // 3. _send: the 7 pages, once
 // 4. _verify: read until two answers in a row are the same, and store them
+// 5. _restart, if the user wants that: restart the controller, once, look for the
+//    proof of it, and _verify again
 //
 // What that means for the user is only worked out from the stored record of this
 // controller, see write-state.ts. What is known about the messages is in
@@ -150,6 +159,16 @@ export class WriteService {
         silentReads: 3,
         // To look again if another tab finished writing
         otherTab: 1000,
+        // For storing, before the controller is restarted. Votol's apps wait as
+        // long, and the firmware needs about 0.6 s.
+        store: 1000,
+        // From then until it is read. Before that, it may still have what was
+        // sent, and that would look like a success.
+        start: 4000,
+        // Until it is read again, when nothing shows a restart yet
+        look: 2000,
+        // How often that is tried
+        looks: 4,
     };
     private _controllerService: ControllerService;
     // What it is called when the task that runs now fails
@@ -318,6 +337,18 @@ export class WriteService {
         }
     }
 
+    // Restarts the controller that was written last and compares, after the user
+    // asked for that. The page only offers it when mayRestart() says so.
+    async restart() {
+        const { record } = this.snapshot();
+
+        if (record) {
+            await this._run('restarting', 'restart', (session) =>
+                this._restart(session, record.id)
+            );
+        }
+    }
+
     show(id: number) {
         this._shownId = id;
         this._refresh();
@@ -361,8 +392,8 @@ export class WriteService {
     }
 
     // The plan is what the user has confirmed, and "left" what the user left out of
-    // a backup.
-    async write(plan: WritePlan, left = NOTHING) {
+    // a backup. With "restarts", the controller is restarted and compared after it.
+    async write(plan: WritePlan, left = NOTHING, restarts = false) {
         await this._run('reading', 'refused', async (session) => {
             const reads = [
                 await this._read(session),
@@ -404,6 +435,16 @@ export class WriteService {
                 throw new Problem('writeCompared', 'REV_4731 It is different');
             }
 
+            const record = startWrite(last, {
+                before,
+                had,
+                hadFault: hasMemoryFault(live!),
+                id: this._store.nextId(),
+                left,
+                plan,
+                settings,
+                time,
+            });
             await this._send(session, {
                 approve: (backup) => approveWrite(plan, evidence, backup),
                 backup: {
@@ -414,17 +455,12 @@ export class WriteService {
                 },
                 last,
                 names: plan.fields,
-                record: startWrite(last, {
-                    before,
-                    had,
-                    hadFault: hasMemoryFault(live!),
-                    id: this._store.nextId(),
-                    left,
-                    plan,
-                    settings,
-                    time,
-                }),
+                record,
             });
+
+            if (restarts && mayRestart(plan)) {
+                await this._restart(session, record.id);
+            }
         });
     }
 
@@ -771,6 +807,68 @@ export class WriteService {
         }
     }
 
+    // The settings were sent completely and read back. This sends one message, and
+    // never again, whatever happens. Without a proof that the controller has
+    // restarted, the user has to turn it off and on, like without this.
+    private async _restart(session: WriteSession, id: number) {
+        this._failureId = 'restart';
+        this._update({ attempt: 0, phase: 'restarting' });
+        await session.pause(this.timing.store);
+        const live = (await this._read(session)) && (await session.live());
+
+        if (this.snapshot().contact.id !== id) {
+            throw new Problem('writeWhich', 'REV_4733 Which controller?');
+        }
+
+        if (!live) {
+            throw new Problem('writeNoLive', 'REV_4734 No live data');
+        }
+
+        if (live.rpm !== 0) {
+            throw new Problem(
+                'writeMotor',
+                `REV_4735 Motor at ${live.rpm} RPM`
+            );
+        }
+
+        const hadFault = hasMemoryFault(live);
+        this._note(`restarting, memory fault ${hadFault}`);
+        this.presence.hold(true);
+        await session.sendRestart();
+        await session.pause(this.timing.start);
+        const hasRestarted = hadFault && (await this._sawRestart(session));
+        this._note(`restart seen: ${hasRestarted}`);
+        this._update({ phase: 'verifying' });
+        await this._verify(session, id, {
+            isFirst: false,
+            wasOff: hasRestarted,
+        });
+
+        if (!hasRestarted) {
+            throw new Problem('writeNotRestarted', 'REV_4736 No proof');
+        }
+    }
+
+    // A write sets the memory fault, and only a start clears what is shown of it:
+    // of the controller, or of the drive, and then the motor turns. The answer to
+    // RESET is no proof, because it can come before the restart.
+    private async _sawRestart(session: WriteSession) {
+        for (let i = 1; i <= this.timing.looks; i += 1) {
+            this.presence.waiting();
+            const live = (await this._read(session)) && (await session.live());
+
+            if (live && !hasMemoryFault(live) && live.rpm === 0) {
+                return true;
+            }
+
+            if (i < this.timing.looks) {
+                await session.pause(this.timing.look);
+            }
+        }
+
+        return false;
+    }
+
     // Only two answers in a row that are the same prove what the controller has.
     // Right after sending, it is certainly the one that was written.
     private async _verify(
@@ -784,7 +882,8 @@ export class WriteService {
         }: Pick<Reading, 'isFirst'> & {
             memoryFault?: boolean;
             reads?: number;
-            wasOff?: true | null;
+            // Null is what the user said before.
+            wasOff?: boolean | null;
         }
     ) {
         let last: Settings | null = null;
@@ -813,7 +912,7 @@ export class WriteService {
         const record = this._store.get(id)!;
         const { contact } = this.snapshot();
         const isCertain = contact.id === id;
-        const isRestart = wasOff || contact.wasOff;
+        const isRestart = wasOff ?? contact.wasOff;
 
         // What is on the screen is what was read now. But after sending, only
         // when it is certainly the same one.

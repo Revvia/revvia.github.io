@@ -9,10 +9,12 @@ import { FieldName, fieldNames, fields } from '../fields';
 import { SettingsState } from '../services/settings.service';
 import { CAN_BYTE } from './can-setting';
 import {
+    applyPlan,
     blindSettings,
     Differences,
     differences,
     hasUnknownOf,
+    isFactoryWrite,
     WritePlan,
 } from './write-order';
 import type { ControllerRecord, Origin } from './write-state';
@@ -296,3 +298,12 @@ export const startsLearning = (settings: Settings) =>
 // The controller may listen to another CAN ID than the adapter uses.
 export const selectsCanId = (settings: Settings) =>
     portsWith(settings, (x) => x >= FIRST_CAN_ID).length > 0;
+
+// If the app may restart the controller by itself after this write. With
+// self-learning before or after it, the motor may turn at the next start. In the
+// factory mode, a restart brings back the old settings, and repairing that needs
+// steps that only the user can decide about.
+export const mayRestart = (plan: WritePlan) =>
+    ![plan.before, applyPlan(plan.before, plan)].some(
+        (x) => isFactoryWrite(x) || startsLearning(x)
+    );

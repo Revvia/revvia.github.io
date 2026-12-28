@@ -52,6 +52,8 @@ export interface ControllerConnection {
         order: WriteOrder,
         sending: (payload: Uint8Array) => void
     ): Promise<void>;
+    // The same for the message that restarts the controller
+    sendRestart(sending: (payload: Uint8Array) => void): Promise<void>;
     state: Observable<TransportState>;
 }
 
@@ -108,6 +110,8 @@ export interface WriteSession {
     // Null without a complete answer. Never one to an earlier request.
     read(): Promise<Settings | null>;
     sendPage(order: WriteOrder): Promise<void>;
+    // Only right after live(). There is no way to know if the controller does it.
+    sendRestart(): Promise<void>;
 }
 
 const defaultConnection = (): ControllerConnection => {
@@ -128,6 +132,7 @@ const defaultConnection = (): ControllerConnection => {
         restart: () => bluetoothService.restart(),
         send: (payload) => messageService.sendMessage(payload),
         sendPage: (order, sending) => messageService.sendPage(order, sending),
+        sendRestart: (sending) => messageService.sendRestart(sending),
         state: combineLatest([
             messageService.state(),
             bluetoothService.state(),
@@ -155,8 +160,8 @@ const defaultConnection = (): ControllerConnection => {
 };
 
 // Talks to the controller. By itself, it only sends LDGET and SHOW, which read.
-// WriteService sends settings, with whileWriting(). Nothing ever sends RESET or
-// anything else that changes the controller.
+// WriteService sends settings and restarts the controller, with whileWriting().
+// Nothing ever sends anything else that changes the controller.
 //
 // One loop runs for as long as there is a connection. It reads the settings and
 // then asks for live data. SHOW contains the calibration, so it may only be
@@ -746,6 +751,11 @@ export class ControllerService {
                 await session.sendPage(order, this.timing.writeTimeout);
                 checkAwake();
                 last = steadyNow();
+            },
+            sendRestart: async () => {
+                checkAwake();
+                this._distrust();
+                await session.sendRestart(this.timing.writeTimeout);
             },
         };
     }

@@ -1,0 +1,304 @@
+import assert from 'node:assert/strict';
+import { afterEach, beforeEach, test } from 'node:test';
+import { beginTest, endTest, outcomeOf, start, verdictOf } from './write-tab';
+import { fields } from '../src/fields';
+import { mayRestart } from '../src/controller/write-plan';
+import { readField, writeField } from '../src/controller/field-values';
+import { text } from './helpers';
+
+// Restarting the controller after a write, and what counts as a proof of it. The
+// simulated one answers RESET before it restarts, and until then it returns what
+// was sent, like the firmware.
+
+beforeEach(beginTest);
+afterEach(endTest);
+
+const commandsOf = (received: number[][]) =>
+    received.map((x) =>
+        x[3] === 0x50 ? `P${x[4]}` : String.fromCharCode(...x.slice(3, 7))
+    );
+const PAGES = ['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7'];
+
+const begin = async () => {
+    const tab = await start();
+    tab.device.setsFault = true;
+    tab.settings.setText('polePairs', '17');
+
+    return tab;
+};
+type Begun = Awaited<ReturnType<typeof begin>>;
+
+// Everything as after a write without a restart, and nothing was sent twice.
+const isLeftToTheUser = ({ device, write }: Begun, resets: number) => {
+    const { failure, record } = write.snapshot();
+    assert.equal(failure!.id, 'restart');
+    assert.equal(record!.isRestarted, false);
+    assert.notEqual(outcomeOf(write)!.level, 'ok');
+    assert.ok(outcomeOf(write)!.steps.includes(text('write.step.restart')));
+    assert.equal(device.resets, resets);
+    assert.equal(device.pages.length, 7);
+};
+
+test('writes, restarts and compares, each once and in this order', async () => {
+    const { device, plan, settings, write } = await begin();
+    device.received = [];
+    const phases: string[] = [];
+    write
+        .state()
+        .subscribe(
+            ({ phase }) => phase === phases.at(-1) || phases.push(phase)
+        );
+    await write.write(plan(), undefined, true);
+    assert.equal(write.snapshot().failure, null);
+    assert.deepEqual(phases, [
+        'idle',
+        'reading',
+        'sending',
+        'verifying',
+        'restarting',
+        'verifying',
+        'idle',
+    ]);
+    assert.equal(verdictOf(write), 'kept');
+    assert.equal(outcomeOf(write)!.level, 'ok');
+    assert.equal(readField(device.memory, fields.polePairs), 17);
+    assert.equal(
+        readField(settings.snapshot().controller!.original, fields.polePairs),
+        17
+    );
+    const commands = commandsOf(device.received);
+    const first = commands.indexOf('P1');
+    assert.deepEqual(commands.slice(first, first + 17), [
+        ...PAGES,
+        ...['LDGE', 'LDGE', 'SHOW'],
+        // The motor stands still, right before it
+        ...['LDGE', 'SHOW', 'RESE'],
+        // The proof, and then the comparison
+        ...['LDGE', 'SHOW', 'LDGE', 'LDGE'],
+    ]);
+    assert.equal(device.resets, 1);
+    assert.equal(device.pages.length, 7);
+    assert.deepEqual(
+        device.received.find((x) => x[3] === 0x52),
+        [
+            ...[0xc9, 0x14, 2, 0x52, 0x45, 0x53, 0x45, 0x54],
+            ...new Array(14).fill(0),
+            ...[0x8a, 0x0d],
+        ]
+    );
+});
+
+test('gives the controller time to store, and to restart', async () => {
+    const { device, plan, write } = await begin();
+    write.timing.store = 60;
+    write.timing.start = 80;
+    const times: [string, number][] = [];
+    device.before = (_count, command) =>
+        void times.push([command, performance.now()]);
+    await write.write(plan(), undefined, true);
+    const at = times.findIndex(([x]) => x === 'RESET');
+    const stored = times.findLastIndex(([x]) => x.startsWith('P'));
+    assert.ok(times[at][1] - times[stored][1] >= 58);
+    assert.ok(times[at + 1][1] - times[at][1] >= 78);
+});
+
+test('without the user wanting it, nothing is restarted', async () => {
+    const { device, plan, write } = await begin();
+    await write.write(plan());
+    assert.equal(device.resets, 0);
+    assert.equal(verdictOf(write), 'memory');
+});
+
+test('a late restart is waited for', async () => {
+    const { device, plan, write } = await begin();
+    device.rebootDelay = 45;
+    write.timing.looks = 30;
+    await write.write(plan(), undefined, true);
+    assert.equal(verdictOf(write), 'kept');
+    assert.equal(device.resets, 1);
+});
+
+test('the answer alone is no proof', async () => {
+    const t = await begin();
+    // It answers, but what was sent is still there, and so is the fault.
+    t.device.forgets = true;
+    t.device.rebooted = () => {};
+    await t.write.write(t.plan(), undefined, true);
+    assert.match(t.write.snapshot().failure!.text, /REV_4736/);
+    assert.equal(verdictOf(t.write), 'memory');
+    isLeftToTheUser(t, 1);
+    // The way with the switch still finds the truth.
+    t.device.restart();
+    await t.write.check(true);
+    assert.equal(verdictOf(t.write), 'old');
+});
+
+test('a refusal, and a fault that was never there, are no proof', async () => {
+    const refused = await begin();
+    refused.device.obeysReset = false;
+    await refused.write.write(refused.plan(), undefined, true);
+    assert.match(refused.write.snapshot().failure!.text, /REV_4736/);
+    isLeftToTheUser(refused, 1);
+    beginTest();
+    const silent = await begin();
+    silent.device.setsFault = false;
+    await silent.write.write(silent.plan(), undefined, true);
+    assert.equal(verdictOf(silent.write), 'stored');
+    assert.equal(silent.write.snapshot().record!.isRestarted, false);
+    assert.equal(silent.write.snapshot().failure!.id, 'restart');
+    assert.equal(silent.device.resets, 1);
+});
+
+test('a drive that starts clears the fault, and is no proof', async () => {
+    const t = await begin();
+    t.device.rebooted = () => {
+        t.device.faults = 0;
+        t.device.rpm = 40;
+    };
+    await t.write.write(t.plan(), undefined, true);
+    assert.equal(t.write.snapshot().record!.isRestarted, false);
+    assert.equal(t.write.snapshot().failure!.id, 'restart');
+    assert.equal(t.device.resets, 1);
+});
+
+test('nothing is restarted while the motor turns', async () => {
+    const t = await begin();
+    t.device.before = (_count, command) => {
+        if (command.startsWith('P') && command[1] === '\x07') {
+            t.device.rpm = 300;
+        }
+    };
+    await t.write.write(t.plan(), undefined, true);
+    assert.match(t.write.snapshot().failure!.text, /REV_4735/);
+    isLeftToTheUser(t, 0);
+});
+
+test('without live data, nothing is restarted', async () => {
+    const t = await begin();
+    let isSent = false;
+    t.device.before = (_count, command) => {
+        isSent ||= command.startsWith('P');
+    };
+    t.device.loss = (_way, x) => (isSent && x[3] === 0x59 ? 'lost' : 'ok');
+    await t.write.write(t.plan(), undefined, true);
+    assert.match(t.write.snapshot().failure!.text, /REV_4734/);
+    assert.equal(t.device.resets, 0);
+});
+
+test('the connection ends with the restart', async () => {
+    const t = await begin();
+    t.device.rebooted = () => {
+        t.device.restart();
+        t.unplug();
+    };
+    await t.write.write(t.plan(), undefined, true);
+    isLeftToTheUser(t, 1);
+    assert.equal(t.write.snapshot().phase, 'idle');
+    // The next connection sends nothing of it again, and the user is asked.
+    await t.connect(t.device);
+    assert.ok(t.asked());
+    const { id } = t.write.snapshot().record!;
+    await t.write.answer(id, true, true);
+    assert.equal(verdictOf(t.write), 'kept');
+    assert.equal(t.device.resets, 1);
+    assert.equal(t.device.pages.length, 7);
+});
+
+test('it never answers again', async () => {
+    const t = await begin();
+    t.controller.timing.readTimeout = 20;
+    t.device.rebooted = () => {
+        t.device.restart();
+        t.device.silent = true;
+    };
+    await t.write.write(t.plan(), undefined, true);
+    assert.match(t.write.snapshot().failure!.text, /REV_4722/);
+    isLeftToTheUser(t, 1);
+});
+
+test('settings that are not kept are noticed', async () => {
+    const lost = await begin();
+    lost.device.forgets = true;
+    await lost.write.write(lost.plan(), undefined, true);
+    assert.equal(lost.write.snapshot().failure, null);
+    assert.equal(verdictOf(lost.write), 'old');
+    assert.notEqual(outcomeOf(lost.write)!.level, 'ok');
+    assert.equal(lost.device.pages.length, 7);
+    beginTest();
+    const limited = await begin();
+    limited.device.limits[2] = 870;
+    limited.settings.setText('overvoltage', '90');
+    await limited.write.write(limited.plan(), undefined, true);
+    assert.equal(verdictOf(limited.write), 'partly');
+    assert.equal(outcomeOf(limited.write)!.level, 'problem');
+    // A value that the firmware cuts to its hidden limit is named as that.
+    assert.ok(
+        outcomeOf(limited.write)!.steps.includes(text('write.step.limited'))
+    );
+    assert.equal(limited.device.resets, 1);
+});
+
+test('an interrupted write is not restarted', async () => {
+    const t = await begin();
+    t.device.before = (_count, command) => {
+        if (command.startsWith('P') && command[1] === '\x04') {
+            t.unplug();
+        }
+    };
+    await t.write.write(t.plan(), undefined, true);
+    assert.equal(t.write.snapshot().failure!.id, 'interrupted');
+    assert.equal(t.device.resets, 0);
+});
+
+test('the user can restart it later', async () => {
+    const t = await begin();
+    await t.write.write(t.plan());
+    await t.write.restart();
+    assert.equal(t.write.snapshot().failure, null);
+    assert.equal(verdictOf(t.write), 'kept');
+    assert.equal(t.device.resets, 1);
+    assert.equal(t.device.pages.length, 7);
+});
+
+test('another controller is not restarted', async () => {
+    const t = await begin();
+    await t.write.write(t.plan());
+    await t.turnsOff();
+    await t.write.restart();
+    assert.match(t.write.snapshot().failure!.text, /REV_4733/);
+    assert.equal(t.device.resets, 0);
+});
+
+test('the factory mode and self-learning are left to the user', async () => {
+    const { device, plan, settings, write } = await begin();
+    const usual = plan();
+    assert.equal(mayRestart(usual), true);
+    const { before, desired } = usual;
+    const locked = before.with(1, before[1] | 0xf0);
+    const learning = writeField(before, fields.portPa11Program, 21);
+    const low = writeField(before, fields.underVoltage, 2.1);
+
+    for (const x of [locked, learning, low]) {
+        // Also when a write ends it, because that may not be stored
+        assert.equal(mayRestart({ ...usual, before: x }), false);
+    }
+
+    assert.equal(
+        mayRestart({
+            ...usual,
+            desired: writeField(desired, fields.underVoltage, 2.1),
+            fields: ['underVoltage'],
+        }),
+        false
+    );
+    settings.setText('underVoltage', '2.1');
+    const factory = plan();
+    await write.write(
+        { ...factory, factory: factory.desired },
+        undefined,
+        true
+    );
+    assert.equal(device.pages.length, 7);
+    assert.equal(device.resets, 0);
+    assert.equal(write.snapshot().failure, null);
+});

@@ -185,6 +185,11 @@ export const enUS: LanguageData = {
     'menu.title': 'Menu',
 
     // Settings
+    'settings.afterWriting': 'After writing settings',
+    'settings.afterWriting.ask': 'Let me decide',
+    'settings.afterWriting.restart': 'Restart and check',
+    'settings.afterWritingHelp':
+        'Revvia can restart the controller after a write and check if it kept the settings, or ask you what to do. After some writes, you always have to turn the vehicle off and on yourself.',
     'settings.colors': 'Colors',
     'settings.colors.dark': 'Dark',
     'settings.colors.light': 'Light',

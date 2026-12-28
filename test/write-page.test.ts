@@ -1008,3 +1008,82 @@ test('a lost value is asked about after the message was closed', () => {
     settings.setText('softStartGrade', '9');
     assert.equal(page.form.cannot, 'which');
 });
+
+const { AfterWriting } = await import('../src/datatypes/after-writing');
+const { PreferenceService } =
+    await import('../src/services/preference.service');
+
+test('one question for writing, restarting and comparing', async () => {
+    settings.setText('polePairs', '17');
+    tickAll();
+    await page.write();
+    assert.equal(questions.length, 1);
+    assert.equal(questions[0].note, text('write.restartNote'));
+    assert.equal(written.length, 1);
+    assert.equal(written[0][3], true);
+    // Not where it isn't right
+    settings.setText('underVoltage', '2.1');
+    tickAll();
+    await page.write();
+    assert.equal(questions[1].note, '');
+    assert.equal(written[1][3], false);
+});
+
+test('the user can decide after writing', async (t) => {
+    const preference = di(PreferenceService);
+    const confirm = di(ConfirmService);
+    const { choose } = confirm;
+    const { restart, write } = service;
+    preference.setAfterWriting(AfterWriting.ASK);
+    t.after(() => {
+        preference.setAfterWriting(AfterWriting.RESTART);
+        Object.assign(confirm, { choose });
+        Object.assign(service, { restart, write });
+    });
+    const asked: Question[] = [];
+    let answers: (boolean | 'other')[] = [];
+    confirm.choose = async (question, isNeeded) => {
+        asked.push(question);
+        assert.equal(isNeeded!(), true);
+
+        return answers.shift()!;
+    };
+    service.restart = async () => void written.push(['restart']);
+    let result: object = {};
+    service.write = async (...x: unknown[]) => {
+        written.push(['plan', ...x]);
+        setRecords(record({ ...good, ...result }));
+        setWrite({ contact: { ...NO_CONTACT, id: 3 } });
+    };
+    const run = async (...next: typeof answers) => {
+        asked.length = 0;
+        written.length = 0;
+        answers = next;
+        setWrite({ contact: NO_CONTACT, failure: null });
+        setRecords();
+        settings.revert();
+        settings.setText('polePairs', '17');
+        tickAll();
+        await page.write();
+
+        return written.map(([name]) => name);
+    };
+    assert.deepEqual(await run(false), ['plan']);
+    assert.equal(written[0][3], false);
+    assert.equal(questions[0].note, '');
+    assert.deepEqual(
+        [asked[0].action, asked[0].other, asked[0].cancel],
+        ['Restart', 'Check', 'Done']
+    );
+    assert.equal(asked[0].question, text('write.after.question'));
+    // "Done" leaves everything as it is.
+    assert.equal(service.snapshot().task, null);
+    assert.equal(service.snapshot().record.isClosed, false);
+    assert.deepEqual(await run(true), ['plan', 'restart']);
+    // It can still be restarted after comparing.
+    assert.deepEqual(await run('other', true), ['plan', 'check', 'restart']);
+    // There is something more important.
+    result = { isUnread: true };
+    assert.deepEqual(await run(), ['plan']);
+    assert.equal(asked.length, 0);
+});
