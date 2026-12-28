@@ -18,21 +18,15 @@ export const enUS: LanguageData = {
     'about.copy': 'Copy Version',
     'about.html': html`
         <p>
-            Revvia is a free, open-source app that shows and changes the
-            settings of Votol motor controllers, and shows their live data.
-            These are in motorcycles, scooters, go-karts and other electric
-            vehicles, such as the Sondors Metacycle. Changes stay on the screen
-            until you save them as a file or write them to the controller. Wrong
-            settings can make a vehicle dangerous or damage it. It can be used
-            with or without installing it. Once loaded, it works offline as
-            well.
+            Revvia is a free, open-source app for Votol motor controllers in
+            electric vehicles, such as the Sondors Metacycle. It shows live
+            data, and shows and changes settings. Wrong settings can make a
+            vehicle dangerous or damage it. Once loaded, it also works offline.
         </p>
         <p>
-            Have a suggestion, bug report, or other way that this software can
-            be better? Go to the project page on
-            <a href="https://github.com/Revvia/revvia.github.io/">GitHub</a> and
-            create an issue. You can also contact the author directly
-            <a href="mailto:fidian@rumkin.com">through email</a>.
+            Suggestions and bug reports: create an issue on
+            <a href="https://github.com/Revvia/revvia.github.io/">GitHub</a>, or
+            write to the author <a href="mailto:fidian@rumkin.com">by email</a>.
         </p>
     `,
     'about.notCopied': 'The browser does not allow copying',
@@ -47,33 +41,32 @@ export const enUS: LanguageData = {
     // Connection page
     'connect.bluetooth': 'Bluetooth Adapter',
     'connect.bluetoothUnsupported':
-        'This browser has no Bluetooth. Use Chrome on Android or Chrome or Edge on a computer.',
-    'connect.cable': 'USB Cable',
+        'This browser has no Bluetooth. Use Chrome on Android, or Chrome or Edge on a computer.',
+    'connect.cable': 'USB Adapter',
     'connect.cableUnsupported':
-        'This browser can not use USB cables. Use Chrome on Android or Chrome or Edge on a computer.',
+        'This browser can not use USB adapters. Use Chrome on Android, or Chrome or Edge on a computer.',
     'connect.choose': 'If the browser shows a list, choose your adapter in it.',
     'connect.general':
-        'Connect an adapter to the controller, turn the vehicle on, and choose. A USB cable is for the CAN bus or the serial connector, depending on the cable. A phone with USB-C needs a USB-C to USB-A (OTG) adapter for the cable. The Bluetooth adapter is only for vehicles where you can reach the serial connector of the controller.',
+        'Connect the adapter to the controller, turn the vehicle on, and choose:',
     'connect.metacycle':
-        'Sondors Metacycle: use the blue USB cable with a band of black tape (CAN). Its blue plug goes into your phone or computer. Its wires need a second USB plug for the port in the storage compartment, see below. The usual Bluetooth adapter does not work on that port.',
+        'Sondors Metacycle: use the blue USB adapter with a band of black tape (CAN). Its blue plug goes into your phone or computer. The usual Bluetooth adapter does not work there. See below for the wires.',
     'connect.otherCable': 'Try the Other USB Method',
     'connect.otherCableHelp':
-        'The browser has two ways to use USB cables. Which one works depends on the cable and the device.',
+        'The browser has two ways to use USB adapters. Which one works depends on the adapter and the device.',
     'connect.show': 'Show Settings and Live Data',
     'connect.title': 'Connection',
     'connect.wiring': 'How do I connect the adapter?',
     'connect.wiringBluetooth': 'Why the usual Bluetooth adapter does not work',
-    'connect.wiringGuides':
-        'Both pages are on the website Metacyclopedia. The USB port has CAN bus, and the usual Bluetooth adapter only has a serial connection.',
-    'connect.wiringCable': 'How to wire the blue USB cable',
+    'connect.wiringGuides': 'Both pages are on the website Metacyclopedia.',
+    'connect.wiringCable': 'How to wire the blue USB adapter',
     'connect.wiringHelp':
-        'A cable or adapter fits either the CAN bus or the serial connector of the controller, not both. Where those are depends on the vehicle, so look at its wiring diagram. Sometimes the plug fits, and sometimes you need to make a cable.',
+        'An adapter fits either the CAN bus or the serial connector of the controller, not both. The usual Bluetooth adapter needs the serial connector. Where those are is in the wiring diagram of your vehicle. Sometimes you need to make a cable. A phone with USB-C also needs a USB-C to USB-A (OTG) adapter for a USB adapter.',
     'connect.wiringMetacycle':
-        'The USB port is in the storage compartment, where you can charge a phone. The blue plug of the cable with a band of black tape does not go in there. It goes into your phone or computer. The port needs a second plug, from a USB data cable with a USB-A plug: cut off its other end, and connect only its two data wires to the blue cable as in the guide below. Keep the red and black wires apart and insulated. This second plug only goes into the USB port of the Metacycle, never into a computer, phone or charger.',
+        'The USB port is in the storage compartment. The blue plug of the adapter does not go in there. It goes into your phone or computer. For the port, take a USB data cable with a USB-A plug, cut off its other end, and connect only its two data wires to the adapter, as in the guide below. Keep the red and black wires apart and insulated. This second plug only goes into the USB port of the Metacycle, never into a computer, phone or charger.',
     'connect.wiringPort':
         'It can not work when only two wires go to the USB port of your Metacycle, because those are for power. Four wires are needed.',
     'connect.wiringSafety':
-        'Turn the vehicle off first, and make cables while they are not plugged into anything. Other wires and plugs of the vehicle have a dangerous voltage: 48 to 96 V, more with a full battery, and also when it is off. Do not touch or unplug them.',
+        'Turn the vehicle off first, and make cables while they are not plugged into anything. Other wires and plugs of the vehicle have a dangerous voltage, also when it is off: 48 to 96 V, more with a full battery. Do not touch or unplug them.',
     'connect.wiringTitle': 'Sondors Metacycle',
     'connect.which': 'Which adapter do I have?',
     'adapter.bluetooth': 'Bluetooth adapter',
@@ -81,38 +74,38 @@ export const enUS: LanguageData = {
     'adapter.bluetoothHtml': html`
         <p>The case is black or white. Use "Bluetooth Adapter".</p>
         <p>
-            It connects to the serial connector of the controller and has no CAN
-            bus. So it does not work on the USB port of a Sondors Metacycle.
+            For the serial connector of the controller, not for CAN bus. So it
+            does not work on the USB port of a Sondors Metacycle.
         </p>
     `,
-    'adapter.can': 'USB to CAN cable',
+    'adapter.can': 'USB to CAN adapter',
     'adapter.canAlt': 'Blue USB plug with black tape and a cable',
     'adapter.canHtml': html`
         <p>
             Translucent blue with a band of black electrical tape. Use "USB
-            Cable".
+            Adapter".
         </p>
         <p>
             Confirmed with EM200-2SP. Should work with EM50-4, EM80GTSP (with
             CAN), EM100SP, EM150-2SP, EM260SP, SV120 (with CAN).
         </p>
     `,
-    'adapter.blue': 'Blue USB to serial cable, without tape',
+    'adapter.blue': 'Blue USB to serial adapter, without tape',
     'adapter.blueAlt': 'Blue USB plug with a cable',
     'adapter.blueHtml': html`
         <p>
-            Not supported yet, but you can try "USB Cable". It has no CAN bus.
+            Not supported yet, but you can try "USB Adapter". It has no CAN bus.
         </p>
         <p>
             For EM25P, EM30SP, EM50SP LIN, EM50-4 (without CAN), EM50-6,
             EM80GTSP (without CAN), SV120 (without CAN).
         </p>
     `,
-    'adapter.black': 'Older cable, covered in black tape',
+    'adapter.black': 'Older adapter, covered in black tape',
     'adapter.blackAlt': 'USB plug covered in black tape with a cable',
     'adapter.blackHtml': html`
         <p>
-            Not supported yet, but you can try "USB Cable". It should have CAN
+            Not supported yet, but you can try "USB Adapter". It should have CAN
             bus.
         </p>
         <p>
@@ -131,9 +124,9 @@ export const enUS: LanguageData = {
         'This language could not be loaded. Check the internet connection and try again.',
     'language.helpHtml': html`
         <p>
-            All languages except English were translated with machine help, and
-            no native speaker has checked them yet. If in doubt, compare with
-            the English text. Please report mistakes on
+            All languages except English are machine translations that no native
+            speaker has checked. If in doubt, compare with the English text.
+            Please report mistakes on
             <a href="https://github.com/Revvia/revvia.github.io/issues"
                 >GitHub</a
             >
@@ -160,11 +153,10 @@ export const enUS: LanguageData = {
     'settings.colorsHelp':
         'Automatic follows the phone or computer. Light is easier to read in the sun.',
     'settings.speed': 'Speed and distance',
-    'settings.speedHelp':
-        'For GPS speed and rides, with km, m and kg, or miles, feet and pounds.',
+    'settings.speedHelp': 'For GPS speed and rides.',
     'settings.temperature': 'Temperature',
     'settings.temperatureHelp':
-        'For live data, graphs, limits and saved live data. Settings files always stay in °C, like in the original software.',
+        'For live data, graphs and limits. Settings files always stay in °C.',
     'settings.title': 'App Settings',
 
     // Services
@@ -180,23 +172,21 @@ export const enUS: LanguageData = {
     'updatePwa.waiting.recording':
         'The update waits until the recording has ended.',
     'updatePwa.waiting.writing':
-        'The update waits until the settings are written to the controller.',
+        'The update waits until the settings are written.',
 
     // Welcome page
     'welcome.accept': 'I Agree To These Terms',
     'welcome.acceptUnsupported': 'I Agree, Continue Without Connecting',
     'welcome.moreHtml': html`
         <p>
-            Revvia is not sponsored nor endorsed by Votol. Please send bug
-            reports and suggestions to the
-            <a href="https://github.com/Revvia/revvia.github.io/"
-                >GitHub page</a
-            >
-            or to <a href="mailto:fidian@rumkin.com">the author</a>.
+            Revvia is not sponsored nor endorsed by Votol. Bug reports and
+            suggestions are welcome on
+            <a href="https://github.com/Revvia/revvia.github.io/">GitHub</a> or
+            to <a href="mailto:fidian@rumkin.com">the author</a>.
         </p>
     `,
     'welcome.summary':
-        'Shows and changes the settings of the Votol motor controller in your electric vehicle, such as a motorcycle, scooter or go-kart. It also shows live data. You can save settings as a file, or write them to the controller. It never writes anything unless you ask for it and confirm it. Wrong settings can make a vehicle dangerous or damage it.',
+        'Shows live data of the Votol motor controller in your electric vehicle, and shows and changes its settings. Nothing is written to the controller unless you ask for it and confirm it. Wrong settings can make a vehicle dangerous or damage it.',
     'welcome.terms': 'Terms of use',
     // Above the terms in other languages
     'welcome.termsEnglish': 'The terms are only available in English for now.',
@@ -247,5 +237,5 @@ export const enUS: LanguageData = {
     `,
     'welcome.title': 'Welcome to Revvia',
     'welcome.unsupported':
-        'This browser has no USB and no Bluetooth for web pages, so it can not connect to a controller. iPhones and iPads never have it. You can still open a settings file and read what the settings do. To connect, use Chrome on Android, or Chrome or Edge on a computer.',
+        'This browser has no USB and no Bluetooth for web pages, so it can not connect to a controller. iPhones and iPads never have it. Use Chrome on Android, or Chrome or Edge on a computer. You can still open a settings file here.',
 };

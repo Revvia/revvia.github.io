@@ -304,7 +304,7 @@ test('the list has the newest first, and compares', async () => {
     const { warnings } = missing.titles[1];
     assert.equal(warnings.length, 2);
     assert.equal(warnings[0], text('ride.warning.cutOff'));
-    assert.match(warnings[1], /energy is only known for 5:49 of 10:00/);
+    assert.match(warnings[1], /energy only counts 5:49 of 10:00/);
     await store.remove(partly);
 
     const without = await open(60, (x) => (x.settings = []));
@@ -534,7 +534,7 @@ test('the controls say what is recorded', () => {
         assert.equal(hint('unsupported', no), text('ride.nothing.unsupported'));
         assert.equal(page.isNotice, true);
         assert.match(hint('good', no), /only GPS is recorded, with your pos/);
-        assert.match(hint('good', 'live'), /a ride also has your positions/);
+        assert.match(hint('good', 'live'), /A ride also has your positions/);
         assert.equal(hint('off', 'live'), text('ride.onlyController'));
         assert.equal(page.isNotice, false);
         // Nobody knows yet if there will be positions.

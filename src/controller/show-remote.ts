@@ -2,7 +2,7 @@ import { alarmBits } from './faults';
 import { faultName, metricText } from './show';
 import { GetText } from '../i18n/fill-text';
 import { metrics } from './history';
-import { RemoteReason } from './remote-control';
+import { MAX_RUN, RemoteReason } from './remote-control';
 import { RemoteState } from '../services/remote.service';
 import { showDecimal, withUnit } from '../i18n/format';
 import { TemperatureUnit } from './temperature';
@@ -10,6 +10,8 @@ import { TemperatureUnit } from './temperature';
 // What the page for remote control shows. Pure functions, like in show.ts.
 
 export interface ShownRemote {
+    // The highest throttle. Only while no button is held.
+    canChangeLevel: boolean;
     canPress: boolean;
     changesGear: boolean;
     hasButtons: boolean;
@@ -54,6 +56,7 @@ export const showRemote = (state: RemoteState, text: GetText): ShownRemote => {
     const canPress = phase === 'ready' || phase === 'running';
 
     return {
+        canChangeLevel: phase === 'ready',
         canPress,
         changesGear: isDone && wasInControl && state.changesGear,
         hasButtons: canPress || phase === 'taking',
@@ -68,7 +71,7 @@ export const showRemote = (state: RemoteState, text: GetText): ShownRemote => {
             ? remoteReason(reason, text)
             : phase === 'idle'
               ? ''
-              : text(`remote.phase.${phase}`),
+              : text(`remote.phase.${phase}`, { seconds: MAX_RUN / 1000 }),
         values: [
             {
                 id: 'throttle',

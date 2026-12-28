@@ -609,7 +609,7 @@ test('each calibration and each version is noticed on its own', () => {
         // After reading, the numbers of a file stay out, and the box names them.
         const [box, ...others] = checks(false);
         assert.deepEqual([box.id, others], ['otherVersionStays', []]);
-        assert.match(box.text, /version \(.*2\.\d+.*not written.*\(.*2\.\d+/);
+        assert.match(box.text, /version \(.*2\.\d+.*\(.*2\.\d+.*not written/);
         assert.deepEqual(
             checks(true).map((x) => x.id),
             ['otherVersion'],
@@ -772,7 +772,7 @@ test('without reading, unknown data of a file stays out when the own is known', 
     assert.equal(alone.unknownStays, false);
     assert.deepEqual((alone.work as any).settings, OTHER);
     const { text: about } = alone.checks.find((x) => x.id === 'unknown')!;
-    assert.match(about, /without a known meaning.* is sent, too/);
+    assert.match(about, /without a known meaning.* is sent too/);
 });
 
 test('there is no order for unknown data of somebody else', () => {
@@ -950,7 +950,7 @@ test('without reading, the page does not say that something stays', () => {
     assert.equal(originWith({ origin: 'backup' }), '');
 
     for (const id of ['write.blindOrigin.file', 'write.blindOrigin.backup']) {
-        assert.match(text(id), /Everything in them is sent.*calibration.*CAN/);
+        assert.match(text(id), /Everything is sent.*calibration.*CAN/);
     }
 
     // The sentence next to it is about the only exception.

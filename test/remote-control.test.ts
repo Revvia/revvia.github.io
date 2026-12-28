@@ -597,6 +597,172 @@ describe('holding a button', () => {
     });
 });
 
+describe('changing the highest throttle', () => {
+    const [LOWEST, , , HIGHEST] = REMOTE_LEVELS;
+    const highestWord = (bench: Bench, from: number) =>
+        Math.max(
+            ...bench.sent
+                .filter((x) => x.isRemote && x.time >= from)
+                .map((x) => x.throttle)
+        );
+    const word = (percent: number) =>
+        Math.floor(START + ((END - START) * percent) / 100);
+
+    for (const [name, from, to] of [
+        ['up', LOWEST, HIGHEST],
+        ['down', HIGHEST, LOWEST],
+    ] as const) {
+        test(`${name}, from the next press on`, () => {
+            const bench = new Bench(new RemoteController(), from)
+                .toReady()
+                .toRunning('forward', 8000);
+            assert.equal(highestWord(bench, 0), word(from.throttle));
+            bench.control.release(bench.now);
+            bench.run(15_000);
+            const changed = bench.now;
+            assert.equal(bench.control.changeLimits(to), true);
+            bench.run(1000);
+            // It is no press.
+            assert.equal(bench.control.phase, 'ready');
+            assert.equal(highestWord(bench, changed), RELEASED);
+            bench.toRunning('forward', 8000);
+            assert.equal(highestWord(bench, changed), word(to.throttle));
+            bench.control.release(bench.now);
+            bench.run(15_000);
+            const back = bench.now;
+            bench.toRunning('reverse', 8000);
+            assert.equal(
+                highestWord(bench, back),
+                word(Math.min(to.throttle, 10))
+            );
+            bench.checkStop((bench.control.stop(null, bench.now), bench.now));
+        });
+    }
+
+    test('the limits for current and speed change too', () => {
+        for (const { limit, own, value } of [
+            { limit: 'rpm', own: 'speed', value: 'rpm' },
+            { limit: 'current', own: 'current', value: 'second' },
+        ] as const) {
+            for (const [from, to] of [
+                [LOWEST, HIGHEST],
+                [HIGHEST, LOWEST],
+            ]) {
+                for (const sign of [1, -1]) {
+                    const bench = new Bench(new RemoteController(), from);
+                    bench.toReady();
+                    const { control } = bench;
+                    control.changeLimits(to);
+                    control.press('forward', bench.now);
+                    const answer = (count: number) =>
+                        control.answer(
+                            { ...control.live!, [value]: count * sign },
+                            bench.now
+                        );
+                    answer(to[limit]);
+                    assert.equal(control.phase, 'running');
+                    answer(to[limit] + 1);
+                    assert.equal(control.phase, 'stopping');
+                    assert.equal(control.reason?.id, own);
+                    assert.equal(control.reason?.values?.limit, to[limit]);
+                }
+            }
+        }
+    });
+
+    test('only while no button is held, and never while it stops', () => {
+        const bench = new Bench(new RemoteController(), LOWEST);
+        const { control } = bench;
+        const phases = new Set<string>();
+        const refuse = () => {
+            phases.add(control.phase);
+            assert.equal(
+                control.changeLimits(HIGHEST),
+                control.phase === 'ready',
+                control.phase
+            );
+            control.changeLimits(LOWEST);
+        };
+        bench.run(6000, () => {
+            refuse();
+
+            return control.phase === 'ready';
+        });
+        control.press('forward', bench.now);
+        bench.run(8000, () => {
+            refuse();
+
+            return false;
+        });
+        assert.equal(highestWord(bench, 0), word(LOWEST.throttle));
+        control.stop(null, bench.now);
+        bench.run(30_000, () => {
+            refuse();
+
+            return control.phase === 'done';
+        });
+        refuse();
+        assert.deepEqual(
+            [...phases],
+            [
+                'watching',
+                'taking',
+                'ready',
+                'running',
+                'stopping',
+                'coasting',
+                'done',
+            ]
+        );
+    });
+
+    test('a button that was held too long is not held any more', () => {
+        const bench = new Bench(new RemoteController(), LOWEST).toReady();
+        bench.toRunning();
+        bench.run(MAX_RUN, () => bench.control.phase === 'ready');
+        const from = bench.now;
+        assert.equal(bench.control.changeLimits(HIGHEST), true);
+        bench.run(3000);
+        assert.equal(highestWord(bench, from), RELEASED);
+    });
+
+    test('lower while the wheel is still fast: not a reason to stop', () => {
+        const bench = new Bench(new RemoteController(), HIGHEST).toReady();
+        bench.toRunning('forward', 8000);
+        const { control } = bench;
+        control.release(bench.now);
+        bench.run(200);
+        assert.ok(control.live!.rpm > LOWEST.rpm);
+        assert.equal(control.changeLimits(LOWEST), true);
+        assert.equal(control.press('forward', bench.now), false);
+        bench.run(300);
+        assert.equal(control.phase, 'ready');
+        // The old limits still count until then.
+        const isFast = () => control.live!.rpm > LOWEST.rpm;
+        bench.run(15_000, () => !isFast());
+        assert.equal(control.phase, 'ready');
+        assert.equal(control.press('forward', bench.now), true);
+        bench.run(3000);
+        assert.equal(control.phase, 'running');
+    });
+
+    test('and back again, before a press', () => {
+        const bench = new Bench(new RemoteController(), LOWEST).toReady();
+        bench.control.changeLimits(HIGHEST);
+        bench.control.changeLimits(LOWEST);
+        bench.toRunning('forward', 8000);
+        assert.equal(highestWord(bench, 0), word(LOWEST.throttle));
+    });
+
+    test('only to limits that exist', () => {
+        const { control } = new Bench().toReady();
+        assert.throws(
+            () => control.changeLimits({ ...HIGHEST, rpm: 9000 }),
+            /REV_4805/
+        );
+    });
+});
+
 const stops: Record<
     string,
     { act: (bench: Bench) => void; id: RemoteReasonId | null; max?: number }

@@ -117,7 +117,7 @@ test('the last settings are always labelled until others are read', () => {
 
 test('a file is always labelled, and there is a way back', () => {
     const [notice] = show({ settings: file, status: status('live') });
-    assert.match(notice.text, /a\.ini.*not known if the controller/);
+    assert.match(notice.text, /a\.ini.*The controller may have other/);
     const textFor = (byte: number, value: number) => {
         const bytes = new Array(119).fill(0);
         const of = (x: number[], name: string | null) => ({
@@ -140,9 +140,9 @@ test('a file is always labelled, and there is a way back', () => {
     };
     assert.match(textFor(0, 0), /a\.ini.*the same/);
     assert.match(textFor(67, 1), /a\.ini.*the same/);
-    assert.match(textFor(0, 1), /a\.ini.*not what is in the controller/);
+    assert.match(textFor(0, 1), /a\.ini, not the controller/);
     // The CAN bus settings have no field.
-    assert.match(textFor(101, 1), /a\.ini.*not what is in the controller/);
+    assert.match(textFor(101, 1), /a\.ini, not the controller/);
     assert.equal(notice.closable, false);
     assert.equal(notice.action, 'closeFile');
     const back = [['file', 'showVehicle']];
@@ -242,7 +242,7 @@ test('messages that only report something can be closed', () => {
 
 test('what happened to changes is told with their names', () => {
     for (const [id, level, reason] of [
-        ['discarded', 'warning', /because the settings .* are not the same/],
+        ['discarded', 'warning', /because the controller has other settings/],
         ['fileDiscarded', 'warning', /file was closed or replaced/],
     ] as const) {
         const editsNews = { fields: ['polePairs' as const], id };
@@ -327,7 +327,7 @@ test('settings are from before when the controller does not answer', () => {
 test('no answer over Bluetooth can be the wrong connector', () => {
     const of = (bluetooth: boolean) =>
         show({ bluetooth, status: status('noAnswer') })[0].text;
-    assert.match(of(true), /does not answer.*serial connector/);
+    assert.match(of(true), /No answer from the controller.*serial connector/);
     assert.doesNotMatch(of(false), /Bluetooth/);
 });
 

@@ -154,7 +154,7 @@ for (const [name, change] of [
         await send();
         const { failure, record } = write.snapshot();
         assert.match(failure!.text, /REV_4715/);
-        assert.match(failure!.text, /connection is bad.*adapter repeats/);
+        assert.match(failure!.text, /bad connection.*adapter that repeats/);
         assert.equal(failure!.id, 'refused');
         assert.equal(record, null);
         assert.deepEqual(device.pages, []);

@@ -9,6 +9,7 @@ import {
     rideDeleteDetails,
     RideFormat,
     RideGroup,
+    lacksData,
     rideHelp,
     rideLength,
     rideNumbers,
@@ -231,7 +232,11 @@ const typedWeight = (text: string) => {
                         {{weightError}}
                     </p>
                 </div>
-                <p *if="group.help" class="text">{{group.help}}</p>
+                <p *if="group.lacksData" class="text">{{group.help}}</p>
+                <more-help
+                    *if="group.help && !group.lacksData"
+                    .help="group.help"
+                ></more-help>
             </section>
             <h3>{{text('ride.charts')}}</h3>
             <choice-buttons
@@ -321,7 +326,7 @@ export class RideViewComponent extends BaseComponent {
     deleteDetails = '';
     error = '';
     fromText = '';
-    groups: (RideGroup & { help: string })[] = [];
+    groups: (RideGroup & { help: string; lacksData: boolean })[] = [];
     hasHills = false;
     hasPlaces = false;
     // Set by the template
@@ -523,6 +528,7 @@ export class RideViewComponent extends BaseComponent {
         ).map((x) => ({
             ...x,
             help: rideHelp(x.id, [this._analysis!], this._format),
+            lacksData: lacksData(x.id, [this._analysis!]),
         }));
     }
 

@@ -116,7 +116,7 @@ test('starts with what was chosen, and says what is wrong', () => {
 
         return page.problems[0];
     };
-    assert.match(first({ quiet: true }), /^Nothing is received at the moment/);
+    assert.match(first({ quiet: true }), /^Nothing is received now/);
     // Nobody knows for a serial port that nothing is missing.
     first({ info: { ...info, sourceKind: 'usbSerial' } });
     assert.equal(page.numbers.at(-1)?.value, '0, maybe more');
@@ -130,11 +130,11 @@ test('starts with what was chosen, and says what is wrong', () => {
     const wasAway = { info: { ...info, interrupted: 1 } };
     first({ ...wasAway, interrupted: true });
     assert.equal(page.problems.length, 1);
-    assert.match(first(wasAway), /was interrupted for a while/);
+    assert.match(first(wasAway), /adapter was interrupted, so frames/);
     first({ info: { ...info, background: 1, lost: 2 }, lowSpace: true });
     assert.deepEqual(
         page.problems.map((x) => x.slice(0, 14)),
-        ['There is littl', 'Frames are mis', 'This page was ']
+        ['This device is', 'Frames are mis', 'This page was ']
     );
     page.onDestroy();
 
@@ -205,7 +205,7 @@ test('asks before it uses an adapter that confirms frames', () => {
     assert.equal(page.question, null);
     assert.match(
         page.problems[0],
-        /^Nothing is received. This is normal while the vehicle is still off. .* stop now and unplug/
+        /^Nothing is received. This is normal while the vehicle is off. .* stop now and unplug/
     );
     const bar = new RecordingBarComponent();
     assert.equal(bar.label, 'Nothing received. Stop if the vehicle is on');

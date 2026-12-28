@@ -138,7 +138,7 @@ test('pulling the cable out is reported', async () => {
     port.controller.error(new Error('The device has been lost.'));
     listeners.disconnect({ target: port });
     assert.equal(service.snapshot().state, 'notConnected');
-    assert.match(service.snapshot().error!, /cable was lost.*REV_8516/);
+    assert.match(service.snapshot().error!, /adapter was lost.*REV_8516/);
     await until('closing', () => port.closed === 1);
 });
 
@@ -147,5 +147,5 @@ test('a cable that stops sending is closed, and says so', async () => {
     service.timing.liveTimeout = 20;
     port.answer = () => new Promise<void>(() => {}) as any;
     await until('the end', () => service.snapshot().state === 'notConnected');
-    assert.match(service.snapshot().error!, /disconnected.*REV_4043/);
+    assert.match(service.snapshot().error!, /stopped accepting data.*REV_4043/);
 });

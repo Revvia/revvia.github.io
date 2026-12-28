@@ -12,6 +12,8 @@ import { isRemoteActive, RemoteService } from './services/remote.service';
 import { showRemote, ShownRemote } from './controller/show-remote';
 
 const DEFAULT_LEVEL = '10';
+const findLimits = (level: string) =>
+    REMOTE_LEVELS.find((x) => `${x.throttle}` === level);
 
 // Turns the motor for as long as a button is held. RemoteService does everything,
 // and stops when the user leaves this page.
@@ -90,6 +92,14 @@ const DEFAULT_LEVEL = '10';
             width: 100%;
         }
 
+        .level {
+            align-items: center;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.25rem 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+
         .directions {
             display: grid;
             gap: 0.75rem;
@@ -134,7 +144,6 @@ const DEFAULT_LEVEL = '10';
         <page-title id="remote.title"></page-title>
         <page-notices page="remote"></page-notices>
         <div *if="shown.view === 'form'">
-            <p>{{text('remote.intro')}}</p>
             <div class="box">
                 <h2>⚠ {{text('remote.dangerTitle')}}</h2>
                 <p>
@@ -180,6 +189,16 @@ const DEFAULT_LEVEL = '10';
                     <dd>{{value.value}}</dd>
                 </div>
             </dl>
+            <div class="level">
+                <span>{{text('remote.levelNow', {reverse: maxReverse})}}</span>
+                <choice-buttons
+                    label="{{text('remote.level')}}"
+                    .choices="levels"
+                    .disabled="!shown.canChangeLevel"
+                    .selected="level"
+                    @choose="setLevel($event.detail)"
+                ></choice-buttons>
+            </div>
             <button class="danger stop" @pointerdown="stop()" @click="stop()">
                 {{text('remote.stop')}}
             </button>
@@ -339,8 +358,17 @@ export class AppRemoteComponent extends BaseComponent {
         this._remoteService.release();
     }
 
+    // Before the start, and between two presses. The next press uses it.
     setLevel(level: string) {
-        this.level = level;
+        const limits = findLimits(level);
+
+        if (
+            limits &&
+            (this.shown.view === 'form' ||
+                this._remoteService.changeLimits(limits))
+        ) {
+            this.level = level;
+        }
     }
 
     setReady(isReady: boolean) {
@@ -348,9 +376,7 @@ export class AppRemoteComponent extends BaseComponent {
     }
 
     start() {
-        const limits = REMOTE_LEVELS.find(
-            (x) => `${x.throttle}` === this.level
-        );
+        const limits = findLimits(this.level);
 
         if (this.isReady && limits) {
             this.hint = '';

@@ -6,6 +6,8 @@ How Revvia turns the motor, what is known about it, and why it does it in this w
 - **Code**: read in the program of the EM150-3, version 94, and where it says so also in version 30. The one in the Metacycle is close to them, but not the same.
 - **Guess**: nobody checked it.
 
+Remote control was tried with Revvia on one Sondors Metacycle on 2026-12-28, with the wheel in the air: with 5 % and 30 %, forward and reverse. Nobody has tried the throttle calibration on a vehicle yet.
+
 ## What the controller does
 
 | What | Answer | From |
@@ -54,7 +56,7 @@ The page is reached from the Dangerous tab. Steps:
 1. The user confirms that the wheel hangs free, and chooses the highest throttle.
 2. Revvia reads the settings twice, and watches live data for a moment.
 3. It takes control with the throttle released, and waits until fault 7 is over.
-4. Forward and Reverse work for as long as they are held. The throttle rises slowly.
+4. Forward and Reverse work for as long as they are held, and for 20 s at most. The throttle rises slowly. The highest throttle can be changed while neither is held.
 5. Stop gives the control back, and Revvia watches until the wheel stands.
 
 ### When it stops
@@ -76,6 +78,8 @@ The page is reached from the Dangerous tab. Steps:
 Other tabs can't send meanwhile. Browsers without Web Locks can't do that, and there a normal request of another tab would end remote control.
 
 The limits for speed and current are guesses from what the Metacycle did without load: 10 % was about 290 RPM and 6 A at most, and 47 % was 1320 RPM.
+
+`changeLimits()` changes the highest throttle, and with it all limits: speed, current, and reverse (never more than 10 %). It only works in the phase `ready`, so never while a button is held or while it stops, and it sends nothing. The new limits count from the next press on. Until then the old ones stay, because the wheel can still turn as fast as they allowed. If it is too fast for the new ones, a press does nothing until it is slower.
 
 Gear L is never sent. It is M, or H if the vehicle was in H.
 

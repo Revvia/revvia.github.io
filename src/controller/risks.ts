@@ -1,4 +1,5 @@
 import { FieldName, fields } from '../fields';
+import { isLocked } from './write-order';
 import { PortId } from './port-functions';
 import { readField, Settings } from './field-values';
 
@@ -30,6 +31,7 @@ export type RiskId =
     | 'calibration'
     | 'secureBoot'
     | 'throttleEnd'
+    | 'weakFlux'
     // Reasoned from what the setting does, or from the name of the function
     | 'directionPort'
     | 'interlockPort'
@@ -40,7 +42,16 @@ export type RiskId =
     | 'temperature'
     | 'throttlePort'
     | 'throttleProtect'
-    | 'throttleStart';
+    | 'throttleStart'
+    // Only in the explanations, see EXPLAINED
+    | 'brand'
+    | 'currentTimeOff'
+    | 'hillDescent'
+    | 'hillHold'
+    | 'phaseTime'
+    | 'rateOfDecline'
+    | 'speedLimitsOff'
+    | 'startingTorque';
 
 type Direction = 'any' | 'higher' | 'lower';
 
@@ -77,7 +88,7 @@ const RISKS: Partial<Record<FieldName, Risk>> = {
     currentCalibration: ['calibration', 'any'],
     voltageCalibration: ['calibration', 'any'],
     // The original software only has it on the panel for debugging.
-    weakFluxCalibration: ['calibration', 'any'],
+    weakFluxCalibration: ['weakFlux', 'any'],
     // "brake signal high and low brake, high brake as default, check low brake".
     // Other software calls it noise reduction, see windows-software of
     // Metacyclopedia.
@@ -99,6 +110,34 @@ const RISKS: Partial<Record<FieldName, Risk>> = {
     motorHighTemp: ['temperature', 'higher'],
     motorMaxTemp: ['temperature', 'higher'],
     motorOverTemp: ['temperature', 'higher'],
+};
+
+// What the explanation of a setting warns about, when that isn't the same as what
+// changing it asks. Settings without anything have no warning triangle, because it
+// only helps when few settings have it.
+const EXPLAINED: Partial<Record<FieldName, [RiskId, Direction][]>> = {
+    // From all firmware that could be read. Writing 15 has questions of its own.
+    brand: [['brand', 'any']],
+    hillDescentControlHDC: [
+        // From firmware 30 and 94: what limits the speed is skipped without it.
+        ['speedLimitsOff', 'lower'],
+        // "the motor shaft can become loose", from a manual, about hub motors
+        ['hillDescent', 'higher'],
+    ],
+    // From the help in EM_V3-50: it stops holding when the controller is too hot.
+    hillHoldControlHHC: [['hillHold', 'higher']],
+    // Higher is longer, and in firmware 94, 0 skips the protection.
+    phaseLimitTime: [['phaseTime', 'any']],
+    // From what the setting does
+    rateOfDecline: [['rateOfDecline', 'lower']],
+    // From firmware 94: busCurrentLimit is only used with it.
+    sportModeTimeLimit: [['currentTimeOff', 'lower']],
+    // From Metacyclopedia: the vehicle "might drive away when powered on"
+    startingTorque: [['startingTorque', 'higher']],
+    // These two still ask. The stop at the second temperature protects the motor
+    // from the first one. No source says that the last one can damage something.
+    motorHighTemp: [],
+    weakFluxCalibration: [],
 };
 
 // Functions of ports, see port-functions.ts. This is about a port that gets the
@@ -215,4 +254,60 @@ export const changeRisks = (
     return direction === 'any' || (direction === 'higher') === after > before
         ? [risk]
         : [];
+};
+
+// The language file has "careful.<when>" as the title of a warning.
+export type CarefulWhen = 'any' | 'higher' | 'lower' | 'off' | 'on';
+
+export interface StandingRisk {
+    risk: RiskId;
+    when: CarefulWhen;
+}
+
+const carefulWhen = (name: FieldName, direction: Direction): CarefulWhen => {
+    if (direction === 'any' || fields[name].type === 'number') {
+        return direction;
+    }
+
+    return direction === 'higher' ? 'on' : 'off';
+};
+
+// These can also come from the wrong active level. The other settings of a port
+// don't repeat what its function warns about.
+const LEVEL_RISKS: RiskId[] = [
+    'directionPort',
+    'interlockPort',
+    'powerPort',
+    'safetyPort',
+];
+
+// What the explanation of a setting always warns about, without a change. For a
+// port, this is about the function that it has now.
+export const standingRisks = (
+    settings: Settings,
+    name: FieldName
+): StandingRisk[] => {
+    if (name.startsWith('port')) {
+        const risks = portRisks(settings, settings, name).filter(
+            (x) =>
+                name.endsWith('Program') ||
+                (name.endsWith('La') && LEVEL_RISKS.includes(x))
+        );
+
+        return risks.map((risk) => ({ risk, when: 'any' }));
+    }
+
+    // Everything else is harmless, and nobody can choose it.
+    if (name === 'brand' && !isLocked(settings)) {
+        return [];
+    }
+
+    const [risk, direction] = RISKS[name] ?? [];
+    const explained =
+        EXPLAINED[name] ?? (risk && direction ? [[risk, direction]] : []);
+
+    return (explained as [RiskId, Direction][]).map(([id, x]) => ({
+        risk: id,
+        when: carefulWhen(name, x),
+    }));
 };

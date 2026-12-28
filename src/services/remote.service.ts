@@ -63,6 +63,18 @@ export class RemoteService {
 
     constructor(private readonly _controllerService = di(ControllerService)) {}
 
+    // Other limits from the next press on. Returns false when that isn't possible
+    // now, such as while a button is held.
+    changeLimits(limits: RemoteLimits) {
+        const isChanged = !!this._control?.changeLimits(limits);
+
+        if (isChanged) {
+            this._reportService.note(`REMOTE now up to ${limits.throttle} %`);
+        }
+
+        return isChanged;
+    }
+
     // Back to the first step, after it is over
     close() {
         if (this.snapshot().phase === 'done') {

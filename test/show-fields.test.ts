@@ -66,6 +66,33 @@ test('every field has a control that shows its value', () => {
     }
 });
 
+test('what to be careful about is in the explanation, with a title', () => {
+    const all = shown(change({}));
+    const only = (name: FieldName) => all.get(name)!.careful;
+    assert.deepEqual(only('polePairs'), []);
+    assert.deepEqual(only('overvoltage'), [
+        { text: text('risk.overvoltage'), title: text('careful.higher') },
+    ]);
+    assert.equal(only('secureBoot')[0].title, text('careful.off'));
+    assert.deepEqual(only('hillDescentControlHDC'), [
+        { text: text('risk.speedLimitsOff'), title: text('careful.off') },
+        { text: text('risk.hillDescent'), title: text('careful.on') },
+    ]);
+
+    for (const [name, { careful, help }] of all) {
+        for (const warning of careful) {
+            assert.ok(warning.text && warning.title, name);
+            assert.ok(!help.includes(warning.text), `${name} says it once`);
+        }
+    }
+
+    const brake = shown(change({ portPd0Program: '15' }));
+    assert.deepEqual(
+        brake.get('portPd0Program')!.careful.map((x) => x.text),
+        [text('risk.safetyPort')]
+    );
+});
+
 test('the kind of control and the keyboard', () => {
     const all = shown(change({}));
 
@@ -254,7 +281,7 @@ test('the review has every change once, by tab', () => {
                 'Motor',
                 'Pole pairs: 16 → 300',
                 'Hall sensor angle: 120 ° → -60 °',
-                'Motor: stop: 180 °C (356 °F) → 185 °C (365 °F)',
+                'Motor: end of reducing power: 180 °C (356 °F) → 185 °C (365 °F)',
             ],
             [
                 'Ports',
@@ -313,7 +340,7 @@ test('saving says which changes are in the file', () => {
     // A good number that the user didn't finish isn't in the file either.
     const typing = change({ overvoltage: '80' }, { polePairs: '20' });
     assert.match(savedText('a.ini', typing, text), /with 1 of 2 changes\./);
-    assert.match(missingText(typing, text), /did not finish .*: Pole pairs\.$/);
+    assert.match(missingText(typing, text), /not finished: Pole pairs\.$/);
     assert.doesNotMatch(fileChangesText(typing, text), /can not be used/);
     assert.equal(
         fileChangesText(change({}, { polePairs: '20' }), text),

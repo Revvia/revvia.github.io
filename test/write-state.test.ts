@@ -1161,7 +1161,7 @@ test('what was left out of a backup is named, and is not green', () => {
         });
         assert.equal(level, 'warning');
         assert.equal(title, text('write.verdict.left'));
-        assert.match(details.join('\n'), /not written.*oltage calib.*\d.*CAN/);
+        assert.match(details.join('\n'), /Not written.*oltage calib.*\d.*CAN/);
     }
 });
 
@@ -1169,7 +1169,7 @@ test('a write that was interrupted is not called normal', () => {
     const write = { ...record().write, confirmed: false, pages: 3 };
     const { details, level } = show({ write });
     assert.equal(level, 'warning');
-    assert.match(details.join('\n'), /interrupted after 3 of 7/);
+    assert.match(details.join('\n'), /Interrupted after 3 of 7/);
     assert.ok(!details.includes(text('write.notConfirmed')));
     assert.equal(show({ isRestarted: true, write }).level, 'ok');
 });

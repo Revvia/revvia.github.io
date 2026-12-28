@@ -67,6 +67,37 @@ it('no style sets a part of a short form with var() again', () => {
     }
 });
 
+// A browser shows nothing for an element that nobody registered, and no error.
+// index.ts exports every file with a component, some through a module.
+it('every element in a template is registered', () => {
+    const registered = new Set<string>();
+    const visit = (url: URL) => {
+        const code = readFileSync(url, 'utf8');
+
+        for (const [, tag] of code.matchAll(
+            /^(?:@Component|defineRouterComponent)\('([\w-]+)'/gm
+        )) {
+            registered.add(tag);
+        }
+
+        for (const [, path] of code.matchAll(
+            /^export \* from '(\.[^']+)';/gm
+        )) {
+            visit(new URL(`${path}.ts`, url));
+        }
+    };
+    visit(new URL('index.ts', src));
+    assert.ok(registered.size > 30);
+
+    for (const file of files) {
+        for (const [, template] of read(file).matchAll(/html`([^]*?)`/g)) {
+            for (const [, tag] of template.matchAll(/<([a-z]+-[\w-]*)/g)) {
+                assert.ok(registered.has(tag), `${file} uses ${tag}`);
+            }
+        }
+    }
+});
+
 // What the user can't do without, and what no other test would miss
 describe('bindings', () => {
     for (const [file, bindings] of Object.entries({
@@ -156,7 +187,9 @@ describe('bindings', () => {
             /<p \*if="cut\.isUsb">⚠ \{\{text\('capture\.unfinishedUsb'\)\}\}/,
             /@click="keep\(cut\.id\)"/,
         ],
+        'shared/choice-buttons.component.ts': [/\.disabled="disabled"/],
         'app-remote.component.ts': [
+            /class="level">[^]*text\('remote\.levelNow'[^]*\.disabled="!shown\.canChangeLevel"\s+\.selected="level"\s+@choose="setLevel\(\$event\.detail\)"[^]*class="danger stop"/,
             /\.disabled="!connected \|\| !isReady"\s+@click="start\(\)"/,
             /\.checked="isReady"\s+@change="setReady\(\$event\.target\.checked\)"/,
             /class="danger stop"\s+@pointerdown="stop\(\)"\s+@click="stop\(\)"/,
@@ -193,7 +226,8 @@ describe('bindings', () => {
         ],
         'ride-compare.component.ts': [
             /\*for="warning of title\.warnings[^>]*>\s*⚠ \{\{title\.label\}\}: \{\{warning\}\}/,
-            /<p \*if="group\.help" class="text">\{\{group\.help\}\}/,
+            /<p \*if="group\.lacksData" class="text">\{\{group\.help\}\}/,
+            /<more-help\s+\*if="group\.help && !group\.lacksData"\s+\.help="group\.help"/,
         ],
         'ride-controls.component.ts': [
             /<span role="alert">\{\{error\}\}/,
@@ -239,10 +273,14 @@ describe('bindings', () => {
         ],
         'controller-dangerous.component.ts': [/href="\/remote"/],
         'controller-settings.component.ts': [
+            /<setting-legend><\/setting-legend>/,
             /<p \*if="group\.id === 'throttle'"[^>]*>\s*<a class="button" href="\/throttle"/,
         ],
         'setting-field.component.ts': [
             /class="field \{\{field\.changed \? 'changed' : ''\}\}"/,
+            // One button with the icon, the name, and the icon in words
+            /<button\s+class="name"\s+aria-expanded="\{\{open \? 'true' : 'false'\}\}"\s+@click="toggle\(\)"\s*>\s*<info-icon \.careful="field\.careful\.length > 0"><\/info-icon>\s*<span class="title"[^]*?<span class="visually-hidden"\s*>\{\{text\(field\.careful\.length \? 'info\.careful' :\s*'info\.plain'\)\}\}<\/span\s*>\s*<\/button>/,
+            /\*for="risk of field\.careful track risk\.text"\s+class="careful"\s*>\s*<b\s*><info-icon \.careful="true"><\/info-icon\s*><span>\{\{risk\.title\}\}<\/span><\/b\s*>\s*\{\{risk\.text\}\}/,
             /\.value="field\.text"\s+@pointerdown="press\(\$event\.target\)"\s+@click="tap\(\$event\.target\)"\s+@input="type\(\$event\.target\.value\)"\s+@keydown\.enter="commit\(\)"\s+@blur="commit\(\)"/,
             /@change="choose\(\$event\.target\.value\)"\s+@blur="commit\(\)"/,
             /\*if="error"[^>]*>\s*<span role="alert">⚠ \{\{error\}\}/,
@@ -252,6 +290,12 @@ describe('bindings', () => {
             // It has to be there before its text, to be announced.
             /<div\s+id="\{\{field\.id\}\}-remark"[^>]*role="status"\s*>\s*\{\{remark\}\}/,
         ],
+        'shared/info-icon.component.ts': [
+            /aria-hidden="true"/,
+            /class="\{\{careful \? 'careful' : ''\}\}"/,
+            /<path d="\{\{careful \? triangle : circle\}\}">/,
+        ],
+        'controller-ports.component.ts': [/<setting-legend><\/setting-legend>/],
         'shared/confirm-dialog.component.ts': [
             /<button #ref="keep" @click="cancel\(\)">\s*\{\{text\('action\.keep'\)\}\}/,
             /<button\s+class="danger"\s+\.disabled="left > 0"\s+@click="confirm\(\)"\s*>\s*\{\{question\.action\}\}/,

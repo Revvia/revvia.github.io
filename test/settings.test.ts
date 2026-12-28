@@ -111,7 +111,7 @@ test('a big file is refused before reading it', async () => {
         text: async () => ((read = true), ''),
     });
     assert.equal(read, false);
-    assert.match(service.snapshot().fileError!, /too big.*REV_4031/);
+    assert.match(service.snapshot().fileError!, /Too big.*REV_4031/);
     await service.openFile(file(FACTORY.join('\r\n'), 'my.ini', 4096));
     assert.equal(service.snapshot().fileError, null);
     assert.ok(service.snapshot().viewed);

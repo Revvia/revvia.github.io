@@ -284,6 +284,11 @@ export const rideNumbers = (
 
 // What the numbers of a group mean, for one ride or for two. Empty when there is
 // nothing to say.
+// Whether a group has no values, because the ride has too little data
+export const lacksData = (id: string, analyses: RideAnalysis[]) =>
+    (id === 'hills' && !analyses.some((x) => x.hills)) ||
+    (id === 'rpm' && !analyses.some((x) => x.rpmPerSpeed));
+
 export const rideHelp = (
     id: string,
     analyses: RideAnalysis[],
@@ -293,21 +298,19 @@ export const rideHelp = (
     const hills = analyses.flatMap((x) => x.hills ?? []);
 
     if (id === 'hills') {
-        return hills.length
-            ? text('ride.help.hills', {
+        return lacksData(id, analyses)
+            ? text('ride.help.hillsMissing')
+            : text('ride.help.hills', {
                   threshold: inUnit(
                       Math.max(...hills.map((x) => x.threshold)),
                       height
                   ),
-              })
-            : text('ride.help.hillsMissing');
+              });
     }
 
     if (id === 'rpm') {
         return text(
-            analyses.some((x) => x.rpmPerSpeed)
-                ? 'ride.help.rpm'
-                : 'ride.help.rpmMissing'
+            lacksData(id, analyses) ? 'ride.help.rpmMissing' : 'ride.help.rpm'
         );
     }
 

@@ -53,6 +53,7 @@ const composed = [
     ...union('SettingsView').map((x) => `source.${x}`),
     ...['discarded', 'fileDiscarded', 'kept'].map((x) => `edits.${x}`),
     ...union('RiskId').map((x) => `risk.${x}`),
+    ...union('CarefulWhen').map((x) => `careful.${x}`),
     ...union('CannotWrite').map((x) => `write.cannot.${x}`),
     ...union('WriteCheck').map((x) => `write.check.${x}`),
     ...union('WriteButton').map((x) => `write.button.${x}`),

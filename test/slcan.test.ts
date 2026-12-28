@@ -1127,7 +1127,7 @@ test('the service asks, and the recording says that it agreed', async () => {
     await started;
     const { error, phase, question } = service.snapshot();
     assert.deepEqual([phase, question], ['idle', null]);
-    assert.match(error!, /was unplugged/);
+    assert.match(error!, /was lost before/);
 
     // The next one only listens, so its recording must not say otherwise.
     port.firmware = new NewFirmware();

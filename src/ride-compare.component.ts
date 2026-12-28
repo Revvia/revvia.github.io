@@ -7,6 +7,7 @@ import {
     drawRide,
     pointPlace,
     RideFormat,
+    lacksData,
     rideHelp,
     rideLength,
     rideNumbers,
@@ -161,7 +162,11 @@ interface ComparedChart {
                         </tbody>
                     </table>
                 </div>
-                <p *if="group.help" class="text">{{group.help}}</p>
+                <p *if="group.lacksData" class="text">{{group.help}}</p>
+                <more-help
+                    *if="group.help && !group.lacksData"
+                    .help="group.help"
+                ></more-help>
             </section>
             <p class="text">{{text('ride.compareMissing')}}</p>
             <h3>{{text('ride.charts')}}</h3>
@@ -204,6 +209,7 @@ export class RideCompareComponent extends BaseComponent {
         help: string;
         id: string;
         label: string;
+        lacksData: boolean;
         rows: { first: string; id: string; label: string; second: string }[];
     }[] = [];
     // Set by the template
@@ -359,6 +365,10 @@ export class RideCompareComponent extends BaseComponent {
                 ),
                 id,
                 label: all.label,
+                lacksData: lacksData(
+                    id,
+                    this._data.map((x) => x.analysis)
+                ),
                 rows: all.numbers.map((number) => {
                     const [first, second] = groups.map(
                         (x) =>

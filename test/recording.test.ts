@@ -524,7 +524,7 @@ test('full storage ends the recording and keeps what is stored', async () => {
     t.send(frame(3));
     await until('it ended', () => t.service.snapshot().phase === 'idle');
     const { error, info } = t.service.snapshot();
-    assert.match(error!, /no space left/);
+    assert.match(error!, /device is full/);
     assert.equal(info!.frames, 2);
     assert.equal(info!.ended, t.store.info.get(1)!.saved);
     assert.deepEqual(t.calls, ['start', 'stop']);
@@ -545,7 +545,7 @@ test('storage that is full from the start', async () => {
     t.store.fails = new Problem('storageFull', 'REV_6401 test');
     await t.service.start('usb', 250);
     assert.equal(t.service.snapshot().phase, 'idle');
-    assert.match(t.service.snapshot().error!, /no space left/);
+    assert.match(t.service.snapshot().error!, /device is full/);
     assert.deepEqual(t.calls, ['start', 'stop']);
 });
 
@@ -894,7 +894,7 @@ test('the user knows when the last part could not be stored', async () => {
     };
     await t.service.stop();
     const { error, failed, info, phase, result } = t.service.snapshot();
-    assert.match(error!, /no space left/);
+    assert.match(error!, /device is full/);
     assert.deepEqual(
         [failed, phase, result, info!.frames, info!.unfinished],
         ['recording', 'idle', 'short', 1, true]
@@ -1106,7 +1106,7 @@ test('a broken adapter can not fill the storage', async () => {
     }
 
     await until('it ended', () => t.service.snapshot().phase === 'idle');
-    assert.match(t.service.snapshot().error!, /software of the adapter/);
+    assert.match(t.service.snapshot().error!, /adapter software/);
 });
 
 test('marks, clocks and warnings begin again with each recording', async () => {

@@ -205,8 +205,8 @@ test('energy for a distance only counts where both are known', () => {
     );
     const warnings = rideWarnings(ride, analysis, text);
     assert.equal(warnings.length, 2);
-    assert.match(warnings[0], /distance is only known for 16:4\d of 20:00/);
-    assert.match(warnings[1], /energy is only known for 16:4\d of 20:00/);
+    assert.match(warnings[0], /distance only counts 16:4\d of 20:00/);
+    assert.match(warnings[1], /energy only counts 16:4\d of 20:00/);
 });
 
 test('energy that comes back counts for the same distance', () => {

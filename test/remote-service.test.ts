@@ -146,6 +146,27 @@ test('from start to end', async (t) => {
 });
 
 // Alone, because it is about the whole page
+test('the highest throttle changes between two presses', async (t) => {
+    const tab = await connect(t);
+    const { remote, vehicle } = tab;
+    const [low, , , high] = REMOTE_LEVELS;
+    // Nothing is in control yet.
+    assert.equal(remote.changeLimits(high), false);
+    const done = remote.start(low);
+    await phaseIs(tab, 'ready');
+    remote.press('forward');
+    assert.equal(remote.changeLimits(high), false);
+    remote.release();
+    assert.equal(remote.changeLimits(high), true);
+    assert.equal(remote.press('forward'), true);
+    // More than 5 %, which was allowed before
+    await until('it is higher', () => vehicle.received.at(-1)!.throttle > 8400);
+    tab.unplug();
+    await done;
+    assert.equal(remote.snapshot().reason?.id, 'lost');
+    assert.equal(remote.changeLimits(low), false);
+});
+
 test('the message that stops it leaves at once', async (t) => {
     const tab = await connect(t);
     t.after(() => ((document as any).visibilityState = 'visible'));

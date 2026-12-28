@@ -8,7 +8,7 @@ export interface Choice {
 // A few buttons, of which one is chosen. Sends a "choose" event with the ID.
 @Component('choice-buttons', {
     attr: ['label'],
-    prop: ['choices', 'selected'],
+    prop: ['choices', 'disabled', 'selected'],
     style: css`
         .choices {
             display: flex;
@@ -29,6 +29,7 @@ export interface Choice {
                 *for="choice of choices track choice.id"
                 class="{{choice.id === selected ? 'selected' : ''}}"
                 aria-pressed="{{choice.id === selected ? 'true' : 'false'}}"
+                .disabled="disabled"
                 @click="choose(choice.id)"
             >
                 <bdi>{{choice.label}}</bdi>
@@ -38,6 +39,7 @@ export interface Choice {
 })
 export class ChoiceButtonsComponent {
     choices: Choice[] = [];
+    disabled = false;
     label = '';
     selected = '';
 

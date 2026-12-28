@@ -51,6 +51,11 @@ service.press = (...x: unknown[]) => {
 
     return accepts;
 };
+service.changeLimits = (limits: any) => {
+    calls.push(['changeLimits', limits.throttle]);
+
+    return accepts;
+};
 service.release = () => void calls.push(['release']);
 service.stop = (...x: unknown[]) => void calls.push(['stop', ...x]);
 const setState = (changes: Partial<RemoteState>) =>
@@ -95,6 +100,49 @@ test('it only starts after the box was ticked', () => {
     // The next time, it has to be ticked again.
     setState({ phase: 'done' });
     assert.equal(page.isReady, false);
+});
+
+test('the highest throttle can change next to the buttons', () => {
+    setState({ phase: 'ready' });
+    assert.equal(page.level, '10');
+    assert.equal(page.shown.canChangeLevel, true);
+    page.setLevel('30');
+    assert.equal(page.level, '30');
+    // The page shows what counts, also when it could not change.
+    accepts = false;
+    page.setLevel('5');
+    assert.equal(page.level, '30');
+    page.setLevel('100');
+    assert.deepEqual(calls, [
+        ['changeLimits', 30],
+        ['changeLimits', 5],
+    ]);
+
+    for (const phase of [
+        'taking',
+        'running',
+        'stopping',
+        'coasting',
+    ] as const) {
+        setState({ phase });
+        assert.equal(page.shown.view, 'control');
+        assert.equal(page.shown.canChangeLevel, false, phase);
+    }
+
+    // The next start uses it.
+    setState({ phase: 'done' });
+    setState({});
+    calls.length = 0;
+    page.setReady(true);
+    page.start();
+    assert.equal((calls[0][1] as any).throttle, 30);
+});
+
+test('says when a press ends by itself', () => {
+    for (const phase of ['ready', 'running'] as const) {
+        setState({ phase });
+        assert.match(page.shown.status, /20 s/);
+    }
 });
 
 test('a button runs the motor until it is released', () => {
@@ -263,7 +311,7 @@ test('the throttle page compares, and only changes the settings', (t) => {
     type('closed', '0.84', '0,86', '0.90');
     type('open', '4.12', '4.20', '');
     assert.deepEqual([throttle.advice, throttle.problem], [[], '']);
-    assert.match(throttle.conclusion, /enter the supply/);
+    assert.match(throttle.conclusion, /Enter the supply/);
     type('supply', '5');
     assert.equal(throttle.advice.length, 4);
     // Without settings there is nothing to compare or change.

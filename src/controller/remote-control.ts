@@ -152,6 +152,20 @@ export const throttleWord = (settings: Settings, percent: number) => {
         : releasedThrottle(settings);
 };
 
+// What is too much for these limits, or null
+const overLimit = (
+    { rpm, second }: LiveData,
+    limits: RemoteLimits
+): RemoteReason | null => {
+    if (Math.abs(rpm) > limits.rpm) {
+        return { id: 'speed', values: { limit: limits.rpm, rpm } };
+    }
+
+    return Math.abs(second) > limits.current
+        ? { id: 'current', values: { current: second, limit: limits.current } }
+        : null;
+};
+
 const maxThrottle = ({ throttle }: RemoteLimits, direction: Direction) =>
     direction === 'reverse' ? Math.min(throttle, MAX_REVERSE) : throttle;
 
@@ -322,6 +336,8 @@ export class RemoteControl {
     private _lastWall: number | null = null;
     // When the last message was made, by both clocks
     private _madeAt: { now: number; wall: number } | null = null;
+    // The limits from the next press on
+    private _nextLimits: RemoteLimits;
     private _nextSend: number;
     private _phaseStart: number;
     private _standing = 0;
@@ -332,7 +348,7 @@ export class RemoteControl {
     // "now" is always performance.now().
     constructor(
         private readonly _settings: Settings,
-        private readonly _limits: RemoteLimits,
+        private _limits: RemoteLimits,
         now: number
     ) {
         this._lastAnswer = now;
@@ -340,11 +356,7 @@ export class RemoteControl {
         this._nextSend = now;
         this._phaseStart = now;
 
-        // The check of each message uses these too.
-        if (!REMOTE_LEVELS.includes(_limits)) {
-            throw new Error('REV_4805 Unknown limits');
-        }
-
+        this._nextLimits = this._checkLimits(_limits);
         const problem = settingsProblem(_settings);
 
         if (problem) {
@@ -389,8 +401,23 @@ export class RemoteControl {
         }
     }
 
+    // Other limits, for the next press. Returns false when that isn't possible now,
+    // such as while a button is held. Until the next press, the old ones stay: the
+    // wheel may still turn with the speed that they allowed.
+    changeLimits(limits: RemoteLimits) {
+        this._checkLimits(limits);
+
+        if (this.phase !== 'ready') {
+            return false;
+        }
+
+        this._nextLimits = limits;
+
+        return true;
+    }
+
     // A button is held. It stays so until release(). Returns false when the wheel
-    // still turns the other way, or when it isn't ready.
+    // still turns the other way or too fast for new limits, or when it isn't ready.
     press(direction: Direction, now: number) {
         if (this.phase === 'running' && direction !== this._direction) {
             this.stop({ id: 'otherButton' }, now);
@@ -398,11 +425,13 @@ export class RemoteControl {
 
         if (
             this.phase !== 'ready' ||
-            (direction !== this._direction && !this.isStanding)
+            (direction !== this._direction && !this.isStanding) ||
+            overLimit(this.live!, this._nextLimits)
         ) {
             return false;
         }
 
+        this._limits = this._nextLimits;
         this._direction = direction;
         this._enter('running', now);
 
@@ -522,6 +551,15 @@ export class RemoteControl {
         }
     }
 
+    // The check of each message uses these too.
+    private _checkLimits(limits: RemoteLimits) {
+        if (!REMOTE_LEVELS.includes(limits)) {
+            throw new Error('REV_4805 Unknown limits');
+        }
+
+        return limits;
+    }
+
     private _enter(phase: RemotePhase, now: number) {
         this.phase = phase;
         this._phaseStart = now;
@@ -575,7 +613,6 @@ export class RemoteControl {
     // Why it has to stop, or null
     private _problem(live: LiveData): RemoteReason | null {
         const faults = alarmBits(live.faults);
-        const { current, rpm } = this._limits;
 
         if (faults.some((x) => x !== THROTTLE_FAULT)) {
             return { faults, id: 'fault' };
@@ -597,15 +634,6 @@ export class RemoteControl {
             return { id: 'moving', values: { rpm: live.rpm } };
         }
 
-        if (Math.abs(live.rpm) > rpm) {
-            return { id: 'speed', values: { limit: rpm, rpm: live.rpm } };
-        }
-
-        return Math.abs(live.second) > current
-            ? {
-                  id: 'current',
-                  values: { current: live.second, limit: current },
-              }
-            : null;
+        return overLimit(live, this._limits);
     }
 }

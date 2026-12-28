@@ -7,8 +7,8 @@ import { ShownField } from './controller/show-fields';
 const isChoosing = (key: string) =>
     /^(Arrow|Page)|^(Home|End)$/.test(key) || (key.length === 1 && key !== ' ');
 
-// One setting: its name, which opens the explanation, and a control to change
-// it. What is typed is kept in SettingsService and not in here, so nothing that
+// One setting: its name with an icon, which opens the explanation, and a control
+// to change it. What is typed is kept in SettingsService and not in here, so nothing that
 // happens in the meantime can replace it. It is used when the user leaves the
 // control or presses Enter.
 @Component('setting-field', {
@@ -40,9 +40,11 @@ const isChoosing = (key: string) =>
             border: 0;
             border-radius: 0;
             flex: 1 1 6rem;
+            gap: 0.4rem;
             justify-content: flex-start;
             min-width: 0;
             padding: 0.125rem 0;
+            position: relative;
             text-align: start;
         }
 
@@ -54,27 +56,10 @@ const isChoosing = (key: string) =>
             outline-offset: -3px;
         }
 
-        .name > span {
+        .title {
             line-height: 1.25;
             min-width: 0;
             overflow-wrap: anywhere;
-        }
-
-        .name::after {
-            /* Not the short form. Fudgel would lose it, because of var(). */
-            border-color: var(--muted);
-            border-style: solid;
-            border-width: 0 2px 2px 0;
-            content: '';
-            flex: none;
-            height: 0.4rem;
-            margin: 0 0.4rem;
-            transform: rotate(45deg) translate(-2px, -2px);
-            width: 0.4rem;
-        }
-
-        .name[aria-expanded='true']::after {
-            transform: rotate(225deg) translate(-2px, -2px);
         }
 
         .range {
@@ -162,6 +147,19 @@ const isChoosing = (key: string) =>
             padding: 0.25rem 0 0.5rem;
         }
 
+        .careful {
+            background-color: var(--warning-bg);
+            border-inline-start: 6px solid var(--warning);
+            margin: 0.4rem 0;
+            padding: 0.25rem 0.5rem;
+        }
+
+        .careful > b {
+            align-items: center;
+            display: flex;
+            gap: 0.4rem;
+        }
+
         .original {
             font-size: 0.9em;
         }
@@ -174,7 +172,8 @@ const isChoosing = (key: string) =>
                     aria-expanded="{{open ? 'true' : 'false'}}"
                     @click="toggle()"
                 >
-                    <span
+                    <info-icon .careful="field.careful.length > 0"></info-icon>
+                    <span class="title"
                         ><span id="{{field.id}}-label">{{field.label}}</span
                         ><span
                             *if="field.range"
@@ -182,6 +181,10 @@ const isChoosing = (key: string) =>
                             class="range note"
                             >{{field.range}}</span
                         ></span
+                    >
+                    <span class="visually-hidden"
+                        >{{text(field.careful.length ? 'info.careful' :
+                        'info.plain')}}</span
                     >
                 </button>
                 <div *if="field.kind === 'number'" class="control" dir="ltr">
@@ -275,6 +278,16 @@ const isChoosing = (key: string) =>
             </div>
             <div *if="open" id="{{field.id}}-help" class="help">
                 <div>{{field.help}}</div>
+                <div
+                    *for="risk of field.careful track risk.text"
+                    class="careful"
+                >
+                    <b
+                        ><info-icon .careful="true"></info-icon
+                        ><span>{{risk.title}}</span></b
+                    >
+                    {{risk.text}}
+                </div>
                 <div *if="full" class="note">{{full}}</div>
                 <div *if="unlimited" class="note">
                     {{text('edit.unlimited')}}

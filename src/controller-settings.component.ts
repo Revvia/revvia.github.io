@@ -50,6 +50,7 @@ import { showGroups, ShownGroup } from './controller/show-fields';
     `,
     template: html`
         <p class="note">{{text('controller.editing')}}</p>
+        <setting-legend></setting-legend>
         <div class="groups">
             <section *for="group of groups track group.id">
                 <h2>{{group.label}}</h2>
