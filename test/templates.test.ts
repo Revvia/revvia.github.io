@@ -162,6 +162,8 @@ describe('bindings', () => {
             /<div \*if="!result\.isEmpty" class="buttons">/,
             /\.value="mark\.note"/,
             /@click="setUndone\(mark\.id, !mark\.undone\)"/,
+            /<button\s+\*if="marks\.length"\s+class="newest"\s+@click="showNewest\(\)">/,
+            /id="note-\{\{mark\.id\}\}"/,
             /@click="mark\(quick\.id\)"\s*>\s*<mark-label\s+\.label="quick\.label"\s+\.quick="quick\.id"/,
             /@confirm="remove\(item\.id\)"/,
             /@confirm="remove\(cut\.id, true\)"/,

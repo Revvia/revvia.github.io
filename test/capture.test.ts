@@ -270,6 +270,23 @@ test('new numbers do not disturb a note that is being written', () => {
     page.onDestroy();
 });
 
+test('goes to the note of the newest mark, at the end of the list', () => {
+    const page = new AppCaptureComponent();
+    state.next({ ...recording, marks: [mark, { ...mark, mark: 2 }] });
+    const { querySelector } = document;
+    const asked: string[] = [];
+    (document as any).querySelector = (selector: string) => {
+        asked.push(selector);
+
+        return querySelector.call(document, selector);
+    };
+    tops.splice(0);
+    page.showNewest();
+    (document as any).querySelector = querySelector;
+    assert.deepEqual([asked, tops], [['#note-2'], ['scroll', 'focus']]);
+    page.onDestroy();
+});
+
 test('lists the recordings, without the current one', () => {
     const page = new AppCaptureComponent();
     const at = (id: number) => ({ ...info, id });
@@ -602,7 +619,7 @@ test('a note survives everything that happens while it is written', async () => 
     state.next({ ...recording, marks: [...marks, second] });
     assert.deepEqual(
         page.marks.map((x) => x.note),
-        ['', 'brake half ']
+        ['brake half ', '']
     );
     // Stored soon, also without leaving the field
     await until('it is stored', () => calls.length > 0);
