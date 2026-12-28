@@ -76,6 +76,19 @@ test('one changed setting', async () => {
     assert.equal(settings.snapshot().controller!.original[84], 0x0a);
 });
 
+// The original software writes the highest 4 bits of all ports as c, so it changes
+// this one with every write.
+test('ports keep the bits that the original software changes', async () => {
+    const { device, plan, settings, write } = await start();
+    assert.equal(EXAMPLE[82], 0x58);
+    settings.setText('softStartGrade', '9');
+    await write.write(plan());
+    const [page] = framesOf(device).filter((x) => x[4] === 5);
+    assert.equal(page[5 + 82 - 68], 0x58);
+    assert.equal(device.memory[82], 0x58);
+    assert.equal(verdictOf(write), 'stored');
+});
+
 test('a changed calibration goes to its place for writing', async () => {
     const { device, plan, settings, write } = await start();
     settings.setText('weakFluxCalibration', '12');

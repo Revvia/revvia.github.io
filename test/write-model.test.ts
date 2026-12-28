@@ -1321,7 +1321,7 @@ class Game {
         }
 
         this._known = records;
-        const { cannot, count, work } = tab.app.form({
+        const { cannot, checks, count, work } = tab.app.form({
             faults: [9],
             ...choices,
         });
@@ -1342,7 +1342,6 @@ class Game {
             await this._does((x) => x.write.write(work.plan, work.left));
         } else {
             const { known } = tab.app.source();
-            const isKnown = !!known;
 
             if (
                 /what was read from this/.test(count) &&
@@ -1360,8 +1359,13 @@ class Game {
                     )
             );
 
-            // The page can't show what that is.
-            if (isKnown && !isRead) {
+            // Nobody knows what that does, so the page has to say it.
+            if (
+                !isRead &&
+                !checks.some((x) =>
+                    ['unknown', 'unknownBackup', 'unknownData'].includes(x.id)
+                )
+            ) {
                 this.bad.push('unknown data that it never had');
             }
 
@@ -1739,7 +1743,7 @@ class Game {
         if (vehicle.isLearnedOpen && verdict === 'partly' && !!read) {
             const { byte } = fields.polePairs;
 
-            if (read[byte] !== wanted[byte] && primary === 'wanted') {
+            if (read[byte] !== record.wanted[byte] && primary === 'wanted') {
                 bad.push('it says to write over what was learned');
             }
         }
