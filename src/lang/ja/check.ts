@@ -5,4 +5,4 @@
 export const not = /ない|なく|なか|なけ|なし|ません|せず|ずに|不明|未/gu;
 
 // Longer texts and warnings that are the same as in English on purpose
-export const same: string[] = [];
+export const same: string[] = ['dangerous.canId'];
