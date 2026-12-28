@@ -30,12 +30,7 @@ export interface ConnectState {
 
 // Starts connections, for every page that has a button for it.
 export class ConnectService {
-    readonly bluetoothSupported: boolean;
-    // Bluetooth is missing, but other apps can add it on this device.
-    readonly bluetoothApps: boolean;
     readonly serialSupported: boolean;
-    // If this browser can connect at all
-    readonly supported: boolean;
     // To ignore the end of an attempt that was stopped
     private _attempt = 0;
     private _state = new BehaviorSubject<ConnectState>({
@@ -52,10 +47,22 @@ export class ConnectService {
         private _logService = di(LogService),
         private _i18nService = di(I18nService)
     ) {
-        this.bluetoothSupported = _bluetoothService.supported();
-        this.bluetoothApps = !this.bluetoothSupported && isIphoneOrIpad();
         this.serialSupported = _serialService.supported();
-        this.supported = this.bluetoothSupported || this.serialSupported;
+    }
+
+    // Bluetooth is missing, but other apps can add it on this device.
+    get bluetoothApps() {
+        return !this.bluetoothSupported && isIphoneOrIpad();
+    }
+
+    // Asked again each time, because an extension can add it after the start.
+    get bluetoothSupported() {
+        return this._bluetoothService.supported();
+    }
+
+    // If this browser can connect at all
+    get supported() {
+        return this.bluetoothSupported || this.serialSupported;
     }
 
     // Stops connecting, and also ends a connection.

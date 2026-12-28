@@ -72,16 +72,17 @@ export const strings: LanguageData = {
         <ul>
             <li>
                 <a href="https://apps.apple.com/us/app/id1492822055">Bluefy</a>,
-                ayrı ve ücretsiz bir tarayıcı: Gizlilik politikası, cihaz
-                kimliklerini ve kullanım verilerini toplamasına izin verir.
-                Yalnızca içinde açtıklarınızı görür.
+                App Store’da ücretsiz, ayrı bir tarayıcı: Gizlilik politikası,
+                cihaz kimliklerini, kullanım verilerini ve web sitelerinin alan
+                adlarını toplamasına izin verir. Ayrı bir tarayıcı olduğu için
+                yalnızca içinde açtıklarınızı görür.
             </li>
             <li>
                 <a href="https://apps.apple.com/us/app/id6761301368">beacio</a>,
-                Safari için bir uzantı: Hangi web sitelerinin Bluetooth
-                kullandığını, IP adresiniz ve bir kimlikle birlikte
-                geliştiricisine bildirir ve bunu kapatamazsınız. Ona her web
-                sitesi için değil, yalnızca Revvia için izin verin.
+                App Store’da ücretsiz, Safari için bir uzantı: Hangi web
+                sitelerinin Bluetooth kullandığını, IP adresiniz ve bir kimlikle
+                birlikte geliştiricisine bildirir ve bunu kapatamazsınız. Ona
+                her web sitesi için değil, yalnızca Revvia için izin verin.
             </li>
         </ul>
         <p>
