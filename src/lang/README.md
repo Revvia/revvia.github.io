@@ -66,81 +66,86 @@ They are in `terms.ts` of a language, and not with its other texts. They have ru
 
 | Language       | Made by | Checked by a native speaker | Terms translated back by a second translator |
 | -------------- | ------- | --------------------------- | -------------------------------------------- |
-| Turkish (`tr`) | Machine | No                          | No                                           |
+| Turkish (`tr`) | Machine | No                          | Yes, by machine, on 2026-12-27               |
 
 ## Glossary
 
-| English                                 | What it means here                                                         | Turkish                                     |
-| --------------------------------------- | -------------------------------------------------------------------------- | ------------------------------------------- |
-| controller                              | The Votol motor controller. Never the person who drives, and not a program | motor sürücüsü                              |
-| driver (software)                       | A program of the system for a device, such as gs_usb                       | aygıt sürücüsü                              |
-| rider, driver                           | The person                                                                 | kullanıcı                                   |
-| vehicle                                 | Any electric vehicle, not only a motorcycle                                | araç                                        |
-| original software                       | EM_v3-40, the program of Votol                                             | orijinal yazılım                            |
-| settings                                | The values in the controller                                               | ayarlar                                     |
-| live data                               | Values that the controller sends while connected                           | canlı veriler                               |
-| dashboard                               | The tab with live data                                                     | gösterge paneli                             |
-| display, speedometer                    | The one of the vehicle                                                     | gösterge, hız göstergesi                    |
-| fault                                   | Something the controller reports as wrong                                  | arıza                                       |
-| problem report                          | The file with everything sent and received                                 | sorun raporu                                |
-| author                                  | Who makes Revvia (in the terms: yazar)                                     | geliştirici                                 |
-| to store                                | To keep on this device, in the browser                                     | saklamak                                    |
-| to save                                 | To make a file                                                             | kaydetmek                                   |
-| to record, recording                    | CAN frames or a ride                                                       | kaydetmek, kayıt                            |
-| to upload                               | To send to the internet. For firmware: to put it into the controller       | yüklemek; yazılım yükleme                   |
-| to discard                              | To forget changes that were not used                                       | vazgeçmek, silmek                           |
-| to undo                                 | To go back to the value before                                             | geri almak                                  |
-| battery                                 | The large one that drives the vehicle                                      | batarya                                     |
-| battery current, bus current            | Between battery and controller                                             | batarya akımı (bara akımı)                  |
-| phase current                           | Between controller and motor                                               | faz akımı                                   |
-| voltage                                 |                                                                            | voltaj                                      |
-| rated voltage                           | What it is made for                                                        | nominal voltaj                              |
-| overvoltage, undervoltage               | Above or below the limit                                                   | aşırı voltaj, düşük voltaj                  |
-| overcurrent                             |                                                                            | aşırı akım                                  |
-| limit                                   | A value that must not be passed                                            | sınır                                       |
-| throttle                                | The handle for the speed                                                   | gaz kolu                                    |
-| closed throttle, full throttle          | Not turned, turned all the way                                             | kapalı gaz kolu, tam gaz                    |
-| gear: low, mid, high, sport             | Speed levels, not a gearbox                                                | vites: düşük, orta, yüksek, spor            |
-| motor with a gearbox                    | Has real gears                                                             | dişli kutulu motor                          |
-| reverse                                 | Driving backwards                                                          | geri, geri vites                            |
-| park                                    | Standing with the drive locked                                             | park                                        |
-| side stand                              |                                                                            | yan ayak                                    |
-| brake lever, brake switch               |                                                                            | fren kolu, fren anahtarı                    |
-| regenerative braking, regen             | Braking with the motor, which charges the battery                          | rejeneratif frenleme                        |
-| flux weakening                          | Faster than the rated speed, with less torque                              | akı zayıflatma                              |
-| pole pairs                              | Of the magnets in the motor                                                | kutup çifti                                 |
-| Hall sensor                             | Measures the position of the motor                                         | Hall sensörü                                |
-| to run away                             | The motor turns without control                                            | kontrolden çıkmak                           |
-| driven wheel                            | The wheel that the motor turns                                             | tahrik tekerleği                            |
-| hub motor, mid-drive motor              | In the wheel, in the frame                                                 | hub motor, orta motor                       |
-| soft start                              | Gentle acceleration from standing                                          | yumuşak kalkış                              |
-| safe start                              | A switch has to be used first                                              | güvenli başlatma                            |
-| walk assist                             | The motor helps when pushing                                               | itme desteği                                |
-| cruise control                          | Keeps the speed                                                            | hız sabitleyici                             |
-| speed limiter                           |                                                                            | hız sınırlayıcı                             |
-| hill descent control, hill hold control |                                                                            | yokuş iniş kontrolü, yokuşta tutma kontrolü |
-| limp home                               | Slow driving after a fault                                                 | eve dönüş modu                              |
-| main relay, pre-charge                  | Connects the battery, fills the capacitors first                           | ana röle, ön şarj                           |
-| port                                    | A pin of the controller with a function. Also the USB port                 | port                                        |
-| function (of a port)                    |                                                                            | işlev                                       |
-| momentary                               | A button that springs back                                                 | yaylı buton                                 |
-| active high, active low                 | Which voltage means "on"                                                   | yüksek seviyede etkin, düşük seviyede etkin |
-| calibration                             | Correcting a measured value                                                | kalibrasyon                                 |
-| CAN bus                                 |                                                                            | CAN hattı                                   |
-| CAN ID                                  |                                                                            | CAN kimliği                                 |
-| frame                                   | One message on the CAN bus                                                 | çerçeve                                     |
-| adapter                                 | Between the vehicle and the phone or computer                              | adaptör                                     |
-| plug                                    |                                                                            | fiş                                         |
-| serial connector                        | The one of the controller                                                  | seri bağlantı soketi                        |
-| terminating resistor                    | 120 ohms at the end of the bus                                             | sonlandırma direnci                         |
-| mark                                    | A moment that the user marks while recording                               | işaret                                      |
-| ride                                    | From start to stop                                                         | sürüş                                       |
-| elevation                               | Height above the sea                                                       | yükseklik                                   |
-| hill                                    |                                                                            | yokuş                                       |
-| position                                | From GPS                                                                   | konum                                       |
-| graph                                   |                                                                            | grafik                                      |
-| tab, page                               | Of the app                                                                 | sekme, sayfa                                |
-| backup                                  | A file with the settings                                                   | yedek                                       |
-| terms of use                            |                                                                            | kullanım koşulları                          |
+| English                                 | What it means here                                                                                                   | Turkish                                     |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| controller                              | The Votol motor controller. Never the person who drives, and not a program                                           | motor sürücüsü                              |
+| driver (software)                       | A program of the system for a device, such as gs_usb                                                                 | aygıt sürücüsü                              |
+| rider, driver                           | The person                                                                                                           | kullanıcı                                   |
+| vehicle                                 | Any electric vehicle, not only a motorcycle                                                                          | araç                                        |
+| original software                       | EM_v3-40, the program of Votol                                                                                       | orijinal yazılım                            |
+| settings                                | The values in the controller                                                                                         | ayarlar                                     |
+| live data                               | Values that the controller sends while connected                                                                     | canlı veriler                               |
+| dashboard                               | The tab with live data                                                                                               | gösterge paneli                             |
+| display, speedometer                    | The one of the vehicle                                                                                               | gösterge, hız göstergesi                    |
+| fault                                   | Something the controller reports as wrong                                                                            | arıza                                       |
+| problem report                          | The file with everything sent and received                                                                           | sorun raporu                                |
+| author                                  | Who makes Revvia (in the terms: yazar)                                                                               | geliştirici                                 |
+| to store                                | To keep on this device, in the browser                                                                               | saklamak                                    |
+| to save                                 | To make a file                                                                                                       | kaydetmek                                   |
+| to record, recording                    | CAN frames or a ride                                                                                                 | kaydetmek, kayıt                            |
+| to upload                               | To send to the internet. For firmware: to put it into the controller                                                 | yüklemek; yazılım yükleme                   |
+| to discard                              | To forget changes that were not used                                                                                 | vazgeçmek, silmek                           |
+| to undo                                 | To go back to the value before                                                                                       | geri almak                                  |
+| battery                                 | The large one that drives the vehicle                                                                                | batarya                                     |
+| battery current, bus current            | Between battery and controller                                                                                       | batarya akımı (bara akımı)                  |
+| phase current                           | Between controller and motor                                                                                         | faz akımı                                   |
+| voltage                                 |                                                                                                                      | voltaj                                      |
+| rated voltage                           | What it is made for                                                                                                  | nominal voltaj                              |
+| overvoltage, undervoltage               | Above or below the limit                                                                                             | aşırı voltaj, düşük voltaj                  |
+| overcurrent                             |                                                                                                                      | aşırı akım                                  |
+| limit                                   | A value that must not be passed                                                                                      | sınır                                       |
+| throttle                                | The handle for the speed                                                                                             | gaz kolu                                    |
+| closed throttle, full throttle          | Not turned, turned all the way                                                                                       | kapalı gaz kolu, tam gaz                    |
+| gear: low, mid, high, sport             | Speed levels, not a gearbox                                                                                          | vites: düşük, orta, yüksek, spor            |
+| motor with a gearbox                    | Has real gears                                                                                                       | dişli kutulu motor                          |
+| reverse                                 | Driving backwards                                                                                                    | geri, geri vites                            |
+| park                                    | Standing with the drive locked                                                                                       | park                                        |
+| side stand                              |                                                                                                                      | yan ayak                                    |
+| brake lever, brake switch               |                                                                                                                      | fren kolu, fren anahtarı                    |
+| regenerative braking, regen             | Braking with the motor, which charges the battery                                                                    | rejeneratif frenleme                        |
+| flux weakening                          | Faster than the rated speed, with less torque                                                                        | akı zayıflatma                              |
+| pole pairs                              | Of the magnets in the motor                                                                                          | kutup çifti                                 |
+| Hall sensor                             | Measures the position of the motor                                                                                   | Hall sensörü                                |
+| to run away                             | The motor turns without control                                                                                      | kontrolden çıkmak                           |
+| driven wheel                            | The wheel that the motor turns                                                                                       | tahrik tekerleği                            |
+| hub motor, mid-drive motor              | In the wheel, in the frame                                                                                           | hub motor, orta motor                       |
+| soft start                              | Gentle acceleration from standing                                                                                    | yumuşak kalkış                              |
+| safe start                              | A switch has to be used first. That one is "emniyet anahtarı", not "güvenlik anahtarı", which is also a security key | güvenli başlatma                            |
+| walk assist                             | The motor helps when pushing                                                                                         | itme desteği                                |
+| cruise control                          | Keeps the speed                                                                                                      | hız sabitleyici                             |
+| speed limiter                           |                                                                                                                      | hız sınırlayıcı                             |
+| hill descent control, hill hold control |                                                                                                                      | yokuş iniş kontrolü, yokuşta tutma kontrolü |
+| limp home                               | Slow driving after a fault                                                                                           | eve dönüş modu                              |
+| main relay, pre-charge                  | Connects the battery, fills the capacitors first                                                                     | ana röle, ön şarj                           |
+| port                                    | A pin of the controller with a function. Also the USB port                                                           | port                                        |
+| function (of a port)                    |                                                                                                                      | işlev                                       |
+| momentary                               | A button that springs back                                                                                           | yaylı buton                                 |
+| active high, active low                 | Which voltage means "on"                                                                                             | yüksek seviyede etkin, düşük seviyede etkin |
+| calibration                             | Correcting a measured value                                                                                          | kalibrasyon                                 |
+| CAN bus                                 |                                                                                                                      | CAN hattı                                   |
+| CAN ID                                  |                                                                                                                      | CAN kimliği                                 |
+| serial port                             | How the computer shows some adapters                                                                                 | seri port                                   |
+| to confirm (frames)                     | What every active device on the CAN bus does                                                                         | onaylamak                                   |
+| to disturb (the CAN bus)                | Not "hattı bozmak", which can mean to break the wires                                                                | CAN hattındaki iletişimi bozmak             |
+| to only listen, listen-only             |                                                                                                                      | yalnızca dinlemek, yalnızca dinleme modu    |
+| frame                                   | One message on the CAN bus                                                                                           | çerçeve                                     |
+| adapter                                 | Between the vehicle and the phone or computer                                                                        | adaptör                                     |
+| plug                                    |                                                                                                                      | fiş                                         |
+| serial connector                        | The one of the controller                                                                                            | seri bağlantı soketi                        |
+| terminating resistor                    | 120 ohms at the end of the bus                                                                                       | sonlandırma direnci                         |
+| mark                                    | A moment that the user marks while recording                                                                         | işaret                                      |
+| ride                                    | From start to stop                                                                                                   | sürüş                                       |
+| elevation                               | Height above the sea                                                                                                 | yükseklik                                   |
+| hill, climb, descent                    |                                                                                                                      | yokuş, tırmanış, iniş                       |
+| key interlock                           | A function that keeps the motor from running. The word is unsure, see below                                          | kontak blokajı                              |
+| position                                | From GPS                                                                                                             | konum                                       |
+| graph                                   |                                                                                                                      | grafik                                      |
+| tab, page                               | Of the app                                                                                                           | sekme, sayfa                                |
+| backup                                  | A file with the settings                                                                                             | yedek                                       |
+| terms of use                            |                                                                                                                      | kullanım koşulları                          |
 
 **For a native speaker who knows Votol to decide:** "motor sürücüsü" or "kontrolcü" for controller, "eve dönüş modu" for limp home, "park tutma algılama" for park hold detection, "kontak blokajı" for key interlock, "sönümleme" for damping, "zayıf akı" for weak flux, "yumuşak düşük voltaj" for soft undervoltage, and "sürme devresi arızası" (`fault.19`).
