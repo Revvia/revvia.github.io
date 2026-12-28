@@ -338,14 +338,20 @@ export class RecordingService {
 
     // Only these, because there can be new ones since the user was asked. One after
     // the other, so that a recording that is being made can store its parts
-    // meanwhile. When one fails, the rest stays.
+    // meanwhile. One that fails doesn't keep the others.
     async removeAll(ids: number[]) {
-        try {
-            for (const id of ids) {
+        let failure: unknown;
+
+        for (const id of ids) {
+            try {
                 await this._remove(id);
+            } catch (error) {
+                failure ??= error;
             }
-        } catch (error) {
-            this._update({ error: this._problem(error) });
+        }
+
+        if (failure) {
+            this._update({ error: this._problem(failure) });
         }
 
         await this.refresh();

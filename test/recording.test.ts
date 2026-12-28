@@ -705,7 +705,7 @@ test('says when not all recordings could be deleted', async () => {
     assert.match(t.service.snapshot().error!, /could not store/);
     assert.deepEqual(
         t.service.listSnapshot().all!.map((x) => x.id),
-        [2, 1]
+        [2]
     );
 });
 

@@ -754,6 +754,8 @@ test('makes no file while all recordings are deleted', async () => {
     });
     let release = () => {};
     let saved = 0;
+    let focused = 0;
+    page.listHeading = { focus: () => (focused += 1) } as any;
     confirm.ask = async () => true;
     service.removeAll = () => new Promise<void>((x) => (release = x));
     files.saveRecording = async () => {
@@ -767,8 +769,35 @@ test('makes no file while all recordings are deleted', async () => {
         await until('deleting', () => page.isDeleting);
         await page.save(3);
         assert.equal(saved, 0);
+        // Not twice either
+        let isAsked = false;
+        confirm.ask = async (_question, isNeeded) => (isAsked = isNeeded!());
+        await page.removeAll();
+        assert.equal(isAsked, false);
+        confirm.ask = async () => true;
         release();
         await removed;
+        assert.equal(focused, 1);
+
+        // The user does something else meanwhile, or has to see an error.
+        const changes = [
+            () => page.type(1, 'x'),
+            () => state.next({ ...idle, error: 'test' }),
+            () => state.next(recording),
+        ];
+
+        for (const change of changes) {
+            state.next(idle);
+            const again = page.removeAll();
+            await until('deleting', () => page.isDeleting);
+            change();
+            release();
+            await again;
+            page.leaveNote();
+        }
+
+        assert.equal(focused, 1);
+        state.next(idle);
         await page.save(3);
         assert.equal(saved, 1);
     } finally {
