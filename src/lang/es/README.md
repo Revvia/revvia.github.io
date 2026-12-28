@@ -2,7 +2,7 @@
 
 - **Made by:** Machine
 - **Checked by a native speaker:** No
-- **Terms translated back by a second translator:** No
+- **Terms translated back by a second translator:** Version 2: yes, by an AI, on 2026-12-28. It checked all other texts too. It is not a native speaker
 
 Texts with a number have more forms: one. See "Plurals" in the shared rules.
 
@@ -93,8 +93,8 @@ What the words mean is in [the shared glossary](../README.md#glossary).
 | self-learning                           | autoaprendizaje                                            |
 | brand                                   | marca del vehículo, because "marca" alone is also a mark   |
 | factory mode                            | modo de fábrica                                            |
-| data without a known meaning            | datos de significado desconocido                           |
+| data without a known meaning            | datos sin significado conocido                             |
 
-**For a native speaker who knows Votol to decide:** "limp home" as "modo de emergencia", "park hold detection" as "detección de retención en estacionamiento", "key interlock" as "bloqueo por llave", "weak flux" as "flujo débil", "engagement torque" as "par de acoplamiento", "coasting" as "marcha por inercia", and "driver failure" (`fault.19`) as "fallo de la etapa de potencia".
+**For a native speaker who knows Votol to decide:** "limp home" as "modo de emergencia", "park hold detection" as "detección de retención en estacionamiento", "key interlock" as "bloqueo por llave", "weak flux" as "flujo débil", "engagement torque" as "par de acoplamiento", "runaway" (`fault.8`) as "El motor gira sin control", "coasting" as "marcha por inercia", and "driver failure" (`fault.19`) as "fallo de la etapa de potencia".
 
 **Style:** "usted" everywhere, and buttons in the infinitive. Words were chosen that people understand in Spain and in Latin America: "fallo" and not "falla", "marcha atrás" and not "reversa", "voltaje" and not "tensión".

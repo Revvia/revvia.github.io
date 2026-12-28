@@ -75,13 +75,13 @@ export const esRide: LanguageData = {
     'ride.nothing.waiting':
         'Todavía no se graba nada. El GPS no tiene señal, y el controlador no está conectado.',
     'ride.lost':
-        'En este momento no se graba nada. El recorrido continúa cuando vuelva el controlador o el GPS.',
+        'En este momento no se graba nada. El recorrido continuará cuando vuelva el controlador o el GPS.',
     'ride.lost.controller':
         'El controlador ya no está conectado. Solo se graba el GPS hasta que vuelva a conectarlo.',
     'ride.noSignal':
         'El GPS no tiene señal, así que no hay velocidad, distancia ni altitud hasta que vuelva. El controlador se graba.',
     'ride.onlyGps':
-        'El controlador no está conectado, así que solo se graba el GPS, con sus posiciones. Se quedan en este dispositivo. El controlador se añade cuando usted se conecte.',
+        'El controlador no está conectado, así que solo se graba el GPS, con sus posiciones. Se quedan en este dispositivo. El controlador se añade cuando usted se conecta.',
     'ride.withGps':
         'El GPS está activado, así que un recorrido también tiene sus posiciones. Se quedan en este dispositivo.',
     'ride.onlyController':

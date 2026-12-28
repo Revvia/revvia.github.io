@@ -15,7 +15,7 @@ export const esCapture: LanguageData = {
     'capture.source.usb': 'Adaptador USB CAN con candleLight',
     'capture.source.usbSerial': 'Adaptador USB CAN como puerto serie',
     'capture.sourceHelp.bluetooth':
-        'El adaptador casero con el software Revvia Adapter, llamado "BLE Adapter". La primera vez, mantenga pulsado su botón grande durante 3 segundos hasta que parpadee en cian. Después empiece antes de 60 segundos y permita la vinculación. El adaptador Bluetooth habitual para el conector serie no funciona aquí.',
+        'El adaptador casero con el software Revvia Adapter, llamado "BLE Adapter". La primera vez, mantenga pulsado su botón grande durante 3 segundos hasta que parpadee en cian. Después empiece en un plazo de 60 segundos y permita la vinculación. El adaptador Bluetooth habitual para el conector serie no funciona aquí.',
     'capture.sourceHelp.usb':
         'Un adaptador con el software candleLight (gs_usb), en una computadora. Si el suyo no está en la lista que muestra el navegador, cierre la lista y elija el que es un puerto serie. El cable USB azul para el controlador no funciona aquí.',
     'capture.sourceHelp.usbSerial':
@@ -86,7 +86,7 @@ export const esCapture: LanguageData = {
             activo en el bus CAN sin Revvia.
         </p>
         <p>
-            El adaptador todavía no está activo en el bus CAN. Si no tiene la
+            El adaptador todavía no está activo en el bus CAN. Si no lo sabe con
             seguridad, cancele. Con otro software, solo escucha. Eso es
             opcional; vea "Software para un CANable 2" en esta página.
         </p>
@@ -135,7 +135,7 @@ export const esCapture: LanguageData = {
     'capture.interrupted':
         'El adaptador está desconectado. Intentando conectar de nuevo. Acérquese, y compruebe que el adaptador tiene alimentación.',
     'capture.lowSpace':
-        'Queda poco espacio en este dispositivo. La grabación termina cuando esté lleno.',
+        'Queda poco espacio en este dispositivo. La grabación terminará cuando esté lleno.',
     'capture.warning.lost':
         'Faltan tramas en esta grabación, porque el adaptador o la conexión eran demasiado lentos.',
     'capture.warning.lostUnknown':

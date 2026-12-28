@@ -135,9 +135,9 @@ export const esController: LanguageData = {
         'Revvia no sabe de dónde son estos ajustes. Se envía todo lo que contienen, también la calibración y los ajustes del bus CAN, que pertenecen a un solo controlador.',
     'write.edited': 'Este es un cambio suyo. Antes era: {value}',
     'write.unknownStays':
-        'También hay diferencias en datos de significado desconocido. Eso no se escribe, porque nadie sabe qué hace.',
+        'También hay diferencias en datos sin significado conocido. Eso no se escribe, porque nadie sabe qué hace.',
     'write.unknownBlind':
-        'Hay una excepción: también hay diferencias en datos de significado desconocido, y estos se envían como los tenía antes este controlador, no como están en estos ajustes.',
+        'Hay una excepción: también hay diferencias en datos sin significado conocido, y estos se envían como los tenía antes este controlador, no como están en estos ajustes.',
     'can.setting': 'canal {id}, {speed} (número {raw})',
     'can.automatic': 'canal {id}, velocidad automática (número {raw})',
     'write.unusual':
@@ -183,11 +183,11 @@ export const esController: LanguageData = {
     'write.check.standing':
         'El vehículo está estacionado y no puede caerse ni rodar. La rueda motriz está levantada del suelo o puede girar libremente. Nadie toca el acelerador. Una escritura se aplica de inmediato y corta la tracción, también mientras el motor gira.',
     'write.check.unknown':
-        'No se sabe lo que el controlador tiene ahora, así que Revvia no puede mostrar qué cambia. He comprobado todos los ajustes de la lista de arriba. Los datos de significado desconocido no están en la lista, y también se envían.',
+        'No se sabe lo que el controlador tiene ahora, así que Revvia no puede mostrar qué cambia. He comprobado todos los ajustes de la lista de arriba. Los datos sin significado conocido no están en la lista, y también se envían.',
     'write.check.unknownBackup':
-        'No se sabe lo que el controlador tiene ahora, así que Revvia no puede mostrar qué cambia. Estos ajustes se conservaron antes en este dispositivo, con los cambios de la lista de arriba, y los quiero todos. También se envían los datos de significado desconocido.',
+        'No se sabe lo que el controlador tiene ahora, así que Revvia no puede mostrar qué cambia. Estos ajustes se conservaron antes en este dispositivo, con los cambios de la lista de arriba, y los quiero todos. También se envían los datos sin significado conocido.',
     'write.check.unknownData':
-        'También hay diferencias en datos de significado desconocido. Este controlador los tenía así antes, y quiero recuperarlos.',
+        'También hay diferencias en datos sin significado conocido. Este controlador los tenía así antes, y quiero recuperarlos.',
     'write.backupHelp':
         'Los ajustes que están ahora en el controlador se almacenan en este dispositivo antes de escribir. Guárdelos también como archivo, por si este dispositivo se estropea.',
     'write.saveNow': 'Guardar los ajustes actuales',
@@ -264,7 +264,7 @@ export const esController: LanguageData = {
         'Los ajustes no son los que Revvia conocía en ese momento ({since}).',
     'write.whichTitle': '¿Qué controlador es este?',
     'write.whichHelp':
-        'Dos controladores del mismo tipo son iguales para Revvia. Si dice que es el mismo y no es cierto, Revvia ofrece para él ajustes que pertenecen al otro. Si no tiene la seguridad, deje el vehículo como está y averígüelo primero.',
+        'Dos controladores del mismo tipo son iguales para Revvia. Si dice que es el mismo y no es cierto, Revvia ofrece para él ajustes que pertenecen al otro. Si no lo sabe con seguridad, deje el vehículo como está y averígüelo primero.',
     'write.whichOff':
         'Si no sabe si estuvo apagado, diga que no lo estuvo. Puede apagarlo y encenderlo más tarde.',
     'write.isSame': 'Es el mismo',
@@ -281,8 +281,8 @@ export const esController: LanguageData = {
     'write.valueNow': '{field}: {value}',
     'write.canSettings': 'probablemente los ajustes del bus CAN',
     'write.withoutField':
-        'ajustes del bus CAN o datos de significado desconocido',
-    'write.unknownData': 'datos de significado desconocido',
+        'ajustes del bus CAN o datos sin significado conocido',
+    'write.unknownData': 'datos sin significado conocido',
     'write.verdict.stored': 'El controlador tiene los ajustes nuevos por ahora',
     'write.verdict.kept': 'El controlador conservó los ajustes nuevos',
     'write.verdict.storedBack':
@@ -353,7 +353,7 @@ export const esController: LanguageData = {
     'write.notConfirmed':
         'El controlador no confirmó que los recibió. Eso puede ser normal en esta versión, pero vuelva a comprobarlos después de un reinicio.',
     'write.otherBytes':
-        'Han cambiado datos de significado desconocido, en: {bytes}.',
+        'Han cambiado datos sin significado conocido, en: {bytes}.',
     'write.unknown.details':
         'Se enviaron ajustes, pero no se pudieron volver a leer. El controlador puede tener todos, algunos o ninguno de ellos.',
     'write.unknown.blind':
@@ -428,7 +428,7 @@ export const esController: LanguageData = {
     'write.step.connectThat':
         'Conecte el controlador en el que se escribió. Después diga que es el mismo, y se compara.',
     'write.step.blind':
-        'Si el controlador nunca responde, abra uno de los ajustes con los botones de abajo, y escríbalo sin leer antes. Eso se ofrece aquí mientras el controlador está conectado y no responde.',
+        'Si el controlador nunca responde, abra unos ajustes con uno de los botones de abajo, y escríbalos sin leer antes. Eso se ofrece aquí mientras el controlador está conectado y no responde.',
     'write.step.blindHelp':
         'Use el conector serie del controlador, o pida ayuda. El informe de problemas sirve para eso, y hay un botón para él más abajo.',
     'write.button.compare': 'Leer y comparar',
@@ -443,7 +443,7 @@ export const esController: LanguageData = {
     'write.button.close': 'Cerrar este mensaje',
     'write.closeTitle': '¿Cerrar esta advertencia?',
     'write.closeQuestion':
-        'No está resuelto. Revvia no se lo volverá a recordar. Solo pregunta qué controlador es antes de la próxima escritura.',
+        'No está resuelto. Revvia no se lo volverá a recordar. Solo pregunta, antes de la próxima escritura, qué controlador es.',
     'write.closeAction': 'Cerrar la advertencia',
     'write.acceptTitle': '¿Conservar lo que tiene el controlador?',
     'write.acceptQuestion':
@@ -485,7 +485,7 @@ export const esController: LanguageData = {
     'risk.phaseCurrent':
         'Los manuales dicen que la corriente de fase solo se debe bajar. Demasiada, o durante demasiado tiempo, sobrecalienta y quema el controlador.',
     'risk.powerPort':
-        'Este puerto tiene que ver con el relé principal o su precarga. Con un ajuste equivocado, puede que el vehículo no encienda, que pierda potencia durante la marcha o que el relé se dañe.',
+        'Este puerto tiene que ver con el relé principal o su precarga. Con un ajuste equivocado, puede que el vehículo no encienda, que se quede sin energía durante la marcha o que el relé se dañe.',
     'risk.regeneration':
         'Esto carga la batería. Cuando es más de lo que la batería admite, la protección de la batería puede desconectarla, y el controlador puede quemarse.',
     'risk.reverseSpeed':
@@ -550,13 +550,13 @@ export const esController: LanguageData = {
     'notice.write.memory':
         'Solo un reinicio muestra lo que almacenó la última escritura. No use el vehículo antes de haberlo apagado y encendido y de haber comparado.',
     'notice.write.otherData':
-        'Después de la última escritura, algunos datos de significado desconocido son diferentes en el controlador. Eso puede ser normal. Vea qué hacer.',
+        'Después de la última escritura, algunos datos sin significado conocido son diferentes en el controlador. Eso puede ser normal. Vea qué hacer.',
     'notice.write.unreadable':
         'Este dispositivo tiene almacenado algo sobre una escritura que no se puede leer. Puede tratar de un problema que no está resuelto.',
     'notice.silent':
         'Si el controlador nunca responde, también puede escribir ajustes en él sin leerlos antes.',
     'notice.write.learning':
-        'Un puerto sigue configurado para el autoaprendizaje. El motor puede girar por sí solo en el próximo arranque. Vuelva a poner el puerto como estaba cuando haya terminado.',
+        'Un puerto sigue configurado para el autoaprendizaje. El motor puede girar por sí solo en el próximo arranque. Cuando haya terminado, vuelva a poner el puerto como estaba.',
     'notice.reconnecting': 'Se cortó la conexión Bluetooth. Reconectando ...',
 
     // What happened to changes that were not stored in the controller
@@ -591,7 +591,7 @@ export const esController: LanguageData = {
     'file.showFile': 'Mostrar el archivo abierto',
     'file.writing': 'Copias de seguridad y escritura',
     'file.writingHelp':
-        'Aquí puede escribir ajustes y encontrar las copias de seguridad. Cada escritura almacena primero una copia de seguridad en este dispositivo, excepto cuando se escribe en un controlador que no responde sin leerlo.',
+        'Aquí puede escribir ajustes y encontrar las copias de seguridad. Cada escritura almacena primero una copia de seguridad en este dispositivo, excepto cuando se escribe, sin leerlo antes, en un controlador que no responde.',
     'file.backups': 'Copias de seguridad y escritura',
     'file.live': 'Datos en vivo',
     'file.liveHelp':
@@ -652,7 +652,7 @@ export const esController: LanguageData = {
     'problem.sendFailed':
         'El envío al adaptador falló, así que se desconectó. Vuelva a conectar.',
     'problem.notPaired':
-        'El adaptador todavía no conoce este dispositivo. Mantenga pulsado su botón grande durante 3 segundos hasta que parpadee en cian, empiece de nuevo antes de 60 segundos y permita la vinculación.',
+        'El adaptador todavía no conoce este dispositivo. Mantenga pulsado su botón grande durante 3 segundos hasta que parpadee en cian, empiece de nuevo en un plazo de 60 segundos y permita la vinculación.',
     'problem.notListening':
         'El adaptador no confirma que solo escucha, así que no se graba nada. Desconéctelo del vehículo.',
     'problem.notRecordingAdapter':
@@ -672,7 +672,7 @@ export const esController: LanguageData = {
     'problem.usbUnknown':
         'Este dispositivo USB no funciona aquí como adaptador CAN. Necesita el software candleLight (gs_usb). Si el suyo aparece como un puerto serie, elija el otro tipo de adaptador USB.',
     'problem.usbNotSilent':
-        'Este adaptador USB no puede limitarse a solo escuchar, así que no se usa. Puede que su software sea demasiado antiguo.',
+        'Este adaptador USB no puede limitarse a escuchar, así que no se usa. Puede que su software sea demasiado antiguo.',
     'problem.usbBitRate':
         'Este adaptador USB no puede usar esta velocidad. Elija otra.',
     'problem.serialAccess':
@@ -840,7 +840,7 @@ export const esController: LanguageData = {
     'fault.5': 'Error del controlador',
     'fault.6': 'Motor bloqueado',
     'fault.7': 'Error del acelerador',
-    'fault.8': 'Motor sin control',
+    'fault.8': 'El motor gira sin control',
     'fault.9':
         'Escritura en memoria: normal después de una escritura hasta que se reinicia',
     'fault.11': 'La comprobación de arranque falló',
@@ -991,10 +991,10 @@ export const esController: LanguageData = {
     'field.voltageCalibration': 'Calibración del voltaje',
     'fieldHelp.voltageCalibration':
         'Corrige el voltaje medido de la batería. Es un número sin unidad. Los manuales dicen que no hace falta cambiarlo. Un valor equivocado puede causar fallos falsos de subvoltaje o sobrevoltaje.',
-    'field.doubleVoltageDetection': 'Detección de voltaje doble',
+    'field.doubleVoltageDetection': 'Detección de doble voltaje',
     'fieldHelp.doubleVoltageDetection':
         'Permite una batería que está una categoría de voltaje por encima o por debajo del voltaje nominal.',
-    'field.doubleVoltageDetectHigh': 'Voltaje doble predeterminado',
+    'field.doubleVoltageDetectHigh': 'Doble voltaje predeterminado',
     'fieldHelp.doubleVoltageDetectHigh':
         'Si el voltaje nominal es el más bajo o el más alto de los dos.',
     'field.busCurrentLimit': 'Límite de corriente de batería',
@@ -1312,13 +1312,13 @@ export const esController: LanguageData = {
     'dangerous.canIdHelp':
         'Para cambiar esto, elija la función de un puerto en la pestaña "Puertos". El controlador probablemente escucha uno de ocho ID CAN. Un puerto con una función de "ID CAN A" a "ID CAN H" probablemente lo selecciona. Cuando esto cambia, puede que un programa que use el ID antiguo ya no pueda comunicarse con el controlador, y parece que está averiado.',
     'dangerous.canIdNone':
-        'Ningún puerto selecciona uno, así que lo más probable es el predeterminado (A).',
+        'Ningún puerto selecciona uno, así que probablemente es el predeterminado (A).',
     'dangerous.canIdPort': 'seleccionado por el puerto {name}',
     'dangerous.remote': 'Control remoto',
     'dangerous.remoteHelp':
         'El software controla el acelerador y las marchas en lugar del conductor. El motor puede girar.',
-    'dangerous.firmware': 'Descarga de firmware',
+    'dangerous.firmware': 'Carga de firmware',
     'dangerous.firmwareHelp':
-        'Reemplaza el software del controlador. Esto no estará disponible hasta que se sepa cómo recuperarse de una descarga fallida.',
+        'Reemplaza el software del controlador. Esto no estará disponible hasta que se sepa cómo recuperarse de una carga fallida.',
     'dangerous.unavailable': 'Todavía no disponible',
 };

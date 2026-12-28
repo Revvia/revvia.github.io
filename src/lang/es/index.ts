@@ -21,9 +21,9 @@ export const strings: LanguageData = {
         <p>
             Revvia es una app gratuita y de código abierto que muestra y cambia
             los ajustes de los controladores de motor Votol, y muestra sus datos
-            en vivo. Estos están en motocicletas, scooters, karts y otros
-            vehículos eléctricos, como la Sondors Metacycle. Los cambios se
-            quedan en la pantalla hasta que los guarde como archivo o los
+            en vivo. Estos controladores están en motocicletas, scooters, karts
+            y otros vehículos eléctricos, como la Sondors Metacycle. Los cambios
+            se quedan en la pantalla hasta que los guarde como archivo o los
             escriba en el controlador. Unos ajustes equivocados pueden hacer que
             un vehículo sea peligroso o dañarlo. Se puede usar instalándola o
             sin instalarla. Una vez cargada, también funciona sin conexión.
@@ -111,7 +111,7 @@ export const strings: LanguageData = {
     'connect.wiringPort':
         'No puede funcionar cuando solo dos cables van al puerto USB de su Metacycle, porque esos son para la alimentación. Se necesitan cuatro cables.',
     'connect.wiringSafety':
-        'Primero apague el vehículo, y fabrique los cables mientras no están enchufados a nada. Otros cables y conectores del vehículo tienen un voltaje peligroso: de 48 a 96 V, más con la batería llena, y también cuando el vehículo está apagado. No los toque ni los desconecte.',
+        'Primero apague el vehículo, y fabrique los cables mientras no estén enchufados a nada. Otros cables y conectores del vehículo tienen un voltaje peligroso: de 48 a 96 V, más con la batería llena, y también cuando el vehículo está apagado. No los toque ni los desconecte.',
     'connect.wiringTitle': 'Sondors Metacycle',
     'connect.which': '¿Qué adaptador tengo?',
     'adapter.bluetooth': 'Adaptador Bluetooth',
