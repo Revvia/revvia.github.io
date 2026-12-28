@@ -24,6 +24,7 @@ import { TermsService } from './services/terms.service';
 
         .logo {
             align-self: center;
+            border-radius: 50%;
             height: 32px;
             margin-inline-start: 0.5rem;
             width: 32px;
