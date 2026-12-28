@@ -72,6 +72,7 @@ const isSafety = (id: string) =>
         'capture.safetyHtml',
         'capture.sourceHelp.usbSerial',
         'capture.unfinishedUsb',
+        'connect.iphoneHtml',
         'connect.wiringMetacycle',
         'connect.wiringPort',
         'connect.wiringSafety',

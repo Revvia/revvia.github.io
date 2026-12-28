@@ -37,6 +37,39 @@ export const strings: LanguageData = {
         'Tarayıcı bir liste gösterirse oradan adaptörünüzü seçin.',
     'connect.general':
         'Motor sürücüsüne bir adaptör bağlayın, aracı açın ve seçim yapın. USB kablosu, kablonun türüne göre CAN hattı veya seri bağlantı soketi içindir. USB-C’li bir telefonda kablo için USB-C’den USB-A’ya (OTG) bir adaptör gerekir. Bluetooth adaptörü yalnızca motor sürücüsünün seri bağlantı soketine ulaşabildiğiniz araçlar içindir.',
+    'connect.iphoneHtml': html`
+        <p>
+            iPhone veya iPad’de şu uygulamalardan biri Bluetooth ekleyebilir.
+            Orada yalnızca Bluetooth adaptörleri çalışır, USB kablosu çalışmaz.
+            Revvia’yı bu uygulamalarla henüz hiç kimse denemedi. Lütfen nasıl
+            gittiğini
+            <a href="https://github.com/Revvia/revvia.github.io/issues"
+                >GitHub</a
+            >
+            üzerinden bildirin.
+        </p>
+        <ul>
+            <li>
+                <a href="https://apps.apple.com/us/app/id1492822055">Bluefy</a>,
+                ayrı ve ücretsiz bir tarayıcı: Gizlilik politikası, cihaz
+                kimliklerini ve kullanım verilerini toplamasına izin verir.
+                Yalnızca içinde açtıklarınızı görür.
+            </li>
+            <li>
+                <a href="https://apps.apple.com/us/app/id6761301368">beacio</a>,
+                Safari için bir uzantı: Hangi web sitelerinin Bluetooth
+                kullandığını, IP adresiniz ve bir kimlikle birlikte
+                geliştiricisine bildirir ve bunu kapatamazsınız. Ona her web
+                sitesi için değil, yalnızca Revvia için izin verin.
+            </li>
+        </ul>
+        <p>
+            İkisi de başka şirketlerindir. Revvia’nın sakladıklarını okuyabilir
+            ve gönderdiklerini değiştirebilirler. Bir tarayıcıda saklanan
+            ayarlar ve sürüşler diğerinde yoktur. Ayar yazmadan önce ayarları
+            okumayı deneyin.
+        </p>
+    `,
     'connect.metacycle':
         'Sondors Metacycle: siyah bant sarılı mavi USB kablosunu (CAN) kullanın. Mavi fişi telefonunuza veya bilgisayarınıza takılır. Eşya bölmesindeki port için kablolarına ikinci bir USB fişi gerekir, aşağıya bakın. Yaygın Bluetooth adaptörü o portta çalışmaz.',
     'connect.otherCable': 'Diğer USB Yöntemini Dene',
@@ -188,5 +221,5 @@ export const strings: LanguageData = {
         'Bu, makine yardımıyla yapılmış bir çeviridir. İngilizce metinden farklıysa İngilizce metin geçerlidir.',
     'welcome.title': 'Revvia’ya Hoş Geldiniz',
     'welcome.unsupported':
-        'Bu tarayıcı web sayfaları için USB ve Bluetooth sunmuyor, bu yüzden bir motor sürücüsüne bağlanamaz. iPhone ve iPad’lerde bunlar hiçbir zaman yoktur. Yine de bir ayar dosyası açabilir ve ayarların ne yaptığını okuyabilirsiniz. Bağlanmak için Android’de Chrome veya bilgisayarda Chrome ya da Edge kullanın.',
+        'Bu tarayıcı web sayfaları için USB ve Bluetooth sunmuyor, bu yüzden bir motor sürücüsüne bağlanamaz. Yine de bir ayar dosyası açabilir ve ayarların ne yaptığını okuyabilirsiniz. Bağlanmak için Android’de Chrome veya bilgisayarda Chrome ya da Edge kullanın.',
 };

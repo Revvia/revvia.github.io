@@ -64,6 +64,38 @@ test('connects and opens what was connected', async () => {
     });
 });
 
+test('offers the apps with Bluetooth only on an iPhone or iPad without it', (t) => {
+    const before = Object.getOwnPropertyDescriptor(globalThis, 'navigator')!;
+    t.after(() => Object.defineProperty(globalThis, 'navigator', before));
+    const mac =
+        'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Safari/605.1.15';
+
+    for (const [userAgent, maxTouchPoints, supported, expected] of [
+        ['Mozilla/5.0 (iPhone; CPU iPhone OS 18_5)', 5, false, true],
+        ['Mozilla/5.0 (iPhone; CPU iPhone OS 18_5)', 5, true, false],
+        ['Mozilla/5.0 (iPad; CPU OS 12_5)', 5, false, true],
+        // An iPad
+        [mac, 5, false, true],
+        [mac, 5, true, false],
+        [mac, 0, false, false],
+        ['Mozilla/5.0 (Linux; Android 16) Firefox/146.0', 5, false, false],
+        ['Mozilla/5.0 (Windows NT 10.0) Firefox/146.0', 10, false, false],
+    ] as const) {
+        Object.defineProperty(globalThis, 'navigator', {
+            configurable: true,
+            value: { maxTouchPoints, userAgent },
+        });
+        const { bluetooth, serial } = setup();
+        bluetooth.supported = () => supported;
+        const service = new ConnectService(
+            bluetooth as any,
+            serial as any,
+            {} as any
+        );
+        assert.equal(service.bluetoothApps, expected, userAgent);
+    }
+});
+
 test('connects again with the last adapter', async () => {
     const t = setup();
     assert.equal(await t.service.reconnect(), false, 'there is none yet');

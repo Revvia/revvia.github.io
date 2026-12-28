@@ -52,6 +52,37 @@ export const enUS: LanguageData = {
     'connect.choose': 'If the browser shows a list, choose your adapter in it.',
     'connect.general':
         'Connect an adapter to the controller, turn the vehicle on, and choose. A USB cable is for the CAN bus or the serial connector, depending on the cable. A phone with USB-C needs a USB-C to USB-A (OTG) adapter for the cable. The Bluetooth adapter is only for vehicles where you can reach the serial connector of the controller.',
+    // Only on iPhones and iPads, when the browser has no Bluetooth
+    'connect.iphoneHtml': html`
+        <p>
+            On an iPhone or iPad, one of these apps can add Bluetooth. Only
+            Bluetooth adapters work there, not the USB cable. Nobody has tried
+            Revvia with these apps yet. Please report on
+            <a href="https://github.com/Revvia/revvia.github.io/issues"
+                >GitHub</a
+            >
+            how it went.
+        </p>
+        <ul>
+            <li>
+                <a href="https://apps.apple.com/us/app/id1492822055">Bluefy</a>,
+                a separate free browser: Its privacy policy lets it collect
+                device IDs and usage data. It only sees what you open in it.
+            </li>
+            <li>
+                <a href="https://apps.apple.com/us/app/id6761301368">beacio</a>,
+                an extension for Safari: It tells its maker which websites use
+                Bluetooth, with your IP address and an ID, and you can not turn
+                that off. Allow it only for Revvia, not for every website.
+            </li>
+        </ul>
+        <p>
+            Both are from other companies. They could read what Revvia stores
+            and change what it sends. Settings and rides that are stored in one
+            browser are not in the other. Try reading the settings before you
+            write any.
+        </p>
+    `,
     'connect.metacycle':
         'Sondors Metacycle: use the blue USB cable with a band of black tape (CAN). Its blue plug goes into your phone or computer. Its wires need a second USB plug for the port in the storage compartment, see below. The usual Bluetooth adapter does not work on that port.',
     'connect.otherCable': 'Try the Other USB Method',
@@ -245,5 +276,5 @@ export const enUS: LanguageData = {
     `,
     'welcome.title': 'Welcome to Revvia',
     'welcome.unsupported':
-        'This browser has no USB and no Bluetooth for web pages, so it can not connect to a controller. iPhones and iPads never have it. You can still open a settings file and read what the settings do. To connect, use Chrome on Android, or Chrome or Edge on a computer.',
+        'This browser has no USB and no Bluetooth for web pages, so it can not connect to a controller. You can still open a settings file and read what the settings do. To connect, use Chrome on Android, or Chrome or Edge on a computer.',
 };

@@ -9,6 +9,11 @@ import { MessageService } from './message.service';
 import { problemText } from '../controller/problem';
 import { SerialMethod, SerialService, SerialState } from './serial.service';
 
+// An iPad says that it is a Mac, but no Mac has a touch screen.
+const isIphoneOrIpad = () =>
+    /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+
 export type ConnectWay = 'bluetooth' | SerialMethod;
 
 export interface ConnectState {
@@ -26,6 +31,8 @@ export interface ConnectState {
 // Starts connections, for every page that has a button for it.
 export class ConnectService {
     readonly bluetoothSupported: boolean;
+    // Bluetooth is missing, but other apps can add it on this device.
+    readonly bluetoothApps: boolean;
     readonly serialSupported: boolean;
     // If this browser can connect at all
     readonly supported: boolean;
@@ -46,6 +53,7 @@ export class ConnectService {
         private _i18nService = di(I18nService)
     ) {
         this.bluetoothSupported = _bluetoothService.supported();
+        this.bluetoothApps = !this.bluetoothSupported && isIphoneOrIpad();
         this.serialSupported = _serialService.supported();
         this.supported = this.bluetoothSupported || this.serialSupported;
     }

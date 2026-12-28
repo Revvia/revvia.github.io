@@ -2,7 +2,7 @@
 
 Shows and changes the settings of Votol motor controllers that support CAN bus, whatever vehicle they are in, and logs their live data, in the browser. Settings can be edited, saved as a file and written to the controller. It connects through a USB cable for CAN bus or the serial connector (Web Serial API or WebUSB API), or through a Bluetooth to serial adapter (Web Bluetooth API). The usual Bluetooth adapter has no CAN bus, so it needs the serial connector of the controller and doesn't work on the USB port of a Sondors Metacycle. Revvia is meant to replace the EM_v3-40 tool.
 
-Use it at **<https://revvia.github.io/>** with a Chromium-based browser, such as Chrome or Edge. This is also a PWA, so you can install it and use the software offline.
+Use it at **<https://revvia.github.io/>** with a Chromium-based browser, such as Chrome or Edge. Safari on iPhones and iPads has no Bluetooth for websites. Two apps from other companies add it, Bluefy (a browser) and beacio (an extension for Safari). Nobody has tried Revvia with them yet, and it explains the risks when it is opened there. USB cables don't work on these devices. This is also a PWA, so you can install it and use the software offline.
 
 **Languages:** Revvia is available in English and Turkish. It uses the first language of your browser that it has, and you can choose another one at the top of the App Settings, next to the globe. All languages are stored with the app, so changing it works offline. The translations were made with machine help, and no native speaker has checked them yet. If something is wrong or unclear, please [create an issue](https://github.com/Revvia/revvia.github.io/issues). Help with another language is welcome, see [how to translate](src/lang/README.md).
 

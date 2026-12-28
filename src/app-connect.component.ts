@@ -134,6 +134,7 @@ const GUIDES = [
                     <div *if="!cable">{{text('connect.cableUnsupported')}}</div>
                 </div>
             </div>
+            <i18n-html *if="bluetoothApps" id="connect.iphoneHtml"></i18n-html>
             <p>{{text('connect.metacycle')}}</p>
             <div *if="otherCable">
                 <p>{{text('connect.otherCableHelp')}}</p>
@@ -191,6 +192,7 @@ const GUIDES = [
 })
 export class AppConnectComponent extends BaseComponent {
     adapters = ADAPTERS;
+    bluetoothApps: boolean;
     bluetoothSupported: boolean;
     cable: SerialMethod | null;
     connected = false;
@@ -202,6 +204,7 @@ export class AppConnectComponent extends BaseComponent {
 
     constructor() {
         super();
+        this.bluetoothApps = this._connectService.bluetoothApps;
         this.bluetoothSupported = this._connectService.bluetoothSupported;
         this.cable = di(SerialService).methods()[0] ?? null;
         this._watch(di(ControllerService).status(), ({ state }) => {

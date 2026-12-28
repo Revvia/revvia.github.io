@@ -2,6 +2,7 @@ import { BaseComponent } from './shared/base-component';
 import { Choice } from './shared/choice-buttons.component';
 import { combineLatest } from 'rxjs';
 import { Component, ControllerMetadata, css, di, html, metadata } from 'fudgel';
+import { ConnectService } from './services/connect.service';
 import { ControllerService, isConnected } from './services/controller.service';
 import { FileService } from './services/file.service';
 import { guidedSteps } from './recording/steps';
@@ -381,6 +382,10 @@ interface ShownStep {
             <p *if="!supported" class="notice">
                 {{text('capture.unsupported.' + source)}}
             </p>
+            <i18n-html
+                *if="bluetoothApps && source === 'bluetooth'"
+                id="connect.iphoneHtml"
+            ></i18n-html>
             <h2>{{text('capture.bitRate')}}</h2>
             <choice-buttons
                 label="{{text('capture.bitRate')}}"
@@ -501,6 +506,7 @@ export class AppCaptureComponent extends BaseComponent {
     }));
     space = '';
     steps: ShownStep[] = [];
+    bluetoothApps = di(ConnectService).bluetoothApps;
     supported = false;
     unfinished: {
         deleteDetails: string;
