@@ -56,6 +56,21 @@ test('a memory fault that could not be checked is no success', async () => {
     }
 });
 
+test('a memory fault from before the first write is not forgotten', async () => {
+    const { device, plan, settings, write } = await start();
+    device.faults = 1 << 9;
+    settings.setText('polePairs', '17');
+    device.answer = null;
+    let isSent = false;
+    device.before = (_count, command) => {
+        isSent ||= command.startsWith('P');
+    };
+    // After the write, nothing says if it is still there.
+    device.loss = (_way, x) => (isSent && x[3] === 0x59 ? 'lost' : 'ok');
+    await write.write(plan({ faults: [9] }));
+    assert.equal(verdictOf(write), 'memory');
+});
+
 test('done after a restart, and not without one', async () => {
     const { asked, isSame, passes, plan, settings, turnsOff, write } =
         await start();

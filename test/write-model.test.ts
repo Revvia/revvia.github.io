@@ -761,8 +761,14 @@ class Game {
         const vehicle = this._vehicle;
         [...this._tabs].forEach((x) => this._kills(x));
         const [version, items] = JSON.parse(text);
-        const kind = this._pick(['version', 'text', 'entry']);
         const damaged = items.length ? this._below(items.length) : 0;
+        const ownerOf = (x: any) => this._owners.get(x?.id);
+        // With two records of the same one, nobody could say what is known.
+        const isOnly = !items.some(
+            (x: any, i: number) =>
+                i !== damaged && ownerOf(x) === ownerOf(items[damaged])
+        );
+        const kind = this._pick(['version', 'text', isOnly ? 'entry' : 'text']);
         stored.set(
             key,
             {

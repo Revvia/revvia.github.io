@@ -328,6 +328,8 @@ export interface StartedWrite {
     before: Settings | null;
     // What was read from this controller at some time
     had?: readonly Settings[];
+    // It reported the memory fault already.
+    hadFault?: boolean;
     id: number;
     left?: Differences;
     settings: Settings;
@@ -338,7 +340,16 @@ export interface StartedWrite {
 // right before this write.
 export const startWrite = (
     last: ControllerRecord | null,
-    { before, had = [], id, left = NONE, plan, settings, time }: StartedWrite
+    {
+        before,
+        had = [],
+        hadFault = false,
+        id,
+        left = NONE,
+        plan,
+        settings,
+        time,
+    }: StartedWrite
 ): ControllerRecord => {
     const verdict = last && writeVerdict(last);
     // What it should have until now. A write that didn't arrive changes nothing.
@@ -377,7 +388,7 @@ export const startWrite = (
     return {
         accepted: NONE,
         base,
-        fault: last?.fault ?? null,
+        fault: last ? last.fault : hadFault || null,
         faultStays: last?.faultStays ?? false,
         id: last?.id ?? id,
         isClosed: false,

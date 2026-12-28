@@ -404,6 +404,7 @@ export class WriteService {
                 record: startWrite(last, {
                     before,
                     had,
+                    hadFault: hasMemoryFault(live!),
                     id: this._store.nextId(),
                     left,
                     plan,
