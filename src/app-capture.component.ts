@@ -177,6 +177,16 @@ interface ShownStep {
             min-height: 48px;
         }
 
+        .quick {
+            /* For mark-label */
+            position: relative;
+            touch-action: manipulation;
+        }
+
+        .quick:active {
+            filter: brightness(0.7);
+        }
+
         .undone {
             text-decoration: line-through;
         }
@@ -318,10 +328,13 @@ interface ShownStep {
                     <span *if="step.active" class="running">{{step.left}}</span>
                     <button
                         *for="quick of step.marks track quick.id"
-                        class="primary"
+                        class="primary quick"
                         @click="mark(quick.id)"
                     >
-                        {{quick.label}}
+                        <mark-label
+                            .label="quick.label"
+                            .quick="quick.id"
+                        ></mark-label>
                     </button>
                     <button *if="step.active" @click="toggleStep(step)">
                         {{text('capture.stepEndButton')}}

@@ -3,6 +3,7 @@ import { BaseComponent } from './shared/base-component';
 import { combineLatest } from 'rxjs';
 import { Component, css, di, html } from 'fudgel';
 import { focusHeading } from './shared/focus-heading';
+import { WIDE_MARK, WIDE_TIME } from './mark-label.component';
 import { passedTime } from './controller/time-text';
 import {
     isActive,
@@ -76,25 +77,31 @@ const REPEAT_TIME = 60000;
 
         .mark {
             flex: 1 1 50%;
-            flex-direction: column;
             font-size: 1.3em;
             line-height: 1.2;
             min-height: 72px;
+            /* For mark-label */
+            position: relative;
             /* A second tap isn't for zooming. */
             touch-action: manipulation;
         }
 
-        .key {
-            display: none;
-            font-size: 0.7em;
-            font-weight: normal;
+        .mark:active {
+            filter: brightness(0.7);
         }
 
-        /* A phone on its side has no space for it. */
-        @media (hover: hover) and (min-height: 501px) {
-            .key {
-                display: block;
-            }
+        /* The space for the text is there before the first mark. */
+        .news {
+            display: grid;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .news > * {
+            grid-area: 1 / 1;
+        }
+
+        .size {
+            visibility: hidden;
         }
     `,
     template: html`
@@ -110,7 +117,12 @@ const REPEAT_TIME = 60000;
                         >{{text('capture.bar.show')}}</span
                     ></a
                 >
-                <div role="status">{{news}}</div>
+                <div class="news">
+                    <span *if="active" class="size" aria-hidden="true"
+                        >{{wideNews}}</span
+                    >
+                    <div role="status">{{news}}</div>
+                </div>
             </div>
             <button
                 *if="active"
@@ -119,10 +131,10 @@ const REPEAT_TIME = 60000;
                 @pointerdown="press($event)"
                 @click="mark($event)"
             >
-                {{text('capture.mark')}}
-                <span class="key" aria-hidden="true"
-                    >{{text('capture.markKey')}}</span
-                >
+                <mark-label
+                    .label="text('capture.mark')"
+                    .hint="text('capture.markKey')"
+                ></mark-label>
             </button>
             <button *if="canClose" @click="close()">
                 {{text('action.close')}}
@@ -145,6 +157,8 @@ export class RecordingBarComponent extends BaseComponent {
     missing = '';
     news = '';
     time = '';
+    // As wide as "news" gets
+    wideNews = this._markSet(WIDE_MARK, WIDE_TIME);
     // When each text was announced
     private _announced = new Map<string, number>();
     private _cutOff: RecordingInfo[] = [];
@@ -256,15 +270,11 @@ export class RecordingBarComponent extends BaseComponent {
 
     private readonly _show = () => {
         const state = this._recordingService.snapshot();
-        const { failed, info, marks, phase, result } = state;
+        const { failed, info, lastSet, phase, result } = state;
         this.active = phase === 'recording';
-        const last = marks[marks.length - 1];
         this.news =
-            this.active && last
-                ? this.text('capture.markSet', {
-                      mark: last.mark,
-                      time: longTime(last.time),
-                  })
+            this.active && lastSet
+                ? this._markSet(lastSet.mark.mark, lastSet.mark.time)
                 : '';
         const problem = this.active ? this._problem(state) : null;
         const isRunning = this.active || (phase === 'stopping' && !!info);
@@ -312,6 +322,10 @@ export class RecordingBarComponent extends BaseComponent {
             this.announcement = '';
         }
     };
+
+    private _markSet(mark: number, time: Date | number) {
+        return this.text('capture.markSet', { mark, time: longTime(time) });
+    }
 
     private _missing(info: RecordingInfo) {
         const isCertain = info.lost > 0 || info.lostUnknown > 0;

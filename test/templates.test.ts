@@ -162,6 +162,7 @@ describe('bindings', () => {
             /<div \*if="!result\.isEmpty" class="buttons">/,
             /\.value="mark\.note"/,
             /@click="setUndone\(mark\.id, !mark\.undone\)"/,
+            /@click="mark\(quick\.id\)"\s*>\s*<mark-label\s+\.label="quick\.label"\s+\.quick="quick\.id"/,
             /@confirm="remove\(item\.id\)"/,
             /@confirm="remove\(cut\.id, true\)"/,
             /<p \*if="cut\.isUsb">⚠ \{\{text\('capture\.unfinishedUsb'\)\}\}/,
@@ -187,7 +188,14 @@ describe('bindings', () => {
             /<button \*if="hasTranslation" @click="toggle\(\)">/,
             /<div #ref="terms" lang="\{\{language\}\}" dir="\{\{direction\}\}">/,
         ],
+        'mark-label.component.ts': [
+            // A new element for each mark, so that the next one is noticed. The
+            // recording bar already tells screen readers.
+            /\*for="mark of shown track mark\.id"\s+class="set"\s+aria-hidden="true"/,
+            /class="size" aria-hidden="true"/,
+        ],
         'recording-bar.component.ts': [
+            /<mark-label\s+\.label="text\('capture\.mark'\)"/,
             /@pointerdown="press\(\$event\)"\s+@click="mark\(\$event\)"/,
             /<div role="status">\{\{news\}\}/,
             /@click="close\(\)"/,

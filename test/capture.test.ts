@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
-import { beforeEach, test } from 'node:test';
+import { beforeEach, mock, test } from 'node:test';
 import { BehaviorSubject } from 'rxjs';
 import { di } from 'fudgel';
 import { readFile } from 'node:fs/promises';
 import type { Mark, RecordingInfo } from '../src/recording/recording';
+import { longTime } from '../src/i18n/format';
 import { steadyNow } from '../src/controller/clock';
 import { stopClocks, until, wait } from './helpers';
 
@@ -15,6 +16,7 @@ Object.assign(globalThis, {
 const { AppCaptureComponent } = await import('../src/app-capture.component');
 const { RecordingBarComponent } =
     await import('../src/recording-bar.component');
+const { MarkLabelComponent } = await import('../src/mark-label.component');
 const { ControllerService } =
     await import('../src/services/controller.service');
 const { RecordingService } = await import('../src/services/recording.service');
@@ -298,7 +300,15 @@ test('the bar marks when the button went down', () => {
     calls.splice(0);
     assert.equal(bar.active, false);
     const time = since65();
+    // Not before it is stored
     state.next({ ...recording, info: time.info, marks: [mark] });
+    assert.equal(bar.news, '');
+    state.next({
+        ...recording,
+        info: time.info,
+        lastSet: { mark, quick: '' },
+        marks: [mark],
+    });
     assert.deepEqual(
         [bar.active, bar.label, bar.missing, bar.time],
         [true, 'Recording CAN', '', '1:05']
@@ -341,6 +351,48 @@ test('the bar marks when the button went down', () => {
     state.next(recording);
     key({});
     assert.equal(calls.length, 1);
+});
+
+test('each press is confirmed on its button for some seconds', () => {
+    const set = (number: number, quick = '') =>
+        state.next({
+            ...recording,
+            lastSet: { mark: { ...mark, mark: number }, quick },
+        });
+    set(1);
+    mock.timers.enable({ apis: ['setTimeout'] });
+    const bar = new MarkLabelComponent();
+    const brake = new MarkLabelComponent();
+    brake.quick = 'brake';
+    const shown = () => [bar, brake].map((x) => x.shown.map((y) => y.id));
+
+    try {
+        // One from before is no news.
+        assert.deepEqual(shown(), [[], []]);
+        set(2);
+        assert.deepEqual(shown(), [[2], []]);
+        assert.equal(bar.shown[0].time, longTime(mark.time));
+        // Everything else changes all the time.
+        mock.timers.tick(1500);
+        state.next({ ...state.getValue(), rate: 9 });
+        assert.deepEqual(shown(), [[2], []]);
+        // The next one has its own time.
+        set(3, 'brake');
+        assert.deepEqual(shown(), [[3], [3]]);
+        mock.timers.tick(2000);
+        assert.deepEqual(shown(), [[3], [3]]);
+        set(4, 'mode');
+        assert.deepEqual(shown(), [[4], []]);
+        mock.timers.tick(3000);
+        assert.deepEqual(shown(), [[], []]);
+        set(5);
+        state.next(idle);
+        assert.deepEqual(shown(), [[], []]);
+    } finally {
+        bar.onDestroy();
+        brake.onDestroy();
+        mock.timers.reset();
+    }
 });
 
 test('the page stays while recording', () => {
