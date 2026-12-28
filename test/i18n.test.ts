@@ -16,7 +16,10 @@ import { showValue } from '../src/controller/show-fields';
 import { TemperatureUnit } from '../src/controller/temperature';
 import { zeros } from './helpers';
 import { pseudoLanguage } from '../src/i18n/pseudo';
+import { di, metadata } from 'fudgel';
+import { I18nHtmlComponent } from '../src/i18n/i18n-html.component';
 import { TERMS_ID } from '../src/i18n/terms';
+import { TERMS_VERSION } from '../src/services/terms.service';
 
 const globals = globalThis as any;
 const { getElementsByTagName } = document;
@@ -150,15 +153,48 @@ test('missing and empty texts are shown in English', async () => {
     assert.equal(service.terms(), null);
 });
 
-test('the terms are translated, and nobody has to agree again', async () => {
+test('terms are translated, and nobody has to agree again', async () => {
     saved.termsAccepted = '[1,1]';
+    const html = enUS[TERMS_ID].replace('software', 'xyz');
+    add(async () => ({
+        strings: {},
+        terms: { english: '', html, version: TERMS_VERSION },
+    }));
     const service = new I18nService();
-    await service.init(['tr']);
-    assert.match(service.terms()!, /kullanıcı/);
+    await service.init(['sw']);
+    assert.equal(service.terms(), html);
     assert.equal(service.get(TERMS_ID), enUS[TERMS_ID]);
     await service.choose('en-US');
     assert.equal(service.terms(), null);
     assert.equal(saved.termsAccepted, '[1,1]');
+});
+
+test('a text that falls back to English says so to screen readers', async () => {
+    add(async () => ({ strings: { 'about.html': 'x' } }), 'rtl');
+    const service = di(I18nService);
+    await service.init(['sw']);
+    const show = (id: string) => {
+        const component = new I18nHtmlComponent();
+        const host: Record<string, string> = {};
+        const root = { innerHTML: '' };
+        component.id = id;
+        (component as any)[metadata] = {
+            host: {
+                setAttribute: (key: string, value: string) =>
+                    void (host[key] = value),
+            },
+            root,
+        };
+        component.onViewInit();
+
+        return [root.innerHTML, host];
+    };
+    assert.deepEqual(show('about.html'), ['x', {}]);
+    assert.deepEqual(show('capture.safetyHtml'), [
+        enUS['capture.safetyHtml'],
+        { dir: 'ltr', lang: 'en-US' },
+    ]);
+    await service.init(['en']);
 });
 
 test('files get English, whatever is shown', async () => {
@@ -202,6 +238,8 @@ test('numbers look like in the language, with digits that fields take', () => {
     assert.equal(inUnit(1234.5, units[SpeedUnit.KMH].height, 1), '1234.5 m');
     setFormat('tr', 'tr', false);
     assert.equal(showDecimal(-1234.5, 1), '-1234,5', 'never 1.234,5');
+    assert.equal(format.showRounded(5.04, 1), '5');
+    assert.equal(format.showRounded(5.25, 1), '5,3');
     assert.equal(`${new Count(1234567)}`, '1.234.567');
     assert.equal(format.showDate(new Date(2026, 4, 6)), '6 May 2026');
     assert.equal(format.shortTime(new Date(2026, 4, 6, 18, 5)), '18:05');
@@ -293,6 +331,9 @@ test('what is typed is never read ten or a thousand times too high or low', asyn
             assert.equal(problem(text, 1), 'notANumber', JSON.stringify(text));
         }
     }
+
+    // Copied from the app in a language from right to left
+    assert.equal(problem('\u2066-1.5\u2069\u200f', 1), -1.5);
 
     // No field takes three digits after the point, because those can be thousands.
     for (const [name, field] of Object.entries(fields)) {

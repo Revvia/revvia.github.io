@@ -137,6 +137,7 @@ export const enUS: LanguageData = {
             or <a href="mailto:fidian@rumkin.com">to the author</a>.
         </p>
     `,
+    'language.loading': 'Loading the language ...',
     'language.title': 'Language',
 
     // Menu - Navigation between pages
@@ -194,6 +195,7 @@ export const enUS: LanguageData = {
     'welcome.terms': 'Terms of use',
     // Above the terms in other languages
     'welcome.termsEnglish': 'The terms are only available in English for now.',
+    'welcome.termsOriginal': 'This is the English text, which applies.',
     'welcome.termsShowEnglish': 'Show the English Terms',
     'welcome.termsShowTranslation': 'Show the Translation',
     'welcome.termsTranslated':

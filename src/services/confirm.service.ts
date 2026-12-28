@@ -28,6 +28,11 @@ export class ConfirmService {
         return answer;
     }
 
+    // When there is no open question any more
+    async closed() {
+        await this._last;
+    }
+
     private _show(question: Question) {
         return new Promise<boolean>((resolve) => {
             const dialog = Object.assign(

@@ -188,8 +188,9 @@ const typedDecimals = (field: FieldDef) =>
 // depending on the country, so more digits than the field has are refused. This
 // is only for what a user types. Files have the bytes, see ini.ts.
 export const parseTyped = (text: string, decimals: number) => {
-    const [, sign, digits, rest] =
-        /^(-?)(\d*)[.,]?(\d*)$/.exec(text.trim()) ?? [];
+    // Copied from the app, a number can have invisible marks for its direction.
+    const plain = text.replace(/[\u200e\u200f\u2066-\u2069]/g, '').trim();
+    const [, sign, digits, rest] = /^(-?)(\d*)[.,]?(\d*)$/.exec(plain) ?? [];
 
     if (!digits && !rest) {
         throw new Problem('notANumber', 'REV_4026 Not a number');

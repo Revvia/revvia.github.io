@@ -8,9 +8,8 @@ import { canIdPorts } from './ports';
 import { displayUnit, TemperatureUnit } from './temperature';
 import { GetText } from '../i18n/fill-text';
 import { History, Metric, Sample } from './history';
-import { longTime, shortTime } from './time-text';
 import { Settings } from './field-values';
-import { showDecimal, withUnit } from '../i18n/format';
+import { longTime, shortTime, showDecimal, withUnit } from '../i18n/format';
 import { SettingsState } from '../services/settings.service';
 
 // Turns data into the text of the screens. Everything here is a pure function,

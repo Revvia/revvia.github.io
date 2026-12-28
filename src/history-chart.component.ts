@@ -1,3 +1,4 @@
+import { longTime } from './i18n/format';
 import { BaseComponent } from './shared/base-component';
 import {
     Chart,
@@ -6,7 +7,6 @@ import {
     ChartPoint,
 } from './controller/chart';
 import { Component, css, emit, html } from 'fudgel';
-import { longTime } from './controller/time-text';
 
 // One graph. The numbers next to it belong to the page that has it. Sends a
 // "pick" event with the time of the selected point, or null. A page that gives

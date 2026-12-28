@@ -5,6 +5,8 @@ import { I18nService } from './i18n.service';
 import { ToastService } from '../services/toast.service';
 
 const AUTO = 'auto';
+// In ms, until it says that it is loading
+const LOADING_DELAY = 300;
 
 // The list of languages. Whoever can't read the present one has to find it too,
 // so there is a globe, the English word, and every language has its own name.
@@ -51,19 +53,33 @@ const AUTO = 'auto';
                 </option>
             </select>
         </label>
+        <!-- Always there, because a new one may not be announced. -->
+        <div role="status">
+            <span *if="isLoading">{{text('language.loading')}}</span>
+        </div>
+        <div *if="isMissing && !isLoading">
+            <p>⚠ {{text('language.failed')}}</p>
+            <button @click="retry()">{{text('action.tryAgain')}}</button>
+        </div>
     `,
 })
 export class LanguageChoiceComponent extends BaseComponent {
     isForeign: boolean;
+    isLoading = false;
+    // The wanted language could not be loaded when the app started.
+    isMissing: boolean;
     items: { id: string; lang: string; name: string }[];
     selected: string;
+    private _attempt = 0;
     private readonly _languageService = di(I18nService);
+    private _timer?: ReturnType<typeof setTimeout>;
     private readonly _toastService = di(ToastService);
 
     constructor() {
         super();
         const service = this._languageService;
         this.isForeign = service.language !== DEFAULT_LANGUAGE;
+        this.isMissing = !service.isLoaded();
         this.selected = service.chosen() ?? AUTO;
         this.items = [
             {
@@ -83,12 +99,41 @@ export class LanguageChoiceComponent extends BaseComponent {
 
     // When it works, this component is replaced with everything else.
     async choose(select: HTMLSelectElement) {
-        const { value } = select;
-        const language = value === AUTO ? null : value;
-
-        if (!(await this._languageService.choose(language))) {
+        if (!(await this._load(select.value))) {
             select.value = this.selected;
+        }
+    }
+
+    // Leaving this page means that the user goes on in the present language.
+    override onDestroy() {
+        super.onDestroy();
+        this._languageService.cancel();
+        clearTimeout(this._timer);
+    }
+
+    // Choosing what is chosen already does nothing in a list.
+    async retry() {
+        await this._load(this.selected);
+    }
+
+    private async _load(id: string) {
+        const attempt = (this._attempt += 1);
+        clearTimeout(this._timer);
+        // Usually it is there at once.
+        this._timer = setTimeout(() => (this.isLoading = true), LOADING_DELAY);
+        const isDone = await this._languageService.choose(
+            id === AUTO ? null : id
+        );
+
+        if (attempt === this._attempt) {
+            clearTimeout(this._timer);
+            this.isLoading = false;
+        }
+
+        if (!isDone) {
             this._toastService.popI18n('language.failed');
         }
+
+        return isDone;
     }
 }

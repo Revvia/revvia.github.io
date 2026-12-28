@@ -1,10 +1,10 @@
+import { shortTime } from '../src/i18n/format';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { canPin, tabForKey, tabIds } from '../src/controller/tabs';
 import { ControllerState } from '../src/services/controller.service';
 import { emptyText, NoticeInput, notices } from '../src/controller/notices';
 import { enUS } from '../src/lang/en-us';
-import { shortTime } from '../src/controller/time-text';
 import { TabService } from '../src/services/tab.service';
 import { text, zeros } from './helpers';
 

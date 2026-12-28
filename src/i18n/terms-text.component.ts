@@ -18,10 +18,7 @@ import { TERMS_ID } from './terms';
         }
     `,
     template: html`
-        <p *if="isForeign">
-            {{text(hasTranslation ? 'welcome.termsTranslated' :
-            'welcome.termsEnglish')}}
-        </p>
+        <p *if="isForeign">{{text(note)}}</p>
         <button *if="hasTranslation" @click="toggle()">
             {{text(isEnglish ? 'welcome.termsShowTranslation' :
             'welcome.termsShowEnglish')}}
@@ -35,6 +32,8 @@ export class TermsTextComponent extends BaseComponent {
     isEnglish: boolean;
     isForeign: boolean;
     language = '';
+    // About what is shown below it
+    note = '';
     terms: HTMLElement | null = null;
     private readonly _languageService = di(I18nService);
 
@@ -62,6 +61,11 @@ export class TermsTextComponent extends BaseComponent {
             translated === null
                 ? DEFAULT_LANGUAGE
                 : this._languageService.language;
+        this.note = !this.isEnglish
+            ? 'welcome.termsTranslated'
+            : this.hasTranslation
+              ? 'welcome.termsOriginal'
+              : 'welcome.termsEnglish';
         this.direction = LANGUAGES[this.language].dir;
 
         if (this.terms) {

@@ -1,7 +1,9 @@
 import { chooseLanguage } from './choose-language';
+import { ConfirmService } from '../services/confirm.service';
 import { DEFAULT_LANGUAGE, Language, LANGUAGES } from './languages';
 import { enUS } from '../lang/en-us';
 import { fillText, TextValues } from './fill-text';
+import { di } from 'fudgel';
 import { LocalStorageService } from '../services/local-storage.service';
 import { pluralId } from './plural';
 import { regionalLocale, setFormat } from './format';
@@ -50,6 +52,13 @@ export class I18nService {
         );
     }
 
+    // Forgets a choice that is still loading. Everything is made again when it is
+    // there, so that must not happen while the user does something else: a field
+    // that goes away uses what was typed so far.
+    cancel() {
+        this._start();
+    }
+
     // Everything that is shown has to be made again.
     changed() {
         return this._changed.asObservable();
@@ -64,6 +73,8 @@ export class I18nService {
 
         try {
             data = await loadInTime(tag);
+            // An open question would stay in the old language.
+            await di(ConfirmService).closed();
         } catch (_ignore) {
             // An older choice has nothing to say any more.
             return !isLatest();
@@ -87,6 +98,11 @@ export class I18nService {
 
     chosen() {
         return this._chosen;
+    }
+
+    // False when the wanted language could not be loaded, so this is English
+    isLoaded() {
+        return this.language === (this._chosen ?? this.browserLanguage());
     }
 
     // For files and everything else that the author has to read
