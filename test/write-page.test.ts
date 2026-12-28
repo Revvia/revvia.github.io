@@ -566,6 +566,11 @@ test('an own backup is not shown one by one', () => {
         page.setBlind(true);
         assert.equal(page.isListFolded, true);
         assert.ok(count() < 20);
+        // A change of the user is never folded away.
+        settings.setText('softStartGrade', '9');
+        assert.equal(page.isListFolded, true);
+        const shown = page.tabs.flatMap((x) => x.rows);
+        assert.ok(shown.some((x) => x.id === 'softStartGrade' && x.edited));
         // What has to be ticked is always there, or nobody could go on.
         const strange = EXAMPLE.with(fields.polePairs.byte, 255);
         setWrite({ backups: [backup({ before: strange })] });

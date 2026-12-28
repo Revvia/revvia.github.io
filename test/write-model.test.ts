@@ -660,9 +660,19 @@ class Game {
         return 'done';
     }
 
-    // Off for so short that the page may not notice it
+    // Off for so short that the page may not notice it, and sometimes something is
+    // lost then.
     private async _blinks() {
         const ms = 300 + this._below(2700);
+        const { device } = this._vehicle;
+
+        if (this._is(0.4)) {
+            device.memory = device.memory.with(
+                fields.softStartGrade.byte,
+                this._below(20)
+            );
+        }
+
         await this._vehicle.restarts(ms);
         await passes(4000);
 
