@@ -58,6 +58,7 @@ const record = (changes: Partial<ControllerRecord> = {}): ControllerRecord => ({
         isBack: false,
         left: { bytes: [], fields: [] },
         pages: 7,
+        repeated: [],
         time: 1e12,
     },
     ...changes,
@@ -931,6 +932,17 @@ test('which controller it is', () => {
     assert.equal(recordOf(NO_CONTACT, all, SENT.with(67, 1)), done);
     assert.equal(recordOf(at(null, 2), all, SENT), null);
     assert.equal(recordOf(NO_CONTACT, all, EXAMPLE), null);
+    // Closed before a restart was compared, and the settings are others now
+    const early = record({ isClosed: true });
+    assert.equal(ask(NO_CONTACT, [early]), null);
+    assert.equal(ask(NO_CONTACT, [early], null), null);
+    assert.equal(ask(NO_CONTACT, [early], EXAMPLE), early);
+    assert.equal(ask(at(null, 1), [early], EXAMPLE), null);
+    assert.equal(ask(NO_CONTACT, [early, fits], EXAMPLE), null);
+    assert.equal(
+        ask(NO_CONTACT, [{ ...early, isRestarted: true }], EXAMPLE),
+        null
+    );
     const closed = record({ isClosed: true, isUnread: true });
     assert.equal(recordOf(NO_CONTACT, [closed], SENT), null);
 
@@ -1364,4 +1376,168 @@ test('CAN bus settings in words', () => {
     assert.equal(of(0x31), 'channel B, 125 kbit/s (number 49)');
     assert.equal(of(0xa1), 'channel B, automatic speed (number 161)');
     assert.equal(of(0x18), 'channel ? (8), 500 kbit/s (number 24)');
+});
+
+// Writes the same until the user stops, and restarts after each one.
+const tries = (
+    changes: Partial<Record<FieldName, number>>,
+    answers: readonly number[],
+    count: number,
+    fault = false
+) => {
+    let last: ControllerRecord | null = null;
+
+    for (let i = 0; i < count; i += 1) {
+        last = readBack(
+            { ...writing(last, EXAMPLE, changes) },
+            reading(answers, { fault, isFirst: true })
+        );
+        last = {
+            ...last,
+            write: { ...last.write, pages: 7 },
+        };
+        last = readBack(last, reading(answers, { fault, isRestart: true }));
+    }
+
+    return last!;
+};
+
+test('a value that never changes is not tried for ever', () => {
+    const { stop, again, old } = {
+        again: text('write.step.writeAgain'),
+        old: text('write.step.oldAgain'),
+        stop: text('write.step.stop'),
+    };
+    const other = set('softStartGrade', 9);
+    const both = { polePairs: 17, softStartGrade: 9 };
+
+    // Refused completely, and a part of it
+    for (const [changes, answer, advice] of [
+        [{ polePairs: 17 }, EXAMPLE, old],
+        [both, other, again],
+    ] as const) {
+        const once = show(tries(changes, answer, 1));
+        assert.equal(once.primary, 'wanted');
+        assert.ok(once.steps.includes(advice));
+        assert.ok(!once.steps.includes(stop));
+        const twice = show(tries(changes, answer, 2));
+        assert.equal(twice.primary, 'report');
+        assert.equal(twice.buttons[0], 'report');
+        assert.ok(twice.steps.includes(stop));
+        assert.ok(!twice.steps.includes(advice));
+    }
+
+    // Once is enough for this one, also before the restart.
+    const flux = tries({ weakFluxCalibration: 11 }, EXAMPLE, 1);
+    assert.equal(show(flux).primary, 'report');
+    const early = show({ ...flux, isRestarted: false });
+    assert.equal(early.primary, null);
+    assert.ok(early.steps.includes(stop));
+    assert.ok(early.steps.includes(text('write.step.restart')));
+    assert.ok(!early.others.includes(text('write.step.tryAgain')));
+    // Not when it was interrupted, or for another value
+    const cut = { ...flux, write: { ...flux.write, pages: 3 } };
+    assert.equal(show(cut).primary, 'wanted');
+    const next = writing(flux, EXAMPLE, { weakFluxCalibration: 12 });
+    assert.deepEqual(next.write.repeated, []);
+    // It was kept, and something else changed it later.
+    const kept = set('weakFluxCalibration', 11);
+    const changed = { base: kept, now: EXAMPLE, wanted: kept };
+    assert.equal(
+        show({
+            ...changed,
+            write: { ...record().write, fields: ['weakFluxCalibration'] },
+        }).primary,
+        'wanted'
+    );
+});
+
+test('versions that the controller ignores are not sent again and again', () => {
+    const wanted = SENT.with(49, 9);
+    const { buttons, primary, steps } = show({
+        now: SENT,
+        wanted,
+        write: { ...record().write, arrived: false, fields: null },
+    });
+    assert.equal(primary, 'report');
+    assert.ok(buttons.includes('accept'));
+    assert.ok(!steps.includes(text('write.step.writeAgain')));
+});
+
+test('a memory that fails is never written again by advice', () => {
+    const accepts = text('write.step.accept');
+
+    // The value is lost after each restart, and the fault stays.
+    for (const count of [1, 2, 3]) {
+        const lost = tries({ polePairs: 17 }, EXAMPLE, count, true);
+        const { buttons, details, level, others, primary, steps, title } =
+            show(lost);
+        assert.equal(level, 'problem');
+        assert.equal(title, text('write.verdict.old'));
+        assert.ok(details.includes(text('write.failed.details')));
+        assert.equal(primary, 'report');
+        assert.equal(buttons[1], 'accept');
+        assert.ok(others.includes(accepts));
+        assert.ok(steps.includes(text('write.step.repair')));
+        assert.ok(steps.includes(text('write.step.stop')));
+        assert.ok(![...steps, ...others].some((x) => /and write th/.test(x)));
+        // Keeping it says the same: it may need to be repaired.
+        const accepted = show(accept(lost));
+        assert.equal(accepted.title, text('write.verdict.failed'));
+        assert.ok(accepted.steps.includes(text('write.step.repair')));
+    }
+
+    // Something of it is there, and something was there before.
+    const part = {
+        base: EXAMPLE,
+        fault: true,
+        faultStays: true,
+        now: SENT,
+        wanted: set('softStartGrade', 9, SENT),
+    };
+    const { others, title } = show(part);
+    assert.equal(title, text('write.verdict.partly'));
+    assert.ok(!others.includes(text('write.step.restore')));
+    assert.ok(
+        !show({ ...part, base: null }).others.includes(
+            text('write.step.noBackup')
+        )
+    );
+    assert.equal(
+        show({ ...part, now: EXAMPLE }).title,
+        text('write.verdict.lost')
+    );
+});
+
+test('it says that it may be another controller when others values are there', () => {
+    const hint = text('write.step.wrongOne');
+    const write = { ...record().write, arrived: false };
+    const has = (changes: Partial<ControllerRecord>) => {
+        const { primary, steps } = show({ write, ...changes });
+        assert.equal(primary, 'wanted');
+
+        return steps.includes(hint);
+    };
+    // Refused values are nothing strange.
+    const wanted = set('softStartGrade', 9, SENT);
+    assert.equal(has({ now: SENT, wanted }), false);
+    // Something that the write didn't change, such as the calibration
+    const now = set('voltageCalibration', 1502, SENT);
+    assert.equal(has({ now, wanted }), true);
+    assert.equal(has({ base: null, now, wanted }), true);
+    // It was right before.
+    assert.equal(has({ now: SENT, wanted, write: record().write }), true);
+});
+
+test('the problem report can always be saved', () => {
+    for (const changes of [
+        {},
+        { isRestarted: true },
+        { now: EXAMPLE },
+        { now: SENT.with(46, SENT[46] ^ 1) },
+        { now: SENT.with(47, 9) },
+    ]) {
+        const { buttons } = show(changes);
+        assert.equal(buttons.filter((x) => x === 'report').length, 1);
+    }
 });

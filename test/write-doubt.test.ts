@@ -333,3 +333,29 @@ test('only what was read from a controller is its own backup', () => {
     assert.equal(originOf(SENT, 1, [], backups), 'file');
     assert.equal(originOf(OTHER, 1, [], backups), 'otherBackup');
 });
+
+test('closing the message before the restart does not hide a lost value', async () => {
+    const tab = await start();
+    const { asked, device, isSame, plan, settings, turnsOff, write } = tab;
+    device.forgets = true;
+    settings.setText('polePairs', '17');
+    await write.write(plan());
+    assert.equal(verdictOf(write), 'stored');
+    const { id } = write.snapshot().record!;
+    await write.close();
+    device.restart();
+    await turnsOff();
+    assert.equal(write.snapshot().record, null);
+    assert.equal(asked(false)?.id, id);
+    // Also when the page would not ask
+    const { length } = device.pages;
+    settings.setText('softStartGrade', '9');
+    await write.write(plan());
+    assert.ok(
+        write.snapshot().failure!.text.includes(text('problem.writeWhich'))
+    );
+    assert.equal(device.pages.length, length);
+    await isSame(id);
+    assert.equal(verdictOf(write), 'old');
+    assert.equal(write.snapshot().record!.id, id);
+});

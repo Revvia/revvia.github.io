@@ -294,7 +294,9 @@ const editedOrFile = ({ view, viewed }: SettingsState) =>
                     {{text('dashboard.start')}}
                 </button>
             </div>
-            <p *if="form.unknownStays">{{text('write.unknownStays')}}</p>
+            <p *if="form.unknownStays">
+                {{text(blind ? 'write.unknownBlind' : 'write.unknownStays')}}
+            </p>
             <p *if="cannot">{{cannot}}</p>
             <p *if="summary" class="changes">
                 <b>{{summary}}</b>
@@ -897,7 +899,7 @@ export class AppWriteComponent extends BaseComponent {
             phase === 'idle' && records.some((x) => this._isOtherProblem(x));
         this.isRestartNext =
             !!record && !['problem', null].includes(writeTask(record));
-        this.backups = showBackups(backups, this._text);
+        this.backups = showBackups(backups, this._temperatureUnit, this._text);
         this.shownBackups = this._areAllBackups
             ? this.backups
             : this.backups.slice(0, 3);

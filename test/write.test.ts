@@ -1361,7 +1361,7 @@ test('a file: calibration only when wanted, and the right model', async () => {
     const changed = writeField(file, fields.polePairs, 17) as number[];
     open(changed);
     assert.deepEqual(plan().fields, ['polePairs']);
-    assert.ok(form().checks.some((x) => x.id === 'otherVersion'));
+    assert.ok(form().checks.some((x) => x.id === 'otherVersionStays'));
     assert.deepEqual(plan({ withCalibration: true }).fields.toSorted(), [
         'polePairs',
         'voltageCalibration',

@@ -1893,7 +1893,10 @@ class Game {
             return 'asked again';
         }
 
-        if (page.primary === 'accept' || has('write.step.keepOther')) {
+        if (
+            ['accept', 'report'].includes(page.primary!) ||
+            has('write.step.keepOther')
+        ) {
             return `accept ${await this._accepts()}`;
         }
 

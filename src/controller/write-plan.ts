@@ -56,7 +56,7 @@ export interface PreparedWrite {
     canDiffers: boolean;
     cannot: CannotWrite | null;
     // What the opened settings have, and that isn't written. Of a file from
-    // elsewhere, only the model number.
+    // elsewhere, only the model and version numbers.
     left: Differences;
     // It has another model number. That is never written after reading.
     otherModel: boolean;
@@ -175,7 +175,7 @@ export const prepareWrite = (
         cannot: isPlan ? null : 'noChanges',
         left:
             source.origin === 'file'
-                ? { bytes: [], fields: all.filter((x) => x === 'model') }
+                ? { bytes: [], fields: all.filter((x) => fields[x].readOnly) }
                 : {
                       bytes: [
                           ...(goesBack ? [] : unknown),

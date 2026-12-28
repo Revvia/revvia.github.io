@@ -326,6 +326,7 @@ const recordFor = (now: readonly number[]): ControllerRecord => ({
         isBack: false,
         left: { bytes: [], fields: [] },
         pages: 7,
+        repeated: [],
         time: 1,
     },
 });
@@ -557,13 +558,20 @@ test('each calibration and each version is noticed on its own', () => {
         const bytes = change(EXAMPLE, 'polePairs', 17).map((x, i) =>
             i === byte ? x + 1 : x
         );
-        const ids = (blind: boolean) =>
+        const checks = (blind: boolean) =>
             formWith(stateOf(EXAMPLE, bytes), {
                 blind,
                 source: saidToBe(EXAMPLE),
-            }).checks.map((x) => x.id);
-        assert.ok(ids(false).includes('otherVersion'), `${byte}`);
-        assert.ok(ids(true).includes('otherVersion'), `${byte}`);
+            }).checks.filter((x) => x.id.startsWith('otherVersion'));
+        // After reading, the numbers of a file stay out, and the box names them.
+        const [box, ...others] = checks(false);
+        assert.deepEqual([box.id, others], ['otherVersionStays', []]);
+        assert.match(box.text, /version \(.*2\.\d+.*not written.*\(.*2\.\d+/);
+        assert.deepEqual(
+            checks(true).map((x) => x.id),
+            ['otherVersion'],
+            `${byte}`
+        );
     }
 
     assert.ok(
@@ -901,6 +909,10 @@ test('without reading, the page does not say that something stays', () => {
     for (const id of ['write.blindOrigin.file', 'write.blindOrigin.backup']) {
         assert.match(text(id), /Everything in them is sent.*calibration.*CAN/);
     }
+
+    // The sentence next to it is about the only exception.
+    assert.match(text('write.unknownBlind'), /exception.*sent as this contr/);
+    assert.doesNotMatch(text('write.unknownBlind'), /not written/);
 });
 
 test('going back also writes the versions, and names the model number', () => {
@@ -933,7 +945,11 @@ test('going back also writes the versions, and names the model number', () => {
     );
     // Never the ones of another controller
     assert.deepEqual(of('file').plan!.fields, ['polePairs']);
-    assert.deepEqual(of('file').left.fields, ['model']);
+    assert.deepEqual(of('file').left.fields.toSorted(), [
+        'hardwareVersion',
+        'model',
+        'softwareVersion',
+    ]);
     assert.deepEqual(of('otherBackup').left.fields.toSorted(), [
         'hardwareVersion',
         'model',
@@ -957,4 +973,30 @@ test('without reading, the page says with what it compares', () => {
     assert.equal(unread.count, text('write.allUnknown'));
     assert.ok(unread.checks.some((x) => x.id === 'unknown'));
     assert.ok(unread.tabs.flatMap((x) => x.rows).length > 100);
+});
+
+test('without knowing what changes, the marked ones are first, and each text once', () => {
+    const file = change(EXAMPLE, 'reverseSpeedMax', 90);
+    const { tabs, ticks } = form(stateOf(null, file), true);
+    const rows = tabs.flatMap((x) => x.rows);
+    const marks = rows.map((x) => !!x.risk);
+    const count = marks.lastIndexOf(true) + 1;
+    assert.ok(count > 20 && marks.slice(0, count).every(Boolean));
+    // Nothing is missing or there twice, also no part of the page.
+    const all = Object.keys(fields).filter(
+        (x) => !fields[x as FieldName].readOnly
+    );
+    assert.deepEqual(rows.map((x) => x.id).toSorted(), all.toSorted());
+    assert.equal(new Set(tabs.map((x) => x.id)).size, tabs.length);
+    const said = rows
+        .flatMap((x) => (x.risk ? x.risk.split('\n\n') : []))
+        .filter((x) => x !== text('write.riskAbove'));
+    assert.equal(new Set(said).size, said.length);
+    assert.ok(said.includes(text('risk.safetyPort')));
+    // One that has to be ticked says it itself.
+    assert.ok(ticks.includes('field:reverseSpeedMax'));
+    assert.equal(
+        rows.find((x) => x.id === 'reverseSpeedMax')!.risk,
+        text('risk.reverseSpeed')
+    );
 });

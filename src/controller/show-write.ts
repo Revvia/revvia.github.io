@@ -28,13 +28,13 @@ import {
     WriteOptions,
     WriteSource,
 } from './write-plan';
-import { fields } from '../fields';
+import { FieldName, fields } from '../fields';
 import { dayTime } from './time-text';
 import { longTime, shortTime, showDate } from '../i18n/format';
 import { GetText } from '../i18n/fill-text';
 import { faultName } from './show';
 import { limitRisks } from './risks';
-import { showDeviations, whatText } from './show-outcome';
+import { changesText, showDeviations, whatText } from './show-outcome';
 import { ControllerRecord, takenFromFile } from './write-state';
 import { SettingsState } from '../services/settings.service';
 import { TemperatureUnit } from './temperature';
@@ -55,6 +55,8 @@ export type WriteCheck =
     // The same, and the number isn't written.
     | 'otherModelStays'
     | 'otherVersion'
+    // The same, and the numbers aren't written.
+    | 'otherVersionStays'
     | 'sameController'
     | 'sameInFile'
     | 'standing'
@@ -114,6 +116,8 @@ export interface WriteChoices extends WriteOptions {
     source: WriteSource;
 }
 
+const VERSIONS: FieldName[] = ['hardwareVersion', 'softwareVersion'];
+
 const emptyForm = (cannot: CannotWrite): WriteForm => ({
     calibration: '',
     can: '',
@@ -131,6 +135,43 @@ const emptyForm = (cannot: CannotWrite): WriteForm => ({
     withCan: false,
     work: null,
 });
+
+// Nobody reads a long list where most is marked and the same is said ten times. So
+// what is marked comes first, and each text about risks is there once. A setting
+// that has to be ticked keeps its own.
+const markedFirst = (tabs: WriteForm['tabs'], text: GetText) => {
+    const said = new Set<string>();
+    const isMarked = (x: WriteFormRow) => !!(x.risk || x.needsTick || x.edited);
+    const part = (matches: (x: WriteFormRow) => boolean, end = '') =>
+        tabs
+            .map((x) => ({
+                ...x,
+                id: `${x.id}${end}`,
+                rows: x.rows.filter(matches),
+            }))
+            .filter((x) => x.rows.length);
+    const sayOnce = (row: WriteFormRow) => {
+        const risks = row.risk.split('\n\n');
+        const isWhole = row.needsTick || !!row.edited;
+        const shown = risks.filter((x) => isWhole || !said.has(x));
+        risks.forEach((x) => said.add(x));
+
+        return {
+            ...row,
+            risk: [
+                ...shown,
+                ...(shown.length < risks.length
+                    ? [text('write.riskAbove')]
+                    : []),
+            ].join('\n\n'),
+        };
+    };
+
+    return [
+        ...part(isMarked).map((x) => ({ ...x, rows: x.rows.map(sayOnce) })),
+        ...part((x) => !isMarked(x), '-others'),
+    ];
+};
 
 // "from" is null when it isn't known what the controller has. Then "edited" has the
 // changes of the user.
@@ -193,7 +234,7 @@ const fillForm = (
         checks,
         count: countText(rows.length, text),
         key: JSON.stringify(work),
-        tabs,
+        tabs: from ? tabs : markedFirst(tabs, text),
         ticks: [
             ...rows.filter((x) => x.needsTick).map((x) => `field:${x.id}`),
             ...checks.map((x) => `check:${x.id}`),
@@ -275,6 +316,16 @@ export const writeForm = (
         other: showValue(to, 'model', temperatureUnit, text),
     });
 
+    const showValues = (settings: Settings, names: FieldName[]) =>
+        names
+            .map((x) =>
+                text('write.valueNow', {
+                    field: text(`field.${x}`),
+                    value: showValue(settings, x, temperatureUnit, text),
+                })
+            )
+            .join(', ');
+
     if (blind) {
         const {
             before,
@@ -329,14 +380,6 @@ export const writeForm = (
             temperatureUnit,
             text
         );
-        const about = (
-            ['model', 'hardwareVersion', 'softwareVersion'] as const
-        ).map((x) =>
-            text('write.valueNow', {
-                field: text(`field.${x}`),
-                value: showValue(settings, x, temperatureUnit, text),
-            })
-        );
         const ownCount = from ? 0 : editedFields(edited).length;
 
         return {
@@ -358,7 +401,7 @@ export const writeForm = (
                           ? 'write.blindOrigin.backup'
                           : 'write.blindOrigin.file'
                   ),
-            source: from ? '' : about.join(', '),
+            source: from ? '' : showValues(settings, ['model', ...VERSIONS]),
             unknownStays,
         };
     }
@@ -400,6 +443,7 @@ export const writeForm = (
     }
 
     const planned = applyPlan(plan.before, plan);
+    const versionStays = left.fields.some((x) => VERSIONS.includes(x));
 
     return {
         ...fillForm(
@@ -416,7 +460,11 @@ export const writeForm = (
                     otherModel,
                     model(plan.before, plan.desired)
                 ),
-                ...check('otherVersion', otherVersion),
+                ...check('otherVersion', otherVersion && !versionStays),
+                ...check('otherVersionStays', versionStays, {
+                    now: showValues(plan.before, VERSIONS),
+                    other: showValues(plan.desired, VERSIONS),
+                }),
                 ...check(
                     'unknownData',
                     plan.bytes.some((x) => x !== CAN_BYTE)
@@ -445,12 +493,13 @@ export interface ShownBackup {
 
 export const showBackups = (
     records: Backup[],
+    temperatureUnit: TemperatureUnit,
     text: GetText
 ): ShownBackup[] => {
-    const label = ({ fields: names, time }: Backup, showTime = shortTime) =>
+    const label = (backup: Backup, showTime = shortTime) =>
         text('write.backupLabel', {
-            time: `${showDate(time)} ${showTime(time)}`,
-            what: whatText(names, text),
+            time: `${showDate(backup.time)} ${showTime(backup.time)}`,
+            what: changesText(backup, temperatureUnit, text),
         });
     const backups = records.filter((x) => x.before);
     const labels = backups.map((x) => label(x));

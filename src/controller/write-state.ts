@@ -9,6 +9,7 @@ import {
 } from './write-order';
 import { FieldName, fields } from '../fields';
 import { learningPorts, startsLearning } from './write-plan';
+import { PAGES } from './protocol';
 
 // What is known about a controller that was written to. Everything here is a pure
 // function, and nothing else decides what the app says about it. The rules are in
@@ -33,6 +34,8 @@ export interface LastWrite {
     left: Differences;
     // How many of the 7 pages were sent completely
     pages: number;
+    // The write before had the same new values for these, and they weren't kept.
+    repeated: readonly FieldName[];
     time: number;
 }
 
@@ -108,6 +111,13 @@ const LEARNED: FieldName[] = [
     'motorRotationReversed',
     'polePairs',
 ];
+// One try says enough about these. When the first one stays as it is, what is known
+// about its place is wrong. The others are versions, which a controller may ignore.
+const TRIED_ONCE: FieldName[] = [
+    'weakFluxCalibration',
+    'hardwareVersion',
+    'softwareVersion',
+];
 const NONE: Differences = { bytes: [], fields: [] };
 
 // What isn't as it should be, as far as that is known
@@ -159,6 +169,28 @@ export const isOpen = (record: ControllerRecord) =>
 export const mayBeLearned = (record: ControllerRecord) =>
     (isLearning(record) || Object.keys(record.portsBefore).length > 0) &&
     deviations(record).fields.some((x) => LEARNED.includes(x));
+
+// Something is different, and writing the same again would not help: the memory of
+// the controller fails, or it was tried often enough.
+export const isInVain = (record: ControllerRecord) => {
+    const { base, faultStays, wanted, write } = record;
+    const { fields: names, pages, repeated } = write;
+    const isNew = (x: FieldName) =>
+        !base || readField(base, fields[x]) !== readField(wanted, fields[x]);
+
+    return (
+        hasAny(deviations(record)) &&
+        (faultStays ||
+            (pages === PAGES &&
+                deviations(record).fields.some(
+                    (x) =>
+                        repeated.includes(x) ||
+                        (TRIED_ONCE.includes(x) &&
+                            (!names || names.includes(x)) &&
+                            isNew(x))
+                )))
+    );
+};
 
 // The motor may turn by itself at the next start.
 export const isLearning = (record: ControllerRecord) =>
@@ -413,6 +445,15 @@ export const startWrite = (
                 had.some((x) => isSameSettings(x, wanted)),
             left,
             pages: 0,
+            repeated:
+                plan && last?.write.pages === PAGES
+                    ? plan.fields.filter(
+                          (x) =>
+                              (last.write.fields?.includes(x) ?? true) &&
+                              readField(last.wanted, fields[x]) ===
+                                  readField(wanted, fields[x])
+                      )
+                    : [],
             time,
         },
     };
@@ -469,7 +510,8 @@ export const isAnother = ({ id, others }: Contact, record: ControllerRecord) =>
     others.includes(record.id) || (id !== null && id !== record.id);
 
 // The one that the user has to be asked about before anything is decided about it.
-// "now" is what the controller has, when that is known. Before writing, also a
+// "now" is what the controller has, when that is known. One that was closed before
+// a restart was compared may have lost its settings since. Before writing, also a
 // problem that the user closed isn't solved, and one that has other settings than
 // before may be the same one.
 export const askAbout = (
@@ -492,6 +534,11 @@ export const askAbout = (
                 !others.includes(x.id) &&
                 (writeTask(x) ||
                     x.id === doubt ||
+                    (!!now &&
+                        !isFound &&
+                        !x.isRestarted &&
+                        !isOpen(x) &&
+                        !isAsRead(x, now)) ||
                     (isWriting && (isOpen(x) || !(x.isClosed || isFound))))
         ) ?? null
     );

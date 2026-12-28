@@ -45,6 +45,7 @@ const isWrite = (x: any): x is LastWrite =>
     isFlag(x.confirmed) &&
     isFlag(x.isBack) &&
     isDifferences(x.left) &&
+    isNames(x.repeated) &&
     (x.fields === null || isNames(x.fields)) &&
     isNumbers([x.pages, x.time]);
 

@@ -328,6 +328,7 @@ test('a full device takes nothing away from what this tab knows', () => {
             isBack: false,
             left: { bytes: [], fields: [] },
             pages: 7,
+            repeated: [],
             time: 1,
         },
     };

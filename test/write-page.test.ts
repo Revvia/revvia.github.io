@@ -111,6 +111,7 @@ const record = (changes: object = {}) => ({
         isBack: false,
         left: { bytes: [], fields: [] },
         pages: 7,
+        repeated: [],
         time: 1e12,
     },
     ...changes,
@@ -686,7 +687,7 @@ test('backups say what was changed after them', () => {
     });
     const labels = page.backups.map((x) => x.label);
     assert.equal(labels.length, 3);
-    assert.match(labels[0], /, before changing: Pole pairs$/);
+    assert.match(labels[0], /, before changing: Pole pairs: 16 → 17$/);
     assert.match(labels[2], /, before changing: 3 changes$/);
     // Two in the same minute have seconds.
     assert.notEqual(labels[0], labels[1]);
@@ -897,4 +898,35 @@ test('a page that is made again in another language is at the same place', async
     } finally {
         await i18n.choose('en-US');
     }
+});
+
+test('results say from what to what it was changed, in both directions', () => {
+    const shown = (before: readonly number[], sent: readonly number[]) => {
+        setRecords(record({ ...good, base: before, now: sent, wanted: sent }));
+        setWrite({
+            backups: [
+                backup({ controller: 9 }),
+                backup({ before, sent }),
+                backup({ time: 1 }),
+            ],
+        });
+
+        return page.outcome!.details[0];
+    };
+    assert.match(shown(EXAMPLE, SENT), /^Written.*: Pole pairs: 16 → 17\.$/);
+    assert.match(shown(SENT, EXAMPLE), /^Written.*: Pole pairs: 17 → 16\.$/);
+    // Its backup is gone.
+    setWrite({ backups: [] });
+    assert.match(page.outcome!.details[0], /: Pole pairs\.$/);
+});
+
+test('a lost value is asked about after the message was closed', () => {
+    setRecords(record({ ...good, isClosed: true }));
+    setWrite({ record: null });
+    readController(SENT);
+    assert.equal(page.question, '');
+    readController();
+    assert.match(page.question, /not the ones that Revvia knew/);
+    settings.setText('softStartGrade', '9');
+    assert.equal(page.form.cannot, 'which');
 });

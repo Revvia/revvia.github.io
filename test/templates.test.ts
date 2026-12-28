@@ -89,7 +89,7 @@ describe('bindings', () => {
             /\*if="phase === 'idle' && !isFormFolded">/,
             /\*if="isFormFolded" @click="unfoldForm\(\)"/,
             /\*if="form\.origin">\{\{form\.origin\}\}/,
-            /\*if="form\.unknownStays">\{\{text\('write\.unknownStays'\)\}\}/,
+            /\*if="form\.unknownStays">\s*\{\{text\(blind \? 'write\.unknownBlind' : 'write\.unknownStays'\)\}\}/,
             /\*if="cannot">\{\{cannot\}\}/,
             /<span \*if="row\.from"\s*>\{\{row\.from\}\}/,
             /<b>\{\{row\.to\}\}<\/b>/,

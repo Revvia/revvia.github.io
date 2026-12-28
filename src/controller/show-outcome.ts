@@ -1,14 +1,15 @@
 import { CAN_BYTE, canText } from './can-setting';
-import { changedFields, Settings } from './field-values';
+import { readField, Settings } from './field-values';
 import {
     countText,
     fieldLabel,
     optionText,
+    showChange,
     showFieldNames,
     showValue,
 } from './show-fields';
 import { Differences, hasUnknownOf, isSameSettings } from './write-order';
-import { FieldName } from '../fields';
+import { FieldName, fields } from '../fields';
 import { GetText } from '../i18n/fill-text';
 import { learningPorts, selectsCanId } from './write-plan';
 import { PAGES } from './protocol';
@@ -18,6 +19,7 @@ import {
     deviations,
     hasAny,
     isAnother,
+    isInVain,
     isLearning,
     isOpen,
     mayBeLearned,
@@ -25,8 +27,10 @@ import {
     WriteVerdict,
     writeVerdict,
 } from './write-state';
+import { arrow, isolate } from '../i18n/format';
 import { dayTime } from './time-text';
 import { TemperatureUnit } from './temperature';
+import type { Backup } from '../services/write-store';
 import type { WriteState } from '../services/write.service';
 
 // Turns what is known about a controller into the texts and the buttons of the page
@@ -79,7 +83,11 @@ interface Texts {
 const MAX_VALUES = 8;
 
 // Such as "Deceleration rate" or "32 changes"
-export const whatText = (names: readonly FieldName[] | null, text: GetText) => {
+export const whatText = (
+    names: readonly FieldName[] | null,
+    text: GetText,
+    label = (name: FieldName) => fieldLabel(name, text)
+) => {
     if (!names) {
         return text('write.everything');
     }
@@ -89,30 +97,63 @@ export const whatText = (names: readonly FieldName[] | null, text: GetText) => {
     }
 
     return names.length
-        ? names.map((x) => fieldLabel(x, text)).join(', ')
+        ? names.map(label).join(', ')
         : text('write.withoutField');
 };
 
+// The same with the values, such as "Deceleration rate: 3 → 4"
+export const changesText = (
+    { before, fields: names, sent }: Backup,
+    temperatureUnit: TemperatureUnit,
+    text: GetText
+) =>
+    whatText(
+        names,
+        text,
+        before
+            ? (x) => {
+                  const { from, label, to } = showChange(
+                      { current: sent, entries: {}, original: before },
+                      x,
+                      temperatureUnit,
+                      text
+                  );
+
+                  return text('write.valueNow', {
+                      field: label,
+                      value: `${isolate(from)} ${arrow()} ${isolate(to)}`,
+                  });
+              }
+            : undefined
+    );
+
+// It has the value from before the write.
+const isStillOld = ({ base, now }: ControllerRecord, name: FieldName) =>
+    !!base && readField(base, fields[name]) === readField(now!, fields[name]);
+
 // "Battery current limit: still 120 A. It should be 140 A."
 export const showDeviations = (
-    { base, now, wanted }: ControllerRecord,
+    record: ControllerRecord,
     { bytes, fields: names }: Differences,
     temperatureUnit: TemperatureUnit,
     text: GetText
 ) => {
+    const { now, wanted } = record;
     const unknown = bytes.filter((x) => x !== CAN_BYTE);
 
     return [
         ...names.slice(0, MAX_VALUES).map((x) => {
             const value = (settings: Settings) =>
                 showValue(settings, x, temperatureUnit, text);
-            const isOld = base && !changedFields(base, now!).includes(x);
 
-            return text(isOld ? 'write.stillOld' : 'write.isOther', {
-                field: fieldLabel(x, text),
-                now: value(now!),
-                wanted: value(wanted),
-            });
+            return text(
+                isStillOld(record, x) ? 'write.stillOld' : 'write.isOther',
+                {
+                    field: fieldLabel(x, text),
+                    now: value(now!),
+                    wanted: value(wanted),
+                }
+            );
         }),
         ...(names.length > MAX_VALUES
             ? [
@@ -178,6 +219,7 @@ const canWriteAgain = (record: ControllerRecord) => {
 
 export const writeOutcome = (
     {
+        backups = [],
         contact,
         failure,
         isAsked = false,
@@ -186,6 +228,8 @@ export const writeOutcome = (
         isStored,
         record,
     }: Pick<WriteState, 'contact' | 'failure' | 'isStored' | 'record'> & {
+        // With the values of the last write
+        backups?: readonly Backup[];
         // The page asks if this is the one that is connected.
         isAsked?: boolean;
         isConnected: boolean;
@@ -216,7 +260,12 @@ export const writeOutcome = (
         'unchecked',
     ].includes(verdict);
     const time = dayTime(record.write.time);
-    const what = whatText(names, text);
+    const backup = backups.find(
+        (x) => x.controller === record.id && x.time === record.write.time
+    );
+    const what = backup
+        ? changesText(backup, temperatureUnit, text)
+        : whatText(names, text);
     const was = text(
         isRight && !hasAny(accepted) ? 'write.written' : 'write.sent',
         { time, what }
@@ -284,7 +333,11 @@ export const writeOutcome = (
             !confirmed &&
             text('write.notConfirmed'),
     ];
-    const isChoice = mayBeLearned(record);
+    const isStuck = isInVain(record);
+    const isChoice = !isStuck && mayBeLearned(record);
+    // Something was right before, or has a value that this one never had.
+    const mayBeOther =
+        arrived || different.fields.some((x) => !isStillOld(record, x));
     const connect = !isConnected && text('write.step.connect');
     const rightDetails = text(
         hasAny(accepted) || hasAny(left)
@@ -350,14 +403,18 @@ export const writeOutcome = (
                           : 'write.old.refused'
                 ),
             ],
-            others: [!isRestarted && text('write.step.tryAgain')],
+            others: [!isRestarted && !isStuck && text('write.step.tryAgain')],
             steps: isRestarted
-                ? [stopLearning, text('write.step.oldAgain')]
+                ? [
+                      stopLearning,
+                      text(isStuck ? 'write.step.stop' : 'write.step.oldAgain'),
+                  ]
                 : [
                       doNotDrive,
                       ...restart,
                       connect,
                       text('write.step.checkOld'),
+                      isStuck && text('write.step.stop'),
                   ],
         }),
         otherData: () => ({
@@ -402,23 +459,27 @@ export const writeOutcome = (
             ],
             level: 'problem',
             others: [
-                hasBase && text('write.step.restore'),
-                isWritable && !isChoice && text('write.step.accept'),
-                !base && text('write.step.noBackup'),
-                // It was right before.
-                arrived && text('write.step.wrongOne'),
+                // Not with a memory that fails
+                hasBase && !faultStays && text('write.step.restore'),
+                (isStuck || (isWritable && !isChoice)) &&
+                    text('write.step.accept'),
+                !base && !faultStays && text('write.step.noBackup'),
             ],
             steps: [
                 doNotDrive,
                 stopLearning,
                 connect,
+                mayBeOther && text('write.step.wrongOne'),
                 text(
-                    isChoice
-                        ? 'write.step.maybeLearned'
-                        : isWritable
-                          ? 'write.step.writeAgain'
-                          : 'write.step.keep'
+                    isStuck
+                        ? 'write.step.stop'
+                        : isChoice
+                          ? 'write.step.maybeLearned'
+                          : isWritable
+                            ? 'write.step.writeAgain'
+                            : 'write.step.keep'
                 ),
+                faultStays && text('write.step.repair'),
                 different.fields.includes('model') && text('write.step.model'),
             ],
         }),
@@ -502,7 +563,7 @@ export const writeOutcome = (
             ? ['accept', 'compare', 'wanted', 'base']
             : ['restarted', 'compare', 'accept', 'wanted', 'base'],
         partly:
-            isWritable && !isChoice
+            isWritable && !isChoice && !isStuck
                 ? ['wanted', 'base', 'accept', 'compare']
                 : ['accept', 'wanted', 'base', 'compare'],
         stored: ['restarted', 'compare', 'base'],
@@ -516,31 +577,36 @@ export const writeOutcome = (
         restarted: isConnected && !isAsked,
         ...isOpenable,
     };
+    // What the next step needs. Before a restart, that is at the vehicle.
+    const next: Partial<Record<WriteVerdict, WriteButton>> = {
+        kept: learning ? undefined : 'close',
+        old: isRestarted ? (isStuck ? 'report' : 'wanted') : undefined,
+        partly: isStuck
+            ? 'report'
+            : isChoice
+              ? undefined
+              : isWritable
+                ? 'wanted'
+                : 'accept',
+        unknown: !names && pages === PAGES ? undefined : 'compare',
+    };
     const buttons: WriteButton[] = isOther
         ? ['isSame']
         : [
               ...(isConnected || verdict === 'kept'
                   ? []
                   : (['connect'] as const)),
+              ...(next[verdict] === 'report' ? (['report'] as const) : []),
               ...order[verdict].filter((x) => isPossible[x] ?? true),
           ];
 
-    if (level === 'problem' || verdict === 'memory') {
-        buttons.push('report');
-    }
-
-    if (!buttons.includes('close')) {
-        buttons.push('close');
+    for (const x of ['report', 'close'] as const) {
+        if (!buttons.includes(x)) {
+            buttons.push(x);
+        }
     }
 
     const isOld = isOutdated || isAsked;
-    // What the next step needs. Before a restart, that is at the vehicle.
-    const next: Partial<Record<WriteVerdict, WriteButton>> = {
-        kept: learning ? undefined : 'close',
-        old: isRestarted ? 'wanted' : undefined,
-        partly: isChoice ? undefined : isWritable ? 'wanted' : 'accept',
-        unknown: !names && pages === PAGES ? undefined : 'compare',
-    };
     const wantedButton =
         !isConnected && (isOld || verdict !== 'kept')
             ? 'connect'
@@ -562,6 +628,13 @@ export const writeOutcome = (
         // Until a restart shows that it stayed
         (!isInterrupted || isRestarted) &&
         !hasAny(left);
+    // Also when the memory fails
+    const isOldAgain =
+        verdict === 'old' ||
+        (verdict === 'partly' &&
+            faultStays &&
+            !!base &&
+            isSameSettings(base, now!));
     const isDone = verdict === 'stored' || verdict === 'kept';
     // What was found out before may not be true any more.
     const isEarlier = level !== 'problem' && (isOld || !!failure);
@@ -574,8 +647,8 @@ export const writeOutcome = (
                 ? text(`write.verdict.${verdict}Accepted`)
                 : isDone && isBack
                   ? text(`write.verdict.${verdict}Back`)
-                  : verdict === 'old' && arrived
-                    ? text('write.verdict.lost')
+                  : isOldAgain
+                    ? text(arrived ? 'write.verdict.lost' : 'write.verdict.old')
                     : text(`write.verdict.${verdict}`);
 
     return {

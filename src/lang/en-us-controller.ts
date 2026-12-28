@@ -126,10 +126,13 @@ export const enUSController: LanguageData = {
     'write.edited': 'This is your own change. Before, it was: {value}',
     'write.unknownStays':
         'Data without a known meaning is also different. That is not written, because nobody knows what it does.',
+    'write.unknownBlind':
+        'There is one exception: data without a known meaning is also different, and it is sent as this controller had it before, not as it is in these settings.',
     'can.setting': 'channel {id}, {speed} (number {raw})',
     'can.automatic': 'channel {id}, automatic speed (number {raw})',
     'write.unusual':
         'Revvia would not allow this value, or does not know what it does. It may be from a damaged file.',
+    'write.riskAbove': 'What can happen is explained further up.',
     'write.tick': 'I want this change',
     'write.tickField': 'I want this change: {field}',
     'write.checks': 'Before writing',
@@ -163,6 +166,8 @@ export const enUSController: LanguageData = {
         '{port} was "{old}" before self-learning, and becomes "{new}".',
     'write.check.otherVersion':
         'The settings are from another hardware or software version, and may mean something else in this controller. I checked every one.',
+    'write.check.otherVersionStays':
+        'The settings are from another hardware or software version ({other}), and may mean something else in this controller. I checked every one. The version numbers themselves are not written and stay as they are ({now}).',
     'write.check.sameController':
         'These settings are from this controller, not only from the same kind. The calibration is replaced, too, and with the one of another controller, voltage and current are measured wrong.',
     'write.check.standing':
@@ -379,12 +384,14 @@ export const enUSController: LanguageData = {
         'If the difference stays and everything works, use "Keep What the Controller Has". Then Revvia does not warn about it any more.',
     'write.step.report': 'Save the problem report, and ask for help with it.',
     'write.step.wrongOne':
-        'These values were right before. If this is another controller after all, do not write to it. Connect again, and choose "Another One" when Revvia asks.',
+        'If this is another controller after all, do not write to it. Connect again, and choose "Another One" when Revvia asks.',
     'write.step.model':
         'Revvia never writes the model number after reading. The original software changes one that it does not know to 5, and then it stays like that.',
     'write.step.maybeLearned':
         'Self-learning may have found the values that are different, or the controller did not keep what was sent. Revvia can not know which. If the motor did its self-learning since the write, use "Keep What the Controller Has". If it did not, use "Open What It Should Have", and write that.',
     'write.step.writeAgain': 'Use "Open What It Should Have", and write that.',
+    'write.step.stop':
+        'Do not write the same again, because it did not work. Save the problem report, and ask for help with it.',
     'write.step.restore':
         'Go back: use "Open the Settings From Before", and write those.',
     'write.step.noBackup':
