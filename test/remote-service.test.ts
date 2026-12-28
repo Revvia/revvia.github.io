@@ -197,6 +197,27 @@ describe('other ends', { concurrency: true }, () => {
         );
     });
 
+    test('stopping does not wait for the timer', async (t) => {
+        const tab = await connect(t);
+        const done = run(tab);
+        await until('it turns', () => tab.vehicle.rpm > 5);
+        const count = tab.vehicle.received.length;
+        await until('sent', () => tab.vehicle.received.length > count);
+        // More than the least time between two messages, less than the usual one
+        await wait(120);
+        const before = tab.vehicle.received.length;
+        tab.remote.stop();
+
+        // No timer can run meanwhile.
+        for (let i = 0; i < 50; i += 1) {
+            await Promise.resolve();
+        }
+
+        assert.equal(tab.vehicle.received.length, before + 1);
+        assert.equal(tab.vehicle.received[before].throttle, 4672);
+        await done;
+    });
+
     test('why it stopped stays, when the connection ends after it', async (t) => {
         const tab = await connect(t);
         const done = run(tab);

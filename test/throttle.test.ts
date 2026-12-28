@@ -194,3 +194,16 @@ test('readings that can not be used', () => {
     assert.equal(isSpread([0.8, 1.08]), false);
     assert.equal(isSpread([]), false);
 });
+
+test('changing one setting can bring the next one too close', () => {
+    const each = readings([0.62, 0.62], [2.43, 2.56], 4.51);
+    const from = [...settings({})];
+    [from[104], from[102], from[103], from[105]] = [23, 54, 92, 162];
+    const advice = throttleAdvice(each, from);
+    assert.equal(advice[0].verdict, 'close');
+    const next = made(each, from).reduce<Settings>(
+        (all, [field, text]) => writeText(all, fields[field], text),
+        from
+    );
+    assert.equal(settingsProblem(next), null);
+});
