@@ -130,6 +130,7 @@ describe('bindings', () => {
             /@click="setUndone\(mark\.id, !mark\.undone\)"/,
             /@confirm="remove\(item\.id\)"/,
             /@confirm="remove\(cut\.id, true\)"/,
+            /<button\s+\*if="deletable\.length"\s+\.disabled="saving \|\| isDeleting"\s+@click="removeAll\(\)"/,
             /<p \*if="cut\.isUsb">⚠ \{\{text\('capture\.unfinishedUsb'\)\}\}/,
             /@click="keep\(cut\.id\)"/,
         ],
