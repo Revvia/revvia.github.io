@@ -267,7 +267,9 @@ export const enUSController: LanguageData = {
     'problem.usbSetup':
         'The USB adapter did not take the settings. Plug it in again and retry.',
     'problem.usbLost':
-        'The connection to the USB adapter was lost, so the recording ended. Everything until then is stored. Check the plug and start another one.',
+        'The connection to the USB adapter was lost, so the recording ended. Everything until then is stored. Unplug the adapter from the computer, because it can still be active on the CAN bus. Then plug it in again and start another recording.',
+    'problem.usbUnplugged':
+        'The USB adapter was unplugged before the recording started, or its connection was lost. Plug it in again and retry.',
     'problem.storageFull':
         'There is no space left on this device, so nothing more can be stored. What was stored before is still there. Save your recordings and rides as files, then delete them here.',
     'problem.storageFailed':

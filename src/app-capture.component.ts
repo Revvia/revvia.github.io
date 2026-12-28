@@ -231,9 +231,19 @@ interface ShownStep {
             <p *if="!result.isEmpty">{{text('capture.share')}}</p>
             <p *if="!result.isEmpty">{{text('capture.private')}}</p>
         </div>
-        <div *if="question" class="notice">
-            <h2>⚠ {{text('capture.question')}}</h2>
-            <i18n-html id="capture.questionHtml"></i18n-html>
+        <div
+            *if="question"
+            #ref="questionBox"
+            class="notice"
+            role="alertdialog"
+            aria-labelledby="question-title"
+            aria-describedby="question-text"
+            tabindex="-1"
+        >
+            <h2 id="question-title">⚠ {{text('capture.question')}}</h2>
+            <div id="question-text">
+                <i18n-html id="capture.questionHtml"></i18n-html>
+            </div>
             <label class="agree"
                 ><input
                     type="checkbox"
@@ -469,6 +479,7 @@ export class AppCaptureComponent extends BaseComponent {
     problems: string[] = [];
     progress = '';
     question: { bitRate: number } | null = null;
+    questionBox?: HTMLElement;
     recordings: ShownRecording[] = [];
     // The recording that just ended
     result: {
@@ -713,7 +724,13 @@ export class AppCaptureComponent extends BaseComponent {
 
         if (isNews && this._isReady) {
             // It isn't there yet.
-            setTimeout(() => showTop());
+            setTimeout(() => {
+                showTop();
+
+                if (this.question) {
+                    this.questionBox?.focus({ preventScroll: true });
+                }
+            });
         }
 
         this.marksTitle = info

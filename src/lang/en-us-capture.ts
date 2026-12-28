@@ -70,8 +70,16 @@ export const enUSCapture = {
         <p>
             At a wrong speed, it disturbs the CAN bus of the vehicle. Then parts
             of the vehicle can report errors, or stop working until the vehicle
-            is switched off and on. Its clock is not very exact, so it may also
-            disturb single messages at the right speed.
+            is switched off and on. Its clock is not very exact, so it can also
+            disturb messages at the right speed. With a bad adapter, that can
+            happen again and again.
+        </p>
+        <p>
+            If the vehicle shows an error, stop the recording, unplug the
+            adapter from the computer, and switch the vehicle off and on. Also
+            unplug the adapter if this page crashes or is reloaded, or if the
+            adapter does not answer any more. It can stay active on the CAN bus
+            without Revvia.
         </p>
         <p>
             The adapter is not active on the CAN bus yet. If you are not sure,
@@ -92,7 +100,7 @@ export const enUSCapture = {
     'capture.bar.disconnected': 'Adapter disconnected',
     'capture.bar.errors': 'Only errors, wrong speed?',
     'capture.bar.quiet': 'Nothing received',
-    'capture.bar.wrongSpeed': 'Nothing received, better stop',
+    'capture.bar.wrongSpeed': 'Nothing received. Stop if the vehicle is on',
     'capture.bar.space': 'Little space left',
     'capture.bar.lost': 'Frames missing',
     'capture.bar.maybe': 'Frames may be missing',
@@ -112,7 +120,7 @@ export const enUSCapture = {
     'capture.neverReceived':
         'Nothing is received. Is the vehicle on? Are CAN H and CAN L connected, and not swapped? If that is right, try another speed.',
     'capture.neverReceivedSpeed':
-        'Nothing is received. Better stop now. If the vehicle is on, the speed is probably wrong, and then this adapter disturbs the CAN bus. It can not report that. Do not try other speeds with it. Check that the vehicle is on, and that CAN H and CAN L are connected and not swapped.',
+        'Nothing is received. This is normal while the vehicle is still off. If it is on and still nothing arrives, stop now and unplug the adapter from the computer. The speed is probably wrong, and then this adapter disturbs the CAN bus. It can not report that. Do not try other speeds with it. Before another recording, check that CAN H and CAN L are connected and not swapped.',
     'capture.nothingNow':
         'Nothing is received at the moment. Is the vehicle still on? If it is, stop, plug the adapter in again while the vehicle is parked, and start another recording.',
     'capture.busErrors':
@@ -191,7 +199,7 @@ export const enUSCapture = {
     'capture.emptyHelp':
         'Check that the vehicle is on and the wires are connected, or try another speed.',
     'capture.emptyHelpSpeed':
-        'Check that the vehicle is on and the wires are connected. Do not try other speeds with this adapter, because it disturbs the CAN bus at a wrong one. If something in the vehicle does not work now, switch the vehicle off and on.',
+        'Unplug the adapter from the computer. Then check that the vehicle is on and the wires are connected. Do not try other speeds with this adapter, because it disturbs the CAN bus at a wrong one. If something in the vehicle does not work now, switch the vehicle off and on.',
     'capture.notesFirst':
         'Write what happened at each mark below, then save the file.',
     'capture.share':
@@ -257,6 +265,11 @@ export const enUSCapture = {
             you each time before it starts.
         </p>
         <p>
+            Any CANable 2 can stay active on the CAN bus when this page crashes
+            or is reloaded, or when the adapter does not answer any more. Then
+            unplug it from the computer.
+        </p>
+        <p>
             With other software, the adapter only listens. This is optional, but
             safer for the vehicle. For example, Revvia works with
             <a
@@ -284,7 +297,9 @@ export const enUSCapture = {
         <p><code>sudo usermod -aG dialout $USER</code></p>
         <p>
             Nothing else is needed. Do not use <code>slcand</code> at the same
-            time.
+            time. If the adapter can not be opened right after you plugged it
+            in, wait a minute and try again. The service ModemManager looks for
+            modems and may be using it.
         </p>
         <h3>With candleLight</h3>
         <p>

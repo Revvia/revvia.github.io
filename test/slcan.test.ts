@@ -286,7 +286,14 @@ test('reads what the adapter says about itself', () => {
         assert.deepEqual(parseVersion(text), { kind: 'notSilent' }, text);
     }
 
-    for (const text of ['', 'V1013', `${board}Clock: 160`, 't1230', 'OK']) {
+    for (const text of [
+        '',
+        'V1013',
+        `${board}Clock: 160`,
+        `${board}Slcan: 1234567\tClock: 160`,
+        't1230',
+        'OK',
+    ]) {
         assert.equal(parseVersion(text), null, text);
     }
 });
@@ -520,7 +527,7 @@ test('the adapter can go away during the question', async () => {
     const started = t.source.start(250, t.sink, t.agree);
     await until('the question', () => t.asked.length === 1);
     t.unplug(t.port);
-    await assert.rejects(started, problem('usbSetup'));
+    await assert.rejects(started, problem('usbUnplugged'));
     t.give(250);
     await wait(20);
     assert.equal(t.port.written, ASKED);
@@ -573,6 +580,54 @@ test('a first firmware that hangs is not a quiet bus', async () => {
     t.port.isDead = true;
     await until('it noticed', () => t.events.includes('failed'));
     assert.deepEqual(t.events, ['lost null', 'failed']);
+});
+
+test('one answer that is missing does not end a recording', async () => {
+    const t = setupFirst(250);
+    Object.assign(t.source.timing, { answer: 200, check: 10 });
+    await t.source.start(250, t.sink, t.agree);
+    await until('it is open', () => t.first.bus === 'normal');
+    const { say } = t.first;
+    let missed = 0;
+    t.first.say = () => {
+        missed += 1;
+        t.first.say = say;
+    };
+    t.source.timing.answer = 50;
+    const asked = () => t.port.written.split('O\r')[1].length;
+    await until('it was missed', () => missed === 1);
+    const before = asked();
+    t.source.timing.answer = 200;
+    await until('more questions', () => asked() > before + 6);
+    assert.deepEqual([t.events, t.first.bus], [[], 'normal']);
+});
+
+test('ends when the port never finishes closing', async () => {
+    const t = setupFirst(250);
+    await t.source.start(250, t.sink, t.agree);
+    await until('it is open', () => t.first.bus === 'normal');
+    t.source.timing.close = 50;
+    let closes = 0;
+    t.port.close = () => {
+        closes += 1;
+
+        return new Promise(() => {});
+    };
+    await t.source.stop();
+    assert.deepEqual([closes, t.first.bus], [1, null]);
+});
+
+test('waits for the last frames at the end', async () => {
+    const t = setupFirst(250);
+    t.source.timing.drain = 200;
+    await t.source.start(250, t.sink, t.agree);
+    await until('it is open', () => t.first.bus === 'normal');
+    const finished = t.source.finish();
+    await wait(30);
+    t.first.receive(frame(9, 1));
+    await finished;
+    assert.deepEqual(t.events, ['9']);
+    assert.equal(t.first.bus, null);
 });
 
 test('ends what another program left in the adapter', async () => {
@@ -783,7 +838,7 @@ test('says when the adapter was unplugged', async () => {
     const started = second.source.start(250, second.sink);
     await until('it asked', () => second.firmware.commands.includes('V'));
     second.unplug(second.port);
-    await assert.rejects(started, problem('usbSetup'));
+    await assert.rejects(started, problem('usbUnplugged'));
 });
 
 test('goes on after the browser lost something', async () => {
@@ -1060,5 +1115,12 @@ test('the service asks, and the recording says that it agreed', async () => {
     await started;
     const { error, phase, question } = service.snapshot();
     assert.deepEqual([phase, question], ['idle', null]);
-    assert.match(error!, /did not take the settings/);
+    assert.match(error!, /was unplugged/);
+
+    // The next one only listens, so its recording must not say otherwise.
+    port.firmware = new NewFirmware();
+    port.firmware.say = (text) => port.say(text);
+    await service.start('usbSerial', 250);
+    assert.equal(infos.length, 2);
+    assert.equal(infos[1].confirmsFrames, undefined);
 });

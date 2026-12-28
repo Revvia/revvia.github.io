@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 import { BehaviorSubject } from 'rxjs';
 import { di } from 'fudgel';
+import { readFile } from 'node:fs/promises';
 import type { Mark, RecordingInfo } from '../src/recording/recording';
 import { steadyNow } from '../src/controller/clock';
 import { stopClocks, until, wait } from './helpers';
@@ -142,6 +143,38 @@ test('starts with what was chosen, and says what is wrong', () => {
     again.onDestroy();
 });
 
+test('the button to agree needs both answers, and the question gets the focus', async () => {
+    const template = await readFile('src/app-capture.component.ts', 'utf8');
+    const [, disabled] = /<button \.disabled="([^"]*)" @click="agree\(\)"/.exec(
+        template
+    )!;
+    const isDisabled = new Function(
+        'isParked',
+        'isSpeedRight',
+        `return ${disabled}`
+    );
+    assert.deepEqual(
+        [
+            isDisabled(false, false),
+            isDisabled(true, false),
+            isDisabled(false, true),
+            isDisabled(true, true),
+        ],
+        [true, true, true, false]
+    );
+
+    const page = new AppCaptureComponent();
+    page.questionBox = { focus: () => tops.push('question') } as any;
+    tops.length = 0;
+    state.next({
+        ...idle,
+        phase: 'connecting',
+        question: { bitRate: 250 },
+    });
+    await until('it has the focus', () => tops.at(-1) === 'question');
+    page.onDestroy();
+});
+
 test('asks before it uses an adapter that confirms frames', () => {
     const page = new AppCaptureComponent();
     const agreed = () => calls.filter(([x]) => x === 'agree');
@@ -169,9 +202,12 @@ test('asks before it uses an adapter that confirms frames', () => {
     const normal = { ...info, confirmsFrames: true, frames: 0 };
     state.next({ ...recording, info: normal, quiet: true });
     assert.equal(page.question, null);
-    assert.match(page.problems[0], /^Nothing is received. Better stop now/);
+    assert.match(
+        page.problems[0],
+        /^Nothing is received. This is normal while the vehicle is still off. .* stop now and unplug/
+    );
     const bar = new RecordingBarComponent();
-    assert.equal(bar.label, 'Nothing received, better stop');
+    assert.equal(bar.label, 'Nothing received. Stop if the vehicle is on');
     bar.onDestroy();
     state.next({ ...idle, info: normal, result: 'stored' });
     assert.equal(page.result?.emptyHelp, 'capture.emptyHelpSpeed');

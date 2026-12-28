@@ -335,7 +335,7 @@ export class SerialSource implements RecordingSource {
         if (opened) {
             const error = new Problem('usbLost', message);
 
-            this._waiting?.done(new Problem('usbSetup', message));
+            this._waiting?.done(new Problem('usbUnplugged', message));
 
             const { sink } = opened;
             opened.sink = null;

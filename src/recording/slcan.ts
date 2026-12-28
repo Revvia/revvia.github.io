@@ -271,7 +271,7 @@ const FIRST_FIRMWARE = 'b158aa7 github.com/normaldotcom/canable2.git';
 
 // Finds the answer to VERSION. Null for everything else.
 export const parseVersion = (text: string): SlcanFirmware | null => {
-    const version = /^\+Board: .*\tSlcan: (\d{3,})\t/.exec(text);
+    const version = /^\+Board: .*\tSlcan: (\d{3,6})\t/.exec(text);
 
     if (version) {
         return { kind: 'silent', version: version[1] };
