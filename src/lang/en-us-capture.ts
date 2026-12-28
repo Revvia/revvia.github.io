@@ -77,7 +77,8 @@ export const enUSCapture = {
             <b>If the vehicle shows warnings or stops working,</b> or is on but
             no messages arrive here, the speed may be wrong. Stop, unplug the
             adapter from the computer, and switch the vehicle off and on. The
-            adapter is not very exact, so this can happen at the right speed too.
+            adapter is not very exact, so this can happen at the right speed
+            too.
         </p>
         <p>
             Also unplug it if this page crashes or is reloaded, or if the
