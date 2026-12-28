@@ -97,7 +97,8 @@ export const arCapture: LanguageData = {
     'capture.bar.disconnected': 'انقطع اتصال المحوّل',
     'capture.bar.errors': 'أخطاء فقط، سرعة خاطئة؟',
     'capture.bar.quiet': 'لم يُستلم شيء',
-    'capture.bar.wrongSpeed': 'لم يُستلم شيء. أوقف إذا كانت المركبة مشغّلة',
+    'capture.bar.wrongSpeed':
+        'لم يُستلم شيء. أوقف التسجيل إذا كانت المركبة مشغّلة',
     'capture.bar.space': 'المساحة المتبقية قليلة',
     'capture.bar.lost': 'إطارات مفقودة',
     'capture.bar.maybe': 'قد تكون إطارات مفقودة',

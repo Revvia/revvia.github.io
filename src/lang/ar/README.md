@@ -1,8 +1,9 @@
 # Arabic (`ar`)
 
 - **Made by:** Machine
+- **Checked by a second translator:** Yes, all texts, by an AI (Claude) and not by a native speaker, on 2026-12-28
 - **Checked by a native speaker:** No
-- **Terms translated back by a second translator:** No
+- **Terms translated back by a second translator:** Version 2: yes, by an AI (Claude) and not by a native speaker, on 2026-12-28
 
 Texts with a number have more forms: zero, one, two, few and many. See "Plurals" in the shared rules.
 
@@ -95,4 +96,4 @@ What the words mean is in [the shared glossary](../README.md#glossary).
 | factory mode                            | وضع المصنع                                                                                         |
 | data without a known meaning            | بيانات غير معروفة المعنى                                                                           |
 
-**For a native speaker who knows Votol to decide:** "وحدة التحكم" or "الكنترولر" for controller, "الغيار" for gear (a speed level), "العودة البطيئة" for limp home, "قفل منع التشغيل" for key interlock, "كشف التثبيت في وضع الركن" for park hold detection, "معامل الفيض الضعيف" for weak flux, "التخميد" for damping, "حد الجهد المنخفض التمهيدي" for soft undervoltage, and "عطل دائرة قيادة المحرك" (`fault.19`).
+**For a native speaker who knows Votol to decide:** "وحدة التحكم" or "الكنترولر" for controller, "الغيار" for gear (a speed level), "العودة البطيئة" for limp home, "قفل منع التشغيل" for key interlock, "كشف التثبيت في وضع الركن" for park hold detection, "معامل الفيض الضعيف" for weak flux, "التخميد" for damping, "حد الجهد المنخفض التمهيدي" for soft undervoltage, and "عطل دائرة قيادة المحرك" (`fault.19`). Also "الفرامل المنخفضة" for low brake (`field.lowBrake`) and "التضمين الزائد" for overmodulation (`field.overModulation`).
