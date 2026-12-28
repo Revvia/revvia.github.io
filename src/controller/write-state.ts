@@ -114,7 +114,7 @@ const NONE: Differences = { bytes: [], fields: [] };
 export const deviations = ({ isUnread, now, wanted }: ControllerRecord) =>
     now && !isUnread ? differences(wanted, now) : NONE;
 
-const hasAny = ({ bytes, fields: names }: Differences) =>
+export const hasAny = ({ bytes, fields: names }: Differences) =>
     bytes.length + names.length > 0;
 
 export const writeVerdict = (record: ControllerRecord): WriteVerdict => {

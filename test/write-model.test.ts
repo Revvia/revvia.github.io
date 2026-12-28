@@ -25,8 +25,9 @@ import { WriteOutcome, writeOutcome } from '../src/controller/show-outcome';
 // the computer is, and hours pass in a moment.
 //
 // The model here knows what every controller really has, and what the user wanted
-// it to have. It uses nothing of write-state.ts for that. After every step it
-// judges what the page says:
+// it to have. It uses nothing of write-state.ts for that, except what was learned.
+// To follow the page like a user, and for records that were mixed up, it uses what
+// the page says. After every step it judges that:
 //
 // - never better than the truth, and never green when it has read something else
 // - an answer of the user is enough, and nothing that is different stays hidden

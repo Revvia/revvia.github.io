@@ -329,7 +329,20 @@ export class WriteService {
 
     // What is known about settings that are on the screen, and about the controller
     // that they would be written to. "now" is what it has, when that is known.
-    source(viewed: Settings | null, now: Settings | null): WriteSource {
+    source(): WriteSource {
+        const { controller, current, viewed } =
+            this._settingsService.snapshot();
+
+        return this._sourceOf(
+            viewed?.original ?? null,
+            controller && current ? controller.original : null
+        );
+    }
+
+    private _sourceOf(
+        viewed: Settings | null,
+        now: Settings | null
+    ): WriteSource {
         const { backups, contact, records } = this.snapshot();
         const known = now
             ? recordOf(contact, records, now)
@@ -362,7 +375,7 @@ export class WriteService {
             this._found(before);
             this._checkContact(before);
             this._load();
-            const { had, known } = this.source(null, before);
+            const { had, known } = this._sourceOf(null, before);
 
             // Nobody knows what this data does, so it can only go back.
             if (
@@ -422,7 +435,7 @@ export class WriteService {
         await this._run('reading', 'refused', async (session) => {
             this._checkContact(null);
             this._load();
-            const { had, known: last } = this.source(null, null);
+            const { had, known: last } = this._sourceOf(null, null);
             const wanted = blindSettings(confirmed, had);
             // The changes of the user may be in the controller after this.
             const { controller, last: old } = this._settingsService.snapshot();
@@ -559,21 +572,6 @@ export class WriteService {
             backups: this._store.backups(),
             records: this._store.records(),
         });
-    }
-
-    // Nobody knows if this is a controller that is known already, with other
-    // settings by now. What was said about those may not be true any more.
-    private _closeDone(id: number, contact: Contact) {
-        for (const record of this._store.records()) {
-            if (
-                record.id !== id &&
-                !record.isClosed &&
-                !writeTask(record) &&
-                !isAnother(contact, record)
-            ) {
-                this._store.put({ ...record, isClosed: true });
-            }
-        }
     }
 
     private _compare(id: number, wasOff: true | null = null) {
@@ -715,11 +713,6 @@ export class WriteService {
                 order ??= approve(stored);
                 this._failureId = 'interrupted';
                 this.presence.hold(true);
-
-                if (page === 1 && !last) {
-                    this._closeDone(id, contact);
-                }
-
                 await session.sendPage(order);
                 this._changeWrite(id, { pages: page });
                 this._update({ page });

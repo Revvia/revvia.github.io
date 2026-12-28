@@ -768,18 +768,13 @@ export class AppWriteComponent extends BaseComponent {
     }
 
     private _makeForm(state: SettingsState) {
-        const { controller, current, viewed } = state;
-
         return writeForm(
             state,
             {
                 blind: this.blind,
                 faults: this._faults,
                 isWhich: !!this.question,
-                source: this._writeService.source(
-                    viewed?.original ?? null,
-                    controller && current ? controller.original : null
-                ),
+                source: this._writeService.source(),
                 withCalibration: this._withCalibration,
                 withCan: this._withCan,
             },

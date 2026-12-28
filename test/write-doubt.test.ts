@@ -1,6 +1,15 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, test } from 'node:test';
 import {
+    NO_CONTACT,
+    originOf,
+    readBack,
+    readFrom,
+    startWrite,
+    writeVerdict,
+} from '../src/controller/write-state';
+import { STATE_KEY, WriteStore } from '../src/services/write-store';
+import {
     beginTest,
     endTest,
     EXAMPLE,
@@ -9,7 +18,6 @@ import {
     verdictOf,
 } from './write-tab';
 import { fields } from '../src/fields';
-import { NO_CONTACT } from '../src/controller/write-state';
 import { SimulatedController } from './write-controller';
 import { text, until } from './helpers';
 import { writeField } from '../src/controller/field-values';
@@ -24,6 +32,20 @@ afterEach(endTest);
 
 const withPoles = (value: number) =>
     writeField(EXAMPLE, fields.polePairs, value) as number[];
+
+const SENT = withPoles(17);
+const OTHER = EXAMPLE.with(4, 77);
+const recordOf = (id: number, now: number[], isRestart = false) =>
+    readBack(
+        startWrite(null, {
+            before: EXAMPLE,
+            id,
+            plan: null,
+            settings: SENT,
+            time: 1,
+        }),
+        { fault: false, isFirst: false, isRestart, settings: now, time: 2 }
+    );
 
 type Tab = Awaited<ReturnType<typeof start>>;
 
@@ -232,4 +254,82 @@ test('what was read before the silence is not known of the next one', async () =
     await isSame();
     assert.equal(verdictOf(write), 'stored');
     assert.equal(write.snapshot().record!.base, null);
+});
+
+test('"Another One", and then that it is the same after all', async () => {
+    const tab = await start();
+    const { asked, device, plan, settings, turnsOff, write } = tab;
+    device.stores = (_next, now) => now.with(fields.polePairs.byte, 5);
+    settings.setText('polePairs', '17');
+    await write.write(plan());
+    const { id } = write.snapshot().record!;
+    await turnsOff();
+    await write.answer(id, false);
+    write.askAgain(id);
+    assert.equal(asked(false)!.id, id);
+    await write.answer(id, true);
+    const { contact, failure } = write.snapshot();
+    assert.equal(failure, null);
+    assert.equal(contact.id, id);
+    // Otherwise it can't be compared or written any more.
+    assert.deepEqual(contact.others, []);
+});
+
+test('an old one that kept its settings is asked about before writing', async () => {
+    for (const isSame of [false, true]) {
+        new WriteStore().put(recordOf(1, SENT, true));
+        assert.equal(writeVerdict(new WriteStore().get(1)!), 'kept');
+        // It may be the same one, with other settings by now.
+        const tab = await start(OTHER);
+        const { asked, device, plan, settings, write } = tab;
+        settings.setText('softStartGrade', '9');
+        await write.write(plan());
+        assert.match(write.snapshot().failure!.text, /REV_4725/);
+        assert.deepEqual(device.pages, []);
+        assert.equal(asked()!.id, 1);
+        await write.answer(1, isSame);
+        // "Kept" is only still true for another one.
+        assert.equal(
+            writeVerdict(new WriteStore().get(1)!),
+            isSame ? 'partly' : 'kept'
+        );
+        tab.disconnect();
+        stored.clear();
+    }
+});
+
+test('a problem that this tab changed stays on a full device', () => {
+    const store = new WriteStore();
+    const problem = recordOf(1, OTHER);
+    store.put(problem);
+    const { setItem } = localStorage;
+    const size = stored.get(STATE_KEY)!.length;
+    localStorage.setItem = (key: string, value: string) => {
+        if (value.length > size) {
+            throw new Error('full');
+        }
+
+        stored.set(key, value);
+    };
+
+    try {
+        store.put({ ...problem, portsBefore: { portPa11Program: 3 } });
+    } finally {
+        localStorage.setItem = setItem;
+    }
+
+    assert.equal(store.isStored, false);
+    assert.deepEqual(new WriteStore().records().map(writeVerdict), ['partly']);
+});
+
+test('only what was read from a controller is its own backup', () => {
+    const one = { controller: 1, fields: null, id: 1, time: 1 };
+    const backups = [
+        { ...one, before: EXAMPLE, sent: SENT },
+        { ...one, before: OTHER, controller: 2, id: 2, sent: OTHER },
+    ];
+    assert.deepEqual(readFrom(1, [], backups), [EXAMPLE]);
+    assert.equal(originOf(EXAMPLE, 1, [], backups), 'backup');
+    assert.equal(originOf(SENT, 1, [], backups), 'file');
+    assert.equal(originOf(OTHER, 1, [], backups), 'otherBackup');
 });

@@ -57,6 +57,7 @@ describe('bindings', () => {
             /class="danger"\s+\.disabled="!isReady"\s+@click="write\(\)"/,
             /\*if="row\.needsTick \|\| row\.risk" class="risk">/,
             /\*if="row\.needsTick" class="check"/,
+            /\*if="isTickedAgain" class="warning">/,
             /\*if="row\.edited">\{\{row\.edited\}\}/,
             /\{\{row\.risk\}\}/,
             /@change="tick\('field:' \+ row\.id, \$event\.target\.checked\)"/,

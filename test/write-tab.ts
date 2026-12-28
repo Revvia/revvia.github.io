@@ -110,15 +110,7 @@ export const openTab = (locks: LockManager | null = navigator.locks) => {
         reads: 6,
         silentReads: 3,
     };
-    // As the page does it
-    const source = () => {
-        const { controller: read, current, viewed } = settings.snapshot();
-
-        return write.source(
-            viewed?.original ?? null,
-            read && current ? read.original : null
-        );
-    };
+    const source = () => write.source();
     const form = (choices: Partial<WriteChoices> = {}) =>
         writeForm(
             settings.snapshot(),

@@ -16,6 +16,7 @@ import {
     canAccept,
     ControllerRecord,
     deviations,
+    hasAny,
     isAnother,
     isLearning,
     isOpen,
@@ -154,9 +155,6 @@ const showNow = (
             : []),
     ].join(', ');
 
-const isAny = ({ bytes, fields: names }: Differences) =>
-    bytes.length + names.length > 0;
-
 // If the page for writing can change something of it after reading. The model
 // number never, and data without a known meaning only when it was there before.
 const canWriteAgain = (record: ControllerRecord) => {
@@ -213,7 +211,7 @@ export const writeOutcome = (
     const time = dayTime(record.write.time);
     const what = whatText(names, text);
     const was = text(
-        isRight && !isAny(accepted) ? 'write.written' : 'write.sent',
+        isRight && !hasAny(accepted) ? 'write.written' : 'write.sent',
         { time, what }
     );
     const readTime = dayTime(record.readTime);
@@ -237,12 +235,12 @@ export const writeOutcome = (
                 })
                 .join(', '),
         });
-    const accept = isAny(accepted) && [
+    const accept = hasAny(accepted) && [
         text('write.accepted.details', {
             fields: showNow(record, accepted, temperatureUnit, text),
         }),
     ];
-    const leftOut = isAny(left) && [
+    const leftOut = hasAny(left) && [
         text('write.left.details', {
             fields: now ? showNow(record, left, temperatureUnit, text) : '',
         }),
@@ -279,7 +277,7 @@ export const writeOutcome = (
     const isChoice = mayBeLearned(record);
     const connect = !isConnected && text('write.step.connect');
     const rightDetails = text(
-        isAny(accepted) || isAny(left)
+        hasAny(accepted) || hasAny(left)
             ? 'write.stored.others'
             : 'write.stored.details'
     );
@@ -553,16 +551,16 @@ export const writeOutcome = (
         !learning &&
         // Until a restart shows that it stayed
         (!isInterrupted || isRestarted) &&
-        !isAny(left);
+        !hasAny(left);
     const isDone = verdict === 'stored' || verdict === 'kept';
     // What was found out before may not be true any more.
     const isEarlier = level !== 'problem' && (isOld || !!failure);
     const title =
         isEarlier && (isDone || isOld)
             ? text('write.earlier', { time: readTime })
-            : isDone && isAny(left)
+            : isDone && hasAny(left)
               ? text('write.verdict.left')
-              : isDone && isAny(accepted)
+              : isDone && hasAny(accepted)
                 ? text(`write.verdict.${verdict}Accepted`)
                 : isDone && isBack
                   ? text(`write.verdict.${verdict}Back`)

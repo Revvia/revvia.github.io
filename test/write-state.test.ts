@@ -632,6 +632,30 @@ test('self-learning explains its own settings, and only later', () => {
     assert.equal(writeVerdict(of(learned.with(101, 1))), 'otherData');
 });
 
+test('only what self-learning finds counts as learned', () => {
+    // Written by hand, not from the code
+    const found = [
+        'exchangeHallYellowBlue',
+        'exchangePhaseBlueGreen',
+        'hallShiftAngle',
+        'motorRotationReversed',
+        'polePairs',
+    ];
+    const before = set('portPa11Program', 21);
+    const last = record({ now: before, wanted: before });
+
+    for (const [name, field] of Object.entries(fields)) {
+        if (field.readOnly) {
+            continue;
+        }
+
+        const old = readField(before, field);
+        const now = set(name as FieldName, old ? old - 1 : 1, before);
+        const { learned } = readBack(last, reading(now, { isRestart: true }));
+        assert.deepEqual(learned, found.includes(name) ? [name] : [], name);
+    }
+});
+
 test('a value that may be learned is kept or written again by choice', () => {
     const now = set('polePairs', 76, LEARNING);
     const wrong = {

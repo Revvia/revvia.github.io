@@ -326,3 +326,16 @@ test('no answer over Bluetooth can be the wrong connector', () => {
     assert.match(of(true), /does not answer.*serial connector/);
     assert.doesNotMatch(of(false), /Bluetooth/);
 });
+
+test('what is open after a write is an error, and the rest a warning', () => {
+    for (const [write, level] of [
+        ['problem', 'error'],
+        ['unreadable', 'error'],
+        ['compare', 'warning'],
+        ['otherData', 'warning'],
+        ['running', 'info'],
+    ] as const) {
+        const [notice] = show({ write });
+        assert.equal(notice.level, level, write);
+    }
+});
