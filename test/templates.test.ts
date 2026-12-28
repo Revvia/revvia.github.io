@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
+import { pageTitleId } from '../src/controller/pages';
 
 // TypeScript doesn't look inside templates, so a handler that doesn't exist is
 // only noticed when somebody presses the button.
@@ -24,6 +25,24 @@ describe('event handlers in templates', () => {
                     new RegExp(`^\\s*(?:async )?${name}\\([^;]*\\{$`, 'm')
                 );
             });
+        }
+    }
+});
+
+it('every link leads to a page, and every page has a title', () => {
+    const root = read('app-root.component.ts');
+    const routes = [...root.matchAll(/<div path="(\/\w+)"/g)].map((x) => x[1]);
+    assert.ok(routes.length >= 10);
+
+    for (const route of routes) {
+        assert.ok(pageTitleId(route), route);
+    }
+
+    for (const file of files) {
+        for (const [, link] of read(file).matchAll(
+            /(?:href="|pushState\(\{\}, '', ')(\/\w+)["']/g
+        )) {
+            assert.ok(routes.includes(link), `${file}: ${link}`);
         }
     }
 });
@@ -204,14 +223,18 @@ describe('bindings', () => {
             /\.details="deleteDetails"/,
         ],
         'app-throttle.component.ts': [
-            /⚠ \{\{text\('throttle\.safety'\)\}\}/,
-            /@input="type\('closed', row, \$event\.target\.value\)"/,
-            /@input="type\('open', row, \$event\.target\.value\)"/,
-            /@input="type\('supply', 1, \$event\.target\.value\)"/,
-            /\*if="problem" class="notice">\{\{problem\}\}/,
-            /\*if="spread" class="notice">⚠ \{\{spread\}\}/,
-            /\{\{row\.verdict\}\}/,
-            /@click="use\(\)"/,
+            /⚠ \{\{text\('throttle\.untested'\)\}\}[^]*text\('throttle\.safety'\)[^]*text\('throttle\.wires'\)/,
+            /@input="type\('supply', 1, \$event\.target\.value\)"\s+@change="finish\(\)"/,
+            /role="group"\s+aria-label="\{\{column\.label\}\}"/,
+            /@input="type\(column\.id, row, \$event\.target\.value\)"\s+@change="finish\(\)"/,
+            /<div role="status">\s*<p \*if="problem" class="notice">\{\{problem\}\}<\/p>\s*<p \*if="spread" class="notice">⚠ \{\{spread\}\}<\/p>\s*<p \*if="conclusion">\{\{conclusion\}\}/,
+            /text\('throttle\.now', \{value: row\.now\}\)\}\}\s*<b>\{\{row\.verdict\}\}/,
+            /text\('throttle\.suggested', \{value: row\.suggested\}\)/,
+            /<div \*if="canUse">[^]*@click="use\(\)"/,
+        ],
+        'controller-dangerous.component.ts': [/href="\/remote"/],
+        'controller-settings.component.ts': [
+            /<p \*if="group\.id === 'throttle'"[^>]*>\s*<a class="button" href="\/throttle"/,
         ],
         'setting-field.component.ts': [
             /class="field \{\{field\.changed \? 'changed' : ''\}\}"/,

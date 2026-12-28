@@ -15,6 +15,8 @@ import { sourceText } from './controller/show';
 
 const ROWS = 3;
 
+type Kind = 'closed' | 'open' | 'supply';
+
 interface ShownAdvice {
     id: string;
     isGood: boolean;
@@ -102,50 +104,54 @@ const volts = (value: number) => withUnit(showDecimal(value, 2), 'V');
         <section>
             <h2>{{text('throttle.measure')}}</h2>
             <div class="body">
-                <p class="notice">⚠ {{text('throttle.safety')}}</p>
+                <div class="notice">
+                    <p>
+                        <b>⚠ {{text('throttle.untested')}}</b>
+                    </p>
+                    <p>{{text('throttle.safety')}}</p>
+                    <p>{{text('throttle.wires')}}</p>
+                </div>
                 <ol>
                     <li>{{text('throttle.stepStand')}}</li>
                     <li>{{text('throttle.stepProbe')}}</li>
+                    <li>{{text('throttle.stepSupply')}}</li>
                     <li>{{text('throttle.stepClosed')}}</li>
                     <li>{{text('throttle.stepOpen')}}</li>
                 </ol>
-                <div class="readings">
-                    <div>
-                        <b>{{text('throttle.closed')}}</b>
-                        <label *for="row of rows track row"
-                            >{{text('throttle.reading', {number: row})}}<br />
-                            <input
-                                inputmode="decimal"
-                                autocomplete="off"
-                                @input="type('closed', row, $event.target.value)"
-                        /></label>
-                    </div>
-                    <div>
-                        <b>{{text('throttle.opened')}}</b>
-                        <label *for="row of rows track row"
-                            >{{text('throttle.reading', {number: row})}}<br />
-                            <input
-                                inputmode="decimal"
-                                autocomplete="off"
-                                @input="type('open', row, $event.target.value)"
-                        /></label>
-                    </div>
-                </div>
                 <label
                     >{{text('throttle.supply')}}<br />
                     <input
                         inputmode="decimal"
                         autocomplete="off"
                         @input="type('supply', 1, $event.target.value)"
+                        @change="finish()"
                 /></label>
+                <div class="readings">
+                    <div
+                        *for="column of columns track column.id"
+                        role="group"
+                        aria-label="{{column.label}}"
+                    >
+                        <b aria-hidden="true">{{column.label}}</b>
+                        <label *for="row of rows track row"
+                            >{{text('throttle.reading', {number: row})}}<br />
+                            <input
+                                inputmode="decimal"
+                                autocomplete="off"
+                                @input="type(column.id, row, $event.target.value)"
+                                @change="finish()"
+                        /></label>
+                    </div>
+                </div>
             </div>
         </section>
         <div role="status">
             <p *if="problem" class="notice">{{problem}}</p>
             <p *if="spread" class="notice">⚠ {{spread}}</p>
+            <p *if="conclusion">{{conclusion}}</p>
         </div>
         <section *if="advice.length">
-            <h2 class="result">{{text('throttle.result')}}</h2>
+            <h2>{{text('throttle.result')}}</h2>
             <p class="body">{{source || text('throttle.noSettings')}}</p>
             <div
                 *for="row of advice track row.id"
@@ -161,30 +167,36 @@ const volts = (value: number) => withUnit(showDecimal(value, 2), 'V');
                 </div>
             </div>
         </section>
-        <p *if="advice.length && source">
-            {{text(isGood ? 'throttle.allFit' : 'throttle.useHelp')}}
-        </p>
-        <p *if="advice.length && source && !isGood">
-            <button class="primary" @click="use()">
-                {{text('throttle.use')}}
-            </button>
-        </p>
+        <div *if="canUse">
+            <p>{{text('throttle.useHelp')}}</p>
+            <p>
+                <button class="primary" @click="use()">
+                    {{text('throttle.use')}}
+                </button>
+            </p>
+        </div>
         <a class="button" href="/controller">{{text('changes.back')}}</a>
     `,
 })
 export class AppThrottleComponent extends BaseComponent {
     advice: ShownAdvice[] = [];
-    // The settings need no change.
-    isGood = false;
+    // Something doesn't fit, and the readings are good enough to change it.
+    canUse = false;
+    readonly columns: { id: Kind; label: string }[] = [
+        { id: 'closed', label: this.text('throttle.closed') },
+        { id: 'open', label: this.text('throttle.opened') },
+    ];
+    conclusion = '';
     problem = '';
     readonly rows = Array.from({ length: ROWS }, (_, i) => i + 1);
     // Whose settings these are. Empty without settings.
     source = '';
     spread = '';
+    private _isTyping = false;
     private _settings: Settings | null = null;
     private readonly _settingsService = di(SettingsService);
     private _suggestions: VoltageAdvice[] = [];
-    private readonly _texts: Record<'closed' | 'open' | 'supply', string[]> = {
+    private readonly _texts: Record<Kind, string[]> = {
         closed: new Array<string>(ROWS).fill(''),
         open: new Array<string>(ROWS).fill(''),
         supply: [''],
@@ -199,15 +211,24 @@ export class AppThrottleComponent extends BaseComponent {
         });
     }
 
-    type(kind: 'closed' | 'open' | 'supply', row: number, text: string) {
+    type(kind: Kind, row: number, text: string) {
         this._texts[kind][row - 1] = text;
+        // "4" isn't wrong yet, when it will be "4.95".
+        this._isTyping = true;
         this._show();
     }
 
-    // The same as typing them on the page for the settings. The next page shows
-    // them, and nothing is written yet.
+    // The user left the field, or pressed Enter.
+    finish() {
+        this._isTyping = false;
+        this._show();
+    }
+
+    // Changes them in the app. The next page shows them with their risks, and the page
+    // for writing asks about each. So there is no question here, unlike in the
+    // settings.
     use() {
-        if (this._settings && this._suggestions.length) {
+        if (this.canUse) {
             for (const { field, suggested, verdict } of this._suggestions) {
                 if (verdict !== 'fits') {
                     this._settingsService.setText(field, suggested.toFixed(2));
@@ -252,14 +273,24 @@ export class AppThrottleComponent extends BaseComponent {
                     : '',
             })
         );
-        this.isGood = this.advice.every((x) => x.isGood);
-        this.problem =
-            problem && problem !== 'missing'
-                ? this.text(`throttle.problem.${problem}`)
-                : '';
         this.spread =
             readings && (isSpread(readings.closed) || isSpread(readings.open))
                 ? this.text('throttle.spread')
                 : '';
+        const wrong = this.advice.filter((x) => !x.isGood).length;
+        const isUsable = !!this._settings && !this.spread;
+        this.canUse = isUsable && wrong > 0;
+        this.problem =
+            problem && problem !== 'missing' && !this._isTyping
+                ? this.text(`throttle.problem.${problem}`)
+                : '';
+        this.conclusion =
+            problem === 'missing'
+                ? this.text('throttle.needed')
+                : !this.advice.length || !isUsable
+                  ? ''
+                  : wrong
+                    ? this.text('throttle.someWrong', { count: wrong })
+                    : this.text('throttle.allFit');
     }
 }

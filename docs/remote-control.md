@@ -72,6 +72,8 @@ Gear L is never sent. It is M, or H if the vehicle was in H.
 
 ## Throttle calibration
 
+`src/controller/throttle-calibration.ts` decides everything, and `src/app-throttle.component.ts` is the page.
+
 Live data has no throttle voltage. Two bytes of it are unknown and were 0 in all recordings, also while the throttle was used, and nothing in version 94 writes them. A broadcast on the CAN bus has the throttle in steps of 0.5 %, but that is 0 for everything below the start voltage, and the usual adapters don't pass it on. So the user measures the voltage with a multimeter and enters it.
 
 The page compares it with the four settings, and suggests others. "Use the Suggested Values" changes the ones that don't fit, like the settings pages do, so the normal way with its warnings, backup and reading back writes them.
@@ -79,8 +81,18 @@ The page compares it with the four settings, and suggests others. "Use the Sugge
 | Setting | Suggestion | Why |
 | --- | --- | --- |
 | Low fault voltage | 0.3 V below the lowest closed reading, at least 0.25 V | A broken wire is about 0 V |
-| Start voltage | 0.3 V above the highest closed reading | The motor must not creep |
+| Start voltage | 0.3 V above the highest closed reading, and at least 0.47 V above the low fault voltage | The motor must not creep |
 | Full throttle voltage | 0.2 V below the lowest open reading | Full power is reached |
-| High fault voltage | 0.3 V above the highest open reading, at most 4.85 V | A short circuit is about 5 V |
+| High fault voltage | 0.3 V above the highest open reading, at least 0.15 V below the supply | A short circuit has the voltage of the supply, which is 4.3 to 5.3 V |
+
+What it says about the settings of the controller:
+
+- On the wrong side of the readings: normal use is a fault, the motor creeps, or full throttle isn't always reached.
+- "Only just" with less than 0.1 V to the readings, or 0.2 V for the start.
+- The start or full throttle more than 0.6 V from the readings: some of the travel does nothing.
+- The low fault voltage below 0.2 V, or the high one less than 0.1 V below the supply: a broken wire or a short circuit isn't noticed.
+- Too close to each other: less than 20 steps (0.43 V) from the low fault voltage to the start, or 40 steps from there to full throttle. Remote control refuses these too. This looks at the settings after the change.
+
+It suggests nothing when these margins aren't possible, or with less than 1 V from the start to full throttle. When readings of one position are more than 0.3 V apart, it compares but changes nothing.
 
 These margins are guesses. Some people suggest 0.5 V for the start, because of water in the throttle, and 0.25 V for the end.

@@ -10,7 +10,8 @@ export interface Readings {
     closed: readonly number[];
     // Fully open
     open: readonly number[];
-    // Of the wire that supplies the throttle
+    // Of the wire that supplies the throttle. It differs between controllers, and
+    // without it, nobody knows which voltage a short circuit has.
     supply: number | null;
 }
 
@@ -22,7 +23,6 @@ export const THROTTLE_FIELDS = [
 ] as const satisfies readonly FieldName[];
 export type ThrottleField = (typeof THROTTLE_FIELDS)[number];
 
-const USUAL_SUPPLY = 5;
 // How far the suggestions are from the readings
 const LOW_MARGIN = 0.3;
 const START_MARGIN = 0.3;
@@ -31,13 +31,25 @@ const HIGH_MARGIN = 0.3;
 // A broken wire is about 0 V, and a short circuit about the supply.
 const LOWEST = 0.25;
 const BELOW_SUPPLY = 0.15;
-// With less than this, normal use could be a fault, or make the motor creep.
+// Settings may be a little closer to those than the suggestions.
+const TOLERANCE = 0.05;
+// With less than this, normal use could be a fault. Water in the throttle can raise
+// the voltage, so the start needs more.
 const LEAST_MARGIN = 0.1;
+const LEAST_START_MARGIN = 0.2;
 // More than this is not needed, and some of the travel does nothing.
 const MOST_MARGIN = 0.6;
 // From the start to full throttle
 const LEAST_RANGE = 1;
 const MOST_SPREAD = 0.3;
+// One reading can be the best one by chance.
+const LEAST_CLOSED = 2;
+// Between settings, as they are stored. A step is about 0.02 V. Remote control needs
+// a safe value between the low fault voltage and the start.
+const LEAST_LOW_TO_START = 20;
+const LEAST_START_TO_END = 40;
+// A little more than LEAST_LOW_TO_START, because storing rounds
+const LOW_TO_START = 0.47;
 
 export type ReadingProblem =
     'highOpen' | 'lowClosed' | 'missing' | 'range' | 'swapped' | 'voltage';
@@ -45,6 +57,8 @@ export type ReadingProblem =
 export type VoltageVerdict =
     // The motor can turn with the throttle closed.
     | 'creeps'
+    // Not far enough from the setting next to it
+    | 'close'
     // Full throttle is reached early.
     | 'early'
     // Normal use is a fault.
@@ -52,7 +66,7 @@ export type VoltageVerdict =
     | 'fits'
     // Much of the travel does nothing.
     | 'late'
-    // Never reaches full throttle
+    // Doesn't always reach full throttle
     | 'never'
     // It works, but only just.
     | 'tight'
@@ -83,15 +97,17 @@ const limitsOf = ({ closed, open, supply }: Readings) => ({
     closedMin: Math.min(...closed),
     openMax: Math.max(...open),
     openMin: Math.min(...open),
-    top: (supply ?? USUAL_SUPPLY) - BELOW_SUPPLY,
+    top: (supply ?? 0) - BELOW_SUPPLY,
 });
 
 const wanted = (readings: Readings): Record<ThrottleField, number> => {
     const { closedMax, closedMin, openMax, openMin, top } = limitsOf(readings);
 
+    const low = Math.max(LOWEST, closedMin - LOW_MARGIN);
+
     return {
-        throttleLowProtect: Math.max(LOWEST, closedMin - LOW_MARGIN),
-        throttleStart: closedMax + START_MARGIN,
+        throttleLowProtect: low,
+        throttleStart: Math.max(closedMax + START_MARGIN, low + LOW_TO_START),
         throttleEnd: openMin - END_MARGIN,
         throttleHighProtect: Math.min(top, openMax + HIGH_MARGIN),
     };
@@ -101,13 +117,14 @@ const wanted = (readings: Readings): Record<ThrottleField, number> => {
 export const readingProblem = (readings: Readings): ReadingProblem | null => {
     const { closed, open, supply } = readings;
 
-    if (!closed.length || !open.length) {
+    if (closed.length < LEAST_CLOSED || !open.length || supply === null) {
         return 'missing';
     }
 
     if (
         [...closed, ...open].some((x) => x < 0 || x > 5.5) ||
-        (supply !== null && (supply < 3 || supply > 5.5))
+        supply < 3 ||
+        supply > 5.5
     ) {
         return 'voltage';
     }
@@ -140,34 +157,43 @@ const verdictOf = (
 ): VoltageVerdict => {
     const { closedMax, closedMin, openMax, openMin, top } = limitsOf(readings);
     // How far it is on the right side of the readings, and what it is otherwise
-    const [margin, otherwise]: [number, VoltageVerdict] = {
-        throttleLowProtect: [closedMin - now, 'faults'] as const,
-        throttleStart: [now - closedMax, 'creeps'] as const,
-        throttleEnd: [openMin - now, 'never'] as const,
-        throttleHighProtect: [now - openMax, 'faults'] as const,
-    }[field] as [number, VoltageVerdict];
+    const margins: Record<ThrottleField, [number, VoltageVerdict]> = {
+        throttleLowProtect: [closedMin - now, 'faults'],
+        throttleStart: [now - closedMax, 'creeps'],
+        throttleEnd: [openMin - now, 'never'],
+        throttleHighProtect: [now - openMax, 'faults'],
+    };
+    const [margin, otherwise] = margins[field];
+    const isStart = field === 'throttleStart';
 
     if (margin <= 0) {
         return otherwise;
     }
 
     if (
-        (field === 'throttleLowProtect' && now < LOWEST - 0.05) ||
-        (field === 'throttleHighProtect' && now > top + 0.05)
+        (field === 'throttleLowProtect' && now < LOWEST - TOLERANCE) ||
+        (field === 'throttleHighProtect' && now > top + TOLERANCE)
     ) {
         return 'unnoticed';
     }
 
-    if (margin < LEAST_MARGIN) {
+    if (margin < (isStart ? LEAST_START_MARGIN : LEAST_MARGIN)) {
         return 'tight';
     }
 
-    if (margin > MOST_MARGIN && field === 'throttleStart') {
+    if (margin > MOST_MARGIN && isStart) {
         return 'late';
     }
 
     return margin > MOST_MARGIN && field === 'throttleEnd' ? 'early' : 'fits';
 };
+
+// If these settings, as they are stored, are in the right order and far enough from
+// each other. Remote control asks this too.
+export const isLowFarFromStart = (low: number, start: number) =>
+    start - low >= LEAST_LOW_TO_START;
+export const isStartFarFromEnd = (start: number, end: number) =>
+    end - start >= LEAST_START_TO_END;
 
 // Needs readings without a problem.
 export const throttleAdvice = (
@@ -176,17 +202,45 @@ export const throttleAdvice = (
 ): VoltageAdvice[] => {
     const { parse, show } = formats.throttle;
     const values = wanted(readings);
-
-    return THROTTLE_FIELDS.map((field) => {
-        const now = settings
-            ? Number(show(readField(settings, fields[field])))
-            : null;
+    const advice = THROTTLE_FIELDS.map((field) => {
+        const raw = settings ? readField(settings, fields[field]) : null;
+        const suggestedRaw = parse(values[field]);
+        const now = raw === null ? null : Number(show(raw));
 
         return {
             field,
             now,
-            suggested: Number(show(parse(values[field]))),
+            raw,
+            suggested: Number(show(suggestedRaw)),
+            suggestedRaw,
             verdict: now === null ? null : verdictOf(field, now, readings),
         };
     });
+    const [low, start, end] = advice;
+    // What it will be, when only what doesn't fit is changed
+    const next = (x: (typeof advice)[number]) =>
+        x.raw === null || x.verdict !== 'fits' ? x.suggestedRaw : x.raw;
+    const change = (x: (typeof advice)[number]) => {
+        if (x.verdict === 'fits') {
+            x.verdict = 'close';
+        }
+    };
+
+    // Changing one of them can bring it closer to the other, so look twice.
+    for (let i = 0; i < 2; i += 1) {
+        if (!isLowFarFromStart(next(low), next(start))) {
+            [low, start].forEach(change);
+        }
+
+        if (!isStartFarFromEnd(next(start), next(end))) {
+            [start, end].forEach(change);
+        }
+    }
+
+    return advice.map(({ field, now, suggested, verdict }) => ({
+        field,
+        now,
+        suggested,
+        verdict,
+    }));
 };

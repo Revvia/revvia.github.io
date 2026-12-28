@@ -225,15 +225,22 @@ test('the throttle page compares, and only changes the settings', (t) => {
     } as any;
     const throttle = new AppThrottleComponent();
     t.after(() => throttle.onDestroy());
-    const closed = ['0.84', '0,86', '0.90'];
-    const open = ['4.10', '4.20', ''];
-    closed.forEach((x, i) => throttle.type('closed', i + 1, x));
+    const plain = (x: string) => x.replace(/[^\w. ]/g, '');
+    const type = (kind: 'closed' | 'open' | 'supply', ...texts: string[]) => {
+        texts.forEach((x, i) => throttle.type(kind, i + 1, x));
+        throttle.finish();
+    };
+    type('closed', '0.84', '0,86', '0.90');
+    type('open', '4.12', '4.20', '');
     assert.deepEqual([throttle.advice, throttle.problem], [[], '']);
-    open.forEach((x, i) => throttle.type('open', i + 1, x));
+    assert.match(throttle.conclusion, /enter the supply/);
+    type('supply', '5');
     assert.equal(throttle.advice.length, 4);
     // Without settings there is nothing to compare or change.
     assert.equal(throttle.source, '');
-    assert.ok(throttle.advice.every((x) => !x.now));
+    assert.equal(throttle.conclusion, '');
+    assert.equal(throttle.canUse, false);
+    assert.ok(throttle.advice.every((x) => !x.now && x.suggested && x.isGood));
     throttle.use();
     assert.deepEqual(opened, []);
 
@@ -244,7 +251,14 @@ test('the throttle page compares, and only changes the settings', (t) => {
         throttle.advice.map((x) => x.isGood),
         [true, true, false, true]
     );
-    assert.equal(throttle.isGood, false);
+    const [low, , end] = throttle.advice;
+    assert.deepEqual([low.suggested, low.verdict], ['', 'Fits.']);
+    assert.equal(end.label, 'Full throttle voltage');
+    assert.equal(plain(end.now), '4.31 V');
+    assert.equal(plain(end.suggested), '3.92 V');
+    assert.match(end.verdict, /^Too high/);
+    assert.match(throttle.conclusion, /do not fit your throttle: 1$/);
+    assert.equal(throttle.canUse, true);
     throttle.use();
     assert.deepEqual(opened, ['/changes']);
     const { current } = settings.snapshot().viewed!;
@@ -255,17 +269,30 @@ test('the throttle page compares, and only changes the settings', (t) => {
         fields.throttleHighProtect,
     ].map((x) => (readField(current, x) * 5.5) / 255);
     // Only what doesn't fit was changed.
-    [0.32, 1.25, 3.9, 4.81].forEach((x, i) =>
-        assert.ok(Math.abs(volts[i] - x) < 0.04, `${volts[i]}`)
+    [0.32, 1.25, 3.92, 4.81].forEach((x, i) =>
+        assert.ok(Math.abs(volts[i] - x) < 0.025, `${volts[i]}`)
     );
-    assert.equal(throttle.isGood, true);
+    assert.match(throttle.conclusion, /No change is needed/);
+    assert.equal(throttle.canUse, false);
     settings.revert();
+    assert.equal(throttle.canUse, true);
 
+    // Not while the user is still typing
     throttle.type('open', 3, 'x');
-    assert.match(throttle.problem, /numbers/);
+    assert.equal(throttle.problem, '');
     assert.deepEqual(throttle.advice, []);
-    throttle.type('open', 3, '3.20');
+    throttle.finish();
+    assert.match(throttle.problem, /numbers/);
+    throttle.use();
+    assert.equal(opened.length, 1);
+    type('open', '4.1', '4.2', '3.2');
     assert.match(throttle.spread, /far apart/);
-    throttle.type('supply', 1, '4.2');
+    assert.equal(throttle.advice.length, 4);
+    assert.deepEqual([throttle.canUse, throttle.conclusion], [false, '']);
+    type('open', '4.1', '4.2', '');
+    assert.equal(throttle.spread, '');
+    type('closed', '0.5', '0.9');
+    assert.match(throttle.spread, /far apart/);
+    type('supply', '4.2');
     assert.match(throttle.problem, /close to the supply/);
 });

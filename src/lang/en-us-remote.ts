@@ -77,20 +77,28 @@ export const enUSRemote: LanguageData = {
     'throttle.intro':
         'Compares the voltages of your throttle with the four settings, and suggests better ones. The controller does not tell the voltage, so you need a multimeter.',
     'throttle.measure': 'Measure',
+    'throttle.untested':
+        'This is new, and nobody has tried it on a real vehicle yet. Keep the wheel off the ground.',
     'throttle.safety':
-        'The motor can start. Lift the driven wheel off the ground and secure the vehicle. Only touch the thin wires of the throttle, and do not connect two of them with a probe. The thick wires have the dangerous voltage of the battery.',
+        'Secure the vehicle so that it can not tip over. Without park, the wheel turns at full speed when you open the throttle. Keep people, clothes and cables away from it.',
+    'throttle.wires':
+        'Only touch the thin wires of the throttle, and never connect two of them with a probe. The thick wires have the dangerous voltage of the battery.',
     'throttle.stepStand':
-        'Switch the vehicle on, and leave it in park if it has that.',
+        'Lift the driven wheel, switch the vehicle on, and leave it in park if it has that.',
     'throttle.stepProbe':
-        'Set the multimeter to DC volts. Put the black probe on the ground wire of the throttle and the red one on its signal wire, from the back of the plug.',
+        'Set the multimeter to DC volts, with its red lead in the socket for V, not A. Put the black probe on the ground wire of the throttle, from the back of the plug.',
+    'throttle.stepSupply':
+        'Put the red probe on the supply wire of the throttle, and enter the voltage. It is often near 5 V.',
     'throttle.stepClosed':
-        'Let go of the throttle and enter the voltage. Do it three times: let it close slowly, let it snap shut, and turn the handlebar.',
-    'throttle.stepOpen': 'Open the throttle fully, also three times.',
+        'Put the red probe on the signal wire. Let go of the throttle and enter the voltage. Do it three times: let it close slowly, let it snap shut, and move its cable.',
+    'throttle.stepOpen':
+        'Open the throttle slowly until the end, only for a moment, and enter the voltage. Do this three times too.',
     'throttle.closed': 'Closed',
     'throttle.opened': 'Fully open',
     'throttle.reading': 'Reading {number}, in V',
-    'throttle.supply':
-        'Supply wire of the throttle, in V (if you do not know it, 5 V is used)',
+    'throttle.supply': 'Supply wire, in V',
+    'throttle.needed':
+        'To compare, enter the supply, at least two readings of the closed throttle, and one of the open throttle.',
     'throttle.spread':
         'The readings of the same position are far apart. The throttle may stick, or a contact may be bad. Fix that before you change settings.',
     'throttle.result': 'Compare',
@@ -99,9 +107,11 @@ export const enUSRemote: LanguageData = {
     'throttle.now': 'Now {value}.',
     'throttle.suggested': 'Suggested: {value}',
     'throttle.allFit': 'The settings fit your throttle. No change is needed.',
+    'throttle.someWrong': 'Settings that do not fit your throttle: {count}',
     'throttle.useHelp':
-        'This only changes the settings in the app. You see all changes before you write them. Lift the wheel for the first try after writing.',
+        'This changes the settings that do not fit, only in the app. You see all changes before you write them. Lift the wheel for the first try after writing.',
     'throttle.use': 'Use the Suggested Values',
+    'throttle.verdict.close': 'Too close to the setting next to it.',
     'throttle.verdict.creeps': 'Too low: the motor can turn by itself.',
     'throttle.verdict.early': 'Low: full throttle comes early.',
     'throttle.verdict.faults': 'Normal use causes a throttle fault.',
@@ -118,9 +128,9 @@ export const enUSRemote: LanguageData = {
         'The voltage of the closed throttle is too close to 0 V, so a broken wire could not be noticed. Measure again, and check the throttle.',
     'throttle.problem.number': 'Enter numbers such as 1.25.',
     'throttle.problem.range':
-        'The closed and the open throttle are too close to each other. Measure again.',
+        'The closed and the open throttle are too close to each other for safe settings. Measure again, and check the throttle.',
     'throttle.problem.swapped':
-        'The open throttle must have a higher voltage than the closed one. Check which reading is which.',
+        'The voltage must rise when the throttle opens. Measure again, and do not just swap the numbers. If it really falls, these settings can not work with this throttle, and the motor could start at full power.',
     'throttle.problem.voltage':
         'These voltages are not possible for a throttle. The supply is 3 to 5.5 V, and the signal is lower.',
 };
