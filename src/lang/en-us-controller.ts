@@ -335,7 +335,7 @@ export const enUSController: LanguageData = {
     'write.step.compare':
         'Read the controller and compare. That changes nothing.',
     'write.step.compareAfter':
-        'When it answers, say that it is the same controller and that it was off. Then it is compared.',
+        'When it answers, say that it is the same controller and that it was off. Then it is compared. If Revvia does not ask, use "It Was Off and On, Compare".',
     'write.step.restart':
         'Turn the vehicle off, wait 10 seconds, and turn it on.',
     'write.step.restartToUse':
