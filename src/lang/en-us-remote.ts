@@ -6,19 +6,16 @@ export const enUSRemote: LanguageData = {
     'remote.open': 'Open Remote Control',
     'remote.dangerTitle': 'The wheel will turn',
     'remote.untested':
-        'This is new. It was only tried on one Sondors Metacycle, with the wheel in the air.',
+        'This is new. It was only tried on one vehicle, a Sondors Metacycle, with the wheel in the air.',
     'remote.dangerWheel':
-        'The driven wheel must hang free in the air, on a stand that can not tip over. Keep hands, clothes and cables away from it.',
+        'The driven wheel must hang free, on a stand that can not tip over. Keep hands, clothes and cables away.',
     'remote.dangerSwitch':
         'Keep the switch of the vehicle within reach. It is the only stop that always works.',
     'remote.dangerIgnored':
-        'Park, throttle, brake lever and side stand do nothing while the app is in control.',
+        'Park, throttle, brake lever and side stand do nothing meanwhile.',
     'remote.confirm':
         'The wheel hangs free, nobody is near it, and I can reach the switch.',
     'remote.level': 'Highest throttle',
-    // On the screen with the buttons
-    'remote.levelHelp':
-        'Start low. The throttle rises to this within 5 seconds, in reverse to {reverse}% at most. You can change it later, between two presses.',
     'remote.percent': '{percent}%',
     'remote.offline': 'Connect to the controller first.',
     'remote.start': 'Take Control',
@@ -31,18 +28,15 @@ export const enUSRemote: LanguageData = {
     'remote.phase.reading': 'Reading the settings',
     'remote.phase.watching': 'Checking that the wheel stands',
     'remote.phase.taking': 'Taking control',
-    'remote.phase.ready':
-        'Ready. Hold a button to turn the wheel, for up to {seconds} s.',
-    'remote.phase.running':
-        'Running, for up to {seconds} s. Let go to release the throttle.',
+    'remote.phase.ready': 'Ready. Hold a button to turn the wheel.',
+    'remote.phase.running': 'Running. Let go to release the throttle.',
     'remote.phase.stopping': 'Giving the control back',
     'remote.phase.coasting': 'Waiting until the wheel stands',
     'remote.mayTurn':
         'The wheel may still turn. Switch the vehicle off, and do not touch the wheel before it stands.',
     'remote.oldFault':
-        'The controller now shows "Throttle error" ("Hall Fault" in the original software). That is normal after remote control, and goes away when you drive or restart the vehicle.',
-    'remote.gear':
-        'The controller is in gear Mid now. Choose your gear again before you drive.',
+        '"Throttle error" is normal now. It goes away when you drive or restart the vehicle.',
+    'remote.gear': 'The gear is Mid now. Choose yours again before you drive.',
     'remote.again': 'Start Again',
 
     // Why it stopped, or never began
@@ -78,25 +72,23 @@ export const enUSRemote: LanguageData = {
     // Finding the throttle voltages
     'throttle.title': 'Throttle Calibration',
     'throttle.open': 'Compare with the Real Throttle',
-    'throttle.intro':
-        'Measure your throttle with a multimeter, and Revvia suggests settings that fit it.',
+    'throttle.how': 'How to measure',
     'throttle.measure': 'Measure',
     'throttle.untested':
-        'This is new, and nobody has tried it on a real vehicle yet. Keep the wheel off the ground.',
+        'This is new: nobody has tried it on a real vehicle yet.',
     'throttle.safety':
-        'Secure the vehicle so that it can not tip over. Without park, the wheel turns at full speed when you open the throttle. Keep people, clothes and cables away from it.',
+        'Secure the vehicle with the driven wheel in the air, and keep everybody away from it. Without park, it turns at full speed when you open the throttle.',
     'throttle.wires':
-        'Only touch the thin wires of the throttle, and never connect two of them with a probe. The thick wires have the dangerous voltage of the battery.',
+        'Only touch the thin wires of the throttle, and never connect two of them. The thick ones carry the dangerous voltage of the battery.',
     'throttle.stepStand':
-        'Lift the driven wheel, switch the vehicle on, and leave it in park if it has that.',
+        'Switch the vehicle on, and leave it in park if it has that.',
     'throttle.stepProbe':
-        'Multimeter: DC volts, red lead in the socket for V, not A. Black probe on the ground wire of the throttle, from the back of the plug.',
-    'throttle.stepSupply':
-        'Red probe on the supply wire: enter the voltage, often near 5 V.',
+        'Multimeter: DC volts, red lead in the socket for V, not A. Black probe on the ground wire, from the back of the plug.',
+    'throttle.stepSupply': 'Red probe on the supply wire: often near 5 V.',
     'throttle.stepClosed':
-        'Red probe on the signal wire, throttle released. Enter three readings: after closing it slowly, after letting it snap shut, and while moving its cable.',
+        'Red probe on the signal wire, throttle released. Three readings: after closing it slowly, after letting it snap shut, and while moving its cable.',
     'throttle.stepOpen':
-        'Open the throttle slowly until the end, only for a moment. Enter three readings.',
+        'Open the throttle slowly until the end, only for a moment. Three readings.',
     'throttle.closed': 'Closed',
     'throttle.opened': 'Fully open',
     'throttle.reading': 'Reading {number}, in V',
@@ -107,13 +99,12 @@ export const enUSRemote: LanguageData = {
         'Readings of the same position are far apart. The throttle may stick, or a contact may be bad. Fix that before you change settings.',
     'throttle.result': 'Compare',
     'throttle.noSettings':
-        'Connect to the controller or open a file to compare this with its settings.',
+        'Connect to the controller or open a file to compare.',
     'throttle.now': 'Now {value}.',
     'throttle.suggested': 'Suggested: {value}',
     'throttle.allFit': 'The settings fit your throttle. No change is needed.',
     'throttle.someWrong': 'Settings that do not fit your throttle: {count}',
-    'throttle.useHelp':
-        'Only changes the app. You see all changes before you write them. After writing, lift the wheel for the first try.',
+    'throttle.useHelp': 'After writing, lift the wheel for the first try.',
     'throttle.use': 'Use the Suggested Values',
     'throttle.verdict.close': 'Too close to the setting next to it.',
     'throttle.verdict.creeps': 'Too low: the motor can turn by itself.',

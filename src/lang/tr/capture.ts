@@ -1,4 +1,3 @@
-import { html } from 'fudgel';
 import type { LanguageData } from '../../i18n/languages';
 
 // The Turkish texts of en-us-capture.ts, in the same order
@@ -10,13 +9,8 @@ export const trCapture: LanguageData = {
     'capture.source.bluetooth': 'Bluetooth CAN Adaptörü',
     'capture.source.usb': 'candleLight Yazılımlı USB CAN Adaptörü',
     'capture.source.usbSerial': 'Seri Port Olarak USB CAN Adaptörü',
-    'capture.unsupported.usb':
-        'Bu tarayıcı USB cihazlarını kullanamaz. Bilgisayarda Chrome veya Edge kullanın.',
-    'capture.unsupported.usbSerial':
-        'Bu tarayıcı seri portları kullanamaz. Bilgisayarda Chrome veya Edge kullanın.',
     'capture.bitRate': 'CAN hattının hızı',
     'capture.kbit': '{count} kbit/s',
-    'capture.safety': 'Bağlamadan önce',
 
     // Recording
     'capture.start': 'Kaydı Başlat',
@@ -66,7 +60,6 @@ export const trCapture: LanguageData = {
     'capture.markTitle': 'İşaret {mark}',
     'capture.markTime': '{time} (başlangıçtan {passed} sonra)',
     'capture.markNote': 'İşaret {mark} için not',
-    'capture.noMarks': 'Henüz işaret yok.',
     'capture.notePlaceholder': 'Ne oldu?',
     'capture.undo': 'Geri Al',
     'capture.undoMark': 'İşareti geri al: {mark}',
@@ -131,61 +124,4 @@ export const trCapture: LanguageData = {
         'Son değişiklikten sonra bunu dosya olarak kaydetmediniz.',
 
     // Help
-    'capture.how': 'Adaptörleri nasıl bağlarım?',
-    'capture.canable': 'CANable 2 için yazılım',
-    'capture.linux': 'Linux’ta USB CAN adaptörü',
-    'capture.linuxHtml': html`
-        <h3>Seri port olarak</h3>
-        <p>
-            Seri portları kullanmak için izniniz olmalıdır. Çoğu sistemde bu
-            izin <code>dialout</code> grubundadır. Yalnızca bir kez şunu yapın,
-            sonra oturumu kapatıp tekrar açın:
-        </p>
-        <p><code>sudo usermod -aG dialout $USER</code></p>
-        <p>
-            Başka bir şey gerekmez. Aynı anda <code>slcand</code> kullanmayın.
-            Adaptör, taktıktan hemen sonra açılamazsa bir dakika bekleyin ve
-            tekrar deneyin. ModemManager hizmeti modem arar ve adaptörü
-            kullanıyor olabilir.
-        </p>
-        <h3>candleLight ile</h3>
-        <p>
-            Linux’un bu adaptörler için gs_usb adlı kendi aygıt sürücüsü vardır.
-            O adaptörü kullanırken tarayıcı kullanamaz. Tarayıcının adaptörü
-            açmak için izne de ihtiyacı vardır.
-        </p>
-        <ol>
-            <li>
-                Yalnızca bir kez: şu satırı
-                <code>/etc/udev/rules.d/70-candle-usb.rules</code> dosyasına
-                yazın. Adaptörünüzün numaraları farklıysa (bkz.
-                <code>lsusb</code>) onları değiştirin.
-                <p>
-                    <code
-                        >SUBSYSTEMS=="usb", ATTRS{idVendor}=="1d50",
-                        ATTRS{idProduct}=="606f", MODE="660",
-                        TAG+="uaccess"</code
-                    >
-                </p>
-                Sonra <code>sudo udevadm control --reload</code> komutunu
-                çalıştırın.
-            </li>
-            <li>Adaptörü takın.</li>
-            <li>
-                Bundan sonra her seferinde adaptörü aygıt sürücüsünden alın:
-                <p><code>sudo modprobe -r gs_usb</code></p>
-            </li>
-        </ol>
-        <p>
-            Revvia olmadan, aygıt sürücüsü ve can-utils içindeki
-            <code>candump</code> da kayıt yapabilir, ama işaretler olmadan:
-        </p>
-        <p>
-            <code
-                >sudo modprobe gs_usb<br />sudo ip link set can0 up type can
-                bitrate 250000 listen-only on<br />candump -L can0 &gt;
-                recording.log</code
-            >
-        </p>
-    `,
 };

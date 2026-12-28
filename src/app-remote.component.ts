@@ -2,16 +2,15 @@ import { BaseComponent } from './shared/base-component';
 import { Choice } from './shared/choice-buttons.component';
 import { Component, ControllerMetadata, css, di, html, metadata } from 'fudgel';
 import { ControllerService, isConnected } from './services/controller.service';
-import {
-    Direction,
-    MAX_REVERSE,
-    REMOTE_LEVELS,
-} from './controller/remote-control';
+import { Direction, REMOTE_LEVELS } from './controller/remote-control';
 import { focusHeading, focusNew } from './shared/focus-heading';
 import { isRemoteActive, RemoteService } from './services/remote.service';
 import { showRemote, ShownRemote } from './controller/show-remote';
 
 const DEFAULT_LEVEL = '10';
+// A key that is held repeats much faster than this, once it does.
+const KEY_SILENCE = 1000;
+
 const findLimits = (level: string) =>
     REMOTE_LEVELS.find((x) => `${x.throttle}` === level);
 
@@ -163,7 +162,6 @@ const findLimits = (level: string) =>
                 >
             </div>
             <h2>{{text('remote.level')}}</h2>
-            <p>{{text('remote.levelHelp', {reverse: maxReverse})}}</p>
             <choice-buttons
                 label="{{text('remote.level')}}"
                 .choices="levels"
@@ -253,9 +251,9 @@ export class AppRemoteComponent extends BaseComponent {
         id: `${throttle}`,
         label: this.text('remote.percent', { percent: throttle }),
     }));
-    readonly maxReverse = MAX_REVERSE;
     [metadata]!: ControllerMetadata;
     shown: ShownRemote;
+    private _keyTimer?: ReturnType<typeof setTimeout>;
     private readonly _onKey = (event: KeyboardEvent) => {
         if (event.key === 'Escape') {
             this.stop();
@@ -295,6 +293,7 @@ export class AppRemoteComponent extends BaseComponent {
     // Another page was opened, so there is no button for stopping any more.
     override onDestroy() {
         document.removeEventListener('keydown', this._onKey);
+        clearTimeout(this._keyTimer);
 
         if (isRemoteActive(this._remoteService.snapshot())) {
             this._remoteService.stop({ id: 'left' });
@@ -333,6 +332,14 @@ export class AppRemoteComponent extends BaseComponent {
         if (!event.repeat) {
             this._press(direction);
         }
+
+        // Nothing else ends a press when the browser never tells that the key is up.
+        // Not every keyboard repeats, so only after it did.
+        clearTimeout(this._keyTimer);
+
+        if (event.repeat && this.held) {
+            this._keyTimer = setTimeout(() => this.release(), KEY_SILENCE);
+        }
     }
 
     // Without this, a mouse only tells that its left button is up after the other
@@ -354,6 +361,7 @@ export class AppRemoteComponent extends BaseComponent {
     }
 
     release() {
+        clearTimeout(this._keyTimer);
         this.held = '';
         this._remoteService.release();
     }

@@ -157,7 +157,7 @@ interface ShownStep {
         .note {
             background-color: var(--bg-color);
             border: 1px solid var(--button-border);
-            border-radius: 0.4rem;
+            border-radius: var(--radius);
             box-sizing: border-box;
             color: var(--fg-color);
             flex: 1 1 10rem;
@@ -296,7 +296,6 @@ interface ShownStep {
                 {{text('capture.stop')}}
             </button>
             <h2>{{text('capture.steps')}}</h2>
-            <p>{{text('capture.stepsHelp')}}</p>
             <div
                 *for="step of steps track step.id"
                 class="row {{step.active ? 'active' : ''}}"
@@ -333,7 +332,6 @@ interface ShownStep {
         <div *if="marksTitle">
             <h2 #ref="marksHeading" tabindex="-1">{{marksTitle}}</h2>
             <p *if="phase === 'recording'">{{text('capture.marksHelp')}}</p>
-            <p *if="!marks.length">{{text('capture.noMarks')}}</p>
             <div
                 *for="mark of marks track mark.id"
                 class="row"
@@ -370,8 +368,6 @@ interface ShownStep {
         </div>
         <div *if="phase === 'idle'">
             <h2 *if="marksTitle">{{text('capture.another')}}</h2>
-            <p>{{text('capture.intro')}}</p>
-            <p>{{text('capture.notReport')}}</p>
             <h2>{{text('capture.adapter')}}</h2>
             <choice-buttons
                 label="{{text('capture.adapter')}}"
@@ -379,7 +375,6 @@ interface ShownStep {
                 .selected="source"
                 @choose="chooseSource($event.detail)"
             ></choice-buttons>
-            <p>{{text('capture.sourceHelp.' + source)}}</p>
             <p *if="!supported" class="notice">
                 {{text('capture.unsupported.' + source)}}
             </p>
@@ -392,7 +387,6 @@ interface ShownStep {
             ></choice-buttons>
             <p>{{text('capture.bitRateHelp')}}</p>
             <div class="notice">
-                <h2>⚠ {{text('capture.safety')}}</h2>
                 <i18n-html id="capture.safetyHtml"></i18n-html>
             </div>
             <button
@@ -456,18 +450,7 @@ interface ShownStep {
                 <span *if="saving === item.id">{{progress}}</span>
             </div>
         </div>
-        <details>
-            <summary>{{text('capture.how')}}</summary>
-            <i18n-html id="capture.howHtml"></i18n-html>
-        </details>
-        <details>
-            <summary>{{text('capture.canable')}}</summary>
-            <i18n-html id="capture.canableHtml"></i18n-html>
-        </details>
-        <details>
-            <summary>{{text('capture.linux')}}</summary>
-            <i18n-html id="capture.linuxHtml"></i18n-html>
-        </details>
+        <docs-link page="capturing"></docs-link>
     `,
 })
 export class AppCaptureComponent extends BaseComponent {

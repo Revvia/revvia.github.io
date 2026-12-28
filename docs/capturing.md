@@ -1,0 +1,72 @@
+# Recording the CAN bus
+
+The Capture page records everything on the CAN bus of a vehicle in a file, to find out what its messages mean. [capture-format.md](capture-format.md) describes the file. For problems with Revvia itself, use "Save Problem Report" on the File tab of the controller page instead.
+
+It needs an adapter of its own that listens. The USB adapter that Revvia uses for the controller doesn't work for this.
+
+## Connect it
+
+1. Park the vehicle. Never plug the adapter in or reset it while riding.
+2. Turn off the terminating resistor of the adapter (120 ohms, often a small switch or jumper). The vehicle has its own.
+3. Connect the adapter to CAN H and CAN L.
+4. To record what Revvia or another program does, connect the adapter for the controller to the same two wires. When both have to share a plug, use a splitter that connects all contacts, not a USB hub.
+5. Choose the speed of the CAN bus. 250 kbit/s is the usual one for Votol controllers.
+
+Keep Revvia open and in front while it records. You can use its other pages.
+
+"Mark" and the steps on the page write down when something happened, such as pressing the brake. That makes the messages much easier to understand.
+
+## Adapters
+
+| Choice in Revvia                 | Adapter                                                                                                                                                                              |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Bluetooth CAN Adapter            | The homemade "BLE Adapter" with the Revvia Adapter software. The first time, hold its large button for 3 seconds until it blinks in cyan, start within 60 seconds, and allow pairing |
+| USB CAN Adapter as serial port   | A CANable 2 that is a serial port, on a computer                                                                                                                                     |
+| USB CAN Adapter with candleLight | An adapter with candleLight software (gs_usb), on a computer                                                                                                                         |
+
+If the browser doesn't list your USB adapter, try the other USB choice.
+
+Revvia never sends messages with these. An adapter with candleLight can't confirm that it only listens.
+
+## Software for a CANable 2
+
+Many CANable 2 are sold with software that ignores the command to only listen. It sends no messages of its own, but it confirms every message on the CAN bus, like every other device there. At a wrong speed, it disturbs the bus: parts of the vehicle can report errors, or stop working until the vehicle is switched off and on. Its clock isn't very exact, so a bad adapter can do that at the right speed, too. In `lsusb`, its name ends with `normaldotcom/canable2.git`. Revvia asks each time before it starts one.
+
+Any CANable 2 can stay active on the CAN bus when the page crashes or is reloaded, or when it doesn't answer any more. Then unplug it from the computer.
+
+Safer for the vehicle is software that only listens, such as [CANable 2.5](https://github.com/Elmue/CANable-2.5-firmware-Slcan-and-Candlelight). It isn't from the author of Revvia. Its manual says how to install it and which file fits: "Slcan2.5" for a serial port, "Candlelight2.5" for the other choice. Install it while the adapter isn't connected to the vehicle, and turn the terminating resistor off again if you changed a switch or jumper.
+
+## USB CAN adapter on Linux
+
+### As serial port
+
+You need permission to use serial ports. On most systems, the group `dialout` has it. Do this once, then log out and in again:
+
+```sh
+sudo usermod -aG dialout $USER
+```
+
+Don't use `slcand` at the same time. If the adapter can't be opened right after you plugged it in, wait a minute and try again: the service ModemManager looks for modems and may be using it.
+
+### With candleLight
+
+Linux has its own driver for these adapters, `gs_usb`. While it uses the adapter, the browser can't. The browser also needs permission to open it.
+
+1. Once: put this line into the file `/etc/udev/rules.d/70-candle-usb.rules`. If your adapter has other numbers (see `lsusb`), change them.
+
+    ```
+    SUBSYSTEMS=="usb", ATTRS{idVendor}=="1d50", ATTRS{idProduct}=="606f", MODE="660", TAG+="uaccess"
+    ```
+
+    Then run `sudo udevadm control --reload`.
+
+2. Plug the adapter in.
+3. Each time after that, take it from the driver: `sudo modprobe -r gs_usb`
+
+Without Revvia, the driver and `candump` from can-utils can record as well, but without marks:
+
+```sh
+sudo modprobe gs_usb
+sudo ip link set can0 up type can bitrate 250000 listen-only on
+candump -L can0 > recording.log
+```

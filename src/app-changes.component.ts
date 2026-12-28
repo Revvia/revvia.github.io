@@ -25,7 +25,7 @@ import { sourceText } from './controller/show';
         }
 
         h2 {
-            background-color: var(--active-background-color);
+            background-color: var(--heading-bg);
             font-size: 1.1em;
             margin: 0;
             padding: 0.25rem 0.5rem;

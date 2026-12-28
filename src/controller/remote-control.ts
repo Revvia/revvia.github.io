@@ -21,18 +21,18 @@ export interface RemoteLimits {
     throttle: number;
 }
 
-// What the user can choose. Without load, a Metacycle needed 6 A at most and did
-// 290 rpm with 10 %, and 1320 rpm with 47 %. So these are far above that.
+// What the user can choose, for both directions. Without load, a Metacycle did 290
+// rpm with 10 %, 1320 rpm with 47 %, and reached 21 A and 706 rpm while it sped up
+// to 25 %. Its controller holds reverse back: 77 rpm and 1.6 A with 10 %. So these are
+// far above that.
 export const REMOTE_LEVELS: readonly RemoteLimits[] = [
     { current: 10, rpm: 350, throttle: 5 },
     { current: 15, rpm: 700, throttle: 10 },
     { current: 30, rpm: 1400, throttle: 20 },
     { current: 45, rpm: 2000, throttle: 30 },
 ];
-export const MAX_REVERSE = 10;
 // From nothing to the chosen throttle
 export const RISE_TIME = 5000;
-export const MAX_RUN = 20_000;
 // Without a button. Then the user may have forgotten it.
 export const MAX_IDLE = 60_000;
 // The controller ends remote control 460 to 510 ms after the last request. So one can
@@ -166,9 +166,6 @@ const overLimit = (
         : null;
 };
 
-const maxThrottle = ({ throttle }: RemoteLimits, direction: Direction) =>
-    direction === 'reverse' ? Math.min(throttle, MAX_REVERSE) : throttle;
-
 const localPayload = (settings: Settings) =>
     showPayload(settings, ShowKind.BATTERY);
 
@@ -208,7 +205,6 @@ export const isAllowed = (
 
     const value = payload[THROTTLE_BYTE] * 0x100 + payload[THROTTLE_BYTE + 1];
     const bits = payload[BITS_BYTE];
-    const direction = bits & REVERSE ? 'reverse' : 'forward';
     const rest = Uint8Array.from(payload);
     rest.set(local.slice(MODE_BYTE, BITS_BYTE + 1), MODE_BYTE);
 
@@ -217,7 +213,7 @@ export const isAllowed = (
         payload[MODE_BYTE] === REMOTE &&
         [1, 2].includes(bits & ~REVERSE) &&
         value > settings[LOW] * UNIT &&
-        value <= throttleWord(settings, maxThrottle(limits, direction))
+        value <= throttleWord(settings, limits.throttle)
     );
 };
 
@@ -536,12 +532,8 @@ export class RemoteControl {
         } else if (this.phase === 'ready' && time > MAX_IDLE) {
             this.stop({ id: 'idle' }, now);
         } else if (this.phase === 'running') {
-            if (time > MAX_RUN) {
-                this.release(now);
-            } else {
-                const max = maxThrottle(this._limits, this._direction);
-                this.percent = max * Math.min(1, time / RISE_TIME);
-            }
+            this.percent =
+                this._limits.throttle * Math.min(1, time / RISE_TIME);
         } else if (
             this.phase === 'coasting' &&
             (time > COAST_TIME || silence > 3 * LOST_ANSWER)

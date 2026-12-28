@@ -138,13 +138,6 @@ test('the highest throttle can change next to the buttons', () => {
     assert.equal((calls[0][1] as any).throttle, 30);
 });
 
-test('says when a press ends by itself', () => {
-    for (const phase of ['ready', 'running'] as const) {
-        setState({ phase });
-        assert.match(page.shown.status, /20 s/);
-    }
-});
-
 test('a button runs the motor until it is released', () => {
     setState({ phase: 'ready' });
     page.point('forward', pointer() as any);
@@ -176,6 +169,46 @@ test('keys do the same, and repeating is not pressing again', () => {
         ['prevented'],
         ['press', 'reverse'],
     ]);
+});
+
+test('a key that is held has to repeat, because its release can get lost', (t) => {
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    setState({ phase: 'running' });
+    page.pressKey('reverse', key(' ') as any);
+    // Not every keyboard repeats.
+    t.mock.timers.tick(60_000);
+    assert.equal(page.held, 'reverse');
+
+    for (let i = 0; i < 100; i += 1) {
+        page.pressKey('reverse', key(' ', true) as any);
+        t.mock.timers.tick(500);
+    }
+
+    assert.equal(page.held, 'reverse');
+    t.mock.timers.tick(499);
+    assert.equal(page.held, 'reverse');
+    calls.length = 0;
+    t.mock.timers.tick(1);
+    assert.equal(page.held, '');
+    assert.deepEqual(calls, [['release']]);
+    // Repeating is no press.
+    calls.length = 0;
+    page.pressKey('reverse', key(' ', true) as any);
+    t.mock.timers.tick(5000);
+    assert.deepEqual(calls, [['prevented']]);
+});
+
+test('a finger or a mouse does not have to repeat anything', (t) => {
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    setState({ phase: 'running' });
+    page.pressKey('forward', key(' ') as any);
+    page.pressKey('forward', key(' ', true) as any);
+    page.release();
+    page.point('forward', pointer() as any);
+    // The timer of the key is gone.
+    t.mock.timers.tick(600_000);
+    assert.equal(page.held, 'forward');
+    page.release();
 });
 
 test('one button of a mouse, while another one is down', () => {

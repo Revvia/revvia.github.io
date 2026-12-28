@@ -34,7 +34,6 @@ const SYSTEM = 'SYSTEM';
             .selected="mode"
             @choose="chooseMode($event.detail)"
         ></choice-buttons>
-        <p>{{text('settings.colorsHelp')}}</p>
         <h2>{{text('settings.speed')}}</h2>
         <choice-buttons
             label="{{text('settings.speed')}}"
@@ -42,7 +41,6 @@ const SYSTEM = 'SYSTEM';
             .selected="speedUnit"
             @choose="chooseSpeedUnit($event.detail)"
         ></choice-buttons>
-        <p>{{text('settings.speedHelp')}}</p>
         <h2>{{text('settings.temperature')}}</h2>
         <choice-buttons
             label="{{text('settings.temperature')}}"
@@ -50,7 +48,6 @@ const SYSTEM = 'SYSTEM';
             .selected="unit"
             @choose="chooseUnit($event.detail)"
         ></choice-buttons>
-        <p>{{text('settings.temperatureHelp')}}</p>
     `,
 })
 export class AppSettingsComponent extends BaseComponent {

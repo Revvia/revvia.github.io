@@ -205,7 +205,7 @@ test('asks before it uses an adapter that confirms frames', () => {
     assert.equal(page.question, null);
     assert.match(
         page.problems[0],
-        /^Nothing is received. This is normal while the vehicle is off. .* stop now and unplug/
+        /^Nothing is received. That is normal while the vehicle is off. .* stop now and unplug/
     );
     const bar = new RecordingBarComponent();
     assert.equal(bar.label, 'Nothing received. Stop if the vehicle is on');

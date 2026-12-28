@@ -18,15 +18,14 @@ export const enUS: LanguageData = {
     'about.copy': 'Copy Version',
     'about.html': html`
         <p>
-            Revvia is a free, open-source app for Votol motor controllers in
-            electric vehicles, such as the Sondors Metacycle. It shows live
-            data, and shows and changes settings. Wrong settings can make a
-            vehicle dangerous or damage it. Once loaded, it also works offline.
+            Free, open-source app for Votol motor controllers. Works offline
+            once loaded. Wrong settings can make a vehicle dangerous or damage
+            it.
         </p>
         <p>
-            Suggestions and bug reports: create an issue on
-            <a href="https://github.com/Revvia/revvia.github.io/">GitHub</a>, or
-            write to the author <a href="mailto:fidian@rumkin.com">by email</a>.
+            Suggestions and bug reports:
+            <a href="https://github.com/Revvia/revvia.github.io/">GitHub</a> or
+            <a href="mailto:fidian@rumkin.com">email to the author</a>.
         </p>
     `,
     'about.notCopied': 'The browser does not allow copying',
@@ -40,77 +39,13 @@ export const enUS: LanguageData = {
 
     // Connection page
     'connect.bluetooth': 'Bluetooth Adapter',
-    'connect.bluetoothUnsupported':
-        'This browser has no Bluetooth. Use Chrome on Android, or Chrome or Edge on a computer.',
+    'connect.bluetoothUnsupported': 'This browser has no Bluetooth.',
     'connect.cable': 'USB Adapter',
-    'connect.cableUnsupported':
-        'This browser can not use USB adapters. Use Chrome on Android, or Chrome or Edge on a computer.',
-    'connect.choose': 'If the browser shows a list, choose your adapter in it.',
-    'connect.general':
-        'Connect the adapter to the controller, turn the vehicle on, and choose:',
-    'connect.metacycle':
-        'Sondors Metacycle: use the blue USB adapter with a band of black tape (CAN). Its blue plug goes into your phone or computer. The usual Bluetooth adapter does not work there.',
+    'connect.cableUnsupported': 'This browser can not use USB adapters.',
+    'connect.choose': 'Choose your adapter in the list.',
     'connect.otherCable': 'Try the Other USB Method',
-    'connect.otherCableHelp':
-        'The browser has two ways to use USB adapters. Which one works depends on the adapter and the device.',
     'connect.show': 'Show Settings and Live Data',
     'connect.title': 'Connection',
-    'connect.wiring': 'How do I connect the adapter?',
-    'connect.wiringBluetooth': 'Why the usual Bluetooth adapter does not work',
-    'connect.wiringGuides': 'Both pages are on the website Metacyclopedia.',
-    'connect.wiringCable': 'How to wire the blue USB adapter',
-    'connect.wiringHelp':
-        'An adapter fits either the CAN bus or the serial connector of the controller, not both. The usual Bluetooth adapter needs the serial connector. See the wiring diagram of your vehicle. Sometimes you need to make a cable. A phone with USB-C needs a USB-C to USB-A (OTG) adapter for a USB adapter.',
-    'connect.wiringMetacycle':
-        'The USB port is in the storage compartment. The blue plug of the adapter does not go in there, but into your phone or computer. For the port, cut off one end of a USB data cable with a USB-A plug, and connect only its two data wires to the adapter, as in the guide below. Keep the red and black wires apart and insulated. This second plug only goes into the USB port of the Metacycle, never into a computer, phone or charger.',
-    'connect.wiringPort':
-        'It can not work when only two wires go to the USB port of your Metacycle, because those are for power. Four wires are needed.',
-    'connect.wiringSafety':
-        'Turn the vehicle off first, and make cables while they are not plugged into anything. Do not touch or unplug other wires of the vehicle. They have a dangerous voltage, also when it is off: 48 to 96 V, more with a full battery.',
-    'connect.wiringTitle': 'Sondors Metacycle',
-    'connect.which': 'Which adapter do I have?',
-    'adapter.bluetooth': 'Bluetooth adapter',
-    'adapter.bluetoothAlt': 'Small box with a plug',
-    'adapter.bluetoothHtml': html`<p>
-        Black or white case. Use "Bluetooth Adapter". Only for the serial
-        connector of the controller, not for CAN bus, such as the USB port of a
-        Sondors Metacycle.
-    </p>`,
-    'adapter.can': 'USB to CAN adapter',
-    'adapter.canAlt': 'Blue USB plug with black tape and a cable',
-    'adapter.canHtml': html`
-        <p>
-            Translucent blue with a band of black electrical tape. Use "USB
-            Adapter".
-        </p>
-        <p>
-            Confirmed with EM200-2SP. Should work with EM50-4, EM80GTSP (with
-            CAN), EM100SP, EM150-2SP, EM260SP, SV120 (with CAN).
-        </p>
-    `,
-    'adapter.blue': 'Blue USB to serial adapter, without tape',
-    'adapter.blueAlt': 'Blue USB plug with a cable',
-    'adapter.blueHtml': html`
-        <p>
-            Not supported yet, but you can try "USB Adapter". It has no CAN bus.
-        </p>
-        <p>
-            For EM25P, EM30SP, EM50SP LIN, EM50-4 (without CAN), EM50-6,
-            EM80GTSP (without CAN), SV120 (without CAN).
-        </p>
-    `,
-    'adapter.black': 'Older adapter, covered in black tape',
-    'adapter.blackAlt': 'USB plug covered in black tape with a cable',
-    'adapter.blackHtml': html`
-        <p>
-            Not supported yet, but you can try "USB Adapter". It should have CAN
-            bus.
-        </p>
-        <p>
-            For EM50 (EM50S), EM100 (EM100S), EM100-4P, EM150 (EM150SP), EM200
-            (EM200SP).
-        </p>
-    `,
 
     // Install
     'installPwa.action': 'Install',
@@ -122,9 +57,9 @@ export const enUS: LanguageData = {
         'This language could not be loaded. Check the internet connection and try again.',
     'language.helpHtml': html`
         <p>
-            All languages except English are machine translations that no native
-            speaker has checked. If in doubt, compare with the English text.
-            Please report mistakes on
+            All languages except English are translated by a machine, and not
+            checked by a native speaker. If in doubt, compare with the English
+            text. Please report mistakes on
             <a href="https://github.com/Revvia/revvia.github.io/issues"
                 >GitHub</a
             >
@@ -148,13 +83,8 @@ export const enUS: LanguageData = {
     'settings.colors.dark': 'Dark',
     'settings.colors.light': 'Light',
     'settings.colors.system': 'Automatic',
-    'settings.colorsHelp':
-        'Automatic follows the phone or computer. Light is easier to read in the sun.',
     'settings.speed': 'Speed and distance',
-    'settings.speedHelp': 'For GPS speed and rides.',
     'settings.temperature': 'Temperature',
-    'settings.temperatureHelp':
-        'For live data, graphs and limits. Settings files always stay in °C.',
     'settings.title': 'App Settings',
 
     // Services
@@ -176,15 +106,10 @@ export const enUS: LanguageData = {
     'welcome.accept': 'I Agree To These Terms',
     'welcome.acceptUnsupported': 'I Agree, Continue Without Connecting',
     'welcome.moreHtml': html`
-        <p>
-            Revvia is not sponsored nor endorsed by Votol. Bug reports and
-            suggestions are welcome on
-            <a href="https://github.com/Revvia/revvia.github.io/">GitHub</a> or
-            to <a href="mailto:fidian@rumkin.com">the author</a>.
-        </p>
+        <p>Revvia is not sponsored nor endorsed by Votol.</p>
     `,
     'welcome.summary':
-        'Shows live data and settings of the Votol motor controller in your electric vehicle. Nothing is written to the controller unless you ask for it and confirm it. Wrong settings can make a vehicle dangerous or damage it.',
+        'Live data and settings of Votol motor controllers. Nothing is written to the controller unless you confirm it. Wrong settings can make a vehicle dangerous or damage it.',
     'welcome.terms': 'Terms of use',
     // Above the terms in other languages
     'welcome.termsEnglish': 'The terms are only available in English for now.',
@@ -235,5 +160,5 @@ export const enUS: LanguageData = {
     `,
     'welcome.title': 'Welcome to Revvia',
     'welcome.unsupported':
-        'This browser can not connect to a controller, and no browser on iPhones and iPads can. Use Chrome on Android, or Chrome or Edge on a computer. You can still open a settings file here.',
+        'This browser can not connect to a controller, and no browser on iPhones and iPads can. Use Chrome or Edge on a computer, or Chrome on Android. You can still open a settings file here.',
 };

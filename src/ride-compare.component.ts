@@ -121,7 +121,7 @@ interface ComparedChart {
                     ⚠ {{title.label}}: {{warning}}
                 </p>
             </div>
-            <p class="text">{{text('ride.compareFair')}}</p>
+            <more-help .help="compareHelp"></more-help>
             <h3>{{text('ride.settings')}}</h3>
             <p *if="settingsText">{{settingsText}}</p>
             <div *if="changes.length" class="table">
@@ -168,7 +168,6 @@ interface ComparedChart {
                     .help="group.help"
                 ></more-help>
             </section>
-            <p class="text">{{text('ride.compareMissing')}}</p>
             <h3>{{text('ride.charts')}}</h3>
             <choice-buttons
                 *if="axes.length > 1"
@@ -194,7 +193,7 @@ interface ComparedChart {
                     </div>
                 </div>
             </section>
-            <p>{{text('dashboard.legend')}}</p>
+            <more-help .help="text('dashboard.legend')"></more-help>
         </div>
     `,
 })
@@ -202,6 +201,7 @@ export class RideCompareComponent extends BaseComponent {
     axes: { id: string; label: string }[] = [];
     axis: ChartAxis = 'time';
     changes: ShownChanges[] = [];
+    readonly compareHelp = `${this.text('ride.compareFair')} ${this.text('ride.compareMissing')}`;
     charts: ComparedChart[] = [];
     error = '';
     fromText = '';

@@ -20,8 +20,9 @@ import { SettingsService } from './services/settings.service';
         }
 
         .port {
+            background-color: var(--surface);
             border: var(--table-border);
-            border-radius: 0.5rem;
+            border-radius: var(--radius);
             min-width: 0;
         }
 
@@ -48,8 +49,7 @@ import { SettingsService } from './services/settings.service';
         }
     `,
     template: html`
-        <p class="note">{{text('ports.intro')}}</p>
-        <setting-legend></setting-legend>
+        <p>⚠ {{text('ports.outputRisk')}}</p>
         <div class="ports">
             <div
                 *for="port of ports track port.id"

@@ -23,7 +23,7 @@
                 margin: 0;
                 height: 100%;
                 overflow: hidden;
-                font-family: sans-serif;
+                font-family: system-ui, sans-serif;
                 line-height: 1.4;
             }
 
@@ -37,34 +37,38 @@
             }
 
             :root {
-                --active-background-color: light-dark(#4ff, #133);
-                --hover-background-color: light-dark(#4ff, #133);
-                --bg-color: light-dark(white, black);
-                --fg-color: light-dark(black, white);
+                /* Panels on a darker or lighter ground, with one color for
+                   everything that is on, chosen or can be opened. Amber and red
+                   are only for warnings. */
+                --bg-color: light-dark(#edf0f3, #0a0d10);
+                --fg-color: light-dark(#10161c, #e6edf3);
+                --surface: light-dark(#ffffff, #12171d);
                 /* Text that is less important */
-                --muted: light-dark(#595959, #a8a8a8);
-                --link-color: light-dark(#006a6a, #57d0d0);
-                --table-border: 1px solid gray;
-                --surface: light-dark(#ffffff, #111316);
-                --border: light-dark(#d5d9e0, #2c3138);
+                --muted: light-dark(#51606d, #93a1ae);
+                --link-color: light-dark(#00659a, #42bdf5);
+                --border: light-dark(#c9d1d9, #29333d);
+                --table-border: 1px solid var(--border);
+                --active-background-color: light-dark(#c5e4f5, #0f3448);
+                --hover-background-color: light-dark(#dceffa, #142836);
+                --heading-bg: light-dark(#e1e7ec, #1a222a);
 
-                --button-bg: light-dark(#eef0f3, #23272e);
-                --button-border: light-dark(#6b7280, #8a929e);
-                --primary-bg: light-dark(#006a6a, #57d0d0);
-                --primary-fg: light-dark(white, black);
+                --button-bg: light-dark(#f7f9fa, #1b232b);
+                --button-border: light-dark(#6a7885, #6b7a88);
+                --primary-bg: light-dark(#00659a, #42bdf5);
+                --primary-fg: light-dark(white, #04141c);
 
                 --danger: light-dark(#c62828, #ff6b6b);
-                --danger-bg: light-dark(#ffdcdc, #4a1212);
+                --danger-bg: light-dark(#ffdcdc, #451417);
                 /* For white text */
                 --danger-strong: #b71c1c;
-                --info-bg: light-dark(#e3ecf7, #1c2a3c);
+                --info-bg: light-dark(#d8e6f0, #17293a);
                 --ok-bg: light-dark(#a8ebaa, #0c4a18);
-                --warning: light-dark(#a86200, #ffb84d);
-                --warning-bg: light-dark(#fff0c8, #443200);
+                --warning: light-dark(#a86200, #ffb020);
+                --warning-bg: light-dark(#fff0c8, #3d2c00);
 
-                --chart: light-dark(#257de0, #338ced);
-                --chart-label-bg: light-dark(#ffffffb0, #000000b0);
-                --grid: light-dark(#d9d9d9, #444444);
+                --chart: light-dark(#0072ad, #42bdf5);
+                --chart-label-bg: light-dark(#ffffffb0, #12171db0);
+                --grid: light-dark(#d5dce2, #2b3640);
 
                 --toast-border: 1px solid light-dark(black, white);
                 --toast-bg-color: light-dark(#e0ffe0, #203020);
@@ -72,13 +76,17 @@
                 /* The button for the menu is a square of this size. Larger
                    text needs a higher one. */
                 --header-height: max(50px, 2.5rem);
-                --menu-bg-color: light-dark(#a4a8e6, #42385c);
-                --menu-border: 1px solid light-dark(black, white);
+                --menu-bg-color: var(--surface);
+                --menu-border: var(--table-border);
                 --menu-width: max(160px, min(10rem, 40vw));
 
                 --space-3: 0.75rem;
                 --space-4: 1rem;
-                --radius-l: 18px;
+                --radius: 4px;
+                --radius-l: 6px;
+                --mono:
+                    ui-monospace, 'Cascadia Mono', 'Roboto Mono', Menlo,
+                    Consolas, monospace;
                 color-scheme: light dark;
 
                 /* The direction that the text goes */
@@ -106,13 +114,27 @@
                 color: var(--link-color);
             }
 
+            /* What the eye looks for: names of panels, and numbers. */
+            h1,
+            h2,
+            h3,
+            dd,
+            td {
+                font-family: var(--mono);
+            }
+
+            /* A panel */
+            section {
+                background-color: var(--surface);
+            }
+
             /* A finger needs 44 px. */
             button,
             .button {
                 align-items: center;
                 background-color: var(--button-bg);
                 border: 1px solid var(--button-border);
-                border-radius: 0.5rem;
+                border-radius: var(--radius);
                 box-sizing: border-box;
                 color: var(--fg-color);
                 cursor: pointer;

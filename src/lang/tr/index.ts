@@ -27,22 +27,9 @@ export const strings: LanguageData = {
 
     // Connection page
     'connect.bluetooth': 'Bluetooth Adaptörü',
-    'connect.choose':
-        'Tarayıcı bir liste gösterirse oradan adaptörünüzü seçin.',
     'connect.otherCable': 'Diğer USB Yöntemini Dene',
     'connect.show': 'Ayarları ve Canlı Verileri Göster',
     'connect.title': 'Bağlantı',
-    'connect.wiring': 'Adaptörü nasıl bağlarım?',
-    'connect.wiringBluetooth': 'Yaygın Bluetooth adaptörü neden çalışmaz',
-    'connect.wiringPort':
-        'Metacycle’ınızın USB portuna yalnızca iki tel gidiyorsa bu çalışamaz, çünkü onlar besleme içindir. Dört tel gerekir.',
-    'connect.wiringTitle': 'Sondors Metacycle',
-    'connect.which': 'Hangi adaptöre sahibim?',
-    'adapter.bluetooth': 'Bluetooth adaptörü',
-    'adapter.bluetoothAlt': 'Fişli küçük kutu',
-    'adapter.canAlt': 'Siyah bantlı, kablolu mavi USB fişi',
-    'adapter.blueAlt': 'Kablolu mavi USB fişi',
-    'adapter.blackAlt': 'Siyah bantla kaplı, kablolu USB fişi',
 
     // Install
     'installPwa.action': 'Yükle',
@@ -69,8 +56,6 @@ export const strings: LanguageData = {
     'settings.colors.dark': 'Koyu',
     'settings.colors.light': 'Açık',
     'settings.colors.system': 'Otomatik',
-    'settings.colorsHelp':
-        'Otomatik, telefona veya bilgisayara uyar. Açık renkler güneşte daha kolay okunur.',
     'settings.speed': 'Hız ve mesafe',
     'settings.temperature': 'Sıcaklık',
     'settings.title': 'Uygulama Ayarları',

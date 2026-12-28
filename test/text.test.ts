@@ -29,8 +29,6 @@ const union = (type: string) =>
             .matchAll(/'(\w+)'/g),
     ].map((x) => x[1]);
 const settingFields = fieldNames.filter((x) => !x.startsWith('port'));
-const adapters = [...code.matchAll(/\{ id: '(\w+)', image:/g)].map((x) => x[1]);
-
 // Everything that a ride with all data shows
 const rideTexts: string[] = [];
 const ride = simulateRide({ seconds: 60 });
@@ -103,7 +101,6 @@ const composed = [
     ),
     ...union('SourceKind').flatMap((x) => [
         `capture.source.${x}`,
-        `capture.sourceHelp.${x}`,
         `capture.unsupported.${x}`,
     ]),
     ...['time', 'frames', 'rate', 'missing'].map((x) => `capture.${x}`),
@@ -142,15 +139,9 @@ const composed = [
     ...union('UnsavedReason').map((x) => `updatePwa.waiting.${x}`),
     ...[0, 1, 2, 3].map((x) => `gear.${x}`),
     ...[0, 1, 2, 3, 4, 5, 6, 7].map((x) => `status.${x}`),
-    ...adapters.flatMap((x) => [
-        `adapter.${x}`,
-        `adapter.${x}Alt`,
-        `adapter.${x}Html`,
-    ]),
 ];
 
 test('every text that is used exists', () => {
-    assert.equal(adapters.length, 4);
     const written = [
         ...code.matchAll(/text\(\s*'([\w.]+)'\s*[,)]/gi),
         ...code.matchAll(/\bget\('([\w.]+)'/g),

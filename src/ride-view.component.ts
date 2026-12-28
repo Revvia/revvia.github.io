@@ -128,7 +128,7 @@ const typedWeight = (text: string) => {
         select {
             background-color: var(--bg-color);
             border: 1px solid var(--button-border);
-            border-radius: 0.4rem;
+            border-radius: var(--radius);
             box-sizing: border-box;
             color: var(--fg-color);
             display: block;
@@ -175,7 +175,7 @@ const typedWeight = (text: string) => {
 
         .card {
             border: var(--table-border);
-            border-radius: 0.5rem;
+            border-radius: var(--radius);
             min-width: 0;
             padding: 0.5rem;
         }
@@ -262,12 +262,9 @@ const typedWeight = (text: string) => {
                     ></history-chart>
                 </section>
             </div>
-            <p class="text">
-                {{text('dashboard.legend')}} {{text('ride.chartHelp')}}
-            </p>
+            <more-help .help="chartHelp"></more-help>
             <div class="text">
                 <h3>{{text('ride.compare')}}</h3>
-                <p>{{text('ride.compareHelp')}}</p>
                 <p *if="!others.length">{{text('ride.compareNone')}}</p>
                 <div *if="others.length" class="buttons">
                     <select
@@ -285,7 +282,6 @@ const typedWeight = (text: string) => {
                     <button @click="compare()">{{text('ride.compare')}}</button>
                 </div>
                 <h3>{{text('ride.file')}}</h3>
-                <p>{{text('ride.fileHelp')}}</p>
                 <p id="places-help" class="notice">
                     ⚠ {{text('ride.placesHelp')}}
                 </p>
@@ -322,6 +318,7 @@ const typedWeight = (text: string) => {
 export class RideViewComponent extends BaseComponent {
     axes: Choice[] = [];
     axis: ChartAxis = 'time';
+    readonly chartHelp = `${this.text('dashboard.legend')} ${this.text('ride.chartHelp')}`;
     charts: RideChart[] = [];
     deleteDetails = '';
     error = '';

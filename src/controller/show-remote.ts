@@ -2,7 +2,7 @@ import { alarmBits } from './faults';
 import { faultName, metricText } from './show';
 import { GetText } from '../i18n/fill-text';
 import { metrics } from './history';
-import { MAX_RUN, RemoteReason } from './remote-control';
+import { RemoteReason } from './remote-control';
 import { RemoteState } from '../services/remote.service';
 import { showDecimal, withUnit } from '../i18n/format';
 import { TemperatureUnit } from './temperature';
@@ -71,7 +71,7 @@ export const showRemote = (state: RemoteState, text: GetText): ShownRemote => {
             ? remoteReason(reason, text)
             : phase === 'idle'
               ? ''
-              : text(`remote.phase.${phase}`, { seconds: MAX_RUN / 1000 }),
+              : text(`remote.phase.${phase}`),
         values: [
             {
                 id: 'throttle',

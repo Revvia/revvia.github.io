@@ -67,7 +67,7 @@ export class ToastService {
                         padding: 0.5em 1em;
                         background-color: var(--toast-bg-color);
                         border: var(--toast-border);
-                        border-radius: 0.5rem;
+                        border-radius: var(--radius);
                         animation:
                             toastIn 400ms ease-out,
                             toastOut 400ms ease-in forwards;

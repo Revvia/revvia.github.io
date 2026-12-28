@@ -159,6 +159,7 @@ describe('bindings', () => {
             /\*for="step of outcome\.steps">\{\{step\}\}/,
         ],
         'app-capture.component.ts': [
+            /<docs-link page="capturing"><\/docs-link>/,
             /\*if="error" class="notice error">\s*<span role="alert">\{\{error\}\}/,
             /@click="start\(\)"\s*>\s*\{\{text\('capture\.start'\)\}\}/,
             /@click="stop\(\)">\s*\{\{text\('capture\.stop'\)\}\}/,
@@ -273,7 +274,6 @@ describe('bindings', () => {
         ],
         'controller-dangerous.component.ts': [/href="\/remote"/],
         'controller-settings.component.ts': [
-            /<setting-legend><\/setting-legend>/,
             /<p \*if="group\.id === 'throttle'"[^>]*>\s*<a class="button" href="\/throttle"/,
         ],
         'setting-field.component.ts': [
@@ -295,7 +295,12 @@ describe('bindings', () => {
             /class="\{\{careful \? 'careful' : ''\}\}"/,
             /<path d="\{\{careful \? triangle : circle\}\}">/,
         ],
-        'controller-ports.component.ts': [/<setting-legend><\/setting-legend>/],
+        'controller-ports.component.ts': [
+            /⚠ \{\{text\('ports\.outputRisk'\)\}\}/,
+        ],
+        'app-connect.component.ts': [
+            /<docs-link page="connecting"><\/docs-link>/,
+        ],
         'shared/confirm-dialog.component.ts': [
             /<button #ref="keep" @click="cancel\(\)">\s*\{\{text\('action\.keep'\)\}\}/,
             /<button\s+class="danger"\s+\.disabled="left > 0"\s+@click="confirm\(\)"\s*>\s*\{\{question\.action\}\}/,

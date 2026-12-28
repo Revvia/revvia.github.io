@@ -12,7 +12,7 @@ import { showCanId } from './controller/show';
 
         section {
             border: 2px solid var(--danger);
-            border-radius: 0.5rem;
+            border-radius: var(--radius);
             margin-bottom: 1rem;
             padding: 0.5rem;
         }
@@ -27,7 +27,7 @@ import { showCanId } from './controller/show';
         }
     `,
     template: html`
-        <p>{{text('dangerous.intro')}}</p>
+        <p>⚠ {{text('dangerous.intro')}}</p>
         <section>
             <h2>{{text('dangerous.canId')}}</h2>
             <div class="value">{{canId}}</div>
@@ -35,13 +35,11 @@ import { showCanId } from './controller/show';
         </section>
         <section>
             <h2>{{text('dangerous.remote')}}</h2>
-            <p>{{text('dangerous.remoteHelp')}}</p>
             <a class="button" href="/remote">{{text('remote.open')}}</a>
         </section>
         <section>
             <h2>{{text('dangerous.firmware')}}</h2>
             <div class="value">{{text('dangerous.unavailable')}}</div>
-            <div>{{text('dangerous.firmwareHelp')}}</div>
         </section>
     `,
 })

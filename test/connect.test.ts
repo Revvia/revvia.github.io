@@ -91,7 +91,7 @@ test('the other way for cables is only offered after a failure', async () => {
         Promise.reject(new Problem('cableOpen', 'REV_1 broken'));
     assert.equal(t.service.otherSerialMethod(), null);
     assert.equal(await t.service.connect(SerialMethod.WEB_SERIAL), false);
-    assert.match(t.service.snapshot().error!, /could not be opened.*REV_1/);
+    assert.match(t.service.snapshot().error!, /did not open.*REV_1/);
     assert.equal(t.service.otherSerialMethod(), SerialMethod.WEB_USB);
     t.results.serial = async () => true;
     await t.service.connect(SerialMethod.WEB_USB);

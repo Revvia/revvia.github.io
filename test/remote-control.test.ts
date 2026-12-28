@@ -11,8 +11,6 @@ import {
     MAX_GAP,
     MAX_IDLE,
     MAX_PAUSE,
-    MAX_REVERSE,
-    MAX_RUN,
     MAX_STOP_PAUSE,
     MAX_TAKE_TIME,
     MIN_GAP,
@@ -225,13 +223,18 @@ describe('messages', () => {
             assert.ok(!isGood(at, x), `${at}: ${x}`);
         }
 
-        // More than 10 % is too much for reverse.
-        const fast = REMOTE_LEVELS[2];
-        const more = throttleWord(EXAMPLE, 20);
-        good.set([more >> 8, more & 0xff], 11);
-        assert.ok(isAllowed(good, EXAMPLE, fast));
-        good[13] = 0x41;
-        assert.ok(!isAllowed(good, EXAMPLE, fast));
+        // Each level is allowed in both directions, and nothing above it.
+        for (const limits of REMOTE_LEVELS) {
+            const most = throttleWord(EXAMPLE, limits.throttle);
+
+            for (const bits of [0x01, 0x41]) {
+                good[13] = bits;
+                good.set([most >> 8, most & 0xff], 11);
+                assert.ok(isAllowed(good, EXAMPLE, limits));
+                good.set([(most + 1) >> 8, (most + 1) & 0xff], 11);
+                assert.ok(!isAllowed(good, EXAMPLE, limits));
+            }
+        }
     });
 
     test('an order works once, and not late', () => {
@@ -353,8 +356,6 @@ describe('taking control', () => {
                 MAX_GAP,
                 MAX_IDLE,
                 MAX_PAUSE,
-                MAX_REVERSE,
-                MAX_RUN,
                 MAX_STOP_PAUSE,
                 MAX_TAKE_TIME,
                 MIN_GAP,
@@ -368,8 +369,6 @@ describe('taking control', () => {
                 MAX_GAP: 420,
                 MAX_IDLE: 60_000,
                 MAX_PAUSE: 400,
-                MAX_REVERSE: 10,
-                MAX_RUN: 20_000,
                 MAX_STOP_PAUSE: 2000,
                 MAX_TAKE_TIME: 2000,
                 MIN_GAP: 100,
@@ -543,10 +542,7 @@ describe('holding a button', () => {
                 const words = bench.sent
                     .filter((x) => x.isRemote)
                     .map((x) => x.throttle);
-                const max =
-                    direction === 'forward'
-                        ? limits.throttle
-                        : Math.min(limits.throttle, 10);
+                const max = limits.throttle;
                 assert.equal(
                     Math.max(...words),
                     Math.floor(START + ((END - START) * max) / 100)
@@ -586,15 +582,24 @@ describe('holding a button', () => {
         assert.ok(bench.controller.rpm < -20);
     });
 
-    test('it ends after a while, and needs another press', () => {
-        const bench = new Bench().toReady().toRunning();
-        const from = bench.now - 3000;
-        bench.run(MAX_RUN, () => bench.control.phase !== 'running');
-        assert.equal(bench.control.phase, 'ready');
-        assert.ok(bench.now - from <= MAX_RUN + 20);
-        bench.run(3000);
-        assert.equal(bench.sent.at(-1)!.throttle, RELEASED);
-    });
+    for (const limits of REMOTE_LEVELS) {
+        for (const direction of ['forward', 'reverse'] as const) {
+            test(`five minutes, ${limits.throttle} %, ${direction}`, () => {
+                const bench = new Bench(new RemoteController(), limits);
+                bench.toReady().toRunning(direction, 300_000);
+                // toRunning() checks that it still runs.
+                assert.equal(bench.control.phase, 'running');
+                assert.equal(bench.control.reason, null);
+                assert.equal(
+                    bench.sent.at(-1)!.throttle,
+                    Math.floor(START + ((END - START) * limits.throttle) / 100)
+                );
+                bench.control.release(bench.now);
+                bench.run(500);
+                assert.equal(bench.sent.at(-1)!.throttle, RELEASED);
+            });
+        }
+    }
 });
 
 describe('changing the highest throttle', () => {
@@ -631,10 +636,7 @@ describe('changing the highest throttle', () => {
             bench.run(15_000);
             const back = bench.now;
             bench.toRunning('reverse', 8000);
-            assert.equal(
-                highestWord(bench, back),
-                word(Math.min(to.throttle, 10))
-            );
+            assert.equal(highestWord(bench, back), word(to.throttle));
             bench.checkStop((bench.control.stop(null, bench.now), bench.now));
         });
     }
@@ -714,16 +716,6 @@ describe('changing the highest throttle', () => {
                 'done',
             ]
         );
-    });
-
-    test('a button that was held too long is not held any more', () => {
-        const bench = new Bench(new RemoteController(), LOWEST).toReady();
-        bench.toRunning();
-        bench.run(MAX_RUN, () => bench.control.phase === 'ready');
-        const from = bench.now;
-        assert.equal(bench.control.changeLimits(HIGHEST), true);
-        bench.run(3000);
-        assert.equal(highestWord(bench, from), RELEASED);
     });
 
     test('lower while the wheel is still fast: not a reason to stop', () => {

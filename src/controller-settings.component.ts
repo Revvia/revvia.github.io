@@ -21,14 +21,14 @@ import { showGroups, ShownGroup } from './controller/show-fields';
 
         section {
             border: var(--table-border);
-            border-radius: 0.5rem;
+            border-radius: var(--radius);
             break-inside: avoid;
             margin-bottom: 1rem;
         }
 
         h2 {
-            background-color: var(--active-background-color);
-            border-radius: 0.5rem 0.5rem 0 0;
+            background-color: var(--heading-bg);
+            border-radius: var(--radius) var(--radius) 0 0;
             font-size: 1.1em;
             margin: 0;
             padding: 0.25rem 0.5rem;
@@ -49,8 +49,6 @@ import { showGroups, ShownGroup } from './controller/show-fields';
         }
     `,
     template: html`
-        <p class="note">{{text('controller.editing')}}</p>
-        <setting-legend></setting-legend>
         <div class="groups">
             <section *for="group of groups track group.id">
                 <h2>{{group.label}}</h2>

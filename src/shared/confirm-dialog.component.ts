@@ -25,7 +25,7 @@ const isTyping = ({ altKey, ctrlKey, key, metaKey }: KeyboardEvent) =>
         dialog {
             background-color: var(--surface);
             border: 1px solid var(--button-border);
-            border-radius: 0.5rem;
+            border-radius: var(--radius);
             box-sizing: border-box;
             color: var(--fg-color);
             max-width: min(30rem, calc(100vw - 1rem));

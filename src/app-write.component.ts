@@ -68,7 +68,7 @@ const editedOrFile = ({ view, viewed }: SettingsState) =>
         }
 
         h2 {
-            background-color: var(--active-background-color);
+            background-color: var(--heading-bg);
             font-size: 1.1em;
             margin: 0;
             padding: 0.25rem 0.5rem;
@@ -286,7 +286,6 @@ const editedOrFile = ({ view, viewed }: SettingsState) =>
             <p *if="form.source">
                 {{text('write.source', {source: form.source})}}
             </p>
-            <p *if="form.work && !blind">{{text('write.help')}}</p>
             <label *if="form.calibration" class="check"
                 ><input
                     type="checkbox"

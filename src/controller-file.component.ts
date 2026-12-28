@@ -59,7 +59,6 @@ import { ToastService } from './services/toast.service';
         </section>
         <section>
             <h2>{{text('file.writing')}}</h2>
-            <p>{{text('file.writingHelp')}}</p>
             <a class="button" href="/write">{{text('file.backups')}}</a>
         </section>
         <section>

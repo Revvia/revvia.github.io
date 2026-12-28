@@ -34,7 +34,6 @@ export * from './ride-list.component';
 export * from './ride-speedometer.component';
 export * from './ride-view.component';
 export * from './setting-field.component';
-export * from './setting-legend.component';
 export * from './shared/shared.module';
 export * from './tab-bar.component';
 

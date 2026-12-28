@@ -21,8 +21,6 @@ export const trRide: LanguageData = {
     'gps.accuracy': 'konum ± {accuracy}',
     'gps.retry': 'Tekrar Dene',
     'gps.unknownSpeed': 'Hız bilinmiyor',
-    'gps.notice':
-        'Buraya değil, yola bakın. Sürüşe çıkmadan önce başlatın ve sürüş sırasında hiçbir şeye dokunmayın. Bu, aracın hız göstergesinin yerini tutmaz.',
 
     // Recording
     'ride.start': 'Sürüşü Başlat',
@@ -44,8 +42,6 @@ export const trRide: LanguageData = {
         'Henüz kaydedilecek bir şey yok. Motor sürücüsüne bağlanın.',
     'ride.lost.controller':
         'Motor sürücüsü artık bağlı değil. Yeniden bağlanana kadar yalnızca GPS kaydedilir.',
-    'ride.keepOpen':
-        'Revvia’yı açık ve önde tutun. Tarayıcılar gizli sayfalara veri vermez.',
     'ride.empty':
         'Kaydedilecek bir şey yoktu, bu yüzden hiçbir sürüş saklanmadı.',
     'ride.bar': 'Sürüş kaydediliyor',

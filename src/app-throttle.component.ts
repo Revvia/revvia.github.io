@@ -40,7 +40,7 @@ const volts = (value: number) => withUnit(showDecimal(value, 2), 'V');
         }
 
         h2 {
-            background-color: var(--active-background-color);
+            background-color: var(--heading-bg);
             font-size: 1.1em;
             margin: 0;
             padding: 0.25rem 0.5rem;
@@ -84,7 +84,7 @@ const volts = (value: number) => withUnit(showDecimal(value, 2), 'V');
         input {
             background-color: var(--bg-color);
             border: 1px solid var(--button-border);
-            border-radius: 0.25rem;
+            border-radius: var(--radius);
             box-sizing: border-box;
             color: var(--fg-color);
             font: inherit;
@@ -100,7 +100,6 @@ const volts = (value: number) => withUnit(showDecimal(value, 2), 'V');
     `,
     template: html`
         <page-title id="throttle.title"></page-title>
-        <p>{{text('throttle.intro')}}</p>
         <section>
             <h2>{{text('throttle.measure')}}</h2>
             <div class="body">
@@ -111,13 +110,16 @@ const volts = (value: number) => withUnit(showDecimal(value, 2), 'V');
                     <p>{{text('throttle.safety')}}</p>
                     <p>{{text('throttle.wires')}}</p>
                 </div>
-                <ol>
-                    <li>{{text('throttle.stepStand')}}</li>
-                    <li>{{text('throttle.stepProbe')}}</li>
-                    <li>{{text('throttle.stepSupply')}}</li>
-                    <li>{{text('throttle.stepClosed')}}</li>
-                    <li>{{text('throttle.stepOpen')}}</li>
-                </ol>
+                <details>
+                    <summary>{{text('throttle.how')}}</summary>
+                    <ol>
+                        <li>{{text('throttle.stepStand')}}</li>
+                        <li>{{text('throttle.stepProbe')}}</li>
+                        <li>{{text('throttle.stepSupply')}}</li>
+                        <li>{{text('throttle.stepClosed')}}</li>
+                        <li>{{text('throttle.stepOpen')}}</li>
+                    </ol>
+                </details>
                 <label
                     >{{text('throttle.supply')}}<br />
                     <input

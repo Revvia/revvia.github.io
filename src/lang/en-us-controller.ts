@@ -3,8 +3,6 @@ import type { LanguageData } from '../i18n/languages';
 // Text for the controller page: settings, ports, live data and faults.
 export const enUSController: LanguageData = {
     'controller.title': 'Controller',
-    'controller.editing':
-        'Changes stay in the app until you write them or save a file.',
     'controller.original': 'Original software:',
     'controller.raw': 'Stored as',
     'controller.unknownValue': 'Unknown',
@@ -56,9 +54,12 @@ export const enUSController: LanguageData = {
     'edit.was': 'Changed, was {value}',
 
     // The icons next to settings. Screen readers say these, too.
+    'ports.outputRisk':
+        '"Output" on a pin with a switch or a sensor may damage the controller.',
+    'info.start': 'How do I get started?',
     'info.more': 'What does this mean?',
     'info.plain': 'What it does',
-    'info.careful': 'What it does, and what to be careful about',
+    'info.careful': 'What it does, and its risks',
     // Titles of the warnings in the explanations. The texts are "risk.<id>".
     'careful.any': 'Be careful',
     'careful.higher': 'Be careful with higher values',
@@ -95,9 +96,7 @@ export const enUSController: LanguageData = {
     // Writing to the controller
     'write.title': 'Write to the Controller',
     'write.untested':
-        'Writing has not been tried on a real controller yet, only on a simulated one. Do not rely on it.',
-    'write.help':
-        'Only these settings change. Revvia reads again, stores a backup, writes and compares.',
+        'Writing has not been tried on a real controller yet. Do not rely on it.',
     'write.paused':
         'Live data is stopped, so settings are not read. Start it to go on.',
     'write.source': 'From a controller with: {source}',
@@ -131,11 +130,11 @@ export const enUSController: LanguageData = {
     'write.origin.wanted':
         'What this controller should have. It was sent, but maybe it was never in the controller.',
     'write.origin.otherBackup':
-        'Read with this device, but maybe from another controller. Calibration and CAN bus settings stay as they are, unless you choose otherwise.',
+        'Maybe from another controller. Calibration and CAN bus settings stay as they are, unless you choose otherwise.',
     'write.origin.file':
         'It is not known which controller these are from. Calibration and CAN bus settings stay as they are, unless you choose otherwise.',
     'write.blindOrigin.backup':
-        'Read with this device, but maybe from another controller. Everything is sent, also calibration and CAN bus settings, which belong to one controller.',
+        'Maybe from another controller. Everything is sent, also calibration and CAN bus settings, which belong to one controller.',
     'write.blindOrigin.file':
         'It is not known which controller these are from. Everything is sent, also calibration and CAN bus settings, which belong to one controller.',
     'write.edited': 'Your change. Before: {value}',
@@ -154,9 +153,9 @@ export const enUSController: LanguageData = {
     'write.tickedAgain':
         'The settings were read again and are the same. Only confirm these again.',
     'write.tabs':
-        'Close all other tabs and windows of Revvia. An older version there can disturb the write.',
+        'Close all other tabs and windows of Revvia. They can disturb the write.',
     'write.noLocks':
-        'This browser can not stop other tabs of Revvia from sending during the write. They must be closed.',
+        'This browser can not stop other tabs of Revvia from sending during the write.',
     'write.missingOne': '1 box is not ticked.',
     'write.missingMany': '{count} boxes are not ticked.',
     'write.showMissing': 'Go to the First',
@@ -194,7 +193,7 @@ export const enUSController: LanguageData = {
     'write.check.unknownData':
         'Data without a known meaning is different, too. This controller had it like that before, and I want it back.',
     'write.backupHelp':
-        'Revvia first stores a backup on this device. Also save it as a file, in case this device breaks.',
+        'Revvia first stores a backup on this device. Also save it as a file.',
     'write.saveNow': 'Save Present Settings',
     'write.start': 'Write to the Controller',
     'write.blind': 'Write Without Reading First',
@@ -209,7 +208,7 @@ export const enUSController: LanguageData = {
     'write.notBlind': 'Do Not Do That',
     'write.silentTitle': 'The controller does not answer',
     'write.silent':
-        'Turn the vehicle on and check the plugs. If it never answers, such as after writing a wrong CAN ID, you can write without reading first.',
+        'Turn the vehicle on, and check the plugs. If it never answers, such as after a wrong CAN ID, you can write without reading first.',
     'write.silentRestart':
         'Normal while the vehicle is off. Turn it on after 10 seconds, and Revvia goes on by itself. Only if it never answers, write without reading first.',
     'write.unreadable.title': 'Something stored here can not be read',
@@ -225,7 +224,7 @@ export const enUSController: LanguageData = {
         'Leave the vehicle and the adapter on until this is done, up to a minute. After an interruption, nobody knows what the controller has.',
     'write.factory.title': 'Write, although it may not be stored?',
     'write.factory.question':
-        'Brand number 15 can be a factory mode, as in firmware 30 and 94. In version 94, an undervoltage of exactly 2.1 V is the same. In version 30, that is the real limit, which hardly protects the battery.\n\nIn factory mode, a write stores none of the settings, only the model and hidden upper limits that nobody can read. The new values look right until a restart, then the old ones are back. If the controller keeps the 15, it seems to be read-only.\n\nTo avoid this, cancel and change that value.',
+        'Brand number 15 can be a factory mode, as in firmware 30 and 94. In version 94, so is an undervoltage of exactly 2.1 V. In version 30, that is the real limit, which hardly protects the battery.\n\nIn factory mode, a write stores none of the settings, only the model and hidden upper limits that nobody can read. After a restart, the old settings are back. If the controller keeps the 15, it seems to be read-only.\n\nTo avoid this, cancel and change that value.',
     'write.factory.action': 'Write Anyway',
     'write.factory.sent':
         'Brand number 15 can be a factory mode that stores none of the settings. In some versions, an undervoltage of exactly 2.1 V is the same. In others, it is the real limit, which hardly protects the battery. Only a restart shows which.',
@@ -266,7 +265,7 @@ export const enUSController: LanguageData = {
         'The settings are not the ones that Revvia knew at {since}.',
     'write.whichTitle': 'Which controller is this?',
     'write.whichHelp':
-        'Revvia can not tell two of the same kind apart. After a wrong "same", it offers settings of the other one. If you are not sure, find out first.',
+        'Revvia can not tell two of the same kind apart. If you are not sure, find out first: a wrong "same" offers you settings of the other one.',
     'write.whichOff':
         'Not sure if it was off? Say that it was not. You can turn it off and on later.',
     'write.isSame': 'The Same One',
@@ -444,7 +443,7 @@ export const enUSController: LanguageData = {
         'Revvia takes these values as right and stops warning. Only do this if you know that they are safe for this vehicle.',
     'write.backups': 'Backups on this device',
     'write.backupsHelp':
-        'What a controller had before each write, for the last 20 writes. Open one to write it back. Clearing the data of this page deletes them.',
+        'From before each of the last 20 writes. Clearing the data of this page deletes them.',
     'write.backupLabel': '{time}, before changing: {what}',
     'write.sentName': 'Wanted at {time}',
     'write.beforeName': 'Before {time}',
@@ -548,21 +547,21 @@ export const enUSController: LanguageData = {
     'notice.last':
         'Read at {time}, not live. The controller may be different now.',
     'notice.noAnswer':
-        'No answer from the controller. Turn the vehicle on and check the adapter. Revvia keeps trying.',
+        'No answer from the controller. Turn the vehicle on, and check the adapter.',
     'notice.noAnswerBluetooth':
-        'The usual Bluetooth adapter only works on the serial connector of the controller, not on CAN bus, such as the USB port of a Sondors Metacycle.',
+        'The usual Bluetooth adapter has no CAN bus. It only works on the serial connector of the controller.',
     'notice.write.running':
         'Writing settings to the controller. Leave the vehicle on.',
     'notice.write.problem':
         'A write did not end well. Do not use that vehicle until it is solved.',
     'notice.write.compare':
-        'The new settings were not compared after a restart yet. Turn the vehicle off and on, connect, and compare.',
+        'The new settings are not compared yet. Turn the vehicle off and on, connect, and compare.',
     'notice.write.compareOld':
         'The controller has the settings from before the last write. Turn the vehicle off and on, connect, and compare.',
     'notice.write.memory':
         'Only a restart shows what the last write stored. Do not use the vehicle before you turned it off and on and compared.',
     'notice.write.otherData':
-        'After the last write, some data without a known meaning is different. That may be normal. See what to do.',
+        'After the last write, some data without a known meaning is different. That may be normal.',
     'notice.write.unreadable':
         'Some stored data about a write can not be read. It may be about an unsolved problem.',
     'notice.silent':
@@ -594,17 +593,13 @@ export const enUSController: LanguageData = {
     'file.settings': 'Settings',
     'file.open': 'Open Settings File',
     'file.saveSettings': 'Save Settings File',
-    'file.changes':
-        'A saved file has {changes}. Saving does not change the controller.',
+    'file.changes': 'A saved file has {changes}.',
     'file.read': 'Read Again',
     'file.showFile': 'Show the Opened File',
     'file.writing': 'Backups and writing',
-    'file.writingHelp':
-        'Each write first stores a backup on this device, except when a silent controller is written without reading it.',
     'file.backups': 'Backups and Writing',
     'file.live': 'Live data',
-    'file.liveHelp':
-        'Everything since the app was opened, as a spreadsheet. Lost when the app is closed.',
+    'file.liveHelp': 'Since the app was opened. Lost when it is closed.',
     'file.saveLive': 'Save Live Data (CSV)',
     'file.clearLive': 'Clear Live Data',
     'file.clearLiveQuestion':
@@ -612,7 +607,7 @@ export const enUSController: LanguageData = {
     'file.liveCleared': 'Live data cleared',
     'file.report': 'Problem report',
     'file.reportHelp':
-        'For the author, when something does not work. It has all settings of the controllers, names of adapters, your browser, phone model and system version, also from earlier connections until you erase it. Everybody who gets it can read that.',
+        'For the author, when something does not work. It has your settings, adapters, browser and phone model, also from earlier connections. Everybody who gets it can read that.',
     'file.saveReport': 'Save Problem Report',
     'file.eraseReport': 'Erase Problem Report',
     'file.eraseReportQuestion':
@@ -620,7 +615,7 @@ export const enUSController: LanguageData = {
     'file.reportErased': 'Problem report erased',
     'file.saved': 'Saved {name} to your downloads',
     'file.savedChanges':
-        'Saved {name}, with {changes}. Saving does not change the controller.',
+        'Saved {name}, with {changes}. The controller is not changed.',
     'file.without': 'Not in the file, because it can not be used: {fields}.',
     'file.unfinished': 'Not in the file, because it is not finished: {fields}.',
     'source.none': 'There are no settings to save yet.',
@@ -636,21 +631,21 @@ export const enUSController: LanguageData = {
     'problem.alreadyConnected':
         'Another connection is still open. Disconnect it first.',
     'problem.blocked':
-        'The browser blocked the adapter. Check the permissions of this page and reload it.',
+        'The browser blocked the adapter. Check the permissions of this page, and reload it.',
     'problem.bluetoothUnavailable':
-        'Bluetooth is not available. Turn it on, and allow it for the browser in the system settings.',
+        'Bluetooth is not available. Turn it on, and allow it for the browser.',
     'problem.bluetoothUnreachable':
-        'The adapter did not respond. Check its power, and move closer. It can only be connected to one device at a time.',
+        'The adapter did not respond. Check its power, move closer, and disconnect it from other devices.',
     'problem.bluetoothLost':
-        'The Bluetooth connection was lost. Move closer and connect again.',
+        'The Bluetooth connection was lost. Move closer, and connect again.',
     'problem.notAnAdapter':
         'That device is not a serial adapter. Connect again and choose another one.',
     'problem.adapterUnsupported':
         'This Bluetooth adapter is not supported yet. Please save the problem report on the File tab and send it to the author.',
     'problem.cableLost':
-        'The connection to the adapter was lost. Check the USB plug and connect again.',
+        'The connection to the adapter was lost. Check the USB plug, and connect again.',
     'problem.cableOpen':
-        'The adapter could not be opened. Close other programs and pages that use it, or plug it in again.',
+        'The adapter did not open. Close other programs and pages that use it, or plug it in again.',
     'problem.cableIsCanAdapter':
         'That is the CAN adapter for the Capture page. Choose the blue adapter for the controller.',
     'problem.cableUnsupported':
@@ -672,9 +667,9 @@ export const enUSController: LanguageData = {
     'problem.adapterInUse':
         'Another tab of Revvia uses the adapter. Stop its recording first.',
     'problem.usbAccess':
-        'The USB adapter could not be opened. Close other programs and pages that use it, or plug it in again. On Linux, see "USB CAN adapter on Linux".',
+        'The USB adapter did not open. Close other programs and pages that use it, or plug it in again. For Linux, see "How do I get started?".',
     'problem.usbBusy':
-        'Another program or driver uses the USB adapter. On Linux, it is usually the driver gs_usb, see "USB CAN adapter on Linux" on this page.',
+        'Another program or driver uses the USB adapter, such as gs_usb on Linux. See "How do I get started?".',
     'problem.usbUnknown':
         'This is no CAN adapter with candleLight software (gs_usb). If it is a serial port, choose the other kind of USB adapter.',
     'problem.usbNotSilent':
@@ -682,11 +677,11 @@ export const enUSController: LanguageData = {
     'problem.usbBitRate':
         'This USB adapter does not have this speed. Choose another one.',
     'problem.serialAccess':
-        'The USB adapter could not be opened. Close other programs and pages that use it. If you just plugged it in, wait a minute. On Linux, see "USB CAN adapter on Linux".',
+        'The USB adapter did not open. Close other programs and pages that use it, or wait a minute after plugging it in. For Linux, see "How do I get started?".',
     'problem.serialNotSilent':
-        'This USB adapter may not only listen, and may disturb the CAN bus of the vehicle. So Revvia does not use it. See "Software for a CANable 2" on this page.',
+        'Not used, because this USB adapter may not only listen, and may disturb the CAN bus. See "How do I get started?" for other software.',
     'problem.serialUnknown':
-        'This USB device did not answer like a CAN adapter. Plug it in again, or choose the other kind. See also "Software for a CANable 2" on this page.',
+        'This USB device did not answer like a CAN adapter. Plug it in again, or choose the other kind.',
     'problem.usbSetup':
         'The USB adapter did not take the settings. Plug it in again and retry.',
     'problem.usbLost':
@@ -790,7 +785,7 @@ export const enUSController: LanguageData = {
     'dashboard.legend':
         'Line: 5-second average. Shaded: lowest to highest value.',
     'dashboard.historyNote':
-        'Kept until the app is closed. To keep it longer, record a ride on the Ride page, or save it on the File tab.',
+        'Kept until the app is closed. To keep more, record a ride on the Ride page, or save it on the File tab.',
     'chart.description':
         'Graph of {label}: now {last}, lowest {lowest}, highest {highest}. Use the arrow keys to read values.',
 
@@ -1182,14 +1177,12 @@ export const enUSController: LanguageData = {
         'A brake switch that connects to ground. Other versions call this "Motor noise reduction", and say to raise "Flux weakening coefficient" by 25 with it, or the motor turns too fast at high speed.',
     'field.speedometerOutputOneLin': 'Speedometer signal',
     'fieldHelp.speedometerOutputOneLin':
-        'What the display needs. The function of a port must match. The Sondors Metacycle uses the one-wire signal.',
+        'What the display needs. The function of a port must match.',
     'field.speedometerAdjustment': 'Speedometer correction',
     'fieldHelp.speedometerAdjustment':
         'Corrects the display, not the speed of the vehicle. In one firmware version, 9428 is no correction. Otherwise: real speed divided by shown speed, times 64, rounded, times 256. Some versions use this for the load or not at all. Then leave it.',
 
     // Ports
-    'ports.intro':
-        'What each pin of the controller does, used ones first. "Output" for a pin with a switch or a sensor may damage the controller.',
     'portPart.Fud': 'Variant',
     'portPartHelp.Fud':
         'The original software only calls these F, U and D. With the Hall speedometer output, F is for a number and U for the speed.',
@@ -1309,17 +1302,13 @@ export const enUSController: LanguageData = {
 
     // Dangerous
     'dangerous.intro':
-        'These can make a vehicle move, or make a controller stop working. You confirm them, and again before writing.',
+        'These can make a vehicle move, or make a controller stop working.',
     'dangerous.canId': 'CAN ID',
     'dangerous.canIdHelp':
-        'Selected by a port with a function from "CAN ID A" to "CAN ID H", see the Ports tab. After a change, programs with the old ID may not reach the controller any more, as if it was broken.',
+        'Selected on the Ports tab, with "CAN ID A" to "CAN ID H". After a change, programs with the old ID may not reach the controller any more.',
     'dangerous.canIdNone': 'No port selects one, so the default (A) is likely.',
     'dangerous.canIdPort': 'selected by port {name}',
     'dangerous.remote': 'Remote control',
-    'dangerous.remoteHelp':
-        'Turns the motor from the app, while you hold a button. The throttle and the brake lever do nothing meanwhile.',
     'dangerous.firmware': 'Firmware download',
-    'dangerous.firmwareHelp':
-        'Only after it is known how to recover from a failed one.',
     'dangerous.unavailable': 'Not available yet',
 };

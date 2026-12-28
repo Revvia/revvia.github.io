@@ -8,27 +8,6 @@ import {
 } from './services/controller.service';
 import { SerialMethod, SerialService } from './services/serial.service';
 
-// The language file has "adapter.<id>" and "adapter.<id>Html" for each.
-const ADAPTERS = [
-    { id: 'bluetooth', image: '/votol-bluetooth-serial.png' },
-    { id: 'can', image: '/votol-usb-serial-can.png' },
-    { id: 'blue', image: '/votol-usb-serial-blue.png' },
-    { id: 'black', image: '/votol-usb-serial-black.png' },
-];
-
-// Other sites open in another tab, because the live data is gone when this page
-// is left.
-const GUIDES = [
-    {
-        href: 'https://metacyclopedia.github.io/connect-through-usb-port/',
-        label: 'connect.wiringCable',
-    },
-    {
-        href: 'https://metacyclopedia.github.io/connect-via-bluetooth/',
-        label: 'connect.wiringBluetooth',
-    },
-];
-
 @Component('app-connect', {
     style: css`
         :host {
@@ -64,52 +43,11 @@ const GUIDES = [
             gap: 0.5rem;
             margin: 0.5rem 0;
         }
-
-        summary {
-            align-items: center;
-            display: flex;
-            font-weight: bold;
-            gap: 0.5rem;
-            min-height: 48px;
-        }
-
-        .adapter {
-            align-items: flex-start;
-            border-top: var(--table-border);
-            display: flex;
-            gap: 1em;
-            padding: 0.5rem 0;
-        }
-
-        .adapter img {
-            flex: none;
-            max-width: 25%;
-            object-fit: contain;
-            width: 8em;
-        }
-
-        .safety {
-            background-color: var(--danger-bg);
-            border-inline-start: 6px solid var(--danger);
-            padding: 0.25rem 0.5rem;
-        }
-
-        .guide {
-            align-items: center;
-            display: inline-flex;
-            min-height: 44px;
-        }
-
-        h2 {
-            font-size: 1em;
-            margin: 0;
-        }
     `,
     template: html`
         <page-title id="connect.title"></page-title>
         <page-notices page="connect"></page-notices>
         <div *if="state === 'notConnected'">
-            <p>{{text('connect.general')}}</p>
             <div class="ways">
                 <div>
                     <button
@@ -134,9 +72,7 @@ const GUIDES = [
                     <div *if="!cable">{{text('connect.cableUnsupported')}}</div>
                 </div>
             </div>
-            <p>{{text('connect.metacycle')}}</p>
             <div *if="otherCable">
-                <p>{{text('connect.otherCableHelp')}}</p>
                 <button @click="connect(otherCable)">
                     {{text('connect.otherCable')}}
                 </button>
@@ -154,47 +90,13 @@ const GUIDES = [
                 </button>
             </div>
         </div>
-        <details>
-            <summary>{{text('connect.wiring')}}</summary>
-            <p>{{text('connect.wiringHelp')}}</p>
-            <p class="safety">⚠ {{text('connect.wiringSafety')}}</p>
-            <h2>{{text('connect.wiringTitle')}}</h2>
-            <p>{{text('connect.wiringMetacycle')}}</p>
-            <ul>
-                <li *for="guide of guides">
-                    <a
-                        class="guide"
-                        href="{{guide.href}}"
-                        rel="noopener noreferrer"
-                        target="_blank"
-                        >{{text(guide.label)}}</a
-                    >
-                </li>
-            </ul>
-            <p>{{text('connect.wiringGuides')}}</p>
-            <p>{{text('connect.wiringPort')}}</p>
-        </details>
-        <details>
-            <summary>{{text('connect.which')}}</summary>
-            <div *for="adapter of adapters" class="adapter">
-                <img
-                    src="{{adapter.image}}"
-                    alt="{{text('adapter.' + adapter.id + 'Alt')}}"
-                />
-                <div>
-                    <h2>{{text('adapter.' + adapter.id)}}</h2>
-                    <i18n-html id="adapter.{{adapter.id}}Html"></i18n-html>
-                </div>
-            </div>
-        </details>
+        <docs-link page="connecting"></docs-link>
     `,
 })
 export class AppConnectComponent extends BaseComponent {
-    adapters = ADAPTERS;
     bluetoothSupported: boolean;
     cable: SerialMethod | null;
     connected = false;
-    guides = GUIDES;
     otherCable: SerialMethod | null = null;
     state: ControllerState = 'notConnected';
     waiting = false;

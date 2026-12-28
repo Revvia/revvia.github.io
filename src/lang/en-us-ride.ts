@@ -40,12 +40,11 @@ export const enUSRide = {
     'gps.signal.weak': 'GPS signal weak',
     'gps.accuracy': 'position ± {accuracy}',
     'gps.derived':
-        'Calculated from positions, because this device gives no speed. Some seconds late and less exact.',
+        'Calculated from positions: some seconds late and less exact.',
     'gps.retry': 'Try Again',
     'gps.unknownSpeed': 'Speed unknown',
     'gps.notice':
-        "Look at the road, not at this. Start before you ride and touch nothing while riding. This does not replace the vehicle's speedometer.",
-    'gps.units': 'Units: see the App Settings.',
+        "Look at the road, not at this. Touch nothing while riding. This does not replace the vehicle's speedometer.",
 
     // Recording
     'ride.start': 'Start Ride',
@@ -80,14 +79,13 @@ export const enUSRide = {
     'ride.withGps': 'A ride also has your positions. They stay on this device.',
     'ride.onlyController':
         'For speed, distance and elevation, turn on GPS in the Speedometer tab.',
-    'ride.keepOpen':
-        'Keep Revvia open and in front. Browsers give no data to hidden pages.',
+    'ride.keepOpen': 'Keep Revvia open and in front.',
     'ride.empty': 'There was nothing to record, so no ride was stored.',
     'ride.bar': 'Recording a ride',
     'ride.bar.cutOff': 'The last ride was cut off.',
     'ride.bar.problem': 'There was a problem with a ride.',
     'ride.cutOffNews':
-        'The last ride was cut off, because the page was closed or loaded again. Everything until then is stored. Nothing is recorded now.',
+        'The last ride was cut off, because the page was closed or loaded again. Everything until then is stored.',
 
     // List
     'ride.list': 'Rides on this device',
@@ -196,18 +194,14 @@ export const enUSRide = {
 
     // File
     'ride.file': 'Save as a file',
-    'ride.fileHelp':
-        'For a backup, another device, or somebody who helps you. Revvia uploads nothing.',
     'ride.includeHills': 'Include hills',
     'ride.includePositions': 'Include positions',
     'ride.placesHelp':
-        'Only share this file with people you trust. It always has your note, weight, the time, speed, distance, power and the settings of the controller. With a map, a program can sometimes work out your route from these, and so where you live. With hills, that is much easier. Positions show it directly. For a backup, include both.',
+        'Only share this file with people you trust. Speed, distance and above all hills can show where you live, and positions show it directly. It also has your note, weight, power and settings. For a backup, include both.',
     'ride.save': 'Save Ride File',
 
     // Comparing
     'ride.compare': 'Compare',
-    'ride.compareHelp':
-        'Shows another ride next to this one, and which settings are different.',
     'ride.compareFair':
         'Only compare rides on the same route, in similar weather, and with a controller that was equally warm at the start.',
     'ride.compareMissing':

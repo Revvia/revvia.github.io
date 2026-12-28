@@ -151,7 +151,6 @@ const CONTROLLER_VALUES = ['rpm', 'power', 'controllerTemp', 'motorTemp'];
             </div>
         </div>
         <p>⚠ {{text('gps.notice')}}</p>
-        <p class="note">{{text('gps.units')}}</p>
         <button
             *if="signal !== 'off' && signal !== 'unsupported'"
             @click="turnOff()"

@@ -14,7 +14,7 @@ const ITEMS = [
     style: css`
         a {
             align-items: center;
-            border-radius: 0.5em;
+            border-radius: var(--radius);
             color: var(--fg-color);
             display: flex;
             font-size: 1.1em;
@@ -33,6 +33,7 @@ const ITEMS = [
 
         [aria-current] {
             background-color: var(--active-background-color);
+            box-shadow: inset calc(3px * var(--forward)) 0 var(--link-color);
             font-weight: bold;
         }
     `,

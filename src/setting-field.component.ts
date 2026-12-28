@@ -84,7 +84,7 @@ const isChoosing = (key: string) =>
         select {
             background-color: var(--bg-color);
             border: 1px solid var(--button-border);
-            border-radius: 0.4rem;
+            border-radius: var(--radius);
             box-sizing: border-box;
             color: var(--fg-color);
             font: inherit;

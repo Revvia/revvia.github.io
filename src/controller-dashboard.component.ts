@@ -67,7 +67,7 @@ const RANGES = ['1', '5', '30', '0'];
 
         .faults {
             border: 2px solid var(--danger);
-            border-radius: 0.5rem;
+            border-radius: var(--radius);
             margin-bottom: 0.75rem;
             padding: 0.5rem;
         }
@@ -100,8 +100,9 @@ const RANGES = ['1', '5', '30', '0'];
         }
 
         .card {
+            background-color: var(--surface);
             border: var(--table-border);
-            border-radius: 0.5rem;
+            border-radius: var(--radius);
             min-width: 0;
             padding: 0.5rem;
         }
@@ -114,6 +115,7 @@ const RANGES = ['1', '5', '30', '0'];
         }
 
         .last {
+            font-family: var(--mono);
             font-size: 2em;
             font-variant-numeric: tabular-nums;
             font-weight: bold;
@@ -274,9 +276,7 @@ const RANGES = ['1', '5', '30', '0'];
                     >{{axis.label}}: <b>{{axis.value}}</b></span
                 >
             </div>
-            <p class="note">
-                {{text('dashboard.legend')}} {{text('dashboard.historyNote')}}
-            </p>
+            <more-help .help="graphHelp"></more-help>
         </div>
     `,
 })
@@ -286,6 +286,7 @@ export class ControllerDashboardComponent extends BaseComponent {
     faults: ShownFault[] = [];
     flags: string[] = [];
     fromText = '';
+    readonly graphHelp = `${this.text('dashboard.legend')} ${this.text('dashboard.historyNote')}`;
     hasData = false;
     lastData = '';
     // The numbers are from now.

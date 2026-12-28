@@ -10,14 +10,14 @@ Remote control was tried with Revvia on one Sondors Metacycle on 2026-12-28, wit
 
 ## What the controller does
 
-| What | Answer | From |
-| --- | --- | --- |
-| Request | `SHOW` with `55` instead of `aa` in payload byte 10, the throttle in 11-12, and gear, brake and direction in 13. The answer is normal live data | Recording, code |
-| Throttle | Replaces the measured one. Unit: byte of the throttle settings x 128, about 5940 for each volt | Recording, code |
-| Park | It goes from park to driving by itself, and back to park afterwards | Recording |
-| Throttle grip, brake lever, side stand | Ignored | Code |
-| End | 0.46 to 0.51 s after the last request, or at once with a normal request | Recording |
-| Gear | The one in the request. It stays afterwards | Recording |
+| What                                   | Answer                                                                                                                                          | From            |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| Request                                | `SHOW` with `55` instead of `aa` in payload byte 10, the throttle in 11-12, and gear, brake and direction in 13. The answer is normal live data | Recording, code |
+| Throttle                               | Replaces the measured one. Unit: byte of the throttle settings x 128, about 5940 for each volt                                                  | Recording, code |
+| Park                                   | It goes from park to driving by itself, and back to park afterwards                                                                             | Recording       |
+| Throttle grip, brake lever, side stand | Ignored                                                                                                                                         | Code            |
+| End                                    | 0.46 to 0.51 s after the last request, or at once with a normal request                                                                         | Recording       |
+| Gear                                   | The one in the request. It stays afterwards                                                                                                     | Recording       |
 
 ### Fault 7, "Throttle error"
 
@@ -56,22 +56,22 @@ The page is reached from the Dangerous tab. Steps:
 1. The user confirms that the wheel hangs free, and chooses the highest throttle.
 2. Revvia reads the settings twice, and watches live data for a moment.
 3. It takes control with the throttle released, and waits until fault 7 is over.
-4. Forward and Reverse work for as long as they are held, and for 20 s at most. The throttle rises slowly. The highest throttle can be changed while neither is held.
+4. Forward and Reverse work for as long as they are held, with the same highest throttle. It is reached after 5 s. The controller holds reverse back by itself: there, the motor of a Metacycle got faster and slower again and again, with 77 rpm at most at 5 to 10 %. The highest throttle can be changed while neither is held.
 5. Stop gives the control back, and Revvia watches until the wheel stands.
 
 ### When it stops
 
-| What happens | What Revvia does |
-| --- | --- |
-| Finger lifted or moved by the system, key released, another window in front | Throttle released |
-| 20 s in one go | Throttle released |
-| Page hidden, screen off, another page, closing | Gives the control back |
-| Both directions at once, Escape | Gives the control back |
-| The brake is on while the wheel stands | Gives the control back |
-| A fault, too fast, too much current | Gives the control back |
-| No answer for 0.7 s, or the browser or the adapter paused for 0.4 s | Gives the control back |
-| A minute without a button | Gives the control back |
-| Connection lost, app crashed, a message stuck in the adapter | The controller stops by itself after half a second |
+| What happens                                                                | What Revvia does                                   |
+| --------------------------------------------------------------------------- | -------------------------------------------------- |
+| Finger lifted or moved by the system, key released, another window in front | Throttle released                                  |
+| A held key stops repeating for 1 s, because its release got lost            | Throttle released                                  |
+| Page hidden, screen off, another page, closing                              | Gives the control back                             |
+| Both directions at once, Escape                                             | Gives the control back                             |
+| The brake is on while the wheel stands                                      | Gives the control back                             |
+| A fault, too fast, too much current                                         | Gives the control back                             |
+| No answer for 0.7 s, or the browser or the adapter paused for 0.4 s         | Gives the control back                             |
+| A minute without a button                                                   | Gives the control back                             |
+| Connection lost, app crashed, a message stuck in the adapter                | The controller stops by itself after half a second |
 
 "Gives the control back" is one message with the throttle released and then normal requests, at least 100 ms after the last message. In a page that was just hidden, the browser can delay this. Then the controller stops by itself after half a second as well. After a pause of 2 s, such as a phone that slept, nothing is sent any more.
 
@@ -91,12 +91,12 @@ Live data has no throttle voltage. Two bytes of it are unknown and were 0 in all
 
 The page compares it with the four settings, and suggests others. "Use the Suggested Values" changes the ones that don't fit, like the settings pages do, so the normal way with its warnings, backup and reading back writes them.
 
-| Setting | Suggestion | Why |
-| --- | --- | --- |
-| Low fault voltage | 0.3 V below the lowest closed reading, at least 0.25 V | A broken wire is about 0 V |
-| Start voltage | 0.3 V above the highest closed reading, and at least 0.47 V above the low fault voltage | The motor must not creep |
-| Full throttle voltage | 0.2 V below the lowest open reading | Full power is reached |
-| High fault voltage | 0.3 V above the highest open reading, at least 0.15 V below the supply | A short circuit has the voltage of the supply, which is 4.3 to 5.3 V |
+| Setting               | Suggestion                                                                              | Why                                                                  |
+| --------------------- | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Low fault voltage     | 0.3 V below the lowest closed reading, at least 0.25 V                                  | A broken wire is about 0 V                                           |
+| Start voltage         | 0.3 V above the highest closed reading, and at least 0.47 V above the low fault voltage | The motor must not creep                                             |
+| Full throttle voltage | 0.2 V below the lowest open reading                                                     | Full power is reached                                                |
+| High fault voltage    | 0.3 V above the highest open reading, at least 0.15 V below the supply                  | A short circuit has the voltage of the supply, which is 4.3 to 5.3 V |
 
 What it says about the settings of the controller:
 

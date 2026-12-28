@@ -15,10 +15,18 @@ import { TermsService } from './services/terms.service';
         /* The button for the menu is as high as this. */
         header {
             align-items: stretch;
-            background-color: var(--active-background-color);
+            background-color: var(--surface);
+            border-bottom: 2px solid var(--link-color);
             display: flex;
             flex: none;
             min-height: var(--header-height);
+        }
+
+        .logo {
+            align-self: center;
+            height: 32px;
+            margin-inline-start: 0.5rem;
+            width: 32px;
         }
 
         .title {
@@ -33,6 +41,8 @@ import { TermsService } from './services/terms.service';
 
         .name {
             display: block;
+            font-family: var(--mono);
+            font-weight: bold;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
@@ -53,6 +63,7 @@ import { TermsService } from './services/terms.service';
 
         .menu {
             background-color: var(--menu-bg-color);
+            border-inline-end: var(--menu-border);
             box-sizing: border-box;
             flex: none;
             overflow: auto;
@@ -90,6 +101,7 @@ import { TermsService } from './services/terms.service';
 
         @media (max-width: 600px) {
             .extended,
+            .logo,
             .menu {
                 display: none;
             }
@@ -98,6 +110,7 @@ import { TermsService } from './services/terms.service';
     template: html`
         <header>
             <flyout-menu *if="accepted"></flyout-menu>
+            <img class="logo" src="/pwa-64x64.png" alt="" />
             <span class="title"
                 ><span class="name"
                     >{{text('app.title')}}<span class="extended"
