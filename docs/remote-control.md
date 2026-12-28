@@ -79,7 +79,7 @@ Other tabs can't send meanwhile. Browsers without Web Locks can't do that, and t
 
 The limits for speed and current are guesses from what the Metacycle did without load: 10 % was about 290 RPM and 6 A at most, and 47 % was 1320 RPM.
 
-`changeLimits()` changes the highest throttle, and with it all limits: speed, current, and reverse (never more than 10 %). It only works in the phase `ready`, so never while a button is held or while it stops, and it sends nothing. The new limits count from the next press on. Until then the old ones stay, because the wheel can still turn as fast as they allowed. If it is too fast for the new ones, a press does nothing until it is slower.
+`changeLimits()` changes the highest throttle, and with it all limits: speed and current, the same for both directions. It only works in the phase `ready`, so never while a button is held or while it stops, and it sends nothing. The new limits count from the next press on. Until then the old ones stay, because the wheel can still turn as fast as they allowed. If it is too fast for the new ones, a press does nothing until it is slower.
 
 Gear L is never sent. It is M, or H if the vehicle was in H.
 

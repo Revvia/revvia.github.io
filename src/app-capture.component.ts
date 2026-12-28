@@ -239,6 +239,7 @@ interface ShownStep {
             <h2 id="question-title">⚠ {{text('capture.question')}}</h2>
             <div id="question-text">
                 <i18n-html id="capture.questionHtml"></i18n-html>
+                <docs-link page="capturing"></docs-link>
             </div>
             <label class="agree"
                 ><input

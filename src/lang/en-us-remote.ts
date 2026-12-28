@@ -35,7 +35,7 @@ export const enUSRemote: LanguageData = {
     'remote.mayTurn':
         'The wheel may still turn. Switch the vehicle off, and do not touch the wheel before it stands.',
     'remote.oldFault':
-        '"Throttle error" is normal now. It goes away when you drive or restart the vehicle.',
+        '"Throttle error" is normal after remote control. It goes away when you drive or restart the vehicle.',
     'remote.gear': 'The gear is Mid now. Choose yours again before you drive.',
     'remote.again': 'Start Again',
 

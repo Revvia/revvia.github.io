@@ -136,6 +136,10 @@ const composed = [
         (x) => `ride.nothing.${x}`
     ),
     ...rideTexts,
+    ...['danger', 'warning'].flatMap((x) => [
+        `chart.${x}`,
+        `chart.${x}Reached`,
+    ]),
     ...union('UnsavedReason').map((x) => `updatePwa.waiting.${x}`),
     ...[0, 1, 2, 3].map((x) => `gear.${x}`),
     ...[0, 1, 2, 3, 4, 5, 6, 7].map((x) => `status.${x}`),

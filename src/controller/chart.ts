@@ -1,4 +1,5 @@
 import { FLOATING_MS, Metric, Sample } from './history';
+import { Zone, Zones } from './zones';
 
 // Anything that has values at some times. The connection is only there when they
 // are from a controller.
@@ -22,6 +23,8 @@ export interface ChartPoint {
 export interface Chart {
     // The range of the values
     band: string;
+    // The red and the yellow areas
+    danger: string;
     // The top of the graph, which can be above the highest value
     high: number;
     highest: number;
@@ -29,6 +32,8 @@ export interface Chart {
     low: number;
     lowest: number;
     points: ChartPoint[];
+    warning: string;
+    zones: Zone[];
 }
 
 export const CHART_WIDTH = 300;
@@ -74,6 +79,7 @@ export interface ChartOptions {
     places?: (number | null)[];
     // Values that have to fit as well, to compare two graphs
     scale?: { high: number; low: number };
+    zones?: Zones;
 }
 
 // Draws the 5-second average as a line, on top of a band from the lowest to the
@@ -83,7 +89,7 @@ export const drawChart = <Row extends ChartRow>(
     metric: ChartMetric<Row>,
     from: number,
     to: number,
-    { places, scale }: ChartOptions = {}
+    { places, scale, zones }: ChartOptions = {}
 ): Chart | null => {
     const buckets: Bucket[] = [];
     const span = Math.max(1, to - from);
@@ -168,7 +174,11 @@ export const drawChart = <Row extends ChartRow>(
         lowest = Math.min(lowest, bucket.low);
     }
 
-    let high = Math.max(highest, scale?.high ?? highest);
+    let high = Math.max(
+        highest,
+        scale?.high ?? highest,
+        zones?.reach ?? highest
+    );
     let low = Math.min(lowest, scale?.low ?? lowest);
     const extra = metric.minRange - (high - low);
 
@@ -184,6 +194,17 @@ export const drawChart = <Row extends ChartRow>(
         (1 - (value - low) / (high - low)) * (CHART_HEIGHT - 2 * PADDING);
     const point = (x: number, value: number) =>
         `${x.toFixed(1)} ${yOf(value).toFixed(1)}`;
+    // To the edge, where no value is
+    const area = (level: Zone['level']) =>
+        (zones?.zones ?? [])
+            .filter((x) => x.level === level && x.from < high && x.to > low)
+            .map(({ from: bottom, to: top }) => {
+                const start = top >= high ? 0 : yOf(top);
+                const end = bottom <= low ? CHART_HEIGHT : yOf(bottom);
+
+                return `M0 ${start.toFixed(1)}H${CHART_WIDTH}V${end.toFixed(1)}H0Z`;
+            })
+            .join('');
     const runs: Bucket[][] = [];
     // Two columns can be further apart than the longest gap.
     const columns = places ? 0 : (2 * span) / CHART_WIDTH;
@@ -215,6 +236,7 @@ export const drawChart = <Row extends ChartRow>(
                         .join('L')}Z`
             )
             .join(''),
+        danger: area('danger'),
         high,
         highest,
         // A single point is only visible when the line goes somewhere.
@@ -227,5 +249,16 @@ export const drawChart = <Row extends ChartRow>(
         low,
         lowest,
         points: buckets,
+        warning: area('warning'),
+        zones: zones?.zones ?? [],
     };
+};
+
+// The zone of a value. On a border, it is in the more dangerous one.
+export const zoneOf = ({ zones }: Chart, value: number) => {
+    const levels = zones
+        .filter((x) => value >= x.from && value <= x.to)
+        .map((x) => x.level);
+
+    return levels.includes('danger') ? 'danger' : (levels[0] ?? null);
 };

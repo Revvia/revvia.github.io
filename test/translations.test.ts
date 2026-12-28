@@ -117,6 +117,18 @@ const NAMED: [string, string[]][] = [
     ['fieldHelp.busCurrentLimit', ['field.sportModeTimeLimit']],
     ['fieldHelp.lowBrake', ['field.weakFluxCalibration']],
     ['ports.outputRisk', ['option.output']],
+    ...['checkAgain', 'checkMemory', 'checkOld', 'compareAfter'].map(
+        (id): [string, string[]] => [
+            `write.step.${id}`,
+            ['write.isSameOff', 'write.button.restarted'],
+        ]
+    ),
+    ['write.step.keepOther', ['write.button.accept']],
+    ['write.step.maybeLearned', ['write.button.accept', 'write.button.wanted']],
+    ['write.step.restore', ['write.button.base']],
+    ['write.step.tryAgain', ['write.button.wanted']],
+    ['write.step.wrongOne', ['write.isAnother']],
+    ['write.whichHelp', ['write.isSame']],
     ['risk.currentTimeOff', ['field.busCurrentLimit']],
     ['ride.nothing', ['tab.speedometer']],
     ['ride.onlyController', ['tab.speedometer']],

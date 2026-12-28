@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { afterEach, beforeEach, test } from 'node:test';
 import { di, metadata } from 'fudgel';
 import { EXAMPLE_PAGES, tick, valueOf } from './helpers';
-import type { FieldName } from '../src/fields';
+import { type FieldName, fields } from '../src/fields';
+import { readField, writeField } from '../src/controller/field-values';
 import type { Question } from '../src/services/confirm.service';
 import { SpeedUnit } from '../src/ride/units';
 import { ShowKind } from '../src/controller/protocol';
@@ -514,6 +515,70 @@ test('arrow keys go through a graph', () => {
     assert.deepEqual(press('ArrowRight'), ['200 RPM', true]);
     page.leave();
     assert.equal(page.readout, '');
+});
+
+test('a graph says in words when it is in a red or yellow area', () => {
+    const page = make(HistoryChartComponent);
+    page.label = 'Heat';
+    page.format = (value) => `${value}`;
+    const read = (value: number) => {
+        page.chart = drawChart(
+            [{ time: 0 }],
+            { minRange: 10, value: () => value },
+            0,
+            1000,
+            {
+                zones: {
+                    reach: 100,
+                    zones: [
+                        { from: 80, level: 'warning', to: 90 },
+                        { from: 90, level: 'danger', to: Infinity },
+                    ],
+                },
+            }
+        );
+        page.onChange('chart');
+        page.key({ key: 'ArrowLeft', preventDefault: () => {} } as any);
+
+        return [page.description, page.readout, page.danger, page.warning];
+    };
+    const [calm, , danger, warning] = read(20);
+    assert.match(calm, /read values\.$/);
+    assert.doesNotMatch(page.readout, /⚠/);
+    assert.ok(danger && warning);
+    const near = read(85);
+    assert.match(near[0], /It reached the yellow area\.$/);
+    assert.match(near[1], /, ⚠ yellow area$/);
+    const over = read(95);
+    assert.match(over[0], /It reached the red area\.$/);
+    assert.match(over[1], /, ⚠ red area$/);
+});
+
+test('the zones of the dashboard are from the controller, not from changes', () => {
+    const settings = di(SettingsService);
+    const original = EXAMPLE_PAGES.flat();
+    const current = writeField(original, fields.controllerTempLimit, 60);
+    const old = settings.snapshot;
+    restore.push(() => {
+        settings.snapshot = old;
+        di(HistoryService).clear();
+        say('notConnected');
+    });
+    const page = make(ControllerDashboardComponent);
+    const high = (state: object) => {
+        settings.snapshot = () =>
+            ({ controller: null, last: null, ...state }) as any;
+        page.selectRange('5');
+
+        return page.cards.find((x) => x.id === 'controllerTemp')!.chart!.high;
+    };
+    say('live');
+    sayLive();
+    const limit = readField(original, fields.controllerTempLimit);
+    assert.equal(high({ controller: { current, original } }), limit + 10);
+    assert.equal(high({ last: { current, original } }), limit + 10);
+    // A file says nothing about this controller.
+    assert.ok(high({ file: { current, original } }) < 50);
 });
 
 test('all graphs of a page show the moment that the user points at', () => {

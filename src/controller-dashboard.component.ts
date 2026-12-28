@@ -23,6 +23,8 @@ import {
     ShownStatistics,
     showStatistics,
 } from './controller/show';
+import { findZones } from './controller/zones';
+import { SettingsService } from './services/settings.service';
 import { steadyNow } from './controller/clock';
 
 interface Card {
@@ -426,8 +428,14 @@ export class ControllerDashboardComponent extends BaseComponent {
         { from, to }: { from: number; to: number },
         format: Card['format']
     ) {
+        const { controller, last } = di(SettingsService).snapshot();
+        // What the controller really has, without changes that are only in the app
+        const settings = (controller ?? last)?.original;
+
         return {
-            chart: drawChart(samples, metric, from, to),
+            chart: drawChart(samples, metric, from, to, {
+                zones: findZones(metric.id, settings),
+            }),
             format,
             id: metric.id,
             label: this.text(`metric.${metric.id}`),

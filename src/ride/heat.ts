@@ -1,10 +1,8 @@
 import { FieldName, fields } from '../fields';
+import { NEAR_LIMIT } from '../controller/zones';
 import { readField, Settings } from '../controller/field-values';
 import type { Sample } from '../controller/history';
 import { sampleStep } from './counters';
-
-// In °C below the limit
-export const NEAR_LIMIT = 10;
 
 // The first limit of each, where the controller begins to reduce the power
 const SENSORS = [

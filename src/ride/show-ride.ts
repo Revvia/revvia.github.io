@@ -23,7 +23,7 @@ import { metrics, Sample } from '../controller/history';
 import { metricText } from '../controller/show';
 import { megabytes } from '../recording/show-recording';
 import { hasHills } from './ride-file';
-import { NEAR_LIMIT } from './heat';
+import { commonZones, NEAR_LIMIT, Zones } from '../controller/zones';
 import { passedTime } from '../controller/time-text';
 import { usableSpeed } from './gps';
 
@@ -381,6 +381,7 @@ export const drawRide = (
                   fixes,
                   analysis
               );
+    const settings = [...rideSettings(ride.events).values()];
     const samplePlaces = places(samples);
     const fixPlaces = places(fixes);
     const start = fixes.find((x) => x.altitude !== null)?.altitude ?? 0;
@@ -389,11 +390,13 @@ export const drawRide = (
         rows: Row[],
         metric: ChartMetric<Row>,
         format: (value: number) => string,
-        positions?: (number | null)[]
+        positions?: (number | null)[],
+        zones?: Zones
     ): RideChart => {
         const chart = drawChart(rows, metric, from, from + length, {
             places: positions,
             scale: range?.scales[id],
+            zones,
         });
 
         return {
@@ -423,7 +426,8 @@ export const drawRide = (
                 samples,
                 metric,
                 metricText(metric, temperatureUnit),
-                samplePlaces
+                samplePlaces,
+                commonZones(id, settings)
             );
         }),
         draw<Fix>(

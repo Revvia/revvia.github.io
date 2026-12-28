@@ -5,6 +5,7 @@ import {
     CHART_HEIGHT,
     CHART_WIDTH,
     ChartPoint,
+    zoneOf,
 } from './controller/chart';
 import { Component, css, emit, html } from 'fudgel';
 
@@ -51,6 +52,17 @@ import { Component, css, emit, html } from 'fudgel';
         .band {
             fill: var(--chart);
             opacity: 0.35;
+        }
+
+        .danger,
+        .warning {
+            fill: var(--danger);
+            opacity: 0.45;
+        }
+
+        .warning {
+            fill: light-dark(#ffc400, #ffb020);
+            opacity: 0.4;
         }
 
         .cross {
@@ -101,6 +113,8 @@ import { Component, css, emit, html } from 'fudgel';
                 @blur="leave()"
                 @keydown="key($event)"
             >
+                <path class="warning" d="{{warning}}"></path>
+                <path class="danger" d="{{danger}}"></path>
                 <path class="band" d="{{band}}"></path>
                 <path class="line" d="{{line}}"></path>
                 <path class="cross" d="{{cross}}"></path>
@@ -119,6 +133,7 @@ export class HistoryChartComponent extends BaseComponent {
     band = '';
     chart: Chart | null = null;
     cross = '';
+    danger = '';
     description = '';
     format = (value: number) => String(value);
     fromText = '';
@@ -133,6 +148,7 @@ export class HistoryChartComponent extends BaseComponent {
     selected: number | null = null;
     svg: SVGSVGElement | null = null;
     toText = '';
+    warning = '';
     // Where a point is, for its text
     where = ({ time }: ChartPoint) => longTime(time);
     // The time of the selected point, because points move while recording
@@ -150,15 +166,17 @@ export class HistoryChartComponent extends BaseComponent {
         if (name === 'chart') {
             this.band = chart?.band || '';
             this.line = chart?.line || '';
+            this.danger = chart?.danger || '';
+            this.warning = chart?.warning || '';
             this.high = chart ? format(chart.high) : '';
             this.low = chart ? format(chart.low) : '';
             this.description = chart
-                ? this.text('chart.description', {
+                ? `${this.text('chart.description', {
                       highest: format(chart.highest),
                       label: this.label,
                       last: this.last,
                       lowest: format(chart.lowest),
-                  })
+                  })} ${this._worstZone(chart)}`.trim()
                 : this.label;
             this._showSelected();
         }
@@ -216,11 +234,33 @@ export class HistoryChartComponent extends BaseComponent {
               );
     }
 
+    // In words, for everybody who can't tell the colors apart
+    private _worstZone(chart: Chart) {
+        const levels = [chart.highest, chart.lowest].map((x) =>
+            zoneOf(chart, x)
+        );
+        const level = levels.includes('danger')
+            ? 'danger'
+            : levels.find((x) => x);
+
+        return level ? this.text(`chart.${level}Reached`) : '';
+    }
+
+    private _zoneText(level: 'danger' | 'warning' | null) {
+        return level ? `⚠ ${this.text(`chart.${level}`)}` : '';
+    }
+
     private _showSelected() {
         const point = this._selectedPoint();
         this.cross = point ? `M${point.x} 0V${CHART_HEIGHT}` : '';
         this.readout = point
-            ? `${this.format(point.average)}, ${this.where(point)}`
+            ? [
+                  this.format(point.average),
+                  this.where(point),
+                  this._zoneText(zoneOf(this.chart!, point.average)),
+              ]
+                  .filter((x) => x)
+                  .join(', ')
             : '';
     }
 }

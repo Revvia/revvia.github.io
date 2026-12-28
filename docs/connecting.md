@@ -1,6 +1,6 @@
 # Connecting to the controller
 
-Revvia talks to Votol motor controllers through an adapter, over Bluetooth or USB. Turn the vehicle on before you connect. A new connection only reads.
+Revvia talks to Votol motor controllers through an adapter, over Bluetooth or USB. Plug the adapter in while the vehicle is off, then turn it on and connect in Revvia. A new connection only reads.
 
 ## What you need
 
@@ -27,7 +27,7 @@ Choose "Bluetooth Adapter" in Revvia, and then the adapter in the list of the br
 
 ![Small box with a plug](images/votol-bluetooth-serial.png)
 
-The usual adapter is a small black or white box. It is only for the serial connector. It has no CAN bus, so it can't work on CAN H and CAN L, however it is wired.
+The usual adapter is a small black or white box. It is only for the serial connector. It has no CAN bus, so it can't work on CAN H and CAN L, however it is wired. For serial, TXD of one side goes to RXD of the other.
 
 ## USB
 
@@ -56,7 +56,7 @@ Not supported yet, but you can try it. It should have CAN bus. It is for EM50 (E
 ## When it doesn't work
 
 - **The adapter isn't in the list:** check its plug and its power. Close other programs and pages that use it.
-- **It connects, but the controller doesn't answer:** turn the vehicle on, check that the adapter fits the connection (serial or CAN), and that the two wires aren't swapped.
+- **It connects, but the controller doesn't answer:** turn the vehicle on, check that the adapter fits the connection (serial or CAN), and that CAN H and CAN L, or TXD and RXD, aren't swapped.
 - **Linux:** you need permission to use serial ports. On most systems, the group `dialout` has it: `sudo usermod -aG dialout $USER`, then log out and in again. Wait a minute after plugging it in, because ModemManager may be using it.
 
 ## Instructions for specific vehicles

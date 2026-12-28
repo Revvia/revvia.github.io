@@ -716,6 +716,10 @@ test('graphs of a ride by time and by distance', () => {
     const analysis = analyzeRide(ride);
     const byTime = drawRide(ride, analysis, 'time', format);
     assert.deepEqual(
+        byTime.filter((x) => x.chart!.danger).map((x) => x.id),
+        ['controllerTemp', 'motorTemp']
+    );
+    assert.deepEqual(
         byTime.map((x) => x.id),
         [
             'gpsSpeed',

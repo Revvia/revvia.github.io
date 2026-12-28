@@ -37,9 +37,10 @@ export const enUSCapture = {
             at the right speed, too.
         </p>
         <p>
-            Unplug it from the computer if the vehicle shows an error, this page
-            crashes or is reloaded, or the adapter does not answer any more. It
-            can stay active without Revvia. Then switch the vehicle off and on.
+            If the vehicle shows an error, stop the recording, unplug the
+            adapter from the computer, and switch the vehicle off and on. Also
+            unplug it if this page crashes or is reloaded, or the adapter does
+            not answer any more. It can stay active without Revvia.
         </p>
         <p>It is not active yet. If you are not sure, cancel.</p>
     `,
@@ -75,7 +76,7 @@ export const enUSCapture = {
     'capture.missing': 'Missing',
     'capture.missingUnknown': '{count}, maybe more',
     'capture.neverReceived':
-        'Nothing is received. Is the vehicle on? Are CAN H and CAN L connected, and not swapped? If so, try another speed.',
+        'Nothing is received. Is the vehicle on? Are CAN H and CAN L connected, and not swapped? If all that is right, try another speed.',
     'capture.neverReceivedSpeed':
         'Nothing is received. That is normal while the vehicle is off. If it is on, stop now and unplug the adapter from the computer: the speed is probably wrong, and it disturbs the CAN bus. Do not try other speeds. First check CAN H and CAN L.',
     'capture.nothingNow':
@@ -118,10 +119,10 @@ export const enUSCapture = {
     'capture.steps': 'Guided steps',
     'capture.step.quiet': 'Quiet minute',
     'capture.stepHelp.quiet':
-        'Disconnect the controller. Leave the vehicle on and parked, and touch nothing for a minute.',
+        'Disconnect Revvia from the controller. Leave the vehicle on and parked, and touch nothing for a minute.',
     'capture.step.actions': 'Brake, mode and battery',
     'capture.stepHelp.actions':
-        'One at a time: press its button in that moment, then wait some seconds. For the battery, note its level.',
+        'One at a time: press its button in that moment, then wait some seconds. Hold the brake for a while. Write the battery level into the note.',
     'capture.quickMark.brake': 'Brake',
     'capture.quickMark.mode': 'Mode changed',
     'capture.quickMark.battery': 'Battery level',

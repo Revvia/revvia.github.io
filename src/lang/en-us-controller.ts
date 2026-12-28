@@ -187,9 +187,9 @@ export const enUSController: LanguageData = {
     'write.check.standing':
         'The vehicle is parked and can not roll or fall. The driven wheel can turn freely, and nobody touches the throttle. Writing cuts the drive at once, also while the motor turns.',
     'write.check.unknown':
-        'It is not known what the controller has now, so Revvia can not show what changes. I checked all settings above. Data without a known meaning is sent too, and is not in the list.',
+        'Revvia can not show what changes, because it does not know what the controller has. I checked all settings above. Data without a known meaning is sent too, and is not in the list.',
     'write.check.unknownBackup':
-        'It is not known what the controller has now, so Revvia can not show what changes. I want all of these settings, with the changes above. Data without a known meaning is sent, too.',
+        'Revvia can not show what changes, because it does not know what the controller has. I want all of these settings, with the changes above. Data without a known meaning is sent, too.',
     'write.check.unknownData':
         'Data without a known meaning is different, too. This controller had it like that before, and I want it back.',
     'write.backupHelp':
@@ -265,7 +265,7 @@ export const enUSController: LanguageData = {
         'The settings are not the ones that Revvia knew at {since}.',
     'write.whichTitle': 'Which controller is this?',
     'write.whichHelp':
-        'Revvia can not tell two of the same kind apart. If you are not sure, find out first: a wrong "same" offers you settings of the other one.',
+        'Revvia can not tell two of the same kind apart. If you wrongly choose "The Same One", it offers settings of the other one. If you are not sure, find out first.',
     'write.whichOff':
         'Not sure if it was off? Say that it was not. You can turn it off and on later.',
     'write.isSame': 'The Same One',
@@ -411,7 +411,7 @@ export const enUSController: LanguageData = {
     'write.step.stop':
         'Do not write the same again, because it did not work. Save the problem report, and ask for help with it.',
     'write.step.factory':
-        'Do not write the same again. Brand number 15 can be a factory mode, and in some versions, so can an undervoltage of exactly 2.1 V. A write then stores none of the settings, only hidden upper limits. If the controller keeps the 15, it seems to be read-only. The link below shows how others repaired that.',
+        'Do not write the same again. In a factory mode, a write stores none of the settings, only hidden upper limits. Brand number 15 can start it, and in some versions an undervoltage of exactly 2.1 V. The link below shows how others repaired that.',
     'write.step.limited':
         'Do not write the same again. The controller may have lowered the value to a hidden limit, which Revvia can not read or change. Save the problem report, or go on with the lower value.',
     'write.step.restore':
@@ -480,7 +480,7 @@ export const enUSController: LanguageData = {
     'risk.powerPort':
         'For the main relay or its pre-charge. If wrong, the vehicle may not turn on, lose power while driving, or damage the relay.',
     'risk.regeneration':
-        'This charges the battery. More than the battery can take can make its protection turn it off and burn out the controller.',
+        "This charges the battery. If it is too much, the battery's protection can cut it off, and the controller can burn out.",
     'risk.reverseSpeed':
         'A manual says not to use more than 30 % in reverse, because of accidents.',
     'risk.safetyPort':
@@ -490,7 +490,7 @@ export const enUSController: LanguageData = {
     'risk.selfLearning':
         'The motor may turn by itself at the next start, to learn its angle and pole pairs. Mount it firmly, never hold it by hand, keep the driven wheel off the ground, and keep hands and clothes away. Then give the port its old function back. Only some versions do this.',
     'risk.startPhaseCurrent':
-        'A manual says that this must not be higher than the phase current limit. The controller may overheat and burn out.',
+        'A manual says that the starting phase current must not be higher than the phase current limit. The controller may overheat and burn out.',
     'risk.temperature':
         'The motor or the controller gets hotter before it is protected, and can be damaged.',
     'risk.temperaturePort':
@@ -555,7 +555,7 @@ export const enUSController: LanguageData = {
     'notice.write.problem':
         'A write did not end well. Do not use that vehicle until it is solved.',
     'notice.write.compare':
-        'The new settings are not compared yet. Turn the vehicle off and on, connect, and compare.',
+        'The new settings were not compared after a restart yet. Turn the vehicle off and on, connect, and compare.',
     'notice.write.compareOld':
         'The controller has the settings from before the last write. Turn the vehicle off and on, connect, and compare.',
     'notice.write.memory':
@@ -783,9 +783,13 @@ export const enUSController: LanguageData = {
     'dashboard.gear': 'Gear',
     'dashboard.status': 'Status',
     'dashboard.legend':
-        'Line: 5-second average. Shaded: lowest to highest value.',
+        'Line: 5-second average, with the lowest to the highest value around it. Red: beyond a limit in the settings, where the controller reduces or cuts the power, and parts or the battery can be damaged. Yellow: close to that.',
     'dashboard.historyNote':
         'Kept until the app is closed. To keep more, record a ride on the Ride page, or save it on the File tab.',
+    'chart.danger': 'red area',
+    'chart.dangerReached': 'It reached the red area.',
+    'chart.warning': 'yellow area',
+    'chart.warningReached': 'It reached the yellow area.',
     'chart.description':
         'Graph of {label}: now {last}, lowest {lowest}, highest {highest}. Use the arrow keys to read values.',
 
@@ -972,7 +976,7 @@ export const enUSController: LanguageData = {
     // Settings and what they do
     'field.voltage': 'Rated battery voltage',
     'fieldHelp.voltage':
-        'A full battery has more. Do not go above what the controller is made for. The voltage limits below do not follow this.',
+        'The nominal voltage. A full battery has more. Do not go above what the controller is made for. The voltage limits below do not follow this.',
     'field.overvoltage': 'Overvoltage limit',
     'fieldHelp.overvoltage':
         'Above this, the motor gets no power. Too low, and the vehicle may not drive with a full battery. Set it for your battery.',
@@ -1132,7 +1136,7 @@ export const enUSController: LanguageData = {
         'Which way the motor turns when driving forward. Depends on how it is mounted.',
     'field.motorKP': 'Current control KP',
     'fieldHelp.motorKP':
-        'How strongly the controller corrects the motor current. Lower it for a loud motor. One manual says not to change it. The original wrongly calls it "High Flux-Weakening Value".',
+        'How strongly the controller corrects the motor current. Lower it for a loud motor. One manual says not to change it.',
     'field.fluxWeakeningKI': 'Current control KI',
     'fieldHelp.fluxWeakeningKI':
         'Corrects errors in the motor current that stay. If the motor shakes at high speed, change it by only 50 at a time: two manuals raise it, one lowers it. The original calls it "Flux-Weakening Value".',
@@ -1150,13 +1154,13 @@ export const enUSController: LanguageData = {
         'Prevents the motor from turning by itself. Too high, and it stops too quickly and is loud while standing. The manual says 10 to 30. Other versions use this for traction control, with much higher numbers.',
     'field.startPhaseCurrent': 'Starting phase current',
     'fieldHelp.startPhaseCurrent':
-        'The phase current limit at the start of accelerating. Higher starts more strongly. The original wrongly calls this "Mid Flux-Weakening Value".',
+        'The phase current limit at the start of accelerating. Higher starts more strongly.',
     'field.phaseLimitCurrent': 'Reduced phase current',
     'fieldHelp.phaseLimitCurrent':
-        'The phase current that is allowed all the time. More is only allowed for the protection time below. The original wrongly calls this "High Flux-Weakening Value".',
+        'The phase current that is allowed all the time. More is only allowed for the protection time below.',
     'field.phaseLimitTime': 'Protection time',
     'fieldHelp.phaseLimitTime':
-        'How long more than the reduced phase current is allowed, to protect the capacitors. No unit. The original wrongly calls this "Mid Flux-Weakening Value".',
+        'How long more than the reduced phase current is allowed, to protect the capacitors. No unit.',
     'field.motorHighTemp': 'Motor: start reducing power',
     'fieldHelp.motorHighTemp':
         'Power falls from this temperature on. Needs a port with the right motor temperature sensor.',
@@ -1305,7 +1309,7 @@ export const enUSController: LanguageData = {
         'These can make a vehicle move, or make a controller stop working.',
     'dangerous.canId': 'CAN ID',
     'dangerous.canIdHelp':
-        'Selected on the Ports tab, with "CAN ID A" to "CAN ID H". After a change, programs with the old ID may not reach the controller any more.',
+        'Probably selected on the Ports tab, with "CAN ID A" to "CAN ID H". After a change, programs with the old ID may not reach the controller any more.',
     'dangerous.canIdNone': 'No port selects one, so the default (A) is likely.',
     'dangerous.canIdPort': 'selected by port {name}',
     'dangerous.remote': 'Remote control',

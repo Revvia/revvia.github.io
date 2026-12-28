@@ -2,13 +2,13 @@
 
 The Capture page records everything on the CAN bus of a vehicle in a file, to find out what its messages mean. [capture-format.md](capture-format.md) describes the file. For problems with Revvia itself, use "Save Problem Report" on the File tab of the controller page instead.
 
-It needs an adapter of its own that listens. The USB adapter that Revvia uses for the controller doesn't work for this.
+It needs an adapter of its own that listens. The USB and Bluetooth adapters that Revvia uses for the controller don't work for this. The browser has to be Chrome or Edge on a computer. The Bluetooth CAN adapter also works with Chrome on Android.
 
 ## Connect it
 
-1. Park the vehicle. Never plug the adapter in or reset it while riding.
+1. Park the vehicle, turn it off, and read [Safety](connecting.md#safety). Never plug the adapter in or reset it while riding.
 2. Turn off the terminating resistor of the adapter (120 ohms, often a small switch or jumper). The vehicle has its own.
-3. Connect the adapter to CAN H and CAN L.
+3. Connect the adapter to CAN H and CAN L. Then turn the vehicle on.
 4. To record what Revvia or another program does, connect the adapter for the controller to the same two wires. When both have to share a plug, use a splitter that connects all contacts, not a USB hub.
 5. Choose the speed of the CAN bus. 250 kbit/s is the usual one for Votol controllers.
 
