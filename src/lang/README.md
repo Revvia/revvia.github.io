@@ -1,16 +1,28 @@
 # Translating Revvia
 
-The English texts are in `en-us*.ts` in this folder. Every other language has a folder, such as `tr`, with a file for each of the English ones, the same IDs and the same order.
+The English texts are in `en-us*.ts` in this folder. Every other language has a folder, such as `tr`, with a file for each of the English ones, the same IDs and the same order. A translator only changes the files in the folder of one language, so many can work at the same time.
 
-## Adding a language
+| File                                                 | What is in it                                                                                      |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `README.md`                                          | Who made and checked it, the glossary, and words that a native speaker has to decide               |
+| `index.ts`, `capture.ts`, `controller.ts`, `ride.ts` | The texts                                                                                          |
+| `terms.ts`                                           | The terms of use. Only there when they are translated                                              |
+| `info.ts`                                            | Name and direction. `isUnfinished` hides the language, except on the development server            |
+| `check.ts`                                           | For the tests: the words for "not", and texts that are the same as in English on purpose           |
+| `english.json`                                       | For the tests: which English text each translation belongs to. Only `npm run translated` writes it |
 
-1. Add a column to the glossary below first, and use those words everywhere.
-2. Make a folder with the same files as `tr`, but without any texts, and without `terms.ts` and its line in `index.ts`. Never start with the texts of another language: what isn't translated yet would be shown in that one. A missing text is shown in English.
-3. Add it to `LANGUAGES` in `src/i18n/languages.ts`, with its name in the language itself and its direction. Add its words for "not" to `NOT` in `test/translations.test.ts`.
-4. Translate. Start with the safety texts: everything that starts with `safety.`, `risk.`, `faultHelp.` and `dangerous.`, then the others in `isSafety()` in `test/translations.test.ts`. A language doesn't have to be complete.
-5. Run `npm run translated -- <language> new`, then `npm test`. See below for what the tests find.
-6. Look at every page: `npm install`, `npm start`, then open the address that it says and choose the language in the App Settings. Open a settings file on the File tab and a ride file on the Ride page to see most texts without a vehicle. Use a small screen (375 px) and large text too. The header, the tabs and the bar below the page have little room.
-7. Translate the terms of use, see below, and add the language to "State" below and to the README of the project.
+## Translating a language
+
+1. Read "Rules" and "Plurals" below. Then fill in the glossary in the `README.md` of your language, and use those words everywhere.
+2. Translate the safety texts first: everything that starts with `safety.`, `risk.`, `faultHelp.`, `dangerous.`, `write.`, `notice.write.` or `problem.write`, then the others in `isSafety()` in `test/translations.test.ts`. Never copy the texts of another language into yours: a missing text is shown in English, a copied one in the wrong language.
+3. Translate all other texts, in the order of the English files. Keep the comments between them.
+4. Run `npx prettier --write src/lang/<language>`, `npm run translated -- <language> new` and `npm test`. The test lists what is still missing, as soon as that is less than half. If it misses a "not" that is there, add the word in `check.ts`.
+5. Look at every page: `npm install`, `npm start`, then open the address that it says and choose the language in the App Settings. Open a settings file on the File tab, change something, and look at the page for writing. Open a ride file on the Ride page. Use a small screen (375 px) and large text (200 %) too. The header, the tabs, the buttons and the bar below the page have little room, so use short words there.
+6. Translate the terms of use, see below. Then add `export { terms } from './terms';` to `index.ts`, as in `tr`.
+7. A second translator checks everything, see "What the tests can't find".
+8. Delete `isUnfinished` in `info.ts` and update the `README.md` of the language. Whoever merges it adds the language to the README of the project.
+
+**A language that has no folder yet:** copy one without texts, change the names in it, and add it to `ALL_LANGUAGES` in `src/i18n/languages.ts`.
 
 ## When a text changes
 
@@ -29,12 +41,13 @@ The tests find missing placeholders, tags, links and numbers, wrong names of but
 
 - **Never make a warning weaker or stronger.** People change motor controllers with this. Keep "may", "can" and "probably": they say what nobody knows for sure. Keep who says it, such as "A manual says". Don't leave out anything, also when it seems to be said twice.
 - When something is unclear, ask instead of guessing. A missing text is shown in English, which is better than a wrong one.
-- When a text names a button, a tab, a page or a part of a page, use exactly the text that is there. `npm test` checks the ones that it knows (`NAMED` in `test/translations.test.ts`).
+- When a text names a button, a tab, a page or a part of a page, use exactly the text that is there. `npm test` checks the ones that it knows (`NAMED` in `test/translations.test.ts`). In a language with cases, keep the name unchanged and in quotes, and put a word such as "button" before it.
 - Be polite and simple. Short sentences, no slang, and the words that people use who build electric motorcycles.
 - `{name}` is replaced by a value. Keep all of them. They can be in another place in the sentence. Values have no grammar, so write the sentence in a way that needs no ending on them, such as "Undo: {field}".
 - Some texts are put into others: `{changes}` is `changes.one`, `changes.many` or `changes.some`, `{size}`, `{used}` and `{left}` are `capture.megabytes`, and `{step}` is the name of a step.
 - When the English text starts with a space, the translation has to as well.
 - `edit.range` has a unit after it, such as "0 to 100 %".
+- Write numbers with the digits 0 to 9, also in Arabic, Japanese and Chinese, and never as a word where English has digits.
 - Numbers in a text have the decimal sign of the language. But settings always have a point, on the screen and in what the user types, so the texts about fields say "point".
 - These stay as they are: units (km/h, RPM, V, A), names of products and models, "Revvia Adapter", "BLE Adapter", commands and file names, and names from the original software in quotes, such as "Secure boot". People look for those in the original software.
 - `portPartOriginal.*` keeps the English "Page 5". Texts of the original software, such as "Page 2, Low(%) left, 低速", are not in the language files, because they are only for finding a setting there.
@@ -50,6 +63,8 @@ A language can have more texts for one ID, for some numbers. Add `#`, the name o
 'changes.many#count.one': '{count} изменение',
 ```
 
+Only add those that differ from the normal text. If a text has two numbers, use the one that the word belongs to. These have a number with a word that can change: `capture.recordingDetails`, `capture.deleteDetails` and `capture.result.*` (`frames`), `changes.many` (`count`), `changes.some` (`total`), `confirm.wait` (`count`), `problem.fileCount` (`count`), `ride.warning.hidden` (`count`), `write.interrupted` (`total`) and `write.missingMany` (`count`). `changes.one` and `write.missingOne` are only for exactly 1. Where a form is difficult, write the sentence with the number at the end instead.
+
 ## The terms of use
 
 They are in `terms.ts` of a language, and not with its other texts. They have rules of their own:
@@ -62,90 +77,91 @@ They are in `terms.ts` of a language, and not with its other texts. They have ru
 - When the English terms change, `npm test` fails until `TERMS_VERSION` is increased. That makes all translations outdated. Only change `version` and `english` of a translation after it was translated and checked again. After every change of a translation, `npm run translated -- <language> terms`.
 - A translation is no reason to increase `TERMS_VERSION`. Nobody has to agree again because of another language.
 
-## State
-
-| Language       | Made by | Checked by a native speaker | Terms translated back by a second translator |
-| -------------- | ------- | --------------------------- | -------------------------------------------- |
-| Turkish (`tr`) | Machine | No                          | Version 2: yes, by machine, on 2026-12-27    |
-
 ## Glossary
 
-| English                                 | What it means here                                                                                                   | Turkish                                     |
-| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| controller                              | The Votol motor controller. Never the person who drives, and not a program                                           | motor sürücüsü                              |
-| driver (software)                       | A program of the system for a device, such as gs_usb                                                                 | aygıt sürücüsü                              |
-| rider, driver                           | The person                                                                                                           | kullanıcı                                   |
-| vehicle                                 | Any electric vehicle, not only a motorcycle                                                                          | araç                                        |
-| original software                       | EM_v3-40, the program of Votol                                                                                       | orijinal yazılım                            |
-| settings                                | The values in the controller                                                                                         | ayarlar                                     |
-| live data                               | Values that the controller sends while connected                                                                     | canlı veriler                               |
-| dashboard                               | The tab with live data                                                                                               | gösterge paneli                             |
-| display, speedometer                    | The one of the vehicle                                                                                               | gösterge, hız göstergesi                    |
-| fault                                   | Something the controller reports as wrong                                                                            | arıza                                       |
-| problem report                          | The file with everything sent and received                                                                           | sorun raporu                                |
-| author                                  | Who makes Revvia (in the terms: yazar)                                                                               | geliştirici                                 |
-| to store                                | To keep on this device, in the browser                                                                               | saklamak                                    |
-| to save                                 | To make a file                                                                                                       | kaydetmek                                   |
-| to record, recording                    | CAN frames or a ride                                                                                                 | kaydetmek, kayıt                            |
-| to upload                               | To send to the internet. For firmware: to put it into the controller                                                 | yüklemek; yazılım yükleme                   |
-| to discard                              | To forget changes that were not used                                                                                 | vazgeçmek, silmek                           |
-| to undo                                 | To go back to the value before                                                                                       | geri almak                                  |
-| battery                                 | The large one that drives the vehicle                                                                                | batarya                                     |
-| battery current, bus current            | Between battery and controller                                                                                       | batarya akımı (bara akımı)                  |
-| phase current                           | Between controller and motor                                                                                         | faz akımı                                   |
-| voltage                                 |                                                                                                                      | voltaj                                      |
-| rated voltage                           | What it is made for                                                                                                  | nominal voltaj                              |
-| overvoltage, undervoltage               | Above or below the limit                                                                                             | aşırı voltaj, düşük voltaj                  |
-| overcurrent                             |                                                                                                                      | aşırı akım                                  |
-| limit                                   | A value that must not be passed                                                                                      | sınır                                       |
-| throttle                                | The handle for the speed                                                                                             | gaz kolu                                    |
-| closed throttle, full throttle          | Not turned, turned all the way                                                                                       | kapalı gaz kolu, tam gaz                    |
-| gear: low, mid, high, sport             | Speed levels, not a gearbox                                                                                          | vites: düşük, orta, yüksek, spor            |
-| motor with a gearbox                    | Has real gears                                                                                                       | dişli kutulu motor                          |
-| reverse                                 | Driving backwards                                                                                                    | geri, geri vites                            |
-| park                                    | Standing with the drive locked                                                                                       | park                                        |
-| side stand                              |                                                                                                                      | yan ayak                                    |
-| brake lever, brake switch               |                                                                                                                      | fren kolu, fren anahtarı                    |
-| regenerative braking, regen             | Braking with the motor, which charges the battery                                                                    | rejeneratif frenleme                        |
-| flux weakening                          | Faster than the rated speed, with less torque                                                                        | akı zayıflatma                              |
-| pole pairs                              | Of the magnets in the motor                                                                                          | kutup çifti                                 |
-| Hall sensor                             | Measures the position of the motor                                                                                   | Hall sensörü                                |
-| to run away                             | The motor turns without control                                                                                      | kontrolden çıkmak                           |
-| driven wheel                            | The wheel that the motor turns                                                                                       | tahrik tekerleği                            |
-| hub motor, mid-drive motor              | In the wheel, in the frame                                                                                           | hub motor, orta motor                       |
-| soft start                              | Gentle acceleration from standing                                                                                    | yumuşak kalkış                              |
-| safe start                              | A switch has to be used first. That one is "emniyet anahtarı", not "güvenlik anahtarı", which is also a security key | güvenli başlatma                            |
-| walk assist                             | The motor helps when pushing                                                                                         | itme desteği                                |
-| cruise control                          | Keeps the speed                                                                                                      | hız sabitleyici                             |
-| speed limiter                           |                                                                                                                      | hız sınırlayıcı                             |
-| hill descent control, hill hold control |                                                                                                                      | yokuş iniş kontrolü, yokuşta tutma kontrolü |
-| limp home                               | Slow driving after a fault                                                                                           | eve dönüş modu                              |
-| main relay, pre-charge                  | Connects the battery, fills the capacitors first                                                                     | ana röle, ön şarj                           |
-| port                                    | A pin of the controller with a function. Also the USB port                                                           | port                                        |
-| function (of a port)                    |                                                                                                                      | işlev                                       |
-| momentary                               | A button that springs back                                                                                           | yaylı buton                                 |
-| active high, active low                 | Which voltage means "on"                                                                                             | yüksek seviyede etkin, düşük seviyede etkin |
-| calibration                             | Correcting a measured value                                                                                          | kalibrasyon                                 |
-| CAN bus                                 |                                                                                                                      | CAN hattı                                   |
-| CAN ID                                  |                                                                                                                      | CAN kimliği                                 |
-| serial port                             | How the computer shows some adapters                                                                                 | seri port                                   |
-| to confirm (frames)                     | What every active device on the CAN bus does                                                                         | onaylamak                                   |
-| to disturb (the CAN bus)                | Not "hattı bozmak", which can mean to break the wires                                                                | CAN hattındaki iletişimi bozmak             |
-| to only listen, listen-only             |                                                                                                                      | yalnızca dinlemek, yalnızca dinleme modu    |
-| frame                                   | One message on the CAN bus                                                                                           | çerçeve                                     |
-| adapter                                 | Between the vehicle and the phone or computer                                                                        | adaptör                                     |
-| plug                                    |                                                                                                                      | fiş                                         |
-| serial connector                        | The one of the controller                                                                                            | seri bağlantı soketi                        |
-| terminating resistor                    | 120 ohms at the end of the bus                                                                                       | sonlandırma direnci                         |
-| mark                                    | A moment that the user marks while recording                                                                         | işaret                                      |
-| ride                                    | From start to stop                                                                                                   | sürüş                                       |
-| elevation                               | Height above the sea                                                                                                 | yükseklik                                   |
-| hill, climb, descent                    |                                                                                                                      | yokuş, tırmanış, iniş                       |
-| key interlock                           | A function that keeps the motor from running. The word is unsure, see below                                          | kontak blokajı                              |
-| position                                | From GPS                                                                                                             | konum                                       |
-| graph                                   |                                                                                                                      | grafik                                      |
-| tab, page                               | Of the app                                                                                                           | sekme, sayfa                                |
-| backup                                  | A file with the settings                                                                                             | yedek                                       |
-| terms of use                            |                                                                                                                      | kullanım koşulları                          |
+The words of each language are in the `README.md` of its folder.
 
-**For a native speaker who knows Votol to decide:** "motor sürücüsü" or "kontrolcü" for controller, "eve dönüş modu" for limp home, "park tutma algılama" for park hold detection, "kontak blokajı" for key interlock, "sönümleme" for damping, "zayıf akı" for weak flux, "yumuşak düşük voltaj" for soft undervoltage, and "sürme devresi arızası" (`fault.19`).
+| English                                 | What it means here                                                          |
+| --------------------------------------- | --------------------------------------------------------------------------- |
+| controller                              | The Votol motor controller. Never the person who drives, and not a program  |
+| driver (software)                       | A program of the system for a device, such as gs_usb                        |
+| rider, driver                           | The person                                                                  |
+| vehicle                                 | Any electric vehicle, not only a motorcycle                                 |
+| original software                       | EM_v3-40, the program of Votol                                              |
+| settings                                | The values in the controller                                                |
+| live data                               | Values that the controller sends while connected                            |
+| dashboard                               | The tab with live data                                                      |
+| display, speedometer                    | The one of the vehicle                                                      |
+| fault                                   | Something the controller reports as wrong                                   |
+| problem report                          | The file with everything sent and received                                  |
+| author                                  | Who makes Revvia                                                            |
+| to store                                | To keep on this device, in the browser                                      |
+| to save                                 | To make a file                                                              |
+| to record, recording                    | CAN frames or a ride                                                        |
+| to upload                               | To send to the internet. For firmware: to put it into the controller        |
+| to discard                              | To forget changes that were not used                                        |
+| to undo                                 | To go back to the value before                                              |
+| battery                                 | The large one that drives the vehicle                                       |
+| battery current, bus current            | Between battery and controller                                              |
+| phase current                           | Between controller and motor                                                |
+| voltage                                 |                                                                             |
+| rated voltage                           | What it is made for                                                         |
+| overvoltage, undervoltage               | Above or below the limit                                                    |
+| overcurrent                             |                                                                             |
+| limit                                   | A value that must not be passed                                             |
+| throttle                                | The handle for the speed                                                    |
+| closed throttle, full throttle          | Not turned, turned all the way                                              |
+| gear: low, mid, high, sport             | Speed levels, not a gearbox                                                 |
+| motor with a gearbox                    | Has real gears                                                              |
+| reverse                                 | Driving backwards                                                           |
+| park                                    | Standing with the drive locked                                              |
+| side stand                              |                                                                             |
+| brake lever, brake switch               |                                                                             |
+| regenerative braking, regen             | Braking with the motor, which charges the battery                           |
+| flux weakening                          | Faster than the rated speed, with less torque                               |
+| pole pairs                              | Of the magnets in the motor                                                 |
+| Hall sensor                             | Measures the position of the motor                                          |
+| to run away                             | The motor turns without control                                             |
+| driven wheel                            | The wheel that the motor turns                                              |
+| hub motor, mid-drive motor              | In the wheel, in the frame                                                  |
+| soft start                              | Gentle acceleration from standing                                           |
+| safe start                              | A switch has to be used first. "Safety switch" must not mean a security key |
+| walk assist                             | The motor helps when pushing                                                |
+| cruise control                          | Keeps the speed                                                             |
+| speed limiter                           |                                                                             |
+| hill descent control, hill hold control |                                                                             |
+| limp home                               | Slow driving after a fault                                                  |
+| main relay, pre-charge                  | Connects the battery, fills the capacitors first                            |
+| port                                    | A pin of the controller with a function. Also the USB port                  |
+| function (of a port)                    |                                                                             |
+| momentary                               | A button that springs back                                                  |
+| active high, active low                 | Which voltage means "on"                                                    |
+| calibration                             | Correcting a measured value                                                 |
+| CAN bus                                 |                                                                             |
+| CAN ID                                  |                                                                             |
+| serial port                             | How the computer shows some adapters                                        |
+| to confirm (frames)                     | What every active device on the CAN bus does                                |
+| to disturb (the CAN bus)                | The messages of others get lost. Not to break the wires                     |
+| to only listen, listen-only             |                                                                             |
+| frame                                   | One message on the CAN bus                                                  |
+| adapter                                 | Between the vehicle and the phone or computer                               |
+| plug                                    |                                                                             |
+| serial connector                        | The one of the controller                                                   |
+| terminating resistor                    | 120 ohms at the end of the bus                                              |
+| mark                                    | A moment that the user marks while recording                                |
+| ride                                    | From start to stop                                                          |
+| elevation                               | Height above the sea                                                        |
+| hill, climb, descent                    |                                                                             |
+| key interlock                           | A function that keeps the motor from running                                |
+| position                                | From GPS                                                                    |
+| graph                                   |                                                                             |
+| tab, page                               | Of the app                                                                  |
+| backup                                  | A file with the settings                                                    |
+| terms of use                            |                                                                             |
+| to restart, restart                     | To turn the controller off and on                                           |
+| to write, a write                       | To send settings to the controller, not to a file                           |
+| to read back                            | To read the settings again after writing                                    |
+| self-learning                           | The controller turns the motor by itself to measure it                      |
+| brand                                   | A setting with a number for the maker of the vehicle                        |
+| factory mode                            | A write then stores no settings                                             |
+| data without a known meaning            |                                                                             |

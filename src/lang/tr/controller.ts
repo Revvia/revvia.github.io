@@ -310,7 +310,7 @@ export const trController: LanguageData = {
     'write.left.details':
         'Açılan ayarların bu kısmı yazılmadı. Motor sürücüsünde hâlâ olan: {fields}.',
     'write.memory.details':
-        'Geri okundular ve olmaları gerektiği gibiler. Motor sürücüsü ayrıca arıza 9’u, "Belleğe yazma", bildiriyor. İki sürümün yazılımında her yazma, yeniden başlatmaya kadar bunu ayarlar. Bu yüzden ayarların saklanıp saklanmadığı hakkında hiçbir şey söylemez; bunu yalnızca yeniden başlatma gösterir.',
+        'Geri okundular ve olmaları gerektiği gibiler. Motor sürücüsü ayrıca arıza 9’u, "Belleğe yazma", bildiriyor. İki sürümün yazılımında her yazma bu arızayı ortaya çıkarır ve arıza yeniden başlatmaya kadar kalır. Bu yüzden ayarların saklanıp saklanmadığı hakkında hiçbir şey söylemez; bunu yalnızca yeniden başlatma gösterir.',
     'write.waits':
         'Her şey gönderildiği gibi değil. Yeniden başlatmaya kadar bu, neyin saklandığı hakkında hiçbir şey söylemez.',
     'write.fault9':

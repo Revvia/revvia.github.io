@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { readdirSync } from 'node:fs';
 import { describe, test } from 'node:test';
 import {
+    ALL_LANGUAGES,
     DEFAULT_LANGUAGE,
     ENGLISH_ONLY,
     LanguageData,
@@ -58,7 +59,8 @@ const quotedNumbers = (text: string) =>
 
 // What can hurt somebody or damage something when it is wrong
 const isSafety = (id: string) =>
-    /^(safety|risk|faultHelp|dangerous)\./.test(id) ||
+    /^(safety|risk|faultHelp|dangerous|write|notice\.write)\./.test(id) ||
+    /^problem\.write/.test(id) ||
     [
         'capture.bar.cutOffUsb',
         'capture.bar.wrongSpeed',
@@ -86,17 +88,14 @@ const isSafety = (id: string) =>
     ].includes(id);
 
 // Words that say "not", to notice when one is lost in a warning. This only counts
-// them, so it can't find everything. Each language needs its own, and may find too
-// many in a text, but never too few in a right one.
+// them, so it can't find everything. Those of each language are in its check.ts.
 const ENGLISH_NOT = /\b(not|never|no|nothing|nobody|cannot|without)\b|n't\b/gi;
-const NOT: Record<string, RegExp> = {
-    tr: /\p{L}*(?:ma|me)(?:y(?:[ae]bil|[ıi]n|[ae]c|[ae]n|[ıi]p)|z|d[ıi]|m[ae]|d[ae]n)\p{L}*|\p{L}+m[ıiuü]yor\p{L}*|(?<!\p{L})(?:değil|yok|olmadan|asla|hiç)\p{L}*/giu,
-};
 
 // More than this can't be the same in two languages by chance.
 const LONG = 40;
-// Longer texts and warnings that are the same as in English on purpose
-const SAME: string[] = [];
+// The part of the texts that a language needs before people can choose it. Finished
+// ones have all, but new English texts must not take a language away from them.
+const ENOUGH = 0.75;
 
 // Texts that name a button, a tab or something else on the screen
 const NAMED: [string, string[]][] = [
@@ -115,6 +114,16 @@ const NAMED: [string, string[]][] = [
     ],
     ['dashboard.historyNote', ['menu.ride', 'tab.file']],
     ['faultHelp.unknown', ['tab.file']],
+    ['write.step.checkAgain', ['write.button.restarted']],
+    ['write.step.checkMemory', ['write.button.restarted']],
+    ['write.step.checkOld', ['write.button.restarted']],
+    ['write.step.compareAfter', ['write.button.restarted']],
+    ['write.step.keepOther', ['write.button.accept']],
+    ['write.step.maybeLearned', ['write.button.accept', 'write.button.wanted']],
+    ['write.step.restore', ['write.button.base']],
+    ['write.step.tryAgain', ['write.button.wanted']],
+    ['write.step.writeAgain', ['write.button.wanted']],
+    ['write.step.wrongOne', ['write.isAnother']],
     ['gps.units', ['menu.settings']],
     ['problem.adapterUnsupported', ['tab.file']],
     ['problem.cableIsCanAdapter', ['menu.capture']],
@@ -131,12 +140,17 @@ const NAMED: [string, string[]][] = [
     ],
 ];
 
-const languages = Object.keys(LANGUAGES).filter((x) => x !== DEFAULT_LANGUAGE);
+const languages = Object.keys(ALL_LANGUAGES).filter(
+    (x) => x !== DEFAULT_LANGUAGE
+);
 const loaded = new Map(
     await Promise.all(
         [...languages, PSEUDO_LANGUAGE].map(
             async (tag) =>
-                [tag, await (LANGUAGES[tag] ?? pseudoLanguage).load()] as const
+                [
+                    tag,
+                    await (ALL_LANGUAGES[tag] ?? pseudoLanguage).load(),
+                ] as const
         )
     )
 );
@@ -152,6 +166,13 @@ test('every folder with a language is in the list', () => {
         .map((x) => x.name);
     assert.deepEqual(folders.sort(), [...languages].sort());
     assert.equal(LANGUAGES[PSEUDO_LANGUAGE], undefined, 'only for development');
+});
+
+test('people can only choose languages that are finished', () => {
+    for (const [tag, info] of Object.entries(ALL_LANGUAGES)) {
+        assert.equal(tag in LANGUAGES, !info.isUnfinished, tag);
+        assert.equal(Intl.getCanonicalLocales(tag)[0], tag);
+    }
 });
 
 test('English names what is on the screen', () => {
@@ -222,16 +243,25 @@ for (const [tag, { strings }] of loaded) {
 
 for (const tag of languages) {
     const { strings, terms } = loaded.get(tag)!;
+    const { not, same }: { not: RegExp; same: string[] } = await import(
+        `../src/lang/${tag}/check`
+    );
+    const missing = Object.keys(enUS).filter(
+        (id) => ![...ENGLISH_ONLY, TERMS_ID].includes(id) && !strings[id]
+    );
 
     describe(`${tag}, made by people`, () => {
         test('missing texts', (t) => {
-            const missing = Object.keys(enUS).filter(
-                (id) =>
-                    ![...ENGLISH_ONLY, TERMS_ID].includes(id) && !strings[id]
-            );
+            const all = Object.keys(enUS).length;
+            const names = missing.length < all / 2 ? missing : [];
             // Not a mistake: these are shown in English.
             t.diagnostic(
-                `${tag}: ${missing.length} missing${missing.map((x) => `\n  ${x}`).join('')}`
+                `${tag}: ${missing.length} missing${names.map((x) => `\n  ${x}`).join('')}`
+            );
+            assert.ok(
+                ALL_LANGUAGES[tag].isUnfinished ||
+                    missing.length <= all * (1 - ENOUGH),
+                'not enough texts, so it needs isUnfinished in info.ts'
             );
         });
 
@@ -246,23 +276,28 @@ for (const tag of languages) {
         });
 
         test('warnings have at least as many words for "not"', () => {
-            assert.ok(NOT[tag], 'add the words for this language to NOT');
             const count = (text: string, pattern: RegExp) =>
                 (text.match(pattern) ?? []).length;
 
-            for (const id of Object.keys(enUS).filter(isSafety)) {
-                const expected = count(enUS[id], ENGLISH_NOT);
+            for (const [id, text] of Object.entries(strings)) {
+                const base = VARIANT.exec(id)?.[1] ?? id;
+                const expected = count(enUS[base] ?? '', ENGLISH_NOT);
                 assert.ok(
-                    !strings[id] || count(strings[id], NOT[tag]) >= expected,
+                    !isSafety(base) || count(text, not) >= expected,
                     `${id} has ${expected} in English`
                 );
             }
         });
 
         test('no warning and no long text is still English', () => {
+            // Without words, such as "{field}: {value}"
+            const hasWords = (text: string) =>
+                /\p{L}/u.test(text.replace(/\{\w+\}/g, ''));
+
             for (const [id, text] of Object.entries(strings)) {
                 assert.ok(
-                    SAME.includes(id) ||
+                    same.includes(id) ||
+                        !hasWords(text) ||
                         (!isSafety(id) && text.length <= LONG) ||
                         text !== enUS[id],
                     id
