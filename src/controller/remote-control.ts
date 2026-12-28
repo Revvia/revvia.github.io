@@ -55,7 +55,7 @@ export const MAX_STOP_PAUSE = 2000;
 // The controller raises fault 7 when it gets into remote control, and it is over
 // after 0.5 to 0.8 s.
 export const TAKE_TIME = 1000;
-export const MAX_TAKE_TIME = 4000;
+export const MAX_TAKE_TIME = 2000;
 // How often the normal request is sent at the end
 export const LOCAL_COUNT = 5;
 export const COAST_TIME = 20_000;

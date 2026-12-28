@@ -381,6 +381,20 @@ describe('taking control', () => {
         });
     });
 
+    test('fault 7 that does not go away', () => {
+        const bench = new Bench();
+        bench.run(5000, () => bench.control.phase === 'taking');
+        const from = bench.now;
+        bench.run(3000, () => {
+            bench.controller.fail(7);
+
+            return bench.control.phase === 'stopping';
+        });
+        assert.ok(bench.now - from <= 2050);
+        assert.deepEqual(bench.control.reason, { faults: [7], id: 'fault' });
+        assert.equal(bench.controller.maxRpm, 0);
+    });
+
     test('a button does nothing before it is ready', () => {
         const bench = new Bench();
         bench.run(5000, () => {

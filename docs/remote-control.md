@@ -28,7 +28,7 @@ How Revvia turns the motor, what is known about it, and why it does it in this w
 
 The original software shows this bit as "Hall Fault", with the code `00000080`. That the bit is back 0.3 s after remote control ended is the fault of the end itself, and says nothing about the throttle grip.
 
-So Revvia accepts fault 7 before it begins, if the status isn't 7. The original software does the same. After taking control it waits until the status isn't 7 any more. Every other fault stops it, and so does fault 7 when it comes later.
+So Revvia accepts fault 7 before it begins, if the status isn't 7. The original software does the same. After taking control it waits for up to 2 s until the status isn't 7 any more. Every other fault stops it, and so does fault 7 when it comes later.
 
 ### Timing
 
