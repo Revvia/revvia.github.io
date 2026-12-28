@@ -168,6 +168,8 @@ export class SimAdapter extends EventTarget {
     // The bits at the end of its version. Null when it doesn't say them.
     features: number | null = 3;
     firmware = [1, 0, 0];
+    // It can't send its memory, whatever its features say.
+    refusesHistory = false;
     // It ignores commands.
     isDeaf = false;
     // It doesn't even answer.
@@ -254,7 +256,10 @@ export class SimAdapter extends EventTarget {
     }
 
     private get _hasHistory() {
-        return this.features === null || !!(this.features & 2);
+        return (
+            !this.refusesHistory &&
+            (this.features === null || !!(this.features & 2))
+        );
     }
 
     // Microseconds since it was switched on

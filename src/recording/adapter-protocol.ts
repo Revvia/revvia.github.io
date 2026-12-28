@@ -94,7 +94,7 @@ export const parseStatus = (view: DataView): AdapterStatus | null => {
     };
 };
 
-// Bits of the features. The adapter can send the frames in its memory.
+// Bit 1 of the features: the adapter can send the frames in its memory.
 export const HAS_HISTORY = 0x02;
 
 export interface AdapterVersion {

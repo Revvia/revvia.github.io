@@ -60,7 +60,7 @@ In all cases, Revvia never sends frames with the adapter. So all frames come fro
 | Name               | Meaning                                                                                                                                                                                           |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `app`              | Version of Revvia                                                                                                                                                                                 |
-| `source`           | The kind of adapter, and what is special about it. `features` is what the homemade adapter says that it can do, as a number with a bit for each feature                                           |
+| `source`           | The kind of adapter, and what is special about it. For `features`, see below                                                                                                                      |
 | `bit rate`         | Speed of the bus                                                                                                                                                                                  |
 | `listen-only`      | `yes` and then how sure that is, or `no`, see above.                                                                                                                                              |
 | `ID filter`        | Always `off`: no ID was left out.                                                                                                                                                                 |
@@ -70,6 +70,8 @@ In all cases, Revvia never sends frames with the adapter. So all frames come fro
 | `missing`          | What can be the reason for gaps, see below                                                                                                                                                        |
 | `marks`            | Number of marks, with the undone ones                                                                                                                                                             |
 | `clock`            | How the times were calculated, see "Clocks"                                                                                                                                                       |
+
+`features` in the `source` line is what the homemade adapter said that it can do when the recording began. It is a hexadecimal number with a bit for each feature: `0x1` finds the bit rate by itself, `0x2` can send the frames in its memory, `0x4` has software that can send on the CAN bus. So `0x3` is the first two. Other bits are from newer adapters. Without `features`, the adapter did not say it, so they are unknown.
 
 ## Events
 
