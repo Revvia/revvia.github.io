@@ -221,10 +221,10 @@ export const idController: LanguageData = {
         'Biarkan kendaraan dan adaptor tetap hidup sampai ini selesai. Ini memakan waktu beberapa detik, atau hingga satu menit dengan koneksi yang buruk. Apa yang tertinggal di kontroler setelah penulisan yang terputus tidak diketahui.',
     'write.factory.title': 'Tulis, meskipun mungkin tidak disimpan?',
     'write.factory.question':
-        'Angka 15 sebagai merek dapat berupa mode pabrik. Demikianlah adanya di firmware dua versi, 30 dan 94. Tegangan kurang sebesar tepat 2,1 V berarti sama di versi 94. Versi 30 menyimpannya sebagai batas yang sebenarnya, sehingga baterai hampir tidak terlindungi dari pengosongan yang terlalu dalam. Kontroler lain mungkin berbeda.\n\nDalam mode pabrik, penulisan tidak menyimpan satu pun pengaturan. Penulisan hanya mengubah model dan batas atas tersembunyi, misalnya untuk tegangan lebih dan arus, dan tidak ada yang dapat membaca batas itu. Nilai baru terlihat benar sampai kontroler dimulai ulang. Setelah itu, nilai lama kembali. Kontroler dapat mempertahankan angka 15, dan kemudian tampak hanya dapat dibaca.\n\nUntuk menghindari ini, batalkan, dan ubah nilai itu.',
+        'Angka 15 sebagai merek dapat berupa mode pabrik. Demikianlah adanya di firmware dua versi, 30 dan 94. Tegangan kurang sebesar tepat 2,1 V berarti hal yang sama di versi 94. Versi 30 menyimpannya sebagai batas yang sebenarnya, sehingga baterai hampir tidak terlindungi dari pengosongan yang terlalu dalam. Kontroler lain mungkin berbeda.\n\nDalam mode pabrik, penulisan tidak menyimpan satu pun pengaturan. Penulisan hanya mengubah model dan batas atas tersembunyi, misalnya untuk tegangan lebih dan arus, dan tidak ada yang dapat membaca batas itu. Nilai baru terlihat benar sampai kontroler dimulai ulang. Setelah itu, nilai lama kembali. Kontroler dapat mempertahankan angka 15, dan kemudian tampak hanya dapat dibaca.\n\nUntuk menghindari ini, batalkan, dan ubah nilai itu.',
     'write.factory.action': 'Tetap tulis',
     'write.factory.sent':
-        'Angka 15 sebagai merek dapat berupa mode pabrik yang tidak menyimpan satu pun pengaturan. Di sebagian versi, tegangan kurang sebesar tepat 2,1 V berarti sama, dan di versi lain itu adalah batas yang sebenarnya, yang hampir tidak melindungi baterai. Sampai kontroler dimulai ulang, tidak ada yang dapat melihat yang mana.',
+        'Angka 15 sebagai merek dapat berupa mode pabrik yang tidak menyimpan satu pun pengaturan. Di sebagian versi, tegangan kurang sebesar tepat 2,1 V berarti hal yang sama, dan di versi lain itu adalah batas yang sebenarnya, yang hampir tidak melindungi baterai. Sampai kontroler dimulai ulang, tidak ada yang dapat melihat yang mana.',
     'write.questionTitle': 'Tulis ke kontroler sekarang?',
     'write.learningNote':
         '⚠ Self-learning aktif. Motor penggerak mungkin berputar sendiri saat dihidupkan berikutnya. Pasang motor penggerak dengan kuat dan jauhkan semua orang dari roda.',
@@ -264,10 +264,10 @@ export const idController: LanguageData = {
     'write.whichHelp':
         'Dua kontroler dari jenis yang sama terlihat sama bagi Revvia. Jika Anda menyatakan bahwa ini kontroler yang sama dan itu salah, Revvia menawarkan pengaturan yang sebenarnya milik kontroler lain. Jika Anda tidak yakin, biarkan kendaraan seperti sekarang dan cari tahu dahulu.',
     'write.whichOff':
-        'Jika Anda tidak tahu apakah kontroler sempat mati, nyatakan bahwa kontroler tidak sempat mati. Anda dapat mematikan lalu menghidupkannya nanti.',
+        'Jika Anda tidak tahu apakah kontroler sudah dimatikan, nyatakan bahwa kontroler belum dimatikan. Anda dapat mematikan lalu menghidupkannya nanti.',
     'write.isSame': 'Yang sama',
-    'write.isSameOff': 'Yang sama, sempat mati',
-    'write.isSameOn': 'Yang sama, tidak sempat mati',
+    'write.isSameOff': 'Yang sama, sudah dimatikan',
+    'write.isSameOn': 'Yang sama, belum dimatikan',
     'write.isAnother': 'Kontroler lain',
     'write.notConnected':
         'Ini bukan tentang kontroler yang terhubung sekarang.',
@@ -367,7 +367,7 @@ export const idController: LanguageData = {
     'write.step.compare':
         'Baca kontroler dan bandingkan. Itu tidak mengubah apa pun.',
     'write.step.compareAfter':
-        'Ketika kontroler menjawab, nyatakan bahwa ini kontroler yang sama dan bahwa kontroler sempat mati. Kemudian kontroler dibandingkan. Jika Revvia tidak bertanya, gunakan "Sudah dimatikan dan dihidupkan, bandingkan".',
+        'Ketika kontroler menjawab, nyatakan bahwa ini kontroler yang sama dan bahwa kontroler sudah dimatikan. Kemudian kontroler dibandingkan. Jika Revvia tidak bertanya, gunakan "Sudah dimatikan dan dihidupkan, bandingkan".',
     'write.step.restart': 'Matikan kendaraan, tunggu 10 detik, lalu hidupkan.',
     'write.step.restartToUse':
         'Matikan kendaraan, tunggu 10 detik, lalu hidupkan. Sebagian pengaturan mungkin baru digunakan setelah itu.',
@@ -378,11 +378,11 @@ export const idController: LanguageData = {
     'write.step.learningPort':
         'Ketika motor penggerak selesai, kembalikan port ini ke fungsi lamanya, lalu tulis itu: {ports}. Jangan tulis seluruh cadangan, karena itu akan membatalkan apa yang telah dipelajari.',
     'write.step.checkAgain':
-        'Ketika Revvia bertanya, nyatakan bahwa ini kontroler yang sama dan bahwa kontroler sempat mati. Kemudian kontroler dibandingkan lagi, dan hanya itu yang menunjukkan bahwa pengaturan dipertahankan. Jika Revvia tidak bertanya, gunakan "Sudah dimatikan dan dihidupkan, bandingkan".',
+        'Ketika Revvia bertanya, nyatakan bahwa ini kontroler yang sama dan bahwa kontroler sudah dimatikan. Kemudian kontroler dibandingkan lagi, dan hanya itu yang menunjukkan bahwa pengaturan dipertahankan. Jika Revvia tidak bertanya, gunakan "Sudah dimatikan dan dihidupkan, bandingkan".',
     'write.step.checkMemory':
-        'Ketika Revvia bertanya, nyatakan bahwa ini kontroler yang sama dan bahwa kontroler sempat mati. Kemudian kontroler dibandingkan lagi. Jika Revvia tidak bertanya, gunakan "Sudah dimatikan dan dihidupkan, bandingkan".',
+        'Ketika Revvia bertanya, nyatakan bahwa ini kontroler yang sama dan bahwa kontroler sudah dimatikan. Kemudian kontroler dibandingkan lagi. Jika Revvia tidak bertanya, gunakan "Sudah dimatikan dan dihidupkan, bandingkan".',
     'write.step.checkOld':
-        'Ketika Revvia bertanya, nyatakan bahwa ini kontroler yang sama dan bahwa kontroler sempat mati. Kemudian kontroler dibandingkan lagi, dan hanya itu yang menunjukkan bahwa pengaturan lama bertahan. Jika Revvia tidak bertanya, gunakan "Sudah dimatikan dan dihidupkan, bandingkan".',
+        'Ketika Revvia bertanya, nyatakan bahwa ini kontroler yang sama dan bahwa kontroler sudah dimatikan. Kemudian kontroler dibandingkan lagi, dan hanya itu yang menunjukkan bahwa pengaturan lama bertahan. Jika Revvia tidak bertanya, gunakan "Sudah dimatikan dan dihidupkan, bandingkan".',
     'write.step.test':
         'Uji rem dan gas dengan roda penggerak terangkat dari tanah.',
     'write.step.testAndUse':
@@ -417,7 +417,7 @@ export const idController: LanguageData = {
     'write.step.stop':
         'Jangan tulis hal yang sama lagi, karena itu tidak berhasil. Simpan laporan masalah, dan mintalah bantuan dengan laporan itu.',
     'write.step.factory':
-        'Jangan tulis hal yang sama lagi. Angka 15 sebagai merek dapat berupa mode pabrik, seperti di firmware dua versi. Tegangan kurang sebesar tepat 2,1 V berarti sama di salah satunya. Penulisan kemudian tidak menyimpan satu pun pengaturan, dan hanya mengubah batas atas tersembunyi. Kontroler dapat mempertahankan angka 15, dan kemudian tampak hanya dapat dibaca. Tautan di bawah menunjukkan cara orang lain memperbaikinya.',
+        'Jangan tulis hal yang sama lagi. Angka 15 sebagai merek dapat berupa mode pabrik, seperti di firmware dua versi. Tegangan kurang sebesar tepat 2,1 V berarti hal yang sama di salah satunya. Penulisan kemudian tidak menyimpan satu pun pengaturan, dan hanya mengubah batas atas tersembunyi. Kontroler dapat mempertahankan angka 15, dan kemudian tampak hanya dapat dibaca. Tautan di bawah menunjukkan cara orang lain memperbaikinya.',
     'write.step.limited':
         'Jangan tulis hal yang sama lagi. Kontroler mungkin memiliki batas atas tersembunyi untuk ini, dan mungkin telah menurunkan nilainya ke batas itu. Revvia tidak dapat membaca atau mengubah batas seperti itu. Simpan laporan masalah, atau lanjutkan dengan nilai yang lebih rendah.',
     'write.step.restore':
@@ -856,11 +856,11 @@ export const idController: LanguageData = {
 
     // What to check
     'faultHelp.1':
-        'Arusnya jauh terlalu tinggi. Berhentilah, matikan kendaraan, dan lihat apakah ada kabel motor yang rusak atau bersentuhan.',
+        'Arusnya jauh terlalu tinggi. Berhentilah, matikan kendaraan, dan lihat apakah ada kabel motor penggerak yang rusak atau bersentuhan.',
     'faultHelp.2':
         'Tegangan baterai terlalu rendah. Isi baterai. Jika baterai penuh, matikan kendaraan dan lihat konektor baterai.',
     'faultHelp.3':
-        'Matikan kendaraan, dan lihat apakah ada air dan kerusakan pada konektor dan kabel tipis sensor Hall motor.',
+        'Matikan kendaraan, dan lihat apakah ada air dan kerusakan pada konektor dan kabel tipis sensor Hall motor penggerak.',
     'faultHelp.4':
         'Tegangan baterai terlalu tinggi. Ini dapat terjadi saat mengerem dengan baterai penuh. Jika bukan itu, periksa pengisi daya dan batas tegangan lebih.',
     'faultHelp.5':
@@ -878,7 +878,7 @@ export const idController: LanguageData = {
     'faultHelp.12':
         'Berhentilah dan biarkan kontroler mendingin. Periksa apakah udara dapat mencapainya.',
     'faultHelp.13':
-        'Arusnya di atas batas. Berakselerasilah lebih halus. Jika muncul lagi, matikan kendaraan dan lihat kabel motor.',
+        'Arusnya di atas batas. Berakselerasilah lebih halus. Jika muncul lagi, matikan kendaraan dan lihat kabel motor penggerak.',
     'faultHelp.14':
         'Kontroler tidak mendapat sinyal yang baik dari gas. Jangan gunakan kendaraan. Matikan kendaraan, dan lihat konektor dan kabel gas.',
     'faultHelp.15':
@@ -890,13 +890,13 @@ export const idController: LanguageData = {
     'faultHelp.18':
         'Sensor Hall tidak cocok dengan pengaturan. Periksa pengaturan motor penggerak. Matikan kendaraan, dan lihat konektor sensor.',
     'faultHelp.19':
-        'Bagian kontroler yang menggerakkan motor penggerak melaporkan kegagalan. Penyebabnya juga dapat berupa motor penggerak atau kabelnya. Matikan kendaraan, dan lihat kabel motor yang tebal dahulu. Jika kabel terlihat baik, mintalah motor penggerak dan kontroler diperiksa.',
+        'Bagian kontroler yang menggerakkan motor penggerak melaporkan kegagalan. Penyebabnya juga dapat berupa motor penggerak atau kabelnya. Matikan kendaraan, dan lihat kabel motor penggerak yang tebal dahulu. Jika kabel terlihat baik, mintalah motor penggerak dan kontroler diperiksa.',
     'faultHelp.20':
-        'Transistor daya di kontroler rusak, atau kabel motor bersentuhan. Matikan kendaraan dan jangan memindahkannya jauh. Kontroler mungkin perlu diperbaiki.',
+        'Transistor daya di kontroler rusak, atau kabel motor penggerak bersentuhan. Matikan kendaraan dan jangan memindahkannya jauh. Kontroler mungkin perlu diperbaiki.',
     'faultHelp.21':
-        'Salah satu dari tiga kabel motor yang tebal tidak memiliki kontak. Matikan kendaraan dan lihat kabel-kabel itu.',
+        'Salah satu dari tiga kabel motor penggerak yang tebal tidak memiliki kontak. Matikan kendaraan dan lihat kabel-kabel itu.',
     'faultHelp.22':
-        'Kabel motor yang tebal saling bersentuhan atau menyentuh logam lain, atau kontroler rusak. Matikan kendaraan dan lihat kabelnya.',
+        'Kabel motor penggerak yang tebal saling bersentuhan atau menyentuh logam lain, atau kontroler rusak. Matikan kendaraan dan lihat kabelnya.',
     'faultHelp.23':
         'Kontroler memiliki kerusakan di dalam. Matikan lalu hidupkan kendaraan. Jika muncul lagi, kontroler perlu diperbaiki.',
     'faultHelp.24':
@@ -1043,11 +1043,14 @@ export const idController: LanguageData = {
     'fieldHelp.hardwareVersion': 'Versi kontroler itu sendiri.',
 
     'field.maxRpmGear1': 'Kecepatan gigi rendah',
-    'fieldHelp.maxRpmGear1': 'Persentase dari putaran motor tertinggi.',
+    'fieldHelp.maxRpmGear1':
+        'Persentase dari putaran tertinggi motor penggerak.',
     'field.maxRpmGear2': 'Kecepatan gigi sedang',
-    'fieldHelp.maxRpmGear2': 'Persentase dari putaran motor tertinggi.',
+    'fieldHelp.maxRpmGear2':
+        'Persentase dari putaran tertinggi motor penggerak.',
     'field.maxRpmGear3': 'Kecepatan gigi tinggi',
-    'fieldHelp.maxRpmGear3': 'Persentase dari putaran motor tertinggi.',
+    'fieldHelp.maxRpmGear3':
+        'Persentase dari putaran tertinggi motor penggerak.',
     'field.gear1AmpMax': 'Arus gigi rendah',
     'fieldHelp.gear1AmpMax': 'Persentase dari arus baterai tertinggi.',
     'field.gear2AmpMax': 'Arus gigi sedang',
@@ -1086,10 +1089,10 @@ export const idController: LanguageData = {
     'fieldHelp.cruiseControl': 'Memerlukan port dengan fungsi cruise control.',
     'field.hillDescentControlHDC': 'Kontrol turunan (HDC)',
     'fieldHelp.hillDescentControlHDC':
-        'Mengerem dengan motor penggerak di atas kecepatan di bawah ini. Sondors menggunakannya untuk membatasi kecepatan tertinggi. Sebuah manual menyebutkan bahwa ini tidak cocok untuk motor hub, karena poros motor dapat menjadi longgar.',
+        'Mengerem dengan motor penggerak di atas kecepatan di bawah ini. Sondors menggunakannya untuk membatasi kecepatan tertinggi. Sebuah manual menyebutkan bahwa ini tidak cocok untuk motor hub, karena poros motor penggerak dapat menjadi longgar.',
     'field.hillDescentControlSpeed': 'Kecepatan kontrol turunan',
     'fieldHelp.hillDescentControlSpeed':
-        'Putaran motor terendah saat kontrol turunan mulai mengerem.',
+        'Putaran terendah motor penggerak saat kontrol turunan mulai mengerem.',
     'field.hillHoldControlHHC': 'Penahan di tanjakan (HHC)',
     'fieldHelp.hillHoldControlHHC':
         'Menahan kendaraan tetap diam saat start di tanjakan. Ini memanaskan kontroler. Sebuah manual menyebutkan bahwa ini untuk kendaraan roda tiga.',
@@ -1098,7 +1101,7 @@ export const idController: LanguageData = {
         'Motor penggerak membantu saat mendorong kendaraan. Perangkat lunak asli menyebutnya "Moving vehicle booster".',
     'field.movingVehicleBoosterSpeed': 'Kecepatan bantuan dorong',
     'fieldHelp.movingVehicleBoosterSpeed':
-        'Persentase dari putaran motor tertinggi.',
+        'Persentase dari putaran tertinggi motor penggerak.',
     'field.movingVehicleBoosterTorque': 'Torsi bantuan dorong',
     'fieldHelp.movingVehicleBoosterTorque':
         'Torsi tertinggi saat membantu. Ini angka tanpa satuan.',
@@ -1122,7 +1125,7 @@ export const idController: LanguageData = {
     'fieldHelp.motorRotationReversed': 'Ke arah mana motor penggerak berputar.',
     'field.motorKP': 'KP motor',
     'fieldHelp.motorKP':
-        'Menyesuaikan suara dan resonansi motor penggerak saat start. Turunkan untuk motor yang berisik. Perangkat lunak asli secara keliru menyebutnya "High Flux-Weakening Value".',
+        'Menyesuaikan suara dan resonansi motor penggerak saat start. Turunkan untuk motor penggerak yang berisik. Perangkat lunak asli secara keliru menyebutnya "High Flux-Weakening Value".',
     'field.fluxWeakeningKI': 'KI pelemahan fluks',
     'fieldHelp.fluxWeakeningKI':
         'Menyetel getaran pada kecepatan tinggi. Dari 100 sampai 1200 dengan langkah 50.',
@@ -1163,7 +1166,7 @@ export const idController: LanguageData = {
         'Seberapa kuat motor penggerak mengerem dan mengisi baterai. 0 berarti nonaktif, untuk baterai yang tidak dapat diisi dengan cara ini.',
     'field.lowBrake': 'Rem low',
     'fieldHelp.lowBrake':
-        'Label bahasa Tionghoanya adalah "aktifkan rem low", yaitu sakelar rem yang terhubung ke ground. Versi lain menyebutnya "Motor noise reduction" (peredam bising motor), dan menyebutkan bahwa motor penggerak berputar terlalu cepat pada kecepatan tinggi kecuali jika kompensasi pelemahan fluks dinaikkan sebesar 25.',
+        'Label bahasa Tionghoanya adalah "aktifkan rem low", yaitu sakelar rem yang terhubung ke ground. Versi lain menyebutnya "Motor noise reduction" (peredam bising motor penggerak), dan menyebutkan bahwa motor penggerak berputar terlalu cepat pada kecepatan tinggi kecuali jika kompensasi pelemahan fluks dinaikkan sebesar 25.',
     'field.speedometerOutputOneLin': 'Sinyal spidometer',
     'fieldHelp.speedometerOutputOneLin':
         'Apa yang diperlukan layar kendaraan. Fungsi sebuah port harus cocok dengan ini. Sondors Metacycle menggunakan sinyal satu kabel.',
@@ -1233,15 +1236,15 @@ export const idController: LanguageData = {
     'portFunction.34': 'Tombol maju (drive)',
     'portFunction.35': 'Tombol mundur',
     'portFunction.36': 'Kontrol rem elektronik',
-    'portFunction.37': 'Sensor suhu motor KTY83-122',
+    'portFunction.37': 'Sensor suhu motor penggerak KTY83-122',
     'portFunction.38': 'Pre-charge',
     'portFunction.39': 'Relai utama',
     'portFunction.46': 'Dua gigi',
     'portFunction.47': 'Empat gigi',
     'portFunction.49': 'Pengaktifan gas',
     'portFunction.50': 'Pengaktifan meluncur (coasting)',
-    'portFunction.51': 'Sensor suhu motor KTY84-150',
-    'portFunction.52': 'Sensor suhu motor MF52-103 (B3380)',
+    'portFunction.51': 'Sensor suhu motor penggerak KTY84-150',
+    'portFunction.52': 'Sensor suhu motor penggerak MF52-103 (B3380)',
     'portFunction.53': 'Gigi naik',
     'portFunction.54': 'Gigi turun',
     'portFunction.55': 'Parkir, mungkin masuk atau keluar sendiri',
@@ -1303,9 +1306,9 @@ export const idController: LanguageData = {
     'dangerous.canIdPort': 'dipilih oleh port {name}',
     'dangerous.remote': 'Kendali jarak jauh',
     'dangerous.remoteHelp':
-        'Perangkat lunak mengendalikan gas dan gigi, bukan pengendara. Motor penggerak dapat berputar.',
-    'dangerous.firmware': 'Pemasukan firmware (download)',
+        'Perangkat lunak, bukan pengendara, yang mengendalikan gas dan gigi. Motor penggerak dapat berputar.',
+    'dangerous.firmware': 'Pemasangan firmware (download)',
     'dangerous.firmwareHelp':
-        'Mengganti perangkat lunak di kontroler. Ini tetap tidak tersedia sampai diketahui cara memulihkan kontroler dari pemasukan firmware yang gagal.',
+        'Mengganti perangkat lunak di kontroler. Ini tetap tidak tersedia sampai diketahui cara memulihkan kontroler dari pemasangan firmware yang gagal.',
     'dangerous.unavailable': 'Belum tersedia',
 };

@@ -2,11 +2,12 @@
 
 - **Made by:** Machine
 - **Checked by a native speaker:** No
-- **Terms translated back by a second translator:** No
+- **Checked by a second translator:** Yes, all texts, by machine (an AI, not a native speaker), on 2026-12-28
+- **Terms translated back by a second translator:** Version 2: yes, by machine (an AI, not a native speaker), on 2026-12-28
 
 Texts with a number need only one form.
 
-"Motor" alone usually means a motorcycle in Indonesian. So the texts say "motor penggerak" for the electric motor, and "kendaraan" or "sepeda motor" for the vehicle. Only short labels, and parts such as "motor hub" or "kabel motor", have "motor" alone. "Kecepatan motor" would be the speed of the motorcycle, so the speed of the motor is "putaran".
+"Motor" alone usually means a motorcycle in Indonesian. So the texts say "motor penggerak" for the electric motor, and "kendaraan" or "sepeda motor" for the vehicle. Only short labels, and parts such as "motor hub", have "motor" alone. "Kabel motor" would be the wiring of the motorcycle, so the wires of the motor are "kabel motor penggerak". "Kecepatan motor" would be the speed of the motorcycle, so the speed of the motor is "putaran".
 
 Buttons and titles only have a capital letter at the beginning.
 
@@ -99,4 +100,4 @@ What the words mean is in [the shared glossary](../README.md#glossary).
 | factory mode                            | mode pabrik                                      |
 | data without a known meaning            | data yang artinya tidak diketahui                |
 
-**For a native speaker who knows Votol to decide:** "motor penggerak" or "dinamo" for the motor, "kontroler" or "controller", "gigi" for the speed levels, "gas" or "throttle", "arus fase" or "arus fasa", "gangguan" for fault, "bantuan dorong" for walk assist, "deteksi penahan parkir" for park hold detection, "interlock kunci kontak" for key interlock, "peredaman" for damping, "fluks lemah" for weak flux, and "batas awal tegangan kurang" for soft undervoltage.
+**For a native speaker who knows Votol to decide:** "motor penggerak" or "dinamo" for the motor, "kontroler" or "controller", "gigi" for the speed levels, "gas" or "throttle", "arus fase" or "arus fasa", "gangguan" for fault, "bantuan dorong" for walk assist, "deteksi penahan parkir" for park hold detection, "interlock kunci kontak" for key interlock, "peredaman" for damping, "fluks lemah" for weak flux, "batas awal tegangan kurang" for soft undervoltage, "rem low" for low brake (`field.lowBrake`), "rangkaian penggerak (driver)" for the driver in `fault.19`, "pemasangan firmware (download)" for firmware download (`dangerous.firmware`), and if "Motor" alone is clear enough as the name of the tab.
