@@ -118,6 +118,7 @@ const NAMED: [string, string[]][] = [
         'write.anyway.question',
         ['write.anyway.always', 'settings.restartProof', 'menu.settings'],
     ],
+    ['write.step.anyway', ['write.button.anyway']],
     ['write.after.note', ['write.after.restart', 'write.after.check']],
     ['write.step.checkAgain', ['write.button.restarted']],
     ['write.step.checkMemory', ['write.button.restarted']],

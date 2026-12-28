@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, test } from 'node:test';
-import { beginTest, endTest, outcomeOf, start, verdictOf } from './write-tab';
+import {
+    beginTest,
+    endTest,
+    EXAMPLE,
+    outcomeOf,
+    start,
+    verdictOf,
+} from './write-tab';
 import { fields } from '../src/fields';
 import { di } from 'fudgel';
 import { mayRestart } from '../src/controller/write-plan';
@@ -40,7 +47,7 @@ const isLeftToTheUser = ({ device, write }: Begun, resets: number) => {
     assert.equal(failure!.id, resets ? 'restart' : 'notRestarted');
     assert.equal(record!.isRestarted, false);
     assert.notEqual(outcomeOf(write)!.level, 'ok');
-    assert.match(outcomeOf(write)!.steps.join(), /Turn the vehicle off, wait/);
+    assert.match(outcomeOf(write)!.steps.join(), /Turn the vehicle off, give/);
     assert.equal(device.resets, resets);
     assert.equal(device.pages.length, 7);
 };
@@ -463,4 +470,47 @@ test('the usual waiting times', async () => {
     assert.equal(timing.start, 4000);
     assert.equal(timing.look, 2000);
     assert.equal(timing.looks, 4);
+});
+
+test('looks again after a pause, but only once without the need for a proof', async () => {
+    for (const needsProof of [true, false]) {
+        di(PreferenceService).setNeedsProof(needsProof);
+        const t = await begin();
+        t.write.timing.look = 60;
+        t.device.rebooted = () => {};
+        const reads: number[] = [];
+        t.device.before = (_count, command) => {
+            if (command === 'LDGET' && t.device.resets) {
+                reads.push(performance.now());
+            }
+        };
+        await t.write.write(t.plan(), undefined, true);
+        // The last two compare.
+        const looks = reads.slice(0, needsProof ? 3 : 1);
+        assert.ok(reads.length >= looks.length + 2);
+        looks.slice(1).forEach((x, i) => assert.ok(x - looks[i] >= 58));
+        assert.ok(reads[looks.length] - looks.at(-1)! < 58);
+        beginTest();
+    }
+});
+
+test('the factory mode may still be stored, until a restart', async () => {
+    const t = await start(EXAMPLE.with(1, EXAMPLE[1] | 0xf0));
+    t.settings.load(EXAMPLE, { file: 'x', time: new Date() });
+    await t.write.write(t.plan(), undefined, true);
+    assert.equal(t.device.running[1] >> 4, EXAMPLE[1] >> 4);
+
+    // Nothing shows it any more, also after more than one write.
+    for (const value of ['17', '18', '19']) {
+        t.settings.setText('polePairs', value);
+        await t.write.write(t.plan(), undefined, true);
+        await t.write.checkAnyway();
+    }
+
+    assert.equal(t.device.resets, 0);
+    // The user turned it off and on. It has the 15 again.
+    t.device.restart();
+    await t.write.check(true);
+    assert.equal(t.device.running[1] >> 4, 15);
+    assert.equal(mayRestart(null, t.write.snapshot().record), false);
 });

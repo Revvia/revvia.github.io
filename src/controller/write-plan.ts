@@ -307,7 +307,8 @@ export const mayRestart = (
     plan: WritePlan | null,
     record: ControllerRecord | null
 ) =>
-    [
+    !record?.isByHand &&
+    ![
         ...(plan ? [plan.before, applyPlan(plan.before, plan)] : []),
         ...(record ? [record.base, record.now, record.wanted] : []),
-    ].every((x) => !x || !(isFactoryWrite(x) || startsLearning(x)));
+    ].some((x) => x && (isFactoryWrite(x) || startsLearning(x)));

@@ -260,7 +260,7 @@ const editedOrFile = ({ view, viewed }: SettingsState) =>
             <h2 class="silent">{{text('write.silentTitle')}}</h2>
             <div class="body">
                 <p>
-                    {{text(isRestartNext && needsProof ? 'write.silentRestart' :
+                    {{text(isRestartNext ? 'write.silentRestart' :
                     'write.silent')}}
                 </p>
                 <button @click="setBlind(true)">{{text('write.blind')}}</button>
@@ -826,7 +826,11 @@ export class AppWriteComponent extends BaseComponent {
                 : work.plan;
             await this._writeService.write(plan, work.left, restarts);
 
-            if (isAsking) {
+            // When it was not sent, there is a second chance.
+            if (
+                isAsking ||
+                this._writeService.snapshot().failure?.id === 'notRestarted'
+            ) {
                 await this._askAfterWriting();
             }
         } else {

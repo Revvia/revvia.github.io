@@ -1097,6 +1097,25 @@ test('the user can decide after writing', async (t) => {
     after = { failure: { id: 'restart', text: 'Nobody knows.' } };
     assert.deepEqual(await run(true), ['plan', 'restart']);
     assert.equal(asked.length, 1);
+    // Also with an automatic restart, but only when it was not sent.
+    preference.setAfterWriting(AfterWriting.RESTART);
+    const { write: writes } = service;
+
+    for (const id of ['restart', 'notRestarted']) {
+        service.write = async (...x: unknown[]) => {
+            await writes(...x);
+            setWrite({ failure: { id, text: 'It turns.' } });
+        };
+        assert.deepEqual(await run(false), ['plan']);
+        assert.equal(written[0][3], true);
+        assert.deepEqual(
+            asked.map((x) => x.warning),
+            id === 'restart' ? [] : ['It turns.']
+        );
+    }
+
+    service.write = writes;
+    preference.setAfterWriting(AfterWriting.ASK);
     // The factory mode is left to the user.
     asked.length = 0;
     setWrite({ contact: NO_CONTACT, failure: null });
@@ -1109,6 +1128,7 @@ test('the user can decide after writing', async (t) => {
     // There is something more important.
     result = { isRestarted: true };
     assert.deepEqual(await run(), ['plan']);
+    assert.equal(asked.length, 0);
     result = { isUnread: true };
     assert.deepEqual(await run(), ['plan']);
     assert.equal(asked.length, 0);
@@ -1144,5 +1164,5 @@ test('going on without a proof, once or from now on', async (t) => {
     setWrite({ contact: { ...NO_CONTACT, id: 4 } });
     setRecords(record({ ...good, id: 4 }));
     assert.ok(page.outcome!.steps.includes(text('write.step.restartNow')));
-    assert.ok(!page.outcome!.steps.join().includes('10 seconds'));
+    assert.ok(!page.outcome!.steps.join().includes('seconds'));
 });

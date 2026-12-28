@@ -208,8 +208,6 @@ export const ptController: LanguageData = {
     'write.silentTitle': 'O controlador não responde',
     'write.silent':
         'Ligue o veículo e verifique os conectores. Se ele nunca responder, por exemplo depois que um ID CAN errado foi gravado, você pode enviar configurações a ele sem lê-lo antes.',
-    'write.silentRestart':
-        'Isso é normal enquanto o veículo está desligado. Ligue-o após 10 segundos, e o Revvia continua sozinho. Somente se ele nunca responder, você pode enviar configurações a ele sem lê-lo antes.',
     'write.unreadable.title': 'Algo armazenado aqui não pode ser lido',
     'write.unreadable.some':
         'Este dispositivo armazenou algo sobre uma gravação ou um backup que esta versão do Revvia não consegue ler. Pode estar danificado e pode ser sobre um problema que não está resolvido. O Revvia o mantém como está.',
@@ -368,9 +366,6 @@ export const ptController: LanguageData = {
     'write.step.compare': 'Leia o controlador e compare. Isso não altera nada.',
     'write.step.compareAfter':
         'Quando ele responder, diga que é o mesmo controlador e que ele foi desligado. Então ele é comparado. Se o Revvia não perguntar, use "Foi desligado e ligado, comparar".',
-    'write.step.restart': 'Desligue o veículo, espere 10 segundos e ligue-o.',
-    'write.step.restartToUse':
-        'Desligue o veículo, espere 10 segundos e ligue-o. Algumas configurações talvez só sejam usadas depois disso.',
     'write.step.learning':
         '⚠ Antes da próxima partida: o autoaprendizado está ativado, então o motor pode girar sozinho. Monte-o com firmeza, levante a roda motriz e mantenha todos afastados.',
     'write.step.learningRestart':

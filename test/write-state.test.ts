@@ -231,6 +231,8 @@ test('going on without a proof is only offered where it helps', () => {
     assert.ok(has({}));
     assert.ok(has({ fault: true }));
     assert.ok(has({ fault: null }));
+    assert.equal(show({}).steps.at(-1), text('write.step.anyway'));
+    assert.ok(!show(DONE).steps.includes(text('write.step.anyway')));
     assert.ok(!has({}, false));
 
     for (const changes of [
@@ -398,7 +400,7 @@ test('what is said is never better than what is known, in every combination', ()
             assert.ok(!buttons.includes('wanted'), about);
             assert.equal(primary, isConnected ? null : 'connect', about);
             assert.ok(
-                steps.some((y) => y.startsWith('Turn the vehicle off, wait')),
+                steps.some((y) => y.startsWith('Turn the vehicle off, ')),
                 about
             );
         }
@@ -1774,4 +1776,39 @@ test('settings with the memory fault are no way back, also without a proof', () 
     assert.equal(writing(fine, SENT, { polePairs: 18 }).base, SENT);
     // Every write needs a new answer.
     assert.equal(writing(open, SENT, { polePairs: 18 }).isUnproven, false);
+});
+
+test('the app may restart it again after a restart', () => {
+    const locked = record({ base: EXAMPLE.with(1, EXAMPLE[1] | 0xf0) });
+    const next = writing(locked, SENT, { polePairs: 18 });
+    const more = writing(
+        { ...next, isUnread: false, now: next.wanted },
+        next.wanted,
+        { polePairs: 19 }
+    );
+    assert.deepEqual([next.isByHand, more.isByHand], [true, true]);
+    const read = readBack(more, reading(more.wanted));
+    assert.equal(read.isByHand, true);
+    const restarted = readBack(more, reading(more.wanted, { isRestart: true }));
+    assert.equal(restarted.isByHand, false);
+    assert.equal(writing(record(), SENT, { polePairs: 18 }).isByHand, false);
+});
+
+test('what is known about a restart is only said about that controller', () => {
+    const says = (id: number, changes: Partial<ControllerRecord> = {}) =>
+        writeOutcome(
+            {
+                contact: NO_CONTACT,
+                failure: null,
+                isConnected: true,
+                isStored: true,
+                record: record(changes),
+                unproven: { hadFault: false, id, isAnswered: true },
+            },
+            TemperatureUnit.CELSIUS,
+            text
+        )!.details.includes(text('write.restart.answered'));
+    assert.equal(says(1), true);
+    assert.equal(says(9), false);
+    assert.equal(says(1, DONE), false);
 });

@@ -53,7 +53,7 @@ const isStored = (x: any): x is Stored =>
     !!x &&
     isNumbers([x.id, x.readTime, x.revision]) &&
     [x.faultStays, x.isClosed, x.isRestarted, x.isUnread].every(isFlag) &&
-    [true, false, undefined].includes(x.isUnproven) &&
+    [x.isByHand, x.isUnproven].every((y) => y === undefined || isFlag(y)) &&
     [true, false, null].includes(x.fault) &&
     (x.base === null || isSettings(x.base)) &&
     (x.now === null || isSettings(x.now)) &&

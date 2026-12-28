@@ -213,8 +213,6 @@ export const deController: LanguageData = {
     'write.silentTitle': 'Der Controller antwortet nicht',
     'write.silent':
         'Schalten Sie das Fahrzeug ein und prüfen Sie die Stecker. Wenn der Controller nie antwortet, zum Beispiel nachdem eine falsche CAN-ID geschrieben wurde, können Sie Einstellungen an ihn senden, ohne ihn vorher zu lesen.',
-    'write.silentRestart':
-        'Das ist normal, solange das Fahrzeug aus ist. Schalten Sie es nach 10 Sekunden ein, dann macht Revvia von selbst weiter. Nur wenn der Controller nie antwortet, können Sie Einstellungen an ihn senden, ohne ihn vorher zu lesen.',
     'write.unreadable.title':
         'Etwas, das hier gespeichert ist, kann nicht gelesen werden',
     'write.unreadable.some':
@@ -382,10 +380,6 @@ export const deController: LanguageData = {
         'Lesen Sie den Controller und vergleichen Sie. Das ändert nichts.',
     'write.step.compareAfter':
         'Wenn der Controller antwortet, sagen Sie, dass es derselbe Controller ist und dass er aus war. Dann wird er verglichen. Wenn Revvia nicht fragt, benutzen Sie „War aus und an, vergleichen“.',
-    'write.step.restart':
-        'Schalten Sie das Fahrzeug aus, warten Sie 10 Sekunden und schalten Sie es ein.',
-    'write.step.restartToUse':
-        'Schalten Sie das Fahrzeug aus, warten Sie 10 Sekunden und schalten Sie es ein. Manche Einstellungen werden möglicherweise erst danach verwendet.',
     'write.step.learning':
         '⚠ Vor dem nächsten Start: Selbstlernen ist eingeschaltet, daher kann sich der Motor von selbst drehen. Montieren Sie ihn fest, heben Sie das Antriebsrad an und halten Sie alle fern.',
     'write.step.learningRestart':

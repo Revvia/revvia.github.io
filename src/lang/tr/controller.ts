@@ -201,8 +201,6 @@ export const trController: LanguageData = {
     'write.silentTitle': 'Motor sürücüsü yanıt vermiyor',
     'write.silent':
         'Aracı açın ve fişleri kontrol edin. Motor sürücüsü, örneğin yanlış bir CAN kimliği yazıldıktan sonra, hiç yanıt vermiyorsa ona önce okumadan ayar gönderebilirsiniz.',
-    'write.silentRestart':
-        'Araç kapalıyken bu normaldir. 10 saniye sonra aracı açın; Revvia kendiliğinden devam eder. Yalnızca hiç yanıt vermiyorsa motor sürücüsüne önce okumadan ayar gönderebilirsiniz.',
     'write.unreadable.title': 'Burada saklanan bir şey okunamıyor',
     'write.unreadable.some':
         'Bu cihazda, bir yazma veya yedekle ilgili, Revvia’nın bu sürümünün okuyamadığı bir şey saklanıyor. Bozulmuş olabilir ve çözülmemiş bir sorunla ilgili olabilir. Revvia onu olduğu gibi bırakıyor.',
@@ -354,9 +352,6 @@ export const trController: LanguageData = {
         'Motor sürücüsünü okuyun ve karşılaştırın. Bu hiçbir şeyi değiştirmez.',
     'write.step.compareAfter':
         'Motor sürücüsü yanıt verdiğinde aynı motor sürücüsü olduğunu ve kapatıldığını söyleyin. Sonra karşılaştırılır. Revvia sormazsa "Kapatılıp Açıldı, Karşılaştır" düğmesini kullanın.',
-    'write.step.restart': 'Aracı kapatın, 10 saniye bekleyin ve açın.',
-    'write.step.restartToUse':
-        'Aracı kapatın, 10 saniye bekleyin ve açın. Bazı ayarlar belki ancak bundan sonra kullanılır.',
     'write.step.learning':
         '⚠ Bir sonraki açılıştan önce: kendi kendine öğrenme açık, bu yüzden motor kendiliğinden dönebilir. Motoru sağlam biçimde monte edin, tahrik tekerleğini yerden kaldırın ve herkesi uzak tutun.',
     'write.step.learningRestart':

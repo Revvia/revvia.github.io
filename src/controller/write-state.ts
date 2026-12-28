@@ -10,7 +10,7 @@ import {
     WritePlan,
 } from './write-order';
 import { FieldName, fields } from '../fields';
-import { learningPorts, startsLearning } from './write-plan';
+import { learningPorts, mayRestart, startsLearning } from './write-plan';
 import { PAGES } from './protocol';
 
 // What is known about a controller that was written to. Everything here is a pure
@@ -52,6 +52,10 @@ export interface ControllerRecord {
     // Also after a restart. Before that, it is normal after a write.
     faultStays: boolean;
     id: number;
+    // It was in the factory mode or had self-learning on, and what it has stored
+    // can still be like that, until it was restarted. Not there in records of
+    // older versions.
+    isByHand?: boolean;
     // The user doesn't want to be reminded until the next write.
     isClosed: boolean;
     // What it has now was read after a restart, or is still the same since then.
@@ -404,6 +408,7 @@ export const readBack = (
 
     return {
         ...next,
+        isByHand: !!record.isByHand && !next.isRestarted,
         isUnproven:
             isRight &&
             !next.isRestarted &&
@@ -514,6 +519,7 @@ export const startWrite = (
         // This write sets it again, so only the next restart shows if it stays.
         faultStays: false,
         id: last?.id ?? id,
+        isByHand: !!last && !mayRestart(null, last),
         isClosed: false,
         isRestarted: false,
         isUnproven: false,

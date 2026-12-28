@@ -376,6 +376,16 @@ export const writeOutcome = (
     // Something was right before, or has a value that this one never had.
     const mayBeOther =
         arrived || different.fields.some((x) => !isStillOld(record, x));
+    // The other cases need a real restart, or something else first.
+    const canGoOn =
+        isConnected &&
+        !isAsked &&
+        isRight &&
+        !isRestarted &&
+        !isInterrupted &&
+        !learning &&
+        !mayBeFactory &&
+        verdict !== 'unproven';
     const connect = !isConnected && text('write.step.connect');
     const rightDetails = text(
         hasAny(accepted) || hasAny(left)
@@ -610,15 +620,7 @@ export const writeOutcome = (
     };
     const isPossible: Partial<Record<WriteButton, boolean>> = {
         accept: canAccept(record),
-        // The other cases need a real restart, or something else first.
-        anyway:
-            isConnected &&
-            !isAsked &&
-            isRight &&
-            !isRestarted &&
-            !isInterrupted &&
-            !learning &&
-            !mayBeFactory,
+        anyway: canGoOn,
         // First the question has to be answered.
         compare: isConnected && !isAsked,
         restarted: isConnected && !isAsked,
@@ -741,7 +743,7 @@ export const writeOutcome = (
                   ]
                 : isOutdated && level !== 'problem'
                   ? [stopLearning, connect, text('write.step.compare')]
-                  : steps
+                  : [...steps, canGoOn && text('write.step.anyway')]
         ),
         title,
         values,

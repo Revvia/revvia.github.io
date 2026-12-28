@@ -202,8 +202,6 @@ export const viController: LanguageData = {
     'write.silentTitle': 'Bộ điều khiển không trả lời',
     'write.silent':
         'Hãy bật xe và kiểm tra các đầu cắm. Nếu nó không bao giờ trả lời, chẳng hạn sau khi ghi sai CAN ID, bạn có thể gửi cài đặt đến nó mà không đọc trước.',
-    'write.silentRestart':
-        'Điều đó là bình thường khi xe đang tắt. Hãy bật xe sau 10 giây, và Revvia sẽ tự tiếp tục. Chỉ khi nó không bao giờ trả lời, bạn mới có thể gửi cài đặt đến nó mà không đọc trước.',
     'write.unreadable.title': 'Có dữ liệu lưu ở đây không đọc được',
     'write.unreadable.some':
         'Thiết bị này đã lưu dữ liệu về một lần ghi hoặc một bản sao lưu mà phiên bản Revvia này không đọc được. Dữ liệu đó có thể bị hỏng, và có thể nói về một sự cố chưa được giải quyết. Revvia giữ nguyên nó.',
@@ -358,9 +356,6 @@ export const viController: LanguageData = {
         'Hãy đọc bộ điều khiển và so sánh. Việc đó không thay đổi gì.',
     'write.step.compareAfter':
         'Khi nó trả lời, hãy cho biết đó là cùng một bộ điều khiển và nó đã được tắt. Sau đó nó được so sánh. Nếu Revvia không hỏi, hãy dùng "Đã tắt và bật lại, so sánh".',
-    'write.step.restart': 'Tắt xe, chờ 10 giây, rồi bật lại.',
-    'write.step.restartToUse':
-        'Tắt xe, chờ 10 giây, rồi bật lại. Một số cài đặt có thể chỉ được dùng sau đó.',
     'write.step.learning':
         '⚠ Trước lần khởi động tiếp theo: chế độ tự học đang bật, nên động cơ có thể tự quay. Hãy gắn động cơ chắc chắn, nhấc bánh chủ động lên, và giữ mọi người tránh xa.',
     'write.step.learningRestart':

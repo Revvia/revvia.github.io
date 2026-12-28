@@ -202,7 +202,7 @@ export const enUSController: LanguageData = {
     'write.silent':
         'Turn the vehicle on and check the plugs. If it never answers, such as after a wrong CAN ID was written, you can send settings to it without reading it first.',
     'write.silentRestart':
-        'That is normal while the vehicle is off. Turn it on after 10 seconds, and Revvia goes on by itself. Only if it never answers, you can send settings to it without reading it first.',
+        'That is normal while the vehicle is off. Turn it on again, and Revvia goes on by itself. Only if it never answers, you can send settings to it without reading it first.',
     'write.unreadable.title': 'Something stored here can not be read',
     'write.unreadable.some':
         'This device has stored something about a write or a backup that this version of Revvia can not read. It may be damaged, and it may be about a problem that is not solved. Revvia keeps it as it is.',
@@ -247,7 +247,7 @@ export const enUSController: LanguageData = {
     'write.failed.restart': 'The restart was not confirmed',
     'write.failed.notRestarted': 'The controller was not restarted',
     'write.notRestarted':
-        'So nobody knows yet if the settings stay. Turn the vehicle off and on again, and then compare. Revvia does not send anything again by itself.',
+        'Revvia does not send anything again by itself. What you can do is below.',
     'write.anyway.title': 'Check without proof of a restart?',
     'write.anyway.question':
         'Revvia reads the settings and compares them. If they match, it does not ask for a restart any more. But before a restart, a controller can show settings that it did not store, and some controllers never show that they have restarted.\n\n"Always Do That" also turns off "Require proof of a restart" in the App Settings.',
@@ -321,7 +321,7 @@ export const enUSController: LanguageData = {
     'write.stored.unproven':
         'Until a restart, the controller can show what was sent, also when it did not store it. Only a restart shows if the settings stay.',
     'write.restart.noFault':
-        'This controller did not report fault 9 after the write. That is normal for many, but so Revvia can not see for sure if it restarted.',
+        'This controller did not report fault 9 after the write. That is normal for many, but then Revvia can not be sure that it restarted.',
     'write.restart.answered':
         'It answered the restart. That is a good sign, but no proof.',
     'write.restart.silent':
@@ -389,10 +389,12 @@ export const enUSController: LanguageData = {
     'write.step.compareAfter':
         'When it answers, say that it is the same controller and that it was off. Then it is compared. If Revvia does not ask, use "It Was Off and On, Compare".',
     'write.step.restart':
-        'Turn the vehicle off, wait 10 seconds, and turn it on.',
+        'Turn the vehicle off, give it a few seconds, and turn it on.',
+    'write.step.anyway':
+        'Or use "Check Anyway", if it is enough for you that the settings match now.',
     'write.step.restartNow': 'Turn the vehicle off and on again.',
     'write.step.restartToUse':
-        'Turn the vehicle off, wait 10 seconds, and turn it on. Some settings may only be used after that.',
+        'Turn the vehicle off, give it a few seconds, and turn it on. Some settings may only be used after that.',
     'write.step.learning':
         '⚠ Before the next start: self-learning is on, so the motor may turn by itself. Mount it firmly, lift the driven wheel, and keep everybody away.',
     'write.step.learningRestart':
