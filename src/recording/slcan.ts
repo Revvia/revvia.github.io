@@ -262,19 +262,15 @@ export class SlcanReader {
 export type SlcanFirmware =
     // It can listen without disturbing the bus.
     | { kind: 'silent'; version: string }
-    // It can't, and doesn't say so, but it is known what it does.
-    | { kind: 'first'; version: string }
-    // Another version or a copy of it. Nobody has read what that does.
-    | { kind: 'notSilent' };
+    // The first firmware, in any version or copy. It doesn't say whether it only
+    // listens, so it is used as if it can't, and the user is asked.
+    | { kind: 'first'; version: string };
 
-// A CANable 2 of a user answers with the second one, but its USB IDs and its USB name
-// are those of b158aa7. So it probably is b158aa7 with a part that was not built again.
-// Between the two, the code for the CAN bus and for these commands is the same. What
-// "dirty" stands for, a change that was not committed, is not known.
-const FIRST_FIRMWARE = ['b158aa7', '16e7497-dirty'].map((version) => ({
-    text: `${version} github.com/normaldotcom/canable2.git`,
-    version,
-}));
+// "<commit or tag> <address of the source>". All versions in the source until b158aa7
+// have the commands that are used here. The address can be missing in a copy, but then
+// there is still a space, which no frame has.
+const FIRST_FIRMWARE =
+    /^(?:(\S*[0-9a-f]{7}(?:-dirty)?) \S*|(\S+) \S*(?:github|canable)\S*)$/i;
 
 // Finds the answer to VERSION. Null for everything else.
 export const parseVersion = (text: string): SlcanFirmware | null => {
@@ -284,14 +280,7 @@ export const parseVersion = (text: string): SlcanFirmware | null => {
         return { kind: 'silent', version: version[1] };
     }
 
-    const first = FIRST_FIRMWARE.find((x) => x.text === text);
+    const first = FIRST_FIRMWARE.exec(text);
 
-    if (first) {
-        return { kind: 'first', version: first.version };
-    }
-
-    // "<commit> <address of the source>"
-    return /^\S+ \S*(github|canable)/i.test(text)
-        ? { kind: 'notSilent' }
-        : null;
+    return first ? { kind: 'first', version: first[1] ?? first[2] } : null;
 };

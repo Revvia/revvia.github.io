@@ -50,8 +50,8 @@ interface Waiting {
 
 // USB CAN adapters that look like a serial port, over Web Serial. See slcan.ts.
 // The software has to say after it started that it only listens. The first one of the
-// CANable 2 can't do that, so the user is asked before each start with it. All others
-// are refused. This has its own port and doesn't know the one of the
+// CANable 2 can't do that, so the user is asked before each start with it, whatever its
+// version is. All others are refused. This has its own port and doesn't know the one of the
 // controller, which belongs to SerialService.
 export class SerialSource implements RecordingSource {
     timing = {
@@ -158,7 +158,7 @@ export class SerialSource implements RecordingSource {
                     : [
                           `first CANable 2 software ${firmware.version}`,
                           'it does not only listen but confirms frames',
-                          'sample point 88.2 %',
+                          'sample point probably 88.2 %',
                           'it reports no losses and no errors',
                       ]),
                 'times from when frames arrived',
@@ -260,18 +260,9 @@ export class SerialSource implements RecordingSource {
             opened,
             [CLEAR_LINE, SlcanCommand.CLOSE, SlcanCommand.VERSION],
             ({ text }) => {
-                const firmware = parseVersion(text);
+                found = parseVersion(text);
 
-                if (firmware?.kind === 'notSilent') {
-                    throw new Problem(
-                        'serialNotSilent',
-                        'REV_6608 This firmware may ignore the silent mode'
-                    );
-                }
-
-                found = firmware;
-
-                return !!firmware;
+                return !!found;
             },
             () =>
                 new Problem(
@@ -280,7 +271,7 @@ export class SerialSource implements RecordingSource {
                 )
         );
 
-        return found! as Exclude<SlcanFirmware, { kind: 'notSilent' }>;
+        return found!;
     }
 
     private _isDone(command: string, { kind, text }: SlcanMessage) {
