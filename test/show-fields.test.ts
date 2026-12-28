@@ -281,7 +281,7 @@ test('the review has every change once, by tab', () => {
                 'Motor',
                 'Pole pairs: 16 → 300',
                 'Hall sensor angle: 120 ° → -60 °',
-                'Motor: stop: 180 °C (356 °F) → 185 °C (365 °F)',
+                'Motor: end of reducing power: 180 °C (356 °F) → 185 °C (365 °F)',
             ],
             [
                 'Ports',

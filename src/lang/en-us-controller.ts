@@ -521,7 +521,7 @@ export const enUSController: LanguageData = {
     'risk.brand':
         'The number 15 is no brand: in all firmware that we could read, it means that a write stores none of the settings, only the model and hidden upper limits. The controller then seems to be read-only. This was found in the code and not tried. Revvia warns before it writes 15.',
     'risk.currentTimeOff':
-        'In one firmware version, the battery current limit only works while this is on. Without it, the higher sport mode limit may apply all the time, in every gear.',
+        'In one firmware version, the current from the battery only falls to the lower limit, "Charging current limit", while this is on. Without it, the sport mode limit applies all the time, in every gear.',
     'risk.hillDescent':
         'A manual says that this is not suitable for hub motors, because the motor shaft can become loose.',
     'risk.hillHold':
@@ -857,7 +857,7 @@ export const enUSController: LanguageData = {
     'fault.8': 'Runaway',
     'fault.9': 'Writing to memory: normal after a write until a restart',
     'fault.11': 'Startup check failed',
-    'fault.12': 'Controller overheating',
+    'fault.12': 'Controller or motor too hot (fault 12)',
     'fault.13': 'Overcurrent (software)',
     'fault.14': 'Throttle failure',
     'fault.15': 'Current sensor error 1',
@@ -870,7 +870,7 @@ export const enUSController: LanguageData = {
     'fault.22': 'Phase wire short circuit',
     'fault.23': 'Controller chip failure',
     'fault.24': 'Pre-charge failure',
-    'fault.27': 'Motor overheating',
+    'fault.27': 'Controller or motor too hot (fault 27)',
     'fault.31': 'State of charge is 0',
     'fault.unknown': 'Unknown fault {bit}',
 
@@ -896,7 +896,7 @@ export const enUSController: LanguageData = {
     'faultHelp.11':
         'The list of faults does not explain this one. This may help: turn the vehicle off, and on again without touching the throttle and brakes. If it comes back, turn it off and look at their plugs.',
     'faultHelp.12':
-        'Stop and let the controller cool down. Check that air can reach it.',
+        'Stop and let the motor and the controller cool down. Look at both temperatures to see which one is hot, because versions of the firmware differ in what this fault means. Check that air can reach the controller.',
     'faultHelp.13':
         'The current was above the limit. Accelerate more gently. If it comes back, turn the vehicle off and look at the motor wires.',
     'faultHelp.14':
@@ -921,7 +921,8 @@ export const enUSController: LanguageData = {
         'The controller has a defect inside. Turn the vehicle off and on. If it comes back, the controller needs repair.',
     'faultHelp.24':
         'The controller could not charge its capacitors when turning on. Turn the vehicle off, and look at the plugs of the battery and the main relay.',
-    'faultHelp.27': 'Stop and let the motor cool down.',
+    'faultHelp.27':
+        'Stop and let the motor and the controller cool down. Look at both temperatures to see which one is hot, because versions of the firmware differ in what this fault means. Check that air can reach the controller.',
     'faultHelp.31':
         'The battery reports that it is empty. Charge it. If it is full, turn the vehicle off and look at its plugs.',
     'faultHelp.unknown':
@@ -1011,9 +1012,9 @@ export const enUSController: LanguageData = {
     'field.doubleVoltageDetectHigh': 'Dual voltage default',
     'fieldHelp.doubleVoltageDetectHigh':
         'Only for vehicles that are used with two kinds of battery. This says if the rated voltage is the lower or the higher of the two.',
-    'field.busCurrentLimit': 'Battery current limit',
+    'field.busCurrentLimit': 'Charging current limit',
     'fieldHelp.busCurrentLimit':
-        'The highest current for charging the battery, when the motor brakes. The help from Votol says to use at most what the battery allows for charging. In one firmware version, this is also the limit for driving after the time in sport mode is over. For a battery that can not be charged in this way, the sources do not agree on a value, so ask its maker.',
+        'The highest current for charging the battery, when the motor brakes. The help from Votol says to use at most what the battery allows for charging. In one firmware version, it is the lower limit for driving instead: after some time with a high current, in any gear, the battery current falls to this value. That only happens while "Sport mode has a time limit" is on. For a battery that can not be charged in this way, the sources do not agree on a value, so ask its maker.',
     'field.phaseCurrentMax': 'Phase current limit',
     'fieldHelp.phaseCurrentMax':
         'Phase current flows between controller and motor, and makes the torque. This is its limit. Higher accelerates more strongly, but makes the controller and the motor hotter. This is a number without a unit, because no manual says how it relates to amps. The highest value depends on the model of the controller.',
@@ -1098,10 +1099,10 @@ export const enUSController: LanguageData = {
         'Allows the high current of sport mode only for the time below. This protects the battery, the controller and the motor from getting too hot. The original calls this "Automatic logout".',
     'field.sportModeDuration': 'Sport mode duration',
     'fieldHelp.sportModeDuration':
-        'The longest time in sport mode, if it has a time limit.',
+        'The longest time in sport mode, if it has a time limit. In one firmware version, this is the time with a high current in any gear, not only in sport mode.',
     'field.sportModeRecoveryTime': 'Sport mode recovery time',
     'fieldHelp.sportModeRecoveryTime':
-        'After the time limit, how long you have to wait until sport mode works again.',
+        'After the time limit, how long you have to wait until sport mode works again. In one firmware version, this is about the high current in any gear, not only in sport mode.',
     'field.speedLimiter': 'Speed limiter',
     'fieldHelp.speedLimiter':
         'Limits the speed of the vehicle to the percentage below. The limiter can also be a function of a port, such as for a switch. The help from Votol says that changing gears does not work while the limiter is on.',
@@ -1181,12 +1182,12 @@ export const enUSController: LanguageData = {
     'field.motorHighTemp': 'Motor: start reducing power',
     'fieldHelp.motorHighTemp':
         'When the motor is this hot, the controller starts to reduce power. This is the first of three stages of protection. Needs a port with the right motor temperature sensor.',
-    'field.motorOverTemp': 'Motor: reduce power more',
+    'field.motorOverTemp': 'Motor: stop',
     'fieldHelp.motorOverTemp':
-        'The help from Votol says that the motor gets no power from this temperature on, not only less. We found the same in one firmware version. This is the second of three temperatures, so it belongs between the other two. Needs a port with the right motor temperature sensor.',
-    'field.motorMaxTemp': 'Motor: stop',
+        'From this temperature on, the motor gets no power. The help from Votol says so, and the firmware that we read does this. It belongs between the other two temperatures. Needs a port with the right motor temperature sensor.',
+    'field.motorMaxTemp': 'Motor: end of reducing power',
     'fieldHelp.motorMaxTemp':
-        'In one firmware version, power falls evenly from the first temperature to nothing at this one, but the motor already stops at the second one. The help from Votol says to use 10 °C (18 °F) more than the second one. Needs a port with the right motor temperature sensor.',
+        'Power falls evenly from the first temperature and would be nothing at this one, but the motor already stops before that, at the second one. A lower number makes power fall faster. The help from Votol says to use 10 °C (18 °F) more than the second one. Needs a port with the right motor temperature sensor.',
     'field.controllerTempLimit': 'Controller: start reducing power',
     'fieldHelp.controllerTempLimit':
         'When the controller itself is this hot, it starts to reduce power. It stops completely at about 20 °C (36 °F) above this. In one firmware version, a value below 51 °C or above 199 °C is ignored, and 120 °C is used instead. In some versions, this number is not a temperature but has to do with the load, or it is not used.',

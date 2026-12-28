@@ -831,7 +831,6 @@ export const jaController: LanguageData = {
     'fault.8': '暴走',
     'fault.9': 'メモリーへの書き込み中:書き込み後、再起動するまでは正常',
     'fault.11': '起動時の点検に失敗',
-    'fault.12': 'コントローラーの過熱',
     'fault.13': '過電流(ソフトウェア)',
     'fault.14': 'スロットルの故障',
     'fault.15': '電流センサーのエラー1',
@@ -843,7 +842,6 @@ export const jaController: LanguageData = {
     'fault.22': '相線の短絡',
     'fault.23': 'コントローラーのチップの故障',
     'fault.24': 'プリチャージの失敗',
-    'fault.27': 'モーターの過熱',
     'fault.31': 'バッテリー残量が0',
     'fault.unknown': '不明な異常{bit}',
 
@@ -866,8 +864,6 @@ export const jaController: LanguageData = {
         '設定を書き込んだ後や自己学習の後は、再起動するまでこれが正常です。その後も出ている場合、理由は不明で、保存された設定に問題があるのかもしれません。電源を入れ直して設定を比較するまで、車両を使用しないでください。',
     'faultHelp.11':
         '異常の一覧には、この異常の説明がありません。次の方法が役立つかもしれません。車両の電源を切り、スロットルとブレーキに触れずに電源を入れてください。再び発生する場合は、電源を切り、それらのプラグを目で確認してください。',
-    'faultHelp.12':
-        '停車して、コントローラーを冷ましてください。コントローラーに空気が当たることを確認してください。',
     'faultHelp.13':
         '電流が上限を超えました。もっと緩やかに加速してください。再び発生する場合は、車両の電源を切り、モーターの電線を目で確認してください。',
     'faultHelp.14':
@@ -888,7 +884,6 @@ export const jaController: LanguageData = {
         'コントローラーの内部に欠陥があります。車両の電源を入れ直してください。再び発生する場合は、コントローラーの修理が必要です。',
     'faultHelp.24':
         '電源を入れたときに、コントローラーがコンデンサーを充電できませんでした。車両の電源を切り、バッテリーとメインリレーのプラグを目で確認してください。',
-    'faultHelp.27': '停車して、モーターを冷ましてください。',
     'faultHelp.31':
         'バッテリーが、残量がないと報告しています。充電してください。満充電の場合は、車両の電源を切り、バッテリーのプラグを目で確認してください。',
     'faultHelp.unknown':
@@ -961,7 +956,6 @@ export const jaController: LanguageData = {
     'field.voltageCalibration': '電圧の校正',
     'field.doubleVoltageDetection': '二電圧検出',
     'field.doubleVoltageDetectHigh': '二電圧の既定値',
-    'field.busCurrentLimit': 'バッテリー電流の上限',
     'field.phaseCurrentMax': '相電流の上限',
     'field.currentCalibration': '電流の校正',
     'field.throttleLowProtect': '異常と判定する下限電圧',
@@ -1016,8 +1010,6 @@ export const jaController: LanguageData = {
     'field.phaseLimitCurrent': '低減後の相電流',
     'field.phaseLimitTime': '保護時間',
     'field.motorHighTemp': 'モーター:出力低減の開始',
-    'field.motorOverTemp': 'モーター:出力をさらに低減',
-    'field.motorMaxTemp': 'モーター:停止',
     'field.controllerTempLimit': 'コントローラー:出力低減の開始',
     'field.regenerativeBrakingEBS': '回生ブレーキ(EBS)',
     'field.lowBrake': 'ローブレーキ',

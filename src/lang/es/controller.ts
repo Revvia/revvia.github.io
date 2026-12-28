@@ -836,7 +836,6 @@ export const esController: LanguageData = {
     'fault.9':
         'Escritura en memoria: normal después de una escritura hasta que se reinicia',
     'fault.11': 'La comprobación de arranque falló',
-    'fault.12': 'Sobrecalentamiento del controlador',
     'fault.13': 'Sobrecorriente (software)',
     'fault.14': 'Avería del acelerador',
     'fault.15': 'Error del sensor de corriente 1',
@@ -848,7 +847,6 @@ export const esController: LanguageData = {
     'fault.22': 'Cortocircuito de un cable de fase',
     'fault.23': 'Avería del chip del controlador',
     'fault.24': 'Fallo de precarga',
-    'fault.27': 'Sobrecalentamiento del motor',
     'fault.31': 'El estado de carga es 0',
     'fault.unknown': 'Fallo desconocido {bit}',
 
@@ -871,8 +869,6 @@ export const esController: LanguageData = {
         'Después de escribir ajustes, o después del autoaprendizaje, esto es normal hasta que se reinicia. Cuando sigue ahí después de eso, no se conoce la razón, y quizás haya algo mal en los ajustes almacenados. No use el vehículo antes de haberlo apagado y encendido y de haber comparado los ajustes.',
     'faultHelp.11':
         'La lista de fallos no explica este. Esto puede ayudar: apague el vehículo y vuelva a encenderlo sin tocar el acelerador ni los frenos. Si vuelve a aparecer, apáguelo y mire sus conectores.',
-    'faultHelp.12':
-        'Deténgase y deje que el controlador se enfríe. Compruebe que le llega aire.',
     'faultHelp.13':
         'La corriente superó el límite. Acelere con más suavidad. Si vuelve a aparecer, apague el vehículo y mire los cables del motor.',
     'faultHelp.14':
@@ -893,7 +889,6 @@ export const esController: LanguageData = {
         'El controlador tiene un defecto interno. Apague y encienda el vehículo. Si vuelve a aparecer, hay que reparar el controlador.',
     'faultHelp.24':
         'El controlador no pudo cargar sus condensadores al encenderse. Apague el vehículo, y mire los conectores de la batería y el relé principal.',
-    'faultHelp.27': 'Deténgase y deje que el motor se enfríe.',
     'faultHelp.31':
         'La batería informa de que está vacía. Cárguela. Si está llena, apague el vehículo y mire sus conectores.',
     'faultHelp.unknown':
@@ -966,7 +961,6 @@ export const esController: LanguageData = {
     'field.voltageCalibration': 'Calibración del voltaje',
     'field.doubleVoltageDetection': 'Detección de doble voltaje',
     'field.doubleVoltageDetectHigh': 'Doble voltaje predeterminado',
-    'field.busCurrentLimit': 'Límite de corriente de batería',
     'field.phaseCurrentMax': 'Límite de corriente de fase',
     'field.currentCalibration': 'Calibración de la corriente',
     'field.throttleLowProtect': 'Voltaje bajo de fallo',
@@ -1023,8 +1017,6 @@ export const esController: LanguageData = {
     'field.phaseLimitCurrent': 'Corriente de fase reducida',
     'field.phaseLimitTime': 'Tiempo de protección',
     'field.motorHighTemp': 'Motor: empezar a reducir la potencia',
-    'field.motorOverTemp': 'Motor: reducir más la potencia',
-    'field.motorMaxTemp': 'Motor: parar',
     'field.controllerTempLimit': 'Controlador: empezar a reducir la potencia',
     'field.regenerativeBrakingEBS': 'Frenado regenerativo (EBS)',
     'field.lowBrake': 'Freno bajo',

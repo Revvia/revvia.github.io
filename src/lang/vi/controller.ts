@@ -823,7 +823,6 @@ export const viController: LanguageData = {
     'fault.9':
         'Đang ghi vào bộ nhớ: bình thường sau một lần ghi cho đến khi khởi động lại',
     'fault.11': 'Kiểm tra khi khởi động không đạt',
-    'fault.12': 'Bộ điều khiển quá nhiệt',
     'fault.13': 'Quá dòng (phần mềm)',
     'fault.14': 'Tay ga hỏng',
     'fault.15': 'Lỗi cảm biến dòng điện 1',
@@ -835,7 +834,6 @@ export const viController: LanguageData = {
     'fault.22': 'Chập dây pha',
     'fault.23': 'Hỏng chip bộ điều khiển',
     'fault.24': 'Sạc trước (pre-charge) không thành công',
-    'fault.27': 'Động cơ quá nhiệt',
     'fault.31': 'Mức pin là 0',
     'fault.unknown': 'Lỗi không rõ {bit}',
 
@@ -858,8 +856,6 @@ export const viController: LanguageData = {
         'Sau khi ghi cài đặt, hoặc sau khi tự học, điều này là bình thường cho đến khi khởi động lại. Nếu sau đó lỗi vẫn còn, chưa biết nguyên nhân, và có thể có gì đó không ổn với các cài đặt đã lưu. Đừng sử dụng xe trước khi bạn đã tắt xe rồi bật lại, và so sánh các cài đặt.',
     'faultHelp.11':
         'Danh sách lỗi không giải thích lỗi này. Cách sau có thể giúp ích: tắt xe, rồi bật lại mà không chạm vào tay ga và phanh. Nếu lỗi trở lại, hãy tắt xe và quan sát các đầu cắm của chúng.',
-    'faultHelp.12':
-        'Hãy dừng lại và để bộ điều khiển nguội. Kiểm tra xem không khí có đến được nó không.',
     'faultHelp.13':
         'Dòng điện đã vượt giới hạn. Hãy tăng tốc nhẹ nhàng hơn. Nếu lỗi trở lại, hãy tắt xe và quan sát các dây động cơ.',
     'faultHelp.14':
@@ -880,7 +876,6 @@ export const viController: LanguageData = {
         'Bộ điều khiển có hư hỏng bên trong. Hãy tắt xe rồi bật lại. Nếu lỗi trở lại, bộ điều khiển cần được sửa chữa.',
     'faultHelp.24':
         'Bộ điều khiển không thể sạc các tụ điện của nó khi bật. Hãy tắt xe, và quan sát các đầu cắm của pin và rơ-le chính.',
-    'faultHelp.27': 'Hãy dừng lại và để động cơ nguội.',
     'faultHelp.31':
         'Pin báo rằng nó đã cạn. Hãy sạc pin. Nếu pin đầy, hãy tắt xe và quan sát các đầu cắm của nó.',
     'faultHelp.unknown':
@@ -953,7 +948,6 @@ export const viController: LanguageData = {
     'field.voltageCalibration': 'Hiệu chuẩn điện áp',
     'field.doubleVoltageDetection': 'Nhận biết điện áp kép',
     'field.doubleVoltageDetectHigh': 'Mặc định của điện áp kép',
-    'field.busCurrentLimit': 'Giới hạn dòng pin',
     'field.phaseCurrentMax': 'Giới hạn dòng pha',
     'field.currentCalibration': 'Hiệu chuẩn dòng điện',
     'field.throttleLowProtect': 'Điện áp báo lỗi thấp',
@@ -1008,8 +1002,6 @@ export const viController: LanguageData = {
     'field.phaseLimitCurrent': 'Dòng pha sau khi giảm',
     'field.phaseLimitTime': 'Thời gian bảo vệ',
     'field.motorHighTemp': 'Động cơ: bắt đầu giảm công suất',
-    'field.motorOverTemp': 'Động cơ: giảm công suất thêm',
-    'field.motorMaxTemp': 'Động cơ: dừng',
     'field.controllerTempLimit': 'Bộ điều khiển: bắt đầu giảm công suất',
     'field.regenerativeBrakingEBS': 'Phanh tái sinh (EBS)',
     'field.lowBrake': 'Phanh mức thấp',

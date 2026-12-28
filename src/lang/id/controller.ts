@@ -829,7 +829,6 @@ export const idController: LanguageData = {
     'fault.8': 'Putaran tak terkendali',
     'fault.9': 'Menulis ke memori: normal setelah penulisan sampai mulai ulang',
     'fault.11': 'Pemeriksaan awal gagal',
-    'fault.12': 'Kontroler terlalu panas',
     'fault.13': 'Arus lebih (perangkat lunak)',
     'fault.14': 'Kegagalan gas',
     'fault.15': 'Kesalahan sensor arus 1',
@@ -841,7 +840,6 @@ export const idController: LanguageData = {
     'fault.22': 'Korsleting kabel fase',
     'fault.23': 'Kegagalan chip kontroler',
     'fault.24': 'Kegagalan pre-charge',
-    'fault.27': 'Motor penggerak terlalu panas',
     'fault.31': 'Tingkat pengisian baterai 0',
     'fault.unknown': 'Gangguan tidak dikenal {bit}',
 
@@ -864,8 +862,6 @@ export const idController: LanguageData = {
         'Setelah pengaturan ditulis, atau setelah self-learning, ini normal sampai mulai ulang. Jika masih ada setelah itu, alasannya tidak diketahui, dan mungkin ada yang salah dengan pengaturan yang disimpan. Jangan gunakan kendaraan sebelum Anda mematikan lalu menghidupkannya, dan membandingkan pengaturan.',
     'faultHelp.11':
         'Daftar gangguan tidak menjelaskan yang satu ini. Ini mungkin membantu: matikan kendaraan, lalu hidupkan lagi tanpa menyentuh gas dan rem. Jika muncul lagi, matikan kendaraan dan lihat konektor keduanya.',
-    'faultHelp.12':
-        'Berhentilah dan biarkan kontroler mendingin. Periksa apakah udara dapat mencapainya.',
     'faultHelp.13':
         'Arusnya di atas batas. Berakselerasilah lebih halus. Jika muncul lagi, matikan kendaraan dan lihat kabel motor penggerak.',
     'faultHelp.14':
@@ -886,7 +882,6 @@ export const idController: LanguageData = {
         'Kontroler memiliki kerusakan di dalam. Matikan lalu hidupkan kendaraan. Jika muncul lagi, kontroler perlu diperbaiki.',
     'faultHelp.24':
         'Kontroler tidak dapat mengisi kapasitornya saat dihidupkan. Matikan kendaraan, dan lihat konektor baterai dan relai utama.',
-    'faultHelp.27': 'Berhentilah dan biarkan motor penggerak mendingin.',
     'faultHelp.31':
         'Baterai melaporkan bahwa baterai kosong. Isi baterai. Jika baterai penuh, matikan kendaraan dan lihat konektornya.',
     'faultHelp.unknown':
@@ -959,7 +954,6 @@ export const idController: LanguageData = {
     'field.voltageCalibration': 'Kalibrasi tegangan',
     'field.doubleVoltageDetection': 'Deteksi tegangan ganda',
     'field.doubleVoltageDetectHigh': 'Standar tegangan ganda',
-    'field.busCurrentLimit': 'Batas arus baterai',
     'field.phaseCurrentMax': 'Batas arus fase',
     'field.currentCalibration': 'Kalibrasi arus',
     'field.throttleLowProtect': 'Tegangan gangguan bawah',
@@ -1014,8 +1008,6 @@ export const idController: LanguageData = {
     'field.phaseLimitCurrent': 'Arus fase yang dikurangi',
     'field.phaseLimitTime': 'Waktu proteksi',
     'field.motorHighTemp': 'Motor penggerak: mulai mengurangi tenaga',
-    'field.motorOverTemp': 'Motor penggerak: kurangi tenaga lebih banyak',
-    'field.motorMaxTemp': 'Motor penggerak: berhenti',
     'field.controllerTempLimit': 'Kontroler: mulai mengurangi tenaga',
     'field.regenerativeBrakingEBS': 'Pengereman regeneratif (EBS)',
     'field.lowBrake': 'Rem low',

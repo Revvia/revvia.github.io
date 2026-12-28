@@ -822,7 +822,6 @@ export const trController: LanguageData = {
     'fault.9':
         'Belleğe yazma: bir yazmadan sonra yeniden başlatmaya kadar normal',
     'fault.11': 'Açılış kontrolü başarısız',
-    'fault.12': 'Motor sürücüsü aşırı ısındı',
     'fault.13': 'Aşırı akım (yazılım)',
     'fault.14': 'Gaz kolu arızası',
     'fault.15': 'Akım sensörü hatası 1',
@@ -834,7 +833,6 @@ export const trController: LanguageData = {
     'fault.22': 'Faz kablosu kısa devresi',
     'fault.23': 'Motor sürücüsü işlemci arızası',
     'fault.24': 'Ön şarj arızası',
-    'fault.27': 'Motor aşırı ısındı',
     'fault.31': 'Şarj durumu 0',
     'fault.unknown': 'Bilinmeyen arıza {bit}',
 
@@ -857,8 +855,6 @@ export const trController: LanguageData = {
         'Ayarlar yazıldıktan veya kendi kendine öğrenmeden sonra bu, yeniden başlatmaya kadar normaldir. Ondan sonra hâlâ varsa nedeni bilinmiyor ve belki saklanan ayarlarda bir sorun vardır. Aracı kapatıp açmadan ve ayarları karşılaştırmadan önce kullanmayın.',
     'faultHelp.11':
         'Arıza listesi bunu açıklamıyor. Şu yardımcı olabilir: aracı kapatın ve gaz koluna ve frenlere dokunmadan tekrar açın. Arıza geri gelirse aracı kapatın ve bunların fişlerine bakın.',
-    'faultHelp.12':
-        'Durun ve motor sürücüsünün soğumasını bekleyin. Ona hava ulaşabildiğini kontrol edin.',
     'faultHelp.13':
         'Akım sınırın üstündeydi. Daha yumuşak hızlanın. Arıza geri gelirse aracı kapatın ve motor kablolarına bakın.',
     'faultHelp.14':
@@ -879,7 +875,6 @@ export const trController: LanguageData = {
         'Motor sürücüsünün içinde bir arıza var. Aracı kapatıp açın. Arıza geri gelirse motor sürücüsünün onarılması gerekir.',
     'faultHelp.24':
         'Motor sürücüsü açılırken kondansatörlerini şarj edemedi. Aracı kapatın ve bataryanın ve ana rölenin fişlerine bakın.',
-    'faultHelp.27': 'Durun ve motorun soğumasını bekleyin.',
     'faultHelp.31':
         'Batarya boş olduğunu bildiriyor. Şarj edin. Doluysa aracı kapatın ve bataryanın fişlerine bakın.',
     'faultHelp.unknown':
@@ -952,7 +947,6 @@ export const trController: LanguageData = {
     'field.voltageCalibration': 'Voltaj kalibrasyonu',
     'field.doubleVoltageDetection': 'Çift voltaj algılama',
     'field.doubleVoltageDetectHigh': 'Çift voltaj varsayılanı',
-    'field.busCurrentLimit': 'Batarya akımı sınırı',
     'field.phaseCurrentMax': 'Faz akımı sınırı',
     'field.currentCalibration': 'Akım kalibrasyonu',
     'field.throttleLowProtect': 'Alt arıza voltajı',
@@ -1009,8 +1003,6 @@ export const trController: LanguageData = {
     'field.phaseLimitCurrent': 'Azaltılmış faz akımı',
     'field.phaseLimitTime': 'Koruma süresi',
     'field.motorHighTemp': 'Motor: gücü azaltmaya başla',
-    'field.motorOverTemp': 'Motor: gücü daha fazla azalt',
-    'field.motorMaxTemp': 'Motor: dur',
     'field.controllerTempLimit': 'Motor sürücüsü: gücü azaltmaya başla',
     'field.regenerativeBrakingEBS': 'Rejeneratif frenleme (EBS)',
     'field.lowBrake': 'Düşük seviyeli fren',

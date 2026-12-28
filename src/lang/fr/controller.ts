@@ -852,7 +852,6 @@ export const frController: LanguageData = {
     'fault.9':
         'Écriture en mémoire : normal après une écriture jusqu’à un redémarrage',
     'fault.11': 'Échec du contrôle au démarrage',
-    'fault.12': 'Surchauffe du contrôleur',
     'fault.13': 'Surintensité (logiciel)',
     'fault.14': 'Panne de l’accélérateur',
     'fault.15': 'Erreur du capteur de courant 1',
@@ -864,7 +863,6 @@ export const frController: LanguageData = {
     'fault.22': 'Court-circuit d’un fil de phase',
     'fault.23': 'Panne d’une puce du contrôleur',
     'fault.24': 'Échec de la précharge',
-    'fault.27': 'Surchauffe du moteur',
     'fault.31': 'L’état de charge est 0',
     'fault.unknown': 'Défaut inconnu {bit}',
 
@@ -887,8 +885,6 @@ export const frController: LanguageData = {
         'Après l’écriture de réglages, ou après l’auto-apprentissage, c’est normal jusqu’à un redémarrage. Si le défaut est toujours là ensuite, la raison n’est pas connue, et il y a peut-être un problème avec les réglages mémorisés. N’utilisez pas le véhicule avant de l’avoir éteint et rallumé, et d’avoir comparé les réglages.',
     'faultHelp.11':
         'La liste des défauts n’explique pas celui-ci. Ceci peut aider : éteignez le véhicule, et rallumez-le sans toucher à l’accélérateur ni aux freins. Si le défaut revient, éteignez le véhicule et regardez leurs connecteurs.',
-    'faultHelp.12':
-        'Arrêtez-vous et laissez refroidir le contrôleur. Vérifiez que l’air peut l’atteindre.',
     'faultHelp.13':
         'Le courant était au-dessus de la limite. Accélérez plus doucement. Si le défaut revient, éteignez le véhicule et regardez les fils du moteur.',
     'faultHelp.14':
@@ -909,7 +905,6 @@ export const frController: LanguageData = {
         'Le contrôleur a un défaut interne. Éteignez et rallumez le véhicule. Si le défaut revient, le contrôleur a besoin d’être réparé.',
     'faultHelp.24':
         'Le contrôleur n’a pas pu charger ses condensateurs à l’allumage. Éteignez le véhicule, et regardez les connecteurs de la batterie et le relais principal.',
-    'faultHelp.27': 'Arrêtez-vous et laissez refroidir le moteur.',
     'faultHelp.31':
         'La batterie signale qu’elle est vide. Chargez-la. Si elle est pleine, éteignez le véhicule et regardez les connecteurs de la batterie.',
     'faultHelp.unknown':
@@ -982,7 +977,6 @@ export const frController: LanguageData = {
     'field.voltageCalibration': 'Étalonnage de la tension',
     'field.doubleVoltageDetection': 'Détection de double tension',
     'field.doubleVoltageDetectHigh': 'Double tension, valeur par défaut',
-    'field.busCurrentLimit': 'Limite du courant de batterie',
     'field.phaseCurrentMax': 'Limite du courant de phase',
     'field.currentCalibration': 'Étalonnage du courant',
     'field.throttleLowProtect': 'Tension de défaut basse',
@@ -1037,8 +1031,6 @@ export const frController: LanguageData = {
     'field.phaseLimitCurrent': 'Courant de phase réduit',
     'field.phaseLimitTime': 'Temps de protection',
     'field.motorHighTemp': 'Moteur : début de réduction de puissance',
-    'field.motorOverTemp': 'Moteur : réduction de puissance plus forte',
-    'field.motorMaxTemp': 'Moteur : arrêt',
     'field.controllerTempLimit': 'Contrôleur : début de réduction de puissance',
     'field.regenerativeBrakingEBS': 'Freinage régénératif (EBS)',
     'field.lowBrake': 'Frein à l’état bas (Low brake)',

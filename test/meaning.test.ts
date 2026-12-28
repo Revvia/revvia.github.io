@@ -116,7 +116,9 @@ const FAULTS: Record<number, string> = {
     // that a restart is needed, see docs/writing.md.
     0x0200: 'Writing to memory: normal after a write until a restart',
     0x0800: 'Startup check failed',
-    0x1000: 'Controller overheating',
+    // The manual says controller for the first and motor for the second. In firmware
+    // 30 and 94, it is the other way round.
+    0x1000: 'Controller or motor too hot (fault 12)',
     0x2000: 'Overcurrent (software)',
     0x4000: 'Throttle failure',
     0x8000: 'Current sensor error 1',
@@ -131,7 +133,7 @@ const FAULTS: Record<number, string> = {
     0x400000: 'Phase wire short circuit',
     0x800000: 'Controller chip failure',
     0x01000000: 'Pre-charge failure',
-    0x08000000: 'Motor overheating',
+    0x08000000: 'Controller or motor too hot (fault 27)',
     0x80000000: 'State of charge is 0',
 };
 

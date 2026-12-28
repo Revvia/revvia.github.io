@@ -835,7 +835,6 @@ export const ptController: LanguageData = {
     'fault.8': 'Motor disparado (girou sem controle)',
     'fault.9': 'Gravando na memória: normal após uma gravação até um reinício',
     'fault.11': 'A verificação de partida falhou',
-    'fault.12': 'Superaquecimento do controlador',
     'fault.13': 'Sobrecorrente (software)',
     'fault.14': 'Defeito do acelerador',
     'fault.15': 'Erro do sensor de corrente 1',
@@ -847,7 +846,6 @@ export const ptController: LanguageData = {
     'fault.22': 'Curto-circuito nos fios de fase',
     'fault.23': 'Defeito do chip do controlador',
     'fault.24': 'Defeito da pré-carga',
-    'fault.27': 'Superaquecimento do motor',
     'fault.31': 'O estado de carga é 0',
     'fault.unknown': 'Falha desconhecida {bit}',
 
@@ -870,8 +868,6 @@ export const ptController: LanguageData = {
         'Depois que configurações foram gravadas, ou após o autoaprendizado, isto é normal até um reinício. Quando ainda está lá depois disso, o motivo não é conhecido, e talvez haja algo errado com as configurações armazenadas. Não use o veículo antes de desligá-lo e ligá-lo e de comparar as configurações.',
     'faultHelp.11':
         'A lista de falhas não explica esta. Isto pode ajudar: desligue o veículo e ligue-o novamente sem tocar no acelerador nem nos freios. Se voltar, desligue-o e olhe os conectores deles.',
-    'faultHelp.12':
-        'Pare e deixe o controlador esfriar. Verifique se o ar chega até ele.',
     'faultHelp.13':
         'A corrente ficou acima do limite. Acelere com mais suavidade. Se voltar, desligue o veículo e olhe os fios do motor.',
     'faultHelp.14':
@@ -892,7 +888,6 @@ export const ptController: LanguageData = {
         'O controlador tem um defeito interno. Desligue e ligue o veículo. Se voltar, o controlador precisa de conserto.',
     'faultHelp.24':
         'O controlador não conseguiu carregar seus capacitores ao ligar. Desligue o veículo e olhe os conectores da bateria e o relé principal.',
-    'faultHelp.27': 'Pare e deixe o motor esfriar.',
     'faultHelp.31':
         'A bateria informa que está vazia. Carregue-a. Se ela estiver cheia, desligue o veículo e olhe os conectores dela.',
     'faultHelp.unknown':
@@ -965,7 +960,6 @@ export const ptController: LanguageData = {
     'field.voltageCalibration': 'Calibração da tensão',
     'field.doubleVoltageDetection': 'Detecção de tensão dupla',
     'field.doubleVoltageDetectHigh': 'Padrão da tensão dupla',
-    'field.busCurrentLimit': 'Limite da corrente da bateria',
     'field.phaseCurrentMax': 'Limite da corrente de fase',
     'field.currentCalibration': 'Calibração da corrente',
     'field.throttleLowProtect': 'Tensão de falha baixa',
@@ -1020,8 +1014,6 @@ export const ptController: LanguageData = {
     'field.phaseLimitCurrent': 'Corrente de fase reduzida',
     'field.phaseLimitTime': 'Tempo de proteção',
     'field.motorHighTemp': 'Motor: começar a reduzir a potência',
-    'field.motorOverTemp': 'Motor: reduzir mais a potência',
-    'field.motorMaxTemp': 'Motor: parar',
     'field.controllerTempLimit': 'Controlador: começar a reduzir a potência',
     'field.regenerativeBrakingEBS': 'Frenagem regenerativa (EBS)',
     'field.lowBrake': 'Freio em nível baixo',

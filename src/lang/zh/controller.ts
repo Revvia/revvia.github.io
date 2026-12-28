@@ -759,7 +759,6 @@ export const zhController: LanguageData = {
     'fault.8': '飞车',
     'fault.9': '写入存储器：写入后到重启前属于正常现象',
     'fault.11': '启动自检失败',
-    'fault.12': '控制器过热',
     'fault.13': '过流（软件）',
     'fault.14': '转把失效',
     'fault.15': '电流传感器错误 1',
@@ -771,7 +770,6 @@ export const zhController: LanguageData = {
     'fault.22': '相线短路',
     'fault.23': '控制器芯片失效',
     'fault.24': '预充电失败',
-    'fault.27': '电机过热',
     'fault.31': '电池电量为 0',
     'fault.unknown': '未知故障 {bit}',
 
@@ -794,7 +792,6 @@ export const zhController: LanguageData = {
         '写入设置后或自学习后，在重启之前这是正常的。如果重启后仍然存在，则原因未知，也许存储的设置有问题。在您将车辆电源关闭再打开并比较设置之前，不要使用车辆。',
     'faultHelp.11':
         '故障列表没有解释此故障。以下做法可能有帮助：关闭车辆电源，然后在不触碰转把和刹车的情况下重新打开。如果故障再次出现，请关闭车辆电源并查看它们的插头。',
-    'faultHelp.12': '请停车，让控制器冷却。检查空气能否流通到控制器。',
     'faultHelp.13':
         '电流超过了限值。请更平缓地加速。如果故障再次出现，请关闭车辆电源并查看电机线。',
     'faultHelp.14':
@@ -815,7 +812,6 @@ export const zhController: LanguageData = {
         '控制器内部有缺陷。请将车辆电源关闭再打开。如果故障再次出现，控制器需要维修。',
     'faultHelp.24':
         '通电时，控制器无法给其电容充电。请关闭车辆电源，查看电池和主继电器的插头。',
-    'faultHelp.27': '请停车，让电机冷却。',
     'faultHelp.31':
         '电池报告电量已耗尽。请充电。如果电池已充满，请关闭车辆电源并查看它的插头。',
     'faultHelp.unknown':
@@ -888,7 +884,6 @@ export const zhController: LanguageData = {
     'field.voltageCalibration': '电压标定值',
     'field.doubleVoltageDetection': '双电压检测',
     'field.doubleVoltageDetectHigh': '双电压默认值',
-    'field.busCurrentLimit': '电池电流限值',
     'field.phaseCurrentMax': '相线电流限值',
     'field.currentCalibration': '电流标定值',
     'field.throttleLowProtect': '低保护值',
@@ -943,8 +938,6 @@ export const zhController: LanguageData = {
     'field.phaseLimitCurrent': '降低后的相线电流',
     'field.phaseLimitTime': '保护时间',
     'field.motorHighTemp': '电机：开始降低功率',
-    'field.motorOverTemp': '电机：进一步降低功率',
-    'field.motorMaxTemp': '电机：停止',
     'field.controllerTempLimit': '控制器：开始降低功率',
     'field.regenerativeBrakingEBS': '再生制动 (EBS)',
     'field.lowBrake': '低刹',

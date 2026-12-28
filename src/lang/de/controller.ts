@@ -857,7 +857,6 @@ export const deController: LanguageData = {
     'fault.9':
         'Schreiben in den Speicher: normal nach einem Schreibvorgang bis zu einem Neustart',
     'fault.11': 'Startprüfung fehlgeschlagen',
-    'fault.12': 'Controller überhitzt',
     'fault.13': 'Überstrom (Software)',
     'fault.14': 'Gasgriff ausgefallen',
     'fault.15': 'Stromsensor-Fehler 1',
@@ -869,7 +868,6 @@ export const deController: LanguageData = {
     'fault.22': 'Kurzschluss der Phasenleitung',
     'fault.23': 'Controller-Chip ausgefallen',
     'fault.24': 'Vorladung fehlgeschlagen',
-    'fault.27': 'Motor überhitzt',
     'fault.31': 'Ladezustand ist 0',
     'fault.unknown': 'Unbekannter Fehler {bit}',
 
@@ -892,8 +890,6 @@ export const deController: LanguageData = {
         'Nachdem Einstellungen geschrieben wurden oder nach dem Selbstlernen ist das bis zu einem Neustart normal. Wenn der Fehler danach noch da ist, ist der Grund nicht bekannt, und vielleicht stimmt etwas mit den gespeicherten Einstellungen nicht. Benutzen Sie das Fahrzeug nicht, bevor Sie es aus- und wieder eingeschaltet und die Einstellungen verglichen haben.',
     'faultHelp.11':
         'Die Fehlerliste erklärt diesen nicht. Das kann helfen: Schalten Sie das Fahrzeug aus und wieder ein, ohne den Gasgriff und die Bremsen zu berühren. Wenn der Fehler wiederkommt, schalten Sie es aus und sehen Sie sich deren Stecker an.',
-    'faultHelp.12':
-        'Halten Sie an und lassen Sie den Controller abkühlen. Prüfen Sie, dass Luft an ihn herankommt.',
     'faultHelp.13':
         'Der Strom lag über dem Grenzwert. Beschleunigen Sie sanfter. Wenn der Fehler wiederkommt, schalten Sie das Fahrzeug aus und sehen Sie sich die Motorleitungen an.',
     'faultHelp.14':
@@ -914,7 +910,6 @@ export const deController: LanguageData = {
         'Der Controller hat innen einen Defekt. Schalten Sie das Fahrzeug aus und wieder ein. Wenn der Fehler wiederkommt, muss der Controller repariert werden.',
     'faultHelp.24':
         'Der Controller konnte beim Einschalten seine Kondensatoren nicht laden. Schalten Sie das Fahrzeug aus und sehen Sie sich die Stecker des Akkus und des Hauptrelais an.',
-    'faultHelp.27': 'Halten Sie an und lassen Sie den Motor abkühlen.',
     'faultHelp.31':
         'Der Akku meldet, dass er leer ist. Laden Sie ihn. Wenn er voll ist, schalten Sie das Fahrzeug aus und sehen Sie sich seine Stecker an.',
     'faultHelp.unknown':
@@ -987,7 +982,6 @@ export const deController: LanguageData = {
     'field.voltageCalibration': 'Spannungskalibrierung',
     'field.doubleVoltageDetection': 'Doppelspannungs-Erkennung',
     'field.doubleVoltageDetectHigh': 'Doppelspannung, Standard',
-    'field.busCurrentLimit': 'Akkustrom-Grenzwert',
     'field.phaseCurrentMax': 'Phasenstrom-Grenzwert',
     'field.currentCalibration': 'Stromkalibrierung',
     'field.throttleLowProtect': 'Untere Fehlerspannung',
@@ -1042,8 +1036,6 @@ export const deController: LanguageData = {
     'field.phaseLimitCurrent': 'Verringerter Phasenstrom',
     'field.phaseLimitTime': 'Schutzzeit',
     'field.motorHighTemp': 'Motor: Leistung verringern ab',
-    'field.motorOverTemp': 'Motor: Leistung stärker verringern ab',
-    'field.motorMaxTemp': 'Motor: Stopp ab',
     'field.controllerTempLimit': 'Controller: Leistung verringern ab',
     'field.regenerativeBrakingEBS': 'Rekuperation (EBS)',
     'field.lowBrake': 'Low-Bremse',
