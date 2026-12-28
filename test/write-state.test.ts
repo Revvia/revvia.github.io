@@ -21,6 +21,7 @@ import {
 import { beginTest, endTest, EXAMPLE } from './write-tab';
 import { canText } from '../src/controller/can-setting';
 import { FieldName, fields } from '../src/fields';
+import { mayRestart } from '../src/controller/write-plan';
 import { readField, writeField } from '../src/controller/field-values';
 import { TemperatureUnit } from '../src/controller/temperature';
 import { showDate } from '../src/i18n/format';
@@ -1811,4 +1812,15 @@ test('what is known about a restart is only said about that controller', () => {
     assert.equal(says(1), true);
     assert.equal(says(9), false);
     assert.equal(says(1, DONE), false);
+});
+
+test('keeping what it has does not say what is stored', () => {
+    const locked = EXAMPLE.with(1, EXAMPLE[1] | 0xf0);
+    // From the brand 15 to another one, and it broke off.
+    const cut = record({ base: locked, now: SENT.with(4, 77), write: CUT });
+    assert.equal(canAccept(cut), true);
+    assert.equal(mayRestart(null, accept(cut)), false);
+    // After a restart, it is what is stored.
+    assert.equal(mayRestart(null, accept({ ...cut, ...DONE })), true);
+    assert.equal(mayRestart(null, accept({ ...cut, base: EXAMPLE })), true);
 });

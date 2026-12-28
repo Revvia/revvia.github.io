@@ -577,6 +577,8 @@ export const accept = (record: ControllerRecord): ControllerRecord => {
             fields: [...new Set([...accepted.fields, ...names])],
         },
         base: record.now,
+        // What it has stored can still be something else.
+        isByHand: !record.isRestarted && !mayRestart(null, record),
         wanted: record.now!,
     };
 };
