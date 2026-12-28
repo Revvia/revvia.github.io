@@ -3,7 +3,8 @@ import type { ClockRelation } from './clock-relation';
 // What is kept about a recording. The frames and events are separate, because
 // there can be millions of them. See RecordingStore.
 
-export type SourceKind = 'bluetooth' | 'usb';
+// "usb" is candleLight, and "usbSerial" looks like a serial port.
+export type SourceKind = 'bluetooth' | 'usb' | 'usbSerial';
 
 export interface RecordingInfo {
     // Version of this app
@@ -11,6 +12,9 @@ export interface RecordingInfo {
     // How often the page was hidden
     background: number;
     bitRate: number;
+    // The adapter was not only listening. It confirmed the frames of others, and the
+    // user agreed to that.
+    confirmsFrames?: boolean;
     // Messages of the adapter that could not be read
     damaged: number;
     // When it ended, in ms since 1970. Null while recording, and when the page

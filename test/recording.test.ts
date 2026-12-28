@@ -185,7 +185,7 @@ const setup = (store = new TestStore()) => {
         supported: () => true,
     };
     const service = new RecordingService(
-        { bluetooth: source, usb: source },
+        { bluetooth: source, usb: source, usbSerial: source },
         store as any,
         controller as any
     );

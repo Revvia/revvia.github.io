@@ -4,6 +4,7 @@ import { LogService } from './log.service';
 import { MessageInterface } from './message.service';
 import { map } from 'rxjs/operators';
 import { errorName, Problem } from '../controller/problem';
+import { isSlcanDevice } from '../recording/slcan';
 import { usbId, UsbSerialPort } from './usb-serial-port';
 import { within } from '../controller/async';
 
@@ -261,11 +262,26 @@ export class SerialService implements MessageInterface {
         }
     }
 
+    // It is in the same list. It doesn't know the controller's protocol, and may be
+    // recording.
+    private _refuseCanAdapter(info: SerialPortInfo) {
+        if (isSlcanDevice(info)) {
+            throw new Problem(
+                'cableIsCanAdapter',
+                'REV_8521 This is the CAN adapter for recording'
+            );
+        }
+    }
+
     // Returns null when the user closed the list without choosing.
     private async _requestPort(method: SerialMethod) {
         try {
             return await this._showChooser(method);
         } catch (error) {
+            if (error instanceof Problem) {
+                throw error;
+            }
+
             if (errorName(error) === 'NotFoundError') {
                 return null;
             }
@@ -279,16 +295,24 @@ export class SerialService implements MessageInterface {
 
     private async _showChooser(method: SerialMethod) {
         if (method === SerialMethod.WEB_USB) {
-            return UsbSerialPort.request((message) =>
+            const usbPort = await UsbSerialPort.request((message) =>
                 this._logService.event(message)
             );
+            const { productId, vendorId } = usbPort.device;
+            this._refuseCanAdapter({
+                usbProductId: productId,
+                usbVendorId: vendorId,
+            });
+
+            return usbPort;
         }
 
         const port = await navigator.serial.requestPort();
-        const { usbProductId, usbVendorId } = port.getInfo();
+        const info = port.getInfo();
         this._logService.event(
-            `Web Serial port chosen: ${usbId(usbVendorId, usbProductId)}`
+            `Web Serial port chosen: ${usbId(info.usbVendorId, info.usbProductId)}`
         );
+        this._refuseCanAdapter(info);
 
         return port;
     }

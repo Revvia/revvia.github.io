@@ -667,6 +667,8 @@ test('reconnecting is the same controller, connecting is not', async () => {
 
 test('axis replies are not mistaken for battery values', async () => {
     const t = setup(kindAnswer);
+    // Longer than a busy computer needs, or it asks for fewer kinds
+    t.service.timing.liveTimeout = 1000;
     t.service.showAxes = true;
     t.connect();
     await until(

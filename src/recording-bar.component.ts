@@ -247,7 +247,10 @@ export class RecordingBarComponent extends BaseComponent {
         }
 
         if (state.quiet) {
-            return 'quiet';
+            // Then the adapter can disturb the bus.
+            return state.info?.confirmsFrames && !state.info.frames
+                ? 'wrongSpeed'
+                : 'quiet';
         }
 
         return state.lowSpace ? 'space' : null;
