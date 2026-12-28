@@ -211,6 +211,37 @@ describe('other ends', { concurrency: true }, () => {
         assert.equal(tab.remote.snapshot().mayTurn, true);
     });
 
+    test('everything that takes the page away', async (t) => {
+        const tab = await connect(t);
+        // Nothing waits below, because the other tests run at the same time.
+        const { document, window } = globalThis;
+        const page = new EventTarget();
+        const file = new EventTarget();
+        Object.assign(globalThis, { document: file, window: page });
+
+        try {
+            for (const [target, name] of [
+                [page, 'blur'],
+                [page, 'pagehide'],
+                [page, 'beforeunload'],
+                [file, 'freeze'],
+            ] as const) {
+                const service = new RemoteService(tab.controller) as any;
+                const calls: unknown[] = [];
+                service.release = () => calls.push('release');
+                service.stop = (x: unknown) => calls.push(x);
+                service._listen(true);
+                target.dispatchEvent(new Event(name));
+                service._listen(false);
+                target.dispatchEvent(new Event(name));
+                const expected = name === 'blur' ? 'release' : { id: 'left' };
+                assert.deepEqual(calls, [expected], name);
+            }
+        } finally {
+            Object.assign(globalThis, { document, window });
+        }
+    });
+
     test('stopping while the settings are read', async (t) => {
         const tab = await connect(t);
         const done = tab.remote.start(LIMITS);

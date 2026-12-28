@@ -11,7 +11,7 @@ How Revvia turns the motor, what is known about it, and why it does it in this w
 | What | Answer | From |
 | --- | --- | --- |
 | Request | `SHOW` with `55` instead of `aa` in payload byte 10, the throttle in 11-12, and gear, brake and direction in 13. The answer is normal live data | Recording, code |
-| Throttle | Replaces the measured one. Unit: byte of the throttle settings x 128, about 5945 for each volt | Recording, code |
+| Throttle | Replaces the measured one. Unit: byte of the throttle settings x 128, about 5940 for each volt | Recording, code |
 | Park | It goes from park to driving by itself, and back to park afterwards | Recording |
 | Throttle grip, brake lever, side stand | Ignored | Code |
 | End | 0.46 to 0.51 s after the last request, or at once with a normal request | Recording |

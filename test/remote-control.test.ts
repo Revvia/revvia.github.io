@@ -2,19 +2,27 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { EXAMPLE_PAGES } from './helpers';
 import {
+    COAST_TIME,
     Direction,
     INTERVAL,
     isAllowed,
     liveProblem,
     LOST_ANSWER,
+    MAX_GAP,
     MAX_IDLE,
+    MAX_PAUSE,
+    MAX_REVERSE,
     MAX_RUN,
+    MAX_STOP_PAUSE,
+    MAX_TAKE_TIME,
     MIN_GAP,
     REMOTE_LEVELS,
     RemoteControl,
     RemoteLimits,
     RemoteOrder,
     RemoteReasonId,
+    RISE_TIME,
+    TAKE_TIME,
     releasedThrottle,
     settingsProblem,
     throttleWord,
@@ -329,6 +337,61 @@ describe('taking control', () => {
         new Bench(controller).toReady().toRunning();
     });
 
+    // Written out, so that nobody changes one by mistake
+    test('the limits', () => {
+        assert.deepEqual(REMOTE_LEVELS, [
+            { current: 10, rpm: 350, throttle: 5 },
+            { current: 15, rpm: 700, throttle: 10 },
+            { current: 30, rpm: 1400, throttle: 20 },
+            { current: 45, rpm: 2000, throttle: 30 },
+        ]);
+        assert.deepEqual(
+            {
+                COAST_TIME,
+                INTERVAL,
+                LOST_ANSWER,
+                MAX_GAP,
+                MAX_IDLE,
+                MAX_PAUSE,
+                MAX_REVERSE,
+                MAX_RUN,
+                MAX_STOP_PAUSE,
+                MAX_TAKE_TIME,
+                MIN_GAP,
+                RISE_TIME,
+                TAKE_TIME,
+            },
+            {
+                COAST_TIME: 20_000,
+                INTERVAL: 200,
+                LOST_ANSWER: 700,
+                MAX_GAP: 420,
+                MAX_IDLE: 60_000,
+                MAX_PAUSE: 400,
+                MAX_REVERSE: 10,
+                MAX_RUN: 20_000,
+                MAX_STOP_PAUSE: 2000,
+                MAX_TAKE_TIME: 2000,
+                MIN_GAP: 100,
+                RISE_TIME: 5000,
+                TAKE_TIME: 1000,
+            }
+        );
+    });
+
+    test('sends nothing with settings that can not be used', () => {
+        for (const [at, value, id] of [
+            [102, 34, 'throttle'],
+            [13, 0, 'calibration'],
+        ] as const) {
+            const settings = EXAMPLE.with(at, value);
+            const control = new RemoteControl(settings, LIMITS, 0);
+            assert.equal(control.phase, 'done');
+            assert.equal(control.reason?.id, id);
+            assert.equal(control.tick(0, 0), null);
+        }
+    });
+
     test('two requests are closer than the timeout of the controller', () => {
         const bench = new Bench().toReady();
         bench.run(3000);
@@ -593,6 +656,44 @@ describe('stopping', () => {
             });
         }
     }
+
+    test('too fast in reverse', () => {
+        const bench = new Bench().toReady().toRunning('reverse');
+        bench.controller.power = 500;
+        bench.run(2000, () => bench.control.phase === 'stopping');
+        assert.equal(bench.control.reason?.id, 'speed');
+    });
+
+    test('the wheel turns while it takes control', () => {
+        const bench = new Bench();
+        bench.run(5000, () => bench.control.phase === 'taking');
+        bench.run(300);
+        bench.controller.rpm = 60;
+        bench.run(250);
+        assert.equal(bench.control.reason?.id, 'moving');
+        assert.equal(bench.control.phase, 'stopping');
+    });
+
+    test('fault 7 stops it, also when only its bit is back', () => {
+        for (const status of [0, 3, 7]) {
+            const bench = new Bench().toReady().toRunning();
+            const live = { ...bench.control.live!, faults: 0 };
+            bench.control.answer(live, bench.now);
+            assert.equal(bench.control.phase, 'running');
+            bench.control.answer({ ...live, faults: 0x80, status }, bench.now);
+            assert.equal(bench.control.phase, 'stopping');
+            assert.deepEqual(bench.control.reason, {
+                faults: [7],
+                id: 'fault',
+            });
+        }
+
+        // The old bit may stay until the motor runs, but not the fault.
+        const bench = new Bench().toReady();
+        assert.equal(bench.control.live!.faults, 0x80);
+        bench.control.answer({ ...bench.control.live!, status: 7 }, bench.now);
+        assert.equal(bench.control.phase, 'stopping');
+    });
 
     test('both directions', () => {
         const bench = new Bench().toReady().toRunning();
