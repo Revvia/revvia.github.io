@@ -461,10 +461,6 @@ export const idController: LanguageData = {
     'write.saveLabel': 'Simpan sebagai file: {name}',
 
     // What a dangerous change can do. See controller/risks.ts for the sources.
-    'risk.batteryCurrent':
-        'Arus baterai yang terlalu besar dapat membuat kontroler rusak terbakar. Arus itu juga dapat membuat proteksi baterai memutus daya saat berkendara.',
-    'risk.brakeSwitch':
-        'Sebuah manual menyebutkan bahwa ini adalah jenis sakelar rem. Jika tidak cocok, kontroler mungkin tidak mendeteksi rem, dan motor penggerak mungkin terus menarik. Uji rem dengan roda penggerak terangkat dari tanah. Di versi lain, ini adalah peredam bising motor penggerak. Lihat bantuan pengaturan ini.',
     'risk.calibration':
         'Manual-manual menyebutkan bahwa ini tidak perlu diubah. Batas tegangan dan arus kemungkinan menggunakan nilai yang sudah dikoreksi, sehingga dengan angka yang salah batas itu mungkin tidak melindungi baterai dan kontroler.',
     'risk.canId':
@@ -493,8 +489,6 @@ export const idController: LanguageData = {
         'Port ini berhubungan dengan rem, standar samping, atau penghenti darurat. Dengan pengaturan yang salah, motor penggerak mungkin terus bekerja saat harus berhenti, atau rem mungkin aktif saat berkendara.',
     'risk.secureBoot':
         'Tanpa ini, kendaraan mungkin siap berjalan begitu dihidupkan, tanpa menggunakan sakelar pengaman dahulu. Motor penggerak kemudian mungkin berputar saat Anda tidak menduganya.',
-    'risk.selfLearning':
-        'Motor penggerak mungkin berputar sendiri saat kontroler dihidupkan berikutnya, untuk mempelajari sudut dan pasang kutubnya. Manual menyebutkan agar motor penggerak diikat kuat dahulu, untuk mencegah guncangan. Motor penggerak harus terpasang dengan kuat, jadi jangan pernah memegangnya dengan tangan. Biarkan roda penggerak terangkat dari tanah, dan jauhkan tangan serta pakaian darinya. Setelah itu, kembalikan fungsi lama port ini.',
     'risk.startPhaseCurrent':
         'Sebuah manual menyebutkan bahwa arus fase awal tidak boleh lebih tinggi dari batas arus fase. Kontroler mungkin terlalu panas dan rusak terbakar.',
     'risk.temperature':
@@ -503,8 +497,6 @@ export const idController: LanguageData = {
         'Port ini terhubung ke sensor suhu motor penggerak. Tanpa fungsi yang benar, kontroler mungkin tidak mendeteksi bahwa motor penggerak terlalu panas. Manual-manual menyebutkan bahwa port ini tidak dapat diubah.',
     'risk.throttleEnd':
         'Kontroler memberi tenaga penuh mulai dari tegangan ini. Jika lebih rendah, memutar gas sedikit saja mungkin sudah memberi tenaga penuh.',
-    'risk.throttlePort':
-        'Menurut namanya, fungsi ini mengambil nilai gas dari pesan di CAN bus. Motor penggerak mungkin berputar tanpa menggunakan gas, atau tidak mengikuti gas.',
     'risk.throttleProtect':
         'Kontroler mungkin tidak lagi mendeteksi kabel gas yang putus. Motor penggerak dapat bekerja tanpa menggunakan gas.',
     'risk.throttleStart':
@@ -843,7 +835,6 @@ export const idController: LanguageData = {
     'fault.15': 'Kesalahan sensor arus 1',
     'fault.16': 'Kesalahan sensor arus 2',
     'fault.17': 'Kegagalan rem',
-    'fault.18': 'Kesalahan pemilihan sensor Hall',
     'fault.19': 'Kegagalan rangkaian penggerak (driver)',
     'fault.20': 'Korsleting MOSFET sisi atas (high side)',
     'fault.21': 'Kabel fase tidak terhubung',
@@ -863,8 +854,6 @@ export const idController: LanguageData = {
         'Matikan kendaraan, dan lihat apakah ada air dan kerusakan pada konektor dan kabel tipis sensor Hall motor penggerak.',
     'faultHelp.4':
         'Tegangan baterai terlalu tinggi. Ini dapat terjadi saat mengerem dengan baterai penuh. Jika bukan itu, periksa pengisi daya dan batas tegangan lebih.',
-    'faultHelp.5':
-        'Kontroler menemukan masalah pada dirinya sendiri. Matikan lalu hidupkan kendaraan. Jika muncul lagi, kontroler mungkin perlu diperbaiki.',
     'faultHelp.6':
         'Motor penggerak tidak dapat berputar. Periksa bahwa tidak ada yang menghalangi motor penggerak atau bagian yang digerakkannya, dan bahwa rem tidak macet.',
     'faultHelp.7':
@@ -887,16 +876,12 @@ export const idController: LanguageData = {
         'Kontroler tidak dapat mengukur arus. Matikan lalu hidupkan kendaraan. Jika muncul lagi, kontroler mungkin perlu diperbaiki.',
     'faultHelp.17':
         'Periksa bahwa sakelar rem berfungsi dan bahwa rem tidak aktif terus-menerus. Uji rem sebelum menggunakan kendaraan.',
-    'faultHelp.18':
-        'Sensor Hall tidak cocok dengan pengaturan. Periksa pengaturan motor penggerak. Matikan kendaraan, dan lihat konektor sensor.',
     'faultHelp.19':
         'Bagian kontroler yang menggerakkan motor penggerak melaporkan kegagalan. Penyebabnya juga dapat berupa motor penggerak atau kabelnya. Matikan kendaraan, dan lihat kabel motor penggerak yang tebal dahulu. Jika kabel terlihat baik, mintalah motor penggerak dan kontroler diperiksa.',
     'faultHelp.20':
         'Transistor daya di kontroler rusak, atau kabel motor penggerak bersentuhan. Matikan kendaraan dan jangan memindahkannya jauh. Kontroler mungkin perlu diperbaiki.',
     'faultHelp.21':
         'Salah satu dari tiga kabel motor penggerak yang tebal tidak memiliki kontak. Matikan kendaraan dan lihat kabel-kabel itu.',
-    'faultHelp.22':
-        'Kabel motor penggerak yang tebal saling bersentuhan atau menyentuh logam lain, atau kontroler rusak. Matikan kendaraan dan lihat kabelnya.',
     'faultHelp.23':
         'Kontroler memiliki kerusakan di dalam. Matikan lalu hidupkan kendaraan. Jika muncul lagi, kontroler perlu diperbaiki.',
     'faultHelp.24':
@@ -1022,9 +1007,6 @@ export const idController: LanguageData = {
     'field.exchangeHallYellowBlue': 'Tukar kabel Hall kuning dan biru',
     'field.exchangePhaseBlueGreen': 'Tukar kabel fase biru dan hijau',
     'field.motorRotationReversed': 'Arah motor penggerak',
-    'field.motorKP': 'KP motor',
-    'field.fluxWeakeningKI': 'KI pelemahan fluks',
-    'field.weakFluxCalibration': 'Koefisien fluks lemah',
     'field.fluxCompensation': 'Kompensasi pelemahan fluks',
     'field.overModulation': 'Overmodulasi (KD)',
     'field.damping': 'Peredaman',
@@ -1041,8 +1023,6 @@ export const idController: LanguageData = {
     'field.speedometerAdjustment': 'Koreksi spidometer',
 
     // Ports
-    'ports.intro':
-        'Fungsi setiap pin kontroler. Yang digunakan ditampilkan lebih dahulu. Ketuk nama pin atau pengaturan untuk melihat fungsinya. Perubahan Anda tetap berada di aplikasi sampai Anda menulisnya ke kontroler atau menyimpannya sebagai file.',
     'portPart.Fud': 'Varian',
     'portPartHelp.Fud':
         'Sebagian fungsi memiliki varian. Perangkat lunak asli hanya menyebutnya F, U, dan D. Dengan keluaran spidometer Hall, F adalah untuk angka dan U untuk kecepatan.',

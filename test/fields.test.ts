@@ -475,7 +475,7 @@ test('refuses values that do not fit, and changes nothing', () => {
     refuse('voltageCalibration', 32768, 'tooHigh');
     refuse('voltageCalibration', -32769, 'tooLow');
     refuse('voltage', 0x1f, 'notAnOption');
-    refuse('voltage', 5, 'notAnOption');
+    refuse('voltage', 6, 'notAnOption');
     refuse('brand', 16, 'notAnOption');
     refuse('defaultGear', 3, 'notAnOption');
     refuse('softStart', 2, 'notAnOption');

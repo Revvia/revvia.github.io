@@ -464,10 +464,6 @@ export const ptController: LanguageData = {
     'write.saveLabel': 'Salvar em arquivo: {name}',
 
     // What a dangerous change can do. See controller/risks.ts for the sources.
-    'risk.batteryCurrent':
-        'Corrente demais da bateria pode queimar o controlador. Também pode fazer a proteção da bateria cortar a energia durante a condução.',
-    'risk.brakeSwitch':
-        'Um manual diz que este é o tipo do interruptor do freio. Quando não corresponde, o controlador pode não perceber o freio, e o motor pode continuar puxando. Teste o freio com a roda motriz fora do chão. Em outras versões, isto é a redução de ruído do motor. Veja a ajuda desta configuração.',
     'risk.calibration':
         'Os manuais dizem que não há necessidade de alterar isto. Os limites de tensão e corrente provavelmente usam os valores corrigidos; portanto, com um número errado, eles podem não proteger a bateria e o controlador.',
     'risk.canId':
@@ -496,8 +492,6 @@ export const ptController: LanguageData = {
         'Esta porta tem a ver com um freio, o descanso lateral ou a parada de emergência. Com uma configuração errada, o motor pode continuar funcionando quando precisa parar, ou o freio pode ser acionado durante a condução.',
     'risk.secureBoot':
         'Sem isto, o veículo pode ficar pronto para andar assim que é ligado, sem usar antes o interruptor de segurança. O motor pode então girar quando você não espera.',
-    'risk.selfLearning':
-        'O motor pode girar sozinho na próxima vez que o controlador iniciar, para aprender o seu ângulo e os seus pares de polos. O manual diz para prender o motor antes, para evitar trepidação. Ele precisa estar montado com firmeza, então nunca o segure com a mão. Mantenha a roda motriz fora do chão e mantenha mãos e roupas longe dela. Depois, devolva à porta a função antiga.',
     'risk.startPhaseCurrent':
         'Um manual diz que a corrente de fase de partida não deve ser maior que o limite da corrente de fase. O controlador pode superaquecer e queimar.',
     'risk.temperature':
@@ -506,8 +500,6 @@ export const ptController: LanguageData = {
         'Esta porta tem o sensor de temperatura do motor. Sem a função certa, o controlador pode não perceber que o motor está quente demais. Os manuais dizem que esta porta não pode ser alterada.',
     'risk.throttleEnd':
         'O controlador dá potência total a partir desta tensão. Quando ela é mais baixa, girar um pouco o acelerador já pode dar potência total.',
-    'risk.throttlePort':
-        'Pelo nome, esta função obtém o acelerador de mensagens no barramento CAN. O motor pode girar sem que o acelerador seja usado, ou não obedecer a ele.',
     'risk.throttleProtect':
         'O controlador pode não perceber mais um fio rompido do acelerador. O motor poderia funcionar sem que o acelerador seja usado.',
     'risk.throttleStart':
@@ -849,7 +841,6 @@ export const ptController: LanguageData = {
     'fault.15': 'Erro do sensor de corrente 1',
     'fault.16': 'Erro do sensor de corrente 2',
     'fault.17': 'Defeito do freio',
-    'fault.18': 'Erro de seleção do sensor Hall',
     'fault.19': 'Defeito do driver do motor',
     'fault.20': 'Curto-circuito no MOSFET do lado alto (high side)',
     'fault.21': 'Fio de fase não conectado',
@@ -869,8 +860,6 @@ export const ptController: LanguageData = {
         'Desligue o veículo e olhe se há água ou danos no conector e nos fios finos dos sensores Hall do motor.',
     'faultHelp.4':
         'A tensão da bateria está alta demais. Isso pode acontecer ao frear com a bateria cheia. Caso contrário, verifique o carregador e o limite de sobretensão.',
-    'faultHelp.5':
-        'O controlador encontrou um problema nele mesmo. Desligue e ligue o veículo. Se voltar, o controlador pode precisar de conserto.',
     'faultHelp.6':
         'O motor não conseguiu girar. Verifique se nada bloqueia o motor ou o que ele move, e se os freios não estão travados.',
     'faultHelp.7':
@@ -893,16 +882,12 @@ export const ptController: LanguageData = {
         'O controlador não consegue medir a corrente. Desligue e ligue o veículo. Se voltar, o controlador pode precisar de conserto.',
     'faultHelp.17':
         'Verifique se os interruptores do freio funcionam e se o freio não está acionado o tempo todo. Teste os freios antes de usar o veículo.',
-    'faultHelp.18':
-        'Os sensores Hall não correspondem às configurações. Verifique as configurações do motor. Desligue o veículo e olhe o conector dos sensores.',
     'faultHelp.19':
         'A parte do controlador que aciona o motor informa um defeito. A causa também pode ser o motor ou os fios dele. Desligue o veículo e olhe primeiro os fios grossos do motor. Se eles parecerem bons, mande verificar o motor e o controlador.',
     'faultHelp.20':
         'Um transistor de potência no controlador falhou, ou fios do motor estão se encostando. Desligue o veículo e não o mova para longe. O controlador pode precisar de conserto.',
     'faultHelp.21':
         'Um dos três fios grossos do motor não tem contato. Desligue o veículo e olhe-os.',
-    'faultHelp.22':
-        'Os fios grossos do motor encostam uns nos outros ou em outro metal, ou o controlador falhou. Desligue o veículo e olhe os fios.',
     'faultHelp.23':
         'O controlador tem um defeito interno. Desligue e ligue o veículo. Se voltar, o controlador precisa de conserto.',
     'faultHelp.24':
@@ -1028,9 +1013,6 @@ export const ptController: LanguageData = {
     'field.exchangeHallYellowBlue': 'Trocar os fios Hall amarelo e azul',
     'field.exchangePhaseBlueGreen': 'Trocar os fios de fase azul e verde',
     'field.motorRotationReversed': 'Sentido do motor',
-    'field.motorKP': 'KP do motor',
-    'field.fluxWeakeningKI': 'KI do enfraquecimento de campo',
-    'field.weakFluxCalibration': 'Coeficiente de fluxo fraco',
     'field.fluxCompensation': 'Compensação do enfraquecimento de campo',
     'field.overModulation': 'Sobremodulação (KD)',
     'field.damping': 'Amortecimento',
@@ -1047,8 +1029,6 @@ export const ptController: LanguageData = {
     'field.speedometerAdjustment': 'Correção do velocímetro',
 
     // Ports
-    'ports.intro':
-        'O que cada pino do controlador faz. Os usados vêm primeiro. Toque no nome de um pino ou de uma configuração para ver o que faz. Suas alterações ficam no app até você gravá-las no controlador ou salvá-las em um arquivo.',
     'portPart.Fud': 'Variante',
     'portPartHelp.Fud':
         'Algumas funções têm variantes. O software original as chama apenas de F, U e D. Com a saída Hall para velocímetro, F é para um número e U para a velocidade.',

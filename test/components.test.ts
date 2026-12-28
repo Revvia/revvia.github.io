@@ -960,7 +960,7 @@ test('undoing in the review goes on with the next one', () => {
     assert.deepEqual(saves, ['saveSettings']);
     assert.equal(page.missing, '');
     settings.setEntry('motorKP', 'x');
-    assert.match(page.missing, /^Not in the file, .*: Motor KP\.$/);
+    assert.match(page.missing, /^Not in the file, .*: Current control KP\.$/);
     settings.revert('motorKP');
     let focused = '';
     const button = (id: string) => ({ focus: () => (focused = id) });

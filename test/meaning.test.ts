@@ -38,7 +38,14 @@ const OPTIONS: Partial<Record<FieldName, Record<number, string>>> = {
         30: 'EM-150S',
         40: 'EM-200S',
     },
-    voltage: { 0: '48 V', 1: '60 V', 2: '72 V', 3: '84 V', 4: '96 V' },
+    voltage: {
+        0: '48 V',
+        1: '60 V',
+        2: '72 V',
+        3: '84 V',
+        4: '96 V',
+        5: '108 V',
+    },
 
     // "Bit 02, 04, 08: Default gear. 02 = high, 04 = mid, 08 = low." The number
     // starts at bit 02, so these are half of that.
@@ -115,7 +122,9 @@ const FAULTS: Record<number, string> = {
     0x8000: 'Current sensor error 1',
     0x010000: 'Current sensor error 2',
     0x020000: 'Brake failure',
-    0x040000: 'Hall sensor selection error',
+    // The manual calls it a Hall sensor selection error. In firmware 30 and 94, it
+    // is about the voltage before and after the main relay.
+    0x040000: 'Main relay closed too early or stuck',
     0x080000: 'Driver failure',
     0x100000: 'MOSFET high side short circuit',
     0x200000: 'Phase wire not connected',

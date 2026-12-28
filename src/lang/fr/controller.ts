@@ -473,10 +473,6 @@ export const frController: LanguageData = {
     'write.saveLabel': 'Enregistrer dans un fichier : {name}',
 
     // What a dangerous change can do. See controller/risks.ts for the sources.
-    'risk.batteryCurrent':
-        'Un courant de batterie trop élevé peut griller le contrôleur. Il peut aussi amener la protection de la batterie à couper l’alimentation pendant la conduite.',
-    'risk.brakeSwitch':
-        'Un manuel dit que c’est le type du contacteur de frein. S’il ne correspond pas, il se peut que le contrôleur ne détecte pas le frein et que le moteur continue à tirer. Testez le frein avec la roue motrice décollée du sol. Dans d’autres versions, c’est la réduction du bruit du moteur. Voir l’aide de ce réglage.',
     'risk.calibration':
         'Les manuels disent qu’il n’est pas nécessaire de modifier cela. Les limites de tension et de courant utilisent probablement les valeurs corrigées, donc avec un nombre faux, il se peut qu’elles ne protègent pas la batterie et le contrôleur.',
     'risk.canId':
@@ -505,8 +501,6 @@ export const frController: LanguageData = {
         'Ce port concerne un frein, la béquille latérale ou l’arrêt d’urgence. Avec un mauvais réglage, il se peut que le moteur continue à tourner alors qu’il doit s’arrêter, ou que le frein s’active pendant la conduite.',
     'risk.secureBoot':
         'Sans cela, il se peut que le véhicule soit prêt à rouler dès qu’il est allumé, sans utiliser d’abord l’interrupteur de sécurité. Le moteur peut alors tourner quand vous ne vous y attendez pas.',
-    'risk.selfLearning':
-        'Le moteur peut se mettre à tourner tout seul au prochain démarrage du contrôleur, pour apprendre son angle et ses paires de pôles. Le manuel dit de fixer d’abord le moteur, pour éviter les tremblements. Il doit être solidement fixé, donc ne le tenez jamais à la main. Gardez la roue motrice décollée du sol, et tenez les mains et les vêtements éloignés de celle-ci. Redonnez ensuite au port son ancienne fonction.',
     'risk.startPhaseCurrent':
         'Un manuel dit que le courant de phase au démarrage ne doit pas être supérieur à la limite du courant de phase. Le contrôleur peut surchauffer et griller.',
     'risk.temperature':
@@ -515,8 +509,6 @@ export const frController: LanguageData = {
         'Ce port reçoit le capteur de température du moteur. Sans la bonne fonction, il se peut que le contrôleur ne remarque pas que le moteur est trop chaud. Les manuels disent que ce port ne peut pas être modifié.',
     'risk.throttleEnd':
         'Le contrôleur donne la pleine puissance à partir de cette tension. Si elle est plus basse, tourner un peu l’accélérateur peut déjà donner la pleine puissance.',
-    'risk.throttlePort':
-        'D’après son nom, cette fonction prend la commande d’accélérateur dans des messages sur le bus CAN. Le moteur peut tourner sans que l’on utilise l’accélérateur, ou ne pas le suivre.',
     'risk.throttleProtect':
         'Il se peut que le contrôleur ne remarque plus un fil d’accélérateur coupé. Le moteur pourrait tourner sans que l’on utilise l’accélérateur.',
     'risk.throttleStart':
@@ -866,7 +858,6 @@ export const frController: LanguageData = {
     'fault.15': 'Erreur du capteur de courant 1',
     'fault.16': 'Erreur du capteur de courant 2',
     'fault.17': 'Panne du frein',
-    'fault.18': 'Erreur de sélection des capteurs Hall',
     'fault.19': 'Panne de l’étage de commande (driver)',
     'fault.20': 'Court-circuit d’un MOSFET côté haut',
     'fault.21': 'Fil de phase non connecté',
@@ -886,8 +877,6 @@ export const frController: LanguageData = {
         'Éteignez le véhicule, et regardez s’il y a de l’eau ou des dommages sur le connecteur et les fils fins des capteurs Hall du moteur.',
     'faultHelp.4':
         'La tension de la batterie est trop élevée. Cela peut arriver en freinant avec une batterie pleine. Sinon, vérifiez le chargeur et la limite de surtension.',
-    'faultHelp.5':
-        'Le contrôleur a détecté un problème avec lui-même. Éteignez et rallumez le véhicule. Si le défaut revient, le contrôleur a peut-être besoin d’être réparé.',
     'faultHelp.6':
         'Le moteur n’a pas pu tourner. Vérifiez que rien ne bloque le moteur ou ce qu’il entraîne, et que les freins ne sont pas coincés.',
     'faultHelp.7':
@@ -910,16 +899,12 @@ export const frController: LanguageData = {
         'Le contrôleur ne peut pas mesurer le courant. Éteignez et rallumez le véhicule. Si le défaut revient, le contrôleur a peut-être besoin d’être réparé.',
     'faultHelp.17':
         'Vérifiez que les contacteurs de frein fonctionnent et que le frein n’est pas actionné en permanence. Testez les freins avant d’utiliser le véhicule.',
-    'faultHelp.18':
-        'Les capteurs Hall ne correspondent pas aux réglages. Vérifiez les réglages du moteur. Éteignez le véhicule, et regardez le connecteur des capteurs.',
     'faultHelp.19':
         'La partie du contrôleur qui commande le moteur signale une panne. La cause peut aussi être le moteur ou ses fils. Éteignez le véhicule, et regardez d’abord les gros fils du moteur. S’ils semblent en bon état, faites contrôler le moteur et le contrôleur.',
     'faultHelp.20':
         'Un transistor de puissance du contrôleur est en panne, ou des fils du moteur se touchent. Éteignez le véhicule et ne le déplacez pas loin. Le contrôleur a peut-être besoin d’être réparé.',
     'faultHelp.21':
         'Un des trois gros fils du moteur n’a pas de contact. Éteignez le véhicule et regardez-les.',
-    'faultHelp.22':
-        'Les gros fils du moteur se touchent ou touchent un autre métal, ou le contrôleur est en panne. Éteignez le véhicule et regardez les fils.',
     'faultHelp.23':
         'Le contrôleur a un défaut interne. Éteignez et rallumez le véhicule. Si le défaut revient, le contrôleur a besoin d’être réparé.',
     'faultHelp.24':
@@ -1045,9 +1030,6 @@ export const frController: LanguageData = {
     'field.exchangeHallYellowBlue': 'Inverser les fils Hall jaune et bleu',
     'field.exchangePhaseBlueGreen': 'Inverser les fils de phase bleu et vert',
     'field.motorRotationReversed': 'Sens de rotation du moteur',
-    'field.motorKP': 'KP du moteur',
-    'field.fluxWeakeningKI': 'KI du défluxage',
-    'field.weakFluxCalibration': 'Coefficient de flux faible',
     'field.fluxCompensation': 'Compensation du défluxage',
     'field.overModulation': 'Surmodulation (KD)',
     'field.damping': 'Amortissement',
@@ -1064,8 +1046,6 @@ export const frController: LanguageData = {
     'field.speedometerAdjustment': 'Correction du compteur de vitesse',
 
     // Ports
-    'ports.intro':
-        'Ce que fait chaque broche du contrôleur. Celles qui sont utilisées sont en premier. Touchez le nom d’une broche ou d’un réglage pour voir à quoi il sert. Vos modifications restent dans l’app jusqu’à ce que vous les écriviez dans le contrôleur ou que vous les enregistriez dans un fichier.',
     'portPart.Fud': 'Variante',
     'portPartHelp.Fud':
         'Certaines fonctions ont des variantes. Le logiciel d’origine les appelle seulement F, U et D. Avec la sortie Hall du compteur de vitesse, F est pour un nombre et U pour la vitesse.',

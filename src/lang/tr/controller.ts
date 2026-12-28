@@ -451,10 +451,6 @@ export const trController: LanguageData = {
     'write.saveLabel': 'Dosya olarak kaydet: {name}',
 
     // What a dangerous change can do
-    'risk.batteryCurrent':
-        'Çok yüksek batarya akımı motor sürücüsünü yakabilir. Ayrıca bataryanın korumasının sürüş sırasında gücü kesmesine neden olabilir.',
-    'risk.brakeSwitch':
-        'Bir kılavuz, bunun fren anahtarının türü olduğunu söylüyor. Uyuşmazsa motor sürücüsü freni fark etmeyebilir ve motor çekmeye devam edebilir. Freni, tahrik tekerleği yerden kaldırılmış durumdayken test edin. Başka sürümlerde bu, motor gürültüsünü azaltma ayarıdır. Bu ayarın yardımına bakın.',
     'risk.calibration':
         'Kılavuzlar bunu değiştirmeye gerek olmadığını söylüyor. Voltaj ve akım sınırları muhtemelen düzeltilmiş değerleri kullanır; bu yüzden yanlış bir sayı ile bataryayı ve motor sürücüsünü korumayabilirler.',
     'risk.canId':
@@ -483,8 +479,6 @@ export const trController: LanguageData = {
         'Bu port bir frenle, yan ayakla veya acil durdurmayla ilgilidir. Yanlış bir ayarla motor, durması gerektiğinde çalışmaya devam edebilir veya fren sürüş sırasında devreye girebilir.',
     'risk.secureBoot':
         'Bu olmadan araç, önce emniyet anahtarı kullanılmadan, açılır açılmaz sürüşe hazır olabilir. Motor bu durumda beklemediğiniz bir anda dönebilir.',
-    'risk.selfLearning':
-        'Motor sürücüsü bir sonraki açılışında, motorun açısını ve kutup çiftlerini öğrenmek için motoru kendiliğinden döndürebilir. Kılavuz, sarsılmayı önlemek için önce motorun sabitlenmesini söylüyor. Motor sağlam biçimde monte edilmiş olmalıdır; onu asla elinizle tutmayın. Tahrik tekerleğini yerden kaldırılmış durumda tutun, ellerinizi ve giysilerinizi ondan uzak tutun. Sonrasında porta eski işlevini geri verin.',
     'risk.startPhaseCurrent':
         'Bir kılavuz, kalkış faz akımının faz akımı sınırından yüksek olmaması gerektiğini söylüyor. Motor sürücüsü aşırı ısınabilir ve yanabilir.',
     'risk.temperature':
@@ -493,8 +487,6 @@ export const trController: LanguageData = {
         'Bu portta motor sıcaklık sensörü var. Doğru işlev olmadan motor sürücüsü motorun çok ısındığını fark etmeyebilir. Kılavuzlar bu portun değiştirilemeyeceğini söylüyor.',
     'risk.throttleEnd':
         'Motor sürücüsü bu voltajdan itibaren tam güç verir. Bu değer düşürülürse gaz kolunu biraz çevirmek bile tam güç verebilir.',
-    'risk.throttlePort':
-        'Adına göre bu işlev, gaz bilgisini CAN hattındaki mesajlardan alır. Motor, gaz kolu kullanılmadan dönebilir veya gaz kolunu izlemeyebilir.',
     'risk.throttleProtect':
         'Motor sürücüsü, gaz kolunun kopuk bir kablosunu artık fark etmeyebilir. Motor, gaz kolu kullanılmadan çalışabilir.',
     'risk.throttleStart':
@@ -836,7 +828,6 @@ export const trController: LanguageData = {
     'fault.15': 'Akım sensörü hatası 1',
     'fault.16': 'Akım sensörü hatası 2',
     'fault.17': 'Fren arızası',
-    'fault.18': 'Hall sensörü seçim hatası',
     'fault.19': 'Sürme devresi arızası',
     'fault.20': 'MOSFET üst taraf kısa devresi',
     'fault.21': 'Faz kablosu bağlı değil',
@@ -856,8 +847,6 @@ export const trController: LanguageData = {
         'Aracı kapatın ve motorun Hall sensörlerinin fişinde ve ince kablolarında su veya hasar olup olmadığına bakın.',
     'faultHelp.4':
         'Batarya voltajı çok yüksek. Dolu bataryayla frenlerken olabilir. Değilse şarj cihazını ve aşırı voltaj sınırını kontrol edin.',
-    'faultHelp.5':
-        'Motor sürücüsü kendinde bir sorun buldu. Aracı kapatıp açın. Arıza geri gelirse motor sürücüsünün onarılması gerekebilir.',
     'faultHelp.6':
         'Motor dönemedi. Motoru veya döndürdüğü parçaları hiçbir şeyin engellemediğini ve frenlerin takılı kalmadığını kontrol edin.',
     'faultHelp.7':
@@ -880,16 +869,12 @@ export const trController: LanguageData = {
         'Motor sürücüsü akımı ölçemiyor. Aracı kapatıp açın. Arıza geri gelirse motor sürücüsünün onarılması gerekebilir.',
     'faultHelp.17':
         'Fren anahtarlarının çalıştığını ve frenin sürekli basılı olmadığını kontrol edin. Aracı kullanmadan önce frenleri test edin.',
-    'faultHelp.18':
-        'Hall sensörleri ayarlarla uyuşmuyor. Motor ayarlarını kontrol edin. Aracı kapatın ve sensörlerin fişine bakın.',
     'faultHelp.19':
         'Motor sürücüsünün motoru besleyen bölümü bir arıza bildiriyor. Nedeni motor veya kabloları da olabilir. Aracı kapatın ve önce kalın motor kablolarına bakın. İyi görünüyorlarsa motoru ve motor sürücüsünü kontrol ettirin.',
     'faultHelp.20':
         'Motor sürücüsündeki bir güç transistörü bozuldu veya motor kabloları birbirine değiyor. Aracı kapatın ve uzağa götürmeyin. Motor sürücüsünün onarılması gerekebilir.',
     'faultHelp.21':
         'Üç kalın motor kablosundan biri temas etmiyor. Aracı kapatın ve kablolara bakın.',
-    'faultHelp.22':
-        'Kalın motor kabloları birbirine veya başka bir metale değiyor ya da motor sürücüsü bozuldu. Aracı kapatın ve kablolara bakın.',
     'faultHelp.23':
         'Motor sürücüsünün içinde bir arıza var. Aracı kapatıp açın. Arıza geri gelirse motor sürücüsünün onarılması gerekir.',
     'faultHelp.24':
@@ -1017,9 +1002,6 @@ export const trController: LanguageData = {
     'field.exchangePhaseBlueGreen':
         'Mavi ve yeşil faz kablolarının yerini değiştir',
     'field.motorRotationReversed': 'Motor yönü',
-    'field.motorKP': 'Motor KP',
-    'field.fluxWeakeningKI': 'Akı zayıflatma KI',
-    'field.weakFluxCalibration': 'Zayıf akı katsayısı',
     'field.fluxCompensation': 'Akı zayıflatma kompanzasyonu',
     'field.overModulation': 'Aşırı modülasyon (KD)',
     'field.damping': 'Sönümleme',
@@ -1034,8 +1016,6 @@ export const trController: LanguageData = {
     'field.lowBrake': 'Düşük seviyeli fren',
     'field.speedometerOutputOneLin': 'Hız göstergesi sinyali',
     'field.speedometerAdjustment': 'Hız göstergesi düzeltmesi',
-    'ports.intro':
-        'Motor sürücüsünün her pininin ne yaptığı. Kullanılanlar öndedir. Ne yaptığını görmek için bir pinin veya ayarın adına dokunun. Değişiklikleriniz, siz onları motor sürücüsüne yazana veya dosya olarak kaydedene kadar uygulamada kalır.',
 
     // Ports
     'portPart.Fud': 'Çeşit',

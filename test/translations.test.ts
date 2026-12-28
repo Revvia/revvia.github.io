@@ -137,7 +137,8 @@ const NAMED: [string, string[]][] = [
         'fieldHelp.maxRpmGear2',
         'fieldHelp.maxRpmGear3',
     ].map((id): [string, string[]] => [id, ['field.hillDescentControlSpeed']]),
-    ['careful.output', ['option.output']],
+    ['fieldHelp.lowBrake', ['field.weakFluxCalibration']],
+    ['ports.intro', ['option.output']],
     ['ride.nothing', ['tab.speedometer']],
     ['ride.onlyController', ['tab.speedometer']],
     [

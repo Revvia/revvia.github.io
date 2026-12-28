@@ -417,10 +417,6 @@ export const zhController: LanguageData = {
     'write.saveLabel': '保存为文件：{name}',
 
     // What a dangerous change can do. See controller/risks.ts for the sources.
-    'risk.batteryCurrent':
-        '电池电流过大可能会烧毁控制器。它还可能使电池的保护功能在行驶中切断电源。',
-    'risk.brakeSwitch':
-        '有一份手册说这是刹车开关的类型。如果不匹配，控制器可能检测不到刹车，电机可能会继续输出动力。请在驱动轮离地的情况下测试刹车。在其他版本中，这是电机降噪。请查看此设置的说明。',
     'risk.calibration':
         '各手册都说没有必要更改此项。电压和电流的限值很可能使用校正后的值，因此如果数值错误，这些限值可能无法保护电池和控制器。',
     'risk.canId':
@@ -447,8 +443,6 @@ export const zhController: LanguageData = {
         '此端口与刹车、边撑或紧急停止有关。如果设置错误，电机可能会在必须停止时继续运转，或者刹车可能会在行驶中启动。',
     'risk.secureBoot':
         '如果没有此功能，车辆可能一通电就处于可行驶状态，而不必先操作安全开关。这样电机可能会在您意想不到时转动。',
-    'risk.selfLearning':
-        '控制器下次启动时，电机可能会自行转动，以学习其角度和极对数。手册说要先固定电机，以防抖动。电机必须牢固安装，所以绝对不要用手按住它。请让驱动轮保持离地，并让手和衣物远离驱动轮。之后请把端口改回原来的功能。',
     'risk.startPhaseCurrent':
         '有一份手册说，起步相线电流不得高于相线电流限值。控制器可能会过热并烧毁。',
     'risk.temperature': '电机或控制器会在更热时才受到保护，可能会损坏。',
@@ -456,8 +450,6 @@ export const zhController: LanguageData = {
         '此端口接有电机温度传感器。如果没有设为正确的功能，控制器可能检测不到电机过热。各手册都说此端口不能更改。',
     'risk.throttleEnd':
         '从这个电压起，控制器输出全部功率。如果它较低，稍微转动转把可能就已经输出全部功率。',
-    'risk.throttlePort':
-        '从名称来看，此功能从 CAN 总线上的消息获取转把信号。电机可能会在未操作转把时转动，或不跟随转把。',
     'risk.throttleProtect':
         '控制器可能再也检测不到转把断线。电机可能会在未操作转把时运转。',
     'risk.throttleStart':
@@ -773,7 +765,6 @@ export const zhController: LanguageData = {
     'fault.15': '电流传感器错误 1',
     'fault.16': '电流传感器错误 2',
     'fault.17': '刹车失效',
-    'fault.18': '霍尔传感器选择错误',
     'fault.19': '驱动故障',
     'fault.20': 'MOSFET 上桥短路',
     'fault.21': '相线未连接',
@@ -793,8 +784,6 @@ export const zhController: LanguageData = {
         '请关闭车辆电源，查看电机霍尔传感器的插头和细线是否进水或损坏。',
     'faultHelp.4':
         '电池电压过高。电池充满时刹车可能会出现这种情况。否则请检查充电器和过压限值。',
-    'faultHelp.5':
-        '控制器发现自身有问题。请将车辆电源关闭再打开。如果故障再次出现，控制器可能需要维修。',
     'faultHelp.6':
         '电机无法转动。请确认没有东西卡住电机或它所驱动的部件，并且刹车没有卡滞。',
     'faultHelp.7':
@@ -816,16 +805,12 @@ export const zhController: LanguageData = {
         '控制器无法测量电流。请将车辆电源关闭再打开。如果故障再次出现，控制器可能需要维修。',
     'faultHelp.17':
         '请检查刹车开关是否正常工作，并确认刹车没有一直处于启动状态。使用车辆之前，请测试刹车。',
-    'faultHelp.18':
-        '霍尔传感器与设置不匹配。请检查电机设置。关闭车辆电源，查看传感器的插头。',
     'faultHelp.19':
         '控制器中驱动电机的部分报告了故障。原因也可能是电机或电机线。请关闭车辆电源，先查看粗的电机线。如果它们看起来正常，请让人检查电机和控制器。',
     'faultHelp.20':
         '控制器中的功率管已失效，或电机线相碰。请关闭车辆电源，不要把它移动很远。控制器可能需要维修。',
     'faultHelp.21':
         '三根粗的电机线中有一根没有接通。请关闭车辆电源并查看它们。',
-    'faultHelp.22':
-        '粗的电机线相互接触或碰到其他金属，或者控制器已失效。请关闭车辆电源并查看电线。',
     'faultHelp.23':
         '控制器内部有缺陷。请将车辆电源关闭再打开。如果故障再次出现，控制器需要维修。',
     'faultHelp.24':
@@ -951,9 +936,6 @@ export const zhController: LanguageData = {
     'field.exchangeHallYellowBlue': '霍尔黄蓝对调',
     'field.exchangePhaseBlueGreen': '相线蓝绿对调',
     'field.motorRotationReversed': '电机方向',
-    'field.motorKP': '电机 KP',
-    'field.fluxWeakeningKI': '弱磁 KI',
-    'field.weakFluxCalibration': '弱磁系数值',
     'field.fluxCompensation': '弱磁补偿系数',
     'field.overModulation': '过调制 (KD)',
     'field.damping': '阻尼',
@@ -970,8 +952,6 @@ export const zhController: LanguageData = {
     'field.speedometerAdjustment': '车速表校正',
 
     // Ports
-    'ports.intro':
-        '控制器各引脚的作用。已使用的排在前面。点按引脚或设置的名称，查看它的作用。在您把更改写入控制器或保存为文件之前，更改只留在应用中。',
     'portPart.Fud': '变体',
     'portPartHelp.Fud':
         '有些功能有多个变体。原版软件只称它们为 F、U 和 D。对于霍尔车速表输出，F 用于数字，U 用于速度。',

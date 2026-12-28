@@ -481,10 +481,6 @@ export const deController: LanguageData = {
     'write.saveLabel': 'Als Datei speichern: {name}',
 
     // What a dangerous change can do. See controller/risks.ts for the sources.
-    'risk.batteryCurrent':
-        'Zu viel Akkustrom kann den Controller durchbrennen lassen. Er kann auch dazu führen, dass die Schutzschaltung des Akkus während der Fahrt den Strom abschaltet.',
-    'risk.brakeSwitch':
-        'Ein Handbuch sagt, dass dies die Art des Bremsschalters ist. Wenn sie nicht passt, bemerkt der Controller die Bremse möglicherweise nicht, und der Motor zieht möglicherweise weiter. Testen Sie die Bremse mit vom Boden abgehobenem Antriebsrad. In anderen Versionen ist das die Geräuschminderung des Motors. Siehe die Hilfe zu dieser Einstellung.',
     'risk.calibration':
         'Die Handbücher sagen, dass es nicht nötig ist, das zu ändern. Die Grenzwerte für Spannung und Strom verwenden wahrscheinlich die korrigierten Werte, daher schützen sie mit einer falschen Zahl den Akku und den Controller möglicherweise nicht.',
     'risk.canId':
@@ -513,8 +509,6 @@ export const deController: LanguageData = {
         'Dieser Port hat mit einer Bremse, dem Seitenständer oder dem Not-Aus zu tun. Mit einer falschen Einstellung läuft der Motor möglicherweise weiter, wenn er anhalten muss, oder die Bremse greift möglicherweise während der Fahrt.',
     'risk.secureBoot':
         'Ohne dies ist das Fahrzeug möglicherweise fahrbereit, sobald es eingeschaltet ist, ohne dass zuerst der Sicherheitsschalter benutzt wird. Der Motor kann sich dann drehen, wenn Sie es nicht erwarten.',
-    'risk.selfLearning':
-        'Der Motor kann sich von selbst drehen, wenn der Controller das nächste Mal startet, um seinen Winkel und seine Polpaare zu lernen. Das Handbuch sagt, dass man den Motor zuerst befestigen soll, damit er nicht rüttelt. Er muss fest montiert sein, halten Sie ihn also nie mit der Hand. Lassen Sie das Antriebsrad vom Boden abgehoben und halten Sie Hände und Kleidung davon fern. Geben Sie dem Port danach seine alte Funktion zurück.',
     'risk.startPhaseCurrent':
         'Ein Handbuch sagt, dass der Anfahr-Phasenstrom nicht höher sein darf als der Phasenstrom-Grenzwert. Der Controller kann überhitzen und durchbrennen.',
     'risk.temperature':
@@ -523,8 +517,6 @@ export const deController: LanguageData = {
         'An diesem Port ist der Motortemperatursensor. Ohne die richtige Funktion bemerkt der Controller möglicherweise nicht, dass der Motor zu heiß ist. Die Handbücher sagen, dass dieser Port nicht geändert werden kann.',
     'risk.throttleEnd':
         'Ab dieser Spannung gibt der Controller volle Leistung. Wenn sie niedriger ist, kann schon ein leichtes Drehen am Gasgriff volle Leistung geben.',
-    'risk.throttlePort':
-        'Dem Namen nach übernimmt diese Funktion das Gas aus Nachrichten auf dem CAN-Bus. Der Motor kann sich drehen, ohne dass der Gasgriff benutzt wird, oder ihm nicht folgen.',
     'risk.throttleProtect':
         'Der Controller bemerkt eine gebrochene Leitung des Gasgriffs möglicherweise nicht mehr. Der Motor könnte laufen, ohne dass der Gasgriff benutzt wird.',
     'risk.throttleStart':
@@ -871,7 +863,6 @@ export const deController: LanguageData = {
     'fault.15': 'Stromsensor-Fehler 1',
     'fault.16': 'Stromsensor-Fehler 2',
     'fault.17': 'Bremse ausgefallen',
-    'fault.18': 'Falsche Hallsensor-Auswahl',
     'fault.19': 'Treiberstufe ausgefallen',
     'fault.20': 'Kurzschluss MOSFET-High-Side',
     'fault.21': 'Phasenleitung nicht angeschlossen',
@@ -891,8 +882,6 @@ export const deController: LanguageData = {
         'Schalten Sie das Fahrzeug aus und sehen Sie sich den Stecker und die dünnen Leitungen der Hallsensoren des Motors auf Wasser und Schäden an.',
     'faultHelp.4':
         'Die Akkuspannung ist zu hoch. Das kann beim Bremsen mit vollem Akku passieren. Prüfen Sie sonst das Ladegerät und den Überspannungs-Grenzwert.',
-    'faultHelp.5':
-        'Der Controller hat ein Problem bei sich selbst gefunden. Schalten Sie das Fahrzeug aus und wieder ein. Wenn der Fehler wiederkommt, muss der Controller möglicherweise repariert werden.',
     'faultHelp.6':
         'Der Motor konnte sich nicht drehen. Prüfen Sie, dass nichts den Motor oder das, was er antreibt, blockiert und dass die Bremsen nicht festsitzen.',
     'faultHelp.7':
@@ -915,16 +904,12 @@ export const deController: LanguageData = {
         'Der Controller kann den Strom nicht messen. Schalten Sie das Fahrzeug aus und wieder ein. Wenn der Fehler wiederkommt, muss der Controller möglicherweise repariert werden.',
     'faultHelp.17':
         'Prüfen Sie, dass die Bremsschalter funktionieren und dass die Bremse nicht die ganze Zeit betätigt ist. Testen Sie die Bremsen, bevor Sie das Fahrzeug benutzen.',
-    'faultHelp.18':
-        'Die Hallsensoren passen nicht zu den Einstellungen. Prüfen Sie die Motoreinstellungen. Schalten Sie das Fahrzeug aus und sehen Sie sich den Stecker der Sensoren an.',
     'faultHelp.19':
         'Der Teil des Controllers, der den Motor ansteuert, meldet einen Ausfall. Die Ursache kann auch der Motor sein, oder seine Leitungen. Schalten Sie das Fahrzeug aus und sehen Sie sich zuerst die dicken Motorleitungen an. Wenn sie gut aussehen, lassen Sie den Motor und den Controller prüfen.',
     'faultHelp.20':
         'Ein Leistungstransistor im Controller ist ausgefallen, oder Motorleitungen berühren sich. Schalten Sie das Fahrzeug aus und bewegen Sie es nicht weit. Der Controller muss möglicherweise repariert werden.',
     'faultHelp.21':
         'Eine der drei dicken Motorleitungen hat keinen Kontakt. Schalten Sie das Fahrzeug aus und sehen Sie sie sich an.',
-    'faultHelp.22':
-        'Die dicken Motorleitungen berühren einander oder anderes Metall, oder der Controller ist ausgefallen. Schalten Sie das Fahrzeug aus und sehen Sie sich die Leitungen an.',
     'faultHelp.23':
         'Der Controller hat innen einen Defekt. Schalten Sie das Fahrzeug aus und wieder ein. Wenn der Fehler wiederkommt, muss der Controller repariert werden.',
     'faultHelp.24':
@@ -1050,9 +1035,6 @@ export const deController: LanguageData = {
     'field.exchangeHallYellowBlue': 'Gelbe und blaue Hall-Leitung tauschen',
     'field.exchangePhaseBlueGreen': 'Blaue und grüne Phasenleitung tauschen',
     'field.motorRotationReversed': 'Drehrichtung des Motors',
-    'field.motorKP': 'Motor-KP',
-    'field.fluxWeakeningKI': 'Feldschwächung KI',
-    'field.weakFluxCalibration': 'Feldschwächungs-Koeffizient',
     'field.fluxCompensation': 'Feldschwächungs-Kompensation',
     'field.overModulation': 'Übermodulation (KD)',
     'field.damping': 'Dämpfung',
@@ -1069,8 +1051,6 @@ export const deController: LanguageData = {
     'field.speedometerAdjustment': 'Tachokorrektur',
 
     // Ports
-    'ports.intro':
-        'Was jeder Pin des Controllers tut. Benutzte stehen zuerst. Tippen Sie auf den Namen eines Pins oder einer Einstellung, um zu sehen, was er oder sie bewirkt. Ihre Änderungen bleiben in der App, bis Sie sie in den Controller schreiben oder als Datei speichern.',
     'portPart.Fud': 'Variante',
     'portPartHelp.Fud':
         'Manche Funktionen haben Varianten. Die Originalsoftware nennt sie nur F, U und D. Beim Hall-Tachoausgang steht F für eine Zahl und U für die Geschwindigkeit.',

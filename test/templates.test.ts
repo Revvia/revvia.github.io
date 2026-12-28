@@ -48,6 +48,37 @@ it('no style sets a part of a short form with var() again', () => {
     }
 });
 
+// A browser shows nothing for an element that nobody registered, and no error.
+// index.ts exports every file with a component, some through a module.
+it('every element in a template is registered', () => {
+    const registered = new Set<string>();
+    const visit = (url: URL) => {
+        const code = readFileSync(url, 'utf8');
+
+        for (const [, tag] of code.matchAll(
+            /^(?:@Component|defineRouterComponent)\('([\w-]+)'/gm
+        )) {
+            registered.add(tag);
+        }
+
+        for (const [, path] of code.matchAll(
+            /^export \* from '(\.[^']+)';/gm
+        )) {
+            visit(new URL(`${path}.ts`, url));
+        }
+    };
+    visit(new URL('index.ts', src));
+    assert.ok(registered.size > 30);
+
+    for (const file of files) {
+        for (const [, template] of read(file).matchAll(/html`([^]*?)`/g)) {
+            for (const [, tag] of template.matchAll(/<([a-z]+-[\w-]*)/g)) {
+                assert.ok(registered.has(tag), `${file} uses ${tag}`);
+            }
+        }
+    }
+});
+
 // What the user can't do without, and what no other test would miss
 describe('bindings', () => {
     for (const [file, bindings] of Object.entries({

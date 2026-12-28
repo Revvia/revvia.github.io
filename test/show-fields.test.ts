@@ -74,7 +74,10 @@ test('what to be careful about is in the explanation, with a title', () => {
         { text: text('risk.overvoltage'), title: text('careful.higher') },
     ]);
     assert.equal(only('secureBoot')[0].title, text('careful.off'));
-    assert.equal(only('hillDescentControlHDC')[0].title, text('careful.on'));
+    assert.deepEqual(only('hillDescentControlHDC'), [
+        { text: text('risk.speedLimitsOff'), title: text('careful.off') },
+        { text: text('risk.hillDescent'), title: text('careful.on') },
+    ]);
 
     for (const [name, { careful, help }] of all) {
         for (const warning of careful) {
@@ -201,7 +204,7 @@ test('a choice that nobody knows stays, and can be chosen again', () => {
     assert.equal(shown(changed).get('voltage')!.choices.at(-1)!.value, '9');
     assert.deepEqual([...enterText(changed, 'voltage', '9')], bytes);
     // The controller doesn't have it, so it isn't in the list.
-    assert.equal(shown(change({})).get('voltage')!.choices.length, 5);
+    assert.equal(shown(change({})).get('voltage')!.choices.length, 6);
 });
 
 test('functions that nobody knows are after the others', () => {

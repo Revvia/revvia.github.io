@@ -455,10 +455,6 @@ export const viController: LanguageData = {
     'write.saveLabel': 'Lưu thành tệp: {name}',
 
     // What a dangerous change can do. See controller/risks.ts for the sources.
-    'risk.batteryCurrent':
-        'Dòng pin quá lớn có thể làm cháy bộ điều khiển. Nó cũng có thể khiến mạch bảo vệ của pin ngắt điện khi đang chạy.',
-    'risk.brakeSwitch':
-        'Một tài liệu hướng dẫn nói rằng đây là loại công tắc phanh. Khi không khớp, bộ điều khiển có thể không nhận biết phanh, và động cơ có thể tiếp tục kéo. Hãy thử phanh khi bánh chủ động được nhấc khỏi mặt đất. Ở các phiên bản khác, đây là chức năng giảm tiếng ồn động cơ. Xem phần trợ giúp của cài đặt này.',
     'risk.calibration':
         'Các tài liệu hướng dẫn nói rằng không cần thay đổi giá trị này. Các giới hạn điện áp và dòng điện nhiều khả năng dùng các giá trị đã hiệu chỉnh, nên nếu số này sai, chúng có thể không bảo vệ được pin và bộ điều khiển.',
     'risk.canId':
@@ -487,8 +483,6 @@ export const viController: LanguageData = {
         'Cổng này liên quan đến phanh, chân chống nghiêng hoặc nút dừng khẩn cấp. Nếu cài đặt sai, động cơ có thể tiếp tục chạy khi nó phải dừng, hoặc phanh có thể tác động khi đang chạy.',
     'risk.secureBoot':
         'Nếu không có chức năng này, xe có thể sẵn sàng chạy ngay khi bật, mà không cần dùng công tắc an toàn trước. Khi đó động cơ có thể quay khi bạn không ngờ tới.',
-    'risk.selfLearning':
-        'Động cơ có thể tự quay vào lần khởi động tiếp theo của bộ điều khiển, để học góc và số cặp cực của nó. Tài liệu hướng dẫn nói rằng phải cố định động cơ trước, để tránh rung giật. Động cơ phải được gắn chắc chắn, vì vậy không bao giờ giữ nó bằng tay. Hãy giữ bánh chủ động không chạm đất, và giữ tay và quần áo tránh xa nó. Sau đó hãy trả cổng về chức năng cũ.',
     'risk.startPhaseCurrent':
         'Một tài liệu hướng dẫn nói rằng dòng pha khởi động không được cao hơn giới hạn dòng pha. Bộ điều khiển có thể quá nhiệt và cháy.',
     'risk.temperature':
@@ -497,8 +491,6 @@ export const viController: LanguageData = {
         'Cổng này có cảm biến nhiệt độ động cơ. Nếu không có đúng chức năng, bộ điều khiển có thể không nhận biết rằng động cơ quá nóng. Các tài liệu hướng dẫn nói rằng không thể thay đổi cổng này.',
     'risk.throttleEnd':
         'Bộ điều khiển cấp toàn bộ công suất từ điện áp này trở lên. Khi nó thấp hơn, chỉ vặn nhẹ tay ga cũng có thể đã cho toàn bộ công suất.',
-    'risk.throttlePort':
-        'Theo tên gọi, chức năng này lấy tín hiệu ga từ các thông điệp trên bus CAN. Động cơ có thể quay dù không dùng tay ga, hoặc không theo tay ga.',
     'risk.throttleProtect':
         'Bộ điều khiển có thể không còn nhận biết dây tay ga bị đứt. Động cơ có thể chạy dù không dùng tay ga.',
     'risk.throttleStart':
@@ -837,7 +829,6 @@ export const viController: LanguageData = {
     'fault.15': 'Lỗi cảm biến dòng điện 1',
     'fault.16': 'Lỗi cảm biến dòng điện 2',
     'fault.17': 'Phanh hỏng',
-    'fault.18': 'Lỗi chọn cảm biến Hall',
     'fault.19': 'Hỏng mạch lái động cơ (driver)',
     'fault.20': 'Chập MOSFET phía cao (high side)',
     'fault.21': 'Dây pha chưa được nối',
@@ -857,8 +848,6 @@ export const viController: LanguageData = {
         'Hãy tắt xe, và quan sát xem đầu cắm và các dây nhỏ của cảm biến Hall trong động cơ có nước hoặc hư hỏng không.',
     'faultHelp.4':
         'Điện áp pin quá cao. Điều này có thể xảy ra khi phanh lúc pin đầy. Nếu không phải vậy, hãy kiểm tra bộ sạc và giới hạn quá áp.',
-    'faultHelp.5':
-        'Bộ điều khiển phát hiện một vấn đề ở chính nó. Hãy tắt xe rồi bật lại. Nếu lỗi trở lại, bộ điều khiển có thể cần được sửa chữa.',
     'faultHelp.6':
         'Động cơ không quay được. Hãy kiểm tra để chắc chắn rằng không có gì cản động cơ hoặc bộ phận mà nó dẫn động, và phanh không bị kẹt.',
     'faultHelp.7':
@@ -881,16 +870,12 @@ export const viController: LanguageData = {
         'Bộ điều khiển không thể đo dòng điện. Hãy tắt xe rồi bật lại. Nếu lỗi trở lại, bộ điều khiển có thể cần được sửa chữa.',
     'faultHelp.17':
         'Hãy kiểm tra để chắc chắn rằng các công tắc phanh hoạt động và phanh không tác động liên tục. Hãy thử phanh trước khi sử dụng xe.',
-    'faultHelp.18':
-        'Các cảm biến Hall không khớp với cài đặt. Hãy kiểm tra các cài đặt động cơ. Tắt xe, và quan sát đầu cắm của các cảm biến.',
     'faultHelp.19':
         'Phần của bộ điều khiển dùng để lái động cơ báo hỏng. Nguyên nhân cũng có thể là động cơ hoặc dây của nó. Hãy tắt xe, và trước tiên quan sát các dây động cơ to. Nếu chúng trông tốt, hãy nhờ kiểm tra động cơ và bộ điều khiển.',
     'faultHelp.20':
         'Một transistor công suất trong bộ điều khiển đã hỏng, hoặc các dây động cơ chạm nhau. Hãy tắt xe và đừng di chuyển xe đi xa. Bộ điều khiển có thể cần được sửa chữa.',
     'faultHelp.21':
         'Một trong ba dây động cơ to không tiếp xúc. Hãy tắt xe và quan sát các dây đó.',
-    'faultHelp.22':
-        'Các dây động cơ to chạm vào nhau hoặc chạm vào kim loại khác, hoặc bộ điều khiển đã hỏng. Hãy tắt xe và quan sát các dây.',
     'faultHelp.23':
         'Bộ điều khiển có hư hỏng bên trong. Hãy tắt xe rồi bật lại. Nếu lỗi trở lại, bộ điều khiển cần được sửa chữa.',
     'faultHelp.24':
@@ -1016,9 +1001,6 @@ export const viController: LanguageData = {
     'field.exchangeHallYellowBlue': 'Đổi dây Hall vàng và xanh dương',
     'field.exchangePhaseBlueGreen': 'Đổi dây pha xanh dương và xanh lá',
     'field.motorRotationReversed': 'Chiều quay động cơ',
-    'field.motorKP': 'KP động cơ',
-    'field.fluxWeakeningKI': 'KI giảm từ thông',
-    'field.weakFluxCalibration': 'Hệ số từ thông yếu',
     'field.fluxCompensation': 'Bù giảm từ thông',
     'field.overModulation': 'Quá điều chế (KD)',
     'field.damping': 'Giảm chấn',
@@ -1035,8 +1017,6 @@ export const viController: LanguageData = {
     'field.speedometerAdjustment': 'Hiệu chỉnh đồng hồ tốc độ',
 
     // Ports
-    'ports.intro':
-        'Mỗi chân của bộ điều khiển làm gì. Các chân đang dùng ở đầu. Chạm vào tên một chân hoặc một cài đặt để xem nó có tác dụng gì. Các thay đổi của bạn chỉ nằm trong ứng dụng cho đến khi bạn ghi chúng vào bộ điều khiển hoặc lưu thành tệp.',
     'portPart.Fud': 'Biến thể',
     'portPartHelp.Fud':
         'Một số chức năng có các biến thể. Phần mềm gốc chỉ gọi chúng là F, U và D. Với đầu ra đồng hồ tốc độ Hall, F dành cho một con số và U dành cho tốc độ.',

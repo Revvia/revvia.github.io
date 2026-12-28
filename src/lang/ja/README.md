@@ -98,7 +98,7 @@ What the words mean is in [the shared glossary](../README.md#glossary).
 
 **For a native speaker who knows Votol to decide:**
 
-- 弱め界磁 or 弱め磁束 for "flux weakening". 弱め磁束係数 is used for the setting "Weak flux coefficient".
+- 弱め界磁 or 弱め磁束 for "flux weakening". 弱め磁束係数 is used for the setting "Flux weakening coefficient".
 - 異常 for "fault": people may rather say エラー.
 - ギア for the speed levels, or 走行モード.
 - リンプホーム and セーフスタート may need a more common word.
