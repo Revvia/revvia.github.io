@@ -62,6 +62,7 @@ export const enUSRemote: LanguageData = {
         'The connection failed, or another tab uses it. The controller stops by itself half a second after the last message.',
     'remote.reason.moving':
         'The motor turns with {rpm} RPM. Wait until the wheel stands.',
+    'remote.reason.brake': 'The brake is on. Release it, and start again.',
     'remote.reason.notTaken':
         'The controller stayed in park, so it did not accept remote control.',
     'remote.reason.otherButton':

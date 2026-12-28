@@ -30,6 +30,8 @@ The original software shows this bit as "Hall Fault", with the code `00000080`. 
 
 So Revvia accepts fault 7 before it begins, if the status isn't 7. The original software does the same. After taking control it waits for up to 2 s until the status isn't 7 any more. Every other fault stops it, and so does fault 7 when it comes later.
 
+While the brake is on, the controller raises no fault 7, and its status is 0 even with a fault. So status 0 only counts without the flags for the brake (`10`) and electric braking (`80`), and 1 s after them. With the brake on at a standstill, remote control doesn't begin, and it stops when it had begun. In the recordings, these flags are also there while the motor is driven or slows down, with status 3. That changes nothing.
+
 ### Timing
 
 The original software sends a request every 250 to 266 ms, in some recordings every 140 ms. The two CAN frames of each are 0 to 2 ms apart. Revvia sends one every 200 to 220 ms, and "released" and "stop" sooner, but never less than 100 ms after the last one. With 50 ms, the blue adapter dropped frames in a test.
@@ -63,6 +65,7 @@ The page is reached from the Dangerous tab. Steps:
 | 20 s in one go | Throttle released |
 | Page hidden, screen off, another page, closing | Gives the control back |
 | Both directions at once, Escape | Gives the control back |
+| The brake is on while the wheel stands | Gives the control back |
 | A fault, too fast, too much current | Gives the control back |
 | No answer for 0.7 s, or the browser or the adapter paused for 0.4 s | Gives the control back |
 | A minute without a button | Gives the control back |

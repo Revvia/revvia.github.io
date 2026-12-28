@@ -381,6 +381,67 @@ describe('taking control', () => {
         });
     });
 
+    test('does not begin with the brake on', () => {
+        for (const flag of [0x10, 0x80]) {
+            const bench = new Bench();
+            bench.controller.isBraking = true;
+            bench.controller.brakeFlag = flag;
+            bench.run(5000);
+            assert.deepEqual(bench.control.reason, { id: 'brake' });
+            assert.ok(bench.sent.every((x) => !x.isRemote));
+        }
+    });
+
+    test('status 0 with the brake on does not mean that it is ready', () => {
+        for (const isReleased of [true, false]) {
+            const bench = new Bench();
+            bench.run(5000, () => bench.control.phase === 'taking');
+            // Before the controller gets the first message, so without fault 7
+            bench.controller.isBraking = true;
+            bench.run(900);
+            assert.equal(bench.control.live?.status, 0);
+            assert.equal(bench.control.phase, 'taking');
+            assert.equal(bench.control.press('forward', bench.now), false);
+            const from = bench.now;
+            bench.controller.isBraking = !isReleased;
+            bench.run(3000, () => bench.control.phase !== 'taking');
+
+            if (isReleased) {
+                assert.equal(bench.control.phase, 'ready');
+                assert.ok(bench.now - from >= 900, `${bench.now - from}`);
+            } else {
+                assert.deepEqual(bench.control.reason, { id: 'brake' });
+            }
+
+            assert.equal(bench.controller.maxRpm, 0);
+        }
+    });
+
+    test('the brake at a standstill stops it, slowing down does not', () => {
+        const bench = new Bench().toReady();
+        bench.controller.isBraking = true;
+        bench.control.press('forward', bench.now);
+        bench.run(1000, () => bench.control.phase === 'stopping');
+        assert.deepEqual(bench.control.reason, { id: 'brake' });
+        assert.ok(bench.sent.every((x) => x.throttle <= START + 200));
+        assert.equal(bench.controller.maxRpm, 0);
+
+        const other = new Bench().toReady().toRunning();
+        const live = other.control.live!;
+
+        for (const [flag, rpm] of [
+            [0x80, 200],
+            [0x80, 1],
+            [0x10, 1],
+        ]) {
+            other.control.answer(
+                { ...live, flags: live.flags | flag, rpm, status: 3 },
+                other.now
+            );
+            assert.equal(other.control.phase, 'running');
+        }
+    });
+
     test('fault 7 that does not go away', () => {
         const bench = new Bench();
         bench.run(5000, () => bench.control.phase === 'taking');

@@ -73,6 +73,7 @@ const BITS_BYTE = 13;
 const UNIT = 0x80;
 const THROTTLE_FAULT = 7;
 const STATUS_FAULT = 7;
+const STATUS_IDLE = 0;
 
 const START = 102;
 const END = 103;
@@ -84,6 +85,7 @@ const word = (settings: Settings, at: number) =>
 export type RemoteReasonId =
     | 'answer'
     | 'battery'
+    | 'brake'
     | 'calibration'
     | 'current'
     | 'fault'
@@ -242,6 +244,14 @@ export class RemoteOrder {
 
 const isFaultActive = ({ status }: LiveData) => status === STATUS_FAULT;
 
+// The brake is on while the wheel stands. Then the status is idle even with a fault,
+// so it doesn't say that the controller is ready. While the motor slows down, live
+// data have such a flag with another status.
+const isBrakeOn = ({ flags, rpm, status }: LiveData) =>
+    activeFlags(flags).some((x) => x === 'brake' || x === 'regen') &&
+    status === STATUS_IDLE &&
+    Math.abs(rpm) <= STANDING_RPM;
+
 // Why remote control can't begin with these live data, or null. The bit of fault 7
 // can stay for a long time after the fault is gone, also after remote control. The
 // status says if it is still there. The original software begins with it too.
@@ -257,6 +267,10 @@ export const liveProblem = (
 
     if (Math.abs(live.rpm) > STANDING_RPM) {
         return { id: 'moving', values: { rpm: live.rpm } };
+    }
+
+    if (isBrakeOn(live)) {
+        return { id: 'brake' };
     }
 
     // Undervoltage and overvoltage, in 0.1 V
@@ -296,6 +310,8 @@ export class RemoteControl {
     // Why it is over, or null when the user ended it
     reason: RemoteReason | null = null;
 
+    // When the brake was on, while taking control
+    private _brakeTime = -Infinity;
     private _direction: Direction = 'forward';
     private _gear = 1;
     // Fault 7 from the start is still there.
@@ -359,6 +375,10 @@ export class RemoteControl {
                 this._enter('taking', now);
             }
         } else if (IN_CONTROL.includes(this.phase)) {
+            if (isBrakeOn(live)) {
+                this._brakeTime = now;
+            }
+
             const problem = this._problem(live);
 
             if (problem) {
@@ -519,10 +539,19 @@ export class RemoteControl {
 
         if (this._wasParked && activeFlags(live.flags).includes('park')) {
             this.stop({ id: 'notTaken' }, now);
-        } else if (!isFaultActive(live)) {
+        } else if (
+            !isFaultActive(live) &&
+            // Also for a moment after the brake, when a fault can appear
+            now - this._brakeTime >= TAKE_TIME
+        ) {
             this._enter('ready', now);
         } else if (time > MAX_TAKE_TIME) {
-            this.stop({ faults: alarmBits(live.faults), id: 'fault' }, now);
+            this.stop(
+                isBrakeOn(live)
+                    ? { id: 'brake' }
+                    : { faults: alarmBits(live.faults), id: 'fault' },
+                now
+            );
         }
     }
 
@@ -554,6 +583,11 @@ export class RemoteControl {
 
         // The controller itself raises fault 7 at the start.
         if (this.phase !== 'taking') {
+            // The motor would start at once when it is released.
+            if (isBrakeOn(live)) {
+                return { id: 'brake' };
+            }
+
             this._hasOldFault &&= faults.length > 0;
 
             if (isFaultActive(live) || (faults.length && !this._hasOldFault)) {

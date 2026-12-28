@@ -24,6 +24,9 @@ export class RemoteController {
     // The bits that live data shows. They stay when the fault is gone.
     faults = 0;
     gear = 1;
+    // The brake is on. Then a throttle fault isn't noticed, and the status is idle.
+    isBraking = false;
+    brakeFlag = 0x10;
     isParked = true;
     // It never accepts remote control.
     isRefusing = false;
@@ -142,7 +145,7 @@ export class RemoteController {
             this._active &= ~0x80;
         }
 
-        const isDriven = !this._active && this._percent > 0;
+        const isDriven = !this._active && !this.isBraking && this._percent > 0;
 
         if (isDriven) {
             this.faults = 0;
@@ -185,12 +188,21 @@ export class RemoteController {
     private _setRemote(isRemote: boolean) {
         if (this.isRemote !== isRemote) {
             this.isRemote = isRemote;
-            this.fail(7);
+
+            if (!this.isBraking) {
+                this.fail(7);
+            }
         }
     }
 
     private _show() {
-        const status = this._active ? 7 : this._percent > 0 ? 3 : 0;
+        const status = this.isBraking
+            ? 0
+            : this._active
+              ? 7
+              : this._percent > 0
+                ? 3
+                : 0;
 
         return [
             ...[0x0d, 0x59, 0x42],
@@ -201,6 +213,7 @@ export class RemoteController {
             ...word(Math.round(this.rpm)),
             ...[0x35, 0x33, 0, 0],
             this.gear |
+                (this.isBraking ? this.brakeFlag : 0) |
                 (this.isParked && !this.isRemote ? 0x08 : 0) |
                 (this.isRemote && this._isReverse ? 0x04 : 0),
             status,
