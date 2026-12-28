@@ -25,6 +25,7 @@ import { FieldName } from '../fields';
 import { I18nService } from '../i18n/i18n.service';
 import {
     isProgramReply,
+    isRestartReply,
     LiveData,
     PAGES,
     parseShowReply,
@@ -52,6 +53,7 @@ import {
     writeVerdict,
 } from '../controller/write-state';
 import { Presence } from '../controller/presence';
+import { PreferenceService } from './preference.service';
 import { Problem, problemText } from '../controller/problem';
 import { ReportService } from './report.service';
 import { SettingsService } from './settings.service';
@@ -77,10 +79,10 @@ export type WritePhase =
     | 'verifying';
 
 export interface WriteFailure {
-    // Comparing did not work, writing ended early, nothing was sent, or everything
-    // was sent but nobody knows if the controller restarted. The language file
-    // has "write.failed.<id>".
-    id: 'compare' | 'interrupted' | 'refused' | 'restart';
+    // Comparing did not work, writing ended early, or nothing was sent. Or
+    // everything was sent, but not the restart, or nobody knows if that happened.
+    // The language file has "write.failed.<id>".
+    id: 'compare' | 'interrupted' | 'notRestarted' | 'refused' | 'restart';
     text: string;
 }
 
@@ -105,6 +107,8 @@ export interface WriteState {
     records: ControllerRecord[];
     // The most important thing to do, about any of them
     task: WriteTask | null;
+    // The restart that nothing proves, when that was the last thing done
+    unproven: { hadFault: boolean; id: number; isAnswered: boolean } | null;
     // There is something stored that can't be read. With "all", nothing can be
     // written until it was put aside.
     unreadable: 'all' | 'some' | null;
@@ -174,6 +178,7 @@ export class WriteService {
     // What it is called when the task that runs now fails
     private _failureId: WriteFailure['id'] = 'refused';
     private _i18nService = di(I18nService);
+    private _preferenceService = di(PreferenceService);
     private _reportService = di(ReportService);
     private _settingsService: SettingsService;
     // The one to show, whatever else is important
@@ -190,6 +195,7 @@ export class WriteService {
         record: null,
         records: [],
         task: null,
+        unproven: null,
         unreadable: null,
     });
     private _store = new WriteStore();
@@ -327,6 +333,15 @@ export class WriteService {
         }
     }
 
+    // The same for a user who doesn't need a proof of a restart
+    async checkAnyway() {
+        const { record } = this.snapshot();
+
+        if (record) {
+            await this._compare(record.id, null, true);
+        }
+    }
+
     // Moves what can't be read out of the way, after the user agreed. Nothing is
     // deleted.
     putAside() {
@@ -458,7 +473,7 @@ export class WriteService {
                 record,
             });
 
-            if (restarts && mayRestart(plan)) {
+            if (restarts && mayRestart(plan, record)) {
                 await this._restart(session, record.id);
             }
         });
@@ -616,12 +631,16 @@ export class WriteService {
         });
     }
 
-    private _compare(id: number, wasOff: true | null = null) {
+    private _compare(id: number, wasOff: true | null = null, isAnyway = false) {
         return this._run('comparing', 'compare', (session) => {
             // It is as the user said until this ends, however long it takes.
             this.presence.hold(this.snapshot().contact.wasOff !== null);
 
-            return this._verify(session, id, { isFirst: false, wasOff });
+            return this._verify(session, id, {
+                isAnyway,
+                isFirst: false,
+                wasOff,
+            });
         });
     }
 
@@ -660,7 +679,13 @@ export class WriteService {
 
         let running: Promise<void> = Promise.resolve();
         this._failureId = failureId;
-        this._update({ attempt: 0, failure: null, page: 0, phase });
+        this._update({
+            attempt: 0,
+            failure: null,
+            page: 0,
+            phase,
+            unproven: null,
+        });
         this._wakeLockService.request('writing');
 
         try {
@@ -811,7 +836,8 @@ export class WriteService {
     // never again, whatever happens. Without a proof that the controller has
     // restarted, the user has to turn it off and on, like without this.
     private async _restart(session: WriteSession, id: number) {
-        this._failureId = 'restart';
+        const needsProof = this._preferenceService.needsProof();
+        this._failureId = 'notRestarted';
         this._update({ attempt: 0, phase: 'restarting' });
         await session.pause(this.timing.store);
         const live = (await this._read(session)) && (await session.live());
@@ -831,29 +857,59 @@ export class WriteService {
             );
         }
 
+        // Another tab can have changed it since the user agreed.
+        if (!mayRestart(null, this._store.get(id))) {
+            throw new Problem('writeOnlyByHand', 'REV_4737 Not by itself');
+        }
+
         const hadFault = hasMemoryFault(live);
-        this._note(`restarting, memory fault ${hadFault}`);
-        this.presence.hold(true);
-        await session.sendRestart();
-        await session.pause(this.timing.start);
-        const hasRestarted = hadFault && (await this._sawRestart(session));
-        this._note(`restart seen: ${hasRestarted}`);
-        this._update({ phase: 'verifying' });
+        let isAnswered = false;
+        let hasRestarted = false;
+        const subscription = session.messages.subscribe((message) => {
+            isAnswered ||= isRestartReply(message);
+        });
+
+        try {
+            this._note(`restarting, memory fault ${hadFault}`);
+            this._failureId = 'restart';
+            this.presence.hold(true);
+            await session.sendRestart();
+            await session.pause(this.timing.start);
+            const isCleared =
+                hadFault &&
+                (await this._isFaultCleared(
+                    session,
+                    needsProof ? this.timing.looks : 1
+                ));
+            hasRestarted = isCleared && isAnswered;
+            this._note(
+                `restart seen: ${hasRestarted}, fault cleared ${isCleared}, answer ${isAnswered}`
+            );
+        } finally {
+            subscription.unsubscribe();
+        }
+
+        this._update({
+            phase: 'verifying',
+            unproven: hasRestarted ? null : { hadFault, id, isAnswered },
+        });
         await this._verify(session, id, {
+            isAnyway: !needsProof,
             isFirst: false,
             wasOff: hasRestarted,
         });
 
-        if (!hasRestarted) {
+        // Many never report the fault, so that is no failure.
+        if (needsProof && hadFault && !hasRestarted) {
             throw new Problem('writeNotRestarted', 'REV_4736 No proof');
         }
     }
 
     // A write sets the memory fault, and only a start clears what is shown of it:
-    // of the controller, or of the drive, and then the motor turns. The answer to
-    // RESET is no proof, because it can come before the restart.
-    private async _sawRestart(session: WriteSession) {
-        for (let i = 1; i <= this.timing.looks; i += 1) {
+    // of the controller, or of the drive. So the proof also needs the answer to
+    // RESET. That alone is none, because it can come before the restart.
+    private async _isFaultCleared(session: WriteSession, looks: number) {
+        for (let i = 1; i <= looks; i += 1) {
             this.presence.waiting();
             const live = (await this._read(session)) && (await session.live());
 
@@ -861,7 +917,7 @@ export class WriteService {
                 return true;
             }
 
-            if (i < this.timing.looks) {
+            if (i < looks) {
                 await session.pause(this.timing.look);
             }
         }
@@ -875,11 +931,12 @@ export class WriteService {
         session: WriteSession,
         id: number,
         {
+            isAnyway = false,
             isFirst,
             memoryFault = false,
             reads = this.timing.reads,
             wasOff = null,
-        }: Pick<Reading, 'isFirst'> & {
+        }: Pick<Reading, 'isAnyway' | 'isFirst'> & {
             memoryFault?: boolean;
             reads?: number;
             // Null is what the user said before.
@@ -944,6 +1001,7 @@ export class WriteService {
 
         const next = readBack(record, {
             fault: memoryFault || (live && hasMemoryFault(live)),
+            isAnyway,
             isFirst,
             isRestart: !!isRestart,
             settings: now,

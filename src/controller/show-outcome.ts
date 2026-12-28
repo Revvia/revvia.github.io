@@ -43,6 +43,8 @@ import type { WriteState } from '../services/write.service';
 export type WriteButton =
     // Keep what the controller has
     | 'accept'
+    // Compare, and go on without a proof of a restart
+    | 'anyway'
     // Open the settings from before
     | 'base'
     | 'close'
@@ -231,8 +233,11 @@ export const writeOutcome = (
         isConnected,
         isOutdated = false,
         isStored,
+        needsProof = true,
         record,
+        unproven = null,
     }: Pick<WriteState, 'contact' | 'failure' | 'isStored' | 'record'> & {
+        unproven?: WriteState['unproven'];
         // With the values of the last write
         backups?: readonly Backup[];
         // The page asks if this is the one that is connected.
@@ -240,6 +245,8 @@ export const writeOutcome = (
         isConnected: boolean;
         // The settings that this app has aren't the ones that were compared.
         isOutdated?: boolean;
+        // Otherwise nobody has to wait before turning it on again.
+        needsProof?: boolean;
     },
     temperatureUnit: TemperatureUnit,
     text: GetText
@@ -258,9 +265,14 @@ export const writeOutcome = (
     // Everything that is written now would go to another one.
     const isOther = isAnother(contact, record);
     const isRight =
-        ['kept', 'learned', 'memory', 'stored', 'unchecked'].includes(
-            verdict
-        ) && !hasAny(different);
+        [
+            'kept',
+            'learned',
+            'memory',
+            'stored',
+            'unchecked',
+            'unproven',
+        ].includes(verdict) && !hasAny(different);
     const time = dayTime(record.write.time);
     const backup = backups.find(
         (x) => x.controller === record.id && x.time === record.write.time
@@ -372,7 +384,13 @@ export const writeOutcome = (
     );
     const restart = [
         stopLearning,
-        text(learning ? 'write.step.learningRestart' : 'write.step.restart'),
+        text(
+            learning
+                ? 'write.step.learningRestart'
+                : needsProof
+                  ? 'write.step.restart'
+                  : 'write.step.restartNow'
+        ),
     ];
 
     const texts: Record<WriteVerdict, () => Texts> = {
@@ -497,7 +515,11 @@ export const writeOutcome = (
             steps: learning
                 ? [...restart, setPortBack]
                 : [
-                      text('write.step.restartToUse'),
+                      text(
+                          needsProof
+                              ? 'write.step.restartToUse'
+                              : 'write.step.restartNow'
+                      ),
                       connect,
                       text('write.step.checkAgain'),
                       mayMoveCanId && text('write.step.canId'),
@@ -507,6 +529,15 @@ export const writeOutcome = (
         unchecked: () => ({
             details: [...common, rightDetails, text('write.noMemoryState')],
             steps: [...restart, connect, text('write.step.checkAgain')],
+        }),
+        unproven: () => ({
+            details: [
+                ...common,
+                rightDetails,
+                text('write.unproven.details'),
+                fault === true && text('write.fault9'),
+            ],
+            steps: [text('write.step.test')],
         }),
         unknown: () => {
             // Everything was sent to a controller that didn't answer before.
@@ -563,7 +594,7 @@ export const writeOutcome = (
         failed: ['compare', 'base'],
         kept: ['close', 'compare', 'base'],
         learned: ['compare'],
-        memory: ['restarted', 'compare', 'base'],
+        memory: ['restarted', 'compare', 'anyway', 'base'],
         old: isRestarted
             ? ['wanted', 'compare']
             : ['restarted', 'compare', 'wanted'],
@@ -572,12 +603,22 @@ export const writeOutcome = (
             isWritable && !isChoice && !isStuck
                 ? ['wanted', 'base', 'accept', 'compare']
                 : ['accept', 'wanted', 'base', 'compare'],
-        stored: ['restarted', 'compare', 'base'],
-        unchecked: ['restarted', 'compare', 'base'],
+        stored: ['restarted', 'compare', 'anyway', 'base'],
+        unchecked: ['restarted', 'compare', 'anyway', 'base'],
+        unproven: ['close', 'restarted', 'compare', 'base'],
         unknown: ['compare', 'restarted', 'wanted', 'base'],
     };
     const isPossible: Partial<Record<WriteButton, boolean>> = {
         accept: canAccept(record),
+        // The other cases need a real restart, or something else first.
+        anyway:
+            isConnected &&
+            !isAsked &&
+            isRight &&
+            !isRestarted &&
+            !isInterrupted &&
+            !learning &&
+            !mayBeFactory,
         // First the question has to be answered.
         compare: isConnected && !isAsked,
         restarted: isConnected && !isAsked,
@@ -594,12 +635,13 @@ export const writeOutcome = (
               : isWritable
                 ? 'wanted'
                 : 'accept',
+        unproven: 'close',
         unknown: !names && pages === PAGES ? undefined : 'compare',
     };
     const buttons: WriteButton[] = isOther
         ? ['isSame']
         : [
-              ...(isConnected || verdict === 'kept'
+              ...(isConnected || verdict === 'kept' || verdict === 'unproven'
                   ? []
                   : (['connect'] as const)),
               ...(next[verdict] === 'report' ? (['report'] as const) : []),
@@ -614,7 +656,7 @@ export const writeOutcome = (
 
     const isOld = isOutdated || isAsked;
     const wantedButton =
-        !isConnected && (isOld || verdict !== 'kept')
+        !isConnected && (isOld || !['kept', 'unproven'].includes(verdict))
             ? 'connect'
             : isOld && verdict !== 'partly'
               ? 'compare'
@@ -640,12 +682,13 @@ export const writeOutcome = (
             !!base &&
             isSameSettings(base, now!));
     const isDone = verdict === 'stored' || verdict === 'kept';
+    const isMatch = isDone || verdict === 'unproven';
     // What was found out before may not be true any more.
     const isEarlier = level !== 'problem' && (isOld || !!failure);
     const title =
-        isEarlier && (isDone || isOld)
+        isEarlier && (isMatch || isOld)
             ? text('write.earlier', { time: readTime })
-            : isDone && hasAny(left)
+            : isMatch && hasAny(left)
               ? text('write.verdict.left')
               : isDone && hasAny(accepted)
                 ? text(`write.verdict.${verdict}Accepted`)
@@ -662,8 +705,18 @@ export const writeOutcome = (
             failure?.id === 'interrupted' && failure.text,
             ...details,
             mayBeFactory && !isRestarted && text('write.factory.sent'),
+            ...(unproven?.id === record.id && !isRestarted
+                ? [
+                      !unproven.hadFault && text('write.restart.noFault'),
+                      text(
+                          unproven.isAnswered
+                              ? 'write.restart.answered'
+                              : 'write.restart.silent'
+                      ),
+                  ]
+                : []),
             isEarlier &&
-                (isDone || isOld) &&
+                (isMatch || isOld) &&
                 text(
                     isOutdated
                         ? 'write.earlier.different'

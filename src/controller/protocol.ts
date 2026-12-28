@@ -106,6 +106,11 @@ export const programPayload = (bytes: readonly number[], page: number) =>
 export const isProgramReply = (payload: number[]) =>
     payload[0] === 0x0d && payload[1] === 0x50 && payload[2] === 0x4e;
 
+// The answer to RESET. Some controllers send it when they start again. With others,
+// it may come before that, or never.
+export const isRestartReply = (payload: number[]) =>
+    payload[0] === 0x0d && payload[1] === 0xfe && payload[2] === 0xef;
+
 export const isSettingsPage = (payload: number[]) =>
     payload[0] === 0x05 &&
     payload[1] === 0x52 &&

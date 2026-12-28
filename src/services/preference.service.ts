@@ -21,6 +21,11 @@ export class PreferenceService {
     );
     private _gps = false;
     private _gpsStorage = LocalStorageService.list('gps', [true, false]);
+    private _needsProof: boolean;
+    private _proofStorage = LocalStorageService.list('restartProof', [
+        true,
+        false,
+    ]);
     private _speedStorage = LocalStorageService.enum<SpeedUnit>(
         'speedUnit',
         SpeedUnit
@@ -45,6 +50,7 @@ export class PreferenceService {
         this.readGps();
         this._afterWriting =
             this._afterWritingStorage.getItem() ?? AfterWriting.RESTART;
+        this._needsProof = this._proofStorage.getItem() ?? true;
         this._speedUnit =
             this._speedStorage.getItem() ?? defaultSpeedUnit(language);
     }
@@ -56,6 +62,12 @@ export class PreferenceService {
     // The user turned it on.
     gps() {
         return this._gps;
+    }
+
+    // Settings only count as kept when something proves that the controller has
+    // restarted.
+    needsProof() {
+        return this._needsProof;
     }
 
     // Another tab can change it.
@@ -71,6 +83,11 @@ export class PreferenceService {
     setGps(enabled: boolean) {
         this._gps = enabled;
         this._gpsStorage.setItem(enabled);
+    }
+
+    setNeedsProof(needsProof: boolean) {
+        this._needsProof = needsProof;
+        this._proofStorage.setItem(needsProof);
     }
 
     // Also for distances, heights and weights

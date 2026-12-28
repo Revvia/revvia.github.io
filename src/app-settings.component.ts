@@ -60,6 +60,14 @@ const SYSTEM = 'SYSTEM';
             @choose="chooseAfterWriting($event.detail)"
         ></choice-buttons>
         <p>{{text('settings.afterWritingHelp')}}</p>
+        <h2>{{text('settings.restartProof')}}</h2>
+        <choice-buttons
+            label="{{text('settings.restartProof')}}"
+            .choices="proofs"
+            .selected="proof"
+            @choose="chooseProof($event.detail)"
+        ></choice-buttons>
+        <p>{{text('settings.restartProofHelp')}}</p>
     `,
 })
 export class AppSettingsComponent extends BaseComponent {
@@ -74,6 +82,11 @@ export class AppSettingsComponent extends BaseComponent {
         { id: LightDarkMode.LIGHT, label: this.text('settings.colors.light') },
         { id: LightDarkMode.DARK, label: this.text('settings.colors.dark') },
     ];
+    proof: string;
+    proofs = ['on', 'off'].map((id) => ({
+        id,
+        label: this.text(`option.${id}`),
+    }));
     speedUnit: SpeedUnit;
     speedUnits = [
         { id: SpeedUnit.KMH, label: 'km/h' },
@@ -90,6 +103,7 @@ export class AppSettingsComponent extends BaseComponent {
         super();
         this.afterWriting = this._preferenceService.afterWriting();
         this.mode = this._preferenceService.lightDarkMode.getItem() ?? SYSTEM;
+        this.proof = this._preferenceService.needsProof() ? 'on' : 'off';
         this.speedUnit = this._preferenceService.speedUnit();
         this.unit = this._preferenceService.temperatureUnit();
     }
@@ -110,6 +124,11 @@ export class AppSettingsComponent extends BaseComponent {
         } else {
             lightDarkMode.reset();
         }
+    }
+
+    chooseProof(id: string) {
+        this.proof = id;
+        this._preferenceService.setNeedsProof(id === 'on');
     }
 
     chooseSpeedUnit(unit: SpeedUnit) {

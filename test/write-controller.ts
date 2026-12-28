@@ -70,6 +70,8 @@ export class SimulatedController {
     // still the ones that were sent.
     rebooted = () => this.restart();
     rebootDelay = 10;
+    // Some never answer RESET.
+    answersReset = true;
     // It can also refuse, without saying so.
     obeysReset = true;
     // How often RESET arrived
@@ -201,10 +203,13 @@ export class SimulatedController {
             }
 
             if (this.obeysReset) {
-                // Before it restarts, so this proves nothing
+                // Before it restarts, so this alone proves nothing
                 const data = new Array<number>(20).fill(0);
                 data.splice(0, 3, 0x0d, 0xfe, 0xef);
-                this._send(frame(data));
+                if (this.answersReset) {
+                    this._send(frame(data));
+                }
+
                 setTimeout(() => this.rebooted(), this.rebootDelay);
             }
         } else if (bytes[3] === 0x50 && bytes[4] >= 1 && bytes[4] <= 7) {

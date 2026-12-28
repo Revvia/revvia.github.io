@@ -70,7 +70,7 @@ const composed = [
         `write.verdict.${x}Accepted`,
         `write.verdict.${x}Back`,
     ]),
-    ...['compare', 'interrupted', 'refused', 'restart'].map(
+    ...['compare', 'interrupted', 'notRestarted', 'refused', 'restart'].map(
         (x) => `write.failed.${x}`
     ),
     ...['Fud', 'Io', 'La', 'Program', 'Sw'].flatMap((x) => [

@@ -196,6 +196,9 @@ export const enUS: LanguageData = {
     'settings.colors.system': 'Automatic',
     'settings.colorsHelp':
         'Automatic follows the phone or computer. Light is easier to read in the sun.',
+    'settings.restartProof': 'Require proof of a restart',
+    'settings.restartProofHelp':
+        'After a restart, Revvia looks for signs that it really happened. Some controllers never give them. When this is off, the settings are compared at once, and Revvia only says if they match.',
     'settings.speed': 'Speed and distance',
     'settings.speedHelp':
         'For GPS speed and rides, with km, m and kg, or miles, feet and pounds.',

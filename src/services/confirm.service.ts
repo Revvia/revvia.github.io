@@ -12,7 +12,7 @@ export interface Question {
     link?: { text: string; url: string };
     // Below the question
     note?: string;
-    // The text of one more button, for something harmless
+    // The text of one more button, for another way to do it
     other?: string;
     // Can have more than one line
     question: string;

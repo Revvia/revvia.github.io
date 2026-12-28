@@ -568,6 +568,11 @@ test('the preferences are saved', () => {
     units.chooseAfterWriting(AfterWriting.ASK);
     assert.equal(new PreferenceService('de').afterWriting(), 'ask');
     units.chooseAfterWriting(AfterWriting.RESTART);
+    assert.equal(new PreferenceService('de').needsProof(), true);
+    units.chooseProof('off');
+    assert.equal(new PreferenceService('de').needsProof(), false);
+    units.chooseProof('on');
+    assert.equal(new PreferenceService('de').needsProof(), true);
     // GPS stays off until somebody turns it on.
     assert.equal(new PreferenceService('de').gps(), false);
     di(PreferenceService).setGps(true);

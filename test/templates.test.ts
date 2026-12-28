@@ -74,7 +74,9 @@ describe('bindings', () => {
             /<p>\{\{failure\.text\}\}<\/p>/,
             /\*if="outcome" class="\{\{outcome\.level\}\}"/,
             /<h2 class="outcome">\{\{outcome\.title\}\}/,
-            /\*if="failure\.id === 'restart'">\s*\{\{text\('write\.notRestarted'\)\}\}/,
+            /\*if="phase === 'restarting'" class="body">\s*\{\{text\('write\.keepStill'\)\}\}/,
+            /\*if="restarts">\{\{text\('write\.helpRestart'\)\}\}/,
+            /\*if="isRestartMissing">\s*\{\{text\('write\.notRestarted'\)\}\}/,
             /<h2 class="failure">\{\{text\('write\.failed\.' \+ failure\.id\)\}\}/,
             /\*if="question" class="warning">[^]*<p>\{\{question\}\}<\/p>/,
             /\*if="!blind" @click="answer\(true, true\)">\s*\{\{text\('write\.isSameOff'\)\}\}/,
@@ -137,6 +139,7 @@ describe('bindings', () => {
         'app-settings.component.ts': [
             /<language-choice><\/language-choice>/,
             /@choose="chooseAfterWriting\(\$event\.detail\)"/,
+            /@choose="chooseProof\(\$event\.detail\)"/,
         ],
         'app-welcome.component.ts': [
             /<language-choice><\/language-choice>/,

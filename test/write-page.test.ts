@@ -1048,7 +1048,11 @@ test('the user can decide after writing', async (t) => {
 
         return answers.shift()!;
     };
-    service.restart = async () => void written.push(['restart']);
+    let after: object = {};
+    service.restart = async () => {
+        written.push(['restart']);
+        setWrite(after);
+    };
     let result: object = {};
     service.write = async (...x: unknown[]) => {
         written.push(['plan', ...x]);
@@ -1075,15 +1079,70 @@ test('the user can decide after writing', async (t) => {
         [asked[0].action, asked[0].other, asked[0].cancel],
         ['Restart', 'Check', 'Done']
     );
-    assert.equal(asked[0].question, text('write.after.question'));
+    assert.equal(asked[0].question, text('write.after.note'));
     // "Done" leaves everything as it is.
     assert.equal(service.snapshot().task, null);
     assert.equal(service.snapshot().record.isClosed, false);
     assert.deepEqual(await run(true), ['plan', 'restart']);
     // It can still be restarted after comparing.
     assert.deepEqual(await run('other', true), ['plan', 'check', 'restart']);
+    // It was not restarted, so the dialog says why and comes back.
+    after = { failure: { id: 'notRestarted', text: 'It turns.' } };
+    assert.deepEqual(await run(true, false), ['plan', 'restart']);
+    assert.deepEqual(
+        asked.map((x) => x.warning),
+        [undefined, 'It turns.']
+    );
+    // After it was sent, it doesn't.
+    after = { failure: { id: 'restart', text: 'Nobody knows.' } };
+    assert.deepEqual(await run(true), ['plan', 'restart']);
+    assert.equal(asked.length, 1);
+    // The factory mode is left to the user.
+    asked.length = 0;
+    setWrite({ contact: NO_CONTACT, failure: null });
+    setRecords();
+    settings.revert();
+    settings.setText('underVoltage', '2.1');
+    tickAll();
+    await page.write();
+    assert.equal(asked.length, 0);
     // There is something more important.
+    result = { isRestarted: true };
+    assert.deepEqual(await run(), ['plan']);
     result = { isUnread: true };
     assert.deepEqual(await run(), ['plan']);
     assert.equal(asked.length, 0);
+});
+
+test('going on without a proof, once or from now on', async (t) => {
+    const preference = di(PreferenceService);
+    const confirm = di(ConfirmService);
+    const { choose } = confirm;
+    const { checkAnyway } = service;
+    t.after(() => {
+        preference.setNeedsProof(true);
+        Object.assign(confirm, { choose });
+        Object.assign(service, { checkAnyway });
+    });
+    let reply: boolean | 'other' = false;
+    confirm.choose = async () => reply;
+    service.checkAnyway = async () => void written.push(['anyway']);
+    setRecords(record(good));
+    await page.checkAnyway();
+    assert.equal(written.length, 0);
+    reply = true;
+    page.press('anyway');
+    await new Promise((resolve) => setTimeout(resolve));
+    assert.equal(written.length, 1);
+    assert.equal(preference.needsProof(), true);
+    reply = 'other';
+    await page.checkAnyway();
+    assert.equal(written.length, 2);
+    assert.equal(preference.needsProof(), false);
+    // Then nobody has to wait before turning it on again.
+    readController(SENT);
+    setWrite({ contact: { ...NO_CONTACT, id: 4 } });
+    setRecords(record({ ...good, id: 4 }));
+    assert.ok(page.outcome!.steps.includes(text('write.step.restartNow')));
+    assert.ok(!page.outcome!.steps.join().includes('10 seconds'));
 });

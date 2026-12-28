@@ -188,6 +188,17 @@ test('every verdict, and what is left to do', () => {
             'learning',
             { isRestarted: true, now: LEARNING, wanted: LEARNING },
         ],
+        // The user goes on without a proof of a restart.
+        ['unproven', null, { isUnproven: true }],
+        ['unproven', null, { fault: true, isUnproven: true }],
+        ['unproven', null, { fault: null, isUnproven: true }],
+        ['kept', null, { isRestarted: true, isUnproven: true }],
+        [
+            'failed',
+            'problem',
+            { fault: true, faultStays: true, isUnproven: true },
+        ],
+        ['memory', 'memory', { isUnproven: true, now: SENT.with(4, 77) }],
         // These places have no meaning, or are different each time.
         ['stored', 'compare', { now: SENT.with(67, 99).with(115, 99) }],
     ];
@@ -211,6 +222,31 @@ const failures: (WriteFailure | null)[] = [
 ];
 
 // The rules are written from what the user needs, not from the code.
+test('going on without a proof is only offered where it helps', () => {
+    const has = (changes: Partial<ControllerRecord>, isConnected = true) =>
+        show(changes, null, true, NO_CONTACT, isConnected).buttons.includes(
+            'anyway'
+        );
+    const locked = SENT.with(1, SENT[1] | 0xf0);
+    assert.ok(has({}));
+    assert.ok(has({ fault: true }));
+    assert.ok(has({ fault: null }));
+    assert.ok(!has({}, false));
+
+    for (const changes of [
+        DONE,
+        { now: EXAMPLE },
+        { now: SENT.with(4, 77) },
+        { write: CUT },
+        { isUnproven: true },
+        { now: LEARNING, wanted: LEARNING },
+        { now: locked, wanted: locked },
+        { isUnread: true },
+    ]) {
+        assert.ok(!has(changes), JSON.stringify(Object.keys(changes)));
+    }
+});
+
 test('what is said is never better than what is known, in every combination', () => {
     const seen = new Set<string>();
     const nows = pick(
@@ -1269,10 +1305,18 @@ test('what the page offers fits to what is known', () => {
         show(changes, null, true, NO_CONTACT, isConnected).buttons.filter(
             (x) => x !== 'close' && x !== 'report'
         );
-    assert.deepEqual(buttons({}), ['restarted', 'compare', 'base']);
+    assert.deepEqual(buttons({}), ['restarted', 'compare', 'anyway', 'base']);
     assert.deepEqual(buttons({}, false), ['connect', 'base']);
-    assert.deepEqual(buttons({ base: null }), ['restarted', 'compare']);
-    assert.deepEqual(buttons({ base: SENT }), ['restarted', 'compare']);
+    assert.deepEqual(buttons({ base: null }), [
+        'restarted',
+        'compare',
+        'anyway',
+    ]);
+    assert.deepEqual(buttons({ base: SENT }), [
+        'restarted',
+        'compare',
+        'anyway',
+    ]);
     assert.deepEqual(buttons({ isRestarted: true }), ['compare', 'base']);
     assert.equal(show({ isRestarted: true }).buttons[0], 'close');
     // They are what it should have, and that has its own button.
@@ -1720,4 +1764,14 @@ test('the problem report can always be saved', () => {
         const { buttons } = show(changes);
         assert.equal(buttons.filter((x) => x === 'report').length, 1);
     }
+});
+
+test('settings with the memory fault are no way back, also without a proof', () => {
+    const open = record({ fault: true, isUnproven: true });
+    assert.equal(writeVerdict(open), 'unproven');
+    assert.equal(writing(open, SENT, { polePairs: 18 }).base, EXAMPLE);
+    const fine = record({ isUnproven: true });
+    assert.equal(writing(fine, SENT, { polePairs: 18 }).base, SENT);
+    // Every write needs a new answer.
+    assert.equal(writing(open, SENT, { polePairs: 18 }).isUnproven, false);
 });

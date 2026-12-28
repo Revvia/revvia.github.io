@@ -56,6 +56,9 @@ export interface ControllerRecord {
     isClosed: boolean;
     // What it has now was read after a restart, or is still the same since then.
     isRestarted: boolean;
+    // It was as wanted, and the user goes on without a proof of a restart. Not
+    // there in records of older versions.
+    isUnproven?: boolean;
     isUnread: boolean;
     // What self-learning has changed
     learned: readonly FieldName[];
@@ -89,7 +92,10 @@ export type WriteVerdict =
     // As wanted, but the controller didn't say if storing failed.
     | 'unchecked'
     // Bytes may have been sent, and it wasn't read since.
-    | 'unknown';
+    | 'unknown'
+    // As wanted, and that is enough for the user, although nothing proves that it
+    // was restarted
+    | 'unproven';
 
 // What the user still has to do. The language file has "notice.write.<id>".
 export type WriteTask =
@@ -180,6 +186,10 @@ export const writeVerdict = (record: ControllerRecord): WriteVerdict => {
         return fault === false && !different.fields.length
             ? 'otherData'
             : 'partly';
+    }
+
+    if (record.isUnproven && !isRestarted && !faultStays) {
+        return 'unproven';
     }
 
     if (fault !== false) {
@@ -281,7 +291,10 @@ export const writeTask = (record: ControllerRecord): WriteTask | null => {
         return verdict;
     }
 
-    if (record.isRestarted && verdict !== 'unchecked') {
+    if (
+        verdict === 'unproven' ||
+        (record.isRestarted && verdict !== 'unchecked')
+    ) {
         return null;
     }
 
@@ -306,6 +319,8 @@ export const mostImportant = (records: readonly ControllerRecord[]) =>
 export interface Reading {
     // The controller says that storing failed. Null when it didn't answer that.
     fault: boolean | null;
+    // The user doesn't need a proof of a restart.
+    isAnyway?: boolean;
     // Right after sending. So nothing was learned yet.
     isFirst: boolean;
     // Turned off and on since the last reading. Only the user knows that.
@@ -364,7 +379,7 @@ export const readBack = (
     record: ControllerRecord,
     reading: Reading
 ): ControllerRecord => {
-    const { fault, isRestart, settings, time } = reading;
+    const { fault, isAnyway, isRestart, settings, time } = reading;
     const learned = learnedFields(record, reading);
     const next: ControllerRecord = {
         ...record,
@@ -389,6 +404,10 @@ export const readBack = (
 
     return {
         ...next,
+        isUnproven:
+            isRight &&
+            !next.isRestarted &&
+            (isAnyway || (!!record.isUnproven && isAsRead(record, settings))),
         // From here on, the ones from before the write are only one more mistake.
         base: writeVerdict(next) === 'kept' ? next.wanted : next.base,
         write: {
@@ -454,8 +473,14 @@ export const startWrite = (
     const known = agreed ?? before;
     // Going back is only possible to something that was right. A new problem
     // keeps the way back that an old one had.
+    // Without a proof, the memory fault is still open, whatever the user decided.
     const base =
-        last && (isOpen(last) || !last.now) ? last.base : (last?.now ?? before);
+        last &&
+        (isOpen(last) ||
+            !last.now ||
+            (verdict === 'unproven' && last.fault === true))
+            ? last.base
+            : (last?.now ?? before);
     // With a plan, it was read before, so there is always something.
     const wanted =
         plan && known && before
@@ -491,6 +516,7 @@ export const startWrite = (
         id: last?.id ?? id,
         isClosed: false,
         isRestarted: false,
+        isUnproven: false,
         isUnread: true,
         learned: startsLearning(wanted) ? (last?.learned ?? []) : [],
         now: last ? last.now : before,
