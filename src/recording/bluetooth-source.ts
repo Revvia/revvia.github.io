@@ -534,7 +534,9 @@ export class BluetoothSource implements RecordingSource {
         }
 
         this._seen = null;
-        this._storedBefore = 0;
+        // The unknown loss is all that is known until the next status, or until the
+        // memory was asked for.
+        this._storedBefore = isCertain ? 0 : null;
         sink.restarted(isCertain);
     }
 
@@ -823,6 +825,9 @@ export class BluetoothSource implements RecordingSource {
             const answer = await this._send(commands.start(true), WRONG_VALUE);
 
             if (answer.getUint8(1) === 0) {
+                // All of it can still come.
+                this._storedBefore ??= 0;
+
                 return;
             }
 

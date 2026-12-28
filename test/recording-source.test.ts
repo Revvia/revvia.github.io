@@ -999,6 +999,43 @@ test('on a busy bus, a newer frame shows that all came', async () => {
     assert.equal(events.includes('lost null'), false);
 });
 
+test('at the end, a restart that is not sure counts no frames', async () => {
+    for (const { features, missed, says } of [
+        // Nothing is missing, and nothing says how much could be.
+        { features: 1, missed: 0, says: [] },
+        // This one came after the restart, and the connection lost it.
+        { features: 1, missed: 1, says: ['lost 1'] },
+        // The memory was asked for, and nothing of it came.
+        { features: 3, missed: 0, says: ['lost null'] },
+    ]) {
+        const { adapter, events, sink, source } = bluetooth();
+        source.timing.drain = 150;
+        adapter.features = features;
+        // These were on the bus before.
+        adapter.receive(Array(52).fill(frame(8)));
+        const time = stopClocks();
+
+        try {
+            await source.start(250, sink);
+            adapter.isSlow = true;
+            adapter.drop();
+            time.pass(60000, false);
+            await until('it is back', () => events.includes('resumed'));
+        } finally {
+            time.restore();
+        }
+
+        adapter.receive(Array(missed).fill(frame(9)));
+        await source.finish();
+        assert.deepEqual(events, [
+            'interrupted',
+            'maybe restarted',
+            'resumed',
+            ...says,
+        ]);
+    }
+});
+
 test('at the end, it says what did not come in time', async () => {
     // Nothing comes, and the adapter knows how much.
     const first = bluetooth();
