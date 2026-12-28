@@ -102,7 +102,7 @@ test('the adapter records over Bluetooth', async () => {
     assert.equal(source.supported(), true);
     assert.equal(
         await source.start(250, sink),
-        'Bluetooth adapter, firmware 1.0.0'
+        'Bluetooth adapter, firmware 1.0.0, features 0x3'
     );
     assert.deepEqual(requests[0].filters, [{ name: 'BLE Adapter' }]);
     adapter.receive([frame(2, 1, 2), frame(EXTENDED + 3)]);
@@ -599,6 +599,61 @@ test('it starts the frames again when another program stopped them', async () =>
     adapter.isDead = false;
     adapter.receive([frame(4)]);
     await until('it is back', () => events.includes('4'));
+});
+
+test('it asks for the memory unless the adapter says it can not', async () => {
+    for (const { features, says } of [
+        { features: null, says: '' },
+        { features: 0x82, says: ', features 0x82' },
+        { features: 0, says: ', features 0x0' },
+        { features: 0x81, says: ', features 0x81' },
+    ]) {
+        const { adapter, events, sink, source } = bluetooth();
+        const hasHistory = features === null || !!(features & 2);
+        adapter.features = features;
+        assert.equal(
+            await source.start(250, sink),
+            `Bluetooth adapter, firmware 1.0.0${says}`
+        );
+        adapter.receive([frame(1)]);
+        adapter.drop();
+        adapter.receive([frame(2)]);
+        await until('it is back', () => events.includes('resumed'));
+        adapter.receive([frame(3)]);
+        // Another program stops the frames.
+        adapter.command([4]);
+        adapter.receive([frame(4)]);
+        adapter.sendStatus();
+        await until(
+            'it is back again',
+            () => events.filter((x) => x === 'resumed').length === 2
+        );
+        adapter.receive([frame(5)]);
+        const missed = (id: string) => (hasHistory ? id : 'lost 1');
+        assert.deepEqual(
+            events.filter((x) => x !== 'resumed'),
+            [
+                '1',
+                'interrupted',
+                missed('2'),
+                '3',
+                'interrupted',
+                missed('4'),
+                '5',
+            ]
+        );
+        const last = hasHistory ? 1 : 0;
+        assert.deepEqual(
+            adapter.commands.filter(([x]) => x === 3),
+            [
+                [3, 0],
+                [3, last],
+                [3, last],
+            ]
+        );
+        // It didn't have to connect again for the second one.
+        assert.equal(adapter.connects, 2);
+    }
 });
 
 test('it ends when another program changed the settings', async () => {

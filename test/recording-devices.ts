@@ -165,6 +165,8 @@ export class SimAdapter extends EventTarget {
     // Attempts to connect that fail
     failures = 0;
     filtered = false;
+    // The bits at the end of its version. Null when it doesn't say them.
+    features: number | null = 3;
     firmware = [1, 0, 0];
     // It ignores commands.
     isDeaf = false;
@@ -249,6 +251,10 @@ export class SimAdapter extends EventTarget {
                 null
             ),
         };
+    }
+
+    private get _hasHistory() {
+        return this.features === null || !!(this.features & 2);
     }
 
     // Microseconds since it was switched on
@@ -343,7 +349,7 @@ export class SimAdapter extends EventTarget {
         } else if (
             !result &&
             ((command === 2 && !BIT_RATES.includes(rate)) ||
-                (command === 3 && value > 1))
+                (command === 3 && value > (this._hasHistory ? 1 : 0)))
         ) {
             result = 3;
         }
@@ -365,6 +371,10 @@ export class SimAdapter extends EventTarget {
             // It changes nothing.
         } else if (command === 1) {
             answer.push(...this.firmware, 1, 0xc3, 0, 0x10, 32);
+
+            if (this.features !== null) {
+                answer.push(this.features, 0, 0, 0);
+            }
         } else if (command === 2 && !this.isDeaf) {
             this.bitRate = rate;
             // In the status after this, and in one that is read

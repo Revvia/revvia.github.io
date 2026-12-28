@@ -2,11 +2,13 @@ import {
     ADAPTER_NAME,
     ADAPTER_SERVICE,
     AdapterStatus,
+    AdapterVersion,
     assertCommand,
     COMMAND_CHARACTERISTIC,
     commands,
     FrameNumbers,
     FRAMES_CHARACTERISTIC,
+    HAS_HISTORY,
     parsePacket,
     parseStatus,
     parseVersion,
@@ -76,11 +78,11 @@ export class BluetoothSource implements RecordingSource {
     // Bus errors and losses that were counted already
     private _counted = { busErrors: 0, lostEarly: 0 };
     private _device: BluetoothDevice | null = null;
-    private _firmware = '';
     // The adapter's time when the recording began. After a reconnect, its memory
     // can have older frames. Null when it started again after that.
     private _from: number | null = null;
-    // After a reconnect, the frames begin with the oldest one in memory.
+    // After a reconnect, the frames begin with the oldest one in memory, unless the
+    // adapter can't send those. Then the numbers show what is missing.
     private _hasHistory = false;
     // The first status from after the end was asked for
     private _last: AdapterStatus | null = null;
@@ -109,6 +111,7 @@ export class BluetoothSource implements RecordingSource {
     // How many frames the adapter had stored when the recording began. Null until
     // the first status after that.
     private _storedBefore: number | null = null;
+    private _version: AdapterVersion | null = null;
 
     async finish() {
         const live = this._live;
@@ -146,9 +149,7 @@ export class BluetoothSource implements RecordingSource {
 
             await this._connect(bitRate, sink, cancelled, false);
 
-            return cancelled()
-                ? null
-                : `Bluetooth adapter, firmware ${this._firmware}`;
+            return cancelled() ? null : this._describe(this._version!);
         } catch (error) {
             if (cancelled()) {
                 return null;
@@ -330,7 +331,7 @@ export class BluetoothSource implements RecordingSource {
             this._receiveFrames(value, sink)
         );
         // What was missed meanwhile may still be in the adapter's memory.
-        await this._send(commands.start(again));
+        await this._startFrames(again);
         check();
         started = true;
         this._closed = null;
@@ -369,6 +370,13 @@ export class BluetoothSource implements RecordingSource {
             await pause(this.timing.retry / 4);
             check();
         }
+    }
+
+    private _describe({ features, firmware }: AdapterVersion) {
+        const more =
+            features === null ? '' : `, features 0x${features.toString(16)}`;
+
+        return `Bluetooth adapter, firmware ${firmware}${more}`;
     }
 
     private _do<T>(operation: () => Promise<T>): Promise<T> {
@@ -604,7 +612,7 @@ export class BluetoothSource implements RecordingSource {
             );
         }
 
-        this._firmware = version.firmware;
+        this._version = version;
 
         return version;
     }
@@ -785,7 +793,7 @@ export class BluetoothSource implements RecordingSource {
         sink.interrupted();
 
         try {
-            await this._send(commands.start(true));
+            await this._startFrames(true);
             sink.resumed();
         } catch (_ignore) {
             // This connects again, unless that happened already.
@@ -795,6 +803,15 @@ export class BluetoothSource implements RecordingSource {
         }
 
         this._startingAgain = false;
+    }
+
+    // Asks for the memory only when the adapter doesn't say that it can't send it.
+    private _startFrames(history: boolean) {
+        const features = this._version?.features ?? HAS_HISTORY;
+
+        return this._send(
+            commands.start(history && !!(features & HAS_HISTORY))
+        );
     }
 
     // At least this many frames got a number and did not arrive. Null when nobody
