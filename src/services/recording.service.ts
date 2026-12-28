@@ -112,6 +112,9 @@ export class RecordingService {
         clockJump: 50,
         tick: 500,
     };
+    // Recordings whose notice in the bar was closed. The bar is made again for
+    // another language.
+    closedCutOff: number[] = [];
     // What the source waits for while there is a question
     private _agree: (bitRate: number) => void = () => {};
     private _attempt = 0;

@@ -6,6 +6,10 @@ import type { ClockRelation } from './clock-relation';
 // "usb" is candleLight, and "usbSerial" looks like a serial port.
 export type SourceKind = 'bluetooth' | 'usb' | 'usbSerial';
 
+// These can stay active on the CAN bus when the page ends without stopping them.
+export const isUsb = ({ sourceKind }: { sourceKind: SourceKind }) =>
+    sourceKind !== 'bluetooth';
+
 export interface RecordingInfo {
     // Version of this app
     app: string;

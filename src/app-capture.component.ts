@@ -5,8 +5,8 @@ import { Component, ControllerMetadata, css, di, html, metadata } from 'fudgel';
 import { ControllerService, isConnected } from './services/controller.service';
 import { FileService } from './services/file.service';
 import { guidedSteps } from './recording/steps';
-import { longTime, passedTime } from './controller/time-text';
-import { Mark, SourceKind } from './recording/recording';
+import { passedTime } from './controller/time-text';
+import { isUsb, Mark, SourceKind } from './recording/recording';
 import { distinctUntilChanged, map } from 'rxjs/operators';
 import {
     isActive,
@@ -28,7 +28,7 @@ import {
     warningTexts,
 } from './recording/show-recording';
 import { problemText } from './controller/problem';
-import { Count } from './i18n/format';
+import { Count, longTime } from './i18n/format';
 import { focusHeading, showTop } from './shared/focus-heading';
 import { steadyNow } from './controller/clock';
 
@@ -198,6 +198,7 @@ interface ShownStep {
         </div>
         <div *for="cut of unfinished track cut.id" class="notice">
             <p>{{cut.text}}</p>
+            <p *if="cut.isUsb">⚠ {{text('capture.unfinishedUsb')}}</p>
             <div class="buttons">
                 <button @click="keep(cut.id)">{{text('capture.keep')}}</button>
                 <confirm-button
@@ -501,7 +502,12 @@ export class AppCaptureComponent extends BaseComponent {
     space = '';
     steps: ShownStep[] = [];
     supported = false;
-    unfinished: { deleteDetails: string; id: number; text: string }[] = [];
+    unfinished: {
+        deleteDetails: string;
+        id: number;
+        isUsb: boolean;
+        text: string;
+    }[] = [];
     [metadata]!: ControllerMetadata;
     // The note that is being written. The field keeps it, whatever else happens.
     private _draft: { mark: number; text: string } | null = null;
@@ -841,6 +847,7 @@ export class AppCaptureComponent extends BaseComponent {
         this.unfinished = unfinished.map((x) => ({
             deleteDetails: deleteDetails(x, this._text),
             id: x.id,
+            isUsb: isUsb(x),
             text: this.text('capture.unfinished', {
                 ...recordingTime(x.started),
                 end: longTime(x.saved),

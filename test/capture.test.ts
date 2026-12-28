@@ -436,11 +436,21 @@ test('the bar tells about a recording that was cut off', () => {
     assert.equal(bar.label, '');
     cutOff(1);
     assert.equal(bar.label, '');
-    cutOff(2, 1);
-    assert.match(bar.label, /was cut off/);
-    state.next(recording);
-    assert.equal(bar.label, 'Recording CAN');
+    // It is made again for another language.
     bar.onDestroy();
+    const next = new RecordingBarComponent();
+    assert.equal(next.label, '');
+    cutOff(2, 1);
+    // A USB adapter can stay active on the CAN bus.
+    assert.match(next.label, /was cut off.*[Uu]nplug the USB/);
+    list.next({
+        ...list.getValue(),
+        unfinished: [{ ...info, id: 4, sourceKind: 'bluetooth' }],
+    });
+    assert.equal(next.label, 'A recording was cut off.');
+    state.next(recording);
+    assert.equal(next.label, 'Recording CAN');
+    next.onDestroy();
 });
 
 test('screen readers are not told every change', () => {

@@ -107,6 +107,8 @@ export const enUSCapture = {
     'capture.bar.ended': 'The recording ended because of a problem.',
     'capture.bar.notStarted': 'The recording did not start.',
     'capture.bar.cutOff': 'A recording was cut off.',
+    'capture.bar.cutOffUsb':
+        'A recording was cut off. Unplug the USB CAN adapter',
     'capture.bar.show': 'Show',
     // For screen readers
     'capture.announce.stored': 'Recording stored',
@@ -219,6 +221,8 @@ export const enUSCapture = {
     'capture.cutOff': 'The end is missing.',
     'capture.unfinished':
         'The recording from {date}, {time} was cut off, for example because the page was closed. Everything until {end} is stored.',
+    'capture.unfinishedUsb':
+        'If the USB CAN adapter is still plugged in, unplug it from the computer now. It may have stayed active on the CAN bus without Revvia.',
     'capture.keep': 'Keep It',
     'capture.save': 'Save File',
     'capture.saving': 'Preparing the file: {percent} %',
