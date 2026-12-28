@@ -26,6 +26,8 @@ How Revvia turns the motor, what is known about it, and why it does it in this w
 - It ends when the wheel stands, the throttle in the request is released and between the low and the high fault voltage, and about 0.6 s are over. With the throttle not released it stays: in one recording the original software began with 10 %, and the status was 7 until it stopped.
 - **The fault bit is not the same as the fault.** Live data has a copy of the faults, which is only cleared when the motor starts or the controller restarts. So the bit can be there for hours. The status says if the fault is still active.
 
+The original software shows this bit as "Hall Fault", with the code `00000080`. That the bit is back 0.3 s after remote control ended is the fault of the end itself, and says nothing about the throttle grip.
+
 So Revvia accepts fault 7 before it begins, if the status isn't 7. The original software does the same. After taking control it waits until the status isn't 7 any more. Every other fault stops it, and so does fault 7 when it comes later.
 
 ### Timing

@@ -39,7 +39,7 @@ export const enUSRemote: LanguageData = {
     'remote.mayTurn':
         'The wheel may still turn. Switch the vehicle off, and do not touch the wheel before it stands.',
     'remote.oldFault':
-        'The controller now shows the fault "Throttle error". It does that after each remote control, and the fault goes away when you drive or restart the vehicle.',
+        'The controller now shows the fault "Throttle error", which the original software calls "Hall Fault". It does that after each remote control, and the fault goes away when you drive or restart the vehicle.',
     'remote.gear':
         'The controller is in gear Mid now, not in the one from before. Choose the gear again before you drive.',
     'remote.again': 'Start Again',
