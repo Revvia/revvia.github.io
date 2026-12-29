@@ -10,8 +10,8 @@ export const enUSRide = {
     'gps.title': 'Speed from GPS',
     'gps.explainHtml': html`
         <p>
-            Speed, distance and elevation. Your position is only stored in rides
-            that you record, on this device, and never uploaded.
+            Speed, distance and elevation. Your position is only stored when you
+            record it, on this device, and never uploaded.
         </p>
     `,
     'gps.turnOn': 'Turn On GPS',

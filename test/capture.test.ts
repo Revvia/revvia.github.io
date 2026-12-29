@@ -196,10 +196,13 @@ test('one warning before an adapter that confirms frames, with the focus', async
     state.next({ ...recording, info: normal, quiet: true });
     assert.match(
         page.problems[0],
-        /^Nothing is received. If the vehicle is on, stop and unplug/
+        /^Nothing is received. If the vehicle is on, stop recording and unplug/
     );
     const bar = new RecordingBarComponent();
-    assert.equal(bar.label, 'Nothing received. Stop if the vehicle is on');
+    assert.equal(
+        bar.label,
+        'Nothing received. Stop recording if the vehicle is on'
+    );
     bar.onDestroy();
     state.next({ ...idle, info: normal, result: 'stored' });
     assert.equal(page.result?.emptyHelp, 'capture.emptyHelpSpeed');

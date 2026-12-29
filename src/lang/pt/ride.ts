@@ -11,9 +11,8 @@ export const ptRide: LanguageData = {
     'gps.title': 'Velocidade por GPS',
     'gps.explainHtml': html`
         <p>
-            Velocidade, distância e altitude. Sua posição só é armazenada em
-            trajetos que você registra, neste dispositivo, e nunca é enviada
-            pela internet.
+            Velocidade, distância e altitude. Sua posição só é armazenada quando
+            você a registra, neste dispositivo, e nunca é enviada pela internet.
         </p>
     `,
     'gps.turnOn': 'Ativar GPS',

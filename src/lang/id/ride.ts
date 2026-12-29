@@ -11,9 +11,8 @@ export const idRide: LanguageData = {
     'gps.title': 'Kecepatan dari GPS',
     'gps.explainHtml': html`
         <p>
-            Kecepatan, jarak, dan ketinggian. Posisi Anda hanya disimpan dalam
-            perjalanan yang Anda rekam, di perangkat ini, dan tidak pernah
-            diunggah.
+            Kecepatan, jarak, dan ketinggian. Posisi Anda hanya disimpan saat
+            Anda merekamnya, di perangkat ini, dan tidak pernah diunggah.
         </p>
     `,
     'gps.turnOn': 'Hidupkan GPS',

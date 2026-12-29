@@ -12,8 +12,8 @@ export const frRide: LanguageData = {
     'gps.explainHtml': html`
         <p>
             Vitesse, distance et altitude. Votre position est stockée seulement
-            dans les trajets que vous enregistrez, sur cet appareil, et n’est
-            jamais envoyée sur Internet.
+            quand vous l’enregistrez, sur cet appareil, et n’est jamais envoyée
+            sur Internet.
         </p>
     `,
     'gps.turnOn': 'Activer le GPS',

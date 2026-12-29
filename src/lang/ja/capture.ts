@@ -39,7 +39,8 @@ export const jaCapture: LanguageData = {
     'capture.bar.disconnected': 'アダプター切断',
     'capture.bar.errors': 'エラーのみ、速度の誤り?',
     'capture.bar.quiet': '受信なし',
-    'capture.bar.wrongSpeed': '受信なし。車両の電源が入っていれば停止を',
+    'capture.bar.wrongSpeed':
+        '受信なし。車両の電源が入っていれば記録を停止してください',
     'capture.bar.space': '空き容量わずか',
     'capture.bar.lost': 'フレームの欠落あり',
     'capture.bar.maybe': 'フレーム欠落の可能性',
@@ -63,9 +64,9 @@ export const jaCapture: LanguageData = {
     'capture.neverReceived':
         '何も受信していません。車両の電源は入っていますか?CAN HとCAN Lは接続されていて、逆になっていませんか?すべて問題なければ、別の速度を試してください。',
     'capture.neverReceivedSpeed':
-        '何も受信していません。車両の電源が入っている場合は、停止して、アダプターをコンピューターから抜いてください。おそらく速度が誤っていて、CANバスの通信を妨げています。',
+        '何も受信していません。車両の電源が入っている場合は、記録を停止して、アダプターをコンピューターから抜いてください。おそらく速度が誤っていて、CANバスの通信を妨げています。',
     'capture.nothingNow':
-        '現在、何も受信していません。車両の電源が入っている場合は、停止し、アダプターを差し直して、新しい記録を開始してください。',
+        '現在、何も受信していません。車両の電源が入っている場合は、記録を停止し、アダプターを差し直して、新しい記録を開始してください。',
     'capture.busErrors':
         'エラーだけを受信しています。おそらく速度が誤っています。停止して、別の速度を試してください。',
     'capture.interrupted':

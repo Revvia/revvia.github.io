@@ -42,7 +42,7 @@ export const frCapture: LanguageData = {
     'capture.bar.errors': 'Seulement des erreurs, mauvaise vitesse ?',
     'capture.bar.quiet': 'Rien reçu',
     'capture.bar.wrongSpeed':
-        'Rien n’est reçu. Arrêtez si le véhicule est allumé',
+        'Rien n’est reçu. Arrêtez l’enregistrement si le véhicule est allumé',
     'capture.bar.space': 'Peu d’espace restant',
     'capture.bar.lost': 'Trames manquantes',
     'capture.bar.maybe': 'Trames peut-être manquantes',
@@ -68,9 +68,9 @@ export const frCapture: LanguageData = {
     'capture.neverReceived':
         'Rien n’est reçu. Le véhicule est-il allumé ? CAN H et CAN L sont-ils connectés, et pas inversés ? Si tout cela est correct, essayez une autre vitesse.',
     'capture.neverReceivedSpeed':
-        'Rien n’est reçu. Si le véhicule est allumé, arrêtez et débranchez l’adaptateur de l’ordinateur : la vitesse est probablement mauvaise, et cela perturbe le bus CAN.',
+        'Rien n’est reçu. Si le véhicule est allumé, arrêtez l’enregistrement et débranchez l’adaptateur de l’ordinateur : la vitesse est probablement mauvaise, et cela perturbe le bus CAN.',
     'capture.nothingNow':
-        'Rien n’est reçu en ce moment. Si le véhicule est allumé, arrêtez, rebranchez l’adaptateur et démarrez un autre enregistrement.',
+        'Rien n’est reçu en ce moment. Si le véhicule est allumé, arrêtez l’enregistrement, rebranchez l’adaptateur et démarrez un autre enregistrement.',
     'capture.busErrors':
         'Seules des erreurs sont reçues. La vitesse est probablement mauvaise. Arrêtez, et essayez-en une autre.',
     'capture.interrupted':
@@ -93,7 +93,7 @@ export const frCapture: LanguageData = {
     'capture.markKey': 'Alt+M',
     'capture.marks': 'Repères',
     'capture.marksHelp':
-        'Appuyez sur « Repère » quand quelque chose se passe, par exemple quand vous serrez le frein.',
+        'Appuyez sur « Repère » quand quelque chose se passe, par exemple quand vous actionnez le frein.',
     'capture.markSet': 'Repère {mark} à {time}',
     'capture.markTitle': 'Repère {mark}',
     'capture.markTime': '{time} ({passed} après le début)',
@@ -124,12 +124,12 @@ export const frCapture: LanguageData = {
     'capture.scriptDone': 'Le scénario est terminé.',
     'capture.back': 'Précédent',
     'capture.skip': 'Passer',
-    'capture.line.frontOn': 'Serrez le frein avant',
+    'capture.line.frontOn': 'Actionnez le frein avant',
     'capture.line.frontOff': 'Relâchez le frein avant',
-    'capture.line.rearOn': 'Serrez le frein arrière',
+    'capture.line.rearOn': 'Actionnez le frein arrière',
     'capture.line.rearOff': 'Relâchez le frein arrière',
-    'capture.line.lightOn': 'Allumez le feu',
-    'capture.line.lightOff': 'Éteignez le feu',
+    'capture.line.lightOn': 'Allumez l’éclairage',
+    'capture.line.lightOff': 'Éteignez l’éclairage',
     'capture.line.leftOn': 'Allumez le clignotant gauche',
     'capture.line.leftOff': 'Éteignez le clignotant gauche',
     'capture.line.rightOn': 'Allumez le clignotant droit',
@@ -158,7 +158,7 @@ export const frCapture: LanguageData = {
     'capture.emptyHelp':
         'Vérifiez que le véhicule est allumé et que les fils sont connectés, ou essayez une autre vitesse.',
     'capture.emptyHelpSpeed':
-        'Débranchez l’adaptateur de l’ordinateur, puis vérifiez les fils et la vitesse. Si quelque chose dans le véhicule ne fonctionne pas maintenant, éteignez-le et rallumez-le.',
+        'Débranchez l’adaptateur de l’ordinateur, puis vérifiez les fils et la vitesse. Si quelque chose dans le véhicule ne fonctionne pas maintenant, éteignez le véhicule et rallumez-le.',
 
     // Stored recordings
     'capture.recordings': 'Enregistrements sur cet appareil',
@@ -177,8 +177,8 @@ export const frCapture: LanguageData = {
     'capture.unfinishedUsb':
         'Si l’adaptateur USB CAN est encore branché, débranchez-le maintenant de l’ordinateur. Il est peut-être resté actif sur le bus CAN sans Revvia.',
     'capture.save': 'Enregistrer le fichier',
-    'capture.saveWith': 'Enregistrer avec positions GPS',
-    'capture.saveWithout': 'Enregistrer sans positions',
+    'capture.saveWith': 'Enregistrer le fichier avec positions',
+    'capture.saveWithout': 'Enregistrer le fichier sans positions',
     'capture.positionsHelp':
         'Cet enregistrement contient des positions GPS, qui peuvent montrer où vous habitez.',
     'capture.saving': 'Préparation du fichier : {percent} %',

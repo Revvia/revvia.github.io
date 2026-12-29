@@ -6,8 +6,8 @@ export const arCapture: LanguageData = {
     'capture.title': 'الالتقاط',
     'capture.contentsHtml': html` <p>
         يحتوي ملف التسجيل على كل ما يأتي من محوّل CAN، ومن المحوّل الآخر المتصل،
-        ومن GPS إذا شغّلته هنا أو أثناء رحلة. <b>لا</b> يُرفع الملف تلقائيًا إلى أي
-        مكان.
+        ومن GPS إذا شغّلته هنا أو من أجل رحلة. <b>لا</b> يُرفع الملف تلقائيًا إلى
+        أي مكان.
     </p>`,
 
     // Choices
@@ -117,9 +117,9 @@ export const arCapture: LanguageData = {
     'capture.back': 'السابق',
     'capture.skip': 'تخطي',
     'capture.line.frontOn': 'اضغط على الفرامل الأمامية',
-    'capture.line.frontOff': 'اترك الفرامل الأمامية',
+    'capture.line.frontOff': 'حرّر الفرامل الأمامية',
     'capture.line.rearOn': 'اضغط على الفرامل الخلفية',
-    'capture.line.rearOff': 'اترك الفرامل الخلفية',
+    'capture.line.rearOff': 'حرّر الفرامل الخلفية',
     'capture.line.lightOn': 'شغّل الضوء',
     'capture.line.lightOff': 'أطفئ الضوء',
     'capture.line.leftOn': 'شغّل إشارة الانعطاف اليسرى',
@@ -213,7 +213,7 @@ export const arCapture: LanguageData = {
         'التسجيلات: {count}. غير محفوظة كملف، أو تغيّرت منذ حفظها: {unsaved}.',
     'capture.deletingAll': 'يجري حذف التسجيلات',
     'capture.notExported': 'لم تحفظه كملف.',
-    'capture.exportedPart': 'حفظته بدون المواقع فقط.',
+    'capture.exportedPart': 'لم تحفظه إلا بدون المواقع.',
     'capture.changedSinceExport': 'لم تحفظه كملف منذ آخر تغيير.',
     'capture.private':
         'يحتوي الملف على كل رسائل المركبة، وملاحظاتك، وربما الإعدادات والبرنامج الثابت.',

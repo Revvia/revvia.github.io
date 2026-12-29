@@ -75,6 +75,7 @@ const GPS_USER = 'capture page';
             placeholder="{{text('capture.ownScript')}}"
             .value="ownScript"
             @input="writeScript($event.target.value)"
+            @change="useScript()"
         ></textarea>
         <p *if="hasLines">{{text('capture.scriptHelp')}}</p>
         <label class="check"
@@ -107,11 +108,12 @@ export class CaptureOptionsComponent extends BaseComponent {
     // What the GPS says. Empty without it.
     signal = '';
     private readonly _gpsService = di(GpsService);
+    private readonly _preferenceService = di(PreferenceService);
     private readonly _recordingService = di(RecordingService);
 
     constructor() {
         super();
-        this.ownScript = di(PreferenceService).captureOwnScript();
+        this.ownScript = this._preferenceService.captureOwnScript();
         this._watch(this._recordingService.state(), ({ script }) => {
             this.script = script.id;
             this.isOwn = script.id === OWN_SCRIPT;
@@ -153,7 +155,12 @@ export class CaptureOptionsComponent extends BaseComponent {
 
     writeScript(text: string) {
         this.ownScript = text;
-        this._recordingService.setOwnScript(text);
+        this._preferenceService.setCaptureOwnScript(text);
+    }
+
+    // Not for each letter: a line that is empty for a moment is still a line.
+    useScript() {
+        this._recordingService.setOwnScript(this.ownScript);
     }
 
     private _useGps() {

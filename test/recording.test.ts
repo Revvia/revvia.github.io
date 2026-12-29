@@ -966,6 +966,7 @@ test('live data and positions are in the recording, with its clock', async () =>
     t.live.next(LIVE);
     fixes.next(fix());
     await wait(3);
+    await t.service.markNext();
     t.send(frame(2));
     // The speedometer uses it too, but this recording doesn't any more.
     t.service.setGps(false);
@@ -1021,6 +1022,17 @@ test('live data and positions are in the recording, with its clock', async () =>
         [stored().exported, stored().exportedPart],
         [undefined, true]
     );
+    // The file doesn't have a mark that was changed later.
+    await t.service.open(1);
+    const { marks } = t.service.snapshot();
+    assert.equal(marks.length, 1);
+    await t.service.setNote(1, 'Later');
+    assert.deepEqual(
+        [stored().exported, stored().exportedPart],
+        [false, false]
+    );
+    await t.service.markExported(1, false);
+    assert.deepEqual([stored().exported, stored().exportedPart], [false, true]);
     await t.service.markExported(1);
     assert.deepEqual([stored().exported, stored().exportedPart], [true, false]);
     await t.service.markExported(1, false);
@@ -1058,6 +1070,39 @@ test('a ride brings its positions into the recording', async () => {
         await t.store.text(1),
         / gps latitude=50 longitude=8 accuracy=5\n/
     );
+});
+
+test('turning the GPS off is for recordings too, until the user wants it again', () => {
+    const gps = di(GpsService);
+    const preferences = di(PreferenceService);
+    const { service } = setup();
+    service.setGps(true);
+    assert.equal(service.wantsGps(), true);
+    gps.setEnabled(false);
+    // The speedometer
+    gps.setEnabled(true);
+    assert.equal(service.wantsGps(), false);
+    // It was on before, so it stays on.
+    service.setGps(true);
+    service.setGps(false);
+    assert.equal(preferences.gps(), true);
+    // Another tab turned it off.
+    service.setGps(true);
+    const { getItem } = localStorage;
+
+    for (const stored of ['[1,false]', '[1,true]']) {
+        localStorage.getItem = (key) => (key === 'gps' ? stored : null);
+        preferences.readGps();
+    }
+
+    localStorage.getItem = getItem;
+    assert.equal(preferences.gps(), true);
+    assert.equal(service.wantsGps(), false);
+    // It was only on for recordings.
+    gps.setEnabled(false);
+    service.setGps(true);
+    service.setGps(false);
+    assert.equal(preferences.gps(), false);
 });
 
 test('without the GPS, a recording is like before', async () => {

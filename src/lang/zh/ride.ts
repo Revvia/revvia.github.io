@@ -11,7 +11,7 @@ export const zhRide: LanguageData = {
     'gps.title': 'GPS 速度',
     'gps.explainHtml': html`
         <p>
-            速度、距离和海拔。您的位置只存储在您录制的行程中，保留在本设备上，从不上传。
+            速度、距离和海拔。您的位置只在您录制时存储，保留在本设备上，从不上传。
         </p>
     `,
     'gps.turnOn': '打开 GPS',

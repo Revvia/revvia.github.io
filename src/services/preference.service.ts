@@ -62,8 +62,8 @@ export class PreferenceService {
         this._temperatureUnit =
             this._temperatureStorage.getItem() ??
             defaultTemperatureUnit(language);
-        this.readGps();
         this._captureGps = this._captureGpsStorage.getItem() ?? false;
+        this.readGps();
         this._captureOwnScript = this._captureOwnScriptStorage.getItem() ?? '';
         this._captureScript = this._captureScriptStorage.getItem() ?? '';
         this._afterWriting =
@@ -117,6 +117,7 @@ export class PreferenceService {
     // Another tab can change it.
     readGps() {
         this._gps = this._gpsStorage.getItem() ?? false;
+        this._captureGps &&= this._gps;
     }
 
     setAfterWriting(value: AfterWriting) {
@@ -139,9 +140,15 @@ export class PreferenceService {
         this._captureScriptStorage.setItem(id);
     }
 
+    // Turning it off is for recordings too. Turning it on for something else must
+    // not bring their positions back.
     setGps(enabled: boolean) {
         this._gps = enabled;
         this._gpsStorage.setItem(enabled);
+
+        if (!enabled) {
+            this.setCaptureGps(false);
+        }
     }
 
     setNeedsProof(needsProof: boolean) {

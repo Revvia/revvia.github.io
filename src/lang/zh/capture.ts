@@ -38,7 +38,8 @@ export const zhCapture: LanguageData = {
     'capture.bar.disconnected': '适配器已断开',
     'capture.bar.errors': '只有错误，速率不对？',
     'capture.bar.quiet': '没有收到任何内容',
-    'capture.bar.wrongSpeed': '没有收到任何内容。如果车辆电源已打开，请停止',
+    'capture.bar.wrongSpeed':
+        '没有收到任何内容。如果车辆电源已打开，请停止录制',
     'capture.bar.space': '剩余空间很少',
     'capture.bar.lost': '缺少帧',
     'capture.bar.maybe': '可能缺少帧',
@@ -61,9 +62,9 @@ export const zhCapture: LanguageData = {
     'capture.neverReceived':
         '没有收到任何内容。车辆电源是否已打开？CAN H 和 CAN L 是否已连接，并且没有接反？如果这些都正确，请尝试另一个速率。',
     'capture.neverReceivedSpeed':
-        '没有收到任何内容。如果车辆电源已打开，请停止，并将适配器从电脑上拔下：速率很可能是错误的，这会干扰 CAN 总线。',
+        '没有收到任何内容。如果车辆电源已打开，请停止录制，并将适配器从电脑上拔下：速率很可能是错误的，这会干扰 CAN 总线。',
     'capture.nothingNow':
-        '现在没有收到任何内容。如果车辆电源已打开，请停止，重新插入适配器，然后开始新的录制。',
+        '现在没有收到任何内容。如果车辆电源已打开，请停止录制，重新插入适配器，然后开始新的录制。',
     'capture.busErrors':
         '只收到错误。速率很可能是错误的。请停止，然后尝试另一个速率。',
     'capture.interrupted':
@@ -135,7 +136,7 @@ export const zhCapture: LanguageData = {
     'capture.emptyHelp':
         '请检查车辆电源是否已打开、电线是否已连接，或尝试另一个速率。',
     'capture.emptyHelpSpeed':
-        '请将适配器从电脑上拔下，然后检查电线和速率。如果车辆现在有什么不工作，请将车辆电源关闭再打开。',
+        '请将适配器从电脑上拔下，然后检查电线和速率。如果车辆的某些部件现在不工作，请将车辆电源关闭再打开。',
 
     // Stored recordings
     'capture.recordings': '本设备上的录制',

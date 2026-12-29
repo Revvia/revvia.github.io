@@ -39,7 +39,8 @@ export const enUSCapture = {
     'capture.bar.disconnected': 'Adapter disconnected',
     'capture.bar.errors': 'Only errors, wrong speed?',
     'capture.bar.quiet': 'Nothing received',
-    'capture.bar.wrongSpeed': 'Nothing received. Stop if the vehicle is on',
+    'capture.bar.wrongSpeed':
+        'Nothing received. Stop recording if the vehicle is on',
     'capture.bar.space': 'Little space left',
     'capture.bar.lost': 'Frames missing',
     'capture.bar.maybe': 'Frames may be missing',
@@ -63,9 +64,9 @@ export const enUSCapture = {
     'capture.neverReceived':
         'Nothing is received. Is the vehicle on? Are CAN H and CAN L connected, and not swapped? If all that is right, try another speed.',
     'capture.neverReceivedSpeed':
-        'Nothing is received. If the vehicle is on, stop and unplug the adapter from the computer: the speed is probably wrong, and that disturbs the CAN bus.',
+        'Nothing is received. If the vehicle is on, stop recording and unplug the adapter from the computer: the speed is probably wrong, and that disturbs the CAN bus.',
     'capture.nothingNow':
-        'Nothing is received now. If the vehicle is on, stop, plug the adapter in again, and start another recording.',
+        'Nothing is received now. If the vehicle is on, stop recording, plug the adapter in again, and start another one.',
     'capture.busErrors':
         'Only errors are received. The speed is probably wrong. Stop, and try another one.',
     'capture.interrupted':
@@ -146,7 +147,7 @@ export const enUSCapture = {
     'capture.emptyHelp':
         'Check that the vehicle is on and the wires are connected, or try another speed.',
     'capture.emptyHelpSpeed':
-        'Unplug the adapter from the computer, then check the wires and the speed. If something in the vehicle does not work now, switch it off and on.',
+        'Unplug the adapter from the computer, then check the wires and the speed. If something in the vehicle does not work now, switch the vehicle off and on.',
 
     // Stored recordings
     'capture.recordings': 'Recordings on this device',

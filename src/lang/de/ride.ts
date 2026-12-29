@@ -11,8 +11,8 @@ export const deRide: LanguageData = {
     'gps.title': 'Geschwindigkeit per GPS',
     'gps.explainHtml': html`
         <p>
-            Geschwindigkeit, Strecke und Höhe. Ihre Position wird nur in Fahrten
-            gespeichert, die Sie aufzeichnen, auf diesem Gerät, und nie
+            Geschwindigkeit, Strecke und Höhe. Ihre Position wird nur
+            gespeichert, wenn Sie sie aufzeichnen, auf diesem Gerät, und nie
             hochgeladen.
         </p>
     `,

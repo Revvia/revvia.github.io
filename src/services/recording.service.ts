@@ -166,6 +166,8 @@ export class RecordingService {
     private _events: RecordingEvent[] = [];
     private _failure: Error | null = null;
     private _gpsService = di(GpsService);
+    // For the whole app, only because of the recordings
+    private _hasTurnedGpsOn = false;
     private _i18nService = di(I18nService);
     // Only while recording. Without the counts and clocks, see _currentInfo().
     private _info: RecordingInfo | null = null;
@@ -486,6 +488,10 @@ export class RecordingService {
 
     // Turning it on makes the browser ask the user, now or when recording.
     setGps(enabled: boolean) {
+        if (enabled && !this.wantsGps()) {
+            this._hasTurnedGpsOn = !this._preferenceService.gps();
+        }
+
         this._preferenceService.setCaptureGps(enabled);
 
         if (
@@ -494,6 +500,14 @@ export class RecordingService {
                 ['denied', 'off'].includes(this._gpsService.snapshot().signal))
         ) {
             this._gpsService.setEnabled(true);
+        } else if (
+            !enabled &&
+            this._hasTurnedGpsOn &&
+            !isRiding(this._rideService.snapshot())
+        ) {
+            // It was off before, so the next ride doesn't get positions either.
+            this._gpsService.setEnabled(false);
+            this._hasTurnedGpsOn = false;
         }
 
         this._useGps();
@@ -738,7 +752,10 @@ export class RecordingService {
             // The file doesn't have this.
             await this._change(
                 info.id,
-                (x) => (x.exported ? { ...x, exported: false } : x),
+                (x) =>
+                    x.exported || x.exportedPart
+                        ? { ...x, exported: false, exportedPart: false }
+                        : x,
                 [mark]
             );
         }

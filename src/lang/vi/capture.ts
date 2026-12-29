@@ -40,7 +40,8 @@ export const viCapture: LanguageData = {
     'capture.bar.disconnected': 'Mất kết nối bộ chuyển đổi',
     'capture.bar.errors': 'Chỉ có lỗi, sai tốc độ?',
     'capture.bar.quiet': 'Không nhận được gì',
-    'capture.bar.wrongSpeed': 'Không nhận được gì. Hãy dừng nếu xe đang bật',
+    'capture.bar.wrongSpeed':
+        'Không nhận được gì. Hãy dừng thu nếu xe đang bật',
     'capture.bar.space': 'Còn ít chỗ trống',
     'capture.bar.lost': 'Thiếu khung',
     'capture.bar.maybe': 'Có thể thiếu khung',
@@ -64,9 +65,9 @@ export const viCapture: LanguageData = {
     'capture.neverReceived':
         'Không nhận được gì. Xe đã bật chưa? CAN H và CAN L đã được nối, và không bị đảo chứ? Nếu tất cả đều đúng, hãy thử tốc độ khác.',
     'capture.neverReceivedSpeed':
-        'Không nhận được gì. Nếu xe đang bật, hãy dừng lại và rút bộ chuyển đổi khỏi máy tính: nhiều khả năng là sai tốc độ, và điều đó gây nhiễu bus CAN.',
+        'Không nhận được gì. Nếu xe đang bật, hãy dừng thu và rút bộ chuyển đổi khỏi máy tính: nhiều khả năng là sai tốc độ, và điều đó gây nhiễu bus CAN.',
     'capture.nothingNow':
-        'Hiện không nhận được gì. Nếu xe đang bật, hãy dừng lại, cắm lại bộ chuyển đổi, và bắt đầu một bản thu khác.',
+        'Hiện không nhận được gì. Nếu xe đang bật, hãy dừng thu, cắm lại bộ chuyển đổi, và bắt đầu một bản thu khác.',
     'capture.busErrors':
         'Chỉ nhận được lỗi. Nhiều khả năng là sai tốc độ. Hãy dừng lại, và thử tốc độ khác.',
     'capture.interrupted':
@@ -88,7 +89,7 @@ export const viCapture: LanguageData = {
     'capture.markKey': 'Alt+M',
     'capture.marks': 'Các dấu',
     'capture.marksHelp':
-        'Nhấn "Đánh dấu" khi có gì đó xảy ra, chẳng hạn khi bạn bóp phanh.',
+        'Nhấn "Đánh dấu" khi có gì đó xảy ra, chẳng hạn khi bạn nhấn phanh.',
     'capture.markSet': 'Dấu {mark} lúc {time}',
     'capture.markTitle': 'Dấu {mark}',
     'capture.markTime': '{time} ({passed} sau khi bắt đầu)',
@@ -119,9 +120,9 @@ export const viCapture: LanguageData = {
     'capture.scriptDone': 'Đã xong kịch bản.',
     'capture.back': 'Dòng trước',
     'capture.skip': 'Bỏ qua',
-    'capture.line.frontOn': 'Bóp phanh trước',
+    'capture.line.frontOn': 'Nhấn phanh trước',
     'capture.line.frontOff': 'Nhả phanh trước',
-    'capture.line.rearOn': 'Bóp phanh sau',
+    'capture.line.rearOn': 'Nhấn phanh sau',
     'capture.line.rearOff': 'Nhả phanh sau',
     'capture.line.lightOn': 'Bật đèn',
     'capture.line.lightOff': 'Tắt đèn',

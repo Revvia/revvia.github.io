@@ -42,7 +42,7 @@ export const ruCapture: LanguageData = {
     'capture.bar.errors': 'Только ошибки, не та скорость?',
     'capture.bar.quiet': 'Ничего не принято',
     'capture.bar.wrongSpeed':
-        'Ничего не принято. Остановите, если транспорт включён',
+        'Ничего не принято. Остановите запись, если транспорт включён',
     'capture.bar.space': 'Осталось мало места',
     'capture.bar.lost': 'Не хватает кадров',
     'capture.bar.maybe': 'Возможно, не хватает кадров',
@@ -118,13 +118,13 @@ export const ruCapture: LanguageData = {
     'capture.ownScript': 'Ваш сценарий, по одной строке на каждую метку',
     'capture.scriptHelp':
         'Сделайте то, что написано в строке, нажмите кнопку «Метка» и подождите 2 секунды.',
-    'capture.scriptAgain': 'Сначала',
+    'capture.scriptAgain': 'Начать сначала',
     'capture.scriptDone': 'Сценарий выполнен.',
     'capture.back': 'Назад',
     'capture.skip': 'Пропустить',
-    'capture.line.frontOn': 'Нажмите передний тормоз',
+    'capture.line.frontOn': 'Нажмите на передний тормоз',
     'capture.line.frontOff': 'Отпустите передний тормоз',
-    'capture.line.rearOn': 'Нажмите задний тормоз',
+    'capture.line.rearOn': 'Нажмите на задний тормоз',
     'capture.line.rearOff': 'Отпустите задний тормоз',
     'capture.line.lightOn': 'Включите свет',
     'capture.line.lightOff': 'Выключите свет',
@@ -158,7 +158,7 @@ export const ruCapture: LanguageData = {
     'capture.emptyHelp':
         'Проверьте, что транспортное средство включено и провода подключены, или попробуйте другую скорость.',
     'capture.emptyHelpSpeed':
-        'Отсоедините адаптер от компьютера, затем проверьте провода и скорость. Если что-то в транспортном средстве сейчас не работает, выключите и включите его.',
+        'Отсоедините адаптер от компьютера, затем проверьте провода и скорость. Если что-то в транспортном средстве сейчас не работает, выключите и снова включите само транспортное средство.',
 
     // Stored recordings
     'capture.recordings': 'Записи на этом устройстве',

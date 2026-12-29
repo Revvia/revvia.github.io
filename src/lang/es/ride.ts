@@ -11,8 +11,8 @@ export const esRide: LanguageData = {
     'gps.title': 'Velocidad por GPS',
     'gps.explainHtml': html`
         <p>
-            Velocidad, distancia y altitud. Su posición solo se almacena en los
-            recorridos que usted graba, en este dispositivo, y nunca se sube.
+            Velocidad, distancia y altitud. Su posición solo se almacena cuando
+            usted la graba, en este dispositivo, y nunca se sube.
         </p>
     `,
     'gps.turnOn': 'Activar GPS',

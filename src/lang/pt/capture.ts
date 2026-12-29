@@ -6,7 +6,7 @@ export const ptCapture: LanguageData = {
     'capture.title': 'Captura',
     'capture.contentsHtml': html` <p>
         O arquivo de captura contém tudo do adaptador CAN, do outro adaptador
-        conectado e do GPS, se você o ativar aqui ou para um trajeto. Ele
+        conectado e também do GPS se você o ativar aqui ou para um trajeto. Ele
         <b>não</b> é enviado automaticamente para lugar algum.
     </p>`,
 
@@ -41,7 +41,8 @@ export const ptCapture: LanguageData = {
     'capture.bar.disconnected': 'Adaptador desconectado',
     'capture.bar.errors': 'Só erros, velocidade errada?',
     'capture.bar.quiet': 'Nada recebido',
-    'capture.bar.wrongSpeed': 'Nada recebido. Pare se o veículo estiver ligado',
+    'capture.bar.wrongSpeed':
+        'Nada recebido. Pare o registro se o veículo estiver ligado',
     'capture.bar.space': 'Pouco espaço livre',
     'capture.bar.lost': 'Faltam quadros',
     'capture.bar.maybe': 'Podem faltar quadros',
@@ -65,9 +66,9 @@ export const ptCapture: LanguageData = {
     'capture.neverReceived':
         'Nada é recebido. O veículo está ligado? CAN H e CAN L estão conectados, e não trocados? Se tudo isso estiver certo, tente outra velocidade.',
     'capture.neverReceivedSpeed':
-        'Nada é recebido. Se o veículo estiver ligado, pare e desconecte o adaptador do computador: a velocidade provavelmente está errada, e isso interfere no barramento CAN.',
+        'Nada é recebido. Se o veículo estiver ligado, pare o registro e desconecte o adaptador do computador: a velocidade provavelmente está errada, e isso interfere no barramento CAN.',
     'capture.nothingNow':
-        'Nada é recebido agora. Se o veículo estiver ligado, pare, conecte o adaptador novamente e inicie outro registro.',
+        'Nada é recebido agora. Se o veículo estiver ligado, pare o registro, conecte o adaptador novamente e inicie outro registro.',
     'capture.busErrors':
         'Só erros são recebidos. A velocidade provavelmente está errada. Pare e tente outra.',
     'capture.interrupted':
@@ -154,7 +155,7 @@ export const ptCapture: LanguageData = {
     'capture.emptyHelp':
         'Verifique se o veículo está ligado e os fios estão conectados, ou tente outra velocidade.',
     'capture.emptyHelpSpeed':
-        'Desconecte o adaptador do computador e depois verifique os fios e a velocidade. Se algo no veículo não funcionar agora, desligue-o e ligue-o.',
+        'Desconecte o adaptador do computador e depois verifique os fios e a velocidade. Se algo no veículo não funcionar agora, desligue e ligue o veículo.',
 
     // Stored recordings
     'capture.recordings': 'Registros neste dispositivo',

@@ -11,8 +11,8 @@ export const trRide: LanguageData = {
     'gps.title': 'GPS ile hız',
     'gps.explainHtml': html`
         <p>
-            Hız, mesafe ve yükseklik. Konumunuz yalnızca kaydettiğiniz
-            sürüşlerde, bu cihazda saklanır ve asla yüklenmez.
+            Hız, mesafe ve yükseklik. Konumunuz yalnızca siz kaydettiğinizde, bu
+            cihazda saklanır ve asla yüklenmez.
         </p>
     `,
     'gps.turnOn': 'GPS’i Aç',

@@ -74,7 +74,8 @@ export const saveChoices = (info: RecordingInfo): SaveChoice[] =>
               { label: 'capture.saveWithout', withPositions: false },
               { label: 'capture.saveWith', withPositions: true },
           ]
-        : [{ label: 'capture.save', withPositions: true }];
+        : // If it has some after all, the user doesn't know.
+          [{ label: 'capture.save', withPositions: false }];
 
 const durationAndFrames = (info: RecordingInfo) => ({
     duration: passedTime((info.ended ?? info.saved) - info.started),

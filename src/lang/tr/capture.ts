@@ -135,8 +135,8 @@ export const trCapture: LanguageData = {
     'capture.line.gearLow': 'Düşük vitese geçin',
     'capture.line.gearMid': 'Orta vitese geçin',
     'capture.line.gearHigh': 'Yüksek vitese geçin',
-    'capture.line.reverseOn': 'Geri vitesi açın',
-    'capture.line.reverseOff': 'Geri vitesi kapatın',
+    'capture.line.reverseOn': 'Geri vitese geçin',
+    'capture.line.reverseOff': 'Geri vitesten çıkın',
 
     // The recording that just ended
     'capture.result.stored': 'Kayıt saklandı: {duration}, {frames} çerçeve',

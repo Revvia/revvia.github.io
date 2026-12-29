@@ -42,7 +42,7 @@ export const idCapture: LanguageData = {
     'capture.bar.errors': 'Hanya error, kecepatan salah?',
     'capture.bar.quiet': 'Tidak ada yang diterima',
     'capture.bar.wrongSpeed':
-        'Tidak ada yang diterima. Hentikan jika kendaraan hidup',
+        'Tidak ada yang diterima. Hentikan rekaman jika kendaraan hidup',
     'capture.bar.space': 'Sisa ruang sedikit',
     'capture.bar.lost': 'Ada frame yang hilang',
     'capture.bar.maybe': 'Mungkin ada frame yang hilang',
@@ -188,7 +188,7 @@ export const idCapture: LanguageData = {
         'Rekaman: {count}. Belum disimpan sebagai file, atau diubah sejak itu: {unsaved}.',
     'capture.deletingAll': 'Menghapus rekaman',
     'capture.notExported': 'Anda belum menyimpannya sebagai file.',
-    'capture.exportedPart': 'Anda baru menyimpannya tanpa posisi.',
+    'capture.exportedPart': 'Anda hanya menyimpannya tanpa posisi.',
     'capture.changedSinceExport':
         'Anda belum menyimpannya sebagai file sejak perubahan terakhir.',
     'capture.private':

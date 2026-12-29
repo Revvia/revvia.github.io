@@ -193,7 +193,7 @@ describe('bindings', () => {
         ],
         'capture-options.component.ts': [
             /@change="chooseScript\(\$event\.target\.value\)"/,
-            /\*if="isOwn"[^>]*\.value="ownScript"\s+@input="writeScript\(\$event\.target\.value\)"/,
+            /\*if="isOwn"[^>]*\.value="ownScript"\s+@input="writeScript\(\$event\.target\.value\)"\s+@change="useScript\(\)"/,
             /\.checked="hasGps"\s+@change="setGps\(\$event\.target\.checked\)"/,
             /<p \*if="signal" role="status">\{\{signal\}\}/,
         ],

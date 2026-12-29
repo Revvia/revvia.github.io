@@ -11,9 +11,8 @@ export const viRide: LanguageData = {
     'gps.title': 'Tốc độ từ GPS',
     'gps.explainHtml': html`
         <p>
-            Tốc độ, quãng đường và độ cao. Vị trí của bạn chỉ được lưu trong các
-            chuyến đi mà bạn thu, trên thiết bị này, và không bao giờ được tải
-            lên.
+            Tốc độ, quãng đường và độ cao. Vị trí của bạn chỉ được lưu khi bạn
+            thu nó, trên thiết bị này, và không bao giờ được tải lên.
         </p>
     `,
     'gps.turnOn': 'Bật GPS',

@@ -6,8 +6,8 @@ export const esCapture: LanguageData = {
     'capture.title': 'Captura',
     'capture.contentsHtml': html` <p>
         El archivo de captura contiene todo lo del adaptador CAN, del otro
-        adaptador conectado y del GPS, si lo activa aquí o para un recorrido.
-        <b>No</b> se sube automáticamente a ningún sitio.
+        adaptador conectado y también del GPS si lo activa aquí o para un
+        recorrido. <b>No</b> se sube automáticamente a ningún sitio.
     </p>`,
 
     // Choices
@@ -41,7 +41,7 @@ export const esCapture: LanguageData = {
     'capture.bar.errors': 'Solo errores, ¿velocidad equivocada?',
     'capture.bar.quiet': 'No se recibe nada',
     'capture.bar.wrongSpeed':
-        'No se recibe nada. Detenga si el vehículo está encendido',
+        'No se recibe nada. Detenga la grabación si el vehículo está encendido',
     'capture.bar.space': 'Queda poco espacio',
     'capture.bar.lost': 'Faltan tramas',
     'capture.bar.maybe': 'Pueden faltar tramas',
@@ -65,9 +65,9 @@ export const esCapture: LanguageData = {
     'capture.neverReceived':
         'No se recibe nada. ¿Está encendido el vehículo? ¿Están conectados CAN H y CAN L, y no intercambiados? Si todo eso es correcto, pruebe otra velocidad.',
     'capture.neverReceivedSpeed':
-        'No se recibe nada. Si el vehículo está encendido, detenga y desenchufe el adaptador de la computadora: la velocidad probablemente es equivocada, y eso perturba la comunicación del bus CAN.',
+        'No se recibe nada. Si el vehículo está encendido, detenga la grabación y desenchufe el adaptador de la computadora: la velocidad probablemente es equivocada, y eso perturba la comunicación del bus CAN.',
     'capture.nothingNow':
-        'Ahora no se recibe nada. Si el vehículo está encendido, detenga, vuelva a enchufar el adaptador e inicie otra grabación.',
+        'Ahora no se recibe nada. Si el vehículo está encendido, detenga la grabación, vuelva a enchufar el adaptador e inicie otra grabación.',
     'capture.busErrors':
         'Solo se reciben errores. La velocidad probablemente es equivocada. Detenga y pruebe otra.',
     'capture.interrupted':
@@ -154,7 +154,7 @@ export const esCapture: LanguageData = {
     'capture.emptyHelp':
         'Compruebe que el vehículo está encendido y que los cables están conectados, o pruebe otra velocidad.',
     'capture.emptyHelpSpeed':
-        'Desenchufe el adaptador de la computadora, y después compruebe los cables y la velocidad. Si algo del vehículo no funciona ahora, apáguelo y enciéndalo.',
+        'Desenchufe el adaptador de la computadora, y después compruebe los cables y la velocidad. Si algo del vehículo no funciona ahora, apague y encienda el vehículo.',
 
     // Stored recordings
     'capture.recordings': 'Grabaciones en este dispositivo',

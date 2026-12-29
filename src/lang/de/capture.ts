@@ -30,7 +30,7 @@ export const deCapture: LanguageData = {
     'capture.connectingHelp':
         'Wählen Sie Ihren Adapter in der Liste. Wenn das Telefon fragt, ob gekoppelt werden soll, erlauben Sie es.',
     'capture.question':
-        'Dieser Adapter nimmt am CAN-Bus teil. Wenn dessen Geschwindigkeit nicht wirklich {count} kbit/s ist, können Teile des Fahrzeugs ausfallen, bis das Fahrzeug aus- und wieder eingeschaltet wird.',
+        'Dieser Adapter nimmt am CAN-Bus teil. Wenn die Geschwindigkeit des CAN-Busses nicht wirklich {count} kbit/s ist, können Teile des Fahrzeugs ausfallen, bis das Fahrzeug aus- und wieder eingeschaltet wird.',
     'capture.continue': 'Weiter',
     'capture.stopping':
         'Die letzten Frames werden gespeichert. Das kann einige Sekunden dauern.',
@@ -41,7 +41,7 @@ export const deCapture: LanguageData = {
     'capture.bar.errors': 'Nur Fehler, falsche Geschwindigkeit?',
     'capture.bar.quiet': 'Nichts empfangen',
     'capture.bar.wrongSpeed':
-        'Nichts empfangen. Stoppen, wenn das Fahrzeug an ist',
+        'Nichts empfangen. Aufzeichnung stoppen, wenn das Fahrzeug an ist',
     'capture.bar.space': 'Wenig Platz übrig',
     'capture.bar.lost': 'Frames fehlen',
     'capture.bar.maybe': 'Vielleicht fehlen Frames',
@@ -66,9 +66,9 @@ export const deCapture: LanguageData = {
     'capture.neverReceived':
         'Es wird nichts empfangen. Ist das Fahrzeug an? Sind CAN H und CAN L verbunden und nicht vertauscht? Wenn das alles stimmt, versuchen Sie eine andere Geschwindigkeit.',
     'capture.neverReceivedSpeed':
-        'Es wird nichts empfangen. Wenn das Fahrzeug an ist, stoppen Sie und ziehen Sie den Adapter vom Computer ab: Die Geschwindigkeit ist wahrscheinlich falsch, und das stört den CAN-Bus.',
+        'Es wird nichts empfangen. Wenn das Fahrzeug an ist, stoppen Sie die Aufzeichnung und ziehen Sie den Adapter vom Computer ab: Die Geschwindigkeit ist wahrscheinlich falsch, und das stört den CAN-Bus.',
     'capture.nothingNow':
-        'Im Moment wird nichts empfangen. Wenn das Fahrzeug an ist, stoppen Sie, stecken Sie den Adapter neu ein und starten Sie eine neue Aufzeichnung.',
+        'Im Moment wird nichts empfangen. Wenn das Fahrzeug an ist, stoppen Sie die Aufzeichnung, stecken Sie den Adapter neu ein und starten Sie eine neue Aufzeichnung.',
     'capture.busErrors':
         'Es werden nur Fehler empfangen. Die Geschwindigkeit ist wahrscheinlich falsch. Stoppen Sie und versuchen Sie eine andere.',
     'capture.interrupted':
@@ -156,7 +156,7 @@ export const deCapture: LanguageData = {
     'capture.emptyHelp':
         'Prüfen Sie, dass das Fahrzeug an ist und die Leitungen verbunden sind, oder versuchen Sie eine andere Geschwindigkeit.',
     'capture.emptyHelpSpeed':
-        'Ziehen Sie den Adapter vom Computer ab, und prüfen Sie dann die Leitungen und die Geschwindigkeit. Wenn jetzt etwas im Fahrzeug nicht funktioniert, schalten Sie es aus und wieder ein.',
+        'Ziehen Sie den Adapter vom Computer ab, und prüfen Sie dann die Leitungen und die Geschwindigkeit. Wenn jetzt etwas im Fahrzeug nicht funktioniert, schalten Sie das Fahrzeug aus und wieder ein.',
 
     // Stored recordings
     'capture.recordings': 'Aufzeichnungen auf diesem Gerät',
@@ -178,7 +178,7 @@ export const deCapture: LanguageData = {
     'capture.saveWith': 'Mit Positionen speichern',
     'capture.saveWithout': 'Ohne Positionen speichern',
     'capture.positionsHelp':
-        'Diese Aufzeichnung enthält GPS-Positionen. Sie können zeigen, wo Sie wohnen.',
+        'Diese Aufzeichnung enthält GPS-Positionen, die zeigen können, wo Sie wohnen.',
     'capture.saving': 'Datei wird vorbereitet: {percent} %',
     'capture.saveFailed': 'Die Datei konnte nicht vorbereitet werden.',
     'capture.saveIncomplete':
