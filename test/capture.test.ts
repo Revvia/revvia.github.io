@@ -429,6 +429,15 @@ test('lists the recordings, without the current one', () => {
         [1]
     );
     assert.deepEqual(page.recordings[2].warnings, ['The end is missing.']);
+    // Nothing is stored except the current one.
+    list.next({
+        all: [at(3)],
+        error: null,
+        held: [],
+        space: 1e9,
+        unfinished: [],
+    });
+    assert.deepEqual([page.isEmpty, page.space], [true, '']);
     page.onDestroy();
 });
 
