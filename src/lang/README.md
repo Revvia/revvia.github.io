@@ -5,7 +5,7 @@ The English texts are in `en-us*.ts` in this folder. Every other language has a 
 | File                                                 | What is in it                                                                                      |
 | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | `README.md`                                          | Who made and checked it, the glossary, and words that a native speaker has to decide               |
-| `index.ts`, `capture.ts`, `controller.ts`, `ride.ts` | The texts                                                                                          |
+| `index.ts`, `capture.ts`, `controller.ts`, `ride.ts` | The texts. Those of `en-us-remote.ts` are in `controller.ts`                                       |
 | `terms.ts`                                           | The terms of use. Only there when they are translated                                              |
 | `info.ts`                                            | Name and direction. `isUnfinished` hides the language, except on the development server            |
 | `check.ts`                                           | For the tests: the words for "not", and texts that are the same as in English on purpose           |
@@ -42,7 +42,7 @@ The tests find missing placeholders, tags, links and numbers, wrong names of but
 - **Never make a warning weaker or stronger.** People change motor controllers with this. Keep "may", "can" and "probably": they say what nobody knows for sure. Keep who says it, such as "A manual says". Don't leave out anything, also when it seems to be said twice.
 - When something is unclear, ask instead of guessing. A missing text is shown in English, which is better than a wrong one.
 - When a text names a button, a tab, a page or a part of a page, use exactly the text that is there. `npm test` checks the ones that it knows (`NAMED` in `test/translations.test.ts`). In a language with cases, keep the name unchanged and in quotes, and put a word such as "button" before it.
-- Be polite and simple. Short sentences, no slang, and the words that people use who build electric motorcycles.
+- Be polite and simple. Short sentences, no slang, and the words that people use who build electric vehicles.
 - `{name}` is replaced by a value. Keep all of them. They can be in another place in the sentence. Values have no grammar, so write the sentence in a way that needs no ending on them, such as "Undo: {field}".
 - Some texts are put into others: `{changes}` is `changes.one`, `changes.many` or `changes.some`, `{size}`, `{used}` and `{left}` are `capture.megabytes`, and `{step}` is the name of a step.
 - When the English text starts with a space, the translation has to as well.

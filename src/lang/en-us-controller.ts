@@ -222,7 +222,7 @@ export const enUSController: LanguageData = {
     'write.restartNote':
         'Then Revvia restarts the controller and checks if it kept the settings, about 10 seconds more. This cuts the drive. Keep the vehicle still and secured, and do not touch the throttle until it is done.',
     'write.helpRestart':
-        'After that, it restarts the controller and compares again.',
+        'Revvia restarts the controller after writing, and compares again.',
     'write.keepStill': 'Keep the vehicle still, and do not touch the throttle.',
     'write.factory.title': 'Write, although it may not be stored?',
     'write.factory.question':
@@ -1034,7 +1034,7 @@ export const enUSController: LanguageData = {
         'Whether the rated voltage is the lower or the higher of the two.',
     'field.busCurrentLimit': 'Charging current limit',
     'fieldHelp.busCurrentLimit':
-        'The highest current for charging the battery when the motor brakes. At most what the battery allows. If it can not be charged by braking, ask its maker. In one firmware version, the battery current while driving falls to this after some time, if "Sport mode has a time limit" is on.',
+        'The highest current for charging the battery when the motor brakes. At most what the battery allows. Not every battery can be charged by braking, so ask its maker. In one firmware version, the battery current while driving falls to this after some time, if "Sport mode has a time limit" is on.',
     'field.phaseCurrentMax': 'Phase current limit',
     'fieldHelp.phaseCurrentMax':
         'The current to the motor, which makes the torque. Higher accelerates more and makes more heat. The highest value depends on the model. No unit.',
@@ -1206,7 +1206,7 @@ export const enUSController: LanguageData = {
         'Where power would reach zero, but the motor already stops at the temperature above. Lower makes power fall faster. Votol says 10 °C (18 °F) more than the one above. Needs a port with the right motor temperature sensor.',
     'field.controllerTempLimit': 'Controller: start reducing power',
     'fieldHelp.controllerTempLimit':
-        'Power falls from this temperature on, and stops at about 20 °C (36 °F) more. One firmware version uses 120 °C instead of values below 51 °C or above 199 °C. Some versions do not use this, or for the load.',
+        'Power falls from this temperature on, and stops at about 20 °C (36 °F) more. One firmware version uses 120 °C instead of values below 51 °C or above 199 °C. Some versions do not use this, or use it for something else.',
     'field.regenerativeBrakingEBS': 'Regenerative braking (EBS)',
     'fieldHelp.regenerativeBrakingEBS':
         'How strongly the motor brakes and charges the battery. Start low: the wheel can slip on a wet road. The manuals say 8 to 20 % for two wheels, and 20 to 30 % for three or four. 0 is off, for batteries that can not be charged in this way.',
@@ -1218,7 +1218,7 @@ export const enUSController: LanguageData = {
         'What the display needs. The function of a port must match.',
     'field.speedometerAdjustment': 'Speedometer correction',
     'fieldHelp.speedometerAdjustment':
-        'Corrects the display, not the speed of the vehicle. In one firmware version, 9428 is no correction. Otherwise: real speed divided by shown speed, times 64, rounded, times 256. Some versions use this for the load or not at all. Then leave it.',
+        'Corrects the display, not the speed of the vehicle. In one firmware version, 9428 is no correction. Otherwise: real speed divided by shown speed, times 64, rounded, times 256. Some versions do not use this, or use it for something else. Then leave it.',
 
     // Ports
     'portPart.Fud': 'Variant',

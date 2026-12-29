@@ -10,7 +10,7 @@ Turn the vehicle off and on, connect, and read the settings. Before a restart, t
 
 | After the restart                                                            | Reason         |
 | ---------------------------------------------------------------------------- | -------------- |
-| All old values are back, and the brand is number 15                          | Factory mode   |
+| The brand is number 15, and the last changes or all of them are gone         | Factory mode   |
 | Most values are kept, but a current or voltage limit is lower than you wrote | A hidden limit |
 
 The original software shows brand 15 as `??-12`. In LD-EM, its box is hidden until you type `~~` into the error count field.
@@ -22,7 +22,9 @@ Brand 15 is no brand. A write with it stores none of the settings. It only store
 - the model
 - hidden upper limits, taken from that write: overvoltage, battery (busbar) current, phase current, and one more value that is not known
 
-Firmware 94 also stores the 15 itself, and a normal write can't replace it any more. After every start it reports brand 15 again, programs send that back with the next write, and so that write stores nothing either. That is the whole "read-only" problem: nothing is broken or protected, the controller is stuck in this mode.
+Firmware 94 also stores the 15 itself, and a normal write can't replace it any more. After every start it reports brand 15 again, programs send that back with the next write, and so that write stores nothing either. That is the whole "read-only" problem: nothing is broken or protected.
+
+According to the code, a write with another brand, such as "common" (0), is stored, up to the hidden limits. But the 15 stays, so the brand has to be changed again before every write. Nobody has tried that.
 
 In firmware 94, an undervoltage of exactly 2.1 V also starts the factory mode for one write.
 
@@ -36,7 +38,7 @@ They are there so that the maker of a vehicle can lock what the controller, batt
 
 | Step in the video                                          | What happens in the controller                                                                          |
 | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| Set a high battery and sport current, brand `??-12`, write | A factory mode write. It stores these numbers as the new hidden limits                                  |
+| Set a high battery and sport current, brand `??-12`, write | A factory mode write. The battery current becomes the new hidden limit, also for the sport current      |
 | Brand "common", write, and again with brand 0              | Probably nothing useful: with firmware like 94, the stored 15 stays                                     |
 | Install firmware 30                                        | The program is replaced. Settings, limits and the 15 are stored elsewhere and stay                      |
 | Write, then `??-12`, then "common"                         | **This is the repair.** Firmware 30 stores the brand of every normal write, so "common" replaces the 15 |
@@ -51,7 +53,7 @@ In the video, 700 A was written for the sport current, and 550 A came back. That
 
 - **Wrong firmware can make the controller unusable.** Firmware 30 and 94 call parts of the boot program at fixed places. With another boot program, they stop right at the start. People report an EM100 that no longer answered after it. The video is only about "/2" models with CAN bus.
 - **An interrupted installation leaves the controller without a program.** Maybe it can be repeated, but that isn't certain.
-- **The higher limits stay.** After that, nothing in the controller stops a current that is too high for it, the battery or the wires. The limits can only be lowered with another factory mode write.
+- **The higher limits stay.** The limits for overvoltage and phase current also become whatever was on the screen. After that, nothing in the controller stops a current that is too high for it, the battery or the wires. The limits can only be lowered with another factory mode write.
 - **Each write sends everything on the screen.** Wrong values for the throttle or the motor get stored too, and the motor can turn unexpectedly. Keep the driven wheel off the ground.
 - **The version number doesn't help.** The video shows 2.32 before and after both installations. It probably comes from the adapter.
 

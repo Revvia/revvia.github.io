@@ -17,6 +17,7 @@ export const deController: LanguageData = {
     'state.paused': 'Pausiert',
     'state.writing': 'Schreibt',
     'state.comparing': 'Vergleicht',
+    'state.remote': 'Fernsteuerung',
     'header.connection': 'Verbindung:',
     'header.fault': 'Fehler. Auf dem Dashboard anzeigen.',
 
@@ -53,17 +54,38 @@ export const deController: LanguageData = {
     'edit.still': 'Nicht übernommen, weiterhin {value}',
     'edit.undo': 'Rückgängig',
     'edit.undoField': 'Rückgängig: {field}',
+    'edit.unlimited':
+        'Die Grenzen sind nicht bekannt. Seien Sie vorsichtig mit Werten, die weit vom Original entfernt sind.',
     'edit.was': 'Geändert, war {value}',
+    'ports.outputRisk':
+        '„Ausgang“ an einem Pin mit einem Schalter oder einem Sensor kann den Controller beschädigen.',
+    'info.start': 'Wie fange ich an?',
+    'info.more': 'Was bedeutet das?',
+    'info.plain': 'Was es bewirkt',
+    'info.careful': 'Was es bewirkt, und die Risiken',
+    'careful.any': 'Seien Sie vorsichtig',
+    'careful.higher': 'Vorsicht mit höheren Werten',
+    'careful.lower': 'Vorsicht mit niedrigeren Werten',
+    'careful.on': 'Vorsicht beim Einschalten',
+    'careful.off': 'Vorsicht beim Ausschalten',
 
     // The list of all changes
     'changes.back': 'Zurück zu den Einstellungen',
     'changes.dangerous': 'Gefährlich.',
     'changes.discard': 'Alle verwerfen',
+    'changes.discardQuestion':
+        'Alle Änderungen verwerfen und zu den Einstellungen zurückgehen, die gelesen oder geöffnet wurden?',
+    'changes.inController':
+        'Sie haben auch Änderungen an den Einstellungen des Controllers. Sie sind nicht im Controller.',
+    'changes.inControllerMaybe':
+        'Sie haben auch Änderungen an den Einstellungen des Controllers. Sie sind möglicherweise im Controller.',
     'changes.inFile': 'Sie haben auch Änderungen an der geöffneten Datei.',
     'changes.many': '{count} Änderungen',
     'changes.many#count.one': '{count} Änderung',
     'changes.maybeInController': '{changes}, möglicherweise im Controller',
     'changes.none': 'Es gibt keine Änderungen.',
+    'changes.notWritten':
+        'Bisher nur in der App. Die nächste Seite bittet Sie um eine Bestätigung, bevor geschrieben wird.',
     'changes.notInController': '{changes}, nicht im Controller',
     'changes.one': '1 Änderung',
     'changes.review': 'Prüfen',
@@ -77,6 +99,9 @@ export const deController: LanguageData = {
 
     // Writing to the controller
     'write.title': 'In den Controller schreiben',
+    'write.paused':
+        'Die Livedaten sind angehalten, daher werden die Einstellungen nicht gelesen. Starten Sie sie, um fortzufahren.',
+    'write.source': 'Von einem Controller mit: {source}',
     'write.summary':
         '{count}. Kästchen zum Ankreuzen in dieser Liste: {needed}.',
     'write.allKnown':
@@ -85,44 +110,145 @@ export const deController: LanguageData = {
         'Alle Einstellungen werden gesendet. Was sich ändert, ist nicht bekannt',
     'write.allUnknownEdited':
         'Alle Einstellungen werden gesendet. Was sich ändert, ist nicht bekannt. Ihre eigenen Änderungen: {changes}',
+    'write.offline': 'Verbinden Sie sich zuerst mit dem Controller.',
+    'write.repairLink': 'Warum ein Controller keine Einstellungen behält',
     'write.cannot.noChanges': 'Es gibt keine Änderungen zum Schreiben.',
+    'write.onlyLeftOut':
+        'Sonst ist nichts anders. Kreuzen Sie das Kästchen oben an, um das zu schreiben.',
+    'write.cannot.noController':
+        'Die Einstellungen des Controllers sind noch nicht bekannt. Sie werden gelesen, sobald er antwortet.',
     'write.cannot.noSettings': 'Es gibt keine Einstellungen zum Schreiben.',
+    'write.cannot.otherModel':
+        'Diese Einstellungen stammen von einem anderen Controller-Modell und können nicht in diesen geschrieben werden.',
+    'write.cannot.unused':
+        'Eine Eingabe kann nicht verwendet werden. Stellen Sie sie zuerst fertig oder machen Sie sie rückgängig.',
+    'write.cannot.which':
+        'Geben Sie zuerst oben an, welcher Controller das ist.',
+    'write.calibration':
+        'Auch die Kalibrierung schreiben: {fields}. Sie gehört zu einem bestimmten Controller, und diese Einstellungen können von einem anderen stammen.',
+    'write.calibrationBack':
+        'Auch die Kalibrierung zurückschreiben: {fields}. Sie wurde früher von diesem Controller gelesen.',
+    'write.can':
+        'Auch die CAN-Bus-Einstellungen schreiben: wahrscheinlich {can}. Wenn das falsch ist, erreicht möglicherweise kein CAN-Adapter mehr den Controller.',
+    'write.origin.backup':
+        'Früher von diesem Controller gelesen. Alle Unterschiede werden zurückgeschrieben, auch die Kalibrierung.',
+    'write.origin.wanted':
+        'Was dieser Controller haben sollte. Es wurde gesendet, war aber vielleicht nie im Controller.',
+    'write.origin.otherBackup':
+        'Vielleicht von einem anderen Controller. Kalibrierung und CAN-Bus-Einstellungen bleiben, wie sie sind, außer Sie wählen etwas anderes.',
+    'write.origin.file':
+        'Es ist nicht bekannt, von welchem Controller diese stammen. Kalibrierung und CAN-Bus-Einstellungen bleiben, wie sie sind, außer Sie wählen etwas anderes.',
+    'write.blindOrigin.backup':
+        'Vielleicht von einem anderen Controller. Alles wird gesendet, auch die Kalibrierung und die CAN-Bus-Einstellungen, die zu einem bestimmten Controller gehören.',
+    'write.blindOrigin.file':
+        'Es ist nicht bekannt, von welchem Controller diese stammen. Alles wird gesendet, auch die Kalibrierung und die CAN-Bus-Einstellungen, die zu einem bestimmten Controller gehören.',
+    'write.edited': 'Ihre Änderung. Vorher: {value}',
+    'write.unknownStays':
+        'Daten ohne bekannte Bedeutung sind ebenfalls anders. Sie werden nicht geschrieben.',
+    'write.unknownBlind':
+        'Eine Ausnahme: Daten ohne bekannte Bedeutung werden so gesendet, wie dieser Controller sie vorher hatte, nicht wie in diesen Einstellungen.',
     'can.setting': 'Kanal {id}, {speed} (Nummer {raw})',
     'can.automatic': 'Kanal {id}, automatische Geschwindigkeit (Nummer {raw})',
+    'write.unusual':
+        'Revvia würde diesen Wert nicht zulassen oder weiß nicht, was er bewirkt. Die Datei ist möglicherweise beschädigt.',
+    'write.riskAbove': 'Risiko: weiter oben erklärt.',
     'write.tick': 'Ich möchte diese Änderung',
     'write.tickField': 'Ich möchte diese Änderung: {field}',
     'write.checks': 'Vor dem Schreiben',
+    'write.tickedAgain':
+        'Die Einstellungen wurden noch einmal gelesen und sind gleich. Bestätigen Sie nur diese Punkte noch einmal.',
+    'write.tabs':
+        'Schließen Sie alle anderen Tabs und Fenster von Revvia. Sie können den Schreibvorgang stören.',
+    'write.noLocks':
+        'Dieser Browser kann andere Tabs von Revvia nicht daran hindern, während des Schreibvorgangs zu senden.',
     'write.missingOne': '1 Kästchen ist nicht angekreuzt.',
     'write.missingMany': '{count} Kästchen sind nicht angekreuzt.',
     'write.missingMany#count.one': '{count} Kästchen ist nicht angekreuzt.',
     'write.showMissing': 'Zum ersten gehen',
+    'write.check.canSetting':
+        'Das ist wahrscheinlich die CAN-Bus-Einstellung. Sie ändert sich von {from} auf {to}. Danach erreicht ein CAN-Adapter den Controller möglicherweise nicht.',
+    'write.check.fault':
+        'Der Controller meldet: {faults}. Er speichert die Einstellungen möglicherweise falsch oder gar nicht, oder der Motor dreht sich möglicherweise unerwartet. („Schreiben in den Speicher“ ist nach einem Schreibvorgang normal. Machen Sie zuerst einen Neustart.) Ich möchte trotzdem schreiben.',
+    'write.check.backup':
+        'Es gibt kein neues Backup. Was der Controller jetzt hat, kann endgültig verloren gehen.',
+    'write.check.canId':
+        'Ein Port wählt eine CAN-ID. Dieser Adapter erreicht den Controller danach möglicherweise nicht.',
+    'write.check.learning':
+        'Selbstlernen ist eingeschaltet, daher kann sich der Motor beim nächsten Start von selbst drehen. Der Motor ist fest montiert, und niemand ist in der Nähe des Rads.',
     'write.check.sameInFile':
         '{values} In der Datei steht das Gleiche wie im Controller. Ich möchte das behalten.',
     'write.check.oldFunction': '{ports} Ich möchte die neuen Funktionen.',
+    'write.check.otherModel':
+        'Modellnummer {now} im Controller, {other} in diesen Einstellungen. Manche Software ändert unbekannte Nummern. Ich bin sicher, dass die Einstellungen für diesen Controller sind.',
+    'write.check.otherModelStays':
+        'Modellnummer {now} im Controller, {other} in diesen Einstellungen. Sie wird nicht geschrieben. Ich bin sicher, dass die Einstellungen für diesen Controller sind.',
     'write.oldFunction':
         '{port} war vor dem Selbstlernen „{old}“ und wird „{new}“.',
+    'write.check.otherVersion':
+        'Die Einstellungen stammen von einer anderen Hardware- oder Softwareversion und können hier etwas anderes bedeuten. Ich habe jede einzelne geprüft.',
+    'write.check.otherVersionStays':
+        'Die Einstellungen stammen von einer anderen Hardware- oder Softwareversion ({other}) und können hier etwas anderes bedeuten ({now}). Ich habe jede einzelne geprüft. Die Versionsnummern werden nicht geschrieben.',
+    'write.check.sameController':
+        'Diese Einstellungen stammen von genau diesem Controller, nicht nur von einem der gleichen Art. Auch die Kalibrierung wird ersetzt. Mit einer falschen misst der Controller Spannung und Strom falsch.',
+    'write.check.standing':
+        'Das Fahrzeug ist geparkt und kann nicht wegrollen oder umfallen. Das Antriebsrad kann sich frei drehen, und niemand berührt den Gasgriff. Das Schreiben unterbricht den Antrieb sofort, auch während sich der Motor dreht.',
+    'write.check.unknown':
+        'Revvia kann nicht zeigen, was sich ändert, weil es nicht weiß, was der Controller hat. Ich habe alle Einstellungen oben geprüft. Daten ohne bekannte Bedeutung werden ebenfalls gesendet und stehen nicht in der Liste.',
+    'write.check.unknownBackup':
+        'Revvia kann nicht zeigen, was sich ändert, weil es nicht weiß, was der Controller hat. Ich möchte alle diese Einstellungen, mit den Änderungen oben. Daten ohne bekannte Bedeutung werden ebenfalls gesendet.',
     'write.check.unknownData':
         'Daten ohne bekannte Bedeutung sind ebenfalls anders. Dieser Controller hatte sie früher so, und ich möchte sie zurück.',
+    'write.backupHelp':
+        'Revvia speichert zuerst ein Backup auf diesem Gerät. Speichern Sie es auch als Datei.',
     'write.saveNow': 'Jetzige Einstellungen speichern',
     'write.start': 'In den Controller schreiben',
     'write.blind': 'Schreiben, ohne vorher zu lesen',
     'write.blindTitle': 'Schreiben, ohne vorher zu lesen',
     'write.formTitle': 'Was geschrieben wird',
     'write.showForm': 'Andere Änderungen zum Schreiben anzeigen',
+    'write.blindHelp':
+        'Nur für einen Controller, der nie antwortet. Alle Einstellungen werden gesendet, nicht nur die Änderungen, und es gibt kein Backup. Wenn er doch antwortet, wird nichts geschrieben.',
+    'write.blindOpen':
+        'Öffnen Sie eine Einstellungsdatei oder ein Backup vom Ende dieser Seite.',
+    'write.blindList':
+        'Wenn Sie nichts öffnen, werden die Einstellungen unten gesendet.',
     'write.notBlind': 'Das nicht tun',
     'write.silentTitle': 'Der Controller antwortet nicht',
+    'write.silent':
+        'Schalten Sie das Fahrzeug ein und prüfen Sie die Stecker. Wenn der Controller nie antwortet, zum Beispiel nach einer falschen CAN-ID, können Sie schreiben, ohne vorher zu lesen.',
+    'write.silentRestart':
+        'Das ist normal, solange das Fahrzeug aus ist. Schalten Sie es wieder ein, und Revvia macht von selbst weiter. Nur wenn der Controller nie antwortet, schreiben Sie, ohne vorher zu lesen.',
     'write.unreadable.title':
         'Etwas, das hier gespeichert ist, kann nicht gelesen werden',
+    'write.unreadable.some':
+        'Einige gespeicherte Daten über einen Schreibvorgang oder ein Backup können nicht gelesen werden. Sie sind möglicherweise beschädigt, und es kann um ein ungelöstes Problem gehen. Sie bleiben, wie sie sind.',
+    'write.unreadable.all':
+        'Die gespeicherten Daten über Schreibvorgänge und Backups können nicht gelesen werden, daher kann jetzt nichts geschrieben werden. Sie sind möglicherweise beschädigt oder von einer neueren Version, und es kann um ein ungelöstes Problem gehen. Sie bleiben, wie sie sind. Laden Sie diese Seite neu, um nach einer neueren Version zu suchen.',
     'write.unreadable.action': 'Beiseitelegen',
+    'write.unreadable.question':
+        'Revvia startet ohne diese Daten und warnt nicht vor dem, was darin steht. Sie werden nicht gelöscht, nur unter einem anderen Namen gespeichert.',
     'write.everything': 'Alle Einstellungen werden ersetzt',
+    'write.question':
+        'Lassen Sie das Fahrzeug und den Adapter eingeschaltet, bis das fertig ist, bis zu einer Minute. Nach einer Unterbrechung weiß niemand, was der Controller hat.',
+    'write.restartNote':
+        'Dann startet Revvia den Controller neu und prüft, ob er die Einstellungen behalten hat. Das dauert etwa 10 Sekunden länger. Der Neustart unterbricht den Antrieb. Halten Sie das Fahrzeug still und gesichert, und berühren Sie den Gasgriff nicht, bis es fertig ist.',
+    'write.helpRestart':
+        'Revvia startet den Controller nach dem Schreiben neu und vergleicht noch einmal.',
+    'write.keepStill':
+        'Halten Sie das Fahrzeug still, und berühren Sie den Gasgriff nicht.',
     'write.factory.title':
         'Schreiben, obwohl es möglicherweise nicht gespeichert wird?',
+    'write.factory.question':
+        'Die Nummer 15 als Marke kann ein Werksmodus sein, wie in den Firmwareversionen 30 und 94. In Version 94 gilt das auch für eine Unterspannung von genau 2,1 V. In Version 30 ist das der echte Grenzwert, der den Akku kaum schützt. Im Werksmodus speichert ein Schreibvorgang keine der Einstellungen, nur das Modell und verborgene Obergrenzen, die niemand lesen kann. Nach einem Neustart sind die alten Einstellungen wieder da. Wenn der Controller die 15 behält, scheint er schreibgeschützt zu sein. Um das zu vermeiden, brechen Sie ab und ändern Sie diesen Wert.',
     'write.factory.action': 'Trotzdem schreiben',
+    'write.factory.sent':
+        'Die Nummer 15 als Marke kann ein Werksmodus sein, der keine der Einstellungen speichert. In manchen Versionen bewirkt eine Unterspannung von genau 2,1 V dasselbe. In anderen ist sie der echte Grenzwert, der den Akku kaum schützt. Nur ein Neustart zeigt, was davon zutrifft.',
     'write.questionTitle': 'Jetzt in den Controller schreiben?',
     'write.learningNote':
         '⚠ Selbstlernen ist eingeschaltet. Der Motor kann sich beim nächsten Start von selbst drehen. Montieren Sie ihn fest und halten Sie alle vom Rad fern.',
     'write.phase.reading': 'Controller wird gelesen und geprüft',
     'write.phase.comparing': 'Lesen und Vergleichen',
+    'write.phase.restarting': 'Controller wird neu gestartet',
     'write.phase.sending': 'Schreiben',
     'write.phase.verifying': 'Zurücklesen und Vergleichen',
     'write.attempt':
@@ -131,23 +257,56 @@ export const deController: LanguageData = {
         'Schalten Sie das Fahrzeug nicht aus, stecken Sie nichts ab und schließen Sie diese Seite nicht.',
     'write.phaseCompare': 'Im Controller wird nichts geändert.',
     'write.pages': 'Gesendete Teile: {count} von {total}.',
+    'write.interrupted':
+        'Unterbrochen nach {count} von {total} Teilen. Die Änderungen sind da, aber nur ein Neustart zeigt, ob sie bleiben.',
+    'write.interrupted#total.one':
+        'Unterbrochen nach {count} von {total} Teil. Die Änderungen sind da, aber nur ein Neustart zeigt, ob sie bleiben.',
     'write.failed.interrupted': 'Der Schreibvorgang wurde unterbrochen',
     'write.failed.refused': 'Diesmal wurde nichts gesendet',
     'write.failed.compare': 'Das Vergleichen hat nicht funktioniert',
+    'write.failed.restart': 'Der Neustart wurde nicht bestätigt',
+    'write.failed.notRestarted': 'Der Controller wurde nicht neu gestartet',
+    'write.notRestarted': 'Revvia sendet nichts von selbst noch einmal.',
+    'write.anyway.title': 'Ohne Nachweis eines Neustarts prüfen?',
+    'write.anyway.question':
+        'Wenn die Einstellungen übereinstimmen, verlangt Revvia keinen Neustart mehr. Aber vor einem Neustart kann ein Controller Einstellungen anzeigen, die er nicht gespeichert hat. Manche Controller zeigen nie, dass sie neu gestartet sind. „Immer so machen“ schaltet auch „Nachweis eines Neustarts verlangen“ in den „App-Einstellungen“ aus.',
+    'write.anyway.always': 'Immer so machen',
+    'write.after.title': 'Die Einstellungen wurden gesendet. Was nun?',
+    'write.after.note':
+        '„Neustart“ unterbricht den Antrieb und vergleicht dann. Nur das zeigt, ob die Einstellungen bleiben. Halten Sie das Fahrzeug still und gesichert, und berühren Sie den Gasgriff nicht. „Prüfen“ vergleicht ohne einen Neustart.',
+    'write.after.restart': 'Neustart',
+    'write.after.check': 'Prüfen',
+    'write.after.done': 'Fertig',
+    'write.notCompared':
+        'Was der Controller hat, ist immer noch nicht besser bekannt als vorher. Prüfen Sie die Verbindung und vergleichen Sie noch einmal.',
     'write.earlier': 'Zuletzt verglichen: {time}',
+    'write.earlier.details':
+        'Dieser Vergleich sagt nicht, was der Controller jetzt hat.',
+    'write.earlier.different':
+        'Seit diesem Vergleich hat Revvia andere Einstellungen von einem Controller gelesen, daher stimmt er möglicherweise nicht mehr.',
     'write.otherOpenTitle': 'Ein anderes Problem ist nicht gelöst',
     'write.otherOpen':
         'Ein Controller hat noch ein Problem von einem anderen Schreibvorgang. Benutzen Sie das betreffende Fahrzeug nicht.',
     'write.showOther': 'Dieses anzeigen',
+    'write.which':
+        'Revvia hat in einen Controller geschrieben ({time}): {what}. Ist das derselbe? Und wurde er seit diesem Zeitpunkt aus- und wieder eingeschaltet: {since}?',
+    'write.whichSilent':
+        'Revvia hat in einen Controller geschrieben ({time}): {what}. Ist das derselbe?',
     'write.whichDifferent':
         'Die Einstellungen sind nicht die, die Revvia zu diesem Zeitpunkt kannte: {since}.',
     'write.whichTitle': 'Welcher Controller ist das?',
+    'write.whichHelp':
+        'Revvia kann zwei der gleichen Art nicht unterscheiden. Wenn Sie fälschlich „Derselbe“ wählen, bietet es Einstellungen des anderen an. Wenn Sie nicht sicher sind, finden Sie es zuerst heraus.',
+    'write.whichOff':
+        'Nicht sicher, ob er aus war? Sagen Sie, dass er es nicht war. Sie können ihn später aus- und wieder einschalten.',
     'write.isSame': 'Derselbe',
     'write.isSameOff': 'Derselbe, er war aus',
     'write.isSameOn': 'Derselbe, er war nicht aus',
     'write.isAnother': 'Ein anderer',
     'write.notConnected':
         'Hier geht es nicht um den Controller, der jetzt verbunden ist.',
+    'write.notStored':
+        'Das konnte nicht auf diesem Gerät gespeichert werden und geht verloren, wenn diese Seite geschlossen oder neu geladen wird. Schaffen Sie freien Speicherplatz oder verlassen Sie das private Fenster.',
     'write.written': 'Geschrieben ({time}): {what}.',
     'write.sent': 'Gesendet ({time}): {what}.',
     'write.started': 'Begonnen ({time}): {what}.',
@@ -181,11 +340,55 @@ export const deController: LanguageData = {
     'write.verdict.partly': 'Nicht alles ist, wie es sein sollte',
     'write.verdict.unchecked':
         'Die Einstellungen wurden zurückgelesen, aber eine Prüfung fehlt',
+    'write.verdict.unproven':
+        'Die Einstellungen stimmen überein, aber der Neustart wurde nicht bestätigt',
     'write.verdict.unknown':
         'Es ist nicht bekannt, was der Controller jetzt hat',
+    'write.stored.details':
+        'Zweimal zurückgelesen. Alles ist, wie es sein sollte.',
+    'write.stored.unproven':
+        'Vor einem Neustart kann der Controller anzeigen, was gesendet wurde, ohne es gespeichert zu haben. Nur ein Neustart zeigt, ob die Einstellungen bleiben.',
+    'write.restart.noFault':
+        'Dieser Controller hat nach dem Schreibvorgang Fehler 9 nicht gemeldet. Das ist bei vielen normal, aber dann kann Revvia nicht sicher sein, dass er neu gestartet ist.',
+    'write.restart.answered':
+        'Er hat auf den Neustart geantwortet. Das ist ein gutes Zeichen, aber kein Beweis.',
+    'write.restart.silent':
+        'Er hat nicht auf den Neustart geantwortet. Manche Controller tun das nie.',
+    'write.unproven.details':
+        'Vor einem Neustart kann ein Controller anzeigen, was gesendet wurde, auch wenn er es nicht gespeichert hat.',
+    'write.stored.others':
+        'Zweimal zurückgelesen. Alles andere ist, wie es sein sollte.',
+    'write.otherData.details':
+        'Zweimal zurückgelesen. Jede Einstellung mit bekannter Bedeutung ist, wie sie sein sollte, aber etwas anderes weicht ab:',
+    'write.otherData.meaning':
+        'Es ist nicht bekannt, was das bewirkt. Andere haben das nach einem Schreibvorgang gesehen, der funktioniert hat, es kann also normal sein. Das kann niemand versprechen.',
+    'write.accepted.details':
+        'Sie haben gewählt, das zu behalten, was der Controller hat, nicht das, was gesendet wurde: {fields}.',
+    'write.left.details':
+        'Nicht geschrieben. Der Controller hat noch: {fields}.',
+    'write.memory.details':
+        'Zurückgelesen, und wie sie sein sollten. Der Controller meldet außerdem Fehler 9, „Schreiben in den Speicher“, was bis zu einem Neustart normal sein kann. Nur der Neustart zeigt, ob die Einstellungen gespeichert wurden.',
+    'write.waits':
+        'Nicht alles ist so, wie es gesendet wurde. Vor einem Neustart sagt das nichts darüber, was gespeichert wurde.',
+    'write.fault9':
+        'Fehler 9, „Schreiben in den Speicher“, ist zwischen einem Schreibvorgang und einem Neustart normal. Er sagt nichts darüber, ob die Einstellungen gespeichert wurden.',
+    'write.failed.details':
+        'Fehler 9, „Schreiben in den Speicher“, ist nach einem Neustart immer noch da. Das ist nicht zu erwarten. Vielleicht stimmt etwas mit den gespeicherten Einstellungen nicht.',
+    'write.kept.details':
+        'Verglichen um {time}, nach einem Neustart des Controllers. Alles ist, wie es sein sollte.',
     'write.learned.details': 'Das Selbstlernen hat diese ermittelt: {values}.',
+    'write.old.details':
+        'Zweimal zurückgelesen. Das sind die letzten Einstellungen, die richtig waren, von vor diesem Schreibvorgang oder vor einem früheren, der schiefging.',
+    'write.old.kept':
+        'Nach einem Neustart des Controllers gelesen. Das sind die letzten Einstellungen, die richtig waren.',
+    'write.old.waits':
+        'Die Änderungen sind nicht da. Nur ein Neustart zeigt, was gespeichert wurde.',
+    'write.old.refused':
+        'Alles wurde gesendet, aber die Änderungen sind nicht da. Manche Controller lassen keine Änderungen zu.',
     'write.old.interrupted':
         'Der Schreibvorgang wurde unterbrochen, und nichts davon ist da.',
+    'write.old.lost':
+        'Die neuen Einstellungen waren nach dem Schreibvorgang da, aber der Controller hat sie nicht behalten.',
     'write.count': 'Wie gesendet: {count} von {total}.',
     'write.stillOld': '{field}: noch {now}. Es sollte {wanted} sein.',
     'write.isOther': '{field}: jetzt {now}. Es sollte {wanted} sein.',
@@ -194,8 +397,16 @@ export const deController: LanguageData = {
         'Wahrscheinlich die CAN-Bus-Einstellungen: jetzt {now}. Es sollte {wanted} sein.',
     'write.noMemoryState':
         'Der Controller hat nicht gemeldet, ob er einen Fehler hat.',
+    'write.notConfirmed':
+        'Der Controller hat nicht bestätigt, dass er sie empfangen hat. Das kann bei dieser Version normal sein. Prüfen Sie nach einem Neustart noch einmal.',
     'write.otherBytes':
         'Daten ohne bekannte Bedeutung haben sich geändert, an: {bytes}.',
+    'write.unknown.details':
+        'Die Einstellungen wurden gesendet, konnten aber nicht zurückgelesen werden. Der Controller kann alle, einige oder keine davon haben.',
+    'write.unknown.blind':
+        'Alles wurde gesendet, aber der Controller hat nicht geantwortet. Das ist bis zu einem Neustart normal.',
+    'write.others':
+        'Wenn das nicht funktioniert oder nicht das ist, was Sie möchten:',
     'write.step.doNotDrive':
         'Benutzen Sie das Fahrzeug nicht, und lassen Sie das Antriebsrad vom Boden abgehoben.',
     'write.step.doNotDriveThat':
@@ -204,20 +415,76 @@ export const deController: LanguageData = {
         'Wenn Sie können, lassen Sie das Fahrzeug vorerst eingeschaltet.',
     'write.step.connect':
         'Prüfen Sie die Stecker und verbinden Sie sich noch einmal.',
+    'write.step.compare': 'Lesen und vergleichen Sie. Das ändert nichts.',
+    'write.step.compareAfter':
+        'Wenn Revvia fragt, wählen Sie „Derselbe, er war aus“. Wenn es nicht fragt, benutzen Sie „War aus und an, vergleichen“.',
+    'write.step.restart':
+        'Schalten Sie das Fahrzeug aus, warten Sie ein paar Sekunden und schalten Sie es ein.',
+    'write.step.anyway':
+        'Oder benutzen Sie „Trotzdem prüfen“, wenn Ihnen eine Übereinstimmung genügt.',
+    'write.step.restartNow': 'Schalten Sie das Fahrzeug aus und wieder ein.',
+    'write.step.restartToUse':
+        'Schalten Sie das Fahrzeug aus, warten Sie ein paar Sekunden und schalten Sie es ein. Manche Einstellungen werden möglicherweise erst danach verwendet.',
+    'write.step.learning':
+        '⚠ Selbstlernen ist eingeschaltet: Der Motor kann sich beim nächsten Start von selbst drehen. Montieren Sie ihn zuerst fest, heben Sie das Antriebsrad an und halten Sie alle fern.',
     'write.step.learningRestart':
         'Schalten Sie das Fahrzeug aus, warten Sie 10 Sekunden und schalten Sie es ein. Lassen Sie den Motor fertig werden.',
+    'write.step.learningPort':
+        'Wenn der Motor fertig ist, stellen Sie diesen Port auf seine alte Funktion zurück und schreiben Sie das: {ports}. Schreiben Sie nicht das ganze Backup. Es würde rückgängig machen, was gelernt wurde.',
+    'write.step.checkAgain':
+        'Wenn Revvia fragt, wählen Sie „Derselbe, er war aus“. Wenn es nicht fragt, benutzen Sie „War aus und an, vergleichen“. Nur das zeigt, dass die Einstellungen behalten wurden.',
+    'write.step.checkMemory':
+        'Wenn Revvia fragt, wählen Sie „Derselbe, er war aus“. Wenn es nicht fragt, benutzen Sie „War aus und an, vergleichen“.',
+    'write.step.checkOld':
+        'Wenn Revvia fragt, wählen Sie „Derselbe, er war aus“. Wenn es nicht fragt, benutzen Sie „War aus und an, vergleichen“. Nur das zeigt, dass die alten Einstellungen bleiben.',
     'write.step.test':
         'Testen Sie die Bremsen und den Gasgriff mit vom Boden abgehobenem Antriebsrad.',
+    'write.step.testAndUse':
+        'Testen Sie vor der Fahrt die Bremsen und den Gasgriff mit vom Boden abgehobenem Antriebsrad. Dann ist das erledigt.',
+    'write.step.canId':
+        'Keine Antwort nach dem Start? Die CAN-ID oder die CAN-Bus-Einstellungen sind jetzt möglicherweise anders. Benutzen Sie den seriellen Anschluss, oder schreiben Sie die alten Einstellungen, ohne vorher zu lesen.',
     'write.step.power':
         'Wenn der Controller nicht antwortet, schalten Sie das Fahrzeug aus, warten Sie 10 Sekunden, schalten Sie es ein und verbinden Sie sich noch einmal.',
+    'write.step.oldAgain':
+        'Der Controller hat die Einstellungen von vorher und nichts von dem, was seitdem gesendet wurde. Sie können es noch einmal versuchen.',
+    'write.step.tryAgain':
+        'Um es noch einmal zu versuchen, benutzen Sie „Soll-Einstellungen öffnen“ und schreiben Sie diese.',
     'write.step.memoryStays':
         'Bis dahin weiß niemand, ob die Einstellungen bleiben. Wenn der Fehler nach dem Neustart noch da ist, stimmt vielleicht etwas mit den gespeicherten Einstellungen nicht.',
+    'write.step.repair':
+        'Der Controller muss möglicherweise repariert werden. Sie können ihn neu starten und noch einmal vergleichen.',
+    'write.step.accept':
+        'Wenn er diese Werte nie annimmt oder Sie sie mit anderer Software geändert haben, können Sie behalten, was der Controller hat. Nur wenn Sie wissen, dass es sicher ist.',
+    'write.step.keep':
+        'Revvia kann nicht schreiben, was noch anders ist. Wenn Sie wissen, dass es für dieses Fahrzeug sicher ist, behalten Sie, was der Controller hat.',
+    'write.step.keepOther':
+        'Wenn der Unterschied bleibt und alles funktioniert, benutzen Sie „Werte im Controller behalten“. Dann warnt Revvia nicht mehr.',
     'write.step.report':
         'Speichern Sie den Problembericht und bitten Sie damit um Hilfe.',
+    'write.step.wrongOne':
+        'Wenn das doch ein anderer Controller ist, schreiben Sie nicht in ihn. Verbinden Sie sich noch einmal und wählen Sie „Ein anderer“.',
+    'write.step.model':
+        'Revvia schreibt nach dem Lesen nie die Modellnummer. Die Originalsoftware ändert eine unbekannte in 5, und dann bleibt sie so.',
+    'write.step.maybeLearned':
+        'Wenn der Motor seit dem Schreibvorgang sein Selbstlernen durchgeführt hat, benutzen Sie „Werte im Controller behalten“. Wenn nicht, hat der Controller nicht behalten, was gesendet wurde: Benutzen Sie „Soll-Einstellungen öffnen“ und schreiben Sie diese.',
     'write.step.writeAgain':
         'Benutzen Sie „Soll-Einstellungen öffnen“ und schreiben Sie diese.',
     'write.step.stop':
         'Schreiben Sie nicht noch einmal dasselbe, denn es hat nicht funktioniert. Speichern Sie den Problembericht und bitten Sie damit um Hilfe.',
+    'write.step.factory':
+        'Schreiben Sie nicht noch einmal dasselbe. In einem Werksmodus speichert ein Schreibvorgang keine der Einstellungen, nur verborgene Obergrenzen. Die Nummer 15 als Marke kann ihn starten, und in manchen Versionen eine Unterspannung von genau 2,1 V. Der Link unten erklärt den Ausweg.',
+    'write.step.limited':
+        'Schreiben Sie nicht noch einmal dasselbe. Der Controller hat den Wert möglicherweise auf eine verborgene Grenze gesenkt, die Revvia nicht lesen oder ändern kann. Speichern Sie den Problembericht, oder machen Sie mit dem niedrigeren Wert weiter.',
+    'write.step.restore':
+        'Um zurückzugehen, benutzen Sie „Vorherige Einstellungen öffnen“ und schreiben Sie diese.',
+    'write.step.noBackup':
+        'Dieser Schreibvorgang hat kein Backup. Um zurückzugehen, öffnen Sie eine Einstellungsdatei und schreiben Sie sie.',
+    'write.step.connectThat':
+        'Verbinden Sie den Controller, in den geschrieben wurde, und sagen Sie, dass es derselbe ist. Dann wird er verglichen.',
+    'write.step.blind':
+        'Wenn der Controller nie antwortet, öffnen Sie Einstellungen mit den Schaltflächen unten und schreiben Sie sie, ohne vorher zu lesen. Das wird angeboten, solange er verbunden ist und nicht antwortet.',
+    'write.step.blindHelp':
+        'Benutzen Sie den seriellen Anschluss des Controllers, oder speichern Sie unten den Problembericht und bitten Sie um Hilfe.',
     'write.button.compare': 'Lesen und vergleichen',
     'write.button.connect': 'Verbinden',
     'write.button.isSame': 'Es ist doch derselbe',
@@ -225,13 +492,20 @@ export const deController: LanguageData = {
     'write.button.restarted': 'War aus und an, vergleichen',
     'write.button.accept': 'Werte im Controller behalten',
     'write.showSteps': 'Nächste Schritte anzeigen',
+    'write.button.anyway': 'Trotzdem prüfen',
     'write.button.base': 'Vorherige Einstellungen öffnen',
     'write.button.wanted': 'Soll-Einstellungen öffnen',
     'write.button.close': 'Diese Meldung schließen',
     'write.closeTitle': 'Diese Warnung schließen?',
+    'write.closeQuestion':
+        'Es ist nicht gelöst, und Revvia wird Sie nicht noch einmal erinnern. Es fragt nur vor dem nächsten Schreibvorgang, welcher Controller es ist.',
     'write.closeAction': 'Warnung schließen',
     'write.acceptTitle': 'Werte im Controller behalten?',
+    'write.acceptQuestion':
+        'Revvia nimmt diese Werte als richtig an und warnt nicht mehr. Tun Sie das nur, wenn Sie wissen, dass sie für dieses Fahrzeug sicher sind.',
     'write.backups': 'Backups auf diesem Gerät',
+    'write.backupsHelp':
+        'Von vor jedem der letzten 20 Schreibvorgänge. Wenn die Daten dieser Seite gelöscht werden, sind auch sie weg.',
     'write.backupLabel': '{time}, vor der Änderung: {what}',
     'write.sentName': 'Gewünscht ({time})',
     'write.beforeName': 'Vor dem Schreiben ({time})',
@@ -243,41 +517,136 @@ export const deController: LanguageData = {
     'write.saveLabel': 'Als Datei speichern: {name}',
 
     // What a dangerous change can do. See controller/risks.ts for the sources.
+    'risk.batteryCurrent':
+        'Zu viel Akkustrom, auch beim Laden durch Bremsen, kann den Controller durchbrennen lassen. Die Schutzschaltung des Akkus kann auch während der Fahrt den Strom abschalten.',
+    'risk.brakeSwitch':
+        'Wenn das nicht zum Bremsschalter passt, zieht der Motor möglicherweise weiter, während Sie bremsen. Testen Sie die Bremse mit vom Boden abgehobenem Antriebsrad. In anderen Versionen ist das die Geräuschminderung des Motors, und der Motor dreht sich bei hoher Geschwindigkeit möglicherweise zu schnell.',
+    'risk.calibration':
+        'Mit einer falschen Zahl schützen die Grenzwerte für Spannung und Strom den Akku und den Controller möglicherweise nicht. Die Handbücher sehen keinen Grund, das zu ändern.',
+    'risk.canId':
+        'Das ändert wahrscheinlich die CAN-ID des Controllers. Revvia, andere Programme und das Display erreichen ihn dann möglicherweise nicht mehr.',
+    'risk.directionPort':
+        'Dem Namen nach ändert das die Drehrichtung des Motors, vielleicht um einen Winkel. Wenn es nicht passt, kann der Motor rütteln, sich in die falsche Richtung drehen oder durchgehen, vielleicht auch während der Fahrt. Testen Sie es mit vom Boden abgehobenem Antriebsrad.',
+    'risk.fluxWeakening':
+        'Zu viel kann die Magnete des Motors dauerhaft schwächen und den Controller durchbrennen lassen.',
+    'risk.interlockPort':
+        'Dem Namen nach hält das den Motor zu bestimmten Zeiten an, zum Beispiel im Parkmodus oder bei leerem Sitz. Ohne das oder mit einem falschen Signal kann der Motor unerwartet laufen.',
+    'risk.motorMatch':
+        'Wenn das nicht zum Motor passt, kann er rütteln, sich in die falsche Richtung drehen oder durchgehen. Testen Sie es mit vom Boden abgehobenem Antriebsrad.',
+    'risk.outputPort':
+        'Der Controller steuert diesen Pin dann an, statt ihn zu lesen. Wenn ein Schalter oder ein Sensor daran angeschlossen ist, kann der Controller beschädigt werden.',
+    'risk.overvoltage':
+        'Wenn er zu hoch ist, können der Akku und der Controller beschädigt werden.',
     'risk.phaseCurrent':
         'Die Handbücher sagen, dass man den Phasenstrom nur senken soll. Zu viel oder zu lange überhitzt den Controller und lässt ihn durchbrennen.',
+    'risk.powerPort':
+        'Für das Hauptrelais oder seine Vorladung. Wenn das falsch ist, lässt sich das Fahrzeug möglicherweise nicht einschalten, verliert während der Fahrt die Stromversorgung oder beschädigt das Relais.',
+    'risk.regeneration':
+        'Das lädt den Akku. Wenn es zu viel ist, kann die Schutzschaltung des Akkus ihn abschalten, und der Controller kann durchbrennen.',
     'risk.reverseSpeed':
         'Ein Handbuch sagt, dass man wegen der Unfallgefahr rückwärts nicht mehr als 30 % verwenden soll.',
+    'risk.safetyPort':
+        'Für eine Bremse, den Seitenständer oder den Not-Aus. Wenn das falsch ist, läuft der Motor möglicherweise weiter, wenn er anhalten muss, oder die Bremse greift möglicherweise während der Fahrt.',
+    'risk.secureBoot':
+        'Das Fahrzeug ist möglicherweise fahrbereit, sobald es an ist, ohne den Sicherheitsschalter. Der Motor kann sich unerwartet drehen.',
+    'risk.selfLearning':
+        'Der Motor kann sich beim nächsten Start von selbst drehen, um seinen Winkel und seine Polpaare zu lernen. Montieren Sie ihn fest, halten Sie ihn nie mit der Hand, lassen Sie das Antriebsrad vom Boden abgehoben und halten Sie Hände und Kleidung fern. Geben Sie dem Port danach seine alte Funktion zurück. Nur manche Versionen tun das.',
     'risk.startPhaseCurrent':
         'Ein Handbuch sagt, dass der Anfahr-Phasenstrom nicht höher sein darf als der Phasenstrom-Grenzwert. Der Controller kann überhitzen und durchbrennen.',
     'risk.temperature':
         'Der Motor oder der Controller wird heißer, bevor er geschützt wird, und kann beschädigt werden.',
+    'risk.temperaturePort':
+        'An diesem Port ist der Motortemperatursensor. Ohne die richtige Funktion bemerkt der Controller möglicherweise nicht, dass der Motor zu heiß ist. Die Handbücher sagen, dass man das nicht ändern soll.',
+    'risk.throttleEnd':
+        'Volle Leistung beginnt bei dieser Spannung. Wenn sie niedriger ist, gibt schon ein leichtes Drehen am Gasgriff möglicherweise volle Leistung.',
+    'risk.throttlePort':
+        'Dem Namen nach kommt das Gas damit vom CAN-Bus. Der Motor kann sich drehen, ohne dass der Gasgriff benutzt wird, oder ihm nicht folgen.',
+    'risk.throttleProtect':
+        'Der Controller bemerkt eine gebrochene Leitung des Gasgriffs möglicherweise nicht. Der Motor könnte laufen, ohne dass der Gasgriff benutzt wird.',
     'risk.throttleStart':
         'Wenn das unter der Spannung des geschlossenen Gasgriffs liegt, kann der Motor von selbst anlaufen, sobald das Fahrzeug eingeschaltet ist.',
+    'risk.undervoltage':
+        'Der Akku kann zu tief entladen werden. Wenn seine Schutzschaltung ihn unter Last abschaltet, kann der Controller durchbrennen.',
+    'risk.weakFlux':
+        'Mit einer falschen Zahl kann der Motor bei hoher Geschwindigkeit rütteln, Leistung verlieren oder zu heiß werden. Ein Handbuch sagt, dass man das nicht ändern soll. Gehen Sie in kleinen Schritten vor, sehen Sie sich die Achsenwerte des Motors an und testen Sie mit vom Boden abgehobenem Antriebsrad.',
+    'risk.brand':
+        '15 ist keine Marke. In jeder Firmware, die wir lesen konnten, speichert ein Schreibvorgang dann keine der Einstellungen, nur das Modell und verborgene Obergrenzen, und der Controller scheint schreibgeschützt zu sein. Niemand hat es ausprobiert.',
+    'risk.currentTimeOff':
+        'In einer Firmwareversion gilt der Strom-Grenzwert des Sportmodus dann die ganze Zeit, in jeder Fahrstufe, statt auf den „Ladestrom-Grenzwert“ zu sinken.',
+    'risk.hillDescent':
+        'Ein Handbuch sagt, dass das für Radnabenmotoren nicht geeignet ist, weil sich die Motorwelle lösen kann.',
+    'risk.hillHold':
+        'Sie hält nicht mehr, wenn der Controller zu heiß wird, und das Fahrzeug kann wegrollen. Benutzen Sie immer die Bremse, um an einer Steigung zu stehen.',
+    'risk.phaseTime':
+        'Zu viel Strom über zu lange Zeit überhitzt den Controller und lässt ihn durchbrennen. In der Firmware, die wir gelesen haben, schaltet 0 diesen Schutz aus.',
+    'risk.rateOfDecline':
+        'Der Motor zieht möglicherweise länger weiter, als Sie erwarten, nachdem Sie das Gas geschlossen haben.',
+    'risk.speedLimitsOff':
+        'In der Firmware, die wir gelesen haben, wirken die Grenzen für Fahrstufen, Geschwindigkeitsbegrenzer, Rückwärtsfahrt und Schiebehilfe nur, solange das eingeschaltet ist. Das Fahrzeug fährt möglicherweise viel schneller als erwartet, auch rückwärts. Niemand hat es ausprobiert.',
+    'risk.startingTorque':
+        'Mit mehr als 0 könnte das Fahrzeug beim Einschalten von selbst losfahren.',
 
     // Electrical safety. The second is next to every advice about faults
     // that is about wires, plugs or the relay. The first is above those faults.
+    'safety.highVoltage':
+        'Gefahr, Hochspannung: 48 bis 96 V, mehr bei vollem Akku. Ein Stromschlag oder ein Kurzschluss kann tödlich sein, auch wenn das Fahrzeug aus ist. Schalten Sie es aus und schauen Sie nur. Berühren, trennen oder öffnen Sie nichts. Überlassen Sie den Rest einer Werkstatt für Elektrofahrzeuge.',
     'safety.wiring':
         'Hochspannung, auch wenn das Fahrzeug aus ist. Nur schauen, nicht berühren.',
 
     // Messages above the tabs
+    'notice.cancelled':
+        'Es wurde kein Adapter gewählt. Wenn er nicht in der Liste war, prüfen Sie seinen Stecker und ob er Strom hat.',
+    'notice.closing': 'Die letzte Verbindung wird zuerst geschlossen.',
+    'notice.connecting':
+        'Verbindung wird hergestellt. Wenn der Browser eine Liste zeigt, wählen Sie Ihren Adapter.',
+    'notice.file': 'Angezeigt wird die Datei {name}, nicht der Controller.',
+    'notice.fileUnknown':
+        'Angezeigt wird die Datei {name}. Der Controller hat möglicherweise andere Einstellungen.',
     'notice.fileSame':
         'Angezeigt wird die Datei {name}. Der Controller hat dieselben Einstellungen.',
+    'notice.last':
+        'Um {time} gelesen, nicht live. Der Controller kann jetzt anders sein.',
+    'notice.noAnswer':
+        'Keine Antwort vom Controller. Schalten Sie das Fahrzeug ein und prüfen Sie den Adapter.',
+    'notice.noAnswerBluetooth':
+        'Der übliche Bluetooth-Adapter hat keinen CAN-Bus. Er funktioniert nur am seriellen Anschluss des Controllers.',
+    'notice.write.running':
+        'Einstellungen werden in den Controller geschrieben. Lassen Sie das Fahrzeug eingeschaltet.',
+    'notice.write.problem':
+        'Ein Schreibvorgang ist nicht gut ausgegangen. Benutzen Sie das betreffende Fahrzeug nicht, bis das gelöst ist.',
     'notice.write.compare':
         'Die neuen Einstellungen wurden noch nicht nach einem Neustart verglichen. Schalten Sie das Fahrzeug aus und wieder ein, verbinden Sie sich und vergleichen Sie.',
     'notice.write.compareOld':
         'Der Controller hat die Einstellungen von vor dem letzten Schreibvorgang. Schalten Sie das Fahrzeug aus und wieder ein, verbinden Sie sich und vergleichen Sie.',
     'notice.write.memory':
         'Nur ein Neustart zeigt, was der letzte Schreibvorgang gespeichert hat. Benutzen Sie das Fahrzeug nicht, bevor Sie es aus- und wieder eingeschaltet und verglichen haben.',
+    'notice.write.otherData':
+        'Nach dem letzten Schreibvorgang sind einige Daten ohne bekannte Bedeutung anders. Das kann normal sein.',
+    'notice.write.unreadable':
+        'Einige gespeicherte Daten über einen Schreibvorgang können nicht gelesen werden. Es kann um ein ungelöstes Problem gehen.',
+    'notice.silent':
+        'Wenn der Controller nie antwortet, können Sie auch schreiben, ohne vorher zu lesen.',
     'notice.write.learning':
         'Ein Port ist noch auf Selbstlernen eingestellt. Der Motor kann sich beim nächsten Start von selbst drehen. Stellen Sie den Port zurück, wenn das Selbstlernen fertig ist.',
     'notice.reconnecting':
         'Die Bluetooth-Verbindung ist abgebrochen. Verbindet neu ...',
 
-    // What happened to changes that were not stored in the controller
-
     // Tabs without settings
+
+    // What happened to changes that were not stored in the controller
+    'edits.discarded':
+        'Ihre Änderungen wurden verworfen, weil der Controller jetzt andere Einstellungen hat. Es kann ein anderer Controller sein. Verworfen: {fields}.',
+    'edits.fileDiscarded':
+        'Die Datei wurde geschlossen oder ersetzt. Verworfene Änderungen: {fields}.',
+    'edits.kept':
+        'Neue Verbindung, gleiche Einstellungen, daher sind Ihre Änderungen noch da: {fields}. Machen Sie sie rückgängig, wenn das ein anderer Controller ist.',
+    'empty.noAnswer':
+        'Es gibt nichts anzuzeigen, bis der Controller antwortet.',
+    'empty.notConnected':
+        'Verbinden Sie sich mit einem Controller, oder öffnen Sie eine Einstellungsdatei.',
     'empty.unsupported':
         'Dieser Browser kann sich nicht mit einem Controller verbinden, aber Sie können eine Einstellungsdatei öffnen.',
+    'empty.waiting': 'Es wird auf den Controller gewartet.',
 
     // Times
     'time.minutes': '{count} min',
@@ -287,57 +656,171 @@ export const deController: LanguageData = {
     'file.settings': 'Einstellungen',
     'file.open': 'Einstellungsdatei öffnen',
     'file.saveSettings': 'Einstellungsdatei speichern',
+    'file.changes': 'Eine gespeicherte Datei enthält {changes}.',
     'file.read': 'Neu lesen',
     'file.showFile': 'Geöffnete Datei anzeigen',
     'file.writing': 'Backups und Schreiben',
     'file.backups': 'Backups und Schreiben',
     'file.live': 'Livedaten',
+    'file.liveHelp':
+        'Seit die App geöffnet wurde. Geht verloren, wenn sie geschlossen wird.',
     'file.saveLive': 'Livedaten speichern (CSV)',
     'file.clearLive': 'Livedaten löschen',
+    'file.clearLiveQuestion':
+        'Diagramme, Statistik und Fehler löschen? Das kann nicht rückgängig gemacht werden.',
     'file.liveCleared': 'Livedaten gelöscht',
     'file.report': 'Problembericht',
+    'file.reportHelp':
+        'Für den Autor, wenn etwas nicht funktioniert. Er enthält Ihre Einstellungen, Adapter, Browser und Telefonmodell, auch von früheren Verbindungen. Jeder, der ihn bekommt, kann das lesen.',
     'file.saveReport': 'Problembericht speichern',
     'file.eraseReport': 'Problembericht löschen',
     'file.eraseReportQuestion':
         'Den Problembericht löschen? Ein Problem lässt sich vielleicht schwer wiederholen. Das kann nicht rückgängig gemacht werden.',
     'file.reportErased': 'Problembericht gelöscht',
     'file.saved': '{name} wurde in Ihren Downloads gespeichert',
+    'file.savedChanges':
+        '{name} wurde gespeichert, mit {changes}. Der Controller wurde nicht geändert.',
     'file.without':
         'Nicht in der Datei, weil es nicht verwendet werden kann: {fields}.',
+    'file.unfinished':
+        'Nicht in der Datei, weil es nicht fertig ist: {fields}.',
     'source.none': 'Es gibt noch keine Einstellungen zum Speichern.',
+    'source.controller': 'Jetzt angezeigt: der Controller, gelesen um {time}.',
+    'source.expired':
+        'Jetzt angezeigt: der Controller, gelesen um {time}. Er hat seitdem nicht immer geantwortet und kann jetzt anders sein.',
     'source.file': 'Jetzt angezeigt: die Datei {name}, nicht der Controller.',
+    'source.last':
+        'Jetzt angezeigt: der Controller, gelesen um {time}, bevor er getrennt wurde. Nicht live.',
 
     // Problems. The code of the problem is added to these.
     'problem.unknown': 'Etwas ist schiefgegangen. Einzelheiten:',
     'problem.alreadyConnected':
         'Eine andere Verbindung ist noch offen. Trennen Sie sie zuerst.',
+    'problem.blocked':
+        'Der Browser hat den Adapter blockiert. Prüfen Sie die Berechtigungen dieser Seite und laden Sie sie neu.',
+    'problem.bluetoothUnavailable':
+        'Bluetooth ist nicht verfügbar. Schalten Sie es ein und erlauben Sie es für den Browser.',
+    'problem.bluetoothUnreachable':
+        'Der Adapter hat nicht reagiert. Prüfen Sie, ob er Strom hat, gehen Sie näher heran und trennen Sie ihn von anderen Geräten.',
+    'problem.bluetoothLost':
+        'Die Bluetooth-Verbindung ging verloren. Gehen Sie näher heran und verbinden Sie sich noch einmal.',
+    'problem.notAnAdapter':
+        'Dieses Gerät ist kein serieller Adapter. Verbinden Sie sich noch einmal und wählen Sie ein anderes.',
+    'problem.adapterUnsupported':
+        'Dieser Bluetooth-Adapter wird noch nicht unterstützt. Bitte speichern Sie den Problembericht auf dem Tab „Datei“ und senden Sie ihn an den Autor.',
+    'problem.cableLost':
+        'Die Verbindung zum Adapter ging verloren. Prüfen Sie den USB-Stecker und verbinden Sie sich noch einmal.',
+    'problem.cableOpen':
+        'Der Adapter ließ sich nicht öffnen. Schließen Sie andere Programme und Seiten, die ihn benutzen, oder stecken Sie ihn neu ein.',
+    'problem.cableIsCanAdapter':
+        'Das ist der CAN-Adapter für die Seite „Mitschnitt“. Wählen Sie den blauen Adapter für den Controller.',
+    'problem.cableUnsupported':
+        'Dieses USB-Gerät funktioniert auf diese Weise nicht. Versuchen Sie die andere USB-Methode oder einen anderen Adapter.',
+    'problem.sendStuck':
+        'Der Adapter nimmt keine Daten mehr an. Verbinden Sie sich noch einmal.',
+    'problem.sendFailed':
+        'Das Senden an den Adapter ist fehlgeschlagen. Verbinden Sie sich noch einmal.',
     'problem.notPaired':
         'Der Adapter kennt dieses Gerät noch nicht. Halten Sie seine große Taste 3 Sekunden lang gedrückt, bis er cyan blinkt, starten Sie innerhalb von 60 Sekunden noch einmal und erlauben Sie das Koppeln.',
     'problem.notListening':
         'Der Adapter bestätigt nicht, dass er nur mithört, daher wird nichts aufgezeichnet. Trennen Sie ihn vom Fahrzeug.',
+    'problem.notRecordingAdapter':
+        'Das ist kein CAN-Adapter mit der Software „Revvia Adapter“. Wählen Sie einen anderen.',
+    'problem.adapterFormat':
+        'Die Software des Adapters passt nicht zu dieser Version von Revvia. Aktualisieren Sie beide.',
+    'problem.adapterSettings':
+        'Der Adapter hat die Einstellungen nicht übernommen. Schalten Sie ihn aus und wieder ein, während das Fahrzeug geparkt ist, und starten Sie noch einmal.',
+    'problem.adapterChanged':
+        'Eine andere Seite oder ein anderes Programm hat die Einstellungen des Adapters geändert, daher wurde die Aufzeichnung beendet. Alles bis dahin ist gespeichert. Schließen Sie die andere Seite oder das andere Programm und starten Sie noch einmal.',
+    'problem.adapterInUse':
+        'Ein anderer Tab von Revvia benutzt den Adapter. Stoppen Sie zuerst dessen Aufzeichnung.',
+    'problem.usbAccess':
+        'Der USB-Adapter ließ sich nicht öffnen. Schließen Sie andere Programme und Seiten, die ihn benutzen, oder stecken Sie ihn neu ein. Für Linux siehe „Wie fange ich an?“.',
+    'problem.usbBusy':
+        'Ein anderes Programm oder ein Treiber benutzt den USB-Adapter, zum Beispiel gs_usb unter Linux. Siehe „Wie fange ich an?“.',
+    'problem.usbUnknown':
+        'Das ist kein CAN-Adapter mit der Software candleLight (gs_usb). Wenn er eine serielle Schnittstelle ist, wählen Sie die andere Art von USB-Adapter.',
     'problem.usbNotSilent':
         'Dieser USB-Adapter kann nicht nur mithören, daher wird er nicht benutzt. Seine Software ist möglicherweise zu alt.',
+    'problem.usbBitRate':
+        'Dieser USB-Adapter hat diese Geschwindigkeit nicht. Wählen Sie eine andere.',
+    'problem.serialAccess':
+        'Der USB-Adapter ließ sich nicht öffnen. Schließen Sie andere Programme und Seiten, die ihn benutzen, oder warten Sie nach dem Einstecken eine Minute. Für Linux siehe „Wie fange ich an?“.',
+    'problem.serialNotSilent':
+        'Nicht benutzt, weil dieser USB-Adapter möglicherweise nicht nur mithört und den CAN-Bus stören kann. Andere Software: siehe „Wie fange ich an?“.',
+    'problem.serialUnknown':
+        'Dieses USB-Gerät hat nicht wie ein CAN-Adapter geantwortet. Stecken Sie es neu ein, oder wählen Sie die andere Art.',
     'problem.usbSetup':
         'Der USB-Adapter hat die Einstellungen nicht übernommen. Stecken Sie ihn neu ein und versuchen Sie es noch einmal.',
+    'problem.usbLost':
+        'Die Verbindung zum USB-Adapter ging verloren, daher wurde die Aufzeichnung beendet. Alles bis dahin ist gespeichert. Ziehen Sie den Adapter vom Computer ab, denn er kann auf dem CAN-Bus noch aktiv sein. Starten Sie dann eine neue Aufzeichnung.',
+    'problem.usbUnplugged':
+        'Die Verbindung zum USB-Adapter ging verloren, bevor die Aufzeichnung begann. Stecken Sie ihn wieder ein und versuchen Sie es noch einmal.',
+    'problem.storageFull':
+        'Dieses Gerät ist voll. Was vorher gespeichert wurde, ist noch da. Speichern Sie Ihre Aufzeichnungen und Fahrten als Dateien und löschen Sie sie dann hier.',
+    'problem.storageFailed':
+        'Der Browser konnte das nicht speichern oder lesen, vielleicht wegen eines privaten Fensters oder eines vollen Geräts. Was vorher gespeichert wurde, ist noch da.',
+    'problem.recordingDeleted':
+        'Das ist nicht mehr auf diesem Gerät. Vielleicht hat ein anderer Tab es gelöscht.',
+    'problem.rideFile':
+        'Das ist keine Fahrtdatei von Revvia, oder sie wurde geändert oder beschädigt. Es wurde nichts gespeichert.',
     'problem.rideFileSize': 'Diese Datei ist zu groß für eine Fahrt.',
+    'problem.rideOpening':
+        'Ein anderer Tab hat diese Fahrt entfernt, während sie geöffnet wurde. Es wurde nichts gespeichert. Öffnen Sie die Datei noch einmal.',
+    'problem.rideVersion':
+        'Diese Fahrtdatei stammt von einer anderen Version von Revvia. Aktualisieren Sie die App.',
     'problem.disconnected': 'Die Verbindung zum Controller wurde beendet.',
     'problem.writeOffline': 'Es gibt keine Verbindung zum Controller.',
     'problem.writeNoRead':
         'Der Controller hat seine Einstellungen nicht gesendet. Prüfen Sie die Verbindung und versuchen Sie es noch einmal.',
+    'problem.writeReadsDiffer':
+        'Die Einstellungen wurden zweimal gelesen und waren nicht gleich. Prüfen Sie die Stecker und versuchen Sie es noch einmal.',
+    'problem.writeChanged':
+        'Der Controller hat andere Einstellungen als die auf dem Bildschirm, oder es ist ein anderer Controller. Sehen Sie sich die Liste noch einmal an.',
     'problem.writeNoLive':
         'Der Controller hat nicht gemeldet, ob der Motor stillsteht. Versuchen Sie es noch einmal.',
     'problem.writeMotor':
         'Der Motor dreht sich. Warten Sie, bis er stillsteht, und berühren Sie den Gasgriff nicht.',
+    'problem.writeFault':
+        'Der Controller meldet einen neuen Fehler: bei sich selbst, bei seinem Speicher oder wegen eines durchgegangenen Motors. Schalten Sie das Fahrzeug aus und wieder ein. Wenn der Fehler bleibt, fragt diese Seite, ob Sie trotzdem schreiben möchten.',
+    'problem.writeFactory':
+        'Es wurde nichts gesendet. Diese Einstellungen können einen Werksmodus starten, der keine davon speichert, und Sie haben das nicht für genau diese Werte bestätigt. Starten Sie das Schreiben noch einmal und lesen Sie die Warnung.',
+    'problem.writeNoBackup':
+        'Das Backup konnte nicht gespeichert werden, vielleicht wegen eines privaten Fensters oder eines vollen Geräts.',
     'problem.writeSlept':
         'Dieses Gerät war im Ruhezustand oder zu langsam, daher wurde angehalten. Lassen Sie den Bildschirm eingeschaltet.',
+    'problem.writeNotRead':
+        'Der Controller hat seine Einstellungen nicht gesendet, oder nicht zweimal dieselben.',
+    'problem.writeNotRestarted':
+        'Der Controller hat kein Zeichen gegeben, dass er neu gestartet ist.',
+    'problem.writeOnlyByHand':
+        'Selbstlernen oder der Werksmodus ist möglicherweise eingeschaltet. Daher startet Revvia diesen Controller nicht von selbst neu.',
     'problem.writeOtherTab':
         'Ein anderer Tab von Revvia schreibt gerade. Gehen Sie zu diesem.',
+    'problem.writeTabBusy':
+        'Ein anderer Tab von Revvia benutzt die Verbindung weiterhin. Schließen Sie alle anderen Tabs und versuchen Sie es noch einmal.',
+    'problem.writeAnswers':
+        'Der Controller antwortet doch, daher wurde nichts ohne Backup geschrieben. Warten Sie auf seine Einstellungen und schreiben Sie auf dem normalen Weg. Wenn sie nie erscheinen, prüfen Sie die Stecker.',
+    'problem.writeNoise':
+        'Es wurde nichts geschrieben. Etwas ist angekommen, aber keine vollständige Antwort: eine schlechte Verbindung oder ein Adapter, der wiederholt, was gesendet wird. Prüfen Sie die Stecker, oder benutzen Sie einen anderen Adapter.',
+    'problem.writeOther':
+        'Sie haben gesagt, dass das ein anderer Controller ist. Verbinden Sie zum Vergleichen den, in den geschrieben wurde.',
     'problem.writeWhich':
         'Geben Sie zuerst an, ob das der Controller ist, in den vorher geschrieben wurde.',
+    'problem.writeCompared':
+        'Der Controller wurde zuerst verglichen und hat nicht das, was vorher geschrieben wurde. Sehen Sie sich das auf dieser Seite an, bevor Sie schreiben.',
+    'problem.writeUnreadable':
+        'Einige gespeicherte Daten über Schreibvorgänge können nicht gelesen werden, und Revvia überschreibt sie nicht. Legen Sie sie zuerst beiseite, mit der Schaltfläche auf dieser Seite.',
+    'problem.fileSize':
+        'Zu groß für eine Einstellungsdatei. Wählen Sie eine .ini-Datei von dieser oder der Originalsoftware.',
     'problem.fileRead':
         'Die Datei konnte nicht gelesen werden. Wählen Sie sie noch einmal.',
     'problem.fileLine':
         'Das ist keine Einstellungsdatei. Zeile {line} ist keine Zahl von -128 bis 255.',
+    'problem.fileCount':
+        'Diese Einstellungsdatei ist nicht vollständig. Sie enthält {count} Zahlen statt {expected}.',
+    'problem.fileCount#count.one':
+        'Diese Einstellungsdatei ist nicht vollständig. Sie enthält {count} Zahl statt {expected}.',
     'problem.fileUnchanged': 'Es wurde nichts geändert.',
     'problem.readOnly': 'Das kann nicht geändert werden.',
     'problem.notANumber':
@@ -375,6 +858,14 @@ export const deController: LanguageData = {
     'dashboard.lastData': 'Letzte Daten um {time}, nicht live.',
     'dashboard.gear': 'Fahrstufe',
     'dashboard.status': 'Status',
+    'dashboard.legend':
+        'Linie: 5-Sekunden-Mittelwert, darum herum der niedrigste bis höchste Wert. Rot: jenseits eines Grenzwerts in den Einstellungen, Teile oder der Akku können beschädigt werden. Gelb: nahe daran, und die Leistung ist möglicherweise schon verringert. Ohne Farben ist kein Grenzwert bekannt oder in der Nähe.',
+    'dashboard.historyNote':
+        'Bleibt erhalten, bis die App geschlossen wird. Um mehr zu behalten, zeichnen Sie auf der Seite „Fahrt“ eine Fahrt auf, oder speichern Sie es auf dem Tab „Datei“.',
+    'chart.danger': 'roter Bereich',
+    'chart.dangerReached': 'Der rote Bereich wurde erreicht.',
+    'chart.warning': 'gelber Bereich',
+    'chart.warningReached': 'Der gelbe Bereich wurde erreicht.',
     'chart.description':
         'Diagramm für {label}: jetzt {last}, niedrigster Wert {lowest}, höchster Wert {highest}. Mit den Pfeiltasten können Sie Werte ablesen.',
 
@@ -386,6 +877,8 @@ export const deController: LanguageData = {
     'faults.noneThen': 'Keine Fehler zu dieser Zeit',
     'faults.clear': 'Fehlerliste leeren',
 
+    'faults.clearQuestion':
+        'Diese Liste leeren? Aktive Fehler kommen wieder. Im Controller ändert sich nichts.',
     'metric.rpm': 'Motordrehzahl',
     'metric.power': 'Akkuleistung',
     'metric.current': 'Akkustrom',
@@ -428,41 +921,76 @@ export const deController: LanguageData = {
     'fault.9':
         'Schreiben in den Speicher: normal nach einem Schreibvorgang bis zu einem Neustart',
     'fault.11': 'Startprüfung fehlgeschlagen',
+    'fault.12': 'Controller oder Motor zu heiß (Fehler 12)',
     'fault.13': 'Überstrom (Software)',
     'fault.14': 'Gasgriff ausgefallen',
     'fault.15': 'Stromsensor-Fehler 1',
     'fault.16': 'Stromsensor-Fehler 2',
     'fault.17': 'Bremse ausgefallen',
+    'fault.18': 'Hauptrelais zu früh geschlossen oder klemmt',
     'fault.19': 'Treiberstufe ausgefallen',
     'fault.20': 'Kurzschluss MOSFET-High-Side',
     'fault.21': 'Phasenleitung nicht angeschlossen',
     'fault.22': 'Kurzschluss der Phasenleitung',
     'fault.23': 'Controller-Chip ausgefallen',
     'fault.24': 'Vorladung fehlgeschlagen',
+    'fault.27': 'Controller oder Motor zu heiß (Fehler 27)',
     'fault.31': 'Ladezustand ist 0',
     'fault.unknown': 'Unbekannter Fehler {bit}',
 
     // What to check
     'faultHelp.1':
         'Der Strom war viel zu hoch. Halten Sie an, schalten Sie das Fahrzeug aus und schauen Sie nach beschädigten oder sich berührenden Motorleitungen.',
+    'faultHelp.2':
+        'Laden Sie den Akku. Wenn er voll ist, schalten Sie das Fahrzeug aus und sehen Sie sich seine Stecker an.',
+    'faultHelp.3':
+        'Schalten Sie das Fahrzeug aus. Sehen Sie nach, ob am Stecker und an den dünnen Leitungen der Hallsensoren des Motors Wasser oder Schäden sind.',
+    'faultHelp.4':
+        'Das kann beim Bremsen mit vollem Akku passieren. Prüfen Sie sonst das Ladegerät und den Überspannungs-Grenzwert.',
+    'faultHelp.5':
+        'In den meisten Firmwareversionen, die wir gelesen haben: Die Stromsensoren sind beim Start nicht auf null. Schalten Sie das Fahrzeug aus und wieder ein. Wenn der Fehler wiederkommt, muss der Controller möglicherweise repariert werden.',
+    'faultHelp.6':
+        'Prüfen Sie, dass nichts den Motor oder das, was er antreibt, blockiert und dass die Bremsen nicht festsitzen.',
     'faultHelp.7':
         'Die Spannung des Gasgriffs liegt außerhalb ihrer Grenzwerte. Lassen Sie den Gasgriff los und schalten Sie das Fahrzeug aus und wieder ein. Wenn der Fehler wiederkommt, schalten Sie es aus und sehen Sie sich den Stecker des Gasgriffs an.',
     'faultHelp.8':
         'Der Motor hat sich gedreht, als er es nicht sollte. Benutzen Sie das Fahrzeug nicht. Prüfen Sie den Gasgriff und die Motoreinstellungen.',
+    'faultHelp.9':
+        'Nach einem Schreibvorgang oder dem Selbstlernen bis zu einem Neustart normal. Wenn der Fehler bleibt, stimmt vielleicht etwas mit den gespeicherten Einstellungen nicht. Benutzen Sie das Fahrzeug nicht, bevor Sie es aus- und wieder eingeschaltet und die Einstellungen verglichen haben.',
+    'faultHelp.11':
+        'Schalten Sie das Fahrzeug aus und wieder ein, ohne Gasgriff und Bremsen zu berühren. Wenn der Fehler wiederkommt, schalten Sie es aus und sehen Sie sich deren Stecker an. Die Fehlerliste erklärt diesen nicht.',
+    'faultHelp.12':
+        'Halten Sie an und lassen Sie den Motor und den Controller abkühlen. Was davon zu heiß ist, hängt von der Firmware ab, sehen Sie sich also beide Temperaturen an. Prüfen Sie, dass Luft an den Controller kommt.',
+    'faultHelp.13':
+        'Beschleunigen Sie sanfter. Wenn der Fehler wiederkommt, schalten Sie das Fahrzeug aus und sehen Sie sich die Motorleitungen an.',
+    'faultHelp.14':
+        'Kein gutes Signal vom Gasgriff. Benutzen Sie das Fahrzeug nicht. Schalten Sie es aus und sehen Sie sich den Stecker und die Leitungen des Gasgriffs an.',
     'faultHelp.15':
         'Der Controller kann den Strom nicht messen. Schalten Sie das Fahrzeug aus und wieder ein. Wenn der Fehler wiederkommt, muss der Controller möglicherweise repariert werden.',
     'faultHelp.16':
         'Der Controller kann den Strom nicht messen. Schalten Sie das Fahrzeug aus und wieder ein. Wenn der Fehler wiederkommt, muss der Controller möglicherweise repariert werden.',
     'faultHelp.17':
         'Prüfen Sie, dass die Bremsschalter funktionieren und dass die Bremse nicht die ganze Zeit betätigt ist. Testen Sie die Bremsen, bevor Sie das Fahrzeug benutzen.',
+    'faultHelp.18':
+        'In der Firmware, die wir gelesen haben: Spannung hinter dem Hauptrelais, bevor es schließen sollte. Schalten Sie das Fahrzeug aus und sehen Sie sich die Stecker des Relais an. Es muss möglicherweise ersetzt werden.',
+    'faultHelp.19':
+        'Der Teil des Controllers, der den Motor ansteuert, ist ausgefallen, oder der Motor oder seine Leitungen. Schalten Sie das Fahrzeug aus und sehen Sie sich die dicken Motorleitungen an. Wenn sie gut aussehen, lassen Sie Motor und Controller prüfen.',
     'faultHelp.20':
         'Ein Leistungstransistor im Controller ist ausgefallen, oder Motorleitungen berühren sich. Schalten Sie das Fahrzeug aus und bewegen Sie es nicht weit. Der Controller muss möglicherweise repariert werden.',
     'faultHelp.21':
         'Eine der drei dicken Motorleitungen hat keinen Kontakt. Schalten Sie das Fahrzeug aus und sehen Sie sie sich an.',
+    'faultHelp.22':
+        'Die dicken Motorleitungen berühren sich oder anderes Metall, oder der Controller ist ausgefallen. Schalten Sie das Fahrzeug aus und sehen Sie sich die Leitungen an. In der Firmware, die wir gelesen haben, meldet nichts diesen Fehler.',
+    'faultHelp.23':
+        'Ein Defekt im Controller. Schalten Sie das Fahrzeug aus und wieder ein. Wenn der Fehler wiederkommt, muss der Controller repariert werden.',
     'faultHelp.24':
         'Der Controller konnte beim Einschalten seine Kondensatoren nicht laden. Schalten Sie das Fahrzeug aus und sehen Sie sich die Stecker des Akkus und des Hauptrelais an.',
+    'faultHelp.27':
+        'Halten Sie an und lassen Sie den Motor und den Controller abkühlen. Was davon zu heiß ist, hängt von der Firmware ab, sehen Sie sich also beide Temperaturen an. Prüfen Sie, dass Luft an den Controller kommt.',
     'faultHelp.31':
         'Der Akku meldet, dass er leer ist. Laden Sie ihn. Wenn er voll ist, schalten Sie das Fahrzeug aus und sehen Sie sich seine Stecker an.',
+    'faultHelp.unknown':
+        'Revvia kennt diesen Fehler nicht. Speichern Sie den Problembericht auf dem Tab „Datei“ und senden Sie ihn an den Autor.',
 
     // Groups
     'group.battery': 'Akkuspannung',
@@ -492,6 +1020,7 @@ export const deController: LanguageData = {
     'option.voltage.2': '72 V',
     'option.voltage.3': '84 V',
     'option.voltage.4': '96 V',
+    'option.voltage.5': '108 V',
     'option.voltageLow': 'Niedrigere Spannung',
     'option.voltageHigh': 'Höhere Spannung',
     'option.model.5': 'EM-30S',
@@ -524,79 +1053,234 @@ export const deController: LanguageData = {
 
     // Settings and what they do
     'field.voltage': 'Nennspannung des Akkus',
+    'fieldHelp.voltage':
+        'Die Nennspannung. Ein voller Akku hat mehr. Gehen Sie nicht über das hinaus, wofür der Controller gebaut ist. Die Spannungsgrenzwerte unten passen sich nicht daran an.',
     'field.overvoltage': 'Überspannungs-Grenzwert',
+    'fieldHelp.overvoltage':
+        'Darüber bekommt der Motor keine Leistung. Wenn er zu niedrig ist, fährt das Fahrzeug mit vollem Akku möglicherweise nicht. Stellen Sie ihn passend zu Ihrem Akku ein.',
     'field.softUndervoltage': 'Weicher Unterspannungs-Grenzwert',
+    'fieldHelp.softUndervoltage':
+        'Darunter sinkt die Leistung allmählich, bis auf null am Unterspannungs-Grenzwert. Die Handbücher sagen 3 V über diesem Grenzwert.',
     'field.underVoltage': 'Unterspannungs-Grenzwert',
+    'fieldHelp.underVoltage':
+        'Darunter bekommt der Motor keine Leistung. Höher lässt mehr im Akku. Stellen Sie ihn passend zu Ihrem Akku ein.',
     'field.undervoltageVariation': 'Erholung nach Unterspannung',
+    'fieldHelp.undervoltageVariation':
+        'Wie viel die Spannung nach einem Unterspannungs-Stopp steigen muss, bevor das Fahrzeug wieder läuft. Die Handbücher sagen 1 V.',
     'field.voltageCalibration': 'Spannungskalibrierung',
+    'fieldHelp.voltageCalibration':
+        'Korrigiert die gemessene Akkuspannung. Ein falscher Wert kann falsche Unter- oder Überspannungsfehler verursachen. Keine Einheit.',
     'field.doubleVoltageDetection': 'Doppelspannungs-Erkennung',
+    'fieldHelp.doubleVoltageDetection':
+        'Erlaubt auch einen Akku, der eine Spannungsklasse darüber oder darunter liegt. Ein Handbuch sagt, dass dafür auch ein Port die Funktion braucht.',
     'field.doubleVoltageDetectHigh': 'Doppelspannung, Standard',
+    'fieldHelp.doubleVoltageDetectHigh':
+        'Ob die Nennspannung die niedrigere oder die höhere der beiden ist.',
+    'field.busCurrentLimit': 'Ladestrom-Grenzwert',
+    'fieldHelp.busCurrentLimit':
+        'Der höchste Strom, mit dem der Akku geladen wird, wenn der Motor bremst. Höchstens das, was der Akku erlaubt. Nicht jeder Akku kann durch Bremsen geladen werden, fragen Sie daher seinen Hersteller. In einer Firmwareversion sinkt der Akkustrom beim Fahren nach einiger Zeit auf diesen Wert, wenn „Sportmodus ist zeitlich begrenzt“ eingeschaltet ist.',
     'field.phaseCurrentMax': 'Phasenstrom-Grenzwert',
+    'fieldHelp.phaseCurrentMax':
+        'Der Strom zum Motor, der das Drehmoment erzeugt. Höher beschleunigt stärker und erzeugt mehr Wärme. Der höchste Wert hängt vom Modell ab. Keine Einheit.',
     'field.currentCalibration': 'Stromkalibrierung',
+    'fieldHelp.currentCalibration':
+        'Korrigiert den gemessenen Akkustrom. Keine Einheit.',
     'field.throttleLowProtect': 'Untere Fehlerspannung',
+    'fieldHelp.throttleLowProtect':
+        'Niedriger ist ein Gasgriff-Fehler, zum Beispiel eine gebrochene Leitung. Muss unter der Spannung des geschlossenen Gasgriffs liegen.',
     'field.throttleStart': 'Startspannung',
+    'fieldHelp.throttleStart':
+        'Darüber läuft der Motor an. Muss über der Spannung des geschlossenen Gasgriffs liegen. Wenn sie viel höher ist, bewirkt der erste Teil des Gasgriffs nichts.',
     'field.throttleEnd': 'Vollgas-Spannung',
+    'fieldHelp.throttleEnd':
+        'Volle Leistung ab dieser Spannung. Wenn Ihr Gasgriff sie nie erreicht, bekommen Sie nie volle Leistung.',
     'field.throttleHighProtect': 'Obere Fehlerspannung',
+    'fieldHelp.throttleHighProtect':
+        'Höher ist ein Gasgriff-Fehler, zum Beispiel ein Kurzschluss. Muss über der Spannung des ganz geöffneten Gasgriffs und unter seiner Versorgung von 5 V liegen.',
     'field.startingTorque': 'Anfahr-Drehmoment',
+    'fieldHelp.startingTorque':
+        'Nur für Motoren mit Getriebe: schließt beim Anfahren den Spalt zwischen den Zähnen. Meistens 0.',
     'field.torqueSmoothingFactor': 'Einrück-Drehmoment',
+    'fieldHelp.torqueSmoothingFactor':
+        'Nur für Motoren mit Getriebe: lässt die Zahnräder ohne Ruck greifen. Höher verzögert das volle Drehmoment. 0 ist aus.',
     'field.rateOfRise': 'Beschleunigungsrate',
+    'fieldHelp.rateOfRise':
+        'Wie schnell die Leistung folgt, wenn Sie Gas geben. Höher ist schneller.',
     'field.rateOfDecline': 'Verzögerungsrate',
+    'fieldHelp.rateOfDecline':
+        'Wie schnell die Leistung sinkt, wenn Sie das Gas schließen. Höher ist schneller.',
     'field.softStart': 'Sanftanlauf',
+    'fieldHelp.softStart': 'Beschleunigt sanft aus dem Stand.',
     'field.softStartGrade': 'Stufe des Sanftanlaufs',
+    'fieldHelp.softStartGrade':
+        'Das Handbuch sagt, dass höher beim Anfahren mehr Leistung gibt.',
     'field.secureBoot': 'Sicherer Start',
+    'fieldHelp.secureBoot':
+        'Der Sicherheitsschalter muss benutzt werden, bevor das Fahrzeug läuft. Ohne einen solchen Schalter läuft es möglicherweise gar nicht. Im Original heißt das „Secure boot“.',
     'field.model': 'Modell',
+    'fieldHelp.model':
+        'Wie vom Controller gemeldet. Ein EM-200/2SP meldet EM-100S.',
     'field.brand': 'Marke',
+    'fieldHelp.brand':
+        'Der Hersteller des Fahrzeugs. Was die meisten Nummern bewirken, ist nicht bekannt.',
     'field.softwareVersion': 'Firmwareversion',
+    'fieldHelp.softwareVersion':
+        'Verschiedene Versionen können dieselbe Nummer melden. Über CAN kommt sie wahrscheinlich vom Adapter.',
     'field.hardwareVersion': 'Hardwareversion',
 
+    'fieldHelp.hardwareVersion':
+        'Möglicherweise nicht genau. Über CAN kommt sie wahrscheinlich vom Adapter.',
     'field.maxRpmGear1': 'Drehzahl in Stufe Niedrig',
+    'fieldHelp.maxRpmGear1':
+        'Die höchste Motordrehzahl in Stufe Niedrig, in Prozent von „Drehzahl der Bergabfahrhilfe“. Wirkt wahrscheinlich nur, solange die Bergabfahrhilfe eingeschaltet ist.',
     'field.maxRpmGear2': 'Drehzahl in Stufe Mittel',
+    'fieldHelp.maxRpmGear2':
+        'Die höchste Motordrehzahl in Stufe Mittel, in Prozent von „Drehzahl der Bergabfahrhilfe“. Wirkt wahrscheinlich nur, solange die Bergabfahrhilfe eingeschaltet ist.',
     'field.maxRpmGear3': 'Drehzahl in Stufe Hoch',
+    'fieldHelp.maxRpmGear3':
+        'Die höchste Motordrehzahl in Stufe Hoch, in Prozent von „Drehzahl der Bergabfahrhilfe“. Wirkt wahrscheinlich nur, solange die Bergabfahrhilfe eingeschaltet ist.',
     'field.gear1AmpMax': 'Strom in Stufe Niedrig',
+    'fieldHelp.gear1AmpMax':
+        'In Prozent des höchsten Akkustroms. Niedriger ist weniger Leistung.',
     'field.gear2AmpMax': 'Strom in Stufe Mittel',
+    'fieldHelp.gear2AmpMax':
+        'In Prozent des höchsten Akkustroms. Niedriger ist weniger Leistung.',
     'field.gearChangingSwitch': 'Fahrstufen-Bedienung',
+    'fieldHelp.gearChangingSwitch':
+        'Eine Taste für die nächste Fahrstufe oder ein Schalter mit einer Stellung für jede. Die Funktion eines Ports muss dazu passen.',
     'field.defaultGear': 'Fahrstufe beim Einschalten',
+    'fieldHelp.defaultGear':
+        'Wird nur verwendet, wenn die Fahrstufen mit einem Drucktaster gewechselt werden.',
     'field.sportCurrentLimit': 'Strom-Grenzwert im Sportmodus',
+    'fieldHelp.sportCurrentLimit':
+        'Der höchste Akkustrom in allen Fahrstufen. Niedrig und Mittel bekommen einen Prozentsatz davon. Höher gibt mehr Leistung und Wärme.',
     'field.fluxWeakening': 'Feldschwächung im Sportmodus',
+    'fieldHelp.fluxWeakening':
+        'Dreht den Motor schneller, mit weniger Drehmoment. Die Handbücher nennen 3000, 4000 und 5000 als höchsten Wert. Was sicher ist, hängt vom Motor ab.',
     'field.sportModeTimeLimit': 'Sportmodus ist zeitlich begrenzt',
+    'fieldHelp.sportModeTimeLimit':
+        'Erlaubt den hohen Strom des Sportmodus nur für die Zeit unten, gegen Überhitzung. Im Original heißt das „Automatic logout“.',
     'field.sportModeDuration': 'Dauer des Sportmodus',
+    'fieldHelp.sportModeDuration':
+        'Die längste Zeit im Sportmodus. In einer Firmwareversion: mit hohem Strom in jeder Fahrstufe.',
     'field.sportModeRecoveryTime': 'Erholungszeit des Sportmodus',
+    'fieldHelp.sportModeRecoveryTime':
+        'Die Wartezeit danach, bis der Sportmodus wieder funktioniert. In einer Firmwareversion: der hohe Strom in jeder Fahrstufe.',
     'field.speedLimiter': 'Geschwindigkeitsbegrenzer',
+    'fieldHelp.speedLimiter':
+        'Begrenzt die Geschwindigkeit auf den Prozentsatz unten. Kann auch die Funktion eines Ports sein. Votol sagt, dass die Fahrstufen nicht gewechselt werden können, solange er eingeschaltet ist.',
     'field.speedLimit': 'Begrenzte Geschwindigkeit',
+    'fieldHelp.speedLimit': 'In Prozent der höchsten Geschwindigkeit.',
     'field.reverseSpeedMax': 'Geschwindigkeit rückwärts',
+    'fieldHelp.reverseSpeedMax': 'In Prozent der höchsten Geschwindigkeit.',
     'field.cruiseControl': 'Tempomat',
+    'fieldHelp.cruiseControl':
+        'Hält die Geschwindigkeit ohne Gasgriff. Bremsen oder alles andere, was Sie tun, beendet das. Testen Sie das zuerst. Braucht einen Port mit einer Tempomat-Funktion.',
     'field.hillDescentControlHDC': 'Bergabfahrhilfe (HDC)',
+    'fieldHelp.hillDescentControlHDC':
+        'Begrenzt den Motor auf die Drehzahl unten und bremst darüber. In der Firmware, die wir gelesen haben, wirken die anderen Geschwindigkeitsgrenzen nur, solange das eingeschaltet ist. Neuere Votol-Programme nennen es „Constant speed“.',
     'field.hillDescentControlSpeed': 'Drehzahl der Bergabfahrhilfe',
+    'fieldHelp.hillDescentControlSpeed':
+        'Die höchste Motordrehzahl. Die Bergabfahrhilfe bremst darüber. Die Grenzen für Fahrstufen, Geschwindigkeitsbegrenzer, Rückwärtsfahrt und Schiebehilfe sind Prozentsätze davon.',
     'field.hillHoldControlHHC': 'Berganfahrhilfe (HHC)',
+    'fieldHelp.hillHoldControlHHC':
+        'Verhindert eine Weile, dass das Fahrzeug beim Anfahren an einer Steigung zurückrollt. Ersetzt nicht die Bremse und erwärmt den Controller. Ein Handbuch sagt, dass das für Dreiräder ist.',
     'field.movingVehicleBooster': 'Schiebehilfe',
+    'fieldHelp.movingVehicleBooster':
+        'Der Motor hilft, wenn Sie das Fahrzeug schieben. Im Original heißt das „Moving vehicle booster“.',
     'field.movingVehicleBoosterSpeed': 'Drehzahl der Schiebehilfe',
+    'fieldHelp.movingVehicleBoosterSpeed':
+        'In Prozent der höchsten Motordrehzahl. Die Handbücher sagen Schrittgeschwindigkeit, höchstens 3 km/h.',
     'field.movingVehicleBoosterTorque': 'Drehmoment der Schiebehilfe',
 
+    'fieldHelp.movingVehicleBoosterTorque':
+        'Wie stark der Motor hilft. Keine Einheit.',
     'field.motorVType': 'Motortyp',
+    'fieldHelp.motorVType':
+        'Wo die Magnete im Rotor sind: auf seiner Oberfläche (üblich bei Radnabenmotoren) oder innen in V-Form (üblich bei Mittelmotoren).',
     'field.polePairs': 'Polpaare',
+    'fieldHelp.polePairs':
+        'Paare von Magnetpolen im Motor. Fragen Sie den Hersteller. Eine falsche Zahl ergibt eine falsche Geschwindigkeit.',
     'field.hallShiftAngle': 'Hallsensor-Winkel',
+    'fieldHelp.hallShiftAngle':
+        'Wie die Positionssensoren (Hallsensoren) im Motor angeordnet sind. Die Handbücher sagen, dass es bei Radnabenmotoren meistens -60 ist.',
     'field.exchangeHallYellowBlue': 'Gelbe und blaue Hall-Leitung tauschen',
+    'fieldHelp.exchangeHallYellowBlue':
+        'Als würde man diese beiden dünnen Sensorleitungen tauschen, passend zum Motor.',
     'field.exchangePhaseBlueGreen': 'Blaue und grüne Phasenleitung tauschen',
+    'fieldHelp.exchangePhaseBlueGreen':
+        'Als würde man diese beiden dicken Motorleitungen tauschen, passend zum Motor.',
     'field.motorRotationReversed': 'Drehrichtung des Motors',
+    'fieldHelp.motorRotationReversed':
+        'In welche Richtung sich der Motor beim Vorwärtsfahren dreht. Hängt davon ab, wie er montiert ist.',
+    'field.motorKP': 'Stromregelung KP',
+    'fieldHelp.motorKP':
+        'Wie stark der Controller den Motorstrom korrigiert. Senken Sie es bei einem lauten Motor. Ein Handbuch sagt, dass man es nicht ändern soll.',
+    'field.fluxWeakeningKI': 'Stromregelung KI',
+    'fieldHelp.fluxWeakeningKI':
+        'Korrigiert bleibende Abweichungen des Motorstroms. Wenn der Motor bei hoher Geschwindigkeit rüttelt, ändern Sie es nur um jeweils 50: Zwei Handbücher erhöhen es, eines senkt es. Im Original heißt es „Flux-Weakening Value“.',
+    'field.weakFluxCalibration': 'Feldschwächungs-Koeffizient',
+    'fieldHelp.weakFluxCalibration':
+        'Feinabstimmung der Motorachsen, wenn die Feldschwächung den Motor schneller macht. Das Handbuch tut das mit Blick auf die Achsenwerte des Motors und sieht keinen Grund, es zu ändern.',
     'field.fluxCompensation': 'Feldschwächungs-Kompensation',
+    'fieldHelp.fluxCompensation':
+        'Teilt den Motorstrom für das meiste Drehmoment auf (MTPA). Für Radnabenmotoren sagen die Handbücher 15, oder 10 bis 20. Mittelmotoren brauchen mehr.',
     'field.overModulation': 'Übermodulation (KD)',
+    'fieldHelp.overModulation':
+        'Etwas mehr Geschwindigkeit bei gleicher Spannung. Ein Handbuch sagt 0 bis 14 für Radnabenmotoren und 10 bis 20 für Mittelmotoren, ein anderes, dass man es nicht ändern soll.',
     'field.damping': 'Dämpfung',
+    'fieldHelp.damping':
+        'Verhindert, dass sich der Motor von selbst dreht. Wenn sie zu hoch ist, stoppt er zu schnell und ist im Stand laut. Das Handbuch sagt 10 bis 30. Andere Versionen benutzen das für die Traktionskontrolle, mit viel höheren Zahlen.',
     'field.startPhaseCurrent': 'Anfahr-Phasenstrom',
+    'fieldHelp.startPhaseCurrent':
+        'Der Phasenstrom-Grenzwert am Anfang des Beschleunigens. Höher fährt stärker an.',
     'field.phaseLimitCurrent': 'Verringerter Phasenstrom',
+    'fieldHelp.phaseLimitCurrent':
+        'Der Phasenstrom, der die ganze Zeit erlaubt ist. Mehr ist nur für die Schutzzeit unten erlaubt.',
     'field.phaseLimitTime': 'Schutzzeit',
+    'fieldHelp.phaseLimitTime':
+        'Wie lange mehr als der verringerte Phasenstrom erlaubt ist, um die Kondensatoren zu schützen. Keine Einheit.',
     'field.motorHighTemp': 'Motor: Leistung verringern ab',
+    'fieldHelp.motorHighTemp':
+        'Ab dieser Temperatur sinkt die Leistung. Braucht einen Port mit dem richtigen Motortemperatursensor.',
+    'field.motorOverTemp': 'Motor: Stopp',
+    'fieldHelp.motorOverTemp':
+        'Ab dieser Temperatur bekommt der Motor keine Leistung. Stellen Sie sie zwischen den anderen beiden ein. Braucht einen Port mit dem richtigen Motortemperatursensor.',
+    'field.motorMaxTemp': 'Motor: Leistung verringern bis',
+    'fieldHelp.motorMaxTemp':
+        'Wo die Leistung null erreichen würde, aber der Motor stoppt schon bei der Temperatur oben. Niedriger lässt die Leistung schneller sinken. Votol sagt 10 °C (18 °F) mehr als die Temperatur oben. Braucht einen Port mit dem richtigen Motortemperatursensor.',
     'field.controllerTempLimit': 'Controller: Leistung verringern ab',
+    'fieldHelp.controllerTempLimit':
+        'Ab dieser Temperatur sinkt die Leistung, und bei etwa 20 °C (36 °F) mehr stoppt sie. Eine Firmwareversion benutzt 120 °C statt Werten unter 51 °C oder über 199 °C. Manche Versionen benutzen das nicht oder für etwas anderes.',
     'field.regenerativeBrakingEBS': 'Rekuperation (EBS)',
+    'fieldHelp.regenerativeBrakingEBS':
+        'Wie stark der Motor bremst und den Akku lädt. Beginnen Sie niedrig: Das Rad kann auf nasser Straße rutschen. Die Handbücher sagen 8 bis 20 % für zwei Räder und 20 bis 30 % für drei oder vier. 0 ist aus, für Akkus, die nicht auf diese Weise geladen werden können.',
     'field.lowBrake': 'Low-Bremse',
+    'fieldHelp.lowBrake':
+        'Ein Bremsschalter, der mit Masse verbindet. Andere Versionen nennen das „Motor noise reduction“ und sagen, dass man damit „Feldschwächungs-Koeffizient“ um 25 erhöhen soll, sonst dreht sich der Motor bei hoher Geschwindigkeit zu schnell.',
     'field.speedometerOutputOneLin': 'Tachosignal',
+    'fieldHelp.speedometerOutputOneLin':
+        'Was das Display braucht. Die Funktion eines Ports muss dazu passen.',
     'field.speedometerAdjustment': 'Tachokorrektur',
+    'fieldHelp.speedometerAdjustment':
+        'Korrigiert das Display, nicht die Geschwindigkeit des Fahrzeugs. In einer Firmwareversion bedeutet 9428 „keine Korrektur“. Sonst: echte Geschwindigkeit geteilt durch angezeigte Geschwindigkeit, mal 64, gerundet, mal 256. Manche Versionen benutzen das nicht oder für etwas anderes. Dann lassen Sie es, wie es ist.',
 
     // Ports
     'portPart.Fud': 'Variante',
+    'portPartHelp.Fud':
+        'Die Originalsoftware nennt diese nur F, U und D. Beim Hall-Tachoausgang steht F für eine Zahl und U für die Geschwindigkeit.',
     'portPart.Io': 'Richtung',
+    'portPartHelp.Io':
+        'Ob der Controller diesen Pin liest (ein Schalter) oder ansteuert (eine Leuchte). Muss zur Funktion passen.',
     'portPart.La': 'Anderer aktiver Pegel',
+    'portPartHelp.La':
+        'Kehrt um, welche Spannung die Funktion einschaltet. LA in der Originalsoftware.',
     'portPart.Program': 'Funktion',
+    'portPartHelp.Program':
+        'Muss zu dem passen, was angeschlossen ist, und zu anderen Einstellungen der Funktion. Eine CAN-ID kann hier dazu führen, dass Programme den Controller nicht mehr erreichen.',
     'portPart.Sw': 'Taster',
+    'portPartHelp.Sw':
+        'Für eine Taste, die zurückspringt, nicht für einen Schalter. SW in der Originalsoftware.',
     'portPartOriginal.Fud': 'Page 5, F/U/D',
     'portPartOriginal.Io': 'Page 5, IO',
     'portPartOriginal.La': 'Page 5, LA',
@@ -702,11 +1386,147 @@ export const deController: LanguageData = {
     'portFunction.127': 'CAN-ID A',
 
     // Dangerous
+    'dangerous.intro':
+        'Diese können ein Fahrzeug in Bewegung setzen oder dazu führen, dass ein Controller nicht mehr funktioniert.',
     'dangerous.canId': 'CAN-ID',
+    'dangerous.canIdHelp':
+        'Wahrscheinlich auf dem Tab „Ports“ ausgewählt, mit „CAN-ID A“ bis „CAN-ID H“. Nach einer Änderung erreichen Programme mit der alten ID den Controller möglicherweise nicht mehr.',
     'dangerous.canIdNone':
         'Kein Port wählt eine aus, daher ist es wahrscheinlich die Standard-ID (A).',
     'dangerous.canIdPort': 'ausgewählt von Port {name}',
     'dangerous.remote': 'Fernsteuerung',
     'dangerous.firmware': 'Firmware aufspielen',
     'dangerous.unavailable': 'Noch nicht verfügbar',
+    'remote.title': 'Fernsteuerung',
+    'remote.open': 'Fernsteuerung öffnen',
+    'remote.dangerTitle': 'Das Rad wird sich drehen',
+    'remote.dangerWheel':
+        'Das Antriebsrad muss frei hängen, auf einem Ständer, der nicht umkippen kann. Halten Sie Hände, Kleidung und Kabel fern.',
+    'remote.dangerSwitch':
+        'Halten Sie den Schalter des Fahrzeugs in Reichweite. Er ist der einzige Stopp, der immer funktioniert.',
+    'remote.dangerIgnored':
+        'Parkmodus, Gasgriff, Bremshebel und Seitenständer bewirken währenddessen nichts.',
+    'remote.confirm':
+        'Das Rad hängt frei, niemand ist in seiner Nähe, und ich kann den Schalter erreichen.',
+    'remote.level': 'Höchstes Gas',
+    'remote.percent': '{percent} %',
+    'remote.offline': 'Verbinden Sie sich zuerst mit dem Controller.',
+    'remote.start': 'Steuerung übernehmen',
+    'remote.stop': 'STOPP',
+    'remote.forward': 'Halten: vorwärts',
+    'remote.reverse': 'Halten: rückwärts',
+    'remote.stillTurning':
+        'Das Rad dreht sich noch. Warten Sie, bis es steht, und drücken Sie noch einmal.',
+    'remote.throttle': 'Gas',
+    'remote.phase.reading': 'Einstellungen werden gelesen',
+    'remote.phase.watching': 'Es wird geprüft, ob das Rad steht',
+    'remote.phase.taking': 'Steuerung wird übernommen',
+    'remote.phase.ready':
+        'Bereit. Halten Sie eine Schaltfläche gedrückt, um das Rad zu drehen.',
+    'remote.phase.running': 'Läuft. Lassen Sie los, um das Gas wegzunehmen.',
+    'remote.phase.stopping': 'Steuerung wird zurückgegeben',
+    'remote.phase.coasting': 'Warten, bis das Rad steht',
+    'remote.mayTurn':
+        'Das Rad dreht sich möglicherweise noch. Schalten Sie das Fahrzeug aus, und berühren Sie das Rad nicht, bevor es steht.',
+    'remote.oldFault':
+        '„Gasgriff-Fehler“ ist nach der Fernsteuerung normal. Er verschwindet, wenn Sie fahren oder das Fahrzeug neu starten.',
+    'remote.gear':
+        'Die Fahrstufe ist jetzt Mittel. Wählen Sie wieder Ihre, bevor Sie fahren.',
+    'remote.again': 'Noch einmal starten',
+    'remote.ended':
+        'Sie haben gestoppt. Das Fahrzeug hat seine Steuerung zurück.',
+    'remote.reason.answer': 'Gestoppt: Der Controller hat nicht geantwortet.',
+    'remote.reason.battery':
+        'Die Akkuspannung von {voltage} V liegt außerhalb der Grenzwerte des Controllers.',
+    'remote.reason.calibration':
+        'Die Spannungs- oder Stromkalibrierung im Controller ist ungewöhnlich, daher ist die Fernsteuerung nicht sicher.',
+    'remote.reason.current':
+        'Gestoppt: {current} A sind zu viel für ein Rad in der Luft. Prüfen Sie, dass nichts es blockiert.',
+    'remote.reason.fault': 'Der Controller meldet: {faults}',
+    'remote.reason.hidden':
+        'Gestoppt: Die App war nicht mehr auf dem Bildschirm.',
+    'remote.reason.idle':
+        'Gestoppt: Eine Minute lang wurde keine Schaltfläche benutzt.',
+    'remote.reason.left': 'Gestoppt: Sie haben die Seite verlassen.',
+    'remote.reason.lost':
+        'Die Verbindung ist ausgefallen, oder ein anderer Tab benutzt sie. Der Controller stoppt von selbst eine halbe Sekunde nach der letzten Nachricht.',
+    'remote.reason.moving':
+        'Der Motor dreht sich mit {rpm} RPM. Warten Sie, bis das Rad steht.',
+    'remote.reason.brake':
+        'Die Bremse ist betätigt. Lassen Sie sie los und starten Sie noch einmal.',
+    'remote.reason.notTaken':
+        'Der Controller blieb im Parkmodus und hat die Fernsteuerung nicht angenommen.',
+    'remote.reason.otherButton': 'Gestoppt: Beide Richtungen wurden gedrückt.',
+    'remote.reason.paused':
+        'Gestoppt: Der Browser hat die App für {ms} ms angehalten. Schließen Sie andere Apps und versuchen Sie es noch einmal.',
+    'remote.reason.speed':
+        'Gestoppt: {rpm} RPM sind mehr, als bei diesem Gas zu erwarten ist.',
+    'remote.reason.throttle':
+        'Die Gasgriff-Spannungen im Controller passen nicht zusammen. Prüfen Sie sie zuerst.',
+    'remote.reason.unread':
+        'Die Einstellungen wurden zweimal gelesen und waren nicht gleich. Versuchen Sie es noch einmal.',
+    'throttle.title': 'Gasgriff-Kalibrierung',
+    'throttle.open': 'Mit dem echten Gasgriff vergleichen',
+    'throttle.how': 'So messen Sie',
+    'throttle.measure': 'Messen',
+    'throttle.untested':
+        'Das ist neu: Noch niemand hat es an einem echten Fahrzeug ausprobiert.',
+    'throttle.safety':
+        'Sichern Sie das Fahrzeug mit dem Antriebsrad in der Luft, und halten Sie alle davon fern. Ohne Parkmodus dreht sich das Rad mit voller Geschwindigkeit, wenn Sie den Gasgriff öffnen.',
+    'throttle.wires':
+        'Berühren Sie nur die dünnen Leitungen des Gasgriffs, und verbinden Sie nie zwei davon. Die dicken führen die gefährliche Spannung des Akkus.',
+    'throttle.stepStand':
+        'Schalten Sie das Fahrzeug ein, und lassen Sie es im Parkmodus, wenn es einen hat.',
+    'throttle.stepProbe':
+        'Multimeter: Gleichspannung (V), rote Messleitung in der Buchse für V, nicht A. Schwarze Messspitze an die Masseleitung, von der Rückseite des Steckers.',
+    'throttle.stepSupply':
+        'Rote Messspitze an die Versorgungsleitung: oft nahe 5 V.',
+    'throttle.stepClosed':
+        'Rote Messspitze an die Signalleitung, Gasgriff losgelassen. Drei Messwerte: nach langsamem Schließen, nach dem Zurückschnappen und während Sie sein Kabel bewegen.',
+    'throttle.stepOpen':
+        'Öffnen Sie den Gasgriff langsam bis zum Ende, nur für einen Moment. Drei Messwerte.',
+    'throttle.closed': 'Geschlossen',
+    'throttle.opened': 'Ganz geöffnet',
+    'throttle.reading': 'Messwert {number}, in V',
+    'throttle.supply': 'Versorgungsleitung, in V',
+    'throttle.needed':
+        'Geben Sie die Versorgung, mindestens zwei Messwerte des geschlossenen Gasgriffs und einen des geöffneten Gasgriffs ein.',
+    'throttle.spread':
+        'Messwerte derselben Stellung liegen weit auseinander. Der Gasgriff klemmt möglicherweise, oder ein Kontakt ist möglicherweise schlecht. Beheben Sie das, bevor Sie Einstellungen ändern.',
+    'throttle.result': 'Vergleichen',
+    'throttle.noSettings':
+        'Verbinden Sie sich mit dem Controller oder öffnen Sie eine Datei, um zu vergleichen.',
+    'throttle.now': 'Jetzt {value}.',
+    'throttle.suggested': 'Vorschlag: {value}',
+    'throttle.allFit':
+        'Die Einstellungen passen zu Ihrem Gasgriff. Es ist keine Änderung nötig.',
+    'throttle.someWrong':
+        'Einstellungen, die nicht zu Ihrem Gasgriff passen: {count}',
+    'throttle.useHelp':
+        'Heben Sie nach dem Schreiben das Rad für den ersten Versuch an.',
+    'throttle.use': 'Vorgeschlagene Werte verwenden',
+    'throttle.verdict.close': 'Zu nah an der Einstellung daneben.',
+    'throttle.verdict.creeps':
+        'Zu niedrig: Der Motor kann sich von selbst drehen.',
+    'throttle.verdict.early': 'Niedrig: Vollgas kommt früh.',
+    'throttle.verdict.faults':
+        'Normale Benutzung verursacht einen Gasgriff-Fehler.',
+    'throttle.verdict.fits': 'Passt.',
+    'throttle.verdict.late':
+        'Hoch: Der erste Teil des Gasgriffs bewirkt nichts.',
+    'throttle.verdict.never': 'Zu hoch: Vollgas wird nicht immer erreicht.',
+    'throttle.verdict.tight': 'Funktioniert, aber nur knapp.',
+    'throttle.verdict.unnoticed':
+        'Eine gebrochene Leitung oder ein Kurzschluss wird möglicherweise nicht bemerkt.',
+    'throttle.problem.highOpen':
+        'Geöffneter Gasgriff: zu nah an der Versorgungsspannung, um einen Kurzschluss zu bemerken. Messen Sie noch einmal, und prüfen Sie den Gasgriff.',
+    'throttle.problem.lowClosed':
+        'Geschlossener Gasgriff: zu nah an 0 V, um eine gebrochene Leitung zu bemerken. Messen Sie noch einmal, und prüfen Sie den Gasgriff.',
+    'throttle.problem.number': 'Geben Sie Zahlen wie 1.25 ein.',
+    'throttle.problem.range':
+        'Geschlossener und geöffneter Gasgriff liegen für sichere Einstellungen zu nah beieinander. Messen Sie noch einmal, und prüfen Sie den Gasgriff.',
+    'throttle.problem.swapped':
+        'Die Spannung muss steigen, wenn sich der Gasgriff öffnet. Messen Sie noch einmal, und vertauschen Sie nicht einfach die Zahlen. Wenn sie wirklich sinkt, verwenden Sie diese Einstellungen nicht: Der Motor könnte mit voller Leistung anlaufen.',
+    'throttle.problem.voltage':
+        'Diese Spannungen sind bei einem Gasgriff nicht möglich. Die Versorgung beträgt 3 bis 5,5 V, und das Signal ist niedriger.',
 };

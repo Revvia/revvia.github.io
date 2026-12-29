@@ -10,6 +10,7 @@ import {
 } from './write-tab';
 import { fields } from '../src/fields';
 import { di } from 'fudgel';
+import { isRestartReply } from '../src/controller/protocol';
 import { mayRestart } from '../src/controller/write-plan';
 import { PreferenceService } from '../src/services/preference.service';
 import { readField, writeField } from '../src/controller/field-values';
@@ -51,6 +52,18 @@ const isLeftToTheUser = ({ device, write }: Begun, resets: number) => {
     assert.equal(device.resets, resets);
     assert.equal(device.pages.length, 7);
 };
+
+test('only the whole answer to RESET counts', () => {
+    assert.ok(isRestartReply([0x0d, 0xfe, 0xef, 0]));
+
+    for (const near of [
+        [0x0c, 0xfe, 0xef],
+        [0x0d, 0x50, 0xef],
+        [0x0d, 0xfe, 0x00],
+    ]) {
+        assert.ok(!isRestartReply(near));
+    }
+});
 
 test('writes, restarts and compares, each once and in this order', async () => {
     const { device, plan, settings, write } = await begin();

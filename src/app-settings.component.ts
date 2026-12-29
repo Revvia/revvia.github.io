@@ -57,7 +57,7 @@ const SYSTEM = 'SYSTEM';
             .selected="afterWriting"
             @choose="chooseAfterWriting($event.detail)"
         ></choice-buttons>
-        <p>{{text('settings.afterWritingHelp')}}</p>
+        <more-help .help="text('settings.afterWritingHelp')"></more-help>
         <h2>{{text('settings.restartProof')}}</h2>
         <choice-buttons
             label="{{text('settings.restartProof')}}"

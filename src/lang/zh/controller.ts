@@ -17,6 +17,7 @@ export const zhController: LanguageData = {
     'state.paused': '已暂停',
     'state.writing': '写入中',
     'state.comparing': '比较中',
+    'state.remote': '远程控制',
     'header.connection': '连接：',
     'header.fault': '有故障。在数据面板上查看。',
 
@@ -45,16 +46,33 @@ export const zhController: LanguageData = {
     'edit.still': '未采用，仍为 {value}',
     'edit.undo': '撤销',
     'edit.undoField': '撤销：{field}',
+    'edit.unlimited': '限值未知。对于与原值相差很大的值，请务必小心。',
     'edit.was': '已更改，原为 {value}',
+    'ports.outputRisk':
+        '在接有开关或传感器的引脚上设为“输出”，可能会损坏控制器。',
+    'info.start': '如何开始使用？',
+    'info.more': '这是什么意思？',
+    'info.plain': '它的作用',
+    'info.careful': '它的作用及风险',
+    'careful.any': '请小心',
+    'careful.higher': '设为较高的值时请小心',
+    'careful.lower': '设为较低的值时请小心',
+    'careful.on': '开启此项时请小心',
+    'careful.off': '关闭此项时请小心',
 
     // The list of all changes
     'changes.back': '返回设置',
     'changes.dangerous': '危险。',
     'changes.discard': '全部放弃',
+    'changes.discardQuestion': '放弃所有更改，并恢复到读取或打开时的设置？',
+    'changes.inController': '您还有对控制器设置的更改。这些更改不在控制器中。',
+    'changes.inControllerMaybe':
+        '您还有对控制器设置的更改。这些更改可能已在控制器中。',
     'changes.inFile': '您还有对已打开文件的更改。',
     'changes.many': '{count} 项更改',
     'changes.maybeInController': '{changes}，可能已在控制器中',
     'changes.none': '没有更改。',
+    'changes.notWritten': '目前只在应用中。下一页会在写入之前请您确认。',
     'changes.notInController': '{changes}，不在控制器中',
     'changes.one': '1 项更改',
     'changes.review': '检查',
@@ -67,66 +85,187 @@ export const zhController: LanguageData = {
 
     // Writing to the controller
     'write.title': '写入控制器',
+    'write.paused': '实时数据已停止，所以不读取设置。要继续，请启动实时数据。',
+    'write.source': '来自具有以下信息的控制器：{source}',
     'write.summary': '{count}。此列表中需要勾选的框：{needed}。',
     'write.allKnown':
         '将发送所有设置。与从此控制器读取的内容（{time}）相比：{changes}',
     'write.allUnknown': '将发送所有设置。不知道哪些会改变',
     'write.allUnknownEdited':
         '将发送所有设置。不知道哪些会改变。您自己的更改：{changes}',
+    'write.offline': '请先连接控制器。',
+    'write.repairLink': '控制器为什么不保留设置',
     'write.cannot.noChanges': '没有可写入的更改。',
+    'write.onlyLeftOut': '其他内容没有不同。要写入上面那一项，请勾选它的框。',
+    'write.cannot.noController':
+        '还不知道控制器的设置。只要控制器有应答，就会读取。',
     'write.cannot.noSettings': '没有可写入的设置。',
+    'write.cannot.otherModel':
+        '这些设置来自另一种型号的控制器，不能写入这个控制器。',
+    'write.cannot.unused': '有一项输入无法使用。请先完成输入或撤销。',
+    'write.cannot.which': '请先在上方说明这是哪个控制器。',
+    'write.calibration':
+        '同时写入标定值：{fields}。标定值只属于某一个控制器，而这些设置可能来自另一个控制器。',
+    'write.calibrationBack':
+        '同时写回标定值：{fields}。它是以前从此控制器读取的。',
+    'write.can':
+        '同时写入 CAN 总线设置：很可能是 {can}。如果设置错误，可能任何 CAN 适配器都无法再连接到控制器。',
+    'write.origin.backup':
+        '以前从此控制器读取。所有不同之处都会写回，包括标定值。',
+    'write.origin.wanted':
+        '此控制器应有的内容。它已经发送过，但控制器中也许从未有过这些设置。',
+    'write.origin.otherBackup':
+        '也许来自另一个控制器。除非您另行选择，标定值和 CAN 总线设置保持原样。',
+    'write.origin.file':
+        '不知道这些设置来自哪个控制器。除非您另行选择，标定值和 CAN 总线设置保持原样。',
+    'write.blindOrigin.backup':
+        '也许来自另一个控制器。所有内容都会发送，包括只属于某一个控制器的标定值和 CAN 总线设置。',
+    'write.blindOrigin.file':
+        '不知道这些设置来自哪个控制器。所有内容都会发送，包括只属于某一个控制器的标定值和 CAN 总线设置。',
+    'write.edited': '您的更改。之前：{value}',
+    'write.unknownStays': '含义未知的数据也有不同。这些数据不会写入。',
+    'write.unknownBlind':
+        '有一个例外：含义未知的数据按此控制器以前的内容发送，而不是按这些设置中的内容。',
     'can.setting': '通道 {id}，{speed}（编号 {raw}）',
     'can.automatic': '通道 {id}，自动速率（编号 {raw}）',
+    'write.unusual':
+        'Revvia 不会允许输入这个值，或者不知道它的作用。文件可能已损坏。',
+    'write.riskAbove': '风险：在上方有说明。',
     'write.tick': '我要进行此更改',
     'write.tickField': '我要进行此更改：{field}',
     'write.checks': '写入之前',
+    'write.tickedAgain': '已重新读取设置，内容相同。只需重新确认这些项目。',
+    'write.tabs': '请关闭 Revvia 的所有其他标签页和窗口。它们可能会干扰写入。',
+    'write.noLocks': '此浏览器无法阻止 Revvia 的其他标签页在写入期间发送数据。',
     'write.missingOne': '有 1 个框未勾选。',
     'write.missingMany': '有 {count} 个框未勾选。',
     'write.showMissing': '转到第一个',
+    'write.check.canSetting':
+        '这很可能是 CAN 总线设置。它将从 {from} 变为 {to}。之后 CAN 适配器可能无法连接到控制器。',
+    'write.check.fault':
+        '控制器报告：{faults}。它可能会错误地存储设置或根本不存储，或者电机可能会意外转动。（写入之后，“写入存储器”属于正常现象。请先重启。）我仍然要写入。',
+    'write.check.backup': '没有新的备份。控制器中现有的内容可能会永久丢失。',
+    'write.check.canId':
+        '有一个端口用于选择 CAN ID。之后此适配器可能无法连接到控制器。',
+    'write.check.learning':
+        '自学习已开启，因此下次启动时电机可能会自行转动。电机已牢固安装，并且没有人在车轮附近。',
     'write.check.sameInFile': '{values} 文件中的内容与控制器相同。我要保留它。',
     'write.check.oldFunction': '{ports} 我要使用新的功能。',
+    'write.check.otherModel':
+        '型号编号在控制器中为 {now}，在这些设置中为 {other}。有些软件会更改未知的编号。我确定这些设置适用于此控制器。',
+    'write.check.otherModelStays':
+        '型号编号在控制器中为 {now}，在这些设置中为 {other}。它不会写入。我确定这些设置适用于此控制器。',
     'write.oldFunction': '{port} 在自学习之前是“{old}”，将变为“{new}”。',
+    'write.check.otherVersion':
+        '这些设置来自另一个硬件或软件版本，在这里的含义可能不同。我已逐项检查。',
+    'write.check.otherVersionStays':
+        '这些设置来自另一个硬件或软件版本（{other}），在这里（{now}）的含义可能不同。我已逐项检查。版本号不会写入。',
+    'write.check.sameController':
+        '这些设置正是来自这一个控制器，而不只是来自同一种控制器。标定值也会被替换。如果标定值错误，控制器测量的电压和电流就会出错。',
+    'write.check.standing':
+        '车辆已停好，不会溜车或倒下。驱动轮可以自由转动，并且没有人触碰转把。写入会立即切断驱动，即使电机正在转动也是如此。',
+    'write.check.unknown':
+        'Revvia 无法显示哪些会改变，因为它不知道控制器中有什么。我已检查上面的所有设置。含义未知的数据也会发送，并且不在列表中。',
+    'write.check.unknownBackup':
+        'Revvia 无法显示哪些会改变，因为它不知道控制器中有什么。我要写入所有这些设置，包括上面的更改。含义未知的数据也会发送。',
     'write.check.unknownData':
         '含义未知的数据也有不同。此控制器以前就是那样的，我要恢复它。',
+    'write.backupHelp':
+        'Revvia 会先在本设备上存储一份备份。也请把它保存为文件。',
     'write.saveNow': '保存当前设置',
     'write.start': '写入控制器',
     'write.blind': '不先读取直接写入',
     'write.blindTitle': '不先读取直接写入',
     'write.formTitle': '写入的内容',
     'write.showForm': '显示其他要写入的更改',
+    'write.blindHelp':
+        '仅用于始终没有应答的控制器。将发送所有设置，而不只是更改，并且没有备份。如果控制器其实有应答，就不会写入任何内容。',
+    'write.blindOpen': '打开一个设置文件，或本页末尾的备份。',
+    'write.blindList': '如果您不打开任何内容，将发送下面的设置。',
     'write.notBlind': '不要这样做',
     'write.silentTitle': '控制器没有应答',
+    'write.silent':
+        '请打开车辆电源并检查插头。如果控制器始终没有应答，例如在写入了错误的 CAN ID 之后，您可以不先读取就写入。',
+    'write.silentRestart':
+        '车辆电源关闭时，这是正常的。重新打开后，Revvia 会自动继续。只有当控制器始终没有应答时，才不先读取就写入。',
     'write.unreadable.title': '此处存储的某些内容无法读取',
+    'write.unreadable.some':
+        '存储的有关某次写入或备份的部分数据无法读取。它可能已损坏，也可能涉及尚未解决的问题。它会保持原样。',
+    'write.unreadable.all':
+        '存储的有关写入和备份的数据无法读取，所以现在无法写入任何内容。它可能已损坏，或来自更新的版本，也可能涉及尚未解决的问题。它会保持原样。请重新加载此页面，以查找更新的版本。',
     'write.unreadable.action': '搁置',
+    'write.unreadable.question':
+        'Revvia 会在没有这些数据的情况下启动，也不会就其中的内容发出警告。它不会被删除，只是以另一个名称存储。',
     'write.everything': '所有设置都会被替换',
+    'write.question':
+        '完成之前，请让车辆和适配器的电源保持打开，最多需要一分钟。中断之后，没有人知道控制器中有什么。',
+    'write.restartNote':
+        '然后 Revvia 会重启控制器，并检查它是否保留了设置，大约还需要 10 秒。这会切断驱动。完成之前，请让车辆保持静止并固定好，不要触碰转把。',
+    'write.helpRestart': '写入之后，Revvia 会重启控制器并再次比较。',
+    'write.keepStill': '请让车辆保持静止，不要触碰转把。',
     'write.factory.title': '设置可能不会被存储，仍要写入吗？',
+    'write.factory.question':
+        '品牌编号 15 可能是工厂模式，在版本 30 和 94 的固件中就是如此。在版本 94 中，欠压值恰好为 2.1 V 时也是一样。在版本 30 中，它是真实的限值，几乎无法保护电池。在工厂模式下，写入不会存储任何设置，只存储型号和没有人能读取的隐藏上限。重启之后，旧的设置又会恢复。如果控制器保留了编号 15，它看起来就像是只读的。要避免这种情况，请取消，并更改该值。',
     'write.factory.action': '仍然写入',
+    'write.factory.sent':
+        '品牌编号 15 可能是不存储任何设置的工厂模式。在某些版本中，欠压值恰好为 2.1 V 时也是一样。在其他版本中，它是真实的限值，几乎无法保护电池。只有重启才能知道是哪一种。',
     'write.questionTitle': '现在写入控制器吗？',
     'write.learningNote':
         '⚠ 自学习已开启。下次启动时，电机可能会自行转动。请牢固安装电机，并让所有人远离车轮。',
     'write.phase.reading': '正在读取并检查控制器',
     'write.phase.comparing': '正在读取并比较',
+    'write.phase.restarting': '正在重启控制器',
     'write.phase.sending': '正在写入',
     'write.phase.verifying': '正在回读并比较',
     'write.attempt': '第 {count} 次尝试，共 {total} 次。最多可能需要半分钟。',
     'write.keepOpen': '请不要关闭车辆电源、拔下任何插头或关闭此页面。',
     'write.phaseCompare': '控制器中的内容不会改变。',
     'write.pages': '已发送的部分：{count}/{total}。',
+    'write.interrupted':
+        '在完成 {count} 个部分（共 {total} 个）后中断。更改已在控制器中，但只有重启才能知道它们是否会保留。',
     'write.failed.interrupted': '写入已中断',
     'write.failed.refused': '这次没有发送任何内容',
     'write.failed.compare': '比较未成功',
+    'write.failed.restart': '重启未得到确认',
+    'write.failed.notRestarted': '控制器没有重启',
+    'write.notRestarted': 'Revvia 不会自行再次发送任何内容。',
+    'write.anyway.title': '没有重启的证据，仍要检查吗？',
+    'write.anyway.question':
+        '如果设置一致，Revvia 就不再要求重启。但在重启之前，控制器可能会显示它并没有存储的设置。有些控制器从不表明自己已重启。“始终这样做”还会关闭“应用设置”中的“要求有重启的证据”。',
+    'write.anyway.always': '始终这样做',
+    'write.after.title': '设置已发送。接下来做什么？',
+    'write.after.note':
+        '“重启”会切断驱动，然后进行比较。只有这样才能知道设置是否会保留。请让车辆保持静止并固定好，不要触碰转把。“检查”会在不重启的情况下进行比较。',
+    'write.after.restart': '重启',
+    'write.after.check': '检查',
+    'write.after.done': '完成',
+    'write.notCompared':
+        '对控制器中现有内容的了解仍然不比之前多。请检查连接，然后重新比较。',
     'write.earlier': '上次比较时间：{time}',
+    'write.earlier.details': '这次比较不能说明控制器中现有的内容。',
+    'write.earlier.different':
+        '在这次比较之后，Revvia 从某个控制器读取了其他设置，因此这可能已不再属实。',
     'write.otherOpenTitle': '另一个问题尚未解决',
     'write.otherOpen':
         '有一个控制器仍存在另一次写入造成的问题。请不要使用那辆车。',
     'write.showOther': '查看那个问题',
+    'write.which':
+        'Revvia 曾在 {time} 写入一个控制器：{what}。这是同一个吗？自 {since} 以来，它是否关闭并重新打开过？',
+    'write.whichSilent':
+        'Revvia 曾在 {time} 写入一个控制器：{what}。这是同一个吗？',
     'write.whichDifferent': '这些设置与 Revvia 在 {since} 所知的设置不同。',
     'write.whichTitle': '这是哪个控制器？',
+    'write.whichHelp':
+        'Revvia 无法区分两个同类的控制器。如果您误选了“是同一个”，它会提供另一个控制器的设置。如果您不确定，请先弄清楚。',
+    'write.whichOff':
+        '不确定它是否关闭过？请选择未曾关闭。您可以稍后再将它关闭并重新打开。',
     'write.isSame': '是同一个',
     'write.isSameOff': '是同一个，曾关闭过',
     'write.isSameOn': '是同一个，未曾关闭',
     'write.isAnother': '是另一个',
     'write.notConnected': '这与现在连接的控制器无关。',
+    'write.notStored':
+        '无法将此信息存储在本设备上，此页面关闭或重新加载后，它就会丢失。请释放一些空间，或离开隐私窗口。',
     'write.written': '写入时间 {time}：{what}。',
     'write.sent': '发送时间 {time}：{what}。',
     'write.started': '开始时间 {time}：{what}。',
@@ -149,31 +288,125 @@ export const zhController: LanguageData = {
     'write.verdict.lost': '控制器又恢复为旧的设置',
     'write.verdict.partly': '不是所有内容都符合预期',
     'write.verdict.unchecked': '已回读设置，但还缺少一项检查',
+    'write.verdict.unproven': '设置一致，但重启未得到确认',
     'write.verdict.unknown': '不知道控制器中现有的内容',
+    'write.stored.details': '已回读两次。所有内容都符合预期。',
+    'write.stored.unproven':
+        '在重启之前，控制器可能会显示已发送的内容，而并没有存储。只有重启才能知道设置是否会保留。',
+    'write.restart.noFault':
+        '写入之后，此控制器没有报告故障 9。对许多控制器来说，这是正常的，但这样 Revvia 就不能确定它已重启。',
+    'write.restart.answered': '它应答了重启命令。这是个好迹象，但不是证据。',
+    'write.restart.silent': '它没有应答重启命令。有些控制器从不应答。',
+    'write.unproven.details':
+        '在重启之前，控制器可能会显示已发送的内容，即使它并没有存储。',
+    'write.stored.others': '已回读两次。其他所有内容都符合预期。',
+    'write.otherData.details':
+        '已回读两次。所有含义已知的设置都符合预期，但其他内容有不同：',
+    'write.otherData.meaning':
+        '不知道它的作用。其他人在成功写入后也见过这种情况，所以这可能是正常的。没有人能保证这一点。',
+    'write.accepted.details':
+        '您选择了保留控制器现有的内容，而不是发送的内容：{fields}。',
+    'write.left.details': '未写入。控制器中仍为：{fields}。',
+    'write.memory.details':
+        '已回读，内容符合预期。控制器还报告了故障 9“写入存储器”，在重启之前，这可能是正常的。只有重启才能知道设置是否已存储。',
+    'write.waits':
+        '不是所有内容都与发送的一致。在重启之前，这不能说明存储了什么。',
+    'write.fault9':
+        '写入后到重启前，故障 9“写入存储器”是正常的。它不能说明设置是否已存储。',
+    'write.failed.details':
+        '重启后，故障 9“写入存储器”仍然存在。这不符合预期。也许存储的设置有问题。',
+    'write.kept.details':
+        '控制器重启后，于 {time} 进行了比较。所有内容都符合预期。',
     'write.learned.details': '自学习得出了以下值：{values}。',
+    'write.old.details':
+        '已回读两次。这些是最后一次正确的设置，来自这次写入之前，或来自更早一次出错的写入之前。',
+    'write.old.kept': '在控制器重启后读取。这些是最后一次正确的设置。',
+    'write.old.waits': '更改不在控制器中。只有重启才能知道存储了什么。',
+    'write.old.refused':
+        '已发送全部内容，但更改不在控制器中。有些控制器不允许更改。',
     'write.old.interrupted': '写入已中断，其中没有任何内容进入控制器。',
+    'write.old.lost': '写入后，新的设置曾在控制器中，但控制器没有保留它们。',
     'write.count': '与发送的一致：{count}/{total}。',
     'write.stillOld': '{field}：仍为 {now}。应为 {wanted}。',
     'write.isOther': '{field}：现为 {now}。应为 {wanted}。',
     'write.alsoOther': '还有以下不同：{fields}。',
     'write.canOther': '很可能是 CAN 总线设置：现为 {now}。应为 {wanted}。',
     'write.noMemoryState': '控制器没有说明它是否有故障。',
+    'write.notConfirmed':
+        '控制器没有确认已收到设置。对于此版本，这可能是正常的。请在重启后重新检查。',
     'write.otherBytes': '含义未知的数据已改变，位置：{bytes}。',
+    'write.unknown.details':
+        '设置已发送，但无法回读。控制器中可能有全部设置、部分设置，或者一个也没有。',
+    'write.unknown.blind':
+        '已发送全部内容，但控制器没有应答。在重启之前，这是正常的。',
+    'write.others': '如果这不起作用，或不是您想要的：',
     'write.step.doNotDrive': '不要使用车辆，并让驱动轮保持离地。',
     'write.step.doNotDriveThat': '不要使用那辆车，并让它的驱动轮保持离地。',
     'write.step.keepOn': '如果可以，请让车辆电源暂时保持打开。',
     'write.step.connect': '检查插头，然后重新连接。',
+    'write.step.compare': '读取并比较。这不会改变任何内容。',
+    'write.step.compareAfter':
+        '当 Revvia 询问时，请选择“是同一个，曾关闭过”。如果没有询问，请使用“已关闭并重新打开，比较”。',
+    'write.step.restart': '关闭车辆电源，等待几秒钟，然后打开。',
+    'write.step.anyway':
+        '或者，如果设置一致对您来说已经足够，请使用“仍然检查”。',
+    'write.step.restartNow': '将车辆电源关闭再打开。',
+    'write.step.restartToUse':
+        '关闭车辆电源，等待几秒钟，然后打开。有些设置可能在此之后才会生效。',
+    'write.step.learning':
+        '⚠ 自学习已开启：下次启动时，电机可能会自行转动。请先牢固安装电机，抬起驱动轮，并让所有人远离。',
     'write.step.learningRestart':
         '关闭车辆电源，等待 10 秒，再打开。让电机完成自学习。',
+    'write.step.learningPort':
+        '电机完成后，请把此端口改回原来的功能，并写入：{ports}。不要写入整个备份。那样会撤销学习到的内容。',
+    'write.step.checkAgain':
+        '当 Revvia 询问时，请选择“是同一个，曾关闭过”。如果没有询问，请使用“已关闭并重新打开，比较”。只有这样才能知道设置是否已保留。',
+    'write.step.checkMemory':
+        '当 Revvia 询问时，请选择“是同一个，曾关闭过”。如果没有询问，请使用“已关闭并重新打开，比较”。',
+    'write.step.checkOld':
+        '当 Revvia 询问时，请选择“是同一个，曾关闭过”。如果没有询问，请使用“已关闭并重新打开，比较”。只有这样才能知道旧的设置是否会保留。',
     'write.step.test': '在驱动轮离地的情况下，测试刹车和转把。',
+    'write.step.testAndUse':
+        '行驶之前，请在驱动轮离地的情况下测试刹车和转把。之后就完成了。',
+    'write.step.canId':
+        '启动后没有应答？CAN ID 或 CAN 总线设置现在可能已经不同。请使用串口接头，或者不先读取，直接写入旧的设置。',
     'write.step.power':
         '如果控制器没有应答，请关闭车辆电源，等待 10 秒，再打开，然后重新连接。',
+    'write.step.oldAgain':
+        '控制器具有之前的设置，此后发送的内容都不在其中。您可以再尝试一次。',
+    'write.step.tryAgain': '要再尝试一次，请使用“打开应有的设置”，然后写入。',
     'write.step.memoryStays':
         '在那之前，没有人知道设置是否会保留。如果重启后故障仍然存在，也许存储的设置有问题。',
+    'write.step.repair': '控制器可能需要维修。您可以重启它，并再比较一次。',
+    'write.step.accept':
+        '如果控制器始终不接受这些值，或者您用其他软件更改过它们，可以保留控制器现有的内容。只有当您知道这是安全的，才可以这样做。',
+    'write.step.keep':
+        'Revvia 无法写入仍然不同的内容。如果您知道它对这辆车是安全的，请保留控制器现有的内容。',
+    'write.step.keepOther':
+        '如果差异仍然存在，而一切工作正常，请使用“保留控制器现有的内容”。之后 Revvia 不再发出警告。',
     'write.step.report': '保存问题报告，并凭它寻求帮助。',
+    'write.step.wrongOne':
+        '如果这其实是另一个控制器，请不要写入。重新连接，并选择“是另一个”。',
+    'write.step.model':
+        '读取之后，Revvia 从不写入型号编号。原版软件会把未知的编号改成 5，之后就一直是那样。',
+    'write.step.maybeLearned':
+        '如果电机在写入之后进行过自学习，请使用“保留控制器现有的内容”。如果没有，说明控制器没有保留发送的内容：请使用“打开应有的设置”，然后写入。',
     'write.step.writeAgain': '使用“打开应有的设置”，然后写入。',
     'write.step.stop':
         '不要再次写入相同的内容，因为它没有成功。保存问题报告，并凭它寻求帮助。',
+    'write.step.factory':
+        '不要再次写入相同的内容。在工厂模式下，写入不会存储任何设置，只存储隐藏的上限。品牌编号 15 可能会启动它，在某些版本中，欠压值恰好为 2.1 V 时也可能如此。下面的链接说明了如何摆脱这种情况。',
+    'write.step.limited':
+        '不要再次写入相同的内容。控制器可能已把该值降低到隐藏的上限，Revvia 无法读取或更改这个上限。请保存问题报告，或继续使用较低的值。',
+    'write.step.restore': '要恢复原状，请使用“打开之前的设置”，然后写入。',
+    'write.step.noBackup':
+        '这次写入没有备份。要恢复原状，请打开一个设置文件并写入。',
+    'write.step.connectThat':
+        '连接写入过的那个控制器，并说明它是同一个。然后会进行比较。',
+    'write.step.blind':
+        '如果控制器始终没有应答，请用下面的按钮打开设置，并且不先读取就写入。当控制器已连接但没有应答时，会提供这个选项。',
+    'write.step.blindHelp':
+        '使用控制器的串口接头，或保存下面的问题报告并寻求帮助。',
     'write.button.compare': '读取并比较',
     'write.button.connect': '连接',
     'write.button.isSame': '其实是同一个',
@@ -181,13 +414,20 @@ export const zhController: LanguageData = {
     'write.button.restarted': '已关闭并重新打开，比较',
     'write.button.accept': '保留控制器现有的内容',
     'write.showSteps': '显示接下来怎么做',
+    'write.button.anyway': '仍然检查',
     'write.button.base': '打开之前的设置',
     'write.button.wanted': '打开应有的设置',
     'write.button.close': '关闭此消息',
     'write.closeTitle': '关闭此警告？',
+    'write.closeQuestion':
+        '问题尚未解决，Revvia 不会再提醒您。它只会在下次写入之前询问这是哪个控制器。',
     'write.closeAction': '关闭警告',
     'write.acceptTitle': '保留控制器现有的内容？',
+    'write.acceptQuestion':
+        'Revvia 会把这些值视为正确，并不再发出警告。只有当您知道它们对这辆车是安全的，才可以这样做。',
     'write.backups': '本设备上的备份',
+    'write.backupsHelp':
+        '最近 20 次写入，每次写入之前的内容。清除此页面的数据会删除它们。',
     'write.backupLabel': '{time}，更改之前：{what}',
     'write.sentName': '{time} 想要的内容',
     'write.beforeName': '{time} 之前',
@@ -199,36 +439,119 @@ export const zhController: LanguageData = {
     'write.saveLabel': '保存为文件：{name}',
 
     // What a dangerous change can do. See controller/risks.ts for the sources.
+    'risk.batteryCurrent':
+        '电池电流过大可能会烧毁控制器，通过刹车充电时也是如此。电池的保护功能也可能在行驶中切断电源。',
+    'risk.brakeSwitch':
+        '如果此项与刹车开关不匹配，刹车时电机可能会继续驱动。请在驱动轮离地的情况下测试刹车。在其他版本中，此项是电机降噪，电机在高速时可能会转得过快。',
+    'risk.calibration':
+        '如果数值错误，电压和电流的限值可能无法保护电池和控制器。各手册认为没有必要更改此项。',
+    'risk.canId':
+        '这很可能会更改控制器的 CAN ID。Revvia、其他程序和仪表可能都无法再连接到它。',
+    'risk.directionPort':
+        '从名称来看，此功能会改变电机的方向，也许是改变一个角度。如果不匹配，电机可能会抖动、反转或飞车，也许在行驶中也会发生。请在驱动轮离地的情况下测试。',
+    'risk.fluxWeakening': '过大可能会使电机磁铁的磁性永久减弱，并烧毁控制器。',
+    'risk.interlockPort':
+        '从名称来看，此功能会在某些时候阻止电机运转，例如在驻车时或座位上没有人时。如果没有此功能，或信号错误，电机可能会意外运转。',
+    'risk.motorMatch':
+        '如果此项与电机不匹配，电机可能会抖动、反转或飞车。请在驱动轮离地的情况下测试。',
+    'risk.outputPort':
+        '这样控制器会驱动此引脚，而不是读取它。如果它接有开关或传感器，控制器可能会损坏。',
+    'risk.overvoltage': '如果过高，电池和控制器可能会损坏。',
     'risk.phaseCurrent':
         '各手册都说只能调低相线电流。电流过大或持续时间过长，会使控制器过热并烧毁。',
+    'risk.powerPort':
+        '用于主继电器或其预充电。如果设置错误，车辆可能无法通电、在行驶中失去动力，或损坏继电器。',
+    'risk.regeneration':
+        '这会给电池充电。如果过大，电池的保护功能可能会将电池断开，控制器可能会烧毁。',
     'risk.reverseSpeed':
         '有一份手册说，为避免事故，倒车时不要使用超过 30 % 的值。',
+    'risk.safetyPort':
+        '用于刹车、边撑或紧急停止。如果设置错误，电机可能会在必须停止时继续运转，或者刹车可能会在行驶中启动。',
+    'risk.secureBoot':
+        '车辆可能一通电就处于可行驶状态，而不必操作安全开关。电机可能会意外转动。',
+    'risk.selfLearning':
+        '下次启动时，电机可能会自行转动，以学习其角度和极对数。请牢固安装电机，绝对不要用手拿着它，让驱动轮保持离地，并让手和衣物远离。之后请把端口改回原来的功能。只有某些版本会这样做。',
     'risk.startPhaseCurrent':
         '有一份手册说，起步相线电流不得高于相线电流限值。控制器可能会过热并烧毁。',
     'risk.temperature': '电机或控制器会在更热时才受到保护，可能会损坏。',
+    'risk.temperaturePort':
+        '此端口接有电机温度传感器。如果没有正确的功能，控制器可能检测不到电机过热。各手册都说不要更改它。',
+    'risk.throttleEnd':
+        '从这个电压起输出全部功率。如果它较低，稍微转动转把可能就已经输出全部功率。',
+    'risk.throttlePort':
+        '从名称来看，此功能从 CAN 总线获取转把信号。电机可能会在未操作转把时转动，或不跟随转把。',
+    'risk.throttleProtect':
+        '控制器可能检测不到转把断线。电机可能会在未操作转把时运转。',
     'risk.throttleStart':
         '如果此值低于转把松开时的电压，车辆电源一打开，电机就可能会自行启动。',
+    'risk.undervoltage':
+        '电池可能会过度放电。如果电池的保护功能在负载下将其断开，控制器可能会烧毁。',
+    'risk.weakFlux':
+        '如果数值错误，电机在高速时可能会抖动、失去动力或过热。有一份手册说不要更改它。请小步调整，查看电机轴的值，并在驱动轮离地的情况下测试。',
+    'risk.brand':
+        '15 不是品牌。在我们能够读取的所有固件中，设为此值后，写入不会存储任何设置，只存储型号和隐藏的上限，并且控制器看起来就像是只读的。还没有人试过。',
+    'risk.currentTimeOff':
+        '在某个固件版本中，运动模式的电流限值此时会在每个档位中始终有效，而不会降到“充电电流限值”。',
+    'risk.hillDescent':
+        '有一份手册说，这不适用于轮毂电机，因为电机的转轴可能会松动。',
+    'risk.hillHold':
+        '控制器过热时，它会停止保持车辆，车辆可能会溜车。停在坡上时，请始终使用刹车。',
+    'risk.phaseTime':
+        '过大的电流持续过久，会使控制器过热并烧毁。在我们读取的固件中，0 会关闭此保护。',
+    'risk.rateOfDecline':
+        '松开转把后，电机继续驱动的时间可能会比您预期的更长。',
+    'risk.speedLimitsOff':
+        '在我们读取的固件中，档位、限速、倒车和移车助力的限值只有在此项开启时才有效。车辆可能会比预期快得多，倒车时也是如此。还没有人试过。',
+    'risk.startingTorque': '如果大于 0，车辆在打开电源时可能会自行开走。',
 
     // Electrical safety. The second is next to every advice about faults
     // that is about wires, plugs or the relay. The first is above those faults.
+    'safety.highVoltage':
+        '危险，高压：48 到 96 V，电池充满时更高。触电或短路可能致命，即使车辆电源已关闭也是如此。请关闭车辆电源，只用眼睛查看。不要触碰、拔下或打开任何东西。其余的事情请交给电动车维修店。',
     'safety.wiring': '高压，即使车辆电源已关闭也是如此。只能查看，不要触碰。',
 
     // Messages above the tabs
+    'notice.cancelled':
+        '没有选择适配器。如果列表中没有它，请检查它的插头和供电。',
+    'notice.closing': '正在先关闭上一个连接。',
+    'notice.connecting': '正在连接。如果浏览器显示列表，请选择您的适配器。',
+    'notice.file': '正在查看文件 {name}，而不是控制器。',
+    'notice.fileUnknown': '正在查看文件 {name}。控制器中的设置可能不同。',
     'notice.fileSame': '正在查看文件 {name}。控制器中的设置与它相同。',
+    'notice.last': '读取时间 {time}，不是实时的。控制器现在可能已不同。',
+    'notice.noAnswer': '控制器没有应答。请打开车辆电源，并检查适配器。',
+    'notice.noAnswerBluetooth':
+        '常见的蓝牙适配器没有 CAN 总线。它只能在控制器的串口接头上工作。',
+    'notice.write.running': '正在把设置写入控制器。请让车辆电源保持打开。',
+    'notice.write.problem':
+        '有一次写入没有正常结束。在问题解决之前，不要使用那辆车。',
     'notice.write.compare':
         '新的设置尚未在重启后进行比较。请将车辆电源关闭再打开，连接并比较。',
     'notice.write.compareOld':
         '控制器具有上次写入之前的设置。请将车辆电源关闭再打开，连接并比较。',
     'notice.write.memory':
         '只有重启才能知道上次写入存储了什么。在您将车辆电源关闭再打开并进行比较之前，不要使用车辆。',
+    'notice.write.otherData':
+        '上次写入之后，一些含义未知的数据有不同。这可能是正常的。',
+    'notice.write.unreadable':
+        '存储的有关某次写入的部分数据无法读取。它可能涉及尚未解决的问题。',
+    'notice.silent': '如果控制器始终没有应答，您也可以不先读取就写入。',
     'notice.write.learning':
         '有一个端口仍设为自学习。下次启动时，电机可能会自行转动。完成后请把端口改回来。',
     'notice.reconnecting': '蓝牙连接已断开。正在重新连接 ...',
 
-    // What happened to changes that were not stored in the controller
-
     // Tabs without settings
+
+    // What happened to changes that were not stored in the controller
+    'edits.discarded':
+        '您的更改已被放弃，因为控制器现在有其他设置。这可能是另一个控制器。已放弃：{fields}。',
+    'edits.fileDiscarded': '文件已关闭或被替换。已放弃的更改：{fields}。',
+    'edits.kept':
+        '新的连接，设置相同，所以您的更改仍然保留：{fields}。如果这是另一个控制器，请撤销这些更改。',
+    'empty.noAnswer': '在控制器应答之前，没有可显示的内容。',
+    'empty.notConnected': '请连接控制器，或打开设置文件。',
     'empty.unsupported': '此浏览器无法连接控制器，但您可以打开设置文件。',
+    'empty.waiting': '正在等待控制器。',
 
     // Times
     'time.minutes': '{count} 分钟',
@@ -238,49 +561,147 @@ export const zhController: LanguageData = {
     'file.settings': '设置',
     'file.open': '打开设置文件',
     'file.saveSettings': '保存设置文件',
+    'file.changes': '保存的文件将包含 {changes}。',
     'file.read': '重新读取',
     'file.showFile': '显示已打开的文件',
     'file.writing': '备份与写入',
     'file.backups': '备份与写入',
     'file.live': '实时数据',
+    'file.liveHelp': '打开应用以来的数据。关闭应用后就会丢失。',
     'file.saveLive': '保存实时数据 (CSV)',
     'file.clearLive': '清除实时数据',
+    'file.clearLiveQuestion': '清除曲线图、统计数据和故障？此操作无法撤销。',
     'file.liveCleared': '实时数据已清除',
     'file.report': '问题报告',
+    'file.reportHelp':
+        '有什么不能正常工作时，供作者使用。它包含您的设置、适配器、浏览器和手机型号，也包括以前连接时的内容。得到它的每个人都能读取这些内容。',
     'file.saveReport': '保存问题报告',
     'file.eraseReport': '清除问题报告',
     'file.eraseReportQuestion':
         '清除问题报告？问题可能很难重现。此操作无法撤销。',
     'file.reportErased': '问题报告已清除',
     'file.saved': '已将 {name} 保存到您的下载文件夹',
+    'file.savedChanges': '已保存 {name}，包含 {changes}。控制器没有改变。',
     'file.without': '以下内容无法使用，因此不在文件中：{fields}。',
+    'file.unfinished': '尚未输入完成，因此不在文件中：{fields}。',
     'source.none': '还没有可保存的设置。',
+    'source.controller': '当前显示：控制器，读取时间 {time}。',
+    'source.expired':
+        '当前显示：控制器，读取时间 {time}。此后它并非一直有应答，现在可能已不同。',
     'source.file': '当前显示：文件 {name}，而不是控制器。',
+    'source.last':
+        '当前显示：控制器，在断开连接之前于 {time} 读取。不是实时的。',
 
     // Problems. The code of the problem is added to these.
     'problem.unknown': '出了问题。详细信息：',
     'problem.alreadyConnected': '另一个连接仍处于打开状态。请先断开它。',
+    'problem.blocked':
+        '浏览器阻止了适配器。请检查此页面的权限，然后重新加载页面。',
+    'problem.bluetoothUnavailable':
+        '无法使用蓝牙。请打开蓝牙，并允许浏览器使用它。',
+    'problem.bluetoothUnreachable':
+        '适配器没有响应。请检查它的供电，靠近一些，并将它与其他设备断开。',
+    'problem.bluetoothLost': '蓝牙连接已丢失。请靠近一些，然后重新连接。',
+    'problem.notAnAdapter': '该设备不是串口适配器。请重新连接，并选择另一个。',
+    'problem.adapterUnsupported':
+        '此蓝牙适配器尚不受支持。请在“文件”标签页上保存问题报告，并发送给作者。',
+    'problem.cableLost':
+        '与适配器的连接已丢失。请检查 USB 插头，然后重新连接。',
+    'problem.cableOpen':
+        '适配器没有打开。请关闭使用它的其他程序和页面，或重新插入它。',
+    'problem.cableIsCanAdapter':
+        '那是用于“CAN 录制”页面的 CAN 适配器。请选择用于控制器的蓝色适配器。',
+    'problem.cableUnsupported':
+        '此 USB 设备无法以这种方式工作。请尝试另一种 USB 方式，或另一个适配器。',
+    'problem.sendStuck': '适配器停止接收数据。请重新连接。',
+    'problem.sendFailed': '向适配器发送数据失败。请重新连接。',
     'problem.notPaired':
         '适配器还不认识本设备。请按住它的大按钮 3 秒，直到它闪烁青色，在 60 秒内重新开始，并允许配对。',
     'problem.notListening':
         '适配器没有确认它只监听，因此不会录制任何内容。请将它与车辆断开。',
+    'problem.notRecordingAdapter':
+        '该设备不是装有 Revvia Adapter 软件的 CAN 适配器。请选择另一个。',
+    'problem.adapterFormat':
+        '适配器的软件与此版本的 Revvia 不匹配。请更新两者。',
+    'problem.adapterSettings':
+        '适配器没有接受设置。请在车辆停好时将适配器关闭再打开，然后重新开始。',
+    'problem.adapterChanged':
+        '另一个页面或程序更改了适配器的设置，因此录制已结束。到那时为止的所有内容都已存储。请关闭那个页面或程序，然后重新开始。',
+    'problem.adapterInUse':
+        'Revvia 的另一个标签页正在使用适配器。请先停止它的录制。',
+    'problem.usbAccess':
+        'USB 适配器没有打开。请关闭使用它的其他程序和页面，或重新插入它。对于 Linux，请参阅“如何开始使用？”。',
+    'problem.usbBusy':
+        '另一个程序或驱动程序正在使用 USB 适配器，例如 Linux 上的 gs_usb。请参阅“如何开始使用？”。',
+    'problem.usbUnknown':
+        '这不是装有 candleLight 软件 (gs_usb) 的 CAN 适配器。如果它是串口，请选择另一种 USB 适配器。',
     'problem.usbNotSilent':
         '此 USB 适配器无法只监听，因此不使用它。它的软件可能太旧。',
+    'problem.usbBitRate': '此 USB 适配器没有这个速率。请选择另一个速率。',
+    'problem.serialAccess':
+        'USB 适配器没有打开。请关闭使用它的其他程序和页面，或在插入后等待一分钟。对于 Linux，请参阅“如何开始使用？”。',
+    'problem.serialNotSilent':
+        '未使用，因为此 USB 适配器可能不只是监听，并且可能会干扰 CAN 总线。有关其他软件，请参阅“如何开始使用？”。',
+    'problem.serialUnknown':
+        '此 USB 设备的应答不像 CAN 适配器。请重新插入，或选择另一种。',
     'problem.usbSetup': 'USB 适配器没有接受设置。请重新插入并重试。',
+    'problem.usbLost':
+        '与 USB 适配器的连接已丢失，因此录制已结束。到那时为止的所有内容都已存储。请将适配器从电脑上拔下，因为它可能仍在 CAN 总线上活动。然后开始新的录制。',
+    'problem.usbUnplugged':
+        '在录制开始之前，与 USB 适配器的连接已丢失。请重新插入并重试。',
+    'problem.storageFull':
+        '本设备已满。之前存储的内容仍然存在。请把您的录制和行程保存为文件，然后在这里删除它们。',
+    'problem.storageFailed':
+        '浏览器无法存储或读取此内容，也许是因为隐私窗口或设备已满。之前存储的内容仍然存在。',
+    'problem.recordingDeleted':
+        '此内容已不在本设备上。也许另一个标签页删除了它。',
+    'problem.rideFile':
+        '这不是 Revvia 的行程文件，或者它已被更改或损坏。没有存储任何内容。',
     'problem.rideFileSize': '此文件太大，不可能是行程文件。',
+    'problem.rideOpening':
+        '在打开此行程的过程中，另一个标签页删除了它。没有存储任何内容。请重新打开文件。',
+    'problem.rideVersion': '此行程文件来自另一个版本的 Revvia。请更新应用。',
     'problem.disconnected': '与控制器的连接已结束。',
     'problem.writeOffline': '没有与控制器的连接。',
     'problem.writeNoRead': '控制器没有发送其设置。请检查连接，然后重试。',
+    'problem.writeReadsDiffer': '两次读取的设置不相同。请检查插头，然后重试。',
+    'problem.writeChanged':
+        '控制器的设置与屏幕上的设置不同，或者它是另一个控制器。请重新查看列表。',
     'problem.writeNoLive': '控制器没有说明电机是否静止。请重试。',
     'problem.writeMotor': '电机正在转动。请等待它静止，不要触碰转把。',
+    'problem.writeFault':
+        '控制器报告了新的故障：涉及控制器本身、其存储器或电机飞车。请将车辆电源关闭再打开。如果故障仍然存在，此页面会询问您是否仍要写入。',
+    'problem.writeFactory':
+        '没有发送任何内容。这些设置可能会启动不存储任何设置的工厂模式，而您没有针对这些确切的值进行确认。请重新开始写入，并阅读警告。',
+    'problem.writeNoBackup': '无法存储备份，也许是因为隐私窗口或设备已满。',
     'problem.writeSlept':
         '本设备进入了睡眠或速度太慢，因此已停止。请保持屏幕打开。',
+    'problem.writeNotRead': '控制器没有发送其设置，或两次发送的内容不相同。',
+    'problem.writeNotRestarted': '控制器没有任何已重启的迹象。',
+    'problem.writeOnlyByHand':
+        '自学习或工厂模式可能已开启。因此 Revvia 不会自行重启此控制器。',
     'problem.writeOtherTab':
         'Revvia 的另一个标签页正在写入。请转到那个标签页。',
+    'problem.writeTabBusy':
+        'Revvia 的另一个标签页一直在使用连接。请关闭所有其他标签页，然后重试。',
+    'problem.writeAnswers':
+        '控制器其实有应答，因此在没有备份的情况下，没有写入任何内容。请等待其设置，然后以正常方式写入。如果设置始终没有出现，请检查插头。',
+    'problem.writeNoise':
+        '没有写入任何内容。收到了一些内容，但没有完整的应答：连接不良，或适配器会重复发送的内容。请检查插头，或使用另一个适配器。',
+    'problem.writeOther':
+        '您说过这是另一个控制器。要进行比较，请连接写入过的那个控制器。',
     'problem.writeWhich': '请先说明这是不是之前写入过的控制器。',
+    'problem.writeCompared':
+        '已先对控制器进行比较，其中没有之前写入的内容。请在写入之前，在此页面上查看。',
+    'problem.writeUnreadable':
+        '存储的有关写入的部分数据无法读取，Revvia 不会覆盖它。请先用此页面上的按钮将它搁置。',
+    'problem.fileSize':
+        '对设置文件来说太大。请选择来自本软件或原版软件的 .ini 文件。',
     'problem.fileRead': '无法读取文件。请重新选择。',
     'problem.fileLine':
         '这不是设置文件。第 {line} 行不是 -128 到 255 之间的数字。',
+    'problem.fileCount':
+        '此设置文件不完整。它有 {count} 个数字，而应有 {expected} 个。',
     'problem.fileUnchanged': '没有更改任何内容。',
     'problem.readOnly': '此项不能更改。',
     'problem.notANumber': '请输入数字，小数使用小数点“.”。',
@@ -317,6 +738,14 @@ export const zhController: LanguageData = {
     'dashboard.lastData': '最后的数据来自 {time}，不是实时的。',
     'dashboard.gear': '档位',
     'dashboard.status': '状态',
+    'dashboard.legend':
+        '曲线：5 秒平均值，周围是从最低值到最高值的范围。红色：超过设置中的限值，部件或电池可能会损坏。黄色：接近限值，功率可能已经降低。没有颜色时，表示限值未知或不接近限值。',
+    'dashboard.historyNote':
+        '保留到应用关闭为止。要保留更多，请在“行程”页面上录制行程，或在“文件”标签页上保存。',
+    'chart.danger': '红色区域',
+    'chart.dangerReached': '它达到了红色区域。',
+    'chart.warning': '黄色区域',
+    'chart.warningReached': '它达到了黄色区域。',
     'chart.description':
         '{label}的曲线图：现在 {last}，最低 {lowest}，最高 {highest}。使用方向键读取数值。',
 
@@ -328,6 +757,8 @@ export const zhController: LanguageData = {
     'faults.noneThen': '当时没有故障',
     'faults.clear': '清除出现过的故障',
 
+    'faults.clearQuestion':
+        '清除此列表？仍然存在的故障会重新出现。控制器中的任何内容都不会改变。',
     'metric.rpm': '电机转速',
     'metric.power': '电池功率',
     'metric.current': '电池电流',
@@ -369,41 +800,75 @@ export const zhController: LanguageData = {
     'fault.8': '飞车',
     'fault.9': '写入存储器：写入后到重启前属于正常现象',
     'fault.11': '启动自检失败',
+    'fault.12': '控制器或电机过热（故障 12）',
     'fault.13': '过流（软件）',
     'fault.14': '转把失效',
     'fault.15': '电流传感器错误 1',
     'fault.16': '电流传感器错误 2',
     'fault.17': '刹车失效',
+    'fault.18': '主继电器过早闭合或卡住',
     'fault.19': '驱动故障',
     'fault.20': 'MOSFET 上桥短路',
     'fault.21': '相线未连接',
     'fault.22': '相线短路',
     'fault.23': '控制器芯片失效',
     'fault.24': '预充电失败',
+    'fault.27': '控制器或电机过热（故障 27）',
     'fault.31': '电池电量为 0',
     'fault.unknown': '未知故障 {bit}',
 
     // What to check
     'faultHelp.1':
         '电流严重过高。请停车，关闭车辆电源，查看电机线是否损坏或相碰。',
+    'faultHelp.2':
+        '请给电池充电。如果电池已充满，请关闭车辆电源并查看电池的插头。',
+    'faultHelp.3':
+        '请关闭车辆电源。查看电机霍尔传感器的插头和细线是否进水或损坏。',
+    'faultHelp.4':
+        '电池充满时刹车可能会出现这种情况。否则请检查充电器和过压限值。',
+    'faultHelp.5':
+        '在我们读取的大多数固件中：启动时电流传感器不在零位。请将车辆电源关闭再打开。如果故障再次出现，控制器可能需要维修。',
+    'faultHelp.6': '请确认没有东西卡住电机或它所驱动的部件，并且刹车没有卡滞。',
     'faultHelp.7':
         '转把电压超出了限值。请松开转把，将车辆电源关闭再打开。如果故障再次出现，请关闭车辆电源并查看转把的插头。',
     'faultHelp.8':
         '电机在不该转动时转动了。不要使用车辆。请检查转把和电机设置。',
+    'faultHelp.9':
+        '写入或自学习后，在重启之前这是正常的。如果它仍然存在，也许存储的设置有问题。在您将车辆电源关闭再打开并比较设置之前，不要使用车辆。',
+    'faultHelp.11':
+        '请关闭车辆电源，然后在不触碰转把和刹车的情况下打开。如果故障再次出现，请关闭车辆电源并查看它们的插头。故障列表没有解释此故障。',
+    'faultHelp.12':
+        '请停车，让电机和控制器冷却。哪一个过热取决于固件，所以请查看两者的温度。请确认空气能到达控制器。',
+    'faultHelp.13':
+        '请更平缓地加速。如果故障再次出现，请关闭车辆电源并查看电机线。',
+    'faultHelp.14':
+        '转把没有正常的信号。不要使用车辆。请关闭车辆电源，查看转把的插头和电线。',
     'faultHelp.15':
         '控制器无法测量电流。请将车辆电源关闭再打开。如果故障再次出现，控制器可能需要维修。',
     'faultHelp.16':
         '控制器无法测量电流。请将车辆电源关闭再打开。如果故障再次出现，控制器可能需要维修。',
     'faultHelp.17':
         '请检查刹车开关是否正常工作，并确认刹车没有一直处于启动状态。使用车辆之前，请测试刹车。',
+    'faultHelp.18':
+        '在我们读取的固件中：主继电器应闭合之前，其后方已有电压。请关闭车辆电源，查看继电器的插头。继电器可能需要更换。',
+    'faultHelp.19':
+        '控制器中驱动电机的部分失效，或者电机或电机线失效。请关闭车辆电源，查看粗的电机线。如果它们看起来正常，请让人检查电机和控制器。',
     'faultHelp.20':
         '控制器中的功率管已失效，或电机线相碰。请关闭车辆电源，不要把它移动很远。控制器可能需要维修。',
     'faultHelp.21':
         '三根粗的电机线中有一根没有接通。请关闭车辆电源并查看它们。',
+    'faultHelp.22':
+        '粗的电机线互相接触或碰到其他金属，或者控制器失效。请关闭车辆电源并查看电线。在我们读取的固件中，没有任何部分会报告此故障。',
+    'faultHelp.23':
+        '控制器内部有缺陷。请将车辆电源关闭再打开。如果故障再次出现，控制器需要维修。',
     'faultHelp.24':
         '通电时，控制器无法给其电容充电。请关闭车辆电源，查看电池和主继电器的插头。',
+    'faultHelp.27':
+        '请停车，让电机和控制器冷却。哪一个过热取决于固件，所以请查看两者的温度。请确认空气能到达控制器。',
     'faultHelp.31':
         '电池报告电量已耗尽。请充电。如果电池已充满，请关闭车辆电源并查看它的插头。',
+    'faultHelp.unknown':
+        'Revvia 不认识此故障。请在“文件”标签页上保存问题报告，并发送给作者。',
 
     // Groups
     'group.battery': '电池电压',
@@ -433,6 +898,7 @@ export const zhController: LanguageData = {
     'option.voltage.2': '72 V',
     'option.voltage.3': '84 V',
     'option.voltage.4': '96 V',
+    'option.voltage.5': '108 V',
     'option.voltageLow': '低压',
     'option.voltageHigh': '高压',
     'option.model.5': 'EM-30S',
@@ -465,79 +931,221 @@ export const zhController: LanguageData = {
 
     // Settings and what they do
     'field.voltage': '电池额定电压',
+    'fieldHelp.voltage':
+        '标称电压。电池充满时更高。不要超过控制器的设计电压。下面的电压限值不会随之改变。',
     'field.overvoltage': '过压限值',
+    'fieldHelp.overvoltage':
+        '高于此值时，电机得不到动力。如果过低，电池充满时车辆可能无法行驶。请按您的电池设置。',
     'field.softUndervoltage': '软欠压限值',
+    'fieldHelp.softUndervoltage':
+        '低于此值时，功率逐渐下降，到欠压限值时降为零。各手册说应比该限值高 3 V。',
     'field.underVoltage': '欠压限值',
+    'fieldHelp.underVoltage':
+        '低于此值时，电机得不到动力。较高的值会让电池留有更多电量。请按您的电池设置。',
     'field.undervoltageVariation': '欠压回差',
+    'fieldHelp.undervoltageVariation':
+        '因欠压停止后，电压必须回升多少，车辆才能再次运转。各手册说是 1 V。',
     'field.voltageCalibration': '电压标定值',
+    'fieldHelp.voltageCalibration':
+        '校正测得的电池电压。错误的值可能会导致误报欠压或过压故障。没有单位。',
     'field.doubleVoltageDetection': '双电压检测',
+    'fieldHelp.doubleVoltageDetection':
+        '也允许使用高一个或低一个电压等级的电池。有一份手册说，还需要一个端口具有相应的功能。',
     'field.doubleVoltageDetectHigh': '双电压默认值',
+    'fieldHelp.doubleVoltageDetectHigh': '额定电压是两者中较低的还是较高的。',
+    'field.busCurrentLimit': '充电电流限值',
+    'fieldHelp.busCurrentLimit':
+        '电机制动时给电池充电的最大电流。最多为电池允许的值。并非每种电池都能通过刹车充电，因此请询问其制造商。在某个固件版本中，如果“运动模式有时间限制”已开启，行驶时的电池电流会在一段时间后降到此值。',
     'field.phaseCurrentMax': '相线电流限值',
+    'fieldHelp.phaseCurrentMax':
+        '流向电机的电流，它产生扭矩。较高的值加速更强，发热更多。最高值取决于型号。没有单位。',
     'field.currentCalibration': '电流标定值',
+    'fieldHelp.currentCalibration': '校正测得的电池电流。没有单位。',
     'field.throttleLowProtect': '低保护值',
+    'fieldHelp.throttleLowProtect':
+        '低于此值即为转把故障，例如断线。必须低于转把松开时的电压。',
     'field.throttleStart': '起始电压',
+    'fieldHelp.throttleStart':
+        '高于此值时，电机启动。必须高于转把松开时的电压。如果高出很多，转把的开始一段不起作用。',
     'field.throttleEnd': '转把到底电压',
+    'fieldHelp.throttleEnd':
+        '从这个电压起输出全部功率。如果您的转把始终达不到它，您就永远得不到全部功率。',
     'field.throttleHighProtect': '高保护值',
+    'fieldHelp.throttleHighProtect':
+        '高于此值即为转把故障，例如短路。必须高于转把转到底时的电压，并低于它的 5 V 供电电压。',
     'field.startingTorque': '起始扭矩',
+    'fieldHelp.startingTorque':
+        '仅用于带变速箱的电机：起步时消除齿轮之间的间隙。通常为 0。',
     'field.torqueSmoothingFactor': '结合扭矩',
+    'fieldHelp.torqueSmoothingFactor':
+        '仅用于带变速箱的电机：让齿轮平顺结合，没有冲击。较高的值会延迟全部扭矩。0 为关闭。',
     'field.rateOfRise': '上升斜率',
+    'fieldHelp.rateOfRise': '转动转把时，功率跟随的快慢。值越高越快。',
     'field.rateOfDecline': '下降斜率',
+    'fieldHelp.rateOfDecline': '松开转把时，功率下降的快慢。值越高越快。',
     'field.softStart': '软启动',
+    'fieldHelp.softStart': '从静止状态平缓加速。',
     'field.softStartGrade': '软启动级别',
+    'fieldHelp.softStartGrade': '手册说，较高的值在起步时功率更大。',
     'field.secureBoot': '安全启动',
+    'fieldHelp.secureBoot':
+        '必须先操作安全开关，车辆才能运转。如果没有这样的开关，车辆可能完全无法运转。原版软件称之为“Secure boot”（安全启动）。',
     'field.model': '产品型号',
+    'fieldHelp.model': '由控制器报告。EM-200/2SP 会报告为 EM-100S。',
     'field.brand': '厂家品牌',
+    'fieldHelp.brand': '车辆制造商。大多数编号的作用未知。',
     'field.softwareVersion': '固件版本',
+    'fieldHelp.softwareVersion':
+        '不同的版本可能报告相同的编号。使用 CAN 时，它很可能来自适配器。',
     'field.hardwareVersion': '硬件版本',
 
+    'fieldHelp.hardwareVersion':
+        '可能不准确。使用 CAN 时，它很可能来自适配器。',
     'field.maxRpmGear1': '低速档速度',
+    'fieldHelp.maxRpmGear1':
+        '低速档的最高电机转速，为“下坡电刹车速度”的百分比。很可能只有在下坡电刹车辅助开启时才有效。',
     'field.maxRpmGear2': '中速档速度',
+    'fieldHelp.maxRpmGear2':
+        '中速档的最高电机转速，为“下坡电刹车速度”的百分比。很可能只有在下坡电刹车辅助开启时才有效。',
     'field.maxRpmGear3': '高速档速度',
+    'fieldHelp.maxRpmGear3':
+        '高速档的最高电机转速，为“下坡电刹车速度”的百分比。很可能只有在下坡电刹车辅助开启时才有效。',
     'field.gear1AmpMax': '低速档电流',
+    'fieldHelp.gear1AmpMax': '最大电池电流的百分比。值越低，功率越小。',
     'field.gear2AmpMax': '中速档电流',
+    'fieldHelp.gear2AmpMax': '最大电池电流的百分比。值越低，功率越小。',
     'field.gearChangingSwitch': '换档方式',
+    'fieldHelp.gearChangingSwitch':
+        '用于切换到下一档的按钮，或每个档位各有一个位置的开关。端口的功能必须与此匹配。',
     'field.defaultGear': '默认档位',
+    'fieldHelp.defaultGear': '仅在用按钮换档时使用。',
     'field.sportCurrentLimit': '运动模式限流',
+    'fieldHelp.sportCurrentLimit':
+        '所有档位的最大电池电流。低速档和中速档得到它的一个百分比。较高的值功率更大，发热更多。',
     'field.fluxWeakening': '运动模式弱磁值',
+    'fieldHelp.fluxWeakening':
+        '让电机转得更快，但扭矩更小。各手册给出的最高值为 3000、4000 和 5000。安全的值取决于电机。',
     'field.sportModeTimeLimit': '运动模式有时间限制',
+    'fieldHelp.sportModeTimeLimit':
+        '只在下面的时间内允许运动模式的大电流，以防过热。原版软件称之为“Automatic logout”（自动退出）。',
     'field.sportModeDuration': '运动模式持续时间',
+    'fieldHelp.sportModeDuration':
+        '运动模式的最长时间。在某个固件版本中，是任何档位中大电流的最长时间。',
     'field.sportModeRecoveryTime': '运动模式恢复时间',
+    'fieldHelp.sportModeRecoveryTime':
+        '此后到运动模式再次可用的等待时间。在某个固件版本中，是到任何档位中的大电流再次可用的等待时间。',
     'field.speedLimiter': '限速',
+    'fieldHelp.speedLimiter':
+        '把速度限制在下面的百分比。也可以是某个端口的功能。Votol 说，此项开启时无法换档。',
     'field.speedLimit': '限速比例',
+    'fieldHelp.speedLimit': '最高速度的百分比。',
     'field.reverseSpeedMax': '倒车限速',
+    'fieldHelp.reverseSpeedMax': '最高速度的百分比。',
     'field.cruiseControl': '巡航',
+    'fieldHelp.cruiseControl':
+        '不用转把即可保持速度。刹车或您做的任何其他操作都会结束巡航。请先测试这一点。需要一个具有巡航功能的端口。',
     'field.hillDescentControlHDC': '下坡电刹车辅助 (HDC)',
+    'fieldHelp.hillDescentControlHDC':
+        '把电机限制在下面的速度，超过时会制动。在我们读取的固件中，其他速度限值只有在此项开启时才有效。较新的 Votol 程序称之为“Constant speed”（定速）。',
     'field.hillDescentControlSpeed': '下坡电刹车速度',
+    'fieldHelp.hillDescentControlSpeed':
+        '最高电机转速。超过时，下坡电刹车辅助会制动。档位、限速、倒车和移车助力的限值都是它的百分比。',
     'field.hillHoldControlHHC': '坡道驻车辅助 (HHC)',
+    'fieldHelp.hillHoldControlHHC':
+        '在坡上起步时，防止车辆后溜一段时间。它不能代替刹车，并会使控制器发热。有一份手册说它用于三轮车。',
     'field.movingVehicleBooster': '移车助力',
+    'fieldHelp.movingVehicleBooster':
+        '您推车时，电机提供助力。原版软件称之为“Moving vehicle booster”（移车助力）。',
     'field.movingVehicleBoosterSpeed': '移车助力限速',
+    'fieldHelp.movingVehicleBoosterSpeed':
+        '最高电机转速的百分比。各手册说应为步行速度，最高 3 km/h。',
     'field.movingVehicleBoosterTorque': '移车助力扭矩',
 
+    'fieldHelp.movingVehicleBoosterTorque': '电机助力的强度。没有单位。',
     'field.motorVType': '电机类型',
+    'fieldHelp.motorVType':
+        '磁铁在转子中的位置：在表面（轮毂电机通常如此），或在内部呈 V 形（中置电机通常如此）。',
     'field.polePairs': '电机极对数',
+    'fieldHelp.polePairs':
+        '电机中磁极的对数。请询问电机制造商。错误的数值会导致速度错误。',
     'field.hallShiftAngle': '霍尔相移角',
+    'fieldHelp.hallShiftAngle':
+        '位置传感器（霍尔传感器）在电机中的布置方式。各手册说，轮毂电机通常为 -60。',
     'field.exchangeHallYellowBlue': '霍尔黄蓝对调',
+    'fieldHelp.exchangeHallYellowBlue':
+        '相当于对调这两根细的传感器线，以便与电机匹配。',
     'field.exchangePhaseBlueGreen': '相线蓝绿对调',
+    'fieldHelp.exchangePhaseBlueGreen':
+        '相当于对调这两根粗的电机线，以便与电机匹配。',
     'field.motorRotationReversed': '电机方向',
+    'fieldHelp.motorRotationReversed':
+        '向前行驶时电机的转动方向。取决于电机的安装方式。',
+    'field.motorKP': '电流控制 KP',
+    'fieldHelp.motorKP':
+        '控制器校正电机电流的强度。电机噪音大时请降低此值。有一份手册说不要更改它。',
+    'field.fluxWeakeningKI': '电流控制 KI',
+    'fieldHelp.fluxWeakeningKI':
+        '校正电机电流中持续存在的误差。如果电机在高速时抖动，每次只更改 50：有两份手册是调高，有一份是调低。原版软件称之为“Flux-Weakening Value”（弱磁值）。',
+    'field.weakFluxCalibration': '弱磁系数',
+    'fieldHelp.weakFluxCalibration':
+        '在弱磁使电机转得更快时，微调电机轴。手册是在查看电机轴的值的同时进行调整，并认为没有必要更改它。',
     'field.fluxCompensation': '弱磁补偿系数',
+    'fieldHelp.fluxCompensation':
+        '分配电机电流，以获得最大扭矩 (MTPA)。对于轮毂电机，各手册说是 15，或 10 到 20。中置电机需要更高的值。',
     'field.overModulation': '过调制 (KD)',
+    'fieldHelp.overModulation':
+        '用同样的电压获得稍高的速度。有一份手册说轮毂电机为 0 到 14，中置电机为 10 到 20，另一份说不要更改它。',
     'field.damping': '阻尼',
+    'fieldHelp.damping':
+        '防止电机自行转动。如果过高，电机会停得太快，并且静止时噪音大。手册说是 10 到 30。其他版本把此项用于牵引力控制，数值要高得多。',
     'field.startPhaseCurrent': '起步相线电流',
+    'fieldHelp.startPhaseCurrent':
+        '开始加速时的相线电流限值。值越高，起步越强。',
     'field.phaseLimitCurrent': '降低后的相线电流',
+    'fieldHelp.phaseLimitCurrent':
+        '始终允许的相线电流。只有在下面的保护时间内才允许更大的电流。',
     'field.phaseLimitTime': '保护时间',
+    'fieldHelp.phaseLimitTime':
+        '允许超过降低后的相线电流多长时间，以保护电容。没有单位。',
     'field.motorHighTemp': '电机：开始降低功率',
+    'fieldHelp.motorHighTemp':
+        '从这个温度起，功率下降。需要一个端口具有正确的电机温度传感器功能。',
+    'field.motorOverTemp': '电机：停止',
+    'fieldHelp.motorOverTemp':
+        '从这个温度起，电机得不到动力。请设在另外两个温度之间。需要一个端口具有正确的电机温度传感器功能。',
+    'field.motorMaxTemp': '电机：功率降低的终点',
+    'fieldHelp.motorMaxTemp':
+        '功率本应在此温度降为零，但电机在上面的温度就已停止。较低的值会使功率下降得更快。Votol 说应比上面的温度高 10 °C (18 °F)。需要一个端口具有正确的电机温度传感器功能。',
     'field.controllerTempLimit': '控制器：开始降低功率',
+    'fieldHelp.controllerTempLimit':
+        '从这个温度起，功率下降，再高约 20 °C (36 °F) 时停止。某个固件版本会用 120 °C 代替低于 51 °C 或高于 199 °C 的值。有些版本不使用此项，或把它用于其他用途。',
     'field.regenerativeBrakingEBS': '再生制动 (EBS)',
+    'fieldHelp.regenerativeBrakingEBS':
+        '电机制动并给电池充电的强度。请从低值开始：车轮在湿滑路面上可能会打滑。各手册说两轮车为 8 到 20 %，三轮或四轮车为 20 到 30 %。0 为关闭，用于不能以这种方式充电的电池。',
     'field.lowBrake': '低刹',
+    'fieldHelp.lowBrake':
+        '接地的刹车开关。其他版本称之为“Motor noise reduction”（电机降噪），并说开启时要把“弱磁系数”调高 25，否则电机在高速时会转得过快。',
     'field.speedometerOutputOneLin': '车速表信号',
+    'fieldHelp.speedometerOutputOneLin':
+        '仪表所需的信号。端口的功能必须与此匹配。',
     'field.speedometerAdjustment': '车速表校正',
+    'fieldHelp.speedometerAdjustment':
+        '校正仪表，而不是车辆的速度。在某个固件版本中，9428 表示不校正。否则：实际速度除以显示速度，乘以 64，四舍五入取整，再乘以 256。有些版本不使用此项，或把它用于其他用途。这时请不要更改它。',
 
     // Ports
     'portPart.Fud': '变体',
+    'portPartHelp.Fud':
+        '原版软件只称它们为 F、U 和 D。对于霍尔车速表输出，F 用于数字，U 用于速度。',
     'portPart.Io': '方向',
+    'portPartHelp.Io':
+        '控制器是读取此引脚（开关），还是驱动它（灯）。必须与功能匹配。',
     'portPart.La': '另一种有效电平',
+    'portPartHelp.La': '反转使功能开启的电压。在原版软件中为 LA。',
     'portPart.Program': '功能',
+    'portPartHelp.Program':
+        '必须与所连接的部件以及该功能的其他设置匹配。在这里选择 CAN ID 可能会使程序无法连接到控制器。',
     'portPart.Sw': '点动',
+    'portPartHelp.Sw': '用于会自动弹回的按钮，而不是开关。在原版软件中为 SW。',
     'portPartOriginal.Fud': 'Page 5, F/U/D',
     'portPartOriginal.Io': 'Page 5, IO',
     'portPartOriginal.La': 'Page 5, LA',
@@ -641,10 +1249,118 @@ export const zhController: LanguageData = {
     'portFunction.127': 'CAN ID A',
 
     // Dangerous
+    'dangerous.intro': '这些功能可能会使车辆移动，或使控制器停止工作。',
     'dangerous.canId': 'CAN ID',
+    'dangerous.canIdHelp':
+        '很可能在“端口”标签页上用“CAN ID A”到“CAN ID H”选择。更改之后，使用旧 ID 的程序可能无法再连接到控制器。',
     'dangerous.canIdNone': '没有端口选择 CAN ID，因此很可能是默认值 (A)。',
     'dangerous.canIdPort': '由端口 {name} 选择',
     'dangerous.remote': '远程控制',
     'dangerous.firmware': '固件下载',
     'dangerous.unavailable': '尚不可用',
+    'remote.title': '远程控制',
+    'remote.open': '打开远程控制',
+    'remote.dangerTitle': '车轮将会转动',
+    'remote.dangerWheel':
+        '驱动轮必须悬空，并使用不会翻倒的支架。请让手、衣物和线缆远离。',
+    'remote.dangerSwitch':
+        '请让车辆的电源开关保持在伸手可及的范围内。它是唯一始终有效的停止方式。',
+    'remote.dangerIgnored': '在此期间，驻车、转把、刹车手柄和边撑都不起作用。',
+    'remote.confirm': '车轮已悬空，没有人在它附近，并且我能够到开关。',
+    'remote.level': '最大转把开度',
+    'remote.percent': '{percent}%',
+    'remote.offline': '请先连接控制器。',
+    'remote.start': '接管控制',
+    'remote.stop': '停止',
+    'remote.forward': '按住前进',
+    'remote.reverse': '按住倒车',
+    'remote.stillTurning': '车轮仍在转动。请等到它静止，然后重新按下。',
+    'remote.throttle': '转把',
+    'remote.phase.reading': '正在读取设置',
+    'remote.phase.watching': '正在检查车轮是否静止',
+    'remote.phase.taking': '正在接管控制',
+    'remote.phase.ready': '已就绪。按住按钮即可转动车轮。',
+    'remote.phase.running': '正在运转。松手即可松开转把。',
+    'remote.phase.stopping': '正在交还控制',
+    'remote.phase.coasting': '正在等待车轮静止',
+    'remote.mayTurn':
+        '车轮可能仍在转动。请关闭车辆电源，在车轮静止之前不要触碰它。',
+    'remote.oldFault':
+        '远程控制之后，“转把错误”是正常的。行驶或重启车辆后，它就会消失。',
+    'remote.gear': '现在的档位是中速。行驶之前，请重新选择您的档位。',
+    'remote.again': '重新开始',
+    'remote.ended': '您已将其停止。车辆已重新获得控制。',
+    'remote.reason.answer': '已停止：控制器没有应答。',
+    'remote.reason.battery': '电池电压 {voltage} V 超出了控制器的限值范围。',
+    'remote.reason.calibration':
+        '控制器中的电压或电流标定值异常，因此远程控制不安全。',
+    'remote.reason.current':
+        '已停止：对悬空的车轮来说，{current} A 过大。请确认没有东西卡住它。',
+    'remote.reason.fault': '控制器报告：{faults}',
+    'remote.reason.hidden': '已停止：应用已不在屏幕上。',
+    'remote.reason.idle': '已停止：一分钟内没有使用任何按钮。',
+    'remote.reason.left': '已停止：您离开了页面。',
+    'remote.reason.lost':
+        '连接失败，或另一个标签页正在使用它。控制器会在收到最后一条消息半秒后自行停止。',
+    'remote.reason.moving': '电机正以 {rpm} RPM 转动。请等到车轮静止。',
+    'remote.reason.brake': '刹车已启动。请松开刹车，然后重新开始。',
+    'remote.reason.notTaken': '控制器停留在驻车状态，没有接受远程控制。',
+    'remote.reason.otherButton': '已停止：两个方向同时被按下。',
+    'remote.reason.paused':
+        '已停止：浏览器将应用暂停了 {ms} ms。请关闭其他应用，然后重试。',
+    'remote.reason.speed': '已停止：{rpm} RPM 高于此转把开度的预期值。',
+    'remote.reason.throttle': '控制器中的转把电压彼此不匹配。请先检查它们。',
+    'remote.reason.unread': '已读取设置两次，但两次不相同。请重试。',
+    'throttle.title': '转把标定',
+    'throttle.open': '与实际转把比较',
+    'throttle.how': '如何测量',
+    'throttle.measure': '测量',
+    'throttle.untested': '这是新功能：还没有人在真实的车辆上试过。',
+    'throttle.safety':
+        '请固定好车辆，使驱动轮悬空，并让所有人远离它。如果未处于驻车状态，转动转把时，驱动轮会全速转动。',
+    'throttle.wires':
+        '只触碰转把的细线，绝对不要将其中两根连接在一起。粗线带有电池的危险电压。',
+    'throttle.stepStand': '打开车辆电源，如果车辆有驻车功能，请保持驻车。',
+    'throttle.stepProbe':
+        '万用表：直流电压档，红表笔线插入 V 插孔，而不是 A。黑表笔从插头背面接触地线。',
+    'throttle.stepSupply': '红表笔接触供电线：通常接近 5 V。',
+    'throttle.stepClosed':
+        '红表笔接触信号线，松开转把。读数三次：缓慢回位后、松手让它弹回后，以及晃动它的线缆时。',
+    'throttle.stepOpen': '缓慢转动转把到底，只停留片刻。读数三次。',
+    'throttle.closed': '松开',
+    'throttle.opened': '转到底',
+    'throttle.reading': '读数 {number}，单位 V',
+    'throttle.supply': '供电线，单位 V',
+    'throttle.needed':
+        '请输入供电电压、至少两个转把松开时的读数，以及一个转把转到底时的读数。',
+    'throttle.spread':
+        '同一位置的读数相差很大。转把可能卡滞，或接触不良。请先解决此问题，再更改设置。',
+    'throttle.result': '比较',
+    'throttle.noSettings': '要进行比较，请连接控制器或打开文件。',
+    'throttle.now': '现在为 {value}。',
+    'throttle.suggested': '建议值：{value}',
+    'throttle.allFit': '设置适合您的转把。不需要更改。',
+    'throttle.someWrong': '不适合您转把的设置：{count}',
+    'throttle.useHelp': '写入之后，首次尝试时请抬起车轮。',
+    'throttle.use': '使用建议值',
+    'throttle.verdict.close': '与相邻的设置太接近。',
+    'throttle.verdict.creeps': '太低：电机可能会自行转动。',
+    'throttle.verdict.early': '偏低：转把提前达到全开。',
+    'throttle.verdict.faults': '正常使用会导致转把故障。',
+    'throttle.verdict.fits': '适合。',
+    'throttle.verdict.late': '偏高：转把的开始一段不起作用。',
+    'throttle.verdict.never': '太高：转把不一定能达到全开。',
+    'throttle.verdict.tight': '可用，但只是勉强。',
+    'throttle.verdict.unnoticed': '断线或短路可能不会被检测到。',
+    'throttle.problem.highOpen':
+        '转把转到底：与供电电压太接近，无法检测到短路。请重新测量，并检查转把。',
+    'throttle.problem.lowClosed':
+        '转把松开：与 0 V 太接近，无法检测到断线。请重新测量，并检查转把。',
+    'throttle.problem.number': '请输入数字，例如 1.25。',
+    'throttle.problem.range':
+        '转把松开和转到底时的电压彼此太接近，无法得出安全的设置。请重新测量，并检查转把。',
+    'throttle.problem.swapped':
+        '转动转把时，电压必须上升。请重新测量，不要只是对调数值。如果电压确实下降，不要使用这些设置：电机可能会以全部功率启动。',
+    'throttle.problem.voltage':
+        '转把不可能有这些电压。供电电压为 3 到 5.5 V，信号电压更低。',
 };

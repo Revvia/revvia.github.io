@@ -99,5 +99,13 @@ What the words mean is in [the shared glossary](../README.md#glossary).
 | brand                                   | merek                                            |
 | factory mode                            | mode pabrik                                      |
 | data without a known meaning            | data yang artinya tidak diketahui                |
+| remote control                          | kendali jarak jauh                               |
+| to take control                         | mengambil kendali                                |
+| throttle calibration                    | kalibrasi gas                                    |
+| proof of a restart                      | bukti mulai ulang                                |
+| flux weakening coefficient              | koefisien pelemahan fluks                        |
+| charging current limit                  | batas arus pengisian                             |
+| supply wire, signal wire, ground wire   | kabel pasokan, kabel sinyal, kabel ground        |
+| reading (measured)                      | pembacaan                                        |
 
-**For a native speaker who knows Votol to decide:** "motor penggerak" or "dinamo" for the motor, "kontroler" or "controller", "gigi" for the speed levels, "gas" or "throttle", "arus fase" or "arus fasa", "gangguan" for fault, "bantuan dorong" for walk assist, "deteksi penahan parkir" for park hold detection, "interlock kunci kontak" for key interlock, "peredaman" for damping, "fluks lemah" for weak flux, "batas awal tegangan kurang" for soft undervoltage, "rem low" for low brake (`field.lowBrake`), "rangkaian penggerak (driver)" for the driver in `fault.19`, "pemasangan firmware (download)" for firmware download (`dangerous.firmware`), and if "Motor" alone is clear enough as the name of the tab.
+**For a native speaker who knows Votol to decide:** "motor penggerak" or "dinamo" for the motor, "kontroler" or "controller", "gigi" for the speed levels, "gas" or "throttle", "arus fase" or "arus fasa", "gangguan" for fault, "bantuan dorong" for walk assist, "deteksi penahan parkir" for park hold detection, "interlock kunci kontak" for key interlock, "peredaman" for damping, "koefisien pelemahan fluks" for the flux weakening coefficient, "batas awal tegangan kurang" for soft undervoltage, "rem low" for low brake (`field.lowBrake`), "rangkaian penggerak (driver)" for the driver in `fault.19`, "pemasangan firmware (download)" for firmware download (`dangerous.firmware`), and if "Motor" alone is clear enough as the name of the tab.

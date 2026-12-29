@@ -95,6 +95,14 @@ What the words mean is in [the shared glossary](../README.md#glossary).
 | brand                                   | ブランド                                                      |
 | factory mode                            | 工場モード                                                    |
 | data without a known meaning            | 意味が不明なデータ                                            |
+| remote control                          | 遠隔操作                                                      |
+| to take control                         | 操作を引き継ぐ. Button: 操作を開始                            |
+| throttle calibration                    | スロットルの校正                                              |
+| proof of a restart                      | 再起動の証拠                                                  |
+| flux weakening coefficient              | 弱め界磁係数                                                  |
+| charging current limit                  | 充電電流の上限                                                |
+| supply wire, signal wire, ground wire   | 電源線、信号線、グランド線                                    |
+| probe (of a multimeter)                 | プローブ                                                      |
 
 **For a native speaker who knows Votol to decide:**
 

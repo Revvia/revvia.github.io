@@ -43,10 +43,6 @@ import { showGroups, ShownGroup } from './controller/show-fields';
             margin: 0;
             padding: 0.5rem;
         }
-
-        .note {
-            margin: 0 0 0.5rem;
-        }
     `,
     template: html`
         <div class="groups">

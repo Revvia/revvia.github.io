@@ -1,3 +1,4 @@
+import { html } from 'fudgel';
 import type { LanguageData } from '../../i18n/languages';
 
 // The French texts of en-us-ride.ts, in the same order
@@ -8,9 +9,18 @@ export const frRide: LanguageData = {
 
     // GPS
     'gps.title': 'Vitesse par GPS',
+    'gps.explainHtml': html`
+        <p>
+            Vitesse, distance et altitude. Votre position est stockée seulement
+            dans les trajets que vous enregistrez, sur cet appareil, et n’est
+            jamais envoyée sur Internet.
+        </p>
+    `,
     'gps.turnOn': 'Activer le GPS',
     'gps.turnOff': 'Désactiver le GPS',
     'gps.signal.checking': 'Vérification du GPS',
+    'gps.signal.denied':
+        'Le navigateur bloque la position. Autorisez-la pour ce site dans les réglages du navigateur, et vérifiez que la localisation est activée.',
     'gps.signal.good': 'Bon signal GPS',
     'gps.signal.lost': 'Pas de signal GPS',
     'gps.signal.off': 'Le GPS est désactivé',
@@ -20,8 +30,12 @@ export const frRide: LanguageData = {
         'En attente du GPS. Cela fonctionne mieux à l’extérieur.',
     'gps.signal.weak': 'Signal GPS faible',
     'gps.accuracy': 'position ± {accuracy}',
+    'gps.derived':
+        'Calculée à partir des positions : quelques secondes de retard et moins exacte.',
     'gps.retry': 'Réessayer',
     'gps.unknownSpeed': 'Vitesse inconnue',
+    'gps.notice':
+        'Regardez la route, et non ceci. Ne touchez à rien en roulant. Cela ne remplace pas le compteur de vitesse du véhicule.',
 
     // Recording
     'ride.start': 'Démarrer le trajet',
@@ -42,13 +56,30 @@ export const frRide: LanguageData = {
         'Rien à enregistrer pour l’instant. Connectez le contrôleur, ou autorisez la position pour ce site.',
     'ride.nothing.unsupported':
         'Rien à enregistrer pour l’instant. Connectez le contrôleur.',
+    'ride.nothing.lost':
+        'Rien n’est encore enregistré : pas de signal GPS, et pas de contrôleur.',
+    'ride.nothing.waiting':
+        'Rien n’est encore enregistré : pas de signal GPS, et pas de contrôleur.',
+    'ride.lost':
+        'Rien n’est enregistré en ce moment. Le trajet continue quand le contrôleur ou le GPS est de retour.',
     'ride.lost.controller':
         'Le contrôleur n’est plus connecté. Seul le GPS est enregistré jusqu’à ce que vous le reconnectiez.',
+    'ride.noSignal':
+        'Pas de signal GPS, donc seul le contrôleur est enregistré, sans vitesse, distance ni altitude.',
+    'ride.onlyGps':
+        'Sans le contrôleur, seul le GPS est enregistré, avec vos positions. Elles restent sur cet appareil.',
+    'ride.withGps':
+        'Un trajet contient aussi vos positions. Elles restent sur cet appareil.',
+    'ride.onlyController':
+        'Pour la vitesse, la distance et l’altitude, activez le GPS dans l’onglet « Compteur ».',
+    'ride.keepOpen': 'Gardez Revvia ouvert et au premier plan.',
     'ride.empty':
         'Il n’y avait rien à enregistrer, donc aucun trajet n’a été stocké.',
     'ride.bar': 'Trajet en cours d’enregistrement',
     'ride.bar.cutOff': 'Le dernier trajet a été coupé.',
     'ride.bar.problem': 'Il y a eu un problème avec un trajet.',
+    'ride.cutOffNews':
+        'Le dernier trajet a été coupé, car la page a été fermée ou rechargée. Tout ce qui précède est stocké.',
 
     // List
     'ride.list': 'Trajets sur cet appareil',
@@ -80,12 +111,29 @@ export const frRide: LanguageData = {
     'ride.back': 'Tous les trajets',
     'ride.loading': 'Chargement du trajet',
     'ride.note': 'Note',
+    'ride.notePlaceholder': 'Qu’y avait-il de particulier ?',
     'ride.warning.cutOff':
         'La fin manque, car la page a été fermée ou rien de plus ne pouvait être stocké.',
+    'ride.warning.hiddenOnce':
+        'Il y a une lacune, car Revvia a été une fois en arrière-plan.',
+    'ride.warning.hidden':
+        'Il y a des lacunes, car Revvia a été {count} fois en arrière-plan.',
     'ride.warning.clock':
         'L’horloge de cet appareil a été changée, ou il s’est mis en veille. Les heures et la durée peuvent être fausses.',
+    'ride.warning.distance':
+        'La distance ne compte que {known} sur {all}. Le reste n’avait pas de bon signal GPS.',
+    'ride.warning.noDistance':
+        'La distance n’est pas connue. Le GPS a donné trop peu de positions, ou pas assez exactes ou sans vitesse.',
+    'ride.warning.calculated':
+        'Cet appareil n’a pas donné toutes les vitesses, elles ont donc été calculées à partir des positions. C’est trop inexact pour la vitesse maximale.',
+    'ride.warning.energy':
+        'L’énergie ne compte que {known} sur {all}. Le reste n’avait pas de données du contrôleur.',
+    'ride.warning.noEnergy':
+        'L’énergie n’est pas connue, car le contrôleur a donné des valeurs trop rarement.',
     'ride.warning.settings':
         'Les réglages ou le contrôleur ont changé pendant ce trajet.',
+    'ride.warning.noHills':
+        'Ce fichier a été enregistré sans relief, il n’y a donc pas d’altitude. La personne qui l’a enregistré peut l’inclure.',
     'ride.group.ride': 'Trajet',
     'ride.group.energy': 'Énergie de la batterie',
     'ride.group.heat': 'Chaleur',
@@ -120,6 +168,18 @@ export const frRide: LanguageData = {
     'ride.number.drop': 'Énergie libérée en descendant',
     'ride.range': '{low} à {high} {unit}',
     'ride.tooRough': 'Trop approximatif pour le dire',
+    'ride.help.energy':
+        'Tension de la batterie multipliée par le courant de batterie, additionnée. Un courant négatif charge probablement la batterie, mais personne ne l’a encore confirmé. Les valeurs pour {distance} nécessitent au moins 500 m (0,3 mi) avec le GPS et le contrôleur.',
+    'ride.help.heat':
+        'Limites : à partir d’où le contrôleur commence à réduire la puissance. S’il n’y en a pas ici, les réglages n’ont pas été lus.',
+    'ride.help.rpm':
+        'À partir des parties avec une vitesse stable d’au moins 20 km/h (12 mph) et un bon signal GPS. Pour vérifier l’écran du véhicule, divisez la vitesse du moteur (RPM) par la vitesse affichée au même moment. Si le résultat est inférieur au nombre indiqué ici, l’écran affiche trop. Ne lisez jamais de nombres en roulant. Laissez un passager ou une caméra le faire.',
+    'ride.help.rpmMissing':
+        'Pas assez de données : nécessite le contrôleur, un bon signal GPS, et au moins 5 parties de 5 secondes à une vitesse stable de 20 km/h (12 mph) ou plus.',
+    'ride.help.hills':
+        'L’altitude donnée par un téléphone est souvent fausse de 10 m (33 ft). Le premier nombre ne contient que les côtes d’au moins {threshold}, le deuxième chaque petit changement, les erreurs aussi. La vraie valeur est très probablement entre les deux. De très courtes côtes, et celles des 2 premières minutes ou après une perte du signal, peuvent manquer. L’énergie est seulement le poids multiplié par la hauteur. La batterie fournit plus, à cause des pertes. Descendre fait aussi avancer le véhicule, donc ne soustrayez pas cela de l’énergie utilisée.',
+    'ride.help.hillsMissing':
+        'Pas assez de données : nécessite un bon signal GPS avec des altitudes pour presque tout le trajet, et au moins 500 m (0,3 mi).',
     'ride.weight': 'Poids total en {unit} : véhicule, conducteur et charge',
     'ride.weightInvalid': 'Saisissez un poids de {min} à {max} {unit}.',
     'ride.charts': 'Graphiques',
@@ -135,10 +195,16 @@ export const frRide: LanguageData = {
     'ride.file': 'Enregistrer dans un fichier',
     'ride.includeHills': 'Inclure le relief',
     'ride.includePositions': 'Inclure les positions',
+    'ride.placesHelp':
+        'Ne partagez ce fichier qu’avec des personnes de confiance. La vitesse, la distance et surtout le relief peuvent montrer où vous habitez, et les positions le montrent directement. Il contient aussi votre note, le poids, la puissance et les réglages. Pour une sauvegarde, incluez les deux.',
     'ride.save': 'Enregistrer le fichier de trajet',
 
     // Comparing
     'ride.compare': 'Comparer',
+    'ride.compareFair':
+        'Comparez seulement des trajets sur le même itinéraire, avec une météo semblable, et avec un contrôleur aussi chaud au départ.',
+    'ride.compareMissing':
+        '« - » signifie inconnu. L’énergie pour le relief nécessite le poids, que vous pouvez saisir sur la page de chaque trajet.',
     'ride.compareWith': 'Autre trajet',
     'ride.compareNone': 'Il faut pour cela un deuxième trajet.',
     'ride.compareTitle': 'Deux trajets',

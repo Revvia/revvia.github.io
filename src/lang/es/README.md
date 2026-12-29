@@ -94,6 +94,15 @@ What the words mean is in [the shared glossary](../README.md#glossary).
 | brand                                   | marca del vehículo, because "marca" alone is also a mark   |
 | factory mode                            | modo de fábrica                                            |
 | data without a known meaning            | datos sin significado conocido                             |
+| remote control                          | control remoto                                             |
+| to take control                         | tomar el control                                           |
+| throttle calibration                    | calibración del acelerador                                 |
+| proof of a restart                      | prueba de un reinicio                                      |
+| flux weakening coefficient              | coeficiente de debilitamiento de campo                     |
+| charging current limit                  | límite de corriente de carga                               |
+| supply wire, signal wire, ground wire   | cable de alimentación, cable de señal, masa                |
+| probe (of a multimeter)                 | punta                                                      |
+| reading (measured)                      | lectura                                                    |
 
 **For a native speaker who knows Votol to decide:** "limp home" as "modo de emergencia", "park hold detection" as "detección de retención en estacionamiento", "key interlock" as "bloqueo por llave", "weak flux" as "flujo débil", "engagement torque" as "par de acoplamiento", "runaway" (`fault.8`) as "El motor gira sin control", "coasting" as "marcha por inercia", and "driver failure" (`fault.19`) as "fallo de la etapa de potencia".
 

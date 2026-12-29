@@ -1,6 +1,7 @@
 # Turkish (`tr`)
 
 - **Made by:** Machine
+- **Checked by a second translator:** The texts that changed on 2026-12-28, by an AI (Claude) and not by a native speaker
 - **Checked by a native speaker:** No
 - **Terms translated back by a second translator:** Version 2: yes, by machine, on 2026-12-27
 
@@ -92,5 +93,14 @@ What the words mean is in [the shared glossary](../README.md#glossary).
 | brand                                   | marka                                                                                                     |
 | factory mode                            | fabrika modu                                                                                              |
 | data without a known meaning            | anlamı bilinmeyen veriler                                                                                 |
+| remote control                          | uzaktan kumanda                                                                                           |
+| proof of a restart                      | yeniden başlatma kanıtı                                                                                   |
+| flux weakening coefficient              | akı zayıflatma katsayısı                                                                                  |
+| charging current limit                  | şarj akımı sınırı                                                                                         |
+| supply wire, signal wire, ground wire   | besleme kablosu, sinyal kablosu, şase kablosu                                                             |
+| probe (of a multimeter)                 | prob                                                                                                      |
+| reading (measured)                      | ölçüm                                                                                                     |
+| to unplug                               | fişi çıkarmak, never "sökmek", which means to take apart                                                  |
+| relay closes                            | röle kontağı kapanır, never "röle kapanır", which can mean that it switches off                           |
 
 **For a native speaker who knows Votol to decide:** "motor sürücüsü" or "kontrolcü" for controller, "eve dönüş modu" for limp home, "park tutma algılama" for park hold detection, "kontak blokajı" for key interlock, "sönümleme" for damping, "zayıf akı" for weak flux, "yumuşak düşük voltaj" for soft undervoltage, and "sürme devresi arızası" (`fault.19`).

@@ -95,5 +95,14 @@ What the words mean is in [the shared glossary](../README.md#glossary). Fill in 
 | brand                                   | hãng                                                                                                   |
 | factory mode                            | chế độ nhà máy                                                                                         |
 | data without a known meaning            | dữ liệu chưa rõ ý nghĩa                                                                                |
+| remote control                          | điều khiển từ xa                                                                                       |
+| to take control                         | nhận quyền điều khiển                                                                                  |
+| throttle calibration                    | hiệu chuẩn tay ga                                                                                      |
+| proof of a restart                      | bằng chứng khởi động lại                                                                               |
+| flux weakening coefficient              | hệ số giảm từ thông                                                                                    |
+| charging current limit                  | giới hạn dòng sạc                                                                                      |
+| supply wire, signal wire, ground wire   | dây nguồn, dây tín hiệu, dây mát                                                                       |
+| probe (of a multimeter)                 | que đỏ, que đen                                                                                        |
+| reading (measured)                      | lần đo                                                                                                 |
 
 **For a native speaker who knows Votol to decide:** "bộ điều khiển" or "IC điều khiển" for controller, "cấp tốc độ" or "số" for gear, "chạy chậm về nhà" for limp home, "khóa liên động" for key interlock, "phát hiện giữ khi đỗ" for park hold detection, "từ thông yếu" for weak flux, "thấp áp mềm" for soft undervoltage, "tích cực mức cao" for active high, and "hỏng mạch lái động cơ" (`fault.19`).

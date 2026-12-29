@@ -95,5 +95,14 @@ What the words mean is in [the shared glossary](../README.md#glossary).
 | brand                                   | Marke                                                      |
 | factory mode                            | Werksmodus                                                 |
 | data without a known meaning            | Daten ohne bekannte Bedeutung                              |
+| remote control                          | Fernsteuerung                                              |
+| to take control                         | Steuerung übernehmen                                       |
+| throttle calibration                    | Gasgriff-Kalibrierung                                      |
+| proof of a restart                      | Nachweis eines Neustarts                                   |
+| flux weakening coefficient              | Feldschwächungs-Koeffizient                                |
+| charging current limit                  | Ladestrom-Grenzwert                                        |
+| supply wire, signal wire, ground wire   | Versorgungsleitung, Signalleitung, Masseleitung            |
+| probe (of a multimeter)                 | Messspitze                                                 |
+| reading (measured)                      | Messwert                                                   |
 
 **For a native speaker who knows Votol to decide:** "Schlüsselverriegelung" for key interlock (`portFunction.67`), "Parkhalte-Erkennung" for park hold detection (`portFunction.57`), "Ausrollen freigeben" for coasting enable (`portFunction.50`), "weicher Unterspannungs-Grenzwert" for soft undervoltage limit, "Feldschwächungs-Koeffizient" for weak flux coefficient, "Einrück-Drehmoment" for engagement torque, and "Durchgehen" for a motor that runs away.

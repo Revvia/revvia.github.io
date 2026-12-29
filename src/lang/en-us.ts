@@ -43,7 +43,8 @@ export const enUS: LanguageData = {
     'connect.cable': 'USB Adapter',
     'connect.cableUnsupported': 'This browser can not use USB adapters.',
     'connect.choose': 'Choose your adapter in the list.',
-    'connect.iphone': 'An extra app can add Bluetooth to an iPhone or iPad.',
+    'connect.iphone':
+        'An extra app can add Bluetooth to an iPhone or iPad. It could read and change what Revvia sends.',
     'connect.otherCable': 'Try the Other USB Method',
     'connect.show': 'Show Settings and Live Data',
     'connect.title': 'Connection',
@@ -91,7 +92,7 @@ export const enUS: LanguageData = {
     'settings.colors.system': 'Automatic',
     'settings.restartProof': 'Require proof of a restart',
     'settings.restartProofHelp':
-        'Some controllers never show that they have restarted. When this is off, matching settings are enough.',
+        'Some controllers never show that they have restarted. When this is off, matching settings are enough, also if the controller may not have stored them.',
     'settings.speed': 'Speed and distance',
     'settings.temperature': 'Temperature',
     'settings.temperatureHelp': 'Settings files always use °C.',

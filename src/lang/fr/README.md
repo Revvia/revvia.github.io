@@ -94,6 +94,15 @@ What the words mean is in [the shared glossary](../README.md#glossary). The spac
 | brand                                   | marque                                                                              |
 | factory mode                            | mode usine                                                                          |
 | data without a known meaning            | données sans signification connue                                                   |
+| remote control                          | commande à distance. Status label: télécommande                                     |
+| to take control                         | prendre les commandes                                                               |
+| throttle calibration                    | étalonnage de l’accélérateur                                                        |
+| proof of a restart                      | preuve d’un redémarrage                                                             |
+| flux weakening coefficient              | coefficient de défluxage                                                            |
+| charging current limit                  | limite du courant de charge                                                         |
+| supply wire, signal wire, ground wire   | fil d’alimentation, fil de signal, fil de masse                                     |
+| probe (of a multimeter)                 | pointe                                                                              |
+| reading (measured)                      | mesure                                                                              |
 
 "Annuler" for "Undo" and for "Cancel" can never be used at the same time: "Cancel" is only in dialogs in front of the page, and while connecting, when there are no marks or changes to undo beside it.
 

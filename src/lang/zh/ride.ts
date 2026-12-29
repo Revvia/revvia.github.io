@@ -1,3 +1,4 @@
+import { html } from 'fudgel';
 import type { LanguageData } from '../../i18n/languages';
 
 // The Simplified Chinese texts of en-us-ride.ts, in the same order
@@ -8,9 +9,16 @@ export const zhRide: LanguageData = {
 
     // GPS
     'gps.title': 'GPS 速度',
+    'gps.explainHtml': html`
+        <p>
+            速度、距离和海拔。您的位置只存储在您录制的行程中，保留在本设备上，从不上传。
+        </p>
+    `,
     'gps.turnOn': '打开 GPS',
     'gps.turnOff': '关闭 GPS',
     'gps.signal.checking': '正在检查 GPS',
+    'gps.signal.denied':
+        '浏览器阻止了位置信息。请在浏览器的设置中允许此网站使用，并检查定位功能是否已打开。',
     'gps.signal.good': 'GPS 信号良好',
     'gps.signal.lost': '没有 GPS 信号',
     'gps.signal.off': 'GPS 已关闭',
@@ -18,8 +26,11 @@ export const zhRide: LanguageData = {
     'gps.signal.waiting': '正在等待 GPS。在室外效果最好。',
     'gps.signal.weak': 'GPS 信号弱',
     'gps.accuracy': '位置 ± {accuracy}',
+    'gps.derived': '由位置计算得出：延迟几秒钟，而且不太精确。',
     'gps.retry': '重试',
     'gps.unknownSpeed': '速度未知',
+    'gps.notice':
+        '请看路，不要看这里。行驶中不要触碰任何东西。这不能代替车辆的车速表。',
 
     // Recording
     'ride.start': '开始行程',
@@ -38,12 +49,24 @@ export const zhRide: LanguageData = {
     'ride.nothing.denied':
         '还没有可录制的内容。请连接控制器，或允许此网站使用位置信息。',
     'ride.nothing.unsupported': '还没有可录制的内容。请连接控制器。',
+    'ride.nothing.lost': '还没有录制任何内容：没有 GPS 信号，也没有控制器。',
+    'ride.nothing.waiting': '还没有录制任何内容：没有 GPS 信号，也没有控制器。',
+    'ride.lost': '现在没有录制任何内容。当控制器或 GPS 恢复时，行程会继续。',
     'ride.lost.controller':
         '控制器已不再连接。在您重新连接它之前，只录制 GPS。',
+    'ride.noSignal': '没有 GPS 信号，因此只录制控制器，没有速度、距离和海拔。',
+    'ride.onlyGps':
+        '没有控制器时，只录制 GPS，其中包含您的位置。它们保留在本设备上。',
+    'ride.withGps': '行程中也包含您的位置。它们保留在本设备上。',
+    'ride.onlyController':
+        '要获得速度、距离和海拔，请在“车速表”标签页中打开 GPS。',
+    'ride.keepOpen': '请保持 Revvia 打开并处于前台。',
     'ride.empty': '没有可录制的内容，因此没有存储行程。',
     'ride.bar': '正在录制行程',
     'ride.bar.cutOff': '上次行程被中断。',
     'ride.bar.problem': '有一个行程出现了问题。',
+    'ride.cutOffNews':
+        '上次行程被中断，因为页面被关闭或重新加载。到那时为止的所有内容都已存储。',
 
     // List
     'ride.list': '本设备上的行程',
@@ -71,11 +94,27 @@ export const zhRide: LanguageData = {
     'ride.back': '所有行程',
     'ride.loading': '正在加载行程',
     'ride.note': '备注',
+    'ride.notePlaceholder': '有什么特别之处？',
     'ride.warning.cutOff':
         '缺少结尾部分，因为页面被关闭，或无法再存储更多内容。',
+    'ride.warning.hiddenOnce':
+        '数据中有一处空缺，因为 Revvia 曾有一次处于后台。',
+    'ride.warning.hidden':
+        '数据中有空缺，因为 Revvia 曾有 {count} 次处于后台。',
     'ride.warning.clock':
         '本设备的时钟被更改过，或者设备进入过睡眠。时间和时长可能不正确。',
+    'ride.warning.distance':
+        '距离只计算了 {all} 中的 {known}。其余部分没有良好的 GPS 信号。',
+    'ride.warning.noDistance':
+        '距离未知。GPS 提供的位置太少、不够精确或没有速度。',
+    'ride.warning.calculated':
+        '本设备没有提供所有速度，因此速度由位置计算得出。这对最高速度来说太不精确。',
+    'ride.warning.energy':
+        '能量只计算了 {all} 中的 {known}。其余部分没有控制器的数据。',
+    'ride.warning.noEnergy': '能量未知，因为控制器提供数值的次数太少。',
     'ride.warning.settings': '在此行程中，设置或控制器发生了变化。',
+    'ride.warning.noHills':
+        '保存此文件时没有包含坡道起伏，因此没有海拔。保存文件的人可以包含它们。',
     'ride.group.ride': '行程',
     'ride.group.energy': '电池能量',
     'ride.group.heat': '温度',
@@ -107,6 +146,18 @@ export const zhRide: LanguageData = {
     'ride.number.drop': '下坡释放的能量',
     'ride.range': '{low} 到 {high} {unit}',
     'ride.tooRough': '太粗略，无法判断',
+    'ride.help.energy':
+        '电池电压乘以电池电流，再累加。负电流很可能是在给电池充电，但还没有人证实这一点。每 {distance} 的数值需要至少 500 m (0.3 mi) 具有 GPS 和控制器的数据。',
+    'ride.help.heat':
+        '限值：达到此温度时，控制器开始降低功率。如果这里没有限值，说明没有读取设置。',
+    'ride.help.rpm':
+        '取自速度稳定在至少 20 km/h (12 mph) 且 GPS 信号良好的部分。要检查仪表，请用电机转速 (RPM) 除以同一时刻仪表上的速度。如果结果低于这里的数值，则仪表显示的速度偏高。绝对不要在行驶中读取数字。请让乘客或摄像机来做。',
+    'ride.help.rpmMissing':
+        '数据不足：需要控制器、良好的 GPS 信号，以及至少 5 段、每段 5 秒、稳定在 20 km/h (12 mph) 或以上的速度。',
+    'ride.help.hills':
+        '手机提供的海拔常常有 10 m (33 ft) 的误差。第一个数值只包含至少 {threshold} 的坡，第二个数值包含每一个微小的变化，也包括误差。实际值最有可能在两者之间。很短的坡，以及最初 2 分钟内或信号丢失之后的坡，可能会缺少。能量只是重量乘以高度。由于有损耗，电池提供的能量更多。下坡也会推动车辆，所以不要从消耗的能量中减去它。',
+    'ride.help.hillsMissing':
+        '数据不足：需要几乎整个行程都有带海拔的良好 GPS 信号，并且至少 500 m (0.3 mi)。',
     'ride.weight': '总重量，单位 {unit}：车辆、驾驶者和载物',
     'ride.weightInvalid': '请输入 {min} 到 {max} {unit} 的重量。',
     'ride.charts': '曲线图',
@@ -122,10 +173,16 @@ export const zhRide: LanguageData = {
     'ride.file': '保存为文件',
     'ride.includeHills': '包含坡道起伏',
     'ride.includePositions': '包含位置',
+    'ride.placesHelp':
+        '只与您信任的人分享此文件。速度、距离，尤其是坡道起伏，可能会显示您住在哪里，而位置会直接显示出来。它还包含您的备注、重量、功率和设置。用于备份时，请两者都包含。',
     'ride.save': '保存行程文件',
 
     // Comparing
     'ride.compare': '比较',
+    'ride.compareFair':
+        '只比较路线相同、天气相似，并且开始时控制器温度相同的行程。',
+    'ride.compareMissing':
+        '“-”表示未知。坡的能量需要重量，您可以在每个行程的页面上输入重量。',
     'ride.compareWith': '另一个行程',
     'ride.compareNone': '这需要第二个行程。',
     'ride.compareTitle': '两个行程',

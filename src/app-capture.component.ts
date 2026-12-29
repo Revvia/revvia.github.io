@@ -394,9 +394,10 @@ interface ShownStep {
             <p *if="!supported" class="notice">
                 {{text('capture.unsupported.' + source)}}
             </p>
-            <p *if="bluetoothApps && source === 'bluetooth'">
+            <div *if="bluetoothApps && source === 'bluetooth'">
                 {{text('connect.iphone')}}
-            </p>
+                <docs-link page="connecting"></docs-link>
+            </div>
             <h2>{{text('capture.bitRate')}}</h2>
             <choice-buttons
                 label="{{text('capture.bitRate')}}"

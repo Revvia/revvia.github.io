@@ -1087,6 +1087,8 @@ test('the user can decide after writing', async (t) => {
     assert.equal(service.snapshot().task, null);
     assert.equal(service.snapshot().record.isClosed, false);
     assert.deepEqual(await run(true), ['plan', 'restart']);
+    // It was sent, and is not offered again, even without a proof.
+    assert.equal(asked.length, 1);
     // It can still be restarted after comparing.
     assert.deepEqual(await run('other', true), ['plan', 'check', 'restart']);
     // It was not restarted, so the dialog says why and comes back.

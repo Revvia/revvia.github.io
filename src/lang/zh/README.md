@@ -95,6 +95,14 @@ What the words mean is in [the shared glossary](../README.md#glossary).
 | brand                                   | 品牌                           |
 | factory mode                            | 工厂模式                       |
 | data without a known meaning            | 含义未知的数据                 |
+| remote control                          | 远程控制                       |
+| to take control                         | 接管控制                       |
+| throttle calibration                    | 转把标定                       |
+| proof of a restart                      | 重启的证据                     |
+| flux weakening coefficient              | 弱磁系数                       |
+| charging current limit                  | 充电电流限值                   |
+| supply wire, signal wire, ground wire   | 供电线、信号线、地线           |
+| probe (of a multimeter)                 | 表笔                           |
 
 Words of the original software in Chinese (see `src/controller/layout.ts`) are used where it has them, such as 软欠压, 欠压回差, 标定, 弱磁, 移车助力 and 安全启动. 一线通 is the common Chinese name of the one-wire signal. In a sentence that quotes an English name of the original software, the Chinese one is in brackets behind it. Where that one has a number, such as 调整系数1, it is left out, because the tests compare the numbers.
 

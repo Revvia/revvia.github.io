@@ -95,6 +95,14 @@ What the words mean is in [the shared glossary](../README.md#glossary). Fill in 
 | brand                                   | марка                                                              |
 | factory mode                            | заводской режим                                                    |
 | data without a known meaning            | данные неизвестного назначения                                     |
+| remote control                          | дистанционное управление. Status label: Дистанционно               |
+| to take control                         | взять управление                                                   |
+| throttle calibration                    | калибровка ручки газа                                              |
+| proof of a restart                      | подтверждение перезапуска                                          |
+| flux weakening coefficient              | коэффициент ослабления поля                                        |
+| supply wire, signal wire, ground wire   | провод питания, сигнальный провод, провод массы                    |
+| probe (of a multimeter)                 | щуп                                                                |
+| reading (measured)                      | измерение                                                          |
 
 The app says "вы" with a small letter. Names of buttons, tabs and pages are in «these quotes».
 

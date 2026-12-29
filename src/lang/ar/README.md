@@ -95,5 +95,15 @@ What the words mean is in [the shared glossary](../README.md#glossary).
 | brand                                   | العلامة التجارية                                                                                   |
 | factory mode                            | وضع المصنع                                                                                         |
 | data without a known meaning            | بيانات غير معروفة المعنى                                                                           |
+| remote control                          | التحكم عن بُعد                                                                                      |
+| to take control                         | تولّي التحكم                                                                                        |
+| throttle calibration                    | معايرة مقبض التسارع                                                                                |
+| proof of a restart                      | إثبات إعادة التشغيل                                                                                |
+| flux weakening coefficient              | معامل إضعاف الفيض                                                                                  |
+| charging current limit                  | حد تيار الشحن                                                                                      |
+| supply wire, signal wire, ground wire   | سلك التغذية، سلك الإشارة، سلك الأرضي                                                               |
+| probe (of a multimeter)                 | المجس                                                                                              |
+| reading (measured)                      | قراءة                                                                                              |
+| switch of the vehicle                   | مفتاح إطفاء المركبة. Never only "مفتاح المركبة", which is also the key                             |
 
-**For a native speaker who knows Votol to decide:** "وحدة التحكم" or "الكنترولر" for controller, "الغيار" for gear (a speed level), "العودة البطيئة" for limp home, "قفل منع التشغيل" for key interlock, "كشف التثبيت في وضع الركن" for park hold detection, "معامل الفيض الضعيف" for weak flux, "التخميد" for damping, "حد الجهد المنخفض التمهيدي" for soft undervoltage, and "عطل دائرة قيادة المحرك" (`fault.19`). Also "الفرامل المنخفضة" for low brake (`field.lowBrake`) and "التضمين الزائد" for overmodulation (`field.overModulation`).
+**For a native speaker who knows Votol to decide:** "وحدة التحكم" or "الكنترولر" for controller, "الغيار" for gear (a speed level), "العودة البطيئة" for limp home, "قفل منع التشغيل" for key interlock, "كشف التثبيت في وضع الركن" for park hold detection, "معامل إضعاف الفيض" for weak flux, "التخميد" for damping, "حد الجهد المنخفض التمهيدي" for soft undervoltage, and "عطل دائرة قيادة المحرك" (`fault.19`). Also "الفرامل المنخفضة" for low brake (`field.lowBrake`) and "التضمين الزائد" for overmodulation (`field.overModulation`).

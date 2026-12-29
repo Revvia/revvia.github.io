@@ -17,6 +17,7 @@ export const trController: LanguageData = {
     'state.paused': 'Duraklatıldı',
     'state.writing': 'Yazılıyor',
     'state.comparing': 'Karşılaştırılıyor',
+    'state.remote': 'Uzaktan kumanda',
     'header.connection': 'Bağlantı:',
     'header.fault': 'Arıza var. Gösterge panelinde göster.',
 
@@ -49,16 +50,37 @@ export const trController: LanguageData = {
     'edit.still': 'Kullanılmadı, geçerli değer hâlâ {value}',
     'edit.undo': 'Geri Al',
     'edit.undoField': 'Geri al: {field}',
+    'edit.unlimited':
+        'Sınırları bilinmiyor. Orijinalinden çok farklı değerlerde dikkatli olun.',
     'edit.was': 'Değiştirildi, önceki değer: {value}',
+    'ports.outputRisk':
+        'Anahtar veya sensör bağlı bir pinde "Çıkış" motor sürücüsüne zarar verebilir.',
+    'info.start': 'Nasıl başlarım?',
+    'info.more': 'Bu ne anlama geliyor?',
+    'info.plain': 'Ne yapar',
+    'info.careful': 'Ne yapar ve riskleri nelerdir',
+    'careful.any': 'Dikkatli olun',
+    'careful.higher': 'Daha yüksek değerlerde dikkatli olun',
+    'careful.lower': 'Daha düşük değerlerde dikkatli olun',
+    'careful.on': 'Bunu açarken dikkatli olun',
+    'careful.off': 'Bunu kapatırken dikkatli olun',
 
     // The list of all changes
     'changes.back': 'Ayarlara Dön',
     'changes.dangerous': 'Tehlikeli.',
     'changes.discard': 'Tümünden Vazgeç',
+    'changes.discardQuestion':
+        'Tüm değişikliklerden vazgeçilip okunan veya açılan ayarlara geri dönülsün mü?',
+    'changes.inController':
+        'Motor sürücüsünün ayarlarında da değişiklikleriniz var. Bunlar motor sürücüsünde değil.',
+    'changes.inControllerMaybe':
+        'Motor sürücüsünün ayarlarında da değişiklikleriniz var. Bunlar motor sürücüsünde olabilir.',
     'changes.inFile': 'Açılan dosyada da değişiklikleriniz var.',
     'changes.many': '{count} değişiklik',
     'changes.maybeInController': '{changes}, motor sürücüsünde olabilir',
     'changes.none': 'Değişiklik yok.',
+    'changes.notWritten':
+        'Şimdilik yalnızca uygulamada. Sonraki sayfa, yazmadan önce onayınızı ister.',
     'changes.notInController': '{changes}, motor sürücüsünde değil',
     'changes.one': '1 değişiklik',
     'changes.review': 'Gözden Geçir',
@@ -69,47 +91,149 @@ export const trController: LanguageData = {
     'changes.unused': 'Henüz kullanılmadı.',
     'changes.write': 'Motor Sürücüsüne Yaz ...',
     'write.title': 'Motor Sürücüsüne Yaz',
+    'write.paused':
+        'Canlı veriler durduruldu, bu yüzden ayarlar okunmuyor. Devam etmek için onları başlatın.',
+    'write.source': 'Geldiği motor sürücüsünün özellikleri: {source}',
     'write.summary': '{count}. Bu listede işaretlenecek kutu sayısı: {needed}.',
     'write.allKnown':
         'Tüm ayarlar gönderilir. Bu motor sürücüsünden okunanlara göre fark ({time}): {changes}',
     'write.allUnknown': 'Tüm ayarlar gönderilir. Neyin değişeceği bilinmiyor',
     'write.allUnknownEdited':
         'Tüm ayarlar gönderilir. Neyin değişeceği bilinmiyor. Sizin değişiklikleriniz: {changes}',
+    'write.offline': 'Önce motor sürücüsüne bağlanın.',
+    'write.repairLink': 'Bir motor sürücüsü neden hiçbir ayarı saklamaz',
     'write.cannot.noChanges': 'Yazılacak değişiklik yok.',
+    'write.onlyLeftOut':
+        'Başka hiçbir şey farklı değil. Onu yazmak için yukarıdaki kutuyu işaretleyin.',
+    'write.cannot.noController':
+        'Motor sürücüsünün ayarları henüz bilinmiyor. Yanıt verir vermez okunurlar.',
     'write.cannot.noSettings': 'Yazılacak ayar yok.',
+    'write.cannot.otherModel':
+        'Bu ayarlar başka bir model motor sürücüsünden ve buna yazılamaz.',
+    'write.cannot.unused':
+        'Bir giriş kullanılamıyor. Önce onu tamamlayın veya geri alın.',
+    'write.cannot.which':
+        'Önce yukarıda bunun hangi motor sürücüsü olduğunu belirtin.',
+    'write.calibration':
+        'Kalibrasyonu da yaz: {fields}. Kalibrasyon tek bir motor sürücüsüne aittir ve bu ayarlar başka bir motor sürücüsünden olabilir.',
+    'write.calibrationBack':
+        'Kalibrasyonu da geri yaz: {fields}. Daha önce bu motor sürücüsünden okundu.',
+    'write.can':
+        'CAN hattı ayarlarını da yaz: muhtemelen {can}. Yanlışsa hiçbir CAN adaptörü motor sürücüsüne artık ulaşamayabilir.',
+    'write.origin.backup':
+        'Daha önce bu motor sürücüsünden okundu. Kalibrasyon da dahil, tüm farklar geri yazılır.',
+    'write.origin.wanted':
+        'Bu motor sürücüsünde olması gerekenler. Gönderildi, ama belki hiç motor sürücüsünde olmadı.',
+    'write.origin.otherBackup':
+        'Belki başka bir motor sürücüsünden. Siz başka bir seçim yapmadıkça kalibrasyon ve CAN hattı ayarları olduğu gibi kalır.',
+    'write.origin.file':
+        'Bunların hangi motor sürücüsünden olduğu bilinmiyor. Siz başka bir seçim yapmadıkça kalibrasyon ve CAN hattı ayarları olduğu gibi kalır.',
+    'write.blindOrigin.backup':
+        'Belki başka bir motor sürücüsünden. Her şey gönderilir; tek bir motor sürücüsüne ait olan kalibrasyon ve CAN hattı ayarları da.',
+    'write.blindOrigin.file':
+        'Bunların hangi motor sürücüsünden olduğu bilinmiyor. Her şey gönderilir; tek bir motor sürücüsüne ait olan kalibrasyon ve CAN hattı ayarları da.',
+    'write.edited': 'Sizin değişikliğiniz. Önceki değer: {value}',
+    'write.unknownStays':
+        'Anlamı bilinmeyen veriler de farklı. Bunlar yazılmaz.',
+    'write.unknownBlind':
+        'Bir istisna: Anlamı bilinmeyen veriler bu ayarlarda olduğu gibi değil, bu motor sürücüsünde daha önce olduğu gibi gönderilir.',
     'can.setting': 'kanal {id}, {speed} (sayı {raw})',
     'can.automatic': 'kanal {id}, otomatik hız (sayı {raw})',
+    'write.unusual':
+        'Revvia bu değere izin vermezdi veya ne yaptığını bilmiyor. Dosya bozulmuş olabilir.',
+    'write.riskAbove': 'Risk: Daha yukarıda açıklanıyor.',
     'write.tick': 'Bu değişikliği istiyorum',
     'write.tickField': 'Bu değişikliği istiyorum: {field}',
     'write.checks': 'Yazmadan önce',
+    'write.tickedAgain':
+        'Ayarlar tekrar okundu ve aynı. Yalnızca bunları tekrar onaylayın.',
+    'write.tabs':
+        'Revvia’nın diğer tüm sekmelerini ve pencerelerini kapatın. Yazmayı bozabilirler.',
+    'write.noLocks':
+        'Bu tarayıcı, yazma sırasında Revvia’nın diğer sekmelerinin veri göndermesini engelleyemez.',
     'write.missingOne': '1 kutu işaretli değil.',
     'write.missingMany': '{count} kutu işaretli değil.',
     'write.showMissing': 'İlkine Git',
+    'write.check.canSetting':
+        'Bu muhtemelen CAN hattı ayarı. Şu anki: {from}. Yeni: {to}. Bundan sonra bir CAN adaptörü motor sürücüsüne ulaşamayabilir.',
+    'write.check.fault':
+        'Motor sürücüsünün bildirdiği: {faults}. Ayarları yanlış saklayabilir veya hiç saklamayabilir ya da motor beklenmedik şekilde dönebilir. ("Belleğe yazma" bir yazmadan sonra normaldir. Önce yeniden başlatın.) Yine de yazmak istiyorum.',
+    'write.check.backup':
+        'Yeni bir yedek yok. Motor sürücüsünde şu anda olanlar kalıcı olarak kaybolabilir.',
+    'write.check.canId':
+        'Bir port bir CAN kimliği seçiyor. Bundan sonra bu adaptör motor sürücüsüne ulaşamayabilir.',
+    'write.check.learning':
+        'Kendi kendine öğrenme açık, bu yüzden motor bir sonraki açılışta kendiliğinden dönebilir. Motor sağlam biçimde monte edilmiş ve tekerleğin yakınında kimse yok.',
     'write.check.sameInFile':
         '{values} Dosyada, motor sürücüsündekinin aynısı var. Bunun böyle kalmasını istiyorum.',
     'write.check.oldFunction': '{ports} Yeni işlevleri istiyorum.',
+    'write.check.otherModel':
+        'Model numarası motor sürücüsünde {now}, bu ayarlarda {other}. Bazı yazılımlar bilmedikleri numaraları değiştirir. Ayarların bu motor sürücüsü için olduğundan eminim.',
+    'write.check.otherModelStays':
+        'Model numarası motor sürücüsünde {now}, bu ayarlarda {other}. Bu numara yazılmaz. Ayarların bu motor sürücüsü için olduğundan eminim.',
     'write.oldFunction':
         '{port}: kendi kendine öğrenmeden önce "{old}" idi, şimdi "{new}" olur.',
+    'write.check.otherVersion':
+        'Ayarlar başka bir donanım veya yazılım sürümünden ve burada başka bir anlama gelebilir. Her birini kontrol ettim.',
+    'write.check.otherVersionStays':
+        'Ayarlar başka bir donanım veya yazılım sürümünden ({other}) ve burada ({now}) başka bir anlama gelebilir. Her birini kontrol ettim. Sürüm numaraları yazılmaz.',
+    'write.check.sameController':
+        'Bu ayarlar yalnızca aynı türden bir motor sürücüsünden değil, tam olarak bu motor sürücüsünden. Kalibrasyon da değiştirilir. Yanlış bir kalibrasyon, motor sürücüsünün voltajı ve akımı yanlış ölçmesine neden olur.',
+    'write.check.standing':
+        'Araç park hâlinde; kendiliğinden hareket edemez ve devrilemez. Tahrik tekerleği serbestçe dönebiliyor ve kimse gaz koluna dokunmuyor. Yazma, motor dönerken de tahriki hemen keser.',
+    'write.check.unknown':
+        'Revvia motor sürücüsünde ne olduğunu bilmediği için neyin değişeceğini gösteremiyor. Yukarıdaki tüm ayarları kontrol ettim. Anlamı bilinmeyen veriler de gönderilir ve listede yok.',
+    'write.check.unknownBackup':
+        'Revvia motor sürücüsünde ne olduğunu bilmediği için neyin değişeceğini gösteremiyor. Bu ayarların hepsini, yukarıdaki değişikliklerle birlikte istiyorum. Anlamı bilinmeyen veriler de gönderilir.',
     'write.check.unknownData':
         'Anlamı bilinmeyen veriler de farklı. Bu motor sürücüsünde daha önce böyleydi ve onu geri istiyorum.',
+    'write.backupHelp':
+        'Revvia önce bu cihazda bir yedek saklar. Onu dosya olarak da kaydedin.',
     'write.saveNow': 'Şu Anki Ayarları Kaydet',
     'write.start': 'Motor Sürücüsüne Yaz',
     'write.blind': 'Önce Okumadan Yaz',
     'write.blindTitle': 'Önce okumadan yaz',
     'write.formTitle': 'Yazılacaklar',
     'write.showForm': 'Yazılacak Diğer Değişiklikleri Göster',
+    'write.blindHelp':
+        'Yalnızca hiç yanıt vermeyen bir motor sürücüsü için. Yalnızca değişiklikler değil, tüm ayarlar gönderilir ve yedek yoktur. Yine de yanıt verirse hiçbir şey yazılmaz.',
+    'write.blindOpen':
+        'Bir ayar dosyası veya bu sayfanın sonundaki yedeklerden birini açın.',
+    'write.blindList': 'Hiçbir şey açmazsanız aşağıdaki ayarlar gönderilir.',
     'write.notBlind': 'Bunu Yapma',
     'write.silentTitle': 'Motor sürücüsü yanıt vermiyor',
+    'write.silent':
+        'Aracı açın ve fişleri kontrol edin. Örneğin yanlış bir CAN kimliğinden sonra hiç yanıt vermiyorsa önce okumadan yazabilirsiniz.',
+    'write.silentRestart':
+        'Araç kapalıyken bu normaldir. Aracı tekrar açın, Revvia kendiliğinden devam eder. Yalnızca hiç yanıt vermiyorsa önce okumadan yazın.',
     'write.unreadable.title': 'Burada saklanan bir şey okunamıyor',
+    'write.unreadable.some':
+        'Bir yazma veya yedekle ilgili saklanan bazı veriler okunamıyor. Bozulmuş olabilir ve çözülmemiş bir sorunla ilgili olabilir. Olduğu gibi kalır.',
+    'write.unreadable.all':
+        'Yazmalar ve yedeklerle ilgili saklanan veriler okunamıyor, bu yüzden şu anda hiçbir şey yazılamaz. Bozulmuş veya daha yeni bir sürümden olabilir ve çözülmemiş bir sorunla ilgili olabilir. Olduğu gibi kalır. Daha yeni bir sürüm aramak için bu sayfayı yeniden yükleyin.',
     'write.unreadable.action': 'Bir Kenara Koy',
+    'write.unreadable.question':
+        'Revvia onsuz başlar ve içindekiler hakkında uyarmaz. Silinmez, yalnızca başka bir adla saklanır.',
     'write.everything': 'Tüm ayarlar değiştirilir',
+    'write.question':
+        'Bu bitene kadar aracı ve adaptörü açık bırakın; bir dakikayı bulabilir. Yarıda kesilirse motor sürücüsünde ne olduğunu kimse bilmez.',
+    'write.restartNote':
+        'Sonra Revvia motor sürücüsünü yeniden başlatır ve ayarları koruyup korumadığını kontrol eder; bu yaklaşık 10 saniye daha sürer. Bu, tahriki keser. Bitene kadar aracı hareketsiz ve emniyete alınmış tutun ve gaz koluna dokunmayın.',
+    'write.helpRestart':
+        'Revvia, yazdıktan sonra motor sürücüsünü yeniden başlatır ve tekrar karşılaştırır.',
+    'write.keepStill': 'Aracı hareketsiz tutun ve gaz koluna dokunmayın.',
     'write.factory.title': 'Saklanmayabileceği hâlde yazılsın mı?',
+    'write.factory.question':
+        'Marka olarak 15 sayısı, 30 ve 94 yazılımlarında olduğu gibi, bir fabrika modu olabilir. 94 sürümünde tam 2,1 V olan bir düşük voltaj sınırı da öyledir. 30 sürümünde bu gerçek sınırdır ve bataryayı neredeyse hiç korumaz. Fabrika modunda bir yazma, ayarların hiçbirini saklamaz; yalnızca modeli ve kimsenin okuyamadığı gizli üst sınırları saklar. Yeniden başlatmadan sonra eski ayarlar geri gelir. Motor sürücüsü 15 sayısını korursa salt okunur gibi görünür. Bunu önlemek için iptal edin ve o değeri değiştirin.',
     'write.factory.action': 'Yine de Yaz',
+    'write.factory.sent':
+        'Marka olarak 15 sayısı, ayarların hiçbirini saklamayan bir fabrika modu olabilir. Bazı sürümlerde tam 2,1 V olan bir düşük voltaj sınırı da aynıdır. Diğerlerinde bu, bataryayı neredeyse hiç korumayan gerçek sınırdır. Hangisi olduğunu yalnızca yeniden başlatma gösterir.',
     'write.questionTitle': 'Şimdi motor sürücüsüne yazılsın mı?',
     'write.learningNote':
         '⚠ Kendi kendine öğrenme açık. Motor bir sonraki açılışta kendiliğinden dönebilir. Motoru sağlam biçimde monte edin ve herkesi tekerlekten uzak tutun.',
     'write.phase.reading': 'Motor sürücüsü okunuyor ve kontrol ediliyor',
     'write.phase.comparing': 'Okunuyor ve karşılaştırılıyor',
+    'write.phase.restarting': 'Motor sürücüsü yeniden başlatılıyor',
     'write.phase.sending': 'Yazılıyor',
     'write.phase.verifying': 'Geri okunuyor ve karşılaştırılıyor',
     'write.attempt': 'Deneme: {count} / {total}. Bu yarım dakikayı bulabilir.',
@@ -117,23 +241,54 @@ export const trController: LanguageData = {
         'Aracı kapatmayın, hiçbir fişi çıkarmayın ve bu sayfayı kapatmayın.',
     'write.phaseCompare': 'Motor sürücüsünde hiçbir şey değiştirilmiyor.',
     'write.pages': 'Gönderilen parçalar: {count} / {total}.',
+    'write.interrupted':
+        'Yarıda kesildi, gönderilen parçalar: {count} / {total}. Değişiklikler yerinde, ama kalıp kalmadıklarını yalnızca yeniden başlatma gösterir.',
     'write.failed.interrupted': 'Yazma yarıda kesildi',
     'write.failed.refused': 'Bu sefer hiçbir şey gönderilmedi',
     'write.failed.compare': 'Karşılaştırma başarısız oldu',
+    'write.failed.restart': 'Yeniden başlatma onaylanmadı',
+    'write.failed.notRestarted': 'Motor sürücüsü yeniden başlatılmadı',
+    'write.notRestarted': 'Revvia kendiliğinden tekrar bir şey göndermez.',
+    'write.anyway.title': 'Yeniden başlatma kanıtı olmadan kontrol edilsin mi?',
+    'write.anyway.question':
+        'Ayarlar uyuşursa Revvia artık yeniden başlatma istemez. Ama yeniden başlatmadan önce bir motor sürücüsü, saklamadığı ayarları gösterebilir. Bazı motor sürücüleri yeniden başladıklarını hiç göstermez. "Bunu Her Zaman Yap", Uygulama Ayarları sayfasındaki "Yeniden başlatma kanıtı iste" ayarını da kapatır.',
+    'write.anyway.always': 'Bunu Her Zaman Yap',
+    'write.after.title': 'Ayarlar gönderildi. Sırada ne var?',
+    'write.after.note':
+        '"Yeniden Başlat" tahriki keser ve sonra karşılaştırır. Ayarların kalıp kalmadığını yalnızca bu gösterir. Aracı hareketsiz ve emniyete alınmış tutun ve gaz koluna dokunmayın. "Kontrol Et", yeniden başlatmadan karşılaştırır.',
+    'write.after.restart': 'Yeniden Başlat',
+    'write.after.check': 'Kontrol Et',
+    'write.after.done': 'Bitti',
+    'write.notCompared':
+        'Motor sürücüsünde ne olduğu hâlâ öncekinden daha iyi bilinmiyor. Bağlantıyı kontrol edin ve tekrar karşılaştırın.',
     'write.earlier': 'Son karşılaştırma: {time}',
+    'write.earlier.details':
+        'Bu karşılaştırma, motor sürücüsünde şu anda ne olduğunu söylemez.',
+    'write.earlier.different':
+        'Bu karşılaştırmadan sonra Revvia bir motor sürücüsünden başka ayarlar okudu, bu yüzden bu artık doğru olmayabilir.',
     'write.otherOpenTitle': 'Başka bir sorun çözülmedi',
     'write.otherOpen':
         'Bir motor sürücüsünde başka bir yazmadan kalan bir sorun hâlâ var. O aracı kullanmayın.',
     'write.showOther': 'Onu Göster',
+    'write.which':
+        'Revvia bir motor sürücüsüne yazdı ({time}): {what}. Bu aynısı mı? Peki şu zamandan beri kapatılıp açıldı mı: {since}?',
+    'write.whichSilent':
+        'Revvia bir motor sürücüsüne yazdı ({time}): {what}. Bu aynısı mı?',
     'write.whichDifferent':
         'Ayarlar, Revvia’nın o zaman ({since}) bildiği ayarlar değil.',
     'write.whichTitle': 'Bu hangi motor sürücüsü?',
+    'write.whichHelp':
+        'Revvia aynı türden iki motor sürücüsünü birbirinden ayıramaz. Yanlışlıkla "Aynısı" seçeneğini seçerseniz diğerinin ayarlarını önerir. Emin değilseniz önce bunu öğrenin.',
+    'write.whichOff':
+        'Kapatıldığından emin değil misiniz? Kapatılmadığını söyleyin. Daha sonra kapatıp açabilirsiniz.',
     'write.isSame': 'Aynısı',
     'write.isSameOff': 'Aynısı, Kapatıldı',
     'write.isSameOn': 'Aynısı, Kapatılmadı',
     'write.isAnother': 'Başka Bir Motor Sürücüsü',
     'write.notConnected':
         'Bu, şu anda bağlı olan motor sürücüsüyle ilgili değil.',
+    'write.notStored':
+        'Bu, bu cihazda saklanamadı ve bu sayfa kapatıldığında veya yeniden yüklendiğinde kaybolur. Biraz yer açın veya gizli pencereden çıkın.',
     'write.written': 'Yazıldı ({time}): {what}.',
     'write.sent': 'Gönderildi ({time}): {what}.',
     'write.started': 'Başlatıldı ({time}): {what}.',
@@ -160,10 +315,53 @@ export const trController: LanguageData = {
     'write.verdict.lost': 'Motor sürücüsünde yine eski ayarlar var',
     'write.verdict.partly': 'Bazı şeyler olması gerektiği gibi değil',
     'write.verdict.unchecked': 'Ayarlar geri okundu, ama bir kontrol eksik',
+    'write.verdict.unproven':
+        'Ayarlar uyuşuyor, ama yeniden başlatma onaylanmadı',
     'write.verdict.unknown': 'Motor sürücüsünde şu anda ne olduğu bilinmiyor',
+    'write.stored.details':
+        'İki kez geri okundu. Her şey olması gerektiği gibi.',
+    'write.stored.unproven':
+        'Motor sürücüsü, yeniden başlatmadan önce, gönderilenleri saklamamış olsa bile gösterebilir. Ayarların kalıp kalmadığını yalnızca yeniden başlatma gösterir.',
+    'write.restart.noFault':
+        'Bu motor sürücüsü yazmadan sonra arıza 9’u bildirmedi. Bu birçoğu için normaldir, ama o zaman Revvia, motor sürücüsünün yeniden başladığından emin olamaz.',
+    'write.restart.answered':
+        'Yeniden başlatmaya yanıt verdi. Bu iyi bir işaret, ama kanıt değil.',
+    'write.restart.silent':
+        'Yeniden başlatmaya yanıt vermedi. Bazı motor sürücüleri bunu hiç yapmaz.',
+    'write.unproven.details':
+        'Yeniden başlatmadan önce bir motor sürücüsü, gönderilenleri saklamadığında da gösterebilir.',
+    'write.stored.others':
+        'İki kez geri okundu. Diğer her şey olması gerektiği gibi.',
+    'write.otherData.details':
+        'İki kez geri okundu. Anlamı bilinen her ayar olması gerektiği gibi, ama başka bir şey farklı:',
+    'write.otherData.meaning':
+        'Bunun ne yaptığı bilinmiyor. Başkaları bunu başarılı olan bir yazmadan sonra gördü, bu yüzden normal olabilir. Bunu kimse garanti edemez.',
+    'write.accepted.details':
+        'Gönderileni değil, motor sürücüsünde olanı korumayı seçtiniz: {fields}.',
+    'write.left.details': 'Yazılmadı. Motor sürücüsünde hâlâ olan: {fields}.',
+    'write.memory.details':
+        'Geri okundu ve olması gerektiği gibi. Motor sürücüsü ayrıca arıza 9’u, "Belleğe yazma", bildiriyor; bu, yeniden başlatmaya kadar normal olabilir. Ayarların saklanıp saklanmadığını yalnızca yeniden başlatma gösterir.',
+    'write.waits':
+        'Her şey gönderildiği gibi değil. Yeniden başlatmadan önce bu, neyin saklandığı hakkında hiçbir şey söylemez.',
+    'write.fault9':
+        'Arıza 9, "Belleğe yazma", bir yazma ile yeniden başlatma arasında normaldir. Ayarların saklanıp saklanmadığı hakkında hiçbir şey söylemez.',
+    'write.failed.details':
+        'Arıza 9, "Belleğe yazma", yeniden başlatmadan sonra hâlâ var. Bu beklenen bir durum değil. Belki saklanan ayarlarda bir sorun vardır.',
+    'write.kept.details':
+        'Karşılaştırma zamanı: {time}, motor sürücüsünün yeniden başlatılmasından sonra. Her şey olması gerektiği gibi.',
     'write.learned.details': 'Kendi kendine öğrenmenin buldukları: {values}.',
+    'write.old.details':
+        'İki kez geri okundu. Bunlar, bu yazmadan veya yanlış giden daha önceki bir yazmadan önceki, doğru olan son ayarlar.',
+    'write.old.kept':
+        'Motor sürücüsünün yeniden başlatılmasından sonra okundu. Bunlar doğru olan son ayarlar.',
+    'write.old.waits':
+        'Değişiklikler yerinde değil. Neyin saklandığını yalnızca yeniden başlatma gösterir.',
+    'write.old.refused':
+        'Her şey gönderildi, ama değişiklikler yerinde değil. Bazı motor sürücüleri değişikliklere izin vermez.',
     'write.old.interrupted':
         'Yazma yarıda kesildi ve ondan hiçbir şey yerinde değil.',
+    'write.old.lost':
+        'Yeni ayarlar yazmadan sonra yerindeydi, ama motor sürücüsü onları korumadı.',
     'write.count': 'Gönderildiği gibi olanlar: {count} / {total}.',
     'write.stillOld': '{field}: hâlâ {now}. Olması gereken: {wanted}.',
     'write.isOther': '{field}: şu anda {now}. Olması gereken: {wanted}.',
@@ -172,26 +370,89 @@ export const trController: LanguageData = {
         'Muhtemelen CAN hattı ayarları: şu anda {now}. Olması gereken: {wanted}.',
     'write.noMemoryState':
         'Motor sürücüsü bir arızası olup olmadığını söylemedi.',
+    'write.notConfirmed':
+        'Motor sürücüsü ayarları aldığını onaylamadı. Bu, bu sürüm için normal olabilir. Yeniden başlatmadan sonra tekrar kontrol edin.',
     'write.otherBytes': 'Anlamı bilinmeyen veriler değişti, yerleri: {bytes}.',
+    'write.unknown.details':
+        'Ayarlar gönderildi, ama geri okunamadı. Motor sürücüsünde hepsi, bir kısmı veya hiçbiri olabilir.',
+    'write.unknown.blind':
+        'Her şey gönderildi, ama motor sürücüsü yanıt vermedi. Yeniden başlatmaya kadar bu normaldir.',
+    'write.others': 'Bu işe yaramazsa veya istediğiniz bu değilse:',
     'write.step.doNotDrive':
         'Aracı kullanmayın ve tahrik tekerleğini yerden kaldırılmış durumda tutun.',
     'write.step.doNotDriveThat':
         'O aracı kullanmayın ve tahrik tekerleğini yerden kaldırılmış durumda tutun.',
     'write.step.keepOn': 'Mümkünse aracı şimdilik açık bırakın.',
     'write.step.connect': 'Fişleri kontrol edin ve tekrar bağlanın.',
+    'write.step.compare':
+        'Okuyun ve karşılaştırın. Bu hiçbir şeyi değiştirmez.',
+    'write.step.compareAfter':
+        'Revvia sorduğunda "Aynısı, Kapatıldı" seçeneğini seçin. Sormazsa "Kapatılıp Açıldı, Karşılaştır" düğmesini kullanın.',
+    'write.step.restart': 'Aracı kapatın, birkaç saniye bekleyin ve açın.',
+    'write.step.anyway':
+        'Veya ayarların uyuşması sizin için yeterliyse "Yine de Kontrol Et" düğmesini kullanın.',
+    'write.step.restartNow': 'Aracı kapatıp tekrar açın.',
+    'write.step.restartToUse':
+        'Aracı kapatın, birkaç saniye bekleyin ve açın. Bazı ayarlar belki ancak bundan sonra kullanılır.',
+    'write.step.learning':
+        '⚠ Kendi kendine öğrenme açık: Motor bir sonraki açılışta kendiliğinden dönebilir. Önce motoru sağlam biçimde monte edin, tahrik tekerleğini yerden kaldırın ve herkesi uzak tutun.',
     'write.step.learningRestart':
         'Aracı kapatın, 10 saniye bekleyin ve açın. Motorun bitirmesini bekleyin.',
+    'write.step.learningPort':
+        'Motor bitirdiğinde bu porta eski işlevini geri verin ve bunu yazın: {ports}. Yedeğin tamamını yazmayın. Bu, öğrenilenleri geri alır.',
+    'write.step.checkAgain':
+        'Revvia sorduğunda "Aynısı, Kapatıldı" seçeneğini seçin. Sormazsa "Kapatılıp Açıldı, Karşılaştır" düğmesini kullanın. Ayarların korunduğunu yalnızca bu gösterir.',
+    'write.step.checkMemory':
+        'Revvia sorduğunda "Aynısı, Kapatıldı" seçeneğini seçin. Sormazsa "Kapatılıp Açıldı, Karşılaştır" düğmesini kullanın.',
+    'write.step.checkOld':
+        'Revvia sorduğunda "Aynısı, Kapatıldı" seçeneğini seçin. Sormazsa "Kapatılıp Açıldı, Karşılaştır" düğmesini kullanın. Eski ayarların kaldığını yalnızca bu gösterir.',
     'write.step.test':
         'Frenleri ve gaz kolunu, tahrik tekerleği yerden kaldırılmış durumdayken test edin.',
+    'write.step.testAndUse':
+        'Sürüşe çıkmadan önce frenleri ve gaz kolunu, tahrik tekerleği yerden kaldırılmış durumdayken test edin. Sonra bu iş tamamdır.',
+    'write.step.canId':
+        'Açılıştan sonra yanıt yok mu? CAN kimliği veya CAN hattı ayarları artık farklı olabilir. Seri bağlantı soketini kullanın veya eski ayarları önce okumadan yazın.',
     'write.step.power':
         'Yanıt vermezse aracı kapatın, 10 saniye bekleyin, açın ve tekrar bağlanın.',
+    'write.step.oldAgain':
+        'Motor sürücüsünde önceki ayarlar var, o zamandan beri gönderilenlerden ise hiçbiri yok. Bir kez daha deneyebilirsiniz.',
+    'write.step.tryAgain':
+        'Bir kez daha denemek için "Olması Gerekenleri Aç" düğmesini kullanın ve bunları yazın.',
     'write.step.memoryStays':
         'O zamana kadar ayarların kalıp kalmayacağını kimse bilmez. Arıza yeniden başlatmadan sonra hâlâ varsa belki saklanan ayarlarda bir sorun vardır.',
+    'write.step.repair':
+        'Motor sürücüsünün onarılması gerekebilir. Onu yeniden başlatıp bir kez daha karşılaştırabilirsiniz.',
+    'write.step.accept':
+        'Motor sürücüsü bu değerleri hiç kabul etmiyorsa veya onları başka bir yazılımla değiştirdiyseniz motor sürücüsünde olanı koruyabilirsiniz. Yalnızca güvenli olduğunu biliyorsanız.',
+    'write.step.keep':
+        'Revvia hâlâ farklı olan şeyi yazamaz. Bunun bu araç için güvenli olduğunu biliyorsanız motor sürücüsünde olanı koruyun.',
+    'write.step.keepOther':
+        'Fark kalırsa ve her şey çalışıyorsa "Motor Sürücüsündekini Koru" düğmesini kullanın. O zaman Revvia uyarmayı bırakır.',
     'write.step.report': 'Sorun raporunu kaydedin ve onunla yardım isteyin.',
+    'write.step.wrongOne':
+        'Bu aslında başka bir motor sürücüsüyse ona yazmayın. Tekrar bağlanın ve "Başka Bir Motor Sürücüsü" seçeneğini seçin.',
+    'write.step.model':
+        'Revvia, okuduktan sonra model numarasını asla yazmaz. Orijinal yazılım bilmediği bir numarayı 5 yapar ve öyle kalır.',
+    'write.step.maybeLearned':
+        'Motor, yazmadan sonra kendi kendine öğrenmeyi yaptıysa "Motor Sürücüsündekini Koru" düğmesini kullanın. Yapmadıysa motor sürücüsü gönderilenleri korumamıştır: "Olması Gerekenleri Aç" düğmesini kullanın ve bunları yazın.',
     'write.step.writeAgain':
         '"Olması Gerekenleri Aç" düğmesini kullanın ve bunları yazın.',
     'write.step.stop':
         'Aynısını tekrar yazmayın, çünkü işe yaramadı. Sorun raporunu kaydedin ve onunla yardım isteyin.',
+    'write.step.factory':
+        'Aynısını tekrar yazmayın. Bir fabrika modunda bir yazma, ayarların hiçbirini saklamaz, yalnızca gizli üst sınırları saklar. Marka olarak 15 sayısı bunu başlatabilir, bazı sürümlerde tam 2,1 V olan bir düşük voltaj sınırı da. Aşağıdaki bağlantı çıkış yolunu açıklar.',
+    'write.step.limited':
+        'Aynısını tekrar yazmayın. Motor sürücüsü değeri, Revvia’nın okuyamadığı ve değiştiremediği gizli bir sınıra düşürmüş olabilir. Sorun raporunu kaydedin veya düşük değerle devam edin.',
+    'write.step.restore':
+        'Geri dönmek için "Önceki Ayarları Aç" düğmesini kullanın ve onları yazın.',
+    'write.step.noBackup':
+        'Bu yazmanın yedeği yok. Geri dönmek için bir ayar dosyası açın ve onu yazın.',
+    'write.step.connectThat':
+        'Ayarların yazıldığı motor sürücüsünü bağlayın ve aynısı olduğunu söyleyin. Sonra karşılaştırılır.',
+    'write.step.blind':
+        'Motor sürücüsü hiç yanıt vermiyorsa aşağıdaki düğmelerle ayarları açın ve önce okumadan yazın. Bu, motor sürücüsü bağlıyken ve yanıt vermezken sunulur.',
+    'write.step.blindHelp':
+        'Motor sürücüsünün seri bağlantı soketini kullanın veya aşağıdan sorun raporunu kaydedip yardım isteyin.',
     'write.button.compare': 'Oku ve Karşılaştır',
     'write.button.connect': 'Bağlan',
     'write.button.isSame': 'Aslında Aynısı',
@@ -199,13 +460,20 @@ export const trController: LanguageData = {
     'write.button.restarted': 'Kapatılıp Açıldı, Karşılaştır',
     'write.button.accept': 'Motor Sürücüsündekini Koru',
     'write.showSteps': 'Sonra Ne Yapılacağını Göster',
+    'write.button.anyway': 'Yine de Kontrol Et',
     'write.button.base': 'Önceki Ayarları Aç',
     'write.button.wanted': 'Olması Gerekenleri Aç',
     'write.button.close': 'Bu Mesajı Kapat',
     'write.closeTitle': 'Bu uyarı kapatılsın mı?',
+    'write.closeQuestion':
+        'Sorun çözülmedi ve Revvia size bunu bir daha hatırlatmaz. Yalnızca bir sonraki yazmadan önce bunun hangi motor sürücüsü olduğunu sorar.',
     'write.closeAction': 'Uyarıyı Kapat',
     'write.acceptTitle': 'Motor sürücüsündeki korunsun mu?',
+    'write.acceptQuestion':
+        'Revvia bu değerleri doğru kabul eder ve uyarmayı bırakır. Bunu yalnızca bu araç için güvenli olduklarını biliyorsanız yapın.',
     'write.backups': 'Bu cihazdaki yedekler',
+    'write.backupsHelp':
+        'Son 20 yazmanın her birinden öncesi. Bu sayfanın verileri temizlenirse silinirler.',
     'write.backupLabel': '{time}, şu değişiklikten önce: {what}',
     'write.sentName': 'İstenen ({time})',
     'write.beforeName': 'Öncesi ({time})',
@@ -217,39 +485,134 @@ export const trController: LanguageData = {
     'write.saveLabel': 'Dosya olarak kaydet: {name}',
 
     // What a dangerous change can do
+    'risk.batteryCurrent':
+        'Frenlemeyle şarj ederken de, aşırı batarya akımı motor sürücüsünü yakabilir. Bataryanın koruması da sürüş sırasında gücü kesebilir.',
+    'risk.brakeSwitch':
+        'Bu, fren anahtarıyla uyuşmazsa siz fren yaparken motor çekmeye devam edebilir. Freni, tahrik tekerleği yerden kaldırılmış durumdayken test edin. Diğer sürümlerde bu, motor gürültüsünü azaltmadır ve motor yüksek hızda fazla hızlı dönebilir.',
+    'risk.calibration':
+        'Yanlış bir sayı ile voltaj ve akım sınırları bataryayı ve motor sürücüsünü korumayabilir. Kılavuzlar bunu değiştirmeye gerek görmüyor.',
+    'risk.canId':
+        'Bu, muhtemelen motor sürücüsünün CAN kimliğini değiştirir. Revvia, diğer programlar ve gösterge ona artık ulaşamayabilir.',
+    'risk.directionPort':
+        'Adına göre bu, motorun yönünü, belki de bir açı kadar, değiştirir. Uyuşmazsa motor sarsılabilir, yanlış yöne dönebilir veya kontrolden çıkabilir; belki sürüş sırasında da. Tahrik tekerleği yerden kaldırılmış durumdayken test edin.',
+    'risk.fluxWeakening':
+        'Fazlası, motorun mıknatıslarını kalıcı olarak zayıflatabilir ve motor sürücüsünü yakabilir.',
+    'risk.interlockPort':
+        'Adına göre bu, park durumunda veya sele boşken olduğu gibi belirli durumlarda motoru durdurur. O olmadan veya yanlış bir sinyalle motor beklenmedik şekilde çalışabilir.',
+    'risk.motorMatch':
+        'Bu, motorla uyuşmazsa motor sarsılabilir, yanlış yöne dönebilir veya kontrolden çıkabilir. Tahrik tekerleği yerden kaldırılmış durumdayken test edin.',
+    'risk.outputPort':
+        'Motor sürücüsü bu durumda pini okumak yerine ona çıkış verir. Pinde bir anahtar veya sensör varsa motor sürücüsü zarar görebilir.',
+    'risk.overvoltage':
+        'Çok yüksekse batarya ve motor sürücüsü zarar görebilir.',
     'risk.phaseCurrent':
         'Kılavuzlar faz akımının yalnızca düşürülmesini söylüyor. Fazlası veya çok uzun sürmesi motor sürücüsünü aşırı ısıtır ve yakar.',
+    'risk.powerPort':
+        'Ana röle veya onun ön şarjı için. Yanlışsa araç açılmayabilir, sürüş sırasında gücü kesilebilir veya röle zarar görebilir.',
+    'risk.regeneration':
+        'Bu, bataryayı şarj eder. Fazla olursa bataryanın koruması bataryayı kapatabilir ve motor sürücüsü yanabilir.',
     'risk.reverseSpeed':
         'Bir kılavuz, kaza tehlikesi nedeniyle geri viteste %30’dan fazlasının kullanılmamasını söylüyor.',
+    'risk.safetyPort':
+        'Fren, yan ayak veya acil durdurma için. Yanlışsa motor, durması gerektiğinde çalışmaya devam edebilir veya fren sürüş sırasında devreye girebilir.',
+    'risk.secureBoot':
+        'Araç, emniyet anahtarı kullanılmadan, açılır açılmaz sürüşe hazır olabilir. Motor beklenmedik şekilde dönebilir.',
+    'risk.selfLearning':
+        'Motor, açısını ve kutup çiftlerini öğrenmek için bir sonraki açılışta kendiliğinden dönebilir. Onu sağlam biçimde monte edin, asla elle tutmayın, tahrik tekerleğini yerden kaldırılmış durumda tutun ve ellerinizi ve giysilerinizi uzak tutun. Sonra porta eski işlevini geri verin. Bunu yalnızca bazı sürümler yapar.',
     'risk.startPhaseCurrent':
         'Bir kılavuz, kalkış faz akımının faz akımı sınırından yüksek olmaması gerektiğini söylüyor. Motor sürücüsü aşırı ısınabilir ve yanabilir.',
     'risk.temperature':
         'Motor veya motor sürücüsü, koruma devreye girmeden önce daha fazla ısınır ve zarar görebilir.',
+    'risk.temperaturePort':
+        'Bu portta motor sıcaklık sensörü var. Doğru işlev olmadan motor sürücüsü motorun çok ısındığını fark etmeyebilir. Kılavuzlar bunun değiştirilmemesini söylüyor.',
+    'risk.throttleEnd':
+        'Tam güç bu voltajda başlar. Daha düşükse gaz kolunu biraz çevirmek bile tam güç verebilir.',
+    'risk.throttlePort':
+        'Adına göre bu, gaz bilgisini CAN hattından alır. Motor, gaz kolu kullanılmadan dönebilir veya gaz koluna uymayabilir.',
+    'risk.throttleProtect':
+        'Motor sürücüsü, gaz kolunun kopuk bir kablosunu fark etmeyebilir. Motor, gaz kolu kullanılmadan çalışabilir.',
     'risk.throttleStart':
         'Bu değer, kapalı gaz kolunun voltajından düşükse motor, araç açılır açılmaz kendiliğinden çalışabilir.',
 
     // Electrical safety
+    'risk.undervoltage':
+        'Batarya aşırı boşalabilir. Koruması onu yük altındayken kapatırsa motor sürücüsü yanabilir.',
+    'risk.weakFlux':
+        'Yanlış bir sayı ile motor yüksek hızda sarsılabilir, güç kaybedebilir veya çok ısınabilir. Bir kılavuz bunun değiştirilmemesini söylüyor. Küçük adımlarla ilerleyin, motor ekseni değerlerine bakın ve tahrik tekerleği yerden kaldırılmış durumdayken test edin.',
+    'risk.brand':
+        '15 bir marka değildir. Okuyabildiğimiz tüm yazılımlarda o zaman bir yazma, ayarların hiçbirini saklamaz, yalnızca modeli ve gizli üst sınırları saklar ve motor sürücüsü salt okunur gibi görünür. Bunu kimse denemedi.',
+    'risk.currentTimeOff':
+        'Bir yazılım sürümünde spor modu akım sınırı o zaman, "Şarj akımı sınırı" değerine düşmek yerine, her viteste sürekli geçerli olur.',
+    'risk.hillDescent':
+        'Bir kılavuz, motor mili gevşeyebileceği için bunun hub motorlara uygun olmadığını söylüyor.',
+    'risk.hillHold':
+        'Motor sürücüsü çok ısındığında tutmayı bırakır ve araç kayıp gidebilir. Yokuşta durmak için her zaman freni kullanın.',
+    'risk.phaseTime':
+        'Çok uzun süren aşırı akım motor sürücüsünü aşırı ısıtır ve yakar. Okuduğumuz yazılımda 0 bu korumayı kapatır.',
+    'risk.rateOfDecline':
+        'Gaz kolunu kapattıktan sonra motor beklediğinizden daha uzun süre çekmeye devam edebilir.',
+    'risk.speedLimitsOff':
+        'Okuduğumuz yazılımda vitesler, hız sınırlayıcı, geri vites ve itme desteği için olan sınırlar yalnızca bu açıkken çalışır. Araç, geri viteste de, beklenenden çok daha hızlı gidebilir. Bunu kimse denemedi.',
+    'risk.startingTorque':
+        '0’dan büyük bir değerle araç, açıldığında kendiliğinden hareket edebilir.',
+    'safety.highVoltage':
+        'Tehlike, yüksek voltaj: 48 ile 96 V arası, dolu bataryada daha fazlası. Elektrik çarpması veya kısa devre, araç kapalıyken de öldürebilir. Aracı kapatın ve yalnızca bakın. Hiçbir şeye dokunmayın, hiçbir fişi çıkarmayın ve hiçbir şeyi açmayın. Gerisini elektrikli araç servisine bırakın.',
     'safety.wiring':
         'Yüksek voltaj, araç kapalıyken de. Yalnızca bakın, dokunmayın.',
 
     // Messages above the tabs
+    'notice.cancelled':
+        'Adaptör seçilmedi. Listede yoksa fişini ve elektrik aldığını kontrol edin.',
+    'notice.closing': 'Önce son bağlantı kapatılıyor.',
+    'notice.connecting':
+        'Bağlanıyor. Tarayıcı bir liste gösterirse adaptörünüzü seçin.',
+    'notice.file': 'Gösterilen dosya: {name}, motor sürücüsü değil.',
+    'notice.fileUnknown':
+        'Gösterilen dosya: {name}. Motor sürücüsünde başka ayarlar olabilir.',
     'notice.fileSame':
         'Gösterilen dosya: {name}. Motor sürücüsünde aynı ayarlar var.',
+    'notice.last':
+        'Okunma zamanı: {time}, canlı değil. Motor sürücüsündekiler şu anda farklı olabilir.',
+    'notice.noAnswer':
+        'Motor sürücüsünden yanıt yok. Aracı açın ve adaptörü kontrol edin.',
+    'notice.noAnswerBluetooth':
+        'Yaygın Bluetooth adaptöründe CAN hattı yoktur. Yalnızca motor sürücüsünün seri bağlantı soketinde çalışır.',
+    'notice.write.running':
+        'Ayarlar motor sürücüsüne yazılıyor. Aracı açık bırakın.',
+    'notice.write.problem':
+        'Bir yazma iyi bitmedi. Bu çözülene kadar o aracı kullanmayın.',
     'notice.write.compare':
         'Yeni ayarlar bir yeniden başlatmadan sonra henüz karşılaştırılmadı. Aracı kapatıp açın, bağlanın ve karşılaştırın.',
     'notice.write.compareOld':
         'Motor sürücüsünde son yazmadan önceki ayarlar var. Aracı kapatıp açın, bağlanın ve karşılaştırın.',
     'notice.write.memory':
         'Son yazmanın neyi sakladığını yalnızca yeniden başlatma gösterir. Aracı kapatıp açmadan ve karşılaştırma yapmadan önce kullanmayın.',
+    'notice.write.otherData':
+        'Son yazmadan sonra anlamı bilinmeyen bazı veriler farklı. Bu normal olabilir.',
+    'notice.write.unreadable':
+        'Bir yazmayla ilgili saklanan bazı veriler okunamıyor. Çözülmemiş bir sorunla ilgili olabilir.',
+    'notice.silent':
+        'Motor sürücüsü hiç yanıt vermiyorsa önce okumadan da yazabilirsiniz.',
     'notice.write.learning':
         'Bir port hâlâ kendi kendine öğrenmeye ayarlı. Motor bir sonraki açılışta kendiliğinden dönebilir. Bittiğinde porta eski işlevini geri verin.',
     'notice.reconnecting': 'Bluetooth bağlantısı koptu. Yeniden bağlanıyor ...',
 
-    // What happened to changes that were not stored in the controller
-
     // Tabs without settings
+
+    // What happened to changes that were not stored in the controller
+    'edits.discarded':
+        'Değişiklikleriniz silindi, çünkü motor sürücüsünde şimdi başka ayarlar var. Başka bir motor sürücüsü olabilir. Silinenler: {fields}.',
+    'edits.fileDiscarded':
+        'Dosya kapatıldı veya yerine başkası açıldı. Silinen değişiklikler: {fields}.',
+    'edits.kept':
+        'Yeni bağlantı, aynı ayarlar, bu yüzden değişiklikleriniz duruyor: {fields}. Bu başka bir motor sürücüsüyse onları geri alın.',
+    'empty.noAnswer':
+        'Motor sürücüsü yanıt verene kadar gösterilecek bir şey yok.',
+    'empty.notConnected':
+        'Bir motor sürücüsüne bağlanın veya bir ayar dosyası açın.',
     'empty.unsupported':
         'Bu tarayıcı bir motor sürücüsüne bağlanamaz, ama bir ayar dosyası açabilirsiniz.',
+    'empty.waiting': 'Motor sürücüsü bekleniyor.',
 
     // Times
     'time.minutes': '{count} dk',
@@ -259,54 +622,163 @@ export const trController: LanguageData = {
     'file.settings': 'Ayarlar',
     'file.open': 'Ayar Dosyası Aç',
     'file.saveSettings': 'Ayar Dosyasını Kaydet',
+    'file.changes': 'Kaydedilen dosyanın içeriği: {changes}.',
     'file.read': 'Tekrar Oku',
     'file.showFile': 'Açılan Dosyayı Göster',
     'file.writing': 'Yedekler ve yazma',
     'file.backups': 'Yedekler ve Yazma',
     'file.live': 'Canlı veriler',
+    'file.liveHelp':
+        'Uygulama açıldığından beri. Uygulama kapatılınca silinir.',
     'file.saveLive': 'Canlı Verileri Kaydet (CSV)',
     'file.clearLive': 'Canlı Verileri Sil',
+    'file.clearLiveQuestion':
+        'Grafikler, istatistikler ve arızalar silinsin mi? Bu geri alınamaz.',
     'file.liveCleared': 'Canlı veriler silindi',
     'file.report': 'Sorun raporu',
+    'file.reportHelp':
+        'Bir şey çalışmadığında geliştirici için. Önceki bağlantılardakiler de dahil, ayarlarınızı, adaptörleri, tarayıcınızı ve telefon modelinizi içerir. Raporu alan herkes bunları okuyabilir.',
     'file.saveReport': 'Sorun Raporunu Kaydet',
     'file.eraseReport': 'Sorun Raporunu Sil',
     'file.eraseReportQuestion':
         'Sorun raporu silinsin mi? Bir sorunu tekrar oluşturmak zor olabilir. Bu geri alınamaz.',
     'file.reportErased': 'Sorun raporu silindi',
     'file.saved': 'İndirilenlere kaydedildi: {name}',
+    'file.savedChanges':
+        'Kaydedildi: {name}, içeriği: {changes}. Motor sürücüsü değişmedi.',
     'file.without': 'Kullanılamadığı için dosyada olmayanlar: {fields}.',
+    'file.unfinished': 'Tamamlanmadığı için dosyada olmayanlar: {fields}.',
     'source.none': 'Henüz kaydedilecek ayar yok.',
+    'source.controller':
+        'Şu an gösterilen: motor sürücüsü, okunma zamanı {time}.',
+    'source.expired':
+        'Şu an gösterilen: motor sürücüsü, okunma zamanı {time}. O zamandan beri her zaman yanıt vermedi ve şu anda farklı olabilir.',
     'source.file': 'Şu an gösterilen: {name} dosyası, motor sürücüsü değil.',
+    'source.last':
+        'Şu an gösterilen: motor sürücüsü, bağlantı kesilmeden önce okundu, saat {time}. Canlı değil.',
 
     // Problems. The code of the problem is added to these.
     'problem.unknown': 'Bir şeyler ters gitti. Ayrıntılar:',
     'problem.alreadyConnected': 'Başka bir bağlantı hâlâ açık. Önce onu kesin.',
+    'problem.blocked':
+        'Tarayıcı adaptörü engelledi. Bu sayfanın izinlerini kontrol edin ve sayfayı yeniden yükleyin.',
+    'problem.bluetoothUnavailable':
+        'Bluetooth kullanılamıyor. Bluetooth’u açın ve tarayıcı için izin verin.',
+    'problem.bluetoothUnreachable':
+        'Adaptör yanıt vermedi. Elektrik aldığını kontrol edin, yaklaşın ve diğer cihazlarla bağlantısını kesin.',
+    'problem.bluetoothLost':
+        'Bluetooth bağlantısı koptu. Yaklaşın ve yeniden bağlanın.',
+    'problem.notAnAdapter':
+        'Bu cihaz bir seri adaptör değil. Yeniden bağlanın ve başka birini seçin.',
+    'problem.adapterUnsupported':
+        'Bu Bluetooth adaptörü henüz desteklenmiyor. Lütfen Dosya sekmesinde sorun raporunu kaydedin ve geliştiriciye gönderin.',
+    'problem.cableLost':
+        'Adaptörle bağlantı koptu. USB fişini kontrol edin ve yeniden bağlanın.',
+    'problem.cableOpen':
+        'Adaptör açılamadı. Onu kullanan diğer programları ve sayfaları kapatın veya adaptörü tekrar takın.',
+    'problem.cableIsCanAdapter':
+        'Bu, CAN Kaydı sayfası için olan CAN adaptörü. Motor sürücüsü için mavi adaptörü seçin.',
+    'problem.cableUnsupported':
+        'Bu USB cihazı bu şekilde çalışmıyor. Diğer USB yöntemini veya başka bir adaptörü deneyin.',
+    'problem.sendStuck': 'Adaptör veri almayı bıraktı. Yeniden bağlanın.',
+    'problem.sendFailed': 'Adaptöre gönderme başarısız oldu. Yeniden bağlanın.',
     'problem.notPaired':
         'Adaptör bu cihazı henüz tanımıyor. Büyük düğmesini, camgöbeği renkte yanıp sönene kadar 3 saniye basılı tutun, 60 saniye içinde kaydı tekrar başlatın ve eşleştirmeye izin verin.',
     'problem.notListening':
         'Adaptör yalnızca dinlediğini onaylamıyor, bu yüzden hiçbir şey kaydedilmiyor. Adaptörü araçtan ayırın.',
+    'problem.notRecordingAdapter':
+        'Bu, Revvia Adapter yazılımlı bir CAN adaptörü değil. Başka birini seçin.',
+    'problem.adapterFormat':
+        'Adaptörün yazılımı Revvia’nın bu sürümüne uymuyor. İkisini de güncelleyin.',
+    'problem.adapterSettings':
+        'Adaptör ayarları kabul etmedi. Araç park hâlindeyken adaptörü kapatıp açın ve tekrar başlatın.',
+    'problem.adapterChanged':
+        'Başka bir sayfa veya program adaptörün ayarlarını değiştirdi, bu yüzden kayıt sona erdi. O ana kadarki her şey saklandı. Diğerini kapatın ve tekrar başlatın.',
+    'problem.adapterInUse':
+        'Revvia’nın başka bir sekmesi adaptörü kullanıyor. Önce oradaki kaydı durdurun.',
+    'problem.usbAccess':
+        'USB adaptörü açılamadı. Onu kullanan diğer programları ve sayfaları kapatın veya adaptörü tekrar takın. Linux için "Nasıl başlarım?" bölümüne bakın.',
+    'problem.usbBusy':
+        'USB adaptörünü başka bir program veya aygıt sürücüsü kullanıyor, örneğin Linux’ta gs_usb. "Nasıl başlarım?" bölümüne bakın.',
+    'problem.usbUnknown':
+        'Bu, candleLight yazılımlı (gs_usb) bir CAN adaptörü değil. Seri port ise diğer USB adaptörü türünü seçin.',
     'problem.usbNotSilent':
         'Bu USB adaptörü yalnızca dinleme moduna geçemiyor, bu yüzden kullanılmaz. Yazılımı çok eski olabilir.',
+    'problem.usbBitRate': 'Bu USB adaptöründe bu hız yok. Başka birini seçin.',
+    'problem.serialAccess':
+        'USB adaptörü açılamadı. Onu kullanan diğer programları ve sayfaları kapatın veya taktıktan sonra bir dakika bekleyin. Linux için "Nasıl başlarım?" bölümüne bakın.',
+    'problem.serialNotSilent':
+        'Kullanılmadı, çünkü bu USB adaptörü yalnızca dinlemekle kalmayabilir ve CAN hattındaki iletişimi bozabilir. Başka yazılım için "Nasıl başlarım?" bölümüne bakın.',
+    'problem.serialUnknown':
+        'Bu USB cihazı bir CAN adaptörü gibi yanıt vermedi. Tekrar takın veya diğer türü seçin.',
     'problem.usbSetup':
         'USB adaptörü ayarları kabul etmedi. Çıkarıp tekrar takın ve yeniden deneyin.',
+    'problem.usbLost':
+        'USB adaptörüyle bağlantı koptu, bu yüzden kayıt sona erdi. O ana kadarki her şey saklandı. Adaptörü bilgisayardan çıkarın, çünkü CAN hattında hâlâ etkin olabilir. Sonra yeni bir kayıt başlatın.',
+    'problem.usbUnplugged':
+        'USB adaptörüyle bağlantı kayıt başlamadan önce koptu. Tekrar takın ve yeniden deneyin.',
+    'problem.storageFull':
+        'Bu cihaz dolu. Daha önce saklananlar duruyor. Kayıtlarınızı ve sürüşlerinizi dosya olarak kaydedin, sonra buradan silin.',
+    'problem.storageFailed':
+        'Tarayıcı bunu saklayamadı veya okuyamadı; belki gizli pencere veya dolu bir cihaz yüzünden. Daha önce saklananlar duruyor.',
+    'problem.recordingDeleted':
+        'Bu artık bu cihazda yok. Belki başka bir sekme sildi.',
+    'problem.rideFile':
+        'Bu, Revvia’ya ait bir sürüş dosyası değil veya değiştirilmiş ya da bozulmuş. Hiçbir şey saklanmadı.',
     'problem.rideFileSize': 'Bu dosya bir sürüş için çok büyük.',
+    'problem.rideOpening':
+        'Bu sürüş açılırken başka bir sekme onu sildi. Hiçbir şey saklanmadı. Dosyayı tekrar açın.',
+    'problem.rideVersion':
+        'Bu sürüş dosyası Revvia’nın başka bir sürümünden. Uygulamayı güncelleyin.',
     'problem.disconnected': 'Motor sürücüsüyle bağlantı sona erdi.',
     'problem.writeOffline': 'Motor sürücüsüyle bağlantı yok.',
     'problem.writeNoRead':
         'Motor sürücüsü ayarlarını göndermedi. Bağlantıyı kontrol edin ve tekrar deneyin.',
+    'problem.writeReadsDiffer':
+        'Ayarların iki okuması aynı değildi. Fişleri kontrol edin ve tekrar deneyin.',
+    'problem.writeChanged':
+        'Motor sürücüsünde ekrandakilerden başka ayarlar var veya bu başka bir motor sürücüsü. Listeye tekrar bakın.',
     'problem.writeNoLive':
         'Motor sürücüsü motorun durup durmadığını söylemedi. Tekrar deneyin.',
     'problem.writeMotor':
         'Motor dönüyor. Durana kadar bekleyin ve gaz koluna dokunmayın.',
+    'problem.writeFault':
+        'Motor sürücüsü yeni bir arıza bildiriyor: kendisiyle, belleğiyle veya kontrolden çıkan bir motorla ilgili. Aracı kapatıp açın. Arıza kalırsa bu sayfa yine de yazmak isteyip istemediğinizi sorar.',
+    'problem.writeFactory':
+        'Hiçbir şey gönderilmedi. Bu ayarlar, hiçbirini saklamayan bir fabrika modunu başlatabilir ve bunu tam olarak bu değerler için onaylamadınız. Yazmayı tekrar başlatın ve uyarıyı okuyun.',
+    'problem.writeNoBackup':
+        'Yedek saklanamadı; belki gizli pencere veya dolu bir cihaz yüzünden.',
     'problem.writeSlept':
         'Bu cihaz uykudaydı veya çok yavaştı, bu yüzden işlem durdu. Ekranı açık tutun.',
+    'problem.writeNotRead':
+        'Motor sürücüsü ayarlarını göndermedi veya iki kez aynısını göndermedi.',
+    'problem.writeNotRestarted':
+        'Motor sürücüsü yeniden başladığına dair bir işaret vermedi.',
+    'problem.writeOnlyByHand':
+        'Kendi kendine öğrenme veya fabrika modu açık olabilir. Bu yüzden Revvia bu motor sürücüsünü kendiliğinden yeniden başlatmaz.',
     'problem.writeOtherTab':
         'Revvia’nın başka bir sekmesi yazıyor. O sekmeye gidin.',
+    'problem.writeTabBusy':
+        'Revvia’nın başka bir sekmesi bağlantıyı kullanmaya devam ediyor. Diğer tüm sekmeleri kapatın ve tekrar deneyin.',
+    'problem.writeAnswers':
+        'Motor sürücüsü yine de yanıt veriyor, bu yüzden yedek olmadan hiçbir şey yazılmadı. Ayarlarını bekleyin ve normal şekilde yazın. Hiç görünmezlerse fişleri kontrol edin.',
+    'problem.writeNoise':
+        'Hiçbir şey yazılmadı. Bir şey geldi, ama tam bir yanıt değil: kötü bir bağlantı veya gönderileni tekrarlayan bir adaptör. Fişleri kontrol edin veya başka bir adaptör kullanın.',
+    'problem.writeOther':
+        'Bunun başka bir motor sürücüsü olduğunu söylediniz. Karşılaştırmak için ayarların yazıldığı motor sürücüsünü bağlayın.',
     'problem.writeWhich':
         'Önce bunun daha önce yazılan motor sürücüsü olup olmadığını söyleyin.',
+    'problem.writeCompared':
+        'Önce motor sürücüsü karşılaştırıldı ve içinde daha önce yazılanlar yok. Yazmadan önce bu sayfada buna bakın.',
+    'problem.writeUnreadable':
+        'Yazmalarla ilgili saklanan bazı veriler okunamıyor ve Revvia bunların üzerine yazmaz. Önce bu sayfadaki düğmeyle bunları bir kenara koyun.',
+    'problem.fileSize':
+        'Bir ayar dosyası için çok büyük. Bu yazılımdan veya orijinal yazılımdan bir .ini dosyası seçin.',
     'problem.fileRead': 'Dosya okunamadı. Tekrar seçin.',
     'problem.fileLine':
         'Bu bir ayar dosyası değil. {line}. satır, -128 ile 255 arasında bir sayı değil.',
+    'problem.fileCount':
+        'Bu ayar dosyası eksik. İçindeki sayı adedi {count}, olması gereken {expected}.',
     'problem.fileUnchanged': 'Hiçbir şey değiştirilmedi.',
     'problem.readOnly': 'Bu değiştirilemez.',
     'problem.notANumber':
@@ -345,6 +817,14 @@ export const trController: LanguageData = {
     'dashboard.lastData': 'Son veri: saat {time}, canlı değil.',
     'dashboard.gear': 'Vites',
     'dashboard.status': 'Durum',
+    'dashboard.legend':
+        'Çizgi: 5 saniyelik ortalama; çevresinde en düşükten en yükseğe kadar değerler. Kırmızı: ayarlardaki bir sınırın ötesi, parçalar veya batarya zarar görebilir. Sarı: sınıra yakın, güç şimdiden azaltılmış olabilir. Renk yoksa bilinen veya yakında olan bir sınır yoktur.',
+    'dashboard.historyNote':
+        'Uygulama kapatılana kadar tutulur. Daha uzun süre saklamak için Sürüş sayfasında bir sürüş kaydedin veya Dosya sekmesinde kaydedin.',
+    'chart.danger': 'kırmızı alan',
+    'chart.dangerReached': 'Kırmızı alana ulaştı.',
+    'chart.warning': 'sarı alan',
+    'chart.warningReached': 'Sarı alana ulaştı.',
     'chart.description':
         '{label} grafiği: şimdi {last}, en düşük {lowest}, en yüksek {highest}. Değerleri okumak için ok tuşlarını kullanın.',
 
@@ -356,6 +836,8 @@ export const trController: LanguageData = {
     'faults.noneThen': 'O sırada arıza yoktu',
     'faults.clear': 'Görülen Arızaları Sil',
 
+    'faults.clearQuestion':
+        'Bu liste silinsin mi? Etkin arızalar geri gelir. Motor sürücüsünde hiçbir şey değişmez.',
     'metric.rpm': 'Motor devri',
     'metric.power': 'Batarya gücü',
     'metric.current': 'Batarya akımı',
@@ -398,41 +880,76 @@ export const trController: LanguageData = {
     'fault.9':
         'Belleğe yazma: bir yazmadan sonra yeniden başlatmaya kadar normal',
     'fault.11': 'Açılış kontrolü başarısız',
+    'fault.12': 'Motor sürücüsü veya motor çok sıcak (arıza 12)',
     'fault.13': 'Aşırı akım (yazılım)',
     'fault.14': 'Gaz kolu arızası',
     'fault.15': 'Akım sensörü hatası 1',
     'fault.16': 'Akım sensörü hatası 2',
     'fault.17': 'Fren arızası',
+    'fault.18': 'Ana röle kontağı çok erken kapandı veya yapıştı',
     'fault.19': 'Sürme devresi arızası',
     'fault.20': 'MOSFET üst taraf kısa devresi',
     'fault.21': 'Faz kablosu bağlı değil',
     'fault.22': 'Faz kablosu kısa devresi',
     'fault.23': 'Motor sürücüsü işlemci arızası',
     'fault.24': 'Ön şarj arızası',
+    'fault.27': 'Motor sürücüsü veya motor çok sıcak (arıza 27)',
     'fault.31': 'Şarj durumu 0',
     'fault.unknown': 'Bilinmeyen arıza {bit}',
 
     // What to check
     'faultHelp.1':
         'Akım fazlasıyla yüksekti. Durun, aracı kapatın ve hasarlı veya birbirine değen motor kabloları olup olmadığına bakın.',
+    'faultHelp.2':
+        'Bataryayı şarj edin. Doluysa aracı kapatın ve bataryanın fişlerine bakın.',
+    'faultHelp.3':
+        'Aracı kapatın. Motorun Hall sensörlerinin fişinde ve ince kablolarında su ve hasar olup olmadığına bakın.',
+    'faultHelp.4':
+        'Dolu bataryayla frenlerken olabilir. Değilse şarj cihazını ve aşırı voltaj sınırını kontrol edin.',
+    'faultHelp.5':
+        'Okuduğumuz yazılımların çoğunda: Akım sensörleri açılışta sıfırda değil. Aracı kapatıp açın. Arıza geri gelirse motor sürücüsünün onarılması gerekebilir.',
+    'faultHelp.6':
+        'Motoru veya döndürdüğü parçaları hiçbir şeyin engellemediğini ve frenlerin takılı kalmadığını kontrol edin.',
     'faultHelp.7':
         'Gaz kolu voltajı sınırlarının dışında. Gaz kolunu bırakın, aracı kapatıp açın. Arıza geri gelirse aracı kapatın ve gaz kolunun fişine bakın.',
     'faultHelp.8':
         'Motor dönmemesi gerekirken döndü. Aracı kullanmayın. Gaz kolunu ve motor ayarlarını kontrol edin.',
+    'faultHelp.9':
+        'Bir yazmadan veya kendi kendine öğrenmeden sonra, yeniden başlatmaya kadar normaldir. Kalırsa belki saklanan ayarlarda bir sorun vardır. Aracı kapatıp açmadan ve ayarları karşılaştırmadan önce kullanmayın.',
+    'faultHelp.11':
+        'Aracı kapatın ve gaz koluna ve frenlere dokunmadan açın. Arıza geri gelirse aracı kapatın ve bunların fişlerine bakın. Arıza listesi bunu açıklamıyor.',
+    'faultHelp.12':
+        'Durun, motorun ve motor sürücüsünün soğumasını bekleyin. Hangisinin çok sıcak olduğu yazılıma bağlıdır, bu yüzden iki sıcaklığa da bakın. Motor sürücüsüne hava ulaşabildiğini kontrol edin.',
+    'faultHelp.13':
+        'Daha yumuşak hızlanın. Arıza geri gelirse aracı kapatın ve motor kablolarına bakın.',
+    'faultHelp.14':
+        'Gaz kolundan düzgün bir sinyal yok. Aracı kullanmayın. Aracı kapatın ve gaz kolunun fişine ve kablolarına bakın.',
     'faultHelp.15':
         'Motor sürücüsü akımı ölçemiyor. Aracı kapatıp açın. Arıza geri gelirse motor sürücüsünün onarılması gerekebilir.',
     'faultHelp.16':
         'Motor sürücüsü akımı ölçemiyor. Aracı kapatıp açın. Arıza geri gelirse motor sürücüsünün onarılması gerekebilir.',
     'faultHelp.17':
         'Fren anahtarlarının çalıştığını ve frenin sürekli basılı olmadığını kontrol edin. Aracı kullanmadan önce frenleri test edin.',
+    'faultHelp.18':
+        'Okuduğumuz yazılımda: Ana rölenin arkasında, röle kontağının kapanması gerekenden önce voltaj var. Aracı kapatın ve rölenin fişlerine bakın. Rölenin değiştirilmesi gerekebilir.',
+    'faultHelp.19':
+        'Motor sürücüsünün motoru besleyen bölümü ya da motor veya kabloları arızalandı. Aracı kapatın ve kalın motor kablolarına bakın. İyi görünüyorlarsa motoru ve motor sürücüsünü kontrol ettirin.',
     'faultHelp.20':
         'Motor sürücüsündeki bir güç transistörü bozuldu veya motor kabloları birbirine değiyor. Aracı kapatın ve uzağa götürmeyin. Motor sürücüsünün onarılması gerekebilir.',
     'faultHelp.21':
         'Üç kalın motor kablosundan biri temas etmiyor. Aracı kapatın ve kablolara bakın.',
+    'faultHelp.22':
+        'Kalın motor kabloları birbirine veya başka bir metale değiyor ya da motor sürücüsü arızalandı. Aracı kapatın ve kablolara bakın. Okuduğumuz yazılımda bu arızayı hiçbir şey bildirmiyor.',
+    'faultHelp.23':
+        'Motor sürücüsünün içinde bir arıza. Aracı kapatıp açın. Arıza geri gelirse motor sürücüsünün onarılması gerekir.',
     'faultHelp.24':
         'Motor sürücüsü açılırken kondansatörlerini şarj edemedi. Aracı kapatın ve bataryanın ve ana rölenin fişlerine bakın.',
+    'faultHelp.27':
+        'Durun, motorun ve motor sürücüsünün soğumasını bekleyin. Hangisinin çok sıcak olduğu yazılıma bağlıdır, bu yüzden iki sıcaklığa da bakın. Motor sürücüsüne hava ulaşabildiğini kontrol edin.',
     'faultHelp.31':
         'Batarya boş olduğunu bildiriyor. Şarj edin. Doluysa aracı kapatın ve bataryanın fişlerine bakın.',
+    'faultHelp.unknown':
+        'Revvia bunu tanımıyor. Dosya sekmesinde sorun raporunu kaydedin ve geliştiriciye gönderin.',
 
     // Groups
     'group.battery': 'Batarya voltajı',
@@ -462,6 +979,7 @@ export const trController: LanguageData = {
     'option.voltage.2': '72 V',
     'option.voltage.3': '84 V',
     'option.voltage.4': '96 V',
+    'option.voltage.5': '108 V',
     'option.voltageLow': 'Düşük olan voltaj',
     'option.voltageHigh': 'Yüksek olan voltaj',
     'option.model.5': 'EM-30S',
@@ -494,81 +1012,235 @@ export const trController: LanguageData = {
 
     // Settings and what they do
     'field.voltage': 'Bataryanın nominal voltajı',
+    'fieldHelp.voltage':
+        'Nominal voltaj. Dolu bir bataryada daha fazlası vardır. Motor sürücüsünün tasarlandığı değeri aşmayın. Aşağıdaki voltaj sınırları buna göre değişmez.',
     'field.overvoltage': 'Aşırı voltaj sınırı',
+    'fieldHelp.overvoltage':
+        'Bunun üstünde motora güç verilmez. Çok düşükse araç dolu bataryayla çalışmayabilir. Bataryanıza göre ayarlayın.',
     'field.softUndervoltage': 'Yumuşak düşük voltaj sınırı',
+    'fieldHelp.softUndervoltage':
+        'Bunun altında güç yavaş yavaş düşer ve düşük voltaj sınırında sıfır olur. Kılavuzlar o sınırın 3 V üstünü söylüyor.',
     'field.underVoltage': 'Düşük voltaj sınırı',
+    'fieldHelp.underVoltage':
+        'Bunun altında motora güç verilmez. Daha yükseği bataryada daha fazla enerji bırakır. Bataryanıza göre ayarlayın.',
     'field.undervoltageVariation': 'Düşük voltajdan çıkış farkı',
+    'fieldHelp.undervoltageVariation':
+        'Düşük voltaj nedeniyle durduktan sonra aracın tekrar çalışması için voltajın ne kadar yükselmesi gerektiği. Kılavuzlar 1 V diyor.',
     'field.voltageCalibration': 'Voltaj kalibrasyonu',
+    'fieldHelp.voltageCalibration':
+        'Ölçülen batarya voltajını düzeltir. Yanlış bir değer, gerçek olmayan düşük voltaj veya aşırı voltaj arızalarına neden olabilir. Birimi yok.',
     'field.doubleVoltageDetection': 'Çift voltaj algılama',
+    'fieldHelp.doubleVoltageDetection':
+        'Bir üst veya bir alt voltaj sınıfından bataryaya da izin verir. Bir kılavuz, bunun için bir portun da bu işleve ayarlanması gerektiğini söylüyor.',
     'field.doubleVoltageDetectHigh': 'Çift voltaj varsayılanı',
+    'fieldHelp.doubleVoltageDetectHigh':
+        'Nominal voltajın ikisinden düşük olanı mı yüksek olanı mı olduğu.',
+    'field.busCurrentLimit': 'Şarj akımı sınırı',
+    'fieldHelp.busCurrentLimit':
+        'Motor fren yaparken bataryayı şarj eden en yüksek akım. En fazla bataryanın izin verdiği kadar. Bazı bataryalar frenlemeyle şarj edilemez, bu yüzden üreticisine sorun. Bir yazılım sürümünde, "Spor modunun süre sınırı var" açıksa sürüş sırasındaki batarya akımı bir süre sonra bu değere düşer.',
     'field.phaseCurrentMax': 'Faz akımı sınırı',
+    'fieldHelp.phaseCurrentMax':
+        'Motora giden ve torku oluşturan akım. Daha yükseği daha güçlü hızlandırır ve daha çok ısı üretir. En yüksek değer modele bağlıdır. Birimi yok.',
     'field.currentCalibration': 'Akım kalibrasyonu',
+    'fieldHelp.currentCalibration':
+        'Ölçülen batarya akımını düzeltir. Birimi yok.',
     'field.throttleLowProtect': 'Alt arıza voltajı',
+    'fieldHelp.throttleLowProtect':
+        'Daha düşüğü, kopuk kablo gibi bir gaz kolu arızasıdır. Kapalı gaz kolunun voltajından düşük olmalıdır.',
     'field.throttleStart': 'Başlangıç voltajı',
+    'fieldHelp.throttleStart':
+        'Motor bunun üstünde çalışmaya başlar. Kapalı gaz kolunun voltajından yüksek olmalıdır. Çok daha yüksekse gaz kolunun ilk bölümü hiçbir şey yapmaz.',
     'field.throttleEnd': 'Tam gaz voltajı',
+    'fieldHelp.throttleEnd':
+        'Bu voltajdan itibaren tam güç. Gaz kolunuz buna hiç ulaşmazsa hiçbir zaman tam güç alamazsınız.',
     'field.throttleHighProtect': 'Üst arıza voltajı',
+    'fieldHelp.throttleHighProtect':
+        'Daha yükseği, kısa devre gibi bir gaz kolu arızasıdır. Tamamen açık gaz kolunun voltajından yüksek ve 5 V’luk beslemesinden düşük olmalıdır.',
     'field.startingTorque': 'Kalkış torku',
+    'fieldHelp.startingTorque':
+        'Yalnızca dişli kutulu motorlar için: Kalkışta dişler arasındaki boşluğu kapatır. Genellikle 0.',
     'field.torqueSmoothingFactor': 'Dişli kavrama torku',
+    'fieldHelp.torqueSmoothingFactor':
+        'Yalnızca dişli kutulu motorlar için: Dişlileri sarsıntısız kavratır. Daha yükseği tam torku geciktirir. 0 kapalıdır.',
     'field.rateOfRise': 'Hızlanma oranı',
+    'fieldHelp.rateOfRise':
+        'Gaz kolunu açtığınızda gücün ne kadar çabuk arttığı. Yüksek değer daha hızlıdır.',
     'field.rateOfDecline': 'Yavaşlama oranı',
+    'fieldHelp.rateOfDecline':
+        'Gaz kolunu kapattığınızda gücün ne kadar çabuk düştüğü. Yüksek değer daha hızlıdır.',
     'field.softStart': 'Yumuşak kalkış',
+    'fieldHelp.softStart': 'Duruştan yumuşak şekilde hızlanır.',
     'field.softStartGrade': 'Yumuşak kalkış kademesi',
+    'fieldHelp.softStartGrade':
+        'Kılavuz, yüksek değerin kalkışta daha fazla güç verdiğini söylüyor.',
     'field.secureBoot': 'Güvenli başlatma',
+    'fieldHelp.secureBoot':
+        'Araç çalışmadan önce emniyet anahtarı kullanılmalıdır. Böyle bir anahtar yoksa araç hiç çalışmayabilir. Orijinal yazılım buna "Secure boot" diyor.',
     'field.model': 'Model',
+    'fieldHelp.model':
+        'Motor sürücüsünün bildirdiği. Bir EM-200/2SP, EM-100S bildirir.',
     'field.brand': 'Marka',
+    'fieldHelp.brand': 'Araç üreticisi. Çoğu sayının etkisi bilinmiyor.',
     'field.softwareVersion': 'Yazılım sürümü',
+    'fieldHelp.softwareVersion':
+        'Farklı sürümler aynı sayıyı bildirebilir. CAN üzerinden muhtemelen adaptörden gelir.',
     'field.hardwareVersion': 'Donanım sürümü',
 
+    'fieldHelp.hardwareVersion':
+        'Kesin olmayabilir. CAN üzerinden muhtemelen adaptörden gelir.',
     'field.maxRpmGear1': 'Düşük vites hızı',
+    'fieldHelp.maxRpmGear1':
+        'Düşük viteste en yüksek motor devri, "Yokuş iniş hızı" değerinin yüzdesi olarak. Muhtemelen yalnızca yokuş iniş kontrolü açıkken çalışır.',
     'field.maxRpmGear2': 'Orta vites hızı',
+    'fieldHelp.maxRpmGear2':
+        'Orta viteste en yüksek motor devri, "Yokuş iniş hızı" değerinin yüzdesi olarak. Muhtemelen yalnızca yokuş iniş kontrolü açıkken çalışır.',
     'field.maxRpmGear3': 'Yüksek vites hızı',
+    'fieldHelp.maxRpmGear3':
+        'Yüksek viteste en yüksek motor devri, "Yokuş iniş hızı" değerinin yüzdesi olarak. Muhtemelen yalnızca yokuş iniş kontrolü açıkken çalışır.',
     'field.gear1AmpMax': 'Düşük vites akımı',
+    'fieldHelp.gear1AmpMax':
+        'En yüksek batarya akımının yüzdesi olarak. Daha düşüğü daha az güçtür.',
     'field.gear2AmpMax': 'Orta vites akımı',
+    'fieldHelp.gear2AmpMax':
+        'En yüksek batarya akımının yüzdesi olarak. Daha düşüğü daha az güçtür.',
     'field.gearChangingSwitch': 'Vites kontrolü',
+    'fieldHelp.gearChangingSwitch':
+        'Sonraki vites için bir buton veya her vites için konumu olan bir anahtar. Bir portun işlevi buna uymalıdır.',
     'field.defaultGear': 'Açılış vitesi',
+    'fieldHelp.defaultGear':
+        'Yalnızca vitesler bir butonla değiştiğinde kullanılır.',
     'field.sportCurrentLimit': 'Spor modu akım sınırı',
+    'fieldHelp.sportCurrentLimit':
+        'Tüm viteslerde en yüksek batarya akımı. Düşük ve orta vites bunun bir yüzdesini alır. Daha yükseği daha fazla güç ve ısı verir.',
     'field.fluxWeakening': 'Spor modu akı zayıflatma',
+    'fieldHelp.fluxWeakening':
+        'Motoru daha az torkla daha hızlı döndürür. Kılavuzlar en yüksek değer olarak 3000, 4000 ve 5000 veriyor. Neyin güvenli olduğu motora bağlıdır.',
     'field.sportModeTimeLimit': 'Spor modunun süre sınırı var',
+    'fieldHelp.sportModeTimeLimit':
+        'Aşırı ısınmaya karşı, spor modunun yüksek akımına yalnızca aşağıdaki süre boyunca izin verir. Orijinal yazılım buna "Automatic logout" diyor.',
     'field.sportModeDuration': 'Spor modu süresi',
+    'fieldHelp.sportModeDuration':
+        'Spor modunda en uzun süre. Bir yazılım sürümünde, herhangi bir viteste yüksek akımla.',
     'field.sportModeRecoveryTime': 'Spor modu bekleme süresi',
+    'fieldHelp.sportModeRecoveryTime':
+        'Bundan sonra spor modu tekrar çalışana kadar bekleme süresi. Bir yazılım sürümünde, herhangi bir viteste yüksek akım için.',
     'field.speedLimiter': 'Hız sınırlayıcı',
+    'fieldHelp.speedLimiter':
+        'Hızı aşağıdaki yüzdeyle sınırlar. Bir portun işlevi de olabilir. Votol, bu açıkken viteslerin değiştirilemeyeceğini söylüyor.',
     'field.speedLimit': 'Sınırlı hız',
+    'fieldHelp.speedLimit': 'En yüksek hızın yüzdesi olarak.',
     'field.reverseSpeedMax': 'Geri vites hızı',
+    'fieldHelp.reverseSpeedMax': 'En yüksek hızın yüzdesi olarak.',
     'field.cruiseControl': 'Hız sabitleyici',
+    'fieldHelp.cruiseControl':
+        'Gaz kolu olmadan hızı korur. Frenlemek veya yaptığınız başka herhangi bir şey bunu sonlandırır. Önce bunu test edin. Hız sabitleyici işlevi olan bir port gerekir.',
     'field.hillDescentControlHDC': 'Yokuş iniş kontrolü (HDC)',
+    'fieldHelp.hillDescentControlHDC':
+        'Motoru aşağıdaki hızla sınırlar ve bunun üstünde fren yapar. Okuduğumuz yazılımda diğer hız sınırları yalnızca bu açıkken çalışır. Daha yeni Votol programları buna "Constant speed" diyor.',
     'field.hillDescentControlSpeed': 'Yokuş iniş hızı',
+    'fieldHelp.hillDescentControlSpeed':
+        'En yüksek motor devri. Yokuş iniş kontrolü bunun üstünde fren yapar. Vitesler, hız sınırlayıcı, geri vites ve itme desteği sınırları bunun yüzdeleridir.',
     'field.hillHoldControlHHC': 'Yokuşta tutma kontrolü (HHC)',
+    'fieldHelp.hillHoldControlHHC':
+        'Yokuşta kalkarken aracın geri kaymasını bir süre önler. Frenin yerini tutmaz ve motor sürücüsünü ısıtır. Bir kılavuz, üç tekerlekliler için olduğunu söylüyor.',
     'field.movingVehicleBooster': 'İtme desteği',
+    'fieldHelp.movingVehicleBooster':
+        'Aracı iterken motor yardım eder. Orijinal yazılım buna "Moving vehicle booster" diyor.',
     'field.movingVehicleBoosterSpeed': 'İtme desteği hızı',
+    'fieldHelp.movingVehicleBoosterSpeed':
+        'En yüksek motor devrinin yüzdesi olarak. Kılavuzlar yürüme hızı, en fazla 3 km/h diyor.',
     'field.movingVehicleBoosterTorque': 'İtme desteği torku',
 
+    'fieldHelp.movingVehicleBoosterTorque':
+        'Motorun ne kadar güçlü yardım ettiği. Birimi yok.',
     'field.motorVType': 'Motor tipi',
+    'fieldHelp.motorVType':
+        'Mıknatısların rotordaki yeri: yüzeyinde (hub motorlarda yaygın) veya içinde V şeklinde (orta motorlarda yaygın).',
     'field.polePairs': 'Kutup çifti',
+    'fieldHelp.polePairs':
+        'Motordaki manyetik kutup çiftleri. Üreticisine sorun. Yanlış bir sayı yanlış bir hız verir.',
     'field.hallShiftAngle': 'Hall sensörü açısı',
+    'fieldHelp.hallShiftAngle':
+        'Konum sensörlerinin (Hall sensörleri) motora nasıl yerleştirildiği. Kılavuzlar bunun hub motorlarda genellikle -60 olduğunu söylüyor.',
     'field.exchangeHallYellowBlue':
         'Sarı ve mavi Hall kablolarının yerini değiştir',
+    'fieldHelp.exchangeHallYellowBlue':
+        'Motora uyması için, bu iki ince sensör kablosunun yerini değiştirmek gibidir.',
     'field.exchangePhaseBlueGreen':
         'Mavi ve yeşil faz kablolarının yerini değiştir',
+    'fieldHelp.exchangePhaseBlueGreen':
+        'Motora uyması için, bu iki kalın motor kablosunun yerini değiştirmek gibidir.',
     'field.motorRotationReversed': 'Motor yönü',
+    'fieldHelp.motorRotationReversed':
+        'İleri giderken motorun hangi yöne döndüğü. Motorun nasıl monte edildiğine bağlıdır.',
+    'field.motorKP': 'Akım kontrolü KP',
+    'fieldHelp.motorKP':
+        'Motor sürücüsünün motor akımını ne kadar güçlü düzelttiği. Motor gürültülüyse düşürün. Bir kılavuz bunun değiştirilmemesini söylüyor.',
+    'field.fluxWeakeningKI': 'Akım kontrolü KI',
+    'fieldHelp.fluxWeakeningKI':
+        'Motor akımında kalan hataları düzeltir. Motor yüksek hızda sarsılıyorsa bunu her seferinde yalnızca 50 değiştirin: İki kılavuz artırıyor, biri azaltıyor. Orijinal yazılım buna "Flux-Weakening Value" diyor.',
+    'field.weakFluxCalibration': 'Akı zayıflatma katsayısı',
+    'fieldHelp.weakFluxCalibration':
+        'Akı zayıflatma motoru hızlandırdığında motor eksenlerinin ince ayarını yapar. Kılavuz bunu motor ekseni değerlerine bakarak yapıyor ve değiştirmeye gerek görmüyor.',
     'field.fluxCompensation': 'Akı zayıflatma kompanzasyonu',
+    'fieldHelp.fluxCompensation':
+        'Motor akımını en yüksek tork için böler (MTPA). Kılavuzlar hub motorlar için 15 veya 10 ile 20 arası diyor. Orta motorlar daha fazlasını gerektirir.',
     'field.overModulation': 'Aşırı modülasyon (KD)',
+    'fieldHelp.overModulation':
+        'Aynı voltajdan biraz daha fazla hız. Bir kılavuz hub motorlar için 0 ile 14, orta motorlar için 10 ile 20 arasını, bir diğeri ise değiştirilmemesini söylüyor.',
     'field.damping': 'Sönümleme',
+    'fieldHelp.damping':
+        'Motorun kendiliğinden dönmesini önler. Çok yüksekse motor çok çabuk durur ve dururken gürültülü olur. Kılavuz 10 ile 30 arasını söylüyor. Diğer sürümler bunu çok daha büyük sayılarla çekiş kontrolü için kullanır.',
     'field.startPhaseCurrent': 'Kalkış faz akımı',
+    'fieldHelp.startPhaseCurrent':
+        'Hızlanmanın başındaki faz akımı sınırı. Daha yükseği daha güçlü kalkış yapar.',
     'field.phaseLimitCurrent': 'Azaltılmış faz akımı',
+    'fieldHelp.phaseLimitCurrent':
+        'Sürekli izin verilen faz akımı. Daha fazlasına yalnızca aşağıdaki koruma süresi boyunca izin verilir.',
     'field.phaseLimitTime': 'Koruma süresi',
+    'fieldHelp.phaseLimitTime':
+        'Kondansatörleri korumak için, azaltılmış faz akımından fazlasına ne kadar süre izin verildiği. Birimi yok.',
     'field.motorHighTemp': 'Motor: gücü azaltmaya başla',
+    'fieldHelp.motorHighTemp':
+        'Güç bu sıcaklıktan itibaren düşer. Doğru motor sıcaklık sensörüne ayarlı bir port gerekir.',
+    'field.motorOverTemp': 'Motor: durdurma',
+    'fieldHelp.motorOverTemp':
+        'Bu sıcaklıktan itibaren motora güç verilmez. Diğer ikisinin arasına ayarlayın. Doğru motor sıcaklık sensörüne ayarlı bir port gerekir.',
+    'field.motorMaxTemp': 'Motor: güç azaltmanın sonu',
+    'fieldHelp.motorMaxTemp':
+        'Gücün sıfıra ineceği yer, ama motor zaten yukarıdaki sıcaklıkta durur. Daha düşüğü gücün daha hızlı düşmesini sağlar. Votol, yukarıdakinden 10 °C (18 °F) fazlasını söylüyor. Doğru motor sıcaklık sensörüne ayarlı bir port gerekir.',
     'field.controllerTempLimit': 'Motor sürücüsü: gücü azaltmaya başla',
+    'fieldHelp.controllerTempLimit':
+        'Güç bu sıcaklıktan itibaren düşer ve yaklaşık 20 °C (36 °F) fazlasında kesilir. Bir yazılım sürümü, 51 °C altındaki veya 199 °C üstündeki değerler yerine 120 °C kullanır. Bazı sürümler bunu kullanmaz veya başka bir şey için kullanır.',
     'field.regenerativeBrakingEBS': 'Rejeneratif frenleme (EBS)',
+    'fieldHelp.regenerativeBrakingEBS':
+        'Motorun ne kadar güçlü fren yaptığı ve bataryayı şarj ettiği. Düşük başlayın: Tekerlek ıslak yolda kayabilir. Kılavuzlar iki tekerlek için %8 ile %20, üç veya dört tekerlek için %20 ile %30 arasını söylüyor. 0 kapalıdır; bu şekilde şarj edilemeyen bataryalar içindir.',
     'field.lowBrake': 'Düşük seviyeli fren',
+    'fieldHelp.lowBrake':
+        'Şaseye bağlayan bir fren anahtarı. Diğer sürümler buna "Motor noise reduction" diyor ve bununla birlikte "Akı zayıflatma katsayısı" değerinin 25 artırılmasını söylüyor, yoksa motor yüksek hızda fazla hızlı döner.',
     'field.speedometerOutputOneLin': 'Hız göstergesi sinyali',
+    'fieldHelp.speedometerOutputOneLin':
+        'Göstergenin gerektirdiği. Bir portun işlevi buna uymalıdır.',
     'field.speedometerAdjustment': 'Hız göstergesi düzeltmesi',
+    'fieldHelp.speedometerAdjustment':
+        'Aracın hızını değil, göstergeyi düzeltir. Bir yazılım sürümünde 9428 düzeltme yok demektir. Diğer durumda: gerçek hız bölü gösterilen hız, çarpı 64, yuvarlanmış, çarpı 256. Bazı sürümler bunu kullanmaz veya başka bir şey için kullanır. O zaman dokunmayın.',
 
     // Ports
     'portPart.Fud': 'Çeşit',
+    'portPartHelp.Fud':
+        'Orijinal yazılım bunlara yalnızca F, U ve D diyor. Hall hız göstergesi çıkışında F bir sayı, U ise hız içindir.',
     'portPart.Io': 'Yön',
+    'portPartHelp.Io':
+        'Motor sürücüsü bu pini okuyor mu (bir anahtar), yoksa ona çıkış mı veriyor (bir ışık)? İşleve uymalıdır.',
     'portPart.La': 'Diğer etkin seviye',
+    'portPartHelp.La':
+        'İşlevi hangi voltajın açtığını tersine çevirir. Orijinal yazılımda LA.',
     'portPart.Program': 'İşlev',
+    'portPartHelp.Program':
+        'Bağlı olana ve işlevin diğer ayarlarına uymalıdır. Buradaki bir CAN kimliği, motor sürücüsünü programlar için ulaşılamaz yapabilir.',
     'portPart.Sw': 'Yaylı buton',
+    'portPartHelp.Sw':
+        'Anahtar için değil, bırakılınca geri dönen bir buton için. Orijinal yazılımda SW.',
     'portPartOriginal.Fud': 'Page 5, F/U/D',
     'portPartOriginal.Io': 'Page 5, IO',
     'portPartOriginal.La': 'Page 5, LA',
@@ -669,11 +1341,138 @@ export const trController: LanguageData = {
     'portFunction.127': 'CAN kimliği A',
 
     // Dangerous
+    'dangerous.intro':
+        'Bunlar bir aracı hareket ettirebilir veya bir motor sürücüsünü çalışmaz hâle getirebilir.',
     'dangerous.canId': 'CAN kimliği',
+    'dangerous.canIdHelp':
+        'Muhtemelen Portlar sekmesinde "CAN kimliği A" ile "CAN kimliği H" arasındaki işlevlerle seçilir. Bir değişiklikten sonra eski kimliği kullanan programlar motor sürücüsüne artık ulaşamayabilir.',
     'dangerous.canIdNone':
         'Hiçbir port seçim yapmıyor, bu yüzden büyük olasılıkla varsayılan (A) geçerlidir.',
     'dangerous.canIdPort': 'seçen port: {name}',
     'dangerous.remote': 'Uzaktan kumanda',
     'dangerous.firmware': 'Motor sürücüsüne yazılım yükleme',
     'dangerous.unavailable': 'Henüz kullanılamıyor',
+    'remote.title': 'Uzaktan Kumanda',
+    'remote.open': 'Uzaktan Kumandayı Aç',
+    'remote.dangerTitle': 'Tekerlek dönecek',
+    'remote.dangerWheel':
+        'Tahrik tekerleği, devrilemeyecek bir sehpa üzerinde serbestçe havada durmalıdır. Elleri, giysileri ve kabloları uzak tutun.',
+    'remote.dangerSwitch':
+        'Aracın açma kapama anahtarını elinizin altında tutun. Her zaman çalışan tek durdurma yolu odur.',
+    'remote.dangerIgnored':
+        'Bu sırada park, gaz kolu, fren kolu ve yan ayak hiçbir işe yaramaz.',
+    'remote.confirm':
+        'Tekerlek serbestçe havada duruyor, yakınında kimse yok ve açma kapama anahtarına ulaşabiliyorum.',
+    'remote.level': 'En yüksek gaz',
+    'remote.percent': '%{percent}',
+    'remote.offline': 'Önce motor sürücüsüne bağlanın.',
+    'remote.start': 'Kontrolü Al',
+    'remote.stop': 'DURDUR',
+    'remote.forward': 'İleri İçin Basılı Tut',
+    'remote.reverse': 'Geri İçin Basılı Tut',
+    'remote.stillTurning':
+        'Tekerlek hâlâ dönüyor. Durana kadar bekleyin ve tekrar basın.',
+    'remote.throttle': 'Gaz',
+    'remote.phase.reading': 'Ayarlar okunuyor',
+    'remote.phase.watching': 'Tekerleğin durduğu kontrol ediliyor',
+    'remote.phase.taking': 'Kontrol alınıyor',
+    'remote.phase.ready':
+        'Hazır. Tekerleği döndürmek için bir düğmeyi basılı tutun.',
+    'remote.phase.running': 'Çalışıyor. Gazı kesmek için düğmeyi bırakın.',
+    'remote.phase.stopping': 'Kontrol geri veriliyor',
+    'remote.phase.coasting': 'Tekerleğin durması bekleniyor',
+    'remote.mayTurn':
+        'Tekerlek hâlâ dönüyor olabilir. Aracı kapatın ve tekerlek durmadan ona dokunmayın.',
+    'remote.oldFault':
+        '"Gaz kolu hatası" uzaktan kumandadan sonra normaldir. Aracı sürdüğünüzde veya yeniden başlattığınızda kaybolur.',
+    'remote.gear':
+        'Vites şimdi Orta. Sürmeden önce kendi vitesinizi tekrar seçin.',
+    'remote.again': 'Tekrar Başlat',
+    'remote.ended': 'Siz durdurdunuz. Kontrol yeniden araçta.',
+    'remote.reason.answer': 'Durduruldu: Motor sürücüsü yanıt vermedi.',
+    'remote.reason.battery':
+        '{voltage} V olan batarya voltajı, motor sürücüsünün sınırlarının dışında.',
+    'remote.reason.calibration':
+        'Motor sürücüsündeki voltaj veya akım kalibrasyonu olağan dışı, bu yüzden uzaktan kumanda güvenli değil.',
+    'remote.reason.current':
+        'Durduruldu: {current} A, havadaki bir tekerlek için çok fazla. Onu hiçbir şeyin engellemediğini kontrol edin.',
+    'remote.reason.fault': 'Motor sürücüsünün bildirdiği: {faults}',
+    'remote.reason.hidden': 'Durduruldu: Uygulama artık ekranda değildi.',
+    'remote.reason.idle':
+        'Durduruldu: Bir dakika boyunca hiçbir düğme kullanılmadı.',
+    'remote.reason.left': 'Durduruldu: Sayfadan ayrıldınız.',
+    'remote.reason.lost':
+        'Bağlantı başarısız oldu veya başka bir sekme onu kullanıyor. Motor sürücüsü, son mesajdan yarım saniye sonra kendiliğinden durur.',
+    'remote.reason.moving':
+        'Motor {rpm} RPM ile dönüyor. Tekerlek durana kadar bekleyin.',
+    'remote.reason.brake': 'Fren basılı. Bırakın ve tekrar başlatın.',
+    'remote.reason.notTaken':
+        'Motor sürücüsü parkta kaldı ve uzaktan kumandayı kabul etmedi.',
+    'remote.reason.otherButton': 'Durduruldu: İki yöne birden basıldı.',
+    'remote.reason.paused':
+        'Durduruldu: Tarayıcı uygulamayı {ms} ms duraklattı. Diğer uygulamaları kapatın ve tekrar deneyin.',
+    'remote.reason.speed':
+        'Durduruldu: {rpm} RPM, bu gaz için beklenenden fazla.',
+    'remote.reason.throttle':
+        'Motor sürücüsündeki gaz kolu voltajları birbirine uymuyor. Önce onları kontrol edin.',
+    'remote.reason.unread':
+        'Ayarlar iki kez okundu ve aynı değildi. Tekrar deneyin.',
+    'throttle.title': 'Gaz Kolu Kalibrasyonu',
+    'throttle.open': 'Gerçek Gaz Koluyla Karşılaştır',
+    'throttle.how': 'Nasıl ölçülür',
+    'throttle.measure': 'Ölçüm',
+    'throttle.untested': 'Bu yeni: Henüz kimse gerçek bir araçta denemedi.',
+    'throttle.safety':
+        'Aracı, tahrik tekerleği havada olacak şekilde emniyete alın ve herkesi ondan uzak tutun. Park olmadan, gaz kolunu açtığınızda tekerlek tam hızda döner.',
+    'throttle.wires':
+        'Yalnızca gaz kolunun ince kablolarına dokunun ve asla ikisini birbirine bağlamayın. Kalın olanlar bataryanın tehlikeli voltajını taşır.',
+    'throttle.stepStand': 'Aracı açın ve varsa parkta bırakın.',
+    'throttle.stepProbe':
+        'Multimetre: DC volt, kırmızı kablo A değil V soketinde. Siyah probu fişin arkasından şase kablosuna değdirin.',
+    'throttle.stepSupply':
+        'Kırmızı prob besleme kablosunda: çoğu zaman 5 V civarında.',
+    'throttle.stepClosed':
+        'Kırmızı prob sinyal kablosunda, gaz kolu bırakılmış. Üç ölçüm: yavaşça kapattıktan sonra, bırakıp hızla kapanmasından sonra ve kablosunu oynatırken.',
+    'throttle.stepOpen':
+        'Gaz kolunu yavaşça sonuna kadar açın, yalnızca bir an için. Üç ölçüm.',
+    'throttle.closed': 'Kapalı',
+    'throttle.opened': 'Tam açık',
+    'throttle.reading': 'Ölçüm {number}, V',
+    'throttle.supply': 'Besleme kablosu, V',
+    'throttle.needed':
+        'Beslemeyi, kapalı gaz kolunun en az iki ölçümünü ve açık gaz kolunun bir ölçümünü girin.',
+    'throttle.spread':
+        'Aynı konumun ölçümleri birbirinden çok farklı. Gaz kolu takılıyor olabilir veya bir temas kötü olabilir. Ayarları değiştirmeden önce bunu giderin.',
+    'throttle.result': 'Karşılaştırma',
+    'throttle.noSettings':
+        'Karşılaştırmak için motor sürücüsüne bağlanın veya bir dosya açın.',
+    'throttle.now': 'Şu an {value}.',
+    'throttle.suggested': 'Önerilen: {value}',
+    'throttle.allFit': 'Ayarlar gaz kolunuza uyuyor. Değişiklik gerekmiyor.',
+    'throttle.someWrong': 'Gaz kolunuza uymayan ayarlar: {count}',
+    'throttle.useHelp':
+        'Yazdıktan sonra ilk deneme için tekerleği yerden kaldırın.',
+    'throttle.use': 'Önerilen Değerleri Kullan',
+    'throttle.verdict.close': 'Yanındaki ayara çok yakın.',
+    'throttle.verdict.creeps': 'Çok düşük: Motor kendiliğinden dönebilir.',
+    'throttle.verdict.early': 'Düşük: Tam gaz erken gelir.',
+    'throttle.verdict.faults': 'Normal kullanım gaz kolu arızasına neden olur.',
+    'throttle.verdict.fits': 'Uyuyor.',
+    'throttle.verdict.late':
+        'Yüksek: Gaz kolunun ilk bölümü hiçbir şey yapmaz.',
+    'throttle.verdict.never': 'Çok yüksek: Tam gaza her zaman ulaşılmaz.',
+    'throttle.verdict.tight': 'Çalışıyor, ama ucu ucuna.',
+    'throttle.verdict.unnoticed':
+        'Kopuk bir kablo veya kısa devre fark edilmeyebilir.',
+    'throttle.problem.highOpen':
+        'Açık gaz kolu: Besleme voltajına, kısa devreyi fark edemeyecek kadar yakın. Tekrar ölçün ve gaz kolunu kontrol edin.',
+    'throttle.problem.lowClosed':
+        'Kapalı gaz kolu: 0 V’a, kopuk bir kabloyu fark edemeyecek kadar yakın. Tekrar ölçün ve gaz kolunu kontrol edin.',
+    'throttle.problem.number': '1.25 gibi sayılar girin.',
+    'throttle.problem.range':
+        'Kapalı ve açık gaz kolu, güvenli ayarlar için birbirine çok yakın. Tekrar ölçün ve gaz kolunu kontrol edin.',
+    'throttle.problem.swapped':
+        'Gaz kolu açıldığında voltaj yükselmelidir. Tekrar ölçün ve sayıların yerini öylece değiştirmeyin. Gerçekten düşüyorsa bu ayarları kullanmayın: Motor tam güçle çalışmaya başlayabilir.',
+    'throttle.problem.voltage':
+        'Bu voltajlar bir gaz kolu için mümkün değil. Besleme 3 ile 5,5 V arasındadır ve sinyal daha düşüktür.',
 };
