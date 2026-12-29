@@ -695,8 +695,9 @@ export class AppCaptureComponent extends BaseComponent {
             });
         }
 
+        // Not for one without marks that just ended. One that was opened has it.
         this.marksTitle =
-            info && (marks.length || phase === 'recording')
+            info && (marks.length || !result)
                 ? `${this.text('capture.marks')}: ${this.text('capture.recordingFrom', recordingTime(info.started))}`
                 : '';
 

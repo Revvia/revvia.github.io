@@ -137,6 +137,12 @@ export class CaptureOptionsComponent extends BaseComponent {
 
     override onDestroy() {
         super.onDestroy();
+
+        // The page can go away while the user is still in the field.
+        if (this.isOwn) {
+            this.useScript();
+        }
+
         this._gpsService.release(GPS_USER);
     }
 

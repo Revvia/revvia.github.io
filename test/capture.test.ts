@@ -363,8 +363,12 @@ test('the options show the script, the GPS and the controller', () => {
         assert.equal(di(PreferenceService).captureOwnScript(), 'One\nTwo');
         options.useScript();
         assert.deepEqual(calls[1], ['setOwnScript', 'One\nTwo']);
+        options.writeScript('One');
     } finally {
+        calls.splice(0);
         options.onDestroy();
+        // The page can go away before the field is left.
+        assert.deepEqual(calls, [['setOwnScript', 'One']]);
         assert.equal(users.at(-1), 'release capture page');
         Object.assign(gps, { release, use });
         Object.assign(service, { setGps, wantsGps });
@@ -789,6 +793,9 @@ test('what is new is at the top of the page', async () => {
     assert.equal(page.result!.isEmpty, false);
     // Nothing to list
     assert.equal(page.marksTitle, '');
+    // The user wants to see its marks.
+    state.next({ ...idle, info });
+    assert.match(page.marksTitle, /^Marks: /);
     state.next({ ...idle, info: { ...info, frames: 0 }, result: 'stored' });
     assert.match(page.result!.title, /^No CAN frames were received/);
     assert.equal(page.result!.isEmpty, true);
