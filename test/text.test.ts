@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { guidedSteps } from '../src/recording/steps';
+import { NO_SCRIPT, OWN_SCRIPT, scripts } from '../src/recording/scripts';
 import { enUS } from '../src/lang/en-us';
 import { fieldNames, fields } from '../src/fields';
 import { fieldOptions } from '../src/controller/field-values';
@@ -106,7 +106,9 @@ const composed = [
         `capture.source.${x}`,
         `capture.unsupported.${x}`,
     ]),
-    ...['time', 'frames', 'rate', 'missing'].map((x) => `capture.${x}`),
+    ...['time', 'frames', 'rate', 'missing', 'live', 'positions'].map(
+        (x) => `capture.${x}`
+    ),
     ...union('WarningId').map((x) => `capture.warning.${x}`),
     ...[
         'cutOff',
@@ -125,11 +127,10 @@ const composed = [
         `capture.announce.${x}`,
         `capture.result.${x}`,
     ]),
-    ...guidedSteps.flatMap((x) => [
-        `capture.step.${x.id}`,
-        `capture.stepHelp.${x.id}`,
-        ...x.marks.map((y) => `capture.quickMark.${y}`),
-    ]),
+    ...[NO_SCRIPT, OWN_SCRIPT, ...scripts.map((x) => x.id)].map(
+        (x) => `capture.script.${x}`
+    ),
+    ...scripts.flatMap((x) => x.lines).map((x) => `capture.line.${x}`),
     ...union('GpsSignal').map((x) => `gps.signal.${x}`),
     ...['speedometer', 'rides'].map((x) => `tab.${x}`),
     ...['time', 'distance', 'energy'].map((x) => `ride.${x}`),

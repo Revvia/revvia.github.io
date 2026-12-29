@@ -83,6 +83,7 @@ What the words mean is in [the shared glossary](../README.md#glossary).
 | serial connector                        | konektor serial                                  |
 | terminating resistor                    | resistor terminasi                               |
 | mark                                    | tanda, tombol: "Tandai"                          |
+| script (list of lines to do)            | daftar langkah                                   |
 | ride                                    | perjalanan                                       |
 | elevation                               | ketinggian                                       |
 | hill, climb, descent                    | tanjakan (dan turunan), naik, turun              |

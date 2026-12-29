@@ -22,12 +22,16 @@ Every line is one of these:
 # frames: 4
 # missing: 12 counted, 0 times an unknown number, 0 interruptions, 0 damaged messages, 0 times in the background
 # marks: 2
+# live data: 1
+# gps: 1
 # clock 1: time = adapter * 1.000021000 + 1798311000.120000, accuracy about 0.009000 s
 # (1798311000.000000) source Bluetooth adapter, firmware 1.0.0, features 0x3
 # (1798311000.000000) controller live
 (1798311000.250113) can0 123#0102030405060708
 (1798311000.260240) can0 18FF1234#00FF
-# (1798311004.120000) mark 1 Brake
+# (1798311003.900000) gps latitude=12.3456789 longitude=98.7654321 elevation=120.5 accuracy=4.5 speed=11.25
+# (1798311004.050000) live connection=1 voltage=80.1 current=12.3 rpm=2400 controllerTemp=31 motorTemp=40 gear=1 flags=0 status=3 faults=0
+# (1798311004.120000) mark 1 Press the front brake
 (1798311004.131002) can0 123#0112030405060708
 # (1798311005.001000) lost 12 frames
 (1798311005.001320) can0 7E8#R4
@@ -51,7 +55,7 @@ The IDs and data in it are made up. They are not from a vehicle.
 
 With `listen-only: yes`, the adapter was told to only listen, so it should never send anything, not even an acknowledgement. The homemade Bluetooth adapter reads this back from its hardware, and Revvia does not record without that. A USB adapter with candleLight software has to offer the mode and is always started with it, but it has no way to confirm it. A USB adapter that is a serial port says in which mode it started, or Revvia does not record. That is what its software says, and nobody asks the hardware.
 
-With `listen-only: no`, the adapter was a CANable 2 with its first software (its version is in the `source` line, such as `b158aa7`), which can not only listen. That is assumed for all its versions and copies. The user agreed to that. It acknowledged the frames of others like any other device on the bus. So a device whose frames nobody else acknowledges looks normal in this recording, although it would repeat its frames or report errors without the adapter. At a wrong bit rate, or when its clock is not exact enough, the adapter also sends error frames, which destroy the frames of others. It can not report that. A recording without any frames may mean this.
+With `listen-only: no`, the adapter was a CANable 2 with its first software (its version is in the `source` line, such as `b158aa7`), which can not only listen. That is assumed for all its versions and copies. The user agreed to that, once for each bit rate. It acknowledged the frames of others like any other device on the bus. So a device whose frames nobody else acknowledges looks normal in this recording, although it would repeat its frames or report errors without the adapter. At a wrong bit rate, or when its clock is not exact enough, the adapter also sends error frames, which destroy the frames of others. It can not report that. A recording without any frames may mean this.
 
 In all cases, Revvia never sends frames with the adapter. So all frames come from other devices, unless the software of a USB adapter is faulty. Nothing in a frame tells which device sent it.
 
@@ -69,6 +73,8 @@ In all cases, Revvia never sends frames with the adapter. So all frames come fro
 | `incomplete`       | Only there when the browser could not read all frames that it had stored. It says how many there were.                                                                                            |
 | `missing`          | What can be the reason for gaps, see below                                                                                                                                                        |
 | `marks`            | Number of marks, with the undone ones                                                                                                                                                             |
+| `live data`        | Number of `live` events. Without this line, there are none.                                                                                                                                       |
+| `gps`              | Number of `gps` events, and if positions were left out. Without this line, there are none.                                                                                                        |
 | `clock`            | How the times were calculated, see "Clocks"                                                                                                                                                       |
 
 `features` in the `source` line is what the homemade adapter said that it can do when the recording began. It is a hexadecimal number with a bit for each feature: `0x1` finds the bit rate by itself, `0x2` can send the frames in its memory, `0x4` has software that can send on the CAN bus. So `0x3` is the first two. Other bits are from newer adapters. Without `features`, the adapter did not say it, so they are unknown.
@@ -84,6 +90,8 @@ An event is `# (time) kind text`. The kinds are:
 | `sent 02 4c 44…`             | Revvia sent this to the controller over its own USB or Bluetooth adapter. These are the bytes of the serial protocol, see below.                                                                                                     |
 | `received c0 14…`            | Revvia got this from the controller in the same way.                                                                                                                                                                                 |
 | `controller live`            | The state of the connection to the controller changed: `notConnected`, `connecting`, `reading`, `live`, `paused`, `writing`, and others.                                                                                             |
+| `live voltage=80.1 …`        | Live data of the controller, see "Live Data and Positions".                                                                                                                                                                          |
+| `gps latitude=12.3 …`        | A position from the GPS, see the same.                                                                                                                                                                                               |
 | `lost 12 frames`             | This many frames are missing at this place. The number can be unknown. With `in several places before this`, there were too many losses to write each one down.                                                                      |
 | `damaged 2 messages`         | So many messages of the adapter could not be read in the seconds before this. Frames can be missing.                                                                                                                                 |
 | `errors 5 errors on the bus` | Frames that the adapter could not read. If there are many and no frames, the bit rate is wrong.                                                                                                                                      |
@@ -92,15 +100,20 @@ An event is `# (time) kind text`. The kinds are:
 | `clock 2 text`               | The clock with this number begins, see below.                                                                                                                                                                                        |
 | `source text`                | The recording began, or ended because of a problem. Then the file can end too early.                                                                                                                                                 |
 
-Marks that begin with "Start:" and "End:" are from the guided steps of the page:
+The text of a mark can come from a script: a list of lines on the page that the user goes through, one for each press of the button. Then the mark says what the user did right after reading it, such as "Press the front brake" and "Release the front brake". Those of the built-in scripts are always in English. Older files can have marks that begin with "Start:" and "End:", from guided steps that the page had then.
 
-- **Quiet minute:** only the adapter is connected, and nobody touches anything. Whatever is there is sent without being asked.
-- **Brake, mode and battery:** the marks in between say what was done.
-- **Read settings:** Revvia asks the controller for its settings (`LDGET`).
-- **Live data:** Revvia asks for live data several times per second (`SHOW`).
-- **Another program:** something else used the bus, such as a firmware upload.
+New kinds can be added. Skip the ones that you don't know.
 
-The texts are in the language of the app.
+## Live Data and Positions
+
+`live` and `gps` have names and values, in the form `name=value` with a space in between. A value that was not known is left out. The names and units are those of the columns in [ride files](ride-format.md#rows-of-controller).
+
+- **`live`** is what the controller said about itself over its own adapter, about 4 times per second. It is there whenever that adapter was connected. The same bytes are in the `received` lines, so this only saves the work of decoding them.
+- **`gps`** is from the phone or computer, about once per second. It is only there when the user turned it on for the recording, or while Revvia recorded a ride with GPS. `elevation` is above sea level. `calculated=1` means that the phone gave no speed, so that Revvia calculated it from two positions.
+
+All of this is in one file, with the times of the same clock as the marks.
+
+When the user saves the file without positions, the `gps` lines have only `accuracy`, `speed` and `calculated`, and the line `gps` at the beginning says that positions and elevations were left out.
 
 ## Messages of the Controller
 
@@ -155,4 +168,4 @@ Never play a recording back on the bus of a vehicle. It can contain commands, su
 
 ## Privacy
 
-The file has no names, serial numbers, or location of its own. It does have the date, everything that the vehicle sent on the bus, which may include numbers that identify it, the settings of the controller when it was connected, and the user's notes. When a firmware upload was recorded, the firmware can be in it.
+The file has no names or serial numbers of its own. When its first lines have `gps` without "left out", it has positions, which can show where the user lives. The user is told that and can save the file without them. Even then, the speeds can sometimes be matched with a map. Revvia never uploads a recording. It does have the date, everything that the vehicle sent on the bus, which may include numbers that identify it, the settings of the controller when it was connected, and the user's notes. When a firmware upload was recorded, the firmware can be in it.

@@ -1,4 +1,6 @@
 import type { ClockRelation } from './clock-relation';
+import type { Fix } from '../ride/ride';
+import type { Sample } from '../controller/history';
 
 // What is kept about a recording. The frames and events are separate, because
 // there can be millions of them. See RecordingStore.
@@ -26,14 +28,20 @@ export interface RecordingInfo {
     ended: number | null;
     // It was saved as a file. False when a mark or note was changed after that.
     exported?: boolean;
+    // It was saved as a file without its positions, and not with them.
+    exportedPart?: boolean;
     frames: number;
     // Set by RecordingStore
     id: number;
     interrupted: number;
+    // How many events have live data. Missing in recordings of older versions.
+    live?: number;
     // Known to be missing
     lost: number;
     // How often frames were lost without a number of how many
     lostUnknown: number;
+    // How many events have a position. Missing in recordings of older versions.
+    positions?: number;
     // The last time that something was stored
     saved: number;
     // One for each clock. It changes when the adapter starts again, and when the
@@ -54,7 +62,9 @@ export type EventKind =
     | 'damaged'
     | 'errors'
     | 'foreground'
+    | 'gps'
     | 'interrupted'
+    | 'live'
     | 'lost'
     | 'mark'
     | 'received'
@@ -67,11 +77,15 @@ export interface RecordingEvent {
     clock?: number;
     // For losses, which are between frames: the time on the adapter's clock
     device?: { segment: number; time: number };
+    // Only for "gps"
+    fix?: Fix;
     kind: EventKind;
     // Only for marks. The number stays when others are undone.
     mark?: number;
     // Unique in its recording
     n: number;
+    // Only for "live"
+    sample?: Sample;
     text: string;
     // In ms since 1970, on this phone or computer
     time: number;
@@ -103,5 +117,10 @@ const WARNINGS: WarningId[] = [
 export const recordingWarnings = (info: RecordingInfo) =>
     WARNINGS.filter((id) => info[id] > 0);
 
-// How much space it needs, roughly
-export const recordingBytes = (info: RecordingInfo) => info.frames * 24;
+// How much space it needs, roughly. Live data also has what was sent and received
+// for it.
+export const recordingBytes = ({
+    frames,
+    live = 0,
+    positions = 0,
+}: RecordingInfo) => frames * 24 + live * 600 + positions * 200;

@@ -6,7 +6,6 @@ import { ConfirmService } from './services/confirm.service';
 import { ConnectService } from './services/connect.service';
 import { ControllerService, isConnected } from './services/controller.service';
 import { FileService } from './services/file.service';
-import { guidedSteps } from './recording/steps';
 import { passedTime } from './controller/time-text';
 import { isUsb, Mark, RecordingInfo, SourceKind } from './recording/recording';
 import { distinctUntilChanged, map } from 'rxjs/operators';
@@ -19,10 +18,11 @@ import {
 } from './services/recording.service';
 import {
     deleteAllDetails,
-    deleteDetails,
     missingText,
     recordingTime,
     resultTitle,
+    SaveChoice,
+    saveChoices,
     ShownMark,
     ShownRecording,
     showMarks,
@@ -30,6 +30,7 @@ import {
     spaceText,
     warningTexts,
 } from './recording/show-recording';
+import { PreferenceService } from './services/preference.service';
 import { problemText } from './controller/problem';
 import { Count, longTime } from './i18n/format';
 import { focusHeading, showTop } from './shared/focus-heading';
@@ -40,23 +41,9 @@ const BIT_RATES = [125, 250, 500, 1000];
 // How long a new letter of a note waits until it is stored
 const NOTE_DELAY = 500;
 
-interface ShownStep {
-    // It is running.
-    active: boolean;
-    canStart: boolean;
-    help: string;
-    id: string;
-    left: string;
-    marks: Choice[];
-    // The controller has to be connected first.
-    needsConnection: boolean;
-    // The controller has to be disconnected first.
-    needsQuiet: boolean;
-    title: string;
-}
-
 // Records the CAN bus. Everything happens in RecordingService, so it continues
-// on other pages. The big button for marks is in recording-bar.
+// on other pages. The big button for marks and the lines of the script are in
+// recording-bar.
 @Component('app-capture', {
     style: css`
         :host {
@@ -122,11 +109,6 @@ interface ShownStep {
             padding: 0.5rem 0;
         }
 
-        .active {
-            background-color: var(--info-bg);
-            padding: 0.5rem;
-        }
-
         .result {
             background-color: var(--ok-bg);
             margin: 0.5rem 0;
@@ -139,13 +121,6 @@ interface ShownStep {
 
         .result h2 {
             margin-top: 0.25rem;
-        }
-
-        /* Where the button to start was. A second tap must do nothing. */
-        .running {
-            align-content: center;
-            min-height: 44px;
-            min-width: 5rem;
         }
 
         .buttons {
@@ -172,23 +147,6 @@ interface ShownStep {
             color: var(--muted);
         }
 
-        .agree {
-            align-items: center;
-            display: flex;
-            gap: 0.5rem;
-            min-height: 48px;
-        }
-
-        .quick {
-            /* For mark-label */
-            position: relative;
-            touch-action: manipulation;
-        }
-
-        .quick:active {
-            filter: brightness(0.7);
-        }
-
         .newest {
             margin-bottom: 0.5rem;
         }
@@ -208,78 +166,48 @@ interface ShownStep {
         <div *for="cut of unfinished track cut.id" class="notice">
             <p>{{cut.text}}</p>
             <p *if="cut.isUsb">⚠ {{text('capture.unfinishedUsb')}}</p>
-            <div class="buttons">
-                <button @click="keep(cut.id)">{{text('capture.keep')}}</button>
-                <confirm-button
-                    label="capture.delete"
-                    question="capture.deleteQuestion"
-                    action="capture.delete"
-                    .details="cut.deleteDetails"
-                    @confirm="remove(cut.id, true)"
-                ></confirm-button>
-            </div>
+            <button @click="keep(cut.id)">{{text('action.close')}}</button>
         </div>
         <div *if="result" class="result {{result.isEmpty ? 'empty' : ''}}">
             <h2>{{result.title}}</h2>
             <p *for="warning of result.warnings track warning">⚠ {{warning}}</p>
             <p *if="result.isEmpty">{{text(result.emptyHelp)}}</p>
-            <p *if="!result.isEmpty && marks.length">
-                {{text('capture.notesFirst')}}
+            <p *if="result.hasPositions" class="notice">
+                {{text('capture.positionsHelp')}}
             </p>
-            <div *if="!result.isEmpty" class="buttons">
+            <p *if="!result.isEmpty">{{text('capture.private')}}</p>
+            <div class="buttons">
                 <button
-                    class="primary main"
+                    *for="choice of result.saves track choice.label"
+                    class="primary"
                     .disabled="saving || isDeleting"
-                    @click="save(result.id)"
+                    @click="save(result.id, choice.withPositions)"
                 >
-                    {{text('capture.save')}}
+                    {{text(choice.label)}}
+                </button>
+                <button .disabled="!supported" @click="start()">
+                    {{text('capture.start')}}
                 </button>
                 <span *if="saving === result.id">{{progress}}</span>
             </div>
             <p *if="saveError" class="notice error" role="alert">
                 {{saveError}}
             </p>
-            <p *if="!result.isEmpty">{{text('capture.share')}}</p>
-            <p *if="!result.isEmpty">{{text('capture.private')}}</p>
         </div>
         <div
             *if="question"
             #ref="questionBox"
             class="notice"
             role="alertdialog"
-            aria-labelledby="question-title"
-            aria-describedby="question-text"
+            aria-label="{{question.text}}"
             tabindex="-1"
         >
-            <h2 id="question-title">⚠ {{text('capture.question')}}</h2>
-            <div id="question-text">
-                <i18n-html id="capture.questionHtml"></i18n-html>
-                <docs-link page="capturing"></docs-link>
-            </div>
-            <label class="agree"
-                ><input
-                    type="checkbox"
-                    .checked="isParked"
-                    @change="setParked($event.target.checked)"
-                />
-                {{text('capture.questionParked')}}</label
-            >
-            <label class="agree"
-                ><input
-                    type="checkbox"
-                    .checked="isSpeedRight"
-                    @change="setSpeedRight($event.target.checked)"
-                />
-                {{text('capture.questionSpeed', {count:
-                question.bitRate})}}</label
-            >
+            <p>⚠ {{question.text}}</p>
             <div class="buttons">
-                <button class="primary main" @click="stop()">
-                    {{text('action.cancel')}}
+                <button class="primary main" @click="agree()">
+                    {{text('capture.continue')}}
                 </button>
-                <button .disabled="!isParked || !isSpeedRight" @click="agree()">
-                    {{text('capture.questionAgree')}}
-                </button>
+                <button @click="stop()">{{text('action.cancel')}}</button>
             </div>
         </div>
         <div *if="phase === 'connecting' && !question">
@@ -303,46 +231,13 @@ interface ShownStep {
             <button class="main" @click="stop()">
                 {{text('capture.stop')}}
             </button>
-            <h2>{{text('capture.steps')}}</h2>
-            <div
-                *for="step of steps track step.id"
-                class="row {{step.active ? 'active' : ''}}"
-                role="group"
-                aria-label="{{step.title}}"
-            >
-                <h3>{{step.title}}</h3>
-                <p>{{step.help}}</p>
-                <p *if="step.needsQuiet">⚠ {{text('capture.notQuiet')}}</p>
-                <div class="buttons">
-                    <a *if="step.needsConnection" class="button" href="/connect"
-                        >{{text('capture.stepConnect')}}</a
-                    >
-                    <a *if="step.needsQuiet" class="button" href="/connect"
-                        >{{text('capture.stepDisconnect')}}</a
-                    >
-                    <button *if="step.canStart" @click="toggleStep(step)">
-                        {{text('capture.stepStartButton')}}
-                    </button>
-                    <span *if="step.active" class="running">{{step.left}}</span>
-                    <button
-                        *for="quick of step.marks track quick.id"
-                        class="primary quick"
-                        @click="mark(quick.id)"
-                    >
-                        <mark-label
-                            .label="quick.label"
-                            .quick="quick.id"
-                        ></mark-label>
-                    </button>
-                    <button *if="step.active" @click="toggleStep(step)">
-                        {{text('capture.stepEndButton')}}
-                    </button>
-                </div>
-            </div>
+            <capture-options></capture-options>
         </div>
         <div *if="marksTitle">
             <h2 #ref="marksHeading" tabindex="-1">{{marksTitle}}</h2>
-            <p *if="phase === 'recording'">{{text('capture.marksHelp')}}</p>
+            <p *if="!marks.length && phase === 'recording' && !hasLines">
+                {{text('capture.marksHelp')}}
+            </p>
             <button *if="marks.length" class="newest" @click="showNewest()">
                 {{text('capture.markNote', {mark: marks[marks.length - 1].id})}}
                 <span aria-hidden="true">&nbsp;↓</span>
@@ -383,7 +278,7 @@ interface ShownStep {
             </div>
         </div>
         <div *if="phase === 'idle'">
-            <h2 *if="marksTitle">{{text('capture.another')}}</h2>
+            <i18n-html id="capture.contentsHtml"></i18n-html>
             <h2>{{text('capture.adapter')}}</h2>
             <choice-buttons
                 label="{{text('capture.adapter')}}"
@@ -405,10 +300,8 @@ interface ShownStep {
                 .selected="bitRate"
                 @choose="chooseBitRate($event.detail)"
             ></choice-buttons>
-            <p>{{text('capture.bitRateHelp')}}</p>
-            <div class="notice">
-                <i18n-html id="capture.safetyHtml"></i18n-html>
-            </div>
+            <capture-options></capture-options>
+            <p>{{text('capture.safety')}}</p>
             <button
                 class="primary main"
                 .disabled="!supported"
@@ -425,10 +318,9 @@ interface ShownStep {
         </p>
         <p *if="isEmpty">{{text('capture.noRecordings')}}</p>
         <p *if="space">{{space}}</p>
-        <div *if="recordings.length && !isShareShown" class="notice">
-            <p>{{text('capture.share')}}</p>
-            <p>{{text('capture.private')}}</p>
-        </div>
+        <p *if="recordings.length && !isShareShown">
+            {{text('capture.private')}}
+        </p>
         <button
             *if="deletable.length"
             .disabled="saving || isDeleting"
@@ -448,10 +340,17 @@ interface ShownStep {
             <div *for="warning of item.warnings track warning">
                 ⚠ {{warning}}
             </div>
+            <div *if="item.saves.length > 1">
+                {{text('capture.positionsHelp')}}
+            </div>
             <div *if="item.inOtherTab">{{text('capture.inOtherTab')}}</div>
             <div *if="!item.inOtherTab" class="buttons">
-                <button .disabled="saving || isDeleting" @click="save(item.id)">
-                    {{text('capture.save')}}
+                <button
+                    *for="choice of item.saves track choice.label"
+                    .disabled="saving || isDeleting"
+                    @click="save(item.id, choice.withPositions)"
+                >
+                    {{text(choice.label)}}
                 </button>
                 <button
                     *if="phase === 'idle'"
@@ -485,11 +384,9 @@ export class AppCaptureComponent extends BaseComponent {
     // All of them are being deleted.
     isDeleting = false;
     isEmpty = false;
-    // What the user confirms for an adapter that can't only listen
-    isParked = false;
+    hasLines = false;
     // With the result, so the list doesn't need to say it again
     isShareShown = false;
-    isSpeedRight = false;
     listError = '';
     marks: ShownMark[] = [];
     // Set by the template
@@ -501,14 +398,16 @@ export class AppCaptureComponent extends BaseComponent {
     phase: RecordingPhase = 'idle';
     problems: string[] = [];
     progress = '';
-    question: { bitRate: number } | null = null;
+    question: { bitRate: number; text: string } | null = null;
     questionBox?: HTMLElement;
     recordings: ShownRecording[] = [];
     // The recording that just ended
     result: {
         emptyHelp: string;
+        hasPositions: boolean;
         id: number;
         isEmpty: boolean;
+        saves: SaveChoice[];
         title: string;
         warnings: string[];
     } | null = null;
@@ -521,11 +420,9 @@ export class AppCaptureComponent extends BaseComponent {
         label: this.text(`capture.source.${id}`),
     }));
     space = '';
-    steps: ShownStep[] = [];
     bluetoothApps = di(ConnectService).bluetoothApps;
     supported = false;
     unfinished: {
-        deleteDetails: string;
         id: number;
         isUsb: boolean;
         text: string;
@@ -540,6 +437,7 @@ export class AppCaptureComponent extends BaseComponent {
     private _isReady = false;
     // The draft is with the recording.
     private _isStored = false;
+    private readonly _preferenceService = di(PreferenceService);
     private readonly _recordingService = di(RecordingService);
     private _shownMarks: Mark[] | null = null;
     // Also when the page is closed while the user writes
@@ -547,19 +445,22 @@ export class AppCaptureComponent extends BaseComponent {
 
     constructor() {
         super();
-        const { info } = this._recordingService.snapshot();
-
         // The same as last time, if there was one
-        if (info) {
-            this.bitRate = `${info.bitRate}`;
-            this.chooseSource(info.sourceKind);
-        } else {
-            this.chooseSource(
-                SOURCES.find((x) => this._recordingService.supported(x)) ??
-                    'bluetooth'
-            );
+        const { captureBitRate, captureSource } = this._preferenceService;
+        const { info } = this._recordingService.snapshot();
+        // Without storage, only while the app is open
+        const bitRate = captureBitRate.getItem() ?? info?.bitRate;
+        const source = captureSource.getItem() ?? info?.sourceKind;
+
+        if (bitRate && BIT_RATES.includes(bitRate)) {
+            this.bitRate = `${bitRate}`;
         }
 
+        this.chooseSource(
+            SOURCES.find((x) => x === source) ??
+                SOURCES.find((x) => this._recordingService.supported(x)) ??
+                'bluetooth'
+        );
         this._watch(
             combineLatest([
                 this._recordingService.state(),
@@ -594,7 +495,7 @@ export class AppCaptureComponent extends BaseComponent {
 
     // For the speed that the question names
     agree() {
-        if (this.question && this.isParked && this.isSpeedRight) {
+        if (this.question) {
             this._recordingService.agree(this.question.bitRate);
         }
     }
@@ -624,19 +525,14 @@ export class AppCaptureComponent extends BaseComponent {
         this._draft = null;
     }
 
-    // The note goes into the file, so it is in English.
-    mark(id: string) {
-        this._recordingService.markQuick(id);
-    }
-
     async open(id: number) {
         await this._recordingService.open(id);
         // It is above the list.
         this.marksHeading?.focus();
     }
 
-    async remove(id: number, onlyCutOff = false) {
-        await this._recordingService.remove(id, onlyCutOff);
+    async remove(id: number) {
+        await this._recordingService.remove(id);
         this._focusList();
     }
 
@@ -669,7 +565,7 @@ export class AppCaptureComponent extends BaseComponent {
         }
     }
 
-    async save(id: number) {
+    async save(id: number, withPositions: boolean) {
         if (this.saving || this.isDeleting) {
             return;
         }
@@ -687,11 +583,17 @@ export class AppCaptureComponent extends BaseComponent {
         show(0);
 
         try {
-            if (!(await this._fileService.saveRecording(id, show))) {
+            if (
+                !(await this._fileService.saveRecording(
+                    id,
+                    show,
+                    withPositions
+                ))
+            ) {
                 this.saveError = this.text('capture.saveIncomplete');
             }
 
-            await this._recordingService.markExported(id);
+            await this._recordingService.markExported(id, withPositions);
         } catch (error) {
             this.saveError = `${this.text('capture.saveFailed')} ${problemText(error, this._text)}`;
         }
@@ -699,20 +601,15 @@ export class AppCaptureComponent extends BaseComponent {
         this.saving = 0;
     }
 
-    setParked(isParked: boolean) {
-        this.isParked = isParked;
-    }
-
-    setSpeedRight(isSpeedRight: boolean) {
-        this.isSpeedRight = isSpeedRight;
-    }
-
     setUndone(mark: number, undone: boolean) {
         this._recordingService.setUndone(mark, undone);
     }
 
     start() {
-        this._recordingService.start(this.source, +this.bitRate);
+        const bitRate = +this.bitRate;
+        this._preferenceService.captureBitRate.setItem(bitRate);
+        this._preferenceService.captureSource.setItem(this.source);
+        this._recordingService.start(this.source, bitRate);
     }
 
     stop() {
@@ -729,14 +626,6 @@ export class AppCaptureComponent extends BaseComponent {
             this._isStored = true;
             const { mark, text } = this._draft;
             this._recordingService.setNote(mark, text.trim());
-        }
-    }
-
-    toggleStep({ active, id }: ShownStep) {
-        if (active) {
-            this._recordingService.endStep();
-        } else {
-            this._recordingService.startStep(id);
         }
     }
 
@@ -761,21 +650,19 @@ export class AppCaptureComponent extends BaseComponent {
     }
 
     private _show(state: RecordingState, connected: boolean) {
-        const { info, marks, phase, question, result, step } = state;
+        const { info, marks, phase, question, result, script } = state;
         const error = state.error ?? '';
         const isNews =
             phase !== this.phase ||
             (!!error && error !== this.error) ||
-            (!!question && question !== this.question);
-
-        // Each question starts without any answers.
-        if (question !== this.question) {
-            this.isParked = false;
-            this.isSpeedRight = false;
-            this.question = question;
-        }
-
+            (!!question && !this.question);
+        this.question = question && {
+            ...question,
+            text: this.text('capture.question', { count: question.bitRate }),
+        };
         this.error = error;
+        this.hasLines = script.lines.length > 0;
+
         this.phase = phase;
         this.result =
             info && result
@@ -783,8 +670,13 @@ export class AppCaptureComponent extends BaseComponent {
                       emptyHelp: info.confirmsFrames
                           ? 'capture.emptyHelpSpeed'
                           : 'capture.emptyHelp',
+                      hasPositions: !!info.positions,
                       id: info.id,
                       isEmpty: !info.frames,
+                      saves:
+                          info.frames || info.live || info.positions
+                              ? saveChoices(info)
+                              : [],
                       title: resultTitle(info, result, this._text),
                       warnings: warningTexts(info, this._text),
                   }
@@ -826,39 +718,19 @@ export class AppCaptureComponent extends BaseComponent {
             { id: 'frames', value: `${new Count(info.frames)}` },
             { id: 'rate', value: `${new Count(state.rate)}` },
             { id: 'missing', value: missingText(info, this._text) },
+            ...(connected || info.live
+                ? [{ id: 'live', value: `${new Count(info.live ?? 0)}` }]
+                : []),
+            ...(info.positions
+                ? [
+                      {
+                          id: 'positions',
+                          value: `${new Count(info.positions)}`,
+                      },
+                  ]
+                : []),
         ];
         this.problems = this._problems(state);
-        this.steps = guidedSteps.map((x) => {
-            const active = step?.id === x.id;
-            const needs = {
-                needsConnection: !!x.needsController && !connected && !active,
-                needsQuiet: !!x.needsQuiet && connected && !active,
-            };
-            const count =
-                active && step.ends
-                    ? Math.max(0, Math.ceil((step.ends - steadyNow()) / 1000))
-                    : null;
-
-            return {
-                active,
-                help: this.text(`capture.stepHelp.${x.id}`),
-                id: x.id,
-                left:
-                    count === null
-                        ? this.text('capture.stepRunning')
-                        : this.text('capture.stepLeft', { count }),
-                marks: active
-                    ? x.marks.map((id) => ({
-                          id,
-                          label: this.text(`capture.quickMark.${id}`),
-                      }))
-                    : [],
-                ...needs,
-                canStart:
-                    !active && !needs.needsConnection && !needs.needsQuiet,
-                title: this.text(`capture.step.${x.id}`),
-            };
-        });
     }
 
     // What is wrong now, and then what stays wrong with this recording
@@ -896,18 +768,16 @@ export class AppCaptureComponent extends BaseComponent {
     private _showList(list: RecordingList, current: number | null) {
         const all = (list.all ?? []).filter((x) => x.id !== current);
         const unfinished = list.unfinished.filter((x) => x.id !== current);
-        const cutOff = unfinished.map((x) => x.id);
         this.deletable = all.filter((x) => !list.held.includes(x.id));
         this.listError = list.error ?? '';
         this.isEmpty = !!list.all && !all.length;
-        this.recordings = all
-            .filter((x) => !cutOff.includes(x.id))
-            .map((x) => showRecording(x, list.held.includes(x.id), this._text));
+        this.recordings = all.map((x) =>
+            showRecording(x, list.held.includes(x.id), this._text)
+        );
         this.space = list.all?.length
             ? spaceText(list.all, list.space, this._text)
             : '';
         this.unfinished = unfinished.map((x) => ({
-            deleteDetails: deleteDetails(x, this._text),
             id: x.id,
             isUsb: isUsb(x),
             text: this.text('capture.unfinished', {

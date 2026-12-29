@@ -4,6 +4,11 @@ import type { LanguageData } from '../../i18n/languages';
 // The Arabic texts of en-us-capture.ts, in the same order
 export const arCapture: LanguageData = {
     'capture.title': 'الالتقاط',
+    'capture.contentsHtml': html` <p>
+        يحتوي ملف التسجيل على كل ما يأتي من محوّل CAN، ومن المحوّل الآخر المتصل،
+        ومن GPS إذا شغّلته هنا أو أثناء رحلة. <b>لا</b> يُرفع الملف تلقائيًا إلى أي
+        مكان.
+    </p>`,
 
     // Choices
     'capture.adapter': 'المحوّل',
@@ -16,13 +21,7 @@ export const arCapture: LanguageData = {
         'لا يستطيع هذا المتصفح استخدام المنافذ التسلسلية.',
     'capture.bitRate': 'سرعة ناقل CAN',
     'capture.kbit': '{count} kbit/s',
-    'capture.bitRateHelp': 'ابدأ بالسرعة 250.',
-    'capture.safetyHtml': html`
-        <p>
-            ⚠ لا توصّل المحوّل ولا تُعد ضبطه أبدًا أثناء القيادة. أوقف مقاومة
-            الإنهاء فيه (120 أوم).
-        </p>
-    `,
+    'capture.safety': 'لا تستخدم الهاتف أثناء القيادة.',
 
     // Recording
     'capture.start': 'بدء التسجيل',
@@ -30,27 +29,10 @@ export const arCapture: LanguageData = {
     'capture.connecting': 'جارٍ الاتصال بالمحوّل',
     'capture.connectingHelp':
         'اختر محوّلك من القائمة. إذا سألك الهاتف هل تريد الاقتران، فاسمح بذلك.',
-    'capture.question': 'يمكن أن يشوّش هذا المحوّل على المركبة',
-    'capture.questionHtml': html`
-        <p>
-            يؤكد هذا المحوّل استلام رسائل الآخرين. عند سرعة خاطئة، يشوّش على ناقل
-            CAN: يمكن أن تُبلغ أجزاء من المركبة عن أخطاء، أو أن تتوقف عن العمل
-            إلى أن تُطفأ المركبة وتُشغّل. ويمكن أن يفعل محوّل سيئ ذلك عند السرعة
-            الصحيحة أيضًا.
-        </p>
-        <p>
-            إذا أظهرت المركبة خطأً، فأوقف التسجيل، وافصل المحوّل عن الحاسوب، وأطفئ
-            المركبة وشغّلها. وافصله أيضًا إذا تعطلت هذه الصفحة أو أُعيد تحميلها، أو
-            إذا لم يعد المحوّل يستجيب. فيمكن أن يبقى نشطًا بدون Revvia.
-        </p>
-        <p>ليس نشطًا بعد. إذا لم تكن متأكدًا، فألغِ العملية.</p>
-    `,
-    'capture.questionParked': 'المركبة مركونة، وستبقى مركونة أثناء التسجيل.',
-    'capture.questionSpeed':
-        'لقد تحققت من ذلك: سرعة ناقل CAN في هذه المركبة هي {count} kbit/s.',
-    'capture.questionAgree': 'التسجيل بهذا المحوّل',
+    'capture.question':
+        'يشارك هذا المحوّل في ناقل CAN. إذا لم تكن سرعة الناقل {count} kbit/s فعلًا، فيمكن أن تتوقف أجزاء من المركبة عن العمل إلى أن تُطفأ المركبة وتُشغّل.',
+    'capture.continue': 'متابعة',
     'capture.stopping': 'يجري تخزين آخر الإطارات. قد يستغرق ذلك بضع ثوانٍ.',
-
     // In the bar below every page, so these are short
     'capture.bar.recording': 'تسجيل CAN جارٍ',
     'capture.bar.stopping': 'جلب آخر الإطارات',
@@ -75,13 +57,15 @@ export const arCapture: LanguageData = {
     'capture.frames': 'الإطارات',
     'capture.rate': 'في الثانية',
     'capture.missing': 'المفقودة',
+    'capture.live': 'البيانات المباشرة',
+    'capture.positions': 'المواقع',
     'capture.missingUnknown': '{count}، وربما أكثر',
     'capture.neverReceived':
         'لا يُستلم شيء. هل المركبة مشغّلة؟ هل CAN H وCAN L موصولان وغير معكوسين؟ إذا كان كل ذلك صحيحًا، فجرّب سرعة أخرى.',
     'capture.neverReceivedSpeed':
-        'لا يُستلم شيء. هذا طبيعي ما دامت المركبة مطفأة. إذا كانت مشغّلة، فأوقف التسجيل الآن وافصل المحوّل عن الحاسوب: السرعة خاطئة على الأرجح، والمحوّل يشوّش على ناقل CAN. لا تجرّب سرعات أخرى. افحص أولًا CAN H وCAN L.',
+        'لا يُستلم شيء. إذا كانت المركبة مشغّلة، فأوقف التسجيل وافصل المحوّل عن الحاسوب: السرعة خاطئة على الأرجح، وهذا يشوّش على ناقل CAN.',
     'capture.nothingNow':
-        'لا يُستلم شيء الآن. إذا كانت المركبة مشغّلة، فأوقف التسجيل، وأعد توصيل المحوّل والمركبة مركونة، ثم ابدأ تسجيلًا آخر.',
+        'لا يُستلم شيء الآن. إذا كانت المركبة مشغّلة، فأوقف التسجيل، وأعد توصيل المحوّل، ثم ابدأ تسجيلًا آخر.',
     'capture.busErrors':
         'لا تُستلم إلا أخطاء. السرعة خاطئة على الأرجح. أوقف التسجيل، وجرّب سرعة أخرى.',
     'capture.interrupted':
@@ -114,33 +98,43 @@ export const arCapture: LanguageData = {
     'capture.restore': 'استعادة',
     'capture.restoreMark': 'استعادة العلامة {mark}',
 
-    // Guided steps
-    'capture.steps': 'خطوات موجّهة',
-    'capture.step.quiet': 'دقيقة هدوء',
-    'capture.stepHelp.quiet':
-        'افصل Revvia عن وحدة التحكم. اترك المركبة مشغّلة ومركونة، ولا تلمس شيئًا لمدة دقيقة.',
-    'capture.step.actions': 'الفرامل والوضع والبطارية',
-    'capture.stepHelp.actions':
-        'واحدًا تلو الآخر: اضغط على زره في تلك اللحظة، ثم انتظر بضع ثوانٍ. اضغط على الفرامل لبعض الوقت. اكتب مستوى البطارية في الملاحظة.',
-    'capture.quickMark.brake': 'الفرامل',
-    'capture.quickMark.mode': 'تغيّر الوضع',
-    'capture.quickMark.battery': 'مستوى البطارية',
-    'capture.step.settings': 'قراءة الإعدادات',
-    'capture.stepHelp.settings':
-        'تقرأ الإعدادات مرة أخرى. تحتاج إلى وحدة التحكم متصلة بمحوّلها الخاص.',
-    'capture.step.live': 'البيانات المباشرة',
-    'capture.stepHelp.live':
-        'تقرأ البيانات المباشرة لمدة دقيقة، لمقارنة القيم المعروفة. تحتاج إلى وحدة التحكم متصلة بمحوّلها الخاص.',
-    'capture.step.program': 'برنامج آخر',
-    'capture.stepHelp.program':
-        'مثل تحميل البرنامج الثابت إلى وحدة التحكم. ابدأ قبله مباشرة، وأنهِ الخطوة عندما ينتهي.',
-    'capture.stepStartButton': 'بدء',
-    'capture.stepEndButton': 'إنهاء',
-    'capture.stepRunning': 'قيد التنفيذ',
-    'capture.stepLeft': 'الثواني المتبقية: {count}',
-    'capture.stepConnect': 'توصيل وحدة التحكم',
-    'capture.stepDisconnect': 'فصل وحدة التحكم',
-    'capture.notQuiet': 'وحدة التحكم متصلة، لذلك ليس هذا هدوءًا. افصلها أولًا.',
+    // Also recorded
+    'capture.gps': 'تسجيل مواقع GPS',
+    'capture.connect': 'وصّل وحدة التحكم لتسجيل بياناتها المباشرة أيضًا',
+
+    // Scripts: what to do for each mark
+    'capture.script': 'قائمة الخطوات',
+    'capture.script.none': 'بدون قائمة، ترقيم العلامات فقط',
+    'capture.script.brakes': 'الفرامل',
+    'capture.script.switches': 'الأضواء والمفاتيح',
+    'capture.script.gears': 'الغيارات',
+    'capture.script.own': 'قائمتي الخاصة',
+    'capture.ownScript': 'قائمة خطواتك، سطر واحد لكل علامة',
+    'capture.scriptHelp':
+        'نفّذ ما يقوله السطر، ثم اضغط على "وضع علامة"، وانتظر ثانيتين (2).',
+    'capture.scriptAgain': 'من البداية',
+    'capture.scriptDone': 'انتهت قائمة الخطوات.',
+    'capture.back': 'السابق',
+    'capture.skip': 'تخطي',
+    'capture.line.frontOn': 'اضغط على الفرامل الأمامية',
+    'capture.line.frontOff': 'اترك الفرامل الأمامية',
+    'capture.line.rearOn': 'اضغط على الفرامل الخلفية',
+    'capture.line.rearOff': 'اترك الفرامل الخلفية',
+    'capture.line.lightOn': 'شغّل الضوء',
+    'capture.line.lightOff': 'أطفئ الضوء',
+    'capture.line.leftOn': 'شغّل إشارة الانعطاف اليسرى',
+    'capture.line.leftOff': 'أطفئ إشارة الانعطاف اليسرى',
+    'capture.line.rightOn': 'شغّل إشارة الانعطاف اليمنى',
+    'capture.line.rightOff': 'أطفئ إشارة الانعطاف اليمنى',
+    'capture.line.hornOn': 'اضغط على زر البوق',
+    'capture.line.hornOff': 'اترك زر البوق',
+    'capture.line.standDown': 'أنزل المسند الجانبي',
+    'capture.line.standUp': 'ارفع المسند الجانبي',
+    'capture.line.gearLow': 'انتقل إلى الغيار المنخفض',
+    'capture.line.gearMid': 'انتقل إلى الغيار المتوسط',
+    'capture.line.gearHigh': 'انتقل إلى الغيار العالي',
+    'capture.line.reverseOn': 'شغّل الرجوع للخلف',
+    'capture.line.reverseOff': 'أوقف الرجوع للخلف',
 
     // The recording that just ended
     'capture.result.stored': 'تم تخزين التسجيل: {duration}، {frames} إطار',
@@ -166,11 +160,7 @@ export const arCapture: LanguageData = {
     'capture.emptyHelp':
         'تأكد من أن المركبة مشغّلة وأن الأسلاك موصولة، أو جرّب سرعة أخرى.',
     'capture.emptyHelpSpeed':
-        'افصل المحوّل عن الحاسوب، ثم افحص الأسلاك وتأكد من أن المركبة مشغّلة. لا تجرّب سرعات أخرى بهذا المحوّل: السرعة الخاطئة تشوّش على ناقل CAN. إذا كان شيء ما في المركبة لا يعمل الآن، فأطفئها وشغّلها.',
-    'capture.notesFirst': 'اكتب أدناه ما حدث عند كل علامة، ثم احفظ الملف.',
-    'capture.share':
-        'للمساعدة، احفظ الملف وأرسله إلى المطوّر (انظر "حول التطبيق").',
-    'capture.another': 'تسجيل آخر',
+        'افصل المحوّل عن الحاسوب، ثم افحص الأسلاك والسرعة. إذا كان شيء ما في المركبة لا يعمل الآن، فأطفئ المركبة وشغّلها.',
 
     // Stored recordings
     'capture.recordings': 'التسجيلات على هذا الجهاز',
@@ -194,8 +184,11 @@ export const arCapture: LanguageData = {
         'انقطع التسجيل الذي بدأ في {date}، {time}. ما سُجّل حتى {end} مخزّن.',
     'capture.unfinishedUsb':
         'إذا كان محوّل USB CAN ما زال موصولًا، فافصله عن الحاسوب الآن. فقد يكون بقي نشطًا على ناقل CAN بدون Revvia.',
-    'capture.keep': 'الاحتفاظ به',
     'capture.save': 'حفظ الملف',
+    'capture.saveWith': 'حفظ مع المواقع',
+    'capture.saveWithout': 'حفظ بدون المواقع',
+    'capture.positionsHelp':
+        'يتضمن هذا التسجيل مواقع GPS، ويمكن أن تُظهر أين تسكن.',
     'capture.saving': 'يجري تجهيز الملف: {percent} %',
     'capture.saveFailed': 'لم يمكن تجهيز الملف.',
     'capture.saveIncomplete':
@@ -220,9 +213,8 @@ export const arCapture: LanguageData = {
         'التسجيلات: {count}. غير محفوظة كملف، أو تغيّرت منذ حفظها: {unsaved}.',
     'capture.deletingAll': 'يجري حذف التسجيلات',
     'capture.notExported': 'لم تحفظه كملف.',
+    'capture.exportedPart': 'حفظته بدون المواقع فقط.',
     'capture.changedSinceExport': 'لم تحفظه كملف منذ آخر تغيير.',
-
-    // Help
     'capture.private':
-        'قبل أن تشارك ملفًا: فيه كل رسائل المركبة، وملاحظاتك، وربما الإعدادات، والبرنامج الثابت أيضًا إذا سُجّل تحميله.',
+        'يحتوي الملف على كل رسائل المركبة، وملاحظاتك، وربما الإعدادات والبرنامج الثابت.',
 };

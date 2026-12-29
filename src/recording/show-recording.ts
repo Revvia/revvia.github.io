@@ -21,8 +21,15 @@ export interface ShownRecording {
     details: string;
     id: number;
     inOtherTab: boolean;
+    saves: SaveChoice[];
     title: string;
     warnings: string[];
+}
+
+// A button that makes a file. The label is an ID.
+export interface SaveChoice {
+    label: string;
+    withPositions: boolean;
 }
 
 export interface ShownMark {
@@ -60,6 +67,15 @@ export const missingText = (info: RecordingInfo, text: GetText) => {
         : `${new Count(lost)}`;
 };
 
+// The one that shows less is the first.
+export const saveChoices = (info: RecordingInfo): SaveChoice[] =>
+    info.positions
+        ? [
+              { label: 'capture.saveWithout', withPositions: false },
+              { label: 'capture.saveWith', withPositions: true },
+          ]
+        : [{ label: 'capture.save', withPositions: true }];
+
 const durationAndFrames = (info: RecordingInfo) => ({
     duration: passedTime((info.ended ?? info.saved) - info.started),
     frames: new Count(info.frames),
@@ -85,9 +101,11 @@ export const deleteDetails = (info: RecordingInfo, text: GetText) =>
             ? []
             : [
                   text(
-                      info.exported === undefined
-                          ? 'capture.notExported'
-                          : 'capture.changedSinceExport'
+                      info.exportedPart
+                          ? 'capture.exportedPart'
+                          : info.exported === undefined
+                            ? 'capture.notExported'
+                            : 'capture.changedSinceExport'
                   ),
               ]),
     ].join('. ');
@@ -111,9 +129,12 @@ export const showRecording = (
     }),
     id: info.id,
     inOtherTab,
+    saves: saveChoices(info),
     title: text('capture.recordingFrom', recordingTime(info.started)),
     warnings: [
-        ...(info.unfinished ? [text('capture.cutOff')] : []),
+        ...(info.unfinished || (info.ended === null && !inOtherTab)
+            ? [text('capture.cutOff')]
+            : []),
         ...warningTexts(info, text),
     ],
 });

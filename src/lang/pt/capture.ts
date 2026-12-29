@@ -4,6 +4,11 @@ import type { LanguageData } from '../../i18n/languages';
 // The Portuguese texts of en-us-capture.ts, in the same order
 export const ptCapture: LanguageData = {
     'capture.title': 'Captura',
+    'capture.contentsHtml': html` <p>
+        O arquivo de captura contém tudo do adaptador CAN, do outro adaptador
+        conectado e do GPS, se você o ativar aqui ou para um trajeto. Ele
+        <b>não</b> é enviado automaticamente para lugar algum.
+    </p>`,
 
     // Choices
     'capture.adapter': 'Adaptador',
@@ -17,13 +22,7 @@ export const ptCapture: LanguageData = {
         'Este navegador não consegue usar portas seriais.',
     'capture.bitRate': 'Velocidade do barramento CAN',
     'capture.kbit': '{count} kbit/s',
-    'capture.bitRateHelp': 'Comece com 250.',
-    'capture.safetyHtml': html`
-        <p>
-            ⚠ Nunca conecte nem reinicie o adaptador enquanto conduz. Desative o
-            resistor de terminação dele (120 ohms).
-        </p>
-    `,
+    'capture.safety': 'Não use o telefone enquanto conduz.',
 
     // Recording
     'capture.start': 'Iniciar registro',
@@ -31,30 +30,11 @@ export const ptCapture: LanguageData = {
     'capture.connecting': 'Conectando ao adaptador',
     'capture.connectingHelp':
         'Escolha o seu adaptador na lista. Se o telefone perguntar se deve parear, permita.',
-    'capture.question': 'Este adaptador pode interferir no veículo',
-    'capture.questionHtml': html`
-        <p>
-            Ele confirma as mensagens dos outros. Em uma velocidade errada, ele
-            interfere no barramento CAN: partes do veículo podem informar erros
-            ou parar de funcionar até o veículo ser desligado e ligado. Um
-            adaptador ruim também pode fazer isso na velocidade certa.
-        </p>
-        <p>
-            Se o veículo mostrar um erro, pare o registro, desconecte o
-            adaptador do computador e desligue e ligue o veículo. Desconecte-o
-            também se esta página travar ou for recarregada, ou se o adaptador
-            não responder mais. Ele pode continuar ativo sem o Revvia.
-        </p>
-        <p>Ele ainda não está ativo. Se não tiver certeza, cancele.</p>
-    `,
-    'capture.questionParked':
-        'O veículo está estacionado e continua estacionado durante o registro.',
-    'capture.questionSpeed':
-        'Eu verifiquei: o barramento CAN deste veículo tem uma velocidade de {count} kbit/s.',
-    'capture.questionAgree': 'Registrar com este adaptador',
+    'capture.question':
+        'Este adaptador participa do barramento CAN. Se a velocidade do barramento não for realmente de {count} kbit/s, partes do veículo podem parar de funcionar até o veículo ser desligado e ligado.',
+    'capture.continue': 'Continuar',
     'capture.stopping':
         'Armazenando os últimos quadros. Isto pode levar alguns segundos.',
-
     // In the bar below every page, so these are short
     'capture.bar.recording': 'Registrando CAN',
     'capture.bar.stopping': 'Obtendo os últimos quadros',
@@ -79,13 +59,15 @@ export const ptCapture: LanguageData = {
     'capture.frames': 'Quadros',
     'capture.rate': 'Por segundo',
     'capture.missing': 'Faltando',
+    'capture.live': 'Dados ao vivo',
+    'capture.positions': 'Posições',
     'capture.missingUnknown': '{count}, talvez mais',
     'capture.neverReceived':
         'Nada é recebido. O veículo está ligado? CAN H e CAN L estão conectados, e não trocados? Se tudo isso estiver certo, tente outra velocidade.',
     'capture.neverReceivedSpeed':
-        'Nada é recebido. Isso é normal enquanto o veículo está desligado. Se ele estiver ligado, pare agora e desconecte o adaptador do computador: a velocidade provavelmente está errada, e ele interfere no barramento CAN. Não tente outras velocidades. Primeiro verifique CAN H e CAN L.',
+        'Nada é recebido. Se o veículo estiver ligado, pare e desconecte o adaptador do computador: a velocidade provavelmente está errada, e isso interfere no barramento CAN.',
     'capture.nothingNow':
-        'Nada é recebido agora. Se o veículo estiver ligado, pare, conecte o adaptador novamente com o veículo estacionado e inicie outro registro.',
+        'Nada é recebido agora. Se o veículo estiver ligado, pare, conecte o adaptador novamente e inicie outro registro.',
     'capture.busErrors':
         'Só erros são recebidos. A velocidade provavelmente está errada. Pare e tente outra.',
     'capture.interrupted':
@@ -119,34 +101,44 @@ export const ptCapture: LanguageData = {
     'capture.restore': 'Restaurar',
     'capture.restoreMark': 'Restaurar marcação {mark}',
 
-    // Guided steps
-    'capture.steps': 'Etapas guiadas',
-    'capture.step.quiet': 'Minuto de silêncio',
-    'capture.stepHelp.quiet':
-        'Desconecte o Revvia do controlador. Deixe o veículo ligado e estacionado e não toque em nada por um minuto.',
-    'capture.step.actions': 'Freio, modo e bateria',
-    'capture.stepHelp.actions':
-        'Uma coisa de cada vez: pressione o botão dela nesse momento e depois espere alguns segundos. Segure o freio por um tempo. Escreva o nível da bateria na nota.',
-    'capture.quickMark.brake': 'Freio',
-    'capture.quickMark.mode': 'Modo alterado',
-    'capture.quickMark.battery': 'Nível da bateria',
-    'capture.step.settings': 'Ler configurações',
-    'capture.stepHelp.settings':
-        'Lê as configurações novamente. Precisa do controlador com o próprio adaptador.',
-    'capture.step.live': 'Dados ao vivo',
-    'capture.stepHelp.live':
-        'Lê dados ao vivo por um minuto, para comparar valores conhecidos. Precisa do controlador com o próprio adaptador.',
-    'capture.step.program': 'Outro programa',
-    'capture.stepHelp.program':
-        'Como carregar um firmware. Inicie logo antes e termine quando estiver concluído.',
-    'capture.stepStartButton': 'Iniciar',
-    'capture.stepEndButton': 'Terminar',
-    'capture.stepRunning': 'Em andamento',
-    'capture.stepLeft': 'Segundos restantes: {count}',
-    'capture.stepConnect': 'Conectar o controlador',
-    'capture.stepDisconnect': 'Desconectar o controlador',
-    'capture.notQuiet':
-        'O controlador está conectado, por isso não há silêncio. Desconecte-o primeiro.',
+    // Also recorded
+    'capture.gps': 'Registrar posições GPS',
+    'capture.connect':
+        'Conectar o controlador para registrar também os dados ao vivo dele',
+
+    // Scripts: what to do for each mark
+    'capture.script': 'Roteiro',
+    'capture.script.none': 'Nenhum, só numerar as marcações',
+    'capture.script.brakes': 'Freios',
+    'capture.script.switches': 'Luzes e interruptores',
+    'capture.script.gears': 'Marchas',
+    'capture.script.own': 'Meu próprio',
+    'capture.ownScript': 'Seu roteiro, uma linha para cada marcação',
+    'capture.scriptHelp':
+        'Faça o que a linha diz, pressione Marcar e espere 2 segundos.',
+    'capture.scriptAgain': 'Recomeçar',
+    'capture.scriptDone': 'O roteiro terminou.',
+    'capture.back': 'Anterior',
+    'capture.skip': 'Pular',
+    'capture.line.frontOn': 'Acione o freio dianteiro',
+    'capture.line.frontOff': 'Solte o freio dianteiro',
+    'capture.line.rearOn': 'Acione o freio traseiro',
+    'capture.line.rearOff': 'Solte o freio traseiro',
+    'capture.line.lightOn': 'Acenda a luz',
+    'capture.line.lightOff': 'Apague a luz',
+    'capture.line.leftOn': 'Ligue a seta esquerda',
+    'capture.line.leftOff': 'Desligue a seta esquerda',
+    'capture.line.rightOn': 'Ligue a seta direita',
+    'capture.line.rightOff': 'Desligue a seta direita',
+    'capture.line.hornOn': 'Aperte a buzina',
+    'capture.line.hornOff': 'Solte a buzina',
+    'capture.line.standDown': 'Abaixe o descanso lateral',
+    'capture.line.standUp': 'Levante o descanso lateral',
+    'capture.line.gearLow': 'Mude para a marcha baixa',
+    'capture.line.gearMid': 'Mude para a marcha média',
+    'capture.line.gearHigh': 'Mude para a marcha alta',
+    'capture.line.reverseOn': 'Ative a ré',
+    'capture.line.reverseOff': 'Desative a ré',
 
     // The recording that just ended
     'capture.result.stored':
@@ -162,12 +154,7 @@ export const ptCapture: LanguageData = {
     'capture.emptyHelp':
         'Verifique se o veículo está ligado e os fios estão conectados, ou tente outra velocidade.',
     'capture.emptyHelpSpeed':
-        'Desconecte o adaptador do computador e depois verifique os fios e se o veículo está ligado. Não tente outras velocidades com este adaptador: uma errada interfere no barramento CAN. Se algo no veículo não funcionar agora, desligue-o e ligue-o.',
-    'capture.notesFirst':
-        'Escreva abaixo o que aconteceu em cada marcação e depois salve o arquivo.',
-    'capture.share':
-        'Para ajudar, salve o arquivo e envie-o ao autor (veja Sobre).',
-    'capture.another': 'Outro registro',
+        'Desconecte o adaptador do computador e depois verifique os fios e a velocidade. Se algo no veículo não funcionar agora, desligue-o e ligue-o.',
 
     // Stored recordings
     'capture.recordings': 'Registros neste dispositivo',
@@ -186,8 +173,11 @@ export const ptCapture: LanguageData = {
         'O registro de {date}, {time} foi cortado. Ele está armazenado até {end}.',
     'capture.unfinishedUsb':
         'Se o adaptador USB CAN ainda estiver conectado, desconecte-o do computador agora. Ele pode ter continuado ativo no barramento CAN sem o Revvia.',
-    'capture.keep': 'Manter',
     'capture.save': 'Salvar arquivo',
+    'capture.saveWith': 'Salvar com posições GPS',
+    'capture.saveWithout': 'Salvar sem posições',
+    'capture.positionsHelp':
+        'Este registro tem posições GPS, que podem mostrar onde você mora.',
     'capture.saving': 'Preparando o arquivo: {percent} %',
     'capture.saveFailed': 'O arquivo não pôde ser preparado.',
     'capture.saveIncomplete':
@@ -206,10 +196,9 @@ export const ptCapture: LanguageData = {
         'Registros: {count}. Não salvos em arquivo, ou alterados desde então: {unsaved}.',
     'capture.deletingAll': 'Excluindo os registros',
     'capture.notExported': 'Você não o salvou em um arquivo.',
+    'capture.exportedPart': 'Você só o salvou sem posições.',
     'capture.changedSinceExport':
         'Você não o salvou em um arquivo desde a última alteração.',
-
-    // Help
     'capture.private':
-        'Antes de compartilhar um arquivo: ele contém todas as mensagens do veículo, suas notas, talvez configurações e, se o envio de um firmware ao controlador foi registrado, esse firmware.',
+        'Um arquivo contém todas as mensagens do veículo, suas notas e talvez configurações e firmware.',
 };

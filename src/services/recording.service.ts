@@ -2,10 +2,10 @@ import { BehaviorSubject, Subscription } from 'rxjs';
 import { BluetoothSource } from '../recording/bluetooth-source';
 import { CanFrame, FrameBuffer } from '../recording/frames';
 import { ClockEstimator, ClockRelation } from '../recording/clock-relation';
-import { ControllerService, isConnected } from './controller.service';
+import { ControllerService } from './controller.service';
 import { di } from 'fudgel';
 import { GetText } from '../i18n/fill-text';
-import { guidedSteps } from '../recording/steps';
+import { GpsService } from './gps.service';
 import { I18nService } from '../i18n/i18n.service';
 import {
     isMark,
@@ -14,18 +14,33 @@ import {
     RecordingInfo,
     SourceKind,
 } from '../recording/recording';
+import { NO_SCRIPT, ScriptLine, scriptLines } from '../recording/scripts';
+import { PreferenceService } from './preference.service';
 import { Problem, problemText } from '../controller/problem';
 import { RecordingSource, SourceSink } from '../recording/source';
 import { RecordingStore } from './recording-store';
 import { ReportService } from './report.service';
+import { isRiding, RideService } from './ride.service';
 import { SerialSource } from '../recording/serial-source';
 import { steadyNow } from '../controller/clock';
+import { toSample } from '../controller/history';
 import { UsbSource } from '../recording/usb-source';
 import { versionText } from '../controller/version';
 import { WakeLockService } from './wake-lock.service';
 import { within } from '../controller/async';
 
 export type RecordingPhase = 'idle' | 'connecting' | 'recording' | 'stopping';
+
+// What the next marks are for
+export interface ScriptState {
+    id: string;
+    lines: ScriptLine[];
+    // The numbers of the marks for the last lines before "next", which can still be
+    // undone. Null for one that was skipped. Another mark after the script ends that.
+    marks: (number | null)[];
+    // The index of the line that the next mark is for
+    next: number;
+}
 
 export interface RecordingState {
     // The bus has errors, and nothing can be read.
@@ -38,9 +53,8 @@ export interface RecordingState {
     info: RecordingInfo | null;
     // The source is trying to come back.
     interrupted: boolean;
-    // The newest mark that is really stored, and the quick mark that was pressed
-    // for it, or ''. Not changed when it is undone.
-    lastSet: { mark: Mark; quick: string } | null;
+    // The newest mark that is really stored. Not changed when it is undone.
+    lastSet: Mark | null;
     lowSpace: boolean;
     // Those of "info"
     marks: Mark[];
@@ -53,8 +67,7 @@ export interface RecordingState {
     rate: number;
     // If "info" is the recording that just ended, and whether its end is missing
     result: 'stored' | 'short' | null;
-    // The guided step that is running, and when it ends by itself
-    step: { ends: number | null; id: string } | null;
+    script: ScriptState;
 }
 
 export interface RecordingList {
@@ -71,9 +84,18 @@ export interface RecordingList {
 }
 
 // What is counted while recording, for RecordingInfo
-type Tally = Pick<
-    RecordingInfo,
-    'background' | 'damaged' | 'frames' | 'interrupted' | 'lost' | 'lostUnknown'
+type Tally = Required<
+    Pick<
+        RecordingInfo,
+        | 'background'
+        | 'damaged'
+        | 'frames'
+        | 'interrupted'
+        | 'live'
+        | 'lost'
+        | 'lostUnknown'
+        | 'positions'
+    >
 >;
 
 const newTally = (): Tally => ({
@@ -81,8 +103,10 @@ const newTally = (): Tally => ({
     damaged: 0,
     frames: 0,
     interrupted: 0,
+    live: 0,
     lost: 0,
     lostUnknown: 0,
+    positions: 0,
 });
 const NO_RELATION: ClockRelation = { accuracy: null, drift: 0, offset: 0 };
 const LOW_SPACE = 100e6;
@@ -94,10 +118,17 @@ const ENDED_BY_PROBLEM = 'the recording ended because of a problem';
 
 export const isActive = ({ phase }: RecordingState) => phase !== 'idle';
 
+const newScript = (id: string, own: string): ScriptState => ({
+    id,
+    lines: scriptLines(id, own),
+    marks: [],
+    next: 0,
+});
+
 // Records what is on the CAN bus, together with what this app and the controller
-// say to each other. It never sends anything to both, and an adapter that doesn't only
-// listen is only used when the user agrees. It
-// continues on every page of the app.
+// say to each other, and with positions if the user wants that. All of it has times
+// from the same clock. It never sends anything, and an adapter that doesn't only
+// listen is only used when the user agrees. It continues on every page of the app.
 export class RecordingService {
     timing = {
         // Frames that are kept until they are stored
@@ -134,6 +165,7 @@ export class RecordingService {
     private _counts: { frames: number; time: number }[] = [];
     private _events: RecordingEvent[] = [];
     private _failure: Error | null = null;
+    private _gpsService = di(GpsService);
     private _i18nService = di(I18nService);
     // Only while recording. Without the counts and clocks, see _currentInfo().
     private _info: RecordingInfo | null = null;
@@ -154,9 +186,11 @@ export class RecordingService {
     private _losses = { count: 0, known: 0, unknown: 0 };
     private _nextEvent = 1;
     private _nextMark = 1;
+    private _preferenceService = di(PreferenceService);
     private _release = () => {};
     private _releaseSource = () => {};
     private _reportService = di(ReportService);
+    private _rideService = di(RideService);
     private _source: RecordingSource | null = null;
     private _state = new BehaviorSubject<RecordingState>({
         busErrors: false,
@@ -172,7 +206,10 @@ export class RecordingService {
         quiet: false,
         rate: 0,
         result: null,
-        step: null,
+        script: newScript(
+            this._preferenceService.captureScript() || NO_SCRIPT,
+            this._preferenceService.captureOwnScript()
+        ),
     });
     // What was stored last
     private _stored: RecordingInfo | null = null;
@@ -201,9 +238,16 @@ export class RecordingService {
         });
     }
 
-    // The user knows that the adapter confirms frames, and that this speed is right.
+    // The user knows that the adapter confirms frames, and what a wrong speed does.
+    // This isn't asked again for the same speed.
     agree(bitRate: number) {
-        if (this.snapshot().question) {
+        const { question } = this.snapshot();
+
+        if (question) {
+            if (question.bitRate === bitRate) {
+                this._preferenceService.agreeBitRate(bitRate);
+            }
+
             this._confirmsFrames = true;
             this._update({ question: null });
             this._agree(bitRate);
@@ -214,17 +258,12 @@ export class RecordingService {
         this._update({ error: null, failed: null });
     }
 
-    endStep() {
-        const { step } = this.snapshot();
-
-        if (step) {
-            this._update({ step: null });
-            this.mark(
-                this._english('capture.stepEnd', {
-                    step: this._stepName(step.id),
-                })
-            );
-        }
+    // The script starts over, also when it is the same one.
+    chooseScript(id: string) {
+        this._preferenceService.setCaptureScript(id);
+        this._update({
+            script: newScript(id, this._preferenceService.captureOwnScript()),
+        });
     }
 
     // Keeps one that was cut off. It is complete until then.
@@ -254,7 +293,7 @@ export class RecordingService {
     }
 
     // Stored right away. The time is from when the button was pressed.
-    async mark(text = '', time = steadyNow(), quick = '') {
+    async mark(text = '', time = steadyNow()) {
         if (!this._info || this.snapshot().phase !== 'recording') {
             return;
         }
@@ -279,25 +318,49 @@ export class RecordingService {
             this._info?.id === id &&
             this.snapshot().phase === 'recording'
         ) {
-            this._update({ lastSet: { mark, quick } });
+            this._update({ lastSet: mark });
             // For somebody who looks at the brake and not at the screen.
             // Browsers without it ignore this.
             navigator.vibrate?.(50);
         }
     }
 
-    // A mark of a guided step, such as "Brake". The note goes into the file.
-    async markQuick(id: string) {
+    // For the next line of the script, if there is one. What is in the app has English
+    // notes, because they go into files, which the author has to read.
+    async markNext(time = steadyNow()) {
+        const { phase, script } = this.snapshot();
+        const line = script.lines[script.next];
+
+        if (phase !== 'recording') {
+            return;
+        }
+
+        this._update({
+            script: line
+                ? {
+                      ...script,
+                      marks: [...script.marks, this._nextMark],
+                      next: script.next + 1,
+                  }
+                : { ...script, marks: [] },
+        });
         await this.mark(
-            this._english(`capture.quickMark.${id}`),
-            undefined,
-            id
+            !line
+                ? ''
+                : 'text' in line
+                  ? line.text
+                  : this._i18nService.english(`capture.line.${line.id}`),
+            time
         );
     }
 
-    // Remembers that there is a file of it.
-    async markExported(id: number) {
-        await this._change(id, (info) => ({ ...info, exported: true }));
+    // Remembers that there is a file of it, and if it has everything.
+    async markExported(id: number, isComplete = true) {
+        await this._change(id, (info) =>
+            isComplete || !info.positions
+                ? { ...info, exported: true, exportedPart: false }
+                : { ...info, exportedPart: !info.exported }
+        );
     }
 
     // Shows the marks of a recording that is stored.
@@ -343,10 +406,9 @@ export class RecordingService {
         }
     }
 
-    // With "onlyCutOff", it stays when it turns out to be complete.
-    async remove(id: number, onlyCutOff = false) {
+    async remove(id: number) {
         try {
-            await this._remove(id, onlyCutOff);
+            await this._remove(id);
         } catch (error) {
             this._update({ error: this._problem(error) });
         }
@@ -385,8 +447,80 @@ export class RecordingService {
         };
     }
 
+    // The last mark for a line was wrong, so it is undone and the line comes again.
+    async scriptBack() {
+        const { phase, script } = this.snapshot();
+        const [mark] = script.marks.slice(-1);
+
+        if (phase !== 'recording' || mark === undefined) {
+            return;
+        }
+
+        this._update({
+            script: {
+                ...script,
+                marks: script.marks.slice(0, -1),
+                next: script.next - 1,
+            },
+        });
+
+        if (mark !== null) {
+            await this.setUndone(mark, true);
+        }
+    }
+
+    // Not every vehicle has everything.
+    scriptSkip() {
+        const { phase, script } = this.snapshot();
+
+        if (phase === 'recording' && script.next < script.lines.length) {
+            this._update({
+                script: {
+                    ...script,
+                    marks: [...script.marks, null],
+                    next: script.next + 1,
+                },
+            });
+        }
+    }
+
+    // Turning it on makes the browser ask the user, now or when recording.
+    setGps(enabled: boolean) {
+        this._preferenceService.setCaptureGps(enabled);
+
+        if (
+            enabled &&
+            (!this._preferenceService.gps() ||
+                ['denied', 'off'].includes(this._gpsService.snapshot().signal))
+        ) {
+            this._gpsService.setEnabled(true);
+        }
+
+        this._useGps();
+    }
+
     async setNote(number: number, text: string) {
         await this._changeMark(number, { text });
+    }
+
+    // What the user writes while it runs doesn't start it over.
+    setOwnScript(text: string) {
+        this._preferenceService.setCaptureOwnScript(text);
+        const { script } = this.snapshot();
+        const { lines } = newScript(script.id, text);
+        const next = Math.min(script.next, lines.length);
+        this._update({
+            script: {
+                ...script,
+                lines,
+                // Only for lines that are still there
+                marks: script.marks.slice(
+                    0,
+                    Math.max(0, script.marks.length - (script.next - next))
+                ),
+                next,
+            },
+        });
     }
 
     async setUndone(number: number, undone: boolean) {
@@ -458,41 +592,6 @@ export class RecordingService {
         }
     }
 
-    startStep(id: string) {
-        const step = guidedSteps.find((x) => x.id === id);
-
-        if (!step || this.snapshot().phase !== 'recording') {
-            return;
-        }
-
-        const connected = isConnected(this._controllerService.snapshot().state);
-
-        if (connected ? step.needsQuiet : step.needsController) {
-            return;
-        }
-
-        this.endStep();
-        this.mark(
-            this._english('capture.stepStart', { step: this._stepName(id) })
-        );
-        const started = {
-            ends: step.seconds ? steadyNow() + step.seconds * 1000 : null,
-            id,
-        };
-        this._update({ step: started });
-
-        // The same requests as the buttons on the page of the controller
-        if (id === 'settings') {
-            this._controllerService.read().then(() => {
-                if (this.snapshot().step === started) {
-                    this.endStep();
-                }
-            });
-        } else if (id === 'live') {
-            this._controllerService.startLive();
-        }
-    }
-
     state() {
         return this._state.asObservable();
     }
@@ -515,7 +614,25 @@ export class RecordingService {
         return this._sources[kind].supported();
     }
 
+    // If positions are recorded, also without a ride. The user can turn GPS off for
+    // the whole app.
+    wantsGps() {
+        return (
+            this._preferenceService.captureGps() &&
+            this._preferenceService.gps()
+        );
+    }
+
     private _ask(bitRate: number, attempt: number) {
+        if (
+            attempt === this._attempt &&
+            this._preferenceService.hasAgreedBitRate(bitRate)
+        ) {
+            this._confirmsFrames = true;
+
+            return Promise.resolve(bitRate);
+        }
+
         return new Promise<number>((resolve) => {
             if (attempt === this._attempt) {
                 this._agree = resolve;
@@ -559,6 +676,7 @@ export class RecordingService {
         this._wakeLockService.request('recording');
         this._addEvent('source', source);
         this._subscriptions = this._listenToController();
+        this._subscriptions.add(this._listenToGps());
         const timer = setInterval(() => this._tick(), this.timing.tick);
         this._subscriptions.add(() => clearInterval(timer));
         this._update({ info: this._currentInfo(), phase: 'recording' });
@@ -573,14 +691,14 @@ export class RecordingService {
     private _addEvent(
         kind: RecordingEvent['kind'],
         text = '',
-        place: Pick<RecordingEvent, 'clock' | 'device'> = {}
+        more: Partial<RecordingEvent> = {}
     ) {
         this._events.push({
-            ...place,
+            time: steadyNow(),
+            ...more,
             kind,
             n: this._nextEvent,
             text,
-            time: steadyNow(),
         });
         this._nextEvent += 1;
     }
@@ -679,7 +797,6 @@ export class RecordingService {
             return;
         }
 
-        this.endStep();
         this._update({ phase: 'stopping' });
         // Getting the rest from the adapter can take a while.
         this._save();
@@ -700,6 +817,7 @@ export class RecordingService {
         // Nothing more gets in from here on.
         this._attempt += 1;
         this._subscriptions.unsubscribe();
+        this._gpsService.release('recording');
         this._info = { ...this._info, ended: steadyNow() };
         this._save();
         const info = await this._written();
@@ -748,6 +866,41 @@ export class RecordingService {
                 if (state !== last) {
                     last = state;
                     this._addEvent('controller', state);
+                }
+            })
+        );
+
+        subscription.add(
+            this._controllerService.live().subscribe((live) => {
+                const sample = toSample(
+                    live,
+                    steadyNow(),
+                    this._controllerService.snapshot().connection
+                );
+                this._tally.live += 1;
+                this._addEvent('live', '', { sample, time: sample.time });
+            })
+        );
+
+        return subscription;
+    }
+
+    private _listenToGps() {
+        let isAsked = false;
+        const subscription = this._gpsService.fixes().subscribe((fix) => {
+            // The speedometer can use the GPS too, and that isn't for the recording.
+            if (this.wantsGps() || isRiding(this._rideService.snapshot())) {
+                this._tally.positions += 1;
+                this._addEvent('gps', '', { fix, time: fix.time });
+            }
+        });
+        this._useGps();
+        subscription.add(
+            this._gpsService.state().subscribe(({ signal }) => {
+                // The browser wants to ask again, and the user knows why.
+                if (signal === 'off' && this.wantsGps() && !isAsked) {
+                    isAsked = true;
+                    this._gpsService.setEnabled(true);
                 }
             })
         );
@@ -803,7 +956,7 @@ export class RecordingService {
         }
     }
 
-    private async _remove(id: number, onlyCutOff = false) {
+    private async _remove(id: number) {
         // Never one that is still being made, here or in another tab.
         const held = await this._store.held();
 
@@ -811,10 +964,7 @@ export class RecordingService {
             return;
         }
 
-        await this._store.remove(
-            id,
-            (info) => !onlyCutOff || info.ended === null
-        );
+        await this._store.remove(id);
 
         if (!(await this._store.get(id))) {
             this._forget(id);
@@ -850,7 +1000,7 @@ export class RecordingService {
             question: null,
             quiet: false,
             rate: 0,
-            step: null,
+            script: { ...this.snapshot().script, marks: [], next: 0 },
         });
     }
 
@@ -999,24 +1149,11 @@ export class RecordingService {
         }
     }
 
-    private _stepName(id: string) {
-        return this._english(`capture.step.${id}`);
-    }
-
-    // The marks go into the file.
-    private readonly _english: GetText = (id, values) =>
-        this._i18nService.english(id, values);
-
     private readonly _text: GetText = (id, values) =>
         this._i18nService.get(id, values);
 
     private _tick() {
-        const { step } = this.snapshot();
         const time = steadyNow();
-
-        if (step?.ends && time >= step.ends) {
-            this.endStep();
-        }
 
         if (time - this._lastStore >= this.timing.store) {
             this._save();
@@ -1053,6 +1190,14 @@ export class RecordingService {
         }
 
         this._state.next({ ...this.snapshot(), ...changes });
+    }
+
+    private _useGps() {
+        if (this._info && !this._subscriptions.closed && this.wantsGps()) {
+            this._gpsService.use('recording');
+        } else {
+            this._gpsService.release('recording');
+        }
     }
 
     private _visibilityChanged() {

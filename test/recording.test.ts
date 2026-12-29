@@ -2,21 +2,25 @@ import 'fake-indexeddb/auto';
 import assert from 'node:assert/strict';
 import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, test } from 'node:test';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { CanFrame, FRAME_BYTES, readFrame } from '../src/recording/frames';
 import { di } from 'fudgel';
+import type { Fix } from '../src/ride/ride';
+import { GpsService } from '../src/services/gps.service';
 import { I18nService } from '../src/i18n/i18n.service';
 import { frame } from './recording-devices';
+import { LiveData, ShowKind } from '../src/controller/protocol';
 import { headerText, RecordingWriter } from '../src/recording/recording-text';
 import {
     isMark,
     RecordingEvent,
     RecordingInfo,
 } from '../src/recording/recording';
+import { PreferenceService } from '../src/services/preference.service';
 import { Problem } from '../src/controller/problem';
 import type { RecordingPart } from '../src/services/recording-store';
 import { ReportService } from '../src/services/report.service';
-import type { SourceSink } from '../src/recording/source';
+import type { AskToAgree, SourceSink } from '../src/recording/source';
 import { steadyNow } from '../src/controller/clock';
 import { stopClocks, tick, until, wait } from './helpers';
 import { WakeLockService } from '../src/services/wake-lock.service';
@@ -27,6 +31,8 @@ Object.assign(globalThis, {
 });
 
 const { RecordingService } = await import('../src/services/recording.service');
+
+const { RideService } = await import('../src/services/ride.service');
 
 const { RecordingStore } = await import('../src/services/recording-store');
 
@@ -83,11 +89,20 @@ class TestStore extends RecordingStore {
         return this.left;
     }
 
-    async text(id: number) {
+    async text(id: number, withPositions = true) {
         const info = this.info.get(id)!;
         const events = await this.events(id);
-        const writer = new RecordingWriter(info.segments, events);
-        let text = headerText(info, events.filter(isMark).length);
+        const writer = new RecordingWriter(
+            info.segments,
+            events,
+            withPositions
+        );
+        let text = headerText(
+            info,
+            events.filter(isMark).length,
+            info.frames,
+            withPositions
+        );
         await this.forEachChunk(id, (x) => (text += writer.add(x)));
 
         return text + writer.end();
@@ -160,22 +175,19 @@ const setVisible = (isVisible: boolean) => {
 const setup = (store = new TestStore()) => {
     const status = new BehaviorSubject({ state: 'notConnected' });
     const calls: string[] = [];
-    let readDone = () => {};
+    const live = new Subject<LiveData>();
     const controller = {
-        read: () => {
-            calls.push('read');
-
-            return new Promise<void>((resolve) => (readDone = resolve));
-        },
-        snapshot: () => status.getValue(),
-        startLive: () => calls.push('live'),
+        live: () => live,
+        snapshot: () => ({ ...status.getValue(), connection: 1 }),
         status: () => status,
     };
     const source = {
         answer: async (): Promise<string | null> => 'Test',
         finish: async () => void calls.push('finish'),
+        agree: null as unknown as AskToAgree,
         sink: null as unknown as SourceSink,
-        start: (_bitRate: number, sink: SourceSink) => {
+        start: (_bitRate: number, sink: SourceSink, agree: AskToAgree) => {
+            source.agree = agree;
             source.sink = sink;
             calls.push('start');
 
@@ -209,9 +221,8 @@ const setup = (store = new TestStore()) => {
 
     return {
         calls,
-        controller,
         events,
-        readDone: () => readDone(),
+        live,
         send,
         service,
         source,
@@ -786,87 +797,325 @@ test('the source can end the recording, also at once', async () => {
     assert.match(t.service.snapshot().error!, /was lost/);
 });
 
-test('marks that the app sets are English, because files are', async () => {
+const notes = (service: InstanceType<typeof RecordingService>) =>
+    service
+        .snapshot()
+        .marks.map(({ text, undone }) => `${undone ? '-' : ''}${text}`);
+
+test('marks get the lines of the script, in English because files are', async () => {
     const i18n = di(I18nService);
     await i18n.choose('tr');
 
     try {
         const t = setup();
+        t.service.chooseScript('brakes');
+        await t.service.markNext();
+        assert.equal(t.service.snapshot().script.next, 0);
         await t.service.start('usb', 250);
-        t.service.startStep('actions');
-        t.service.markQuick('brake');
-        t.service.endStep();
-        assert.deepEqual(
-            t.service.snapshot().marks.map((x) => x.text),
-            [
-                'Start: Brake, mode and battery',
-                'Brake',
-                'End: Brake, mode and battery',
-            ]
-        );
+        await t.service.markNext();
+        await t.service.markNext();
+        // A wrong press: the line comes again.
+        await t.service.scriptBack();
+        assert.equal(t.service.snapshot().script.next, 1);
+        await t.service.markNext();
+        t.service.scriptSkip();
+        await t.service.markNext();
+        // The script is over, and marks only have numbers.
+        t.service.scriptSkip();
+        await t.service.markNext();
+        const all = [
+            'Press the front brake',
+            '-Release the front brake',
+            'Release the front brake',
+            'Release the rear brake',
+            '',
+        ];
+        assert.deepEqual(notes(t.service), all);
+        // That mark wasn't for a line.
+        await t.service.scriptBack();
+        assert.equal(t.service.snapshot().script.next, 4);
+        assert.deepEqual(notes(t.service), all);
+        await t.service.stop();
+        assert.match(await t.store.text(1), /mark-undone 2 Release the front/);
+
+        // The next recording starts at the first line.
+        await t.service.start('usb', 250);
+        const { id, marks, next } = t.service.snapshot().script;
+        assert.deepEqual([id, marks, next], ['brakes', [], 0]);
     } finally {
         await i18n.choose(null);
     }
 });
 
-test('guided steps set marks', async () => {
+test('a line that was skipped comes back without a mark', async () => {
     const t = setup();
-    const notes = () => t.service.snapshot().marks.map((x) => x.text);
-    t.service.startStep('quiet');
-    assert.deepEqual(notes(), []);
+    t.service.chooseScript('brakes');
     await t.service.start('usb', 250);
-    t.service.startStep('quiet');
-    const { ends, id } = t.service.snapshot().step!;
-    assert.equal(id, 'quiet');
-    assert.ok(Math.abs(ends! - steadyNow() - 60000) < 30000);
-    t.service.startStep('actions');
-    assert.equal(t.service.snapshot().step!.ends, null);
-    // Not without a controller
-    t.service.startStep('settings');
-    t.service.startStep('live');
-    t.service.startStep('unknown');
-    t.service.endStep();
-    t.service.endStep();
-    assert.deepEqual(notes(), [
-        'Start: Quiet minute',
-        'End: Quiet minute',
-        'Start: Brake, mode and battery',
-        'End: Brake, mode and battery',
-    ]);
-    assert.deepEqual(t.calls, ['start']);
+    await t.service.markNext();
+    t.service.scriptSkip();
+    await t.service.scriptBack();
+    assert.equal(t.service.snapshot().script.next, 1);
+    assert.deepEqual(notes(t.service), ['Press the front brake']);
+    await t.service.scriptBack();
+    await t.service.scriptBack();
+    assert.equal(t.service.snapshot().script.next, 0);
+    assert.deepEqual(notes(t.service), ['-Press the front brake']);
+});
 
-    t.status.next({ state: 'live' });
-    t.service.startStep('settings');
-    assert.equal(t.calls.at(-1), 'read');
-    // With the controller, it isn't quiet.
-    t.service.startStep('quiet');
-    await wait(10);
-    assert.equal(t.service.snapshot().step!.id, 'settings');
-    t.readDone();
-    await until('it ended', () => !t.service.snapshot().step);
-    t.service.startStep('live');
-    assert.equal(t.calls.at(-1), 'live');
-    const { now } = Date;
+test('the user can write a script, also while it runs', async () => {
+    const t = setup();
+    t.service.chooseScript('own');
+    t.service.setOwnScript(' One \r\n\n Two\n');
+    await t.service.start('usb', 250);
+    await t.service.markNext();
+    await t.service.markNext();
+    await t.service.markNext();
+    // It goes on with what is new.
+    t.service.setOwnScript('One\nTwo\nThree');
+    await t.service.markNext();
+    await t.service.scriptBack();
+    assert.equal(t.service.snapshot().script.next, 2);
+    assert.deepEqual(notes(t.service), ['One', 'Two', '', '-Three']);
+    // Without lines, there is nothing to go back to.
+    await t.service.markNext();
+    t.service.setOwnScript('');
+    await t.service.scriptBack();
+    assert.deepEqual(notes(t.service).at(-1), 'Three');
+    // Again from the start
+    t.service.setOwnScript('One');
+    t.service.chooseScript('own');
+    await t.service.markNext();
+    assert.equal(notes(t.service).at(-1), 'One');
+    await t.service.stop();
+
+    // It is still there after the page was loaded again.
+    assert.deepEqual(setup().service.snapshot().script.lines, [
+        { text: 'One' },
+    ]);
+    t.service.chooseScript('none');
+    assert.deepEqual(setup().service.snapshot().script.lines, []);
+});
+
+test('asks once for each speed, also after the page was loaded again', async () => {
+    const start = async (bitRate: number, answer: 'continue' | 'none') => {
+        const t = setup();
+        t.source.answer = async () => {
+            await t.source.agree(bitRate);
+
+            return 'Test';
+        };
+        const started = t.service.start('usbSerial', bitRate);
+        await tick();
+        const { question } = t.service.snapshot();
+
+        if (answer === 'continue') {
+            t.service.agree(bitRate);
+        }
+
+        await started;
+        assert.equal(t.service.snapshot().info!.confirmsFrames, true);
+        assert.equal(t.service.snapshot().question, null);
+
+        return question;
+    };
+    assert.deepEqual(await start(250, 'continue'), { bitRate: 250 });
+    assert.equal(await start(250, 'none'), null);
+    // The danger is another one.
+    assert.deepEqual(await start(500, 'continue'), { bitRate: 500 });
+    assert.equal(await start(250, 'none'), null);
+});
+
+const LIVE: LiveData = {
+    controllerTemp: 40,
+    faults: 0,
+    first: 80.1,
+    flags: 0,
+    gear: 2,
+    kind: ShowKind.BATTERY,
+    motorTemp: 50,
+    rpm: 1200,
+    second: 12.3,
+    status: 3,
+};
+
+test('live data and positions are in the recording, with its clock', async () => {
+    const gps = di(GpsService);
+    const preferences = di(PreferenceService);
+    const fixes = (gps as any)._fixes as Subject<Fix>;
+    const users = (gps as any)._users as Set<string>;
+    const fix = (): Fix => ({
+        accuracy: 4.5,
+        altitude: 112.3,
+        altitudeAccuracy: 3,
+        derived: false,
+        latitude: 50.1234567,
+        longitude: -8.7654321,
+        speed: 11.25,
+        time: steadyNow(),
+    });
+    const t = setup();
+    // Of the last visit. Nothing before it starts.
+    t.service.setGps(true);
+    assert.equal(users.has('recording'), false);
+    fixes.next(fix());
+    t.live.next(LIVE);
+    await t.service.start('usb', 250);
+    assert.equal(users.has('recording'), true);
+    t.send(frame(1));
+    await wait(3);
+    t.live.next(LIVE);
+    fixes.next(fix());
+    await wait(3);
+    t.send(frame(2));
+    // The speedometer uses it too, but this recording doesn't any more.
+    t.service.setGps(false);
+    assert.equal(users.has('recording'), false);
+    fixes.next(fix());
+    // Off for the whole app
+    t.service.setGps(true);
+    gps.setEnabled(false);
+    fixes.next(fix());
+    t.service.setGps(true);
+    fixes.next(fix());
+    await t.service.stop();
+    assert.equal(users.has('recording'), false);
+    // Also while it is stopping
+    fixes.next(fix());
+    const info = t.store.info.get(1)!;
+    assert.deepEqual([info.live, info.positions], [1, 2]);
+
+    const lines = (await t.store.text(1)).split('\n');
+    assert.ok(lines.includes('# live data: 1'));
+    assert.ok(lines.includes('# gps: 2'));
+    const kinds = lines.flatMap(
+        (x) => /^# \([\d.]+\) (live|gps) /.exec(x)?.[1] ?? []
+    );
+    assert.deepEqual(kinds, ['live', 'gps', 'gps']);
+    const line = (kind: string) => lines.find((x) => x.includes(`) ${kind} `))!;
+    assert.match(
+        line('live'),
+        /^# \(\d+\.\d{6}\) live connection=1 voltage=80.1 current=12.3 rpm=1200 controllerTemp=40 motorTemp=50 gear=2 flags=0 status=3 faults=0$/
+    );
+    assert.match(
+        line('gps'),
+        /gps latitude=50.1234567 longitude=-8.7654321 elevation=112.3 elevationAccuracy=3 accuracy=4.5 speed=11.25$/
+    );
+    // Programs that read the log of candump see the same as before.
+    const frames = lines.filter((x) => x && !x.startsWith('#'));
+    assert.equal(frames.length, 2);
+    frames.forEach((x) => assert.match(x, /^\(\d+\.\d{6}\) can0 \w+#\w*$/));
+
+    // Nothing that shows where it was
+    const shared = await t.store.text(1, false);
+    assert.doesNotMatch(shared, /itude|elevation=|50\.12|8\.76|112\.3/);
+    assert.match(
+        shared,
+        /\n# gps: 2, positions and elevations were left out\n/
+    );
+    assert.match(shared, /gps accuracy=4.5 speed=11.25\n/);
+
+    // Saving that isn't enough before it is deleted.
+    await t.service.markExported(1, false);
+    const stored = () => t.service.listSnapshot().all![0];
+    assert.deepEqual(
+        [stored().exported, stored().exportedPart],
+        [undefined, true]
+    );
+    await t.service.markExported(1);
+    assert.deepEqual([stored().exported, stored().exportedPart], [true, false]);
+    await t.service.markExported(1, false);
+    assert.deepEqual([stored().exported, stored().exportedPart], [true, false]);
+    t.service.setGps(false);
+    gps.setEnabled(false);
+    assert.equal(preferences.captureGps(), false);
+});
+
+test('a ride brings its positions into the recording', async () => {
+    const fixes = (di(GpsService) as any)._fixes as Subject<Fix>;
+    const rides = (di(RideService) as any)._state as BehaviorSubject<any>;
+    const before = rides.getValue();
+    const fix = {
+        accuracy: 5,
+        altitude: null,
+        altitudeAccuracy: null,
+        derived: false,
+        latitude: 50,
+        longitude: 8,
+        speed: null,
+    };
+    const t = setup();
+    assert.equal(t.service.wantsGps(), false);
+    await t.service.start('usb', 250);
+    // Only the speedometer uses the GPS.
+    fixes.next({ ...fix, time: steadyNow() });
+    rides.next({ ...before, phase: 'recording' });
+    fixes.next({ ...fix, time: steadyNow() });
+    rides.next(before);
+    fixes.next({ ...fix, time: steadyNow() });
+    await t.service.stop();
+    assert.equal(t.store.info.get(1)!.positions, 1);
+    assert.match(
+        await t.store.text(1),
+        / gps latitude=50 longitude=8 accuracy=5\n/
+    );
+});
+
+test('without the GPS, a recording is like before', async () => {
+    const t = setup();
+    assert.equal(t.service.wantsGps(), false);
+    await t.service.start('usb', 250);
+    t.send(frame(1));
+    await t.service.stop();
+    assert.doesNotMatch(await t.store.text(1), /gps|live/);
+    // One of an older version doesn't have the numbers.
+    const { live: _live, positions: _positions, ...old } = t.store.info.get(1)!;
+    assert.equal(headerText(old, 0), headerText(t.store.info.get(1)!, 0));
+});
+
+test('the browser asks for the location again when the recording starts', async () => {
+    const watched: ((x: unknown) => void)[] = [];
+    let refuse = (_x: unknown) => {};
+    const { geolocation, permissions } = navigator;
+    const define = (name: string, value: unknown) =>
+        Object.defineProperty(navigator, name, { configurable: true, value });
+    define('permissions', { query: async () => ({ state: 'prompt' }) });
+    define('geolocation', {
+        clearWatch: () => {},
+        watchPosition: (done: () => void, failed: typeof refuse) => {
+            refuse = failed;
+
+            return watched.push(done);
+        },
+    });
+    const gps = di(GpsService);
+    const preferences = di(PreferenceService);
+    const t = setup();
 
     try {
-        Date.now = () => now() + 61000;
-        await until('it ended', () => !t.service.snapshot().step);
+        // From the last visit
+        preferences.setCaptureGps(true);
+        preferences.setGps(true);
+        gps.use('page');
+        await until('it is known', () => gps.snapshot().signal === 'off');
+        assert.equal(watched.length, 0);
+        await t.service.start('usb', 250);
+        await until('the browser asks', () => watched.length === 1);
+        // The recording goes on without it.
+        refuse({ code: 1 });
+        assert.equal(gps.snapshot().signal, 'denied');
+        t.send(frame(1));
+        await wait(10);
+        assert.equal(t.service.snapshot().phase, 'recording');
+        assert.equal(watched.length, 1);
+        await t.service.stop();
+        assert.equal(t.store.info.get(1)!.frames, 1);
     } finally {
-        Date.now = now;
+        gps.release('page');
+        t.service.setGps(false);
+        gps.setEnabled(false);
+        define('permissions', permissions);
+        define('geolocation', geolocation);
     }
-
-    // Reading the settings can end after another step began.
-    t.service.startStep('settings');
-    t.service.startStep('program');
-    t.readDone();
-    await wait(5);
-    assert.equal(t.service.snapshot().step!.id, 'program');
-    await t.service.stop();
-    assert.equal(notes().at(-1), 'End: Another program');
-    assert.equal(
-        (await t.store.events(1)).filter(isMark).length,
-        notes().length
-    );
 });
 
 test('keeps the screen on while recording', async () => {
@@ -1031,7 +1280,6 @@ test('keep and delete look at what is stored now', async () => {
     await t.service.stop();
     const { ended } = t.store.info.get(1)!;
     await other.service.keep(1);
-    await other.service.remove(1, true);
     assert.deepEqual(
         [t.store.info.get(1)!.ended, t.store.info.get(1)!.frames],
         [ended, 1]
@@ -1231,23 +1479,23 @@ test('a mark is confirmed when it is stored, and not before', async () => {
     const lastSet = () => {
         const { lastSet } = t.service.snapshot();
 
-        return lastSet && [lastSet.mark.mark, lastSet.quick];
+        return lastSet && lastSet.mark;
     };
     let release = () => {};
     t.store.hold_ = new Promise((resolve) => (release = resolve));
     const first = t.service.mark();
-    const second = t.service.markQuick('brake');
+    const second = t.service.mark();
     await wait(20);
     assert.equal(lastSet(), null);
     release();
     await first;
-    assert.deepEqual(lastSet(), [1, '']);
+    assert.equal(lastSet(), 1);
     await second;
-    assert.deepEqual(lastSet(), [2, 'brake']);
+    assert.equal(lastSet(), 2);
 
     t.store.fails = new Error('full');
     await t.service.mark();
-    assert.deepEqual(lastSet(), [2, 'brake']);
+    assert.equal(lastSet(), 2);
     await until('it ended', () => t.service.snapshot().phase === 'idle');
 
     // The next recording starts without one.

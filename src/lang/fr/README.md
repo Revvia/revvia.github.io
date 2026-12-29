@@ -78,6 +78,7 @@ What the words mean is in [the shared glossary](../README.md#glossary). The spac
 | serial connector                        | connecteur série                                                                    |
 | terminating resistor                    | résistance de terminaison                                                           |
 | mark                                    | repère                                                                              |
+| script (list of lines to do)            | scénario                                                                            |
 | ride                                    | trajet                                                                              |
 | elevation                               | altitude                                                                            |
 | hill, climb, descent                    | côte, montée, descente. In saved rides: relief                                      |

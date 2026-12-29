@@ -1426,6 +1426,21 @@ test('a loss that the USB adapter reports, and an endpoint that fails', async ()
     assert.deepEqual(events, ['lost null', 'failed']);
 });
 
+test('a USB adapter that was allowed before needs no list', async () => {
+    const { device, requests, sink, source } = usb();
+    const other = { productId: 1, vendorId: 1 };
+    let known: unknown[] = [other, device];
+    (navigator as any).usb.getDevices = async () => known;
+    assert.ok(await source.start(250, sink));
+    await source.stop();
+    assert.equal(requests.length, 0);
+    known = [device, device];
+    const second = new UsbSource();
+    running.push(second);
+    assert.ok(await second.start(250, sink));
+    assert.equal(requests.length, 1);
+});
+
 test('closing the list of USB devices is no problem', async () => {
     const { sink, source } = usb();
     (navigator as any).usb.requestDevice = async () => {

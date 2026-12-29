@@ -126,6 +126,29 @@ const FIX_COLUMNS: Column<Fix>[] = [
 
 const round = (value: number, decimals: number) => +value.toFixed(decimals);
 
+// "name=value" for everything that is known, for recordings of the CAN bus. The
+// names and units are the same as in a ride file.
+const rowText = <Row>(row: Row, columns: Column<Row>[]) =>
+    columns
+        .flatMap(({ decimals, name, property }) => {
+            const value = row[property] as number | null;
+
+            return value === null ? [] : [`${name}=${round(value, decimals)}`];
+        })
+        .join(' ');
+
+export const sampleText = (sample: Sample) => rowText(sample, SAMPLE_COLUMNS);
+
+// Hills can show where somebody was, so they are only there with the position.
+export const fixText = (fix: Fix, withPosition: boolean) =>
+    [
+        rowText(fix, [
+            ...(withPosition ? [...PLACE_COLUMNS, ...HILL_COLUMNS] : []),
+            ...FIX_COLUMNS,
+        ]),
+        ...(fix.derived ? ['calculated=1'] : []),
+    ].join(' ');
+
 const table = <Row extends { time: number }>(
     rows: Row[],
     columns: Column<Row>[],

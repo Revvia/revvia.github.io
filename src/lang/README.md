@@ -44,14 +44,13 @@ The tests find missing placeholders, tags, links and numbers, wrong names of but
 - When a text names a button, a tab, a page or a part of a page, use exactly the text that is there. `npm test` checks the ones that it knows (`NAMED` in `test/translations.test.ts`). In a language with cases, keep the name unchanged and in quotes, and put a word such as "button" before it.
 - Be polite and simple. Short sentences, no slang, and the words that people use who build electric vehicles.
 - `{name}` is replaced by a value. Keep all of them. They can be in another place in the sentence. Values have no grammar, so write the sentence in a way that needs no ending on them, such as "Undo: {field}".
-- Some texts are put into others: `{changes}` is `changes.one`, `changes.many` or `changes.some`, `{size}`, `{used}` and `{left}` are `capture.megabytes`, and `{step}` is the name of a step.
+- Some texts are put into others: `{changes}` is `changes.one`, `changes.many` or `changes.some`, and `{size}`, `{used}` and `{left}` are `capture.megabytes`.
 - When the English text starts with a space, the translation has to as well.
 - `edit.range` has a unit after it, such as "0 to 100 %".
 - Write numbers with the digits 0 to 9, also in Arabic, Japanese and Chinese, and never as a word where English has digits.
 - Numbers in a text have the decimal sign of the language. But settings always have a point, on the screen and in what the user types, so the texts about fields say "point".
 - These stay as they are: units (km/h, RPM, V, A), names of products and models, "Revvia Adapter", "BLE Adapter", commands and file names, and names from the original software in quotes, such as "Secure boot". People look for those in the original software.
 - `portPartOriginal.*` keeps the English "Page 5". Texts of the original software, such as "Page 2, Low(%) left, 低速", are not in the language files, because they are only for finding a setting there.
-- `ENGLISH_ONLY` in `src/i18n/languages.ts` has the texts that go into files. The author has to read those, so they are not translated.
 
 ## Plurals
 

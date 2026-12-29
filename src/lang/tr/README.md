@@ -77,6 +77,7 @@ What the words mean is in [the shared glossary](../README.md#glossary).
 | serial connector                        | seri bağlantı soketi                                                                                      |
 | terminating resistor                    | sonlandırma direnci                                                                                       |
 | mark                                    | işaret                                                                                                    |
+| script (list of lines to do)            | adım listesi                                                                                              |
 | ride                                    | sürüş                                                                                                     |
 | elevation                               | yükseklik                                                                                                 |
 | hill, climb, descent                    | yokuş, tırmanış, iniş                                                                                     |

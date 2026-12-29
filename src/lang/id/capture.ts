@@ -4,6 +4,11 @@ import type { LanguageData } from '../../i18n/languages';
 // The Indonesian texts of en-us-capture.ts, in the same order
 export const idCapture: LanguageData = {
     'capture.title': 'Rekam CAN',
+    'capture.contentsHtml': html` <p>
+        File rekaman berisi semua data dari adaptor CAN, dari adaptor lain yang
+        terhubung, dan dari GPS jika Anda menghidupkannya di sini atau untuk
+        perjalanan. File ini <b>tidak</b> diunggah secara otomatis ke mana pun.
+    </p>`,
 
     // Choices
     'capture.adapter': 'Adaptor',
@@ -17,13 +22,7 @@ export const idCapture: LanguageData = {
         'Browser ini tidak dapat menggunakan port serial.',
     'capture.bitRate': 'Kecepatan CAN bus',
     'capture.kbit': '{count} kbit/s',
-    'capture.bitRateHelp': 'Mulailah dengan 250.',
-    'capture.safetyHtml': html`
-        <p>
-            ⚠ Jangan pernah memasang atau mereset adaptor saat berkendara.
-            Nonaktifkan resistor terminasinya (120 ohm).
-        </p>
-    `,
+    'capture.safety': 'Jangan gunakan ponsel saat berkendara.',
 
     // Recording
     'capture.start': 'Mulai merekam',
@@ -31,31 +30,11 @@ export const idCapture: LanguageData = {
     'capture.connecting': 'Menghubungkan ke adaptor',
     'capture.connectingHelp':
         'Pilih adaptor Anda di daftar. Jika ponsel bertanya apakah akan memasangkan (pairing), izinkan.',
-    'capture.question': 'Adaptor ini dapat mengganggu kendaraan',
-    'capture.questionHtml': html`
-        <p>
-            Adaptor ini mengonfirmasi pesan dari perangkat lain. Pada kecepatan
-            yang salah, adaptor mengganggu CAN bus: bagian kendaraan dapat
-            melaporkan kesalahan, atau berhenti berfungsi sampai kendaraan
-            dimatikan lalu dihidupkan. Adaptor yang buruk juga dapat melakukan
-            itu pada kecepatan yang benar.
-        </p>
-        <p>
-            Jika kendaraan menampilkan kesalahan, hentikan rekaman, cabut
-            adaptor dari komputer, lalu matikan dan hidupkan kendaraan. Cabut
-            juga jika halaman ini mogok atau dimuat ulang, atau jika adaptor
-            tidak menjawab lagi. Adaptor dapat tetap aktif tanpa Revvia.
-        </p>
-        <p>Adaptor belum aktif. Jika Anda tidak yakin, batalkan.</p>
-    `,
-    'capture.questionParked':
-        'Kendaraan diparkir, dan tetap diparkir selama perekaman.',
-    'capture.questionSpeed':
-        'Saya sudah mencari tahu: CAN bus kendaraan ini memiliki kecepatan {count} kbit/s.',
-    'capture.questionAgree': 'Rekam dengan adaptor ini',
+    'capture.question':
+        'Adaptor ini ikut aktif di CAN bus. Jika kecepatan CAN bus sebenarnya bukan {count} kbit/s, bagian kendaraan dapat berhenti berfungsi sampai kendaraan dimatikan lalu dihidupkan.',
+    'capture.continue': 'Lanjutkan',
     'capture.stopping':
         'Menyimpan frame terakhir. Ini dapat memakan waktu beberapa detik.',
-
     // In the bar below every page, so these are short
     'capture.bar.recording': 'Merekam CAN',
     'capture.bar.stopping': 'Mengambil frame terakhir',
@@ -80,13 +59,15 @@ export const idCapture: LanguageData = {
     'capture.frames': 'Frame',
     'capture.rate': 'Per detik',
     'capture.missing': 'Hilang',
+    'capture.live': 'Data langsung',
+    'capture.positions': 'Posisi',
     'capture.missingUnknown': '{count}, mungkin lebih',
     'capture.neverReceived':
         'Tidak ada yang diterima. Apakah kendaraan hidup? Apakah CAN H dan CAN L terhubung, dan tidak tertukar? Jika semua itu benar, coba kecepatan lain.',
     'capture.neverReceivedSpeed':
-        'Tidak ada yang diterima. Itu normal selama kendaraan mati. Jika kendaraan hidup, hentikan sekarang dan cabut adaptor dari komputer: kecepatannya kemungkinan salah, dan adaptor mengganggu CAN bus. Jangan mencoba kecepatan lain. Periksa dahulu CAN H dan CAN L.',
+        'Tidak ada yang diterima. Jika kendaraan hidup, hentikan rekaman dan cabut adaptor dari komputer: kecepatannya kemungkinan salah, dan itu mengganggu CAN bus.',
     'capture.nothingNow':
-        'Saat ini tidak ada yang diterima. Jika kendaraan hidup, hentikan, pasang lagi adaptor saat kendaraan diparkir, dan mulai rekaman lain.',
+        'Saat ini tidak ada yang diterima. Jika kendaraan hidup, hentikan rekaman, pasang lagi adaptor, dan mulai rekaman lain.',
     'capture.busErrors':
         'Hanya error yang diterima. Kecepatannya kemungkinan salah. Hentikan, dan coba yang lain.',
     'capture.interrupted':
@@ -121,34 +102,44 @@ export const idCapture: LanguageData = {
     'capture.restore': 'Pulihkan',
     'capture.restoreMark': 'Pulihkan tanda {mark}',
 
-    // Guided steps
-    'capture.steps': 'Langkah terpandu',
-    'capture.step.quiet': 'Menit tenang',
-    'capture.stepHelp.quiet':
-        'Putuskan Revvia dari kontroler. Biarkan kendaraan hidup dan diparkir, dan jangan sentuh apa pun selama satu menit.',
-    'capture.step.actions': 'Rem, mode, dan baterai',
-    'capture.stepHelp.actions':
-        'Satu per satu: tekan tombolnya pada saat itu, lalu tunggu beberapa detik. Tahan rem beberapa saat. Tuliskan tingkat pengisian baterai ke dalam catatan.',
-    'capture.quickMark.brake': 'Rem',
-    'capture.quickMark.mode': 'Mode diubah',
-    'capture.quickMark.battery': 'Tingkat baterai',
-    'capture.step.settings': 'Baca pengaturan',
-    'capture.stepHelp.settings':
-        'Membaca lagi pengaturan. Memerlukan kontroler dengan adaptornya sendiri.',
-    'capture.step.live': 'Data langsung',
-    'capture.stepHelp.live':
-        'Membaca data langsung selama satu menit, untuk membandingkan nilai yang diketahui. Memerlukan kontroler dengan adaptornya sendiri.',
-    'capture.step.program': 'Program lain',
-    'capture.stepHelp.program':
-        'Misalnya mengunggah firmware. Mulai tepat sebelum itu, dan akhiri ketika itu selesai.',
-    'capture.stepStartButton': 'Mulai',
-    'capture.stepEndButton': 'Akhiri',
-    'capture.stepRunning': 'Berjalan',
-    'capture.stepLeft': 'Sisa detik: {count}',
-    'capture.stepConnect': 'Hubungkan kontroler',
-    'capture.stepDisconnect': 'Putuskan kontroler',
-    'capture.notQuiet':
-        'Kontroler terhubung, jadi ini tidak tenang. Putuskan dahulu.',
+    // Also recorded
+    'capture.gps': 'Rekam posisi GPS',
+    'capture.connect':
+        'Hubungkan kontroler untuk merekam data langsungnya juga',
+
+    // Scripts: what to do for each mark
+    'capture.script': 'Daftar langkah',
+    'capture.script.none': 'Tanpa daftar, tanda hanya diberi nomor',
+    'capture.script.brakes': 'Rem',
+    'capture.script.switches': 'Lampu dan sakelar',
+    'capture.script.gears': 'Gigi',
+    'capture.script.own': 'Daftar saya sendiri',
+    'capture.ownScript': 'Daftar langkah Anda, satu baris untuk setiap tanda',
+    'capture.scriptHelp':
+        'Lakukan yang tertulis di baris itu, tekan Tandai, lalu tunggu 2 detik.',
+    'capture.scriptAgain': 'Dari awal',
+    'capture.scriptDone': 'Daftar langkah selesai.',
+    'capture.back': 'Sebelumnya',
+    'capture.skip': 'Lewati',
+    'capture.line.frontOn': 'Tekan rem depan',
+    'capture.line.frontOff': 'Lepaskan rem depan',
+    'capture.line.rearOn': 'Tekan rem belakang',
+    'capture.line.rearOff': 'Lepaskan rem belakang',
+    'capture.line.lightOn': 'Hidupkan lampu',
+    'capture.line.lightOff': 'Matikan lampu',
+    'capture.line.leftOn': 'Hidupkan lampu sein kiri',
+    'capture.line.leftOff': 'Matikan lampu sein kiri',
+    'capture.line.rightOn': 'Hidupkan lampu sein kanan',
+    'capture.line.rightOff': 'Matikan lampu sein kanan',
+    'capture.line.hornOn': 'Tekan klakson',
+    'capture.line.hornOff': 'Lepaskan klakson',
+    'capture.line.standDown': 'Turunkan standar samping',
+    'capture.line.standUp': 'Naikkan standar samping',
+    'capture.line.gearLow': 'Pindah ke gigi rendah',
+    'capture.line.gearMid': 'Pindah ke gigi sedang',
+    'capture.line.gearHigh': 'Pindah ke gigi tinggi',
+    'capture.line.reverseOn': 'Aktifkan mode mundur',
+    'capture.line.reverseOff': 'Nonaktifkan mode mundur',
 
     // The recording that just ended
     'capture.result.stored': 'Rekaman disimpan: {duration}, {frames} frame',
@@ -159,12 +150,7 @@ export const idCapture: LanguageData = {
     'capture.emptyHelp':
         'Periksa bahwa kendaraan hidup dan kabelnya terhubung, atau coba kecepatan lain.',
     'capture.emptyHelpSpeed':
-        'Cabut adaptor dari komputer, lalu periksa kabelnya dan bahwa kendaraan hidup. Jangan mencoba kecepatan lain dengan adaptor ini: kecepatan yang salah mengganggu CAN bus. Jika sesuatu di kendaraan tidak berfungsi sekarang, matikan lalu hidupkan kendaraan.',
-    'capture.notesFirst':
-        'Tuliskan apa yang terjadi pada setiap tanda di bawah, lalu simpan filenya.',
-    'capture.share':
-        'Untuk membantu, simpan filenya dan kirimkan kepada pembuat (lihat Tentang).',
-    'capture.another': 'Rekaman lain',
+        'Cabut adaptor dari komputer, lalu periksa kabel dan kecepatannya. Jika sesuatu di kendaraan tidak berfungsi sekarang, matikan lalu hidupkan kendaraan.',
 
     // Stored recordings
     'capture.recordings': 'Rekaman di perangkat ini',
@@ -181,8 +167,11 @@ export const idCapture: LanguageData = {
         'Rekaman dari {date}, {time} terpotong. Rekaman itu disimpan sampai {end}.',
     'capture.unfinishedUsb':
         'Jika adaptor CAN USB masih terpasang, cabut dari komputer sekarang. Adaptor itu mungkin tetap aktif di CAN bus tanpa Revvia.',
-    'capture.keep': 'Pertahankan',
     'capture.save': 'Simpan file',
+    'capture.saveWith': 'Simpan dengan posisi',
+    'capture.saveWithout': 'Simpan tanpa posisi',
+    'capture.positionsHelp':
+        'Rekaman ini berisi posisi GPS, yang dapat menunjukkan tempat tinggal Anda.',
     'capture.saving': 'Menyiapkan file: {percent} %',
     'capture.saveFailed': 'File tidak dapat disiapkan.',
     'capture.saveIncomplete':
@@ -199,10 +188,9 @@ export const idCapture: LanguageData = {
         'Rekaman: {count}. Belum disimpan sebagai file, atau diubah sejak itu: {unsaved}.',
     'capture.deletingAll': 'Menghapus rekaman',
     'capture.notExported': 'Anda belum menyimpannya sebagai file.',
+    'capture.exportedPart': 'Anda baru menyimpannya tanpa posisi.',
     'capture.changedSinceExport':
         'Anda belum menyimpannya sebagai file sejak perubahan terakhir.',
-
-    // Help
     'capture.private':
-        'Sebelum Anda membagikan file: isinya semua pesan kendaraan, catatan Anda, mungkin pengaturan, dan jika pengunggahan direkam, firmware itu.',
+        'File berisi semua pesan kendaraan, catatan Anda, dan mungkin pengaturan serta firmware.',
 };

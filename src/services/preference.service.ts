@@ -11,6 +11,9 @@ import {
 } from './local-storage.service';
 
 export class PreferenceService {
+    // How the last recording of the CAN bus was started
+    captureBitRate = LocalStorageService.number('captureBitRate');
+    captureSource = LocalStorageService.string('captureSource');
     lightDarkMode: LocalStorageInterface<LightDarkMode>;
     // The last total weight that was entered, in kg
     weight = LocalStorageService.number('rideWeight');
@@ -19,6 +22,18 @@ export class PreferenceService {
         'afterWriting',
         AfterWriting
     );
+    // The user knows what a wrong speed does. One for each speed.
+    private _agreedBitRates = new Set<number>();
+    private _captureGps: boolean;
+    private _captureGpsStorage = LocalStorageService.list('captureGps', [
+        true,
+        false,
+    ]);
+    private _captureOwnScript: string;
+    private _captureOwnScriptStorage =
+        LocalStorageService.string('captureOwnScript');
+    private _captureScript: string;
+    private _captureScriptStorage = LocalStorageService.string('captureScript');
     private _gps = false;
     private _gpsStorage = LocalStorageService.list('gps', [true, false]);
     private _needsProof: boolean;
@@ -48,6 +63,9 @@ export class PreferenceService {
             this._temperatureStorage.getItem() ??
             defaultTemperatureUnit(language);
         this.readGps();
+        this._captureGps = this._captureGpsStorage.getItem() ?? false;
+        this._captureOwnScript = this._captureOwnScriptStorage.getItem() ?? '';
+        this._captureScript = this._captureScriptStorage.getItem() ?? '';
         this._afterWriting =
             this._afterWritingStorage.getItem() ?? AfterWriting.RESTART;
         this._needsProof = this._proofStorage.getItem() ?? true;
@@ -59,9 +77,35 @@ export class PreferenceService {
         return this._afterWriting;
     }
 
+    // The user continued after the warning about this speed.
+    agreeBitRate(bitRate: number) {
+        this._agreedBitRates.add(bitRate);
+        this._agreedStorage(bitRate).setItem(true);
+    }
+
+    // Recordings of the CAN bus get positions. They also need gps().
+    captureGps() {
+        return this._captureGps;
+    }
+
+    captureOwnScript() {
+        return this._captureOwnScript;
+    }
+
+    captureScript() {
+        return this._captureScript;
+    }
+
     // The user turned it on.
     gps() {
         return this._gps;
+    }
+
+    hasAgreedBitRate(bitRate: number) {
+        return (
+            this._agreedBitRates.has(bitRate) ||
+            !!this._agreedStorage(bitRate).getItem()
+        );
     }
 
     // Settings only count as kept when something proves that the controller has
@@ -78,6 +122,21 @@ export class PreferenceService {
     setAfterWriting(value: AfterWriting) {
         this._afterWriting = value;
         this._afterWritingStorage.setItem(value);
+    }
+
+    setCaptureGps(enabled: boolean) {
+        this._captureGps = enabled;
+        this._captureGpsStorage.setItem(enabled);
+    }
+
+    setCaptureOwnScript(text: string) {
+        this._captureOwnScript = text;
+        this._captureOwnScriptStorage.setItem(text);
+    }
+
+    setCaptureScript(id: string) {
+        this._captureScript = id;
+        this._captureScriptStorage.setItem(id);
     }
 
     setGps(enabled: boolean) {
@@ -107,5 +166,9 @@ export class PreferenceService {
 
     temperatureUnit() {
         return this._temperatureUnit;
+    }
+
+    private _agreedStorage(bitRate: number) {
+        return LocalStorageService.list(`captureAgreed${bitRate}`, [true]);
     }
 }

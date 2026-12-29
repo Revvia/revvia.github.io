@@ -9,6 +9,7 @@ import {
     isActive,
     RecordingService,
     RecordingState,
+    ScriptState,
 } from './services/recording.service';
 import { isUsb, RecordingInfo, recordingWarnings } from './recording/recording';
 import { steadyNow } from './controller/clock';
@@ -96,6 +97,30 @@ const REPEAT_TIME = 60000;
             font-variant-numeric: tabular-nums;
         }
 
+        /* What to do next. It is read from a distance. */
+        .line {
+            flex: 1 1 100%;
+            font-size: min(1.6em, 9vw);
+            font-weight: bold;
+            line-height: 1.2;
+            /* A very long one scrolls, so that the button stays in view. */
+            max-height: 30vh;
+            overflow-wrap: anywhere;
+            overflow-y: auto;
+        }
+
+        .place {
+            color: var(--muted);
+            font-size: 0.6em;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .steps {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.25rem;
+        }
+
         .news > * {
             grid-area: 1 / 1;
         }
@@ -103,9 +128,26 @@ const REPEAT_TIME = 60000;
         .size {
             visibility: hidden;
         }
+
+        /* A phone on its side */
+        @media (max-height: 500px) and (orientation: landscape) {
+            .line {
+                font-size: 1.3em;
+            }
+
+            .text {
+                align-items: center;
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0 0.75rem;
+            }
+        }
     `,
     template: html`
         <div *if="label" class="bar {{isWarning ? 'warning' : ''}}">
+            <div *if="hasScript" class="line" role="status">
+                <span class="place">{{place}}</span> {{line}}
+            </div>
             <div class="text">
                 <a class="state" href="/capture"
                     ><span
@@ -122,6 +164,17 @@ const REPEAT_TIME = 60000;
                         >{{wideNews}}</span
                     >
                     <div role="status">{{news}}</div>
+                </div>
+                <div *if="hasScript" class="steps">
+                    <button .disabled="!canGoBack" @click="back()">
+                        {{text('capture.back')}}
+                    </button>
+                    <button *if="canSkip" @click="skip()">
+                        {{text('capture.skip')}}
+                    </button>
+                    <button *if="!canSkip" @click="restart()">
+                        {{text('capture.scriptAgain')}}
+                    </button>
                 </div>
             </div>
             <button
@@ -150,12 +203,19 @@ export class RecordingBarComponent extends BaseComponent {
     // change every few seconds.
     announcement = '';
     canClose = false;
+    canGoBack = false;
+    canSkip = false;
+    hasScript = false;
     icon = '';
     isWarning = false;
     // What is true now, in a few words. Empty when there is no bar.
     label = '';
+    // What to do for the next mark
+    line = '';
     missing = '';
     news = '';
+    // Such as "3 / 12"
+    place = '';
     time = '';
     // As wide as "news" gets
     wideNews = this._markSet(WIDE_MARK, WIDE_TIME);
@@ -172,7 +232,7 @@ export class RecordingBarComponent extends BaseComponent {
             !event.repeat
         ) {
             event.preventDefault();
-            this._recordingService.mark('', eventTime(event));
+            this._recordingService.markNext(eventTime(event));
         }
     };
     // When the finger or mouse button went down. The click comes when it goes up.
@@ -204,6 +264,10 @@ export class RecordingBarComponent extends BaseComponent {
         document.body.removeEventListener('routeChange', this._show);
     }
 
+    back() {
+        this._recordingService.scriptBack();
+    }
+
     close() {
         this._recordingService.closedCutOff = this._cutOff.map((x) => x.id);
         // This shows the bar again, or not.
@@ -214,14 +278,23 @@ export class RecordingBarComponent extends BaseComponent {
 
     mark(event: MouseEvent) {
         // The Enter key and the space bar have no pointer.
-        this._recordingService.mark(
-            '',
+        this._recordingService.markNext(
             event.detail ? this._pressed : eventTime(event)
         );
     }
 
     press(event: PointerEvent) {
         this._pressed = eventTime(event);
+    }
+
+    // The same script
+    restart() {
+        const { id } = this._recordingService.snapshot().script;
+        this._recordingService.chooseScript(id);
+    }
+
+    skip() {
+        this._recordingService.scriptSkip();
     }
 
     // Says it once, and again after a while. A bus with a message now and then
@@ -274,8 +347,9 @@ export class RecordingBarComponent extends BaseComponent {
         this.active = phase === 'recording';
         this.news =
             this.active && lastSet
-                ? this._markSet(lastSet.mark.mark, lastSet.mark.time)
+                ? this._markSet(lastSet.mark, lastSet.time)
                 : '';
+        this._showScript(state.script);
         const problem = this.active ? this._problem(state) : null;
         const isRunning = this.active || (phase === 'stopping' && !!info);
         this.time =
@@ -322,6 +396,19 @@ export class RecordingBarComponent extends BaseComponent {
             this.announcement = '';
         }
     };
+
+    private _showScript({ lines, marks, next }: ScriptState) {
+        const line = lines[next];
+        this.canGoBack = marks.length > 0;
+        this.canSkip = !!line;
+        this.hasScript = this.active && lines.length > 0;
+        this.place = line ? `${next + 1} / ${lines.length}` : '';
+        this.line = !line
+            ? this.text('capture.scriptDone')
+            : 'text' in line
+              ? line.text
+              : this.text(`capture.line.${line.id}`);
+    }
 
     private _markSet(mark: number, time: Date | number) {
         return this.text('capture.markSet', { mark, time: longTime(time) });

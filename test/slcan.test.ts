@@ -59,6 +59,7 @@ const setPorts = (...ports: SimPort[]) => {
                 listeners.push(listener);
             }
         },
+        getPorts: async (): Promise<SimPort[]> => [],
         requestPort: async (options?: { filters: SerialPortFilter[] }) => {
             requests.push(options);
             const found = ports.find(
@@ -1078,10 +1079,10 @@ test('the service asks, and the recording says that it agreed', async () => {
         } as any,
         { status: () => new BehaviorSubject({ state: 'notConnected' }) } as any
     );
-    const ask = async () => {
-        const started = service.start('usbSerial', 250);
+    const ask = async (bitRate = 250) => {
+        const started = service.start('usbSerial', bitRate);
         await until('the question', () => !!service.snapshot().question);
-        assert.deepEqual(service.snapshot().question, { bitRate: 250 });
+        assert.deepEqual(service.snapshot().question, { bitRate });
 
         return started;
     };
@@ -1120,8 +1121,8 @@ test('the service asks, and the recording says that it agreed', async () => {
         /\n# source: .*b158aa7.*\n(.*\n)*# listen-only: no, the adapter confirmed the frames of others\n/
     );
 
-    // Unplugged during the question
-    started = ask();
+    // Unplugged during the question, which comes again for another speed
+    started = ask(500);
     await until('the question', () => !!service.snapshot().question);
     port.unplug();
     await started;
@@ -1135,4 +1136,39 @@ test('the service asks, and the recording says that it agreed', async () => {
     await service.start('usbSerial', 250);
     assert.equal(infos.length, 2);
     assert.equal(infos[1].confirmsFrames, undefined);
+});
+
+test('an adapter that was allowed before needs no list, unless it fails', async () => {
+    const port = new SimPort();
+    const { requests, serial } = setPorts(port);
+    // The one of a controller doesn't count.
+    const other = Object.assign(new SimPort(), { usbProductId: 1 });
+    let known = [other, port];
+    serial.getPorts = async () => known;
+    const t = newSink();
+    const source = new SerialSource();
+    assert.ok(await source.start(250, t.sink));
+    await source.stop();
+    assert.equal(requests.length, 0);
+
+    // It could be the wrong one, so the user chooses next time.
+    const second = new SerialSource();
+    port.isBusy = true;
+    await assert.rejects(second.start(250, t.sink));
+    port.isBusy = false;
+    assert.equal(requests.length, 0);
+    assert.ok(await second.start(250, t.sink));
+    await second.stop();
+    assert.equal(requests.length, 1);
+
+    // Nobody knows which one of two, and one that isn't plugged in is no use.
+    known = [port, new SimPort()];
+    const third = new SerialSource();
+    assert.ok(await third.start(250, t.sink));
+    await third.stop();
+    known = [Object.assign(new SimPort(), { connected: false })];
+    const fourth = new SerialSource();
+    assert.ok(await fourth.start(250, t.sink));
+    await fourth.stop();
+    assert.equal(requests.length, 3);
 });

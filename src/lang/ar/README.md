@@ -79,6 +79,7 @@ What the words mean is in [the shared glossary](../README.md#glossary).
 | serial connector                        | الموصّل التسلسلي                                                                                    |
 | terminating resistor                    | مقاومة الإنهاء                                                                                     |
 | mark                                    | علامة                                                                                              |
+| script (list of lines to do)            | قائمة الخطوات                                                                                      |
 | ride                                    | رحلة                                                                                               |
 | elevation                               | الارتفاع                                                                                           |
 | hill, climb, descent                    | منحدر، صعود، نزول                                                                                  |

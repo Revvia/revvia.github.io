@@ -11,6 +11,7 @@ export * from './app-settings.component';
 export * from './app-throttle.component';
 export * from './app-welcome.component';
 export * from './app-write.component';
+export * from './capture-options.component';
 export * from './changes-bar.component';
 export * from './connection-state.component';
 export * from './controller-dangerous.component';

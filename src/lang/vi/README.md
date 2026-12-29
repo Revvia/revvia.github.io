@@ -79,6 +79,7 @@ What the words mean is in [the shared glossary](../README.md#glossary). Fill in 
 | serial connector                        | giắc nối tiếp                                                                                          |
 | terminating resistor                    | điện trở đầu cuối                                                                                      |
 | mark                                    | dấu, đánh dấu                                                                                          |
+| script (list of lines to do)            | kịch bản                                                                                               |
 | ride                                    | chuyến đi                                                                                              |
 | elevation                               | độ cao                                                                                                 |
 | hill, climb, descent                    | dốc, lên dốc, xuống dốc                                                                                |

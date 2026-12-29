@@ -50,6 +50,8 @@ export class UsbSource implements RecordingSource {
         measure: 10000,
     };
     private _device: USBDevice | null = null;
+    // The one that the user allowed before did not work.
+    private _needsList = false;
     private _opened: Opened | null = null;
     private _run = 0;
     // Questions without an answer since the last sign of the adapter
@@ -117,6 +119,7 @@ export class UsbSource implements RecordingSource {
 
             // Next time there is a list again, in case this was the wrong one.
             this._device = null;
+            this._needsList = true;
 
             throw error instanceof Problem
                 ? error
@@ -135,6 +138,12 @@ export class UsbSource implements RecordingSource {
 
     // Null when the user closed the list without choosing
     private async _choose() {
+        const known = this._needsList ? null : await this._known();
+
+        if (known) {
+            return known;
+        }
+
         try {
             return await navigator.usb.requestDevice({
                 filters: GS_USB_DEVICES,
@@ -160,6 +169,22 @@ export class UsbSource implements RecordingSource {
             // This also ends the reads that wait for data.
             await this._within(opened.device.close()).catch(() => {});
         }
+    }
+
+    // The adapter that the user allowed before, if it is plugged in and there is
+    // only one
+    private async _known() {
+        const devices = (
+            await Promise.resolve(navigator.usb.getDevices?.()).catch(() => [])
+        )?.filter((device) =>
+            GS_USB_DEVICES.some(
+                ({ productId, vendorId }) =>
+                    device.productId === productId &&
+                    device.vendorId === vendorId
+            )
+        );
+
+        return devices?.length === 1 ? devices[0] : null;
     }
 
     private async _listen(

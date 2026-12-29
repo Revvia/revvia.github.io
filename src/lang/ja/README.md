@@ -79,6 +79,7 @@ What the words mean is in [the shared glossary](../README.md#glossary).
 | serial connector                        | シリアルコネクター                                            |
 | terminating resistor                    | 終端抵抗                                                      |
 | mark                                    | マーク                                                        |
+| script (list of lines to do)            | 手順                                                          |
 | ride                                    | 走行                                                          |
 | elevation                               | 標高                                                          |
 | hill, climb, descent                    | 坂、上り、下り                                                |

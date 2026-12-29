@@ -4,6 +4,9 @@ import type { LanguageData } from '../../i18n/languages';
 // The Japanese texts of en-us-capture.ts, in the same order
 export const jaCapture: LanguageData = {
     'capture.title': 'キャプチャ',
+    'capture.contentsHtml': html` <p>
+        キャプチャファイルには、CANアダプターと、接続されているもう一つのアダプターからのすべてのデータが入ります。ここで、または走行の記録のためにGPSをオンにした場合は、GPSのデータも入ります。どこかに自動的にアップロードされることは<b>ありません</b>。
+    </p>`,
 
     // Choices
     'capture.adapter': 'アダプター',
@@ -17,13 +20,7 @@ export const jaCapture: LanguageData = {
         'このブラウザーではシリアルポートを使えません。',
     'capture.bitRate': 'CANバスの速度',
     'capture.kbit': '{count} kbit/s',
-    'capture.bitRateHelp': 'まず250で試してください。',
-    'capture.safetyHtml': html`
-        <p>
-            ⚠
-            走行中は、決してアダプターを差し込んだりリセットしたりしないでください。アダプターの終端抵抗(120オーム)をオフにしてください。
-        </p>
-    `,
+    'capture.safety': '走行中はスマートフォンを使わないでください。',
 
     // Recording
     'capture.start': '記録を開始',
@@ -31,26 +28,11 @@ export const jaCapture: LanguageData = {
     'capture.connecting': 'アダプターに接続しています',
     'capture.connectingHelp':
         'リストから自分のアダプターを選んでください。電話にペアリングの確認が表示されたら、許可してください。',
-    'capture.question': 'このアダプターは車両の動作を妨げることがあります',
-    'capture.questionHtml': html`
-        <p>
-            このアダプターは、ほかの機器のメッセージに受信確認(ACK)を返します。速度が誤っていると、CANバスの通信を妨げます。車両の部品がエラーを報告したり、車両の電源を入れ直すまで動作しなくなったりすることがあります。不良のアダプターでは、速度が正しくても起こることがあります。
-        </p>
-        <p>
-            車両にエラーが表示されたら、記録を停止し、アダプターをコンピューターから抜き、車両の電源を入れ直してください。このページがクラッシュしたか読み込み直された場合や、アダプターが応答しなくなった場合も、抜いてください。アダプターは、Revviaがなくても動作し続けることがあります。
-        </p>
-        <p>
-            アダプターはまだ動作していません。確信がなければ、キャンセルしてください。
-        </p>
-    `,
-    'capture.questionParked':
-        '車両は駐車中で、記録している間も駐車したままにします。',
-    'capture.questionSpeed':
-        '調べて確認しました:この車両のCANバスの速度は{count} kbit/sです。',
-    'capture.questionAgree': 'このアダプターで記録する',
+    'capture.question':
+        'このアダプターはCANバスの通信に加わります。CANバスの速度が実際には{count} kbit/sでない場合、車両の電源を入れ直すまで、車両の一部が動作しなくなることがあります。',
+    'capture.continue': '続ける',
     'capture.stopping':
         '最後のフレームを保存しています。数秒かかることがあります。',
-
     // In the bar below every page, so these are short
     'capture.bar.recording': 'CANを記録中',
     'capture.bar.stopping': '最後のフレームを取得中',
@@ -75,13 +57,15 @@ export const jaCapture: LanguageData = {
     'capture.frames': 'フレーム',
     'capture.rate': '毎秒',
     'capture.missing': '欠落',
+    'capture.live': 'ライブデータ',
+    'capture.positions': '位置情報',
     'capture.missingUnknown': '{count}、さらに多い可能性あり',
     'capture.neverReceived':
         '何も受信していません。車両の電源は入っていますか?CAN HとCAN Lは接続されていて、逆になっていませんか?すべて問題なければ、別の速度を試してください。',
     'capture.neverReceivedSpeed':
-        '何も受信していません。車両の電源が切れている間は、これが正常です。電源が入っている場合は、今すぐ停止し、アダプターをコンピューターから抜いてください。おそらく速度が誤っていて、CANバスの通信を妨げています。ほかの速度を試さないでください。先にCAN HとCAN Lを確認してください。',
+        '何も受信していません。車両の電源が入っている場合は、停止して、アダプターをコンピューターから抜いてください。おそらく速度が誤っていて、CANバスの通信を妨げています。',
     'capture.nothingNow':
-        '現在、何も受信していません。車両の電源が入っている場合は、停止し、駐車中にアダプターを差し直して、新しい記録を開始してください。',
+        '現在、何も受信していません。車両の電源が入っている場合は、停止し、アダプターを差し直して、新しい記録を開始してください。',
     'capture.busErrors':
         'エラーだけを受信しています。おそらく速度が誤っています。停止して、別の速度を試してください。',
     'capture.interrupted':
@@ -116,34 +100,43 @@ export const jaCapture: LanguageData = {
     'capture.restore': '復元',
     'capture.restoreMark': 'マーク{mark}を復元',
 
-    // Guided steps
-    'capture.steps': 'ガイド付きの手順',
-    'capture.step.quiet': '静かな一分間',
-    'capture.stepHelp.quiet':
-        'Revviaをコントローラーから切断してください。車両は電源を入れて駐車したままにし、一分間、何にも触れないでください。',
-    'capture.step.actions': 'ブレーキ、モード、バッテリー',
-    'capture.stepHelp.actions':
-        '一つずつ行ってください:その瞬間に対応するボタンを押し、数秒待ちます。ブレーキはしばらくかけたままにしてください。バッテリー残量をメモに書いてください。',
-    'capture.quickMark.brake': 'ブレーキ',
-    'capture.quickMark.mode': 'モード変更',
-    'capture.quickMark.battery': 'バッテリー残量',
-    'capture.step.settings': '設定の読み取り',
-    'capture.stepHelp.settings':
-        '設定をもう一度読み取ります。専用のアダプターで接続したコントローラーが必要です。',
-    'capture.step.live': 'ライブデータ',
-    'capture.stepHelp.live':
-        'わかっている値と比較するため、一分間ライブデータを読み取ります。専用のアダプターで接続したコントローラーが必要です。',
-    'capture.step.program': '別のプログラム',
-    'capture.stepHelp.program':
-        'ファームウェアのアップロードなど。その直前に開始し、完了したら終了してください。',
-    'capture.stepStartButton': '開始',
-    'capture.stepEndButton': '終了',
-    'capture.stepRunning': '実行中',
-    'capture.stepLeft': '残り秒数:{count}',
-    'capture.stepConnect': 'コントローラーを接続',
-    'capture.stepDisconnect': 'コントローラーを切断',
-    'capture.notQuiet':
-        'コントローラーが接続されているため、静かな状態ではありません。先に切断してください。',
+    // Also recorded
+    'capture.gps': 'GPSの位置情報を記録する',
+    'capture.connect': 'コントローラーを接続して、ライブデータも記録する',
+
+    // Scripts: what to do for each mark
+    'capture.script': '手順',
+    'capture.script.none': 'なし(マークに番号だけを付ける)',
+    'capture.script.brakes': 'ブレーキ',
+    'capture.script.switches': 'ライトとスイッチ',
+    'capture.script.gears': 'ギア',
+    'capture.script.own': '自分で作成',
+    'capture.ownScript': '自分の手順(マークごとに一行)',
+    'capture.scriptHelp':
+        '表示された行のとおりに操作し、「マーク」を押して、2秒待ってください。',
+    'capture.scriptAgain': '最初から',
+    'capture.scriptDone': '手順はすべて終わりました。',
+    'capture.back': '前の行へ',
+    'capture.skip': 'スキップ',
+    'capture.line.frontOn': '前ブレーキをかける',
+    'capture.line.frontOff': '前ブレーキを離す',
+    'capture.line.rearOn': '後ろブレーキをかける',
+    'capture.line.rearOff': '後ろブレーキを離す',
+    'capture.line.lightOn': 'ライトをつける',
+    'capture.line.lightOff': 'ライトを消す',
+    'capture.line.leftOn': '左ウインカーをつける',
+    'capture.line.leftOff': '左ウインカーを消す',
+    'capture.line.rightOn': '右ウインカーをつける',
+    'capture.line.rightOff': '右ウインカーを消す',
+    'capture.line.hornOn': 'ホーンのボタンを押す',
+    'capture.line.hornOff': 'ホーンのボタンを離す',
+    'capture.line.standDown': 'サイドスタンドを下ろす',
+    'capture.line.standUp': 'サイドスタンドを上げる',
+    'capture.line.gearLow': 'ローギアに切り替える',
+    'capture.line.gearMid': 'ミドルギアに切り替える',
+    'capture.line.gearHigh': 'ハイギアに切り替える',
+    'capture.line.reverseOn': '後進をオンにする',
+    'capture.line.reverseOff': '後進をオフにする',
 
     // The recording that just ended
     'capture.result.stored': '記録を保存しました:{duration}、{frames}フレーム',
@@ -153,12 +146,7 @@ export const jaCapture: LanguageData = {
     'capture.emptyHelp':
         '車両の電源が入っていて、電線が接続されていることを確認するか、別の速度を試してください。',
     'capture.emptyHelpSpeed':
-        'アダプターをコンピューターから抜いてから、電線と、車両の電源が入っていることを確認してください。このアダプターでほかの速度を試さないでください。速度が誤っていると、CANバスの通信を妨げます。車両に今、動作しないものがある場合は、車両の電源を入れ直してください。',
-    'capture.notesFirst':
-        '下の各マークに何が起こったかを書いてから、ファイルを保存してください。',
-    'capture.share':
-        '協力していただける場合は、ファイルを保存して作者に送ってください(「アプリについて」を参照)。',
-    'capture.another': '新しい記録',
+        'アダプターをコンピューターから抜いてから、電線と速度を確認してください。車両に今、動作しないものがある場合は、車両の電源を入れ直してください。',
 
     // Stored recordings
     'capture.recordings': 'この端末の記録',
@@ -174,8 +162,11 @@ export const jaCapture: LanguageData = {
         '{date} {time}からの記録は途中で切れました。{end}までの内容が保存されています。',
     'capture.unfinishedUsb':
         'USB CANアダプターがまだ差し込まれている場合は、今すぐコンピューターから抜いてください。Revviaがなくても、CANバス上で動作し続けていた可能性があります。',
-    'capture.keep': '残す',
     'capture.save': 'ファイルを保存',
+    'capture.saveWith': '位置情報ありで保存',
+    'capture.saveWithout': '位置情報なしで保存',
+    'capture.positionsHelp':
+        'この記録にはGPSの位置情報が入っていて、住んでいる場所がわかることがあります。',
     'capture.saving': 'ファイルを準備しています:{percent}%',
     'capture.saveFailed': 'ファイルを準備できませんでした。',
     'capture.saveIncomplete':
@@ -192,10 +183,9 @@ export const jaCapture: LanguageData = {
         '記録:{count}件。ファイルに保存されていないか、保存した後に変更されたもの:{unsaved}件。',
     'capture.deletingAll': '記録を削除しています',
     'capture.notExported': 'まだファイルとして保存していません。',
+    'capture.exportedPart': 'まだ位置情報なしでしか保存していません。',
     'capture.changedSinceExport':
         '最後に変更した後、まだファイルとして保存していません。',
-
-    // Help
     'capture.private':
-        'ファイルを共有する前に:ファイルには、車両のすべてのメッセージとあなたのメモが入っています。設定が入っていることもあります。アップロードを記録した場合は、ファームウェアも入っています。',
+        'ファイルには、車両のすべてのメッセージとあなたのメモが入っています。設定やファームウェアが入っていることもあります。',
 };

@@ -5,7 +5,6 @@ import { describe, test } from 'node:test';
 import {
     ALL_LANGUAGES,
     DEFAULT_LANGUAGE,
-    ENGLISH_ONLY,
     LanguageData,
     LANGUAGES,
 } from '../src/i18n/languages';
@@ -69,10 +68,8 @@ const isSafety = (id: string) =>
         'capture.emptyHelpSpeed',
         'capture.neverReceivedSpeed',
         'capture.question',
-        'capture.questionHtml',
-        'capture.questionParked',
-        'capture.questionSpeed',
-        'capture.safetyHtml',
+        'capture.positionsHelp',
+        'capture.safety',
         'capture.unfinishedUsb',
         'edit.onlyFits',
         'edit.riskNote',
@@ -97,7 +94,7 @@ const ENOUGH = 0.75;
 // Texts that name a button, a tab or something else on the screen
 const NAMED: [string, string[]][] = [
     ['capture.marksHelp', ['capture.mark']],
-    ['capture.share', ['menu.about']],
+    ['capture.scriptHelp', ['capture.mark']],
     [
         'dangerous.canIdHelp',
         ['tab.ports', 'portFunction.120', 'portFunction.127'],
@@ -223,11 +220,6 @@ for (const [tag, { strings }] of loaded) {
                 translated.filter((x) => !enUS[x.base]).map((x) => x.id),
                 []
             );
-            assert.deepEqual(
-                ENGLISH_ONLY.filter((id) => strings[id]),
-                [],
-                'these stay English'
-            );
             assert.equal(strings[TERMS_ID], undefined, 'belongs in terms.ts');
         });
 
@@ -274,7 +266,7 @@ for (const tag of languages) {
         `../src/lang/${tag}/check`
     );
     const missing = Object.keys(enUS).filter(
-        (id) => ![...ENGLISH_ONLY, TERMS_ID].includes(id) && !strings[id]
+        (id) => id !== TERMS_ID && !strings[id]
     );
 
     describe(`${tag}, made by people`, () => {

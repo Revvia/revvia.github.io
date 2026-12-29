@@ -174,8 +174,10 @@ const recording = {
 // Stores a recording, and saves it as a file.
 const saveRecording = async (
     count: number,
-    progress: (part: number) => void = () => {}
+    progress: (part: number) => void = () => {},
+    changes: { positions?: number; withPositions?: boolean } = {}
 ) => {
+    const { withPositions, ...more } = changes;
     const service = new FileService();
     const store = di(RecordingStore);
     const id = await store.create(recording);
@@ -183,6 +185,26 @@ const saveRecording = async (
     const events: RecordingEvent[] = [
         { kind: 'mark', mark: 1, n: 1, text: 'Brake', time: 1790000002500 },
         { kind: 'source', n: 2, text: 'end', time: 1790000003500 },
+        ...(more.positions
+            ? [
+                  {
+                      fix: {
+                          accuracy: 5,
+                          altitude: 100,
+                          altitudeAccuracy: 2,
+                          derived: true,
+                          latitude: 50.1,
+                          longitude: 8.2,
+                          speed: 3,
+                          time: 1790000001500,
+                      },
+                      kind: 'gps' as const,
+                      n: 3,
+                      text: '',
+                      time: 1790000001500,
+                  },
+              ]
+            : []),
     ];
 
     for (let i = 1; i <= count; i += 1) {
@@ -194,7 +216,7 @@ const saveRecording = async (
         });
     }
 
-    await store.update(id, () => ({ ...recording, id }));
+    await store.update(id, () => ({ ...recording, ...more, id }));
     let result: Saved | null = null;
     // Everything is in place at the end, so only the last step is replaced.
     (service as any)._save = (...values: unknown[]) => {
@@ -202,14 +224,18 @@ const saveRecording = async (
             (FileService.prototype as any)._save.apply(service, values)
         );
     };
-    const isComplete = await service.saveRecording(id, (part) => {
-        progress(part);
+    const isComplete = await service.saveRecording(
+        id,
+        (part) => {
+            progress(part);
 
-        // Another tab deletes it.
-        if (part > 1) {
-            void store.remove(id);
-        }
-    });
+            // Another tab deletes it.
+            if (part > 1) {
+                void store.remove(id);
+            }
+        },
+        withPositions
+    );
 
     return { isComplete, ...result! };
 };
@@ -234,6 +260,25 @@ test('saves a recording in parts', async () => {
         '',
     ]);
     assert.deepEqual(progress, [1 / 3, 2 / 3, 1]);
+});
+
+test('saves a recording with positions, or without them', async () => {
+    const none = () => {};
+    const all = await saveRecording(3, none, { positions: 1 });
+    assert.match(all.name, /-with-positions\.txt$/);
+    assert.match(
+        await all.blob.text(),
+        /gps latitude=50.1 longitude=8.2 elevation=100 elevationAccuracy=2 accuracy=5 speed=3 calculated=1\n/
+    );
+    const shared = await saveRecording(3, none, {
+        positions: 1,
+        withPositions: false,
+    });
+    assert.doesNotMatch(shared.name, /positions/);
+    const text = await shared.blob.text();
+    assert.match(text, /\n# gps: 1, positions and elevations were left out\n/);
+    assert.match(text, /gps accuracy=5 speed=3 calculated=1\n/);
+    assert.doesNotMatch(text, /itude|50\.1|8\.2/);
 });
 
 test('says when a part of a recording is missing', async () => {

@@ -79,6 +79,7 @@ What the words mean is in [the shared glossary](../README.md#glossary). Fill in 
 | serial connector                        | последовательный разъём                                            |
 | terminating resistor                    | согласующий резистор (терминатор)                                  |
 | mark                                    | метка                                                              |
+| script (list of lines to do)            | сценарий                                                           |
 | ride                                    | поездка                                                            |
 | elevation                               | высота                                                             |
 | hill, climb, descent                    | холм, подъём, спуск                                                |

@@ -4,6 +4,11 @@ import type { LanguageData } from '../../i18n/languages';
 // The German texts of en-us-capture.ts, in the same order
 export const deCapture: LanguageData = {
     'capture.title': 'Mitschnitt',
+    'capture.contentsHtml': html` <p>
+        Die Mitschnitt-Datei enthält alles vom CAN-Adapter, vom anderen
+        verbundenen Adapter und vom GPS, wenn Sie es hier oder für eine Fahrt
+        einschalten. Sie wird <b>nicht</b> automatisch irgendwohin hochgeladen.
+    </p>`,
 
     // Choices
     'capture.adapter': 'Adapter',
@@ -16,14 +21,7 @@ export const deCapture: LanguageData = {
         'Dieser Browser kann keine seriellen Schnittstellen benutzen.',
     'capture.bitRate': 'Geschwindigkeit des CAN-Busses',
     'capture.kbit': '{count} kbit/s',
-    'capture.bitRateHelp': 'Beginnen Sie mit 250.',
-    'capture.safetyHtml': html`
-        <p>
-            ⚠ Stecken Sie den Adapter nie während der Fahrt ein, und setzen Sie
-            ihn nie während der Fahrt zurück. Schalten Sie seinen
-            Abschlusswiderstand aus (120 Ohm).
-        </p>
-    `,
+    'capture.safety': 'Benutzen Sie das Telefon nicht während der Fahrt.',
 
     // Recording
     'capture.start': 'Aufzeichnung starten',
@@ -31,34 +29,11 @@ export const deCapture: LanguageData = {
     'capture.connecting': 'Verbindung zum Adapter wird hergestellt',
     'capture.connectingHelp':
         'Wählen Sie Ihren Adapter in der Liste. Wenn das Telefon fragt, ob gekoppelt werden soll, erlauben Sie es.',
-    'capture.question': 'Dieser Adapter kann das Fahrzeug stören',
-    'capture.questionHtml': html`
-        <p>
-            Er bestätigt die Nachrichten anderer. Bei einer falschen
-            Geschwindigkeit stört er den CAN-Bus: Teile des Fahrzeugs können
-            Fehler melden oder nicht mehr funktionieren, bis das Fahrzeug aus-
-            und wieder eingeschaltet wird. Ein schlechter Adapter kann das auch
-            bei der richtigen Geschwindigkeit tun.
-        </p>
-        <p>
-            Wenn das Fahrzeug einen Fehler anzeigt, stoppen Sie die
-            Aufzeichnung, ziehen Sie den Adapter vom Computer ab und schalten
-            Sie das Fahrzeug aus und wieder ein. Ziehen Sie ihn auch ab, wenn
-            diese Seite abstürzt oder neu geladen wird oder der Adapter nicht
-            mehr antwortet. Er kann ohne Revvia aktiv bleiben.
-        </p>
-        <p>
-            Er ist noch nicht aktiv. Wenn Sie nicht sicher sind, brechen Sie ab.
-        </p>
-    `,
-    'capture.questionParked':
-        'Das Fahrzeug ist geparkt und bleibt während der Aufzeichnung geparkt.',
-    'capture.questionSpeed':
-        'Ich habe nachgesehen: Der CAN-Bus dieses Fahrzeugs hat eine Geschwindigkeit von {count} kbit/s.',
-    'capture.questionAgree': 'Mit diesem Adapter aufzeichnen',
+    'capture.question':
+        'Dieser Adapter nimmt am CAN-Bus teil. Wenn dessen Geschwindigkeit nicht wirklich {count} kbit/s ist, können Teile des Fahrzeugs ausfallen, bis das Fahrzeug aus- und wieder eingeschaltet wird.',
+    'capture.continue': 'Weiter',
     'capture.stopping':
         'Die letzten Frames werden gespeichert. Das kann einige Sekunden dauern.',
-
     // In the bar below every page, so these are short
     'capture.bar.recording': 'CAN-Aufzeichnung',
     'capture.bar.stopping': 'Letzte Frames werden geholt',
@@ -85,13 +60,15 @@ export const deCapture: LanguageData = {
     'capture.frames': 'Frames',
     'capture.rate': 'Pro Sekunde',
     'capture.missing': 'Fehlend',
+    'capture.live': 'Livedaten',
+    'capture.positions': 'Positionen',
     'capture.missingUnknown': '{count}, vielleicht mehr',
     'capture.neverReceived':
         'Es wird nichts empfangen. Ist das Fahrzeug an? Sind CAN H und CAN L verbunden und nicht vertauscht? Wenn das alles stimmt, versuchen Sie eine andere Geschwindigkeit.',
     'capture.neverReceivedSpeed':
-        'Es wird nichts empfangen. Das ist normal, solange das Fahrzeug aus ist. Wenn es an ist, stoppen Sie jetzt und ziehen Sie den Adapter vom Computer ab: Die Geschwindigkeit ist wahrscheinlich falsch, und er stört den CAN-Bus. Versuchen Sie keine anderen Geschwindigkeiten. Prüfen Sie zuerst CAN H und CAN L.',
+        'Es wird nichts empfangen. Wenn das Fahrzeug an ist, stoppen Sie und ziehen Sie den Adapter vom Computer ab: Die Geschwindigkeit ist wahrscheinlich falsch, und das stört den CAN-Bus.',
     'capture.nothingNow':
-        'Im Moment wird nichts empfangen. Wenn das Fahrzeug an ist, stoppen Sie, stecken Sie den Adapter neu ein, während das Fahrzeug geparkt ist, und starten Sie eine neue Aufzeichnung.',
+        'Im Moment wird nichts empfangen. Wenn das Fahrzeug an ist, stoppen Sie, stecken Sie den Adapter neu ein und starten Sie eine neue Aufzeichnung.',
     'capture.busErrors':
         'Es werden nur Fehler empfangen. Die Geschwindigkeit ist wahrscheinlich falsch. Stoppen Sie und versuchen Sie eine andere.',
     'capture.interrupted':
@@ -126,34 +103,44 @@ export const deCapture: LanguageData = {
     'capture.restore': 'Wiederherstellen',
     'capture.restoreMark': 'Markierung {mark} wiederherstellen',
 
-    // Guided steps
-    'capture.steps': 'Geführte Schritte',
-    'capture.step.quiet': 'Ruhige Minute',
-    'capture.stepHelp.quiet':
-        'Trennen Sie Revvia vom Controller. Lassen Sie das Fahrzeug eingeschaltet und geparkt, und berühren Sie eine Minute lang nichts.',
-    'capture.step.actions': 'Bremse, Modus und Akku',
-    'capture.stepHelp.actions':
-        'Eines nach dem anderen: Drücken Sie in diesem Moment die passende Schaltfläche und warten Sie dann einige Sekunden. Halten Sie die Bremse eine Weile. Schreiben Sie den Akkustand in die Notiz.',
-    'capture.quickMark.brake': 'Bremse',
-    'capture.quickMark.mode': 'Modus gewechselt',
-    'capture.quickMark.battery': 'Akkustand',
-    'capture.step.settings': 'Einstellungen lesen',
-    'capture.stepHelp.settings':
-        'Liest die Einstellungen noch einmal. Braucht den Controller mit seinem eigenen Adapter.',
-    'capture.step.live': 'Livedaten',
-    'capture.stepHelp.live':
-        'Liest eine Minute lang Livedaten, um bekannte Werte zu vergleichen. Braucht den Controller mit seinem eigenen Adapter.',
-    'capture.step.program': 'Ein anderes Programm',
-    'capture.stepHelp.program':
-        'Zum Beispiel Firmware aufspielen. Starten Sie kurz davor, und beenden Sie den Schritt, wenn es fertig ist.',
-    'capture.stepStartButton': 'Starten',
-    'capture.stepEndButton': 'Beenden',
-    'capture.stepRunning': 'Läuft',
-    'capture.stepLeft': 'Verbleibende Sekunden: {count}',
-    'capture.stepConnect': 'Controller verbinden',
-    'capture.stepDisconnect': 'Controller trennen',
-    'capture.notQuiet':
-        'Der Controller ist verbunden, daher ist das nicht ruhig. Trennen Sie ihn zuerst.',
+    // Also recorded
+    'capture.gps': 'GPS-Positionen aufzeichnen',
+    'capture.connect':
+        'Controller verbinden, um auch seine Livedaten aufzuzeichnen',
+
+    // Scripts: what to do for each mark
+    'capture.script': 'Ablauf',
+    'capture.script.none': 'Keiner, Markierungen nur nummerieren',
+    'capture.script.brakes': 'Bremsen',
+    'capture.script.switches': 'Licht und Schalter',
+    'capture.script.gears': 'Fahrstufen',
+    'capture.script.own': 'Eigener',
+    'capture.ownScript': 'Ihr Ablauf, eine Zeile für jede Markierung',
+    'capture.scriptHelp':
+        'Tun Sie, was in der Zeile steht, drücken Sie „Markieren“ und warten Sie 2 Sekunden.',
+    'capture.scriptAgain': 'Von vorn',
+    'capture.scriptDone': 'Der Ablauf ist fertig.',
+    'capture.back': 'Zurück',
+    'capture.skip': 'Überspringen',
+    'capture.line.frontOn': 'Vorderbremse betätigen',
+    'capture.line.frontOff': 'Vorderbremse loslassen',
+    'capture.line.rearOn': 'Hinterbremse betätigen',
+    'capture.line.rearOff': 'Hinterbremse loslassen',
+    'capture.line.lightOn': 'Licht einschalten',
+    'capture.line.lightOff': 'Licht ausschalten',
+    'capture.line.leftOn': 'Blinker links einschalten',
+    'capture.line.leftOff': 'Blinker links ausschalten',
+    'capture.line.rightOn': 'Blinker rechts einschalten',
+    'capture.line.rightOff': 'Blinker rechts ausschalten',
+    'capture.line.hornOn': 'Hupe drücken',
+    'capture.line.hornOff': 'Hupe loslassen',
+    'capture.line.standDown': 'Seitenständer ausklappen',
+    'capture.line.standUp': 'Seitenständer einklappen',
+    'capture.line.gearLow': 'Fahrstufe Niedrig wählen',
+    'capture.line.gearMid': 'Fahrstufe Mittel wählen',
+    'capture.line.gearHigh': 'Fahrstufe Hoch wählen',
+    'capture.line.reverseOn': 'Rückwärtsfahrt einschalten',
+    'capture.line.reverseOff': 'Rückwärtsfahrt ausschalten',
 
     // The recording that just ended
     'capture.result.stored':
@@ -169,12 +156,7 @@ export const deCapture: LanguageData = {
     'capture.emptyHelp':
         'Prüfen Sie, dass das Fahrzeug an ist und die Leitungen verbunden sind, oder versuchen Sie eine andere Geschwindigkeit.',
     'capture.emptyHelpSpeed':
-        'Ziehen Sie den Adapter vom Computer ab. Prüfen Sie dann die Leitungen und ob das Fahrzeug an ist. Versuchen Sie mit diesem Adapter keine anderen Geschwindigkeiten: Eine falsche stört den CAN-Bus. Wenn jetzt etwas im Fahrzeug nicht funktioniert, schalten Sie es aus und wieder ein.',
-    'capture.notesFirst':
-        'Schreiben Sie unten auf, was bei jeder Markierung passiert ist, und speichern Sie dann die Datei.',
-    'capture.share':
-        'Um zu helfen, speichern Sie die Datei und senden Sie sie an den Autor (siehe „Info“).',
-    'capture.another': 'Neue Aufzeichnung',
+        'Ziehen Sie den Adapter vom Computer ab, und prüfen Sie dann die Leitungen und die Geschwindigkeit. Wenn jetzt etwas im Fahrzeug nicht funktioniert, schalten Sie es aus und wieder ein.',
 
     // Stored recordings
     'capture.recordings': 'Aufzeichnungen auf diesem Gerät',
@@ -192,8 +174,11 @@ export const deCapture: LanguageData = {
         'Die Aufzeichnung vom {date}, {time} wurde abgebrochen. Sie ist bis {end} gespeichert.',
     'capture.unfinishedUsb':
         'Wenn der USB-CAN-Adapter noch eingesteckt ist, ziehen Sie ihn jetzt vom Computer ab. Er ist möglicherweise ohne Revvia auf dem CAN-Bus aktiv geblieben.',
-    'capture.keep': 'Behalten',
     'capture.save': 'Datei speichern',
+    'capture.saveWith': 'Mit Positionen speichern',
+    'capture.saveWithout': 'Ohne Positionen speichern',
+    'capture.positionsHelp':
+        'Diese Aufzeichnung enthält GPS-Positionen. Sie können zeigen, wo Sie wohnen.',
     'capture.saving': 'Datei wird vorbereitet: {percent} %',
     'capture.saveFailed': 'Die Datei konnte nicht vorbereitet werden.',
     'capture.saveIncomplete':
@@ -212,10 +197,9 @@ export const deCapture: LanguageData = {
         'Aufzeichnungen: {count}. Nicht als Datei gespeichert oder seitdem geändert: {unsaved}.',
     'capture.deletingAll': 'Aufzeichnungen werden gelöscht',
     'capture.notExported': 'Sie haben sie nicht als Datei gespeichert.',
+    'capture.exportedPart': 'Sie haben sie nur ohne Positionen gespeichert.',
     'capture.changedSinceExport':
         'Sie haben sie seit der letzten Änderung nicht als Datei gespeichert.',
-
-    // Help
     'capture.private':
-        'Bevor Sie eine Datei weitergeben: Sie enthält alle Nachrichten des Fahrzeugs, Ihre Notizen, vielleicht Einstellungen und, wenn ein Aufspielen aufgezeichnet wurde, die Firmware.',
+        'Eine Datei enthält alle Nachrichten des Fahrzeugs, Ihre Notizen und vielleicht Einstellungen und Firmware.',
 };

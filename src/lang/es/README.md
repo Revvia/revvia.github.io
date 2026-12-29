@@ -78,6 +78,7 @@ What the words mean is in [the shared glossary](../README.md#glossary).
 | serial connector                        | conector serie                                             |
 | terminating resistor                    | resistencia de terminación                                 |
 | mark                                    | marca                                                      |
+| script (list of lines to do)            | guion                                                      |
 | ride                                    | recorrido                                                  |
 | elevation                               | altitud                                                    |
 | hill, climb, descent                    | cuesta, subida, bajada                                     |

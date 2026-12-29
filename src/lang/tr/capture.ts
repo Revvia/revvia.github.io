@@ -4,6 +4,11 @@ import type { LanguageData } from '../../i18n/languages';
 // The Turkish texts of en-us-capture.ts, in the same order
 export const trCapture: LanguageData = {
     'capture.title': 'CAN Kaydı',
+    'capture.contentsHtml': html` <p>
+        Kayıt dosyasında CAN adaptöründen, bağlı olan diğer adaptörden ve burada
+        veya bir sürüş için açarsanız GPS’ten gelen her şey bulunur. Dosya
+        hiçbir yere otomatik olarak <b>yüklenmez</b>.
+    </p>`,
 
     // Choices
     'capture.adapter': 'Adaptör',
@@ -15,13 +20,7 @@ export const trCapture: LanguageData = {
     'capture.unsupported.usbSerial': 'Bu tarayıcı seri portları kullanamaz.',
     'capture.bitRate': 'CAN hattının hızı',
     'capture.kbit': '{count} kbit/s',
-    'capture.bitRateHelp': '250 ile başlayın.',
-    'capture.safetyHtml': html`
-        <p>
-            ⚠ Sürüş sırasında adaptörü asla takmayın veya sıfırlamayın.
-            Sonlandırma direncini (120 ohm) kapatın.
-        </p>
-    `,
+    'capture.safety': 'Sürüş sırasında telefonu kullanmayın.',
 
     // Recording
     'capture.start': 'Kaydı Başlat',
@@ -29,30 +28,11 @@ export const trCapture: LanguageData = {
     'capture.connecting': 'Adaptöre bağlanıyor',
     'capture.connectingHelp':
         'Listeden adaptörünüzü seçin. Telefon eşleştirme izni isterse izin verin.',
-    'capture.question': 'Bu adaptör aracın iletişimini bozabilir',
-    'capture.questionHtml': html`
-        <p>
-            Diğer cihazların mesajlarını onaylar. Yanlış bir hızda CAN
-            hattındaki iletişimi bozar: Aracın bazı parçaları hata bildirebilir
-            veya araç kapatılıp açılana kadar çalışmayabilir. Kötü bir adaptör
-            bunu doğru hızda da yapabilir.
-        </p>
-        <p>
-            Araç bir hata gösterirse kaydı durdurun, adaptörü bilgisayardan
-            çıkarın ve aracı kapatıp açın. Bu sayfa çökerse veya yeniden
-            yüklenirse ya da adaptör artık yanıt vermezse de adaptörü çıkarın.
-            Revvia olmadan da etkin kalabilir.
-        </p>
-        <p>Henüz etkin değil. Emin değilseniz iptal edin.</p>
-    `,
-    'capture.questionParked':
-        'Araç park hâlinde ve kayıt sırasında park hâlinde kalacak.',
-    'capture.questionSpeed':
-        'Araştırdım: Bu aracın CAN hattının hızı {count} kbit/s.',
-    'capture.questionAgree': 'Bu Adaptörle Kaydet',
+    'capture.question':
+        'Bu adaptör CAN hattındaki iletişime katılır. Hattın hızı gerçekten {count} kbit/s değilse aracın bazı parçaları, araç kapatılıp açılana kadar çalışmayabilir.',
+    'capture.continue': 'Devam Et',
     'capture.stopping':
         'Son çerçeveler saklanıyor. Bu birkaç saniye sürebilir.',
-
     // In the bar below every page, so these are short
     'capture.bar.recording': 'CAN kaydediliyor',
     'capture.bar.stopping': 'Son çerçeveler alınıyor',
@@ -77,13 +57,15 @@ export const trCapture: LanguageData = {
     'capture.frames': 'Çerçeve',
     'capture.rate': 'Saniyede',
     'capture.missing': 'Eksik',
+    'capture.live': 'Canlı veriler',
+    'capture.positions': 'Konumlar',
     'capture.missingUnknown': '{count}, belki daha fazla',
     'capture.neverReceived':
         'Hiçbir şey alınmıyor. Araç açık mı? CAN H ve CAN L bağlı mı, yer değiştirmemiş mi? Bunların hepsi doğruysa başka bir hız deneyin.',
     'capture.neverReceivedSpeed':
-        'Hiçbir şey alınmıyor. Araç kapalıyken bu normaldir. Araç açıksa şimdi durdurun ve adaptörü bilgisayardan çıkarın: Hız muhtemelen yanlış ve adaptör CAN hattındaki iletişimi bozuyor. Başka hızlar denemeyin. Önce CAN H ve CAN L’yi kontrol edin.',
+        'Hiçbir şey alınmıyor. Araç açıksa kaydı durdurun ve adaptörü bilgisayardan çıkarın: Hız muhtemelen yanlış ve bu, CAN hattındaki iletişimi bozuyor.',
     'capture.nothingNow':
-        'Şu anda hiçbir şey alınmıyor. Araç açıksa durdurun, araç park hâlindeyken adaptörü tekrar takın ve yeni bir kayıt başlatın.',
+        'Şu anda hiçbir şey alınmıyor. Araç açıksa kaydı durdurun, adaptörü tekrar takın ve yeni bir kayıt başlatın.',
     'capture.busErrors':
         'Yalnızca hatalar alınıyor. Hız muhtemelen yanlış. Durdurun ve başka bir hız deneyin.',
     'capture.interrupted':
@@ -117,34 +99,44 @@ export const trCapture: LanguageData = {
     'capture.restore': 'Geri Getir',
     'capture.restoreMark': 'İşareti geri getir: {mark}',
 
-    // Guided steps
-    'capture.steps': 'Yönlendirmeli adımlar',
-    'capture.step.quiet': 'Sessiz dakika',
-    'capture.stepHelp.quiet':
-        'Revvia’nın motor sürücüsüyle bağlantısını kesin. Aracı açık ve park hâlinde bırakın ve bir dakika boyunca hiçbir şeye dokunmayın.',
-    'capture.step.actions': 'Fren, mod ve batarya',
-    'capture.stepHelp.actions':
-        'Tek tek: Tam o anda onun düğmesine basın, sonra birkaç saniye bekleyin. Freni bir süre basılı tutun. Batarya seviyesini nota yazın.',
-    'capture.quickMark.brake': 'Fren',
-    'capture.quickMark.mode': 'Mod değişti',
-    'capture.quickMark.battery': 'Batarya seviyesi',
-    'capture.step.settings': 'Ayarları oku',
-    'capture.stepHelp.settings':
-        'Ayarları tekrar okur. Motor sürücüsünün kendi adaptörüyle bağlı olmasını gerektirir.',
-    'capture.step.live': 'Canlı veriler',
-    'capture.stepHelp.live':
-        'Bilinen değerleri karşılaştırmak için bir dakika boyunca canlı verileri okur. Motor sürücüsünün kendi adaptörüyle bağlı olmasını gerektirir.',
-    'capture.step.program': 'Başka bir program',
-    'capture.stepHelp.program':
-        'Motor sürücüsüne yazılım yükleme gibi. Hemen öncesinde başlatın ve iş bitince sonlandırın.',
-    'capture.stepStartButton': 'Başlat',
-    'capture.stepEndButton': 'Bitir',
-    'capture.stepRunning': 'Sürüyor',
-    'capture.stepLeft': 'Kalan saniye: {count}',
-    'capture.stepConnect': 'Motor Sürücüsünü Bağla',
-    'capture.stepDisconnect': 'Motor Sürücüsünün Bağlantısını Kes',
-    'capture.notQuiet':
-        'Motor sürücüsü bağlı, bu yüzden hat sessiz değil. Önce bağlantısını kesin.',
+    // Also recorded
+    'capture.gps': 'GPS konumlarını kaydet',
+    'capture.connect':
+        'Canlı verilerini de kaydetmek için motor sürücüsünü bağlayın',
+
+    // Scripts: what to do for each mark
+    'capture.script': 'Adım listesi',
+    'capture.script.none': 'Yok, işaretlere yalnızca numara ver',
+    'capture.script.brakes': 'Frenler',
+    'capture.script.switches': 'Işıklar ve anahtarlar',
+    'capture.script.gears': 'Vitesler',
+    'capture.script.own': 'Kendi listem',
+    'capture.ownScript': 'Adım listeniz, her işaret için bir satır',
+    'capture.scriptHelp':
+        'Satırda yazanı yapın, İşaretle düğmesine basın ve 2 saniye bekleyin.',
+    'capture.scriptAgain': 'Baştan Başla',
+    'capture.scriptDone': 'Adım listesi tamamlandı.',
+    'capture.back': 'Önceki',
+    'capture.skip': 'Atla',
+    'capture.line.frontOn': 'Ön frene basın',
+    'capture.line.frontOff': 'Ön freni bırakın',
+    'capture.line.rearOn': 'Arka frene basın',
+    'capture.line.rearOff': 'Arka freni bırakın',
+    'capture.line.lightOn': 'Işığı açın',
+    'capture.line.lightOff': 'Işığı kapatın',
+    'capture.line.leftOn': 'Sol sinyali açın',
+    'capture.line.leftOff': 'Sol sinyali kapatın',
+    'capture.line.rightOn': 'Sağ sinyali açın',
+    'capture.line.rightOff': 'Sağ sinyali kapatın',
+    'capture.line.hornOn': 'Kornaya basın',
+    'capture.line.hornOff': 'Kornayı bırakın',
+    'capture.line.standDown': 'Yan ayağı indirin',
+    'capture.line.standUp': 'Yan ayağı kaldırın',
+    'capture.line.gearLow': 'Düşük vitese geçin',
+    'capture.line.gearMid': 'Orta vitese geçin',
+    'capture.line.gearHigh': 'Yüksek vitese geçin',
+    'capture.line.reverseOn': 'Geri vitesi açın',
+    'capture.line.reverseOff': 'Geri vitesi kapatın',
 
     // The recording that just ended
     'capture.result.stored': 'Kayıt saklandı: {duration}, {frames} çerçeve',
@@ -154,12 +146,7 @@ export const trCapture: LanguageData = {
     'capture.emptyHelp':
         'Aracın açık ve kabloların bağlı olduğunu kontrol edin veya başka bir hız deneyin.',
     'capture.emptyHelpSpeed':
-        'Adaptörü bilgisayardan çıkarın, sonra kabloları ve aracın açık olduğunu kontrol edin. Bu adaptörle başka hızlar denemeyin: Yanlış bir hız CAN hattındaki iletişimi bozar. Araçta şimdi bir şey çalışmıyorsa aracı kapatıp açın.',
-    'capture.notesFirst':
-        'Aşağıya her işarette ne olduğunu yazın, sonra dosyayı kaydedin.',
-    'capture.share':
-        'Yardımcı olmak için dosyayı kaydedin ve geliştiriciye gönderin (Hakkında sayfasına bakın).',
-    'capture.another': 'Başka bir kayıt',
+        'Adaptörü bilgisayardan çıkarın, sonra kabloları ve hızı kontrol edin. Araçta şimdi bir şey çalışmıyorsa aracı kapatıp açın.',
 
     // Stored recordings
     'capture.recordings': 'Bu cihazdaki kayıtlar',
@@ -176,8 +163,11 @@ export const trCapture: LanguageData = {
         '{date}, {time} tarihli kayıt yarıda kesildi. Şu saate kadarı saklandı: {end}.',
     'capture.unfinishedUsb':
         'USB CAN adaptörü hâlâ takılıysa şimdi bilgisayardan çıkarın. Revvia olmadan da CAN hattında etkin kalmış olabilir.',
-    'capture.keep': 'Sakla',
     'capture.save': 'Dosyayı Kaydet',
+    'capture.saveWith': 'Konumlarla Kaydet',
+    'capture.saveWithout': 'Konumlar Olmadan Kaydet',
+    'capture.positionsHelp':
+        'Bu kayıtta GPS konumları var. Bunlar nerede yaşadığınızı gösterebilir.',
     'capture.saving': 'Dosya hazırlanıyor: %{percent}',
     'capture.saveFailed': 'Dosya hazırlanamadı.',
     'capture.saveIncomplete':
@@ -194,10 +184,9 @@ export const trCapture: LanguageData = {
         'Kayıt sayısı: {count}. Dosya olarak kaydedilmemiş veya sonradan değiştirilmiş: {unsaved}.',
     'capture.deletingAll': 'Kayıtlar siliniyor',
     'capture.notExported': 'Bunu dosya olarak kaydetmediniz.',
+    'capture.exportedPart': 'Bunu yalnızca konumlar olmadan kaydettiniz.',
     'capture.changedSinceExport':
         'Son değişiklikten sonra bunu dosya olarak kaydetmediniz.',
-
-    // Help
     'capture.private':
-        'Bir dosyayı paylaşmadan önce: Dosyada aracın tüm mesajları, notlarınız, belki ayarlar ve bir yazılım yükleme kaydedildiyse o yazılım bulunur.',
+        'Dosyada aracın tüm mesajları, notlarınız ve belki ayarlar ile motor sürücüsünün yazılımı bulunur.',
 };

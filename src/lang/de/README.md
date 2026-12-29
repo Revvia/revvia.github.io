@@ -79,6 +79,7 @@ What the words mean is in [the shared glossary](../README.md#glossary).
 | serial connector                        | serieller Anschluss                                        |
 | terminating resistor                    | Abschlusswiderstand                                        |
 | mark                                    | Markierung                                                 |
+| script (list of lines to do)            | Ablauf                                                     |
 | ride                                    | Fahrt                                                      |
 | elevation                               | Höhe                                                       |
 | hill, climb, descent                    | Steigung, Anstieg, Abstieg. For the hills of a ride: Hügel |

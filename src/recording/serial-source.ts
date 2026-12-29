@@ -67,6 +67,8 @@ export class SerialSource implements RecordingSource {
     private _closing: Promise<void> = Promise.resolve();
     // When something arrived last
     private _heard = 0;
+    // The one that the user allowed before did not work.
+    private _needsList = false;
     private _opened: Opened | null = null;
     // Resolves to why it failed, or null
     private _opening: Promise<unknown> = Promise.resolve(null);
@@ -175,6 +177,7 @@ export class SerialSource implements RecordingSource {
             await this._close();
             // Next time there is a list again, in case this was the wrong one.
             this._port = null;
+            this._needsList = true;
 
             throw error instanceof Problem
                 ? error
@@ -217,6 +220,12 @@ export class SerialSource implements RecordingSource {
 
     // Null when the user closed the list without choosing
     private async _choose() {
+        const known = this._needsList ? null : await this._known();
+
+        if (known) {
+            return known;
+        }
+
         try {
             return await navigator.serial.requestPort({
                 filters: SLCAN_DEVICES,
@@ -228,6 +237,20 @@ export class SerialSource implements RecordingSource {
 
             throw new Problem('blocked', `REV_6605 ${error}`);
         }
+    }
+
+    // The adapter that the user allowed before, if it is plugged in and there is
+    // only one
+    private async _known() {
+        const ports = (
+            await Promise.resolve(navigator.serial.getPorts?.()).catch(() => [])
+        )?.filter(
+            (x) =>
+                isSlcanDevice(x.getInfo()) &&
+                (x as { connected?: boolean }).connected !== false
+        );
+
+        return ports?.length === 1 ? ports[0] : null;
     }
 
     // Can be called more than once. All wait until it is closed.

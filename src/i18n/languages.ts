@@ -60,7 +60,3 @@ export const ALL_LANGUAGES: { [tag: string]: LanguageInfo } = {
 export const LANGUAGES = Object.fromEntries(
     Object.entries(ALL_LANGUAGES).filter(([, x]) => !x.isUnfinished)
 );
-
-// These are never translated. The notes for steps are stored and go into files,
-// which the author has to read.
-export const ENGLISH_ONLY = ['capture.stepEnd', 'capture.stepStart'];

@@ -4,6 +4,11 @@ import type { LanguageData } from '../../i18n/languages';
 // The Vietnamese texts of en-us-capture.ts, in the same order
 export const viCapture: LanguageData = {
     'capture.title': 'Thu dữ liệu CAN',
+    'capture.contentsHtml': html` <p>
+        Tệp thu có mọi thứ từ bộ chuyển đổi CAN, từ bộ chuyển đổi kia nếu đang
+        kết nối, và từ GPS nếu bạn bật nó ở đây hoặc cho một chuyến đi. Tệp
+        <b>không</b> tự động được tải lên bất cứ đâu.
+    </p>`,
 
     // Choices
     'capture.adapter': 'Bộ chuyển đổi',
@@ -16,13 +21,7 @@ export const viCapture: LanguageData = {
         'Trình duyệt này không dùng được cổng nối tiếp.',
     'capture.bitRate': 'Tốc độ của bus CAN',
     'capture.kbit': '{count} kbit/s',
-    'capture.bitRateHelp': 'Hãy bắt đầu với 250.',
-    'capture.safetyHtml': html`
-        <p>
-            ⚠ Không bao giờ cắm hoặc khởi động lại bộ chuyển đổi khi đang lái
-            xe. Hãy tắt điện trở đầu cuối của nó (120 ohm).
-        </p>
-    `,
+    'capture.safety': 'Không dùng điện thoại khi đang lái xe.',
 
     // Recording
     'capture.start': 'Bắt đầu thu',
@@ -30,29 +29,11 @@ export const viCapture: LanguageData = {
     'capture.connecting': 'Đang kết nối với bộ chuyển đổi',
     'capture.connectingHelp':
         'Hãy chọn bộ chuyển đổi của bạn trong danh sách. Nếu điện thoại hỏi có ghép đôi không, hãy cho phép.',
-    'capture.question': 'Bộ chuyển đổi này có thể gây nhiễu cho xe',
-    'capture.questionHtml': html`
-        <p>
-            Nó xác nhận các thông điệp của thiết bị khác. Khi sai tốc độ, nó gây
-            nhiễu bus CAN: các bộ phận của xe có thể báo lỗi, hoặc ngừng hoạt
-            động cho đến khi tắt xe rồi bật lại. Một bộ chuyển đổi kém cũng có
-            thể gây ra điều đó khi đúng tốc độ.
-        </p>
-        <p>
-            Nếu xe hiện lỗi, hãy dừng thu, rút bộ chuyển đổi khỏi máy tính, và
-            tắt xe rồi bật lại. Cũng hãy rút nó nếu trang này bị treo hoặc bị
-            tải lại, hoặc bộ chuyển đổi không còn trả lời. Nó có thể vẫn hoạt
-            động khi không có Revvia.
-        </p>
-        <p>Nó chưa hoạt động. Nếu bạn không chắc, hãy hủy.</p>
-    `,
-    'capture.questionParked': 'Xe đang đỗ, và vẫn đỗ trong khi thu.',
-    'capture.questionSpeed':
-        'Tôi đã tra cứu: bus CAN của xe này có tốc độ {count} kbit/s.',
-    'capture.questionAgree': 'Thu bằng bộ chuyển đổi này',
+    'capture.question':
+        'Bộ chuyển đổi này tham gia vào bus CAN. Nếu tốc độ của bus không thực sự là {count} kbit/s, một số bộ phận của xe có thể ngừng hoạt động cho đến khi tắt xe rồi bật lại.',
+    'capture.continue': 'Tiếp tục',
     'capture.stopping':
         'Đang lưu các khung cuối. Việc này có thể mất vài giây.',
-
     // In the bar below every page, so these are short
     'capture.bar.recording': 'Đang thu CAN',
     'capture.bar.stopping': 'Đang lấy các khung cuối',
@@ -77,13 +58,15 @@ export const viCapture: LanguageData = {
     'capture.frames': 'Khung',
     'capture.rate': 'Mỗi giây',
     'capture.missing': 'Bị thiếu',
+    'capture.live': 'Dữ liệu trực tiếp',
+    'capture.positions': 'Vị trí',
     'capture.missingUnknown': '{count}, có thể nhiều hơn',
     'capture.neverReceived':
         'Không nhận được gì. Xe đã bật chưa? CAN H và CAN L đã được nối, và không bị đảo chứ? Nếu tất cả đều đúng, hãy thử tốc độ khác.',
     'capture.neverReceivedSpeed':
-        'Không nhận được gì. Điều đó là bình thường khi xe đang tắt. Nếu xe đang bật, hãy dừng ngay và rút bộ chuyển đổi khỏi máy tính: nhiều khả năng là sai tốc độ, và nó gây nhiễu bus CAN. Đừng thử các tốc độ khác. Trước tiên hãy kiểm tra CAN H và CAN L.',
+        'Không nhận được gì. Nếu xe đang bật, hãy dừng lại và rút bộ chuyển đổi khỏi máy tính: nhiều khả năng là sai tốc độ, và điều đó gây nhiễu bus CAN.',
     'capture.nothingNow':
-        'Hiện không nhận được gì. Nếu xe đang bật, hãy dừng lại, cắm lại bộ chuyển đổi khi xe đang đỗ, và bắt đầu một bản thu khác.',
+        'Hiện không nhận được gì. Nếu xe đang bật, hãy dừng lại, cắm lại bộ chuyển đổi, và bắt đầu một bản thu khác.',
     'capture.busErrors':
         'Chỉ nhận được lỗi. Nhiều khả năng là sai tốc độ. Hãy dừng lại, và thử tốc độ khác.',
     'capture.interrupted':
@@ -117,34 +100,44 @@ export const viCapture: LanguageData = {
     'capture.restore': 'Khôi phục',
     'capture.restoreMark': 'Khôi phục dấu {mark}',
 
-    // Guided steps
-    'capture.steps': 'Các bước hướng dẫn',
-    'capture.step.quiet': 'Một phút yên lặng',
-    'capture.stepHelp.quiet':
-        'Ngắt kết nối Revvia khỏi bộ điều khiển. Để xe bật và đỗ, và không chạm vào gì trong một phút.',
-    'capture.step.actions': 'Phanh, chế độ và pin',
-    'capture.stepHelp.actions':
-        'Mỗi lần một việc: nhấn nút của việc đó đúng lúc ấy, rồi chờ vài giây. Bóp giữ phanh một lúc. Viết mức pin vào ghi chú.',
-    'capture.quickMark.brake': 'Phanh',
-    'capture.quickMark.mode': 'Đã đổi chế độ',
-    'capture.quickMark.battery': 'Mức pin',
-    'capture.step.settings': 'Đọc cài đặt',
-    'capture.stepHelp.settings':
-        'Đọc lại cài đặt. Cần bộ điều khiển được nối bằng bộ chuyển đổi riêng của nó.',
-    'capture.step.live': 'Dữ liệu trực tiếp',
-    'capture.stepHelp.live':
-        'Đọc dữ liệu trực tiếp trong một phút, để so sánh các giá trị đã biết. Cần bộ điều khiển được nối bằng bộ chuyển đổi riêng của nó.',
-    'capture.step.program': 'Chương trình khác',
-    'capture.stepHelp.program':
-        'Chẳng hạn nạp firmware. Bắt đầu ngay trước việc đó, và kết thúc khi việc đó xong.',
-    'capture.stepStartButton': 'Bắt đầu',
-    'capture.stepEndButton': 'Kết thúc',
-    'capture.stepRunning': 'Đang chạy',
-    'capture.stepLeft': 'Số giây còn lại: {count}',
-    'capture.stepConnect': 'Kết nối bộ điều khiển',
-    'capture.stepDisconnect': 'Ngắt kết nối bộ điều khiển',
-    'capture.notQuiet':
-        'Bộ điều khiển đang được kết nối, nên không yên lặng. Hãy ngắt kết nối nó trước.',
+    // Also recorded
+    'capture.gps': 'Thu vị trí GPS',
+    'capture.connect':
+        'Kết nối bộ điều khiển để thu cả dữ liệu trực tiếp của nó',
+
+    // Scripts: what to do for each mark
+    'capture.script': 'Kịch bản',
+    'capture.script.none': 'Không có, chỉ đánh số các dấu',
+    'capture.script.brakes': 'Phanh',
+    'capture.script.switches': 'Đèn và công tắc',
+    'capture.script.gears': 'Cấp tốc độ',
+    'capture.script.own': 'Tự viết',
+    'capture.ownScript': 'Kịch bản của bạn, mỗi dòng cho một dấu',
+    'capture.scriptHelp':
+        'Làm theo dòng đang hiện, nhấn "Đánh dấu", rồi chờ 2 giây.',
+    'capture.scriptAgain': 'Làm lại từ đầu',
+    'capture.scriptDone': 'Đã xong kịch bản.',
+    'capture.back': 'Dòng trước',
+    'capture.skip': 'Bỏ qua',
+    'capture.line.frontOn': 'Bóp phanh trước',
+    'capture.line.frontOff': 'Nhả phanh trước',
+    'capture.line.rearOn': 'Bóp phanh sau',
+    'capture.line.rearOff': 'Nhả phanh sau',
+    'capture.line.lightOn': 'Bật đèn',
+    'capture.line.lightOff': 'Tắt đèn',
+    'capture.line.leftOn': 'Bật xi nhan trái',
+    'capture.line.leftOff': 'Tắt xi nhan trái',
+    'capture.line.rightOn': 'Bật xi nhan phải',
+    'capture.line.rightOff': 'Tắt xi nhan phải',
+    'capture.line.hornOn': 'Nhấn còi',
+    'capture.line.hornOff': 'Nhả còi',
+    'capture.line.standDown': 'Gạt chân chống nghiêng xuống',
+    'capture.line.standUp': 'Gạt chân chống nghiêng lên',
+    'capture.line.gearLow': 'Chuyển sang cấp tốc độ thấp',
+    'capture.line.gearMid': 'Chuyển sang cấp tốc độ trung bình',
+    'capture.line.gearHigh': 'Chuyển sang cấp tốc độ cao',
+    'capture.line.reverseOn': 'Bật chế độ lùi',
+    'capture.line.reverseOff': 'Tắt chế độ lùi',
 
     // The recording that just ended
     'capture.result.stored': 'Đã lưu bản thu: {duration}, {frames} khung',
@@ -154,12 +147,7 @@ export const viCapture: LanguageData = {
     'capture.emptyHelp':
         'Hãy kiểm tra xem xe đã bật và các dây đã được nối chưa, hoặc thử tốc độ khác.',
     'capture.emptyHelpSpeed':
-        'Hãy rút bộ chuyển đổi khỏi máy tính, sau đó kiểm tra các dây và xem xe đã bật chưa. Đừng thử các tốc độ khác với bộ chuyển đổi này: sai tốc độ sẽ gây nhiễu bus CAN. Nếu bây giờ có gì đó trên xe không hoạt động, hãy tắt xe rồi bật lại.',
-    'capture.notesFirst':
-        'Hãy viết điều đã xảy ra ở từng dấu bên dưới, rồi lưu tệp.',
-    'capture.share':
-        'Để giúp đỡ, hãy lưu tệp và gửi cho tác giả (xem Giới thiệu).',
-    'capture.another': 'Thu bản khác',
+        'Hãy rút bộ chuyển đổi khỏi máy tính, sau đó kiểm tra các dây và tốc độ. Nếu bây giờ có gì đó trên xe không hoạt động, hãy tắt xe rồi bật lại.',
 
     // Stored recordings
     'capture.recordings': 'Các bản thu trên thiết bị này',
@@ -175,8 +163,11 @@ export const viCapture: LanguageData = {
         'Bản thu từ {date}, {time} bị ngắt giữa chừng. Nó được lưu cho đến {end}.',
     'capture.unfinishedUsb':
         'Nếu bộ chuyển đổi USB CAN vẫn còn cắm, hãy rút nó khỏi máy tính ngay. Nó có thể vẫn hoạt động trên bus CAN ngay cả khi không có Revvia.',
-    'capture.keep': 'Giữ lại',
     'capture.save': 'Lưu tệp',
+    'capture.saveWith': 'Lưu kèm vị trí',
+    'capture.saveWithout': 'Lưu không có vị trí',
+    'capture.positionsHelp':
+        'Bản thu này có vị trí GPS, có thể cho thấy nơi bạn sống.',
     'capture.saving': 'Đang chuẩn bị tệp: {percent} %',
     'capture.saveFailed': 'Không thể chuẩn bị tệp.',
     'capture.saveIncomplete':
@@ -193,10 +184,9 @@ export const viCapture: LanguageData = {
         'Số bản thu: {count}. Chưa lưu thành tệp, hoặc đã thay đổi từ lúc đó: {unsaved}.',
     'capture.deletingAll': 'Đang xóa các bản thu',
     'capture.notExported': 'Bạn chưa lưu nó thành tệp.',
+    'capture.exportedPart': 'Bạn mới chỉ lưu tệp không có vị trí.',
     'capture.changedSinceExport':
         'Bạn chưa lưu nó thành tệp kể từ lần thay đổi cuối.',
-
-    // Help
     'capture.private':
-        'Trước khi bạn chia sẻ tệp: tệp có tất cả thông điệp của xe, các ghi chú của bạn, có thể có cài đặt, và nếu đã thu một lần nạp firmware thì có cả firmware.',
+        'Tệp có tất cả thông điệp của xe, các ghi chú của bạn, và có thể có cài đặt và firmware.',
 };

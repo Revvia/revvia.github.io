@@ -45,6 +45,15 @@ export class LocalStorageService {
         };
     }
 
+    static string(key: string, version = 1): LocalStorageInterface<string> {
+        return {
+            getItem: () =>
+                this._get(key, version, (value) => typeof value === 'string'),
+            reset: () => this._remove(key),
+            setItem: (value: string) => this._set(key, value, version),
+        };
+    }
+
     private static _get<T>(
         key: string,
         version: number,

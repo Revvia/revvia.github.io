@@ -10,6 +10,7 @@ import {
     REMOTE,
     StoredFrame,
 } from './frames';
+import { fixText, sampleText } from '../ride/ride-file';
 import { RecordingEvent, RecordingInfo, SourceKind } from './recording';
 
 const HEX = Array.from({ length: 256 }, (_unused, i) =>
@@ -53,7 +54,7 @@ const oneLine = (text: string) =>
         .replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, ' ')
         .trim();
 
-const eventText = (event: RecordingEvent) => {
+const eventText = (event: RecordingEvent, withPositions: boolean) => {
     // Another kind, because a note can begin with any word.
     const words = [event.undone ? `${event.kind}-undone` : event.kind];
 
@@ -63,6 +64,14 @@ const eventText = (event: RecordingEvent) => {
 
     if (event.mark !== undefined) {
         words.push(String(event.mark));
+    }
+
+    if (event.fix) {
+        words.push(fixText(event.fix, withPositions));
+    }
+
+    if (event.sample) {
+        words.push(sampleText(event.sample));
     }
 
     words.push(oneLine(event.text));
@@ -84,7 +93,8 @@ const clockText = (relation: ClockRelation, index: number) =>
 export const headerText = (
     info: RecordingInfo,
     marks: number,
-    found = info.frames
+    found = info.frames,
+    withPositions = true
 ) => {
     const missing = [
         `${info.lost} counted`,
@@ -115,6 +125,12 @@ export const headerText = (
               ]),
         `# missing: ${missing.join(', ')}`,
         `# marks: ${marks}`,
+        ...(info.live ? [`# live data: ${info.live}`] : []),
+        ...(info.positions
+            ? [
+                  `# gps: ${info.positions}${withPositions ? '' : ', positions and elevations were left out'}`,
+              ]
+            : []),
         ...info.segments.map(clockText),
         '',
     ].join('\n');
@@ -131,12 +147,13 @@ export class RecordingWriter {
 
     constructor(
         private readonly _segments: ClockRelation[],
-        events: RecordingEvent[]
+        events: RecordingEvent[],
+        withPositions = true
     ) {
         const all = events
             .map((event) => ({
                 clock: event.clock ?? null,
-                text: eventText(event),
+                text: eventText(event, withPositions),
                 time: event.device
                     ? this._hostTime(event.device.segment, event.device.time)
                     : event.time * 1000,

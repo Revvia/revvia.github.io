@@ -196,8 +196,8 @@ test('a text that falls back to English says so to screen readers', async () => 
         return [root.innerHTML, host];
     };
     assert.deepEqual(show('about.html'), ['x', {}]);
-    assert.deepEqual(show('capture.safetyHtml'), [
-        enUS['capture.safetyHtml'],
+    assert.deepEqual(show('gps.explainHtml'), [
+        enUS['gps.explainHtml'],
         { dir: 'ltr', lang: 'en-US' },
     ]);
     await service.init(['en']);
@@ -206,12 +206,9 @@ test('a text that falls back to English says so to screen readers', async () => 
 test('files get English, whatever is shown', async () => {
     const service = new I18nService();
     await service.init(['tr']);
-    assert.equal(service.get('capture.quickMark.brake'), 'Fren');
-    assert.equal(service.english('capture.quickMark.brake'), 'Brake');
-    assert.equal(
-        service.english('capture.stepStart', { step: 'x' }),
-        'Start: x'
-    );
+    assert.equal(service.get('capture.title'), 'CAN Kaydı');
+    assert.equal(service.english('capture.title'), 'Capture');
+    assert.equal(service.english('capture.kbit', { count: 5 }), '5 kbit/s');
 });
 
 test('a language can have its own text for some numbers', async () => {

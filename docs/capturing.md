@@ -2,19 +2,33 @@
 
 The Capture page records everything on the CAN bus of a vehicle in a file, to find out what its messages mean. [capture-format.md](capture-format.md) describes the file. For problems with Revvia itself, use "Save Problem Report" on the File tab of the controller page instead.
 
+The file has everything from the CAN adapter, the live data of the controller when it is connected over its own adapter, and the GPS when you turn it on here or for a ride. It stays on your phone or computer until you save or share it. Nothing is uploaded.
+
 It needs an adapter of its own that listens. The USB and Bluetooth adapters that Revvia uses for the controller don't work for this. The browser has to be Chrome or Edge on a computer. The Bluetooth CAN adapter also works with Chrome on Android.
 
 ## Connect it
 
-1. Park the vehicle, turn it off, and read [Safety](connecting.md#safety). Never plug the adapter in or reset it while riding.
+1. Turn the vehicle off, and read [Safety](connecting.md#safety). Never plug the adapter in or reset it while riding.
 2. Turn off the terminating resistor of the adapter (120 ohms, often a small switch or jumper). The vehicle has its own.
 3. Connect the adapter to CAN H and CAN L. Then turn the vehicle on.
 4. To record what Revvia or another program does, connect the adapter for the controller to the same two wires. When both have to share a plug, use a splitter that connects all contacts, not a USB hub.
 5. Choose the speed of the CAN bus. 250 kbit/s is the usual one for Votol controllers.
 
-Keep Revvia open and in front while it records. You can use its other pages.
+## Record
 
-"Mark" and the steps on the page write down when something happened, such as pressing the brake. That makes the messages much easier to understand.
+1. To record live data too, connect the controller on the Connect page first. The two adapters work at the same time.
+2. Open the Capture page, choose the adapter and the speed, and press "Start Recording". Revvia remembers the choices.
+3. Press "Mark" when something happens, such as pressing the brake. That makes the messages much easier to understand. The marks are numbered, and you can write a text for each one afterwards.
+
+Keep Revvia open and in front while it records. You can use its other pages, such as the Speedometer. The screen stays on.
+
+Don't use the phone while riding. For a drive, turn on "Record GPS positions" or start a ride, then put the phone away: positions, speed and live data show later what the vehicle did.
+
+### Scripts
+
+A script is a list of things to do. The page shows the next line in large letters, and "Mark" writes it down and goes on to the next one. There are a few for brakes, switches and gears. "My own" takes your lines, one for each mark. "Back" is for a wrong press: it takes the last mark back.
+
+Do what the line says, press "Mark", and wait 2 seconds before the next one.
 
 ## Adapters
 
@@ -30,7 +44,7 @@ Revvia never sends messages with these. An adapter with candleLight can't confir
 
 ## Software for a CANable 2
 
-Many CANable 2 are sold with software that ignores the command to only listen. It sends no messages of its own, but it confirms every message on the CAN bus, like every other device there. At a wrong speed, it disturbs the bus: parts of the vehicle can report errors, or stop working until the vehicle is switched off and on. Its clock isn't very exact, so a bad adapter can do that at the right speed, too. In `lsusb`, its name ends with `normaldotcom/canable2.git`. Revvia asks each time before it starts one.
+Many CANable 2 are sold with software that ignores the command to only listen. It sends no messages of its own, but it confirms every message on the CAN bus, like every other device there. At a wrong speed, it disturbs the bus: parts of the vehicle can report errors, or stop working until the vehicle is switched off and on. Its clock isn't very exact, so a bad adapter can do that at the right speed, too. In `lsusb`, its name ends with `normaldotcom/canable2.git`. Revvia asks before it starts one, once for each speed.
 
 Any CANable 2 can stay active on the CAN bus when the page crashes or is reloaded, or when it doesn't answer any more. Then unplug it from the computer.
 

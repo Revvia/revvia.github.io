@@ -88,11 +88,19 @@ export class FileService {
     // megabytes, and the browser keeps blobs outside of the page's memory.
     //
     // Returns false when some frames can't be read any more. The file says so too.
-    async saveRecording(id: number, progress: (part: number) => void) {
+    async saveRecording(
+        id: number,
+        progress: (part: number) => void,
+        withPositions = true
+    ) {
         const info = await this._storedRecording(id);
         const events = await this._recordingStore.events(info.id);
         const marks = events.filter(isMark).length;
-        const writer = new RecordingWriter(info.segments, events);
+        const writer = new RecordingWriter(
+            info.segments,
+            events,
+            withPositions
+        );
         const parts: Blob[] = [];
         let frames = 0;
         await this._recordingStore.forEachChunk(info.id, (chunk) => {
@@ -102,7 +110,9 @@ export class FileService {
         });
         // Another tab can delete it meanwhile.
         await this._storedRecording(id);
-        parts.unshift(new Blob([headerText(info, marks, frames)]));
+        parts.unshift(
+            new Blob([headerText(info, marks, frames, withPositions)])
+        );
         parts.push(new Blob([writer.end()]));
         this._save(
             'can-recording',
@@ -110,7 +120,7 @@ export class FileService {
             new Blob(parts),
             'text/plain',
             undefined,
-            '',
+            info.positions && withPositions ? '-with-positions' : '',
             fileTime(new Date(info.started))
         );
 

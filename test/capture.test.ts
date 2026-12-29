@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { beforeEach, mock, test } from 'node:test';
 import { BehaviorSubject } from 'rxjs';
 import { di } from 'fudgel';
-import { readFile } from 'node:fs/promises';
 import type { Mark, RecordingInfo } from '../src/recording/recording';
 import { longTime } from '../src/i18n/format';
 import { steadyNow } from '../src/controller/clock';
@@ -14,6 +13,9 @@ Object.assign(globalThis, {
 });
 
 const { AppCaptureComponent } = await import('../src/app-capture.component');
+const { CaptureOptionsComponent } =
+    await import('../src/capture-options.component');
+const { GpsService } = await import('../src/services/gps.service');
 const { RecordingBarComponent } =
     await import('../src/recording-bar.component');
 const { MarkLabelComponent } = await import('../src/mark-label.component');
@@ -44,16 +46,17 @@ const status = (di(ControllerService) as any)._status as BehaviorSubject<any>;
 
 for (const name of [
     'agree',
-    'endStep',
+    'chooseScript',
     'keep',
-    'mark',
+    'markNext',
     'markExported',
     'refresh',
     'remove',
     'removeAll',
+    'scriptBack',
+    'scriptSkip',
     'setNote',
     'start',
-    'startStep',
 ]) {
     (service as any)[name] = async (...values: unknown[]) =>
         void calls.push([name, ...values]);
@@ -146,68 +149,54 @@ test('starts with what was chosen, and says what is wrong', () => {
     again.onDestroy();
 });
 
-test('the button to agree needs both answers, and the question gets the focus', async () => {
-    const template = await readFile('src/app-capture.component.ts', 'utf8');
-    const [, disabled] = /<button \.disabled="([^"]*)" @click="agree\(\)"/.exec(
-        template
-    )!;
-    const isDisabled = new Function(
-        'isParked',
-        'isSpeedRight',
-        `return ${disabled}`
-    );
-    assert.deepEqual(
-        [
-            isDisabled(false, false),
-            isDisabled(true, false),
-            isDisabled(false, true),
-            isDisabled(true, true),
-        ],
-        [true, true, true, false]
-    );
+test('remembers how it was started after the app was closed', () => {
+    const stored = new Map<string, string>();
+    (globalThis as any).localStorage = {
+        getItem: (x: string) => stored.get(x) ?? null,
+        setItem: (x: string, value: string) => stored.set(x, value),
+    };
 
+    try {
+        const page = new AppCaptureComponent();
+        page.chooseSource('usbSerial');
+        page.chooseBitRate('1000');
+        page.start();
+        page.onDestroy();
+        const again = new AppCaptureComponent();
+        const chosen = () => [again.source, again.bitRate];
+        assert.deepEqual(chosen(), ['usbSerial', '1000']);
+        again.onDestroy();
+        // Nobody can choose this.
+        stored.set('captureBitRate', '[1,7]');
+        const last = new AppCaptureComponent();
+        assert.equal(last.bitRate, '250');
+        last.onDestroy();
+    } finally {
+        delete (globalThis as any).localStorage;
+    }
+});
+
+test('one warning before an adapter that confirms frames, with the focus', async () => {
     const page = new AppCaptureComponent();
     page.questionBox = { focus: () => tops.push('question') } as any;
     tops.length = 0;
-    state.next({
-        ...idle,
-        phase: 'connecting',
-        question: { bitRate: 250 },
-    });
+    const ask = { ...idle, phase: 'connecting' as const };
+    state.next({ ...ask, question: { bitRate: 250 } });
     await until('it has the focus', () => tops.at(-1) === 'question');
-    page.onDestroy();
-});
-
-test('asks before it uses an adapter that confirms frames', () => {
-    const page = new AppCaptureComponent();
-    const agreed = () => calls.filter(([x]) => x === 'agree');
-    const ask = (bitRate: number) =>
-        state.next({ ...idle, phase: 'connecting', question: { bitRate } });
-    ask(250);
+    assert.match(page.question!.text, /not really 250 kbit/);
+    calls.splice(0);
     page.agree();
-    page.setParked(true);
+    assert.deepEqual(calls, [['agree', 250]]);
+    state.next({ ...ask, question: null });
     page.agree();
-    page.setParked(false);
-    page.setSpeedRight(true);
-    page.agree();
-    assert.deepEqual(agreed(), []);
-    page.setParked(true);
-    page.agree();
-    assert.deepEqual(agreed(), [['agree', 250]]);
-
-    // The next one starts without answers.
-    ask(500);
-    assert.deepEqual([page.isParked, page.isSpeedRight], [false, false]);
-    page.agree();
-    assert.equal(agreed().length, 1);
+    assert.equal(calls.length, 1);
 
     // Nothing arrives.
     const normal = { ...info, confirmsFrames: true, frames: 0 };
     state.next({ ...recording, info: normal, quiet: true });
-    assert.equal(page.question, null);
     assert.match(
         page.problems[0],
-        /^Nothing is received. That is normal while the vehicle is off. .* stop now and unplug/
+        /^Nothing is received. If the vehicle is on, stop and unplug/
     );
     const bar = new RecordingBarComponent();
     assert.equal(bar.label, 'Nothing received. Stop if the vehicle is on');
@@ -219,45 +208,146 @@ test('asks before it uses an adapter that confirms frames', () => {
     page.onDestroy();
 });
 
-test('steps for the controller need it', () => {
+test('a recording with positions says so, and can be saved without them', async () => {
     const page = new AppCaptureComponent();
-    const time = stopClocks();
-    const needed = () =>
-        page.steps.filter((x) => x.needsConnection).map((x) => x.id);
+    const files = di(FileService);
+    const { saveRecording } = files;
+    const saved: unknown[] = [];
+    files.saveRecording = async (id, _progress, withPositions) => {
+        saved.push([id, withPositions]);
+
+        return true;
+    };
+
+    try {
+        const withGps = { ...info, positions: 7 };
+        state.next({ ...idle, info: withGps, result: 'stored' });
+        assert.equal(page.result!.hasPositions, true);
+        const choices = page.result!.saves;
+        assert.deepEqual(choices, [
+            { label: 'capture.saveWithout', withPositions: false },
+            { label: 'capture.saveWith', withPositions: true },
+        ]);
+        list.next({
+            all: [withGps, { ...info, id: 2 }],
+            error: null,
+            held: [],
+            space: null,
+            unfinished: [],
+        });
+        assert.deepEqual(
+            page.recordings.map((x) => x.saves.length),
+            [2, 1]
+        );
+        calls.splice(0);
+        await page.save(3, choices[0].withPositions);
+        assert.deepEqual(saved, [[3, false]]);
+        assert.deepEqual(calls, [['markExported', 3, false]]);
+        // Without frames, but with something else
+        state.next({
+            ...idle,
+            info: { ...withGps, frames: 0 },
+            result: 'stored',
+        });
+        assert.equal(page.result!.saves.length, 2);
+        state.next({ ...idle, info: { ...info, frames: 0 }, result: 'stored' });
+        assert.deepEqual(page.result!.saves, []);
+    } finally {
+        files.saveRecording = saveRecording;
+        page.onDestroy();
+    }
+});
+
+test('the bar shows the next line of the script', () => {
+    const bar = new RecordingBarComponent();
+    const show = (lines: object[], next: number, marks: (number | null)[]) => {
+        state.next({
+            ...recording,
+            script: { id: 'x', lines: lines as any, marks, next },
+        });
+
+        return [bar.hasScript, bar.place, bar.line, bar.canGoBack, bar.canSkip];
+    };
+    const lines = [{ id: 'frontOn' }, { text: 'My line' }];
+    const first = [true, '1 / 2', 'Press the front brake', false, true];
+    assert.deepEqual(show(lines, 0, []), first);
+    assert.deepEqual(show(lines, 1, [null]), [
+        true,
+        '2 / 2',
+        'My line',
+        true,
+        true,
+    ]);
+    const done = 'The script is done.';
+    assert.deepEqual(show(lines, 2, [1, 2]), [true, '', done, true, false]);
+    assert.deepEqual(show(lines, 2, []), [true, '', done, false, false]);
+    assert.equal(show([], 0, [])[0], false);
+    calls.splice(0);
+    bar.back();
+    bar.skip();
+    bar.restart();
+    assert.deepEqual(calls, [
+        ['scriptBack'],
+        ['scriptSkip'],
+        ['chooseScript', 'x'],
+    ]);
     state.next({
-        ...recording,
-        step: { ends: steadyNow() + 30000, id: 'quiet' },
+        ...idle,
+        script: { id: 'x', lines: lines as any, marks: [], next: 0 },
     });
-    time.restore();
-    assert.deepEqual(needed(), ['settings', 'live']);
-    assert.deepEqual(
-        page.steps.map((x) => x.left),
-        ['Seconds left: 30', 'Running', 'Running', 'Running', 'Running']
-    );
-    page.toggleStep(page.steps[0]);
-    page.toggleStep(page.steps[1]);
-    assert.deepEqual(calls.slice(1), [['endStep'], ['startStep', 'actions']]);
+    assert.equal(bar.hasScript, false);
+    bar.onDestroy();
+});
+
+test('the options show the script, the GPS and the controller', () => {
+    const gps = di(GpsService);
+    const signals = (gps as any)._state as BehaviorSubject<any>;
+    const { release, use } = gps;
+    const users: string[] = [];
+    gps.use = (user) => void users.push(`use ${user}`);
+    gps.release = (user) => void users.push(`release ${user}`);
+    const { setGps, wantsGps } = service;
+    let wanted = false;
+    service.wantsGps = () => wanted;
+    service.setGps = (enabled) => void (wanted = enabled);
+    const options = new CaptureOptionsComponent();
     const before = status.getValue();
-    status.next({ ...before, state: 'live' });
-    assert.deepEqual(needed(), []);
-    // One that is running stays, but it can't be started then.
-    assert.equal(page.steps[0].needsQuiet, false);
-    state.next(recording);
-    assert.deepEqual(
-        page.steps.map((x) => [x.needsQuiet, x.canStart]),
-        [[true, false], ...Array(4).fill([false, true])]
-    );
-    status.next(before);
-    assert.equal(page.steps[0].canStart, true);
-    // A running one can always be ended.
-    state.next({ ...recording, step: { ends: null, id: 'live' } });
-    assert.deepEqual(needed(), ['settings']);
-    state.next({ ...recording, step: { ends: null, id: 'actions' } });
-    assert.deepEqual(
-        page.steps[1].marks.map((x) => x.label),
-        ['Brake', 'Mode changed', 'Battery level']
-    );
-    page.onDestroy();
+
+    try {
+        assert.deepEqual(users.splice(0), ['release capture page']);
+        assert.deepEqual([options.hasGps, options.signal], [false, '']);
+        options.setGps(true);
+        assert.deepEqual(users.splice(0), ['use capture page']);
+        signals.next({ fix: null, signal: 'good', speed: null });
+        assert.deepEqual(
+            [options.hasGps, options.signal],
+            [true, 'GPS signal good']
+        );
+        // The browser asks when it starts.
+        signals.next({ fix: null, signal: 'off', speed: null });
+        assert.deepEqual([options.hasGps, options.signal], [true, '']);
+        signals.next({ fix: null, signal: 'denied', speed: null });
+        assert.match(options.signal, /blocks the location/);
+        options.setGps(false);
+        assert.deepEqual([options.hasGps, options.signal], [false, '']);
+
+        assert.equal(options.connected, false);
+        status.next({ ...before, state: 'live' });
+        assert.equal(options.connected, true);
+
+        state.next({
+            ...idle,
+            script: { id: 'own', lines: [], marks: [], next: 0 },
+        });
+        assert.deepEqual([options.isOwn, options.hasLines], [true, false]);
+    } finally {
+        options.onDestroy();
+        assert.equal(users.at(-1), 'release capture page');
+        Object.assign(gps, { release, use });
+        Object.assign(service, { setGps, wantsGps });
+        signals.next({ fix: null, signal: 'off', speed: null });
+        status.next(before);
+    }
 });
 
 test('new numbers do not disturb a note that is being written', () => {
@@ -304,12 +394,14 @@ test('lists the recordings, without the current one', () => {
         [
             [4, true],
             [2, false],
+            [1, false],
         ]
     );
     assert.deepEqual(
         page.unfinished.map((x) => x.id),
         [1]
     );
+    assert.deepEqual(page.recordings[2].warnings, ['The end is missing.']);
     page.onDestroy();
 });
 
@@ -324,7 +416,7 @@ test('the bar marks when the button went down', () => {
     state.next({
         ...recording,
         info: time.info,
-        lastSet: { mark, quick: '' },
+        lastSet: mark,
         marks: [mark],
     });
     assert.deepEqual(
@@ -335,7 +427,7 @@ test('the bar marks when the button went down', () => {
     const second = { ...mark, mark: 2 };
     state.next({
         ...recording,
-        lastSet: { mark: second, quick: '' },
+        lastSet: second,
         marks: [mark, second],
     });
     assert.match(bar.news, /^Mark 2 at /);
@@ -350,7 +442,7 @@ test('the bar marks when the button went down', () => {
     bar.mark({ detail: 1, timeStamp: performance.now() } as MouseEvent);
     // The keyboard
     bar.mark({ detail: 0, timeStamp: performance.now() - 20 } as MouseEvent);
-    const times = calls.map((x) => (x[2] as number) - pressed);
+    const times = calls.map((x) => (x[1] as number) - pressed);
     time.restore();
     assert.deepEqual(times, [0, 40]);
     calls.splice(0);
@@ -379,43 +471,34 @@ test('the bar marks when the button went down', () => {
 });
 
 test('each press is confirmed on its button for some seconds', () => {
-    const set = (number: number, quick = '') =>
-        state.next({
-            ...recording,
-            lastSet: { mark: { ...mark, mark: number }, quick },
-        });
+    const set = (number: number) =>
+        state.next({ ...recording, lastSet: { ...mark, mark: number } });
     set(1);
     mock.timers.enable({ apis: ['setTimeout'] });
-    const bar = new MarkLabelComponent();
-    const brake = new MarkLabelComponent();
-    brake.quick = 'brake';
-    const shown = () => [bar, brake].map((x) => x.shown.map((y) => y.id));
+    const label = new MarkLabelComponent();
+    const shown = () => label.shown.map((x) => x.id);
 
     try {
         // One from before is no news.
-        assert.deepEqual(shown(), [[], []]);
+        assert.deepEqual(shown(), []);
         set(2);
-        assert.deepEqual(shown(), [[2], []]);
-        assert.equal(bar.shown[0].time, longTime(mark.time));
+        assert.deepEqual(shown(), [2]);
+        assert.equal(label.shown[0].time, longTime(mark.time));
         // Everything else changes all the time.
         mock.timers.tick(1500);
         state.next({ ...state.getValue(), rate: 9 });
-        assert.deepEqual(shown(), [[2], []]);
+        assert.deepEqual(shown(), [2]);
         // The next one has its own time.
-        set(3, 'brake');
-        assert.deepEqual(shown(), [[3], [3]]);
+        set(3);
         mock.timers.tick(2000);
-        assert.deepEqual(shown(), [[3], [3]]);
-        set(4, 'mode');
-        assert.deepEqual(shown(), [[4], []]);
-        mock.timers.tick(3000);
-        assert.deepEqual(shown(), [[], []]);
+        assert.deepEqual(shown(), [3]);
+        mock.timers.tick(1000);
+        assert.deepEqual(shown(), []);
         set(5);
         state.next(idle);
-        assert.deepEqual(shown(), [[], []]);
+        assert.deepEqual(shown(), []);
     } finally {
-        bar.onDestroy();
-        brake.onDestroy();
+        label.onDestroy();
         mock.timers.reset();
     }
 });
@@ -649,6 +732,8 @@ test('a note survives everything that happens while it is written', async () => 
 });
 
 test('what is new is at the top of the page', async () => {
+    await wait(5);
+    tops.splice(0);
     // Coming back to the page is not news.
     state.next({ ...recording, error: 'x' });
     const other = new AppCaptureComponent();
@@ -710,26 +795,26 @@ test('saves one file after another, and says what went wrong', async () => {
         state.next({ ...recording, marks: [mark] });
         page.type(1, 'late');
         calls.splice(0);
-        const first = page.save(3);
+        const first = page.save(3, true);
         assert.equal(page.saving, 3);
         // Another tap meanwhile
-        await page.save(3);
+        await page.save(3, true);
         await first;
         assert.deepEqual(calls, [
             ['setNote', 1, 'late'],
             ['file', 3],
-            ['markExported', 3],
+            ['markExported', 3, true],
         ]);
         assert.match(shown[0], /45 %/);
         assert.deepEqual([page.saving, page.saveError], [0, '']);
         answer = async () => false;
-        await page.save(4);
+        await page.save(4, true);
         assert.match(page.saveError, /could not read all frames/);
         answer = async () => {
             throw new Error('test');
         };
         calls.splice(0);
-        await page.save(5);
+        await page.save(5, true);
         assert.match(page.saveError, /^The file could not be prepared.*test/);
         assert.deepEqual(calls, [['file', 5]]);
         assert.equal(page.saving, 0);
@@ -745,13 +830,11 @@ test('the focus goes to the list when a button is gone', async () => {
     page.listHeading = { focus: () => (count += 1) } as any;
     calls.splice(0);
     await page.keep(1);
-    await page.remove(2, true);
     await page.remove(3);
-    assert.equal(count, 3);
+    assert.equal(count, 2);
     assert.deepEqual(calls, [
         ['keep', 1],
-        ['remove', 2, true],
-        ['remove', 3, false],
+        ['remove', 3],
     ]);
     page.onDestroy();
 });
@@ -843,7 +926,7 @@ test('makes no file while all recordings are deleted', async () => {
     try {
         const removed = page.removeAll();
         await until('deleting', () => page.isDeleting);
-        await page.save(3);
+        await page.save(3, true);
         assert.equal(saved, 0);
         // Not twice either
         let isAsked = false;
@@ -874,7 +957,7 @@ test('makes no file while all recordings are deleted', async () => {
 
         assert.equal(focused, 1);
         state.next(idle);
-        await page.save(3);
+        await page.save(3, true);
         assert.equal(saved, 1);
     } finally {
         confirm.ask = ask;

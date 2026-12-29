@@ -3,6 +3,13 @@ import { html } from 'fudgel';
 // The page for recording the CAN bus, and what else belongs to it
 export const enUSCapture = {
     'capture.title': 'Capture',
+    'capture.contentsHtml': html`
+        <p>
+            The capture file has everything from the CAN adapter, the other
+            connected adapter, and the GPS if you turn it on here or for a ride.
+            It is <b>not</b> automatically uploaded anywhere.
+        </p>
+    `,
 
     // Choices
     'capture.adapter': 'Adapter',
@@ -14,13 +21,7 @@ export const enUSCapture = {
     'capture.unsupported.usbSerial': 'This browser can not use serial ports.',
     'capture.bitRate': 'Speed of the CAN bus',
     'capture.kbit': '{count} kbit/s',
-    'capture.bitRateHelp': 'Start with 250.',
-    'capture.safetyHtml': html`
-        <p>
-            ⚠ Never plug the adapter in or reset it while riding. Turn off its
-            terminating resistor (120 ohms).
-        </p>
-    `,
+    'capture.safety': 'Do not use the phone while riding.',
 
     // Recording
     'capture.start': 'Start Recording',
@@ -28,27 +29,9 @@ export const enUSCapture = {
     'capture.connecting': 'Connecting to the adapter',
     'capture.connectingHelp':
         'Choose your adapter in the list. If the phone asks whether to pair, allow it.',
-    'capture.question': 'This adapter can disturb the vehicle',
-    'capture.questionHtml': html`
-        <p>
-            It confirms the messages of others. At a wrong speed, it disturbs
-            the CAN bus: parts of the vehicle can report errors, or stop working
-            until the vehicle is switched off and on. A bad adapter can do that
-            at the right speed, too.
-        </p>
-        <p>
-            If the vehicle shows an error, stop the recording, unplug the
-            adapter from the computer, and switch the vehicle off and on. Also
-            unplug it if this page crashes or is reloaded, or the adapter does
-            not answer any more. It can stay active without Revvia.
-        </p>
-        <p>It is not active yet. If you are not sure, cancel.</p>
-    `,
-    'capture.questionParked':
-        'The vehicle is parked, and stays parked while recording.',
-    'capture.questionSpeed':
-        'I looked it up: the CAN bus of this vehicle has a speed of {count} kbit/s.',
-    'capture.questionAgree': 'Record With This Adapter',
+    'capture.question':
+        'This adapter takes part in the CAN bus. If the speed of the CAN bus is not really {count} kbit/s, parts of the vehicle can stop working until the vehicle is switched off and on.',
+    'capture.continue': 'Continue',
     'capture.stopping': 'Storing the last frames. This can take some seconds.',
     // In the bar below every page, so these are short
     'capture.bar.recording': 'Recording CAN',
@@ -74,13 +57,15 @@ export const enUSCapture = {
     'capture.frames': 'Frames',
     'capture.rate': 'Per second',
     'capture.missing': 'Missing',
+    'capture.live': 'Live data',
+    'capture.positions': 'Positions',
     'capture.missingUnknown': '{count}, maybe more',
     'capture.neverReceived':
         'Nothing is received. Is the vehicle on? Are CAN H and CAN L connected, and not swapped? If all that is right, try another speed.',
     'capture.neverReceivedSpeed':
-        'Nothing is received. That is normal while the vehicle is off. If it is on, stop now and unplug the adapter from the computer: the speed is probably wrong, and it disturbs the CAN bus. Do not try other speeds. First check CAN H and CAN L.',
+        'Nothing is received. If the vehicle is on, stop and unplug the adapter from the computer: the speed is probably wrong, and that disturbs the CAN bus.',
     'capture.nothingNow':
-        'Nothing is received now. If the vehicle is on, stop, plug the adapter in again while parked, and start another recording.',
+        'Nothing is received now. If the vehicle is on, stop, plug the adapter in again, and start another recording.',
     'capture.busErrors':
         'Only errors are received. The speed is probably wrong. Stop, and try another one.',
     'capture.interrupted':
@@ -115,36 +100,43 @@ export const enUSCapture = {
     'capture.restore': 'Restore',
     'capture.restoreMark': 'Restore mark {mark}',
 
-    // Guided steps
-    'capture.steps': 'Guided steps',
-    'capture.step.quiet': 'Quiet minute',
-    'capture.stepHelp.quiet':
-        'Disconnect Revvia from the controller. Leave the vehicle on and parked, and touch nothing for a minute.',
-    'capture.step.actions': 'Brake, mode and battery',
-    'capture.stepHelp.actions':
-        'One at a time: press its button in that moment, then wait some seconds. Hold the brake for a while. Write the battery level into the note.',
-    'capture.quickMark.brake': 'Brake',
-    'capture.quickMark.mode': 'Mode changed',
-    'capture.quickMark.battery': 'Battery level',
-    'capture.step.settings': 'Read settings',
-    'capture.stepHelp.settings':
-        'Reads the settings again. Needs the controller with its own adapter.',
-    'capture.step.live': 'Live data',
-    'capture.stepHelp.live':
-        'Reads live data for a minute, to compare known values. Needs the controller with its own adapter.',
-    'capture.step.program': 'Another program',
-    'capture.stepHelp.program':
-        'Such as a firmware upload. Start right before it, and end when it is done.',
-    'capture.stepStart': 'Start: {step}',
-    'capture.stepEnd': 'End: {step}',
-    'capture.stepStartButton': 'Start',
-    'capture.stepEndButton': 'End',
-    'capture.stepRunning': 'Running',
-    'capture.stepLeft': 'Seconds left: {count}',
-    'capture.stepConnect': 'Connect the Controller',
-    'capture.stepDisconnect': 'Disconnect the Controller',
-    'capture.notQuiet':
-        'The controller is connected, so this is not quiet. Disconnect it first.',
+    // Also recorded
+    'capture.gps': 'Record GPS positions',
+    'capture.connect': 'Connect the controller to record its live data too',
+
+    // Scripts: what to do for each mark
+    'capture.script': 'Script',
+    'capture.script.none': 'None, only number the marks',
+    'capture.script.brakes': 'Brakes',
+    'capture.script.switches': 'Lights and switches',
+    'capture.script.gears': 'Gears',
+    'capture.script.own': 'My own',
+    'capture.ownScript': 'Your script, one line for each mark',
+    'capture.scriptHelp':
+        'Do what the line says, press Mark, and wait 2 seconds.',
+    'capture.scriptAgain': 'Start Over',
+    'capture.scriptDone': 'The script is done.',
+    'capture.back': 'Back',
+    'capture.skip': 'Skip',
+    'capture.line.frontOn': 'Press the front brake',
+    'capture.line.frontOff': 'Release the front brake',
+    'capture.line.rearOn': 'Press the rear brake',
+    'capture.line.rearOff': 'Release the rear brake',
+    'capture.line.lightOn': 'Switch the light on',
+    'capture.line.lightOff': 'Switch the light off',
+    'capture.line.leftOn': 'Switch the left turn signal on',
+    'capture.line.leftOff': 'Switch the left turn signal off',
+    'capture.line.rightOn': 'Switch the right turn signal on',
+    'capture.line.rightOff': 'Switch the right turn signal off',
+    'capture.line.hornOn': 'Press the horn',
+    'capture.line.hornOff': 'Release the horn',
+    'capture.line.standDown': 'Put the side stand down',
+    'capture.line.standUp': 'Put the side stand up',
+    'capture.line.gearLow': 'Switch to the low gear',
+    'capture.line.gearMid': 'Switch to the mid gear',
+    'capture.line.gearHigh': 'Switch to the high gear',
+    'capture.line.reverseOn': 'Switch reverse on',
+    'capture.line.reverseOff': 'Switch reverse off',
 
     // The recording that just ended
     'capture.result.stored': 'Recording stored: {duration}, {frames} frames',
@@ -154,12 +146,7 @@ export const enUSCapture = {
     'capture.emptyHelp':
         'Check that the vehicle is on and the wires are connected, or try another speed.',
     'capture.emptyHelpSpeed':
-        'Unplug the adapter from the computer, then check the wires and that the vehicle is on. Do not try other speeds with this adapter: a wrong one disturbs the CAN bus. If something in the vehicle does not work now, switch it off and on.',
-    'capture.notesFirst':
-        'Write what happened at each mark below, then save the file.',
-    'capture.share':
-        'To help, save the file and send it to the author (see About).',
-    'capture.another': 'Another recording',
+        'Unplug the adapter from the computer, then check the wires and the speed. If something in the vehicle does not work now, switch it off and on.',
 
     // Stored recordings
     'capture.recordings': 'Recordings on this device',
@@ -176,8 +163,11 @@ export const enUSCapture = {
         'The recording from {date}, {time} was cut off. It is stored until {end}.',
     'capture.unfinishedUsb':
         'If the USB CAN adapter is still plugged in, unplug it from the computer now. It may have stayed active on the CAN bus without Revvia.',
-    'capture.keep': 'Keep It',
     'capture.save': 'Save File',
+    'capture.saveWith': 'Save With Positions',
+    'capture.saveWithout': 'Save Without Positions',
+    'capture.positionsHelp':
+        'This recording has GPS positions, which can show where you live.',
     'capture.saving': 'Preparing the file: {percent} %',
     'capture.saveFailed': 'The file could not be prepared.',
     'capture.saveIncomplete':
@@ -194,10 +184,9 @@ export const enUSCapture = {
         'Recordings: {count}. Not saved as a file, or changed since then: {unsaved}.',
     'capture.deletingAll': 'Deleting the recordings',
     'capture.notExported': 'You have not saved it as a file.',
+    'capture.exportedPart': 'You have only saved it without positions.',
     'capture.changedSinceExport':
         'You have not saved it as a file since the last change.',
     'capture.private':
-        'Before you share a file: it has all messages of the vehicle, your notes, maybe settings, and with a recorded upload, the firmware.',
-
-    // Help
+        'A file has all messages of the vehicle, your notes, and maybe settings and firmware.',
 };

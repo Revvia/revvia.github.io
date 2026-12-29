@@ -1,5 +1,5 @@
 import { enUS } from '../lang/en-us';
-import { ENGLISH_ONLY, LanguageInfo } from './languages';
+import type { LanguageInfo } from './languages';
 import { TERMS_ID } from './terms';
 
 // A language that nobody speaks, to test the layout from right to left and with
@@ -41,7 +41,7 @@ export const pseudoLanguage: LanguageInfo = {
     load: async () => ({
         strings: Object.fromEntries(
             Object.entries(enUS)
-                .filter(([id]) => ![TERMS_ID, ...ENGLISH_ONLY].includes(id))
+                .filter(([id]) => id !== TERMS_ID)
                 .map(([id, text]) => [id, pseudoText(text)])
         ),
     }),

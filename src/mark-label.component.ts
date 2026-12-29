@@ -13,7 +13,7 @@ export const WIDE_TIME = new Date(2026, 11, 28, 22, 58, 58);
 // over the whole button. The button must have "position: relative". It always
 // has the size for both, so that nothing moves under the finger.
 @Component('mark-label', {
-    prop: ['hint', 'label', 'quick'],
+    prop: ['hint', 'label'],
     style: css`
         :host {
             display: grid;
@@ -101,9 +101,6 @@ export const WIDE_TIME = new Date(2026, 11, 28, 22, 58, 58);
 export class MarkLabelComponent extends BaseComponent {
     hint = '';
     label = '';
-    // Which quick mark the button sets. Empty for the button that shows all marks,
-    // because it is on every page.
-    quick = '';
     // The new mark, or nothing. The recording bar tells screen readers.
     shown: { id: number; time: string }[] = [];
     wideMark = WIDE_MARK;
@@ -124,8 +121,8 @@ export class MarkLabelComponent extends BaseComponent {
             clearTimeout(this._timer);
             this.shown = [];
 
-            if (lastSet && (!this.quick || this.quick === lastSet.quick)) {
-                const { mark, time } = lastSet.mark;
+            if (lastSet) {
+                const { mark, time } = lastSet;
                 this.shown = [{ id: mark, time: longTime(time) }];
                 this._timer = setTimeout(() => (this.shown = []), SHOWN_TIME);
             }

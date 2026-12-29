@@ -4,6 +4,11 @@ import type { LanguageData } from '../../i18n/languages';
 // The French texts of en-us-capture.ts, in the same order
 export const frCapture: LanguageData = {
     'capture.title': 'Capture',
+    'capture.contentsHtml': html` <p>
+        Le fichier de capture contient tout ce qui vient de l’adaptateur CAN, de
+        l’autre adaptateur connecté, et du GPS si vous l’activez ici ou pour un
+        trajet. Il n’est <b>pas</b> envoyé automatiquement où que ce soit.
+    </p>`,
 
     // Choices
     'capture.adapter': 'Adaptateur',
@@ -17,13 +22,7 @@ export const frCapture: LanguageData = {
         'Ce navigateur ne peut pas utiliser de ports série.',
     'capture.bitRate': 'Vitesse du bus CAN',
     'capture.kbit': '{count} kbit/s',
-    'capture.bitRateHelp': 'Commencez par 250.',
-    'capture.safetyHtml': html`
-        <p>
-            ⚠ En roulant, ne branchez jamais l’adaptateur et ne le réinitialisez
-            jamais. Désactivez sa résistance de terminaison (120 ohms).
-        </p>
-    `,
+    'capture.safety': 'N’utilisez pas le téléphone en roulant.',
 
     // Recording
     'capture.start': 'Démarrer l’enregistrement',
@@ -31,35 +30,11 @@ export const frCapture: LanguageData = {
     'capture.connecting': 'Connexion à l’adaptateur',
     'capture.connectingHelp':
         'Choisissez votre adaptateur dans la liste. Si le téléphone demande s’il faut l’associer, autorisez-le.',
-    'capture.question': 'Cet adaptateur peut perturber le véhicule',
-    'capture.questionHtml': html`
-        <p>
-            Il confirme la réception des messages des autres. À une mauvaise
-            vitesse, il perturbe le bus CAN : des parties du véhicule peuvent
-            signaler des erreurs, ou cesser de fonctionner jusqu’à ce que le
-            véhicule soit éteint et rallumé. Un mauvais adaptateur peut aussi
-            faire cela à la bonne vitesse.
-        </p>
-        <p>
-            Si le véhicule affiche une erreur, arrêtez l’enregistrement,
-            débranchez l’adaptateur de l’ordinateur, et éteignez puis rallumez
-            le véhicule. Débranchez-le aussi si cette page plante ou est
-            rechargée, ou si l’adaptateur ne répond plus. Il peut rester actif
-            sans Revvia.
-        </p>
-        <p>
-            Il n’est pas encore actif. Si vous n’en avez pas la certitude,
-            annulez.
-        </p>
-    `,
-    'capture.questionParked':
-        'Le véhicule est stationné, et le reste pendant l’enregistrement.',
-    'capture.questionSpeed':
-        'J’ai vérifié : le bus CAN de ce véhicule a une vitesse de {count} kbit/s.',
-    'capture.questionAgree': 'Enregistrer avec cet adaptateur',
+    'capture.question':
+        'Cet adaptateur participe au bus CAN. Si la vitesse du bus n’est pas vraiment de {count} kbit/s, des parties du véhicule peuvent cesser de fonctionner jusqu’à ce que le véhicule soit éteint et rallumé.',
+    'capture.continue': 'Continuer',
     'capture.stopping':
         'Stockage des dernières trames. Cela peut prendre quelques secondes.',
-
     // In the bar below every page, so these are short
     'capture.bar.recording': 'Enregistrement CAN',
     'capture.bar.stopping': 'Récupération des dernières trames',
@@ -87,13 +62,15 @@ export const frCapture: LanguageData = {
     'capture.frames': 'Trames',
     'capture.rate': 'Par seconde',
     'capture.missing': 'Manquantes',
+    'capture.live': 'Données en direct',
+    'capture.positions': 'Positions',
     'capture.missingUnknown': '{count}, peut-être plus',
     'capture.neverReceived':
         'Rien n’est reçu. Le véhicule est-il allumé ? CAN H et CAN L sont-ils connectés, et pas inversés ? Si tout cela est correct, essayez une autre vitesse.',
     'capture.neverReceivedSpeed':
-        'Rien n’est reçu. C’est normal tant que le véhicule est éteint. S’il est allumé, arrêtez maintenant et débranchez l’adaptateur de l’ordinateur : la vitesse est probablement mauvaise, et il perturbe le bus CAN. N’essayez pas d’autres vitesses. Vérifiez d’abord CAN H et CAN L.',
+        'Rien n’est reçu. Si le véhicule est allumé, arrêtez et débranchez l’adaptateur de l’ordinateur : la vitesse est probablement mauvaise, et cela perturbe le bus CAN.',
     'capture.nothingNow':
-        'Rien n’est reçu en ce moment. Si le véhicule est allumé, arrêtez, rebranchez l’adaptateur pendant que le véhicule est stationné, et démarrez un autre enregistrement.',
+        'Rien n’est reçu en ce moment. Si le véhicule est allumé, arrêtez, rebranchez l’adaptateur et démarrez un autre enregistrement.',
     'capture.busErrors':
         'Seules des erreurs sont reçues. La vitesse est probablement mauvaise. Arrêtez, et essayez-en une autre.',
     'capture.interrupted':
@@ -128,34 +105,44 @@ export const frCapture: LanguageData = {
     'capture.restore': 'Rétablir',
     'capture.restoreMark': 'Rétablir le repère {mark}',
 
-    // Guided steps
-    'capture.steps': 'Étapes guidées',
-    'capture.step.quiet': 'Minute calme',
-    'capture.stepHelp.quiet':
-        'Déconnectez Revvia du contrôleur. Laissez le véhicule allumé et stationné, et ne touchez à rien pendant une minute.',
-    'capture.step.actions': 'Frein, mode et batterie',
-    'capture.stepHelp.actions':
-        'Une chose à la fois : appuyez à ce moment-là sur son bouton, puis attendez quelques secondes. Gardez le frein serré un moment. Écrivez le niveau de la batterie dans la note.',
-    'capture.quickMark.brake': 'Frein',
-    'capture.quickMark.mode': 'Mode changé',
-    'capture.quickMark.battery': 'Niveau de batterie',
-    'capture.step.settings': 'Lire les réglages',
-    'capture.stepHelp.settings':
-        'Relit les réglages. Nécessite le contrôleur avec son propre adaptateur.',
-    'capture.step.live': 'Données en direct',
-    'capture.stepHelp.live':
-        'Lit des données en direct pendant une minute, pour comparer des valeurs connues. Nécessite le contrôleur avec son propre adaptateur.',
-    'capture.step.program': 'Un autre programme',
-    'capture.stepHelp.program':
-        'Par exemple un téléversement de firmware. Démarrez juste avant, et terminez quand c’est fini.',
-    'capture.stepStartButton': 'Démarrer',
-    'capture.stepEndButton': 'Terminer',
-    'capture.stepRunning': 'En cours',
-    'capture.stepLeft': 'Secondes restantes : {count}',
-    'capture.stepConnect': 'Connecter le contrôleur',
-    'capture.stepDisconnect': 'Déconnecter le contrôleur',
-    'capture.notQuiet':
-        'Le contrôleur est connecté, donc ce n’est pas calme. Déconnectez-le d’abord.',
+    // Also recorded
+    'capture.gps': 'Enregistrer les positions GPS',
+    'capture.connect':
+        'Connecter le contrôleur pour enregistrer aussi ses données en direct',
+
+    // Scripts: what to do for each mark
+    'capture.script': 'Scénario',
+    'capture.script.none': 'Aucun, seulement numéroter les repères',
+    'capture.script.brakes': 'Freins',
+    'capture.script.switches': 'Feux et commandes',
+    'capture.script.gears': 'Niveaux de vitesse',
+    'capture.script.own': 'Le mien',
+    'capture.ownScript': 'Votre scénario, une ligne par repère',
+    'capture.scriptHelp':
+        'Faites ce que dit la ligne, appuyez sur « Repère » et attendez 2 secondes.',
+    'capture.scriptAgain': 'Recommencer',
+    'capture.scriptDone': 'Le scénario est terminé.',
+    'capture.back': 'Précédent',
+    'capture.skip': 'Passer',
+    'capture.line.frontOn': 'Serrez le frein avant',
+    'capture.line.frontOff': 'Relâchez le frein avant',
+    'capture.line.rearOn': 'Serrez le frein arrière',
+    'capture.line.rearOff': 'Relâchez le frein arrière',
+    'capture.line.lightOn': 'Allumez le feu',
+    'capture.line.lightOff': 'Éteignez le feu',
+    'capture.line.leftOn': 'Allumez le clignotant gauche',
+    'capture.line.leftOff': 'Éteignez le clignotant gauche',
+    'capture.line.rightOn': 'Allumez le clignotant droit',
+    'capture.line.rightOff': 'Éteignez le clignotant droit',
+    'capture.line.hornOn': 'Appuyez sur le klaxon',
+    'capture.line.hornOff': 'Relâchez le klaxon',
+    'capture.line.standDown': 'Abaissez la béquille latérale',
+    'capture.line.standUp': 'Relevez la béquille latérale',
+    'capture.line.gearLow': 'Passez au niveau de vitesse bas',
+    'capture.line.gearMid': 'Passez au niveau de vitesse moyen',
+    'capture.line.gearHigh': 'Passez au niveau de vitesse haut',
+    'capture.line.reverseOn': 'Activez la marche arrière',
+    'capture.line.reverseOff': 'Désactivez la marche arrière',
 
     // The recording that just ended
     'capture.result.stored':
@@ -171,12 +158,7 @@ export const frCapture: LanguageData = {
     'capture.emptyHelp':
         'Vérifiez que le véhicule est allumé et que les fils sont connectés, ou essayez une autre vitesse.',
     'capture.emptyHelpSpeed':
-        'Débranchez l’adaptateur de l’ordinateur, puis vérifiez les fils et que le véhicule est allumé. N’essayez pas d’autres vitesses avec cet adaptateur : une mauvaise vitesse perturbe le bus CAN. Si quelque chose dans le véhicule ne fonctionne pas maintenant, éteignez-le et rallumez-le.',
-    'capture.notesFirst':
-        'Écrivez ci-dessous ce qui s’est passé à chaque repère, puis enregistrez le fichier.',
-    'capture.share':
-        'Pour aider, enregistrez le fichier et envoyez-le à l’auteur (voir « À propos »).',
-    'capture.another': 'Un autre enregistrement',
+        'Débranchez l’adaptateur de l’ordinateur, puis vérifiez les fils et la vitesse. Si quelque chose dans le véhicule ne fonctionne pas maintenant, éteignez-le et rallumez-le.',
 
     // Stored recordings
     'capture.recordings': 'Enregistrements sur cet appareil',
@@ -194,8 +176,11 @@ export const frCapture: LanguageData = {
         'L’enregistrement du {date}, {time} a été coupé. Il est stocké jusqu’à {end}.',
     'capture.unfinishedUsb':
         'Si l’adaptateur USB CAN est encore branché, débranchez-le maintenant de l’ordinateur. Il est peut-être resté actif sur le bus CAN sans Revvia.',
-    'capture.keep': 'Le garder',
     'capture.save': 'Enregistrer le fichier',
+    'capture.saveWith': 'Enregistrer avec positions GPS',
+    'capture.saveWithout': 'Enregistrer sans positions',
+    'capture.positionsHelp':
+        'Cet enregistrement contient des positions GPS, qui peuvent montrer où vous habitez.',
     'capture.saving': 'Préparation du fichier : {percent} %',
     'capture.saveFailed': 'Le fichier n’a pas pu être préparé.',
     'capture.saveIncomplete':
@@ -214,10 +199,10 @@ export const frCapture: LanguageData = {
         'Enregistrements : {count}. Pas enregistrés dans un fichier, ou modifiés depuis : {unsaved}.',
     'capture.deletingAll': 'Suppression des enregistrements',
     'capture.notExported': 'Vous ne l’avez pas enregistré dans un fichier.',
+    'capture.exportedPart':
+        'Vous l’avez seulement enregistré dans un fichier sans positions.',
     'capture.changedSinceExport':
         'Vous ne l’avez pas enregistré dans un fichier depuis la dernière modification.',
-
-    // Help
     'capture.private':
-        'Avant de partager un fichier : il contient tous les messages du véhicule, vos notes, peut-être des réglages, et avec un téléversement enregistré, le firmware.',
+        'Un fichier contient tous les messages du véhicule, vos notes, et peut-être des réglages et du firmware.',
 };

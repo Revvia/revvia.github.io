@@ -79,6 +79,7 @@ What the words mean is in [the shared glossary](../README.md#glossary).
 | serial connector                        | 串口接头                       |
 | terminating resistor                    | 终端电阻                       |
 | mark                                    | 标记                           |
+| script (list of lines to do)            | 步骤清单                       |
 | ride                                    | 行程                           |
 | elevation                               | 海拔                           |
 | hill, climb, descent                    | 坡，上坡，下坡                 |
