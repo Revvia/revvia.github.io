@@ -5,9 +5,10 @@ export const enUSCapture = {
     'capture.title': 'Capture',
     'capture.contentsHtml': html`
         <p>
-            The capture file has everything from the CAN adapter, the other
-            connected adapter, and the GPS if you turn it on here or for a ride.
-            It is <b>not</b> automatically uploaded anywhere.
+            The capture file has everything from the CAN adapter, your marks,
+            everything from the controller's own adapter if it is connected, and
+            GPS positions if you turn them on here or for a ride. It is
+            <b>not</b> automatically uploaded anywhere.
         </p>
     `,
 
@@ -52,7 +53,6 @@ export const enUSCapture = {
     'capture.bar.show': 'Show',
     // For screen readers
     'capture.announce.stored': 'Recording stored',
-    'capture.announce.empty': 'Nothing was received. The recording is empty.',
     'capture.announce.short': 'The recording ended because of a problem.',
     'capture.time': 'Time',
     'capture.frames': 'Frames',
@@ -143,7 +143,7 @@ export const enUSCapture = {
     'capture.result.stored': 'Recording stored: {duration}, {frames} frames',
     'capture.result.short':
         'The recording ended too early. Stored: {duration}, {frames} frames',
-    'capture.result.empty': 'Nothing was received, so this recording is empty.',
+    'capture.result.empty': 'No CAN frames were received.',
     'capture.emptyHelp':
         'Check that the vehicle is on and the wires are connected, or try another speed.',
     'capture.emptyHelpSpeed':
@@ -188,6 +188,4 @@ export const enUSCapture = {
     'capture.exportedPart': 'You have only saved it without positions.',
     'capture.changedSinceExport':
         'You have not saved it as a file since the last change.',
-    'capture.private':
-        'A file has all messages of the vehicle, your notes, and maybe settings and firmware.',
 };

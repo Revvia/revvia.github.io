@@ -5,9 +5,10 @@ import type { LanguageData } from '../../i18n/languages';
 export const ruCapture: LanguageData = {
     'capture.title': 'Запись CAN',
     'capture.contentsHtml': html` <p>
-        В файле записи есть всё от адаптера CAN, от другого подключённого
-        адаптера и от GPS, если вы включите его здесь или для поездки. Файл
-        <b>не</b> отправляется автоматически в интернет.
+        В файле записи есть всё от адаптера CAN, ваши метки, всё от собственного
+        адаптера контроллера, если он подключён, и координаты GPS, если вы
+        включите их здесь или для поездки. Файл <b>не</b> отправляется
+        автоматически в интернет.
     </p>`,
 
     // Choices
@@ -54,7 +55,6 @@ export const ruCapture: LanguageData = {
     'capture.bar.show': 'Показать',
     // For screen readers
     'capture.announce.stored': 'Запись CAN сохранена',
-    'capture.announce.empty': 'Ничего не принято. Запись CAN пустая.',
     'capture.announce.short': 'Запись CAN закончилась из-за проблемы.',
     'capture.time': 'Время',
     'capture.frames': 'Кадры',
@@ -154,7 +154,7 @@ export const ruCapture: LanguageData = {
         'Запись закончилась слишком рано. Сохранено: {duration}, {frames} кадра',
     'capture.result.short#frames.one':
         'Запись закончилась слишком рано. Сохранено: {duration}, {frames} кадр',
-    'capture.result.empty': 'Ничего не принято, поэтому эта запись пустая.',
+    'capture.result.empty': 'Кадры CAN не получены.',
     'capture.emptyHelp':
         'Проверьте, что транспортное средство включено и провода подключены, или попробуйте другую скорость.',
     'capture.emptyHelpSpeed':
@@ -205,6 +205,4 @@ export const ruCapture: LanguageData = {
     'capture.exportedPart': 'Вы сохранили её только без координат.',
     'capture.changedSinceExport':
         'Вы не сохранили её в файл после последнего изменения.',
-    'capture.private':
-        'В файле есть все сообщения транспортного средства, ваши заметки и, возможно, настройки и прошивка.',
 };

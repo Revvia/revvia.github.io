@@ -6,8 +6,8 @@ export const zhCapture: LanguageData = {
     'capture.title': 'CAN 录制',
     'capture.contentsHtml': html` <p>
         录制文件包含来自 CAN
-        适配器和另一个已连接适配器的所有内容；如果您在这里或为行程打开
-        GPS，还包含 GPS 的内容。它<b>不会</b>自动上传到任何地方。
+        适配器的所有内容和您的标记；如果控制器自己的适配器已连接，还包含来自它的所有内容；如果您在这里或为行程打开
+        GPS，还包含 GPS 位置。它<b>不会</b>自动上传到任何地方。
     </p>`,
 
     // Choices
@@ -50,7 +50,6 @@ export const zhCapture: LanguageData = {
     'capture.bar.show': '查看',
     // For screen readers
     'capture.announce.stored': '录制内容已存储',
-    'capture.announce.empty': '没有收到任何内容。录制内容为空。',
     'capture.announce.short': '录制因出现问题而结束。',
     'capture.time': '时间',
     'capture.frames': '帧',
@@ -132,7 +131,7 @@ export const zhCapture: LanguageData = {
     // The recording that just ended
     'capture.result.stored': '录制内容已存储：{duration}，{frames} 帧',
     'capture.result.short': '录制过早结束。已存储：{duration}，{frames} 帧',
-    'capture.result.empty': '没有收到任何内容，因此此录制为空。',
+    'capture.result.empty': '没有收到任何 CAN 帧。',
     'capture.emptyHelp':
         '请检查车辆电源是否已打开、电线是否已连接，或尝试另一个速率。',
     'capture.emptyHelpSpeed':
@@ -174,5 +173,4 @@ export const zhCapture: LanguageData = {
     'capture.notExported': '您还没有将它保存为文件。',
     'capture.exportedPart': '您只保存了不带位置的文件。',
     'capture.changedSinceExport': '自上次更改以来，您还没有将它保存为文件。',
-    'capture.private': '文件包含车辆的所有消息、您的备注，也许还有设置和固件。',
 };

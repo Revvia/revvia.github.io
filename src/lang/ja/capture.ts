@@ -5,7 +5,7 @@ import type { LanguageData } from '../../i18n/languages';
 export const jaCapture: LanguageData = {
     'capture.title': 'キャプチャ',
     'capture.contentsHtml': html` <p>
-        キャプチャファイルには、CANアダプターと、接続されているもう一つのアダプターからのすべてのデータが入ります。ここで、または走行の記録のためにGPSをオンにした場合は、GPSのデータも入ります。どこかに自動的にアップロードされることは<b>ありません</b>。
+        キャプチャファイルには、CANアダプターからのすべてのデータとあなたのマークが入ります。コントローラー用のアダプターが接続されている場合は、そのすべてのデータも入ります。ここで、または走行の記録のためにGPSをオンにした場合は、GPSの位置情報も入ります。どこかに自動的にアップロードされることは<b>ありません</b>。
     </p>`,
 
     // Choices
@@ -52,7 +52,6 @@ export const jaCapture: LanguageData = {
     'capture.bar.show': '表示',
     // For screen readers
     'capture.announce.stored': '記録を保存しました',
-    'capture.announce.empty': '何も受信しませんでした。記録は空です。',
     'capture.announce.short': '問題のため記録が終了しました。',
     'capture.time': '時間',
     'capture.frames': 'フレーム',
@@ -143,7 +142,7 @@ export const jaCapture: LanguageData = {
     'capture.result.stored': '記録を保存しました:{duration}、{frames}フレーム',
     'capture.result.short':
         '記録が予定より早く終了しました。保存済み:{duration}、{frames}フレーム',
-    'capture.result.empty': '何も受信しなかったため、この記録は空です。',
+    'capture.result.empty': 'CANフレームは受信されませんでした。',
     'capture.emptyHelp':
         '車両の電源が入っていて、電線が接続されていることを確認するか、別の速度を試してください。',
     'capture.emptyHelpSpeed':
@@ -187,6 +186,4 @@ export const jaCapture: LanguageData = {
     'capture.exportedPart': 'まだ位置情報なしでしか保存していません。',
     'capture.changedSinceExport':
         '最後に変更した後、まだファイルとして保存していません。',
-    'capture.private':
-        'ファイルには、車両のすべてのメッセージとあなたのメモが入っています。設定やファームウェアが入っていることもあります。',
 };

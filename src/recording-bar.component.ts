@@ -141,6 +141,11 @@ const REPEAT_TIME = 60000;
                 flex-wrap: wrap;
                 gap: 0 0.75rem;
             }
+
+            /* Next to the buttons there is no space for it. */
+            .news {
+                order: 1;
+            }
         }
     `,
     template: html`
@@ -386,7 +391,7 @@ export class RecordingBarComponent extends BaseComponent {
             this._announce(
                 this.text(
                     isEmpty
-                        ? 'capture.announce.empty'
+                        ? 'capture.result.empty'
                         : `capture.announce.${result}`
                 )
             );

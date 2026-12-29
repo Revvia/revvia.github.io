@@ -5,9 +5,10 @@ import type { LanguageData } from '../../i18n/languages';
 export const idCapture: LanguageData = {
     'capture.title': 'Rekam CAN',
     'capture.contentsHtml': html` <p>
-        File rekaman berisi semua data dari adaptor CAN, dari adaptor lain yang
-        terhubung, dan dari GPS jika Anda menghidupkannya di sini atau untuk
-        perjalanan. File ini <b>tidak</b> diunggah secara otomatis ke mana pun.
+        File rekaman berisi semua data dari adaptor CAN, tanda Anda, semua data
+        dari adaptor milik kontroler jika terhubung, dan posisi GPS jika Anda
+        menghidupkannya di sini atau untuk perjalanan. File ini
+        <b>tidak</b> diunggah secara otomatis ke mana pun.
     </p>`,
 
     // Choices
@@ -53,7 +54,6 @@ export const idCapture: LanguageData = {
     'capture.bar.show': 'Tampilkan',
     // For screen readers
     'capture.announce.stored': 'Rekaman disimpan',
-    'capture.announce.empty': 'Tidak ada yang diterima. Rekaman kosong.',
     'capture.announce.short': 'Rekaman berakhir karena masalah.',
     'capture.time': 'Waktu',
     'capture.frames': 'Frame',
@@ -145,8 +145,7 @@ export const idCapture: LanguageData = {
     'capture.result.stored': 'Rekaman disimpan: {duration}, {frames} frame',
     'capture.result.short':
         'Rekaman berakhir terlalu cepat. Disimpan: {duration}, {frames} frame',
-    'capture.result.empty':
-        'Tidak ada yang diterima, sehingga rekaman ini kosong.',
+    'capture.result.empty': 'Tidak ada frame CAN yang diterima.',
     'capture.emptyHelp':
         'Periksa bahwa kendaraan hidup dan kabelnya terhubung, atau coba kecepatan lain.',
     'capture.emptyHelpSpeed':
@@ -191,6 +190,4 @@ export const idCapture: LanguageData = {
     'capture.exportedPart': 'Anda hanya menyimpannya tanpa posisi.',
     'capture.changedSinceExport':
         'Anda belum menyimpannya sebagai file sejak perubahan terakhir.',
-    'capture.private':
-        'File berisi semua pesan kendaraan, catatan Anda, dan mungkin pengaturan serta firmware.',
 };

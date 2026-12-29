@@ -5,9 +5,10 @@ import type { LanguageData } from '../../i18n/languages';
 export const esCapture: LanguageData = {
     'capture.title': 'Captura',
     'capture.contentsHtml': html` <p>
-        El archivo de captura contiene todo lo del adaptador CAN, del otro
-        adaptador conectado y también del GPS si lo activa aquí o para un
-        recorrido. <b>No</b> se sube automáticamente a ningún sitio.
+        El archivo de captura contiene todo lo del adaptador CAN, sus marcas,
+        todo lo del adaptador propio del controlador si está conectado, y las
+        posiciones GPS si las activa aquí o para un recorrido. <b>No</b> se sube
+        automáticamente a ningún sitio.
     </p>`,
 
     // Choices
@@ -53,7 +54,6 @@ export const esCapture: LanguageData = {
     'capture.bar.show': 'Mostrar',
     // For screen readers
     'capture.announce.stored': 'Grabación almacenada',
-    'capture.announce.empty': 'No se recibió nada. La grabación está vacía.',
     'capture.announce.short': 'La grabación terminó por un problema.',
     'capture.time': 'Tiempo',
     'capture.frames': 'Tramas',
@@ -149,8 +149,7 @@ export const esCapture: LanguageData = {
         'La grabación terminó demasiado pronto. Almacenado: {duration}, {frames} tramas',
     'capture.result.short#frames.one':
         'La grabación terminó demasiado pronto. Almacenado: {duration}, {frames} trama',
-    'capture.result.empty':
-        'No se recibió nada, así que esta grabación está vacía.',
+    'capture.result.empty': 'No se recibió ninguna trama CAN.',
     'capture.emptyHelp':
         'Compruebe que el vehículo está encendido y que los cables están conectados, o pruebe otra velocidad.',
     'capture.emptyHelpSpeed':
@@ -198,6 +197,4 @@ export const esCapture: LanguageData = {
     'capture.exportedPart': 'Solo la ha guardado sin posiciones.',
     'capture.changedSinceExport':
         'No la ha guardado como archivo desde el último cambio.',
-    'capture.private':
-        'Un archivo contiene todos los mensajes del vehículo, sus notas y quizás ajustes y firmware.',
 };

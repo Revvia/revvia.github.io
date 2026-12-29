@@ -5,9 +5,10 @@ import type { LanguageData } from '../../i18n/languages';
 export const ptCapture: LanguageData = {
     'capture.title': 'Captura',
     'capture.contentsHtml': html` <p>
-        O arquivo de captura contém tudo do adaptador CAN, do outro adaptador
-        conectado e também do GPS se você o ativar aqui ou para um trajeto. Ele
-        <b>não</b> é enviado automaticamente para lugar algum.
+        O arquivo de captura contém tudo do adaptador CAN, suas marcações, tudo
+        do adaptador próprio do controlador, se estiver conectado, e as posições
+        GPS, se você as ativar aqui ou para um trajeto. Ele <b>não</b> é enviado
+        automaticamente para lugar algum.
     </p>`,
 
     // Choices
@@ -54,7 +55,6 @@ export const ptCapture: LanguageData = {
     'capture.bar.show': 'Mostrar',
     // For screen readers
     'capture.announce.stored': 'Registro armazenado',
-    'capture.announce.empty': 'Nada foi recebido. O registro está vazio.',
     'capture.announce.short': 'O registro terminou por causa de um problema.',
     'capture.time': 'Tempo',
     'capture.frames': 'Quadros',
@@ -150,8 +150,7 @@ export const ptCapture: LanguageData = {
         'O registro terminou cedo demais. Armazenado: {duration}, {frames} quadros',
     'capture.result.short#frames.one':
         'O registro terminou cedo demais. Armazenado: {duration}, {frames} quadro',
-    'capture.result.empty':
-        'Nada foi recebido, por isso este registro está vazio.',
+    'capture.result.empty': 'Nenhum quadro CAN foi recebido.',
     'capture.emptyHelp':
         'Verifique se o veículo está ligado e os fios estão conectados, ou tente outra velocidade.',
     'capture.emptyHelpSpeed':
@@ -200,6 +199,4 @@ export const ptCapture: LanguageData = {
     'capture.exportedPart': 'Você só o salvou sem posições.',
     'capture.changedSinceExport':
         'Você não o salvou em um arquivo desde a última alteração.',
-    'capture.private':
-        'Um arquivo contém todas as mensagens do veículo, suas notas e talvez configurações e firmware.',
 };

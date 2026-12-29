@@ -7,7 +7,13 @@ import { ConnectService } from './services/connect.service';
 import { ControllerService, isConnected } from './services/controller.service';
 import { FileService } from './services/file.service';
 import { passedTime } from './controller/time-text';
-import { isUsb, Mark, RecordingInfo, SourceKind } from './recording/recording';
+import {
+    isUsb,
+    Mark,
+    RecordingInfo,
+    recordingWarnings,
+    SourceKind,
+} from './recording/recording';
 import { distinctUntilChanged, map } from 'rxjs/operators';
 import {
     isActive,
@@ -175,11 +181,10 @@ const NOTE_DELAY = 500;
             <p *if="result.hasPositions" class="notice">
                 {{text('capture.positionsHelp')}}
             </p>
-            <p *if="!result.isEmpty">{{text('capture.private')}}</p>
             <div class="buttons">
                 <button
                     *for="choice of result.saves track choice.label"
-                    class="primary"
+                    class="{{choice.withPositions ? '' : 'primary'}}"
                     .disabled="saving || isDeleting"
                     @click="save(result.id, choice.withPositions)"
                 >
@@ -199,10 +204,10 @@ const NOTE_DELAY = 500;
             #ref="questionBox"
             class="notice"
             role="alertdialog"
-            aria-label="{{question.text}}"
+            aria-labelledby="capture-question"
             tabindex="-1"
         >
-            <p>⚠ {{question.text}}</p>
+            <p id="capture-question">⚠ {{question.text}}</p>
             <div class="buttons">
                 <button class="primary main" @click="agree()">
                     {{text('capture.continue')}}
@@ -212,7 +217,9 @@ const NOTE_DELAY = 500;
         </div>
         <div *if="phase === 'connecting' && !question">
             <p role="status">{{text('capture.connecting')}}</p>
-            <p>{{text('capture.connectingHelp')}}</p>
+            <p *if="source === 'bluetooth'">
+                {{text('capture.connectingHelp')}}
+            </p>
             <button @click="stop()">{{text('action.cancel')}}</button>
         </div>
         <p *if="phase === 'stopping'" role="status">
@@ -278,7 +285,6 @@ const NOTE_DELAY = 500;
             </div>
         </div>
         <div *if="phase === 'idle'">
-            <i18n-html id="capture.contentsHtml"></i18n-html>
             <h2>{{text('capture.adapter')}}</h2>
             <choice-buttons
                 label="{{text('capture.adapter')}}"
@@ -309,6 +315,7 @@ const NOTE_DELAY = 500;
             >
                 {{text('capture.start')}}
             </button>
+            <i18n-html id="capture.contentsHtml"></i18n-html>
             <docs-link page="capturing"></docs-link>
         </div>
         <h2 #ref="listHeading" tabindex="-1">{{text('capture.recordings')}}</h2>
@@ -318,9 +325,6 @@ const NOTE_DELAY = 500;
         </p>
         <p *if="isEmpty">{{text('capture.noRecordings')}}</p>
         <p *if="space">{{space}}</p>
-        <p *if="recordings.length && !isShareShown">
-            {{text('capture.private')}}
-        </p>
         <button
             *if="deletable.length"
             .disabled="saving || isDeleting"
@@ -385,8 +389,6 @@ export class AppCaptureComponent extends BaseComponent {
     isDeleting = false;
     isEmpty = false;
     hasLines = false;
-    // With the result, so the list doesn't need to say it again
-    isShareShown = false;
     listError = '';
     marks: ShownMark[] = [];
     // Set by the template
@@ -681,7 +683,6 @@ export class AppCaptureComponent extends BaseComponent {
                       warnings: warningTexts(info, this._text),
                   }
                 : null;
-        this.isShareShown = !!this.result && !this.result.isEmpty;
 
         if (isNews && this._isReady) {
             // It isn't there yet.
@@ -694,9 +695,10 @@ export class AppCaptureComponent extends BaseComponent {
             });
         }
 
-        this.marksTitle = info
-            ? `${this.text('capture.marks')}: ${this.text('capture.recordingFrom', recordingTime(info.started))}`
-            : '';
+        this.marksTitle =
+            info && (marks.length || phase === 'recording')
+                ? `${this.text('capture.marks')}: ${this.text('capture.recordingFrom', recordingTime(info.started))}`
+                : '';
 
         // Not each time, because the user may be writing a note.
         if (marks !== this._shownMarks) {
@@ -717,7 +719,9 @@ export class AppCaptureComponent extends BaseComponent {
             { id: 'time', value: passedTime(steadyNow() - info.started) },
             { id: 'frames', value: `${new Count(info.frames)}` },
             { id: 'rate', value: `${new Count(state.rate)}` },
-            { id: 'missing', value: missingText(info, this._text) },
+            ...(recordingWarnings(info).length
+                ? [{ id: 'missing', value: missingText(info, this._text) }]
+                : []),
             ...(connected || info.live
                 ? [{ id: 'live', value: `${new Count(info.live ?? 0)}` }]
                 : []),
@@ -774,8 +778,8 @@ export class AppCaptureComponent extends BaseComponent {
         this.recordings = all.map((x) =>
             showRecording(x, list.held.includes(x.id), this._text)
         );
-        this.space = list.all?.length
-            ? spaceText(list.all, list.space, this._text)
+        this.space = all.length
+            ? spaceText(list.all ?? [], list.space, this._text)
             : '';
         this.unfinished = unfinished.map((x) => ({
             id: x.id,

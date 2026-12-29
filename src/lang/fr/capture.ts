@@ -5,8 +5,9 @@ import type { LanguageData } from '../../i18n/languages';
 export const frCapture: LanguageData = {
     'capture.title': 'Capture',
     'capture.contentsHtml': html` <p>
-        Le fichier de capture contient tout ce qui vient de l’adaptateur CAN, de
-        l’autre adaptateur connecté, et du GPS si vous l’activez ici ou pour un
+        Le fichier de capture contient tout ce qui vient de l’adaptateur CAN,
+        vos repères, tout ce qui vient de l’adaptateur du contrôleur s’il est
+        connecté, et les positions GPS si vous les activez ici ou pour un
         trajet. Il n’est <b>pas</b> envoyé automatiquement où que ce soit.
     </p>`,
 
@@ -55,7 +56,6 @@ export const frCapture: LanguageData = {
     'capture.bar.show': 'Afficher',
     // For screen readers
     'capture.announce.stored': 'Enregistrement stocké',
-    'capture.announce.empty': 'Rien n’a été reçu. L’enregistrement est vide.',
     'capture.announce.short':
         'L’enregistrement s’est terminé à cause d’un problème.',
     'capture.time': 'Temps',
@@ -153,8 +153,7 @@ export const frCapture: LanguageData = {
         'L’enregistrement s’est terminé trop tôt. Stocké : {duration}, {frames} trames',
     'capture.result.short#frames.one':
         'L’enregistrement s’est terminé trop tôt. Stocké : {duration}, {frames} trame',
-    'capture.result.empty':
-        'Rien n’a été reçu, cet enregistrement est donc vide.',
+    'capture.result.empty': 'Aucune trame CAN n’a été reçue.',
     'capture.emptyHelp':
         'Vérifiez que le véhicule est allumé et que les fils sont connectés, ou essayez une autre vitesse.',
     'capture.emptyHelpSpeed':
@@ -203,6 +202,4 @@ export const frCapture: LanguageData = {
         'Vous l’avez seulement enregistré dans un fichier sans positions.',
     'capture.changedSinceExport':
         'Vous ne l’avez pas enregistré dans un fichier depuis la dernière modification.',
-    'capture.private':
-        'Un fichier contient tous les messages du véhicule, vos notes, et peut-être des réglages et du firmware.',
 };

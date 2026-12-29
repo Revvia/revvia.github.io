@@ -77,7 +77,7 @@ const GPS_USER = 'capture page';
             @input="writeScript($event.target.value)"
             @change="useScript()"
         ></textarea>
-        <p *if="hasLines">{{text('capture.scriptHelp')}}</p>
+        <p *if="isOwn || hasLines">{{text('capture.scriptHelp')}}</p>
         <label class="check"
             ><input
                 type="checkbox"
@@ -96,7 +96,9 @@ export class CaptureOptionsComponent extends BaseComponent {
     // Positions are recorded.
     hasGps = false;
     hasLines = false;
-    // The user writes the script.
+    // The user writes the script. The text below the field is there from the
+    // beginning. Otherwise it would come when the field is left, and move the
+    // button that the user is about to press.
     isOwn = false;
     ownScript = '';
     script = NO_SCRIPT;

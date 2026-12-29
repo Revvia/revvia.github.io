@@ -5,9 +5,10 @@ import type { LanguageData } from '../../i18n/languages';
 export const viCapture: LanguageData = {
     'capture.title': 'Thu dữ liệu CAN',
     'capture.contentsHtml': html` <p>
-        Tệp thu có mọi thứ từ bộ chuyển đổi CAN, từ bộ chuyển đổi kia nếu đang
-        kết nối, và từ GPS nếu bạn bật nó ở đây hoặc cho một chuyến đi. Tệp
-        <b>không</b> tự động được tải lên bất cứ đâu.
+        Tệp thu có mọi thứ từ bộ chuyển đổi CAN, các dấu của bạn, mọi thứ từ bộ
+        chuyển đổi riêng của bộ điều khiển nếu nó đang kết nối, và vị trí GPS
+        nếu bạn bật ở đây hoặc cho một chuyến đi. Tệp <b>không</b> tự động được
+        tải lên bất cứ đâu.
     </p>`,
 
     // Choices
@@ -53,7 +54,6 @@ export const viCapture: LanguageData = {
     'capture.bar.show': 'Xem',
     // For screen readers
     'capture.announce.stored': 'Đã lưu bản thu',
-    'capture.announce.empty': 'Không nhận được gì. Bản thu trống.',
     'capture.announce.short': 'Việc thu đã kết thúc vì có sự cố.',
     'capture.time': 'Thời gian',
     'capture.frames': 'Khung',
@@ -144,7 +144,7 @@ export const viCapture: LanguageData = {
     'capture.result.stored': 'Đã lưu bản thu: {duration}, {frames} khung',
     'capture.result.short':
         'Việc thu kết thúc quá sớm. Đã lưu: {duration}, {frames} khung',
-    'capture.result.empty': 'Không nhận được gì, nên bản thu này trống.',
+    'capture.result.empty': 'Không nhận được khung CAN nào.',
     'capture.emptyHelp':
         'Hãy kiểm tra xem xe đã bật và các dây đã được nối chưa, hoặc thử tốc độ khác.',
     'capture.emptyHelpSpeed':
@@ -188,6 +188,4 @@ export const viCapture: LanguageData = {
     'capture.exportedPart': 'Bạn mới chỉ lưu tệp không có vị trí.',
     'capture.changedSinceExport':
         'Bạn chưa lưu nó thành tệp kể từ lần thay đổi cuối.',
-    'capture.private':
-        'Tệp có tất cả thông điệp của xe, các ghi chú của bạn, và có thể có cài đặt và firmware.',
 };

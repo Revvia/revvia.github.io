@@ -13,6 +13,7 @@ import { LiveData, ShowKind } from '../src/controller/protocol';
 import { headerText, RecordingWriter } from '../src/recording/recording-text';
 import {
     isMark,
+    recordingBytes,
     RecordingEvent,
     RecordingInfo,
 } from '../src/recording/recording';
@@ -21,8 +22,9 @@ import { Problem } from '../src/controller/problem';
 import type { RecordingPart } from '../src/services/recording-store';
 import { ReportService } from '../src/services/report.service';
 import type { AskToAgree, SourceSink } from '../src/recording/source';
+import { showRecording } from '../src/recording/show-recording';
 import { steadyNow } from '../src/controller/clock';
-import { stopClocks, tick, until, wait } from './helpers';
+import { stopClocks, text, tick, until, wait } from './helpers';
 import { WakeLockService } from '../src/services/wake-lock.service';
 
 Object.assign(globalThis, {
@@ -923,6 +925,67 @@ test('asks once for each speed, also after the page was loaded again', async () 
     // The danger is another one.
     assert.deepEqual(await start(500, 'continue'), { bitRate: 500 });
     assert.equal(await start(250, 'none'), null);
+});
+
+test('the choices of the user are still there after the page was loaded again', () => {
+    const stored = new Map<string, string>();
+    const { getItem, setItem } = localStorage;
+    localStorage.getItem = (key) => stored.get(key) ?? null;
+    localStorage.setItem = (key, value) => void stored.set(key, value);
+
+    try {
+        const first = new PreferenceService();
+        first.agreeBitRate(250);
+        first.setGps(true);
+        first.setCaptureGps(true);
+        first.setCaptureScript('own');
+        first.setCaptureOwnScript('One\nTwo');
+        const again = new PreferenceService();
+        // Another speed is another danger.
+        assert.deepEqual(
+            [125, 250, 500, 1000].map((x) => again.hasAgreedBitRate(x)),
+            [false, true, false, false]
+        );
+        assert.equal(again.captureGps(), true);
+        assert.equal(again.captureScript(), 'own');
+        assert.equal(again.captureOwnScript(), 'One\nTwo');
+        // Off for the whole app, and then on for something else
+        again.setGps(false);
+        again.setGps(true);
+        assert.equal(new PreferenceService().captureGps(), false);
+    } finally {
+        Object.assign(localStorage, { getItem, setItem });
+    }
+});
+
+test('a mark has the time of the press, not of storing it', async () => {
+    const t = setup();
+    await t.service.start('usb', 250);
+    const time = steadyNow() - 700;
+    await t.service.markNext(time);
+    assert.equal(t.service.snapshot().marks[0].time, time);
+    await t.service.stop();
+});
+
+test('the size and the buttons also fit recordings from before live data', async () => {
+    const t = setup();
+    await t.service.start('usb', 250);
+    await t.service.stop();
+    const { live, positions, ...old } = t.store.info.get(1)!;
+    const size = (info: RecordingInfo) => recordingBytes(info);
+    assert.ok(Number.isFinite(size(old)));
+    assert.equal(size({ ...old, live: 10, positions: 10 }), size(old) + 8000);
+    const shown = showRecording(old, false, text);
+    assert.doesNotMatch(shown.details, /NaN/);
+    // If the page is wrong about it, the file has none.
+    assert.deepEqual(shown.saves, [
+        { label: 'capture.save', withPositions: false },
+    ]);
+    assert.match(
+        showRecording({ ...old, exportedPart: true }, false, text)
+            .deleteDetails,
+        /only saved it without positions/
+    );
 });
 
 const LIVE: LiveData = {

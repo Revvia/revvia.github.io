@@ -888,7 +888,10 @@ test('shows a recording', () => {
         'Recording stored: 1:00, 3 frames'
     );
     const empty = info({ frames: 0 });
-    assert.match(resultTitle(empty, 'stored', text), /^Nothing was received/);
+    assert.match(
+        resultTitle(empty, 'stored', text),
+        /^No CAN frames were received/
+    );
     assert.match(
         resultTitle(empty, 'short', text),
         /ended too early.* 0 frames/

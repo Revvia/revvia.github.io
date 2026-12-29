@@ -5,9 +5,10 @@ import type { LanguageData } from '../../i18n/languages';
 export const deCapture: LanguageData = {
     'capture.title': 'Mitschnitt',
     'capture.contentsHtml': html` <p>
-        Die Mitschnitt-Datei enthält alles vom CAN-Adapter, vom anderen
-        verbundenen Adapter und vom GPS, wenn Sie es hier oder für eine Fahrt
-        einschalten. Sie wird <b>nicht</b> automatisch irgendwohin hochgeladen.
+        Die Mitschnitt-Datei enthält alles vom CAN-Adapter, Ihre Markierungen,
+        alles vom eigenen Adapter des Controllers, wenn er verbunden ist, und
+        GPS-Positionen, wenn Sie sie hier oder für eine Fahrt einschalten. Sie
+        wird <b>nicht</b> automatisch irgendwohin hochgeladen.
     </p>`,
 
     // Choices
@@ -53,8 +54,6 @@ export const deCapture: LanguageData = {
     'capture.bar.show': 'Anzeigen',
     // For screen readers
     'capture.announce.stored': 'Aufzeichnung gespeichert',
-    'capture.announce.empty':
-        'Es wurde nichts empfangen. Die Aufzeichnung ist leer.',
     'capture.announce.short': 'Die Aufzeichnung endete wegen eines Problems.',
     'capture.time': 'Zeit',
     'capture.frames': 'Frames',
@@ -151,8 +150,7 @@ export const deCapture: LanguageData = {
         'Die Aufzeichnung endete zu früh. Gespeichert: {duration}, {frames} Frames',
     'capture.result.short#frames.one':
         'Die Aufzeichnung endete zu früh. Gespeichert: {duration}, {frames} Frame',
-    'capture.result.empty':
-        'Es wurde nichts empfangen, daher ist diese Aufzeichnung leer.',
+    'capture.result.empty': 'Es wurden keine CAN-Frames empfangen.',
     'capture.emptyHelp':
         'Prüfen Sie, dass das Fahrzeug an ist und die Leitungen verbunden sind, oder versuchen Sie eine andere Geschwindigkeit.',
     'capture.emptyHelpSpeed':
@@ -200,6 +198,4 @@ export const deCapture: LanguageData = {
     'capture.exportedPart': 'Sie haben sie nur ohne Positionen gespeichert.',
     'capture.changedSinceExport':
         'Sie haben sie seit der letzten Änderung nicht als Datei gespeichert.',
-    'capture.private':
-        'Eine Datei enthält alle Nachrichten des Fahrzeugs, Ihre Notizen und vielleicht Einstellungen und Firmware.',
 };

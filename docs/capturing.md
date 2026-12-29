@@ -26,7 +26,7 @@ Don't use the phone while riding. For a drive, turn on "Record GPS positions" or
 
 ### Scripts
 
-A script is a list of things to do. The page shows the next line in large letters, and "Mark" writes it down and goes on to the next one. There are a few for brakes, switches and gears. "My own" takes your lines, one for each mark. "Back" is for a wrong press: it takes the last mark back.
+A script is a list of things to do. The page shows the next line in large letters, and "Mark" writes it down and goes on to the next one. There are a few for brakes, switches and gears. "My own" takes your lines, one for each mark. "Back" is for a wrong press: it takes the last mark back. "Skip" is for something that your vehicle doesn't have, and "Start Over" begins the same script again.
 
 Do what the line says, press "Mark", and wait 2 seconds before the next one.
 
@@ -39,6 +39,8 @@ Do what the line says, press "Mark", and wait 2 seconds before the next one.
 | USB CAN Adapter with candleLight | An adapter with candleLight software (gs_usb), on a computer                                                                                                                         |
 
 If the browser doesn't list your USB adapter, try the other USB choice.
+
+Revvia uses a USB adapter that you allowed before without asking. To choose another one of the same kind, unplug the first one.
 
 Revvia never sends messages with these. An adapter with candleLight can't confirm that it only listens.
 

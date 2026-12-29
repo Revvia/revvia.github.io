@@ -1439,6 +1439,21 @@ test('a USB adapter that was allowed before needs no list', async () => {
     running.push(second);
     assert.ok(await second.start(250, sink));
     assert.equal(requests.length, 1);
+    await second.stop();
+
+    // When that one doesn't work, the user can choose.
+    known = [device];
+    const third = new UsbSource();
+    running.push(third);
+    const { open } = device as any;
+    (device as any).open = async () => {
+        throw new Error('Not possible');
+    };
+    await assert.rejects(third.start(250, sink));
+    assert.equal(requests.length, 1);
+    (device as any).open = open;
+    assert.ok(await third.start(250, sink));
+    assert.equal(requests.length, 2);
 });
 
 test('closing the list of USB devices is no problem', async () => {

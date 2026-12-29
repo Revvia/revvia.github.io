@@ -5,9 +5,9 @@ import type { LanguageData } from '../../i18n/languages';
 export const arCapture: LanguageData = {
     'capture.title': 'الالتقاط',
     'capture.contentsHtml': html` <p>
-        يحتوي ملف التسجيل على كل ما يأتي من محوّل CAN، ومن المحوّل الآخر المتصل،
-        ومن GPS إذا شغّلته هنا أو من أجل رحلة. <b>لا</b> يُرفع الملف تلقائيًا إلى
-        أي مكان.
+        يحتوي ملف التسجيل على كل ما يأتي من محوّل CAN، وعلاماتك، وكل ما يأتي من
+        محوّل وحدة التحكم إن كان متصلًا، ومواقع GPS إذا شغّلتها هنا أو من أجل رحلة.
+        <b>لا</b> يُرفع الملف تلقائيًا إلى أي مكان.
     </p>`,
 
     // Choices
@@ -51,7 +51,6 @@ export const arCapture: LanguageData = {
     'capture.bar.show': 'عرض',
     // For screen readers
     'capture.announce.stored': 'تم تخزين التسجيل',
-    'capture.announce.empty': 'لم يُستلم شيء. التسجيل فارغ.',
     'capture.announce.short': 'انتهى التسجيل بسبب مشكلة.',
     'capture.time': 'الوقت',
     'capture.frames': 'الإطارات',
@@ -156,7 +155,7 @@ export const arCapture: LanguageData = {
         'انتهى التسجيل قبل الأوان. المخزّن: {duration}، {frames} إطارات',
     'capture.result.short#frames.many':
         'انتهى التسجيل قبل الأوان. المخزّن: {duration}، {frames} إطارًا',
-    'capture.result.empty': 'لم يُستلم شيء، لذلك هذا التسجيل فارغ.',
+    'capture.result.empty': 'لم تُستلم أي إطارات CAN.',
     'capture.emptyHelp':
         'تأكد من أن المركبة مشغّلة وأن الأسلاك موصولة، أو جرّب سرعة أخرى.',
     'capture.emptyHelpSpeed':
@@ -215,6 +214,4 @@ export const arCapture: LanguageData = {
     'capture.notExported': 'لم تحفظه كملف.',
     'capture.exportedPart': 'لم تحفظه إلا بدون المواقع.',
     'capture.changedSinceExport': 'لم تحفظه كملف منذ آخر تغيير.',
-    'capture.private':
-        'يحتوي الملف على كل رسائل المركبة، وملاحظاتك، وربما الإعدادات والبرنامج الثابت.',
 };

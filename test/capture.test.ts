@@ -21,6 +21,8 @@ const { RecordingBarComponent } =
 const { MarkLabelComponent } = await import('../src/mark-label.component');
 const { ControllerService } =
     await import('../src/services/controller.service');
+const { PreferenceService } =
+    await import('../src/services/preference.service');
 const { RecordingService } = await import('../src/services/recording.service');
 const { UnsavedService } = await import('../src/services/unsaved.service');
 
@@ -56,6 +58,7 @@ for (const name of [
     'scriptBack',
     'scriptSkip',
     'setNote',
+    'setOwnScript',
     'start',
 ]) {
     (service as any)[name] = async (...values: unknown[]) =>
@@ -114,7 +117,7 @@ test('starts with what was chosen, and says what is wrong', () => {
     assert.equal(page.problems.length, 0);
     assert.deepEqual(
         page.numbers.map((x) => x.value),
-        ['1:05', '5', '0', '0']
+        ['1:05', '5', '0']
     );
     const first = (changes: object) => {
         state.next({ ...recording, ...changes });
@@ -122,9 +125,17 @@ test('starts with what was chosen, and says what is wrong', () => {
         return page.problems[0];
     };
     assert.match(first({ quiet: true }), /^Nothing is received now/);
-    // Nobody knows for a serial port that nothing is missing.
-    first({ info: { ...info, sourceKind: 'usbSerial' } });
-    assert.equal(page.numbers.at(-1)?.value, '0, maybe more');
+    // Nobody knows for a serial port how many are missing.
+    first({ info: { ...info, lost: 2, sourceKind: 'usbSerial' } });
+    assert.deepEqual(page.numbers.at(-1), {
+        id: 'missing',
+        value: '2, maybe more',
+    });
+    first({ info: { ...info, live: 7, positions: 3 } });
+    assert.deepEqual(page.numbers.slice(-2), [
+        { id: 'live', value: '7' },
+        { id: 'positions', value: '3' },
+    ]);
     assert.match(
         first({ info: { ...info, frames: 0 }, quiet: true }),
         /^Nothing is received. Is the vehicle on/
@@ -343,6 +354,15 @@ test('the options show the script, the GPS and the controller', () => {
             script: { id: 'own', lines: [], marks: [], next: 0 },
         });
         assert.deepEqual([options.isOwn, options.hasLines], [true, false]);
+        calls.splice(0);
+        options.chooseScript('brakes');
+        options.writeScript('One\n');
+        options.writeScript('One\nTwo');
+        // Not for each letter
+        assert.deepEqual(calls, [['chooseScript', 'brakes']]);
+        assert.equal(di(PreferenceService).captureOwnScript(), 'One\nTwo');
+        options.useScript();
+        assert.deepEqual(calls[1], ['setOwnScript', 'One\nTwo']);
     } finally {
         options.onDestroy();
         assert.equal(users.at(-1), 'release capture page');
@@ -665,7 +685,7 @@ test('screen readers are not told every change', () => {
         assert.equal(heard.at(-1), 'Recording stored');
         next(recording);
         next({ ...idle, info: { ...info, frames: 0 }, result: 'stored' });
-        assert.match(heard.at(-1)!, /^Nothing was received/);
+        assert.match(heard.at(-1)!, /^No CAN frames were received/);
         // Another one, right after a problem
         next({ ...idle, failed: 'recording', info, result: 'short' });
         next({ ...idle, phase: 'connecting' });
@@ -766,13 +786,13 @@ test('what is new is at the top of the page', async () => {
     );
     assert.equal(page.result!.id, 3);
     assert.match(page.result!.title, /^Recording stored: .* 5 frames$/);
-    assert.deepEqual([page.result!.isEmpty, page.isShareShown], [false, true]);
-    // Without frames, there is nothing to share.
+    assert.equal(page.result!.isEmpty, false);
+    // Nothing to list
+    assert.equal(page.marksTitle, '');
     state.next({ ...idle, info: { ...info, frames: 0 }, result: 'stored' });
-    assert.match(page.result!.title, /^Nothing was received/);
-    assert.deepEqual([page.result!.isEmpty, page.isShareShown], [true, false]);
+    assert.match(page.result!.title, /^No CAN frames were received/);
+    assert.equal(page.result!.isEmpty, true);
     state.next(idle);
-    assert.equal(page.isShareShown, false);
     // The button to close an error is gone after that.
     tops.splice(0);
     page.clearError();

@@ -5,9 +5,10 @@ import type { LanguageData } from '../../i18n/languages';
 export const trCapture: LanguageData = {
     'capture.title': 'CAN Kaydı',
     'capture.contentsHtml': html` <p>
-        Kayıt dosyasında CAN adaptöründen, bağlı olan diğer adaptörden ve burada
-        veya bir sürüş için açarsanız GPS’ten gelen her şey bulunur. Dosya
-        hiçbir yere otomatik olarak <b>yüklenmez</b>.
+        Kayıt dosyasında CAN adaptöründen gelen her şey, işaretleriniz, bağlıysa
+        motor sürücüsünün kendi adaptöründen gelen her şey ve burada veya bir
+        sürüş için açarsanız GPS konumları bulunur. Dosya hiçbir yere otomatik
+        olarak <b>yüklenmez</b>.
     </p>`,
 
     // Choices
@@ -51,7 +52,6 @@ export const trCapture: LanguageData = {
     'capture.bar.show': 'Göster',
     // For screen readers
     'capture.announce.stored': 'Kayıt saklandı',
-    'capture.announce.empty': 'Hiçbir şey alınmadı. Kayıt boş.',
     'capture.announce.short': 'Kayıt bir sorun nedeniyle sona erdi.',
     'capture.time': 'Süre',
     'capture.frames': 'Çerçeve',
@@ -142,7 +142,7 @@ export const trCapture: LanguageData = {
     'capture.result.stored': 'Kayıt saklandı: {duration}, {frames} çerçeve',
     'capture.result.short':
         'Kayıt çok erken sona erdi. Saklanan: {duration}, {frames} çerçeve',
-    'capture.result.empty': 'Hiçbir şey alınmadı, bu yüzden bu kayıt boş.',
+    'capture.result.empty': 'Hiç CAN çerçevesi alınmadı.',
     'capture.emptyHelp':
         'Aracın açık ve kabloların bağlı olduğunu kontrol edin veya başka bir hız deneyin.',
     'capture.emptyHelpSpeed':
@@ -187,6 +187,4 @@ export const trCapture: LanguageData = {
     'capture.exportedPart': 'Bunu yalnızca konumlar olmadan kaydettiniz.',
     'capture.changedSinceExport':
         'Son değişiklikten sonra bunu dosya olarak kaydetmediniz.',
-    'capture.private':
-        'Dosyada aracın tüm mesajları, notlarınız ve belki ayarlar ile motor sürücüsünün yazılımı bulunur.',
 };
