@@ -4,6 +4,7 @@
 - **Checked by a second translator:** The texts that changed on 2026-12-28, by an AI (Claude) and not by a native speaker
 - **Checked by a native speaker:** No
 - **Terms translated back by a second translator:** Version 2: yes, by machine, on 2026-12-27
+- **`adapter.ts`:** Made and checked by two different AIs (Claude), not by a native speaker, on 2026-12-31
 
 ## Glossary
 
@@ -103,5 +104,9 @@ What the words mean is in [the shared glossary](../README.md#glossary).
 | reading (measured)                      | ölçüm                                                                                                     |
 | to unplug                               | fişi çıkarmak, never "sökmek", which means to take apart                                                  |
 | relay closes                            | röle kontağı kapanır, never "röle kapanır", which can mean that it switches off                           |
+| firmware                                | yazılım; of the adapter: adaptör yazılımı                                                                 |
+| board (of the adapter)                  | kart                                                                                                      |
+| to install                              | yüklemek, yükleme                                                                                         |
+| to overwrite                            | üzerine yazmak                                                                                            |
 
 **For a native speaker who knows Votol to decide:** "motor sürücüsü" or "kontrolcü" for controller, "eve dönüş modu" for limp home, "park tutma algılama" for park hold detection, "kontak blokajı" for key interlock, "sönümleme" for damping, "zayıf akı" for weak flux, "yumuşak düşük voltaj" for soft undervoltage, and "sürme devresi arızası" (`fault.19`).

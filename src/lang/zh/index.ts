@@ -1,5 +1,6 @@
 import { html } from 'fudgel';
 import type { LanguageData } from '../../i18n/languages';
+import { zhAdapter } from './adapter';
 import { zhCapture } from './capture';
 import { zhController } from './controller';
 import { zhRide } from './ride';
@@ -8,6 +9,7 @@ export { terms } from './terms';
 
 // The Simplified Chinese texts of en-us.ts, in the same order
 export const strings: LanguageData = {
+    ...zhAdapter,
     ...zhCapture,
     ...zhController,
     ...zhRide,
@@ -107,6 +109,7 @@ export const strings: LanguageData = {
     'updatePwa.reload': '立即重新加载',
     'updatePwa.skip': '下次启动时',
     'updatePwa.waiting.edits': '更新会等到没有已更改的设置为止。',
+    'updatePwa.waiting.installing': '更新会等到固件安装完成。',
     'updatePwa.waiting.recording': '更新会等到录制结束为止。',
     'updatePwa.waiting.writing': '更新会等到设置写入完成。',
 

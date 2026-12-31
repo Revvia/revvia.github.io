@@ -144,6 +144,11 @@ The words of each language are in the `README.md` of its folder.
 | to only listen, listen-only             |                                                                             |
 | frame                                   | One message on the CAN bus                                                  |
 | adapter                                 | Between the vehicle and the phone or computer                               |
+| board                                   | The bare AtomS3-Lite, before it is an adapter                               |
+| light                                   | The colored LED on the adapter                                              |
+| firmware                                | The program in the adapter or the controller                                |
+| to install                              | To put a firmware on the adapter                                            |
+| to overwrite                            | What was there before is lost                                               |
 | plug                                    |                                                                             |
 | serial connector                        | The one of the controller                                                   |
 | terminating resistor                    | 120 ohms at the end of the bus                                              |

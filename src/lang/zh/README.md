@@ -4,6 +4,7 @@
 - **Checked by a native speaker:** No
 - **Checked by a second translator:** Yes, on 2026-12-28, by an AI and not by a native speaker: every text against the English
 - **Terms translated back by a second translator:** Version 2: yes, on 2026-12-28, by an AI and not by a native speaker
+- **`adapter.ts`:** Made and checked by two different AIs (Claude), not by a native speaker, on 2026-12-31
 
 Texts with a number need only one form.
 
@@ -104,6 +105,11 @@ What the words mean is in [the shared glossary](../README.md#glossary).
 | charging current limit                  | 充电电流限值                   |
 | supply wire, signal wire, ground wire   | 供电线、信号线、地线           |
 | probe (of a multimeter)                 | 表笔                           |
+| firmware                                | 固件                           |
+| board                                   | 开发板                         |
+| to install                              | 安装                           |
+| to overwrite                            | 覆盖                           |
+| light (of the adapter)                  | 灯                             |
 
 Words of the original software in Chinese (see `src/controller/layout.ts`) are used where it has them, such as 软欠压, 欠压回差, 标定, 弱磁, 移车助力 and 安全启动. 一线通 is the common Chinese name of the one-wire signal. In a sentence that quotes an English name of the original software, the Chinese one is in brackets behind it. Where that one has a number, such as 调整系数1, it is left out, because the tests compare the numbers.
 

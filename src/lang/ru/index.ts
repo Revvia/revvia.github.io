@@ -1,5 +1,6 @@
 import { html } from 'fudgel';
 import type { LanguageData } from '../../i18n/languages';
+import { ruAdapter } from './adapter';
 import { ruCapture } from './capture';
 import { ruController } from './controller';
 import { ruRide } from './ride';
@@ -8,6 +9,7 @@ export { terms } from './terms';
 
 // The Russian texts of en-us.ts, in the same order
 export const strings: LanguageData = {
+    ...ruAdapter,
     ...ruCapture,
     ...ruController,
     ...ruRide,
@@ -112,6 +114,8 @@ export const strings: LanguageData = {
     'updatePwa.skip': 'При следующем запуске',
     'updatePwa.waiting.edits':
         'Обновление ждёт, пока не останется изменённых настроек.',
+    'updatePwa.waiting.installing':
+        'Обновление ждёт, пока прошивка не будет установлена.',
     'updatePwa.waiting.recording':
         'Обновление ждёт, пока не закончится запись CAN или поездки.',
     'updatePwa.waiting.writing':

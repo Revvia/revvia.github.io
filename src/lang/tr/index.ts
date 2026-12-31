@@ -1,5 +1,6 @@
 import { html } from 'fudgel';
 import type { LanguageData } from '../../i18n/languages';
+import { trAdapter } from './adapter';
 import { trCapture } from './capture';
 import { trController } from './controller';
 import { trRide } from './ride';
@@ -8,6 +9,7 @@ export { terms } from './terms';
 
 // The Turkish texts of en-us.ts, in the same order
 export const strings: LanguageData = {
+    ...trAdapter,
     ...trCapture,
     ...trController,
     ...trRide,
@@ -110,6 +112,8 @@ export const strings: LanguageData = {
     'updatePwa.skip': 'Sonraki Açılışta',
     'updatePwa.waiting.edits':
         'Güncelleme, değiştirilmiş ayar kalmayana kadar bekler.',
+    'updatePwa.waiting.installing':
+        'Güncelleme, adaptör yazılımı yüklenene kadar bekler.',
     'updatePwa.waiting.recording': 'Güncelleme, kayıt sona erene kadar bekler.',
     'updatePwa.waiting.writing': 'Güncelleme, ayarlar yazılana kadar bekler.',
 

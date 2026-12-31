@@ -1,0 +1,59 @@
+import type { LanguageData } from '../../i18n/languages';
+
+// The Vietnamese texts of en-us-adapter.ts, in the same order
+export const viAdapter: LanguageData = {
+    'install.title': 'Nạp firmware cho bộ chuyển đổi',
+    'install.board':
+        'Chỉ dành cho M5Stack AtomS3-Lite, không dành cho bộ chuyển đổi màu xanh dương. Revvia từ chối hầu hết các bo mạch khác, nhưng không thể nhận ra tất cả.',
+    'install.warning':
+        'Chỉ kết nối USB-C, và không kết nối gì khác. Đừng bao giờ kết nối bộ chuyển đổi với xe cùng lúc đó.',
+    'install.replaces':
+        'Việc này thay thế chương trình trên bộ chuyển đổi. Bộ chuyển đổi cũng quên tất cả điện thoại đã ghép đôi. Nếu trước đây đã ghép đôi một điện thoại, hãy xóa "Revvia CAN Bridge" trong cài đặt Bluetooth của điện thoại đó.',
+    'install.unsupported':
+        'Trình duyệt này không thể nạp firmware. Hãy dùng Chrome hoặc Edge trên máy tính.',
+    'install.before': 'Trước khi nạp',
+    'install.step.unplug':
+        'Hãy ngắt bộ chuyển đổi khỏi mọi thứ, kể cả khỏi xe. Hãy rút các bo mạch khác giống nó khỏi máy tính này, vì có thể ghi đè nhầm bo mạch.',
+    'install.step.plug':
+        'Hãy kết nối bộ chuyển đổi với máy tính này bằng cáp USB-C chưa bị sửa đổi. Đừng bao giờ dùng cáp mà bạn đã làm cho xe. Một số cáp chỉ sạc được, và không dùng được ở đây.',
+    'install.step.hold':
+        'Hãy giữ nút nhỏ ở bên cạnh trong khoảng 2 giây, cho đến khi đèn xanh lá sáng lên. Sau đó nhả nút. Đèn lại tắt.',
+    'install.step.choose':
+        'Nhấn "Nạp", và chọn bộ chuyển đổi trong danh sách. Nó thường có tên là "USB JTAG/serial debug unit".',
+    'install.start': 'Nạp',
+    'install.again': 'Nạp lại',
+    'install.cancelled':
+        'Chưa chọn gì. Nếu danh sách trống, hãy dùng một cáp USB-C khác truyền được dữ liệu, hoặc một cổng USB khác. Sau đó giữ nút ở bên cạnh một lần nữa cho đến khi đèn xanh lá sáng lên.',
+    'install.keepConnected': 'Đừng rút bộ chuyển đổi, và hãy để trang này mở.',
+    'install.state.loading': 'Đang tải và kiểm tra tệp firmware',
+    'install.state.connecting': 'Đang kết nối với bộ chuyển đổi',
+    'install.state.checking': 'Đang kiểm tra xem có đúng bo mạch không',
+    'install.state.writing': 'Đang nạp',
+    'install.state.verifying': 'Đang so sánh những gì đã nạp',
+    'install.state.restarting': 'Đang khởi động lại bộ chuyển đổi',
+    'install.state.done':
+        'Firmware đã có trên bộ chuyển đổi, và đã được đọc ngược lại để kiểm tra.',
+    'install.done': 'Đã nạp',
+    'install.after.press':
+        'Hãy nhấn nhanh nút nhỏ ở bên cạnh một lần. Việc này khởi động firmware mới. Cho đến lúc đó, đèn có thể vẫn tắt.',
+    'install.after.base':
+        'Hãy rút USB-C. Nếu bộ chuyển đổi chưa được gắn trên đế CAN của nó, hãy gắn vào. Sau đó kết nối lại USB-C.',
+    'install.after.light':
+        'Bộ chuyển đổi hoạt động khi đèn xanh dương sáng dần rồi mờ dần một cách chậm rãi. Nếu đèn vẫn tắt, hãy nạp lại. Đèn đỏ sáng lâu với những quãng tắt ngắn nghĩa là phần cứng CAN không khởi động được. Khi đó đừng kết nối bộ chuyển đổi với xe.',
+
+    'problem.firmwareDamaged':
+        'Tệp firmware không phù hợp với phiên bản Revvia này, nên chưa nạp gì cả. Nếu Revvia đề nghị cập nhật, hãy cài bản cập nhật đó. Sau đó thử lại.',
+    'problem.firmwareMissing':
+        'Không thể tải firmware, nên chưa nạp gì cả. Hãy kiểm tra kết nối internet. Nếu Revvia đề nghị cập nhật, hãy cài bản cập nhật đó. Sau đó thử lại.',
+    'problem.installConnect':
+        'Bộ chuyển đổi không phản hồi. Lần thử này không thay đổi gì trên nó. Hãy rút nó ra, kết nối lại, giữ nút ở bên cạnh cho đến khi đèn xanh lá sáng lên, và thử lại.',
+    'problem.installIncomplete':
+        'Việc nạp không hoàn tất, nên bây giờ bộ chuyển đổi không hoạt động. Có thể khắc phục được: hãy rút nó ra, kết nối lại, giữ nút ở bên cạnh cho đến khi đèn xanh lá sáng lên, và nạp lại.',
+    'problem.installInUse':
+        'Bộ chuyển đổi không mở được, nên không có gì bị thay đổi trên nó. Hãy đóng các chương trình và tab khác đang dùng nó. Sau đó rút nó ra, kết nối lại, và chờ một phút. Đối với Linux, xem "Làm thế nào để bắt đầu?".',
+    'problem.installOtherBoard':
+        'Đây có vẻ không phải là M5Stack AtomS3-Lite, hoặc nó đã bị khóa. Không có gì bị thay đổi trên nó. Nếu nó đúng là loại đó, hãy rút nó ra và thử lại. Nếu không phải, hãy rút nó ra và kết nối lại để khởi động chương trình riêng của nó.',
+    'problem.installOtherDevice':
+        'Đây là một thiết bị khác, nên không có gì bị thay đổi trên nó. Hãy chọn bộ chuyển đổi trong danh sách.',
+    'problem.installRecording': 'Đang thu dữ liệu. Hãy dừng thu trước khi nạp.',
+};

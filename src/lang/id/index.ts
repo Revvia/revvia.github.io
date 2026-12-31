@@ -1,5 +1,6 @@
 import { html } from 'fudgel';
 import type { LanguageData } from '../../i18n/languages';
+import { idAdapter } from './adapter';
 import { idCapture } from './capture';
 import { idController } from './controller';
 import { idRide } from './ride';
@@ -8,6 +9,7 @@ export { terms } from './terms';
 
 // The Indonesian texts of en-us.ts, in the same order
 export const strings: LanguageData = {
+    ...idAdapter,
     ...idCapture,
     ...idController,
     ...idRide,
@@ -111,6 +113,8 @@ export const strings: LanguageData = {
     'updatePwa.skip': 'Saat dibuka berikutnya',
     'updatePwa.waiting.edits':
         'Pembaruan menunggu sampai tidak ada lagi pengaturan yang diubah.',
+    'updatePwa.waiting.installing':
+        'Pembaruan menunggu sampai firmware selesai diinstal.',
     'updatePwa.waiting.recording':
         'Pembaruan menunggu sampai rekaman berakhir.',
     'updatePwa.waiting.writing':

@@ -4,6 +4,7 @@
 - **Checked by a second translator:** Yes, all texts, by an AI (Claude) and not by a native speaker, on 2026-12-28
 - **Checked by a native speaker:** No
 - **Terms translated back by a second translator:** Version 2: yes, by an AI (Claude) and not by a native speaker, on 2026-12-28
+- **`adapter.ts`:** Made and checked by two different AIs (Claude), not by a native speaker, on 2026-12-31
 
 Texts with a number need only one form.
 
@@ -105,5 +106,10 @@ What the words mean is in [the shared glossary](../README.md#glossary). Fill in 
 | supply wire, signal wire, ground wire   | dây nguồn, dây tín hiệu, dây mát                                                                       |
 | probe (of a multimeter)                 | que đỏ, que đen                                                                                        |
 | reading (measured)                      | lần đo                                                                                                 |
+| firmware                                | firmware                                                                                               |
+| to install (firmware)                   | nạp. An update of Revvia: cài                                                                          |
+| board (electronics)                     | bo mạch                                                                                                |
+| to overwrite                            | ghi đè                                                                                                 |
+| CAN base (of the adapter)               | đế CAN                                                                                                 |
 
 **For a native speaker who knows Votol to decide:** "bộ điều khiển" or "IC điều khiển" for controller, "cấp tốc độ" or "số" for gear, "chạy chậm về nhà" for limp home, "khóa liên động" for key interlock, "phát hiện giữ khi đỗ" for park hold detection, "từ thông yếu" for weak flux, "thấp áp mềm" for soft undervoltage, "tích cực mức cao" for active high, and "hỏng mạch lái động cơ" (`fault.19`).

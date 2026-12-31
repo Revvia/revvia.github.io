@@ -1,5 +1,6 @@
 import { html } from 'fudgel';
 import type { LanguageData } from '../../i18n/languages';
+import { esAdapter } from './adapter';
 import { esCapture } from './capture';
 import { esController } from './controller';
 import { esRide } from './ride';
@@ -8,6 +9,7 @@ export { terms } from './terms';
 
 // The Spanish texts of en-us.ts, in the same order
 export const strings: LanguageData = {
+    ...esAdapter,
     ...esCapture,
     ...esController,
     ...esRide,
@@ -110,6 +112,8 @@ export const strings: LanguageData = {
     'updatePwa.skip': 'Próximo inicio',
     'updatePwa.waiting.edits':
         'La actualización espera hasta que no queden ajustes cambiados.',
+    'updatePwa.waiting.installing':
+        'La actualización espera hasta que el firmware esté instalado.',
     'updatePwa.waiting.recording':
         'La actualización espera hasta que la grabación haya terminado.',
     'updatePwa.waiting.writing':

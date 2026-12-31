@@ -3,6 +3,7 @@
 - **Made by:** Machine
 - **Checked by a native speaker:** No
 - **Terms translated back by a second translator:** Version 2: yes, by an AI, on 2026-12-28. It checked all other texts too. It is not a native speaker
+- **`adapter.ts`:** Made and checked by two different AIs (Claude), not by a native speaker, on 2026-12-31
 
 Texts with a number have more forms: one. See "Plurals" in the shared rules.
 
@@ -104,6 +105,10 @@ What the words mean is in [the shared glossary](../README.md#glossary). The spac
 | supply wire, signal wire, ground wire   | fil d’alimentation, fil de signal, fil de masse                                     |
 | probe (of a multimeter)                 | pointe                                                                              |
 | reading (measured)                      | mesure                                                                              |
+| firmware                                | firmware                                                                            |
+| board                                   | carte                                                                               |
+| to install                              | installer                                                                           |
+| to overwrite                            | écraser. Only for a program or data, never for a board, which would be crushed      |
 
 "Annuler" for "Undo" and for "Cancel" can never be used at the same time: "Cancel" is only in dialogs in front of the page, and while connecting, when there are no marks or changes to undo beside it.
 
