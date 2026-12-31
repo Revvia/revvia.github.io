@@ -132,6 +132,7 @@ import { TermsService } from './services/terms.service';
             <app-welcome *if="!accepted" class="page"></app-welcome>
             <app-router *if="accepted" #ref="router" class="page">
                 <div path="/about" component="app-about"></div>
+                <div path="/adapter" component="app-adapter"></div>
                 <div path="/capture" component="app-capture"></div>
                 <div path="/changes" component="app-changes"></div>
                 <div path="/connect" component="app-connect"></div>

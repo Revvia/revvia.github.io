@@ -1,0 +1,118 @@
+import { BehaviorSubject } from 'rxjs';
+import { di } from 'fudgel';
+import {
+    ADAPTER_USB,
+    assertAdapterPort,
+    install,
+    InstallStep,
+} from '../adapter/install';
+import { errorName, Problem } from '../controller/problem';
+import { isActive, RecordingService } from './recording.service';
+import { loadFirmware } from '../adapter/firmware';
+import { LogService } from './log.service';
+
+export interface InstallState {
+    // Why the last one failed
+    error: unknown;
+    // From 0 to 1
+    progress: number;
+    step: 'idle' | 'loading' | InstallStep | 'done';
+}
+
+const IDLE: InstallState = { error: null, progress: 0, step: 'idle' };
+
+export const isInstalling = ({ step }: InstallState) =>
+    step !== 'idle' && step !== 'done';
+
+// Installs the firmware of the homemade adapter. This is a service, so that it goes on
+// when the user looks at another page.
+export class InstallService {
+    // Tests replace these.
+    loadEsptool = () => import('../adapter/esptool');
+    loadFirmware = () => loadFirmware();
+    private readonly _logService = di(LogService);
+    private readonly _recordingService = di(RecordingService);
+    private readonly _state = new BehaviorSubject(IDLE);
+
+    // Never rejects. The state says how it went.
+    async install() {
+        if (isInstalling(this._state.getValue())) {
+            return;
+        }
+
+        try {
+            if (isActive(this._recordingService.snapshot())) {
+                throw new Problem(
+                    'installRecording',
+                    'REV_7212 A recording is running'
+                );
+            }
+
+            // First, because browsers only show the list right after a click
+            const port = await this._choosePort();
+
+            if (!port || isInstalling(this._state.getValue())) {
+                return;
+            }
+
+            this._change({ ...IDLE, step: 'loading' });
+            const [firmware, esptool] = await Promise.all([
+                this.loadFirmware(),
+                this._loadEsptool(),
+            ]);
+            await install({
+                esptool,
+                firmware,
+                log: (message) => this._logService.event(message.trim()),
+                onProgress: (progress) => this._change({ progress }),
+                onStep: (step) => this._change({ step }),
+                port,
+            });
+            this._change({ progress: 1, step: 'done' });
+        } catch (error) {
+            this._logService.event(`Installing the firmware: ${error}`);
+            this._change({ ...IDLE, error });
+        }
+    }
+
+    state() {
+        return this._state.asObservable();
+    }
+
+    supported() {
+        return 'serial' in navigator;
+    }
+
+    private _change(change: Partial<InstallState>) {
+        this._state.next({ ...this._state.getValue(), ...change });
+    }
+
+    // Null when the user closed the list without choosing
+    private async _choosePort() {
+        let port: SerialPort;
+
+        try {
+            port = await navigator.serial.requestPort({
+                filters: [ADAPTER_USB],
+            });
+        } catch (error) {
+            if (errorName(error) === 'NotFoundError') {
+                return null;
+            }
+
+            throw new Problem('blocked', `REV_7213 ${error}`);
+        }
+
+        assertAdapterPort(port);
+
+        return port;
+    }
+
+    private async _loadEsptool() {
+        try {
+            return await this.loadEsptool();
+        } catch (error) {
+            throw new Problem('firmwareMissing', `REV_7214 ${error}`);
+        }
+    }
+}

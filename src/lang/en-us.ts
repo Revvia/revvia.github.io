@@ -1,4 +1,5 @@
 import { html } from 'fudgel';
+import { enUSAdapter } from './en-us-adapter';
 import { enUSCapture } from './en-us-capture';
 import { enUSController } from './en-us-controller';
 import { enUSRemote } from './en-us-remote';
@@ -6,6 +7,7 @@ import { enUSRide } from './en-us-ride';
 import type { LanguageData } from '../i18n/languages';
 
 export const enUS: LanguageData = {
+    ...enUSAdapter,
     ...enUSCapture,
     ...enUSController,
     ...enUSRemote,
@@ -108,6 +110,8 @@ export const enUS: LanguageData = {
     'updatePwa.skip': 'Next Launch',
     'updatePwa.waiting.edits':
         'The update waits until there are no changed settings left.',
+    'updatePwa.waiting.installing':
+        'The update waits until the firmware is installed.',
     'updatePwa.waiting.recording':
         'The update waits until the recording has ended.',
     'updatePwa.waiting.writing':

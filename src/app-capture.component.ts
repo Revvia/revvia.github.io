@@ -316,6 +316,7 @@ const NOTE_DELAY = 500;
                 {{text('capture.start')}}
             </button>
             <i18n-html id="capture.contentsHtml"></i18n-html>
+            <a class="button" href="/adapter">{{text('install.title')}}</a>
             <docs-link page="capturing"></docs-link>
         </div>
         <h2 #ref="listHeading" tabindex="-1">{{text('capture.recordings')}}</h2>

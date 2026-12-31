@@ -2,3 +2,5 @@ dist/
 node_modules/
 *.swp
 cities15000.zip
+# The adapter's firmware, until it is decided how to publish it
+site/public/firmware/
