@@ -698,7 +698,9 @@ export class WriteService {
                 try {
                     await this._controllerService.whileWriting(
                         (session) => (running = task(session)),
-                        phase === 'comparing' ? 'comparing' : 'writing'
+                        phase === 'comparing' || phase === 'restarting'
+                            ? phase
+                            : 'writing'
                     );
                 } finally {
                     // It goes on for a moment when the connection ends.

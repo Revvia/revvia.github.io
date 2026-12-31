@@ -89,7 +89,7 @@ const start = async () => {
     const tab = openTab(navigator.locks, {
         isBridge: () => bluetooth.isBridge,
         finishWrite: () => bluetooth.finishWrite(),
-        prepareWrite: () => bluetooth.prepareWrite(),
+        prepareWrite: (isRestart) => bluetooth.prepareWrite(isRestart),
     });
     await bluetooth.connect();
     await tab.connect(
@@ -625,4 +625,24 @@ test('the hint replaces what is said while waiting', () => {
     assert.equal(first.text, text('notice.bridge.read'));
     assert.equal(first.action, 'cancel');
     assert.ok(!others.some((x) => x.id === 'waiting'));
+});
+
+test('a restart is possible after a failed write, and allows the next one', async () => {
+    const { bluetooth, bridge, write } = await failWrite(14, true);
+    bridge.onWrite = null;
+    await assert.rejects(bluetooth.prepareWrite(), /REV_6322/);
+    await write.restart();
+    assert.equal(bridge.restarts, 1);
+    await bluetooth.prepareWrite();
+});
+
+test('waiting for a slow controller is no sleep of the phone', async () => {
+    const { bridge, controller, plan, settings, write } = await start();
+    controller.timing.trust = 300;
+    bridge.writingTime = 500;
+    settings.setText('polePairs', '17');
+    await write.write(plan());
+    assert.equal(bridge.writes, 1);
+    assert.equal(write.snapshot().failure, null);
+    assert.equal(verdictOf(write), 'stored');
 });

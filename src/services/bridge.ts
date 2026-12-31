@@ -172,7 +172,7 @@ export class Bridge {
     }
 
     // Asks for the press on the button that a write needs, if that is so.
-    async prepareWrite() {
+    async prepareWrite(isRestart: boolean) {
         if (!this._hasRead) {
             throw new Problem(
                 'bridgeReadFirst',
@@ -180,7 +180,8 @@ export class Bridge {
             );
         }
 
-        if (this._memory.isMixed) {
+        // A restart ends that.
+        if (this._memory.isMixed && !isRestart) {
             throw new Problem('bridgeMixed', 'REV_6322 Not restarted yet');
         }
 

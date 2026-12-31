@@ -846,6 +846,21 @@ test('going back restores everything, and a file from elsewhere does not', () =>
     }
 });
 
+test('the user has to check the model when nothing else can', () => {
+    // These are not on the CAN bus.
+    const can = [0, 49, 50, 101].reduce((x, i) => x.with(i, 0), EXAMPLE);
+    const state = stateOf(can, change(can, 'polePairs', 17));
+
+    for (const origin of ['file', 'otherBackup', 'backup', 'wanted'] as const) {
+        const { checks } = formWith(state, { source: { ...unknown, origin } });
+        assert.equal(
+            checks.some((x) => x.id === 'unknownModel'),
+            origin === 'file' || origin === 'otherBackup',
+            origin
+        );
+    }
+});
+
 test('another model is only written back, never from somewhere else', () => {
     const now = change(EXAMPLE, 'polePairs', 17).with(0, 5);
     const state = stateOf(now, EXAMPLE);

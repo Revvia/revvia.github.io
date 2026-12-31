@@ -104,6 +104,8 @@ export class SimBridge extends EventTarget {
     rebootTime = 10;
     restarts = 0;
     storingTime = 10;
+    // How long the controller needs to answer to a write
+    writingTime = 1;
     // The vehicle is on.
     traffic = true;
     // How many statuses are empty, until the user allowed pairing
@@ -258,14 +260,20 @@ export class SimBridge extends EventTarget {
         }
 
         this._busy = true;
-        setTimeout(() => {
-            this._busy = false;
-            const [result, data = []] = this._controller(bytes);
+        setTimeout(
+            () => {
+                this._busy = false;
+                const [result, data = []] = this._controller(bytes);
 
-            if (connection === this._connection && !this._forgets(command)) {
-                this._answer(command, result, data);
-            }
-        }, 1);
+                if (
+                    connection === this._connection &&
+                    !this._forgets(command)
+                ) {
+                    this._answer(command, result, data);
+                }
+            },
+            command === 0x12 ? this.writingTime : 1
+        );
     }
 
     private _close() {

@@ -47,7 +47,7 @@ export interface ControllerConnection {
     messages: Observable<number[]>;
     // Before a write, for an adapter that wants to be asked. finishWrite() is always
     // called after it, also when this failed.
-    prepareWrite?(): Promise<void>;
+    prepareWrite?(isRestart: boolean): Promise<void>;
     finishWrite?(): void;
     // Everything that arrives, exactly as it was delivered
     raw: Observable<Uint8Array>;
@@ -156,7 +156,7 @@ const defaultConnection = (): ControllerConnection => {
         lost: merge(bluetoothService.lost(), serialService.lost()),
         messages: messageService.listen(),
         finishWrite: () => bluetoothService.finishWrite(),
-        prepareWrite: () => bluetoothService.prepareWrite(),
+        prepareWrite: (isRestart) => bluetoothService.prepareWrite(isRestart),
         raw: merge(bluetoothService.receive(), serialService.receive()),
         // A cable that doesn't send has to be plugged in again.
         restart: () => bluetoothService.restart(),
@@ -394,9 +394,9 @@ export class ControllerService {
     // right away.
     async whileWriting(
         task: (session: WriteSession) => Promise<void>,
-        state: 'comparing' | 'writing' = 'writing'
+        state: 'comparing' | 'restarting' | 'writing' = 'writing'
     ): Promise<void> {
-        const isWrite = state === 'writing';
+        const isWrite = state !== 'comparing';
 
         try {
             if (
@@ -404,19 +404,21 @@ export class ControllerService {
                 this._connection.prepareWrite &&
                 isConnected(this.snapshot().state)
             ) {
-                await this._connection.prepareWrite();
+                await this._connection.prepareWrite(state === 'restarting');
             }
 
-            await this._whileReserved(state, (session, finish) =>
-                task(
-                    this._writeSession(session, (settings, isWritten) => {
-                        finish();
-                        // Only live data shows when the vehicle is turned off, which
-                        // is needed next.
-                        this._paused &&= !isWritten;
-                        this._useSettings(settings, isWritten);
-                    })
-                )
+            await this._whileReserved(
+                isWrite ? 'writing' : 'comparing',
+                (session, finish) =>
+                    task(
+                        this._writeSession(session, (settings, isWritten) => {
+                            finish();
+                            // Only live data shows when the vehicle is turned off, which
+                            // is needed next.
+                            this._paused &&= !isWritten;
+                            this._useSettings(settings, isWritten);
+                        })
+                    )
             );
         } finally {
             if (isWrite) {
@@ -802,8 +804,8 @@ export class ControllerService {
         // The last sign that this is still the same controller. When a phone
         // sleeps for a moment, the adapter can be on another one after that.
         let last = steadyNow();
-        const checkAwake = () => {
-            if (steadyNow() - last > this.timing.trust) {
+        const checkAwake = (extra = 0) => {
+            if (steadyNow() - last > this.timing.trust + extra) {
                 throw new Problem(
                     'writeSlept',
                     'REV_4721 Too much time passed'
@@ -853,7 +855,8 @@ export class ControllerService {
                 // What was read before may not be true any more.
                 this._distrust();
                 await session.sendPage(order, this._writeTimeout);
-                checkAwake();
+                // Revvia CAN Bridge waited for the controller, which takes seconds.
+                checkAwake(this.isBridge ? this._writeTimeout : 0);
                 last = steadyNow();
             },
             sendRestart: async () => {

@@ -191,7 +191,8 @@ export class BluetoothService implements MessageInterface {
             this._device = device;
             this._reconnectUntil = null;
             this._logService.event(`Device selected: ${device.name}`);
-            // It asked the user to restart the controller before this.
+            // The text of "bridgeMixed" asks the user to restart the controller first,
+            // and nothing here could prove that.
             this._bridgeMemory = { isMixed: false };
             this._state.next(BluetoothState.CONNECTING);
             await this._connectInTime(this.timing.connect, cancelled);
@@ -241,8 +242,8 @@ export class BluetoothService implements MessageInterface {
     }
 
     // The next write needs no permission of an adapter after this. Most have none.
-    async prepareWrite() {
-        await this._bridge?.prepareWrite();
+    async prepareWrite(isRestart = false) {
+        await this._bridge?.prepareWrite(isRestart);
     }
 
     // Takes back that permission.

@@ -67,7 +67,7 @@ export interface PreparedWrite {
     otherModel: boolean;
     // The file is from other software or hardware.
     otherVersion: boolean;
-    // It is a file from elsewhere, and the adapter can't tell which model it is for or
+    // It may not be from this controller, and the adapter can't tell which model it is for or
     // which one this is.
     unknownModel: boolean;
     plan: WritePlan | null;
@@ -208,9 +208,7 @@ export const prepareWrite = (
               }
             : null,
         unknownModel:
-            source.origin === 'file' &&
-            isFile &&
-            (isFromCan(before) || isFromCan(desired)),
+            !isOwn && isFile && (isFromCan(before) || isFromCan(desired)),
         unknownStays: !goesBack && unknown.length > 0,
         withCalibration,
         withCan,
