@@ -1,7 +1,7 @@
 # Vietnamese (`vi`)
 
 - **Made by:** Machine
-- **Checked by a second translator:** Yes, all texts, by an AI (Claude) and not by a native speaker, on 2026-12-28
+- **Checked by a second translator:** Yes, all texts, by an AI (Claude) and not by a native speaker, on 2026-12-28, and the ones about Revvia CAN Bridge on 2026-12-31
 - **Checked by a native speaker:** No
 - **Terms translated back by a second translator:** Version 2: yes, by an AI (Claude) and not by a native speaker, on 2026-12-28
 

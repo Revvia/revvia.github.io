@@ -110,7 +110,7 @@ export const frController: LanguageData = {
     'write.offline': 'Connectez-vous d’abord au contrôleur.',
     'write.repairLink': 'Pourquoi un contrôleur ne garde aucun réglage',
     'write.cannot.fromCan':
-        'Ces réglages, ou ce que l’on sait de ce contrôleur, ont été lus avec Revvia CAN Bridge. Il ne peut pas lire tous les nombres, donc ils ne peuvent être écrits que dans un contrôleur qui répond.',
+        'Ces réglages, ou ce que l’on sait de ce contrôleur, ont été lus avec Revvia CAN Bridge. Il ne peut pas lire tous les nombres, donc ces réglages ne peuvent être écrits que dans un contrôleur qui répond.',
     'write.cannot.mixed':
         'La dernière écriture n’a pas été confirmée. Redémarrez d’abord le contrôleur et comparez, comme décrit ci-dessus.',
     'write.cannot.noChanges': 'Il n’y a aucune modification à écrire.',
@@ -199,7 +199,7 @@ export const frController: LanguageData = {
     'write.check.unknownBackup':
         'Revvia ne peut pas montrer ce qui change, car il ne sait pas ce que le contrôleur contient. Je veux tous ces réglages, avec les modifications ci-dessus. Les données sans signification connue sont envoyées aussi.',
     'write.check.unknownModel':
-        'Revvia CAN Bridge ne peut pas lire le modèle et les versions. Revvia ne peut donc pas vérifier si ce fichier est pour ce contrôleur. Je suis sûr qu’il l’est.',
+        'Revvia CAN Bridge ne peut pas lire le modèle et les versions. Revvia ne peut donc pas vérifier si ce fichier est pour ce contrôleur. J’ai la certitude qu’il l’est.',
     'write.check.unknownData':
         'Des données sans signification connue sont aussi différentes. Ce contrôleur les avait ainsi auparavant, et je veux les retrouver.',
     'write.backupHelp':
@@ -601,13 +601,13 @@ export const frController: LanguageData = {
     'safety.wiring':
         'Haute tension, même quand le véhicule est éteint. Regardez seulement, ne touchez pas.',
     'notice.bridge.busFailed':
-        'Il y a eu trop d’erreurs sur le bus CAN, donc l’adaptateur a cessé d’envoyer. Vérifiez les connecteurs et les fils, puis déconnectez et reconnectez.',
+        'Il y a eu trop d’erreurs sur le bus CAN, donc l’adaptateur a cessé d’envoyer. Vérifiez les connecteurs et les fils, puis déconnectez-vous et reconnectez-vous.',
     'notice.bridge.otherAdapter':
         'Un autre adaptateur parle aussi au contrôleur. Débranchez l’adaptateur bleu, ou déconnectez-le.',
     'notice.bridge.pair':
-        'Si votre appareil demande l’association, acceptez-la. Cet adaptateur est-il nouveau pour cet appareil, ou son logiciel a-t-il été réinstallé ? Alors supprimez « Revvia CAN Bridge » dans les réglages Bluetooth de cet appareil s’il s’y trouve. Maintenez le grand bouton de l’adaptateur appuyé pendant 3 secondes jusqu’à ce qu’il clignote en cyan (bleu-vert), relâchez-le, et connectez de nouveau dans les 60 secondes.',
+        'Si votre appareil demande l’association, acceptez-la. Cet adaptateur est-il nouveau pour cet appareil, ou son logiciel a-t-il été réinstallé ? Alors supprimez « Revvia CAN Bridge » dans les réglages Bluetooth de cet appareil s’il s’y trouve. Maintenez le grand bouton de l’adaptateur appuyé pendant 3 secondes jusqu’à ce qu’il clignote en cyan (bleu-vert), relâchez-le, et connectez-vous à nouveau dans les 60 secondes.',
     'notice.bridge.smallPackets':
-        'Le Bluetooth n’envoie ici que de petits paquets, et les réglages en demandent de plus grands. Déconnectez et reconnectez. Si cela n’aide pas, utilisez un autre téléphone ou ordinateur.',
+        'Le Bluetooth n’envoie ici que de petits paquets, et les réglages en demandent de plus grands. Déconnectez-vous et reconnectez-vous. Si cela n’aide pas, utilisez un autre téléphone ou ordinateur.',
     'notice.bridge.vehicle':
         'L’adaptateur n’entend rien sur le bus CAN. Allumez le véhicule, et vérifiez les connecteurs.',
 
@@ -772,7 +772,7 @@ export const frController: LanguageData = {
     'problem.adapterUnsupported':
         'Cet adaptateur Bluetooth n’est pas encore pris en charge. Veuillez enregistrer le rapport de problème dans l’onglet « Fichier » et l’envoyer à l’auteur.',
     'problem.bridgeBusFailed':
-        'Il y a eu trop d’erreurs sur le bus CAN, donc rien n’a été envoyé. Vérifiez les connecteurs et les fils, puis déconnectez et reconnectez.',
+        'Il y a eu trop d’erreurs sur le bus CAN, donc rien n’a été envoyé. Vérifiez les connecteurs et les fils, puis déconnectez-vous et reconnectez-vous.',
     'problem.bridgeForSettings':
         'Cet adaptateur est connecté pour les réglages. Déconnectez-le d’abord sur la page « Connexion », puis relancez l’enregistrement.',
     'problem.bridgeIncomplete':
@@ -786,13 +786,13 @@ export const frController: LanguageData = {
     'problem.bridgeReadFirst':
         'Cet adaptateur n’écrit dans un contrôleur qu’après avoir lu ses réglages.',
     'problem.bridgeRecords':
-        'Cet adaptateur enregistre en ce moment. Arrêtez d’abord l’enregistrement sur la page « Capture », puis connectez de nouveau.',
+        'Cet adaptateur enregistre en ce moment. Arrêtez d’abord l’enregistrement sur la page « Capture », puis connectez-vous à nouveau.',
     'problem.bridgeRefused':
         'Le contrôleur a refusé les réglages et n’a rien mémorisé.',
     'problem.bridgeSilent':
-        'L’adaptateur n’entend rien sur le bus CAN. Allumez le véhicule, vérifiez les connecteurs, et connectez de nouveau.',
+        'L’adaptateur n’entend rien sur le bus CAN. Allumez le véhicule, vérifiez les connecteurs, et connectez-vous à nouveau.',
     'problem.bridgeUnreachable':
-        'L’adaptateur n’a pas répondu. Vérifiez son alimentation, rapprochez-vous, et déconnectez-le des autres appareils. Son logiciel a-t-il été réinstallé ? Alors supprimez « Revvia CAN Bridge » dans les réglages Bluetooth de cet appareil, maintenez le grand bouton de l’adaptateur appuyé pendant 3 secondes jusqu’à ce qu’il clignote en cyan, et connectez de nouveau dans les 60 secondes.',
+        'L’adaptateur n’a pas répondu. Vérifiez son alimentation, rapprochez-vous, et déconnectez-le des autres appareils. Son logiciel a-t-il été réinstallé ? Alors supprimez « Revvia CAN Bridge » dans les réglages Bluetooth de cet appareil, maintenez le grand bouton de l’adaptateur appuyé pendant 3 secondes jusqu’à ce qu’il clignote en cyan, et connectez-vous à nouveau dans les 60 secondes.',
     'problem.bridgeUnsupported': 'Revvia CAN Bridge ne peut pas faire cela.',
     'problem.cableLost':
         'La connexion à l’adaptateur a été perdue. Vérifiez la fiche USB, et connectez-vous à nouveau.',
@@ -807,7 +807,7 @@ export const frController: LanguageData = {
     'problem.sendFailed':
         'L’envoi à l’adaptateur a échoué. Connectez-vous à nouveau.',
     'problem.notPaired':
-        'L’adaptateur ne connaît pas cet appareil. Si « Revvia CAN Bridge » se trouve dans les réglages Bluetooth de cet appareil, supprimez-le d’abord à cet endroit. Ensuite, maintenez le grand bouton de l’adaptateur appuyé pendant 3 secondes jusqu’à ce qu’il clignote en cyan, recommencez dans les 60 secondes, et autorisez l’association. Si la lumière est devenue verte et fixe, mais que cet appareil ne s’est pas connecté, un autre appareil a été associé : maintenez le bouton appuyé pendant 10 secondes pour les oublier tous, et refaites l’association.',
+        'L’adaptateur ne connaît pas cet appareil. Si « Revvia CAN Bridge » se trouve dans les réglages Bluetooth de cet appareil, supprimez-le d’abord à cet endroit. Ensuite, maintenez le grand bouton de l’adaptateur appuyé pendant 3 secondes jusqu’à ce qu’il clignote en cyan, recommencez dans les 60 secondes, et autorisez l’association. Si le voyant est devenu vert fixe, mais que cet appareil ne s’est pas connecté, un autre appareil a été associé : maintenez le bouton appuyé pendant 10 secondes pour que l’adaptateur les oublie tous, et refaites l’association.',
     'problem.notListening':
         'L’adaptateur ne fait pas qu’écouter en ce moment, donc rien n’est enregistré. Si un autre onglet ou programme l’utilise, déconnectez-le d’abord là-bas, puis recommencez. Sinon, débranchez-le du véhicule.',
     'problem.notRecordingAdapter':
@@ -1529,7 +1529,7 @@ export const frController: LanguageData = {
     'remote.again': 'Recommencer',
     'remote.ended': 'Vous l’avez arrêtée. Le véhicule a repris les commandes.',
     'remote.reason.adapter':
-        'Revvia CAN Bridge n’a pas de télécommande. Utilisez l’adaptateur bleu pour cela.',
+        'Revvia CAN Bridge ne permet pas la commande à distance. Utilisez l’adaptateur bleu pour cela.',
     'remote.reason.answer': 'Arrêté : le contrôleur n’a pas répondu.',
     'remote.reason.battery':
         'La tension de la batterie de {voltage} V est hors des limites du contrôleur.',

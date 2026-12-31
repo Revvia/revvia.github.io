@@ -109,7 +109,7 @@ export const esController: LanguageData = {
     'write.offline': 'Primero conéctese al controlador.',
     'write.repairLink': 'Por qué un controlador no conserva ningún ajuste',
     'write.cannot.fromCan':
-        'Estos ajustes, o lo que se sabe de este controlador, se leyeron con Revvia CAN Bridge. No puede leer todos los números, así que solo se pueden escribir en un controlador que responda.',
+        'Estos ajustes, o lo que se sabe de este controlador, se leyeron con Revvia CAN Bridge. No puede leer todos los números, así que estos ajustes solo se pueden escribir en un controlador que responda.',
     'write.cannot.mixed':
         'La última escritura no se confirmó. Primero reinicie el controlador y compare, como se describe arriba.',
     'write.cannot.noChanges': 'No hay cambios que escribir.',
@@ -196,7 +196,7 @@ export const esController: LanguageData = {
     'write.check.unknownBackup':
         'Revvia no puede mostrar qué cambia, porque no sabe lo que tiene el controlador. Quiero todos estos ajustes, con los cambios de arriba. También se envían los datos sin significado conocido.',
     'write.check.unknownModel':
-        'Revvia CAN Bridge no puede leer el modelo ni las versiones. Por eso Revvia no puede comprobar si este archivo es para este controlador. Estoy seguro de que lo es.',
+        'Revvia CAN Bridge no puede leer el modelo ni las versiones. Por eso Revvia no puede comprobar si este archivo es para este controlador. Tengo la seguridad de que lo es.',
     'write.check.unknownData':
         'También hay diferencias en datos sin significado conocido. Este controlador los tenía así antes, y quiero recuperarlos.',
     'write.backupHelp':
@@ -793,7 +793,7 @@ export const esController: LanguageData = {
         'El adaptador dejó de aceptar datos. Vuelva a conectar.',
     'problem.sendFailed': 'El envío al adaptador falló. Vuelva a conectar.',
     'problem.notPaired':
-        'El adaptador no conoce este dispositivo. Si "Revvia CAN Bridge" está en los ajustes de Bluetooth de este dispositivo, elimínelo primero ahí. Después mantenga pulsado el botón grande del adaptador durante 3 segundos hasta que parpadee en cian, empiece de nuevo en un plazo de 60 segundos, y permita la vinculación. Si la luz se quedó verde fija, pero este dispositivo no se conectó, se vinculó otro dispositivo: mantenga pulsado el botón durante 10 segundos para olvidarlos todos, y vincule de nuevo.',
+        'El adaptador no conoce este dispositivo. Si "Revvia CAN Bridge" está en los ajustes de Bluetooth de este dispositivo, elimínelo primero ahí. Después mantenga pulsado el botón grande del adaptador durante 3 segundos hasta que parpadee en cian, empiece de nuevo en un plazo de 60 segundos, y permita la vinculación. Si la luz se quedó verde fija, pero este dispositivo no se conectó, se vinculó otro dispositivo: mantenga pulsado el botón durante 10 segundos para que el adaptador los olvide todos, y vincule de nuevo.',
     'problem.notListening':
         'En este momento, el adaptador no solo escucha, así que no se graba nada. Si otra pestaña u otro programa lo usa, desconéctelo primero ahí, y después empiece de nuevo. Si no, desconéctelo del vehículo.',
     'problem.notRecordingAdapter':

@@ -113,9 +113,9 @@ export const deController: LanguageData = {
     'write.offline': 'Verbinden Sie sich zuerst mit dem Controller.',
     'write.repairLink': 'Warum ein Controller keine Einstellungen behält',
     'write.cannot.fromCan':
-        'Diese Einstellungen, oder was über diesen Controller bekannt ist, wurden mit Revvia CAN Bridge gelesen. Der Adapter kann nicht alle Zahlen lesen, daher können sie nur auf einen Controller geschrieben werden, der antwortet.',
+        'Diese Einstellungen, oder was über diesen Controller bekannt ist, wurden mit Revvia CAN Bridge gelesen. Der Adapter kann nicht alle Zahlen lesen, daher können diese Einstellungen nur in einen Controller geschrieben werden, der antwortet.',
     'write.cannot.mixed':
-        'Das letzte Schreiben wurde nicht bestätigt. Starten Sie zuerst den Controller neu und vergleichen Sie, wie oben beschrieben.',
+        'Der letzte Schreibvorgang wurde nicht bestätigt. Starten Sie zuerst den Controller neu und vergleichen Sie, wie oben beschrieben.',
     'write.cannot.noChanges': 'Es gibt keine Änderungen zum Schreiben.',
     'write.onlyLeftOut':
         'Sonst ist nichts anders. Kreuzen Sie das Kästchen oben an, um das zu schreiben.',
@@ -381,7 +381,7 @@ export const deController: LanguageData = {
     'write.memory.details':
         'Zurückgelesen, und wie sie sein sollten. Der Controller meldet außerdem Fehler 9, „Schreiben in den Speicher“, was bis zu einem Neustart normal sein kann. Nur der Neustart zeigt, ob die Einstellungen gespeichert wurden.',
     'write.mixed.details':
-        'Der Controller hat dieses Schreiben nicht bestätigt. Bis zu einem Neustart kann er eine Mischung aus alten und neuen Einstellungen anzeigen, daher kann vorher nichts geschrieben werden.',
+        'Der Controller hat diesen Schreibvorgang nicht bestätigt. Bis zu einem Neustart kann er eine Mischung aus alten und neuen Einstellungen anzeigen, daher kann vorher nichts geschrieben werden.',
     'write.waits':
         'Nicht alles ist so, wie es gesendet wurde. Vor einem Neustart sagt das nichts darüber, was gespeichert wurde.',
     'write.fault9':
@@ -794,7 +794,7 @@ export const deController: LanguageData = {
     'problem.bridgeOnlyListens':
         'Die Software auf dieser Revvia CAN Bridge kann nur mithören. Installieren Sie die neueste, um sie mit einem Controller zu verwenden.',
     'problem.bridgeReadFirst':
-        'Dieser Adapter schreibt nur auf einen Controller, nachdem er dessen Einstellungen gelesen hat.',
+        'Dieser Adapter schreibt erst in einen Controller, nachdem er dessen Einstellungen gelesen hat.',
     'problem.bridgeRecords':
         'Dieser Adapter zeichnet gerade auf. Beenden Sie zuerst die Aufzeichnung auf der Seite „Mitschnitt“, und verbinden Sie dann noch einmal.',
     'problem.bridgeRefused':
@@ -817,7 +817,7 @@ export const deController: LanguageData = {
     'problem.sendFailed':
         'Das Senden an den Adapter ist fehlgeschlagen. Verbinden Sie sich noch einmal.',
     'problem.notPaired':
-        'Der Adapter kennt dieses Gerät nicht. Wenn „Revvia CAN Bridge“ in den Bluetooth-Einstellungen dieses Geräts steht, entfernen Sie es dort zuerst. Halten Sie dann die große Taste des Adapters 3 Sekunden lang gedrückt, bis er cyan blinkt, starten Sie innerhalb von 60 Sekunden noch einmal, und erlauben Sie das Koppeln. Wenn das Licht dauerhaft grün wurde, aber dieses Gerät nicht verbunden wurde, dann wurde ein anderes Gerät gekoppelt: Halten Sie die Taste 10 Sekunden lang gedrückt, damit der Adapter alle vergisst, und koppeln Sie noch einmal.',
+        'Der Adapter kennt dieses Gerät nicht. Wenn „Revvia CAN Bridge“ in den Bluetooth-Einstellungen dieses Geräts steht, entfernen Sie es dort zuerst. Halten Sie dann die große Taste des Adapters 3 Sekunden lang gedrückt, bis er cyan blinkt, starten Sie innerhalb von 60 Sekunden noch einmal, und erlauben Sie das Koppeln. Wenn das Licht dauerhaft grün leuchtet, aber dieses Gerät nicht verbunden wurde, wurde ein anderes Gerät gekoppelt: Halten Sie die Taste 10 Sekunden lang gedrückt, damit der Adapter alle vergisst, und koppeln Sie noch einmal.',
     'problem.notListening':
         'Der Adapter hört im Moment nicht nur mit, daher wird nichts aufgezeichnet. Wenn ein anderer Tab oder ein anderes Programm ihn verwendet, trennen Sie ihn dort zuerst, und starten Sie dann noch einmal. Trennen Sie ihn sonst vom Fahrzeug.',
     'problem.notRecordingAdapter':
@@ -876,7 +876,7 @@ export const deController: LanguageData = {
     'problem.writeNoLive':
         'Der Controller hat nicht gemeldet, ob der Motor stillsteht. Versuchen Sie es noch einmal.',
     'problem.writeMixed':
-        'Das letzte Schreiben wurde nicht bestätigt, daher können die Einstellungen eine Mischung aus alten und neuen sein. Es wurde nichts gesendet. Starten Sie zuerst den Controller neu.',
+        'Der letzte Schreibvorgang wurde nicht bestätigt, daher können die Einstellungen eine Mischung aus alten und neuen sein. Es wurde nichts gesendet. Starten Sie zuerst den Controller neu.',
     'problem.writeMotor':
         'Der Motor dreht sich. Warten Sie, bis er stillsteht, und berühren Sie den Gasgriff nicht.',
     'problem.writeFault':

@@ -103,7 +103,7 @@ export const trController: LanguageData = {
     'write.offline': 'Önce motor sürücüsüne bağlanın.',
     'write.repairLink': 'Bir motor sürücüsü neden hiçbir ayarı saklamaz',
     'write.cannot.fromCan':
-        'Bu ayarlar veya bu motor sürücüsü hakkında bilinenler, Revvia CAN Bridge ile okundu. O, bütün sayıları okuyamaz; bu yüzden bunlar yalnızca yanıt veren bir motor sürücüsüne yazılabilir.',
+        'Bu ayarlar veya bu motor sürücüsü hakkında bilinenler, Revvia CAN Bridge ile okundu. Bu adaptör bazı sayıları okuyamaz; bu yüzden bu ayarlar yalnızca yanıt veren bir motor sürücüsüne yazılabilir.',
     'write.cannot.mixed':
         'Son yazma onaylanmadı. Önce, yukarıda anlatıldığı gibi motor sürücüsünü yeniden başlatın ve karşılaştırın.',
     'write.cannot.noChanges': 'Yazılacak değişiklik yok.',
@@ -747,9 +747,9 @@ export const trController: LanguageData = {
     'problem.bridgeBusFailed':
         'CAN hattında çok fazla hata oldu, bu yüzden hiçbir şey gönderilmedi. Fişleri ve kabloları kontrol edin, sonra bağlantıyı kesip yeniden bağlanın.',
     'problem.bridgeForSettings':
-        'Bu adaptör ayarlar için bağlı. Önce "Bağlantı" sayfasında bağlantısını kesin, sonra kaydı yeniden başlatın.',
+        'Bu adaptör ayarlar için bağlı. Önce "Bağlantı" sayfasında bağlantısını kesin, sonra kaydı tekrar başlatın.',
     'problem.bridgeIncomplete':
-        'Bütün ayarlar motor sürücüsüne ulaşmadı, bu yüzden hiçbir şey saklamadı.',
+        'Bazı ayarlar motor sürücüsüne ulaşmadı, bu yüzden motor sürücüsü hiçbir şey saklamadı.',
     'problem.bridgeNotRestarted':
         'Adaptör motor sürücüsünü yeniden başlatmadı. Aracı kapatıp açın.',
     'problem.bridgeNotSent':
@@ -778,9 +778,9 @@ export const trController: LanguageData = {
     'problem.sendStuck': 'Adaptör veri almayı bıraktı. Yeniden bağlanın.',
     'problem.sendFailed': 'Adaptöre gönderme başarısız oldu. Yeniden bağlanın.',
     'problem.notPaired':
-        'Adaptör bu cihazı tanımıyor. "Revvia CAN Bridge" bu cihazın Bluetooth ayarlarında varsa önce onu oradan kaldırın. Sonra adaptörün büyük düğmesini camgöbeği renkte yanıp sönene kadar 3 saniye basılı tutun, 60 saniye içinde yeniden başlatın ve eşleştirmeye izin verin. Işık sürekli yeşile döndüyse ama bu cihaz bağlanmadıysa başka bir cihaz eşleştirilmiştir: hepsini unutturmak için düğmeyi 10 saniye basılı tutun ve yeniden eşleştirin.',
+        'Adaptör bu cihazı tanımıyor. "Revvia CAN Bridge" bu cihazın Bluetooth ayarlarında varsa önce onu oradan kaldırın. Sonra adaptörün büyük düğmesini camgöbeği renkte yanıp sönene kadar 3 saniye basılı tutun, 60 saniye içinde tekrar başlatın ve eşleştirmeye izin verin. Işık sabit yeşil yanmaya başladıysa ama bu cihaz bağlanmadıysa başka bir cihaz eşleştirilmiştir: hepsini unutturmak için düğmeyi 10 saniye basılı tutun ve yeniden eşleştirin.',
     'problem.notListening':
-        'Adaptör şu anda yalnızca dinlemiyor, bu yüzden hiçbir şey kaydedilmiyor. Başka bir sekme veya program onu kullanıyorsa önce orada bağlantısını kesin, sonra yeniden başlatın. Aksi halde adaptörü araçtan ayırın.',
+        'Adaptör şu anda yalnızca dinlemiyor, bu yüzden hiçbir şey kaydedilmiyor. Başka bir sekme veya program onu kullanıyorsa önce orada bağlantısını kesin, sonra kaydı tekrar başlatın. Aksi halde adaptörü araçtan ayırın.',
     'problem.notRecordingAdapter':
         'Bu, Revvia CAN Bridge yazılımlı bir CAN adaptörü değil. Başka birini seçin.',
     'problem.adapterFormat':

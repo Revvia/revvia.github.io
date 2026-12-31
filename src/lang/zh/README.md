@@ -2,7 +2,7 @@
 
 - **Made by:** Machine
 - **Checked by a native speaker:** No
-- **Checked by a second translator:** Yes, on 2026-12-28, by an AI and not by a native speaker: every text against the English
+- **Checked by a second translator:** Yes, on 2026-12-28, by an AI and not by a native speaker: every text against the English. The texts about Revvia CAN Bridge: on 2026-12-31, in the same way
 - **Terms translated back by a second translator:** Version 2: yes, on 2026-12-28, by an AI and not by a native speaker
 
 Texts with a number need only one form.

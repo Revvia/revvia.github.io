@@ -585,7 +585,7 @@ export const viController: LanguageData = {
     'notice.bridge.otherAdapter':
         'Một bộ chuyển đổi khác cũng đang trao đổi với bộ điều khiển. Hãy rút bộ chuyển đổi màu xanh dương, hoặc ngắt kết nối nó.',
     'notice.bridge.pair':
-        'Nếu thiết bị của bạn hỏi về ghép đôi, hãy chấp nhận. Bộ chuyển đổi này có mới với thiết bị này, hoặc phần mềm của nó đã được cài lại không? Nếu có, hãy xóa "Revvia CAN Bridge" trong cài đặt Bluetooth của thiết bị này nếu nó có ở đó. Giữ nút lớn của bộ chuyển đổi trong 3 giây cho đến khi nó nháy màu xanh lơ (xanh dương pha xanh lá), thả ra, và kết nối lại trong vòng 60 giây.',
+        'Nếu thiết bị của bạn hỏi về ghép đôi, hãy chấp nhận. Đây có phải là lần đầu dùng bộ chuyển đổi này với thiết bị này, hoặc phần mềm của nó đã được cài lại không? Nếu có, hãy xóa "Revvia CAN Bridge" trong cài đặt Bluetooth của thiết bị này nếu nó có ở đó. Giữ nút lớn của bộ chuyển đổi trong 3 giây cho đến khi nó nháy màu xanh lơ (xanh dương pha xanh lá), thả ra, và kết nối lại trong vòng 60 giây.',
     'notice.bridge.smallPackets':
         'Ở đây Bluetooth chỉ gửi các gói nhỏ, còn cài đặt cần các gói lớn hơn. Hãy ngắt kết nối và kết nối lại. Nếu cách đó không giúp được, hãy dùng điện thoại hoặc máy tính khác.',
     'notice.bridge.vehicle':
