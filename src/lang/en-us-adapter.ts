@@ -7,7 +7,7 @@ export const enUSAdapter = {
     'install.warning':
         'Only connect USB-C, and nothing else. Never connect the adapter to the vehicle at the same time.',
     'install.replaces':
-        'This replaces the program on the adapter. It also forgets all paired phones. If a phone was paired before, remove "Revvia CAN Bridge" in its Bluetooth settings.',
+        'This replaces the program on the adapter. It also forgets all paired phones and computers, so you have to pair them again afterwards.',
     'install.unsupported':
         'This browser can not install firmware. Use Chrome or Edge on a computer.',
     'install.before': 'Before Installing',
@@ -42,6 +42,8 @@ export const enUSAdapter = {
         'Unplug USB-C. If the adapter is not on its CAN base, put it on. Then connect USB-C again.',
     'install.after.light':
         'It works when the light slowly pulses in blue. If it stays dark, install again. A long red light with short gaps means that the CAN hardware did not start. Do not connect it to the vehicle then.',
+    'install.after.pair':
+        'Pair again. First remove "Revvia CAN Bridge" in the Bluetooth settings of every phone and computer that was paired before. Then hold the large button on top for 3 seconds until it blinks in cyan, press "Start Recording" on the "Capture" page within 60 seconds, and allow pairing.',
 
     'problem.firmwareDamaged':
         'The firmware file does not fit this version of Revvia, so nothing was installed. If Revvia offers an update, install it. Then try again.',

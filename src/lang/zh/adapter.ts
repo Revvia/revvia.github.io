@@ -9,7 +9,7 @@ export const zhAdapter: LanguageData = {
     'install.warning':
         '只连接 USB-C，不要连接任何其他东西。绝对不要同时将适配器连接到车辆。',
     'install.replaces':
-        '这会替换适配器上的程序，还会清除适配器中所有已配对手机的配对记录。如果以前配对过手机，请在该手机的蓝牙设置中删除“Revvia CAN Bridge”。',
+        '这会替换适配器上的程序，还会清除适配器中所有已配对手机和电脑的配对记录，因此之后需要重新配对。',
     'install.unsupported':
         '此浏览器无法安装固件。请在电脑上使用 Chrome 或 Edge。',
     'install.before': '安装之前',
@@ -41,6 +41,8 @@ export const zhAdapter: LanguageData = {
         '请拔下 USB-C。如果适配器没有装在它的 CAN 底座上，请装上。然后重新连接 USB-C。',
     'install.after.light':
         '如果灯以蓝色缓慢地渐亮渐暗，就表示它工作正常。如果灯一直不亮，请再次安装。如果红灯每次亮较长时间，中间短暂熄灭，则表示 CAN 硬件没有启动。这时不要将适配器连接到车辆。',
+    'install.after.pair':
+        '请重新配对。先在以前配对过的每部手机和每台电脑的蓝牙设置中删除“Revvia CAN Bridge”。然后按住顶部的大按钮 3 秒，直到它闪烁青色，在 60 秒内按“CAN 录制”页面上的“开始录制”，并允许配对。',
 
     'problem.firmwareDamaged':
         '固件文件与此版本的 Revvia 不匹配，因此没有安装任何内容。如果 Revvia 提示有更新，请安装更新。然后重试。',

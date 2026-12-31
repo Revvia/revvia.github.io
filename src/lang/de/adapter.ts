@@ -9,7 +9,7 @@ export const deAdapter: LanguageData = {
     'install.warning':
         'Schließen Sie nur USB-C an und sonst nichts. Verbinden Sie den Adapter niemals gleichzeitig mit dem Fahrzeug.',
     'install.replaces':
-        'Das ersetzt das Programm auf dem Adapter. Er vergisst dabei auch alle gekoppelten Telefone. Wenn ein Telefon vorher gekoppelt war, entfernen Sie „Revvia CAN Bridge“ in den Bluetooth-Einstellungen des Telefons.',
+        'Das ersetzt das Programm auf dem Adapter. Er vergisst dabei auch alle gekoppelten Telefone und Computer. Sie müssen sie danach neu koppeln.',
     'install.unsupported':
         'Dieser Browser kann keine Firmware installieren. Benutzen Sie Chrome oder Edge auf einem Computer.',
     'install.before': 'Vor der Installation',
@@ -44,6 +44,8 @@ export const deAdapter: LanguageData = {
         'Ziehen Sie USB-C ab. Wenn der Adapter nicht auf seiner CAN-Basis steckt, stecken Sie ihn darauf. Schließen Sie dann USB-C wieder an.',
     'install.after.light':
         'Er funktioniert, wenn das Licht langsam blau pulsiert. Wenn es dunkel bleibt, installieren Sie noch einmal. Ein langes rotes Licht mit kurzen Pausen bedeutet, dass die CAN-Hardware nicht gestartet ist. Verbinden Sie den Adapter dann nicht mit dem Fahrzeug.',
+    'install.after.pair':
+        'Koppeln Sie neu. Entfernen Sie zuerst „Revvia CAN Bridge“ in den Bluetooth-Einstellungen jedes Telefons und Computers, der vorher gekoppelt war. Halten Sie dann die große Taste oben 3 Sekunden lang gedrückt, bis sie cyan blinkt, drücken Sie innerhalb von 60 Sekunden „Aufzeichnung starten“ auf der Seite „Mitschnitt“ und erlauben Sie das Koppeln.',
 
     'problem.firmwareDamaged':
         'Die Firmwaredatei passt nicht zu dieser Version von Revvia, daher wurde nichts installiert. Wenn Revvia ein Update anbietet, installieren Sie es. Versuchen Sie es dann noch einmal.',

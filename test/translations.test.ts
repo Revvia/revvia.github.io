@@ -117,6 +117,7 @@ const NAMED: [string, string[]][] = [
     ['write.step.writeAgain', ['write.button.wanted']],
     ['problem.adapterUnsupported', ['tab.file']],
     ['problem.cableIsCanAdapter', ['menu.capture']],
+    ['install.after.pair', ['capture.start', 'capture.title']],
     ['install.step.choose', ['install.start']],
     ['problem.installInUse', ['info.start']],
     ['problem.serialAccess', ['info.start']],

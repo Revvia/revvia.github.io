@@ -146,7 +146,7 @@ const composed = [
         `chart.${x}Reached`,
     ]),
     ...['unplug', 'plug', 'hold', 'choose'].map((x) => `install.step.${x}`),
-    ...['press', 'base', 'light'].map((x) => `install.after.${x}`),
+    ...['press', 'base', 'light', 'pair'].map((x) => `install.after.${x}`),
     ...[
         ...union('InstallStep'),
         'loading',

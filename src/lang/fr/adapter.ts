@@ -9,7 +9,7 @@ export const frAdapter: LanguageData = {
     'install.warning':
         'Branchez seulement l’USB-C, et ne branchez rien d’autre. Ne connectez jamais l’adaptateur au véhicule en même temps.',
     'install.replaces':
-        'Cela remplace le programme de l’adaptateur. L’adaptateur oublie aussi tous les téléphones associés. Si un téléphone était associé auparavant, supprimez « Revvia CAN Bridge » dans les réglages Bluetooth du téléphone.',
+        'Cela remplace le programme de l’adaptateur. L’adaptateur oublie aussi tous les téléphones et ordinateurs associés : il faut les associer à nouveau ensuite.',
     'install.unsupported':
         'Ce navigateur ne peut pas installer de firmware. Utilisez Chrome ou Edge sur un ordinateur.',
     'install.before': 'Avant l’installation',
@@ -45,6 +45,8 @@ export const frAdapter: LanguageData = {
         'Débranchez l’USB-C. Si l’adaptateur n’est pas sur sa base CAN, mettez-le dessus. Rebranchez ensuite l’USB-C.',
     'install.after.light':
         'Il fonctionne quand la lumière pulse lentement en bleu. Si elle reste éteinte, installez à nouveau. Une longue lumière rouge avec de courtes pauses signifie que le matériel CAN n’a pas démarré. Dans ce cas, ne connectez pas l’adaptateur au véhicule.',
+    'install.after.pair':
+        'Associez à nouveau. Supprimez d’abord « Revvia CAN Bridge » dans les réglages Bluetooth de chaque téléphone et ordinateur associé auparavant. Maintenez ensuite appuyé le grand bouton du dessus pendant 3 secondes jusqu’à ce qu’il clignote en cyan, appuyez sur « Démarrer l’enregistrement » sur la page « Capture » dans les 60 secondes, et autorisez l’association.',
 
     'problem.firmwareDamaged':
         'Le fichier du firmware ne correspond pas à cette version de Revvia, donc rien n’a été installé. Si Revvia propose une mise à jour, installez-la. Réessayez ensuite.',

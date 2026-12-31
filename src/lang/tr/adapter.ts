@@ -9,7 +9,7 @@ export const trAdapter: LanguageData = {
     'install.warning':
         'Yalnızca USB-C’yi bağlayın, başka hiçbir şey bağlamayın. Adaptörü asla aynı anda araca da bağlamayın.',
     'install.replaces':
-        'Bu, adaptördeki programın yerine yenisini koyar. Adaptör, eşleştirilmiş tüm telefonları da unutur. Daha önce bir telefon eşleştirildiyse o telefonun Bluetooth ayarlarından "Revvia CAN Bridge" cihazını kaldırın.',
+        'Bu, adaptördeki programın yerine yenisini koyar. Adaptör, eşleştirilmiş tüm telefonları ve bilgisayarları da unutur. Sonra bunları yeniden eşleştirmeniz gerekir.',
     'install.unsupported':
         'Bu tarayıcı adaptör yazılımı yükleyemez. Bilgisayarda Chrome veya Edge kullanın.',
     'install.before': 'Yüklemeden Önce',
@@ -43,6 +43,8 @@ export const trAdapter: LanguageData = {
         'USB-C fişini çıkarın. Adaptör CAN tabanına takılı değilse takın. Sonra USB-C’yi tekrar bağlayın.',
     'install.after.light':
         'Işık mavi renkte yavaşça parlayıp sönüyorsa adaptör çalışıyor. Işık hiç yanmıyorsa yazılımı tekrar yükleyin. Uzun süre yanan ve arada kısaca sönen kırmızı ışık, CAN donanımının başlamadığı anlamına gelir. O zaman adaptörü araca bağlamayın.',
+    'install.after.pair':
+        'Yeniden eşleştirin. Önce, daha önce eşleştirilmiş her telefonun ve bilgisayarın Bluetooth ayarlarından "Revvia CAN Bridge" cihazını kaldırın. Sonra üstteki büyük düğmeyi, camgöbeği renkte yanıp sönene kadar 3 saniye basılı tutun, 60 saniye içinde "CAN Kaydı" sayfasında "Kaydı Başlat" düğmesine basın ve eşleştirmeye izin verin.',
 
     'problem.firmwareDamaged':
         'Yazılım dosyası Revvia’nın bu sürümüne uymuyor, bu yüzden hiçbir şey yüklenmedi. Revvia bir güncelleme sunarsa onu yükleyin. Sonra tekrar deneyin.',

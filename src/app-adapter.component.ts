@@ -10,7 +10,7 @@ import { problemText } from './controller/problem';
 
 const ADAPTER_PATH = '/adapter';
 const BEFORE = ['unplug', 'plug', 'hold', 'choose'];
-const AFTER = ['press', 'base', 'light'];
+const AFTER = ['press', 'base', 'light', 'pair'];
 
 // Installs the firmware of the homemade Bluetooth CAN adapter over USB.
 // InstallService does everything, so it continues on other pages.

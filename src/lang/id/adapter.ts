@@ -9,7 +9,7 @@ export const idAdapter: LanguageData = {
     'install.warning':
         'Hubungkan USB-C saja, dan jangan hubungkan yang lain. Jangan pernah menghubungkan adaptor ke kendaraan pada saat yang sama.',
     'install.replaces':
-        'Ini mengganti program di adaptor. Adaptor juga melupakan semua ponsel yang telah dipasangkan (pairing). Jika sebuah ponsel pernah dipasangkan, hapus "Revvia CAN Bridge" di pengaturan Bluetooth ponsel itu.',
+        'Ini mengganti program di adaptor. Adaptor juga melupakan semua ponsel dan komputer yang telah dipasangkan (pairing), jadi setelah itu Anda harus memasangkannya lagi.',
     'install.unsupported':
         'Browser ini tidak dapat menginstal firmware. Gunakan Chrome atau Edge di komputer.',
     'install.before': 'Sebelum menginstal',
@@ -44,6 +44,8 @@ export const idAdapter: LanguageData = {
         'Cabut USB-C. Jika adaptor tidak berada di dudukan CAN (CAN base), pasang adaptor di dudukan itu. Lalu hubungkan USB-C lagi.',
     'install.after.light':
         'Adaptor berfungsi jika lampu berdenyut perlahan dengan warna biru. Jika lampu tetap padam, instal lagi. Lampu merah yang menyala lama dengan jeda singkat berarti perangkat keras CAN tidak mulai bekerja. Jika begitu, jangan hubungkan adaptor ke kendaraan.',
+    'install.after.pair':
+        'Pasangkan (pairing) lagi. Pertama, hapus "Revvia CAN Bridge" di pengaturan Bluetooth setiap ponsel dan komputer yang pernah dipasangkan. Lalu tahan tombol besar di atas selama 3 detik sampai berkedip dengan warna sian (cyan), tekan "Mulai merekam" di halaman "Rekam CAN" dalam 60 detik, dan izinkan pemasangan (pairing).',
 
     'problem.firmwareDamaged':
         'File firmware tidak cocok dengan versi Revvia ini, sehingga tidak ada yang diinstal. Jika Revvia menawarkan pembaruan, instal pembaruan itu. Lalu coba lagi.',
