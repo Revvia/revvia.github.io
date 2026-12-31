@@ -675,7 +675,7 @@ export const viController: LanguageData = {
         'Không thể lưu. Trình duyệt không còn chỗ hoặc không cho phép.',
     'saved.unreadable':
         'Dữ liệu lưu ở đây bị hỏng hoặc thuộc phiên bản Revvia mới hơn. Dữ liệu này không bị thay đổi.',
-    'saved.gone': 'Các cài đặt này đã bị xóa trong một thẻ khác.',
+    'saved.gone': 'Các cài đặt này đã bị xóa trong một tab khác.',
     'saved.list': 'Đã lưu trong trình duyệt này',
     'saved.none': 'Chưa lưu gì cả.',
     'saved.help':
@@ -683,7 +683,8 @@ export const viController: LanguageData = {
     'saved.rename': 'Đổi tên',
     'saved.renameLabel': 'Đổi tên: {name}',
     'saved.delete': 'Xóa',
-    'saved.deleteQuestion': 'Xóa các cài đặt đã lưu này? Không thể hoàn tác.',
+    'saved.deleteQuestion':
+        'Xóa các cài đặt đã lưu này? Không thể hoàn tác việc này.',
     'saved.sameAsController': 'Giống bộ điều khiển',
     'saved.different': 'Khác với bộ điều khiển: {count}',
     'saved.same': 'Bộ điều khiển có cài đặt giống với: {name}.',

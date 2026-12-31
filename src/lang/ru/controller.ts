@@ -686,7 +686,7 @@ export const ruController: LanguageData = {
     'saved.note': 'Заметка',
     'saved.save': 'Сохранить',
     'saved.done': 'Сохранено: {name}',
-    'saved.withChanges': 'Ваших правок внесено: {changes}.',
+    'saved.withChanges': 'Включая ваши правки: {changes}.',
     'saved.without':
         'Не включено, потому что это пока нельзя применить: {fields}.',
     'saved.noName': 'Введите имя.',
@@ -704,7 +704,7 @@ export const ruController: LanguageData = {
     'saved.renameLabel': 'Переименовать: {name}',
     'saved.delete': 'Удалить',
     'saved.deleteQuestion':
-        'Удалить эти сохранённые настройки? Это нельзя отменить.',
+        'Удалить эти сохранённые настройки? Отменить это нельзя.',
     'saved.sameAsController': 'Как в контроллере',
     'saved.different': 'Отличий от контроллера: {count}',
     'saved.same': 'В контроллере те же настройки, что и здесь: {name}.',

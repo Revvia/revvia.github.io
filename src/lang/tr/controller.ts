@@ -687,7 +687,7 @@ export const trController: LanguageData = {
     'saved.different': 'Motor sürücüsünden farklar: {count}',
     'saved.same': 'Motor sürücüsündeki ayarlar şununla aynı: {name}.',
     'saved.differentFrom':
-        'Motor sürücüsünün "{name}" ile farklı olan ayarları: {count}.',
+        'Motor sürücüsünün "{name}" ayarlarından farklı olan ayarları: {count}.',
     'saved.compare': 'Karşılaştır',
     'saved.compareLabel': 'Karşılaştır: {name}',
     'saved.compareHelp':

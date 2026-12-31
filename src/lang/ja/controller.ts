@@ -696,7 +696,7 @@ export const jaController: LanguageData = {
     'saved.renameLabel': '名前を変更:{name}',
     'saved.delete': '削除',
     'saved.deleteQuestion':
-        'この保存した設定を削除しますか?元に戻すことはできません。',
+        'この保存した設定を削除しますか?この操作は元に戻せません。',
     'saved.sameAsController': 'コントローラーと同じ',
     'saved.different': 'コントローラーとの違い:{count}',
     'saved.same': 'コントローラーの設定は次と同じです:{name}。',

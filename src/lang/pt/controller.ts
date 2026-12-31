@@ -685,9 +685,9 @@ export const ptController: LanguageData = {
     'saved.noName': 'Digite um nome.',
     'saved.nameTaken': 'Este nome já está em uso.',
     'saved.failed':
-        'Não foi possível salvar. O navegador não tem espaço para isso ou não permite.',
+        'Isto não pôde ser armazenado. O navegador não tem espaço para isso ou não permite.',
     'saved.unreadable':
-        'O que está salvo aqui está danificado ou é de uma versão mais nova do Revvia. Não será alterado.',
+        'O que está armazenado aqui está danificado ou é de uma versão mais nova do Revvia. Não será alterado.',
     'saved.gone': 'Estas configurações foram excluídas em outra aba.',
     'saved.list': 'Salvas neste navegador',
     'saved.none': 'Ainda não há nada salvo.',
@@ -697,7 +697,7 @@ export const ptController: LanguageData = {
     'saved.renameLabel': 'Renomear: {name}',
     'saved.delete': 'Excluir',
     'saved.deleteQuestion':
-        'Excluir estas configurações salvas? Isso não pode ser desfeito.',
+        'Excluir estas configurações salvas? Isto não pode ser desfeito.',
     'saved.sameAsController': 'Igual ao controlador',
     'saved.different': 'Diferenças em relação ao controlador: {count}',
     'saved.same': 'O controlador tem as mesmas configurações que: {name}.',

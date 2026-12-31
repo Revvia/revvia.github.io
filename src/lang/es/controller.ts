@@ -683,9 +683,9 @@ export const esController: LanguageData = {
     'saved.noName': 'Escriba un nombre.',
     'saved.nameTaken': 'Este nombre ya se usa.',
     'saved.failed':
-        'No se pudo guardar. El navegador no tiene espacio para ello o no lo permite.',
+        'Esto no se pudo almacenar. El navegador no tiene espacio para ello o no lo permite.',
     'saved.unreadable':
-        'Lo que está guardado aquí está dañado o es de una versión más nueva de Revvia. No se modifica.',
+        'Lo que está almacenado aquí está dañado o es de una versión más nueva de Revvia. No se modifica.',
     'saved.gone': 'Estos ajustes se eliminaron en otra pestaña.',
     'saved.list': 'Guardados en este navegador',
     'saved.none': 'Todavía no hay nada guardado.',
@@ -695,12 +695,12 @@ export const esController: LanguageData = {
     'saved.renameLabel': 'Cambiar nombre: {name}',
     'saved.delete': 'Eliminar',
     'saved.deleteQuestion':
-        '¿Eliminar estos ajustes guardados? No se puede deshacer.',
+        '¿Eliminar estos ajustes guardados? Esto no se puede deshacer.',
     'saved.sameAsController': 'Igual que el controlador',
     'saved.different': 'Diferencias con el controlador: {count}',
     'saved.same': 'El controlador tiene los mismos ajustes que: {name}.',
     'saved.differentFrom':
-        'Ajustes del controlador que difieren de «{name}»: {count}.',
+        'Ajustes del controlador que difieren de "{name}": {count}.',
     'saved.compare': 'Comparar',
     'saved.compareLabel': 'Comparar: {name}',
     'saved.compareHelp':

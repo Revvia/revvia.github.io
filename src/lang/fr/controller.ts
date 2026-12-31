@@ -691,15 +691,15 @@ export const frController: LanguageData = {
     'saved.note': 'Note',
     'saved.save': 'Enregistrer',
     'saved.done': 'Enregistré : {name}',
-    'saved.withChanges': 'Avec vos changements : {changes}.',
+    'saved.withChanges': 'Inclut {changes} de votre part.',
     'saved.without':
         'Non inclus, car cela ne peut pas encore être utilisé : {fields}.',
     'saved.noName': 'Saisissez un nom.',
     'saved.nameTaken': 'Ce nom est déjà utilisé.',
     'saved.failed':
-        'L’enregistrement a échoué. Le navigateur n’a pas assez de place ou ne le permet pas.',
+        'Cela n’a pas pu être stocké. Le navigateur n’a pas assez de place ou ne le permet pas.',
     'saved.unreadable':
-        'Ce qui est enregistré ici est endommagé ou vient d’une version plus récente de Revvia. Rien n’y est modifié.',
+        'Ce qui est stocké ici est endommagé ou vient d’une version plus récente de Revvia. Rien n’y est modifié.',
     'saved.gone': 'Ces réglages ont été supprimés dans un autre onglet.',
     'saved.list': 'Enregistrés dans ce navigateur',
     'saved.none': 'Rien n’est encore enregistré.',
@@ -709,7 +709,7 @@ export const frController: LanguageData = {
     'saved.renameLabel': 'Renommer : {name}',
     'saved.delete': 'Supprimer',
     'saved.deleteQuestion':
-        'Supprimer ces réglages enregistrés ? Cette action est irréversible.',
+        'Supprimer ces réglages enregistrés ? Cela ne peut pas être annulé.',
     'saved.sameAsController': 'Identique au contrôleur',
     'saved.different': 'Différences avec le contrôleur : {count}',
     'saved.same': 'Le contrôleur a les mêmes réglages que : {name}.',

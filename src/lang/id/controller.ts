@@ -670,7 +670,7 @@ export const idController: LanguageData = {
         'Ditampilkan sekarang: kontroler, dibaca pada {time} sebelum koneksinya diputus. Bukan data langsung.',
 
     // Saved settings and comparing
-    'saved.title': 'Pengaturan Tersimpan',
+    'saved.title': 'Pengaturan tersimpan',
     'saved.link': 'Pengaturan tersimpan dan perbandingan',
     'saved.new': 'Simpan dengan nama',
     'saved.name': 'Nama',
@@ -695,7 +695,7 @@ export const idController: LanguageData = {
     'saved.renameLabel': 'Ganti nama: {name}',
     'saved.delete': 'Hapus',
     'saved.deleteQuestion':
-        'Hapus pengaturan tersimpan ini? Ini tidak dapat dibatalkan.',
+        'Hapus pengaturan tersimpan ini? Ini tidak dapat diurungkan.',
     'saved.sameAsController': 'Sama dengan kontroler',
     'saved.different': 'Perbedaan dengan kontroler: {count}',
     'saved.same': 'Kontroler memiliki pengaturan yang sama dengan: {name}.',
