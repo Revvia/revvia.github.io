@@ -2,14 +2,14 @@
 
 The English texts are in `en-us*.ts` in this folder. Every other language has a folder, such as `tr`, with a file for each of the English ones, the same IDs and the same order. A translator only changes the files in the folder of one language, so many can work at the same time.
 
-| File                                                 | What is in it                                                                                      |
-| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `README.md`                                          | Who made and checked it, the glossary, and words that a native speaker has to decide               |
-| `index.ts`, `capture.ts`, `controller.ts`, `ride.ts` | The texts. Those of `en-us-remote.ts` are in `controller.ts`                                       |
-| `terms.ts`                                           | The terms of use. Only there when they are translated                                              |
-| `info.ts`                                            | Name and direction. `isUnfinished` hides the language, except on the development server            |
-| `check.ts`                                           | For the tests: the words for "not", and texts that are the same as in English on purpose           |
-| `english.json`                                       | For the tests: which English text each translation belongs to. Only `npm run translated` writes it |
+| File                                                               | What is in it                                                                                      |
+| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
+| `README.md`                                                        | Who made and checked it, the glossary, and words that a native speaker has to decide               |
+| `index.ts`, `adapter.ts`, `capture.ts`, `controller.ts`, `ride.ts` | The texts. Those of `en-us-remote.ts` are in `controller.ts`                                       |
+| `terms.ts`                                                         | The terms of use. Only there when they are translated                                              |
+| `info.ts`                                                          | Name and direction. `isUnfinished` hides the language, except on the development server            |
+| `check.ts`                                                         | For the tests: the words for "not", and texts that are the same as in English on purpose           |
+| `english.json`                                                     | For the tests: which English text each translation belongs to. Only `npm run translated` writes it |
 
 ## Translating a language
 

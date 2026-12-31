@@ -61,7 +61,7 @@ const isSafety = (id: string) =>
     /^(safety|risk|faultHelp|dangerous|remote|throttle|write|notice\.write)\./.test(
         id
     ) ||
-    /^problem\.write/.test(id) ||
+    /^problem\.(write|install)/.test(id) ||
     [
         'capture.bar.cutOffUsb',
         'capture.bar.wrongSpeed',
@@ -75,6 +75,13 @@ const isSafety = (id: string) =>
         'edit.riskNote',
         'edit.unlimited',
         'gps.notice',
+        'install.after.light',
+        'install.board',
+        'install.keepConnected',
+        'install.replaces',
+        'install.step.plug',
+        'install.step.unplug',
+        'install.warning',
         'ports.outputRisk',
         'problem.serialNotSilent',
         'problem.usbLost',
@@ -110,6 +117,8 @@ const NAMED: [string, string[]][] = [
     ['write.step.writeAgain', ['write.button.wanted']],
     ['problem.adapterUnsupported', ['tab.file']],
     ['problem.cableIsCanAdapter', ['menu.capture']],
+    ['install.step.choose', ['install.start']],
+    ['problem.installInUse', ['info.start']],
     ['problem.serialAccess', ['info.start']],
     ['problem.serialNotSilent', ['info.start']],
     ['problem.usbAccess', ['info.start']],
