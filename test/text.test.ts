@@ -56,6 +56,7 @@ const composed = [
     ...union('WriteCheck').map((x) => `write.check.${x}`),
     ...union('WriteButton').map((x) => `write.button.${x}`),
     ...['ask', 'restart'].map((x) => `settings.afterWriting.${x}`),
+    ...union('SaveProblem').map((x) => `saved.${x}`),
     ...union('Origin').map((x) => `write.origin.${x}`),
     ...['all', 'some'].map((x) => `write.unreadable.${x}`),
     ...['comparing', 'reading', 'restarting', 'sending', 'verifying'].map(

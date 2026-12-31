@@ -49,6 +49,14 @@ export const WIDE_TIME = new Date(2026, 11, 28, 22, 58, 58);
             position: absolute;
         }
 
+        /* Around the whole page, to see it from a distance. It doesn't blink. */
+        .edge {
+            border: 10px solid light-dark(#1b8a2a, #4cd964);
+            inset: 0;
+            position: fixed;
+            z-index: 30;
+        }
+
         .time {
             font-size: 0.8em;
             font-variant-numeric: tabular-nums;
@@ -96,6 +104,7 @@ export const WIDE_TIME = new Date(2026, 11, 28, 22, 58, 58);
             ><span>✓ {{text('capture.markTitle', {mark: mark.id})}}</span
             ><span class="time">{{mark.time}}</span></span
         >
+        <span *if="shown.length" class="edge" aria-hidden="true"></span>
     `,
 })
 export class MarkLabelComponent extends BaseComponent {

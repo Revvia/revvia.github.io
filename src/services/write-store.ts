@@ -1,11 +1,11 @@
 import { FieldName, fieldNames } from '../fields';
 import { isSettings, Settings } from '../controller/field-values';
+import { load, newId, pack, setItem } from './stored-list';
 import { Problem } from '../controller/problem';
 import { ControllerRecord, isOpen, LastWrite } from '../controller/write-state';
 
 export const STATE_KEY = 'writeState';
 export const BACKUPS_KEY = 'writeBackups';
-const VERSION = 1;
 const MAX_BACKUPS = 20;
 // The ones with a problem that isn't solved are always kept.
 const MAX_RECORDS = 10;
@@ -73,58 +73,6 @@ const isBackup = (x: any): x is Backup =>
     (x.fields === null || isNames(x.fields)) &&
     isNumbers([x.controller, x.id, x.time]) &&
     isSettings(x.sent);
-
-interface Loaded<T> {
-    items: T[];
-    // Entries that this version can't read. They are kept as they are.
-    others: unknown[];
-    // Nothing of it can be read, such as when it is from a newer version. So
-    // nothing may be stored over it.
-    text: string | null;
-}
-
-const load = <T>(key: string, isValid: (x: any) => x is T): Loaded<T> => {
-    let text: string | null = null;
-
-    try {
-        text = localStorage.getItem(key);
-
-        if (text === null) {
-            return { items: [], others: [], text };
-        }
-
-        const [version, items] = JSON.parse(text);
-
-        if (version === VERSION && Array.isArray(items)) {
-            return {
-                items: items.filter(isValid),
-                others: items.filter((x) => !isValid(x)),
-                text: null,
-            };
-        }
-    } catch (_ignore) {
-        // Not available, or not JSON
-    }
-
-    return { items: [], others: [], text };
-};
-
-const setItem = (key: string, text: string) => {
-    try {
-        localStorage.setItem(key, text);
-
-        return localStorage.getItem(key) === text;
-    } catch (_ignore) {
-        // Not available or full
-        return false;
-    }
-};
-
-const pack = (items: unknown[], others: unknown[]) =>
-    JSON.stringify([VERSION, [...items, ...others]]);
-
-// Any number that no other tab or damaged entry has
-const newId = () => Math.floor(Math.random() * Number.MAX_SAFE_INTEGER) + 1;
 
 // Keeps what is known about the controllers, and the backups, on this device. So
 // a crash or an empty battery doesn't lose them. In localStorage, because that is

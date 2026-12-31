@@ -7,6 +7,7 @@ export * from './app-redirect.component';
 export * from './app-remote.component';
 export * from './app-ride.component';
 export * from './app-root.component';
+export * from './app-saved.component';
 export * from './app-settings.component';
 export * from './app-throttle.component';
 export * from './app-welcome.component';

@@ -655,6 +655,46 @@ export const enUSController: LanguageData = {
     'source.last':
         'Shown now: the controller, read at {time} before it was disconnected. Not live.',
 
+    // Saved settings and comparing
+    'saved.title': 'Saved Settings',
+    'saved.link': 'Saved Settings and Comparing',
+    'saved.new': 'Save under a name',
+    'saved.name': 'Name',
+    'saved.note': 'Note',
+    'saved.save': 'Save',
+    'saved.done': 'Saved: {name}',
+    'saved.withChanges': 'With your {changes}.',
+    'saved.without': 'Not included, because it can not be used yet: {fields}.',
+    'saved.noName': 'Enter a name.',
+    'saved.nameTaken': 'This name is already used.',
+    'saved.failed':
+        'This could not be stored. The browser has no space for it or does not allow it.',
+    'saved.list': 'Saved in this browser',
+    'saved.none': 'Nothing is saved yet.',
+    'saved.help':
+        'Clearing the data of this page deletes them. Save important ones as a file, too.',
+    'saved.rename': 'Rename',
+    'saved.renameLabel': 'Rename: {name}',
+    'saved.delete': 'Delete',
+    'saved.deleteQuestion':
+        'Delete these saved settings? This can not be undone.',
+    'saved.sameAsController': 'Same as the controller',
+    'saved.different': 'Different from the controller: {count}',
+    'saved.same': 'The controller has the same settings as: {name}.',
+    'saved.differentFrom':
+        'Settings of the controller that differ from "{name}": {count}.',
+    'saved.compare': 'Compare',
+    'saved.compareLabel': 'Compare: {name}',
+    'saved.compareHelp':
+        'For this, save settings, open a file or read the controller.',
+    'saved.controller': 'Controller, read at {time}',
+    'saved.file': 'File: {name}',
+    'saved.backup': 'Backup: {name}',
+    'saved.count': 'Differences: {count}',
+    'saved.noDifference': 'No differences',
+    'saved.unknownData': 'Data without a known meaning',
+    'saved.byte': 'Byte {number}',
+
     // Problems. The code of the problem is added to these.
     'problem.unknown': 'Something went wrong. Details:',
     'problem.alreadyConnected':

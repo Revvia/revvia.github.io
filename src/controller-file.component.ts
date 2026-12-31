@@ -1,10 +1,13 @@
 import { BaseComponent } from './shared/base-component';
+import { combineLatest } from 'rxjs';
 import { Component, css, di, html } from 'fudgel';
 import { ControllerService, isConnected } from './services/controller.service';
 import { fileChangesText } from './controller/show-fields';
 import { FileService } from './services/file.service';
 import { HistoryService } from './services/history.service';
+import { matchText } from './controller/show-saved';
 import { ReportService } from './services/report.service';
+import { SavedSettingsService } from './services/saved-settings.service';
 import { SettingsService } from './services/settings.service';
 import { sourceText } from './controller/show';
 import { ToastService } from './services/toast.service';
@@ -45,6 +48,7 @@ import { ToastService } from './services/toast.service';
             <h2>{{text('file.settings')}}</h2>
             <p>{{source}}</p>
             <p *if="changes">{{changes}}</p>
+            <p *if="match">{{match}}</p>
             <div class="buttons">
                 <button @click="open()">{{text('file.open')}}</button>
                 <button .disabled="!hasSettings" @click="saveSettings()">
@@ -56,6 +60,7 @@ import { ToastService } from './services/toast.service';
                 <button *if="canShowFile" @click="showFile()">
                     {{text('file.showFile')}}
                 </button>
+                <a class="button" href="/saved">{{text('saved.link')}}</a>
             </div>
         </section>
         <section>
@@ -101,6 +106,8 @@ export class ControllerFileComponent extends BaseComponent {
     connected = false;
     hasData = false;
     hasSettings = false;
+    // Which saved settings the controller has
+    match = '';
     reading = false;
     source = '';
     private readonly _reportService = di(ReportService);
@@ -128,6 +135,15 @@ export class ControllerFileComponent extends BaseComponent {
                 : '';
             this.source = sourceText(state, this._text);
         });
+        this._watch(
+            combineLatest([
+                this._settingsService.state(),
+                di(SavedSettingsService).list(),
+            ]),
+            ([state, saved]) => {
+                this.match = matchText(state, saved, this._text);
+            }
+        );
     }
 
     clearHistory() {

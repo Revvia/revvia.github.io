@@ -12,6 +12,7 @@ import { RecordingStore } from './recording-store';
 import { ReportService } from './report.service';
 import { RidePlaces, rideToText } from '../ride/ride-file';
 import { RideService } from './ride.service';
+import type { SavedSettings } from './saved-settings.service';
 import { savedText } from '../controller/show-fields';
 import { SettingsService } from './settings.service';
 import { toIni } from '../controller/ini';
@@ -81,6 +82,20 @@ export class FileService {
             undefined,
             '-backup',
             fileTime(time)
+        );
+    }
+
+    // Settings that were saved in the browser. The file has no name or note in it.
+    saveNamed({ name, settings, time }: SavedSettings) {
+        const words = name.match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
+        this._save(
+            'settings',
+            'ini',
+            toIni(settings),
+            'application/octet-stream',
+            undefined,
+            words.map((x) => `-${x}`).join(''),
+            fileTime(new Date(time))
         );
     }
 
