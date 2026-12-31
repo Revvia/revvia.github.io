@@ -45,7 +45,7 @@ export const idAdapter: LanguageData = {
     'install.after.light':
         'Adaptor berfungsi jika lampu berdenyut perlahan dengan warna biru. Jika lampu tetap padam, instal lagi. Lampu merah yang menyala lama dengan jeda singkat berarti perangkat keras CAN tidak mulai bekerja. Jika begitu, jangan hubungkan adaptor ke kendaraan.',
     'install.after.pair':
-        'Pasangkan (pairing) lagi. Pertama, hapus "Revvia CAN Bridge" di pengaturan Bluetooth setiap ponsel dan komputer yang pernah dipasangkan. Lalu tahan tombol besar di atas selama 3 detik sampai berkedip dengan warna sian (cyan), tekan "Mulai merekam" di halaman "Rekam CAN" dalam 60 detik, dan izinkan pemasangan (pairing).',
+        'Pasangkan (pairing) setiap ponsel atau komputer, satu per satu. Jika pernah dipasangkan, hapus dulu "Revvia CAN Bridge" di pengaturan Bluetooth perangkat itu. Di perangkat itu, buka halaman "Rekam CAN" dan pilih "Adaptor CAN Bluetooth". Lalu tahan tombol besar di atas adaptor selama 3 detik sampai berkedip dengan warna sian (cyan), dan lepaskan. Dalam 60 detik, tekan "Mulai merekam" dan izinkan pemasangan (pairing).',
 
     'problem.firmwareDamaged':
         'File firmware tidak cocok dengan versi Revvia ini, sehingga tidak ada yang diinstal. Jika Revvia menawarkan pembaruan, instal pembaruan itu. Lalu coba lagi.',

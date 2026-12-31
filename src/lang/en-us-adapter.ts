@@ -43,7 +43,7 @@ export const enUSAdapter = {
     'install.after.light':
         'It works when the light slowly pulses in blue. If it stays dark, install again. A long red light with short gaps means that the CAN hardware did not start. Do not connect it to the vehicle then.',
     'install.after.pair':
-        'Pair again. First remove "Revvia CAN Bridge" in the Bluetooth settings of every phone and computer that was paired before. Then hold the large button on top for 3 seconds until it blinks in cyan, press "Start Recording" on the "Capture" page within 60 seconds, and allow pairing.',
+        'Pair each phone or computer, one after the other. If it was paired before, first remove "Revvia CAN Bridge" in its Bluetooth settings. On it, open the "Capture" page and choose "Bluetooth CAN Adapter". Then hold the large button on top of the adapter for 3 seconds until it blinks in cyan, and release it. Within 60 seconds, press "Start Recording" and allow pairing.',
 
     'problem.firmwareDamaged':
         'The firmware file does not fit this version of Revvia, so nothing was installed. If Revvia offers an update, install it. Then try again.',

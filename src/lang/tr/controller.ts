@@ -728,7 +728,7 @@ export const trController: LanguageData = {
     'problem.sendStuck': 'Adaptör veri almayı bıraktı. Yeniden bağlanın.',
     'problem.sendFailed': 'Adaptöre gönderme başarısız oldu. Yeniden bağlanın.',
     'problem.notPaired':
-        'Adaptör bu cihazı henüz tanımıyor. Büyük düğmesini, camgöbeği renkte yanıp sönene kadar 3 saniye basılı tutun, 60 saniye içinde kaydı tekrar başlatın ve eşleştirmeye izin verin.',
+        'Adaptör bu cihazı henüz tanımıyor. İkisini daha önce eşleştirdiyseniz önce bu cihazın Bluetooth ayarlarından "Revvia CAN Bridge" cihazını kaldırın. Adaptörün büyük düğmesini, camgöbeği renkte yanıp sönene kadar 3 saniye basılı tutun ve bırakın. 60 saniye içinde kaydı tekrar başlatın ve eşleştirmeye izin verin.',
     'problem.notListening':
         'Adaptör yalnızca dinlediğini onaylamıyor, bu yüzden hiçbir şey kaydedilmiyor. Adaptörü araçtan ayırın.',
     'problem.notRecordingAdapter':

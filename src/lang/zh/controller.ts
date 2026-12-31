@@ -655,7 +655,7 @@ export const zhController: LanguageData = {
     'problem.sendStuck': '适配器停止接收数据。请重新连接。',
     'problem.sendFailed': '向适配器发送数据失败。请重新连接。',
     'problem.notPaired':
-        '适配器还不认识本设备。请按住它的大按钮 3 秒，直到它闪烁青色，在 60 秒内重新开始，并允许配对。',
+        '适配器还不认识本设备。如果以前配对过，请先在本设备的蓝牙设置中删除“Revvia CAN Bridge”。请按住适配器的大按钮 3 秒，直到它闪烁青色，再松开。在 60 秒内重新开始，并允许配对。',
     'problem.notListening':
         '适配器没有确认它只监听，因此不会录制任何内容。请将它与车辆断开。',
     'problem.notRecordingAdapter':

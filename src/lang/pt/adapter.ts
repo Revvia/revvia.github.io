@@ -45,7 +45,7 @@ export const ptAdapter: LanguageData = {
     'install.after.light':
         'O adaptador funciona quando a luz pulsa lentamente em azul. Se ela continuar apagada, instale novamente. Uma luz vermelha longa com intervalos curtos significa que o hardware CAN não iniciou. Nesse caso, não conecte o adaptador ao veículo.',
     'install.after.pair':
-        'Faça o pareamento novamente. Primeiro remova "Revvia CAN Bridge" nas configurações de Bluetooth de cada telefone e computador que já foi pareado antes. Depois segure o botão grande em cima por 3 segundos até piscar em ciano, pressione "Iniciar registro" na página "Captura" em até 60 segundos e permita o pareamento.',
+        'Pareie cada telefone ou computador, um de cada vez. Se ele já foi pareado antes, primeiro remova "Revvia CAN Bridge" nas configurações de Bluetooth dele. Nesse dispositivo, abra a página "Captura" e escolha "Adaptador CAN Bluetooth". Depois segure o botão grande em cima do adaptador por 3 segundos até piscar em ciano, e solte-o. Em até 60 segundos, pressione "Iniciar registro" e permita o pareamento.',
 
     'problem.firmwareDamaged':
         'O arquivo do firmware não é compatível com esta versão do Revvia, por isso nada foi instalado. Se o Revvia oferecer uma atualização, instale-a. Depois tente novamente.',

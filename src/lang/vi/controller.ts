@@ -732,7 +732,7 @@ export const viController: LanguageData = {
     'problem.sendFailed':
         'Gửi đến bộ chuyển đổi không thành công. Hãy kết nối lại.',
     'problem.notPaired':
-        'Bộ chuyển đổi chưa biết thiết bị này. Hãy giữ nút lớn của nó trong 3 giây cho đến khi nó nháy màu xanh lơ, bắt đầu lại trong vòng 60 giây, và cho phép ghép đôi.',
+        'Bộ chuyển đổi chưa biết thiết bị này. Nếu bạn đã ghép đôi chúng trước đây, trước tiên hãy xóa "Revvia CAN Bridge" trong cài đặt Bluetooth của thiết bị này. Hãy giữ nút lớn của bộ chuyển đổi trong 3 giây cho đến khi nó nháy màu xanh lơ, rồi nhả nút. Bắt đầu lại trong vòng 60 giây, và cho phép ghép đôi.',
     'problem.notListening':
         'Bộ chuyển đổi không xác nhận rằng nó chỉ nghe, nên không có gì được thu. Hãy ngắt nó khỏi xe.',
     'problem.notRecordingAdapter':

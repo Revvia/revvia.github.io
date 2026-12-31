@@ -46,7 +46,7 @@ export const frAdapter: LanguageData = {
     'install.after.light':
         'Il fonctionne quand la lumière pulse lentement en bleu. Si elle reste éteinte, installez à nouveau. Une longue lumière rouge avec de courtes pauses signifie que le matériel CAN n’a pas démarré. Dans ce cas, ne connectez pas l’adaptateur au véhicule.',
     'install.after.pair':
-        'Associez à nouveau. Supprimez d’abord « Revvia CAN Bridge » dans les réglages Bluetooth de chaque téléphone et ordinateur associé auparavant. Maintenez ensuite appuyé le grand bouton du dessus pendant 3 secondes jusqu’à ce qu’il clignote en cyan, appuyez sur « Démarrer l’enregistrement » sur la page « Capture » dans les 60 secondes, et autorisez l’association.',
+        'Associez chaque téléphone ou ordinateur, l’un après l’autre. S’il était associé auparavant, supprimez d’abord « Revvia CAN Bridge » dans ses réglages Bluetooth. Sur cet appareil, ouvrez la page « Capture » et choisissez « Adaptateur CAN Bluetooth ». Maintenez ensuite appuyé le grand bouton sur le dessus de l’adaptateur pendant 3 secondes jusqu’à ce qu’il clignote en cyan, puis relâchez-le. Dans les 60 secondes, appuyez sur « Démarrer l’enregistrement » et autorisez l’association.',
 
     'problem.firmwareDamaged':
         'Le fichier du firmware ne correspond pas à cette version de Revvia, donc rien n’a été installé. Si Revvia propose une mise à jour, installez-la. Réessayez ensuite.',

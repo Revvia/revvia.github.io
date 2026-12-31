@@ -743,7 +743,7 @@ export const esController: LanguageData = {
         'El adaptador dejó de aceptar datos. Vuelva a conectar.',
     'problem.sendFailed': 'El envío al adaptador falló. Vuelva a conectar.',
     'problem.notPaired':
-        'El adaptador todavía no conoce este dispositivo. Mantenga pulsado su botón grande durante 3 segundos hasta que parpadee en cian, empiece de nuevo en un plazo de 60 segundos y permita la vinculación.',
+        'El adaptador todavía no conoce este dispositivo. Si ya los vinculó antes, primero elimine "Revvia CAN Bridge" en los ajustes de Bluetooth de este dispositivo. Mantenga pulsado el botón grande del adaptador durante 3 segundos hasta que parpadee en cian, y suéltelo. Empiece de nuevo en un plazo de 60 segundos y permita la vinculación.',
     'problem.notListening':
         'El adaptador no confirma que solo escucha, así que no se graba nada. Desconéctelo del vehículo.',
     'problem.notRecordingAdapter':

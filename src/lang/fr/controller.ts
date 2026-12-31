@@ -758,7 +758,7 @@ export const frController: LanguageData = {
     'problem.sendFailed':
         'L’envoi à l’adaptateur a échoué. Connectez-vous à nouveau.',
     'problem.notPaired':
-        'L’adaptateur ne connaît pas encore cet appareil. Maintenez son grand bouton appuyé pendant 3 secondes jusqu’à ce qu’il clignote en cyan, recommencez dans les 60 secondes, et autorisez l’association.',
+        'L’adaptateur ne connaît pas encore cet appareil. Si vous les avez déjà associés, supprimez d’abord « Revvia CAN Bridge » dans les réglages Bluetooth de cet appareil. Maintenez appuyé le grand bouton de l’adaptateur pendant 3 secondes jusqu’à ce qu’il clignote en cyan, puis relâchez-le. Recommencez dans les 60 secondes, et autorisez l’association.',
     'problem.notListening':
         'L’adaptateur ne confirme pas qu’il écoute seulement, donc rien n’est enregistré. Débranchez-le du véhicule.',
     'problem.notRecordingAdapter':

@@ -32,11 +32,11 @@ Do what the line says, press "Mark", and wait 2 seconds before the next one.
 
 ## Adapters
 
-| Choice in Revvia                 | Adapter                                                                                                                                                   |
-| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Bluetooth CAN Adapter            | The homemade "Revvia CAN Bridge". The first time, hold its large button for 3 seconds until it blinks in cyan, start within 60 seconds, and allow pairing |
-| USB CAN Adapter as serial port   | A CANable 2 that is a serial port, on a computer                                                                                                          |
-| USB CAN Adapter with candleLight | An adapter with candleLight software (gs_usb), on a computer                                                                                              |
+| Choice in Revvia                 | Adapter                                                                                                                                                               |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Bluetooth CAN Adapter            | The homemade "Revvia CAN Bridge". The first time, hold its large button for 3 seconds until it blinks in cyan, release it, start within 60 seconds, and allow pairing |
+| USB CAN Adapter as serial port   | A CANable 2 that is a serial port, on a computer                                                                                                                      |
+| USB CAN Adapter with candleLight | An adapter with candleLight software (gs_usb), on a computer                                                                                                          |
 
 If the browser doesn't list your USB adapter, try the other USB choice.
 
@@ -51,7 +51,7 @@ The "Revvia CAN Bridge" is an M5Stack AtomS3-Lite on an Atomic CAN Base. [Its ow
 - **The list is empty:** many cables only charge. Try another one, and another USB port. Then hold the small button on the side for about 2 seconds, until the green light comes on.
 - **It can't be opened on Linux:** you need permission to use serial ports, see [as serial port](#as-serial-port). Wait a minute after plugging it in, because ModemManager may be using it.
 - **It was interrupted:** install again. The part of the chip that installs can't be overwritten.
-- **Afterwards:** press the small button on the side briefly. The light slowly pulses in blue. Then pair it: hold the large button for 3 seconds until it blinks in cyan, and start recording within 60 seconds.
+- **Afterwards:** press the small button on the side briefly. The light slowly pulses in blue. Then pair it: open the Capture page on the phone or computer, choose "Bluetooth CAN Adapter", hold the large button for 3 seconds until it blinks in cyan, release it, and start recording within 60 seconds. Do this again for every other phone or computer.
 
 Installing forgets all paired phones and computers. Remove "Revvia CAN Bridge" in the Bluetooth settings of each one before you pair it again.
 

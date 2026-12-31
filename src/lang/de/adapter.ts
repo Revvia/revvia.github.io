@@ -45,7 +45,7 @@ export const deAdapter: LanguageData = {
     'install.after.light':
         'Er funktioniert, wenn das Licht langsam blau pulsiert. Wenn es dunkel bleibt, installieren Sie noch einmal. Ein langes rotes Licht mit kurzen Pausen bedeutet, dass die CAN-Hardware nicht gestartet ist. Verbinden Sie den Adapter dann nicht mit dem Fahrzeug.',
     'install.after.pair':
-        'Koppeln Sie neu. Entfernen Sie zuerst „Revvia CAN Bridge“ in den Bluetooth-Einstellungen jedes Telefons und Computers, der vorher gekoppelt war. Halten Sie dann die große Taste oben 3 Sekunden lang gedrückt, bis sie cyan blinkt, drücken Sie innerhalb von 60 Sekunden „Aufzeichnung starten“ auf der Seite „Mitschnitt“ und erlauben Sie das Koppeln.',
+        'Koppeln Sie jedes Telefon und jeden Computer nacheinander. Wenn das Gerät vorher gekoppelt war, entfernen Sie zuerst „Revvia CAN Bridge“ in seinen Bluetooth-Einstellungen. Öffnen Sie darauf die Seite „Mitschnitt“ und wählen Sie „Bluetooth-CAN-Adapter“. Halten Sie dann die große Taste oben am Adapter 3 Sekunden lang gedrückt, bis sie cyan blinkt, und lassen Sie sie los. Drücken Sie innerhalb von 60 Sekunden „Aufzeichnung starten“ und erlauben Sie das Koppeln.',
 
     'problem.firmwareDamaged':
         'Die Firmwaredatei passt nicht zu dieser Version von Revvia, daher wurde nichts installiert. Wenn Revvia ein Update anbietet, installieren Sie es. Versuchen Sie es dann noch einmal.',

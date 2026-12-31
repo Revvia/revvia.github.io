@@ -767,7 +767,7 @@ export const deController: LanguageData = {
     'problem.sendFailed':
         'Das Senden an den Adapter ist fehlgeschlagen. Verbinden Sie sich noch einmal.',
     'problem.notPaired':
-        'Der Adapter kennt dieses Gerät noch nicht. Halten Sie seine große Taste 3 Sekunden lang gedrückt, bis er cyan blinkt, starten Sie innerhalb von 60 Sekunden noch einmal und erlauben Sie das Koppeln.',
+        'Der Adapter kennt dieses Gerät noch nicht. Wenn Sie die beiden schon einmal gekoppelt haben, entfernen Sie zuerst „Revvia CAN Bridge“ in den Bluetooth-Einstellungen dieses Geräts. Halten Sie die große Taste des Adapters 3 Sekunden lang gedrückt, bis sie cyan blinkt, und lassen Sie sie los. Starten Sie innerhalb von 60 Sekunden noch einmal und erlauben Sie das Koppeln.',
     'problem.notListening':
         'Der Adapter bestätigt nicht, dass er nur mithört, daher wird nichts aufgezeichnet. Trennen Sie ihn vom Fahrzeug.',
     'problem.notRecordingAdapter':

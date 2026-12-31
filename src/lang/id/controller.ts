@@ -741,7 +741,7 @@ export const idController: LanguageData = {
     'problem.sendStuck': 'Adaptor berhenti menerima data. Hubungkan lagi.',
     'problem.sendFailed': 'Pengiriman ke adaptor gagal. Hubungkan lagi.',
     'problem.notPaired':
-        'Adaptor belum mengenal perangkat ini. Tahan tombol besarnya selama 3 detik sampai berkedip dengan warna sian (cyan), mulai lagi dalam 60 detik, dan izinkan pemasangan (pairing).',
+        'Adaptor belum mengenal perangkat ini. Jika keduanya pernah dipasangkan, hapus dulu "Revvia CAN Bridge" di pengaturan Bluetooth perangkat ini. Tahan tombol besar adaptor selama 3 detik sampai berkedip dengan warna sian (cyan), dan lepaskan. Mulai lagi dalam 60 detik, dan izinkan pemasangan (pairing).',
     'problem.notListening':
         'Adaptor tidak mengonfirmasi bahwa adaptor hanya mendengarkan, sehingga tidak ada yang direkam. Lepaskan adaptor dari kendaraan.',
     'problem.notRecordingAdapter':

@@ -44,7 +44,7 @@ export const trAdapter: LanguageData = {
     'install.after.light':
         'Işık mavi renkte yavaşça parlayıp sönüyorsa adaptör çalışıyor. Işık hiç yanmıyorsa yazılımı tekrar yükleyin. Uzun süre yanan ve arada kısaca sönen kırmızı ışık, CAN donanımının başlamadığı anlamına gelir. O zaman adaptörü araca bağlamayın.',
     'install.after.pair':
-        'Yeniden eşleştirin. Önce, daha önce eşleştirilmiş her telefonun ve bilgisayarın Bluetooth ayarlarından "Revvia CAN Bridge" cihazını kaldırın. Sonra üstteki büyük düğmeyi, camgöbeği renkte yanıp sönene kadar 3 saniye basılı tutun, 60 saniye içinde "CAN Kaydı" sayfasında "Kaydı Başlat" düğmesine basın ve eşleştirmeye izin verin.',
+        'Her telefonu veya bilgisayarı sırayla, tek tek eşleştirin. Cihaz daha önce eşleştirildiyse önce onun Bluetooth ayarlarından "Revvia CAN Bridge" cihazını kaldırın. O cihazda "CAN Kaydı" sayfasını açın ve "Bluetooth CAN Adaptörü" seçeneğini seçin. Sonra adaptörün üstündeki büyük düğmeyi, camgöbeği renkte yanıp sönene kadar 3 saniye basılı tutun ve bırakın. 60 saniye içinde "Kaydı Başlat" düğmesine basın ve eşleştirmeye izin verin.',
 
     'problem.firmwareDamaged':
         'Yazılım dosyası Revvia’nın bu sürümüne uymuyor, bu yüzden hiçbir şey yüklenmedi. Revvia bir güncelleme sunarsa onu yükleyin. Sonra tekrar deneyin.',

@@ -727,7 +727,7 @@ export const enUSController: LanguageData = {
     'problem.sendStuck': 'The adapter stopped accepting data. Connect again.',
     'problem.sendFailed': 'Sending to the adapter failed. Connect again.',
     'problem.notPaired':
-        'The adapter does not know this device yet. Hold its large button for 3 seconds until it blinks in cyan, start again within 60 seconds, and allow pairing.',
+        'The adapter does not know this device yet. If you paired them before, first remove "Revvia CAN Bridge" in the Bluetooth settings of this device. Hold the large button of the adapter for 3 seconds until it blinks in cyan, and release it. Start again within 60 seconds, and allow pairing.',
     'problem.notListening':
         'The adapter does not confirm that it only listens, so nothing is recorded. Disconnect it from the vehicle.',
     'problem.notRecordingAdapter':
