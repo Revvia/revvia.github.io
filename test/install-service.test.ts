@@ -77,6 +77,22 @@ test('installs once when the button is used twice', async () => {
     assert.ok(states.every((x) => !x.error));
 });
 
+test('shows one list, and can be used again when it fails', async () => {
+    let fail = (_error: Error) => {};
+    choose = () => new Promise((_resolve, reject) => (fail = reject));
+    const first = service.install();
+    await service.install();
+    assert.equal(requests.length, 1);
+
+    fail(new DOMException('', 'SecurityError'));
+    await first;
+    assert.equal(problemId(), 'blocked');
+
+    choose = async () => device;
+    await service.install();
+    assert.equal(last().step, 'done');
+});
+
 test('does not open the adapter without the right file', async () => {
     service.loadFirmware = async () => {
         throw new Problem('firmwareDamaged', 'REV_1');
@@ -131,8 +147,12 @@ test('the page shows each step, and stays while installing', async () => {
     const page = new AppAdapterComponent();
     // The button that was used is gone, twice.
     let focused = 0;
-    const heading = { focus: () => (focused += 1) };
-    (page as any)[metadata] = { host: { querySelector: () => heading } };
+    const shown: string[] = [];
+    const querySelector = (selector: string) => ({
+        focus: () => (focused += 1),
+        scrollIntoView: () => shown.push(selector),
+    });
+    (page as any)[metadata] = { host: { querySelector } };
     const show = (change: object) => {
         shared._change(change);
 
@@ -159,6 +179,14 @@ test('the page shows each step, and stays while installing', async () => {
     );
     await new Promise((resolve) => setTimeout(resolve));
     assert.equal(focused, 2);
+    assert.deepEqual(shown, ['h1', 'h1']);
+
+    // The button stays, so the focus does too.
+    shared.clear();
+    shared._change({ isCancelled: true });
+    await new Promise((resolve) => setTimeout(resolve));
+    assert.equal(focused, 2);
+    assert.deepEqual(shown.slice(2), ['[role="alert"]']);
     page.onDestroy();
     assert.equal(new AppAdapterComponent().done, false, 'seen already');
 });

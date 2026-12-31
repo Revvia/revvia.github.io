@@ -1,6 +1,6 @@
 import { BaseComponent } from './shared/base-component';
 import { Component, ControllerMetadata, css, di, html, metadata } from 'fudgel';
-import { focusHeading } from './shared/focus-heading';
+import { showTop } from './shared/focus-heading';
 import {
     InstallService,
     InstallState,
@@ -170,7 +170,14 @@ export class AppAdapterComponent extends BaseComponent {
 
         if (this.running !== wasRunning) {
             // The button is gone, or a new one.
-            setTimeout(() => focusHeading(this[metadata]?.host));
+            setTimeout(() => showTop(this[metadata]?.host));
+        } else if (this.error || this.cancelled) {
+            // It is above the button, maybe out of view.
+            setTimeout(() =>
+                this[metadata]?.host
+                    .querySelector('[role="alert"]')
+                    ?.scrollIntoView({ block: 'nearest' })
+            );
         }
     }
 }

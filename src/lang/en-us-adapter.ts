@@ -49,7 +49,7 @@ export const enUSAdapter = {
     'problem.installIncomplete':
         'The installation did not finish, so the adapter does not work now. This can be repaired: unplug it, connect it again, hold the button on the side until the green light comes on, and install again.',
     'problem.installInUse':
-        'The adapter could not be opened, so nothing was changed on it. Close other programs and tabs that use it, or wait a minute after plugging it in. For Linux, see "How do I get started?".',
+        'The adapter could not be opened, so nothing was changed on it. Close other programs and tabs that use it. Then unplug it, connect it again, and wait a minute. For Linux, see "How do I get started?".',
     'problem.installOtherBoard':
         'This does not seem to be an M5Stack AtomS3-Lite, or it is locked. Nothing was changed on it. If it is one, unplug it and try again. If not, unplug it and connect it again to start its own program.',
     'problem.installOtherDevice':

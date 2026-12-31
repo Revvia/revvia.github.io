@@ -32,6 +32,8 @@ export class InstallService {
     // Tests replace these.
     loadEsptool = () => import('../adapter/esptool');
     loadFirmware = () => loadFirmware();
+    // From the click until it is over, also while the list is shown
+    private _isBusy = false;
     private readonly _logService = di(LogService);
     private readonly _recordingService = di(RecordingService);
     private readonly _state = new BehaviorSubject(IDLE);
@@ -45,9 +47,11 @@ export class InstallService {
 
     // Never rejects. The state says how it went.
     async install() {
-        if (isInstalling(this._state.getValue())) {
+        if (this._isBusy) {
             return;
         }
+
+        this._isBusy = true;
 
         try {
             if (isActive(this._recordingService.snapshot())) {
@@ -59,10 +63,6 @@ export class InstallService {
 
             // First, because browsers only show the list right after a click
             const port = await this._choosePort();
-
-            if (isInstalling(this._state.getValue())) {
-                return;
-            }
 
             if (!port) {
                 this._change({ ...IDLE, isCancelled: true });
@@ -87,6 +87,8 @@ export class InstallService {
         } catch (error) {
             this._logService.event(`Installing the firmware: ${error}`);
             this._change({ ...IDLE, error });
+        } finally {
+            this._isBusy = false;
         }
     }
 
