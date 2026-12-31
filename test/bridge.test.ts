@@ -8,6 +8,11 @@ import { canText, isFromCan } from '../src/controller/can-setting';
 import { changedFields, readField } from '../src/controller/field-values';
 import { EXAMPLE_PAGES, text, until, wait } from './helpers';
 import { fields } from '../src/fields';
+import { di } from 'fudgel';
+import { ADAPTER_SERVICE } from '../src/recording/adapter-protocol';
+import { ControllerService } from '../src/services/controller.service';
+import { MessageService } from '../src/services/message.service';
+import { notices } from '../src/controller/notices';
 import { RECORDED, SimBridge } from './bridge-device';
 import { toWriteLayout } from '../src/controller/write-layout';
 import {
@@ -27,6 +32,7 @@ beforeEach(() => {
     Bridge.timing = {
         answer: 300,
         button: 1000,
+        operation: 1000,
         pairing: 1000,
         retry: 2,
         storing: 15,
@@ -40,10 +46,17 @@ afterEach(() => {
 
 const setup = () => {
     const bridge = new SimBridge();
+    const services: string[] = [];
     Object.defineProperty(globalThis, 'navigator', {
         configurable: true,
         value: {
-            bluetooth: { requestDevice: async () => bridge },
+            bluetooth: {
+                requestDevice: async (options: RequestDeviceOptions) => {
+                    services.push(...(options.optionalServices as string[]));
+
+                    return bridge;
+                },
+            },
             locks: navigator.locks,
         },
     });
@@ -54,11 +67,14 @@ const setup = () => {
     whenDone(() => bluetooth.disconnect());
     whenDone(() => assert.deepEqual(bridge.wrong.filter(Boolean), []));
 
-    return { bluetooth, bridge, hints };
+    return { bluetooth, bridge, hints, services };
 };
 
 // Presses the button when the app asks for it.
-const helpful = ({ bluetooth, bridge }: ReturnType<typeof setup>) =>
+const helpful = ({
+    bluetooth,
+    bridge,
+}: Pick<ReturnType<typeof setup>, 'bluetooth' | 'bridge'>) =>
     bluetooth.hint().subscribe((hint) => {
         if (hint === 'read' || hint === 'write') {
             bridge.press();
@@ -347,13 +363,32 @@ test('there is no remote control', async () => {
 
 test('a restart waits until the settings are stored', async () => {
     const { bridge, plan, settings, write } = await start();
-    bridge.storingTime = 60;
-    Bridge.timing.storing = 80;
+    bridge.storingTime = 400;
+    Bridge.timing.storing = 450;
     settings.setText('polePairs', '17');
     await write.write(plan());
     await write.restart();
     assert.equal(bridge.restarts, 1);
     assert.equal(readField(bridge.memory, fields.polePairs), 17);
+    // The adapter never had to refuse it.
+    const restarts = bridge.commands.flatMap(([x], i) =>
+        x === 0x13 ? [bridge.times[i]] : []
+    );
+    const written = bridge.commands.findIndex(([x]) => x === 0x12);
+    assert.equal(restarts.length, 1);
+    assert.ok(restarts[0] - bridge.times[written] >= 400);
+    // There was an answer to it.
+    assert.equal(write.snapshot().unproven?.isAnswered, true);
+});
+
+test('the real limits leave enough time', () => {
+    const app = new ControllerService(undefined, undefined, undefined).timing;
+    // The adapter needs up to 5 s, and refuses for 3.5 s after a write.
+    assert.ok(timing.answer > 5000);
+    assert.ok(timing.storing > 3500);
+    assert.ok(
+        app.bridgeTimeout > timing.storing + timing.answer + 2 * timing.retry
+    );
 });
 
 test('settings with unknown bytes are never written blindly', () => {
@@ -434,4 +469,160 @@ test('says that nobody pressed the button after reconnecting', async () => {
     await until('it gives up', () => lost.length > 0);
     assert.match(lost[0], /REV_6321/);
     assert.equal(hints.filter((x) => x === 'read').length, 2);
+});
+
+const message = (...payload: number[]) => {
+    const start = [0xc9, 0x14, 0x02, ...payload];
+    const all = [...start, ...new Array(22 - start.length).fill(0)];
+
+    return Uint8Array.of(
+        ...all,
+        all.reduce((a, b) => a ^ b, 0),
+        0x0d
+    );
+};
+
+test('only complete settings in the right order become a write', async () => {
+    const all = setup();
+    helpful(all);
+    const { bluetooth, bridge } = all;
+    await bluetooth.connect();
+    await bluetooth.sendBytes(Uint8Array.from(READ_MESSAGE));
+    await wait(20);
+    await bluetooth.prepareWrite();
+    const page = (number: number) => bluetooth.sendBytes(message(0x50, number));
+    const refused = /REV_6314/;
+    await assert.rejects(page(2), refused);
+    await assert.rejects(page(0), refused);
+    await assert.rejects(page(8), refused);
+    await page(1);
+    await page(2);
+    await assert.rejects(page(4), refused);
+    await page(1);
+
+    for (const other of [
+        // Remote control, storing the calibration, and something unknown
+        [...[0x53, 0x48, 0x4f, 0x57, 0, 0, 0, 0, 0, 0x55]],
+        [...[0x53, 0x48, 0x4f, 0x57, 0, 0, 0, 0, 0, 0xaa, 0, 0, 0, 0, 0x55]],
+        [0x51, 2],
+        [0x43, 0x4c, 0x45, 0x52, 0x52],
+    ]) {
+        await assert.rejects(bluetooth.sendBytes(message(...other)), refused);
+    }
+
+    assert.ok(bridge.commands.every(([x]) => x !== 0x12));
+});
+
+test('a Bluetooth operation that never ends does not block everything', async () => {
+    const { bluetooth, bridge } = setup();
+    Bridge.timing.operation = 30;
+    Bridge.timing.pairing = 60;
+    bridge.fails = () => new Promise(() => {});
+    await assert.rejects(bluetooth.connect(), /REV_6319/);
+    bridge.fails = null;
+    helpful({ bluetooth, bridge });
+    await bluetooth.connect();
+});
+
+test('says that sending failed, like with the blue adapter', async () => {
+    const all = setup();
+    helpful(all);
+    const { bluetooth, bridge } = all;
+    await bluetooth.connect();
+    bridge.fails = () => Promise.reject(new Error('GATT failed'));
+    await assert.rejects(
+        bluetooth.sendBytes(Uint8Array.from(READ_MESSAGE)),
+        /GATT failed/
+    );
+});
+
+test('two equal questions get one answer', async () => {
+    const all = setup();
+    helpful(all);
+    const { bluetooth, bridge } = all;
+    await bluetooth.connect();
+    let pages = 0;
+    bluetooth.receive().subscribe(() => (pages += 1));
+    const read = () => bluetooth.sendBytes(Uint8Array.from(READ_MESSAGE));
+    await Promise.all([read(), read(), read()]);
+    await until('all pages', () => pages === 7);
+    await wait(10);
+    assert.equal(pages, 7);
+    assert.equal(bridge.commands.filter(([x]) => x === 0x10).length, 1);
+});
+
+test('a drop while pairing is no refusal', async () => {
+    const { bluetooth, bridge } = setup();
+    bridge.unpaired = 1000;
+    const connecting = bluetooth.connect();
+    connecting.catch(() => {});
+    await wait(20);
+    bridge.drop();
+    await assert.rejects(connecting, /REV_6310/);
+});
+
+test('says that another adapter disturbs, until it works again', async () => {
+    const all = await start();
+    all.bridge.failures = [13, 13];
+    await until('the hint', () => all.hints.at(-1) === 'otherAdapter');
+    await until('it is gone', () => all.hints.at(-1) === null);
+});
+
+test('the app uses all of this by itself', async () => {
+    const all = setup();
+    const { bridge } = all;
+    const bluetooth = di(BluetoothService);
+    const messages = di(MessageService);
+    const controller = new ControllerService();
+    helpful({ ...all, bluetooth });
+    whenDone(() => bluetooth.disconnect());
+    await bluetooth.connect();
+    assert.ok(all.services.includes(ADAPTER_SERVICE));
+    messages.open(bluetooth);
+    await until('live', () => controller.snapshot().state === 'live');
+    assert.ok(controller.isBridge);
+    // Comparing needs no permission.
+    await controller.whileWriting(async () => {
+        assert.equal(bridge.mayWrite, false);
+    }, 'comparing');
+    await controller.whileWriting(async () => {
+        assert.equal(bridge.mayWrite, true);
+    });
+    await until('it ends', () => !bridge.mayWrite);
+});
+
+test('the hint replaces what is said while waiting', () => {
+    const input = {
+        bluetooth: false,
+        bridge: 'read' as const,
+        canReconnect: false,
+        cancelled: false,
+        closing: false,
+        connectError: null,
+        faults: [],
+        settings: {
+            controller: null,
+            current: false,
+            editsNews: null,
+            file: null,
+            fileError: null,
+            last: null,
+            view: null,
+            viewed: null,
+        },
+        status: {
+            connection: 0,
+            error: null,
+            errorTime: null,
+            state: 'connecting' as const,
+        },
+        showsSettings: false,
+        tab: 'basic',
+        waiting: 'bluetooth' as const,
+        write: null,
+    };
+    const [first, ...others] = notices(input as any, text);
+    assert.equal(first.text, text('notice.bridge.read'));
+    assert.equal(first.action, 'cancel');
+    assert.ok(!others.some((x) => x.id === 'waiting'));
 });

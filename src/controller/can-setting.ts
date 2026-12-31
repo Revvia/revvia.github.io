@@ -13,7 +13,9 @@ export const CAN_BYTE = 101;
 // doesn't.
 const NOT_ON_CAN = [0, 49, 50, CAN_BYTE];
 
-// If these came over the CAN bus. Then nobody knows what the bytes above are.
+// If these came over the CAN bus. Then nobody knows what the bytes above are. This is
+// also true for a damaged or made up file with zeros there, and that is fine, because
+// they say nothing either.
 export const isFromCan = (settings: Settings) =>
     NOT_ON_CAN.every((i) => !settings[i]);
 

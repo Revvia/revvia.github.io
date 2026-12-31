@@ -83,6 +83,8 @@ class Characteristic extends EventTarget {
 
 export class SimBridge extends EventTarget {
     bitRate = 250;
+    // When each command arrived
+    times: number[] = [];
     commands: number[][] = [];
     features = 0x0b;
     // The settings that stay without power, and the ones that it uses
@@ -184,8 +186,12 @@ export class SimBridge extends EventTarget {
         }
     }
 
+    // These Bluetooth operations fail or never end.
+    fails: (() => Promise<void>) | null = null;
+
     // Android refuses a second operation meanwhile.
     async operate() {
+        await this.fails?.();
         await later();
 
         if (!this.gatt.connected || this._operating) {
@@ -269,6 +275,7 @@ export class SimBridge extends EventTarget {
 
     private _command(bytes: number[]) {
         this.commands.push(bytes);
+        this.times.push(performance.now());
         const [command, ...values] = bytes;
 
         if (SIZES[command] !== bytes.length) {

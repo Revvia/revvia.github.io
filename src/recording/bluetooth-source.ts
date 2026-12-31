@@ -21,13 +21,10 @@ import {
 import { Problem } from '../controller/problem';
 import { RecordingSource, SourceSink } from './source';
 import { steadyNow } from '../controller/clock';
-import { within } from '../controller/async';
+import { pause, within } from '../controller/async';
 
 // The result of a command with a value that the adapter doesn't know
 const WRONG_VALUE = 3;
-
-const pause = (ms: number) =>
-    new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 const now = () => steadyNow() * 1000;
 

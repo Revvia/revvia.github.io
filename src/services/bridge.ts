@@ -2,6 +2,7 @@ import { BehaviorSubject } from 'rxjs';
 import {
     ADAPTER_SERVICE,
     COMMAND_CHARACTERISTIC,
+    commands,
     parseStatus,
     parseVersion,
     STATUS_CHARACTERISTIC,
@@ -26,15 +27,12 @@ import {
 } from '../controller/protocol';
 import { Problem } from '../controller/problem';
 import { steadyNow } from '../controller/clock';
-import { within } from '../controller/async';
+import { pause, unlessAborted, within } from '../controller/async';
 
 // What the user has to do before the adapter goes on. The language file has
 // "notice.bridge.<hint>".
 export type BridgeHint =
     'otherAdapter' | 'pair' | 'read' | 'smallPackets' | 'vehicle' | 'write';
-
-const pause = (ms: number) =>
-    new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 // Live values are always as long as this. Zeros in place of missing ones would say
 // that the motor stands still.
@@ -45,6 +43,13 @@ export interface BridgeMemory {
     // A write failed. Until a restart, the controller gives a mix of old and new
     // settings, and another write would store that.
     isMixed: boolean;
+}
+
+interface Question {
+    answer: Promise<DataView>;
+    bytes: readonly number[];
+    // The adapter has it.
+    written: Promise<void>;
 }
 
 const isSame = (a: Uint8Array, b: Uint8Array) => toHex(a) === toHex(b);
@@ -69,6 +74,8 @@ export class Bridge {
         answer: 6000,
         // For the press on the button
         button: 60000,
+        // For one operation of Bluetooth
+        operation: 5000,
         // Between questions, also for pairing
         retry: 1000,
         // After a write, before the controller may be restarted
@@ -86,6 +93,7 @@ export class Bridge {
     private _operations: Promise<unknown> = Promise.resolve();
     private _pages: number[] = [];
     private _permission: Promise<void> | null = null;
+    private _questions = new Map<number, Question>();
     private _written = -Infinity;
 
     private constructor(
@@ -135,7 +143,9 @@ export class Bridge {
     async start() {
         const status = await this._firstStatus();
         await this._do(() => this._command.startNotifications());
-        const version = parseVersion(await this._ask(bridgeCommands.version()));
+        const version = parseVersion(
+            await this._ask([...commands.version()]).answer
+        );
 
         if (!version) {
             throw new Problem('adapterFormat', 'REV_6311 Unknown version');
@@ -153,7 +163,9 @@ export class Bridge {
         }
 
         if (parseStatus(status)!.bitRate !== BIT_RATE) {
-            this._check(await this._ask(bridgeCommands.bitRate()));
+            this._check(
+                await this._ask([...commands.bitRate(BIT_RATE)]).answer
+            );
         }
 
         await this._permit('read');
@@ -182,17 +194,17 @@ export class Bridge {
 
     // The next press on the button is for another write then.
     async finishWrite() {
-        this._check(await this._ask(bridgeCommands.allowReading()));
+        this._check(await this._ask(bridgeCommands.allowReading()).answer);
     }
 
-    // Resolves like with the blue adapter, before there is an answer. That comes later, or
-    // never. But writing and restarting wait for the result, because the adapter knows
+    // Resolves like with the blue adapter, when the adapter has it. An answer comes later,
+    // or never. But writing and restarting wait for the result, because the adapter knows
     // more about them.
     async send(message: Uint8Array<ArrayBuffer>) {
         const payload = message.slice(2, 22);
 
         if (isSame(payload, ldgetPayload())) {
-            this._forward(bridgeCommands.read(), (answer) => {
+            await this._forward(bridgeCommands.read(), (answer) => {
                 const settings = settingsFromCan(answer);
                 this._hasRead = true;
 
@@ -206,7 +218,7 @@ export class Bridge {
             });
         } else if (isReadRequest(payload)) {
             // It has its own calibration for this, from the same settings.
-            this._forward(bridgeCommands.live(payload[13]), (answer) => {
+            await this._forward(bridgeCommands.live(payload[13]), (answer) => {
                 if (answer.length < LIVE_SIZE) {
                     throw new Error('REV_6323 Not all live values');
                 }
@@ -298,7 +310,7 @@ export class Bridge {
 
     // No answer of the adapter is the same as none of the controller.
     private _resultOf(bytes: readonly number[]): Promise<BridgeResult> {
-        return this._ask(bytes).then(
+        return this._ask(bytes).answer.then(
             (answer) => answer.getUint8(1),
             (error) => {
                 this._log(`Command ${bytes[0]}: ${error}`);
@@ -308,40 +320,44 @@ export class Bridge {
         );
     }
 
-    // Writes a command, and waits for its answer
-    private async _ask(bytes: readonly number[]) {
+    // Writes a command. When the same one still waits for its answer, this waits for that
+    // first, because an answer only says which command it is for.
+    private _ask(bytes: readonly number[]): Question {
         const { signal } = this._abort;
         const [command] = bytes;
-        let end = () => {};
-        const answered = new Promise<DataView>((resolve, reject) => {
-            const abort = () => reject(signal.reason);
-            signal.addEventListener('abort', abort);
-            this._answers.set(command, resolve);
-            end = () => {
-                signal.removeEventListener('abort', abort);
+        const earlier = this._questions.get(command)?.answer;
+        let arrived = (_answer: DataView) => {};
+        const arriving = new Promise<DataView>(
+            (resolve) => (arrived = resolve)
+        );
+        const written = Promise.resolve(earlier?.catch(() => {})).then(() => {
+            this._answers.set(command, arrived);
 
-                // The same command can have been sent again meanwhile.
-                if (this._answers.get(command) === resolve) {
-                    this._answers.delete(command);
-                }
-            };
-        });
-        // It is only waited for after writing.
-        answered.catch(() => {});
-
-        try {
-            await this._do(() =>
+            return this._do(() =>
                 this._command.writeValueWithResponse(Uint8Array.from(bytes))
             );
+        });
+        const answer = written
+            .then(() =>
+                within(
+                    unlessAborted(signal, arriving),
+                    Bridge.timing.answer,
+                    () => new Error(`REV_6315 No answer to command ${command}`)
+                )
+            )
+            .finally(() => {
+                if (this._questions.get(command) === question) {
+                    this._answers.delete(command);
+                    this._questions.delete(command);
+                }
+            });
+        // Not everybody waits for both.
+        answer.catch(() => {});
+        written.catch(() => {});
+        const question = { answer, bytes, written };
+        this._questions.set(command, question);
 
-            return await within(
-                answered,
-                Bridge.timing.answer,
-                () => new Error(`REV_6315 No answer to command ${command}`)
-            );
-        } finally {
-            end();
-        }
+        return question;
     }
 
     private _check(answer: DataView) {
@@ -353,11 +369,20 @@ export class Bridge {
         }
     }
 
-    private _do<T>(operation: () => Promise<T>): Promise<T> {
+    // One that never ends must not keep the others waiting forever.
+    private _do<T>(
+        operation: () => Promise<T>,
+        limit = Bridge.timing.operation
+    ): Promise<T> {
+        const { signal } = this._abort;
         const result = this._operations.then(() => {
-            this._abort.signal.throwIfAborted();
+            signal.throwIfAborted();
 
-            return operation();
+            return within(
+                unlessAborted(signal, operation()),
+                limit,
+                () => new Error('REV_6328 A Bluetooth operation did not end')
+            );
         });
         this._operations = result.catch(() => {});
 
@@ -382,11 +407,11 @@ export class Bridge {
 
     private async _pairedStatus(end: number) {
         for (;;) {
-            const value = await within(
-                this._readStatus(),
-                Math.max(0, end - steadyNow()),
-                () => new Error('REV_6317 Reading took too long')
+            // The user may have to answer the phone while this reads.
+            const value = await this._readStatus(
+                Math.max(0, end - steadyNow())
             ).catch(() => null);
+            this._abort.signal.throwIfAborted();
 
             if (value && parseStatus(value)) {
                 return value;
@@ -396,7 +421,7 @@ export class Bridge {
                 throw new Problem('adapterFormat', 'REV_6318 Unknown status');
             }
 
-            if (this._abort.signal.aborted || steadyNow() > end) {
+            if (steadyNow() > end) {
                 throw new Problem('notPaired', 'REV_6319 Reading was refused');
             }
 
@@ -406,16 +431,24 @@ export class Bridge {
 
     // Asks the controller. What happens then is the same as with the blue adapter:
     // there is an answer, or none.
-    private _forward(
+    private async _forward(
         bytes: readonly number[],
         answered: (answer: number[]) => void
     ) {
-        this._ask(bytes)
+        const earlier = this._questions.get(bytes[0]);
+
+        // Its answer is for both.
+        if (earlier && earlier.bytes.join() === bytes.join()) {
+            return earlier.written;
+        }
+
+        const question = this._ask(bytes);
+        question.answer
             .then((answer) => {
                 const result = answer.getUint8(1);
 
                 if (result === BridgeResult.OK) {
-                    this.hint.next(null);
+                    this._hintUnlessAsking(null);
                     answered(
                         [
                             ...new Uint8Array(
@@ -432,9 +465,9 @@ export class Bridge {
                 this._log(`Command ${bytes[0]} failed with ${result}`);
 
                 if (result === BridgeResult.OTHER_ADAPTER) {
-                    this.hint.next('otherAdapter');
+                    this._hintUnlessAsking('otherAdapter');
                 } else if (result === BridgeResult.MTU_TOO_SMALL) {
-                    this.hint.next('smallPackets');
+                    this._hintUnlessAsking('smallPackets');
                 } else if (
                     result === BridgeResult.NEEDS_BUTTON &&
                     bytes[0] < BridgeCommand.WRITE &&
@@ -447,6 +480,15 @@ export class Bridge {
                 }
             })
             .catch((error) => this._log(`Command ${bytes[0]}: ${error}`));
+
+        return question.written;
+    }
+
+    // What the user has to press is more important.
+    private _hintUnlessAsking(hint: BridgeHint | null) {
+        if (!this._permission) {
+            this.hint.next(hint);
+        }
     }
 
     // Asks until the button was pressed. One question at a time.
@@ -471,7 +513,8 @@ export class Bridge {
 
         try {
             for (;;) {
-                const answer = await this._ask(command);
+                const { answer: asked } = this._ask(command);
+                const answer = await asked;
                 const result = answer.getUint8(1);
                 const isSilent = result === BridgeResult.NO_TRAFFIC;
 
@@ -496,8 +539,8 @@ export class Bridge {
         }
     }
 
-    private _readStatus() {
-        return this._do(() => this._status.readValue());
+    private _readStatus(limit?: number) {
+        return this._do(() => this._status.readValue(), limit);
     }
 
     private _reply(payload: readonly number[]) {

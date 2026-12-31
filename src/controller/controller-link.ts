@@ -1,7 +1,7 @@
 import { Observable } from 'rxjs';
 import { Problem } from './problem';
 import { RemoteOrder } from './remote-control';
-import { within } from './async';
+import { unlessAborted, within } from './async';
 import { WriteOrder } from './write-order';
 
 export interface LinkTransport {
@@ -59,21 +59,6 @@ const failed = (error: unknown) =>
         : new Problem('sendFailed', `REV_4044 Sending failed: ${error}`);
 const stuck = () =>
     new Problem('sendStuck', 'REV_4043 Sending did not finish in time');
-
-// Rejects when the connection of this signal ends.
-const unlessAborted = <T>(signal: AbortSignal, promise: Promise<T>) =>
-    new Promise<T>((resolve, reject) => {
-        const abort = () => reject(signal.reason);
-
-        if (signal.aborted) {
-            abort();
-        }
-
-        signal.addEventListener('abort', abort);
-        promise
-            .then(resolve, reject)
-            .finally(() => signal.removeEventListener('abort', abort));
-    });
 
 // Replies don't say to which request they belong, so there may only be one at a
 // time. Everything that is sent goes through exclusive(). A task that needs more

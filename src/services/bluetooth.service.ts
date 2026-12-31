@@ -8,7 +8,7 @@ import { MessageInterface } from './message.service';
 import { map } from 'rxjs/operators';
 import { errorName, Problem } from '../controller/problem';
 import { steadyNow } from '../controller/clock';
-import { within } from '../controller/async';
+import { pause, within } from '../controller/async';
 
 export enum BluetoothState {
     CLOSED = 'CLOSED',
@@ -34,9 +34,6 @@ const OTHER_SERIAL_SERVICES = [
     0xfff0,
     '6e400001-b5a3-f393-e0a9-e50e24dcca9e', // Nordic UART
 ];
-
-const pause = (ms: number) =>
-    new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 const shortUuid = (uuid: string) =>
     uuid.replace(/^0000([0-9a-f]{4})-0000-1000-8000-00805f9b34fb$/, '$1');

@@ -50,6 +50,7 @@ const { HistoryChartComponent } =
     await import('../src/history-chart.component');
 const { HistoryService } = await import('../src/services/history.service');
 const { metrics } = await import('../src/controller/history');
+const { BluetoothService } = await import('../src/services/bluetooth.service');
 const { PageNoticesComponent } = await import('../src/page-notices.component');
 const { PreferenceService } =
     await import('../src/services/preference.service');
@@ -1104,4 +1105,22 @@ test('leaving the page warns and updates wait until nothing is lost', async () =
     await tick();
     assert.equal(updated, 1, 'the update that waited');
     assert.deepEqual([warns(), await update()], [false, 1]);
+});
+
+test('every page says what to press on the adapter', () => {
+    const hint = (di(BluetoothService) as any)._bridgeHint;
+    restore.push(() => hint.next(null));
+
+    for (const page of ['', 'connect', 'remote', 'ride', 'write']) {
+        const component = make(PageNoticesComponent);
+        component.page = page;
+        component.onInit();
+        assert.ok(!component.notices.some((x) => x.id === 'bridge'), page);
+        hint.next('read');
+        assert.ok(
+            component.notices.some((x) => x.id === 'bridge'),
+            page
+        );
+        hint.next(null);
+    }
 });
