@@ -37,7 +37,6 @@ export type BridgeHint =
 // that the motor stands still.
 const LIVE_SIZE = 17;
 
-// What has to be remembered when Bluetooth reconnects by itself
 interface Question {
     answer: Promise<DataView>;
     bytes: readonly number[];

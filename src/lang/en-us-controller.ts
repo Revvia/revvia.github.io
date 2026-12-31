@@ -354,7 +354,7 @@ export const enUSController: LanguageData = {
     'write.memory.details':
         'Read back, and as they should be. The controller also reports fault 9, "Writing to memory", which can be normal until a restart. Only the restart shows if the settings were stored.',
     'write.mixed.details':
-        'The controller did not confirm this write. It stored everything or nothing. Until a restart, it can show a mix of old and new settings, so nothing can be written before that.',
+        'The controller did not confirm this write. Until a restart, it can show a mix of old and new settings, so nothing can be written before that.',
     'write.waits':
         'Not everything is as it was sent. Before a restart, that says nothing about what was stored.',
     'write.fault9':
@@ -404,6 +404,8 @@ export const enUSController: LanguageData = {
     'write.step.restart':
         'Turn the vehicle off, give it a few seconds, and turn it on.',
     'write.step.anyway': 'Or use "Check Anyway", if a match is enough for you.',
+    'write.step.restartButton':
+        'Press "Restart the Controller". Revvia does the rest. If that does not work, do these steps:',
     'write.step.restartNow': 'Turn the vehicle off and on again.',
     'write.step.restartToUse':
         'Turn the vehicle off, give it a few seconds, and turn it on. Some settings may only be used after that.',

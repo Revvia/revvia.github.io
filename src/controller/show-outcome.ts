@@ -410,6 +410,8 @@ export const writeOutcome = (
         ),
     ];
 
+    const canRestart = isConnected && !isAsked && mayRestart(null, record);
+
     const texts: Record<WriteVerdict, () => Texts> = {
         failed: () => ({
             details: [was, text('write.failed.details'), ...(accept || [])],
@@ -461,6 +463,7 @@ export const writeOutcome = (
             level: 'problem',
             steps: [
                 doNotDrive,
+                canRestart && text('write.step.restartButton'),
                 ...restart,
                 connect,
                 text('write.step.checkMemory'),
@@ -642,7 +645,7 @@ export const writeOutcome = (
         anyway: canGoOn,
         // First the question has to be answered.
         compare: isConnected && !isAsked,
-        restart: isConnected && !isAsked && mayRestart(null, record),
+        restart: canRestart,
         restarted: isConnected && !isAsked,
         ...isOpenable,
     };
@@ -672,7 +675,10 @@ export const writeOutcome = (
           ];
 
     for (const x of ['report', 'close'] as const) {
-        if (!buttons.includes(x)) {
+        // Nothing can be written before that restart, and this says how to do it.
+        const isNeeded = x === 'close' && verdict === 'mixed' && !isOther;
+
+        if (!buttons.includes(x) && !isNeeded) {
             buttons.push(x);
         }
     }

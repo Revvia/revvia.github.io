@@ -1187,6 +1187,9 @@ test('after a write that nobody confirmed, it offers the restart', async (t) => 
     setWrite({ contact: { ...NO_CONTACT, id: 4 } });
     setRecords(record({ ...good, id: 4, mayBeMixed: true }));
     assert.equal(page.outcome!.primary, 'restart');
+    assert.ok(page.outcome!.steps.includes(text('write.step.restartButton')));
+    // Otherwise nobody would know why nothing can be written.
+    assert.ok(!page.outcome!.buttons.includes('close'));
     await page.restart();
     assert.equal(written.length, 0);
     isSure = true;

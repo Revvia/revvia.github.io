@@ -437,7 +437,7 @@ export const readBack = (
         base: writeVerdict(next) === 'kept' ? next.wanted : next.base,
         write: {
             ...next.write,
-            arrived: next.write.arrived || isRight,
+            arrived: next.write.arrived || (isRight && !next.mayBeMixed),
         },
     };
 };
