@@ -831,7 +831,6 @@ export class WriteService {
     // The settings were sent completely and read back. This sends one message, and
     // never again, whatever happens.
     private async _restart(session: WriteSession, id: number) {
-        const needsProof = this._preferenceService.needsProof();
         this._failureId = 'notRestarted';
         this._update({ attempt: 0, phase: 'restarting' });
         await session.pause(this.timing.store);
@@ -869,6 +868,7 @@ export class WriteService {
             this._failureId = 'restart';
             this.presence.hold(true);
             await session.sendRestart();
+            this._changeWrite(id, { isReset: true });
             await session.pause(this.timing.start);
             hasRestarted = hadFault && (await this._isFaultCleared(session));
             this._note(
@@ -881,7 +881,6 @@ export class WriteService {
         this._update({ phase: 'verifying' });
         // Without a proof that is no failure. The page says what is left to do.
         await this._verify(session, id, {
-            isAnyway: !needsProof,
             isFirst: false,
             wasOff: hasRestarted,
         });
@@ -985,7 +984,12 @@ export class WriteService {
 
         const next = readBack(record, {
             fault: memoryFault || (live && hasMemoryFault(live)),
-            isAnyway,
+            // Usually, matching settings are enough, and the user has nothing to
+            // compare. Not where a restart can change them again.
+            isAnyway:
+                isAnyway ||
+                (!this._preferenceService.needsProof() &&
+                    mayRestart(null, record)),
             isFirst,
             isRestart: !!isRestart,
             settings: now,

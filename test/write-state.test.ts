@@ -1796,26 +1796,47 @@ test('the app may restart it again after a restart', () => {
 });
 
 test('without a proof of a restart, only what is left to do is said', () => {
-    const says = (fault: boolean | null) =>
-        show({
-            fault,
-            isUnproven: true,
-            write: { ...record().write, confirmed: false },
-        });
+    const says = (fault: boolean | null, isReset: boolean, id: number | null) =>
+        writeOutcome(
+            {
+                contact: { ...NO_CONTACT, id },
+                failure: null,
+                isConnected: true,
+                isStored: true,
+                needsProof: false,
+                record: record({
+                    fault,
+                    isUnproven: true,
+                    write: { ...record().write, confirmed: false, isReset },
+                }),
+            },
+            TemperatureUnit.CELSIUS,
+            text
+        )!;
     const restart = text('write.step.restartNow');
+    const { id } = record();
 
-    for (const fault of [false, null]) {
-        const { details, level, steps, title } = says(fault);
+    for (const [fault, isReset, contact, isDue] of [
+        [false, true, id, false],
+        [null, true, id, false],
+        // It is still there, so it didn't restart.
+        [true, true, id, true],
+        // Nobody told it to.
+        [false, false, id, true],
+        // It was silent since then.
+        [true, true, null, false],
+        [false, false, null, false],
+    ] as const) {
+        const { details, level, steps, title } = says(fault, isReset, contact);
         assert.equal(title, text('write.verdict.unproven'));
-        assert.equal(level, 'ok');
-        assert.deepEqual(steps, [text('write.step.test')]);
-        assert.deepEqual(details.slice(1), [text('write.stored.details')]);
+        // Nothing is green after a fault that nobody saw go away.
+        assert.equal(level, isDue || fault ? 'warning' : 'ok');
+        assert.deepEqual(steps, [
+            ...(isDue ? [restart] : []),
+            text('write.step.test'),
+        ]);
+        assert.equal(details.length, 2);
     }
-
-    // The fault is still there, so it didn't restart.
-    const { level, steps } = says(true);
-    assert.equal(level, 'warning');
-    assert.deepEqual(steps, [restart, text('write.step.test')]);
 });
 
 test('keeping what it has does not say what is stored', () => {

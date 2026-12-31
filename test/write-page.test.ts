@@ -890,6 +890,33 @@ test('a silent controller has its own part of the page', () => {
     assert.equal(page.isRestartNext, false);
 });
 
+test('the question is only about which one it is', async (t) => {
+    const { answer } = service;
+    t.after(() => {
+        di(PreferenceService).setNeedsProof(false);
+        Object.assign(service, { answer });
+    });
+    const answers: unknown[][] = [];
+    service.answer = async (...x: unknown[]) => void answers.push(x);
+    setRecords(record());
+    readController();
+    assert.ok(page.question);
+    assert.equal(page.asksOff, false);
+    assert.doesNotMatch(page.question, /turned off/);
+    // What is different is what it has after a restart. The same proves nothing.
+    await page.answerSame();
+    readController(SENT);
+    await page.answerSame();
+    assert.deepEqual(answers, [
+        [3, true, true],
+        [3, true, false],
+    ]);
+    di(PreferenceService).setNeedsProof(true);
+    readController();
+    assert.equal(page.asksOff, true);
+    assert.match(page.question, /turned off/);
+});
+
 test('a closed problem is asked about before the next write', () => {
     setRecords(record({ isClosed: true }));
     setWrite({ record: null });

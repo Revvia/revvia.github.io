@@ -13,7 +13,7 @@ import { editedFields } from './controller/edits';
 import { EditService } from './services/edit.service';
 import { FieldName } from './fields';
 import { FileService } from './services/file.service';
-import { forbiddenFaults } from './controller/write-order';
+import { forbiddenFaults, isSameSettings } from './controller/write-order';
 import { HistoryService } from './services/history.service';
 import { mayRestart } from './controller/write-plan';
 import { PAGES } from './controller/protocol';
@@ -190,15 +190,15 @@ const editedOrFile = ({ view, viewed }: SettingsState) =>
             <div class="body">
                 <p>{{question}}</p>
                 <p>{{text('write.whichHelp')}}</p>
-                <p *if="!blind">{{text('write.whichOff')}}</p>
+                <p *if="asksOff">{{text('write.whichOff')}}</p>
                 <div class="buttons">
-                    <button *if="!blind" @click="answer(true, true)">
+                    <button *if="asksOff" @click="answer(true, true)">
                         {{text('write.isSameOff')}}
                     </button>
-                    <button *if="!blind" @click="answer(true, false)">
+                    <button *if="asksOff" @click="answer(true, false)">
                         {{text('write.isSameOn')}}
                     </button>
-                    <button *if="blind" @click="answer(true, null)">
+                    <button *if="!asksOff" @click="answerSame()">
                         {{text('write.isSame')}}
                     </button>
                     <button @click="answer(false)">
@@ -452,6 +452,8 @@ const editedOrFile = ({ view, viewed }: SettingsState) =>
     `,
 })
 export class AppWriteComponent extends BaseComponent {
+    // The question is also about a restart. Only for those who want a proof.
+    asksOff = false;
     backups: ShownBackup[] = [];
     // Without reading first
     blind = false;
@@ -583,6 +585,21 @@ export class AppWriteComponent extends BaseComponent {
             this.blind
                 ? ['.question', '.form']
                 : ['.question', '.failure', '.outcome', '.form']
+        );
+    }
+
+    // It was silent, or its settings changed. So what is different now is taken as
+    // what it has after a restart. When nothing is, there is nothing to claim.
+    async answerSame() {
+        const { records } = this._writeService.snapshot();
+        const { controller } = this._settingsService.snapshot();
+        const record = records.find((x) => x.id === this._asked);
+
+        await this.answer(
+            true,
+            this.blind || !record || !controller
+                ? null
+                : !isSameSettings(record.wanted, controller.original)
         );
     }
 
@@ -1018,6 +1035,7 @@ export class AppWriteComponent extends BaseComponent {
         this.blind = this.blind && state === 'noAnswer';
         this.phase = phase;
         this.needsProof = this._preferenceService.needsProof();
+        this.asksOff = this.needsProof && !this.blind;
         this.progress = this._progress(write);
         this.unreadable = phase === 'idle' ? write.unreadable : null;
         // Something is about to be written, or it can be compared. A paused one
@@ -1034,7 +1052,7 @@ export class AppWriteComponent extends BaseComponent {
         const isNewQuestion = !!asked && asked.id !== this._asked;
         this._asked = asked?.id ?? 0;
         this.question = asked
-            ? showQuestion(asked, this.blind, now, this._text)
+            ? showQuestion(asked, !this.asksOff, now, this._text)
             : '';
         this.isAnother = !!record && isAnother(contact, record);
         this.outcome =

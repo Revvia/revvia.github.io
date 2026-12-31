@@ -419,7 +419,9 @@ test('without the need for a proof, other values are still not fine', async () =
     lost.device.setsFault = false;
     await lost.write.write(lost.plan(), undefined, true);
     assert.equal(verdictOf(lost.write), 'old');
-    assert.equal(lost.write.snapshot().task, 'compareOld');
+    // It had the new ones before, so it did restart. Nothing is left to compare.
+    assert.equal(lost.write.snapshot().task, null);
+    assert.equal(outcomeOf(lost.write)!.buttons[0], 'wanted');
 });
 
 test('the user can go on without the proof', async () => {
@@ -518,4 +520,31 @@ test('the factory mode may still be stored, until a restart', async () => {
     await t.write.check(true);
     assert.equal(t.device.running[1] >> 4, 15);
     assert.equal(mayRestart(null, t.write.snapshot().record), false);
+});
+
+test('usually, nothing is left to compare after a write, whatever restarts it', async () => {
+    di(PreferenceService).setNeedsProof(false);
+
+    for (const setsFault of [true, false]) {
+        const t = await begin();
+        t.device.setsFault = setsFault;
+        // Without the command to restart, such as "Done" in the question after it
+        await t.write.write(t.plan());
+        const says = () => {
+            const { buttons, level, steps } = outcomeOf(t.write)!;
+            assert.ok(!buttons.includes('restarted'));
+
+            return [level, steps.includes(text('write.step.restartNow'))];
+        };
+        assert.equal(t.write.snapshot().task, null);
+        assert.deepEqual(says(), ['warning', true]);
+        t.device.restart();
+        await t.turnsOff();
+        // It was off, and nobody has to say so.
+        assert.equal(t.asked(), null);
+        assert.deepEqual(says(), [setsFault ? 'warning' : 'ok', false]);
+        t.disconnect();
+        beginTest();
+        di(PreferenceService).setNeedsProof(false);
+    }
 });

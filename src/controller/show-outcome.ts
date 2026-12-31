@@ -385,6 +385,10 @@ export const writeOutcome = (
         !learning &&
         !mayBeFactory &&
         verdict !== 'unproven';
+    // The fault shows that it didn't restart, or nobody told it to. After it was
+    // silent, it was probably turned off and on. Nobody has to say so.
+    const isRestartDue =
+        contact.id === record.id && (fault === true || !record.write.isReset);
     const connect = !isConnected && text('write.step.connect');
     const rightDetails = text(
         hasAny(accepted) || hasAny(left)
@@ -443,7 +447,7 @@ export const writeOutcome = (
                 !isRight && mayBeOther && text('write.step.wrongOne'),
                 ...restart,
                 connect,
-                text('write.step.checkMemory'),
+                needsProof && text('write.step.checkMemory'),
                 text('write.step.memoryStays'),
             ],
         }),
@@ -469,7 +473,7 @@ export const writeOutcome = (
                       doNotDrive,
                       ...restart,
                       connect,
-                      text('write.step.checkOld'),
+                      needsProof && text('write.step.checkOld'),
                   ],
         }),
         otherData: () => ({
@@ -530,22 +534,24 @@ export const writeOutcome = (
                               : 'write.step.restartNow'
                       ),
                       connect,
-                      text('write.step.checkAgain'),
+                      needsProof && text('write.step.checkAgain'),
                       mayMoveCanId && text('write.step.canId'),
                       text('write.step.test'),
                   ],
         }),
         unchecked: () => ({
             details: [...common, rightDetails, text('write.noMemoryState')],
-            steps: [...restart, connect, text('write.step.checkAgain')],
+            steps: [
+                ...restart,
+                connect,
+                needsProof && text('write.step.checkAgain'),
+            ],
         }),
         unproven: () => ({
             details: [...common, rightDetails],
-            // The fault shows that it didn't restart. Without it, nothing is known
-            // about that, and nothing is left to do.
-            level: fault === true ? 'warning' : 'ok',
+            level: isRestartDue || fault === true ? 'warning' : 'ok',
             steps: [
-                fault === true && text('write.step.restartNow'),
+                isRestartDue && text('write.step.restartNow'),
                 text('write.step.test'),
             ],
         }),
@@ -573,7 +579,7 @@ export const writeOutcome = (
                           doNotDrive,
                           ...restart,
                           connect,
-                          text('write.step.compareAfter'),
+                          needsProof && text('write.step.compareAfter'),
                       ]
                     : [
                           doNotDrive,
@@ -615,7 +621,7 @@ export const writeOutcome = (
                 : ['accept', 'wanted', 'base', 'compare'],
         stored: ['restarted', 'compare', 'anyway', 'base'],
         unchecked: ['restarted', 'compare', 'anyway', 'base'],
-        unproven: ['close', 'restarted', 'compare', 'base'],
+        unproven: ['close', 'compare', 'base'],
         unknown: ['compare', 'restarted', 'wanted', 'base'],
     };
     const isPossible: Partial<Record<WriteButton, boolean>> = {

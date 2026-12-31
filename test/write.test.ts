@@ -414,7 +414,9 @@ test('settings that are gone after a restart are noticed', async () => {
     assert.deepEqual(deviations(write.snapshot().record!).fields, [
         'polePairs',
     ]);
-    assert.equal(write.snapshot().task, 'compareOld');
+    // Only a restart brings the old ones back, so there is nothing to compare.
+    assert.equal(write.snapshot().task, null);
+    assert.equal(outcomeOf(write)!.buttons[0], 'wanted');
 });
 
 test('lost and damaged pages are noticed', async () => {
