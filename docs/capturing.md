@@ -53,7 +53,7 @@ The "Revvia CAN Bridge" is an M5Stack AtomS3-Lite on an Atomic CAN Base. [Its ow
 - **It was interrupted:** install again. The part of the chip that installs can't be overwritten.
 - **Afterwards:** press the small button on the side briefly. The light slowly pulses in blue. Then pair it: open the Capture page on the phone or computer, choose "Bluetooth CAN Adapter", hold the large button for 3 seconds until it blinks in cyan, release it, and start recording within 60 seconds. Do this again for every other phone or computer.
 
-Installing forgets all paired phones and computers. Remove "Revvia CAN Bridge" in the Bluetooth settings of each one before you pair it again.
+When Revvia installs a newer version of the firmware, phones and computers stay paired. After a first installation, or when the adapter had other software or an interrupted installation, it knows none of them. Remove "Revvia CAN Bridge" in the Bluetooth settings of each one that was paired before, then pair it again.
 
 ## Software for a CANable 2
 

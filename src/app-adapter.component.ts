@@ -10,7 +10,7 @@ import { problemText } from './controller/problem';
 
 const ADAPTER_PATH = '/adapter';
 const BEFORE = ['unplug', 'plug', 'hold', 'choose'];
-const AFTER = ['press', 'base', 'light', 'pair'];
+const AFTER = ['press', 'base', 'light'];
 
 // Installs the firmware of the homemade Bluetooth CAN adapter over USB.
 // InstallService does everything, so it continues on other pages.
@@ -139,7 +139,7 @@ const AFTER = ['press', 'base', 'light', 'pair'];
     `,
 })
 export class AppAdapterComponent extends BaseComponent {
-    after = AFTER;
+    after: string[] = [];
     before = BEFORE;
     cancelled = false;
     done = false;
@@ -180,6 +180,7 @@ export class AppAdapterComponent extends BaseComponent {
                 ? 'verifying'
                 : state.step;
         const wasRunning = this.running;
+        this.after = [...AFTER, state.isPaired ? 'paired' : 'pair', 'use'];
         this.cancelled = state.isCancelled;
         this.done = step === 'done';
         this.error = state.error ? problemText(state.error, this._text) : '';

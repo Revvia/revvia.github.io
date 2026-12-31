@@ -9,7 +9,7 @@ export const esAdapter: LanguageData = {
     'install.warning':
         'Conecte solo el USB-C, y nada más. Nunca conecte el adaptador al vehículo al mismo tiempo.',
     'install.replaces':
-        'Esto reemplaza el programa del adaptador. El adaptador también olvida todos los teléfonos y computadoras vinculados, así que después hay que vincularlos de nuevo.',
+        'Esto reemplaza el programa del adaptador. Si Revvia ya instaló su firmware antes, los teléfonos y computadoras siguen vinculados. Si no, el adaptador los olvida, y los pasos posteriores dicen cómo vincularlos de nuevo.',
     'install.unsupported':
         'Este navegador no puede instalar firmware. Use Chrome o Edge en una computadora.',
     'install.before': 'Antes de instalar',
@@ -46,6 +46,10 @@ export const esAdapter: LanguageData = {
         'Funciona cuando la luz late lentamente en azul. Si sigue apagada, instale de nuevo. Una luz roja larga con pausas cortas significa que el hardware CAN no arrancó. En ese caso, no conecte el adaptador al vehículo.',
     'install.after.pair':
         'Vincule cada teléfono o computadora, uno tras otro. Si ya estaba vinculado antes, primero elimine "Revvia CAN Bridge" en sus ajustes de Bluetooth. En ese dispositivo, abra la página "Captura" y elija "Adaptador CAN Bluetooth". Después mantenga pulsado el botón grande de la parte superior del adaptador durante 3 segundos hasta que parpadee en cian, y suéltelo. En un plazo de 60 segundos, pulse "Iniciar grabación" y permita la vinculación.',
+    'install.after.paired':
+        'Los teléfonos y computadoras que estaban vinculados antes siguen vinculados. Ahora también pueden leer y escribir los ajustes de un controlador Votol. Para que el adaptador los olvide todos, mantenga pulsado el botón grande de arriba durante 10 segundos, hasta que se ponga blanco.',
+    'install.after.use':
+        'Úselo en la página "Captura" para grabar. Para los ajustes de un controlador Votol, pulse "Adaptador Bluetooth" en la página "Conexión". Solo puede hacer una de las dos cosas a la vez.',
 
     'problem.firmwareDamaged':
         'El archivo de firmware no corresponde a esta versión de Revvia, así que no se instaló nada. Si Revvia ofrece una actualización, instálela. Después inténtelo de nuevo.',

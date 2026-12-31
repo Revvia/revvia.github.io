@@ -1,36 +1,51 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 import * as esptool from '../src/adapter/esptool';
-import { checkFirmware, loadFirmware } from '../src/adapter/firmware';
+import {
+    checkFirmware,
+    FIRMWARE,
+    loadFirmware,
+    Program,
+    PROGRAM_START,
+    PROGRAMS,
+} from '../src/adapter/firmware';
 import { Esp32Device, FLASH_BYTES } from './esp32-device';
 import { install } from '../src/adapter/install';
 import { Problem } from '../src/controller/problem';
 
 // Random data doesn't get smaller, so it needs many blocks.
 const firmware = new Uint8Array(randomBytes(300001));
+const md5 = (data: Uint8Array) => createHash('md5').update(data).digest('hex');
 const TIMING = { close: 300, prepare: 20000, write: 20000 };
 
 const run = async (
     device: Esp32Device,
-    timing: Partial<typeof TIMING> = {}
+    timing: Partial<typeof TIMING> = {},
+    programs: Program[] = []
 ) => {
     const progress: number[] = [];
     const steps: string[] = [];
     const log: string[] = [];
     let error: unknown = null;
 
-    await install({
+    const isPaired = await install({
         esptool,
         firmware,
         log: (message) => log.push(message),
         onProgress: (part) => progress.push(part),
         onStep: (step) => steps.push(step),
         port: device as unknown as SerialPort,
+        programs,
         timing: { ...TIMING, ...timing },
-    }).catch((problem) => (error = problem));
+    }).catch((problem) => {
+        error = problem;
 
-    return { error, log, progress, steps };
+        return null;
+    });
+
+    return { error, isPaired, log, progress, steps };
 };
 
 // Out of the reset. The library sets the other signal again after each one.
@@ -71,6 +86,88 @@ test('installs exactly the file, and nothing else', async () => {
     assert.ok(!device.commands.includes(0xd0));
     assert.equal(device.isOpen, false);
     assert.deepEqual(device.signals.slice(-2), RESTART);
+});
+
+// An adapter that has an older program of ours, and pairings
+const makeOld = () => {
+    const device = new Esp32Device();
+    const old = randomBytes(200003);
+    device.flash.set(old, PROGRAM_START);
+
+    return {
+        device,
+        programs: [
+            { bytes: 1000, md5: md5(randomBytes(1000)) },
+            { bytes: old.length, md5: md5(old) },
+        ],
+    };
+};
+
+test('keeps the pairings when it had a program of ours', async () => {
+    const { device, programs } = makeOld();
+    const { error, isPaired, progress } = await run(device, {}, programs);
+
+    assert.equal(error, null);
+    assert.equal(isPaired, true);
+    // Everything else is exactly the file.
+    const pairings = device.flash.subarray(0x9000, 0xe000);
+    assert.ok(pairings.every((x) => x === 0x5a));
+    assert.ok(
+        device.flash.subarray(0, 0x9000).equals(firmware.subarray(0, 0x9000))
+    );
+    assert.ok(
+        device.flash
+            .subarray(0xe000, firmware.length)
+            .equals(firmware.subarray(0xe000))
+    );
+    assert.deepEqual(
+        progress,
+        [...progress].sort((a, b) => a - b)
+    );
+    assert.equal(progress.at(-1), 1);
+});
+
+test('forgets the pairings when one byte of the program differs', async () => {
+    const { device, programs } = makeOld();
+    device.flash[PROGRAM_START + 200002] ^= 1;
+    const { error, isPaired } = await run(device, {}, programs);
+
+    assert.equal(error, null);
+    assert.equal(isPaired, false);
+    assert.ok(device.flash.subarray(0, firmware.length).equals(firmware));
+});
+
+test('installs everything after an interrupted update', async () => {
+    const { device, programs } = makeOld();
+    device.unplugAfter = 5;
+    assertProblem((await run(device, {}, programs)).error, 'installIncomplete');
+
+    // What was sent last is only in part there.
+    device.flash.fill(0xff, PROGRAM_START, PROGRAM_START + 0x1000);
+    device.unplugAfter = Infinity;
+    await device.close();
+    const { error, isPaired } = await run(device, {}, programs);
+    assert.equal(error, null);
+    assert.equal(isPaired, false);
+    assert.ok(device.flash.subarray(0, firmware.length).equals(firmware));
+});
+
+test('knows the program in the published file, which has no pairings', async () => {
+    const file = await readFile(`site/public${FIRMWARE.path}`);
+    const program = file.subarray(PROGRAM_START);
+
+    assert.deepEqual(PROGRAMS.at(-1), {
+        bytes: program.length,
+        md5: md5(program),
+    });
+    assert.ok(file.subarray(0x9000, 0xe000).every((x) => x === 0xff));
+    // The table of the parts of the flash says that the pairings are exactly there.
+    const entry = file.subarray(0x8000, 0x8020);
+    assert.equal(entry.toString('latin1', 12, 15), 'nvs');
+    assert.deepEqual(
+        [entry.readUInt32LE(4), entry.readUInt32LE(8)],
+        [0x9000, 0x5000]
+    );
 });
 
 test('never opens another device', async () => {

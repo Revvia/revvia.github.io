@@ -78,6 +78,8 @@ import { SerialMethod, SerialService } from './services/serial.service';
                     {{text('connect.otherCable')}}
                 </button>
             </div>
+            <adapter-link></adapter-link>
+            <a class="button" href="/adapter">{{text('install.title')}}</a>
         </div>
         <div *if="state !== 'notConnected'">
             <p class="state">{{text('state.' + state)}}</p>

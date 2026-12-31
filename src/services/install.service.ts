@@ -11,6 +11,8 @@ export interface InstallState {
     error: unknown;
     // The list was closed without choosing, maybe because it was empty.
     isCancelled: boolean;
+    // The adapter still knows the phones and computers that were paired before.
+    isPaired: boolean;
     // From 0 to 1
     progress: number;
     step: 'idle' | 'loading' | InstallStep | 'done';
@@ -19,6 +21,7 @@ export interface InstallState {
 const IDLE: InstallState = {
     error: null,
     isCancelled: false,
+    isPaired: false,
     progress: 0,
     step: 'idle',
 };
@@ -75,7 +78,7 @@ export class InstallService {
                 this.loadFirmware(),
                 this._loadEsptool(),
             ]);
-            await install({
+            const isPaired = await install({
                 esptool,
                 firmware,
                 log: (message) => this._logService.event(message.trim()),
@@ -83,7 +86,7 @@ export class InstallService {
                 onStep: (step) => this._change({ step }),
                 port,
             });
-            this._change({ progress: 1, step: 'done' });
+            this._change({ isPaired, progress: 1, step: 'done' });
         } catch (error) {
             this._logService.event(`Installing the firmware: ${error}`);
             this._change({ ...IDLE, error });

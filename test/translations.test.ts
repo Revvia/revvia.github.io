@@ -120,6 +120,10 @@ const NAMED: [string, string[]][] = [
         'install.after.pair',
         ['capture.title', 'capture.source.bluetooth', 'capture.start'],
     ],
+    [
+        'install.after.use',
+        ['capture.title', 'connect.bluetooth', 'connect.title'],
+    ],
     ['install.step.choose', ['install.start']],
     ['problem.installInUse', ['info.start']],
     ['problem.serialAccess', ['info.start']],

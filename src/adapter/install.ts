@@ -1,5 +1,6 @@
 import type * as Esptool from './esptool';
 import type { ESP32S3ROM } from '@espressif/esptool-js/lib/targets/esp32s3.js';
+import { PAIRINGS, Program, PROGRAM_START, PROGRAMS } from './firmware';
 import { Problem } from '../controller/problem';
 import { usbId } from '../services/usb-serial-port';
 import { within } from '../controller/async';
@@ -27,6 +28,8 @@ export interface InstallOptions {
     onProgress: (part: number) => void;
     onStep: (step: InstallStep) => void;
     port: SerialPort;
+    // With one of these on it, the adapter keeps its pairings.
+    programs?: Program[];
     timing?: typeof TIMING;
 }
 
@@ -82,8 +85,28 @@ const assertBoard = async (loader: Esptool.ESPLoader) => {
     }
 };
 
+// Only when it is exactly a program of ours. The same place can have anything of another
+// one in it, also pairings that nobody made with the button.
+const hasProgram = async (loader: Esptool.ESPLoader, programs: Program[]) => {
+    for (const { bytes, md5 } of programs) {
+        if ((await loader.flashMd5sum(PROGRAM_START, bytes)) === md5) {
+            return true;
+        }
+    }
+
+    return false;
+};
+
+// Leaves out the pairings. The flash is erased in parts of 4 KiB, and both of their ends
+// are at such a border.
+const withoutPairings = (firmware: Uint8Array) => [
+    { address: 0, data: firmware.subarray(0, PAIRINGS.start) },
+    { address: PAIRINGS.end, data: firmware.subarray(PAIRINGS.end) },
+];
+
 // Installs over the loader that is built into the chip. That one can't be overwritten,
-// so an installation that failed can always be repeated. Rejects with a Problem.
+// so an installation that failed can always be repeated. Resolves with true when the
+// adapter kept its pairings. Rejects with a Problem.
 export const install = async ({
     esptool,
     firmware,
@@ -91,6 +114,7 @@ export const install = async ({
     onProgress,
     onStep,
     port,
+    programs = PROGRAMS,
     timing = TIMING,
 }: InstallOptions) => {
     assertAdapterPort(port);
@@ -153,11 +177,17 @@ export const install = async ({
                 `REV_7208 The size of the flash is ${flash}`
             );
         }
+
+        return hasProgram(loader, programs);
     };
 
     try {
         onStep('connecting');
-        await inTime(prepare(), timing.prepare);
+        const isUpdate = await inTime(prepare(), timing.prepare);
+        const files = isUpdate
+            ? withoutPairings(firmware)
+            : [{ address: 0, data: firmware }];
+        const total = files.reduce((sum, { data }) => sum + data.length, 0);
         onStep('writing');
         isWriting = true;
         // Also reads back the hash of what was written, and rejects when it differs.
@@ -165,17 +195,26 @@ export const install = async ({
             loader.writeFlash({
                 compress: true,
                 eraseAll: false,
-                fileArray: [{ address: 0, data: firmware }],
+                fileArray: files,
                 flashFreq: 'keep',
                 flashMode: 'keep',
                 flashSize: 'keep',
-                reportProgress: (_file, written, total) =>
-                    !isOver && onProgress(written / total),
+                // For each file. The first one of an update is only 7 % of it.
+                reportProgress: (index, written, size) => {
+                    const earlier = index ? files[0].data.length : 0;
+                    const part = (written / size) * files[index].data.length;
+
+                    if (!isOver) {
+                        onProgress((earlier + part) / total);
+                    }
+                },
             }),
             timing.write
         );
         onStep('restarting');
         await restart();
+
+        return isUpdate;
     } catch (error) {
         isOver = true;
         log(`Installing failed: ${error}`);

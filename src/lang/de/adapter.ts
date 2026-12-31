@@ -9,7 +9,7 @@ export const deAdapter: LanguageData = {
     'install.warning':
         'Schließen Sie nur USB-C an und sonst nichts. Verbinden Sie den Adapter niemals gleichzeitig mit dem Fahrzeug.',
     'install.replaces':
-        'Das ersetzt das Programm auf dem Adapter. Er vergisst dabei auch alle gekoppelten Telefone und Computer. Sie müssen sie danach neu koppeln.',
+        'Das ersetzt das Programm auf dem Adapter. Wenn Revvia seine Firmware schon einmal installiert hat, bleiben Telefone und Computer gekoppelt. Sonst vergisst der Adapter sie, und die Schritte danach sagen, wie Sie neu koppeln.',
     'install.unsupported':
         'Dieser Browser kann keine Firmware installieren. Benutzen Sie Chrome oder Edge auf einem Computer.',
     'install.before': 'Vor der Installation',
@@ -46,6 +46,10 @@ export const deAdapter: LanguageData = {
         'Er funktioniert, wenn das Licht langsam blau pulsiert. Wenn es dunkel bleibt, installieren Sie noch einmal. Ein langes rotes Licht mit kurzen Pausen bedeutet, dass die CAN-Hardware nicht gestartet ist. Verbinden Sie den Adapter dann nicht mit dem Fahrzeug.',
     'install.after.pair':
         'Koppeln Sie jedes Telefon und jeden Computer nacheinander. Wenn das Gerät vorher gekoppelt war, entfernen Sie zuerst „Revvia CAN Bridge“ in seinen Bluetooth-Einstellungen. Öffnen Sie darauf die Seite „Mitschnitt“ und wählen Sie „Bluetooth-CAN-Adapter“. Halten Sie dann die große Taste oben am Adapter 3 Sekunden lang gedrückt, bis sie cyan blinkt, und lassen Sie sie los. Drücken Sie innerhalb von 60 Sekunden „Aufzeichnung starten“ und erlauben Sie das Koppeln.',
+    'install.after.paired':
+        'Telefone und Computer, die vorher gekoppelt waren, sind noch gekoppelt. Sie können jetzt auch die Einstellungen eines Votol-Controllers lesen und schreiben. Damit der Adapter alle vergisst, halten Sie die große Taste oben 10 Sekunden lang gedrückt, bis sie weiß leuchtet.',
+    'install.after.use':
+        'Benutzen Sie ihn auf der Seite „Mitschnitt“ zum Aufzeichnen. Für die Einstellungen eines Votol-Controllers drücken Sie „Bluetooth-Adapter“ auf der Seite „Verbindung“. Er kann immer nur eines von beiden gleichzeitig.',
 
     'problem.firmwareDamaged':
         'Die Firmwaredatei passt nicht zu dieser Version von Revvia, daher wurde nichts installiert. Wenn Revvia ein Update anbietet, installieren Sie es. Versuchen Sie es dann noch einmal.',

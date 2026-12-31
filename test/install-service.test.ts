@@ -51,6 +51,7 @@ test('installs, and only offers ports of this chip', async () => {
 
     assert.equal(last().step, 'done');
     assert.equal(last().error, null);
+    assert.equal(last().isPaired, false);
     assert.deepEqual(requests, [
         { filters: [{ usbProductId: 0x1001, usbVendorId: 0x303a }] },
     ]);
@@ -202,8 +203,12 @@ test('the page shows each step, and stays while installing', async () => {
     await new Promise((resolve) => setTimeout(resolve));
     assert.deepEqual(shown.slice(2), Array(2).fill('[role="alert"]'));
 
+    shared._change({ error: null, isPaired: true, step: 'done' });
+    assert.deepEqual(page.after.slice(-2), ['paired', 'use']);
+
     // The language changes, then the user goes to another page.
-    shared._change({ error: null, step: 'done' });
+    shared._change({ isPaired: false });
+    assert.deepEqual(page.after.slice(-2), ['pair', 'use']);
     location.pathname = '/adapter';
     page.onDestroy();
     const again = makePage();
