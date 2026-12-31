@@ -17,7 +17,10 @@ export const claimAdapter = (use: Use, device: BluetoothDevice) => {
     }
 
     if (use === 'recording' && devices.settings === device) {
-        throw new Problem('bridgeForSettings', 'REV_6333 Used for the settings');
+        throw new Problem(
+            'bridgeForSettings',
+            'REV_6333 Used for the settings'
+        );
     }
 
     devices[use] = device;

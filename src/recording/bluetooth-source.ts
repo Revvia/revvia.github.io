@@ -84,12 +84,12 @@ export class BluetoothSource implements RecordingSource {
     private _from: number | null = null;
     // The frames were asked for with those in the adapter's memory, so they begin
     // with the oldest one there. Only after an interruption.
-    private _isClaimed = false;
     private _hasHistory = false;
     // The first status from after the end was asked for
     private _last: AdapterStatus | null = null;
     // When the last packet of frames came
     private _lastPacket = 0;
+    private _isClaimed = false;
     // Since the frames were started, until Bluetooth disconnects
     private _live: Live | null = null;
     private _numbers = new FrameNumbers();
