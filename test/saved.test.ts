@@ -112,7 +112,10 @@ test('names are needed, and are different', () => {
     assert.deepEqual(names(service), ['Two', 'One']);
     assert.equal(service.snapshot()[1].note, 'new');
     assert.deepEqual(service.snapshot()[1].settings, example);
-    assert.equal(service.rename(-1, 'Three', ''), 'failed');
+    assert.equal(service.rename(-1, 'Three', ''), 'gone');
+    service.add('n'.repeat(80), 'n'.repeat(900), example);
+    assert.equal(service.snapshot()[0].name.length, 60);
+    assert.equal(service.snapshot()[0].note.length, 500);
 });
 
 test('nothing is said to be stored when it is not', () => {
@@ -147,7 +150,7 @@ test('what another tab does is kept and shown', () => {
 });
 
 test('entries of a newer version are never deleted', () => {
-    const strange = { id: 5, name: 'New', settings: 'other' };
+    const strange = { id: 5, name: 'New', note: '', settings: 'x', time: 1 };
     stored.set(SAVED_KEY, JSON.stringify([1, [strange]]));
     const { service } = makeService();
     assert.deepEqual(names(service), []);
@@ -155,7 +158,8 @@ test('entries of a newer version are never deleted', () => {
     assert.deepEqual(JSON.parse(stored.get(SAVED_KEY)!)[1][1], strange);
     const newer = JSON.stringify([2, [strange]]);
     stored.set(SAVED_KEY, newer);
-    assert.equal(service.add('Two', '', example), 'failed');
+    assert.equal(service.add('Two', '', example), 'unreadable');
+    assert.equal(make(AppSavedComponent).listText, 'saved.unreadable');
     assert.equal(stored.get(SAVED_KEY), newer);
 });
 
@@ -173,6 +177,7 @@ test('comparing shows exactly what is different, with both values', () => {
     assert.equal(back.tabs[0].rows[0].from, '90.0 V');
     assert.deepEqual(compareSettings(example, example, CELSIUS, text), {
         count: 0,
+        ignored: [],
         tabs: [],
     });
 });
@@ -183,10 +188,10 @@ test('data without a known meaning is compared, but not the leftovers', () => {
     // The last bytes are different each time that they are read, and nobody knows
     // what the other one has after a write. See write-order.ts.
     for (const index of [67, 112, 118]) {
-        assert.equal(
-            compareSettings(example, change(index), CELSIUS, text).count,
-            0
-        );
+        const same = compareSettings(example, change(index), CELSIUS, text);
+        assert.equal(same.count, 0);
+        // But the user is told.
+        assert.deepEqual(same.ignored, [index]);
     }
 
     // The CAN bus settings
@@ -200,7 +205,7 @@ test('data without a known meaning is compared, but not the leftovers', () => {
     assert.equal(tabs[0].id, 'unknown');
     const [{ from, label, to }] = tabs[0].rows;
     assert.equal(label, 'Byte 101');
-    assert.match(from, /32/);
+    assert.match(from, /channel A.*250 kbit/);
     assert.match(to, /33/);
 });
 
@@ -236,9 +241,13 @@ test('which saved settings the controller has', () => {
         time: new Date(),
     });
     assert.match(say(), /"Changed": 1\.$/);
-    // It is still the last controller.
+    // Silent or disconnected, nobody knows what it has now.
+    const [saved] = service.snapshot();
+    settings.expire();
+    assert.equal(say(), '');
+    assert.equal(controllerText(settings.snapshot(), saved, text), '');
     settings.dropController();
-    assert.match(say(), /"Changed": 1\.$/);
+    assert.equal(say(), '');
 });
 
 test('everything can be compared: controller, file, saved and backups', () => {
@@ -347,6 +356,50 @@ test('the page saves, compares, renames and deletes, and sends nothing', () => {
     di(SettingsService).revert();
 });
 
+test('the same settings are never chosen twice, also without a controller', () => {
+    const service = di(SavedSettingsService);
+    const settings = di(SettingsService) as any;
+    settings._update({
+        controller: null,
+        current: false,
+        file: null,
+        last: null,
+        view: null,
+    });
+    ['One', 'Two', 'Three'].forEach((x) => service.add(x, '', example));
+    const page = make(AppSavedComponent);
+    const [three, two, one] = page.saved.map((x) => x.id);
+    page.chooseFirst(`saved-${one}`);
+    page.chooseSecond(`saved-${two}`);
+    page.compare(two);
+    assert.equal(page.first, `saved-${two}`);
+    assert.notEqual(page.second, page.first);
+    page.chooseFirst(`saved-${two}`);
+    page.chooseSecond(`saved-${three}`);
+    page.remove(two);
+    assert.deepEqual(
+        [page.first, page.second],
+        [one, three].map((x) => `saved-${x}`)
+    );
+    // Renamed after another tab deleted it
+    page.edit(one);
+    stored.clear();
+    page.rename();
+    assert.match(page.listError, /another tab/);
+    assert.equal(page.edited, 0);
+});
+
+test('a file that can not be opened is not ignored', async () => {
+    const page = make(AppSavedComponent);
+    const files = di(FileService) as any;
+    files.openSettings = () =>
+        di(SettingsService).openFile(new File(['no'], 'bad.ini'));
+    await page.openFile();
+    delete files.openSettings;
+    assert.match(page.listError, /^bad\.ini: /);
+    di(SettingsService).clearFileError();
+});
+
 test('saved settings are opened like a file, and saved as one', () => {
     const service = di(SavedSettingsService);
     const page = make(AppSavedComponent);
@@ -357,10 +410,14 @@ test('saved settings are opened like a file, and saved as one', () => {
         pushState: (_state: unknown, _title: string, path: string) =>
             paths.push(path),
     } as any;
+    const { now } = Date;
+    Date.now = () => new Date(2020, 5, 5).getTime();
     service.add('Größe 2/3: "*', '', other);
+    Date.now = now;
     const [{ id }] = service.snapshot();
     page.save(id);
     assert.equal(files[0][5], '-Größe-2-3');
+    assert.match(String(files[0][6]), /^2020-/);
     assert.equal(files[0][2], other.map((x) => `${x}\r\n`).join(''));
     page.open(id);
     assert.deepEqual(paths, ['/controller']);
@@ -368,6 +425,7 @@ test('saved settings are opened like a file, and saved as one', () => {
     assert.equal(view, 'file');
     assert.equal(file!.source.file, 'Größe 2/3: "*');
     assert.deepEqual(file!.original, other);
+    assert.equal(file!.source.time.getFullYear(), 2020);
     di(SettingsService).closeFile();
 });
 

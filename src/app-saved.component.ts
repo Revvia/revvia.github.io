@@ -120,7 +120,8 @@ interface ShownSaved {
         td,
         th {
             border-bottom: var(--table-border);
-            padding: 0.25rem 0.4rem 0.25rem 0;
+            padding-block: 0.25rem;
+            padding-inline: 0 0.4rem;
             text-align: start;
             vertical-align: top;
         }
@@ -176,7 +177,7 @@ interface ShownSaved {
         </section>
         <section>
             <h2 class="list" tabindex="-1">{{text('saved.list')}}</h2>
-            <p>{{text(saved.length ? 'saved.help' : 'saved.none')}}</p>
+            <p>{{text(listText)}}</p>
             <p *if="listError" class="error" role="alert">{{listError}}</p>
             <div
                 *for="item of saved track item.id"
@@ -291,6 +292,7 @@ interface ShownSaved {
                     </select>
                 </label>
                 <p role="status"><b>{{result}}</b></p>
+                <p *if="ignored">{{ignored}}</p>
                 <div *if="tabs.length" class="table">
                     <table>
                         <thead>
@@ -331,7 +333,9 @@ export class AppSavedComponent extends BaseComponent {
     editError = '';
     error = '';
     first = '';
+    ignored = '';
     listError = '';
+    listText = 'saved.none';
     name = '';
     note = '';
     result = '';
@@ -365,6 +369,11 @@ export class AppSavedComponent extends BaseComponent {
                     name: x.name,
                     note: x.note,
                 }));
+                this.listText = this._savedService.isUnreadable
+                    ? 'saved.unreadable'
+                    : saved.length
+                      ? 'saved.help'
+                      : 'saved.none';
                 this.choices = comparable(
                     state,
                     saved,
@@ -470,9 +479,12 @@ export class AppSavedComponent extends BaseComponent {
             this.editedName,
             this.editedNote
         );
-        this.editError = problem ? this.text(`saved.${problem}`) : '';
+        const text = problem ? this.text(`saved.${problem}`) : '';
+        // Its row isn't there any more.
+        this.editError = problem === 'gone' ? '' : text;
+        this.listError = problem === 'gone' ? text : '';
 
-        if (!problem) {
+        if (!problem || problem === 'gone') {
             this.endEdit();
         }
     }
@@ -544,18 +556,22 @@ export class AppSavedComponent extends BaseComponent {
             this.first = '';
             this.second = '';
             this.result = '';
+            this.ignored = '';
             this.tabs = [];
 
             return;
         }
 
-        const { count, tabs } = compareSettings(
+        const { count, ignored, tabs } = compareSettings(
             first.settings,
             second.settings,
             this._temperatureUnit,
             this._text
         );
         this.tabs = tabs;
+        this.ignored = ignored.length
+            ? this.text('saved.ignored', { bytes: ignored.join(', ') })
+            : '';
         this.result = count
             ? this.text('saved.count', { count })
             : this.text('saved.noDifference');

@@ -673,6 +673,9 @@ export const viController: LanguageData = {
     'saved.nameTaken': 'Tên này đã được dùng.',
     'saved.failed':
         'Không thể lưu. Trình duyệt không còn chỗ hoặc không cho phép.',
+    'saved.unreadable':
+        'Dữ liệu lưu ở đây bị hỏng hoặc thuộc phiên bản Revvia mới hơn. Dữ liệu này không bị thay đổi.',
+    'saved.gone': 'Các cài đặt này đã bị xóa trong một thẻ khác.',
     'saved.list': 'Đã lưu trong trình duyệt này',
     'saved.none': 'Chưa lưu gì cả.',
     'saved.help':
@@ -695,6 +698,8 @@ export const viController: LanguageData = {
     'saved.backup': 'Bản sao lưu: {name}',
     'saved.count': 'Số điểm khác: {count}',
     'saved.noDifference': 'Không có điểm khác',
+    'saved.ignored':
+        'Không so sánh, vì bộ điều khiển tự thay đổi chúng: byte {bytes}.',
     'saved.unknownData': 'Dữ liệu chưa rõ ý nghĩa',
     'saved.byte': 'Byte {number}',
 

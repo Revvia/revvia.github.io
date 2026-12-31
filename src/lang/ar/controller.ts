@@ -676,6 +676,9 @@ export const arController: LanguageData = {
     'saved.nameTaken': 'هذا الاسم مستخدم بالفعل.',
     'saved.failed':
         'تعذّر الحفظ. لا توجد مساحة لذلك في المتصفح أو أنه لا يسمح به.',
+    'saved.unreadable':
+        'ما هو محفوظ هنا تالف أو من إصدار أحدث من Revvia. لن يتم تغييره.',
+    'saved.gone': 'حُذفت هذه الإعدادات في علامة تبويب أخرى.',
     'saved.list': 'محفوظة في هذا المتصفح',
     'saved.none': 'لم يُحفظ شيء بعد.',
     'saved.help': 'مسح بيانات هذه الصفحة يحذفها. احفظ المهم منها كملف أيضًا.',
@@ -696,6 +699,8 @@ export const arController: LanguageData = {
     'saved.backup': 'نسخة احتياطية: {name}',
     'saved.count': 'الاختلافات: {count}',
     'saved.noDifference': 'لا توجد اختلافات',
+    'saved.ignored':
+        'لم تُقارن، لأن وحدة التحكم تغيّرها بنفسها: البايتات {bytes}.',
     'saved.unknownData': 'بيانات غير معروفة المعنى',
     'saved.byte': 'البايت {number}',
 

@@ -73,14 +73,14 @@ export class FileService {
     }
 
     // What a controller had, before something is written to it
-    saveBackup(settings: Settings, time: Date) {
+    saveBackup(settings: Settings, time: Date, suffix = '-backup') {
         this._save(
             'settings',
             'ini',
             toIni(settings),
             'application/octet-stream',
             undefined,
-            '-backup',
+            suffix,
             fileTime(time)
         );
     }
@@ -88,14 +88,10 @@ export class FileService {
     // Settings that were saved in the browser. The file has no name or note in it.
     saveNamed({ name, settings, time }: SavedSettings) {
         const words = name.match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
-        this._save(
-            'settings',
-            'ini',
-            toIni(settings),
-            'application/octet-stream',
-            undefined,
-            words.map((x) => `-${x}`).join(''),
-            fileTime(new Date(time))
+        this.saveBackup(
+            settings,
+            new Date(time),
+            words.map((x) => `-${x}`).join('')
         );
     }
 

@@ -698,6 +698,9 @@ export const frController: LanguageData = {
     'saved.nameTaken': 'Ce nom est déjà utilisé.',
     'saved.failed':
         'L’enregistrement a échoué. Le navigateur n’a pas assez de place ou ne le permet pas.',
+    'saved.unreadable':
+        'Ce qui est enregistré ici est endommagé ou vient d’une version plus récente de Revvia. Rien n’y est modifié.',
+    'saved.gone': 'Ces réglages ont été supprimés dans un autre onglet.',
     'saved.list': 'Enregistrés dans ce navigateur',
     'saved.none': 'Rien n’est encore enregistré.',
     'saved.help':
@@ -721,6 +724,8 @@ export const frController: LanguageData = {
     'saved.backup': 'Sauvegarde : {name}',
     'saved.count': 'Différences : {count}',
     'saved.noDifference': 'Aucune différence',
+    'saved.ignored':
+        'Non comparés, car le contrôleur les modifie lui-même : octets {bytes}.',
     'saved.unknownData': 'Données sans signification connue',
     'saved.byte': 'Octet {number}',
 

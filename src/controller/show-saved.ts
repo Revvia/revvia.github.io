@@ -1,6 +1,6 @@
 import { CAN_BYTE, canText } from './can-setting';
 import { dayTime } from './time-text';
-import { differences } from './write-order';
+import { differences, NOT_COMPARED } from './write-order';
 import { GetText } from '../i18n/fill-text';
 import type { SavedSettings } from '../services/saved-settings.service';
 import { Settings } from './field-values';
@@ -23,12 +23,14 @@ type ComparedRow = Pick<ShownChange, 'from' | 'label' | 'to'> & { id: string };
 
 export interface Comparison {
     count: number;
+    // Bytes that are different, but that the controller changes by itself
+    ignored: number[];
     // By tab, and then the data without a known meaning
     tabs: { id: string; label: string; rows: ComparedRow[] }[];
 }
 
-// As read, without the changes of the user
-export const readSettings = ({ controller, last }: SettingsState) =>
+// As read, without the changes of the user. It can be from before.
+const readSettings = ({ controller, last }: SettingsState) =>
     controller ?? last;
 
 // Everything that can be compared
@@ -106,6 +108,7 @@ export const compareSettings = (
 
     return {
         count: countDifferences(original, current),
+        ignored: NOT_COMPARED.filter((x) => original[x] !== current[x]),
         tabs: [
             ...showChanges(
                 { current, entries: {}, original },
@@ -117,13 +120,18 @@ export const compareSettings = (
     };
 };
 
+// Only while the controller answers. After that, such as after new firmware, nobody
+// knows if it still has them.
+const knownSettings = ({ controller, current }: SettingsState) =>
+    current ? controller : null;
+
 // How saved settings are different from the ones that were read
 export const controllerText = (
     state: SettingsState,
     { settings }: SavedSettings,
     text: GetText
 ) => {
-    const read = readSettings(state);
+    const read = knownSettings(state);
 
     if (!read) {
         return '';
@@ -143,7 +151,7 @@ export const matchText = (
     saved: SavedSettings[],
     text: GetText
 ) => {
-    const read = readSettings(state);
+    const read = knownSettings(state);
 
     if (!read || !saved.length) {
         return '';

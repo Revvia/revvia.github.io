@@ -707,6 +707,9 @@ export const deController: LanguageData = {
     'saved.nameTaken': 'Dieser Name wird schon verwendet.',
     'saved.failed':
         'Das konnte nicht gespeichert werden. Der Browser hat keinen Platz dafür oder erlaubt es nicht.',
+    'saved.unreadable':
+        'Was hier gespeichert ist, ist beschädigt oder von einer neueren Version von Revvia. Es wird nicht verändert.',
+    'saved.gone': 'Diese Einstellungen wurden in einem anderen Tab gelöscht.',
     'saved.list': 'In diesem Browser gespeichert',
     'saved.none': 'Es ist noch nichts gespeichert.',
     'saved.help':
@@ -730,6 +733,8 @@ export const deController: LanguageData = {
     'saved.backup': 'Backup: {name}',
     'saved.count': 'Unterschiede: {count}',
     'saved.noDifference': 'Keine Unterschiede',
+    'saved.ignored':
+        'Nicht verglichen, weil der Controller sie selbst ändert: Bytes {bytes}.',
     'saved.unknownData': 'Daten ohne bekannte Bedeutung',
     'saved.byte': 'Byte {number}',
 

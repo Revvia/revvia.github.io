@@ -669,6 +669,9 @@ export const enUSController: LanguageData = {
     'saved.nameTaken': 'This name is already used.',
     'saved.failed':
         'This could not be stored. The browser has no space for it or does not allow it.',
+    'saved.unreadable':
+        'What is stored here is damaged or from a newer version of Revvia. It is not changed.',
+    'saved.gone': 'These settings were deleted in another tab.',
     'saved.list': 'Saved in this browser',
     'saved.none': 'Nothing is saved yet.',
     'saved.help':
@@ -692,6 +695,8 @@ export const enUSController: LanguageData = {
     'saved.backup': 'Backup: {name}',
     'saved.count': 'Differences: {count}',
     'saved.noDifference': 'No differences',
+    'saved.ignored':
+        'Not compared, because the controller changes them by itself: bytes {bytes}.',
     'saved.unknownData': 'Data without a known meaning',
     'saved.byte': 'Byte {number}',
 

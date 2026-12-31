@@ -23,7 +23,7 @@ const COUNT = PAGES * PAGE_BYTES;
 // leftovers from the memory of the controller, which are different each time.
 // The other one is never sent as it was read, see write-layout.ts, and nobody
 // knows what the controller has there after a write.
-const NOT_COMPARED = [
+export const NOT_COMPARED = [
     WRITTEN_WEAK_FLUX_BYTE,
     ...[112, 113, 114, 115, 116, 117, 118],
 ];

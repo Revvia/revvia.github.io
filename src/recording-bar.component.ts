@@ -88,7 +88,8 @@ const REPEAT_TIME = 60000;
         }
 
         .mark:active {
-            filter: brightness(0.7);
+            /* No filter: the edge in mark-label would only be as large as this. */
+            background-color: color-mix(in srgb, var(--primary-bg), black 30%);
         }
 
         /* The space for the text is there before the first mark. */

@@ -693,6 +693,9 @@ export const ruController: LanguageData = {
     'saved.nameTaken': 'Это имя уже используется.',
     'saved.failed':
         'Не удалось сохранить. В браузере нет места для этого, или он этого не разрешает.',
+    'saved.unreadable':
+        'То, что здесь сохранено, повреждено или создано более новой версией Revvia. Оно не изменяется.',
+    'saved.gone': 'Эти настройки удалены в другой вкладке.',
     'saved.list': 'Сохранено в этом браузере',
     'saved.none': 'Пока ничего не сохранено.',
     'saved.help':
@@ -716,6 +719,8 @@ export const ruController: LanguageData = {
     'saved.backup': 'Резервная копия: {name}',
     'saved.count': 'Отличий: {count}',
     'saved.noDifference': 'Отличий нет',
+    'saved.ignored':
+        'Не сравниваются, потому что контроллер меняет их сам: байты {bytes}.',
     'saved.unknownData': 'Данные неизвестного назначения',
     'saved.byte': 'Байт {number}',
 

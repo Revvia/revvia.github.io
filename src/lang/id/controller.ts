@@ -684,6 +684,9 @@ export const idController: LanguageData = {
     'saved.nameTaken': 'Nama ini sudah dipakai.',
     'saved.failed':
         'Ini tidak dapat disimpan. Browser tidak punya ruang untuk ini atau tidak mengizinkannya.',
+    'saved.unreadable':
+        'Yang tersimpan di sini rusak atau berasal dari versi Revvia yang lebih baru. Isinya tidak diubah.',
+    'saved.gone': 'Pengaturan ini telah dihapus di tab lain.',
     'saved.list': 'Tersimpan di browser ini',
     'saved.none': 'Belum ada yang disimpan.',
     'saved.help':
@@ -707,6 +710,8 @@ export const idController: LanguageData = {
     'saved.backup': 'Cadangan: {name}',
     'saved.count': 'Perbedaan: {count}',
     'saved.noDifference': 'Tidak ada perbedaan',
+    'saved.ignored':
+        'Tidak dibandingkan, karena kontroler mengubahnya sendiri: byte {bytes}.',
     'saved.unknownData': 'Data yang artinya tidak diketahui',
     'saved.byte': 'Byte {number}',
 

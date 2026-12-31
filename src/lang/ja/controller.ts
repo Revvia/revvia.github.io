@@ -685,6 +685,9 @@ export const jaController: LanguageData = {
     'saved.nameTaken': 'この名前はすでに使われています。',
     'saved.failed':
         '保存できませんでした。ブラウザーに空き容量がないか、許可されていません。',
+    'saved.unreadable':
+        'ここに保存されているものは、破損しているか、Revviaの新しいバージョンのものです。変更はしません。',
+    'saved.gone': 'この設定は別のタブで削除されました。',
     'saved.list': 'このブラウザーに保存済み',
     'saved.none': 'まだ何も保存されていません。',
     'saved.help':
@@ -708,6 +711,8 @@ export const jaController: LanguageData = {
     'saved.backup': 'バックアップ:{name}',
     'saved.count': '違い:{count}',
     'saved.noDifference': '違いはありません',
+    'saved.ignored':
+        'コントローラーが自分で変更するため、比較していないもの:バイト{bytes}。',
     'saved.unknownData': '意味が不明なデータ',
     'saved.byte': 'バイト{number}',
 

@@ -686,6 +686,9 @@ export const ptController: LanguageData = {
     'saved.nameTaken': 'Este nome já está em uso.',
     'saved.failed':
         'Não foi possível salvar. O navegador não tem espaço para isso ou não permite.',
+    'saved.unreadable':
+        'O que está salvo aqui está danificado ou é de uma versão mais nova do Revvia. Não será alterado.',
+    'saved.gone': 'Estas configurações foram excluídas em outra aba.',
     'saved.list': 'Salvas neste navegador',
     'saved.none': 'Ainda não há nada salvo.',
     'saved.help':
@@ -709,6 +712,8 @@ export const ptController: LanguageData = {
     'saved.backup': 'Backup: {name}',
     'saved.count': 'Diferenças: {count}',
     'saved.noDifference': 'Nenhuma diferença',
+    'saved.ignored':
+        'Não comparados, porque o próprio controlador os altera: bytes {bytes}.',
     'saved.unknownData': 'Dados sem significado conhecido',
     'saved.byte': 'Byte {number}',
 

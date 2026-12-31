@@ -671,6 +671,9 @@ export const trController: LanguageData = {
     'saved.nameTaken': 'Bu ad zaten kullanılıyor.',
     'saved.failed':
         'Bu saklanamadı. Tarayıcıda bunun için yer yok veya tarayıcı buna izin vermiyor.',
+    'saved.unreadable':
+        'Burada saklananlar bozuk veya Revvia’nın daha yeni bir sürümünden. Değiştirilmez.',
+    'saved.gone': 'Bu ayarlar başka bir sekmede silindi.',
     'saved.list': 'Bu tarayıcıda kayıtlı',
     'saved.none': 'Henüz hiçbir şey kaydedilmedi.',
     'saved.help':
@@ -694,6 +697,8 @@ export const trController: LanguageData = {
     'saved.backup': 'Yedek: {name}',
     'saved.count': 'Farklar: {count}',
     'saved.noDifference': 'Fark yok',
+    'saved.ignored':
+        'Motor sürücüsü bunları kendisi değiştirdiği için karşılaştırılmayanlar: bayt {bytes}.',
     'saved.unknownData': 'Anlamı bilinmeyen veriler',
     'saved.byte': 'Bayt {number}',
 

@@ -16,7 +16,8 @@ export interface SavedSettings {
 }
 
 // Why something wasn't stored. The language file has "saved.<problem>".
-export type SaveProblem = 'failed' | 'nameTaken' | 'noName';
+export type SaveProblem =
+    'failed' | 'gone' | 'nameTaken' | 'noName' | 'unreadable';
 
 const isSaved = (x: any): x is SavedSettings =>
     !!x &&
@@ -37,6 +38,11 @@ export class SavedSettingsService {
                 this._refresh();
             }
         });
+    }
+
+    // What is stored is from a newer version or damaged. It stays as it is.
+    get isUnreadable() {
+        return this._load().text !== null;
     }
 
     add(name: string, note: string, settings: Settings): SaveProblem | null {
@@ -85,6 +91,10 @@ export class SavedSettingsService {
             return 'noName';
         }
 
+        if (this.isUnreadable) {
+            return 'unreadable';
+        }
+
         // Otherwise nobody could tell them apart.
         if (items.some((x) => x.id !== id && x.name === wanted)) {
             return 'nameTaken';
@@ -94,7 +104,7 @@ export class SavedSettingsService {
         if (id !== null && !items.some((x) => x.id === id)) {
             this._refresh();
 
-            return 'failed';
+            return 'gone';
         }
 
         const texts = (note: string) => ({

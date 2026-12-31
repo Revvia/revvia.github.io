@@ -605,6 +605,9 @@ export const zhController: LanguageData = {
     'saved.noName': '请输入名称。',
     'saved.nameTaken': '此名称已被使用。',
     'saved.failed': '无法保存。浏览器没有足够空间或不允许保存。',
+    'saved.unreadable':
+        '此处保存的内容已损坏或来自更新版本的 Revvia。不会更改这些内容。',
+    'saved.gone': '这些设置已在另一个标签页中删除。',
     'saved.list': '保存在此浏览器中',
     'saved.none': '尚未保存任何内容。',
     'saved.help': '清除此页面的数据会删除它们。重要的设置请同时保存为文件。',
@@ -624,6 +627,7 @@ export const zhController: LanguageData = {
     'saved.backup': '备份：{name}',
     'saved.count': '不同项：{count}',
     'saved.noDifference': '没有不同',
+    'saved.ignored': '未比较，因为控制器会自行更改它们：字节 {bytes}。',
     'saved.unknownData': '含义未知的数据',
     'saved.byte': '字节 {number}',
 

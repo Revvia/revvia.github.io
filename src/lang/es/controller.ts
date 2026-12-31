@@ -684,6 +684,9 @@ export const esController: LanguageData = {
     'saved.nameTaken': 'Este nombre ya se usa.',
     'saved.failed':
         'No se pudo guardar. El navegador no tiene espacio para ello o no lo permite.',
+    'saved.unreadable':
+        'Lo que está guardado aquí está dañado o es de una versión más nueva de Revvia. No se modifica.',
+    'saved.gone': 'Estos ajustes se eliminaron en otra pestaña.',
     'saved.list': 'Guardados en este navegador',
     'saved.none': 'Todavía no hay nada guardado.',
     'saved.help':
@@ -707,6 +710,8 @@ export const esController: LanguageData = {
     'saved.backup': 'Copia de seguridad: {name}',
     'saved.count': 'Diferencias: {count}',
     'saved.noDifference': 'Sin diferencias',
+    'saved.ignored':
+        'No se comparan, porque el controlador los cambia por sí mismo: bytes {bytes}.',
     'saved.unknownData': 'Datos sin significado conocido',
     'saved.byte': 'Byte {number}',
 
