@@ -202,7 +202,7 @@ test('nothing known before, and what is said after it', async () => {
     const { checks, source, tabs } = tab.form({ blind: true });
     assert.deepEqual(
         checks.map((x) => x.id),
-        ['unknown', 'sameController', 'backup', 'canSetting', 'standing']
+        ['unknown', 'sameController', 'backup', 'canSetting']
     );
     assert.match(checks[3].text, /from Unknown to channel A, 250/);
     assert.match(source, /EM-100S.*1\.13.*2\.32/);

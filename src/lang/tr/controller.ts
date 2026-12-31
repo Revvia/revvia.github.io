@@ -152,6 +152,8 @@ export const trController: LanguageData = {
         'Revvia’nın diğer tüm sekmelerini ve pencerelerini kapatın. Yazmayı bozabilirler.',
     'write.noLocks':
         'Bu tarayıcı, yazma sırasında Revvia’nın diğer sekmelerinin veri göndermesini engelleyemez.',
+    'write.prepare':
+        'Aracı, kendiliğinden hareket edemeyecek ve devrilemeyecek şekilde park edin. Gaz koluna dokunmayın. Yazma tahriki hemen keser. Bu bitene kadar aracı ve adaptörü açık bırakın; bir dakikayı bulabilir.',
     'write.missingOne': '1 kutu işaretli değil.',
     'write.missingMany': '{count} kutu işaretli değil.',
     'write.showMissing': 'İlkine Git',
@@ -180,16 +182,12 @@ export const trController: LanguageData = {
         'Ayarlar başka bir donanım veya yazılım sürümünden ({other}) ve burada ({now}) başka bir anlama gelebilir. Her birini kontrol ettim. Sürüm numaraları yazılmaz.',
     'write.check.sameController':
         'Bu ayarlar yalnızca aynı türden bir motor sürücüsünden değil, tam olarak bu motor sürücüsünden. Kalibrasyon da değiştirilir. Yanlış bir kalibrasyon, motor sürücüsünün voltajı ve akımı yanlış ölçmesine neden olur.',
-    'write.check.standing':
-        'Araç park hâlinde; kendiliğinden hareket edemez ve devrilemez. Tahrik tekerleği serbestçe dönebiliyor ve kimse gaz koluna dokunmuyor. Yazma, motor dönerken de tahriki hemen keser.',
     'write.check.unknown':
         'Revvia motor sürücüsünde ne olduğunu bilmediği için neyin değişeceğini gösteremiyor. Yukarıdaki tüm ayarları kontrol ettim. Anlamı bilinmeyen veriler de gönderilir ve listede yok.',
     'write.check.unknownBackup':
         'Revvia motor sürücüsünde ne olduğunu bilmediği için neyin değişeceğini gösteremiyor. Bu ayarların hepsini, yukarıdaki değişikliklerle birlikte istiyorum. Anlamı bilinmeyen veriler de gönderilir.',
     'write.check.unknownData':
         'Anlamı bilinmeyen veriler de farklı. Bu motor sürücüsünde daha önce böyleydi ve onu geri istiyorum.',
-    'write.backupHelp':
-        'Revvia önce bu cihazda bir yedek saklar. Onu dosya olarak da kaydedin.',
     'write.saveNow': 'Şu Anki Ayarları Kaydet',
     'write.start': 'Motor Sürücüsüne Yaz',
     'write.blind': 'Önce Okumadan Yaz',
@@ -216,12 +214,6 @@ export const trController: LanguageData = {
     'write.unreadable.question':
         'Revvia onsuz başlar ve içindekiler hakkında uyarmaz. Silinmez, yalnızca başka bir adla saklanır.',
     'write.everything': 'Tüm ayarlar değiştirilir',
-    'write.question':
-        'Bu bitene kadar aracı ve adaptörü açık bırakın; bir dakikayı bulabilir. Yarıda kesilirse motor sürücüsünde ne olduğunu kimse bilmez.',
-    'write.restartNote':
-        'Sonra Revvia motor sürücüsünü yeniden başlatır ve ayarları koruyup korumadığını kontrol eder; bu yaklaşık 10 saniye daha sürer. Bu, tahriki keser. Bitene kadar aracı hareketsiz ve emniyete alınmış tutun ve gaz koluna dokunmayın.',
-    'write.helpRestart':
-        'Revvia, yazdıktan sonra motor sürücüsünü yeniden başlatır ve tekrar karşılaştırır.',
     'write.keepStill': 'Aracı hareketsiz tutun ve gaz koluna dokunmayın.',
     'write.factory.title': 'Saklanmayabileceği hâlde yazılsın mı?',
     'write.factory.question':
@@ -229,7 +221,6 @@ export const trController: LanguageData = {
     'write.factory.action': 'Yine de Yaz',
     'write.factory.sent':
         'Marka olarak 15 sayısı, ayarların hiçbirini saklamayan bir fabrika modu olabilir. Bazı sürümlerde tam 2,1 V olan bir düşük voltaj sınırı da aynıdır. Diğerlerinde bu, bataryayı neredeyse hiç korumayan gerçek sınırdır. Hangisi olduğunu yalnızca yeniden başlatma gösterir.',
-    'write.questionTitle': 'Şimdi motor sürücüsüne yazılsın mı?',
     'write.learningNote':
         '⚠ Kendi kendine öğrenme açık. Motor bir sonraki açılışta kendiliğinden dönebilir. Motoru sağlam biçimde monte edin ve herkesi tekerlekten uzak tutun.',
     'write.phase.reading': 'Motor sürücüsü okunuyor ve kontrol ediliyor',
@@ -249,11 +240,6 @@ export const trController: LanguageData = {
     'write.failed.compare': 'Karşılaştırma başarısız oldu',
     'write.failed.restart': 'Yeniden başlatma onaylanmadı',
     'write.failed.notRestarted': 'Motor sürücüsü yeniden başlatılmadı',
-    'write.notRestarted': 'Revvia kendiliğinden tekrar bir şey göndermez.',
-    'write.anyway.title': 'Yeniden başlatma kanıtı olmadan kontrol edilsin mi?',
-    'write.anyway.question':
-        'Ayarlar uyuşursa Revvia artık yeniden başlatma istemez. Ama yeniden başlatmadan önce bir motor sürücüsü, saklamadığı ayarları gösterebilir. Bazı motor sürücüleri yeniden başladıklarını hiç göstermez. "Bunu Her Zaman Yap", Uygulama Ayarları sayfasındaki "Yeniden başlatma kanıtı iste" ayarını da kapatır.',
-    'write.anyway.always': 'Bunu Her Zaman Yap',
     'write.after.title': 'Ayarlar gönderildi. Sırada ne var?',
     'write.after.note':
         '"Yeniden Başlat" tahriki keser ve sonra karşılaştırır. Ayarların kalıp kalmadığını yalnızca bu gösterir. Aracı hareketsiz ve emniyete alınmış tutun ve gaz koluna dokunmayın. "Kontrol Et", yeniden başlatmadan karşılaştırır.',
@@ -316,21 +302,12 @@ export const trController: LanguageData = {
     'write.verdict.lost': 'Motor sürücüsünde yine eski ayarlar var',
     'write.verdict.partly': 'Bazı şeyler olması gerektiği gibi değil',
     'write.verdict.unchecked': 'Ayarlar geri okundu, ama bir kontrol eksik',
-    'write.verdict.unproven':
-        'Ayarlar uyuşuyor, ama yeniden başlatma onaylanmadı',
+    'write.verdict.unproven': 'Ayarlar motor sürücüsünde',
     'write.verdict.unknown': 'Motor sürücüsünde şu anda ne olduğu bilinmiyor',
     'write.stored.details':
         'İki kez geri okundu. Her şey olması gerektiği gibi.',
     'write.stored.unproven':
         'Motor sürücüsü, yeniden başlatmadan önce, gönderilenleri saklamamış olsa bile gösterebilir. Ayarların kalıp kalmadığını yalnızca yeniden başlatma gösterir.',
-    'write.restart.noFault':
-        'Bu motor sürücüsü yazmadan sonra arıza 9’u bildirmedi. Bu birçoğu için normaldir, ama o zaman Revvia, motor sürücüsünün yeniden başladığından emin olamaz.',
-    'write.restart.answered':
-        'Yeniden başlatmaya yanıt verdi. Bu iyi bir işaret, ama kanıt değil.',
-    'write.restart.silent':
-        'Yeniden başlatmaya yanıt vermedi. Bazı motor sürücüleri bunu hiç yapmaz.',
-    'write.unproven.details':
-        'Yeniden başlatmadan önce bir motor sürücüsü, gönderilenleri saklamadığında da gösterebilir.',
     'write.stored.others':
         'İki kez geri okundu. Diğer her şey olması gerektiği gibi.',
     'write.otherData.details':
@@ -460,7 +437,6 @@ export const trController: LanguageData = {
     'write.button.report': 'Sorun Raporunu Kaydet',
     'write.button.restarted': 'Kapatılıp Açıldı, Karşılaştır',
     'write.button.accept': 'Motor Sürücüsündekini Koru',
-    'write.showSteps': 'Sonra Ne Yapılacağını Göster',
     'write.button.anyway': 'Yine de Kontrol Et',
     'write.button.base': 'Önceki Ayarları Aç',
     'write.button.wanted': 'Olması Gerekenleri Aç',
@@ -798,8 +774,6 @@ export const trController: LanguageData = {
         'Bu cihaz uykudaydı veya çok yavaştı, bu yüzden işlem durdu. Ekranı açık tutun.',
     'problem.writeNotRead':
         'Motor sürücüsü ayarlarını göndermedi veya iki kez aynısını göndermedi.',
-    'problem.writeNotRestarted':
-        'Motor sürücüsü yeniden başladığına dair bir işaret vermedi.',
     'problem.writeOnlyByHand':
         'Kendi kendine öğrenme veya fabrika modu açık olabilir. Bu yüzden Revvia bu motor sürücüsünü kendiliğinden yeniden başlatmaz.',
     'problem.writeOtherTab':

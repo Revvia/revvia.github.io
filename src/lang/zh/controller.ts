@@ -138,6 +138,8 @@ export const zhController: LanguageData = {
     'write.tickedAgain': '已重新读取设置，内容相同。只需重新确认这些项目。',
     'write.tabs': '请关闭 Revvia 的所有其他标签页和窗口。它们可能会干扰写入。',
     'write.noLocks': '此浏览器无法阻止 Revvia 的其他标签页在写入期间发送数据。',
+    'write.prepare':
+        '请停好车辆，使其不会溜车或倒下。不要触碰转把。写入会立即切断驱动。完成之前，请让车辆和适配器的电源保持打开，最多需要一分钟。',
     'write.missingOne': '有 1 个框未勾选。',
     'write.missingMany': '有 {count} 个框未勾选。',
     'write.showMissing': '转到第一个',
@@ -163,16 +165,12 @@ export const zhController: LanguageData = {
         '这些设置来自另一个硬件或软件版本（{other}），在这里（{now}）的含义可能不同。我已逐项检查。版本号不会写入。',
     'write.check.sameController':
         '这些设置正是来自这一个控制器，而不只是来自同一种控制器。标定值也会被替换。如果标定值错误，控制器测量的电压和电流就会出错。',
-    'write.check.standing':
-        '车辆已停好，不会溜车或倒下。驱动轮可以自由转动，并且没有人触碰转把。写入会立即切断驱动，即使电机正在转动也是如此。',
     'write.check.unknown':
         'Revvia 无法显示哪些会改变，因为它不知道控制器中有什么。我已检查上面的所有设置。含义未知的数据也会发送，并且不在列表中。',
     'write.check.unknownBackup':
         'Revvia 无法显示哪些会改变，因为它不知道控制器中有什么。我要写入所有这些设置，包括上面的更改。含义未知的数据也会发送。',
     'write.check.unknownData':
         '含义未知的数据也有不同。此控制器以前就是那样的，我要恢复它。',
-    'write.backupHelp':
-        'Revvia 会先在本设备上存储一份备份。也请把它保存为文件。',
     'write.saveNow': '保存当前设置',
     'write.start': '写入控制器',
     'write.blind': '不先读取直接写入',
@@ -198,11 +196,6 @@ export const zhController: LanguageData = {
     'write.unreadable.question':
         'Revvia 会在没有这些数据的情况下启动，也不会就其中的内容发出警告。它不会被删除，只是以另一个名称存储。',
     'write.everything': '所有设置都会被替换',
-    'write.question':
-        '完成之前，请让车辆和适配器的电源保持打开，最多需要一分钟。中断之后，没有人知道控制器中有什么。',
-    'write.restartNote':
-        '然后 Revvia 会重启控制器，并检查它是否保留了设置，大约还需要 10 秒。这会切断驱动。完成之前，请让车辆保持静止并固定好，不要触碰转把。',
-    'write.helpRestart': '写入之后，Revvia 会重启控制器并再次比较。',
     'write.keepStill': '请让车辆保持静止，不要触碰转把。',
     'write.factory.title': '设置可能不会被存储，仍要写入吗？',
     'write.factory.question':
@@ -210,7 +203,6 @@ export const zhController: LanguageData = {
     'write.factory.action': '仍然写入',
     'write.factory.sent':
         '品牌编号 15 可能是不存储任何设置的工厂模式。在某些版本中，欠压值恰好为 2.1 V 时也是一样。在其他版本中，它是真实的限值，几乎无法保护电池。只有重启才能知道是哪一种。',
-    'write.questionTitle': '现在写入控制器吗？',
     'write.learningNote':
         '⚠ 自学习已开启。下次启动时，电机可能会自行转动。请牢固安装电机，并让所有人远离车轮。',
     'write.phase.reading': '正在读取并检查控制器',
@@ -229,11 +221,6 @@ export const zhController: LanguageData = {
     'write.failed.compare': '比较未成功',
     'write.failed.restart': '重启未得到确认',
     'write.failed.notRestarted': '控制器没有重启',
-    'write.notRestarted': 'Revvia 不会自行再次发送任何内容。',
-    'write.anyway.title': '没有重启的证据，仍要检查吗？',
-    'write.anyway.question':
-        '如果设置一致，Revvia 就不再要求重启。但在重启之前，控制器可能会显示它并没有存储的设置。有些控制器从不表明自己已重启。“始终这样做”还会关闭“应用设置”中的“要求有重启的证据”。',
-    'write.anyway.always': '始终这样做',
     'write.after.title': '设置已发送。接下来做什么？',
     'write.after.note':
         '“重启”会切断驱动，然后进行比较。只有这样才能知道设置是否会保留。请让车辆保持静止并固定好，不要触碰转把。“检查”会在不重启的情况下进行比较。',
@@ -289,17 +276,11 @@ export const zhController: LanguageData = {
     'write.verdict.lost': '控制器又恢复为旧的设置',
     'write.verdict.partly': '不是所有内容都符合预期',
     'write.verdict.unchecked': '已回读设置，但还缺少一项检查',
-    'write.verdict.unproven': '设置一致，但重启未得到确认',
+    'write.verdict.unproven': '设置已在控制器中',
     'write.verdict.unknown': '不知道控制器中现有的内容',
     'write.stored.details': '已回读两次。所有内容都符合预期。',
     'write.stored.unproven':
         '在重启之前，控制器可能会显示已发送的内容，而并没有存储。只有重启才能知道设置是否会保留。',
-    'write.restart.noFault':
-        '写入之后，此控制器没有报告故障 9。对许多控制器来说，这是正常的，但这样 Revvia 就不能确定它已重启。',
-    'write.restart.answered': '它应答了重启命令。这是个好迹象，但不是证据。',
-    'write.restart.silent': '它没有应答重启命令。有些控制器从不应答。',
-    'write.unproven.details':
-        '在重启之前，控制器可能会显示已发送的内容，即使它并没有存储。',
     'write.stored.others': '已回读两次。其他所有内容都符合预期。',
     'write.otherData.details':
         '已回读两次。所有含义已知的设置都符合预期，但其他内容有不同：',
@@ -414,7 +395,6 @@ export const zhController: LanguageData = {
     'write.button.report': '保存问题报告',
     'write.button.restarted': '已关闭并重新打开，比较',
     'write.button.accept': '保留控制器现有的内容',
-    'write.showSteps': '显示接下来怎么做',
     'write.button.anyway': '仍然检查',
     'write.button.base': '打开之前的设置',
     'write.button.wanted': '打开应有的设置',
@@ -717,7 +697,6 @@ export const zhController: LanguageData = {
     'problem.writeSlept':
         '本设备进入了睡眠或速度太慢，因此已停止。请保持屏幕打开。',
     'problem.writeNotRead': '控制器没有发送其设置，或两次发送的内容不相同。',
-    'problem.writeNotRestarted': '控制器没有任何已重启的迹象。',
     'problem.writeOnlyByHand':
         '自学习或工厂模式可能已开启。因此 Revvia 不会自行重启此控制器。',
     'problem.writeOtherTab':

@@ -32,6 +32,8 @@ export interface LastWrite {
     fields: readonly FieldName[] | null;
     // Settings that were read from this controller before went back completely.
     isBack: boolean;
+    // The command to restart was sent after it. Not there in older records.
+    isReset?: boolean;
     // What was not written of the opened settings, and stays different
     left: Differences;
     // How many of the 7 pages were sent completely
@@ -383,7 +385,20 @@ export const readBack = (
     record: ControllerRecord,
     reading: Reading
 ): ControllerRecord => {
-    const { fault, isAnyway, isRestart, settings, time } = reading;
+    const { fault, isAnyway, isFirst, settings, time } = reading;
+    const { base } = record;
+    // It had what was sent, and then the old settings again. Only a restart, or
+    // something that is the same for the user, does that.
+    const isLost =
+        !isFirst &&
+        fault !== true &&
+        !record.isUnread &&
+        !!record.now &&
+        !!base &&
+        !hasAny(differences(record.wanted, record.now)) &&
+        hasAny(differences(record.wanted, settings)) &&
+        isSameSettings(base, settings);
+    const isRestart = reading.isRestart || isLost;
     const learned = learnedFields(record, reading);
     const next: ControllerRecord = {
         ...record,

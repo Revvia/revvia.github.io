@@ -371,7 +371,7 @@ test('the throttle page compares, and only changes the settings', (t) => {
     assert.match(throttle.conclusion, /do not fit your throttle: 1$/);
     assert.equal(throttle.canUse, true);
     throttle.use();
-    assert.deepEqual(opened, ['/changes']);
+    assert.deepEqual(opened, ['/write']);
     const { current } = settings.snapshot().viewed!;
     const volts = [
         fields.throttleLowProtect,

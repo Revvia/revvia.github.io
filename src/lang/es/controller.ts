@@ -157,6 +157,8 @@ export const esController: LanguageData = {
         'Cierre todas las demás pestañas y ventanas de Revvia. Pueden perturbar la escritura.',
     'write.noLocks':
         'Este navegador no puede impedir que otras pestañas de Revvia envíen datos durante la escritura.',
+    'write.prepare':
+        'Estacione el vehículo de modo que no pueda rodar ni caerse. No toque el acelerador. Escribir corta la tracción de inmediato. Deje encendidos el vehículo y el adaptador hasta que esto termine, hasta un minuto.',
     'write.missingOne': '1 casilla no está marcada.',
     'write.missingMany': '{count} casillas no están marcadas.',
     'write.showMissing': 'Ir a la primera',
@@ -185,16 +187,12 @@ export const esController: LanguageData = {
         'Los ajustes son de otra versión de hardware o de software ({other}), y pueden significar otra cosa aquí ({now}). He comprobado cada uno de ellos. Los números de versión no se escriben.',
     'write.check.sameController':
         'Estos ajustes son exactamente de este controlador, no solo de uno del mismo tipo. También se reemplaza la calibración. Una equivocada hace que el controlador mida mal el voltaje y la corriente.',
-    'write.check.standing':
-        'El vehículo está estacionado y no puede rodar ni caerse. La rueda motriz puede girar libremente, y nadie toca el acelerador. Escribir corta la tracción de inmediato, también mientras el motor gira.',
     'write.check.unknown':
         'Revvia no puede mostrar qué cambia, porque no sabe lo que tiene el controlador. He comprobado todos los ajustes de arriba. Los datos sin significado conocido también se envían, y no están en la lista.',
     'write.check.unknownBackup':
         'Revvia no puede mostrar qué cambia, porque no sabe lo que tiene el controlador. Quiero todos estos ajustes, con los cambios de arriba. También se envían los datos sin significado conocido.',
     'write.check.unknownData':
         'También hay diferencias en datos sin significado conocido. Este controlador los tenía así antes, y quiero recuperarlos.',
-    'write.backupHelp':
-        'Revvia almacena primero una copia de seguridad en este dispositivo. Guárdela también como archivo.',
     'write.saveNow': 'Guardar los ajustes actuales',
     'write.start': 'Escribir en el controlador',
     'write.blind': 'Escribir sin leer antes',
@@ -221,12 +219,6 @@ export const esController: LanguageData = {
     'write.unreadable.question':
         'Revvia empieza sin ello y no advierte de lo que contiene. No se elimina, solo se almacena con otro nombre.',
     'write.everything': 'Se reemplazan todos los ajustes',
-    'write.question':
-        'Deje encendidos el vehículo y el adaptador hasta que esto termine, hasta un minuto. Después de una interrupción, nadie sabe lo que tiene el controlador.',
-    'write.restartNote':
-        'Después, Revvia reinicia el controlador y comprueba si conservó los ajustes, unos 10 segundos más. Esto corta la tracción. Mantenga el vehículo quieto y asegurado, y no toque el acelerador hasta que haya terminado.',
-    'write.helpRestart':
-        'Después de escribir, Revvia reinicia el controlador y vuelve a comparar.',
     'write.keepStill': 'Mantenga el vehículo quieto, y no toque el acelerador.',
     'write.factory.title': '¿Escribir, aunque puede que no se almacene?',
     'write.factory.question':
@@ -234,7 +226,6 @@ export const esController: LanguageData = {
     'write.factory.action': 'Escribir de todos modos',
     'write.factory.sent':
         'El número 15 como marca del vehículo puede ser un modo de fábrica que no almacena ninguno de los ajustes. En algunas versiones, un subvoltaje de exactamente 2.1 V es lo mismo. En otras, es el límite real, que apenas protege la batería. Solo un reinicio muestra cuál de los dos casos es.',
-    'write.questionTitle': '¿Escribir ahora en el controlador?',
     'write.learningNote':
         '⚠ El autoaprendizaje está activado. El motor puede girar por sí solo en el próximo arranque. Móntelo firmemente y mantenga a todo el mundo lejos de la rueda.',
     'write.phase.reading': 'Leyendo y comprobando el controlador',
@@ -257,11 +248,6 @@ export const esController: LanguageData = {
     'write.failed.compare': 'La comparación no funcionó',
     'write.failed.restart': 'El reinicio no se confirmó',
     'write.failed.notRestarted': 'El controlador no se reinició',
-    'write.notRestarted': 'Revvia no vuelve a enviar nada por sí sola.',
-    'write.anyway.title': '¿Comprobar sin prueba de un reinicio?',
-    'write.anyway.question':
-        'Si los ajustes coinciden, Revvia ya no pide un reinicio. Pero antes de un reinicio, un controlador puede mostrar ajustes que no almacenó. Algunos controladores nunca muestran que se han reiniciado. "Hacerlo siempre" también desactiva "Exigir prueba de un reinicio" en los "Ajustes de la app".',
-    'write.anyway.always': 'Hacerlo siempre',
     'write.after.title': 'Los ajustes se enviaron. ¿Y ahora?',
     'write.after.note':
         '"Reiniciar" corta la tracción, y después compara. Solo eso muestra si los ajustes se mantienen. Mantenga el vehículo quieto y asegurado, y no toque el acelerador. "Comprobar" compara sin un reinicio.',
@@ -328,21 +314,12 @@ export const esController: LanguageData = {
     'write.verdict.partly': 'No todo está como debería',
     'write.verdict.unchecked':
         'Los ajustes se volvieron a leer, pero falta una comprobación',
-    'write.verdict.unproven':
-        'Los ajustes coinciden, pero el reinicio no se confirmó',
+    'write.verdict.unproven': 'Los ajustes están en el controlador',
     'write.verdict.unknown': 'No se sabe lo que el controlador tiene ahora',
     'write.stored.details':
         'Se volvieron a leer dos veces. Todo está como debería.',
     'write.stored.unproven':
         'Antes de un reinicio, el controlador puede mostrar lo que se envió sin haberlo almacenado. Solo un reinicio muestra si los ajustes se mantienen.',
-    'write.restart.noFault':
-        'Este controlador no informó del fallo 9 después de la escritura. Eso es normal en muchos, pero entonces Revvia no puede saber con seguridad que se reinició.',
-    'write.restart.answered':
-        'Respondió al reinicio. Es una buena señal, pero no una prueba.',
-    'write.restart.silent':
-        'No respondió al reinicio. Algunos controladores nunca lo hacen.',
-    'write.unproven.details':
-        'Antes de un reinicio, un controlador puede mostrar lo que se envió, aunque no lo haya almacenado.',
     'write.stored.others':
         'Se volvieron a leer dos veces. Todo lo demás está como debería.',
     'write.otherData.details':
@@ -472,7 +449,6 @@ export const esController: LanguageData = {
     'write.button.report': 'Guardar informe de problemas',
     'write.button.restarted': 'Se apagó y encendió, comparar',
     'write.button.accept': 'Conservar lo que tiene el controlador',
-    'write.showSteps': 'Mostrar qué hacer ahora',
     'write.button.anyway': 'Comprobar de todos modos',
     'write.button.base': 'Abrir los ajustes anteriores',
     'write.button.wanted': 'Abrir lo que debería tener',
@@ -815,8 +791,6 @@ export const esController: LanguageData = {
         'Este dispositivo estaba en reposo o era demasiado lento, así que se detuvo. Mantenga la pantalla encendida.',
     'problem.writeNotRead':
         'El controlador no envió sus ajustes, o no envió dos veces los mismos.',
-    'problem.writeNotRestarted':
-        'El controlador no dio ninguna señal de que se ha reiniciado.',
     'problem.writeOnlyByHand':
         'Puede que el autoaprendizaje o el modo de fábrica esté activado. Por eso Revvia no reinicia este controlador por sí sola.',
     'problem.writeOtherTab':
