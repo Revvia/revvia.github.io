@@ -106,8 +106,7 @@ const findCharacteristic = (
         .find((item) => item);
 
 const isWaitOver = (error: unknown): error is Problem =>
-    error instanceof Problem &&
-    ['bridgeButton', 'bridgeSilent'].includes(error.id);
+    error instanceof Problem && error.id === 'bridgeSilent';
 
 export class BluetoothService implements MessageInterface {
     // Phones may wait forever for an adapter that is off or out of range.
@@ -496,7 +495,7 @@ export class BluetoothService implements MessageInterface {
         }
     }
 
-    // This takes as long as the user needs to pair and to press the button, so the
+    // This takes as long as the user needs to pair and to turn the vehicle on, so the
     // time limit for connecting doesn't count here.
     private async _startBridge(bridge: Bridge, cancelled: () => boolean) {
         const device = this._device!;
@@ -545,7 +544,7 @@ export class BluetoothService implements MessageInterface {
                 problem = error;
             }
 
-            // The adapter is there, but nobody pressed its button, or the vehicle is off.
+            // The adapter is there, but the vehicle is off.
             // The user had enough time for that.
             if (isWaitOver(problem)) {
                 break;

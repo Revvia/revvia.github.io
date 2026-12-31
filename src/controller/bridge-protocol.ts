@@ -18,7 +18,8 @@ export enum BridgeResult {
     WRONG_LENGTH = 2,
     WRONG_VALUE = 3,
     BUSY = 4,
-    NEEDS_BUTTON = 6,
+    // A command has to allow it first.
+    NOT_ALLOWED = 6,
     // It hears too little on the CAN bus.
     NO_TRAFFIC = 7,
     NOT_ANSWERED = 9,
@@ -42,7 +43,3 @@ export const bridgeCommands = {
     // With the checksum, see canFromPages()
     write: (settings: readonly number[]) => [BridgeCommand.WRITE, ...settings],
 };
-
-// For how many seconds it may still write
-export const secondsToWrite = (status: DataView) =>
-    status.byteLength > 43 ? status.getUint8(43) : 0;

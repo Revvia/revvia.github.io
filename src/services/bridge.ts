@@ -11,7 +11,6 @@ import {
     BIT_RATE,
     bridgeCommands,
     BridgeResult,
-    secondsToWrite,
     TALKS_TO_VOTOL,
 } from '../controller/bridge-protocol';
 import { canFromPages, settingsFromCan } from '../controller/can-block';
@@ -30,8 +29,7 @@ import { pause, unlessAborted, within } from '../controller/async';
 
 // What the user has to do before the adapter goes on. The language file has
 // "notice.bridge.<hint>".
-export type BridgeHint =
-    'otherAdapter' | 'pair' | 'read' | 'smallPackets' | 'vehicle' | 'write';
+export type BridgeHint = 'otherAdapter' | 'pair' | 'smallPackets' | 'vehicle';
 
 // Live values are always as long as this. Zeros in place of missing ones would say
 // that the motor stands still.
@@ -48,7 +46,7 @@ interface Question {
 // that it doesn't know like no answer.
 const NOTHING_SENT = [
     BridgeResult.BUSY,
-    BridgeResult.NEEDS_BUTTON,
+    BridgeResult.NOT_ALLOWED,
     BridgeResult.NO_TRAFFIC,
     BridgeResult.READ_FIRST,
     BridgeResult.MTU_TOO_SMALL,
@@ -77,18 +75,18 @@ export class Bridge {
     static timing = {
         // The adapter answers within 5 s, whatever the controller does.
         answer: 6000,
-        // For the press on the button
-        button: 60000,
         // For one operation of Bluetooth
         operation: 5000,
         // Between questions, also for pairing
         retry: 1000,
         // After a write, before the controller may be restarted
         storing: 3600,
-        // For the question of the phone, and the button
+        // For the question of the phone, and holding the button
         pairing: 60000,
         // Reading works sooner than this with a paired phone.
         unpaired: 3000,
+        // For turning the vehicle on
+        vehicle: 60000,
     };
     readonly hint = new BehaviorSubject<BridgeHint | null>(null);
     private _abort = new AbortController();
@@ -173,7 +171,7 @@ export class Bridge {
         await this._permit('read');
     }
 
-    // Asks for the press on the button that a write needs, if that is so.
+    // Writing is only allowed for a minute, so ask right before it.
     async prepareWrite() {
         if (!this._hasRead) {
             throw new Problem(
@@ -182,15 +180,10 @@ export class Bridge {
             );
         }
 
-        // Pressing the button while writing is allowed would end everything.
-        if (secondsToWrite(await this._readStatus())) {
-            await this.finishWrite();
-        }
-
         await this._permit('write');
     }
 
-    // The next press on the button is for another write then.
+    // Reading stays allowed.
     async finishWrite() {
         this._check(await this._ask(bridgeCommands.allowReading()).answer);
     }
@@ -475,10 +468,10 @@ export class Bridge {
                 } else if (result === BridgeResult.MTU_TOO_SMALL) {
                     this._hintUnlessAsking('smallPackets');
                 } else if (
-                    result === BridgeResult.NEEDS_BUTTON &&
+                    result === BridgeResult.NOT_ALLOWED &&
                     !this._permission
                 ) {
-                    // Somebody pressed the button while writing was allowed.
+                    // The adapter ends it after too many errors on the CAN bus.
                     this._permit('read').catch((error) =>
                         this._log(`${error}`)
                     );
@@ -489,17 +482,17 @@ export class Bridge {
         return question.written;
     }
 
-    // What the user has to press is more important.
+    // What the user has to do for that is more important.
     private _hintUnlessAsking(hint: BridgeHint | null) {
         if (!this._permission) {
             this.hint.next(hint);
         }
     }
 
-    // Asks until the button was pressed. One question at a time.
+    // Asks until the vehicle is on. One question at a time.
     private async _permit(what: 'read' | 'write') {
         await this._permission?.catch(() => {});
-        const permission = this._waitForButton(what);
+        const permission = this._allow(what);
         this._permission = permission;
 
         try {
@@ -509,8 +502,8 @@ export class Bridge {
         }
     }
 
-    private async _waitForButton(what: 'read' | 'write') {
-        const end = steadyNow() + Bridge.timing.button;
+    private async _allow(what: 'read' | 'write') {
+        const end = steadyNow() + Bridge.timing.vehicle;
         const command =
             what === 'read'
                 ? bridgeCommands.allowReading()
@@ -520,21 +513,17 @@ export class Bridge {
             for (;;) {
                 const { answer: asked } = this._ask(command);
                 const answer = await asked;
-                const result = answer.getUint8(1);
-                const isSilent = result === BridgeResult.NO_TRAFFIC;
 
-                if (!isSilent && result !== BridgeResult.NEEDS_BUTTON) {
+                if (answer.getUint8(1) !== BridgeResult.NO_TRAFFIC) {
                     this._check(answer);
 
                     return;
                 }
 
-                this.hint.next(isSilent ? 'vehicle' : what);
+                this.hint.next('vehicle');
 
                 if (steadyNow() > end) {
-                    throw isSilent
-                        ? new Problem('bridgeSilent', 'REV_6320 No traffic')
-                        : new Problem('bridgeButton', 'REV_6321 Not pressed');
+                    throw new Problem('bridgeSilent', 'REV_6320 No traffic');
                 }
 
                 await pause(Bridge.timing.retry);

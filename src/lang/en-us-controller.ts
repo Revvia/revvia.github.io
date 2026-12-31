@@ -582,15 +582,11 @@ export const enUSController: LanguageData = {
     'notice.bridge.otherAdapter':
         'Another adapter talks to the controller too. Unplug the blue adapter, or disconnect it.',
     'notice.bridge.pair':
-        'Is this adapter new for this device? Then hold its large button for 3 seconds until the light is cyan (blue-green), release it, and connect again within 60 seconds. If your device asks to pair already, just accept that.',
-    'notice.bridge.read':
-        'Press the large button on the adapter briefly. This allows reading until you disconnect.',
+        'If your device asks to pair, accept that. Is this adapter new for this device, or was its software installed again? Then remove "Revvia CAN Bridge" in the Bluetooth settings of this device if it is there. Hold the large button of the adapter for 3 seconds until it blinks in cyan (blue-green), release it, and connect again within 60 seconds.',
     'notice.bridge.smallPackets':
         'Bluetooth only sends small packets here, and the settings need larger ones. Disconnect and connect again. If that does not help, use another phone or computer.',
     'notice.bridge.vehicle':
         'The adapter hears nothing on the CAN bus. Turn the vehicle on, and check the plugs.',
-    'notice.bridge.write':
-        'Press the large button on the adapter briefly. This allows writing and restarting for one minute.',
     'notice.cancelled':
         'No adapter was chosen. If it was not in the list, check its plug and power.',
     'notice.closing': 'Closing the last connection first.',
@@ -744,8 +740,6 @@ export const enUSController: LanguageData = {
         'That device is not a serial adapter. Connect again and choose another one.',
     'problem.adapterUnsupported':
         'This Bluetooth adapter is not supported yet. Please save the problem report on the File tab and send it to the author.',
-    'problem.bridgeButton':
-        'The button on the adapter was not pressed in time, so nothing was sent. Try again.',
     'problem.bridgeIncomplete':
         'Not all settings reached the controller, so it stored nothing.',
     'problem.bridgeNotRestarted':
@@ -772,7 +766,7 @@ export const enUSController: LanguageData = {
     'problem.sendStuck': 'The adapter stopped accepting data. Connect again.',
     'problem.sendFailed': 'Sending to the adapter failed. Connect again.',
     'problem.notPaired':
-        'The adapter does not know this device yet. Hold its large button for 3 seconds until it blinks in cyan, start again within 60 seconds, and allow pairing.',
+        'The adapter does not know this device. If "Revvia CAN Bridge" is in the Bluetooth settings of this device, remove it there first. Then hold the large button of the adapter for 3 seconds until it blinks in cyan, start again within 60 seconds, and allow pairing.',
     'problem.notListening':
         'The adapter does not confirm that it only listens, so nothing is recorded. Disconnect it from the vehicle.',
     'problem.notRecordingAdapter':

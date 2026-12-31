@@ -147,7 +147,6 @@ export class SimBridge extends EventTarget {
     private _mayRead = false;
     private _offUntil = 0;
     private _operating = false;
-    private _pressed = false;
     private _storingUntil = 0;
     private _writeUntil = 0;
 
@@ -187,7 +186,6 @@ export class SimBridge extends EventTarget {
             this._connection += 1;
             this._close();
             this._hasRead = false;
-            this._pressed = false;
             this._characteristics[COMMAND_CHARACTERISTIC].notifying = false;
             this.dispatchEvent(new Event('gattserverdisconnected'));
         }
@@ -219,13 +217,9 @@ export class SimBridge extends EventTarget {
         this._operating = false;
     }
 
-    // A short press
-    press() {
-        if (this.mayWrite) {
-            this._close();
-        } else {
-            this._pressed = true;
-        }
+    // Too many errors on the CAN bus
+    busOff() {
+        this._close();
     }
 
     private _answer(command: number, result: number, data: number[] = []) {
@@ -412,11 +406,6 @@ export class SimBridge extends EventTarget {
             return 0;
         }
 
-        if (!this._pressed) {
-            return 6;
-        }
-
-        this._pressed = false;
         this._mayRead = true;
         this._writeUntil = mode === 1 ? performance.now() + seconds * 1000 : 0;
 
