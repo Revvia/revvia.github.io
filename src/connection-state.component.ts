@@ -7,18 +7,12 @@ import {
 import { HistoryService } from './services/history.service';
 import { TabService } from './services/tab.service';
 
-// Not only a color, for people who can't see the difference
-const ICONS: Record<ControllerState, string> = {
-    comparing: '…',
-    connecting: '…',
+// Not only a color, for people who can't see the difference. The other states
+// have punctuation in their texts, because its place depends on the language.
+const ICONS: Partial<Record<ControllerState, string>> = {
     live: '●',
-    noAnswer: '?',
     notConnected: '○',
     paused: '‖',
-    reading: '…',
-    reconnecting: '…',
-    remote: '…',
-    writing: '…',
 };
 
 // In the header of every page: if there is a fault, and what the connection
@@ -84,7 +78,7 @@ const ICONS: Record<ControllerState, string> = {
         >
         <div role="status">
             <a href="/connect" class="state {{state}}"
-                ><span aria-hidden="true">{{icon}}</span
+                ><span *if="icon" aria-hidden="true">{{icon}}</span
                 ><span class="visually-hidden"
                     >{{text('header.connection')}}</span
                 ><span>{{text('state.' + state)}}</span
@@ -105,7 +99,7 @@ export class ConnectionStateComponent extends BaseComponent {
     constructor() {
         super();
         this._watch(di(ControllerService).status(), ({ state }) => {
-            this.icon = ICONS[state];
+            this.icon = ICONS[state] ?? '';
             this.offline = state === 'notConnected';
             this.state = state;
         });

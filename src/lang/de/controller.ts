@@ -9,15 +9,15 @@ export const deController: LanguageData = {
 
     // What the connection is doing. These are in the header, so keep them short.
     'state.notConnected': 'Offline',
-    'state.connecting': 'Verbindet',
-    'state.reconnecting': 'Verbindet neu',
-    'state.reading': 'Liest',
-    'state.noAnswer': 'Keine Antwort',
+    'state.connecting': 'Verbindet…',
+    'state.reconnecting': 'Verbindet neu…',
+    'state.reading': 'Liest…',
+    'state.noAnswer': 'Keine Antwort?',
     'state.live': 'Live',
     'state.paused': 'Pausiert',
-    'state.writing': 'Schreibt',
-    'state.comparing': 'Vergleicht',
-    'state.remote': 'Fernsteuerung',
+    'state.writing': 'Schreibt…',
+    'state.comparing': 'Vergleicht…',
+    'state.remote': 'Fernsteuerung…',
     'header.connection': 'Verbindung:',
     'header.fault': 'Fehler. Auf dem Dashboard anzeigen.',
 

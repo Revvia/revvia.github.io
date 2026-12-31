@@ -9,15 +9,15 @@ export const frController: LanguageData = {
 
     // What the connection is doing. These are in the header, so keep them short.
     'state.notConnected': 'Hors ligne',
-    'state.connecting': 'Connexion',
-    'state.reconnecting': 'Reconnexion',
-    'state.reading': 'Lecture',
-    'state.noAnswer': 'Sans réponse',
+    'state.connecting': 'Connexion…',
+    'state.reconnecting': 'Reconnexion…',
+    'state.reading': 'Lecture…',
+    'state.noAnswer': 'Sans réponse ?',
     'state.live': 'En direct',
     'state.paused': 'En pause',
-    'state.writing': 'Écriture',
-    'state.comparing': 'Comparaison',
-    'state.remote': 'Télécommande',
+    'state.writing': 'Écriture…',
+    'state.comparing': 'Comparaison…',
+    'state.remote': 'Télécommande…',
     'header.connection': 'Connexion :',
     'header.fault': 'Défaut. L’afficher sur le tableau de bord.',
 

@@ -9,15 +9,15 @@ export const ruController: LanguageData = {
 
     // What the connection is doing. These are in the header, so keep them short.
     'state.notConnected': 'Нет связи',
-    'state.connecting': 'Подключение',
-    'state.reconnecting': 'Повтор связи',
-    'state.reading': 'Чтение',
-    'state.noAnswer': 'Нет ответа',
+    'state.connecting': 'Подключение…',
+    'state.reconnecting': 'Повтор связи…',
+    'state.reading': 'Чтение…',
+    'state.noAnswer': 'Нет ответа?',
     'state.live': 'На связи',
     'state.paused': 'Пауза',
-    'state.writing': 'Отправка',
-    'state.comparing': 'Сравнение',
-    'state.remote': 'Дистанционно',
+    'state.writing': 'Отправка…',
+    'state.comparing': 'Сравнение…',
+    'state.remote': 'Дистанционно…',
     'header.connection': 'Связь:',
     'header.fault': 'Неисправность. Показать её на вкладке «Приборы».',
 

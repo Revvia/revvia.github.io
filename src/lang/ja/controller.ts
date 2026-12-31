@@ -9,15 +9,15 @@ export const jaController: LanguageData = {
 
     // What the connection is doing. These are in the header, so keep them short.
     'state.notConnected': 'オフライン',
-    'state.connecting': '接続処理中',
-    'state.reconnecting': '再接続中',
-    'state.reading': '読み取り中',
-    'state.noAnswer': '応答なし',
+    'state.connecting': '接続処理中…',
+    'state.reconnecting': '再接続中…',
+    'state.reading': '読み取り中…',
+    'state.noAnswer': '応答なし？',
     'state.live': 'ライブ',
     'state.paused': '一時停止',
-    'state.writing': '書き込み中',
-    'state.comparing': '比較中',
-    'state.remote': '遠隔操作',
+    'state.writing': '書き込み中…',
+    'state.comparing': '比較中…',
+    'state.remote': '遠隔操作…',
     'header.connection': '接続:',
     'header.fault': '異常があります。ダッシュボードに表示します。',
 

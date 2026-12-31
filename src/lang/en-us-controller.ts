@@ -9,15 +9,15 @@ export const enUSController: LanguageData = {
 
     // What the connection is doing. These are in the header, so keep them short.
     'state.notConnected': 'Offline',
-    'state.connecting': 'Connecting',
-    'state.reconnecting': 'Reconnecting',
-    'state.reading': 'Reading',
-    'state.noAnswer': 'No answer',
+    'state.connecting': 'Connecting…',
+    'state.reconnecting': 'Reconnecting…',
+    'state.reading': 'Reading…',
+    'state.noAnswer': 'No answer?',
     'state.live': 'Live',
     'state.paused': 'Paused',
-    'state.writing': 'Writing',
-    'state.comparing': 'Comparing',
-    'state.remote': 'Remote control',
+    'state.writing': 'Writing…',
+    'state.comparing': 'Comparing…',
+    'state.remote': 'Remote control…',
     'header.connection': 'Connection:',
     'header.fault': 'Fault. Show it on the dashboard.',
 

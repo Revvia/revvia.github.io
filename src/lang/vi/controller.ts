@@ -9,15 +9,15 @@ export const viController: LanguageData = {
 
     // What the connection is doing. These are in the header, so keep them short.
     'state.notConnected': 'Chưa kết nối',
-    'state.connecting': 'Đang kết nối',
-    'state.reconnecting': 'Đang nối lại',
-    'state.reading': 'Đang đọc',
-    'state.noAnswer': 'Không trả lời',
+    'state.connecting': 'Đang kết nối…',
+    'state.reconnecting': 'Đang nối lại…',
+    'state.reading': 'Đang đọc…',
+    'state.noAnswer': 'Không trả lời?',
     'state.live': 'Trực tiếp',
     'state.paused': 'Tạm dừng',
-    'state.writing': 'Đang ghi',
-    'state.comparing': 'Đang so sánh',
-    'state.remote': 'Điều khiển từ xa',
+    'state.writing': 'Đang ghi…',
+    'state.comparing': 'Đang so sánh…',
+    'state.remote': 'Điều khiển từ xa…',
     'header.connection': 'Kết nối:',
     'header.fault': 'Có lỗi. Xem trong tab Tổng quan.',
 

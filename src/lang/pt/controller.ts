@@ -9,15 +9,15 @@ export const ptController: LanguageData = {
 
     // What the connection is doing. These are in the header, so keep them short.
     'state.notConnected': 'Offline',
-    'state.connecting': 'Conectando',
-    'state.reconnecting': 'Reconectando',
-    'state.reading': 'Lendo',
-    'state.noAnswer': 'Sem resposta',
+    'state.connecting': 'Conectando…',
+    'state.reconnecting': 'Reconectando…',
+    'state.reading': 'Lendo…',
+    'state.noAnswer': 'Sem resposta?',
     'state.live': 'Ao vivo',
     'state.paused': 'Pausado',
-    'state.writing': 'Gravando',
-    'state.comparing': 'Comparando',
-    'state.remote': 'Controle remoto',
+    'state.writing': 'Gravando…',
+    'state.comparing': 'Comparando…',
+    'state.remote': 'Controle remoto…',
     'header.connection': 'Conexão:',
     'header.fault': 'Falha. Mostrar no painel.',
 

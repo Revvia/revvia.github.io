@@ -9,15 +9,15 @@ export const arController: LanguageData = {
 
     // What the connection is doing. These are in the header, so keep them short.
     'state.notConnected': 'غير متصل',
-    'state.connecting': 'جارٍ الاتصال',
-    'state.reconnecting': 'إعادة الاتصال',
-    'state.reading': 'قراءة',
-    'state.noAnswer': 'لا استجابة',
+    'state.connecting': 'جارٍ الاتصال…',
+    'state.reconnecting': 'إعادة الاتصال…',
+    'state.reading': 'قراءة…',
+    'state.noAnswer': 'لا استجابة؟',
     'state.live': 'مباشر',
     'state.paused': 'متوقف مؤقتًا',
-    'state.writing': 'كتابة',
-    'state.comparing': 'مقارنة',
-    'state.remote': 'التحكم عن بُعد',
+    'state.writing': 'كتابة…',
+    'state.comparing': 'مقارنة…',
+    'state.remote': 'التحكم عن بُعد…',
     'header.connection': 'الاتصال:',
     'header.fault': 'يوجد عطل. اعرضه في لوحة المعلومات.',
 

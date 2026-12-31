@@ -9,15 +9,15 @@ export const trController: LanguageData = {
 
     // In the header, so short
     'state.notConnected': 'Bağlı değil',
-    'state.connecting': 'Bağlanıyor',
-    'state.reconnecting': 'Yeniden bağlanıyor',
-    'state.reading': 'Okunuyor',
-    'state.noAnswer': 'Yanıt yok',
+    'state.connecting': 'Bağlanıyor…',
+    'state.reconnecting': 'Yeniden bağlanıyor…',
+    'state.reading': 'Okunuyor…',
+    'state.noAnswer': 'Yanıt yok?',
     'state.live': 'Canlı',
     'state.paused': 'Duraklatıldı',
-    'state.writing': 'Yazılıyor',
-    'state.comparing': 'Karşılaştırılıyor',
-    'state.remote': 'Uzaktan kumanda',
+    'state.writing': 'Yazılıyor…',
+    'state.comparing': 'Karşılaştırılıyor…',
+    'state.remote': 'Uzaktan kumanda…',
     'header.connection': 'Bağlantı:',
     'header.fault': 'Arıza var. Gösterge panelinde göster.',
 
