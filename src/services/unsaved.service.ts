@@ -13,8 +13,8 @@ export type UnsavedReason = 'edits' | 'firmware' | 'recording' | 'writing';
 // Settings that are being written must be read back, the changes of the user are
 // only in memory, and a recording or a ride ends with the page. As long as there
 // is one of them, the browser asks before the page is left, and updates of the
-// app wait. The same while firmware is on its way, and
-// while the page says what to do after that failed.
+// app wait. The same while firmware is on its way, and while the page says what to
+// do after that failed.
 export class UnsavedService {
     reason: UnsavedReason | null = null;
     private readonly _busyService = di(BusyService);

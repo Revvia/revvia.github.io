@@ -1449,7 +1449,7 @@ export const idController: LanguageData = {
     'firmware.result.interrupted':
         'Koneksi berakhir saat pengunggahan. Kontroler sekarang mungkin tidak memiliki firmware yang berfungsi.',
     'firmware.signals':
-        'Hanya adaptor yang tahu bagaimana pembaruan berakhir. Dua bip cepat dan lampu hijau: berhasil. Tiga bip dan lampu merah berkedip: gagal, jadi unggah file lagi.',
+        'Hanya adaptor yang tahu bagaimana pembaruan berakhir. Dua bip cepat dan lampu hijau: berhasil. Tiga bip dan lampu merah berkedip: gagal, jadi unggah lagi file itu.',
     'firmware.retry':
         'Pertama, biarkan semuanya apa adanya sampai adaptor berbunyi bip tiga kali, atau selama 2 menit. Adaptor mungkin masih bekerja. Lalu matikan kendaraan, dan hidupkan lagi setelah 30 detik. Cabut adaptor, pasang lagi, dan hubungkan. Jika kontroler tidak menjawab, unggah lagi file yang sama.',
     'firmware.again': 'Kembali',

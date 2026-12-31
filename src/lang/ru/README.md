@@ -3,7 +3,7 @@
 - **Made by:** Machine
 - **Checked by a native speaker:** No
 - **Checked by a second translator:** Yes, on 2026-12-28, by an AI and not by a native speaker: every text against the English
-- **Terms translated back by a second translator:** Version 3: yes, on 2026-12-31, by an AI and not by a native speaker
+- **Terms translated back by a second translator:** Version 3: yes, on 2026-12-31 (the clause about firmware; the rest on 2026-12-28), by an AI and not by a native speaker
 
 Texts with a number have more forms: one, few and many. See "Plurals" in the shared rules.
 

@@ -2,7 +2,7 @@
 
 - **Made by:** Machine
 - **Checked by a native speaker:** No
-- **Terms translated back by a second translator:** Version 3: yes, by machine, on 2026-12-31
+- **Terms translated back by a second translator:** Version 3: yes, by machine, on 2026-12-31 (the clause about firmware; the rest on 2026-12-28)
 - **All texts compared with the English by a second translator:** Yes, by machine (an AI, not a native speaker), on 2026-12-28
 
 Texts with a number need only one form.
