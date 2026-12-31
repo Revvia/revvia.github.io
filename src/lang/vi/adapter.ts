@@ -13,6 +13,8 @@ export const viAdapter: LanguageData = {
     'install.unsupported':
         'Trình duyệt này không thể nạp firmware. Hãy dùng Chrome hoặc Edge trên máy tính.',
     'install.before': 'Trước khi nạp',
+    'install.picture':
+        'Bộ chuyển đổi trên đế CAN của nó. Vòng tròn đánh dấu nút nhỏ ở bên cạnh.',
     'install.step.unplug':
         'Hãy ngắt bộ chuyển đổi khỏi mọi thứ, kể cả khỏi xe. Hãy rút các bo mạch khác giống nó khỏi máy tính này, vì có thể ghi đè nhầm bo mạch.',
     'install.step.plug':

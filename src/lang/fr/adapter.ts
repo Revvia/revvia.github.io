@@ -13,6 +13,8 @@ export const frAdapter: LanguageData = {
     'install.unsupported':
         'Ce navigateur ne peut pas installer de firmware. Utilisez Chrome ou Edge sur un ordinateur.',
     'install.before': 'Avant l’installation',
+    'install.picture':
+        'L’adaptateur sur sa base CAN. Le cercle indique le petit bouton sur le côté.',
     'install.step.unplug':
         'Déconnectez l’adaptateur de tout, y compris du véhicule. Déconnectez de cet ordinateur les autres cartes de ce genre, car le programme de la mauvaise carte pourrait être écrasé.',
     'install.step.plug':

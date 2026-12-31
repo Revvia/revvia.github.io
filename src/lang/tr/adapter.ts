@@ -13,6 +13,8 @@ export const trAdapter: LanguageData = {
     'install.unsupported':
         'Bu tarayıcı adaptör yazılımı yükleyemez. Bilgisayarda Chrome veya Edge kullanın.',
     'install.before': 'Yüklemeden Önce',
+    'install.picture':
+        'CAN tabanına takılı adaptör. Daire, yandaki küçük düğmeyi gösterir.',
     'install.step.unplug':
         'Adaptörü bağlı olduğu her şeyden çıkarın, araçtan da. Buna benzer diğer kartları bu bilgisayardan çıkarın, çünkü yanlış kartın üzerine yazılabilir.',
     'install.step.plug':

@@ -42,6 +42,17 @@ const AFTER = ['press', 'base', 'light'];
             margin: 0.4rem 0;
         }
 
+        figure {
+            margin: 0.75rem 0;
+            max-width: 22rem;
+        }
+
+        img {
+            display: block;
+            height: auto;
+            width: 100%;
+        }
+
         progress {
             height: 1.5rem;
             width: 100%;
@@ -107,6 +118,10 @@ const AFTER = ['press', 'base', 'light'];
         <div *if="!running">
             <h2>{{text('install.before')}}</h2>
             <p>{{text('install.replaces')}}</p>
+            <figure>
+                <img src="/adapter.jpg" alt="" width="720" height="540" />
+                <figcaption>{{text('install.picture')}}</figcaption>
+            </figure>
             <ol>
                 <li *for="id of before track id">
                     {{text('install.step.' + id)}}

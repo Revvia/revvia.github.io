@@ -13,6 +13,8 @@ export const idAdapter: LanguageData = {
     'install.unsupported':
         'Browser ini tidak dapat menginstal firmware. Gunakan Chrome atau Edge di komputer.',
     'install.before': 'Sebelum menginstal',
+    'install.picture':
+        'Adaptor di dudukan CAN (CAN base). Lingkaran menandai tombol kecil di samping.',
     'install.step.unplug':
         'Lepaskan adaptor dari semuanya, juga dari kendaraan. Cabut papan lain yang serupa dari komputer ini, karena papan yang salah dapat tertimpa.',
     'install.step.plug':

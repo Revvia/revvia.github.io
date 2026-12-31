@@ -13,6 +13,7 @@ export const zhAdapter: LanguageData = {
     'install.unsupported':
         '此浏览器无法安装固件。请在电脑上使用 Chrome 或 Edge。',
     'install.before': '安装之前',
+    'install.picture': '装在 CAN 底座上的适配器。圆圈标出的是侧面的小按钮。',
     'install.step.unplug':
         '请断开适配器与所有东西的连接，包括与车辆的连接。请将其他类似的开发板从这台电脑上断开，因为可能会选错，误将其他开发板上的程序覆盖。',
     'install.step.plug':

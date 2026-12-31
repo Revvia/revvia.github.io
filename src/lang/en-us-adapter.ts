@@ -11,6 +11,8 @@ export const enUSAdapter = {
     'install.unsupported':
         'This browser can not install firmware. Use Chrome or Edge on a computer.',
     'install.before': 'Before Installing',
+    'install.picture':
+        'The adapter on its CAN base. The circle marks the small button on the side.',
     'install.step.unplug':
         'Disconnect the adapter from everything, also from the vehicle. Disconnect other boards like it from this computer, because the wrong one could be overwritten.',
     'install.step.plug':

@@ -13,6 +13,8 @@ export const deAdapter: LanguageData = {
     'install.unsupported':
         'Dieser Browser kann keine Firmware installieren. Benutzen Sie Chrome oder Edge auf einem Computer.',
     'install.before': 'Vor der Installation',
+    'install.picture':
+        'Der Adapter auf seiner CAN-Basis. Der Kreis markiert die kleine Taste an der Seite.',
     'install.step.unplug':
         'Trennen Sie den Adapter von allem, auch vom Fahrzeug. Trennen Sie andere Boards dieser Art von diesem Computer, weil sonst das falsche überschrieben werden könnte.',
     'install.step.plug':

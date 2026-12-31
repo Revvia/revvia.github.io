@@ -13,6 +13,8 @@ export const esAdapter: LanguageData = {
     'install.unsupported':
         'Este navegador no puede instalar firmware. Use Chrome o Edge en una computadora.',
     'install.before': 'Antes de instalar',
+    'install.picture':
+        'El adaptador en su base CAN. El círculo marca el botón pequeño del lateral.',
     'install.step.unplug':
         'Desconecte el adaptador de todo, también del vehículo. Desconecte de esta computadora otras placas parecidas, porque se podría sobrescribir la equivocada.',
     'install.step.plug':

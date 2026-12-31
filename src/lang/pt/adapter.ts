@@ -13,6 +13,8 @@ export const ptAdapter: LanguageData = {
     'install.unsupported':
         'Este navegador não consegue instalar firmware. Use o Chrome ou o Edge em um computador.',
     'install.before': 'Antes de instalar',
+    'install.picture':
+        'O adaptador na base CAN dele. O círculo marca o botão pequeno na lateral.',
     'install.step.unplug':
         'Desconecte o adaptador de tudo, também do veículo. Desconecte deste computador outras placas parecidas, porque a placa errada poderia ser sobrescrita.',
     'install.step.plug':

@@ -13,6 +13,8 @@ export const jaAdapter: LanguageData = {
     'install.unsupported':
         'このブラウザーではファームウェアをインストールできません。コンピューターでChromeまたはEdgeを使ってください。',
     'install.before': 'インストールの前に',
+    'install.picture':
+        'CANベースに取り付けたアダプターです。丸で囲んだところが、側面の小さいボタンです。',
     'install.step.unplug':
         'アダプターをすべてのものから外してください。車両からも外してください。誤った基板が上書きされるおそれがあるため、同じような基板がほかにあれば、このコンピューターから外してください。',
     'install.step.plug':
