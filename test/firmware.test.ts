@@ -341,6 +341,18 @@ describe('uploading', () => {
         assert.equal(calls.at(-1), '-firmware');
     });
 
+    test('the settings from before do not count any more', async (t) => {
+        const tab = await setup(t);
+        assert.equal(tab.controller.settingsAreCurrent(), true);
+        tab.adapter.answer = () => {
+            assert.equal(tab.controller.settingsAreCurrent(), false);
+
+            return null;
+        };
+        await tab.firmware.start(IMAGE, false);
+        assert.equal(resultOf(tab), 'same');
+    });
+
     test('the progress grows with each part', async (t) => {
         const tab = await setup(t);
         const steps = new Set<number>();
@@ -563,6 +575,7 @@ describe('after the last piece of the file', () => {
             assert.equal(resultOf(tab), 'interrupted');
             await wait(tab.firmware.timing.answer + 100);
             assert.equal(tab.firmware.snapshot().phase, 'done');
+            assert.match(tab.firmware.snapshot().error!, /REV_4042/);
             assert.equal(tab.uploaded().length, part + 1);
         }
     });
@@ -573,6 +586,20 @@ describe('after the last piece of the file', () => {
         tab.unplug();
         await done;
         assert.equal(resultOf(tab), 'interrupted');
+    });
+
+    test('a message that is never sent ends the connection', async (t) => {
+        const tab = await setup(t);
+        tab.controller.timing.writeTimeout = 100;
+        const { port } = tab.adapter;
+        const { sendBytes } = port;
+        port.sendBytes = (data) =>
+            tab.uploaded().length === LAST_PIECE + 2
+                ? new Promise(() => {})
+                : sendBytes(data);
+        await tab.firmware.start(IMAGE, false);
+        assert.equal(resultOf(tab), 'interrupted');
+        assert.match(tab.firmware.snapshot().error!, /REV_4043/);
     });
 
     test('a missing confirmation does not mean that nothing happens', async (t) => {

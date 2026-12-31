@@ -136,6 +136,15 @@ test('the answer does not count when something changed meanwhile', async (t) => 
     }
 });
 
+test('the page can be opened again meanwhile', async () => {
+    setState({ phase: 'storing' });
+    const other = new AppFirmwareComponent();
+    assert.equal(other.canCancel, true);
+    // RxJS throws the errors of a subscriber later.
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    other.onDestroy();
+});
+
 test('leaving the page forgets a good result', () => {
     let closed = 0;
     const { close } = service;
@@ -172,8 +181,12 @@ test('its messages leave out what the page says itself', () => {
     (di(HistoryService) as any)._activeFaults.next([7]);
     notices.page = 'firmware';
     notices.onInit();
-    setController('noAnswer');
-    assert.deepEqual(notices.notices, []);
+
+    for (const state of ['live', 'noAnswer']) {
+        setController(state);
+        assert.deepEqual(notices.notices, []);
+    }
+
     notices.onDestroy();
     (di(HistoryService) as any)._activeFaults.next([]);
 });

@@ -22,6 +22,9 @@ const ANSWERS: (FirmwareResult | null)[] = ['answers', 'different', 'same'];
 const viewOf = ({ phase }: FirmwareState): View =>
     phase === 'idle' ? 'form' : phase === 'done' ? 'done' : 'progress';
 
+const canCancel = ({ phase }: FirmwareState) =>
+    phase === 'reading' || phase === 'storing';
+
 // Uploads the user's own firmware file. FirmwareService does everything, and goes on
 // when the user opens another page.
 @Component('app-firmware', {
@@ -152,7 +155,10 @@ export class AppFirmwareComponent extends BaseComponent {
 
     constructor() {
         super();
-        this.view = viewOf(this._firmwareService.snapshot());
+        // Set first, so nothing takes the focus while the page opens
+        const state = this._firmwareService.snapshot();
+        this.view = viewOf(state);
+        this.canCancel = canCancel(state);
         this._watch(this._firmwareService.state(), (state) =>
             this._show(state)
         );
@@ -245,7 +251,7 @@ export class AppFirmwareComponent extends BaseComponent {
         const before = this.view;
         const couldCancel = this.canCancel;
         this.view = viewOf(state);
-        this.canCancel = phase === 'reading' || phase === 'storing';
+        this.canCancel = canCancel(state);
         this.error = error ?? '';
         this.isBroken = isBroken(result);
         this.isStoring = phase === 'storing';
