@@ -1296,7 +1296,6 @@ export const zhController: LanguageData = {
     'dangerous.canIdPort': '由端口 {name} 选择',
     'dangerous.remote': '远程控制',
     'dangerous.firmware': '固件下载',
-    'dangerous.unavailable': '尚不可用',
     'remote.title': '远程控制',
     'remote.open': '打开远程控制',
     'remote.dangerTitle': '车轮将会转动',

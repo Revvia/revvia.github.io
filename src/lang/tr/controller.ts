@@ -1396,7 +1396,6 @@ export const trController: LanguageData = {
     'dangerous.canIdPort': 'seçen port: {name}',
     'dangerous.remote': 'Uzaktan kumanda',
     'dangerous.firmware': 'Motor sürücüsüne yazılım yükleme',
-    'dangerous.unavailable': 'Henüz kullanılamıyor',
     'remote.title': 'Uzaktan Kumanda',
     'remote.open': 'Uzaktan Kumandayı Aç',
     'remote.dangerTitle': 'Tekerlek dönecek',

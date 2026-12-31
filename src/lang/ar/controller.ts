@@ -1398,7 +1398,6 @@ export const arController: LanguageData = {
     'dangerous.canIdPort': 'اختاره المنفذ {name}',
     'dangerous.remote': 'التحكم عن بُعد',
     'dangerous.firmware': 'تحميل البرنامج الثابت',
-    'dangerous.unavailable': 'غير متاح بعد',
     'remote.title': 'التحكم عن بُعد',
     'remote.open': 'فتح التحكم عن بُعد',
     'remote.dangerTitle': 'ستدور العجلة',

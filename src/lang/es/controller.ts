@@ -1424,7 +1424,6 @@ export const esController: LanguageData = {
     'dangerous.canIdPort': 'seleccionado por el puerto {name}',
     'dangerous.remote': 'Control remoto',
     'dangerous.firmware': 'Carga de firmware',
-    'dangerous.unavailable': 'Todavía no disponible',
     'remote.title': 'Control remoto',
     'remote.open': 'Abrir el control remoto',
     'remote.dangerTitle': 'La rueda girará',

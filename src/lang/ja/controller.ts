@@ -1416,7 +1416,6 @@ export const jaController: LanguageData = {
     'dangerous.canIdPort': 'ポート{name}で選択',
     'dangerous.remote': '遠隔操作',
     'dangerous.firmware': 'ファームウェアの書き込み',
-    'dangerous.unavailable': 'まだ使用できません',
     'remote.title': '遠隔操作',
     'remote.open': '遠隔操作を開く',
     'remote.dangerTitle': '車輪が回転します',

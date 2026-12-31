@@ -75,6 +75,7 @@ export const openTab = (locks: LockManager | null = navigator.locks) => {
     };
     const controller = new ControllerService(
         {
+            cancelFirmware: () => assert.fail('This uploads nothing'),
             close: disconnect,
             events: new Subject<string>(),
             lost,
@@ -82,6 +83,7 @@ export const openTab = (locks: LockManager | null = navigator.locks) => {
             raw,
             restart: () => false,
             send: (x) => messages.sendMessage(x),
+            sendFirmware: () => assert.fail('This uploads nothing'),
             sendPage: (order, sending) => messages.sendPage(order, sending),
             sendRemote: () => assert.fail('This controls nothing'),
             sendRestart: (sending) => messages.sendRestart(sending),

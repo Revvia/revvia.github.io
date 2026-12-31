@@ -58,7 +58,7 @@ const quotedNumbers = (text: string) =>
 
 // What can hurt somebody or damage something when it is wrong
 const isSafety = (id: string) =>
-    /^(safety|risk|faultHelp|dangerous|remote|throttle|write|notice\.write)\./.test(
+    /^(safety|risk|faultHelp|dangerous|firmware|remote|throttle|write|notice\.write)\./.test(
         id
     ) ||
     /^problem\.write/.test(id) ||

@@ -1,0 +1,174 @@
+import assert from 'node:assert/strict';
+import { afterEach, beforeEach, test } from 'node:test';
+import { checkFirmware } from '../src/firmware/image';
+import { di, metadata } from 'fudgel';
+import type { FirmwareState } from '../src/services/firmware.service';
+import { inventFirmware } from './firmware-adapter';
+import { text } from './helpers';
+
+// The page for firmware, without its template.
+
+(globalThis as any).__REVVIA_VERSION__ = 'test';
+const { AppFirmwareComponent } = await import('../src/app-firmware.component');
+const { ConfirmService } = await import('../src/services/confirm.service');
+const { ControllerService } =
+    await import('../src/services/controller.service');
+const { FileService } = await import('../src/services/file.service');
+const { FirmwareService } = await import('../src/services/firmware.service');
+const { SerialService } = await import('../src/services/serial.service');
+const { UnsavedService } = await import('../src/services/unsaved.service');
+
+const IDLE: FirmwareState = {
+    error: null,
+    phase: 'idle',
+    progress: 0,
+    result: null,
+};
+const service = di(FirmwareService) as any;
+const starts: boolean[] = [];
+service.start = async (_image: unknown, isSilent: boolean) =>
+    void starts.push(isSilent);
+const setState = (changes: Partial<FirmwareState>) =>
+    service._state.next({ ...IDLE, ...changes });
+const setController = (state: string) =>
+    (di(ControllerService) as any)._status.next({
+        connection: 1,
+        error: null,
+        errorTime: null,
+        state,
+    });
+let isBlue = true;
+di(SerialService).isBlueAdapter = () => isBlue;
+let file: Uint8Array<ArrayBuffer>;
+di(FileService).openFirmware = async () => new Blob([file]) as File;
+let agrees = true;
+let questions = 0;
+di(ConfirmService).ask = async () => {
+    questions += 1;
+
+    return agrees;
+};
+
+let page: InstanceType<typeof AppFirmwareComponent>;
+beforeEach(() => {
+    agrees = true;
+    file = inventFirmware();
+    isBlue = true;
+    questions = 0;
+    starts.splice(0);
+    setState({});
+    setController('live');
+    page = new AppFirmwareComponent();
+    (page as any)[metadata] = { host: { querySelector: () => null } };
+});
+afterEach(() => page.onDestroy());
+
+test('it needs a right file and the blue adapter', async () => {
+    assert.equal(page.canStart, false);
+    await page.choose();
+    assert.equal(page.canStart, true);
+    setController('reading');
+    assert.equal(page.canStart, false);
+    isBlue = false;
+    setController('live');
+    assert.equal(page.hasAdapter, false);
+    assert.equal(page.canStart, false);
+    isBlue = true;
+    setController('notConnected');
+    assert.equal(page.canStart, false);
+    await page.start();
+    assert.deepEqual(starts, []);
+});
+
+test('a wrong file replaces the one before', async () => {
+    await page.choose();
+    file = file.slice(1);
+    await page.choose();
+    assert.equal(page.file, '');
+    assert.match(page.fileError, /REV_4802/);
+    assert.equal(page.canStart, false);
+});
+
+test('it asks once before unknown firmware', async () => {
+    await page.choose();
+    assert.equal(page.file, text('firmware.unknown'));
+    agrees = false;
+    await page.start();
+    assert.equal(questions, 1);
+    assert.deepEqual(starts, []);
+    agrees = true;
+    await page.start();
+    assert.deepEqual(starts, [false]);
+});
+
+test('known firmware needs no question', async () => {
+    const image = await checkFirmware(new Blob([file]));
+    Object.assign(image, { known: { controller: 'EM150-3', version: '94' } });
+    Object.assign(page, { _image: image });
+    setController('noAnswer');
+    assert.equal(page.isSilent, true);
+    await page.start();
+    assert.equal(questions, 0);
+    assert.deepEqual(starts, [true]);
+});
+
+test('the answer does not count when the connection changed meanwhile', async () => {
+    await page.choose();
+    di(ConfirmService).ask = async () => {
+        setController('noAnswer');
+
+        return true;
+    };
+    await page.start();
+    assert.deepEqual(starts, []);
+});
+
+test('it can only be cancelled until the adapter has the file', () => {
+    const can = (['reading', 'storing', 'installing', 'checking'] as const).map(
+        (phase) => {
+            setState({ phase });
+            assert.equal(page.status, text(`firmware.phase.${phase}`));
+
+            return page.canCancel;
+        }
+    );
+    assert.deepEqual(can, [true, true, false, false]);
+});
+
+test('each end says what is true', () => {
+    const ends = (
+        [
+            'cancelled',
+            'notStarted',
+            'same',
+            'different',
+            'answers',
+            'silent',
+            'interrupted',
+        ] as const
+    ).map((result) => {
+        setState({ phase: 'done', result });
+        assert.equal(page.status, text(`firmware.result.${result}`));
+
+        return [page.isBroken, page.isUnproven];
+    });
+    assert.deepEqual(ends, [
+        [false, false],
+        [false, false],
+        [false, true],
+        [false, true],
+        [false, true],
+        [true, false],
+        [true, false],
+    ]);
+});
+
+test('the browser asks before the page is left during an upload', () => {
+    const unsaved = di(UnsavedService);
+    unsaved.listenForEvents();
+    assert.equal(unsaved.reason, null);
+    setState({ phase: 'installing' });
+    assert.equal(unsaved.reason, 'firmware');
+    setState({ phase: 'done', result: 'same' });
+    assert.equal(unsaved.reason, null);
+});

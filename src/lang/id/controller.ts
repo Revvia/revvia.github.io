@@ -1409,7 +1409,6 @@ export const idController: LanguageData = {
     'dangerous.canIdPort': 'dipilih oleh port {name}',
     'dangerous.remote': 'Kendali jarak jauh',
     'dangerous.firmware': 'Pemasangan firmware (download)',
-    'dangerous.unavailable': 'Belum tersedia',
     'remote.title': 'Kendali jarak jauh',
     'remote.open': 'Buka kendali jarak jauh',
     'remote.dangerTitle': 'Roda akan berputar',

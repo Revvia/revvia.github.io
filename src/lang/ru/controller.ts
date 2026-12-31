@@ -1429,7 +1429,6 @@ export const ruController: LanguageData = {
     'dangerous.canIdPort': 'выбран портом {name}',
     'dangerous.remote': 'Дистанционное управление',
     'dangerous.firmware': 'Загрузка прошивки',
-    'dangerous.unavailable': 'Пока нельзя использовать',
     'remote.title': 'Дистанционное управление',
     'remote.open': 'Открыть дистанционное управление',
     'remote.dangerTitle': 'Колесо будет вращаться',

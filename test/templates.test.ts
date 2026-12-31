@@ -301,7 +301,18 @@ describe('bindings', () => {
             /text\('throttle\.suggested', \{value: row\.suggested\}\)/,
             /<div \*if="canUse">[^]*@click="use\(\)"/,
         ],
-        'controller-dangerous.component.ts': [/href="\/remote"/],
+        'controller-dangerous.component.ts': [
+            /href="\/remote"/,
+            /href="\/firmware"/,
+        ],
+        'app-firmware.component.ts': [
+            /text\('firmware\.dangerFile'\)[^]*text\('firmware\.dangerFail'\)[^]*text\('firmware\.dangerReady'\)/,
+            /\.disabled="!canStart" @click="start\(\)"/,
+            /\*if="hasAdapter && isSilent"[^>]*>\s*⚠ \{\{text\('firmware\.silent'\)\}\}/,
+            /\*if="canCancel">\s*<button @click="cancel\(\)"/,
+            /\*if="isBroken">\{\{text\('firmware\.retry'\)\}\}/,
+            /\*if="isUnproven">\{\{text\('firmware\.unproven'\)\}\}/,
+        ],
         'controller-settings.component.ts': [
             /<p \*if="group\.id === 'throttle'"[^>]*>\s*<a class="button" href="\/throttle"/,
         ],

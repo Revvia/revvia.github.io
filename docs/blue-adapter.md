@@ -125,13 +125,13 @@ It limits some values without saying so (bench). So a value that comes back diff
 
 ## `BLOOD` and the stored firmware file
 
-**Wrong firmware can make a controller unusable, and nothing in the adapter protects you from that.** Revvia can't install firmware. This is here because the adapter's messages are easily misunderstood.
+**Wrong firmware can make a controller unusable, and nothing in the adapter protects you from that.** Revvia can [upload a file that you have](firmware.md), and that page also has what a real controller answers.
 
 1. After `BLOOD`, the adapter takes a file with the YMODEM protocol and stores it. The controller isn't involved yet. The first message about the new file already deletes the old one.
 2. When it has the file, it says `D` (`44`).
 3. Then it sends the file to the controller by itself, in the way that `CLERR` does.
 
-All of this was seen on the bench:
+All of this was seen on the bench, and the three steps also on a vehicle:
 
 - **`D` only means that the adapter has the file,** not the controller.
 - **It never reports a failure of the second part.** A controller that refuses, stops answering or isn't there looks the same as a success. Software can only ask the controller afterwards, and the version [doesn't help](#reading-settings), because the adapter makes it.
@@ -139,8 +139,6 @@ All of this was seen on the bench:
 - **It doesn't send a refused block again.** It goes on with the next one, so one damaged block ruins the update.
 - **The controller can't stop it.** While it sends, the adapter ignores `LDGET` and `BLOOD`. With a controller that answered everything, sending took about 6 seconds.
 - Before the file starts, `18 18` cancels. After that, the adapter gives up by itself after about 3 seconds without data.
-
-What a real controller answers during an update is not known.
 
 ## Channels A to H
 

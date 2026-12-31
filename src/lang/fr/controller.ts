@@ -1438,7 +1438,6 @@ export const frController: LanguageData = {
     'dangerous.canIdPort': 'sélectionné par le port {name}',
     'dangerous.remote': 'Commande à distance',
     'dangerous.firmware': 'Téléversement du firmware',
-    'dangerous.unavailable': 'Non disponible pour l’instant',
     'remote.title': 'Commande à distance',
     'remote.open': 'Ouvrir la commande à distance',
     'remote.dangerTitle': 'La roue va tourner',

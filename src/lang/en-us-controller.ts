@@ -18,6 +18,7 @@ export const enUSController: LanguageData = {
     'state.writing': 'Writing',
     'state.comparing': 'Comparing',
     'state.remote': 'Remote control',
+    'state.updating': 'Updating',
     'header.connection': 'Connection:',
     'header.fault': 'Fault. Show it on the dashboard.',
 
@@ -1392,6 +1393,5 @@ export const enUSController: LanguageData = {
     'dangerous.canIdNone': 'No port selects one, so the default (A) is likely.',
     'dangerous.canIdPort': 'selected by port {name}',
     'dangerous.remote': 'Remote control',
-    'dangerous.firmware': 'Firmware download',
-    'dangerous.unavailable': 'Not available yet',
+    'dangerous.firmware': 'Firmware',
 };

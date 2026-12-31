@@ -1399,7 +1399,6 @@ export const viController: LanguageData = {
     'dangerous.canIdPort': 'được chọn bởi cổng {name}',
     'dangerous.remote': 'Điều khiển từ xa',
     'dangerous.firmware': 'Nạp firmware',
-    'dangerous.unavailable': 'Chưa có',
     'remote.title': 'Điều khiển từ xa',
     'remote.open': 'Mở điều khiển từ xa',
     'remote.dangerTitle': 'Bánh xe sẽ quay',

@@ -1,21 +1,23 @@
 import { BusyService } from '../pwa/busy.service';
 import { di } from 'fudgel';
 import { combineLatest } from 'rxjs';
+import { FirmwareService, isUpdating } from './firmware.service';
 import { hasEdits, SettingsService } from './settings.service';
 import { isActive, RecordingService } from './recording.service';
 import { isRiding, RideService } from './ride.service';
 import { WriteService } from './write.service';
 
 // Why the page should stay. The language file has "updatePwa.waiting.<id>".
-export type UnsavedReason = 'edits' | 'recording' | 'writing';
+export type UnsavedReason = 'edits' | 'firmware' | 'recording' | 'writing';
 
 // Settings that are being written must be read back, the changes of the user are
 // only in memory, and a recording or a ride ends with the page. As long as there
 // is one of them, the browser asks before the page is left, and updates of the
-// app wait.
+// app wait. The same while firmware is on its way.
 export class UnsavedService {
     reason: UnsavedReason | null = null;
     private readonly _busyService = di(BusyService);
+    private readonly _firmwareService = di(FirmwareService);
     private readonly _recordingService = di(RecordingService);
     private readonly _rideService = di(RideService);
     private readonly _settingsService = di(SettingsService);
@@ -33,11 +35,13 @@ export class UnsavedService {
             this._recordingService.state(),
             this._rideService.state(),
             this._writeService.state(),
-        ]).subscribe(([settings, recording, ride, { phase }]) => {
+            this._firmwareService.state(),
+        ]).subscribe(([settings, recording, ride, { phase }, firmware]) => {
             const edits = hasEdits(settings) ? 'edits' : null;
             const others =
                 isActive(recording) || isRiding(ride) ? 'recording' : edits;
-            this.reason = phase === 'idle' ? others : 'writing';
+            const write = phase === 'idle' ? others : 'writing';
+            this.reason = isUpdating(firmware) ? 'firmware' : write;
 
             if (!this.reason) {
                 this._release?.();

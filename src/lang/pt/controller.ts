@@ -1418,7 +1418,6 @@ export const ptController: LanguageData = {
     'dangerous.canIdPort': 'selecionado pela porta {name}',
     'dangerous.remote': 'Controle remoto',
     'dangerous.firmware': 'Carregamento de firmware',
-    'dangerous.unavailable': 'Ainda não disponível',
     'remote.title': 'Controle remoto',
     'remote.open': 'Abrir controle remoto',
     'remote.dangerTitle': 'A roda vai girar',

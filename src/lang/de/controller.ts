@@ -1442,7 +1442,6 @@ export const deController: LanguageData = {
     'dangerous.canIdPort': 'ausgewählt von Port {name}',
     'dangerous.remote': 'Fernsteuerung',
     'dangerous.firmware': 'Firmware aufspielen',
-    'dangerous.unavailable': 'Noch nicht verfügbar',
     'remote.title': 'Fernsteuerung',
     'remote.open': 'Fernsteuerung öffnen',
     'remote.dangerTitle': 'Das Rad wird sich drehen',

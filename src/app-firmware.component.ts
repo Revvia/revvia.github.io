@@ -1,0 +1,262 @@
+import { BaseComponent } from './shared/base-component';
+import { checkFirmware, FirmwareImage } from './firmware/image';
+import { combineLatest } from 'rxjs';
+import { Component, ControllerMetadata, css, di, html, metadata } from 'fudgel';
+import { ConfirmService } from './services/confirm.service';
+import { ControllerService, isConnected } from './services/controller.service';
+import { FileService } from './services/file.service';
+import {
+    FirmwareResult,
+    FirmwareService,
+    FirmwareState,
+} from './services/firmware.service';
+import { focusHeading, focusNew } from './shared/focus-heading';
+import { problemText } from './controller/problem';
+import { SerialService } from './services/serial.service';
+
+type View = 'done' | 'form' | 'progress';
+
+// The controller may have no program that works.
+const BROKEN: (FirmwareResult | null)[] = ['interrupted', 'silent'];
+const UNCHANGED: (FirmwareResult | null)[] = ['cancelled', 'notStarted'];
+
+const viewOf = ({ phase }: FirmwareState): View =>
+    phase === 'idle' ? 'form' : phase === 'done' ? 'done' : 'progress';
+
+// Uploads the user's own firmware file. FirmwareService does everything, and goes on
+// when the user opens another page.
+@Component('app-firmware', {
+    style: css`
+        :host {
+            box-sizing: border-box;
+            display: block;
+            max-width: 40rem;
+            padding: 0.5rem;
+        }
+
+        h2 {
+            font-size: 1.1em;
+            margin: 0;
+        }
+
+        p,
+        ul {
+            margin: 0.5rem 0;
+            overflow-wrap: anywhere;
+        }
+
+        .box {
+            border: 2px solid var(--danger);
+            margin-bottom: 0.75rem;
+            padding: 0.5rem;
+        }
+
+        .notice {
+            background-color: var(--warning-bg);
+            padding: 0.25rem 0.5rem;
+        }
+
+        .problem {
+            background-color: var(--danger-bg);
+        }
+
+        .file {
+            font-weight: bold;
+        }
+
+        progress {
+            width: 100%;
+        }
+    `,
+    template: html`
+        <page-title id="firmware.title"></page-title>
+        <page-notices page="firmware"></page-notices>
+        <div *if="view === 'form'">
+            <div class="box">
+                <h2>⚠ {{text('firmware.dangerTitle')}}</h2>
+                <ul>
+                    <li>{{text('firmware.dangerFile')}}</li>
+                    <li>{{text('firmware.dangerFail')}}</li>
+                    <li>{{text('firmware.dangerReady')}}</li>
+                </ul>
+            </div>
+            <p>
+                <button @click="choose()">{{text('firmware.choose')}}</button>
+            </p>
+            <div role="status">
+                <p *if="file" class="file">{{file}}</p>
+                <p *if="fileError" class="notice">⚠ {{fileError}}</p>
+            </div>
+            <p *if="!hasAdapter">
+                <a href="/connect">{{text('firmware.needAdapter')}}</a>
+            </p>
+            <p *if="hasAdapter && isSilent" class="notice">
+                ⚠ {{text('firmware.silent')}}
+            </p>
+            <p>
+                <button class="danger" .disabled="!canStart" @click="start()">
+                    {{text('firmware.start')}}
+                </button>
+            </p>
+        </div>
+        <div *if="view === 'progress'">
+            <p role="status">{{status}}</p>
+            <progress *if="isStoring" max="1" value="{{progress}}"></progress>
+            <progress *if="!isStoring"></progress>
+            <p *if="canCancel">
+                <button @click="cancel()">{{text('action.cancel')}}</button>
+            </p>
+        </div>
+        <div *if="view === 'done'">
+            <div role="alert" class="ended {{isBroken ? 'box problem' : ''}}">
+                <p><b>{{status}}</b></p>
+                <p *if="error">{{error}}</p>
+                <p *if="isBroken">{{text('firmware.retry')}}</p>
+            </div>
+            <p *if="isUnproven">{{text('firmware.unproven')}}</p>
+            <button @click="again()">{{text('firmware.again')}}</button>
+        </div>
+        <p *if="view !== 'progress'">
+            <a class="button" href="/controller">{{text('changes.back')}}</a>
+        </p>
+        <docs-link page="firmware"></docs-link>
+    `,
+})
+export class AppFirmwareComponent extends BaseComponent {
+    canCancel = false;
+    canStart = false;
+    error = '';
+    // What the chosen file is
+    file = '';
+    fileError = '';
+    // The blue adapter is connected.
+    hasAdapter = false;
+    isBroken = false;
+    isSilent = false;
+    isStoring = false;
+    isUnproven = false;
+    [metadata]!: ControllerMetadata;
+    progress = 0;
+    status = '';
+    view: View;
+    private readonly _confirmService = di(ConfirmService);
+    private readonly _fileService = di(FileService);
+    private readonly _firmwareService = di(FirmwareService);
+    private _image: FirmwareImage | null = null;
+    private _isReady = false;
+    private readonly _serialService = di(SerialService);
+
+    constructor() {
+        super();
+        this.view = viewOf(this._firmwareService.snapshot());
+        this._watch(this._firmwareService.state(), (state) =>
+            this._show(state)
+        );
+        this._watch(
+            combineLatest([
+                di(ControllerService).status(),
+                this._serialService.state(),
+            ]),
+            ([{ state }]) => {
+                this.hasAdapter =
+                    isConnected(state) && this._serialService.isBlueAdapter();
+                this.isSilent = state === 'noAnswer';
+                // Until the first answer, nobody knows if it is silent.
+                this._isReady = this.hasAdapter && state !== 'reading';
+                this._showStart();
+            }
+        );
+    }
+
+    override onDestroy() {
+        this._firmwareService.close();
+        super.onDestroy();
+    }
+
+    again() {
+        this._firmwareService.close();
+    }
+
+    cancel() {
+        this._firmwareService.cancel();
+    }
+
+    async choose() {
+        const file = await this._fileService.openFirmware();
+        this._image = null;
+        this.file = '';
+        this.fileError = '';
+        this._showStart();
+
+        try {
+            const image = await checkFirmware(file);
+            this._image = image;
+            this.file = image.known
+                ? this.text('firmware.known', { ...image.known })
+                : this.text('firmware.unknown');
+        } catch (error) {
+            this.fileError = problemText(error, this._text);
+        }
+
+        this._showStart();
+    }
+
+    async start() {
+        const { _image: image, isSilent } = this;
+
+        if (!image || !this.canStart) {
+            return;
+        }
+
+        const isSure =
+            !!image.known ||
+            (await this._confirmService.ask({
+                action: this.text('firmware.start'),
+                question: this.text('firmware.unknownQuestion'),
+                title: this.text('firmware.title'),
+            }));
+
+        // Another file or connection takes another press.
+        if (
+            isSure &&
+            this.canStart &&
+            this._image === image &&
+            this.isSilent === isSilent
+        ) {
+            await this._firmwareService.start(image, isSilent);
+        }
+    }
+
+    private _show(state: FirmwareState) {
+        const { error, phase, progress, result } = state;
+        const before = this.view;
+        this.view = viewOf(state);
+        this.canCancel = phase === 'reading' || phase === 'storing';
+        this.error = error ?? '';
+        this.isBroken = BROKEN.includes(result);
+        this.isStoring = phase === 'storing';
+        this.isUnproven =
+            !!result && !this.isBroken && !UNCHANGED.includes(result);
+        this.progress = progress;
+        this.status = result
+            ? this.text(`firmware.result.${result}`)
+            : phase === 'idle' || phase === 'done'
+              ? ''
+              : this.text(`firmware.phase.${phase}`);
+
+        if (this.view === before) {
+            return;
+        }
+
+        // The button that was used is gone.
+        if (this.view === 'done') {
+            focusNew(this[metadata].host, '.ended');
+        } else {
+            focusHeading(this[metadata].host);
+        }
+    }
+
+    private _showStart() {
+        this.canStart = !!this._image && this._isReady;
+    }
+}

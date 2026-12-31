@@ -80,7 +80,7 @@ export class PageNoticesComponent extends BaseComponent {
     // "connect" is the page for connecting, which shows no settings. "ride" only
     // has what makes riding dangerous. "write" says by itself what happened to a
     // write. "remote" is the page for remote control, which says by itself what is
-    // wrong.
+    // wrong, and so does "firmware".
     page = '';
     private readonly _connectService = di(ConnectService);
     private readonly _controllerService = di(ControllerService);
@@ -136,9 +136,11 @@ export class PageNoticesComponent extends BaseComponent {
                 const isShown = ({ id }: Notice) =>
                     this.page === 'ride'
                         ? id === 'write' && isDangerous
-                        : this.page === 'remote'
-                          ? id !== 'faults' && (id !== 'write' || isDangerous)
-                          : this.page !== 'write' || id !== 'noAnswer';
+                        : this.page === 'firmware' && id === 'noAnswer'
+                          ? false
+                          : this.page === 'remote' || this.page === 'firmware'
+                            ? id !== 'faults' && (id !== 'write' || isDangerous)
+                            : this.page !== 'write' || id !== 'noAnswer';
                 this.notices = all.filter(isShown);
             }
         );

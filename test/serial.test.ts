@@ -489,3 +489,15 @@ test('a browser with one method offers only that', () => {
     delete (navigator as any).usb;
     assert.equal(new SerialService().supported(), false);
 });
+
+test('only the blue adapter counts as one', async () => {
+    const { port, service } = setup();
+    assert.equal(service.isBlueAdapter(), false);
+    await service.connect();
+    assert.equal(service.isBlueAdapter(), true);
+    // A common adapter for the serial connector
+    port.getInfo = () => ({ usbProductId: 0x7523, usbVendorId: 0x1a86 });
+    assert.equal(service.isBlueAdapter(), false);
+    await service.disconnect();
+    assert.equal(service.isBlueAdapter(), false);
+});
