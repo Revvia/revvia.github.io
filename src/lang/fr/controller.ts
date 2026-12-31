@@ -683,6 +683,47 @@ export const frController: LanguageData = {
     'source.last':
         'Affiché maintenant : le contrôleur, lu à {time} avant sa déconnexion. Pas en direct.',
 
+    // Saved settings and comparing
+    'saved.title': 'Réglages enregistrés',
+    'saved.link': 'Réglages enregistrés et comparaison',
+    'saved.new': 'Enregistrer sous un nom',
+    'saved.name': 'Nom',
+    'saved.note': 'Note',
+    'saved.save': 'Enregistrer',
+    'saved.done': 'Enregistré : {name}',
+    'saved.withChanges': 'Avec vos changements : {changes}.',
+    'saved.without':
+        'Non inclus, car cela ne peut pas encore être utilisé : {fields}.',
+    'saved.noName': 'Saisissez un nom.',
+    'saved.nameTaken': 'Ce nom est déjà utilisé.',
+    'saved.failed':
+        'L’enregistrement a échoué. Le navigateur n’a pas assez de place ou ne le permet pas.',
+    'saved.list': 'Enregistrés dans ce navigateur',
+    'saved.none': 'Rien n’est encore enregistré.',
+    'saved.help':
+        'Effacer les données de cette page les supprime. Enregistrez aussi les plus importants dans un fichier.',
+    'saved.rename': 'Renommer',
+    'saved.renameLabel': 'Renommer : {name}',
+    'saved.delete': 'Supprimer',
+    'saved.deleteQuestion':
+        'Supprimer ces réglages enregistrés ? Cette action est irréversible.',
+    'saved.sameAsController': 'Identique au contrôleur',
+    'saved.different': 'Différences avec le contrôleur : {count}',
+    'saved.same': 'Le contrôleur a les mêmes réglages que : {name}.',
+    'saved.differentFrom':
+        'Réglages du contrôleur qui diffèrent de « {name} » : {count}.',
+    'saved.compare': 'Comparer',
+    'saved.compareLabel': 'Comparer : {name}',
+    'saved.compareHelp':
+        'Pour cela, enregistrez des réglages, ouvrez un fichier ou lisez le contrôleur.',
+    'saved.controller': 'Contrôleur, lu : {time}',
+    'saved.file': 'Fichier : {name}',
+    'saved.backup': 'Sauvegarde : {name}',
+    'saved.count': 'Différences : {count}',
+    'saved.noDifference': 'Aucune différence',
+    'saved.unknownData': 'Données sans signification connue',
+    'saved.byte': 'Octet {number}',
+
     // Problems. The code of the problem is added to these.
     'problem.unknown': 'Un problème est survenu. Détails :',
     'problem.alreadyConnected':

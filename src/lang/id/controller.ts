@@ -669,6 +669,47 @@ export const idController: LanguageData = {
     'source.last':
         'Ditampilkan sekarang: kontroler, dibaca pada {time} sebelum koneksinya diputus. Bukan data langsung.',
 
+    // Saved settings and comparing
+    'saved.title': 'Pengaturan Tersimpan',
+    'saved.link': 'Pengaturan tersimpan dan perbandingan',
+    'saved.new': 'Simpan dengan nama',
+    'saved.name': 'Nama',
+    'saved.note': 'Catatan',
+    'saved.save': 'Simpan',
+    'saved.done': 'Disimpan: {name}',
+    'saved.withChanges': 'Termasuk {changes} dari Anda.',
+    'saved.without':
+        'Tidak disertakan, karena belum dapat digunakan: {fields}.',
+    'saved.noName': 'Masukkan nama.',
+    'saved.nameTaken': 'Nama ini sudah dipakai.',
+    'saved.failed':
+        'Ini tidak dapat disimpan. Browser tidak punya ruang untuk ini atau tidak mengizinkannya.',
+    'saved.list': 'Tersimpan di browser ini',
+    'saved.none': 'Belum ada yang disimpan.',
+    'saved.help':
+        'Membersihkan data halaman ini menghapusnya. Simpan juga yang penting sebagai file.',
+    'saved.rename': 'Ganti nama',
+    'saved.renameLabel': 'Ganti nama: {name}',
+    'saved.delete': 'Hapus',
+    'saved.deleteQuestion':
+        'Hapus pengaturan tersimpan ini? Ini tidak dapat dibatalkan.',
+    'saved.sameAsController': 'Sama dengan kontroler',
+    'saved.different': 'Perbedaan dengan kontroler: {count}',
+    'saved.same': 'Kontroler memiliki pengaturan yang sama dengan: {name}.',
+    'saved.differentFrom':
+        'Pengaturan kontroler yang berbeda dari "{name}": {count}.',
+    'saved.compare': 'Bandingkan',
+    'saved.compareLabel': 'Bandingkan: {name}',
+    'saved.compareHelp':
+        'Untuk ini, simpan pengaturan, buka file, atau baca kontroler.',
+    'saved.controller': 'Kontroler, dibaca pada {time}',
+    'saved.file': 'File: {name}',
+    'saved.backup': 'Cadangan: {name}',
+    'saved.count': 'Perbedaan: {count}',
+    'saved.noDifference': 'Tidak ada perbedaan',
+    'saved.unknownData': 'Data yang artinya tidak diketahui',
+    'saved.byte': 'Byte {number}',
+
     // Problems. The code of the problem is added to these.
     'problem.unknown': 'Terjadi kesalahan. Detail:',
     'problem.alreadyConnected': 'Koneksi lain masih terbuka. Putuskan dahulu.',

@@ -659,6 +659,45 @@ export const viController: LanguageData = {
     'source.last':
         'Đang hiển thị: bộ điều khiển, đọc lúc {time} trước khi ngắt kết nối. Không phải trực tiếp.',
 
+    // Saved settings and comparing
+    'saved.title': 'Cài đặt đã lưu',
+    'saved.link': 'Cài đặt đã lưu và so sánh',
+    'saved.new': 'Lưu với một tên',
+    'saved.name': 'Tên',
+    'saved.note': 'Ghi chú',
+    'saved.save': 'Lưu',
+    'saved.done': 'Đã lưu: {name}',
+    'saved.withChanges': 'Bao gồm {changes} của bạn.',
+    'saved.without': 'Không bao gồm, vì chưa thể dùng được: {fields}.',
+    'saved.noName': 'Hãy nhập tên.',
+    'saved.nameTaken': 'Tên này đã được dùng.',
+    'saved.failed':
+        'Không thể lưu. Trình duyệt không còn chỗ hoặc không cho phép.',
+    'saved.list': 'Đã lưu trong trình duyệt này',
+    'saved.none': 'Chưa lưu gì cả.',
+    'saved.help':
+        'Xóa dữ liệu của trang này sẽ xóa chúng. Hãy lưu những cài đặt quan trọng thành tệp nữa.',
+    'saved.rename': 'Đổi tên',
+    'saved.renameLabel': 'Đổi tên: {name}',
+    'saved.delete': 'Xóa',
+    'saved.deleteQuestion': 'Xóa các cài đặt đã lưu này? Không thể hoàn tác.',
+    'saved.sameAsController': 'Giống bộ điều khiển',
+    'saved.different': 'Khác với bộ điều khiển: {count}',
+    'saved.same': 'Bộ điều khiển có cài đặt giống với: {name}.',
+    'saved.differentFrom':
+        'Số cài đặt của bộ điều khiển khác với "{name}": {count}.',
+    'saved.compare': 'So sánh',
+    'saved.compareLabel': 'So sánh: {name}',
+    'saved.compareHelp':
+        'Để so sánh, hãy lưu cài đặt, mở tệp hoặc đọc bộ điều khiển.',
+    'saved.controller': 'Bộ điều khiển, đọc lúc {time}',
+    'saved.file': 'Tệp: {name}',
+    'saved.backup': 'Bản sao lưu: {name}',
+    'saved.count': 'Số điểm khác: {count}',
+    'saved.noDifference': 'Không có điểm khác',
+    'saved.unknownData': 'Dữ liệu chưa rõ ý nghĩa',
+    'saved.byte': 'Byte {number}',
+
     // Problems. The code of the problem is added to these.
     'problem.unknown': 'Đã xảy ra sự cố. Chi tiết:',
     'problem.alreadyConnected':

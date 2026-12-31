@@ -86,18 +86,17 @@ interface ShownSaved {
             margin-bottom: 0.5rem;
         }
 
-        .input {
+        .input,
+        select {
+            background-color: var(--bg-color);
+            border: 1px solid var(--button-border);
+            border-radius: var(--radius);
             box-sizing: border-box;
+            color: var(--fg-color);
             display: block;
             font: inherit;
             min-height: 44px;
-            padding: 0 0.5rem;
-            width: 100%;
-        }
-
-        select {
-            max-width: 100%;
-            min-height: 44px;
+            padding: 0.25rem 0.5rem;
             width: 100%;
         }
 

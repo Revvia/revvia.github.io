@@ -692,6 +692,47 @@ export const deController: LanguageData = {
     'source.last':
         'Jetzt angezeigt: der Controller, gelesen um {time}, bevor er getrennt wurde. Nicht live.',
 
+    // Saved settings and comparing
+    'saved.title': 'Gespeicherte Einstellungen',
+    'saved.link': 'Gespeicherte Einstellungen und Vergleich',
+    'saved.new': 'Unter einem Namen speichern',
+    'saved.name': 'Name',
+    'saved.note': 'Notiz',
+    'saved.save': 'Speichern',
+    'saved.done': 'Gespeichert: {name}',
+    'saved.withChanges': 'Enthält {changes} von Ihnen.',
+    'saved.without':
+        'Nicht enthalten, weil es noch nicht verwendet werden kann: {fields}.',
+    'saved.noName': 'Geben Sie einen Namen ein.',
+    'saved.nameTaken': 'Dieser Name wird schon verwendet.',
+    'saved.failed':
+        'Das konnte nicht gespeichert werden. Der Browser hat keinen Platz dafür oder erlaubt es nicht.',
+    'saved.list': 'In diesem Browser gespeichert',
+    'saved.none': 'Es ist noch nichts gespeichert.',
+    'saved.help':
+        'Wenn die Daten dieser Seite gelöscht werden, sind auch sie weg. Speichern Sie wichtige auch als Datei.',
+    'saved.rename': 'Umbenennen',
+    'saved.renameLabel': 'Umbenennen: {name}',
+    'saved.delete': 'Löschen',
+    'saved.deleteQuestion':
+        'Diese gespeicherten Einstellungen löschen? Das kann nicht rückgängig gemacht werden.',
+    'saved.sameAsController': 'Wie im Controller',
+    'saved.different': 'Unterschiede zum Controller: {count}',
+    'saved.same': 'Der Controller hat dieselben Einstellungen wie: {name}.',
+    'saved.differentFrom':
+        'Einstellungen des Controllers, die von „{name}“ abweichen: {count}.',
+    'saved.compare': 'Vergleichen',
+    'saved.compareLabel': 'Vergleichen: {name}',
+    'saved.compareHelp':
+        'Speichern Sie dafür Einstellungen, öffnen Sie eine Datei oder lesen Sie den Controller.',
+    'saved.controller': 'Controller, gelesen: {time}',
+    'saved.file': 'Datei: {name}',
+    'saved.backup': 'Backup: {name}',
+    'saved.count': 'Unterschiede: {count}',
+    'saved.noDifference': 'Keine Unterschiede',
+    'saved.unknownData': 'Daten ohne bekannte Bedeutung',
+    'saved.byte': 'Byte {number}',
+
     // Problems. The code of the problem is added to these.
     'problem.unknown': 'Etwas ist schiefgegangen. Einzelheiten:',
     'problem.alreadyConnected':

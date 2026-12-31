@@ -678,6 +678,47 @@ export const ruController: LanguageData = {
     'source.last':
         'Сейчас показано: контроллер, прочитано в {time}, до отключения. Не обновляется.',
 
+    // Saved settings and comparing
+    'saved.title': 'Сохранённые настройки',
+    'saved.link': 'Сохранённые настройки и сравнение',
+    'saved.new': 'Сохранить под именем',
+    'saved.name': 'Имя',
+    'saved.note': 'Заметка',
+    'saved.save': 'Сохранить',
+    'saved.done': 'Сохранено: {name}',
+    'saved.withChanges': 'Ваших правок внесено: {changes}.',
+    'saved.without':
+        'Не включено, потому что это пока нельзя применить: {fields}.',
+    'saved.noName': 'Введите имя.',
+    'saved.nameTaken': 'Это имя уже используется.',
+    'saved.failed':
+        'Не удалось сохранить. В браузере нет места для этого, или он этого не разрешает.',
+    'saved.list': 'Сохранено в этом браузере',
+    'saved.none': 'Пока ничего не сохранено.',
+    'saved.help':
+        'Очистка данных этой страницы удаляет их. Важные сохраните ещё и в файл.',
+    'saved.rename': 'Переименовать',
+    'saved.renameLabel': 'Переименовать: {name}',
+    'saved.delete': 'Удалить',
+    'saved.deleteQuestion':
+        'Удалить эти сохранённые настройки? Это нельзя отменить.',
+    'saved.sameAsController': 'Как в контроллере',
+    'saved.different': 'Отличий от контроллера: {count}',
+    'saved.same': 'В контроллере те же настройки, что и здесь: {name}.',
+    'saved.differentFrom':
+        'Настроек контроллера, которые отличаются от «{name}»: {count}.',
+    'saved.compare': 'Сравнить',
+    'saved.compareLabel': 'Сравнить: {name}',
+    'saved.compareHelp':
+        'Для этого сохраните настройки, откройте файл или прочитайте контроллер.',
+    'saved.controller': 'Контроллер, прочитано: {time}',
+    'saved.file': 'Файл: {name}',
+    'saved.backup': 'Резервная копия: {name}',
+    'saved.count': 'Отличий: {count}',
+    'saved.noDifference': 'Отличий нет',
+    'saved.unknownData': 'Данные неизвестного назначения',
+    'saved.byte': 'Байт {number}',
+
     // Problems. The code of the problem is added to these.
     'problem.unknown': 'Что-то пошло не так. Подробности:',
     'problem.alreadyConnected':

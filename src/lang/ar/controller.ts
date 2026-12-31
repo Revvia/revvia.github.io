@@ -662,6 +662,43 @@ export const arController: LanguageData = {
     'source.last':
         'المعروض الآن: وحدة التحكم، قُرئت في {time} قبل انقطاع الاتصال بها. ليس مباشرًا.',
 
+    // Saved settings and comparing
+    'saved.title': 'الإعدادات المحفوظة',
+    'saved.link': 'الإعدادات المحفوظة والمقارنة',
+    'saved.new': 'الحفظ باسم',
+    'saved.name': 'الاسم',
+    'saved.note': 'ملاحظة',
+    'saved.save': 'حفظ',
+    'saved.done': 'تم الحفظ: {name}',
+    'saved.withChanges': 'يشمل ما غيّرته: {changes}.',
+    'saved.without': 'غير مشمول، لأنه لا يمكن استخدامه بعد: {fields}.',
+    'saved.noName': 'أدخل اسمًا.',
+    'saved.nameTaken': 'هذا الاسم مستخدم بالفعل.',
+    'saved.failed':
+        'تعذّر الحفظ. لا توجد مساحة لذلك في المتصفح أو أنه لا يسمح به.',
+    'saved.list': 'محفوظة في هذا المتصفح',
+    'saved.none': 'لم يُحفظ شيء بعد.',
+    'saved.help': 'مسح بيانات هذه الصفحة يحذفها. احفظ المهم منها كملف أيضًا.',
+    'saved.rename': 'إعادة التسمية',
+    'saved.renameLabel': 'إعادة التسمية: {name}',
+    'saved.delete': 'حذف',
+    'saved.deleteQuestion':
+        'هل تريد حذف هذه الإعدادات المحفوظة؟ لا يمكن التراجع عن ذلك.',
+    'saved.sameAsController': 'مطابقة لوحدة التحكم',
+    'saved.different': 'الاختلافات عن وحدة التحكم: {count}',
+    'saved.same': 'إعدادات وحدة التحكم مطابقة لما يلي: {name}.',
+    'saved.differentFrom': 'إعدادات وحدة التحكم المختلفة عن "{name}": {count}.',
+    'saved.compare': 'مقارنة',
+    'saved.compareLabel': 'مقارنة: {name}',
+    'saved.compareHelp': 'لهذا، احفظ إعدادات أو افتح ملفًا أو اقرأ وحدة التحكم.',
+    'saved.controller': 'وحدة التحكم، قُرئت في {time}',
+    'saved.file': 'ملف: {name}',
+    'saved.backup': 'نسخة احتياطية: {name}',
+    'saved.count': 'الاختلافات: {count}',
+    'saved.noDifference': 'لا توجد اختلافات',
+    'saved.unknownData': 'بيانات غير معروفة المعنى',
+    'saved.byte': 'البايت {number}',
+
     // Problems. The code of the problem is added to these.
     'problem.unknown': 'حدث خطأ ما. التفاصيل:',
     'problem.alreadyConnected': 'ما زال هناك اتصال آخر مفتوح. اقطعه أولًا.',

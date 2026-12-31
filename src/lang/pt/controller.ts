@@ -672,6 +672,46 @@ export const ptController: LanguageData = {
     'source.last':
         'Mostrado agora: o controlador, lido ({time}) antes de ser desconectado. Não é ao vivo.',
 
+    // Saved settings and comparing
+    'saved.title': 'Configurações salvas',
+    'saved.link': 'Configurações salvas e comparação',
+    'saved.new': 'Salvar com um nome',
+    'saved.name': 'Nome',
+    'saved.note': 'Nota',
+    'saved.save': 'Salvar',
+    'saved.done': 'Salvo: {name}',
+    'saved.withChanges': 'Inclui {changes} que você fez.',
+    'saved.without': 'Não incluído, porque ainda não pode ser usado: {fields}.',
+    'saved.noName': 'Digite um nome.',
+    'saved.nameTaken': 'Este nome já está em uso.',
+    'saved.failed':
+        'Não foi possível salvar. O navegador não tem espaço para isso ou não permite.',
+    'saved.list': 'Salvas neste navegador',
+    'saved.none': 'Ainda não há nada salvo.',
+    'saved.help':
+        'Apagar os dados desta página as exclui. Salve as importantes também em arquivo.',
+    'saved.rename': 'Renomear',
+    'saved.renameLabel': 'Renomear: {name}',
+    'saved.delete': 'Excluir',
+    'saved.deleteQuestion':
+        'Excluir estas configurações salvas? Isso não pode ser desfeito.',
+    'saved.sameAsController': 'Igual ao controlador',
+    'saved.different': 'Diferenças em relação ao controlador: {count}',
+    'saved.same': 'O controlador tem as mesmas configurações que: {name}.',
+    'saved.differentFrom':
+        'Configurações do controlador que diferem de "{name}": {count}.',
+    'saved.compare': 'Comparar',
+    'saved.compareLabel': 'Comparar: {name}',
+    'saved.compareHelp':
+        'Para isso, salve configurações, abra um arquivo ou leia o controlador.',
+    'saved.controller': 'Controlador, lido: {time}',
+    'saved.file': 'Arquivo: {name}',
+    'saved.backup': 'Backup: {name}',
+    'saved.count': 'Diferenças: {count}',
+    'saved.noDifference': 'Nenhuma diferença',
+    'saved.unknownData': 'Dados sem significado conhecido',
+    'saved.byte': 'Byte {number}',
+
     // Problems. The code of the problem is added to these.
     'problem.unknown': 'Algo deu errado. Detalhes:',
     'problem.alreadyConnected':

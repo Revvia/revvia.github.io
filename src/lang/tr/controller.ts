@@ -657,6 +657,46 @@ export const trController: LanguageData = {
     'source.last':
         'Şu an gösterilen: motor sürücüsü, bağlantı kesilmeden önce okundu, saat {time}. Canlı değil.',
 
+    // Saved settings and comparing
+    'saved.title': 'Kaydedilen Ayarlar',
+    'saved.link': 'Kaydedilen Ayarlar ve Karşılaştırma',
+    'saved.new': 'Bir adla kaydet',
+    'saved.name': 'Ad',
+    'saved.note': 'Not',
+    'saved.save': 'Kaydet',
+    'saved.done': 'Kaydedildi: {name}',
+    'saved.withChanges': 'Yaptığınız {changes} dahildir.',
+    'saved.without': 'Henüz kullanılamadığı için dahil olmayanlar: {fields}.',
+    'saved.noName': 'Bir ad girin.',
+    'saved.nameTaken': 'Bu ad zaten kullanılıyor.',
+    'saved.failed':
+        'Bu saklanamadı. Tarayıcıda bunun için yer yok veya tarayıcı buna izin vermiyor.',
+    'saved.list': 'Bu tarayıcıda kayıtlı',
+    'saved.none': 'Henüz hiçbir şey kaydedilmedi.',
+    'saved.help':
+        'Bu sayfanın verileri temizlenirse silinirler. Önemli olanları dosya olarak da kaydedin.',
+    'saved.rename': 'Yeniden Adlandır',
+    'saved.renameLabel': 'Yeniden adlandır: {name}',
+    'saved.delete': 'Sil',
+    'saved.deleteQuestion':
+        'Bu kaydedilen ayarlar silinsin mi? Bu geri alınamaz.',
+    'saved.sameAsController': 'Motor sürücüsüyle aynı',
+    'saved.different': 'Motor sürücüsünden farklar: {count}',
+    'saved.same': 'Motor sürücüsündeki ayarlar şununla aynı: {name}.',
+    'saved.differentFrom':
+        'Motor sürücüsünün "{name}" ile farklı olan ayarları: {count}.',
+    'saved.compare': 'Karşılaştır',
+    'saved.compareLabel': 'Karşılaştır: {name}',
+    'saved.compareHelp':
+        'Bunun için ayarları kaydedin, bir dosya açın veya motor sürücüsünü okuyun.',
+    'saved.controller': 'Motor sürücüsü, okunma zamanı {time}',
+    'saved.file': 'Dosya: {name}',
+    'saved.backup': 'Yedek: {name}',
+    'saved.count': 'Farklar: {count}',
+    'saved.noDifference': 'Fark yok',
+    'saved.unknownData': 'Anlamı bilinmeyen veriler',
+    'saved.byte': 'Bayt {number}',
+
     // Problems. The code of the problem is added to these.
     'problem.unknown': 'Bir şeyler ters gitti. Ayrıntılar:',
     'problem.alreadyConnected': 'Başka bir bağlantı hâlâ açık. Önce onu kesin.',

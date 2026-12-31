@@ -669,6 +669,47 @@ export const esController: LanguageData = {
     'source.last':
         'Se muestra ahora: el controlador, leído ({time}) antes de que se desconectara. No es en vivo.',
 
+    // Saved settings and comparing
+    'saved.title': 'Ajustes guardados',
+    'saved.link': 'Ajustes guardados y comparación',
+    'saved.new': 'Guardar con un nombre',
+    'saved.name': 'Nombre',
+    'saved.note': 'Nota',
+    'saved.save': 'Guardar',
+    'saved.done': 'Guardado: {name}',
+    'saved.withChanges': 'Incluye {changes} que usted hizo.',
+    'saved.without':
+        'No se incluye, porque todavía no se puede usar: {fields}.',
+    'saved.noName': 'Escriba un nombre.',
+    'saved.nameTaken': 'Este nombre ya se usa.',
+    'saved.failed':
+        'No se pudo guardar. El navegador no tiene espacio para ello o no lo permite.',
+    'saved.list': 'Guardados en este navegador',
+    'saved.none': 'Todavía no hay nada guardado.',
+    'saved.help':
+        'Borrar los datos de esta página los elimina. Guarde los importantes también como archivo.',
+    'saved.rename': 'Cambiar nombre',
+    'saved.renameLabel': 'Cambiar nombre: {name}',
+    'saved.delete': 'Eliminar',
+    'saved.deleteQuestion':
+        '¿Eliminar estos ajustes guardados? No se puede deshacer.',
+    'saved.sameAsController': 'Igual que el controlador',
+    'saved.different': 'Diferencias con el controlador: {count}',
+    'saved.same': 'El controlador tiene los mismos ajustes que: {name}.',
+    'saved.differentFrom':
+        'Ajustes del controlador que difieren de «{name}»: {count}.',
+    'saved.compare': 'Comparar',
+    'saved.compareLabel': 'Comparar: {name}',
+    'saved.compareHelp':
+        'Para esto, guarde ajustes, abra un archivo o lea el controlador.',
+    'saved.controller': 'Controlador, leído: {time}',
+    'saved.file': 'Archivo: {name}',
+    'saved.backup': 'Copia de seguridad: {name}',
+    'saved.count': 'Diferencias: {count}',
+    'saved.noDifference': 'Sin diferencias',
+    'saved.unknownData': 'Datos sin significado conocido',
+    'saved.byte': 'Byte {number}',
+
     // Problems. The code of the problem is added to these.
     'problem.unknown': 'Algo salió mal. Detalles:',
     'problem.alreadyConnected':

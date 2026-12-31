@@ -671,6 +671,46 @@ export const jaController: LanguageData = {
     'source.last':
         '表示中:切断される前の{time}に読み取ったコントローラーの設定。ライブではありません。',
 
+    // Saved settings and comparing
+    'saved.title': '保存した設定',
+    'saved.link': '保存した設定と比較',
+    'saved.new': '名前を付けて保存',
+    'saved.name': '名前',
+    'saved.note': 'メモ',
+    'saved.save': '保存',
+    'saved.done': '保存しました:{name}',
+    'saved.withChanges': 'あなたの{changes}を含みます。',
+    'saved.without': 'まだ使用できないため、含まれないもの:{fields}。',
+    'saved.noName': '名前を入力してください。',
+    'saved.nameTaken': 'この名前はすでに使われています。',
+    'saved.failed':
+        '保存できませんでした。ブラウザーに空き容量がないか、許可されていません。',
+    'saved.list': 'このブラウザーに保存済み',
+    'saved.none': 'まだ何も保存されていません。',
+    'saved.help':
+        'このページのデータを消去すると削除されます。大切なものはファイルとしても保存してください。',
+    'saved.rename': '名前を変更',
+    'saved.renameLabel': '名前を変更:{name}',
+    'saved.delete': '削除',
+    'saved.deleteQuestion':
+        'この保存した設定を削除しますか?元に戻すことはできません。',
+    'saved.sameAsController': 'コントローラーと同じ',
+    'saved.different': 'コントローラーとの違い:{count}',
+    'saved.same': 'コントローラーの設定は次と同じです:{name}。',
+    'saved.differentFrom':
+        'コントローラーの設定のうち「{name}」と違うもの:{count}。',
+    'saved.compare': '比較',
+    'saved.compareLabel': '比較:{name}',
+    'saved.compareHelp':
+        '比較するには、設定を保存するか、ファイルを開くか、コントローラーを読み取ってください。',
+    'saved.controller': 'コントローラー、読み取り:{time}',
+    'saved.file': 'ファイル:{name}',
+    'saved.backup': 'バックアップ:{name}',
+    'saved.count': '違い:{count}',
+    'saved.noDifference': '違いはありません',
+    'saved.unknownData': '意味が不明なデータ',
+    'saved.byte': 'バイト{number}',
+
     // Problems. The code of the problem is added to these.
     'problem.unknown': '問題が発生しました。詳細:',
     'problem.alreadyConnected':
