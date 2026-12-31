@@ -171,7 +171,8 @@ test('nothing is recorded with an adapter that is not right', async () => {
         source.timing.pairing = id === 'notPaired' ? 100 : 3000;
         change(adapter);
         await assert.rejects(source.start(250, sink), problem(id));
-        assert.equal(adapter.gatt.connected, false, id);
+        // The page for the settings may use it then.
+        assert.equal(adapter.gatt.connected, id === 'notListening', id);
         assert.deepEqual(events, [], id);
         assert.ok(!adapter.commands.some(([x]) => x === 3), id);
     };
@@ -192,7 +193,17 @@ test('nothing is recorded with an adapter that is not right', async () => {
         x.status = () => new DataView(new ArrayBuffer(43));
     });
     await attempt('notPaired', (x) => (x.unpaired = 1e9));
-    await attempt('bluetoothUnreachable', (x) => (x.failures = 1));
+    await attempt('bridgeUnreachable', (x) => (x.failures = 1));
+});
+
+test('it leaves the connection for the settings alone', async () => {
+    const { adapter, sink, source } = bluetooth();
+    adapter.sending = true;
+    await assert.rejects(source.start(250, sink), problem('notListening'));
+    assert.deepEqual(adapter.commands, []);
+    assert.equal(adapter.gatt.connected, true);
+    adapter.sending = false;
+    await source.start(250, sink);
 });
 
 test('it does not confuse closing the list with a problem', async () => {
@@ -227,7 +238,7 @@ test('a drop while it is starting is not an interruption', async () => {
         source.timing.answer = 100;
         await assert.rejects(
             source.start(250, sink),
-            problem('bluetoothUnreachable')
+            problem('bridgeUnreachable')
         );
         await wait(30);
         assert.deepEqual(events, []);

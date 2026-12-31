@@ -260,16 +260,32 @@ test('stops waiting for the vehicle when Bluetooth disconnects', async () => {
     assert.equal(bridge.commands.length, length);
 });
 
-test('reading goes on after errors on the CAN bus, but not writing', async () => {
+test('after too many errors on the CAN bus, it does not go on by itself', async () => {
     const { bluetooth, bridge, controller, hints } = await start();
     await bluetooth.prepareWrite();
     assert.ok(bridge.mayWrite);
     bridge.busOff();
+    await until('the hint', () => hints.at(-1) === 'busFailed');
+    await assert.rejects(bluetooth.prepareWrite(), /REV_6330/);
+    await wait(20);
     assert.equal(bridge.mayRead, false);
-    await until('reading is allowed again', () => bridge.mayRead);
-    assert.equal(bridge.mayWrite, false);
-    assert.deepEqual(hints, [null]);
-    await until('live', () => controller.snapshot().state === 'live');
+    assert.equal(bridge.writes, 0);
+    await bluetooth.disconnect();
+    assert.equal(hints.at(-1), null);
+    await bluetooth.connect();
+    assert.ok(bridge.mayRead);
+    assert.notEqual(controller.snapshot().state, 'live');
+});
+
+test('leaves a recording with the same adapter alone', async () => {
+    const { bluetooth, bridge } = setup();
+    bridge.streaming = true;
+    await assert.rejects(bluetooth.connect(), /REV_6331/);
+    assert.deepEqual(bridge.commands, []);
+    assert.equal(bridge.gatt.connected, true);
+    bridge.streaming = false;
+    await bluetooth.connect();
+    assert.ok(bridge.mayRead);
 });
 
 test('a write without an answer is read back', async () => {

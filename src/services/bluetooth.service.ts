@@ -1,6 +1,10 @@
 import { BehaviorSubject, Subject } from 'rxjs';
 import { ADAPTER_SERVICE } from '../recording/adapter-protocol';
-import { bluetoothProblem, chooseBluetoothDevice } from './bluetooth-chooser';
+import {
+    bluetoothProblem,
+    chooseBluetoothDevice,
+    unreachable,
+} from './bluetooth-chooser';
 import { Bridge, BridgeHint } from './bridge';
 import { di } from 'fudgel';
 import { LogService } from './log.service';
@@ -206,14 +210,20 @@ export class BluetoothService implements MessageInterface {
                 return false;
             }
 
-            this.disconnect();
+            const problem = bluetoothProblem(error, this._device);
+            // A recording goes on with the same connection.
+            this._close(problem.id !== 'bridgeRecords');
 
-            throw bluetoothProblem(error);
+            throw problem;
         }
     }
 
     // Also cancels connecting and reconnecting.
     async disconnect() {
+        this._close(true);
+    }
+
+    private _close(disconnects: boolean) {
         if (this._state.getValue() === BluetoothState.CLOSED) {
             return;
         }
@@ -223,9 +233,12 @@ export class BluetoothService implements MessageInterface {
 
         if (device) {
             this._endConnection();
-            this._logService.event('Disconnecting from GATT server');
-            // This also ends an attempt to connect.
-            device.gatt!.disconnect();
+
+            if (disconnects) {
+                this._logService.event('Disconnecting from GATT server');
+                // This also ends an attempt to connect.
+                device.gatt!.disconnect();
+            }
         }
 
         this._device = null;
@@ -338,8 +351,8 @@ export class BluetoothService implements MessageInterface {
             () => {
                 late = true;
 
-                return new Problem(
-                    'bluetoothUnreachable',
+                return unreachable(
+                    this._device,
                     'REV_1008 Connecting took too long'
                 );
             }

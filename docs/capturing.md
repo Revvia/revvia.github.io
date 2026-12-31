@@ -4,7 +4,7 @@ The Capture page records everything on the CAN bus of a vehicle in a file, to fi
 
 The file has everything from the CAN adapter, the live data of the controller when it is connected over its own adapter, and the GPS when you turn it on here or for a ride. It stays on your phone or computer until you save or share it. Nothing is uploaded.
 
-It needs an adapter of its own that listens. The USB and Bluetooth adapters that Revvia uses for the controller don't work for this. The browser has to be Chrome or Edge on a computer. The Bluetooth CAN adapter also works with Chrome on Android.
+It needs an adapter of its own that listens. The USB and serial Bluetooth adapters that Revvia uses for the controller don't work for this. Revvia CAN Bridge can do both, but not at the same time: while it is connected for the settings, disconnect it on the Connect page before you record. The browser has to be Chrome or Edge on a computer. The Bluetooth CAN adapter also works with Chrome on Android.
 
 ## Connect it
 
@@ -32,11 +32,11 @@ Do what the line says, press "Mark", and wait 2 seconds before the next one.
 
 ## Adapters
 
-| Choice in Revvia                 | Adapter                                                                                                                                                   |
-| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Bluetooth CAN Adapter            | The homemade "Revvia CAN Bridge". The first time, hold its large button for 3 seconds until it blinks in cyan, start within 60 seconds, and allow pairing |
-| USB CAN Adapter as serial port   | A CANable 2 that is a serial port, on a computer                                                                                                          |
-| USB CAN Adapter with candleLight | An adapter with candleLight software (gs_usb), on a computer                                                                                              |
+| Choice in Revvia                 | Adapter                                                                                                                                                                                                                                                             |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Bluetooth CAN Adapter            | The homemade "Revvia CAN Bridge". The first time, hold its large button for 3 seconds until it blinks in cyan, start within 60 seconds, and allow pairing. After installing its software again, first remove it in the Bluetooth settings of your phone or computer |
+| USB CAN Adapter as serial port   | A CANable 2 that is a serial port, on a computer                                                                                                                                                                                                                    |
+| USB CAN Adapter with candleLight | An adapter with candleLight software (gs_usb), on a computer                                                                                                                                                                                                        |
 
 If the browser doesn't list your USB adapter, try the other USB choice.
 

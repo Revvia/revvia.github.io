@@ -143,6 +143,7 @@ export class SimBridge extends EventTarget {
     private _busy = false;
     private _characteristics: Record<string, Characteristic>;
     private _connection = 0;
+    private _failed = false;
     private _hasRead = false;
     private _mayRead = false;
     private _offUntil = 0;
@@ -185,6 +186,7 @@ export class SimBridge extends EventTarget {
             this.gatt.connected = false;
             this._connection += 1;
             this._close();
+            this._failed = false;
             this._hasRead = false;
             this._characteristics[COMMAND_CHARACTERISTIC].notifying = false;
             this.dispatchEvent(new Event('gattserverdisconnected'));
@@ -194,6 +196,8 @@ export class SimBridge extends EventTarget {
     // These Bluetooth operations fail or never end.
     fails: (() => Promise<void>) | null = null;
 
+    // A recording uses the same connection.
+    streaming = false;
     // The first byte of a status
     statusFormat = 1;
     // Bluetooth can't send this command.
@@ -220,6 +224,7 @@ export class SimBridge extends EventTarget {
     // Too many errors on the CAN bus
     busOff() {
         this._close();
+        this._failed = true;
     }
 
     private _answer(command: number, result: number, data: number[] = []) {
@@ -238,6 +243,10 @@ export class SimBridge extends EventTarget {
 
         if (this._busy) {
             return this._answer(command, 4);
+        }
+
+        if (this._failed) {
+            return this._answer(command, 16);
         }
 
         if (!(isChange ? this.mayWrite : this._mayRead)) {
@@ -396,14 +405,12 @@ export class SimBridge extends EventTarget {
             return 0;
         }
 
-        if (this.bitRate !== 250 || !this.traffic) {
-            return 7;
+        if (this._failed) {
+            return 16;
         }
 
-        if (mode === 2 && this._mayRead) {
-            this._writeUntil = 0;
-
-            return 0;
+        if (!this._mayRead && (this.bitRate !== 250 || !this.traffic)) {
+            return 7;
         }
 
         this._mayRead = true;
@@ -421,7 +428,7 @@ export class SimBridge extends EventTarget {
 
         const status = new Array<number>(44).fill(0);
         status[0] = this.statusFormat;
-        status[1] = this._mayRead ? 0x02 : 0x10;
+        status[1] = (this._mayRead ? 0x02 : 0x10) | (this.streaming ? 0x01 : 0);
         status[2] = 1;
         status[4] = this.bitRate & 0xff;
         status[5] = this.bitRate >> 8;

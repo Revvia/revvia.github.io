@@ -29,7 +29,8 @@ import { pause, unlessAborted, within } from '../controller/async';
 
 // What the user has to do before the adapter goes on. The language file has
 // "notice.bridge.<hint>".
-export type BridgeHint = 'otherAdapter' | 'pair' | 'smallPackets' | 'vehicle';
+export type BridgeHint =
+    'busFailed' | 'otherAdapter' | 'pair' | 'smallPackets' | 'vehicle';
 
 // Live values are always as long as this. Zeros in place of missing ones would say
 // that the motor stands still.
@@ -45,6 +46,7 @@ interface Question {
 // The adapter says so before it sends anything. WriteService counts every other result
 // that it doesn't know like no answer.
 const NOTHING_SENT = [
+    BridgeResult.BUS_FAILED,
     BridgeResult.BUSY,
     BridgeResult.NOT_ALLOWED,
     BridgeResult.NO_TRAFFIC,
@@ -139,9 +141,16 @@ export class Bridge {
         this.hint.next(null);
     }
 
-    // Pairs, and waits until the user allowed reading.
+    // Pairs, and waits until the vehicle is on.
     async start() {
         const status = await this._firstStatus();
+        const { bitRate, streaming } = parseStatus(status)!;
+
+        // Both use the same Bluetooth connection, and a recording must only listen.
+        if (streaming) {
+            throw new Problem('bridgeRecords', 'REV_6331 It is recording');
+        }
+
         await this._do(() => this._command.startNotifications());
         const version = parseVersion(
             await this._ask([...commands.version()]).answer
@@ -162,7 +171,7 @@ export class Bridge {
             );
         }
 
-        if (parseStatus(status)!.bitRate !== BIT_RATE) {
+        if (bitRate !== BIT_RATE) {
             this._check(
                 await this._ask([...commands.bitRate(BIT_RATE)]).answer
             );
@@ -351,6 +360,10 @@ export class Bridge {
     }
 
     private _check(answer: DataView) {
+        if (answer.getUint8(1) === BridgeResult.BUS_FAILED) {
+            throw new Problem('busFailed', 'REV_6330 Too many bus errors');
+        }
+
         if (answer.getUint8(1) !== BridgeResult.OK) {
             throw new Problem(
                 'adapterSettings',
@@ -467,14 +480,8 @@ export class Bridge {
                     this._hintUnlessAsking('otherAdapter');
                 } else if (result === BridgeResult.MTU_TOO_SMALL) {
                     this._hintUnlessAsking('smallPackets');
-                } else if (
-                    result === BridgeResult.NOT_ALLOWED &&
-                    !this._permission
-                ) {
-                    // The adapter ends it after too many errors on the CAN bus.
-                    this._permit('read').catch((error) =>
-                        this._log(`${error}`)
-                    );
+                } else if (result === BridgeResult.BUS_FAILED) {
+                    this._hintUnlessAsking('busFailed');
                 }
             })
             .catch((error) => this._log(`Command ${bytes[0]}: ${error}`));
@@ -482,7 +489,7 @@ export class Bridge {
         return question.written;
     }
 
-    // What the user has to do for that is more important.
+    // While it waits for the vehicle, that hint is more important.
     private _hintUnlessAsking(hint: BridgeHint | null) {
         if (!this._permission) {
             this.hint.next(hint);

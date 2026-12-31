@@ -157,11 +157,21 @@ export class BluetoothSource implements RecordingSource {
                 return null;
             }
 
-            await this.stop();
+            const problem = bluetoothProblem(error, this._device);
+
+            if (problem.id === 'notListening') {
+                // The page for the settings uses the same connection.
+                this._run += 1;
+                this._abort.abort();
+                this._command = null;
+            } else {
+                await this.stop();
+            }
+
             // Next time there is a list again, in case this was the wrong one.
             this._device = null;
 
-            throw bluetoothProblem(error);
+            throw problem;
         }
     }
 
@@ -287,6 +297,12 @@ export class BluetoothSource implements RecordingSource {
         check();
         // This also makes the phone pair.
         const { asked, status: before } = await this._readStatus(status);
+
+        // Before anything changes for the one that uses it
+        if (before.maySend) {
+            throw notListening();
+        }
+
         const restart = this._findRestart(before, asked);
 
         if (restart) {

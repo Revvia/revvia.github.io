@@ -579,6 +579,8 @@ export const enUSController: LanguageData = {
         'High voltage, also when the vehicle is off. Only look, do not touch.',
 
     // Messages above the tabs
+    'notice.bridge.busFailed':
+        'There were too many errors on the CAN bus, so the adapter stopped sending. Check the plugs and wires, then disconnect and connect again.',
     'notice.bridge.otherAdapter':
         'Another adapter talks to the controller too. Unplug the blue adapter, or disconnect it.',
     'notice.bridge.pair':
@@ -740,6 +742,8 @@ export const enUSController: LanguageData = {
         'That device is not a serial adapter. Connect again and choose another one.',
     'problem.adapterUnsupported':
         'This Bluetooth adapter is not supported yet. Please save the problem report on the File tab and send it to the author.',
+    'problem.busFailed':
+        'There were too many errors on the CAN bus, so nothing was sent. Check the plugs and wires, then disconnect and connect again.',
     'problem.bridgeIncomplete':
         'Not all settings reached the controller, so it stored nothing.',
     'problem.bridgeNotRestarted':
@@ -750,10 +754,14 @@ export const enUSController: LanguageData = {
         'The software on this Revvia CAN Bridge can only listen. Install the newest one to use it with a controller.',
     'problem.bridgeReadFirst':
         'This adapter only writes to a controller after reading its settings.',
+    'problem.bridgeRecords':
+        'This adapter is recording at the moment. Stop the recording on the Capture page first, then connect again.',
     'problem.bridgeRefused':
         'The controller refused the settings and stored nothing.',
     'problem.bridgeSilent':
         'The adapter hears nothing on the CAN bus. Turn the vehicle on, check the plugs, and connect again.',
+    'problem.bridgeUnreachable':
+        'The adapter did not respond. Check its power, move closer, and disconnect it from other devices. Was its software installed again? Then remove "Revvia CAN Bridge" in the Bluetooth settings of this device, hold the large button of the adapter for 3 seconds until it blinks in cyan, and connect again within 60 seconds.',
     'problem.bridgeUnsupported': 'Revvia CAN Bridge can not do this.',
     'problem.cableLost':
         'The connection to the adapter was lost. Check the USB plug, and connect again.',
@@ -766,9 +774,9 @@ export const enUSController: LanguageData = {
     'problem.sendStuck': 'The adapter stopped accepting data. Connect again.',
     'problem.sendFailed': 'Sending to the adapter failed. Connect again.',
     'problem.notPaired':
-        'The adapter does not know this device. If "Revvia CAN Bridge" is in the Bluetooth settings of this device, remove it there first. Then hold the large button of the adapter for 3 seconds until it blinks in cyan, start again within 60 seconds, and allow pairing.',
+        'The adapter does not know this device. If "Revvia CAN Bridge" is in the Bluetooth settings of this device, remove it there first. Then hold the large button of the adapter for 3 seconds until it blinks in cyan, start again within 60 seconds, and allow pairing. If the light turned steady green, but this device did not connect, another device was paired: hold the button for 10 seconds to forget all of them, and pair again.',
     'problem.notListening':
-        'The adapter does not confirm that it only listens, so nothing is recorded. Disconnect it from the vehicle.',
+        'The adapter does not only listen at the moment, so nothing is recorded. If it is connected for the settings, disconnect it on the Connect page first, then start again. Otherwise disconnect it from the vehicle.',
     'problem.notRecordingAdapter':
         'That is not a CAN adapter with the Revvia CAN Bridge software. Choose another one.',
     'problem.adapterFormat':

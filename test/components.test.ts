@@ -1138,7 +1138,7 @@ test('every page says what to press on the adapter', () => {
         component.page = page;
         component.onInit();
         assert.ok(!component.notices.some((x) => x.id === 'bridge'), page);
-        hint.next('read');
+        hint.next('vehicle');
         assert.ok(
             component.notices.some((x) => x.id === 'bridge'),
             page

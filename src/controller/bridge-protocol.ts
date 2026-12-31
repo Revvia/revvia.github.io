@@ -28,6 +28,8 @@ export enum BridgeResult {
     OTHER_ADAPTER = 13,
     INCOMPLETE = 14,
     MTU_TOO_SMALL = 15,
+    // Too many errors on the CAN bus. It sends nothing until Bluetooth disconnects.
+    BUS_FAILED = 16,
 }
 
 export const BIT_RATE = 250;
