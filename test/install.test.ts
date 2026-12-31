@@ -209,7 +209,7 @@ test('is installed, also when the restart never ends', async () => {
     assert.ok(device.flash.subarray(0, firmware.length).equals(firmware));
 });
 
-test('writes a real program without changing its header', async (context) => {
+test('tells the library to keep the header of the program', async (context) => {
     // The library may only change those bytes of a complete program.
     const device = new Esp32Device();
     let options: any;

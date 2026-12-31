@@ -10,6 +10,8 @@ import { RecordingService } from '../src/services/recording.service';
 import { UnsavedService } from '../src/services/unsaved.service';
 
 const firmware = new Uint8Array(5000).fill(7);
+const location = { pathname: '/adapter' };
+(globalThis as any).location = location;
 let device: Esp32Device;
 let requests: SerialPortRequestOptions[];
 let choose: () => Promise<Esp32Device>;
@@ -140,19 +142,26 @@ test('is for computers', () => {
     assert.ok(!service.supported());
 });
 
-test('the page shows each step, and stays while installing', async () => {
-    const shared = di(InstallService) as any;
-    const unsaved = new UnsavedService();
-    unsaved.listenForEvents();
+// What the pages below do with the focus and the view
+let focused = 0;
+const shown: string[] = [];
+
+const makePage = () => {
     const page = new AppAdapterComponent();
-    // The button that was used is gone, twice.
-    let focused = 0;
-    const shown: string[] = [];
     const querySelector = (selector: string) => ({
         focus: () => (focused += 1),
         scrollIntoView: () => shown.push(selector),
     });
     (page as any)[metadata] = { host: { querySelector } };
+
+    return page;
+};
+
+test('the page shows each step, and stays while installing', async () => {
+    const shared = di(InstallService) as any;
+    const unsaved = new UnsavedService();
+    unsaved.listenForEvents();
+    const page = makePage();
     const show = (change: object) => {
         shared._change(change);
 
@@ -187,6 +196,23 @@ test('the page shows each step, and stays while installing', async () => {
     await new Promise((resolve) => setTimeout(resolve));
     assert.equal(focused, 2);
     assert.deepEqual(shown.slice(2), ['[role="alert"]']);
+
+    // The language changes, then the user goes to another page.
+    shared._change({ isCancelled: false, step: 'done' });
+    location.pathname = '/adapter';
     page.onDestroy();
-    assert.equal(new AppAdapterComponent().done, false, 'seen already');
+    const again = makePage();
+    assert.equal(again.done, true);
+    location.pathname = '/files';
+    again.onDestroy();
+    assert.equal(makePage().done, false, 'seen already');
+});
+
+test('goes on when the user looks at another page', () => {
+    const shared = di(InstallService) as any;
+    shared._change({ step: 'writing' });
+    location.pathname = '/files';
+    makePage().onDestroy();
+    assert.equal(makePage().running, true);
+    shared._change({ step: 'idle' });
 });

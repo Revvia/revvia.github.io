@@ -8,6 +8,7 @@ import {
 } from './services/install.service';
 import { problemText } from './controller/problem';
 
+const ADAPTER_PATH = '/adapter';
 const BEFORE = ['unplug', 'plug', 'hold', 'choose'];
 const AFTER = ['press', 'base', 'light'];
 
@@ -140,10 +141,14 @@ export class AppAdapterComponent extends BaseComponent {
         this._watch(this._installService.state(), (state) => this._show(state));
     }
 
-    // The user has seen how it went.
+    // On another page, the user has seen how it went. In another language, this page
+    // is made again and still has to say it.
     override onDestroy() {
         super.onDestroy();
-        this._installService.clear();
+
+        if (location.pathname !== ADAPTER_PATH) {
+            this._installService.clear();
+        }
     }
 
     start() {
