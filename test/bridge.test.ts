@@ -766,13 +766,31 @@ test('a busy adapter makes the earlier question wait', async () => {
     const { bluetooth, bridge } = all;
     await bluetooth.connect();
     // Two different questions with the same command
-    bridge.commands = [];
+    let answers = 0;
+    bluetooth.receive().subscribe(() => (answers += 1));
     const show = (kind: number) =>
         bluetooth.sendBytes(
             message(...showPayload(EXAMPLE_PAGES.flat(), kind).slice(1))
         );
     await bluetooth.sendBytes(Uint8Array.from(READ_MESSAGE));
     await Promise.all([show(0), show(8)]);
-    await until('both', () => bridge.commands.length === 3);
+    // The settings are 7 of them.
+    await until('both answers', () => answers === 7 + 2);
     assert.deepEqual(bridge.wrong.filter(Boolean), []);
+});
+
+test('says which results mean that nothing was sent', async () => {
+    for (const result of [1, 2, 3, 4, 6, 7, 12, 15]) {
+        beginTest();
+        const { write } = await failWrite(result, false);
+        const { failure, record } = write.snapshot();
+        assert.match(failure!.text, /REV_6326/, `${result}`);
+        assert.equal(record, null, `${result}`);
+    }
+});
+
+test('a status of an unknown format is no reason to pair', async () => {
+    const { bluetooth, bridge } = setup();
+    bridge.statusFormat = 9;
+    await assert.rejects(bluetooth.connect(), /REV_6318/);
 });

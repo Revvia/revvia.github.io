@@ -910,9 +910,10 @@ export class WriteService {
             subscription.unsubscribe();
         }
 
-        // It answers before it restarts, and only then. So this ends the mix, although it
-        // is no proof that the drive did the same.
-        if (isAnswered) {
+        // Revvia CAN Bridge only passes on the answer of the controller, so this ends the
+        // mix. It is no proof that the drive restarted. The blue adapter gives the same
+        // answer when only the adapter restarts.
+        if (isAnswered && this._controllerService.isBridge) {
             this._store.put({ ...this._store.get(id)!, mayBeMixed: false });
         }
 

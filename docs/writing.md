@@ -41,7 +41,7 @@ After a write, `_restart()` in `WriteService` does this:
 2. Read, and ask for live data. If the motor turns, or without an answer, nothing is sent, and the page says that it was not restarted.
 3. Send `RESET`, once. Nothing sends it again by itself, or the settings.
 4. Wait 4 seconds, like Votol's apps. If fault 9 was there, look if it is gone, up to 4 times, 2 seconds apart.
-5. Read twice and compare. With the proof, this counts as after a restart. Without it, everything stays as before a restart, and the user turns the vehicle off and on. The same when the connection ends. The page says what is known: that this controller doesn't report fault 9, and if it answered.
+5. Read twice and compare. With the proof, this counts as after a restart. Without it, everything stays as before a restart, and the user turns the vehicle off and on. The same when the connection ends. The page says what is known: that this controller doesn't report fault 9, and if it answered. With Revvia CAN Bridge, the answer comes from the controller itself, so it also ends the verdict `mixed`.
 
 **Without a proof:** "Check Anyway" compares once more, and when everything matches, that is enough (`isUnproven`, the verdict `unproven`). It is never green, because nobody knows if it stays. With "Require proof of a restart" turned off in the App Settings, that happens right after step 4, which then looks only once, and no step asks to wait before turning it on. Other values than the wanted ones are still judged as before a restart.
 

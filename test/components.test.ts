@@ -396,6 +396,28 @@ test('only a Bluetooth adapter can be on the wrong connector', () => {
     }
 });
 
+test('writing without reading is not offered with the CAN Bridge', () => {
+    const service = di(BluetoothService);
+    let isBridge = false;
+    Object.defineProperty(service, 'isBridge', {
+        configurable: true,
+        get: () => isBridge,
+    });
+    restore.push(() => delete (service as any).isBridge);
+    di(SettingsService).dropController();
+    say('noAnswer');
+
+    for (const x of [false, true]) {
+        isBridge = x;
+        const page = make(PageNoticesComponent);
+        page.onInit();
+        assert.equal(
+            page.notices.some(({ id }) => id === 'silent'),
+            !x
+        );
+    }
+});
+
 test('the page for connecting says nothing about settings', () => {
     read();
     say('noAnswer');

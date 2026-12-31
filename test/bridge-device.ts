@@ -196,6 +196,8 @@ export class SimBridge extends EventTarget {
     // These Bluetooth operations fail or never end.
     fails: (() => Promise<void>) | null = null;
 
+    // The first byte of a status
+    statusFormat = 1;
     // Bluetooth can't send this command.
     failing: number | null = null;
 
@@ -429,7 +431,7 @@ export class SimBridge extends EventTarget {
         }
 
         const status = new Array<number>(44).fill(0);
-        status[0] = 1;
+        status[0] = this.statusFormat;
         status[1] = this._mayRead ? 0x02 : 0x10;
         status[2] = 1;
         status[4] = this.bitRate & 0xff;

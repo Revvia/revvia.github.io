@@ -1829,3 +1829,10 @@ test('keeping what it has does not say what is stored', () => {
     assert.equal(mayRestart(null, accept({ ...cut, ...DONE })), true);
     assert.equal(mayRestart(null, accept({ ...cut, base: EXAMPLE })), true);
 });
+
+test('a write that was not confirmed stays open until a restart', () => {
+    const mixed = record({ isClosed: true, mayBeMixed: true });
+    assert.equal(isOpen(mixed), true);
+    assert.equal(askAbout(NO_CONTACT, [mixed], true, SENT), mixed);
+    assert.equal(canAccept(mixed), false);
+});

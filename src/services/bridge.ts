@@ -244,7 +244,7 @@ export class Bridge {
         if (
             page < 1 ||
             page > PAGES ||
-            // Pages are missing before it. A page of zeros would look right then.
+            // Pages are missing before it. The comparison refuses that too.
             all.length !== start + PAGE_BYTES ||
             !isSame(payload, programPayload(all, page))
         ) {

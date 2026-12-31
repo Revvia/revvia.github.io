@@ -170,6 +170,10 @@ test('waiting can be cancelled and silence tried again', () => {
         // Somebody with a silent controller has to find it.
         ['silent', 'showWrite'],
     ]);
+    // This adapter never writes without reading.
+    assert.deepEqual(actions({ isBridge: true, status: status('noAnswer') }), [
+        ['noAnswer', 'tryAgain'],
+    ]);
 });
 
 test('closing the list of adapters is not an error', () => {
