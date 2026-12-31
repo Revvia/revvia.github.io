@@ -9,7 +9,7 @@ export const viAdapter: LanguageData = {
     'install.warning':
         'Chỉ kết nối USB-C, và không kết nối gì khác. Đừng bao giờ kết nối bộ chuyển đổi với xe cùng lúc đó.',
     'install.replaces':
-        'Việc này thay thế chương trình trên bộ chuyển đổi. Nếu bộ chuyển đổi có firmware đang hoạt động do Revvia nạp, điện thoại và máy tính vẫn được ghép đôi. Nếu không, bộ chuyển đổi sẽ quên chúng, và các bước sau khi nạp cho biết cách ghép đôi lại.',
+        'Việc này thay thế chương trình trên bộ chuyển đổi. Nếu bộ chuyển đổi có firmware hoạt động được do Revvia nạp, điện thoại và máy tính vẫn được ghép đôi. Nếu không, bộ chuyển đổi sẽ quên chúng, và các bước sau khi nạp cho biết cách ghép đôi lại.',
     'install.unsupported':
         'Trình duyệt này không thể nạp firmware. Hãy dùng Chrome hoặc Edge trên máy tính.',
     'install.before': 'Trước khi nạp',

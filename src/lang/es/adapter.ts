@@ -9,7 +9,7 @@ export const esAdapter: LanguageData = {
     'install.warning':
         'Conecte solo el USB-C, y nada más. Nunca conecte el adaptador al vehículo al mismo tiempo.',
     'install.replaces':
-        'Esto reemplaza el programa del adaptador. Si tiene un firmware que funciona y que instaló Revvia, los teléfonos y computadoras siguen vinculados. Si no, el adaptador los olvida, y los pasos después de la instalación dicen cómo vincularlos de nuevo.',
+        'Esto reemplaza el programa del adaptador. Si el adaptador tiene un firmware que funciona y que instaló Revvia, los teléfonos y computadoras siguen vinculados. Si no, el adaptador los olvida, y los pasos después de la instalación dicen cómo vincularlos de nuevo.',
     'install.unsupported':
         'Este navegador no puede instalar firmware. Use Chrome o Edge en una computadora.',
     'install.before': 'Antes de instalar',
