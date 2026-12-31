@@ -81,7 +81,7 @@ export class PageNoticesComponent extends BaseComponent {
     // "connect" is the page for connecting, which shows no settings. "ride" only
     // has what makes riding dangerous. "write" says by itself what happened to a
     // write. "remote" is the page for remote control, which says by itself what is
-    // wrong.
+    // wrong, and so does "firmware".
     page = '';
     private readonly _bluetoothService = di(BluetoothService);
     private readonly _connectService = di(ConnectService);
@@ -140,13 +140,26 @@ export class PageNoticesComponent extends BaseComponent {
                 );
                 const isDangerous =
                     !!task && ['learning', 'memory', 'problem'].includes(task);
-                // The page for writing says more about silence.
-                const isShown = ({ id }: Notice) =>
-                    this.page === 'ride'
-                        ? id === 'bridge' || (id === 'write' && isDangerous)
-                        : this.page === 'remote'
-                          ? id !== 'faults' && (id !== 'write' || isDangerous)
-                          : this.page !== 'write' || id !== 'noAnswer';
+                const isUrgent = ({ id }: Notice) =>
+                    id !== 'faults' && (id !== 'write' || isDangerous);
+                const isShown = (notice: Notice) => {
+                    switch (this.page) {
+                        case 'ride':
+                            return (
+                                notice.id === 'bridge' ||
+                                (notice.id === 'write' && isDangerous)
+                            );
+                        case 'remote':
+                            return isUrgent(notice);
+                        // These two say more about silence.
+                        case 'firmware':
+                            return notice.id !== 'noAnswer' && isUrgent(notice);
+                        case 'write':
+                            return notice.id !== 'noAnswer';
+                        default:
+                            return true;
+                    }
+                };
                 this.notices = all.filter(isShown);
             }
         );

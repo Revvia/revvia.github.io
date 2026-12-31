@@ -18,6 +18,7 @@ export const jaController: LanguageData = {
     'state.writing': '書き込み中',
     'state.comparing': '比較中',
     'state.remote': '遠隔操作',
+    'state.updating': '更新中',
     'header.connection': '接続:',
     'header.fault': '異常があります。ダッシュボードに表示します。',
 
@@ -158,6 +159,8 @@ export const jaController: LanguageData = {
         'Revviaのほかのタブとウィンドウをすべて閉じてください。書き込みを妨げることがあります。',
     'write.noLocks':
         'このブラウザーでは、書き込みの間、Revviaのほかのタブからの送信を止めることができません。',
+    'write.prepare':
+        '車両が転がり出したり倒れたりしないように駐車してください。スロットルに触れないでください。書き込むと、すぐに駆動が切れます。完了するまで、最長で一分、車両とアダプターの電源を入れたままにしてください。',
     'write.missingOne': 'チェックが入っていない欄が1つあります。',
     'write.missingMany': 'チェックが入っていない欄が{count}個あります。',
     'write.showMissing': '最初の欄へ移動',
@@ -186,8 +189,6 @@ export const jaController: LanguageData = {
         'これらの設定は、ハードウェアまたはソフトウェアの別のバージョン({other})のもので、ここ({now})では別の意味を持つ可能性があります。すべて一つずつ確認しました。バージョン番号は書き込まれません。',
     'write.check.sameController':
         'これらの設定は、同じ種類というだけでなく、まさにこのコントローラーのものです。校正値も置き換えられます。校正値が誤っていると、コントローラーは電圧と電流を誤って測定します。',
-    'write.check.standing':
-        '車両は駐車中で、転がり出したり倒れたりすることはありません。駆動輪は自由に回転でき、誰もスロットルに触れていません。書き込むと、モーターの回転中でも、すぐに駆動が切れます。',
     'write.check.unknown':
         'コントローラーの内容が不明なため、Revviaは何が変わるかを表示できません。上の設定をすべて確認しました。意味が不明なデータも送信されますが、リストにはありません。',
     'write.check.unknownBackup':
@@ -196,8 +197,6 @@ export const jaController: LanguageData = {
         'Revvia CAN Bridgeは、モデルとバージョンを読み取れません。そのためRevviaは、このファイルがこのコントローラー用かどうかを確認できません。このファイルがこのコントローラー用であることは確かです。',
     'write.check.unknownData':
         '意味が不明なデータにも違いがあります。このコントローラーは以前その内容を持っていたので、元に戻します。',
-    'write.backupHelp':
-        'Revviaは先にバックアップをこの端末に保存します。ファイルとしても保存してください。',
     'write.saveNow': '現在の設定をファイルに保存',
     'write.start': 'コントローラーに書き込む',
     'write.blind': '先に読み取らずに書き込む',
@@ -224,12 +223,6 @@ export const jaController: LanguageData = {
     'write.unreadable.question':
         'Revviaはこのデータなしで動作を始め、その内容については警告しません。データは削除されません。別の名前で保存されるだけです。',
     'write.everything': 'すべての設定が置き換えられます',
-    'write.question':
-        '完了するまで、最長で一分、車両とアダプターの電源を入れたままにしてください。中断された場合、コントローラーに何が入っているかは誰にもわかりません。',
-    'write.restartNote':
-        'その後、Revviaはコントローラーを再起動し、設定が保持されたかどうかを確認します。さらに約10秒かかります。これによって駆動が切れます。完了するまで、車両を固定して動かさず、スロットルに触れないでください。',
-    'write.helpRestart':
-        'Revviaは、書き込んだ後にコントローラーを再起動して、もう一度比較します。',
     'write.keepStill': '車両を動かさず、スロットルに触れないでください。',
     'write.factory.title': '保存されない可能性がありますが、書き込みますか?',
     'write.factory.question':
@@ -237,7 +230,6 @@ export const jaController: LanguageData = {
     'write.factory.action': 'それでも書き込む',
     'write.factory.sent':
         'ブランドの番号15は、設定を一つも保存しない工場モードである可能性があります。一部のバージョンでは、ちょうど2.1 Vの低電圧も同じです。ほかのバージョンでは、それが実際の下限となり、バッテリーをほとんど保護しません。どちらなのかは、再起動しないとわかりません。',
-    'write.questionTitle': '今すぐコントローラーに書き込みますか?',
     'write.learningNote':
         '⚠ 自己学習がオンです。次の起動時に、モーターがひとりでに回転するおそれがあります。モーターをしっかり固定し、誰も車輪に近づけないでください。',
     'write.phase.reading': 'コントローラーを読み取って確認しています',
@@ -258,12 +250,6 @@ export const jaController: LanguageData = {
     'write.failed.compare': '比較できませんでした',
     'write.failed.restart': '再起動を確認できませんでした',
     'write.failed.notRestarted': 'コントローラーは再起動されませんでした',
-    'write.notRestarted':
-        'Revviaが自動的に何かをもう一度送信することはありません。',
-    'write.anyway.title': '再起動の証拠なしで確認しますか?',
-    'write.anyway.question':
-        '設定が一致すれば、Revviaはそれ以上再起動を求めません。しかし再起動するまで、コントローラーは、保存していない設定を示すことがあります。再起動したことをまったく示さないコントローラーもあります。「常にそうする」を選ぶと、「アプリ設定」の「再起動の証拠を必要とする」もオフになります。',
-    'write.anyway.always': '常にそうする',
     'write.after.title': '設定を送信しました。次はどうしますか?',
     'write.after.note':
         '「再起動」は、駆動を切ってから比較します。設定が残るかどうかは、これでしかわかりません。車両を固定して動かさず、スロットルに触れないでください。「確認」は、再起動せずに比較します。',
@@ -335,21 +321,12 @@ export const jaController: LanguageData = {
     'write.verdict.partly': '一部があるべき状態になっていません',
     'write.verdict.unchecked':
         '設定は読み戻しましたが、確認が一つ済んでいません',
-    'write.verdict.unproven':
-        '設定は一致していますが、再起動を確認できませんでした',
+    'write.verdict.unproven': '設定はコントローラーに入っています',
     'write.verdict.unknown': 'コントローラーの現在の内容は不明です',
     'write.stored.details':
         '二回読み戻しました。すべてがあるべき状態になっています。',
     'write.stored.unproven':
         '再起動するまで、コントローラーは、保存していなくても送信された内容を示すことがあります。設定が残るかどうかは、再起動しないとわかりません。',
-    'write.restart.noFault':
-        'このコントローラーは、書き込みの後に異常9を報告しませんでした。多くのコントローラーではこれが正常ですが、その場合、Revviaには再起動したかどうか確実にはわかりません。',
-    'write.restart.answered':
-        '再起動の指示に応答しました。よい兆候ですが、証拠ではありません。',
-    'write.restart.silent':
-        '再起動の指示に応答しませんでした。まったく応答しないコントローラーもあります。',
-    'write.unproven.details':
-        '再起動するまで、コントローラーは、保存しなかった場合でも、送信された内容を示すことがあります。',
     'write.stored.others':
         '二回読み戻しました。ほかはすべてあるべき状態になっています。',
     'write.otherData.details':
@@ -488,7 +465,6 @@ export const jaController: LanguageData = {
     'write.button.restart': 'コントローラーを再起動',
     'write.button.restarted': '電源を入れ直したので比較',
     'write.button.accept': 'コントローラーの値を維持',
-    'write.showSteps': '次にすることを表示',
     'write.button.anyway': 'それでも確認',
     'write.button.base': '以前の設定を開く',
     'write.button.wanted': 'あるべき設定を開く',
@@ -868,8 +844,6 @@ export const jaController: LanguageData = {
         'この端末がスリープしていたか、遅すぎたため、停止しました。画面をオンのままにしてください。',
     'problem.writeNotRead':
         'コントローラーから設定が送られてこなかったか、二回の内容が同じではありませんでした。',
-    'problem.writeNotRestarted':
-        'コントローラーが再起動したことを示すものが何もありませんでした。',
     'problem.writeOnlyByHand':
         '自己学習または工場モードがオンになっている可能性があります。そのため、Revviaはこのコントローラーを自動的に再起動しません。',
     'problem.writeOtherTab':
@@ -1468,7 +1442,63 @@ export const jaController: LanguageData = {
     'dangerous.canIdPort': 'ポート{name}で選択',
     'dangerous.remote': '遠隔操作',
     'dangerous.firmware': 'ファームウェアの書き込み',
-    'dangerous.unavailable': 'まだ使用できません',
+
+    // Firmware
+    'firmware.title': 'ファームウェアの書き込み',
+    'firmware.open': 'ファームウェアの書き込みを開く',
+    'firmware.dangerTitle': '車両が動かなくなることがあります',
+    'firmware.dangerFile':
+        '必ず、このコントローラー専用のファイルだけを使用してください。間違ったファイルを使うと、コントローラーが使えなくなることがあります。',
+    'firmware.dangerFail':
+        '書き込みに失敗すると、次の書き込みが成功するまで車両は動きません。',
+    'firmware.dangerReady':
+        '車両をスタンドで駐車し、バッテリーを充電して、充電器を外しておいてください。',
+    'firmware.needAdapter': '先に青いUSBアダプターで接続してください。',
+    'firmware.silent':
+        'コントローラーが応答しません。以前にファームウェアの書き込みが失敗した場合にだけ続けてください。',
+    'firmware.waiting': 'コントローラーの応答を待っています。',
+    'firmware.choose': 'ファイルを選択',
+    'firmware.known': '「{controller}」用のバージョン{version}',
+    'firmware.unknown':
+        '不明なファームウェアです。ファイルは破損していません。',
+    'firmware.unknownQuestion':
+        'Revviaはこのファイルを知りません。このコントローラー用のファイルで間違いありませんか?',
+    'firmware.silentQuestion':
+        'Revviaは何が接続されているかを確認できません。接続されているのは黒いテープが付いた青いアダプターですか? また、ファイルはこのコントローラー用ですか?',
+    'firmware.start': '書き込む',
+    'firmware.phase.reading': '設定を読み取っています',
+    'firmware.phase.storing': 'ファイルをアダプターに送信しています',
+    'firmware.phase.installing':
+        'アダプターがコントローラーを更新しています。約15秒かかります。何も抜かず、何も電源を切らないでください。',
+    'firmware.phase.checking':
+        'コントローラーを待っています。最長で一分かかります。何も抜かず、何も電源を切らないでください。',
+    'firmware.result.cancelled':
+        'キャンセルしました。コントローラーは変更されていません。',
+    'firmware.result.notStarted':
+        'コントローラーには何も書き込まれていません。',
+    'firmware.result.same': 'コントローラーは応答していて、設定は同じです。',
+    'firmware.result.different':
+        'コントローラーは応答していますが、一部の設定が異なります。以前の設定は、先ほど保存されたファイルにあります。',
+    'firmware.result.answers': 'コントローラーが再び応答しています。',
+    'firmware.result.silent': 'コントローラーが応答しません。',
+    'firmware.result.interrupted':
+        '書き込み中に接続が終了しました。コントローラーには現在、動作するファームウェアがない可能性があります。',
+    'firmware.signals':
+        '更新の結果がわかるのはアダプターだけです。短いビープ音が二回鳴って緑のランプが点灯: 成功。ビープ音が三回鳴って赤いランプが点滅: 失敗。その場合は、ファイルをもう一度書き込んでください。',
+    'firmware.retry':
+        'まず、アダプターのビープ音が三回鳴るまで、または2分間、すべてをそのままにしてください。アダプターがまだ動作している可能性があります。次に車両の電源を切り、30秒後に再び入れてください。アダプターを抜いて差し直し、接続してください。コントローラーが応答しない場合は、同じファイルをもう一度書き込んでください。',
+    'firmware.again': '戻る',
+    'problem.firmwareFile':
+        'これはCANバス付きコントローラー用のファームウェアではないか、ファイルが破損しています。',
+    'problem.firmwareAdapter':
+        'ファームウェアは、青いUSBアダプターでのみ書き込めます。',
+    'problem.firmwareRefused':
+        'アダプターがファイルを受け付けませんでした。差し直して接続し、もう一度試してください。',
+    'problem.firmwareBusy':
+        'アダプターが応答しません。まだ動作している可能性があるので、2分待ってください。その後、差し直して接続し、もう一度試してください。',
+    'problem.firmwareUnsure':
+        'ファイル全体を受け取ったという確認が、アダプターからありませんでした。アダプターの短いビープ音が二回鳴った場合を除き、もう一度書き込んでください。',
+
     'remote.title': '遠隔操作',
     'remote.open': '遠隔操作を開く',
     'remote.dangerTitle': '車輪が回転します',

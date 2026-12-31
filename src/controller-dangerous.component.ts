@@ -39,7 +39,7 @@ import { showCanId } from './controller/show';
         </section>
         <section>
             <h2>{{text('dangerous.firmware')}}</h2>
-            <div class="value">{{text('dangerous.unavailable')}}</div>
+            <a class="button" href="/firmware">{{text('firmware.open')}}</a>
         </section>
     `,
 })

@@ -18,6 +18,7 @@ export const enUSController: LanguageData = {
     'state.writing': 'Writing',
     'state.comparing': 'Comparing',
     'state.remote': 'Remote control',
+    'state.updating': 'Updating',
     'header.connection': 'Connection:',
     'header.fault': 'Fault. Show it on the dashboard.',
 
@@ -158,6 +159,8 @@ export const enUSController: LanguageData = {
         'Close all other tabs and windows of Revvia. They can disturb the write.',
     'write.noLocks':
         'This browser can not stop other tabs of Revvia from sending during the write.',
+    'write.prepare':
+        'Park the vehicle so that it can not roll or fall. Do not touch the throttle. Writing cuts the drive at once. Leave the vehicle and the adapter on until this is done, up to a minute.',
     'write.missingOne': '1 box is not ticked.',
     'write.missingMany': '{count} boxes are not ticked.',
     'write.showMissing': 'Go to the First',
@@ -186,8 +189,6 @@ export const enUSController: LanguageData = {
         'The settings are from another hardware or software version ({other}), and may mean something else here ({now}). I checked every one. The version numbers are not written.',
     'write.check.sameController':
         'These settings are from exactly this controller, not only the same kind. The calibration is replaced, too. A wrong one makes the controller measure voltage and current wrong.',
-    'write.check.standing':
-        'The vehicle is parked and can not roll or fall. The driven wheel can turn freely, and nobody touches the throttle. Writing cuts the drive at once, also while the motor turns.',
     'write.check.unknown':
         'Revvia can not show what changes, because it does not know what the controller has. I checked all settings above. Data without a known meaning is sent too, and is not in the list.',
     'write.check.unknownBackup':
@@ -196,8 +197,6 @@ export const enUSController: LanguageData = {
         'Revvia CAN Bridge can not read the model and the versions. So Revvia can not check if this file is for this controller. I am sure that it is.',
     'write.check.unknownData':
         'Data without a known meaning is different, too. This controller had it like that before, and I want it back.',
-    'write.backupHelp':
-        'Revvia first stores a backup on this device. Also save it as a file.',
     'write.saveNow': 'Save Present Settings',
     'write.start': 'Write to the Controller',
     'write.blind': 'Write Without Reading First',
@@ -224,12 +223,6 @@ export const enUSController: LanguageData = {
     'write.unreadable.question':
         'Revvia starts without it and does not warn about what is in it. It is not deleted, only stored under another name.',
     'write.everything': 'All settings are replaced',
-    'write.question':
-        'Leave the vehicle and the adapter on until this is done, up to a minute. After an interruption, nobody knows what the controller has.',
-    'write.restartNote':
-        'Then Revvia restarts the controller and checks if it kept the settings, about 10 seconds more. This cuts the drive. Keep the vehicle still and secured, and do not touch the throttle until it is done.',
-    'write.helpRestart':
-        'Revvia restarts the controller after writing, and compares again.',
     'write.keepStill': 'Keep the vehicle still, and do not touch the throttle.',
     'write.factory.title': 'Write, although it may not be stored?',
     'write.factory.question':
@@ -237,7 +230,6 @@ export const enUSController: LanguageData = {
     'write.factory.action': 'Write Anyway',
     'write.factory.sent':
         'Brand number 15 can be a factory mode that stores none of the settings. In some versions, an undervoltage of exactly 2.1 V is the same. In others, it is the real limit, which hardly protects the battery. Only a restart shows which.',
-    'write.questionTitle': 'Write to the controller now?',
     'write.learningNote':
         '⚠ Self-learning is on. The motor may turn by itself at the next start. Mount it firmly and keep everybody away from the wheel.',
     'write.phase.reading': 'Reading and checking the controller',
@@ -258,11 +250,6 @@ export const enUSController: LanguageData = {
     'write.failed.compare': 'Comparing did not work',
     'write.failed.restart': 'The restart was not confirmed',
     'write.failed.notRestarted': 'The controller was not restarted',
-    'write.notRestarted': 'Revvia does not send anything again by itself.',
-    'write.anyway.title': 'Check without proof of a restart?',
-    'write.anyway.question':
-        'If the settings match, Revvia does not ask for a restart any more. But before a restart, a controller can show settings that it did not store. Some controllers never show that they have restarted. "Always Do That" also turns off "Require proof of a restart" in the App Settings.',
-    'write.anyway.always': 'Always Do That',
     'write.after.title': 'The settings were sent. What next?',
     'write.after.note':
         '"Restart" cuts the drive, and then compares. Only that shows if the settings stay. Keep the vehicle still and secured, and do not touch the throttle. "Check" compares without a restart.',
@@ -328,20 +315,11 @@ export const enUSController: LanguageData = {
     'write.verdict.partly': 'Not everything is as it should be',
     'write.verdict.unchecked':
         'The settings were read back, but one check is missing',
-    'write.verdict.unproven':
-        'The settings match, but the restart was not confirmed',
+    'write.verdict.unproven': 'The settings are in the controller',
     'write.verdict.unknown': 'It is not known what the controller has now',
     'write.stored.details': 'Read back twice. Everything is as it should be.',
     'write.stored.unproven':
         'Before a restart, the controller can show what was sent without having stored it. Only a restart shows if the settings stay.',
-    'write.restart.noFault':
-        'This controller did not report fault 9 after the write. That is normal for many, but then Revvia can not be sure that it restarted.',
-    'write.restart.answered':
-        'It answered the restart. That is a good sign, but no proof.',
-    'write.restart.silent':
-        'It did not answer the restart. Some controllers never do.',
-    'write.unproven.details':
-        'Before a restart, a controller can show what was sent, also when it did not store it.',
     'write.stored.others':
         'Read back twice. Everything else is as it should be.',
     'write.otherData.details':
@@ -474,7 +452,6 @@ export const enUSController: LanguageData = {
     'write.button.restart': 'Restart the Controller',
     'write.button.restarted': 'It Was Off and On, Compare',
     'write.button.accept': 'Keep What the Controller Has',
-    'write.showSteps': 'Show What to Do Next',
     'write.button.anyway': 'Check Anyway',
     'write.button.base': 'Open the Settings From Before',
     'write.button.wanted': 'Open What It Should Have',
@@ -848,8 +825,6 @@ export const enUSController: LanguageData = {
         'This device was asleep or too slow, so it stopped. Keep the screen on.',
     'problem.writeNotRead':
         'The controller did not send its settings, or not twice the same.',
-    'problem.writeNotRestarted':
-        'The controller gave no sign that it has restarted.',
     'problem.writeOnlyByHand':
         'Self-learning or the factory mode may be on. So Revvia does not restart this controller by itself.',
     'problem.writeOtherTab':
@@ -1443,6 +1418,5 @@ export const enUSController: LanguageData = {
     'dangerous.canIdNone': 'No port selects one, so the default (A) is likely.',
     'dangerous.canIdPort': 'selected by port {name}',
     'dangerous.remote': 'Remote control',
-    'dangerous.firmware': 'Firmware download',
-    'dangerous.unavailable': 'Not available yet',
+    'dangerous.firmware': 'Firmware',
 };

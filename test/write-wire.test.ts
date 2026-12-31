@@ -172,7 +172,7 @@ test('CAN bus settings only when they are wanted', async () => {
     assert.match(tab.form().can, /channel B, 500 kbit\/s/);
     assert.deepEqual(
         tab.form().checks.map((x) => x.id),
-        ['standing']
+        []
     );
     await tab.write.write(tab.plan());
     assert.deepEqual(framesOf(tab.device), expected({ 3: PAGE_3_WITH_17 }));
@@ -183,7 +183,7 @@ test('CAN bus settings only when they are wanted', async () => {
     const { checks } = tab.form({ withCan: true });
     assert.deepEqual(
         checks.map((x) => x.id),
-        ['canSetting', 'standing']
+        ['canSetting']
     );
     assert.match(checks[0].text, /channel A, 250 kbit\/s.*channel B, 500/);
     await tab.write.write(tab.plan({ withCan: true }));

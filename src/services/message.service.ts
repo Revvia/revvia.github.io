@@ -1,7 +1,9 @@
 import { BehaviorSubject, Observable, Subject, Subscription } from 'rxjs';
 import { di } from 'fudgel';
+import { FirmwareOrder } from '../firmware/upload';
 import { isReadRequest, resetPayload, toHex } from '../controller/protocol';
 import { LogService } from './log.service';
+import { Problem } from '../controller/problem';
 import { RemoteOrder } from '../controller/remote-control';
 import { WriteOrder } from '../controller/write-order';
 
@@ -11,6 +13,9 @@ export enum MessageState {
 }
 
 export interface MessageInterface {
+    // If this looks like the adapter that stores firmware. Only that one may get it.
+    // Another device with the same chip could look the same.
+    isBlueAdapter?(): boolean;
     ready(): Observable<boolean>;
     receive(): Observable<Uint8Array>;
     sendBytes(bytes: Uint8Array): Promise<void>;
@@ -83,7 +88,7 @@ export class MessageService {
 
     // The only way to send something that changes the settings: the next page of
     // those that were approved, see write-order.ts. There is no way to choose the
-    // bytes here. Never add BLOOD or others.
+    // bytes here.
     async sendPage(
         order: WriteOrder,
         sending: (payload: Uint8Array) => void
@@ -92,6 +97,20 @@ export class MessageService {
         const payload = WriteOrder.take(order);
         sending(payload.slice());
         await this._send(payload);
+    }
+
+    // The only way to send firmware: the next part of a file that was checked, see
+    // src/firmware/upload.ts. There is no way to choose the bytes here. Never add CLERR,
+    // which sends whatever file the adapter has, or BLOTD.
+    async sendFirmware(order: FirmwareOrder): Promise<void> {
+        const adapter = this._checkBlueAdapter();
+        await adapter.sendBytes(FirmwareOrder.take(order));
+    }
+
+    // Ends it early, as long as the controller isn't involved
+    async cancelFirmware(order: FirmwareOrder): Promise<void> {
+        const adapter = this._checkBlueAdapter();
+        await adapter.sendBytes(FirmwareOrder.cancel(order));
     }
 
     // Restarts the controller. Only WriteService may do that, after a write.
@@ -104,6 +123,18 @@ export class MessageService {
 
     state() {
         return this._state.asObservable();
+    }
+
+    // Without this adapter, the file would go to a controller that is connected
+    // directly, and those need other firmware.
+    private _checkBlueAdapter() {
+        const openInterface = this._checkOpen();
+
+        if (!openInterface.isBlueAdapter?.()) {
+            throw new Problem('firmwareAdapter', 'REV_4808 Not the adapter');
+        }
+
+        return openInterface;
     }
 
     private _checkOpen() {

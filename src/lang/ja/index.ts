@@ -106,6 +106,8 @@ export const strings: LanguageData = {
     'updatePwa.reload': '今すぐ再読み込み',
     'updatePwa.skip': '次回起動時',
     'updatePwa.waiting.edits': '変更した設定がなくなるまで、更新は待機します。',
+    'updatePwa.waiting.firmware':
+        'ファームウェアの書き込みが終わるまで、更新は待機します。',
     'updatePwa.waiting.recording': '記録が終わるまで、更新は待機します。',
     'updatePwa.waiting.writing':
         '設定の書き込みが終わるまで、更新は待機します。',

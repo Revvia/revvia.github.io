@@ -18,6 +18,7 @@ export const ptController: LanguageData = {
     'state.writing': 'Gravando',
     'state.comparing': 'Comparando',
     'state.remote': 'Controle remoto',
+    'state.updating': 'Atualizando',
     'header.connection': 'Conexão:',
     'header.fault': 'Falha. Mostrar no painel.',
 
@@ -163,6 +164,8 @@ export const ptController: LanguageData = {
         'Feche todas as outras abas e janelas do Revvia. Elas podem interferir na gravação.',
     'write.noLocks':
         'Este navegador não consegue impedir que outras abas do Revvia enviem dados durante a gravação.',
+    'write.prepare':
+        'Estacione o veículo de modo que ele não possa sair rolando nem cair. Não toque no acelerador. A gravação corta a tração imediatamente. Deixe o veículo e o adaptador ligados até terminar, no máximo um minuto.',
     'write.missingOne': '1 caixa não está marcada.',
     'write.missingMany': '{count} caixas não estão marcadas.',
     'write.missingMany#count.one': '{count} caixa não está marcada.',
@@ -192,8 +195,6 @@ export const ptController: LanguageData = {
         'As configurações são de outra versão de hardware ou software ({other}) e podem significar outra coisa aqui ({now}). Verifiquei cada uma delas. Os números de versão não são gravados.',
     'write.check.sameController':
         'Estas configurações são exatamente deste controlador, não apenas de um do mesmo tipo. A calibração também é substituída. Uma errada faz o controlador medir a tensão e a corrente de forma errada.',
-    'write.check.standing':
-        'O veículo está estacionado e não pode sair rolando nem cair. A roda motriz pode girar livremente, e ninguém toca no acelerador. A gravação corta a tração imediatamente, mesmo com o motor girando.',
     'write.check.unknown':
         'O Revvia não consegue mostrar o que muda, porque não sabe o que o controlador tem. Verifiquei todas as configurações acima. Dados sem significado conhecido também são enviados e não estão na lista.',
     'write.check.unknownBackup':
@@ -202,8 +203,6 @@ export const ptController: LanguageData = {
         'O Revvia CAN Bridge não consegue ler o modelo e as versões. Por isso, o Revvia não consegue verificar se este arquivo é para este controlador. Tenho certeza de que é.',
     'write.check.unknownData':
         'Dados sem significado conhecido também são diferentes. Este controlador os tinha assim antes, e quero isso de volta.',
-    'write.backupHelp':
-        'O Revvia primeiro armazena um backup neste dispositivo. Salve-o também em um arquivo.',
     'write.saveNow': 'Salvar configurações atuais',
     'write.start': 'Gravar no controlador',
     'write.blind': 'Gravar sem ler antes',
@@ -231,12 +230,6 @@ export const ptController: LanguageData = {
     'write.unreadable.question':
         'O Revvia começa sem isso e não avisa sobre o que há ali. Nada é excluído, apenas armazenado com outro nome.',
     'write.everything': 'Todas as configurações são substituídas',
-    'write.question':
-        'Deixe o veículo e o adaptador ligados até terminar, no máximo um minuto. Após uma interrupção, ninguém sabe o que o controlador tem.',
-    'write.restartNote':
-        'Depois o Revvia reinicia o controlador e verifica se ele manteve as configurações, cerca de 10 segundos a mais. Isso corta a tração. Mantenha o veículo parado e preso, e não toque no acelerador até terminar.',
-    'write.helpRestart':
-        'Depois de gravar, o Revvia reinicia o controlador e compara novamente.',
     'write.keepStill': 'Mantenha o veículo parado e não toque no acelerador.',
     'write.factory.title': 'Gravar, embora talvez não seja armazenado?',
     'write.factory.question':
@@ -244,7 +237,6 @@ export const ptController: LanguageData = {
     'write.factory.action': 'Gravar mesmo assim',
     'write.factory.sent':
         'O número 15 como marca pode ser um modo de fábrica que não armazena nenhuma das configurações. Em algumas versões, uma subtensão de exatamente 2,1 V tem o mesmo efeito. Em outras, é o limite real, que quase não protege a bateria. Só um reinício mostra qual é o caso.',
-    'write.questionTitle': 'Gravar no controlador agora?',
     'write.learningNote':
         '⚠ O autoaprendizado está ativado. O motor pode girar sozinho na próxima partida. Monte-o com firmeza e mantenha todos longe da roda.',
     'write.phase.reading': 'Lendo e verificando o controlador',
@@ -267,12 +259,6 @@ export const ptController: LanguageData = {
     'write.failed.compare': 'A comparação não funcionou',
     'write.failed.restart': 'O reinício não foi confirmado',
     'write.failed.notRestarted': 'O controlador não foi reiniciado',
-    'write.notRestarted':
-        'O Revvia não envia nada novamente por conta própria.',
-    'write.anyway.title': 'Verificar sem prova de um reinício?',
-    'write.anyway.question':
-        'Se as configurações coincidirem, o Revvia não pede mais um reinício. Mas, antes de um reinício, um controlador pode mostrar configurações que não armazenou. Alguns controladores nunca mostram que reiniciaram. "Fazer isso sempre" também desativa "Exigir prova de um reinício" nas Configurações do app.',
-    'write.anyway.always': 'Fazer isso sempre',
     'write.after.title': 'As configurações foram enviadas. E agora?',
     'write.after.note':
         '"Reiniciar" corta a tração e depois compara. Só isso mostra se as configurações permanecem. Mantenha o veículo parado e preso, e não toque no acelerador. "Verificar" compara sem um reinício.',
@@ -346,20 +332,11 @@ export const ptController: LanguageData = {
     'write.verdict.partly': 'Nem tudo está como deveria',
     'write.verdict.unchecked':
         'As configurações foram relidas, mas falta uma verificação',
-    'write.verdict.unproven':
-        'As configurações coincidem, mas o reinício não foi confirmado',
+    'write.verdict.unproven': 'As configurações estão no controlador',
     'write.verdict.unknown': 'Não se sabe o que o controlador tem agora',
     'write.stored.details': 'Relidas duas vezes. Tudo está como deveria.',
     'write.stored.unproven':
         'Antes de um reinício, o controlador pode mostrar o que foi enviado sem tê-lo armazenado. Só um reinício mostra se as configurações permanecem.',
-    'write.restart.noFault':
-        'Este controlador não informou a falha 9 após a gravação. Isso é normal para muitos, mas então o Revvia não pode ter certeza de que ele reiniciou.',
-    'write.restart.answered':
-        'Ele respondeu ao reinício. É um bom sinal, mas nenhuma prova.',
-    'write.restart.silent':
-        'Ele não respondeu ao reinício. Alguns controladores nunca respondem.',
-    'write.unproven.details':
-        'Antes de um reinício, um controlador pode mostrar o que foi enviado, mesmo que não o tenha armazenado.',
     'write.stored.others':
         'Relidas duas vezes. Todo o resto está como deveria.',
     'write.otherData.details':
@@ -492,7 +469,6 @@ export const ptController: LanguageData = {
     'write.button.restart': 'Reiniciar o controlador',
     'write.button.restarted': 'Foi desligado e ligado, comparar',
     'write.button.accept': 'Manter o que o controlador tem',
-    'write.showSteps': 'Mostrar o que fazer agora',
     'write.button.anyway': 'Verificar mesmo assim',
     'write.button.base': 'Abrir as configurações de antes',
     'write.button.wanted': 'Abrir o que ele deveria ter',
@@ -867,8 +843,6 @@ export const ptController: LanguageData = {
         'Este dispositivo estava em suspensão ou lento demais, por isso a operação parou. Mantenha a tela ligada.',
     'problem.writeNotRead':
         'O controlador não enviou suas configurações, ou não enviou as mesmas duas vezes.',
-    'problem.writeNotRestarted':
-        'O controlador não deu nenhum sinal de que reiniciou.',
     'problem.writeOnlyByHand':
         'O autoaprendizado ou o modo de fábrica pode estar ativado. Por isso, o Revvia não reinicia este controlador por conta própria.',
     'problem.writeOtherTab':
@@ -1470,7 +1444,61 @@ export const ptController: LanguageData = {
     'dangerous.canIdPort': 'selecionado pela porta {name}',
     'dangerous.remote': 'Controle remoto',
     'dangerous.firmware': 'Carregamento de firmware',
-    'dangerous.unavailable': 'Ainda não disponível',
+
+    // Firmware
+    'firmware.title': 'Carregamento de firmware',
+    'firmware.open': 'Abrir o firmware',
+    'firmware.dangerTitle': 'Isto pode deixar o veículo sem funcionar',
+    'firmware.dangerFile':
+        'Use somente um arquivo para exatamente este controlador. Um arquivo errado pode torná-lo inutilizável.',
+    'firmware.dangerFail':
+        'Se o carregamento do firmware falhar, o veículo não funciona até que outro dê certo.',
+    'firmware.dangerReady':
+        'Estacione o veículo no cavalete, com a bateria carregada e o carregador desconectado.',
+    'firmware.needAdapter': 'Conecte-se primeiro com o adaptador USB azul.',
+    'firmware.silent':
+        'O controlador não responde. Continue somente se um carregamento de firmware falhou antes.',
+    'firmware.waiting': 'Aguardando uma resposta do controlador.',
+    'firmware.choose': 'Escolher arquivo',
+    'firmware.known': 'Versão {version} para "{controller}"',
+    'firmware.unknown': 'Firmware desconhecido. O arquivo não está danificado.',
+    'firmware.unknownQuestion':
+        'O Revvia não conhece este arquivo. Tem certeza de que ele é para este controlador?',
+    'firmware.silentQuestion':
+        'O Revvia não consegue verificar o que está conectado. É o adaptador azul com fita preta, e o arquivo é para este controlador?',
+    'firmware.start': 'Carregar',
+    'firmware.phase.reading': 'Lendo as configurações',
+    'firmware.phase.storing': 'Enviando o arquivo ao adaptador',
+    'firmware.phase.installing':
+        'O adaptador atualiza o controlador. Isto leva cerca de 15 segundos. Não desconecte nem desligue nada.',
+    'firmware.phase.checking':
+        'Aguardando o controlador, por até um minuto. Não desconecte nem desligue nada.',
+    'firmware.result.cancelled': 'Cancelado. O controlador não foi alterado.',
+    'firmware.result.notStarted': 'Nada foi carregado no controlador.',
+    'firmware.result.same':
+        'O controlador responde, e as configurações dele são as mesmas.',
+    'firmware.result.different':
+        'O controlador responde, mas algumas configurações estão diferentes. As de antes estão no arquivo que acabou de ser salvo.',
+    'firmware.result.answers': 'O controlador voltou a responder.',
+    'firmware.result.silent': 'O controlador não responde.',
+    'firmware.result.interrupted':
+        'A conexão terminou durante o carregamento do firmware. O controlador pode estar agora sem um firmware que funcione.',
+    'firmware.signals':
+        'Só o adaptador sabe como a atualização terminou. Dois bipes rápidos e uma luz verde: deu certo. Três bipes e uma luz vermelha piscando: falhou, então carregue o arquivo novamente.',
+    'firmware.retry':
+        'Primeiro, deixe tudo como está até o adaptador bipar três vezes, ou por 2 minutos. Ele ainda pode estar trabalhando. Depois, desligue o veículo e ligue-o novamente após 30 segundos. Desconecte o adaptador da USB, conecte-o novamente e faça a conexão. Se o controlador não responder, carregue o mesmo arquivo novamente.',
+    'firmware.again': 'Voltar',
+    'problem.firmwareFile':
+        'Isto não é um firmware para um controlador com barramento CAN, ou o arquivo está danificado.',
+    'problem.firmwareAdapter':
+        'O firmware só pode ser carregado com o adaptador USB azul.',
+    'problem.firmwareRefused':
+        'O adaptador não aceitou o arquivo. Conecte-o novamente à USB, faça a conexão e tente de novo.',
+    'problem.firmwareBusy':
+        'O adaptador não responde. Ele ainda pode estar trabalhando, então espere 2 minutos. Depois, conecte-o novamente à USB, faça a conexão e tente de novo.',
+    'problem.firmwareUnsure':
+        'O adaptador não confirmou o arquivo inteiro. Carregue-o novamente, a menos que o adaptador tenha dado dois bipes rápidos.',
+
     'remote.title': 'Controle remoto',
     'remote.open': 'Abrir controle remoto',
     'remote.dangerTitle': 'A roda vai girar',

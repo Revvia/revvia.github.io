@@ -7,18 +7,28 @@ import {
 } from '../controller/show-fields';
 import { di } from 'fudgel';
 import { editedFields, enterText } from '../controller/edits';
-import { FieldName } from '../fields';
+import { FieldName, fields } from '../fields';
 import { GetText } from '../i18n/fill-text';
 import { I18nService } from '../i18n/i18n.service';
 import { PreferenceService } from './preference.service';
 import { Problem } from '../controller/problem';
-import { Settings } from '../controller/field-values';
+import { readField, Settings } from '../controller/field-values';
 import { SettingsService } from './settings.service';
+
+// What a warning is about also depends on other settings, such as a limit.
+const changeText = (from: Settings, to: Settings, field: FieldName) =>
+    JSON.stringify([
+        readField(from, fields[field]),
+        readField(to, fields[field]),
+        changeRisks(from, to, field),
+    ]);
 
 // What the user does with the settings on the screens. This asks before a
 // dangerous change. SettingsService has the settings, and doesn't ask.
 export class EditService {
     private readonly _asking = new Set<FieldName>();
+    // The dangerous changes that the user wants, from what to what
+    private readonly _confirmed = new Map<FieldName, string>();
     private readonly _confirmService = di(ConfirmService);
     private readonly _i18nService = di(I18nService);
     private readonly _preferenceService = di(PreferenceService);
@@ -82,6 +92,11 @@ export class EditService {
 
                     return null;
                 }
+
+                this._confirmed.set(
+                    field,
+                    changeText(viewed.original, next, field)
+                );
             } finally {
                 this._asking.delete(field);
             }
@@ -119,6 +134,11 @@ export class EditService {
 
     enter(field: FieldName, text: string) {
         this._settingsService.setEntry(field, text);
+    }
+
+    // The user was asked about exactly this change already.
+    isConfirmed(from: Settings, to: Settings, field: FieldName) {
+        return this._confirmed.get(field) === changeText(from, to, field);
     }
 
     undo(field: FieldName) {

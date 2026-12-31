@@ -14,7 +14,11 @@ test('every page of docs/ that the app links to exists', () => {
             ...read(`src/${x}`).matchAll(/<docs-link page="(.*?)"/g),
         ])
         .map((x) => x[1]);
-    assert.deepEqual([...new Set(pages)].sort(), ['capturing', 'connecting']);
+    assert.deepEqual([...new Set(pages)].sort(), [
+        'capturing',
+        'connecting',
+        'firmware',
+    ]);
     pages.forEach((x) => assert.match(read(`docs/${x}.md`), /^# /));
 });
 
@@ -22,6 +26,7 @@ test('links and pictures between the pages exist', () => {
     for (const page of [
         'capturing',
         'connecting',
+        'firmware',
         'read-only-settings',
         'writing',
     ]) {

@@ -466,6 +466,7 @@ test('either method can be used, and either cable can be unplugged', async () =>
     await service.connect(SerialMethod.WEB_USB);
     assert.equal(states.at(-1), SerialState.CONNECTED);
     assert.deepEqual(device.calls[0], ['open']);
+    assert.equal(service.isBlueAdapter(), true);
     listeners.disconnect({ device });
     await settle();
     assert.equal(states.at(-1), SerialState.CLOSED);
@@ -488,4 +489,16 @@ test('a browser with one method offers only that', () => {
     assert.deepEqual(new SerialService().methods(), [SerialMethod.WEB_USB]);
     delete (navigator as any).usb;
     assert.equal(new SerialService().supported(), false);
+});
+
+test('only the blue adapter counts as one', async () => {
+    const { port, service } = setup();
+    assert.equal(service.isBlueAdapter(), false);
+    await service.connect();
+    assert.equal(service.isBlueAdapter(), true);
+    // A common adapter for the serial connector
+    port.getInfo = () => ({ usbProductId: 0x7523, usbVendorId: 0x1a86 });
+    assert.equal(service.isBlueAdapter(), false);
+    await service.disconnect();
+    assert.equal(service.isBlueAdapter(), false);
 });

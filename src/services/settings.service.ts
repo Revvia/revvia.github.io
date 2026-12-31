@@ -92,6 +92,11 @@ export const hasEdits = ({ controller, file, last }: SettingsState) =>
 
 // Keeps the settings that were read from the controller and the ones from a
 // file. This only changes them in memory, and never sends anything.
+// Where the user looks at the changes. When it is known what the controller has,
+// the page for writing shows the same, and there is no need for two of them.
+export const reviewPage = ({ current, view }: SettingsState) =>
+    current && view === 'controller' ? '/write' : '/changes';
+
 export class SettingsService {
     private _i18nService = di(I18nService);
     // Fields that may have been written, without knowing if they were

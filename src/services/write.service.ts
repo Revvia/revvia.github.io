@@ -107,8 +107,6 @@ export interface WriteState {
     records: ControllerRecord[];
     // The most important thing to do, about any of them
     task: WriteTask | null;
-    // The restart that nothing proves, when that was the last thing done
-    unproven: { hadFault: boolean; id: number; isAnswered: boolean } | null;
     // There is something stored that can't be read. With "all", nothing can be
     // written until it was put aside.
     unreadable: 'all' | 'some' | null;
@@ -195,7 +193,6 @@ export class WriteService {
         record: null,
         records: [],
         task: null,
-        unproven: null,
         unreadable: null,
     });
     private _store = new WriteStore();
@@ -309,6 +306,24 @@ export class WriteService {
             this._shownId = null;
             this._update({ record: null });
             this._refresh();
+        }
+    }
+
+    // The user has seen the page and goes on. A result with nothing left to do isn't
+    // shown again, and neither is why nothing was sent.
+    leave(isDone: boolean) {
+        const { failure, phase } = this.snapshot();
+
+        if (phase !== 'idle') {
+            return;
+        }
+
+        if (failure?.id === 'refused') {
+            this._update({ failure: null });
+        }
+
+        if (isDone) {
+            this.close();
         }
     }
 
@@ -698,7 +713,6 @@ export class WriteService {
             failure: null,
             page: 0,
             phase,
-            unproven: null,
         });
         this._wakeLockService.request('writing');
 
@@ -854,10 +868,8 @@ export class WriteService {
     }
 
     // The settings were sent completely and read back. This sends one message, and
-    // never again, whatever happens. Without a proof that the controller has
-    // restarted, the user has to turn it off and on, like without this.
+    // never again, whatever happens.
     private async _restart(session: WriteSession, id: number) {
-        const needsProof = this._preferenceService.needsProof();
         this._failureId = 'notRestarted';
         this._update({ attempt: 0, phase: 'restarting' });
         await session.pause(this.timing.store);
@@ -895,16 +907,11 @@ export class WriteService {
             this._failureId = 'restart';
             this.presence.hold(true);
             await session.sendRestart();
+            this._changeWrite(id, { isReset: true });
             await session.pause(this.timing.start);
-            const isCleared =
-                hadFault &&
-                (await this._isFaultCleared(
-                    session,
-                    needsProof ? this.timing.looks : 1
-                ));
-            hasRestarted = isCleared && isAnswered;
+            hasRestarted = hadFault && (await this._isFaultCleared(session));
             this._note(
-                `restart seen: ${hasRestarted}, fault cleared ${isCleared}, answer ${isAnswered}`
+                `restart seen: ${hasRestarted}, fault before ${hadFault}, answer ${isAnswered}`
             );
         } finally {
             subscription.unsubscribe();
@@ -917,36 +924,30 @@ export class WriteService {
             this._store.put({ ...this._store.get(id)!, mayBeMixed: false });
         }
 
-        this._update({
-            phase: 'verifying',
-            unproven: hasRestarted ? null : { hadFault, id, isAnswered },
-        });
+        this._update({ phase: 'verifying' });
+        // Without a proof that is no failure. The page says what is left to do.
         await this._verify(session, id, {
-            isAnyway: !needsProof,
             isFirst: false,
             wasOff: hasRestarted,
         });
-
-        // Many never report the fault, so that is no failure.
-        if (needsProof && hadFault && !hasRestarted) {
-            throw new Problem('writeNotRestarted', 'REV_4736 No proof');
-        }
     }
 
     // A write sets the memory fault, and only a start clears what is shown of it:
-    // of the controller, or of the drive. So the proof also needs the answer to
-    // RESET. That alone is none, because it can come before the restart.
-    private async _isFaultCleared(session: WriteSession, looks: number) {
+    // of the controller, or of the drive. So when the motor turns, it is no proof.
+    // The answer to RESET is none either, and some adapters don't pass it on.
+    private async _isFaultCleared(session: WriteSession) {
+        const { look, looks } = this.timing;
+
         for (let i = 1; i <= looks; i += 1) {
             this.presence.waiting();
             const live = (await this._read(session)) && (await session.live());
 
-            if (live && !hasMemoryFault(live) && live.rpm === 0) {
-                return true;
+            if (live && (live.rpm !== 0 || !hasMemoryFault(live))) {
+                return live.rpm === 0;
             }
 
             if (i < looks) {
-                await session.pause(this.timing.look);
+                await session.pause(look);
             }
         }
 
@@ -1029,7 +1030,12 @@ export class WriteService {
 
         const next = readBack(record, {
             fault: memoryFault || (live && hasMemoryFault(live)),
-            isAnyway,
+            // Usually, matching settings are enough, and the user has nothing to
+            // compare. Not where a restart can change them again.
+            isAnyway:
+                isAnyway ||
+                (!this._preferenceService.needsProof() &&
+                    mayRestart(null, record)),
             isFirst,
             isRestart: !!isRestart,
             settings: now,

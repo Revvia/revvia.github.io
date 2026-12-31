@@ -3,7 +3,7 @@
 - **Made by:** Machine
 - **Checked by a second translator:** The texts that changed on 2026-12-28, by an AI (Claude) and not by a native speaker. The texts about Revvia CAN Bridge: on 2026-12-31, in the same way
 - **Checked by a native speaker:** No
-- **Terms translated back by a second translator:** Version 2: yes, by machine, on 2026-12-27
+- **Terms translated back by a second translator:** Version 3: yes, by machine, on 2026-12-31 (the clause about firmware; the rest on 2026-12-27)
 
 ## Glossary
 

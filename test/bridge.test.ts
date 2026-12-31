@@ -488,8 +488,7 @@ test('a restart waits until the settings are stored', async () => {
     const written = bridge.commands.findIndex(([x]) => x === 0x12);
     assert.equal(restarts.length, 1);
     assert.ok(restarts[0] - bridge.times[written] >= 400);
-    // There was an answer to it.
-    assert.equal(write.snapshot().unproven?.isAnswered, true);
+    assert.equal(write.snapshot().record?.write?.isReset, true);
 });
 
 test('the real limits leave enough time', () => {

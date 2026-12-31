@@ -18,6 +18,7 @@ import {
     isFactoryWrite,
     isLocked,
     isSameSettings,
+    MEMORY_FAULT,
     WritePlan,
 } from './write-order';
 import {
@@ -62,7 +63,6 @@ export type WriteCheck =
     | 'otherVersionStays'
     | 'sameController'
     | 'sameInFile'
-    | 'standing'
     // It isn't known what changes. For settings from somewhere else
     | 'unknown'
     // The same, for settings that a controller had before
@@ -119,6 +119,8 @@ export interface WriteForm {
 export interface WriteChoices extends WriteOptions {
     // Without reading first
     blind: boolean;
+    // The user was asked about this change when it was made.
+    isConfirmed?: (from: Settings, to: Settings, name: FieldName) => boolean;
     // It isn't known which controller is connected.
     isWhich: boolean;
     source: WriteSource;
@@ -207,7 +209,8 @@ const fillForm = (
     checks: WriteForm['checks'],
     work: WriteWork,
     temperatureUnit: TemperatureUnit,
-    text: GetText
+    text: GetText,
+    isConfirmed: WriteChoices['isConfirmed'] = () => false
 ): WriteForm => {
     const unusual = unusualFields(to);
     const own = from ? [] : editedFields(edited);
@@ -240,7 +243,9 @@ const fillForm = (
                 // Without knowing what changes, most values are the usual ones.
                 needsTick:
                     isUnusual ||
-                    (from ? !!row.risk : limitRisks(to, row.id).length > 0),
+                    (from
+                        ? !!row.risk && !isConfirmed(from, to, row.id)
+                        : limitRisks(to, row.id).length > 0),
                 unusual: isUnusual,
             };
         }),
@@ -280,7 +285,15 @@ const fillForm = (
 
 export const writeForm = (
     state: SettingsState,
-    { blind, faults, isWhich, source, withCalibration, withCan }: WriteChoices,
+    {
+        blind,
+        faults,
+        isConfirmed,
+        isWhich,
+        source,
+        withCalibration,
+        withCan,
+    }: WriteChoices,
     temperatureUnit: TemperatureUnit,
     text: GetText
 ): WriteForm => {
@@ -399,7 +412,6 @@ export const writeForm = (
                 ...check('canId', selectsCanId(settings)),
                 ...check('learning', startsLearning(settings)),
                 ...(before ? oldFunction(before, settings) : []),
-                ...check('standing'),
             ],
             { kind: 'blind', settings },
             temperatureUnit,
@@ -476,6 +488,10 @@ export const writeForm = (
     }
 
     const planned = applyPlan(plan.before, plan);
+    // The last write is the reason for this one, until a restart.
+    const isExpected =
+        !!known?.fault && !known.isRestarted && !known.faultStays;
+    const unexpected = faults.filter((x) => x !== MEMORY_FAULT || !isExpected);
     const versionStays = left.fields.some((x) => VERSIONS.includes(x));
 
     return {
@@ -485,8 +501,10 @@ export const writeForm = (
             planned,
             plan.fields.length,
             [
-                ...check('fault', faults.length > 0, {
-                    faults: faults.map((x) => faultName(x, text)).join(', '),
+                ...check('fault', unexpected.length > 0, {
+                    faults: unexpected
+                        .map((x) => faultName(x, text))
+                        .join(', '),
                 }),
                 ...check(
                     'otherModelStays',
@@ -520,11 +538,11 @@ export const writeForm = (
                 ...check('learning', startsLearning(planned)),
                 ...oldFunction(plan.before, planned),
                 ...sameInFile(plan),
-                ...check('standing'),
             ],
             { kind: 'plan', left, plan },
             temperatureUnit,
-            text
+            text,
+            isConfirmed
         ),
         ...notes,
     };

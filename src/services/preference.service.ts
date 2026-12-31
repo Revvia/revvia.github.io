@@ -68,7 +68,7 @@ export class PreferenceService {
         this._captureScript = this._captureScriptStorage.getItem() ?? '';
         this._afterWriting =
             this._afterWritingStorage.getItem() ?? AfterWriting.RESTART;
-        this._needsProof = this._proofStorage.getItem() ?? true;
+        this._needsProof = this._proofStorage.getItem() ?? false;
         this._speedUnit =
             this._speedStorage.getItem() ?? defaultSpeedUnit(language);
     }

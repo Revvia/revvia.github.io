@@ -656,11 +656,11 @@ test('the preferences are saved', () => {
     units.chooseAfterWriting(AfterWriting.ASK);
     assert.equal(new PreferenceService('de').afterWriting(), 'ask');
     units.chooseAfterWriting(AfterWriting.RESTART);
-    assert.equal(new PreferenceService('de').needsProof(), true);
-    units.chooseProof('off');
     assert.equal(new PreferenceService('de').needsProof(), false);
     units.chooseProof('on');
     assert.equal(new PreferenceService('de').needsProof(), true);
+    units.chooseProof('off');
+    assert.equal(new PreferenceService('de').needsProof(), false);
     // GPS stays off until somebody turns it on.
     assert.equal(new PreferenceService('de').gps(), false);
     di(PreferenceService).setGps(true);
@@ -1021,6 +1021,12 @@ test('the bar is there as long as there are changes', async () => {
         true,
         null,
     ]);
+    // The page for writing has the same list.
+    assert.equal(page.reviewUrl, '/write');
+    settings.expire();
+    assert.equal(page.reviewUrl, '/changes');
+    settings.load(EXAMPLE_PAGES.flat(), { file: null, time: new Date() });
+    assert.equal(page.reviewUrl, '/write');
     (globalThis as any).location.pathname = '/changes';
     document.body.dispatchEvent(new CustomEvent('routeChange'));
     assert.equal(page.canReview, false);

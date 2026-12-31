@@ -111,6 +111,8 @@ export const strings: LanguageData = {
     'updatePwa.skip': 'Lần mở sau',
     'updatePwa.waiting.edits':
         'Bản cập nhật chờ cho đến khi không còn cài đặt nào đã thay đổi.',
+    'updatePwa.waiting.firmware':
+        'Bản cập nhật chờ cho đến khi firmware được nạp xong.',
     'updatePwa.waiting.recording':
         'Bản cập nhật chờ cho đến khi việc thu kết thúc.',
     'updatePwa.waiting.writing':

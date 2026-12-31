@@ -3,7 +3,7 @@ import type { TranslatedTerms } from '../../i18n/terms';
 
 // See "The terms of use" in ../README.md before changing anything here.
 export const terms: TranslatedTerms = {
-    english: '55cb23de79381e6a',
+    english: '9d45b7ecc25dd9ec',
     html: html`
         <p>使用本软件，即表示该个人或实体（“用户”）同意以下条款：</p>
         <ul>
@@ -14,6 +14,10 @@ export const terms: TranslatedTerms = {
             <li>
                 <b>设置：</b
                 >本软件可以更改电机控制器的设置。错误的设置或失败的写入可能会使车辆变得危险、损坏车辆，或使控制器无法使用，用户有责任在使用车辆之前检查设置并安全地测试车辆。作者和贡献者会努力避免错误，但对本软件造成的任何损害不承担任何责任。
+            </li>
+            <li>
+                <b>固件：</b
+                >本软件可以用用户选择的文件替换电机控制器的固件。错误的文件或刷写中断可能会使车辆变得危险，或使控制器无法使用，用户有责任在使用车辆之前选择正确的文件并安全地测试车辆。
             </li>
             <li>
                 <b>合法性：</b
@@ -28,5 +32,5 @@ export const terms: TranslatedTerms = {
             也请考虑主动为他人做一件善事，不求任何回报。我们携手努力，就能让世界变得更加友善。
         </p>
     `,
-    version: 2,
+    version: 3,
 };

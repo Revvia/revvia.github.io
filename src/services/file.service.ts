@@ -52,6 +52,11 @@ export class FileService {
     private _settingsService = di(SettingsService);
     private _toastService = di(ToastService);
 
+    // The file is only read when it can be firmware.
+    openFirmware() {
+        return chooseFile();
+    }
+
     // Returns the ID of the stored ride, or null when it could not be used.
     async openRide() {
         return this._rideService.openFile(await chooseFile());
