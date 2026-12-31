@@ -62,6 +62,8 @@ export type WriteButton =
 export interface WriteOutcome {
     buttons: WriteButton[];
     details: string[];
+    // It worked, and the user has nothing to do on this page any more.
+    isDone: boolean;
     // How others repaired one in the factory mode may help.
     isFactory: boolean;
     level: 'ok' | 'problem' | 'warning';
@@ -388,7 +390,9 @@ export const writeOutcome = (
     // The fault shows that it didn't restart, or nobody told it to. After it was
     // silent, it was probably turned off and on. Nobody has to say so.
     const isRestartDue =
-        contact.id === record.id && (fault === true || !record.write.isReset);
+        !isRestarted &&
+        contact.id === record.id &&
+        (fault === true || !record.write.isReset);
     const connect = !isConnected && text('write.step.connect');
     const rightDetails = text(
         hasAny(accepted) || hasAny(left)
@@ -722,6 +726,11 @@ export const writeOutcome = (
                     { time: readTime }
                 ),
         ]),
+        isDone:
+            (verdict === 'kept' || verdict === 'unproven') &&
+            !failure &&
+            !learning &&
+            !isRestartDue,
         isFactory: mayBeFactory && level !== 'ok',
         level: level === 'ok' && !isGreen ? 'warning' : level,
         others: isOther || isOld ? [] : isTexts(others),

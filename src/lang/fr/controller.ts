@@ -460,7 +460,6 @@ export const frController: LanguageData = {
     'write.button.report': 'Enregistrer le rapport de problème',
     'write.button.restarted': 'Éteint et rallumé, comparer',
     'write.button.accept': 'Garder ce que le contrôleur contient',
-    'write.showSteps': 'Afficher ce qu’il faut faire ensuite',
     'write.button.anyway': 'Vérifier quand même',
     'write.button.base': 'Ouvrir les réglages d’avant',
     'write.button.wanted': 'Ouvrir ce qu’il devrait contenir',

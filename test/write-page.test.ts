@@ -20,6 +20,7 @@ globalThis.localStorage = {
 (document as any).querySelector = () => null;
 const { AppWriteComponent } = await import('../src/app-write.component');
 const { ChangesBarComponent } = await import('../src/changes-bar.component');
+const { EditService } = await import('../src/services/edit.service');
 const { ConfirmService } = await import('../src/services/confirm.service');
 const { ControllerService } =
     await import('../src/services/controller.service');
@@ -544,21 +545,19 @@ test('new changes are more important than what is done', () => {
     assert.equal(page.outcome!.level, 'warning');
     settings.load(SENT, { file: null, time: new Date() });
     assert.equal(page.outcome!.level, 'ok');
-    assert.equal(page.isFolded, false);
+    assert.equal(page.showsOutcome, true);
     settings.setText('softStartGrade', '9');
-    assert.equal(page.isFolded, true);
-    page.unfold();
-    assert.equal(page.isFolded, false);
-    // Another write has its own steps.
+    assert.equal(page.showsOutcome, false);
+    // Also one with something left to do
     const later = { ...record().write, time: 2e12 };
-    setRecords(record({ ...good, write: later }));
-    assert.equal(page.isFolded, true);
-    // A problem is never folded, and more important than other changes.
+    setRecords(record({ ...good, isRestarted: false, write: later }));
+    assert.equal(page.outcome!.level, 'warning');
+    assert.equal(page.showsOutcome, false);
+    // A problem is more important than other changes, until the user wants those.
     setRecords(record({ write: later }));
-    assert.equal(page.isFolded, false);
-    assert.equal(page.isFormFolded, true);
+    assert.deepEqual([page.isFormFolded, page.showsOutcome], [true, true]);
     page.unfoldForm();
-    assert.equal(page.isFormFolded, false);
+    assert.deepEqual([page.isFormFolded, page.showsOutcome], [false, false]);
     assert.equal(page.isOtherOpen, false);
     setRecords(record(good), record({ id: 4 }));
     assert.equal(page.isOtherOpen, true);
@@ -566,6 +565,57 @@ test('new changes are more important than what is done', () => {
     service.show = (id: number) => (shown = id);
     page.showOther();
     assert.equal(shown, 4);
+});
+
+test('a result that is done is gone after leaving the page', (t) => {
+    const { leave } = service;
+    t.after(() => Object.assign(service, { leave }));
+    const left: boolean[] = [];
+    service.leave = (isDone: boolean) => void left.push(isDone);
+    const reset = { ...record().write, isReset: true };
+    const kept = { ...good, isRestarted: true };
+    const unproven = { ...good, isUnproven: true };
+    readController(SENT);
+
+    for (const [changes, isDone] of [
+        [kept, true],
+        [{ ...unproven, write: reset }, true],
+        // The user still has to turn it off and on.
+        [unproven, false],
+        [{ ...unproven, fault: true, write: reset }, false],
+        // The old settings are back.
+        [{ ...good, isRestarted: true, now: EXAMPLE }, false],
+        [{}, false],
+    ] as const) {
+        setWrite({ contact: { ...NO_CONTACT, id: 3 } });
+        setRecords(record(changes));
+        left.length = 0;
+        page.onDestroy();
+        assert.deepEqual(left, [isDone]);
+        page = new AppWriteComponent();
+        page.minReadingTime = 0;
+    }
+});
+
+test('a dangerous value is only asked about once', async () => {
+    const edits = di(EditService);
+    edits.enter('overvoltage', '87');
+    await edits.commit('overvoltage');
+    assert.equal(questions.length, 1);
+    assert.deepEqual(page.form.ticks, []);
+    // It still says why it is dangerous.
+    assert.ok(page.tabs[0].rows[0].risk);
+    await page.write();
+    assert.deepEqual([questions.length, written.length], [1, 1]);
+    // Another value, or another one before
+    settings.setText('overvoltage', '88');
+    assert.deepEqual(page.form.ticks, ['field:overvoltage']);
+    settings.setText('overvoltage', '87');
+    assert.deepEqual(page.form.ticks, []);
+    settings.revert();
+    readController(writeField(EXAMPLE, fields.overvoltage, 80));
+    settings.setText('overvoltage', '87');
+    assert.deepEqual(page.form.ticks, ['field:overvoltage']);
 });
 
 test('which controller it is has to be answered first', async () => {

@@ -435,7 +435,6 @@ export const enUSController: LanguageData = {
     'write.button.report': 'Save Problem Report',
     'write.button.restarted': 'It Was Off and On, Compare',
     'write.button.accept': 'Keep What the Controller Has',
-    'write.showSteps': 'Show What to Do Next',
     'write.button.anyway': 'Check Anyway',
     'write.button.base': 'Open the Settings From Before',
     'write.button.wanted': 'Open What It Should Have',

@@ -451,7 +451,6 @@ export const ptController: LanguageData = {
     'write.button.report': 'Salvar relatório de problema',
     'write.button.restarted': 'Foi desligado e ligado, comparar',
     'write.button.accept': 'Manter o que o controlador tem',
-    'write.showSteps': 'Mostrar o que fazer agora',
     'write.button.anyway': 'Verificar mesmo assim',
     'write.button.base': 'Abrir as configurações de antes',
     'write.button.wanted': 'Abrir o que ele deveria ter',

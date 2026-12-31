@@ -14,7 +14,7 @@ import { isRestartReply } from '../src/controller/protocol';
 import { mayRestart } from '../src/controller/write-plan';
 import { PreferenceService } from '../src/services/preference.service';
 import { readField, writeField } from '../src/controller/field-values';
-import { text } from './helpers';
+import { text, until } from './helpers';
 import { WriteService } from '../src/services/write.service';
 
 // Restarting the controller after a write, and what counts as a proof of it. The
@@ -547,4 +547,23 @@ test('usually, nothing is left to compare after a write, whatever restarts it', 
         beginTest();
         di(PreferenceService).setNeedsProof(false);
     }
+});
+
+test('leaving the page ends a result that is done, and nothing else', async () => {
+    const t = await begin();
+    await t.write.write(t.plan(), undefined, true);
+    assert.equal(outcomeOf(t.write)!.isDone, true);
+    t.write.leave(false);
+    assert.ok(t.write.snapshot().record);
+    t.write.leave(true);
+    await until('it is gone', () => !t.write.snapshot().record);
+    // The next write is about the same controller, and asks nothing.
+    assert.equal(t.asked(), null);
+    t.settings.setText('polePairs', '18');
+    t.device.rpm = 50;
+    await t.write.write(t.plan(), undefined, true);
+    assert.equal(t.write.snapshot().failure!.id, 'refused');
+    t.write.leave(false);
+    assert.equal(t.write.snapshot().failure, null);
+    assert.equal(t.device.pages.length, 7);
 });

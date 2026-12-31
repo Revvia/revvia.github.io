@@ -468,7 +468,6 @@ export const deController: LanguageData = {
     'write.button.report': 'Problembericht speichern',
     'write.button.restarted': 'War aus und an, vergleichen',
     'write.button.accept': 'Werte im Controller behalten',
-    'write.showSteps': 'Nächste Schritte anzeigen',
     'write.button.anyway': 'Trotzdem prüfen',
     'write.button.base': 'Vorherige Einstellungen öffnen',
     'write.button.wanted': 'Soll-Einstellungen öffnen',

@@ -394,7 +394,6 @@ export const zhController: LanguageData = {
     'write.button.report': '保存问题报告',
     'write.button.restarted': '已关闭并重新打开，比较',
     'write.button.accept': '保留控制器现有的内容',
-    'write.showSteps': '显示接下来怎么做',
     'write.button.anyway': '仍然检查',
     'write.button.base': '打开之前的设置',
     'write.button.wanted': '打开应有的设置',

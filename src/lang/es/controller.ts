@@ -448,7 +448,6 @@ export const esController: LanguageData = {
     'write.button.report': 'Guardar informe de problemas',
     'write.button.restarted': 'Se apagó y encendió, comparar',
     'write.button.accept': 'Conservar lo que tiene el controlador',
-    'write.showSteps': 'Mostrar qué hacer ahora',
     'write.button.anyway': 'Comprobar de todos modos',
     'write.button.base': 'Abrir los ajustes anteriores',
     'write.button.wanted': 'Abrir lo que debería tener',

@@ -448,7 +448,6 @@ export const arController: LanguageData = {
     'write.button.report': 'حفظ تقرير المشكلة',
     'write.button.restarted': 'أُطفئت وشُغّلت، قارِن',
     'write.button.accept': 'الإبقاء على ما في وحدة التحكم',
-    'write.showSteps': 'عرض ما يجب فعله بعد ذلك',
     'write.button.anyway': 'الفحص رغم ذلك',
     'write.button.base': 'فتح الإعدادات السابقة',
     'write.button.wanted': 'فتح الإعدادات المطلوبة',

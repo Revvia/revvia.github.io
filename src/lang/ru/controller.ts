@@ -458,7 +458,6 @@ export const ruController: LanguageData = {
     'write.button.report': 'Сохранить отчёт о проблеме',
     'write.button.restarted': 'Выключали и включили, сравнить',
     'write.button.accept': 'Оставить то, что в контроллере',
-    'write.showSteps': 'Показать, что делать дальше',
     'write.button.anyway': 'Всё равно проверить',
     'write.button.base': 'Открыть прежние настройки',
     'write.button.wanted': 'Открыть то, что должно быть',

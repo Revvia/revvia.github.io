@@ -218,12 +218,12 @@ const editedOrFile = ({ view, viewed }: SettingsState) =>
                 </div>
             </section>
         </div>
-        <section *if="outcome" class="{{outcome.level}}">
+        <section *if="showsOutcome" class="{{outcome.level}}">
             <h2 class="outcome">{{outcome.title}}</h2>
             <div class="body">
                 <p *if="isAnother">{{text('write.notConnected')}}</p>
                 <p *for="detail of outcome.details">{{detail}}</p>
-                <ol *if="!isFolded">
+                <ol>
                     <li *for="step of outcome.steps">{{step}}</li>
                 </ol>
                 <div *if="outcome.others.length">
@@ -240,12 +240,9 @@ const editedOrFile = ({ view, viewed }: SettingsState) =>
                         >{{text('write.repairLink')}}</a
                     >
                 </p>
-                <button *if="isFolded" @click="unfold()">
-                    {{text('write.showSteps')}}
-                </button>
             </div>
         </section>
-        <div *if="outcome" class="buttons">
+        <div *if="showsOutcome" class="buttons">
             <button
                 *for="button of buttons track button.id"
                 class="{{button.isPrimary ? 'primary' : ''}}"
@@ -475,8 +472,6 @@ export class AppWriteComponent extends BaseComponent {
     readonly hasLocks = di(TabLockService).isSupported;
     // The controller that is shown isn't the one that is connected.
     isAnother = false;
-    // There is something new to write, so that is more important.
-    isFolded = false;
     // A problem is more important than other changes.
     isFormFolded = false;
     // Nobody checks more than a hundred settings of an own backup.
@@ -504,6 +499,8 @@ export class AppWriteComponent extends BaseComponent {
     // The write that is shown ends with a restart.
     restarts = false;
     shownBackups: ShownBackup[] = [];
+    // Not next to something new to write
+    showsOutcome = false;
     summary = '';
     tabs: WriteForm['tabs'] = [];
     ticked: string[] = [];
@@ -526,7 +523,6 @@ export class AppWriteComponent extends BaseComponent {
     private readonly _preferenceService = di(PreferenceService);
     private readonly _temperatureUnit =
         this._preferenceService.temperatureUnit();
-    private _unfolded = 0;
     // The problem that the user wants to write something else next to
     private _unfoldedForm = 0;
     // Null is what is usual for these settings.
@@ -554,6 +550,11 @@ export class AppWriteComponent extends BaseComponent {
     // The dialog may still be open.
     override onDestroy() {
         super.onDestroy();
+
+        if (!this._isGone) {
+            this._writeService.leave(!!this.outcome?.isDone);
+        }
+
         this.isReady = false;
         this._isGone = true;
     }
@@ -795,12 +796,6 @@ export class AppWriteComponent extends BaseComponent {
         next ? next.focus() : showTop();
     }
 
-    unfold() {
-        this._unfolded = this._writeService.snapshot().record?.write.time ?? 0;
-        this._refresh();
-        this._focus(['.outcome']);
-    }
-
     unfoldForm() {
         this._unfoldedForm =
             this._writeService.snapshot().record?.write.time ?? 0;
@@ -963,6 +958,8 @@ export class AppWriteComponent extends BaseComponent {
             {
                 blind: this.blind,
                 faults: this._faults,
+                isConfirmed: (from, to, name) =>
+                    this._editService.isConfirmed(from, to, name),
                 isWhich: !!this.question,
                 source: this._writeService.source(),
                 withCalibration: this._withCalibration,
@@ -1110,16 +1107,14 @@ export class AppWriteComponent extends BaseComponent {
         }
 
         const time = record?.write.time ?? 0;
-        this.isFolded =
-            this.outcome?.level === 'ok' &&
-            !!form.work &&
-            this._unfolded !== time;
         this.isFormFolded =
             this.outcome?.level === 'problem' &&
             !!form.work &&
             !this.blind &&
             settings.view !== 'file' &&
             this._unfoldedForm !== time;
+        // Either what happened to the last write, or the next one
+        this.showsOutcome = !!this.outcome && (!form.work || this.isFormFolded);
         this.isPaused = state === 'paused' && form.cannot === 'noController';
         this.cannot = this._cannotText(form);
         this.hasForm = this.blind || !!form.work || !!this.cannot;

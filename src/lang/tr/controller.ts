@@ -436,7 +436,6 @@ export const trController: LanguageData = {
     'write.button.report': 'Sorun Raporunu Kaydet',
     'write.button.restarted': 'Kapatılıp Açıldı, Karşılaştır',
     'write.button.accept': 'Motor Sürücüsündekini Koru',
-    'write.showSteps': 'Sonra Ne Yapılacağını Göster',
     'write.button.anyway': 'Yine de Kontrol Et',
     'write.button.base': 'Önceki Ayarları Aç',
     'write.button.wanted': 'Olması Gerekenleri Aç',

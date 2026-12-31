@@ -440,7 +440,6 @@ export const viController: LanguageData = {
     'write.button.report': 'Lưu báo cáo sự cố',
     'write.button.restarted': 'Đã tắt và bật lại, so sánh',
     'write.button.accept': 'Giữ những gì bộ điều khiển có',
-    'write.showSteps': 'Xem việc cần làm tiếp theo',
     'write.button.anyway': 'Vẫn kiểm tra',
     'write.button.base': 'Mở cài đặt trước đó',
     'write.button.wanted': 'Mở cài đặt đáng lẽ phải có',

@@ -116,6 +116,8 @@ export interface WriteForm {
 export interface WriteChoices extends WriteOptions {
     // Without reading first
     blind: boolean;
+    // The user was asked about this change when it was made.
+    isConfirmed?: (from: Settings, to: Settings, name: FieldName) => boolean;
     // It isn't known which controller is connected.
     isWhich: boolean;
     source: WriteSource;
@@ -204,7 +206,8 @@ const fillForm = (
     checks: WriteForm['checks'],
     work: WriteWork,
     temperatureUnit: TemperatureUnit,
-    text: GetText
+    text: GetText,
+    isConfirmed: WriteChoices['isConfirmed'] = () => false
 ): WriteForm => {
     const unusual = unusualFields(to);
     const own = from ? [] : editedFields(edited);
@@ -237,7 +240,9 @@ const fillForm = (
                 // Without knowing what changes, most values are the usual ones.
                 needsTick:
                     isUnusual ||
-                    (from ? !!row.risk : limitRisks(to, row.id).length > 0),
+                    (from
+                        ? !!row.risk && !isConfirmed(from, to, row.id)
+                        : limitRisks(to, row.id).length > 0),
                 unusual: isUnusual,
             };
         }),
@@ -277,7 +282,15 @@ const fillForm = (
 
 export const writeForm = (
     state: SettingsState,
-    { blind, faults, isWhich, source, withCalibration, withCan }: WriteChoices,
+    {
+        blind,
+        faults,
+        isConfirmed,
+        isWhich,
+        source,
+        withCalibration,
+        withCan,
+    }: WriteChoices,
     temperatureUnit: TemperatureUnit,
     text: GetText
 ): WriteForm => {
@@ -523,7 +536,8 @@ export const writeForm = (
             ],
             { kind: 'plan', left, plan },
             temperatureUnit,
-            text
+            text,
+            isConfirmed
         ),
         ...notes,
     };

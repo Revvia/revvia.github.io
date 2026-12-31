@@ -309,6 +309,24 @@ export class WriteService {
         }
     }
 
+    // The user has seen the page and goes on. A result with nothing left to do isn't
+    // shown again, and neither is why nothing was sent.
+    leave(isDone: boolean) {
+        const { failure, phase } = this.snapshot();
+
+        if (phase !== 'idle') {
+            return;
+        }
+
+        if (failure?.id === 'refused') {
+            this._update({ failure: null });
+        }
+
+        if (isDone) {
+            this.close();
+        }
+    }
+
     // Asks once more, for when the user said "another one" by mistake.
     askAgain(id: number) {
         const { contact, phase } = this.snapshot();

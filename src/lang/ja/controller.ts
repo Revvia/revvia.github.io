@@ -447,7 +447,6 @@ export const jaController: LanguageData = {
     'write.button.report': '問題レポートを保存',
     'write.button.restarted': '電源を入れ直したので比較',
     'write.button.accept': 'コントローラーの値を維持',
-    'write.showSteps': '次にすることを表示',
     'write.button.anyway': 'それでも確認',
     'write.button.base': '以前の設定を開く',
     'write.button.wanted': 'あるべき設定を開く',

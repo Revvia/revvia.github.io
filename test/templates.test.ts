@@ -121,7 +121,7 @@ describe('bindings', () => {
             /\{\{check\.text\}\}/,
             /\*if="outcome\.isFactory">\s*<a\s+href="\{\{repairPage\}\}"/,
             /<p>\{\{failure\.text\}\}<\/p>/,
-            /\*if="outcome" class="\{\{outcome\.level\}\}"/,
+            /\*if="showsOutcome" class="\{\{outcome\.level\}\}"/,
             /<h2 class="outcome">\{\{outcome\.title\}\}/,
             /\*if="phase === 'restarting'" class="body">\s*\{\{text\('write\.keepStill'\)\}\}/,
             /<p>\{\{text\('write\.prepare'\)\}\}<\/p>/,

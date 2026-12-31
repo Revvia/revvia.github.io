@@ -448,7 +448,6 @@ export const idController: LanguageData = {
     'write.button.report': 'Simpan laporan masalah',
     'write.button.restarted': 'Sudah dimatikan dan dihidupkan, bandingkan',
     'write.button.accept': 'Pertahankan isi kontroler',
-    'write.showSteps': 'Tampilkan langkah berikutnya',
     'write.button.anyway': 'Tetap periksa',
     'write.button.base': 'Buka pengaturan sebelumnya',
     'write.button.wanted': 'Buka yang seharusnya',

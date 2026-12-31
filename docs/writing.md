@@ -103,7 +103,7 @@ The controller has to be restarted after writing. Documented.
 - It sends the pages only once. If that isn't enough, the user can write again after reading.
 - It reads back, and only that decides if something was stored. The answer is extra information.
 - It refuses with the faults 5, 8, 9 and 23, unless the user confirms them by name. No source asks for that. It is Revvia's own choice, because the controller says then that it, its memory or the motor can't be trusted. Fault 9 needs no answer when the last write of Revvia is the reason for it.
-- A write has one page with the list of changes and one button. Only what is risky has a box to tick, and only the factory mode has one more question.
+- A write has one page with the list of changes and one button. Only what is risky has a box to tick, unless the user confirmed the same change when it was made, and only the factory mode has one more question. The page shows the last result or what is written next, never both. A result with nothing left to do is gone after the page is left.
 - Other tabs send nothing during a write. Two tabs can share a Bluetooth adapter, and a request in the middle of a page would destroy it. This needs Web Locks. In a browser without them, the page says that it can't stop the other tabs.
 - It can [restart the controller](#restarting-the-controller) after a write and compare again. The original software only does that with a button.
 
