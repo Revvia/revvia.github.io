@@ -2,8 +2,8 @@
 
 - **Made by:** Machine
 - **Checked by a native speaker:** No
-- **Checked by a second translator:** Yes, on 2026-12-28, by an AI and not by a native speaker: every text against the English
-- **Terms translated back by a second translator:** Version 2: yes, on 2026-12-28, by an AI and not by a native speaker
+- **Checked by a second translator:** Yes, on 2026-12-28, by an AI and not by a native speaker: every text against the English. The texts about Revvia CAN Bridge: on 2026-12-31, in the same way
+- **Terms translated back by a second translator:** Version 3: yes, on 2026-12-31 (the clause about firmware; the rest on 2026-12-28), by an AI and not by a native speaker
 - **`adapter.ts`:** Made and checked by two different AIs (Claude), not by a native speaker, on 2026-12-31
 
 Texts with a number have more forms: one, few and many. See "Plurals" in the shared rules.

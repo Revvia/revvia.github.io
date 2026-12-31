@@ -8,10 +8,29 @@ import { Settings } from './field-values';
 // by another page. Nobody can tell for sure, so every text says "probably".
 export const CAN_BYTE = 101;
 
+// The model, the versions and the byte above. The controller doesn't send them on the
+// CAN bus. The usual blue adapter has them from somewhere else, and Revvia CAN Bridge
+// doesn't.
+const NOT_ON_CAN = [0, 49, 50, CAN_BYTE];
+
+// If these came over the CAN bus. Then nobody knows what the bytes above are. This is
+// also true for a damaged or made up file with zeros there, and that is fine, because
+// they say nothing either.
+export const isFromCan = (settings: Settings) =>
+    NOT_ON_CAN.every((i) => !settings[i]);
+
+// If this byte can be compared. A number that nobody read is no difference.
+export const isKnownByte = (a: Settings, b: Settings, byte: number) =>
+    !NOT_ON_CAN.includes(byte) || !(isFromCan(a) || isFromCan(b));
+
 const SPEEDS = ['1 Mbit/s', '500 kbit/s', '250 kbit/s', '125 kbit/s'];
 
 // Such as "channel A, 250 kbit/s (number 32)"
 export const canText = (settings: Settings, text: GetText) => {
+    if (isFromCan(settings)) {
+        return text('can.unknown');
+    }
+
     const value = settings[CAN_BYTE];
     const id = 'ABCDEFGH'[value & 0x0f] ?? `? (${value & 0x0f})`;
 

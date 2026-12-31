@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { BehaviorSubject, Subject, Subscription } from 'rxjs';
+import { di } from 'fudgel';
+import { PreferenceService } from '../src/services/preference.service';
 import { ControllerService } from '../src/services/controller.service';
 import { EXAMPLE_PAGES, text, until } from './helpers';
 import { MessageService, MessageState } from '../src/services/message.service';
@@ -14,7 +16,10 @@ import { writeOutcome } from '../src/controller/show-outcome';
 import { WriteService } from '../src/services/write.service';
 import { askAbout, writeVerdict } from '../src/controller/write-state';
 import { Problem } from '../src/controller/problem';
-import type { TransportState } from '../src/services/controller.service';
+import type {
+    ControllerConnection,
+    TransportState,
+} from '../src/services/controller.service';
 
 // What the tests of writing share: tabs of the app, and a browser's storage.
 
@@ -32,6 +37,8 @@ export const whenDone = (stop: () => void) => void running.push(stop);
 export const beginTest = () => {
     stored.clear();
     globalThis.localStorage = storage;
+    // Most tests are about what can be proven. Usually, this is off.
+    di(PreferenceService).setNeedsProof(true);
 };
 export const endTest = () => running.splice(0).forEach((stop) => stop());
 
@@ -43,14 +50,21 @@ export const verdictOf = (write: WriteService) => {
 };
 export const outcomeOf = (write: WriteService) =>
     writeOutcome(
-        { ...write.snapshot(), isConnected: true },
+        {
+            ...write.snapshot(),
+            isConnected: true,
+            needsProof: di(PreferenceService).needsProof(),
+        },
         TemperatureUnit.CELSIUS,
         text
     );
 
 // The app in one tab: everything between the port and the page is real. The locks
 // are the ones of Node, which work like in a browser. Null is a browser without.
-export const openTab = (locks: LockManager | null = navigator.locks) => {
+export const openTab = (
+    locks: LockManager | null = navigator.locks,
+    adapter: Partial<ControllerConnection> = {}
+) => {
     const messages = new MessageService();
     const tabLock = new TabLockService(locks);
     tabLock.timeout = 1000;
@@ -75,6 +89,7 @@ export const openTab = (locks: LockManager | null = navigator.locks) => {
     };
     const controller = new ControllerService(
         {
+            cancelFirmware: () => assert.fail('This uploads nothing'),
             close: disconnect,
             events: new Subject<string>(),
             lost,
@@ -82,10 +97,12 @@ export const openTab = (locks: LockManager | null = navigator.locks) => {
             raw,
             restart: () => false,
             send: (x) => messages.sendMessage(x),
+            sendFirmware: () => assert.fail('This uploads nothing'),
             sendPage: (order, sending) => messages.sendPage(order, sending),
             sendRemote: () => assert.fail('This controls nothing'),
             sendRestart: (sending) => messages.sendRestart(sending),
             state: transport,
+            ...adapter,
         },
         settings,
         tabLock
@@ -100,6 +117,7 @@ export const openTab = (locks: LockManager | null = navigator.locks) => {
         settle: 3,
         trust: 1000,
         writeTimeout: 50,
+        bridgeTimeout: 1000,
         remoteTimeout: 50,
     };
     // No test waits for a silence. The clock moves instead.

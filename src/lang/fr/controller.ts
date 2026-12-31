@@ -18,6 +18,7 @@ export const frController: LanguageData = {
     'state.writing': 'Écriture',
     'state.comparing': 'Comparaison',
     'state.remote': 'Télécommande',
+    'state.updating': 'Mise à jour',
     'header.connection': 'Connexion :',
     'header.fault': 'Défaut. L’afficher sur le tableau de bord.',
 
@@ -109,6 +110,10 @@ export const frController: LanguageData = {
         'Tous les réglages sont envoyés. On ne sait pas ce qui change. Vos propres modifications : {changes}',
     'write.offline': 'Connectez-vous d’abord au contrôleur.',
     'write.repairLink': 'Pourquoi un contrôleur ne garde aucun réglage',
+    'write.cannot.fromCan':
+        'Ces réglages, ou ce que l’on sait de ce contrôleur, ont été lus avec Revvia CAN Bridge. Il ne peut pas lire tous les nombres, donc ces réglages ne peuvent être écrits que dans un contrôleur qui répond.',
+    'write.cannot.mixed':
+        'La dernière écriture n’a pas été confirmée. Redémarrez d’abord le contrôleur et comparez, comme décrit ci-dessus.',
     'write.cannot.noChanges': 'Il n’y a aucune modification à écrire.',
     'write.onlyLeftOut':
         'Rien d’autre n’est différent. Cochez la case ci-dessus pour écrire cela.',
@@ -144,6 +149,7 @@ export const frController: LanguageData = {
         'Des données sans signification connue sont aussi différentes. Elles ne sont pas écrites.',
     'write.unknownBlind':
         'Une exception : les données sans signification connue sont envoyées telles que ce contrôleur les avait auparavant, et non telles qu’elles sont dans ces réglages.',
+    'can.unknown': 'inconnu, car cet adaptateur ne peut pas le lire',
     'can.setting': 'canal {id}, {speed} (numéro {raw})',
     'can.automatic': 'canal {id}, vitesse automatique (numéro {raw})',
     'write.unusual':
@@ -158,6 +164,8 @@ export const frController: LanguageData = {
         'Fermez tous les autres onglets et fenêtres de Revvia. Ils peuvent perturber l’écriture.',
     'write.noLocks':
         'Ce navigateur ne peut pas empêcher d’autres onglets de Revvia d’envoyer des données pendant l’écriture.',
+    'write.prepare':
+        'Stationnez le véhicule de façon qu’il ne puisse ni rouler ni tomber. Ne touchez pas à l’accélérateur. Une écriture coupe l’entraînement immédiatement. Laissez le véhicule et l’adaptateur allumés jusqu’à la fin, jusqu’à une minute.',
     'write.missingOne': '1 case n’est pas cochée.',
     'write.missingMany': '{count} cases ne sont pas cochées.',
     'write.missingMany#count.one': '{count} case n’est pas cochée.',
@@ -187,16 +195,14 @@ export const frController: LanguageData = {
         'Les réglages viennent d’une autre version de matériel ou de logiciel ({other}), et peuvent avoir une autre signification ici ({now}). Je les ai tous vérifiés un par un. Les numéros de version ne sont pas écrits.',
     'write.check.sameController':
         'Ces réglages viennent exactement de ce contrôleur, et non pas seulement d’un contrôleur du même type. L’étalonnage est aussi remplacé. Avec un mauvais étalonnage, le contrôleur mesure mal la tension et le courant.',
-    'write.check.standing':
-        'Le véhicule est stationné et ne peut ni rouler ni tomber. La roue motrice peut tourner librement, et personne ne touche à l’accélérateur. Une écriture coupe l’entraînement immédiatement, même pendant que le moteur tourne.',
     'write.check.unknown':
         'Revvia ne peut pas montrer ce qui change, car il ne sait pas ce que le contrôleur contient. J’ai vérifié tous les réglages ci-dessus. Les données sans signification connue sont envoyées aussi, et ne sont pas dans la liste.',
     'write.check.unknownBackup':
         'Revvia ne peut pas montrer ce qui change, car il ne sait pas ce que le contrôleur contient. Je veux tous ces réglages, avec les modifications ci-dessus. Les données sans signification connue sont envoyées aussi.',
+    'write.check.unknownModel':
+        'Revvia CAN Bridge ne peut pas lire le modèle et les versions. Revvia ne peut donc pas vérifier si ce fichier est pour ce contrôleur. J’ai la certitude qu’il l’est.',
     'write.check.unknownData':
         'Des données sans signification connue sont aussi différentes. Ce contrôleur les avait ainsi auparavant, et je veux les retrouver.',
-    'write.backupHelp':
-        'Revvia stocke d’abord une sauvegarde sur cet appareil. Enregistrez-la aussi dans un fichier.',
     'write.saveNow': 'Enregistrer les réglages actuels',
     'write.start': 'Écrire dans le contrôleur',
     'write.blind': 'Écrire sans lire d’abord',
@@ -224,12 +230,6 @@ export const frController: LanguageData = {
     'write.unreadable.question':
         'Revvia démarre sans ces données et n’avertit pas de ce qu’elles contiennent. Elles ne sont pas supprimées, seulement stockées sous un autre nom.',
     'write.everything': 'Tous les réglages sont remplacés',
-    'write.question':
-        'Laissez le véhicule et l’adaptateur allumés jusqu’à la fin, jusqu’à une minute. Après une interruption, personne ne sait ce que le contrôleur contient.',
-    'write.restartNote':
-        'Ensuite, Revvia redémarre le contrôleur et vérifie s’il a gardé les réglages, environ 10 secondes de plus. Cela coupe l’entraînement. Gardez le véhicule immobile et sécurisé, et ne touchez pas à l’accélérateur jusqu’à la fin.',
-    'write.helpRestart':
-        'Revvia redémarre le contrôleur après l’écriture, et compare à nouveau.',
     'write.keepStill':
         'Gardez le véhicule immobile, et ne touchez pas à l’accélérateur.',
     'write.factory.title': 'Écrire, même si ce n’est peut-être pas mémorisé ?',
@@ -238,7 +238,6 @@ export const frController: LanguageData = {
     'write.factory.action': 'Écrire quand même',
     'write.factory.sent':
         'Le numéro 15 comme marque peut être un mode usine qui ne mémorise aucun des réglages. Dans certaines versions, une sous-tension d’exactement 2,1 V a le même effet. Dans d’autres, c’est la vraie limite, qui ne protège presque pas la batterie. Seul un redémarrage montre lequel des deux cas s’applique.',
-    'write.questionTitle': 'Écrire maintenant dans le contrôleur ?',
     'write.learningNote':
         '⚠ L’auto-apprentissage est activé. Le moteur peut se mettre à tourner tout seul au prochain démarrage. Fixez-le solidement et tenez tout le monde éloigné de la roue.',
     'write.phase.reading': 'Lecture et vérification du contrôleur',
@@ -261,14 +260,12 @@ export const frController: LanguageData = {
     'write.failed.compare': 'La comparaison n’a pas fonctionné',
     'write.failed.restart': 'Le redémarrage n’a pas été confirmé',
     'write.failed.notRestarted': 'Le contrôleur n’a pas été redémarré',
-    'write.notRestarted': 'Revvia ne renvoie rien tout seul.',
-    'write.anyway.title': 'Vérifier sans preuve d’un redémarrage ?',
-    'write.anyway.question':
-        'Si les réglages correspondent, Revvia ne demande plus de redémarrage. Mais avant un redémarrage, un contrôleur peut montrer des réglages qu’il n’a pas mémorisés. Certains contrôleurs ne montrent jamais qu’ils ont redémarré. « Toujours faire cela » désactive aussi « Exiger la preuve d’un redémarrage » dans les « Réglages de l’app ».',
-    'write.anyway.always': 'Toujours faire cela',
     'write.after.title': 'Les réglages ont été envoyés. Et maintenant ?',
     'write.after.note':
         '« Redémarrer » coupe l’entraînement, puis compare. Cela seul montre si les réglages restent. Gardez le véhicule immobile et sécurisé, et ne touchez pas à l’accélérateur. « Vérifier » compare sans redémarrage.',
+    'write.restart.title': 'Redémarrer le contrôleur ?',
+    'write.restart.note':
+        'Cela coupe l’entraînement pendant quelques secondes, puis compare les réglages. Gardez le véhicule immobile et sécurisé, et ne touchez pas à l’accélérateur.',
     'write.after.restart': 'Redémarrer',
     'write.after.check': 'Vérifier',
     'write.after.done': 'Terminé',
@@ -326,6 +323,7 @@ export const frController: LanguageData = {
     'write.verdict.learned': 'L’auto-apprentissage a modifié les réglages',
     'write.verdict.memory':
         'Seul un redémarrage montre si les réglages ont été mémorisés',
+    'write.verdict.mixed': 'Redémarrez le contrôleur avant toute autre chose',
     'write.verdict.failed':
         'Le contrôleur n’a peut-être pas mémorisé les réglages',
     'write.verdict.old': 'Le contrôleur a toujours les anciens réglages',
@@ -333,21 +331,12 @@ export const frController: LanguageData = {
     'write.verdict.partly': 'Tout n’est pas comme prévu',
     'write.verdict.unchecked':
         'Les réglages ont été relus, mais il manque une vérification',
-    'write.verdict.unproven':
-        'Les réglages correspondent, mais le redémarrage n’a pas été confirmé',
+    'write.verdict.unproven': 'Les réglages sont dans le contrôleur',
     'write.verdict.unknown':
         'On ne sait pas ce que le contrôleur contient maintenant',
     'write.stored.details': 'Relus deux fois. Tout est comme prévu.',
     'write.stored.unproven':
         'Avant un redémarrage, le contrôleur peut montrer ce qui a été envoyé sans l’avoir mémorisé. Seul un redémarrage montre si les réglages restent.',
-    'write.restart.noFault':
-        'Ce contrôleur n’a pas signalé le défaut 9 après l’écriture. C’est normal pour beaucoup, mais Revvia ne peut alors pas avoir la certitude qu’il a redémarré.',
-    'write.restart.answered':
-        'Il a répondu au redémarrage. C’est bon signe, mais ce n’est pas une preuve.',
-    'write.restart.silent':
-        'Il n’a pas répondu au redémarrage. Certains contrôleurs ne le font jamais.',
-    'write.unproven.details':
-        'Avant un redémarrage, un contrôleur peut montrer ce qui a été envoyé, même s’il ne l’a pas mémorisé.',
     'write.stored.others': 'Relus deux fois. Tout le reste est comme prévu.',
     'write.otherData.details':
         'Relus deux fois. Chaque réglage dont la signification est connue est comme prévu, mais autre chose est différent :',
@@ -359,6 +348,8 @@ export const frController: LanguageData = {
         'Cela n’a pas été écrit. Le contrôleur a toujours : {fields}.',
     'write.memory.details':
         'Relus, et comme prévu. Le contrôleur signale aussi le défaut 9, « Écriture en mémoire », ce qui peut être normal jusqu’à un redémarrage. Seul le redémarrage montre si les réglages ont été mémorisés.',
+    'write.mixed.details':
+        'Le contrôleur n’a pas confirmé cette écriture. Jusqu’à un redémarrage, il peut montrer un mélange d’anciens et de nouveaux réglages, donc rien ne peut être écrit avant cela.',
     'write.waits':
         'Tout n’est pas tel que cela a été envoyé. Avant un redémarrage, cela ne dit rien sur ce qui a été mémorisé.',
     'write.fault9':
@@ -414,6 +405,8 @@ export const frController: LanguageData = {
         'Éteignez le véhicule, attendez quelques secondes, et rallumez-le.',
     'write.step.anyway':
         'Ou utilisez « Vérifier quand même », si une correspondance vous suffit.',
+    'write.step.restartButton':
+        'Appuyez sur « Redémarrer le contrôleur ». Revvia fait le reste. Si cela ne fonctionne pas, suivez ces étapes :',
     'write.step.restartNow': 'Éteignez et rallumez le véhicule.',
     'write.step.restartToUse':
         'Éteignez le véhicule, attendez quelques secondes, et rallumez-le. Certains réglages ne sont peut-être utilisés qu’après cela.',
@@ -481,9 +474,9 @@ export const frController: LanguageData = {
     'write.button.connect': 'Connecter',
     'write.button.isSame': 'C’est finalement le même',
     'write.button.report': 'Enregistrer le rapport de problème',
+    'write.button.restart': 'Redémarrer le contrôleur',
     'write.button.restarted': 'Éteint et rallumé, comparer',
     'write.button.accept': 'Garder ce que le contrôleur contient',
-    'write.showSteps': 'Afficher ce qu’il faut faire ensuite',
     'write.button.anyway': 'Vérifier quand même',
     'write.button.base': 'Ouvrir les réglages d’avant',
     'write.button.wanted': 'Ouvrir ce qu’il devrait contenir',
@@ -584,6 +577,16 @@ export const frController: LanguageData = {
         'Danger, haute tension : 48 à 96 V, plus avec une batterie pleine. Un choc électrique ou un court-circuit peut tuer, même quand le véhicule est éteint. Éteignez-le et regardez seulement. Ne touchez, ne débranchez et n’ouvrez rien. Laissez le reste à un atelier spécialisé dans les véhicules électriques.',
     'safety.wiring':
         'Haute tension, même quand le véhicule est éteint. Regardez seulement, ne touchez pas.',
+    'notice.bridge.busFailed':
+        'Il y a eu trop d’erreurs sur le bus CAN, donc l’adaptateur a cessé d’envoyer. Vérifiez les connecteurs et les fils, puis déconnectez-vous et reconnectez-vous.',
+    'notice.bridge.otherAdapter':
+        'Un autre adaptateur parle aussi au contrôleur. Débranchez l’adaptateur bleu, ou déconnectez-le.',
+    'notice.bridge.pair':
+        'Si votre appareil demande l’association, acceptez-la. Cet adaptateur est-il nouveau pour cet appareil, ou son logiciel a-t-il été réinstallé ? Alors supprimez « Revvia CAN Bridge » dans les réglages Bluetooth de cet appareil s’il s’y trouve. Maintenez le grand bouton de l’adaptateur appuyé pendant 3 secondes jusqu’à ce qu’il clignote en cyan (bleu-vert), relâchez-le, et connectez-vous à nouveau dans les 60 secondes.',
+    'notice.bridge.smallPackets':
+        'Le Bluetooth n’envoie ici que de petits paquets, et les réglages en demandent de plus grands. Déconnectez-vous et reconnectez-vous. Si cela n’aide pas, utilisez un autre téléphone ou ordinateur.',
+    'notice.bridge.vehicle':
+        'L’adaptateur n’entend rien sur le bus CAN. Allumez le véhicule, et vérifiez les connecteurs.',
 
     // Messages above the tabs
     'notice.cancelled':
@@ -745,6 +748,29 @@ export const frController: LanguageData = {
         'Cet appareil n’est pas un adaptateur série. Connectez-vous à nouveau et choisissez-en un autre.',
     'problem.adapterUnsupported':
         'Cet adaptateur Bluetooth n’est pas encore pris en charge. Veuillez enregistrer le rapport de problème dans l’onglet « Fichier » et l’envoyer à l’auteur.',
+    'problem.bridgeBusFailed':
+        'Il y a eu trop d’erreurs sur le bus CAN, donc rien n’a été envoyé. Vérifiez les connecteurs et les fils, puis déconnectez-vous et reconnectez-vous.',
+    'problem.bridgeForSettings':
+        'Cet adaptateur est connecté pour les réglages. Déconnectez-le d’abord sur la page « Connexion », puis relancez l’enregistrement.',
+    'problem.bridgeIncomplete':
+        'Tous les réglages ne sont pas arrivés au contrôleur, donc il n’a rien mémorisé.',
+    'problem.bridgeNotRestarted':
+        'L’adaptateur n’a pas redémarré le contrôleur. Éteignez et rallumez le véhicule.',
+    'problem.bridgeNotSent':
+        'L’adaptateur n’a rien écrit. Vérifiez les réglages, et réessayez.',
+    'problem.bridgeOnlyListens':
+        'Le logiciel de ce Revvia CAN Bridge peut seulement écouter. Installez le plus récent pour l’utiliser avec un contrôleur.',
+    'problem.bridgeReadFirst':
+        'Cet adaptateur n’écrit dans un contrôleur qu’après avoir lu ses réglages.',
+    'problem.bridgeRecords':
+        'Cet adaptateur enregistre en ce moment. Arrêtez d’abord l’enregistrement sur la page « Capture », puis connectez-vous à nouveau.',
+    'problem.bridgeRefused':
+        'Le contrôleur a refusé les réglages et n’a rien mémorisé.',
+    'problem.bridgeSilent':
+        'L’adaptateur n’entend rien sur le bus CAN. Allumez le véhicule, vérifiez les connecteurs, et connectez-vous à nouveau.',
+    'problem.bridgeUnreachable':
+        'L’adaptateur n’a pas répondu. Vérifiez son alimentation, rapprochez-vous, et déconnectez-le des autres appareils. Son logiciel a-t-il été réinstallé ? Alors supprimez « Revvia CAN Bridge » dans les réglages Bluetooth de cet appareil, maintenez le grand bouton de l’adaptateur appuyé pendant 3 secondes jusqu’à ce qu’il clignote en cyan, et connectez-vous à nouveau dans les 60 secondes.',
+    'problem.bridgeUnsupported': 'Revvia CAN Bridge ne peut pas faire cela.',
     'problem.cableLost':
         'La connexion à l’adaptateur a été perdue. Vérifiez la fiche USB, et connectez-vous à nouveau.',
     'problem.cableOpen':
@@ -758,9 +784,9 @@ export const frController: LanguageData = {
     'problem.sendFailed':
         'L’envoi à l’adaptateur a échoué. Connectez-vous à nouveau.',
     'problem.notPaired':
-        'L’adaptateur ne connaît pas encore cet appareil. Si vous les avez déjà associés, supprimez d’abord « Revvia CAN Bridge » dans les réglages Bluetooth de cet appareil. Maintenez appuyé le grand bouton de l’adaptateur pendant 3 secondes jusqu’à ce qu’il clignote en cyan, puis relâchez-le. Recommencez dans les 60 secondes, et autorisez l’association.',
+        'L’adaptateur ne connaît pas cet appareil. Si « Revvia CAN Bridge » se trouve dans les réglages Bluetooth de cet appareil, supprimez-le d’abord à cet endroit. Ensuite, maintenez le grand bouton de l’adaptateur appuyé pendant 3 secondes jusqu’à ce qu’il clignote en cyan, recommencez dans les 60 secondes, et autorisez l’association. Si le voyant est devenu vert fixe, mais que cet appareil ne s’est pas connecté, un autre appareil a été associé : maintenez le bouton appuyé pendant 10 secondes pour que l’adaptateur les oublie tous, et refaites l’association.',
     'problem.notListening':
-        'L’adaptateur ne confirme pas qu’il écoute seulement, donc rien n’est enregistré. Débranchez-le du véhicule.',
+        'L’adaptateur ne fait pas qu’écouter en ce moment, donc rien n’est enregistré. Si un autre onglet ou programme l’utilise, déconnectez-le d’abord là-bas, puis recommencez. Sinon, débranchez-le du véhicule.',
     'problem.notRecordingAdapter':
         'Ce n’est pas un adaptateur CAN avec le logiciel Revvia CAN Bridge. Choisissez-en un autre.',
     'problem.adapterFormat':
@@ -816,6 +842,8 @@ export const frController: LanguageData = {
         'Le contrôleur a d’autres réglages que ceux de l’écran, ou c’est un autre contrôleur. Regardez à nouveau la liste.',
     'problem.writeNoLive':
         'Le contrôleur n’a pas dit si le moteur est à l’arrêt. Réessayez.',
+    'problem.writeMixed':
+        'La dernière écriture n’a pas été confirmée, donc les réglages peuvent être un mélange d’anciens et de nouveaux. Rien n’a été envoyé. Redémarrez d’abord le contrôleur.',
     'problem.writeMotor':
         'Le moteur tourne. Attendez qu’il soit à l’arrêt, et ne touchez pas à l’accélérateur.',
     'problem.writeFault':
@@ -828,8 +856,6 @@ export const frController: LanguageData = {
         'Cet appareil était en veille ou trop lent, donc l’opération s’est arrêtée. Gardez l’écran allumé.',
     'problem.writeNotRead':
         'Le contrôleur n’a pas envoyé ses réglages, ou n’a pas envoyé deux fois les mêmes.',
-    'problem.writeNotRestarted':
-        'Le contrôleur n’a donné aucun signe qu’il a redémarré.',
     'problem.writeOnlyByHand':
         'L’auto-apprentissage ou le mode usine est peut-être activé. Revvia ne redémarre donc pas ce contrôleur tout seul.',
     'problem.writeOtherTab':
@@ -1438,7 +1464,62 @@ export const frController: LanguageData = {
     'dangerous.canIdPort': 'sélectionné par le port {name}',
     'dangerous.remote': 'Commande à distance',
     'dangerous.firmware': 'Téléversement du firmware',
-    'dangerous.unavailable': 'Non disponible pour l’instant',
+
+    // Firmware
+    'firmware.title': 'Téléversement du firmware',
+    'firmware.open': 'Ouvrir le firmware',
+    'firmware.dangerTitle': 'Cela peut immobiliser le véhicule',
+    'firmware.dangerFile':
+        'Utilisez uniquement un fichier prévu pour ce contrôleur précis. Un mauvais fichier peut le rendre inutilisable.',
+    'firmware.dangerFail':
+        'Si le téléversement échoue, le véhicule ne fonctionne pas tant qu’un autre n’a pas réussi.',
+    'firmware.dangerReady':
+        'Mettez le véhicule sur sa béquille, avec la batterie chargée et le chargeur débranché.',
+    'firmware.needAdapter':
+        'Connectez-vous d’abord avec l’adaptateur USB bleu.',
+    'firmware.silent':
+        'Le contrôleur ne répond pas. Continuez uniquement si un téléversement a échoué auparavant.',
+    'firmware.waiting': 'En attente d’une réponse du contrôleur.',
+    'firmware.choose': 'Choisir un fichier',
+    'firmware.known': 'Version {version} pour « {controller} »',
+    'firmware.unknown': 'Firmware inconnu. Le fichier n’est pas endommagé.',
+    'firmware.unknownQuestion':
+        'Revvia ne connaît pas ce fichier. Êtes-vous sûr qu’il est prévu pour ce contrôleur ?',
+    'firmware.silentQuestion':
+        'Revvia ne peut pas vérifier ce qui est branché. Est-ce l’adaptateur bleu avec du ruban noir, et le fichier est-il prévu pour ce contrôleur ?',
+    'firmware.start': 'Téléverser',
+    'firmware.phase.reading': 'Lecture des réglages',
+    'firmware.phase.storing': 'Envoi du fichier à l’adaptateur',
+    'firmware.phase.installing':
+        'L’adaptateur met à jour le contrôleur. Cela prend environ 15 secondes. Ne débranchez rien et n’éteignez rien.',
+    'firmware.phase.checking':
+        'En attente du contrôleur, pendant une minute au plus. Ne débranchez rien et n’éteignez rien.',
+    'firmware.result.cancelled': 'Annulé. Le contrôleur n’a pas été modifié.',
+    'firmware.result.notStarted': 'Rien n’a été téléversé dans le contrôleur.',
+    'firmware.result.same':
+        'Le contrôleur répond, et ses réglages sont les mêmes.',
+    'firmware.result.different':
+        'Le contrôleur répond, mais certains réglages sont différents. Ceux d’avant sont dans le fichier qui vient d’être enregistré.',
+    'firmware.result.answers': 'Le contrôleur répond à nouveau.',
+    'firmware.result.silent': 'Le contrôleur ne répond pas.',
+    'firmware.result.interrupted':
+        'La connexion s’est terminée pendant le téléversement. Le contrôleur n’a peut-être plus de firmware qui fonctionne.',
+    'firmware.signals':
+        'Seul l’adaptateur sait comment la mise à jour s’est terminée. Deux bips rapides et une lumière verte : elle a réussi. Trois bips et une lumière rouge qui clignote : elle a échoué, alors téléversez à nouveau le fichier.',
+    'firmware.retry':
+        'Laissez d’abord tout en l’état jusqu’à ce que l’adaptateur émette trois bips, ou pendant 2 minutes. Il travaille peut-être encore. Ensuite, éteignez le véhicule, et rallumez-le après 30 secondes. Débranchez l’adaptateur, rebranchez-le et connectez-vous. Si le contrôleur ne répond pas, téléversez à nouveau le même fichier.',
+    'firmware.again': 'Retour',
+    'problem.firmwareFile':
+        'Ce n’est pas un firmware pour un contrôleur avec bus CAN, ou le fichier est endommagé.',
+    'problem.firmwareAdapter':
+        'Le firmware peut être téléversé uniquement avec l’adaptateur USB bleu.',
+    'problem.firmwareRefused':
+        'L’adaptateur n’a pas accepté le fichier. Rebranchez-le, connectez-vous et réessayez.',
+    'problem.firmwareBusy':
+        'L’adaptateur ne répond pas. Il travaille peut-être encore, alors attendez 2 minutes. Ensuite, rebranchez-le, connectez-vous et réessayez.',
+    'problem.firmwareUnsure':
+        'L’adaptateur n’a pas confirmé le fichier entier. Téléversez-le à nouveau, sauf si l’adaptateur a émis deux bips rapides.',
+
     'remote.title': 'Commande à distance',
     'remote.open': 'Ouvrir la commande à distance',
     'remote.dangerTitle': 'La roue va tourner',
@@ -1477,6 +1558,8 @@ export const frController: LanguageData = {
         'Le niveau de vitesse est maintenant « Moyen ». Choisissez à nouveau le vôtre avant de rouler.',
     'remote.again': 'Recommencer',
     'remote.ended': 'Vous l’avez arrêtée. Le véhicule a repris les commandes.',
+    'remote.reason.adapter':
+        'Revvia CAN Bridge ne permet pas la commande à distance. Utilisez l’adaptateur bleu pour cela.',
     'remote.reason.answer': 'Arrêté : le contrôleur n’a pas répondu.',
     'remote.reason.battery':
         'La tension de la batterie de {voltage} V est hors des limites du contrôleur.',

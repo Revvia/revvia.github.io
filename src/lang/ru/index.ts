@@ -114,6 +114,8 @@ export const strings: LanguageData = {
     'updatePwa.skip': 'При следующем запуске',
     'updatePwa.waiting.edits':
         'Обновление ждёт, пока не останется изменённых настроек.',
+    'updatePwa.waiting.firmware':
+        'Обновление ждёт, пока прошивка не будет загружена.',
     'updatePwa.waiting.installing':
         'Обновление ждёт, пока прошивка не будет установлена.',
     'updatePwa.waiting.recording':

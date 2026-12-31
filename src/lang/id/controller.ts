@@ -18,6 +18,7 @@ export const idController: LanguageData = {
     'state.writing': 'Menulis',
     'state.comparing': 'Membandingkan',
     'state.remote': 'Kendali jarak jauh',
+    'state.updating': 'Memperbarui',
     'header.connection': 'Koneksi:',
     'header.fault': 'Gangguan. Tampilkan di dasbor.',
 
@@ -107,6 +108,10 @@ export const idController: LanguageData = {
         'Semua pengaturan dikirim. Apa yang berubah tidak diketahui. Perubahan Anda sendiri: {changes}',
     'write.offline': 'Hubungkan ke kontroler dahulu.',
     'write.repairLink': 'Mengapa kontroler tidak mempertahankan pengaturan',
+    'write.cannot.fromCan':
+        'Pengaturan ini, atau apa yang diketahui tentang kontroler ini, dibaca dengan Revvia CAN Bridge. Adaptor itu tidak dapat membaca semua angka, sehingga pengaturan ini hanya dapat ditulis ke kontroler yang merespons.',
+    'write.cannot.mixed':
+        'Penulisan terakhir tidak dikonfirmasi. Mulai ulang kontroler dan bandingkan terlebih dahulu, seperti dijelaskan di atas.',
     'write.cannot.noChanges': 'Tidak ada perubahan untuk ditulis.',
     'write.onlyLeftOut':
         'Tidak ada hal lain yang berbeda. Centang kotak di atas untuk menulisnya.',
@@ -141,6 +146,7 @@ export const idController: LanguageData = {
         'Data yang artinya tidak diketahui juga berbeda. Data itu tidak ditulis.',
     'write.unknownBlind':
         'Satu pengecualian: data yang artinya tidak diketahui dikirim seperti yang sebelumnya dimiliki kontroler ini, bukan seperti di pengaturan ini.',
+    'can.unknown': 'tidak diketahui, karena adaptor ini tidak dapat membacanya',
     'can.setting': 'kanal {id}, {speed} (nomor {raw})',
     'can.automatic': 'kanal {id}, kecepatan otomatis (nomor {raw})',
     'write.unusual':
@@ -155,6 +161,8 @@ export const idController: LanguageData = {
         'Tutup semua tab dan jendela Revvia yang lain. Semua itu dapat mengganggu penulisan.',
     'write.noLocks':
         'Browser ini tidak dapat mencegah tab Revvia lain mengirim selama penulisan.',
+    'write.prepare':
+        'Parkir kendaraan sehingga tidak dapat menggelinding atau roboh. Jangan sentuh handel gas. Penulisan seketika memutus tenaga penggerak. Biarkan kendaraan dan adaptor tetap hidup sampai ini selesai, hingga satu menit.',
     'write.missingOne': '1 kotak belum dicentang.',
     'write.missingMany': '{count} kotak belum dicentang.',
     'write.showMissing': 'Ke yang pertama',
@@ -183,16 +191,14 @@ export const idController: LanguageData = {
         'Pengaturan ini berasal dari versi perangkat keras atau perangkat lunak lain ({other}), dan mungkin memiliki arti lain di sini ({now}). Saya telah memeriksa setiap pengaturan. Nomor versi tidak ditulis.',
     'write.check.sameController':
         'Pengaturan ini berasal dari tepat kontroler ini, bukan hanya dari jenis yang sama. Kalibrasi juga diganti. Kalibrasi yang salah membuat kontroler mengukur tegangan dan arus dengan salah.',
-    'write.check.standing':
-        'Kendaraan diparkir dan tidak dapat menggelinding atau roboh. Roda penggerak dapat berputar bebas, dan tidak ada orang yang menyentuh handel gas. Penulisan seketika memutus tenaga penggerak, juga saat motor penggerak berputar.',
     'write.check.unknown':
         'Revvia tidak dapat menunjukkan apa yang berubah, karena Revvia tidak tahu isi kontroler. Saya telah memeriksa semua pengaturan di atas. Data yang artinya tidak diketahui juga dikirim, dan tidak ada di daftar.',
     'write.check.unknownBackup':
         'Revvia tidak dapat menunjukkan apa yang berubah, karena Revvia tidak tahu isi kontroler. Saya menginginkan semua pengaturan ini, dengan perubahan di atas. Data yang artinya tidak diketahui juga dikirim.',
+    'write.check.unknownModel':
+        'Revvia CAN Bridge tidak dapat membaca model dan versinya. Jadi Revvia tidak dapat memeriksa apakah file ini untuk kontroler ini. Saya yakin bahwa file ini untuk kontroler ini.',
     'write.check.unknownData':
         'Data yang artinya tidak diketahui juga berbeda. Sebelumnya kontroler ini memilikinya seperti itu, dan saya ingin mengembalikannya.',
-    'write.backupHelp':
-        'Revvia menyimpan cadangan di perangkat ini dahulu. Simpan juga sebagai file.',
     'write.saveNow': 'Simpan pengaturan saat ini',
     'write.start': 'Tulis ke kontroler',
     'write.blind': 'Tulis tanpa membaca dahulu',
@@ -221,12 +227,6 @@ export const idController: LanguageData = {
     'write.unreadable.question':
         'Revvia mulai tanpa data itu dan tidak memperingatkan tentang isinya. Data itu tidak dihapus, hanya disimpan dengan nama lain.',
     'write.everything': 'Semua pengaturan diganti',
-    'write.question':
-        'Biarkan kendaraan dan adaptor tetap hidup sampai ini selesai, hingga satu menit. Setelah penulisan terputus, tidak ada yang tahu isi kontroler.',
-    'write.restartNote':
-        'Kemudian Revvia memulai ulang kontroler dan memeriksa apakah kontroler mempertahankan pengaturan, sekitar 10 detik lagi. Ini memutus tenaga penggerak. Pastikan kendaraan tetap diam dan ditahan dengan aman, dan jangan sentuh handel gas sampai ini selesai.',
-    'write.helpRestart':
-        'Revvia memulai ulang kontroler setelah penulisan, dan membandingkan lagi.',
     'write.keepStill':
         'Jaga kendaraan tetap diam, dan jangan sentuh handel gas.',
     'write.factory.title': 'Tulis, meskipun mungkin tidak disimpan?',
@@ -235,7 +235,6 @@ export const idController: LanguageData = {
     'write.factory.action': 'Tetap tulis',
     'write.factory.sent':
         'Angka 15 sebagai merek dapat berupa mode pabrik yang tidak menyimpan satu pun pengaturan. Di sebagian versi, tegangan kurang sebesar tepat 2,1 V sama artinya. Di versi lain, itu adalah batas yang sebenarnya, yang hampir tidak melindungi baterai. Hanya mulai ulang yang menunjukkan yang mana.',
-    'write.questionTitle': 'Tulis ke kontroler sekarang?',
     'write.learningNote':
         '⚠ Self-learning aktif. Motor penggerak mungkin berputar sendiri saat dihidupkan berikutnya. Pasang motor penggerak dengan kuat dan jauhkan semua orang dari roda.',
     'write.phase.reading': 'Membaca dan memeriksa kontroler',
@@ -256,15 +255,12 @@ export const idController: LanguageData = {
     'write.failed.compare': 'Pembandingan tidak berhasil',
     'write.failed.restart': 'Mulai ulang tidak dikonfirmasi',
     'write.failed.notRestarted': 'Kontroler tidak dimulai ulang',
-    'write.notRestarted':
-        'Revvia tidak mengirim apa pun lagi dengan sendirinya.',
-    'write.anyway.title': 'Periksa tanpa bukti mulai ulang?',
-    'write.anyway.question':
-        'Jika pengaturan cocok, Revvia tidak meminta mulai ulang lagi. Tetapi sebelum mulai ulang, kontroler dapat menampilkan pengaturan yang tidak disimpannya. Sebagian kontroler tidak pernah menunjukkan bahwa kontroler telah dimulai ulang. "Selalu lakukan itu" juga menonaktifkan "Wajibkan bukti mulai ulang" di Pengaturan aplikasi.',
-    'write.anyway.always': 'Selalu lakukan itu',
     'write.after.title': 'Pengaturan telah dikirim. Apa selanjutnya?',
     'write.after.note':
         '"Mulai ulang" memutus tenaga penggerak, lalu membandingkan. Hanya itu yang menunjukkan apakah pengaturan bertahan. Pastikan kendaraan tetap diam dan ditahan dengan aman, dan jangan sentuh handel gas. "Periksa" membandingkan tanpa mulai ulang.',
+    'write.restart.title': 'Mulai ulang kontroler?',
+    'write.restart.note':
+        'Ini memutus tenaga penggerak selama beberapa detik, lalu membandingkan pengaturan. Pastikan kendaraan tetap diam dan ditahan dengan aman, dan jangan sentuh handel gas.',
     'write.after.restart': 'Mulai ulang',
     'write.after.check': 'Periksa',
     'write.after.done': 'Selesai',
@@ -321,27 +317,19 @@ export const idController: LanguageData = {
     'write.verdict.learned': 'Self-learning mengubah pengaturan',
     'write.verdict.memory':
         'Hanya mulai ulang yang menunjukkan apakah pengaturan telah disimpan',
+    'write.verdict.mixed': 'Mulai ulang kontroler sebelum melakukan hal lain',
     'write.verdict.failed': 'Kontroler mungkin tidak menyimpan pengaturan',
     'write.verdict.old': 'Kontroler masih memiliki pengaturan lama',
     'write.verdict.lost': 'Kontroler kembali memiliki pengaturan lama',
     'write.verdict.partly': 'Tidak semuanya seperti yang seharusnya',
     'write.verdict.unchecked':
         'Pengaturan telah dibaca kembali, tetapi satu pemeriksaan belum ada',
-    'write.verdict.unproven':
-        'Pengaturan cocok, tetapi mulai ulang tidak dikonfirmasi',
+    'write.verdict.unproven': 'Pengaturan sudah ada di kontroler',
     'write.verdict.unknown': 'Isi kontroler sekarang tidak diketahui',
     'write.stored.details':
         'Dibaca kembali dua kali. Semuanya seperti yang seharusnya.',
     'write.stored.unproven':
         'Sebelum mulai ulang, kontroler dapat menampilkan apa yang dikirim tanpa telah menyimpannya. Hanya mulai ulang yang menunjukkan apakah pengaturan bertahan.',
-    'write.restart.noFault':
-        'Kontroler ini tidak melaporkan gangguan 9 setelah penulisan. Itu normal untuk banyak kontroler, tetapi dengan begitu Revvia tidak dapat memastikan bahwa kontroler telah dimulai ulang.',
-    'write.restart.answered':
-        'Kontroler menjawab perintah mulai ulang. Itu tanda yang baik, tetapi bukan bukti.',
-    'write.restart.silent':
-        'Kontroler tidak menjawab perintah mulai ulang. Sebagian kontroler tidak pernah menjawabnya.',
-    'write.unproven.details':
-        'Sebelum mulai ulang, kontroler dapat menampilkan apa yang dikirim, juga ketika kontroler tidak menyimpannya.',
     'write.stored.others':
         'Dibaca kembali dua kali. Semua yang lain seperti yang seharusnya.',
     'write.otherData.details':
@@ -353,6 +341,8 @@ export const idController: LanguageData = {
     'write.left.details': 'Tidak ditulis. Kontroler masih memiliki: {fields}.',
     'write.memory.details':
         'Dibaca kembali, dan seperti yang seharusnya. Kontroler juga melaporkan gangguan 9, "Menulis ke memori", yang dapat normal sampai mulai ulang. Hanya mulai ulang yang menunjukkan apakah pengaturan telah disimpan.',
+    'write.mixed.details':
+        'Kontroler tidak mengonfirmasi penulisan ini. Sampai dimulai ulang, kontroler dapat menampilkan campuran pengaturan lama dan baru, sehingga tidak ada yang dapat ditulis sebelum itu.',
     'write.waits':
         'Tidak semuanya seperti yang dikirim. Sebelum mulai ulang, itu tidak menunjukkan apa pun tentang apa yang telah disimpan.',
     'write.fault9':
@@ -404,6 +394,8 @@ export const idController: LanguageData = {
         'Matikan kendaraan, tunggu beberapa detik, dan hidupkan.',
     'write.step.anyway':
         'Atau gunakan "Tetap periksa", jika kecocokan sudah cukup bagi Anda.',
+    'write.step.restartButton':
+        'Tekan "Mulai ulang kontroler". Revvia melakukan sisanya. Jika itu tidak berhasil, lakukan langkah-langkah ini:',
     'write.step.restartNow': 'Matikan lalu hidupkan lagi kendaraan.',
     'write.step.restartToUse':
         'Matikan kendaraan, tunggu beberapa detik, dan hidupkan. Sebagian pengaturan mungkin baru digunakan setelah itu.',
@@ -470,9 +462,9 @@ export const idController: LanguageData = {
     'write.button.connect': 'Hubungkan',
     'write.button.isSame': 'Ternyata ini yang sama',
     'write.button.report': 'Simpan laporan masalah',
+    'write.button.restart': 'Mulai ulang kontroler',
     'write.button.restarted': 'Sudah dimatikan dan dihidupkan, bandingkan',
     'write.button.accept': 'Pertahankan isi kontroler',
-    'write.showSteps': 'Tampilkan langkah berikutnya',
     'write.button.anyway': 'Tetap periksa',
     'write.button.base': 'Buka pengaturan sebelumnya',
     'write.button.wanted': 'Buka yang seharusnya',
@@ -573,6 +565,16 @@ export const idController: LanguageData = {
         'Bahaya, tegangan tinggi: 48 sampai 96 V, lebih tinggi dengan baterai penuh. Sengatan listrik atau korsleting dapat menyebabkan kematian, juga saat kendaraan mati. Matikan kendaraan dan hanya lihat. Jangan sentuh, cabut, atau buka apa pun. Serahkan sisanya kepada bengkel kendaraan listrik.',
     'safety.wiring':
         'Tegangan tinggi, juga saat kendaraan mati. Hanya lihat, jangan sentuh.',
+    'notice.bridge.busFailed':
+        'Ada terlalu banyak kesalahan di CAN bus, sehingga adaptor berhenti mengirim. Periksa konektor dan kabel, lalu putuskan koneksi dan hubungkan lagi.',
+    'notice.bridge.otherAdapter':
+        'Adaptor lain juga berkomunikasi dengan kontroler. Cabut adaptor biru, atau putuskan koneksinya.',
+    'notice.bridge.pair':
+        'Jika perangkat Anda meminta pemasangan (pairing), terima permintaan itu. Apakah adaptor ini baru untuk perangkat ini, atau apakah perangkat lunaknya diinstal lagi? Jika ya, hapus "Revvia CAN Bridge" di pengaturan Bluetooth perangkat ini jika ada di sana. Tahan tombol besar adaptor selama 3 detik sampai berkedip dengan warna sian (cyan, biru kehijauan), lepaskan, dan hubungkan lagi dalam 60 detik.',
+    'notice.bridge.smallPackets':
+        'Bluetooth hanya mengirim paket kecil di sini, dan pengaturan memerlukan paket yang lebih besar. Putuskan koneksi dan hubungkan lagi. Jika itu tidak membantu, gunakan ponsel atau komputer lain.',
+    'notice.bridge.vehicle':
+        'Adaptor tidak mendengar apa pun di CAN bus. Hidupkan kendaraan, dan periksa konektor.',
 
     // Messages above the tabs
     'notice.cancelled':
@@ -730,6 +732,29 @@ export const idController: LanguageData = {
         'Perangkat itu bukan adaptor serial. Hubungkan lagi dan pilih yang lain.',
     'problem.adapterUnsupported':
         'Adaptor Bluetooth ini belum didukung. Simpan laporan masalah di tab File dan kirimkan kepada pembuat.',
+    'problem.bridgeBusFailed':
+        'Ada terlalu banyak kesalahan di CAN bus, sehingga tidak ada yang dikirim. Periksa konektor dan kabel, lalu putuskan koneksi dan hubungkan lagi.',
+    'problem.bridgeForSettings':
+        'Adaptor ini terhubung untuk pengaturan. Putuskan dahulu di halaman "Koneksi", lalu mulai rekaman lagi.',
+    'problem.bridgeIncomplete':
+        'Tidak semua pengaturan sampai ke kontroler, sehingga kontroler tidak menyimpan apa pun.',
+    'problem.bridgeNotRestarted':
+        'Adaptor tidak memulai ulang kontroler. Matikan dan hidupkan kendaraan.',
+    'problem.bridgeNotSent':
+        'Adaptor tidak menulis apa pun. Periksa pengaturan, dan coba lagi.',
+    'problem.bridgeOnlyListens':
+        'Perangkat lunak di Revvia CAN Bridge ini hanya dapat mendengarkan. Instal yang terbaru untuk menggunakannya dengan kontroler.',
+    'problem.bridgeReadFirst':
+        'Adaptor ini hanya menulis ke kontroler setelah membaca pengaturannya.',
+    'problem.bridgeRecords':
+        'Adaptor ini sedang merekam. Hentikan dahulu rekaman di halaman "Rekam CAN", lalu hubungkan lagi.',
+    'problem.bridgeRefused':
+        'Kontroler menolak pengaturan dan tidak menyimpan apa pun.',
+    'problem.bridgeSilent':
+        'Adaptor tidak mendengar apa pun di CAN bus. Hidupkan kendaraan, periksa konektor, dan hubungkan lagi.',
+    'problem.bridgeUnreachable':
+        'Adaptor tidak merespons. Periksa dayanya, mendekatlah, dan putuskan adaptor dari perangkat lain. Apakah perangkat lunaknya diinstal lagi? Jika ya, hapus "Revvia CAN Bridge" di pengaturan Bluetooth perangkat ini, tahan tombol besar adaptor selama 3 detik sampai berkedip dengan warna sian (cyan), dan hubungkan lagi dalam 60 detik.',
+    'problem.bridgeUnsupported': 'Revvia CAN Bridge tidak dapat melakukan ini.',
     'problem.cableLost':
         'Koneksi ke adaptor terputus. Periksa konektor USB, dan hubungkan lagi.',
     'problem.cableOpen':
@@ -741,9 +766,9 @@ export const idController: LanguageData = {
     'problem.sendStuck': 'Adaptor berhenti menerima data. Hubungkan lagi.',
     'problem.sendFailed': 'Pengiriman ke adaptor gagal. Hubungkan lagi.',
     'problem.notPaired':
-        'Adaptor belum mengenal perangkat ini. Jika keduanya pernah dipasangkan, hapus dulu "Revvia CAN Bridge" di pengaturan Bluetooth perangkat ini. Tahan tombol besar adaptor selama 3 detik sampai berkedip dengan warna sian (cyan), dan lepaskan. Mulai lagi dalam 60 detik, dan izinkan pemasangan (pairing).',
+        'Adaptor tidak mengenal perangkat ini. Jika "Revvia CAN Bridge" ada di pengaturan Bluetooth perangkat ini, hapus dahulu di sana. Kemudian tahan tombol besar adaptor selama 3 detik sampai berkedip dengan warna sian (cyan), mulai lagi dalam 60 detik, dan izinkan pemasangan (pairing). Jika lampunya menjadi hijau terus-menerus, tetapi perangkat ini tidak terhubung, berarti perangkat lain yang dipasangkan: tahan tombol selama 10 detik agar adaptor melupakan semuanya, lalu pasangkan lagi.',
     'problem.notListening':
-        'Adaptor tidak mengonfirmasi bahwa adaptor hanya mendengarkan, sehingga tidak ada yang direkam. Lepaskan adaptor dari kendaraan.',
+        'Saat ini adaptor tidak hanya mendengarkan, sehingga tidak ada yang direkam. Jika tab atau program lain menggunakannya, putuskan dahulu di sana, lalu mulai lagi. Jika tidak, lepaskan adaptor dari kendaraan.',
     'problem.notRecordingAdapter':
         'Itu bukan adaptor CAN dengan perangkat lunak Revvia CAN Bridge. Pilih yang lain.',
     'problem.adapterFormat':
@@ -799,6 +824,8 @@ export const idController: LanguageData = {
         'Kontroler memiliki pengaturan yang berbeda dari yang ada di layar, atau ini kontroler lain. Lihat lagi daftarnya.',
     'problem.writeNoLive':
         'Kontroler tidak menyatakan apakah motor penggerak diam. Coba lagi.',
+    'problem.writeMixed':
+        'Penulisan terakhir tidak dikonfirmasi, sehingga pengaturan dapat berupa campuran yang lama dan yang baru. Tidak ada yang dikirim. Mulai ulang kontroler terlebih dahulu.',
     'problem.writeMotor':
         'Motor penggerak sedang berputar. Tunggu sampai motor penggerak diam, dan jangan sentuh handel gas.',
     'problem.writeFault':
@@ -811,8 +838,6 @@ export const idController: LanguageData = {
         'Perangkat ini tertidur atau terlalu lambat, sehingga penulisan berhenti. Biarkan layar tetap menyala.',
     'problem.writeNotRead':
         'Kontroler tidak mengirim pengaturannya, atau tidak mengirim hal yang sama dua kali.',
-    'problem.writeNotRestarted':
-        'Kontroler tidak memberi tanda bahwa kontroler telah dimulai ulang.',
     'problem.writeOnlyByHand':
         'Self-learning atau mode pabrik mungkin aktif. Jadi Revvia tidak memulai ulang kontroler ini dengan sendirinya.',
     'problem.writeOtherTab': 'Tab Revvia lain sedang menulis. Buka tab itu.',
@@ -1408,8 +1433,61 @@ export const idController: LanguageData = {
         'Tidak ada port yang memilihnya, jadi kemungkinan yang berlaku adalah standarnya (A).',
     'dangerous.canIdPort': 'dipilih oleh port {name}',
     'dangerous.remote': 'Kendali jarak jauh',
-    'dangerous.firmware': 'Pemasangan firmware (download)',
-    'dangerous.unavailable': 'Belum tersedia',
+    'dangerous.firmware': 'Pemasangan firmware',
+
+    // Firmware
+    'firmware.title': 'Pemasangan firmware',
+    'firmware.open': 'Buka firmware',
+    'firmware.dangerTitle': 'Ini dapat melumpuhkan kendaraan',
+    'firmware.dangerFile':
+        'Hanya gunakan file yang persis untuk kontroler ini. File yang salah dapat membuatnya tidak dapat digunakan lagi.',
+    'firmware.dangerFail':
+        'Jika pengunggahan gagal, kendaraan tidak berjalan sampai pengunggahan lain berhasil.',
+    'firmware.dangerReady':
+        'Parkirkan kendaraan pada standarnya, dengan baterai terisi dan pengisi daya dicabut.',
+    'firmware.needAdapter': 'Hubungkan dahulu dengan adaptor USB biru.',
+    'firmware.silent':
+        'Kontroler tidak menjawab. Lanjutkan hanya jika sebelumnya ada pengunggahan yang gagal.',
+    'firmware.waiting': 'Menunggu jawaban dari kontroler.',
+    'firmware.choose': 'Pilih file',
+    'firmware.known': 'Versi {version} untuk "{controller}"',
+    'firmware.unknown': 'Firmware tidak dikenal. File tidak rusak.',
+    'firmware.unknownQuestion':
+        'Revvia tidak mengenal file ini. Apakah Anda yakin bahwa file ini untuk kontroler ini?',
+    'firmware.silentQuestion':
+        'Revvia tidak dapat memeriksa apa yang terhubung. Apakah itu adaptor biru dengan selotip hitam, dan apakah file ini untuk kontroler ini?',
+    'firmware.start': 'Unggah',
+    'firmware.phase.reading': 'Membaca pengaturan',
+    'firmware.phase.storing': 'Mengirim file ke adaptor',
+    'firmware.phase.installing':
+        'Adaptor memperbarui kontroler. Ini memerlukan waktu sekitar 15 detik. Jangan cabut atau matikan apa pun.',
+    'firmware.phase.checking':
+        'Menunggu kontroler, paling lama satu menit. Jangan cabut atau matikan apa pun.',
+    'firmware.result.cancelled': 'Dibatalkan. Kontroler tidak diubah.',
+    'firmware.result.notStarted': 'Tidak ada yang diunggah ke kontroler.',
+    'firmware.result.same': 'Kontroler menjawab, dan pengaturannya sama.',
+    'firmware.result.different':
+        'Kontroler menjawab, tetapi beberapa pengaturan berbeda. Pengaturan sebelumnya ada di file yang baru saja disimpan.',
+    'firmware.result.answers': 'Kontroler menjawab lagi.',
+    'firmware.result.silent': 'Kontroler tidak menjawab.',
+    'firmware.result.interrupted':
+        'Koneksi berakhir saat pengunggahan. Kontroler sekarang mungkin tidak memiliki firmware yang berfungsi.',
+    'firmware.signals':
+        'Hanya adaptor yang tahu bagaimana pembaruan berakhir. Dua bip cepat dan lampu hijau: berhasil. Tiga bip dan lampu merah berkedip: gagal, jadi unggah lagi file itu.',
+    'firmware.retry':
+        'Pertama, biarkan semuanya apa adanya sampai adaptor berbunyi bip tiga kali, atau selama 2 menit. Adaptor mungkin masih bekerja. Lalu matikan kendaraan, dan hidupkan lagi setelah 30 detik. Cabut adaptor, pasang lagi, dan hubungkan. Jika kontroler tidak menjawab, unggah lagi file yang sama.',
+    'firmware.again': 'Kembali',
+    'problem.firmwareFile':
+        'Ini bukan firmware untuk kontroler dengan CAN bus, atau file rusak.',
+    'problem.firmwareAdapter':
+        'Firmware hanya dapat diunggah dengan adaptor USB biru.',
+    'problem.firmwareRefused':
+        'Adaptor tidak menerima file. Pasang lagi adaptor, hubungkan, dan coba lagi.',
+    'problem.firmwareBusy':
+        'Adaptor tidak menjawab. Adaptor mungkin masih bekerja, jadi tunggu 2 menit. Lalu pasang lagi adaptor, hubungkan, dan coba lagi.',
+    'problem.firmwareUnsure':
+        'Adaptor tidak mengonfirmasi seluruh file. Unggah lagi, kecuali jika adaptor berbunyi dua bip cepat.',
+
     'remote.title': 'Kendali jarak jauh',
     'remote.open': 'Buka kendali jarak jauh',
     'remote.dangerTitle': 'Roda akan berputar',
@@ -1447,6 +1525,8 @@ export const idController: LanguageData = {
     'remote.again': 'Mulai lagi',
     'remote.ended':
         'Anda menghentikannya. Kendaraan memegang kendalinya kembali.',
+    'remote.reason.adapter':
+        'Revvia CAN Bridge tidak memiliki kendali jarak jauh. Gunakan adaptor biru untuk ini.',
     'remote.reason.answer': 'Dihentikan: kontroler tidak menjawab.',
     'remote.reason.battery':
         'Tegangan baterai {voltage} V berada di luar batas kontroler.',

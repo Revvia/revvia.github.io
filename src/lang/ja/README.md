@@ -2,7 +2,7 @@
 
 - **Made by:** Machine
 - **Checked by a native speaker:** No
-- **Terms translated back by a second translator:** Version 2: yes, by machine, on 2026-12-28
+- **Terms translated back by a second translator:** Version 3: yes, by machine, on 2026-12-31 (the clause about firmware; the rest on 2026-12-28)
 - **All texts compared with the English by a second translator:** Yes, by machine (an AI, not a native speaker), on 2026-12-28
 - **`adapter.ts`:** Made and checked by two different AIs (Claude), not by a native speaker, on 2026-12-31
 
@@ -29,7 +29,7 @@ What the words mean is in [the shared glossary](../README.md#glossary).
 | to store                                | (この端末に)保存する                                          |
 | to save                                 | ファイルとして保存する                                        |
 | to record, recording                    | 記録する、記録                                                |
-| to upload                               | アップロードする                                              |
+| to upload                               | アップロードする (ファームウェア: 書き込む)                   |
 | to discard                              | 破棄する                                                      |
 | to undo                                 | 元に戻す                                                      |
 | battery                                 | バッテリー                                                    |

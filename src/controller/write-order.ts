@@ -1,4 +1,4 @@
-import { CAN_BYTE } from './can-setting';
+import { CAN_BYTE, isFromCan, isKnownByte } from './can-setting';
 import {
     changedFields,
     copyField,
@@ -94,7 +94,11 @@ export interface WriteEvidence {
 // The bytes with something else in them. Not only settings: some bits belong to
 // no field, and nobody knows what they do.
 export const differentBytes = (a: Settings, b: Settings) =>
-    a.flatMap((x, i) => (x === b[i] || NOT_COMPARED.includes(i) ? [] : [i]));
+    a.flatMap((x, i) =>
+        x === b[i] || NOT_COMPARED.includes(i) || !isKnownByte(a, b, i)
+            ? []
+            : [i]
+    );
 
 export const isSameSettings = (a: Settings, b: Settings) =>
     a.length === b.length && !differentBytes(a, b).length;
@@ -290,6 +294,10 @@ export const approveBlindWrite = (
     }
 
     checkFactory(settings, factory);
+
+    if (isFromCan(settings)) {
+        throw new Error('REV_4739 The CAN bus does not have everything');
+    }
 
     if (blindSettings(settings, had).join() !== settings.join()) {
         throw new Error(

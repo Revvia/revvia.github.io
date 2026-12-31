@@ -113,6 +113,8 @@ export const strings: LanguageData = {
     'updatePwa.skip': 'Saat dibuka berikutnya',
     'updatePwa.waiting.edits':
         'Pembaruan menunggu sampai tidak ada lagi pengaturan yang diubah.',
+    'updatePwa.waiting.firmware':
+        'Pembaruan menunggu sampai firmware diunggah.',
     'updatePwa.waiting.installing':
         'Pembaruan menunggu sampai firmware selesai diinstal.',
     'updatePwa.waiting.recording':

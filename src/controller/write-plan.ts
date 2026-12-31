@@ -7,11 +7,12 @@ import {
 } from './field-values';
 import { FieldName, fieldNames, fields } from '../fields';
 import { SettingsState } from '../services/settings.service';
-import { CAN_BYTE } from './can-setting';
+import { CAN_BYTE, isFromCan } from './can-setting';
 import {
     applyPlan,
     blindSettings,
     Differences,
+    differentBytes,
     differences,
     hasUnknownOf,
     isFactoryWrite,
@@ -26,6 +27,10 @@ import { FIRST_CAN_ID, SELF_LEARNING } from './risks';
 
 // The language file has "write.cannot.<id>".
 export type CannotWrite =
+    // They don't have everything, see isFromCan().
+    | 'fromCan'
+    // See mayBeMixed.
+    | 'mixed'
     | 'noChanges'
     | 'noController'
     | 'noSettings'
@@ -64,6 +69,9 @@ export interface PreparedWrite {
     otherModel: boolean;
     // The file is from other software or hardware.
     otherVersion: boolean;
+    // It may not be from this controller, and the adapter can't tell which model it is for or
+    // which one this is.
+    unknownModel: boolean;
     plan: WritePlan | null;
     // Data without a known meaning is different too, and isn't written.
     unknownStays: boolean;
@@ -84,13 +92,14 @@ const NOTHING = {
     otherModel: false,
     otherVersion: false,
     plan: null,
+    unknownModel: false,
     unknownStays: false,
     withCalibration: false,
     withCan: false,
 };
 
 const differs = (a: Settings, b: Settings, names: FieldName[]) =>
-    names.some((x) => readField(a, fields[x]) !== readField(b, fields[x]));
+    changedFields(a, b).some((x) => names.includes(x));
 
 const unknownBytes = (before: Settings, x: Settings) =>
     differences(before, x).bytes.filter((i) => i !== CAN_BYTE);
@@ -103,6 +112,10 @@ const refusal = (
 ): CannotWrite | null => {
     if (!viewed) {
         return 'noSettings';
+    }
+
+    if (before && known?.mayBeMixed) {
+        return 'mixed';
     }
 
     // The user sees something that isn't in the settings.
@@ -162,7 +175,7 @@ export const prepareWrite = (
         ? different
         : different.filter((x) => !calibration.includes(x));
     // Only a file can have others. They can't be edited.
-    const canDiffers = before[CAN_BYTE] !== desired[CAN_BYTE];
+    const canDiffers = differentBytes(before, desired).includes(CAN_BYTE);
     const unknown = unknownBytes(before, desired);
     const goesBack = isOwn && hasUnknownOf(desired, source.had);
     const bytes = [
@@ -200,6 +213,8 @@ export const prepareWrite = (
                   isWhole: isFile,
               }
             : null,
+        unknownModel:
+            !isOwn && isFile && (isFromCan(before) || isFromCan(desired)),
         unknownStays: !goesBack && unknown.length > 0,
         withCalibration,
         withCan,
@@ -232,7 +247,11 @@ export const prepareBlindWrite = (
     const { had, known } = source;
     const before = known?.now ?? null;
     const now = known?.isUnread ? null : before;
-    const cannot = refusal(state, before, source);
+    const settings = viewed && blindSettings(viewed.current, had);
+    // It would write a 0 where nobody knows what belongs there.
+    const cannot =
+        refusal(state, before, source) ??
+        (settings && isFromCan(settings) ? 'fromCan' : null);
 
     if (!viewed || cannot) {
         return {
@@ -258,7 +277,7 @@ export const prepareBlindWrite = (
         otherVersion:
             !!before &&
             differs(before, desired, ['hardwareVersion', 'softwareVersion']),
-        settings: blindSettings(desired, had),
+        settings,
         unknownDiffers:
             !!before && !isUnknown && unknownBytes(before, desired).length > 0,
         unknownStays: isUnknown,

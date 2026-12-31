@@ -18,6 +18,7 @@ export const zhController: LanguageData = {
     'state.writing': '写入中',
     'state.comparing': '比较中',
     'state.remote': '远程控制',
+    'state.updating': '更新中',
     'header.connection': '连接：',
     'header.fault': '有故障。在数据面板上查看。',
 
@@ -95,6 +96,10 @@ export const zhController: LanguageData = {
         '将发送所有设置。不知道哪些会改变。您自己的更改：{changes}',
     'write.offline': '请先连接控制器。',
     'write.repairLink': '控制器为什么不保留设置',
+    'write.cannot.fromCan':
+        '这些设置，或关于此控制器的已知信息，是用 Revvia CAN Bridge 读取的。它不能读取所有数字，因此这些设置只能写入有响应的控制器。',
+    'write.cannot.mixed':
+        '上次写入没有得到确认。请先按上面的说明重启控制器并进行比较。',
     'write.cannot.noChanges': '没有可写入的更改。',
     'write.onlyLeftOut': '其他内容没有不同。要写入上面那一项，请勾选它的框。',
     'write.cannot.noController':
@@ -126,6 +131,7 @@ export const zhController: LanguageData = {
     'write.unknownStays': '含义未知的数据也有不同。这些数据不会写入。',
     'write.unknownBlind':
         '有一个例外：含义未知的数据按此控制器以前的内容发送，而不是按这些设置中的内容。',
+    'can.unknown': '未知，因为此适配器无法读取',
     'can.setting': '通道 {id}，{speed}（编号 {raw}）',
     'can.automatic': '通道 {id}，自动速率（编号 {raw}）',
     'write.unusual':
@@ -137,6 +143,8 @@ export const zhController: LanguageData = {
     'write.tickedAgain': '已重新读取设置，内容相同。只需重新确认这些项目。',
     'write.tabs': '请关闭 Revvia 的所有其他标签页和窗口。它们可能会干扰写入。',
     'write.noLocks': '此浏览器无法阻止 Revvia 的其他标签页在写入期间发送数据。',
+    'write.prepare':
+        '请停好车辆，使其不会溜车或倒下。不要触碰转把。写入会立即切断驱动。完成之前，请让车辆和适配器的电源保持打开，最多需要一分钟。',
     'write.missingOne': '有 1 个框未勾选。',
     'write.missingMany': '有 {count} 个框未勾选。',
     'write.showMissing': '转到第一个',
@@ -162,16 +170,14 @@ export const zhController: LanguageData = {
         '这些设置来自另一个硬件或软件版本（{other}），在这里（{now}）的含义可能不同。我已逐项检查。版本号不会写入。',
     'write.check.sameController':
         '这些设置正是来自这一个控制器，而不只是来自同一种控制器。标定值也会被替换。如果标定值错误，控制器测量的电压和电流就会出错。',
-    'write.check.standing':
-        '车辆已停好，不会溜车或倒下。驱动轮可以自由转动，并且没有人触碰转把。写入会立即切断驱动，即使电机正在转动也是如此。',
     'write.check.unknown':
         'Revvia 无法显示哪些会改变，因为它不知道控制器中有什么。我已检查上面的所有设置。含义未知的数据也会发送，并且不在列表中。',
     'write.check.unknownBackup':
         'Revvia 无法显示哪些会改变，因为它不知道控制器中有什么。我要写入所有这些设置，包括上面的更改。含义未知的数据也会发送。',
+    'write.check.unknownModel':
+        'Revvia CAN Bridge 无法读取型号和版本。因此 Revvia 无法检查此文件是否适用于此控制器。我确定它适用。',
     'write.check.unknownData':
         '含义未知的数据也有不同。此控制器以前就是那样的，我要恢复它。',
-    'write.backupHelp':
-        'Revvia 会先在本设备上存储一份备份。也请把它保存为文件。',
     'write.saveNow': '保存当前设置',
     'write.start': '写入控制器',
     'write.blind': '不先读取直接写入',
@@ -197,11 +203,6 @@ export const zhController: LanguageData = {
     'write.unreadable.question':
         'Revvia 会在没有这些数据的情况下启动，也不会就其中的内容发出警告。它不会被删除，只是以另一个名称存储。',
     'write.everything': '所有设置都会被替换',
-    'write.question':
-        '完成之前，请让车辆和适配器的电源保持打开，最多需要一分钟。中断之后，没有人知道控制器中有什么。',
-    'write.restartNote':
-        '然后 Revvia 会重启控制器，并检查它是否保留了设置，大约还需要 10 秒。这会切断驱动。完成之前，请让车辆保持静止并固定好，不要触碰转把。',
-    'write.helpRestart': '写入之后，Revvia 会重启控制器并再次比较。',
     'write.keepStill': '请让车辆保持静止，不要触碰转把。',
     'write.factory.title': '设置可能不会被存储，仍要写入吗？',
     'write.factory.question':
@@ -209,7 +210,6 @@ export const zhController: LanguageData = {
     'write.factory.action': '仍然写入',
     'write.factory.sent':
         '品牌编号 15 可能是不存储任何设置的工厂模式。在某些版本中，欠压值恰好为 2.1 V 时也是一样。在其他版本中，它是真实的限值，几乎无法保护电池。只有重启才能知道是哪一种。',
-    'write.questionTitle': '现在写入控制器吗？',
     'write.learningNote':
         '⚠ 自学习已开启。下次启动时，电机可能会自行转动。请牢固安装电机，并让所有人远离车轮。',
     'write.phase.reading': '正在读取并检查控制器',
@@ -228,14 +228,12 @@ export const zhController: LanguageData = {
     'write.failed.compare': '比较未成功',
     'write.failed.restart': '重启未得到确认',
     'write.failed.notRestarted': '控制器没有重启',
-    'write.notRestarted': 'Revvia 不会自行再次发送任何内容。',
-    'write.anyway.title': '没有重启的证据，仍要检查吗？',
-    'write.anyway.question':
-        '如果设置一致，Revvia 就不再要求重启。但在重启之前，控制器可能会显示它并没有存储的设置。有些控制器从不表明自己已重启。“始终这样做”还会关闭“应用设置”中的“要求有重启的证据”。',
-    'write.anyway.always': '始终这样做',
     'write.after.title': '设置已发送。接下来做什么？',
     'write.after.note':
         '“重启”会切断驱动，然后进行比较。只有这样才能知道设置是否会保留。请让车辆保持静止并固定好，不要触碰转把。“检查”会在不重启的情况下进行比较。',
+    'write.restart.title': '重启控制器？',
+    'write.restart.note':
+        '这会切断驱动几秒钟，然后比较设置。请让车辆保持静止并固定好，不要触碰转把。',
     'write.after.restart': '重启',
     'write.after.check': '检查',
     'write.after.done': '完成',
@@ -283,22 +281,17 @@ export const zhController: LanguageData = {
     'write.verdict.otherData': '设置正确，但其他数据有不同',
     'write.verdict.learned': '自学习更改了设置',
     'write.verdict.memory': '只有重启才能知道设置是否已存储',
+    'write.verdict.mixed': '在做其他任何事之前，请先重启控制器',
     'write.verdict.failed': '控制器可能没有存储设置',
     'write.verdict.old': '控制器仍具有旧的设置',
     'write.verdict.lost': '控制器又恢复为旧的设置',
     'write.verdict.partly': '不是所有内容都符合预期',
     'write.verdict.unchecked': '已回读设置，但还缺少一项检查',
-    'write.verdict.unproven': '设置一致，但重启未得到确认',
+    'write.verdict.unproven': '设置已在控制器中',
     'write.verdict.unknown': '不知道控制器中现有的内容',
     'write.stored.details': '已回读两次。所有内容都符合预期。',
     'write.stored.unproven':
         '在重启之前，控制器可能会显示已发送的内容，而并没有存储。只有重启才能知道设置是否会保留。',
-    'write.restart.noFault':
-        '写入之后，此控制器没有报告故障 9。对许多控制器来说，这是正常的，但这样 Revvia 就不能确定它已重启。',
-    'write.restart.answered': '它应答了重启命令。这是个好迹象，但不是证据。',
-    'write.restart.silent': '它没有应答重启命令。有些控制器从不应答。',
-    'write.unproven.details':
-        '在重启之前，控制器可能会显示已发送的内容，即使它并没有存储。',
     'write.stored.others': '已回读两次。其他所有内容都符合预期。',
     'write.otherData.details':
         '已回读两次。所有含义已知的设置都符合预期，但其他内容有不同：',
@@ -309,6 +302,8 @@ export const zhController: LanguageData = {
     'write.left.details': '未写入。控制器中仍为：{fields}。',
     'write.memory.details':
         '已回读，内容符合预期。控制器还报告了故障 9“写入存储器”，在重启之前，这可能是正常的。只有重启才能知道设置是否已存储。',
+    'write.mixed.details':
+        '控制器没有确认这次写入。在重启之前，它可能显示新旧混合的设置，因此在那之前不能写入任何内容。',
     'write.waits':
         '不是所有内容都与发送的一致。在重启之前，这不能说明存储了什么。',
     'write.fault9':
@@ -350,6 +345,8 @@ export const zhController: LanguageData = {
     'write.step.restart': '关闭车辆电源，等待几秒钟，然后打开。',
     'write.step.anyway':
         '或者，如果设置一致对您来说已经足够，请使用“仍然检查”。',
+    'write.step.restartButton':
+        '按“重启控制器”。其余的由 Revvia 完成。如果不起作用，请执行以下步骤：',
     'write.step.restartNow': '将车辆电源关闭再打开。',
     'write.step.restartToUse':
         '关闭车辆电源，等待几秒钟，然后打开。有些设置可能在此之后才会生效。',
@@ -411,9 +408,9 @@ export const zhController: LanguageData = {
     'write.button.connect': '连接',
     'write.button.isSame': '其实是同一个',
     'write.button.report': '保存问题报告',
+    'write.button.restart': '重启控制器',
     'write.button.restarted': '已关闭并重新打开，比较',
     'write.button.accept': '保留控制器现有的内容',
-    'write.showSteps': '显示接下来怎么做',
     'write.button.anyway': '仍然检查',
     'write.button.base': '打开之前的设置',
     'write.button.wanted': '打开应有的设置',
@@ -509,6 +506,16 @@ export const zhController: LanguageData = {
     'safety.highVoltage':
         '危险，高压：48 到 96 V，电池充满时更高。触电或短路可能致命，即使车辆电源已关闭也是如此。请关闭车辆电源，只用眼睛查看。不要触碰、拔下或打开任何东西。其余的事情请交给电动车维修店。',
     'safety.wiring': '高压，即使车辆电源已关闭也是如此。只能查看，不要触碰。',
+    'notice.bridge.busFailed':
+        'CAN 总线上的错误太多，因此适配器停止了发送。请检查插头和电线，然后断开并重新连接。',
+    'notice.bridge.otherAdapter':
+        '另一个适配器也在与控制器通信。请拔下蓝色适配器，或断开它的连接。',
+    'notice.bridge.pair':
+        '如果您的设备要求配对，请接受。此适配器是第一次与本设备一起使用，或者它的软件重新安装过吗？如果是，请在本设备的蓝牙设置中移除“Revvia CAN Bridge”（如果有）。按住适配器的大按钮 3 秒，直到它闪烁青色（蓝绿色），松开，然后在 60 秒内重新连接。',
+    'notice.bridge.smallPackets':
+        '蓝牙在这里只发送小数据包，而设置需要更大的数据包。请断开并重新连接。如果没有帮助，请使用另一部手机或另一台电脑。',
+    'notice.bridge.vehicle':
+        '适配器在 CAN 总线上没有听到任何内容。请打开车辆电源，并检查插头。',
 
     // Messages above the tabs
     'notice.cancelled':
@@ -644,6 +651,27 @@ export const zhController: LanguageData = {
     'problem.notAnAdapter': '该设备不是串口适配器。请重新连接，并选择另一个。',
     'problem.adapterUnsupported':
         '此蓝牙适配器尚不受支持。请在“文件”标签页上保存问题报告，并发送给作者。',
+    'problem.bridgeBusFailed':
+        'CAN 总线上的错误太多，因此没有发送任何内容。请检查插头和电线，然后断开并重新连接。',
+    'problem.bridgeForSettings':
+        '此适配器已为设置而连接。请先在“连接”页面上断开它，然后重新开始录制。',
+    'problem.bridgeIncomplete':
+        '并非所有设置都到达了控制器，因此它没有存储任何内容。',
+    'problem.bridgeNotRestarted':
+        '适配器没有重启控制器。请关闭车辆电源，然后重新打开。',
+    'problem.bridgeNotSent': '适配器没有写入任何内容。请检查设置，然后重试。',
+    'problem.bridgeOnlyListens':
+        '此 Revvia CAN Bridge 上的软件只能监听。要将它用于控制器，请安装最新的软件。',
+    'problem.bridgeReadFirst':
+        '此适配器只有在读取控制器的设置之后，才会写入该控制器。',
+    'problem.bridgeRecords':
+        '此适配器目前正在录制。请先在“CAN 录制”页面上停止录制，然后重新连接。',
+    'problem.bridgeRefused': '控制器拒绝了这些设置，没有存储任何内容。',
+    'problem.bridgeSilent':
+        '适配器在 CAN 总线上没有听到任何内容。请打开车辆电源，检查插头，然后重新连接。',
+    'problem.bridgeUnreachable':
+        '适配器没有响应。请检查它的供电，靠近一些，并将它与其他设备断开。它的软件重新安装过吗？如果是，请在本设备的蓝牙设置中移除“Revvia CAN Bridge”，按住适配器的大按钮 3 秒，直到它闪烁青色，然后在 60 秒内重新连接。',
+    'problem.bridgeUnsupported': 'Revvia CAN Bridge 不能执行此操作。',
     'problem.cableLost':
         '与适配器的连接已丢失。请检查 USB 插头，然后重新连接。',
     'problem.cableOpen':
@@ -655,9 +683,9 @@ export const zhController: LanguageData = {
     'problem.sendStuck': '适配器停止接收数据。请重新连接。',
     'problem.sendFailed': '向适配器发送数据失败。请重新连接。',
     'problem.notPaired':
-        '适配器还不认识本设备。如果以前配对过，请先在本设备的蓝牙设置中删除“Revvia CAN Bridge”。请按住适配器的大按钮 3 秒，直到它闪烁青色，再松开。在 60 秒内重新开始，并允许配对。',
+        '适配器不认识本设备。如果本设备的蓝牙设置中有“Revvia CAN Bridge”，请先在那里移除它。然后按住适配器的大按钮 3 秒，直到它闪烁青色，在 60 秒内重新开始，并允许配对。如果指示灯变为绿色常亮，但本设备没有连接，则说明配对的是另一台设备：请按住按钮 10 秒，让适配器忘记所有设备，然后重新配对。',
     'problem.notListening':
-        '适配器没有确认它只监听，因此不会录制任何内容。请将它与车辆断开。',
+        '适配器目前不是只在监听，因此不会录制任何内容。如果另一个标签页或程序正在使用它，请先在那里断开它，然后重新开始。否则，请将它与车辆断开。',
     'problem.notRecordingAdapter':
         '该设备不是装有 Revvia CAN Bridge 软件的 CAN 适配器。请选择另一个。',
     'problem.adapterFormat':
@@ -707,6 +735,8 @@ export const zhController: LanguageData = {
     'problem.writeChanged':
         '控制器的设置与屏幕上的设置不同，或者它是另一个控制器。请重新查看列表。',
     'problem.writeNoLive': '控制器没有说明电机是否静止。请重试。',
+    'problem.writeMixed':
+        '上次写入没有得到确认，因此设置可能新旧混合。没有发送任何内容。请先重启控制器。',
     'problem.writeMotor': '电机正在转动。请等待它静止，不要触碰转把。',
     'problem.writeFault':
         '控制器报告了新的故障：涉及控制器本身、其存储器或电机飞车。请将车辆电源关闭再打开。如果故障仍然存在，此页面会询问您是否仍要写入。',
@@ -716,7 +746,6 @@ export const zhController: LanguageData = {
     'problem.writeSlept':
         '本设备进入了睡眠或速度太慢，因此已停止。请保持屏幕打开。',
     'problem.writeNotRead': '控制器没有发送其设置，或两次发送的内容不相同。',
-    'problem.writeNotRestarted': '控制器没有任何已重启的迹象。',
     'problem.writeOnlyByHand':
         '自学习或工厂模式可能已开启。因此 Revvia 不会自行重启此控制器。',
     'problem.writeOtherTab':
@@ -1295,8 +1324,56 @@ export const zhController: LanguageData = {
     'dangerous.canIdNone': '没有端口选择 CAN ID，因此很可能是默认值 (A)。',
     'dangerous.canIdPort': '由端口 {name} 选择',
     'dangerous.remote': '远程控制',
-    'dangerous.firmware': '固件下载',
-    'dangerous.unavailable': '尚不可用',
+    'dangerous.firmware': '固件刷写',
+
+    // Firmware
+    'firmware.title': '固件刷写',
+    'firmware.open': '打开固件刷写',
+    'firmware.dangerTitle': '这可能会使车辆无法使用',
+    'firmware.dangerFile':
+        '只能使用专门用于此控制器的文件。错误的文件可能会使控制器无法再使用。',
+    'firmware.dangerFail': '如果刷写失败，在另一次刷写成功之前，车辆无法行驶。',
+    'firmware.dangerReady': '请用脚撑停好车辆，电池充好电，并拔下充电器。',
+    'firmware.needAdapter': '请先用蓝色 USB 适配器连接。',
+    'firmware.silent': '控制器没有应答。只有在之前刷写失败过的情况下才继续。',
+    'firmware.waiting': '正在等待控制器应答。',
+    'firmware.choose': '选择文件',
+    'firmware.known': '用于“{controller}”的版本 {version}',
+    'firmware.unknown': '未知固件。文件没有损坏。',
+    'firmware.unknownQuestion': 'Revvia 不认识此文件。您确定它用于此控制器吗？',
+    'firmware.silentQuestion':
+        'Revvia 无法检查连接的是什么。它是带黑色胶带的蓝色适配器吗？文件是用于此控制器的吗？',
+    'firmware.start': '刷写到控制器',
+    'firmware.phase.reading': '正在读取设置',
+    'firmware.phase.storing': '正在将文件发送到适配器',
+    'firmware.phase.installing':
+        '适配器正在更新控制器。大约需要 15 秒。不要拔下或关闭任何东西。',
+    'firmware.phase.checking':
+        '正在等待控制器，最多一分钟。不要拔下或关闭任何东西。',
+    'firmware.result.cancelled': '已取消。控制器没有被更改。',
+    'firmware.result.notStarted': '没有向控制器刷写任何内容。',
+    'firmware.result.same': '控制器有应答，其设置与之前相同。',
+    'firmware.result.different':
+        '控制器有应答，但某些设置不同。之前的设置在刚刚保存的文件中。',
+    'firmware.result.answers': '控制器又有应答了。',
+    'firmware.result.silent': '控制器没有应答。',
+    'firmware.result.interrupted':
+        '连接在刷写过程中断开。控制器现在可能没有可用的固件。',
+    'firmware.signals':
+        '只有适配器知道更新的结果。两声短促的蜂鸣和绿灯：成功。三声蜂鸣和闪烁的红灯：失败，请再次刷写该文件。',
+    'firmware.retry':
+        '首先让一切保持原样，直到适配器蜂鸣三声，或等待 2 分钟。它可能还在工作。然后关闭车辆电源，30 秒后再打开。拔下适配器，重新插入，然后连接。如果控制器没有应答，请再次刷写同一个文件。',
+    'firmware.again': '返回',
+    'problem.firmwareFile':
+        '这不是用于带 CAN 总线的控制器的固件，或者文件已损坏。',
+    'problem.firmwareAdapter': '只能用蓝色 USB 适配器刷写固件。',
+    'problem.firmwareRefused':
+        '适配器没有接受文件。请重新插入它，连接，然后重试。',
+    'problem.firmwareBusy':
+        '适配器没有应答。它可能还在工作，所以请等待 2 分钟。然后重新插入它，连接，再重试。',
+    'problem.firmwareUnsure':
+        '适配器没有确认整个文件。除非适配器发出了两声短促的蜂鸣，否则请再次刷写。',
+
     'remote.title': '远程控制',
     'remote.open': '打开远程控制',
     'remote.dangerTitle': '车轮将会转动',
@@ -1329,6 +1406,8 @@ export const zhController: LanguageData = {
     'remote.gear': '现在的档位是中速。行驶之前，请重新选择您的档位。',
     'remote.again': '重新开始',
     'remote.ended': '您已将其停止。车辆已重新获得控制。',
+    'remote.reason.adapter':
+        'Revvia CAN Bridge 没有远程控制。请使用蓝色适配器来进行远程控制。',
     'remote.reason.answer': '已停止：控制器没有应答。',
     'remote.reason.battery': '电池电压 {voltage} V 超出了控制器的限值范围。',
     'remote.reason.calibration':

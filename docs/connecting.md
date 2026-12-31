@@ -10,7 +10,7 @@ Revvia talks to Votol motor controllers through an adapter, over Bluetooth or US
 | The controller has | Wires              | Adapter                                       |
 | ------------------ | ------------------ | --------------------------------------------- |
 | Serial connector   | TXD, RXD, 5 V, GND | Bluetooth adapter, or a USB to serial adapter |
-| CAN bus            | CAN H, CAN L       | USB to CAN adapter                            |
+| CAN bus            | CAN H, CAN L       | USB to CAN adapter, or Revvia CAN Bridge      |
 
 The label or manual of the controller says which model it is and what it has. The wiring diagram of your vehicle shows which of them you can reach, and where. Sometimes you have to make a cable.
 
@@ -24,6 +24,18 @@ The label or manual of the controller says which model it is and what it has. Th
 ## Bluetooth
 
 Choose "Bluetooth Adapter" in Revvia, and then the adapter in the list of the browser.
+
+### Revvia CAN Bridge
+
+A [Bluetooth adapter for the CAN bus](https://github.com/Revvia/can-bridge) that you put together yourself. Its version 2 can read and write settings. What is different from the other adapters:
+
+- The first time, pair it: hold its large button for 3 seconds until the light is cyan (blue-green), then connect within a minute.
+- After installing its software again, it may have forgotten your phone or computer. Then remove "Revvia CAN Bridge" in the Bluetooth settings there first, and pair again.
+- It can't record the CAN bus and be connected for the settings at the same time. End one before the other.
+- It can't read the model, the versions and the CAN bus settings of the controller, so Revvia shows "Unknown" there.
+- It has no remote control.
+
+### Bluetooth to serial adapter
 
 ![Small box with a plug](images/votol-bluetooth-serial.png)
 

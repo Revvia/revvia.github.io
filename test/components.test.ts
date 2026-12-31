@@ -50,6 +50,7 @@ const { HistoryChartComponent } =
     await import('../src/history-chart.component');
 const { HistoryService } = await import('../src/services/history.service');
 const { metrics } = await import('../src/controller/history');
+const { BluetoothService } = await import('../src/services/bluetooth.service');
 const { PageNoticesComponent } = await import('../src/page-notices.component');
 const { PreferenceService } =
     await import('../src/services/preference.service');
@@ -395,6 +396,28 @@ test('only a Bluetooth adapter can be on the wrong connector', () => {
     }
 });
 
+test('writing without reading is not offered with the CAN Bridge', () => {
+    const service = di(BluetoothService);
+    let isBridge = false;
+    Object.defineProperty(service, 'isBridge', {
+        configurable: true,
+        get: () => isBridge,
+    });
+    restore.push(() => delete (service as any).isBridge);
+    di(SettingsService).dropController();
+    say('noAnswer');
+
+    for (const x of [false, true]) {
+        isBridge = x;
+        const page = make(PageNoticesComponent);
+        page.onInit();
+        assert.equal(
+            page.notices.some(({ id }) => id === 'silent'),
+            !x
+        );
+    }
+});
+
 test('the page for connecting says nothing about settings', () => {
     read();
     say('noAnswer');
@@ -633,11 +656,11 @@ test('the preferences are saved', () => {
     units.chooseAfterWriting(AfterWriting.ASK);
     assert.equal(new PreferenceService('de').afterWriting(), 'ask');
     units.chooseAfterWriting(AfterWriting.RESTART);
-    assert.equal(new PreferenceService('de').needsProof(), true);
-    units.chooseProof('off');
     assert.equal(new PreferenceService('de').needsProof(), false);
     units.chooseProof('on');
     assert.equal(new PreferenceService('de').needsProof(), true);
+    units.chooseProof('off');
+    assert.equal(new PreferenceService('de').needsProof(), false);
     // GPS stays off until somebody turns it on.
     assert.equal(new PreferenceService('de').gps(), false);
     di(PreferenceService).setGps(true);
@@ -998,6 +1021,12 @@ test('the bar is there as long as there are changes', async () => {
         true,
         null,
     ]);
+    // The page for writing has the same list.
+    assert.equal(page.reviewUrl, '/write');
+    settings.expire();
+    assert.equal(page.reviewUrl, '/changes');
+    settings.load(EXAMPLE_PAGES.flat(), { file: null, time: new Date() });
+    assert.equal(page.reviewUrl, '/write');
     (globalThis as any).location.pathname = '/changes';
     document.body.dispatchEvent(new CustomEvent('routeChange'));
     assert.equal(page.canReview, false);
@@ -1104,4 +1133,22 @@ test('leaving the page warns and updates wait until nothing is lost', async () =
     await tick();
     assert.equal(updated, 1, 'the update that waited');
     assert.deepEqual([warns(), await update()], [false, 1]);
+});
+
+test('every page says what to press on the adapter', () => {
+    const hint = (di(BluetoothService) as any)._bridgeHint;
+    restore.push(() => hint.next(null));
+
+    for (const page of ['', 'connect', 'remote', 'ride', 'write']) {
+        const component = make(PageNoticesComponent);
+        component.page = page;
+        component.onInit();
+        assert.ok(!component.notices.some((x) => x.id === 'bridge'), page);
+        hint.next('vehicle');
+        assert.ok(
+            component.notices.some((x) => x.id === 'bridge'),
+            page
+        );
+        hint.next(null);
+    }
 });

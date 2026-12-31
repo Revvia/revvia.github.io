@@ -59,7 +59,7 @@ In the video, 700 A was written for the sport current, and 550 A came back. That
 
 ## What Revvia does
 
-- It can't install firmware, and links to no firmware files.
+- It has no firmware and links to no firmware files. It can [upload one that you have](firmware.md).
 - It warns before a write that may start the factory mode, and you have to wait 15 seconds before you can go on.
 - It compares after a restart and says when the factory mode or a hidden limit is the likely reason.
 

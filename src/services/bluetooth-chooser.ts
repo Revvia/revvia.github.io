@@ -1,4 +1,5 @@
 import { errorName, Problem } from '../controller/problem';
+import { ADAPTER_NAME } from '../recording/adapter-protocol';
 
 // Lets the user choose a device. Returns null when the list was closed without
 // choosing. Must be called right after a tap.
@@ -20,9 +21,24 @@ export const chooseBluetoothDevice = async (options: RequestDeviceOptions) => {
     }
 };
 
+// The Revvia CAN Bridge can have forgotten this phone, and disconnects it then.
+export const unreachable = (
+    device: BluetoothDevice | null | undefined,
+    details: string
+) =>
+    new Problem(
+        device?.name === ADAPTER_NAME
+            ? 'bridgeUnreachable'
+            : 'bluetoothUnreachable',
+        details
+    );
+
 // Translates the DOMExceptions of Web Bluetooth into messages that tell the user
 // what to do next. The GATT errors are otherwise opaque, especially on Android.
-export const bluetoothProblem = (error: unknown) => {
+export const bluetoothProblem = (
+    error: unknown,
+    device?: BluetoothDevice | null
+) => {
     if (error instanceof Problem) {
         return error;
     }
@@ -31,5 +47,5 @@ export const bluetoothProblem = (error: unknown) => {
         return new Problem('blocked', `REV_1003 ${error}`);
     }
 
-    return new Problem('bluetoothUnreachable', `REV_1004 ${error}`);
+    return unreachable(device, `REV_1004 ${error}`);
 };

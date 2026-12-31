@@ -1,12 +1,19 @@
 import { BehaviorSubject, Subject } from 'rxjs';
-import { bluetoothProblem, chooseBluetoothDevice } from './bluetooth-chooser';
+import { ADAPTER_SERVICE } from '../recording/adapter-protocol';
+import { claimAdapter, releaseAdapter } from '../recording/adapter-use';
+import {
+    bluetoothProblem,
+    chooseBluetoothDevice,
+    unreachable,
+} from './bluetooth-chooser';
+import { Bridge, BridgeHint } from './bridge';
 import { di } from 'fudgel';
 import { LogService } from './log.service';
 import { MessageInterface } from './message.service';
 import { map } from 'rxjs/operators';
 import { errorName, Problem } from '../controller/problem';
 import { steadyNow } from '../controller/clock';
-import { within } from '../controller/async';
+import { pause, within } from '../controller/async';
 
 export enum BluetoothState {
     CLOSED = 'CLOSED',
@@ -32,9 +39,6 @@ const OTHER_SERIAL_SERVICES = [
     0xfff0,
     '6e400001-b5a3-f393-e0a9-e50e24dcca9e', // Nordic UART
 ];
-
-const pause = (ms: number) =>
-    new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 const shortUuid = (uuid: string) =>
     uuid.replace(/^0000([0-9a-f]{4})-0000-1000-8000-00805f9b34fb$/, '$1');
@@ -106,6 +110,10 @@ const findCharacteristic = (
         )
         .find((item) => item);
 
+const isWaitOver = (error: unknown): error is Problem =>
+    error instanceof Problem &&
+    ['bridgeRecords', 'bridgeSilent'].includes(error.id);
+
 export class BluetoothService implements MessageInterface {
     // Phones may wait forever for an adapter that is off or out of range.
     timing = {
@@ -120,6 +128,10 @@ export class BluetoothService implements MessageInterface {
         wake: 10000,
     };
     private _attempt = 0;
+    // The Revvia CAN Bridge, while it is connected. Otherwise it is an adapter with a
+    // serial service.
+    private _bridge: Bridge | null = null;
+    private _bridgeHint = new BehaviorSubject<BridgeHint | null>(null);
     private _characteristic: BluetoothRemoteGATTCharacteristic | null = null;
     // Changes with every connection. What was started on another one must stop.
     private _connection = 0;
@@ -181,6 +193,7 @@ export class BluetoothService implements MessageInterface {
                 return false;
             }
 
+            claimAdapter('settings', device);
             this._device = device;
             this._reconnectUntil = null;
             this._logService.event(`Device selected: ${device.name}`);
@@ -200,9 +213,10 @@ export class BluetoothService implements MessageInterface {
                 return false;
             }
 
+            const problem = bluetoothProblem(error, this._device);
             this.disconnect();
 
-            throw bluetoothProblem(error);
+            throw problem;
         }
     }
 
@@ -220,10 +234,33 @@ export class BluetoothService implements MessageInterface {
             this._logService.event('Disconnecting from GATT server');
             // This also ends an attempt to connect.
             device.gatt!.disconnect();
+            releaseAdapter('settings');
         }
 
         this._device = null;
         this._state.next(BluetoothState.CLOSED);
+    }
+
+    // What the user has to do with the Revvia CAN Bridge
+    hint() {
+        return this._bridgeHint.asObservable();
+    }
+
+    // The next write needs no permission of an adapter after this. Most have none.
+    async prepareWrite() {
+        await this._bridge?.prepareWrite();
+    }
+
+    // Takes back that permission.
+    finishWrite() {
+        this._bridge
+            ?.finishWrite()
+            .catch((error) => this._logService.event(`${error}`));
+    }
+
+    // It is on the CAN bus, and not on the serial connector.
+    get isBridge() {
+        return !!this._bridge;
     }
 
     // Why a connection ended without being asked to
@@ -259,6 +296,15 @@ export class BluetoothService implements MessageInterface {
     }
 
     async sendBytes(data: Uint8Array) {
+        const bridge = this._bridge;
+
+        if (bridge) {
+            await bridge.send(Uint8Array.from(data));
+            this._reconnectUntil = null;
+
+            return;
+        }
+
         if (!this._writeCharacteristic) {
             throw new Error('REV_3159 Not connected to a device');
         }
@@ -301,8 +347,8 @@ export class BluetoothService implements MessageInterface {
             () => {
                 late = true;
 
-                return new Problem(
-                    'bluetoothUnreachable',
+                return unreachable(
+                    this._device,
                     'REV_1008 Connecting took too long'
                 );
             }
@@ -310,6 +356,12 @@ export class BluetoothService implements MessageInterface {
 
         if (cancelled()) {
             throw new Error('REV_4419 Disconnected while connecting');
+        }
+
+        const bridge = this._bridge;
+
+        if (bridge) {
+            await this._startBridge(bridge, cancelled);
         }
 
         this._setupDisconnectListener(cancelled);
@@ -346,6 +398,19 @@ export class BluetoothService implements MessageInterface {
             );
             // disconnect() while looking up the service also makes that fail.
             checkCancelled();
+
+            if (errorName(error) === 'NotFoundError') {
+                const bridge = await this._findBridge(server);
+                checkCancelled();
+
+                if (bridge) {
+                    this._endConnection();
+                    this._bridge = bridge;
+
+                    return;
+                }
+            }
+
             gatt.disconnect();
 
             // A NotFoundError means the service genuinely is not present, so the
@@ -417,9 +482,50 @@ export class BluetoothService implements MessageInterface {
     private _endConnection() {
         this._removeDisconnectListener();
         this._removeNotificationsListener();
+        this._bridge?.close();
+        this._bridge = null;
         this._characteristic = null;
         this._connection += 1;
         this._writeCharacteristic = null;
+    }
+
+    // The homemade adapter for the CAN bus has a service of its own.
+    private async _findBridge(server: BluetoothRemoteGATTServer) {
+        try {
+            return await Bridge.open(
+                server,
+                (message) => this._receive.next(message),
+                (text) => this._logService.event(text)
+            );
+        } catch (error) {
+            this._logService.event(`Could not reach the CAN Bridge: ${error}`);
+
+            return null;
+        }
+    }
+
+    // This takes as long as the user needs to pair and to turn the vehicle on, so the
+    // time limit for connecting doesn't count here.
+    private async _startBridge(bridge: Bridge, cancelled: () => boolean) {
+        const device = this._device!;
+        const dropped = () => bridge.close();
+        bridge.hint.subscribe((x) => this._bridgeHint.next(x));
+        device.addEventListener('gattserverdisconnected', dropped);
+
+        // It can have dropped before the listener was there.
+        if (!device.gatt!.connected) {
+            dropped();
+        }
+
+        try {
+            await bridge.start();
+        } finally {
+            device.removeEventListener('gattserverdisconnected', dropped);
+        }
+
+        if (cancelled()) {
+            throw new Error('REV_4417 Disconnected while connecting');
+        }
     }
 
     // Keeps trying until the time is up. disconnect() stops it at any moment.
@@ -447,6 +553,12 @@ export class BluetoothService implements MessageInterface {
                 problem = error;
             }
 
+            // The adapter is there, but the vehicle is off, or another tab is recording.
+            // The user had enough time for that.
+            if (isWaitOver(problem)) {
+                break;
+            }
+
             // Another attempt may be using the device already.
             if (!cancelled()) {
                 device.gatt!.disconnect();
@@ -463,7 +575,9 @@ export class BluetoothService implements MessageInterface {
         if (!cancelled()) {
             this.disconnect();
             this._lost.next(
-                new Problem('bluetoothLost', `REV_1009 ${problem}`)
+                isWaitOver(problem)
+                    ? problem
+                    : new Problem('bluetoothLost', `REV_1009 ${problem}`)
             );
         }
     }
@@ -502,7 +616,11 @@ export class BluetoothService implements MessageInterface {
         // after connecting, which Android requires.
         return chooseBluetoothDevice({
             acceptAllDevices: true,
-            optionalServices: [SERIAL_SERVICE, ...OTHER_SERIAL_SERVICES],
+            optionalServices: [
+                SERIAL_SERVICE,
+                ADAPTER_SERVICE,
+                ...OTHER_SERIAL_SERVICES,
+            ],
         });
     }
 

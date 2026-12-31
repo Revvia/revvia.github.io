@@ -32,6 +32,8 @@ export interface LastWrite {
     fields: readonly FieldName[] | null;
     // Settings that were read from this controller before went back completely.
     isBack: boolean;
+    // The command to restart was sent after it. Not there in older records.
+    isReset?: boolean;
     // What was not written of the opened settings, and stays different
     left: Differences;
     // How many of the 7 pages were sent completely
@@ -64,6 +66,10 @@ export interface ControllerRecord {
     // there in records of older versions.
     isUnproven?: boolean;
     isUnread: boolean;
+    // A write over the CAN bus was not confirmed. Until a restart, the controller gives
+    // a mix of old and new settings, and another write would store that. Not there in
+    // records of older versions.
+    mayBeMixed?: boolean;
     // What self-learning has changed
     learned: readonly FieldName[];
     now: Settings | null;
@@ -84,6 +90,8 @@ export type WriteVerdict =
     // Different from what is wanted, or with the memory fault. That is normal until
     // it is restarted, so nobody can judge it yet.
     | 'memory'
+    // See mayBeMixed. What was read says nothing, so nothing can be written either.
+    | 'mixed'
     // As before the last write, and that was right
     | 'old'
     // Everything with a known meaning is as wanted, but other data is different.
@@ -170,6 +178,10 @@ export const writeVerdict = (record: ControllerRecord): WriteVerdict => {
     const { base, fault, faultStays, isRestarted, isUnread, learned, now } =
         record;
 
+    if (record.mayBeMixed) {
+        return 'mixed';
+    }
+
     if (isUnread || !now) {
         return 'unknown';
     }
@@ -212,9 +224,14 @@ export const isOpen = (record: ControllerRecord) => {
     const verdict = writeVerdict(record);
 
     return (
-        ['failed', 'memory', 'otherData', 'partly', 'unknown'].includes(
-            verdict
-        ) ||
+        [
+            'failed',
+            'memory',
+            'mixed',
+            'otherData',
+            'partly',
+            'unknown',
+        ].includes(verdict) ||
         (verdict === 'old' && record.fault !== false)
     );
 };
@@ -289,6 +306,10 @@ export const writeTask = (record: ControllerRecord): WriteTask | null => {
 
     if (isLearning(record)) {
         return 'learning';
+    }
+
+    if (verdict === 'mixed') {
+        return 'memory';
     }
 
     if (verdict === 'memory' || verdict === 'otherData') {
@@ -383,7 +404,20 @@ export const readBack = (
     record: ControllerRecord,
     reading: Reading
 ): ControllerRecord => {
-    const { fault, isAnyway, isRestart, settings, time } = reading;
+    const { fault, isAnyway, isFirst, settings, time } = reading;
+    const { base } = record;
+    // It had what was sent, and then the old settings again. Only a restart, or
+    // something that is the same for the user, does that.
+    const isLost =
+        !isFirst &&
+        fault !== true &&
+        !record.isUnread &&
+        !!record.now &&
+        !!base &&
+        !hasAny(differences(record.wanted, record.now)) &&
+        hasAny(differences(record.wanted, settings)) &&
+        isSameSettings(base, settings);
+    const isRestart = reading.isRestart || isLost;
     const learned = learnedFields(record, reading);
     const next: ControllerRecord = {
         ...record,
@@ -397,6 +431,7 @@ export const readBack = (
             isRestart || (record.isRestarted && isAsRead(record, settings)),
         isUnread: false,
         learned: [...new Set([...record.learned, ...learned])],
+        mayBeMixed: !!record.mayBeMixed && !isRestart,
         now: settings,
         readTime: time,
         wanted: copyDifferences(settings, record.wanted, {
@@ -417,7 +452,7 @@ export const readBack = (
         base: writeVerdict(next) === 'kept' ? next.wanted : next.base,
         write: {
             ...next.write,
-            arrived: next.write.arrived || isRight,
+            arrived: next.write.arrived || (isRight && !next.mayBeMixed),
         },
     };
 };

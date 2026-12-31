@@ -9,7 +9,7 @@ import {
     VoltageAdvice,
 } from './controller/throttle-calibration';
 import { Settings } from './controller/field-values';
-import { SettingsService } from './services/settings.service';
+import { reviewPage, SettingsService } from './services/settings.service';
 import { showDecimal, withUnit } from './i18n/format';
 import { sourceText } from './controller/show';
 
@@ -244,7 +244,11 @@ export class AppThrottleComponent extends BaseComponent {
                 }
             }
 
-            history.pushState({}, '', '/changes');
+            history.pushState(
+                {},
+                '',
+                reviewPage(this._settingsService.snapshot())
+            );
         }
     }
 

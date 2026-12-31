@@ -192,7 +192,16 @@ test('nothing is recorded with an adapter that is not right', async () => {
         x.status = () => new DataView(new ArrayBuffer(43));
     });
     await attempt('notPaired', (x) => (x.unpaired = 1e9));
-    await attempt('bluetoothUnreachable', (x) => (x.failures = 1));
+    await attempt('bridgeUnreachable', (x) => (x.failures = 1));
+});
+
+test('it changes nothing for another tab that uses the adapter', async () => {
+    const { adapter, sink, source } = bluetooth();
+    adapter.sending = true;
+    await assert.rejects(source.start(250, sink), problem('notListening'));
+    assert.deepEqual(adapter.commands, []);
+    adapter.sending = false;
+    await source.start(250, sink);
 });
 
 test('it does not confuse closing the list with a problem', async () => {
@@ -227,7 +236,7 @@ test('a drop while it is starting is not an interruption', async () => {
         source.timing.answer = 100;
         await assert.rejects(
             source.start(250, sink),
-            problem('bluetoothUnreachable')
+            problem('bridgeUnreachable')
         );
         await wait(30);
         assert.deepEqual(events, []);

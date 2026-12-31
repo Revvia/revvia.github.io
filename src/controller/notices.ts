@@ -1,4 +1,5 @@
 import { shortTime } from '../i18n/format';
+import type { BridgeHint } from '../services/bridge';
 import { ControllerStatus } from '../services/controller.service';
 import { editedFields } from './edits';
 import { GetText } from '../i18n/fill-text';
@@ -21,6 +22,7 @@ export type NoticeAction =
 
 export type NoticeId =
     | 'cancelled'
+    | 'bridge'
     | 'connectError'
     | 'edits'
     | 'error'
@@ -45,8 +47,12 @@ export interface Notice {
 }
 
 export interface NoticeInput {
-    // The adapter that is used now is a Bluetooth adapter.
+    // The adapter that is used now is a Bluetooth adapter for the serial connector.
     bluetooth: boolean;
+    // What the user has to do with the Revvia CAN Bridge
+    bridge: BridgeHint | null;
+    // That is used, and only writes after reading.
+    isBridge?: boolean;
     // An adapter was used before, so it can be used again without choosing.
     canReconnect: boolean;
     // The list of adapters was closed without choosing one.
@@ -79,11 +85,13 @@ const WRITE_LEVELS = {
 export const notices = (
     {
         bluetooth,
+        bridge,
         canReconnect,
         cancelled,
         closing,
         connectError,
         faults,
+        isBridge = false,
         settings,
         showsSettings,
         status,
@@ -106,6 +114,15 @@ export const notices = (
         action: NoticeAction | null = null,
         closable = false
     ) => result.push({ action, closable, id, level, text: message });
+
+    if (bridge) {
+        add(
+            'bridge',
+            'warning',
+            text(`notice.bridge.${bridge}`),
+            waiting ? 'cancel' : null
+        );
+    }
 
     if (faults.length) {
         add(
@@ -151,14 +168,14 @@ export const notices = (
         );
 
         // It never answered on this connection.
-        if (!settings.controller && showsSettings && !write) {
+        if (!settings.controller && showsSettings && !write && !isBridge) {
             add('silent', 'info', text('notice.silent'), 'showWrite');
         }
     }
 
     if (closing) {
         add('waiting', 'info', text('notice.closing'), 'cancel');
-    } else if (waiting) {
+    } else if (waiting && !bridge) {
         add('waiting', 'info', text(`notice.${state}`), 'cancel');
     }
 
@@ -240,5 +257,6 @@ export const emptyText = (state: ControllerStatus['state']) =>
         reading: 'empty.waiting',
         reconnecting: 'empty.waiting',
         remote: 'empty.waiting',
+        updating: 'empty.waiting',
         writing: 'empty.waiting',
     })[state];

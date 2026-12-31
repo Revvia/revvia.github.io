@@ -1,4 +1,5 @@
 import { BaseComponent } from './shared/base-component';
+import { BluetoothService } from './services/bluetooth.service';
 import { combineLatest } from 'rxjs';
 import { Component, css, di, html } from 'fudgel';
 import { ConnectService } from './services/connect.service';
@@ -80,8 +81,9 @@ export class PageNoticesComponent extends BaseComponent {
     // "connect" is the page for connecting, which shows no settings. "ride" only
     // has what makes riding dangerous. "write" says by itself what happened to a
     // write. "remote" is the page for remote control, which says by itself what is
-    // wrong.
+    // wrong, and so does "firmware".
     page = '';
+    private readonly _bluetoothService = di(BluetoothService);
     private readonly _connectService = di(ConnectService);
     private readonly _controllerService = di(ControllerService);
     private readonly _settingsService = di(SettingsService);
@@ -97,6 +99,7 @@ export class PageNoticesComponent extends BaseComponent {
                 this._controllerService.status(),
                 this._tabService.selected(),
                 this._writeService.state(),
+                this._bluetoothService.hint(),
             ]),
             ([
                 { cancelled, error, waiting, way },
@@ -105,10 +108,15 @@ export class PageNoticesComponent extends BaseComponent {
                 status,
                 tab,
                 { phase, task, unreadable },
+                bridge,
             ]) => {
                 const all = notices(
                     {
-                        bluetooth: way === 'bluetooth',
+                        bluetooth:
+                            way === 'bluetooth' &&
+                            !this._bluetoothService.isBridge,
+                        bridge,
+                        isBridge: this._bluetoothService.isBridge,
                         canReconnect: !!way,
                         cancelled,
                         closing: waiting,
@@ -132,13 +140,26 @@ export class PageNoticesComponent extends BaseComponent {
                 );
                 const isDangerous =
                     !!task && ['learning', 'memory', 'problem'].includes(task);
-                // The page for writing says more about silence.
-                const isShown = ({ id }: Notice) =>
-                    this.page === 'ride'
-                        ? id === 'write' && isDangerous
-                        : this.page === 'remote'
-                          ? id !== 'faults' && (id !== 'write' || isDangerous)
-                          : this.page !== 'write' || id !== 'noAnswer';
+                const isUrgent = ({ id }: Notice) =>
+                    id !== 'faults' && (id !== 'write' || isDangerous);
+                const isShown = (notice: Notice) => {
+                    switch (this.page) {
+                        case 'ride':
+                            return (
+                                notice.id === 'bridge' ||
+                                (notice.id === 'write' && isDangerous)
+                            );
+                        case 'remote':
+                            return isUrgent(notice);
+                        // These two say more about silence.
+                        case 'firmware':
+                            return notice.id !== 'noAnswer' && isUrgent(notice);
+                        case 'write':
+                            return notice.id !== 'noAnswer';
+                        default:
+                            return true;
+                    }
+                };
                 this.notices = all.filter(isShown);
             }
         );

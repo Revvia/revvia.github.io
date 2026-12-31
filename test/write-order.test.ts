@@ -418,7 +418,7 @@ test('dangerous and strange values have to be ticked', () => {
         17
     );
     const { ticks } = form(stateOf(EXAMPLE, higher));
-    assert.deepEqual(ticks, ['field:busCurrentLimit', 'check:standing']);
+    assert.deepEqual(ticks, ['field:busCurrentLimit']);
     // Bits of U and D at the same time. The app has no choice for it.
     const name = program.replace('Program', 'Fud') as FieldName;
     const { byte } = fields[name];
@@ -442,25 +442,18 @@ test('self-learning and CAN IDs are noticed', () => {
     ]);
     assert.deepEqual(
         form(stateOf(EXAMPLE, learning)).checks.map((x) => x.id),
-        ['learning', 'standing']
+        ['learning']
     );
     // It is there already, and stays.
     assert.deepEqual(
         form(stateOf(learning, change(learning, 'polePairs', 17))).checks.map(
             (x) => x.id
         ),
-        ['learning', 'standing']
+        ['learning']
     );
     assert.deepEqual(
         form(stateOf(null, canId), true).checks.map((x) => x.id),
-        [
-            'unknown',
-            'sameController',
-            'backup',
-            'canSetting',
-            'canId',
-            'standing',
-        ]
+        ['unknown', 'sameController', 'backup', 'canSetting', 'canId']
     );
 });
 
@@ -846,6 +839,21 @@ test('going back restores everything, and a file from elsewhere does not', () =>
     }
 });
 
+test('the user has to check the model when nothing else can', () => {
+    // These are not on the CAN bus.
+    const can = [0, 49, 50, 101].reduce((x, i) => x.with(i, 0), EXAMPLE);
+    const state = stateOf(can, change(can, 'polePairs', 17));
+
+    for (const origin of ['file', 'otherBackup', 'backup', 'wanted'] as const) {
+        const { checks } = formWith(state, { source: { ...unknown, origin } });
+        assert.equal(
+            checks.some((x) => x.id === 'unknownModel'),
+            origin === 'file' || origin === 'otherBackup',
+            origin
+        );
+    }
+});
+
 test('another model is only written back, never from somewhere else', () => {
     const now = change(EXAMPLE, 'polePairs', 17).with(0, 5);
     const state = stateOf(now, EXAMPLE);
@@ -921,7 +929,7 @@ test('without reading, nothing from before says what a controller has', () => {
     );
     assert.deepEqual(
         checks.map((x) => x.id),
-        ['unknownBackup', 'sameController', 'backup', 'canSetting', 'standing']
+        ['unknownBackup', 'sameController', 'backup', 'canSetting']
     );
     assert.deepEqual((work as any).settings, changed);
     assert.equal(origin, text('write.blindOrigin.backup'));

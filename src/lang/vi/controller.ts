@@ -18,6 +18,7 @@ export const viController: LanguageData = {
     'state.writing': 'Đang ghi',
     'state.comparing': 'Đang so sánh',
     'state.remote': 'Điều khiển từ xa',
+    'state.updating': 'Đang cập nhật',
     'header.connection': 'Kết nối:',
     'header.fault': 'Có lỗi. Xem trong tab Tổng quan.',
 
@@ -104,6 +105,10 @@ export const viController: LanguageData = {
         'Tất cả cài đặt được gửi. Không biết những gì sẽ thay đổi. Thay đổi của chính bạn: {changes}',
     'write.offline': 'Trước tiên hãy kết nối với bộ điều khiển.',
     'write.repairLink': 'Vì sao một bộ điều khiển không giữ cài đặt nào',
+    'write.cannot.fromCan':
+        'Những cài đặt này, hoặc những gì đã biết về bộ điều khiển này, được đọc bằng Revvia CAN Bridge. Nó không thể đọc tất cả các số, nên chúng chỉ có thể được ghi vào một bộ điều khiển có trả lời.',
+    'write.cannot.mixed':
+        'Lần ghi cuối chưa được xác nhận. Trước tiên hãy khởi động lại bộ điều khiển và so sánh, như mô tả ở trên.',
     'write.cannot.noChanges': 'Không có thay đổi nào để ghi.',
     'write.onlyLeftOut':
         'Không có gì khác biệt nữa. Hãy tích ô ở trên để ghi phần đó.',
@@ -139,6 +144,7 @@ export const viController: LanguageData = {
         'Dữ liệu chưa rõ ý nghĩa cũng khác. Phần đó không được ghi.',
     'write.unknownBlind':
         'Một ngoại lệ: dữ liệu chưa rõ ý nghĩa được gửi đúng như bộ điều khiển này từng có trước đây, không phải như trong những cài đặt này.',
+    'can.unknown': 'không biết, vì bộ chuyển đổi này không thể đọc được',
     'can.setting': 'kênh {id}, {speed} (số {raw})',
     'can.automatic': 'kênh {id}, tốc độ tự động (số {raw})',
     'write.unusual':
@@ -153,6 +159,8 @@ export const viController: LanguageData = {
         'Hãy đóng tất cả các tab và cửa sổ Revvia khác. Chúng có thể gây nhiễu cho việc ghi.',
     'write.noLocks':
         'Trình duyệt này không thể ngăn các tab Revvia khác gửi dữ liệu trong khi ghi.',
+    'write.prepare':
+        'Hãy đỗ xe sao cho xe không thể trôi hoặc đổ. Đừng chạm vào tay ga. Việc ghi làm ngắt truyền động ngay lập tức. Hãy để xe và bộ chuyển đổi bật cho đến khi xong, có thể đến một phút.',
     'write.missingOne': '1 ô chưa được tích.',
     'write.missingMany': '{count} ô chưa được tích.',
     'write.showMissing': 'Đến ô đầu tiên',
@@ -181,16 +189,14 @@ export const viController: LanguageData = {
         'Những cài đặt này là từ một phiên bản phần cứng hoặc phần mềm khác ({other}), và có thể mang ý nghĩa khác ở đây ({now}). Tôi đã kiểm tra từng cài đặt. Các số phiên bản không được ghi.',
     'write.check.sameController':
         'Những cài đặt này là từ chính bộ điều khiển này, không chỉ từ một bộ cùng loại. Phần hiệu chuẩn cũng bị thay thế. Hiệu chuẩn sai làm bộ điều khiển đo sai điện áp và dòng điện.',
-    'write.check.standing':
-        'Xe đang đỗ và không thể trôi hoặc đổ. Bánh chủ động có thể quay tự do, và không ai chạm vào tay ga. Việc ghi làm ngắt truyền động ngay lập tức, kể cả khi động cơ đang quay.',
     'write.check.unknown':
         'Revvia không thể hiển thị những gì sẽ thay đổi, vì không biết bộ điều khiển đang có gì. Tôi đã kiểm tra tất cả cài đặt ở trên. Dữ liệu chưa rõ ý nghĩa cũng được gửi, và không có trong danh sách.',
     'write.check.unknownBackup':
         'Revvia không thể hiển thị những gì sẽ thay đổi, vì không biết bộ điều khiển đang có gì. Tôi muốn tất cả những cài đặt này, cùng với các thay đổi ở trên. Dữ liệu chưa rõ ý nghĩa cũng được gửi.',
+    'write.check.unknownModel':
+        'Revvia CAN Bridge không thể đọc mẫu và các phiên bản. Vì vậy Revvia không thể kiểm tra xem tệp này có dành cho bộ điều khiển này không. Tôi chắc chắn là có.',
     'write.check.unknownData':
         'Dữ liệu chưa rõ ý nghĩa cũng khác. Trước đây bộ điều khiển này có dữ liệu như vậy, và tôi muốn khôi phục lại.',
-    'write.backupHelp':
-        'Trước tiên Revvia lưu một bản sao lưu trên thiết bị này. Hãy lưu nó cả thành tệp.',
     'write.saveNow': 'Lưu cài đặt hiện tại',
     'write.start': 'Ghi vào bộ điều khiển',
     'write.blind': 'Ghi mà không đọc trước',
@@ -217,12 +223,6 @@ export const viController: LanguageData = {
     'write.unreadable.question':
         'Revvia sẽ khởi động mà không có dữ liệu này, và không cảnh báo về những gì có trong đó. Dữ liệu không bị xóa, chỉ được lưu dưới một tên khác.',
     'write.everything': 'Tất cả cài đặt bị thay thế',
-    'write.question':
-        'Hãy để xe và bộ chuyển đổi bật cho đến khi xong, có thể đến một phút. Sau khi bị gián đoạn, không ai biết bộ điều khiển đang có gì.',
-    'write.restartNote':
-        'Sau đó Revvia khởi động lại bộ điều khiển và kiểm tra xem nó có giữ cài đặt không, thêm khoảng 10 giây. Việc này làm ngắt truyền động. Hãy giữ xe đứng yên và được cố định, và đừng chạm vào tay ga cho đến khi xong.',
-    'write.helpRestart':
-        'Revvia khởi động lại bộ điều khiển sau khi ghi, và so sánh lại.',
     'write.keepStill': 'Hãy giữ xe đứng yên, và đừng chạm vào tay ga.',
     'write.factory.title': 'Vẫn ghi, dù có thể không được lưu?',
     'write.factory.question':
@@ -230,7 +230,6 @@ export const viController: LanguageData = {
     'write.factory.action': 'Vẫn ghi',
     'write.factory.sent':
         'Số 15 ở mục hãng có thể là chế độ nhà máy không lưu cài đặt nào. Ở một số phiên bản, giới hạn thấp áp đúng bằng 2,1 V cũng vậy. Ở các phiên bản khác, đó là giới hạn thật, hầu như không bảo vệ pin. Chỉ khi khởi động lại mới biết là trường hợp nào.',
-    'write.questionTitle': 'Ghi vào bộ điều khiển ngay bây giờ?',
     'write.learningNote':
         '⚠ Chế độ tự học đang bật. Động cơ có thể tự quay vào lần khởi động tiếp theo. Hãy gắn động cơ chắc chắn và giữ mọi người tránh xa bánh xe.',
     'write.phase.reading': 'Đang đọc và kiểm tra bộ điều khiển',
@@ -251,14 +250,12 @@ export const viController: LanguageData = {
     'write.failed.compare': 'So sánh không thành công',
     'write.failed.restart': 'Việc khởi động lại chưa được xác nhận',
     'write.failed.notRestarted': 'Bộ điều khiển chưa được khởi động lại',
-    'write.notRestarted': 'Revvia không tự gửi lại bất cứ thứ gì.',
-    'write.anyway.title': 'Kiểm tra mà không có bằng chứng khởi động lại?',
-    'write.anyway.question':
-        'Nếu cài đặt khớp, Revvia không yêu cầu khởi động lại nữa. Nhưng trước khi khởi động lại, bộ điều khiển có thể hiển thị những cài đặt mà nó không lưu. Một số bộ điều khiển không bao giờ cho thấy rằng chúng đã khởi động lại. "Luôn làm vậy" cũng tắt "Yêu cầu bằng chứng khởi động lại" trong Tùy chọn ứng dụng.',
-    'write.anyway.always': 'Luôn làm vậy',
     'write.after.title': 'Cài đặt đã được gửi. Tiếp theo làm gì?',
     'write.after.note':
         '"Khởi động lại" làm ngắt truyền động, rồi so sánh. Chỉ cách đó mới cho biết cài đặt có được giữ hay không. Hãy giữ xe đứng yên và được cố định, và đừng chạm vào tay ga. "Kiểm tra" so sánh mà không khởi động lại.',
+    'write.restart.title': 'Khởi động lại bộ điều khiển?',
+    'write.restart.note':
+        'Việc này làm ngắt truyền động trong vài giây, rồi so sánh cài đặt. Hãy giữ xe đứng yên và được cố định, và đừng chạm vào tay ga.',
     'write.after.restart': 'Khởi động lại',
     'write.after.check': 'Kiểm tra',
     'write.after.done': 'Xong',
@@ -314,27 +311,20 @@ export const viController: LanguageData = {
     'write.verdict.learned': 'Chế độ tự học đã thay đổi cài đặt',
     'write.verdict.memory':
         'Chỉ khi khởi động lại mới biết cài đặt có được lưu hay không',
+    'write.verdict.mixed':
+        'Hãy khởi động lại bộ điều khiển trước khi làm bất cứ việc gì khác',
     'write.verdict.failed': 'Bộ điều khiển có thể đã không lưu cài đặt',
     'write.verdict.old': 'Bộ điều khiển vẫn có cài đặt cũ',
     'write.verdict.lost': 'Bộ điều khiển lại có cài đặt cũ',
     'write.verdict.partly': 'Không phải mọi thứ đều như đáng lẽ phải có',
     'write.verdict.unchecked':
         'Cài đặt đã được đọc ngược lại, nhưng còn thiếu một lần kiểm tra',
-    'write.verdict.unproven':
-        'Cài đặt khớp, nhưng việc khởi động lại chưa được xác nhận',
+    'write.verdict.unproven': 'Cài đặt đã có trong bộ điều khiển',
     'write.verdict.unknown': 'Không biết bộ điều khiển hiện đang có gì',
     'write.stored.details':
         'Đã đọc ngược lại hai lần. Mọi thứ đều đúng như phải có.',
     'write.stored.unproven':
         'Trước khi khởi động lại, bộ điều khiển có thể hiển thị những gì đã được gửi mà không lưu chúng. Chỉ khi khởi động lại mới biết cài đặt có được giữ hay không.',
-    'write.restart.noFault':
-        'Bộ điều khiển này không báo lỗi 9 sau lần ghi. Điều đó là bình thường với nhiều bộ, nhưng khi đó Revvia không thể chắc chắn rằng nó đã khởi động lại.',
-    'write.restart.answered':
-        'Nó đã trả lời lệnh khởi động lại. Đó là dấu hiệu tốt, nhưng không phải bằng chứng.',
-    'write.restart.silent':
-        'Nó không trả lời lệnh khởi động lại. Một số bộ điều khiển không bao giờ trả lời.',
-    'write.unproven.details':
-        'Trước khi khởi động lại, bộ điều khiển có thể hiển thị những gì đã được gửi, kể cả khi nó không lưu.',
     'write.stored.others':
         'Đã đọc ngược lại hai lần. Mọi thứ khác đều đúng như phải có.',
     'write.otherData.details':
@@ -346,6 +336,8 @@ export const viController: LanguageData = {
     'write.left.details': 'Không được ghi. Bộ điều khiển vẫn có: {fields}.',
     'write.memory.details':
         'Đã đọc ngược lại, và đúng như phải có. Bộ điều khiển cũng báo lỗi 9, "Đang ghi vào bộ nhớ", điều này có thể là bình thường cho đến khi khởi động lại. Chỉ khi khởi động lại mới biết cài đặt có được lưu hay không.',
+    'write.mixed.details':
+        'Bộ điều khiển không xác nhận lần ghi này. Cho đến khi khởi động lại, nó có thể hiển thị lẫn lộn cài đặt cũ và mới, nên không thể ghi gì trước lúc đó.',
     'write.waits':
         'Không phải mọi thứ đều giống như đã gửi. Trước khi khởi động lại, điều đó không cho biết gì về những gì đã được lưu.',
     'write.fault9':
@@ -395,6 +387,8 @@ export const viController: LanguageData = {
     'write.step.restart': 'Tắt xe, chờ vài giây, rồi bật lại.',
     'write.step.anyway':
         'Hoặc dùng "Vẫn kiểm tra", nếu đối với bạn chỉ cần khớp là đủ.',
+    'write.step.restartButton':
+        'Nhấn "Khởi động lại bộ điều khiển". Revvia sẽ làm phần còn lại. Nếu cách đó không được, hãy làm các bước sau:',
     'write.step.restartNow': 'Hãy tắt xe rồi bật lại.',
     'write.step.restartToUse':
         'Tắt xe, chờ vài giây, rồi bật lại. Một số cài đặt có thể chỉ được dùng sau đó.',
@@ -461,9 +455,9 @@ export const viController: LanguageData = {
     'write.button.connect': 'Kết nối',
     'write.button.isSame': 'Thực ra là cùng một bộ',
     'write.button.report': 'Lưu báo cáo sự cố',
+    'write.button.restart': 'Khởi động lại bộ điều khiển',
     'write.button.restarted': 'Đã tắt và bật lại, so sánh',
     'write.button.accept': 'Giữ những gì bộ điều khiển có',
-    'write.showSteps': 'Xem việc cần làm tiếp theo',
     'write.button.anyway': 'Vẫn kiểm tra',
     'write.button.base': 'Mở cài đặt trước đó',
     'write.button.wanted': 'Mở cài đặt đáng lẽ phải có',
@@ -563,6 +557,16 @@ export const viController: LanguageData = {
         'Nguy hiểm, điện áp cao: 48 đến 96 V, cao hơn khi pin đầy. Điện giật hoặc chập mạch có thể gây chết người, kể cả khi xe đã tắt. Hãy tắt xe và chỉ nhìn. Đừng chạm vào, đừng rút hoặc mở bất cứ thứ gì. Phần còn lại hãy để xưởng sửa chữa xe điện làm.',
     'safety.wiring':
         'Điện áp cao, kể cả khi xe đã tắt. Chỉ nhìn, đừng chạm vào.',
+    'notice.bridge.busFailed':
+        'Có quá nhiều lỗi trên bus CAN, nên bộ chuyển đổi đã ngừng gửi. Hãy kiểm tra đầu cắm và dây, rồi ngắt kết nối và kết nối lại.',
+    'notice.bridge.otherAdapter':
+        'Một bộ chuyển đổi khác cũng đang trao đổi với bộ điều khiển. Hãy rút bộ chuyển đổi màu xanh dương, hoặc ngắt kết nối nó.',
+    'notice.bridge.pair':
+        'Nếu thiết bị của bạn hỏi về ghép đôi, hãy chấp nhận. Đây có phải là lần đầu dùng bộ chuyển đổi này với thiết bị này, hoặc phần mềm của nó đã được cài lại không? Nếu có, hãy xóa "Revvia CAN Bridge" trong cài đặt Bluetooth của thiết bị này nếu nó có ở đó. Giữ nút lớn của bộ chuyển đổi trong 3 giây cho đến khi nó nháy màu xanh lơ (xanh dương pha xanh lá), thả ra, và kết nối lại trong vòng 60 giây.',
+    'notice.bridge.smallPackets':
+        'Ở đây Bluetooth chỉ gửi các gói nhỏ, còn cài đặt cần các gói lớn hơn. Hãy ngắt kết nối và kết nối lại. Nếu cách đó không giúp được, hãy dùng điện thoại hoặc máy tính khác.',
+    'notice.bridge.vehicle':
+        'Bộ chuyển đổi không nghe thấy gì trên bus CAN. Hãy bật xe, và kiểm tra đầu cắm.',
 
     // Messages above the tabs
     'notice.cancelled':
@@ -720,6 +724,29 @@ export const viController: LanguageData = {
         'Thiết bị đó không phải là bộ chuyển đổi nối tiếp. Hãy kết nối lại và chọn một thiết bị khác.',
     'problem.adapterUnsupported':
         'Bộ chuyển đổi Bluetooth này chưa được hỗ trợ. Vui lòng lưu báo cáo sự cố trong tab Tệp và gửi cho tác giả.',
+    'problem.bridgeBusFailed':
+        'Có quá nhiều lỗi trên bus CAN, nên không có gì được gửi. Hãy kiểm tra đầu cắm và dây, rồi ngắt kết nối và kết nối lại.',
+    'problem.bridgeForSettings':
+        'Bộ chuyển đổi này đang được kết nối cho cài đặt. Trước tiên hãy ngắt kết nối nó trên trang "Kết nối", rồi bắt đầu thu lại.',
+    'problem.bridgeIncomplete':
+        'Không phải tất cả cài đặt đều đến được bộ điều khiển, nên nó không lưu gì.',
+    'problem.bridgeNotRestarted':
+        'Bộ chuyển đổi không khởi động lại bộ điều khiển. Hãy tắt xe rồi bật lại.',
+    'problem.bridgeNotSent':
+        'Bộ chuyển đổi không ghi gì. Hãy kiểm tra cài đặt, và thử lại.',
+    'problem.bridgeOnlyListens':
+        'Phần mềm trên Revvia CAN Bridge này chỉ có thể nghe. Hãy cài phần mềm mới nhất để dùng nó với bộ điều khiển.',
+    'problem.bridgeReadFirst':
+        'Bộ chuyển đổi này chỉ ghi vào bộ điều khiển sau khi đọc cài đặt của nó.',
+    'problem.bridgeRecords':
+        'Bộ chuyển đổi này hiện đang thu. Trước tiên hãy dừng thu trên trang "Thu CAN", rồi kết nối lại.',
+    'problem.bridgeRefused':
+        'Bộ điều khiển đã từ chối cài đặt và không lưu gì.',
+    'problem.bridgeSilent':
+        'Bộ chuyển đổi không nghe thấy gì trên bus CAN. Hãy bật xe, kiểm tra đầu cắm, và kết nối lại.',
+    'problem.bridgeUnreachable':
+        'Bộ chuyển đổi không phản hồi. Hãy kiểm tra nguồn điện của nó, lại gần hơn, và ngắt nó khỏi các thiết bị khác. Phần mềm của nó đã được cài lại phải không? Nếu vậy, hãy xóa "Revvia CAN Bridge" trong cài đặt Bluetooth của thiết bị này, giữ nút lớn của bộ chuyển đổi trong 3 giây cho đến khi nó nháy màu xanh lơ, và kết nối lại trong vòng 60 giây.',
+    'problem.bridgeUnsupported': 'Revvia CAN Bridge không thể làm việc này.',
     'problem.cableLost':
         'Đã mất kết nối với bộ chuyển đổi. Hãy kiểm tra đầu cắm USB, và kết nối lại.',
     'problem.cableOpen':
@@ -732,9 +759,9 @@ export const viController: LanguageData = {
     'problem.sendFailed':
         'Gửi đến bộ chuyển đổi không thành công. Hãy kết nối lại.',
     'problem.notPaired':
-        'Bộ chuyển đổi chưa biết thiết bị này. Nếu bạn đã ghép đôi chúng trước đây, trước tiên hãy xóa "Revvia CAN Bridge" trong cài đặt Bluetooth của thiết bị này. Hãy giữ nút lớn của bộ chuyển đổi trong 3 giây cho đến khi nó nháy màu xanh lơ, rồi nhả nút. Bắt đầu lại trong vòng 60 giây, và cho phép ghép đôi.',
+        'Bộ chuyển đổi không biết thiết bị này. Nếu "Revvia CAN Bridge" có trong cài đặt Bluetooth của thiết bị này, trước tiên hãy xóa nó ở đó. Sau đó giữ nút lớn của bộ chuyển đổi trong 3 giây cho đến khi nó nháy màu xanh lơ, bắt đầu lại trong vòng 60 giây, và cho phép ghép đôi. Nếu đèn chuyển sang màu xanh lá sáng liên tục nhưng thiết bị này không kết nối, thì một thiết bị khác đã được ghép đôi: hãy giữ nút trong 10 giây để bộ chuyển đổi quên tất cả, rồi ghép đôi lại.',
     'problem.notListening':
-        'Bộ chuyển đổi không xác nhận rằng nó chỉ nghe, nên không có gì được thu. Hãy ngắt nó khỏi xe.',
+        'Hiện tại bộ chuyển đổi không chỉ nghe, nên không có gì được thu. Nếu một tab hoặc chương trình khác đang dùng nó, trước tiên hãy ngắt kết nối nó ở đó, rồi bắt đầu lại. Nếu không, hãy ngắt nó khỏi xe.',
     'problem.notRecordingAdapter':
         'Đó không phải là bộ chuyển đổi CAN có phần mềm Revvia CAN Bridge. Hãy chọn một thiết bị khác.',
     'problem.adapterFormat':
@@ -790,6 +817,8 @@ export const viController: LanguageData = {
         'Bộ điều khiển có cài đặt khác với cài đặt trên màn hình, hoặc đây là một bộ điều khiển khác. Hãy xem lại danh sách.',
     'problem.writeNoLive':
         'Bộ điều khiển không cho biết động cơ có đứng yên hay không. Hãy thử lại.',
+    'problem.writeMixed':
+        'Lần ghi cuối chưa được xác nhận, nên cài đặt có thể lẫn lộn cũ và mới. Không có gì được gửi. Trước tiên hãy khởi động lại bộ điều khiển.',
     'problem.writeMotor':
         'Động cơ đang quay. Hãy chờ cho đến khi nó đứng yên, và đừng chạm vào tay ga.',
     'problem.writeFault':
@@ -802,8 +831,6 @@ export const viController: LanguageData = {
         'Thiết bị này đã ngủ hoặc quá chậm, nên quá trình đã dừng. Hãy giữ màn hình bật.',
     'problem.writeNotRead':
         'Bộ điều khiển không gửi cài đặt của nó, hoặc không gửi giống nhau trong hai lần.',
-    'problem.writeNotRestarted':
-        'Bộ điều khiển không cho dấu hiệu nào rằng nó đã khởi động lại.',
     'problem.writeOnlyByHand':
         'Chế độ tự học hoặc chế độ nhà máy có thể đang bật. Vì vậy Revvia không tự khởi động lại bộ điều khiển này.',
     'problem.writeOtherTab':
@@ -1399,7 +1426,62 @@ export const viController: LanguageData = {
     'dangerous.canIdPort': 'được chọn bởi cổng {name}',
     'dangerous.remote': 'Điều khiển từ xa',
     'dangerous.firmware': 'Nạp firmware',
-    'dangerous.unavailable': 'Chưa có',
+
+    // Firmware
+    'firmware.title': 'Nạp firmware',
+    'firmware.open': 'Mở phần nạp firmware',
+    'firmware.dangerTitle': 'Việc này có thể làm xe không hoạt động được',
+    'firmware.dangerFile':
+        'Chỉ dùng tệp dành cho đúng bộ điều khiển này. Tệp sai có thể làm nó không dùng được nữa.',
+    'firmware.dangerFail':
+        'Nếu nạp thất bại, xe không chạy cho đến khi một lần nạp khác thành công.',
+    'firmware.dangerReady':
+        'Dựng xe trên chân chống, pin đã sạc và bộ sạc đã rút ra.',
+    'firmware.needAdapter':
+        'Trước tiên hãy kết nối bằng bộ chuyển đổi USB màu xanh dương.',
+    'firmware.silent':
+        'Bộ điều khiển không trả lời. Chỉ tiếp tục nếu trước đó đã có một lần nạp thất bại.',
+    'firmware.waiting': 'Đang chờ bộ điều khiển trả lời.',
+    'firmware.choose': 'Chọn tệp',
+    'firmware.known': 'Phiên bản {version} cho "{controller}"',
+    'firmware.unknown': 'Firmware không xác định. Tệp không bị hỏng.',
+    'firmware.unknownQuestion':
+        'Revvia không biết tệp này. Bạn có chắc nó dành cho bộ điều khiển này không?',
+    'firmware.silentQuestion':
+        'Revvia không thể kiểm tra thứ gì đang được kết nối. Đó có phải là bộ chuyển đổi màu xanh dương có băng dính đen không, và tệp có dành cho bộ điều khiển này không?',
+    'firmware.start': 'Nạp',
+    'firmware.phase.reading': 'Đang đọc cài đặt',
+    'firmware.phase.storing': 'Đang gửi tệp đến bộ chuyển đổi',
+    'firmware.phase.installing':
+        'Bộ chuyển đổi đang cập nhật bộ điều khiển. Việc này mất khoảng 15 giây. Đừng rút hoặc tắt bất cứ thứ gì.',
+    'firmware.phase.checking':
+        'Đang chờ bộ điều khiển, tối đa một phút. Đừng rút hoặc tắt bất cứ thứ gì.',
+    'firmware.result.cancelled': 'Đã hủy. Bộ điều khiển không bị thay đổi.',
+    'firmware.result.notStarted': 'Chưa có gì được nạp vào bộ điều khiển.',
+    'firmware.result.same':
+        'Bộ điều khiển trả lời, và cài đặt của nó vẫn như cũ.',
+    'firmware.result.different':
+        'Bộ điều khiển trả lời, nhưng một số cài đặt đã khác. Cài đặt trước đó nằm trong tệp vừa được lưu.',
+    'firmware.result.answers': 'Bộ điều khiển đã trả lời lại.',
+    'firmware.result.silent': 'Bộ điều khiển không trả lời.',
+    'firmware.result.interrupted':
+        'Kết nối đã kết thúc trong khi nạp. Bộ điều khiển hiện có thể không có firmware hoạt động được.',
+    'firmware.signals':
+        'Chỉ bộ chuyển đổi biết việc cập nhật kết thúc thế nào. Hai tiếng bíp nhanh và đèn xanh lá: đã thành công. Ba tiếng bíp và đèn đỏ nhấp nháy: đã thất bại, vì vậy hãy nạp lại tệp.',
+    'firmware.retry':
+        'Trước tiên hãy để nguyên mọi thứ cho đến khi bộ chuyển đổi kêu bíp ba lần, hoặc trong 2 phút. Có thể nó vẫn đang làm việc. Sau đó tắt xe, và bật lại sau 30 giây. Rút bộ chuyển đổi, cắm lại, và kết nối. Nếu bộ điều khiển không trả lời, hãy nạp lại đúng tệp đó.',
+    'firmware.again': 'Quay lại',
+    'problem.firmwareFile':
+        'Đây không phải là firmware cho bộ điều khiển có bus CAN, hoặc tệp bị hỏng.',
+    'problem.firmwareAdapter':
+        'Chỉ có thể nạp firmware bằng bộ chuyển đổi USB màu xanh dương.',
+    'problem.firmwareRefused':
+        'Bộ chuyển đổi không nhận tệp. Hãy cắm lại, kết nối, và thử lại.',
+    'problem.firmwareBusy':
+        'Bộ chuyển đổi không trả lời. Có thể nó vẫn đang làm việc, nên hãy chờ 2 phút. Sau đó cắm lại, kết nối, và thử lại.',
+    'problem.firmwareUnsure':
+        'Bộ chuyển đổi không xác nhận toàn bộ tệp. Hãy nạp lại, trừ khi bộ chuyển đổi đã kêu hai tiếng bíp nhanh.',
+
     'remote.title': 'Điều khiển từ xa',
     'remote.open': 'Mở điều khiển từ xa',
     'remote.dangerTitle': 'Bánh xe sẽ quay',
@@ -1436,6 +1518,8 @@ export const viController: LanguageData = {
         'Cấp tốc độ hiện là Trung bình. Hãy chọn lại cấp của bạn trước khi chạy xe.',
     'remote.again': 'Bắt đầu lại',
     'remote.ended': 'Bạn đã dừng. Xe đã có lại quyền điều khiển.',
+    'remote.reason.adapter':
+        'Revvia CAN Bridge không có điều khiển từ xa. Hãy dùng bộ chuyển đổi màu xanh dương cho việc này.',
     'remote.reason.answer': 'Đã dừng: bộ điều khiển không trả lời.',
     'remote.reason.battery':
         'Điện áp pin {voltage} V nằm ngoài các giới hạn của bộ điều khiển.',

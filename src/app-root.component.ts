@@ -137,6 +137,7 @@ import { TermsService } from './services/terms.service';
                 <div path="/changes" component="app-changes"></div>
                 <div path="/connect" component="app-connect"></div>
                 <div path="/controller" component="app-controller"></div>
+                <div path="/firmware" component="app-firmware"></div>
                 <div path="/remote" component="app-remote"></div>
                 <div path="/ride" component="app-ride"></div>
                 <div path="/saved" component="app-saved"></div>

@@ -7,13 +7,14 @@ import { EditService } from './services/edit.service';
 import { focusHeading } from './shared/focus-heading';
 import {
     hiddenEdits,
+    reviewPage,
     SettingsService,
     SettingsView,
 } from './services/settings.service';
 import { WriteService } from './services/write.service';
 import { writeVerdict } from './controller/write-state';
 
-// The page that it leads to, and the one after that
+// The pages that it leads to
 const NO_REVIEW = ['/changes', '/write'];
 
 // Below every page, as long as there are changes. It has its own place, so it
@@ -51,7 +52,10 @@ const NO_REVIEW = ['/changes', '/write'];
             <span role="status" class="{{label ? 'count' : ''}}"
                 >{{label}}</span
             >
-            <a *if="canReview" class="button primary action" href="/changes"
+            <a
+                *if="canReview"
+                class="button primary action"
+                href="{{reviewUrl}}"
                 >{{text('changes.review')}}</a
             >
             <button *if="canDiscard" class="action" @click="discard()">
@@ -70,6 +74,7 @@ export class ChangesBarComponent extends BaseComponent {
     // Only when what is shown has no changes
     hidden: SettingsView | null = null;
     label = '';
+    reviewUrl = '';
     private readonly _editService = di(EditService);
     private readonly _showReview = () => {
         this.canReview =
@@ -88,6 +93,7 @@ export class ChangesBarComponent extends BaseComponent {
                 const isUnknown = records.some(
                     (x) => writeVerdict(x) === 'unknown'
                 );
+                this.reviewUrl = reviewPage(state);
                 this.count = editedFields(state.viewed).length;
                 // While they are written, it is too late for these.
                 this.canDiscard = this.count > 0 && phase === 'idle';

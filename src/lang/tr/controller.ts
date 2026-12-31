@@ -18,6 +18,7 @@ export const trController: LanguageData = {
     'state.writing': 'Yazılıyor',
     'state.comparing': 'Karşılaştırılıyor',
     'state.remote': 'Uzaktan kumanda',
+    'state.updating': 'Güncelleniyor',
     'header.connection': 'Bağlantı:',
     'header.fault': 'Arıza var. Gösterge panelinde göster.',
 
@@ -102,6 +103,10 @@ export const trController: LanguageData = {
         'Tüm ayarlar gönderilir. Neyin değişeceği bilinmiyor. Sizin değişiklikleriniz: {changes}',
     'write.offline': 'Önce motor sürücüsüne bağlanın.',
     'write.repairLink': 'Bir motor sürücüsü neden hiçbir ayarı saklamaz',
+    'write.cannot.fromCan':
+        'Bu ayarlar veya bu motor sürücüsü hakkında bilinenler, Revvia CAN Bridge ile okundu. Bu adaptör bazı sayıları okuyamaz; bu yüzden bu ayarlar yalnızca yanıt veren bir motor sürücüsüne yazılabilir.',
+    'write.cannot.mixed':
+        'Son yazma onaylanmadı. Önce, yukarıda anlatıldığı gibi motor sürücüsünü yeniden başlatın ve karşılaştırın.',
     'write.cannot.noChanges': 'Yazılacak değişiklik yok.',
     'write.onlyLeftOut':
         'Başka hiçbir şey farklı değil. Onu yazmak için yukarıdaki kutuyu işaretleyin.',
@@ -137,6 +142,7 @@ export const trController: LanguageData = {
         'Anlamı bilinmeyen veriler de farklı. Bunlar yazılmaz.',
     'write.unknownBlind':
         'Bir istisna: Anlamı bilinmeyen veriler bu ayarlarda olduğu gibi değil, bu motor sürücüsünde daha önce olduğu gibi gönderilir.',
+    'can.unknown': 'bilinmiyor, çünkü bu adaptör bunu okuyamıyor',
     'can.setting': 'kanal {id}, {speed} (sayı {raw})',
     'can.automatic': 'kanal {id}, otomatik hız (sayı {raw})',
     'write.unusual':
@@ -151,6 +157,8 @@ export const trController: LanguageData = {
         'Revvia’nın diğer tüm sekmelerini ve pencerelerini kapatın. Yazmayı bozabilirler.',
     'write.noLocks':
         'Bu tarayıcı, yazma sırasında Revvia’nın diğer sekmelerinin veri göndermesini engelleyemez.',
+    'write.prepare':
+        'Aracı, kendiliğinden hareket edemeyecek ve devrilemeyecek şekilde park edin. Gaz koluna dokunmayın. Yazma tahriki hemen keser. Bu bitene kadar aracı ve adaptörü açık bırakın; bir dakikayı bulabilir.',
     'write.missingOne': '1 kutu işaretli değil.',
     'write.missingMany': '{count} kutu işaretli değil.',
     'write.showMissing': 'İlkine Git',
@@ -179,16 +187,14 @@ export const trController: LanguageData = {
         'Ayarlar başka bir donanım veya yazılım sürümünden ({other}) ve burada ({now}) başka bir anlama gelebilir. Her birini kontrol ettim. Sürüm numaraları yazılmaz.',
     'write.check.sameController':
         'Bu ayarlar yalnızca aynı türden bir motor sürücüsünden değil, tam olarak bu motor sürücüsünden. Kalibrasyon da değiştirilir. Yanlış bir kalibrasyon, motor sürücüsünün voltajı ve akımı yanlış ölçmesine neden olur.',
-    'write.check.standing':
-        'Araç park hâlinde; kendiliğinden hareket edemez ve devrilemez. Tahrik tekerleği serbestçe dönebiliyor ve kimse gaz koluna dokunmuyor. Yazma, motor dönerken de tahriki hemen keser.',
     'write.check.unknown':
         'Revvia motor sürücüsünde ne olduğunu bilmediği için neyin değişeceğini gösteremiyor. Yukarıdaki tüm ayarları kontrol ettim. Anlamı bilinmeyen veriler de gönderilir ve listede yok.',
     'write.check.unknownBackup':
         'Revvia motor sürücüsünde ne olduğunu bilmediği için neyin değişeceğini gösteremiyor. Bu ayarların hepsini, yukarıdaki değişikliklerle birlikte istiyorum. Anlamı bilinmeyen veriler de gönderilir.',
+    'write.check.unknownModel':
+        'Revvia CAN Bridge modeli ve sürümleri okuyamaz. Bu yüzden Revvia, bu dosyanın bu motor sürücüsü için olup olmadığını kontrol edemez. Öyle olduğundan eminim.',
     'write.check.unknownData':
         'Anlamı bilinmeyen veriler de farklı. Bu motor sürücüsünde daha önce böyleydi ve onu geri istiyorum.',
-    'write.backupHelp':
-        'Revvia önce bu cihazda bir yedek saklar. Onu dosya olarak da kaydedin.',
     'write.saveNow': 'Şu Anki Ayarları Kaydet',
     'write.start': 'Motor Sürücüsüne Yaz',
     'write.blind': 'Önce Okumadan Yaz',
@@ -215,12 +221,6 @@ export const trController: LanguageData = {
     'write.unreadable.question':
         'Revvia onsuz başlar ve içindekiler hakkında uyarmaz. Silinmez, yalnızca başka bir adla saklanır.',
     'write.everything': 'Tüm ayarlar değiştirilir',
-    'write.question':
-        'Bu bitene kadar aracı ve adaptörü açık bırakın; bir dakikayı bulabilir. Yarıda kesilirse motor sürücüsünde ne olduğunu kimse bilmez.',
-    'write.restartNote':
-        'Sonra Revvia motor sürücüsünü yeniden başlatır ve ayarları koruyup korumadığını kontrol eder; bu yaklaşık 10 saniye daha sürer. Bu, tahriki keser. Bitene kadar aracı hareketsiz ve emniyete alınmış tutun ve gaz koluna dokunmayın.',
-    'write.helpRestart':
-        'Revvia, yazdıktan sonra motor sürücüsünü yeniden başlatır ve tekrar karşılaştırır.',
     'write.keepStill': 'Aracı hareketsiz tutun ve gaz koluna dokunmayın.',
     'write.factory.title': 'Saklanmayabileceği hâlde yazılsın mı?',
     'write.factory.question':
@@ -228,7 +228,6 @@ export const trController: LanguageData = {
     'write.factory.action': 'Yine de Yaz',
     'write.factory.sent':
         'Marka olarak 15 sayısı, ayarların hiçbirini saklamayan bir fabrika modu olabilir. Bazı sürümlerde tam 2,1 V olan bir düşük voltaj sınırı da aynıdır. Diğerlerinde bu, bataryayı neredeyse hiç korumayan gerçek sınırdır. Hangisi olduğunu yalnızca yeniden başlatma gösterir.',
-    'write.questionTitle': 'Şimdi motor sürücüsüne yazılsın mı?',
     'write.learningNote':
         '⚠ Kendi kendine öğrenme açık. Motor bir sonraki açılışta kendiliğinden dönebilir. Motoru sağlam biçimde monte edin ve herkesi tekerlekten uzak tutun.',
     'write.phase.reading': 'Motor sürücüsü okunuyor ve kontrol ediliyor',
@@ -248,14 +247,12 @@ export const trController: LanguageData = {
     'write.failed.compare': 'Karşılaştırma başarısız oldu',
     'write.failed.restart': 'Yeniden başlatma onaylanmadı',
     'write.failed.notRestarted': 'Motor sürücüsü yeniden başlatılmadı',
-    'write.notRestarted': 'Revvia kendiliğinden tekrar bir şey göndermez.',
-    'write.anyway.title': 'Yeniden başlatma kanıtı olmadan kontrol edilsin mi?',
-    'write.anyway.question':
-        'Ayarlar uyuşursa Revvia artık yeniden başlatma istemez. Ama yeniden başlatmadan önce bir motor sürücüsü, saklamadığı ayarları gösterebilir. Bazı motor sürücüleri yeniden başladıklarını hiç göstermez. "Bunu Her Zaman Yap", Uygulama Ayarları sayfasındaki "Yeniden başlatma kanıtı iste" ayarını da kapatır.',
-    'write.anyway.always': 'Bunu Her Zaman Yap',
     'write.after.title': 'Ayarlar gönderildi. Sırada ne var?',
     'write.after.note':
         '"Yeniden Başlat" tahriki keser ve sonra karşılaştırır. Ayarların kalıp kalmadığını yalnızca bu gösterir. Aracı hareketsiz ve emniyete alınmış tutun ve gaz koluna dokunmayın. "Kontrol Et", yeniden başlatmadan karşılaştırır.',
+    'write.restart.title': 'Motor sürücüsü yeniden başlatılsın mı?',
+    'write.restart.note':
+        'Bu, tahriki birkaç saniyeliğine keser ve sonra ayarları karşılaştırır. Aracı hareketsiz ve emniyete alınmış tutun ve gaz koluna dokunmayın.',
     'write.after.restart': 'Yeniden Başlat',
     'write.after.check': 'Kontrol Et',
     'write.after.done': 'Bitti',
@@ -310,26 +307,19 @@ export const trController: LanguageData = {
     'write.verdict.learned': 'Kendi kendine öğrenme ayarları değiştirdi',
     'write.verdict.memory':
         'Ayarların saklanıp saklanmadığını yalnızca yeniden başlatma gösterir',
+    'write.verdict.mixed':
+        'Başka bir şey yapmadan önce motor sürücüsünü yeniden başlatın',
     'write.verdict.failed': 'Motor sürücüsü ayarları saklamamış olabilir',
     'write.verdict.old': 'Motor sürücüsünde hâlâ eski ayarlar var',
     'write.verdict.lost': 'Motor sürücüsünde yine eski ayarlar var',
     'write.verdict.partly': 'Bazı şeyler olması gerektiği gibi değil',
     'write.verdict.unchecked': 'Ayarlar geri okundu, ama bir kontrol eksik',
-    'write.verdict.unproven':
-        'Ayarlar uyuşuyor, ama yeniden başlatma onaylanmadı',
+    'write.verdict.unproven': 'Ayarlar motor sürücüsünde',
     'write.verdict.unknown': 'Motor sürücüsünde şu anda ne olduğu bilinmiyor',
     'write.stored.details':
         'İki kez geri okundu. Her şey olması gerektiği gibi.',
     'write.stored.unproven':
         'Motor sürücüsü, yeniden başlatmadan önce, gönderilenleri saklamamış olsa bile gösterebilir. Ayarların kalıp kalmadığını yalnızca yeniden başlatma gösterir.',
-    'write.restart.noFault':
-        'Bu motor sürücüsü yazmadan sonra arıza 9’u bildirmedi. Bu birçoğu için normaldir, ama o zaman Revvia, motor sürücüsünün yeniden başladığından emin olamaz.',
-    'write.restart.answered':
-        'Yeniden başlatmaya yanıt verdi. Bu iyi bir işaret, ama kanıt değil.',
-    'write.restart.silent':
-        'Yeniden başlatmaya yanıt vermedi. Bazı motor sürücüleri bunu hiç yapmaz.',
-    'write.unproven.details':
-        'Yeniden başlatmadan önce bir motor sürücüsü, gönderilenleri saklamadığında da gösterebilir.',
     'write.stored.others':
         'İki kez geri okundu. Diğer her şey olması gerektiği gibi.',
     'write.otherData.details':
@@ -341,6 +331,8 @@ export const trController: LanguageData = {
     'write.left.details': 'Yazılmadı. Motor sürücüsünde hâlâ olan: {fields}.',
     'write.memory.details':
         'Geri okundu ve olması gerektiği gibi. Motor sürücüsü ayrıca arıza 9’u, "Belleğe yazma", bildiriyor; bu, yeniden başlatmaya kadar normal olabilir. Ayarların saklanıp saklanmadığını yalnızca yeniden başlatma gösterir.',
+    'write.mixed.details':
+        'Motor sürücüsü bu yazmayı onaylamadı. Yeniden başlatılana kadar eski ve yeni ayarların bir karışımını gösterebilir; bu yüzden ondan önce hiçbir şey yazılamaz.',
     'write.waits':
         'Her şey gönderildiği gibi değil. Yeniden başlatmadan önce bu, neyin saklandığı hakkında hiçbir şey söylemez.',
     'write.fault9':
@@ -391,6 +383,8 @@ export const trController: LanguageData = {
     'write.step.restart': 'Aracı kapatın, birkaç saniye bekleyin ve açın.',
     'write.step.anyway':
         'Veya ayarların uyuşması sizin için yeterliyse "Yine de Kontrol Et" düğmesini kullanın.',
+    'write.step.restartButton':
+        '"Motor Sürücüsünü Yeniden Başlat" düğmesine basın. Gerisini Revvia yapar. Bu işe yaramazsa şu adımları izleyin:',
     'write.step.restartNow': 'Aracı kapatıp tekrar açın.',
     'write.step.restartToUse':
         'Aracı kapatın, birkaç saniye bekleyin ve açın. Bazı ayarlar belki ancak bundan sonra kullanılır.',
@@ -457,9 +451,9 @@ export const trController: LanguageData = {
     'write.button.connect': 'Bağlan',
     'write.button.isSame': 'Aslında Aynısı',
     'write.button.report': 'Sorun Raporunu Kaydet',
+    'write.button.restart': 'Motor Sürücüsünü Yeniden Başlat',
     'write.button.restarted': 'Kapatılıp Açıldı, Karşılaştır',
     'write.button.accept': 'Motor Sürücüsündekini Koru',
-    'write.showSteps': 'Sonra Ne Yapılacağını Göster',
     'write.button.anyway': 'Yine de Kontrol Et',
     'write.button.base': 'Önceki Ayarları Aç',
     'write.button.wanted': 'Olması Gerekenleri Aç',
@@ -559,6 +553,16 @@ export const trController: LanguageData = {
         'Tehlike, yüksek voltaj: 48 ile 96 V arası, dolu bataryada daha fazlası. Elektrik çarpması veya kısa devre, araç kapalıyken de öldürebilir. Aracı kapatın ve yalnızca bakın. Hiçbir şeye dokunmayın, hiçbir fişi çıkarmayın ve hiçbir şeyi açmayın. Gerisini elektrikli araç servisine bırakın.',
     'safety.wiring':
         'Yüksek voltaj, araç kapalıyken de. Yalnızca bakın, dokunmayın.',
+    'notice.bridge.busFailed':
+        'CAN hattında çok fazla hata oldu, bu yüzden adaptör göndermeyi durdurdu. Fişleri ve kabloları kontrol edin, sonra bağlantıyı kesip yeniden bağlanın.',
+    'notice.bridge.otherAdapter':
+        'Başka bir adaptör de motor sürücüsüyle konuşuyor. Mavi adaptörün fişini çıkarın veya bağlantısını kesin.',
+    'notice.bridge.pair':
+        'Cihazınız eşleştirme isterse kabul edin. Bu adaptör bu cihaz için yeni mi veya yazılımı yeniden mi yüklendi? O zaman bu cihazın Bluetooth ayarlarında varsa "Revvia CAN Bridge" kaydını kaldırın. Adaptörün büyük düğmesini, camgöbeği renkte (mavi-yeşil) yanıp sönene kadar 3 saniye basılı tutun, bırakın ve 60 saniye içinde yeniden bağlanın.',
+    'notice.bridge.smallPackets':
+        'Bluetooth burada yalnızca küçük paketler gönderiyor ve ayarlar için daha büyükleri gerekiyor. Bağlantıyı kesip yeniden bağlanın. Bu yardımcı olmazsa başka bir telefon veya bilgisayar kullanın.',
+    'notice.bridge.vehicle':
+        'Adaptör CAN hattında hiçbir şey duymuyor. Aracı açın ve fişleri kontrol edin.',
 
     // Messages above the tabs
     'notice.cancelled':
@@ -717,6 +721,29 @@ export const trController: LanguageData = {
         'Bu cihaz bir seri adaptör değil. Yeniden bağlanın ve başka birini seçin.',
     'problem.adapterUnsupported':
         'Bu Bluetooth adaptörü henüz desteklenmiyor. Lütfen Dosya sekmesinde sorun raporunu kaydedin ve geliştiriciye gönderin.',
+    'problem.bridgeBusFailed':
+        'CAN hattında çok fazla hata oldu, bu yüzden hiçbir şey gönderilmedi. Fişleri ve kabloları kontrol edin, sonra bağlantıyı kesip yeniden bağlanın.',
+    'problem.bridgeForSettings':
+        'Bu adaptör ayarlar için bağlı. Önce "Bağlantı" sayfasında bağlantısını kesin, sonra kaydı tekrar başlatın.',
+    'problem.bridgeIncomplete':
+        'Bazı ayarlar motor sürücüsüne ulaşmadı, bu yüzden motor sürücüsü hiçbir şey saklamadı.',
+    'problem.bridgeNotRestarted':
+        'Adaptör motor sürücüsünü yeniden başlatmadı. Aracı kapatıp açın.',
+    'problem.bridgeNotSent':
+        'Adaptör hiçbir şey yazmadı. Ayarları kontrol edin ve tekrar deneyin.',
+    'problem.bridgeOnlyListens':
+        'Bu Revvia CAN Bridge üzerindeki yazılım yalnızca dinleyebilir. Bir motor sürücüsüyle kullanmak için en yenisini yükleyin.',
+    'problem.bridgeReadFirst':
+        'Bu adaptör, bir motor sürücüsüne ancak ayarlarını okuduktan sonra yazar.',
+    'problem.bridgeRecords':
+        'Bu adaptör şu anda kayıt yapıyor. Önce "CAN Kaydı" sayfasında kaydı durdurun, sonra yeniden bağlanın.',
+    'problem.bridgeRefused':
+        'Motor sürücüsü ayarları reddetti ve hiçbir şey saklamadı.',
+    'problem.bridgeSilent':
+        'Adaptör CAN hattında hiçbir şey duymuyor. Aracı açın, fişleri kontrol edin ve yeniden bağlanın.',
+    'problem.bridgeUnreachable':
+        'Adaptör yanıt vermedi. Elektrik aldığını kontrol edin, yaklaşın ve diğer cihazlarla bağlantısını kesin. Yazılımı yeniden mi yüklendi? O zaman bu cihazın Bluetooth ayarlarında "Revvia CAN Bridge" kaydını kaldırın, adaptörün büyük düğmesini camgöbeği renkte yanıp sönene kadar 3 saniye basılı tutun ve 60 saniye içinde yeniden bağlanın.',
+    'problem.bridgeUnsupported': 'Revvia CAN Bridge bunu yapamaz.',
     'problem.cableLost':
         'Adaptörle bağlantı koptu. USB fişini kontrol edin ve yeniden bağlanın.',
     'problem.cableOpen':
@@ -728,9 +755,9 @@ export const trController: LanguageData = {
     'problem.sendStuck': 'Adaptör veri almayı bıraktı. Yeniden bağlanın.',
     'problem.sendFailed': 'Adaptöre gönderme başarısız oldu. Yeniden bağlanın.',
     'problem.notPaired':
-        'Adaptör bu cihazı henüz tanımıyor. İkisini daha önce eşleştirdiyseniz önce bu cihazın Bluetooth ayarlarından "Revvia CAN Bridge" cihazını kaldırın. Adaptörün büyük düğmesini, camgöbeği renkte yanıp sönene kadar 3 saniye basılı tutun ve bırakın. 60 saniye içinde kaydı tekrar başlatın ve eşleştirmeye izin verin.',
+        'Adaptör bu cihazı tanımıyor. "Revvia CAN Bridge" bu cihazın Bluetooth ayarlarında varsa önce onu oradan kaldırın. Sonra adaptörün büyük düğmesini camgöbeği renkte yanıp sönene kadar 3 saniye basılı tutun, 60 saniye içinde tekrar başlatın ve eşleştirmeye izin verin. Işık sabit yeşil yanmaya başladıysa ama bu cihaz bağlanmadıysa başka bir cihaz eşleştirilmiştir: hepsini unutturmak için düğmeyi 10 saniye basılı tutun ve yeniden eşleştirin.',
     'problem.notListening':
-        'Adaptör yalnızca dinlediğini onaylamıyor, bu yüzden hiçbir şey kaydedilmiyor. Adaptörü araçtan ayırın.',
+        'Adaptör şu anda yalnızca dinlemiyor, bu yüzden hiçbir şey kaydedilmiyor. Başka bir sekme veya program onu kullanıyorsa önce orada bağlantısını kesin, sonra kaydı tekrar başlatın. Aksi halde adaptörü araçtan ayırın.',
     'problem.notRecordingAdapter':
         'Bu, Revvia CAN Bridge yazılımlı bir CAN adaptörü değil. Başka birini seçin.',
     'problem.adapterFormat':
@@ -785,6 +812,8 @@ export const trController: LanguageData = {
         'Motor sürücüsünde ekrandakilerden başka ayarlar var veya bu başka bir motor sürücüsü. Listeye tekrar bakın.',
     'problem.writeNoLive':
         'Motor sürücüsü motorun durup durmadığını söylemedi. Tekrar deneyin.',
+    'problem.writeMixed':
+        'Son yazma onaylanmadı, bu yüzden ayarlar eski ve yeni ayarların bir karışımı olabilir. Hiçbir şey gönderilmedi. Önce motor sürücüsünü yeniden başlatın.',
     'problem.writeMotor':
         'Motor dönüyor. Durana kadar bekleyin ve gaz koluna dokunmayın.',
     'problem.writeFault':
@@ -797,8 +826,6 @@ export const trController: LanguageData = {
         'Bu cihaz uykudaydı veya çok yavaştı, bu yüzden işlem durdu. Ekranı açık tutun.',
     'problem.writeNotRead':
         'Motor sürücüsü ayarlarını göndermedi veya iki kez aynısını göndermedi.',
-    'problem.writeNotRestarted':
-        'Motor sürücüsü yeniden başladığına dair bir işaret vermedi.',
     'problem.writeOnlyByHand':
         'Kendi kendine öğrenme veya fabrika modu açık olabilir. Bu yüzden Revvia bu motor sürücüsünü kendiliğinden yeniden başlatmaz.',
     'problem.writeOtherTab':
@@ -1396,7 +1423,60 @@ export const trController: LanguageData = {
     'dangerous.canIdPort': 'seçen port: {name}',
     'dangerous.remote': 'Uzaktan kumanda',
     'dangerous.firmware': 'Motor sürücüsüne yazılım yükleme',
-    'dangerous.unavailable': 'Henüz kullanılamıyor',
+
+    // Firmware
+    'firmware.title': 'Motor sürücüsüne yazılım yükleme',
+    'firmware.open': 'Yazılım Yüklemeyi Aç',
+    'firmware.dangerTitle': 'Bu, aracı çalışmaz hâle getirebilir',
+    'firmware.dangerFile':
+        'Yalnızca tam olarak bu motor sürücüsü için olan bir dosya kullanın. Yanlış bir dosya onu kullanılamaz hâle getirebilir.',
+    'firmware.dangerFail':
+        'Yükleme başarısız olursa araç, başka bir yükleme başarılı olana kadar çalışmaz.',
+    'firmware.dangerReady':
+        'Aracı sehpasına alın. Batarya dolu, şarj cihazı çıkarılmış olsun.',
+    'firmware.needAdapter': 'Önce mavi USB adaptörüyle bağlanın.',
+    'firmware.silent':
+        'Motor sürücüsü yanıt vermiyor. Yalnızca daha önce bir yükleme başarısız olduysa devam edin.',
+    'firmware.waiting': 'Motor sürücüsünden yanıt bekleniyor.',
+    'firmware.choose': 'Dosya Seç',
+    'firmware.known': '"{controller}" için sürüm {version}',
+    'firmware.unknown': 'Bilinmeyen yazılım. Dosya bozuk değil.',
+    'firmware.unknownQuestion':
+        'Revvia bu dosyayı tanımıyor. Bu motor sürücüsü için olduğundan emin misiniz?',
+    'firmware.silentQuestion':
+        'Revvia neyin bağlı olduğunu kontrol edemez. Bu, siyah bantlı mavi adaptör mü ve dosya bu motor sürücüsü için mi?',
+    'firmware.start': 'Yükle',
+    'firmware.phase.reading': 'Ayarlar okunuyor',
+    'firmware.phase.storing': 'Dosya adaptöre gönderiliyor',
+    'firmware.phase.installing':
+        'Adaptör motor sürücüsünü güncelliyor. Bu yaklaşık 15 saniye sürer. Hiçbir şeyi çıkarmayın veya kapatmayın.',
+    'firmware.phase.checking':
+        'Motor sürücüsü bekleniyor, en fazla bir dakika. Hiçbir şeyi çıkarmayın veya kapatmayın.',
+    'firmware.result.cancelled': 'İptal edildi. Motor sürücüsü değiştirilmedi.',
+    'firmware.result.notStarted': 'Motor sürücüsüne hiçbir şey yüklenmedi.',
+    'firmware.result.same': 'Motor sürücüsü yanıt veriyor ve ayarları aynı.',
+    'firmware.result.different':
+        'Motor sürücüsü yanıt veriyor, ama bazı ayarlar farklı. Öncekiler, az önce kaydedilen dosyada.',
+    'firmware.result.answers': 'Motor sürücüsü yeniden yanıt veriyor.',
+    'firmware.result.silent': 'Motor sürücüsü yanıt vermiyor.',
+    'firmware.result.interrupted':
+        'Bağlantı yükleme sırasında sona erdi. Motor sürücüsünde şu anda çalışan bir yazılım olmayabilir.',
+    'firmware.signals':
+        'Güncellemenin nasıl bittiğini yalnızca adaptör bilir. İki kısa bip ve yeşil ışık: başarılı oldu. Üç bip ve yanıp sönen kırmızı ışık: başarısız oldu, bu yüzden dosyayı tekrar yükleyin.',
+    'firmware.retry':
+        'Önce adaptör üç kez bipleyene kadar veya 2 dakika boyunca her şeyi olduğu gibi bırakın. Hâlâ çalışıyor olabilir. Sonra aracı kapatın ve 30 saniye sonra tekrar açın. Adaptörü çıkarıp tekrar takın ve bağlanın. Motor sürücüsü yanıt vermezse aynı dosyayı tekrar yükleyin.',
+    'firmware.again': 'Geri',
+    'problem.firmwareFile':
+        'Bu, CAN hattı olan bir motor sürücüsü için yazılım değil veya dosya bozuk.',
+    'problem.firmwareAdapter':
+        'Yazılım yalnızca mavi USB adaptörüyle yüklenebilir.',
+    'problem.firmwareRefused':
+        'Adaptör dosyayı kabul etmedi. Tekrar takın, bağlanın ve yeniden deneyin.',
+    'problem.firmwareBusy':
+        'Adaptör yanıt vermiyor. Hâlâ çalışıyor olabilir, bu yüzden 2 dakika bekleyin. Sonra tekrar takın, bağlanın ve yeniden deneyin.',
+    'problem.firmwareUnsure':
+        'Adaptör dosyanın tamamını onaylamadı. Adaptör iki kısa bip sesi çıkarmadıysa dosyayı tekrar yükleyin.',
+
     'remote.title': 'Uzaktan Kumanda',
     'remote.open': 'Uzaktan Kumandayı Aç',
     'remote.dangerTitle': 'Tekerlek dönecek',
@@ -1434,6 +1514,8 @@ export const trController: LanguageData = {
         'Vites şimdi Orta. Sürmeden önce kendi vitesinizi tekrar seçin.',
     'remote.again': 'Tekrar Başlat',
     'remote.ended': 'Siz durdurdunuz. Kontrol yeniden araçta.',
+    'remote.reason.adapter':
+        'Revvia CAN Bridge ile uzaktan kumanda yapılamaz. Bunun için mavi adaptörü kullanın.',
     'remote.reason.answer': 'Durduruldu: Motor sürücüsü yanıt vermedi.',
     'remote.reason.battery':
         '{voltage} V olan batarya voltajı, motor sürücüsünün sınırlarının dışında.',

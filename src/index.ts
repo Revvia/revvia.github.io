@@ -4,6 +4,7 @@ export * from './app-capture.component';
 export * from './app-changes.component';
 export * from './app-connect.component';
 export * from './app-controller.component';
+export * from './app-firmware.component';
 export * from './app-redirect.component';
 export * from './app-remote.component';
 export * from './app-ride.component';

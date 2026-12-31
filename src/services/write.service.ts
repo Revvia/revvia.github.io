@@ -107,8 +107,6 @@ export interface WriteState {
     records: ControllerRecord[];
     // The most important thing to do, about any of them
     task: WriteTask | null;
-    // The restart that nothing proves, when that was the last thing done
-    unproven: { hadFault: boolean; id: number; isAnswered: boolean } | null;
     // There is something stored that can't be read. With "all", nothing can be
     // written until it was put aside.
     unreadable: 'all' | 'some' | null;
@@ -195,7 +193,6 @@ export class WriteService {
         record: null,
         records: [],
         task: null,
-        unproven: null,
         unreadable: null,
     });
     private _store = new WriteStore();
@@ -312,6 +309,24 @@ export class WriteService {
         }
     }
 
+    // The user has seen the page and goes on. A result with nothing left to do isn't
+    // shown again, and neither is why nothing was sent.
+    leave(isDone: boolean) {
+        const { failure, phase } = this.snapshot();
+
+        if (phase !== 'idle') {
+            return;
+        }
+
+        if (failure?.id === 'refused') {
+            this._update({ failure: null });
+        }
+
+        if (isDone) {
+            this.close();
+        }
+    }
+
     // Asks once more, for when the user said "another one" by mistake.
     askAgain(id: number) {
         const { contact, phase } = this.snapshot();
@@ -397,7 +412,11 @@ export class WriteService {
 
         return {
             had: readFrom(id, records, backups),
-            known,
+            // As the user said, although nothing was compared since
+            known:
+                known && contact.wasOff
+                    ? { ...known, mayBeMixed: false }
+                    : known,
             origin: viewed ? originOf(viewed, id, records, backups) : 'file',
         };
     }
@@ -450,6 +469,11 @@ export class WriteService {
                 throw new Problem('writeCompared', 'REV_4731 It is different');
             }
 
+            // Checked here, because it was only the page that knew it until now.
+            if (last?.mayBeMixed) {
+                throw new Problem('writeMixed', 'REV_4741 Not restarted yet');
+            }
+
             const record = startWrite(last, {
                 before,
                 had,
@@ -485,6 +509,11 @@ export class WriteService {
     // "factory" is the same as in a plan.
     async writeBlind(confirmed: Settings, factory?: Settings) {
         await this._run('reading', 'refused', async (session) => {
+            // It would look like silence when the adapter hears damaged answers.
+            if (this._controllerService.isBridge) {
+                throw new Problem('bridgeReadFirst', 'REV_4740 Not read');
+            }
+
             this._checkContact(null);
             this._load();
             const { had, known: last } = this._sourceOf(null, null);
@@ -684,7 +713,6 @@ export class WriteService {
             failure: null,
             page: 0,
             phase,
-            unproven: null,
         });
         this._wakeLockService.request('writing');
 
@@ -762,17 +790,21 @@ export class WriteService {
         });
 
         try {
-            const stored = this._store.begin(record, {
-                ...backup,
-                controller: id,
-            });
+            const stored = this._store.begin(
+                // Until the controller confirms it
+                { ...record, mayBeMixed: this._controllerService.isBridge },
+                {
+                    ...backup,
+                    controller: id,
+                }
+            );
             this._note(
                 `starts, ${backup.before ? 'with backup' : 'BLIND'}: ${names.join(' ')}`
             );
             this._settingsService.expectWritten(names);
             this._shownId = id;
             this._setContact({ ...contact, doubt: null, id, wasOff: null });
-            this._update({ phase: 'sending', record });
+            this._update({ phase: 'sending', record: this._store.get(id)! });
 
             for (let page = 1; page <= PAGES; page += 1) {
                 await session.pause(this.timing.pause);
@@ -787,7 +819,10 @@ export class WriteService {
 
             await Promise.race([confirmed, session.pause(this.timing.answer)]);
         } catch (error) {
-            if (!order?.isStarted) {
+            const isUnsent =
+                error instanceof Problem && error.id === 'bridgeNotSent';
+
+            if (!order?.isStarted || isUnsent) {
                 // Nothing was sent. What was known before is still true.
                 this._failureId = 'refused';
                 this._shownId = shownId;
@@ -833,10 +868,8 @@ export class WriteService {
     }
 
     // The settings were sent completely and read back. This sends one message, and
-    // never again, whatever happens. Without a proof that the controller has
-    // restarted, the user has to turn it off and on, like without this.
+    // never again, whatever happens.
     private async _restart(session: WriteSession, id: number) {
-        const needsProof = this._preferenceService.needsProof();
         this._failureId = 'notRestarted';
         this._update({ attempt: 0, phase: 'restarting' });
         await session.pause(this.timing.store);
@@ -874,51 +907,47 @@ export class WriteService {
             this._failureId = 'restart';
             this.presence.hold(true);
             await session.sendRestart();
+            this._changeWrite(id, { isReset: true });
             await session.pause(this.timing.start);
-            const isCleared =
-                hadFault &&
-                (await this._isFaultCleared(
-                    session,
-                    needsProof ? this.timing.looks : 1
-                ));
-            hasRestarted = isCleared && isAnswered;
+            hasRestarted = hadFault && (await this._isFaultCleared(session));
             this._note(
-                `restart seen: ${hasRestarted}, fault cleared ${isCleared}, answer ${isAnswered}`
+                `restart seen: ${hasRestarted}, fault before ${hadFault}, answer ${isAnswered}`
             );
         } finally {
             subscription.unsubscribe();
         }
 
-        this._update({
-            phase: 'verifying',
-            unproven: hasRestarted ? null : { hadFault, id, isAnswered },
-        });
+        // Revvia CAN Bridge only passes on the answer of the controller, so this ends the
+        // mix. It is no proof that the drive restarted. The blue adapter gives the same
+        // answer when only the adapter restarts.
+        if (isAnswered && this._controllerService.isBridge) {
+            this._store.put({ ...this._store.get(id)!, mayBeMixed: false });
+        }
+
+        this._update({ phase: 'verifying' });
+        // Without a proof that is no failure. The page says what is left to do.
         await this._verify(session, id, {
-            isAnyway: !needsProof,
             isFirst: false,
             wasOff: hasRestarted,
         });
-
-        // Many never report the fault, so that is no failure.
-        if (needsProof && hadFault && !hasRestarted) {
-            throw new Problem('writeNotRestarted', 'REV_4736 No proof');
-        }
     }
 
     // A write sets the memory fault, and only a start clears what is shown of it:
-    // of the controller, or of the drive. So the proof also needs the answer to
-    // RESET. That alone is none, because it can come before the restart.
-    private async _isFaultCleared(session: WriteSession, looks: number) {
+    // of the controller, or of the drive. So when the motor turns, it is no proof.
+    // The answer to RESET is none either, and some adapters don't pass it on.
+    private async _isFaultCleared(session: WriteSession) {
+        const { look, looks } = this.timing;
+
         for (let i = 1; i <= looks; i += 1) {
             this.presence.waiting();
             const live = (await this._read(session)) && (await session.live());
 
-            if (live && !hasMemoryFault(live) && live.rpm === 0) {
-                return true;
+            if (live && (live.rpm !== 0 || !hasMemoryFault(live))) {
+                return live.rpm === 0;
             }
 
             if (i < looks) {
-                await session.pause(this.timing.look);
+                await session.pause(look);
             }
         }
 
@@ -1001,7 +1030,12 @@ export class WriteService {
 
         const next = readBack(record, {
             fault: memoryFault || (live && hasMemoryFault(live)),
-            isAnyway,
+            // Usually, matching settings are enough, and the user has nothing to
+            // compare. Not where a restart can change them again.
+            isAnyway:
+                isAnyway ||
+                (!this._preferenceService.needsProof() &&
+                    mayRestart(null, record)),
             isFirst,
             isRestart: !!isRestart,
             settings: now,
@@ -1037,6 +1071,7 @@ export class WriteService {
             ...record,
             fault: hasFault || record.fault,
             isClosed: false,
+            mayBeMixed: !!record.mayBeMixed && !changes.confirmed,
             write: { ...record.write, ...changes },
         };
         this._store.put(next);

@@ -1,6 +1,7 @@
 import { changedFields, describeField, fieldOptions } from './field-values';
 import { changeRisks, RiskId, standingRisks, unknownRisks } from './risks';
 import { displayUnit, TemperatureUnit } from './temperature';
+import { isKnownByte } from './can-setting';
 import { Edited, editedFields, entryProblem, unusedFields } from './edits';
 import { FieldDef, FieldName, fieldNames, fields } from '../fields';
 import { fieldRange, parseNumber, readField, Settings } from './field-values';
@@ -98,6 +99,10 @@ export const showValue = (
 ) => {
     const field = fields[name];
     const value = readField(settings, field);
+
+    if (!isKnownByte(settings, settings, field.byte)) {
+        return text('controller.unknownValue');
+    }
 
     if (field.type !== 'number') {
         return optionText(name, value, text);

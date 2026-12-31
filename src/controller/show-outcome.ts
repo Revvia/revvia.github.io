@@ -8,10 +8,15 @@ import {
     showFieldNames,
     showValue,
 } from './show-fields';
-import { Differences, hasUnknownOf, isSameSettings } from './write-order';
+import {
+    differentBytes,
+    Differences,
+    hasUnknownOf,
+    isSameSettings,
+} from './write-order';
 import { FieldName, fields } from '../fields';
 import { GetText } from '../i18n/fill-text';
-import { learningPorts, selectsCanId } from './write-plan';
+import { learningPorts, mayRestart, selectsCanId } from './write-plan';
 import { PAGES } from './protocol';
 import {
     canAccept,
@@ -54,6 +59,8 @@ export type WriteButton =
     // It is this controller after all.
     | 'isSame'
     | 'report'
+    // Restart the controller, and compare
+    | 'restart'
     // Compare after the user turned it off and on
     | 'restarted'
     // Open what it should have
@@ -62,6 +69,8 @@ export type WriteButton =
 export interface WriteOutcome {
     buttons: WriteButton[];
     details: string[];
+    // It worked, and the user has nothing to do on this page any more.
+    isDone: boolean;
     // How others repaired one in the factory mode may help.
     isFactory: boolean;
     level: 'ok' | 'problem' | 'warning';
@@ -235,9 +244,7 @@ export const writeOutcome = (
         isStored,
         needsProof = true,
         record,
-        unproven = null,
     }: Pick<WriteState, 'contact' | 'failure' | 'isStored' | 'record'> & {
-        unproven?: WriteState['unproven'];
         // With the values of the last write
         backups?: readonly Backup[];
         // The page asks if this is the one that is connected.
@@ -323,7 +330,7 @@ export const writeOutcome = (
     const mayMoveCanId =
         selectsCanId(record.wanted) ||
         !base ||
-        base[CAN_BYTE] !== record.wanted[CAN_BYTE];
+        differentBytes(base, record.wanted).includes(CAN_BYTE);
     const isWritable = canWriteAgain(record);
     // It is no way back when it is there already, or when going back is what was
     // written.
@@ -345,6 +352,7 @@ export const writeOutcome = (
             !isRestarted &&
             !isInterrupted &&
             !confirmed &&
+            verdict !== 'unproven' &&
             text('write.notConfirmed'),
     ];
     const waits = isWaiting(record);
@@ -386,6 +394,12 @@ export const writeOutcome = (
         !learning &&
         !mayBeFactory &&
         verdict !== 'unproven';
+    // The fault shows that it didn't restart, or nobody told it to. After it was
+    // silent, it was probably turned off and on. Nobody has to say so.
+    const isRestartDue =
+        !isRestarted &&
+        contact.id === record.id &&
+        (fault === true || !record.write.isReset);
     const connect = !isConnected && text('write.step.connect');
     const rightDetails = text(
         hasAny(accepted) || hasAny(left)
@@ -402,6 +416,8 @@ export const writeOutcome = (
                   : 'write.step.restartNow'
         ),
     ];
+
+    const canRestart = isConnected && !isAsked && mayRestart(null, record);
 
     const texts: Record<WriteVerdict, () => Texts> = {
         failed: () => ({
@@ -444,8 +460,20 @@ export const writeOutcome = (
                 !isRight && mayBeOther && text('write.step.wrongOne'),
                 ...restart,
                 connect,
-                text('write.step.checkMemory'),
+                needsProof && text('write.step.checkMemory'),
                 text('write.step.memoryStays'),
+            ],
+        }),
+        // Whatever was read says nothing.
+        mixed: () => ({
+            details: [was, text('write.mixed.details')],
+            level: 'problem',
+            steps: [
+                doNotDrive,
+                canRestart && text('write.step.restartButton'),
+                ...restart,
+                connect,
+                text('write.step.checkMemory'),
             ],
         }),
         old: () => ({
@@ -470,7 +498,7 @@ export const writeOutcome = (
                       doNotDrive,
                       ...restart,
                       connect,
-                      text('write.step.checkOld'),
+                      needsProof && text('write.step.checkOld'),
                   ],
         }),
         otherData: () => ({
@@ -531,23 +559,26 @@ export const writeOutcome = (
                               : 'write.step.restartNow'
                       ),
                       connect,
-                      text('write.step.checkAgain'),
+                      needsProof && text('write.step.checkAgain'),
                       mayMoveCanId && text('write.step.canId'),
                       text('write.step.test'),
                   ],
         }),
         unchecked: () => ({
             details: [...common, rightDetails, text('write.noMemoryState')],
-            steps: [...restart, connect, text('write.step.checkAgain')],
+            steps: [
+                ...restart,
+                connect,
+                needsProof && text('write.step.checkAgain'),
+            ],
         }),
         unproven: () => ({
-            details: [
-                ...common,
-                rightDetails,
-                text('write.unproven.details'),
-                fault === true && text('write.fault9'),
+            details: [...common, rightDetails],
+            level: isRestartDue || fault === true ? 'warning' : 'ok',
+            steps: [
+                isRestartDue && text('write.step.restartNow'),
+                text('write.step.test'),
             ],
-            steps: [text('write.step.test')],
         }),
         unknown: () => {
             // Everything was sent to a controller that didn't answer before.
@@ -573,7 +604,7 @@ export const writeOutcome = (
                           doNotDrive,
                           ...restart,
                           connect,
-                          text('write.step.compareAfter'),
+                          needsProof && text('write.step.compareAfter'),
                       ]
                     : [
                           doNotDrive,
@@ -605,6 +636,7 @@ export const writeOutcome = (
         kept: ['close', 'compare', 'base'],
         learned: ['compare'],
         memory: ['restarted', 'compare', 'anyway', 'base'],
+        mixed: ['restart', 'restarted'],
         old: isRestarted
             ? ['wanted', 'compare']
             : ['restarted', 'compare', 'wanted'],
@@ -615,7 +647,7 @@ export const writeOutcome = (
                 : ['accept', 'wanted', 'base', 'compare'],
         stored: ['restarted', 'compare', 'anyway', 'base'],
         unchecked: ['restarted', 'compare', 'anyway', 'base'],
-        unproven: ['close', 'restarted', 'compare', 'base'],
+        unproven: ['close', 'compare', 'base'],
         unknown: ['compare', 'restarted', 'wanted', 'base'],
     };
     const isPossible: Partial<Record<WriteButton, boolean>> = {
@@ -623,12 +655,14 @@ export const writeOutcome = (
         anyway: canGoOn,
         // First the question has to be answered.
         compare: isConnected && !isAsked,
+        restart: canRestart,
         restarted: isConnected && !isAsked,
         ...isOpenable,
     };
     // What the next step needs. Before a restart, that is at the vehicle.
     const next: Partial<Record<WriteVerdict, WriteButton>> = {
         kept: learning ? undefined : 'close',
+        mixed: 'restart',
         old: isRestarted ? (isStuck ? 'report' : 'wanted') : undefined,
         partly: isStuck
             ? 'report'
@@ -651,7 +685,10 @@ export const writeOutcome = (
           ];
 
     for (const x of ['report', 'close'] as const) {
-        if (!buttons.includes(x)) {
+        // Nothing can be written before that restart, and this says how to do it.
+        const isNeeded = x === 'close' && verdict === 'mixed' && !isOther;
+
+        if (!buttons.includes(x) && !isNeeded) {
             buttons.push(x);
         }
     }
@@ -707,16 +744,6 @@ export const writeOutcome = (
             failure?.id === 'interrupted' && failure.text,
             ...details,
             mayBeFactory && !isRestarted && text('write.factory.sent'),
-            ...(unproven?.id === record.id && !isRestarted
-                ? [
-                      !unproven.hadFault && text('write.restart.noFault'),
-                      text(
-                          unproven.isAnswered
-                              ? 'write.restart.answered'
-                              : 'write.restart.silent'
-                      ),
-                  ]
-                : []),
             isEarlier &&
                 (isMatch || isOld) &&
                 text(
@@ -726,6 +753,11 @@ export const writeOutcome = (
                     { time: readTime }
                 ),
         ]),
+        isDone:
+            (verdict === 'kept' || verdict === 'unproven') &&
+            !failure &&
+            !learning &&
+            !isRestartDue,
         isFactory: mayBeFactory && level !== 'ok',
         level: level === 'ok' && !isGreen ? 'warning' : level,
         others: isOther || isOld ? [] : isTexts(others),

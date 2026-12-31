@@ -111,6 +111,7 @@ export const strings: LanguageData = {
     'updatePwa.skip': 'عند التشغيل التالي',
     'updatePwa.waiting.edits':
         'ينتظر التحديث إلى ألا تبقى أي إعدادات تم تغييرها.',
+    'updatePwa.waiting.firmware': 'ينتظر التحديث حتى يُحمَّل البرنامج الثابت.',
     'updatePwa.waiting.installing': 'ينتظر التحديث حتى يُثبَّت البرنامج الثابت.',
     'updatePwa.waiting.recording': 'ينتظر التحديث حتى ينتهي التسجيل.',
     'updatePwa.waiting.writing': 'ينتظر التحديث حتى تُكتب الإعدادات.',

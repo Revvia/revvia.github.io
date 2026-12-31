@@ -58,10 +58,10 @@ const quotedNumbers = (text: string) =>
 
 // What can hurt somebody or damage something when it is wrong
 const isSafety = (id: string) =>
-    /^(safety|risk|faultHelp|dangerous|remote|throttle|write|notice\.write)\./.test(
+    /^(safety|risk|faultHelp|dangerous|firmware|remote|throttle|write|notice\.write)\./.test(
         id
     ) ||
-    /^problem\.(write|install)/.test(id) ||
+    /^problem\.(firmware|install|write)/.test(id) ||
     [
         'capture.bar.cutOffUsb',
         'capture.bar.wrongSpeed',
@@ -108,11 +108,10 @@ const NAMED: [string, string[]][] = [
     ],
     ['dashboard.historyNote', ['menu.ride', 'tab.file']],
     ['faultHelp.unknown', ['tab.file']],
-    [
-        'write.anyway.question',
-        ['write.anyway.always', 'settings.restartProof', 'menu.settings'],
-    ],
     ['write.step.anyway', ['write.button.anyway']],
+    ['write.step.restartButton', ['write.button.restart']],
+    ['problem.bridgeForSettings', ['menu.connect']],
+    ['problem.bridgeRecords', ['menu.capture']],
     ['write.after.note', ['write.after.restart', 'write.after.check']],
     ['write.step.writeAgain', ['write.button.wanted']],
     ['problem.adapterUnsupported', ['tab.file']],
