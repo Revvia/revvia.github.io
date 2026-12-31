@@ -4,8 +4,7 @@
 
 import { CanFrame, EXTENDED, REMOTE } from './frames';
 
-// The second one is the name that its firmware had until the end of 2026.
-export const ADAPTER_NAMES = ['Revvia CAN Bridge', 'BLE Adapter'];
+export const ADAPTER_NAME = 'Revvia CAN Bridge';
 export const ADAPTER_SERVICE = '66672b05-00fb-4821-8b46-04de55caecf4';
 export const STATUS_CHARACTERISTIC = 'a7cbf861-3ae6-41d6-9f03-8ccd1135b6b8';
 export const FRAMES_CHARACTERISTIC = '2ec34966-91c5-486c-bf1b-13dad0a9e9ac';

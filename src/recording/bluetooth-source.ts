@@ -1,5 +1,5 @@
 import {
-    ADAPTER_NAMES,
+    ADAPTER_NAME,
     ADAPTER_SERVICE,
     AdapterStatus,
     AdapterVersion,
@@ -144,7 +144,7 @@ export class BluetoothSource implements RecordingSource {
 
         try {
             this._device ??= await chooseBluetoothDevice({
-                filters: ADAPTER_NAMES.map((name) => ({ name })),
+                filters: [{ name: ADAPTER_NAME }],
                 optionalServices: [ADAPTER_SERVICE],
             });
 
