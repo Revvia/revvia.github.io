@@ -195,10 +195,15 @@ test('the page shows each step, and stays while installing', async () => {
     shared._change({ isCancelled: true });
     await new Promise((resolve) => setTimeout(resolve));
     assert.equal(focused, 2);
-    assert.deepEqual(shown.slice(2), ['[role="alert"]']);
+    shared._change({
+        error: new Problem('blocked', 'REV_1'),
+        isCancelled: false,
+    });
+    await new Promise((resolve) => setTimeout(resolve));
+    assert.deepEqual(shown.slice(2), Array(2).fill('[role="alert"]'));
 
     // The language changes, then the user goes to another page.
-    shared._change({ isCancelled: false, step: 'done' });
+    shared._change({ error: null, step: 'done' });
     location.pathname = '/adapter';
     page.onDestroy();
     const again = makePage();

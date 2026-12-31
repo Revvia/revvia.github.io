@@ -2,7 +2,6 @@ import type { LanguageData } from '../../i18n/languages';
 
 // The Japanese texts of en-us-adapter.ts, in the same order
 
-// The page that installs the firmware of the homemade Bluetooth CAN adapter
 export const jaAdapter: LanguageData = {
     'install.title': 'アダプターのファームウェアをインストール',
     'install.board':

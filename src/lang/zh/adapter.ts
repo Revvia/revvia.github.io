@@ -2,7 +2,6 @@ import type { LanguageData } from '../../i18n/languages';
 
 // The Simplified Chinese texts of en-us-adapter.ts, in the same order
 
-// The page that installs the firmware of the homemade Bluetooth CAN adapter
 export const zhAdapter: LanguageData = {
     'install.title': '安装适配器固件',
     'install.board':
