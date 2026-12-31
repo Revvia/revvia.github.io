@@ -77,6 +77,11 @@ class Characteristic extends EventTarget {
     async writeValueWithResponse(bytes: Uint8Array) {
         await this._bridge.operate();
         this._bridge.checkPaired();
+
+        if (bytes[0] === this._bridge.failing) {
+            throw new Error('GATT failed');
+        }
+
         this._write([...bytes]);
     }
 }
@@ -190,6 +195,9 @@ export class SimBridge extends EventTarget {
 
     // These Bluetooth operations fail or never end.
     fails: (() => Promise<void>) | null = null;
+
+    // Bluetooth can't send this command.
+    failing: number | null = null;
 
     // Android refuses a second operation meanwhile.
     async operate() {

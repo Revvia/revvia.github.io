@@ -1171,3 +1171,26 @@ test('going on without a proof, once or from now on', async (t) => {
     assert.ok(page.outcome!.steps.includes(text('write.step.restartNow')));
     assert.ok(!page.outcome!.steps.join().includes('seconds'));
 });
+
+test('after a write that nobody confirmed, it offers the restart', async (t) => {
+    const confirm = di(ConfirmService);
+    const { ask } = confirm;
+    const { restart } = service;
+    t.after(() => {
+        Object.assign(confirm, { ask });
+        Object.assign(service, { restart });
+    });
+    let isSure = false;
+    confirm.ask = async () => isSure;
+    service.restart = async () => void written.push(['restart']);
+    readController(SENT);
+    setWrite({ contact: { ...NO_CONTACT, id: 4 } });
+    setRecords(record({ ...good, id: 4, mayBeMixed: true }));
+    assert.equal(page.outcome!.primary, 'restart');
+    await page.restart();
+    assert.equal(written.length, 0);
+    isSure = true;
+    page.press('restart');
+    await new Promise((resolve) => setTimeout(resolve));
+    assert.deepEqual(written, [['restart']]);
+});

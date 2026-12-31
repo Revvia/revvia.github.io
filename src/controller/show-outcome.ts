@@ -16,7 +16,7 @@ import {
 } from './write-order';
 import { FieldName, fields } from '../fields';
 import { GetText } from '../i18n/fill-text';
-import { learningPorts, selectsCanId } from './write-plan';
+import { learningPorts, mayRestart, selectsCanId } from './write-plan';
 import { PAGES } from './protocol';
 import {
     canAccept,
@@ -59,6 +59,8 @@ export type WriteButton =
     // It is this controller after all.
     | 'isSame'
     | 'report'
+    // Restart the controller, and compare
+    | 'restart'
     // Compare after the user turned it off and on
     | 'restarted'
     // Open what it should have
@@ -453,6 +455,17 @@ export const writeOutcome = (
                 text('write.step.memoryStays'),
             ],
         }),
+        // Whatever was read says nothing.
+        mixed: () => ({
+            details: [was, text('write.mixed.details')],
+            level: 'problem',
+            steps: [
+                doNotDrive,
+                ...restart,
+                connect,
+                text('write.step.checkMemory'),
+            ],
+        }),
         old: () => ({
             details: [
                 was,
@@ -610,6 +623,7 @@ export const writeOutcome = (
         kept: ['close', 'compare', 'base'],
         learned: ['compare'],
         memory: ['restarted', 'compare', 'anyway', 'base'],
+        mixed: ['restart', 'restarted'],
         old: isRestarted
             ? ['wanted', 'compare']
             : ['restarted', 'compare', 'wanted'],
@@ -628,12 +642,14 @@ export const writeOutcome = (
         anyway: canGoOn,
         // First the question has to be answered.
         compare: isConnected && !isAsked,
+        restart: isConnected && !isAsked && mayRestart(null, record),
         restarted: isConnected && !isAsked,
         ...isOpenable,
     };
     // What the next step needs. Before a restart, that is at the vehicle.
     const next: Partial<Record<WriteVerdict, WriteButton>> = {
         kept: learning ? undefined : 'close',
+        mixed: 'restart',
         old: isRestarted ? (isStuck ? 'report' : 'wanted') : undefined,
         partly: isStuck
             ? 'report'

@@ -14,12 +14,16 @@ export enum BridgeCommand {
 
 export enum BridgeResult {
     OK = 0,
+    UNKNOWN_COMMAND = 1,
+    WRONG_LENGTH = 2,
+    WRONG_VALUE = 3,
     BUSY = 4,
     NEEDS_BUTTON = 6,
     // It hears too little on the CAN bus.
     NO_TRAFFIC = 7,
     NOT_ANSWERED = 9,
     REFUSED = 11,
+    READ_FIRST = 12,
     OTHER_ADAPTER = 13,
     INCOMPLETE = 14,
     MTU_TOO_SMALL = 15,

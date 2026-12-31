@@ -64,6 +64,10 @@ export interface ControllerRecord {
     // there in records of older versions.
     isUnproven?: boolean;
     isUnread: boolean;
+    // A write over the CAN bus was not confirmed. Until a restart, the controller gives
+    // a mix of old and new settings, and another write would store that. Not there in
+    // records of older versions.
+    mayBeMixed?: boolean;
     // What self-learning has changed
     learned: readonly FieldName[];
     now: Settings | null;
@@ -84,6 +88,8 @@ export type WriteVerdict =
     // Different from what is wanted, or with the memory fault. That is normal until
     // it is restarted, so nobody can judge it yet.
     | 'memory'
+    // See mayBeMixed. What was read says nothing, so nothing can be written either.
+    | 'mixed'
     // As before the last write, and that was right
     | 'old'
     // Everything with a known meaning is as wanted, but other data is different.
@@ -170,6 +176,10 @@ export const writeVerdict = (record: ControllerRecord): WriteVerdict => {
     const { base, fault, faultStays, isRestarted, isUnread, learned, now } =
         record;
 
+    if (record.mayBeMixed) {
+        return 'mixed';
+    }
+
     if (isUnread || !now) {
         return 'unknown';
     }
@@ -212,9 +222,14 @@ export const isOpen = (record: ControllerRecord) => {
     const verdict = writeVerdict(record);
 
     return (
-        ['failed', 'memory', 'otherData', 'partly', 'unknown'].includes(
-            verdict
-        ) ||
+        [
+            'failed',
+            'memory',
+            'mixed',
+            'otherData',
+            'partly',
+            'unknown',
+        ].includes(verdict) ||
         (verdict === 'old' && record.fault !== false)
     );
 };
@@ -289,6 +304,10 @@ export const writeTask = (record: ControllerRecord): WriteTask | null => {
 
     if (isLearning(record)) {
         return 'learning';
+    }
+
+    if (verdict === 'mixed') {
+        return 'memory';
     }
 
     if (verdict === 'memory' || verdict === 'otherData') {
@@ -397,6 +416,7 @@ export const readBack = (
             isRestart || (record.isRestarted && isAsRead(record, settings)),
         isUnread: false,
         learned: [...new Set([...record.learned, ...learned])],
+        mayBeMixed: !!record.mayBeMixed && !isRestart,
         now: settings,
         readTime: time,
         wanted: copyDifferences(settings, record.wanted, {

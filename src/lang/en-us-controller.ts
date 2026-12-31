@@ -107,7 +107,9 @@ export const enUSController: LanguageData = {
     'write.offline': 'Connect to the controller first.',
     'write.repairLink': 'Why a controller keeps no settings',
     'write.cannot.fromCan':
-        'These settings were read with Revvia CAN Bridge. It can not read all numbers, so they can only be written to a controller that answers.',
+        'These settings, or what is known about this controller, were read with Revvia CAN Bridge. It can not read all numbers, so they can only be written to a controller that answers.',
+    'write.cannot.mixed':
+        'The last write was not confirmed. Restart the controller and compare first, as described above.',
     'write.cannot.noChanges': 'There are no changes to write.',
     'write.onlyLeftOut':
         'Nothing else is different. Tick the box above to write that.',
@@ -264,6 +266,9 @@ export const enUSController: LanguageData = {
     'write.after.title': 'The settings were sent. What next?',
     'write.after.note':
         '"Restart" cuts the drive, and then compares. Only that shows if the settings stay. Keep the vehicle still and secured, and do not touch the throttle. "Check" compares without a restart.',
+    'write.restart.title': 'Restart the controller?',
+    'write.restart.note':
+        'This cuts the drive for a few seconds, and then compares the settings. Keep the vehicle still and secured, and do not touch the throttle.',
     'write.after.restart': 'Restart',
     'write.after.check': 'Check',
     'write.after.done': 'Done',
@@ -316,6 +321,7 @@ export const enUSController: LanguageData = {
         'The settings are right, but other data is different',
     'write.verdict.learned': 'Self-learning changed the settings',
     'write.verdict.memory': 'Only a restart shows if the settings were stored',
+    'write.verdict.mixed': 'Restart the controller before anything else',
     'write.verdict.failed': 'The controller may not have stored the settings',
     'write.verdict.old': 'The controller still has the old settings',
     'write.verdict.lost': 'The controller has the old settings again',
@@ -347,6 +353,8 @@ export const enUSController: LanguageData = {
     'write.left.details': 'Not written. The controller still has: {fields}.',
     'write.memory.details':
         'Read back, and as they should be. The controller also reports fault 9, "Writing to memory", which can be normal until a restart. Only the restart shows if the settings were stored.',
+    'write.mixed.details':
+        'The controller did not confirm this write. It stored everything or nothing. Until a restart, it can show a mix of old and new settings, so nothing can be written before that.',
     'write.waits':
         'Not everything is as it was sent. Before a restart, that says nothing about what was stored.',
     'write.fault9':
@@ -461,6 +469,7 @@ export const enUSController: LanguageData = {
     'write.button.connect': 'Connect',
     'write.button.isSame': 'It Is the Same After All',
     'write.button.report': 'Save Problem Report',
+    'write.button.restart': 'Restart the Controller',
     'write.button.restarted': 'It Was Off and On, Compare',
     'write.button.accept': 'Keep What the Controller Has',
     'write.showSteps': 'Show What to Do Next',
@@ -571,7 +580,7 @@ export const enUSController: LanguageData = {
     'notice.bridge.otherAdapter':
         'Another adapter talks to the controller too. Unplug the blue adapter, or disconnect it.',
     'notice.bridge.pair':
-        'Is this adapter new for this device? Then hold its large button for 3 seconds until the light is cyan (blue-green), release it, and accept the question of your device. If there is no question, connect again.',
+        'Is this adapter new for this device? Then hold its large button for 3 seconds until the light is cyan (blue-green), release it, and connect again within 60 seconds. If your device asks to pair already, just accept that.',
     'notice.bridge.read':
         'Press the large button on the adapter briefly. This allows reading until you disconnect.',
     'notice.bridge.smallPackets':
@@ -736,9 +745,7 @@ export const enUSController: LanguageData = {
     'problem.bridgeButton':
         'The button on the adapter was not pressed in time, so nothing was sent. Try again.',
     'problem.bridgeIncomplete':
-        'Not all settings reached the controller, so it stored nothing. Until a restart, it can show a mix of old and new settings. Restart it before you write again.',
-    'problem.bridgeMixed':
-        'The last write failed, so the settings from the controller can be a mix of old and new ones. Restart the controller, or turn the vehicle off and on. Then disconnect, connect again and check the settings before you write.',
+        'Not all settings reached the controller, so it stored nothing.',
     'problem.bridgeNotRestarted':
         'The adapter did not restart the controller. Turn the vehicle off and on.',
     'problem.bridgeNotSent':
@@ -748,7 +755,7 @@ export const enUSController: LanguageData = {
     'problem.bridgeReadFirst':
         'This adapter only writes to a controller after reading its settings.',
     'problem.bridgeRefused':
-        'The controller refused the settings and stored nothing. Until a restart, it can show the new ones anyway. Restart it before you write again.',
+        'The controller refused the settings and stored nothing.',
     'problem.bridgeSilent':
         'The adapter hears nothing on the CAN bus. Turn the vehicle on, check the plugs, and connect again.',
     'problem.bridgeUnsupported': 'Revvia CAN Bridge can not do this.',
@@ -821,6 +828,8 @@ export const enUSController: LanguageData = {
         'The controller has other settings than the ones on the screen, or it is another controller. Look at the list again.',
     'problem.writeNoLive':
         'The controller did not say if the motor stands still. Try again.',
+    'problem.writeMixed':
+        'The last write was not confirmed, so the settings can be a mix of old and new ones. Nothing was sent. Restart the controller first.',
     'problem.writeMotor':
         'The motor is turning. Wait until it stands still, and do not touch the throttle.',
     'problem.writeFault':

@@ -12,6 +12,7 @@ import { di } from 'fudgel';
 import { distinctUntilChanged, filter, map } from 'rxjs/operators';
 import { I18nService } from '../i18n/i18n.service';
 import {
+    PAGES,
     isShowReply,
     ldgetPayload,
     LiveData,
@@ -47,7 +48,7 @@ export interface ControllerConnection {
     messages: Observable<number[]>;
     // Before a write, for an adapter that wants to be asked. finishWrite() is always
     // called after it, also when this failed.
-    prepareWrite?(isRestart: boolean): Promise<void>;
+    prepareWrite?(): Promise<void>;
     finishWrite?(): void;
     // Everything that arrives, exactly as it was delivered
     raw: Observable<Uint8Array>;
@@ -156,7 +157,7 @@ const defaultConnection = (): ControllerConnection => {
         lost: merge(bluetoothService.lost(), serialService.lost()),
         messages: messageService.listen(),
         finishWrite: () => bluetoothService.finishWrite(),
-        prepareWrite: (isRestart) => bluetoothService.prepareWrite(isRestart),
+        prepareWrite: () => bluetoothService.prepareWrite(),
         raw: merge(bluetoothService.receive(), serialService.receive()),
         // A cable that doesn't send has to be plugged in again.
         restart: () => bluetoothService.restart(),
@@ -215,7 +216,8 @@ export class ControllerService {
         // For sending one page of settings
         writeTimeout: 2000,
         // The same with Revvia CAN Bridge, which waits for the controller. This is also
-        // for restarting it: that waits until the settings are certainly stored.
+        // for restarting it: that waits until the settings are certainly stored, and
+        // asks up to 3 times. The adapter says at once that it is busy.
         bridgeTimeout: 15000,
         // For sending one message of remote control. The controller stops by itself
         // after half a second.
@@ -349,8 +351,6 @@ export class ControllerService {
         return this._isTrusted() && this._settingsService.snapshot().current;
     }
 
-    // Only for RemoteService. The same as whileWriting(). The settings are read
-    // again after it.
     get isBridge() {
         return !!this._connection.isBridge?.();
     }
@@ -361,6 +361,8 @@ export class ControllerService {
             : this.timing.writeTimeout;
     }
 
+    // Only for RemoteService. The same as whileWriting(). The settings are read
+    // again after it.
     async whileRemote(
         task: (session: RemoteSession) => Promise<void>
     ): Promise<void> {
@@ -394,9 +396,9 @@ export class ControllerService {
     // right away.
     async whileWriting(
         task: (session: WriteSession) => Promise<void>,
-        state: 'comparing' | 'restarting' | 'writing' = 'writing'
+        state: 'comparing' | 'writing' = 'writing'
     ): Promise<void> {
-        const isWrite = state !== 'comparing';
+        const isWrite = state === 'writing';
 
         try {
             if (
@@ -404,21 +406,19 @@ export class ControllerService {
                 this._connection.prepareWrite &&
                 isConnected(this.snapshot().state)
             ) {
-                await this._connection.prepareWrite(state === 'restarting');
+                await this._connection.prepareWrite();
             }
 
-            await this._whileReserved(
-                isWrite ? 'writing' : 'comparing',
-                (session, finish) =>
-                    task(
-                        this._writeSession(session, (settings, isWritten) => {
-                            finish();
-                            // Only live data shows when the vehicle is turned off, which
-                            // is needed next.
-                            this._paused &&= !isWritten;
-                            this._useSettings(settings, isWritten);
-                        })
-                    )
+            await this._whileReserved(state, (session, finish) =>
+                task(
+                    this._writeSession(session, (settings, isWritten) => {
+                        finish();
+                        // Only live data shows when the vehicle is turned off, which
+                        // is needed next.
+                        this._paused &&= !isWritten;
+                        this._useSettings(settings, isWritten);
+                    })
+                )
             );
         } finally {
             if (isWrite) {
@@ -804,6 +804,7 @@ export class ControllerService {
         // The last sign that this is still the same controller. When a phone
         // sleeps for a moment, the adapter can be on another one after that.
         let last = steadyNow();
+        let pages = 0;
         const checkAwake = (extra = 0) => {
             if (steadyNow() - last > this.timing.trust + extra) {
                 throw new Problem(
@@ -855,8 +856,10 @@ export class ControllerService {
                 // What was read before may not be true any more.
                 this._distrust();
                 await session.sendPage(order, this._writeTimeout);
-                // Revvia CAN Bridge waited for the controller, which takes seconds.
-                checkAwake(this.isBridge ? this._writeTimeout : 0);
+                pages += 1;
+                // Then Revvia CAN Bridge waited for the controller, which takes seconds.
+                const isSlow = this.isBridge && pages === PAGES;
+                checkAwake(isSlow ? this._writeTimeout : 0);
                 last = steadyNow();
             },
             sendRestart: async () => {

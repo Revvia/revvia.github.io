@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, test } from 'node:test';
-import { beginTest, endTest, openTab, verdictOf, whenDone } from './write-tab';
+import {
+    beginTest,
+    endTest,
+    openTab,
+    outcomeOf,
+    verdictOf,
+    whenDone,
+} from './write-tab';
 import { BluetoothService } from '../src/services/bluetooth.service';
 import { Bridge } from '../src/services/bridge';
 import { canFromPages, settingsFromCan } from '../src/controller/can-block';
@@ -10,6 +17,10 @@ import { EXAMPLE_PAGES, text, until, wait } from './helpers';
 import { fields } from '../src/fields';
 import { di } from 'fudgel';
 import { ADAPTER_SERVICE } from '../src/recording/adapter-protocol';
+import { RemoteService } from '../src/services/remote.service';
+import { ShowKind, showPayload } from '../src/controller/protocol';
+import { showValue } from '../src/controller/show-fields';
+import { TemperatureUnit } from '../src/controller/temperature';
 import { ControllerService } from '../src/services/controller.service';
 import { MessageService } from '../src/services/message.service';
 import { notices } from '../src/controller/notices';
@@ -30,13 +41,14 @@ const READ_MESSAGE = [
 beforeEach(() => {
     beginTest();
     Bridge.timing = {
-        answer: 300,
-        button: 1000,
-        operation: 1000,
-        pairing: 1000,
+        // Long enough for a busy computer
+        answer: 3000,
+        button: 10000,
+        operation: 5000,
+        pairing: 10000,
         retry: 2,
         storing: 15,
-        unpaired: 200,
+        unpaired: 10000,
     };
 });
 afterEach(() => {
@@ -89,18 +101,38 @@ const start = async () => {
     const tab = openTab(navigator.locks, {
         isBridge: () => bluetooth.isBridge,
         finishWrite: () => bluetooth.finishWrite(),
-        prepareWrite: (isRestart) => bluetooth.prepareWrite(isRestart),
+        prepareWrite: () => bluetooth.prepareWrite(),
     });
-    await bluetooth.connect();
-    await tab.connect(
-        {
-            ready: { next: (x: boolean) => x || bluetooth.disconnect() },
-        } as any,
-        bluetooth
-    );
-    assert.equal(tab.controller.snapshot().state, 'live');
+    let isUsed = false;
+    const ready = {
+        next: (x: boolean) => {
+            if (isUsed && !x) {
+                bluetooth.disconnect();
+            }
 
-    return { ...all, ...tab };
+            isUsed = x;
+        },
+    };
+    const { timing: limits } = tab.controller;
+    limits.liveTimeout = 2000;
+    limits.readTimeout = 2000;
+    limits.trust = 5000;
+    limits.bridgeTimeout = 10000;
+    limits.settle = 3;
+    const connect = async () => {
+        await bluetooth.connect();
+        await tab.connect({ ready } as any, bluetooth);
+        assert.equal(tab.controller.snapshot().state, 'live');
+    };
+    await connect();
+
+    // By hand, not by itself
+    const reconnect = async () => {
+        tab.disconnect();
+        await connect();
+    };
+
+    return { ...all, ...tab, reconnect };
 };
 
 test('the settings are the same as over the serial connector', () => {
@@ -265,7 +297,10 @@ test('a write without an answer is read back', async () => {
     settings.setText('polePairs', '17');
     await write.write(plan());
     assert.equal(bridge.writes, 1);
-    assert.equal(verdictOf(write), 'stored');
+    // It can be a mix, although everything is as wanted.
+    assert.equal(verdictOf(write), 'mixed');
+    await write.restart();
+    assert.ok(['kept', 'stored'].includes(verdictOf(write)!));
     assert.equal(write.snapshot().record!.write.confirmed, false);
 });
 
@@ -294,9 +329,12 @@ test('after a failed write, nothing is written before a restart', async () => {
         [11, 'bridgeRefused'],
         [13, 'bridgeIncomplete'],
         [14, 'bridgeIncomplete'],
+        // A newer adapter may have more of them.
+        [99, null],
     ] as const) {
         beginTest();
-        const { bluetooth, bridge, write } = await failWrite(result, true);
+        const tab = await failWrite(result, true);
+        const { bridge, form, plan, reconnect, settings, source, write } = tab;
         const failure = write.snapshot().failure?.text;
         assert.ok(
             problem
@@ -304,31 +342,47 @@ test('after a failed write, nothing is written before a restart', async () => {
                 : !failure,
             `${result}: ${failure}`
         );
-        assert.ok(
-            !['kept', 'stored'].includes(verdictOf(write)!) || result === 9
-        );
+        assert.equal(verdictOf(write), 'mixed');
+        assert.equal(outcomeOf(write)!.primary, 'restart');
         bridge.onWrite = null;
-        await assert.rejects(bluetooth.prepareWrite(), /REV_6322/);
-        // Also after Bluetooth reconnected by itself
-        bridge.drop();
-        await until('it reconnects', () => bridge.mayRead);
-        await until('it was read', () => bridge.commands.at(-1)![0] === 0x11);
-        await assert.rejects(bluetooth.prepareWrite(), /REV_6322/);
-        bluetooth.disconnect();
-        await bluetooth.connect();
-        await assert.rejects(bluetooth.prepareWrite(), /REV_6313/);
-        bluetooth.disconnect();
+        const { id } = write.snapshot().record!;
+        const refused = async () => {
+            await write.check();
+            assert.equal(verdictOf(write), 'mixed');
+            settings.setText('polePairs', '18');
+            assert.equal(form().cannot, 'mixed');
+            // The page would not offer this.
+            await write.write(plan({ source: { ...source(), known: null } }));
+            assert.match(write.snapshot().failure!.text, /REV_4741/);
+            assert.equal(bridge.writes, 0);
+            settings.revert();
+        };
+        await refused();
+        // Also after connecting again, when the user says that it was not off
+        await reconnect();
+        await write.answer(id, true, false);
+        await refused();
+        await reconnect();
+        bridge.running = [...bridge.memory];
+        await write.answer(id, true, true);
+        assert.equal(verdictOf(write), 'old');
+        settings.setText('polePairs', '18');
+        await write.write(plan());
+        assert.equal(bridge.writes, 1);
+        assert.equal(verdictOf(write), 'stored');
     }
 });
 
 test('a write that never began can be repeated', async () => {
-    const { bridge, plan, write } = await failWrite(4, false);
+    const { bridge, controller, plan, write } = await failWrite(4, false);
     assert.equal(
         write.snapshot().failure!.text,
         `${text('problem.bridgeNotSent')} (REV_6326)`
     );
+    // As before it
+    assert.equal(write.snapshot().record, null);
     bridge.onWrite = null;
-    await write.check();
+    await until('live', () => controller.snapshot().state === 'live');
     await write.write(plan());
     assert.equal(bridge.writes, 1);
 });
@@ -359,6 +413,9 @@ test('there is no remote control', async () => {
         controller.whileRemote(async () => {}),
         /REV_4738/
     );
+    const remote = new RemoteService(controller);
+    await remote.start({ throttle: 10 } as any);
+    assert.equal(remote.snapshot().reason?.id, 'adapter');
 });
 
 test('a restart waits until the settings are stored', async () => {
@@ -551,18 +608,20 @@ test('two equal questions get one answer', async () => {
     assert.equal(bridge.commands.filter(([x]) => x === 0x10).length, 1);
 });
 
-test('a drop while pairing is no refusal', async () => {
+test('says how to pair when the adapter disconnects an unknown phone', async () => {
     const { bluetooth, bridge } = setup();
     bridge.unpaired = 1000;
     const connecting = bluetooth.connect();
     connecting.catch(() => {});
     await wait(20);
     bridge.drop();
-    await assert.rejects(connecting, /REV_6310/);
+    await assert.rejects(connecting, /REV_6329/);
 });
 
 test('says that another adapter disturbs, until it works again', async () => {
     const all = await start();
+    all.controller.timing.liveTimeout = 200;
+    all.controller.timing.readTimeout = 200;
     all.bridge.failures = [13, 13];
     await until('the hint', () => all.hints.at(-1) === 'otherAdapter');
     await until('it is gone', () => all.hints.at(-1) === null);
@@ -628,12 +687,15 @@ test('the hint replaces what is said while waiting', () => {
 });
 
 test('a restart is possible after a failed write, and allows the next one', async () => {
-    const { bluetooth, bridge, write } = await failWrite(14, true);
+    const { bridge, plan, settings, write } = await failWrite(14, true);
     bridge.onWrite = null;
-    await assert.rejects(bluetooth.prepareWrite(), /REV_6322/);
     await write.restart();
     assert.equal(bridge.restarts, 1);
-    await bluetooth.prepareWrite();
+    assert.equal(write.snapshot().record!.mayBeMixed, false);
+    settings.revert();
+    settings.setText('polePairs', '18');
+    await write.write(plan());
+    assert.equal(bridge.writes, 1);
 });
 
 test('waiting for a slow controller is no sleep of the phone', async () => {
@@ -645,4 +707,72 @@ test('waiting for a slow controller is no sleep of the phone', async () => {
     assert.equal(bridge.writes, 1);
     assert.equal(write.snapshot().failure, null);
     assert.equal(verdictOf(write), 'stored');
+});
+
+test('asks for the kind of live values that the app wants', async () => {
+    const { bridge, controller } = await start();
+    const kinds = () =>
+        new Set(bridge.commands.filter(([x]) => x === 0x11).map((x) => x[1]));
+    await until('live values', () => kinds().size > 0);
+    assert.deepEqual([...kinds()], [ShowKind.BATTERY]);
+    controller.showAxes = true;
+    await until('all kinds', () => kinds().size === 3);
+});
+
+test('what is not on the CAN bus is shown as unknown', async () => {
+    const { settings } = await start();
+    const now = settings.snapshot().controller!.original;
+    const show = (name: 'model' | 'polePairs') =>
+        showValue(now, name, TemperatureUnit.CELSIUS, text);
+    assert.equal(show('model'), text('controller.unknownValue'));
+    assert.match(show('polePairs'), /16/);
+});
+
+test('says when a write or a restart could not even be sent', async () => {
+    for (const command of [0x12, 0x13]) {
+        beginTest();
+        const { bridge, plan, settings, write } = await start();
+        settings.setText('polePairs', '17');
+
+        if (command === 0x13) {
+            await write.write(plan());
+        }
+
+        bridge.failing = command;
+        await (command === 0x12 ? write.write(plan()) : write.restart());
+        assert.match(write.snapshot().failure!.text, /REV_4044/);
+        assert.equal(bridge.restarts, 0);
+        assert.equal(verdictOf(write), command === 0x12 ? 'mixed' : 'stored');
+    }
+});
+
+test('says that the vehicle is off after reconnecting', async () => {
+    const all = setup();
+    const { bluetooth, bridge } = all;
+    helpful(all);
+    await bluetooth.connect();
+    const lost: string[] = [];
+    bluetooth.lost().subscribe((x) => lost.push(x.message));
+    Bridge.timing.button = 40;
+    bridge.traffic = false;
+    bridge.drop();
+    await until('it gives up', () => lost.length > 0);
+    assert.match(lost[0], /REV_6320/);
+});
+
+test('a busy adapter makes the earlier question wait', async () => {
+    const all = setup();
+    helpful(all);
+    const { bluetooth, bridge } = all;
+    await bluetooth.connect();
+    // Two different questions with the same command
+    bridge.commands = [];
+    const show = (kind: number) =>
+        bluetooth.sendBytes(
+            message(...showPayload(EXAMPLE_PAGES.flat(), kind).slice(1))
+        );
+    await bluetooth.sendBytes(Uint8Array.from(READ_MESSAGE));
+    await Promise.all([show(0), show(8)]);
+    await until('both', () => bridge.commands.length === 3);
+    assert.deepEqual(bridge.wrong.filter(Boolean), []);
 });

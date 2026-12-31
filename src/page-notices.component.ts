@@ -116,6 +116,7 @@ export class PageNoticesComponent extends BaseComponent {
                             way === 'bluetooth' &&
                             !this._bluetoothService.isBridge,
                         bridge,
+                        isBridge: this._bluetoothService.isBridge,
                         canReconnect: !!way,
                         cancelled,
                         closing: waiting,

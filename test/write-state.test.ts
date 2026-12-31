@@ -189,6 +189,11 @@ test('every verdict, and what is left to do', () => {
             'learning',
             { isRestarted: true, now: LEARNING, wanted: LEARNING },
         ],
+        // Before a restart, nothing that was read counts after such a write.
+        ['mixed', 'memory', { mayBeMixed: true }],
+        ['mixed', 'memory', { isUnread: true, mayBeMixed: true }],
+        ['mixed', 'memory', { mayBeMixed: true, now: EXAMPLE }],
+        ['mixed', null, { isClosed: true, mayBeMixed: true }],
         // The user goes on without a proof of a restart.
         ['unproven', null, { isUnproven: true }],
         ['unproven', null, { fault: true, isUnproven: true }],

@@ -397,7 +397,11 @@ export class WriteService {
 
         return {
             had: readFrom(id, records, backups),
-            known,
+            // As the user said, although nothing was compared since
+            known:
+                known && contact.wasOff
+                    ? { ...known, mayBeMixed: false }
+                    : known,
             origin: viewed ? originOf(viewed, id, records, backups) : 'file',
         };
     }
@@ -448,6 +452,11 @@ export class WriteService {
                 this._shownId = last.id;
                 this._setContact({ ...this.presence.contact, wasOff: null });
                 throw new Problem('writeCompared', 'REV_4731 It is different');
+            }
+
+            // Checked here, because it was only the page that knew it until now.
+            if (last?.mayBeMixed) {
+                throw new Problem('writeMixed', 'REV_4741 Not restarted yet');
             }
 
             const record = startWrite(last, {
@@ -698,9 +707,7 @@ export class WriteService {
                 try {
                     await this._controllerService.whileWriting(
                         (session) => (running = task(session)),
-                        phase === 'comparing' || phase === 'restarting'
-                            ? phase
-                            : 'writing'
+                        phase === 'comparing' ? 'comparing' : 'writing'
                     );
                 } finally {
                     // It goes on for a moment when the connection ends.
@@ -769,17 +776,21 @@ export class WriteService {
         });
 
         try {
-            const stored = this._store.begin(record, {
-                ...backup,
-                controller: id,
-            });
+            const stored = this._store.begin(
+                // Until the controller confirms it
+                { ...record, mayBeMixed: this._controllerService.isBridge },
+                {
+                    ...backup,
+                    controller: id,
+                }
+            );
             this._note(
                 `starts, ${backup.before ? 'with backup' : 'BLIND'}: ${names.join(' ')}`
             );
             this._settingsService.expectWritten(names);
             this._shownId = id;
             this._setContact({ ...contact, doubt: null, id, wasOff: null });
-            this._update({ phase: 'sending', record });
+            this._update({ phase: 'sending', record: this._store.get(id)! });
 
             for (let page = 1; page <= PAGES; page += 1) {
                 await session.pause(this.timing.pause);
@@ -794,7 +805,10 @@ export class WriteService {
 
             await Promise.race([confirmed, session.pause(this.timing.answer)]);
         } catch (error) {
-            if (!order?.isStarted) {
+            const isUnsent =
+                error instanceof Problem && error.id === 'bridgeNotSent';
+
+            if (!order?.isStarted || isUnsent) {
                 // Nothing was sent. What was known before is still true.
                 this._failureId = 'refused';
                 this._shownId = shownId;
@@ -894,6 +908,12 @@ export class WriteService {
             );
         } finally {
             subscription.unsubscribe();
+        }
+
+        // It answers before it restarts, and only then. So this ends the mix, although it
+        // is no proof that the drive did the same.
+        if (isAnswered) {
+            this._store.put({ ...this._store.get(id)!, mayBeMixed: false });
         }
 
         this._update({
@@ -1044,6 +1064,7 @@ export class WriteService {
             ...record,
             fault: hasFault || record.fault,
             isClosed: false,
+            mayBeMixed: !!record.mayBeMixed && !changes.confirmed,
             write: { ...record.write, ...changes },
         };
         this._store.put(next);

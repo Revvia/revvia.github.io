@@ -9,7 +9,6 @@ import {
 } from '../recording/adapter-protocol';
 import {
     BIT_RATE,
-    BridgeCommand,
     bridgeCommands,
     BridgeResult,
     secondsToWrite,
@@ -39,18 +38,25 @@ export type BridgeHint =
 const LIVE_SIZE = 17;
 
 // What has to be remembered when Bluetooth reconnects by itself
-export interface BridgeMemory {
-    // A write failed. Until a restart, the controller gives a mix of old and new
-    // settings, and another write would store that.
-    isMixed: boolean;
-}
-
 interface Question {
     answer: Promise<DataView>;
     bytes: readonly number[];
     // The adapter has it.
     written: Promise<void>;
 }
+
+// The adapter says so before it sends anything. WriteService counts every other result
+// that it doesn't know like no answer.
+const NOTHING_SENT = [
+    BridgeResult.BUSY,
+    BridgeResult.NEEDS_BUTTON,
+    BridgeResult.NO_TRAFFIC,
+    BridgeResult.READ_FIRST,
+    BridgeResult.MTU_TOO_SMALL,
+    BridgeResult.UNKNOWN_COMMAND,
+    BridgeResult.WRONG_LENGTH,
+    BridgeResult.WRONG_VALUE,
+];
 
 const isSame = (a: Uint8Array, b: Uint8Array) => toHex(a) === toHex(b);
 
@@ -99,7 +105,6 @@ export class Bridge {
     private constructor(
         private _command: BluetoothRemoteGATTCharacteristic,
         private _status: BluetoothRemoteGATTCharacteristic,
-        private _memory: BridgeMemory,
         private _receive: (message: Uint8Array) => void,
         private _log: (text: string) => void
     ) {
@@ -118,7 +123,6 @@ export class Bridge {
 
     static async open(
         server: BluetoothRemoteGATTServer,
-        memory: BridgeMemory,
         receive: (message: Uint8Array) => void,
         log: (text: string) => void
     ) {
@@ -127,7 +131,6 @@ export class Bridge {
         return new Bridge(
             await service.getCharacteristic(COMMAND_CHARACTERISTIC),
             await service.getCharacteristic(STATUS_CHARACTERISTIC),
-            memory,
             receive,
             log
         );
@@ -172,17 +175,12 @@ export class Bridge {
     }
 
     // Asks for the press on the button that a write needs, if that is so.
-    async prepareWrite(isRestart: boolean) {
+    async prepareWrite() {
         if (!this._hasRead) {
             throw new Problem(
                 'bridgeReadFirst',
                 'REV_6313 Nothing was read on this connection'
             );
-        }
-
-        // A restart ends that.
-        if (this._memory.isMixed && !isRestart) {
-            throw new Problem('bridgeMixed', 'REV_6322 Not restarted yet');
         }
 
         // Pressing the button while writing is allowed would end everything.
@@ -247,6 +245,7 @@ export class Bridge {
         if (
             page < 1 ||
             page > PAGES ||
+            // Pages are missing before it. A page of zeros would look right then.
             all.length !== start + PAGE_BYTES ||
             !isSame(payload, programPayload(all, page))
         ) {
@@ -263,18 +262,14 @@ export class Bridge {
         }
     }
 
-    // This waits for the result, unlike everything else, because the adapter knows more
-    // than an answer or none.
+    // This waits for the result, because the adapter knows more than an answer or none.
     private async _write(pages: readonly number[]) {
-        // Until the adapter says something else
-        this._memory.isMixed = true;
         const result = await this._resultOf(
             bridgeCommands.write(canFromPages(pages))
         );
         this._written = steadyNow();
 
         if (result === BridgeResult.OK) {
-            this._memory.isMixed = false;
             this._reply([0x0d, 0x50, 0x4e]);
         } else if (result === BridgeResult.REFUSED) {
             throw new Problem('bridgeRefused', 'REV_6324 Refused');
@@ -283,8 +278,7 @@ export class Bridge {
             result === BridgeResult.OTHER_ADAPTER
         ) {
             throw new Problem('bridgeIncomplete', `REV_6325 Result ${result}`);
-        } else if (result !== BridgeResult.NOT_ANSWERED) {
-            this._memory.isMixed = false;
+        } else if (NOTHING_SENT.includes(result)) {
             throw new Problem('bridgeNotSent', `REV_6326 Result ${result}`);
         }
     }
@@ -299,7 +293,6 @@ export class Bridge {
         }
 
         if (result === BridgeResult.OK) {
-            this._memory.isMixed = false;
             this._reply([0x0d, 0xfe, 0xef]);
         } else if (result !== BridgeResult.NOT_ANSWERED) {
             throw new Problem(
@@ -309,10 +302,14 @@ export class Bridge {
         }
     }
 
-    // No answer of the adapter is the same as none of the controller.
-    private _resultOf(bytes: readonly number[]): Promise<BridgeResult> {
-        return this._ask(bytes).answer.then(
-            (answer) => answer.getUint8(1),
+    // No answer of the adapter is the same as none of the controller. When it could not
+    // even be sent, this fails like with the blue adapter.
+    private async _resultOf(bytes: readonly number[]): Promise<BridgeResult> {
+        const { answer, written } = this._ask(bytes);
+        await written;
+
+        return answer.then(
+            (x) => x.getUint8(1),
             (error) => {
                 this._log(`Command ${bytes[0]}: ${error}`);
 
@@ -400,6 +397,15 @@ export class Bridge {
 
         try {
             return await this._pairedStatus(end);
+        } catch (error) {
+            // It disconnects a phone that it doesn't know, and every phone when somebody
+            // holds its button to pair one.
+            throw this._abort.signal.aborted
+                ? new Problem(
+                      'notPaired',
+                      'REV_6329 Disconnected before pairing'
+                  )
+                : error;
         } finally {
             clearTimeout(hint);
             this.hint.next(null);
@@ -471,7 +477,6 @@ export class Bridge {
                     this._hintUnlessAsking('smallPackets');
                 } else if (
                     result === BridgeResult.NEEDS_BUTTON &&
-                    bytes[0] < BridgeCommand.WRITE &&
                     !this._permission
                 ) {
                     // Somebody pressed the button while writing was allowed.

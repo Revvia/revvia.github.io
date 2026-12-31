@@ -29,6 +29,8 @@ import { FIRST_CAN_ID, SELF_LEARNING } from './risks';
 export type CannotWrite =
     // They don't have everything, see isFromCan().
     | 'fromCan'
+    // See mayBeMixed.
+    | 'mixed'
     | 'noChanges'
     | 'noController'
     | 'noSettings'
@@ -110,6 +112,10 @@ const refusal = (
 ): CannotWrite | null => {
     if (!viewed) {
         return 'noSettings';
+    }
+
+    if (before && known?.mayBeMixed) {
+        return 'mixed';
     }
 
     // The user sees something that isn't in the settings.

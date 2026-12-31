@@ -51,6 +51,8 @@ export interface NoticeInput {
     bluetooth: boolean;
     // What the user has to do with the Revvia CAN Bridge
     bridge: BridgeHint | null;
+    // That is used, and only writes after reading.
+    isBridge?: boolean;
     // An adapter was used before, so it can be used again without choosing.
     canReconnect: boolean;
     // The list of adapters was closed without choosing one.
@@ -89,6 +91,7 @@ export const notices = (
         closing,
         connectError,
         faults,
+        isBridge = false,
         settings,
         showsSettings,
         status,
@@ -165,7 +168,7 @@ export const notices = (
         );
 
         // It never answered on this connection.
-        if (!settings.controller && showsSettings && !write) {
+        if (!settings.controller && showsSettings && !write && !isBridge) {
             add('silent', 'info', text('notice.silent'), 'showWrite');
         }
     }

@@ -663,6 +663,7 @@ export class AppWriteComponent extends BaseComponent {
             connect: () => history.pushState({}, '', '/connect'),
             isSame: () => this._writeService.askAgain(record!.id),
             report: () => this._fileService.saveReport(),
+            restart: () => this.restart(),
             restarted: () => this.check(true),
             wanted: () => this.openWanted(),
         };
@@ -679,6 +680,19 @@ export class AppWriteComponent extends BaseComponent {
         if (isSure) {
             this._writeService.putAside();
             showTop();
+        }
+    }
+
+    async restart() {
+        const isSure = await this._confirmService.ask({
+            action: this.text('write.after.restart'),
+            question: this.text('write.restart.note'),
+            title: this.text('write.restart.title'),
+        });
+
+        if (isSure) {
+            showTop();
+            await this._writeService.restart();
         }
     }
 
