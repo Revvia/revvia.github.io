@@ -418,7 +418,7 @@ test('dangerous and strange values have to be ticked', () => {
         17
     );
     const { ticks } = form(stateOf(EXAMPLE, higher));
-    assert.deepEqual(ticks, ['field:busCurrentLimit', 'check:standing']);
+    assert.deepEqual(ticks, ['field:busCurrentLimit']);
     // Bits of U and D at the same time. The app has no choice for it.
     const name = program.replace('Program', 'Fud') as FieldName;
     const { byte } = fields[name];
@@ -442,25 +442,18 @@ test('self-learning and CAN IDs are noticed', () => {
     ]);
     assert.deepEqual(
         form(stateOf(EXAMPLE, learning)).checks.map((x) => x.id),
-        ['learning', 'standing']
+        ['learning']
     );
     // It is there already, and stays.
     assert.deepEqual(
         form(stateOf(learning, change(learning, 'polePairs', 17))).checks.map(
             (x) => x.id
         ),
-        ['learning', 'standing']
+        ['learning']
     );
     assert.deepEqual(
         form(stateOf(null, canId), true).checks.map((x) => x.id),
-        [
-            'unknown',
-            'sameController',
-            'backup',
-            'canSetting',
-            'canId',
-            'standing',
-        ]
+        ['unknown', 'sameController', 'backup', 'canSetting', 'canId']
     );
 });
 
@@ -921,7 +914,7 @@ test('without reading, nothing from before says what a controller has', () => {
     );
     assert.deepEqual(
         checks.map((x) => x.id),
-        ['unknownBackup', 'sameController', 'backup', 'canSetting', 'standing']
+        ['unknownBackup', 'sameController', 'backup', 'canSetting']
     );
     assert.deepEqual((work as any).settings, changed);
     assert.equal(origin, text('write.blindOrigin.backup'));

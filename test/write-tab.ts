@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { BehaviorSubject, Subject, Subscription } from 'rxjs';
+import { di } from 'fudgel';
+import { PreferenceService } from '../src/services/preference.service';
 import { ControllerService } from '../src/services/controller.service';
 import { EXAMPLE_PAGES, text, until } from './helpers';
 import { MessageService, MessageState } from '../src/services/message.service';
@@ -32,6 +34,8 @@ export const whenDone = (stop: () => void) => void running.push(stop);
 export const beginTest = () => {
     stored.clear();
     globalThis.localStorage = storage;
+    // Most tests are about what can be proven. Usually, this is off.
+    di(PreferenceService).setNeedsProof(true);
 };
 export const endTest = () => running.splice(0).forEach((stop) => stop());
 
@@ -43,7 +47,11 @@ export const verdictOf = (write: WriteService) => {
 };
 export const outcomeOf = (write: WriteService) =>
     writeOutcome(
-        { ...write.snapshot(), isConnected: true },
+        {
+            ...write.snapshot(),
+            isConnected: true,
+            needsProof: di(PreferenceService).needsProof(),
+        },
         TemperatureUnit.CELSIUS,
         text
     );
@@ -75,6 +83,7 @@ export const openTab = (locks: LockManager | null = navigator.locks) => {
     };
     const controller = new ControllerService(
         {
+            cancelFirmware: () => assert.fail('This uploads nothing'),
             close: disconnect,
             events: new Subject<string>(),
             lost,
@@ -82,6 +91,7 @@ export const openTab = (locks: LockManager | null = navigator.locks) => {
             raw,
             restart: () => false,
             send: (x) => messages.sendMessage(x),
+            sendFirmware: () => assert.fail('This uploads nothing'),
             sendPage: (order, sending) => messages.sendPage(order, sending),
             sendRemote: () => assert.fail('This controls nothing'),
             sendRestart: (sending) => messages.sendRestart(sending),

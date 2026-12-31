@@ -3,7 +3,7 @@ import type { TranslatedTerms } from '../../i18n/terms';
 
 // See "The terms of use" in ../README.md before changing anything here.
 export const terms: TranslatedTerms = {
-    english: '55cb23de79381e6a',
+    english: '9d45b7ecc25dd9ec',
     html: html`
         <p>
             Dengan menggunakan perangkat lunak ini, perorangan atau entitas
@@ -29,6 +29,15 @@ export const terms: TranslatedTerms = {
                 perangkat lunak ini.
             </li>
             <li>
+                <b>FIRMWARE:</b> Perangkat lunak ini dapat mengganti firmware
+                kontroler motor penggerak dengan file yang dipilih pengguna.
+                File yang salah atau pengunggahan yang terputus dapat membuat
+                kendaraan berbahaya atau membuat kontroler tidak dapat
+                digunakan, dan pengguna bertanggung jawab untuk memilih file
+                yang benar dan menguji kendaraan dengan aman sebelum
+                menggunakannya.
+            </li>
+            <li>
                 <b>LEGALITAS:</b> Perangkat lunak ini hanya boleh digunakan
                 untuk tujuan yang sah menurut hukum dan etis. Perangkat lunak
                 ini tidak boleh digunakan di yurisdiksi mana pun tempat
@@ -49,5 +58,5 @@ export const terms: TranslatedTerms = {
             kita dapat menjadikan dunia tempat yang lebih baik hati.
         </p>
     `,
-    version: 2,
+    version: 3,
 };

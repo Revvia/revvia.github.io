@@ -8,6 +8,9 @@ import { isSlcanDevice } from '../recording/slcan';
 import { usbId, UsbSerialPort } from './usb-serial-port';
 import { within } from '../controller/async';
 
+// Votol's USB adapter for CAN bus, translucent blue. See docs/blue-adapter.md.
+const BLUE_ADAPTER = { usbProductId: 0x55d8, usbVendorId: 0x1a86 };
+
 export enum SerialState {
     CLOSED = 'CLOSED',
     CONNECTED = 'CONNECTED',
@@ -168,6 +171,22 @@ export class SerialService implements MessageInterface {
         }
 
         this._state.next(SerialState.CLOSED);
+    }
+
+    isBlueAdapter() {
+        const port = this._port;
+        const info =
+            port instanceof UsbSerialPort
+                ? {
+                      usbProductId: port.device.productId,
+                      usbVendorId: port.device.vendorId,
+                  }
+                : port?.getInfo();
+
+        return (
+            info?.usbProductId === BLUE_ADAPTER.usbProductId &&
+            info.usbVendorId === BLUE_ADAPTER.usbVendorId
+        );
     }
 
     // Closing takes a moment. connect() fails until then.

@@ -18,6 +18,7 @@ export const viController: LanguageData = {
     'state.writing': 'Đang ghi…',
     'state.comparing': 'Đang so sánh…',
     'state.remote': 'Điều khiển từ xa…',
+    'state.updating': 'Đang cập nhật…',
     'header.connection': 'Kết nối:',
     'header.fault': 'Có lỗi. Xem trong tab Tổng quan.',
 
@@ -153,6 +154,8 @@ export const viController: LanguageData = {
         'Hãy đóng tất cả các tab và cửa sổ Revvia khác. Chúng có thể gây nhiễu cho việc ghi.',
     'write.noLocks':
         'Trình duyệt này không thể ngăn các tab Revvia khác gửi dữ liệu trong khi ghi.',
+    'write.prepare':
+        'Hãy đỗ xe sao cho xe không thể trôi hoặc đổ. Đừng chạm vào tay ga. Việc ghi làm ngắt truyền động ngay lập tức. Hãy để xe và bộ chuyển đổi bật cho đến khi xong, có thể đến một phút.',
     'write.missingOne': '1 ô chưa được tích.',
     'write.missingMany': '{count} ô chưa được tích.',
     'write.showMissing': 'Đến ô đầu tiên',
@@ -181,16 +184,12 @@ export const viController: LanguageData = {
         'Những cài đặt này là từ một phiên bản phần cứng hoặc phần mềm khác ({other}), và có thể mang ý nghĩa khác ở đây ({now}). Tôi đã kiểm tra từng cài đặt. Các số phiên bản không được ghi.',
     'write.check.sameController':
         'Những cài đặt này là từ chính bộ điều khiển này, không chỉ từ một bộ cùng loại. Phần hiệu chuẩn cũng bị thay thế. Hiệu chuẩn sai làm bộ điều khiển đo sai điện áp và dòng điện.',
-    'write.check.standing':
-        'Xe đang đỗ và không thể trôi hoặc đổ. Bánh chủ động có thể quay tự do, và không ai chạm vào tay ga. Việc ghi làm ngắt truyền động ngay lập tức, kể cả khi động cơ đang quay.',
     'write.check.unknown':
         'Revvia không thể hiển thị những gì sẽ thay đổi, vì không biết bộ điều khiển đang có gì. Tôi đã kiểm tra tất cả cài đặt ở trên. Dữ liệu chưa rõ ý nghĩa cũng được gửi, và không có trong danh sách.',
     'write.check.unknownBackup':
         'Revvia không thể hiển thị những gì sẽ thay đổi, vì không biết bộ điều khiển đang có gì. Tôi muốn tất cả những cài đặt này, cùng với các thay đổi ở trên. Dữ liệu chưa rõ ý nghĩa cũng được gửi.',
     'write.check.unknownData':
         'Dữ liệu chưa rõ ý nghĩa cũng khác. Trước đây bộ điều khiển này có dữ liệu như vậy, và tôi muốn khôi phục lại.',
-    'write.backupHelp':
-        'Trước tiên Revvia lưu một bản sao lưu trên thiết bị này. Hãy lưu nó cả thành tệp.',
     'write.saveNow': 'Lưu cài đặt hiện tại',
     'write.start': 'Ghi vào bộ điều khiển',
     'write.blind': 'Ghi mà không đọc trước',
@@ -217,12 +216,6 @@ export const viController: LanguageData = {
     'write.unreadable.question':
         'Revvia sẽ khởi động mà không có dữ liệu này, và không cảnh báo về những gì có trong đó. Dữ liệu không bị xóa, chỉ được lưu dưới một tên khác.',
     'write.everything': 'Tất cả cài đặt bị thay thế',
-    'write.question':
-        'Hãy để xe và bộ chuyển đổi bật cho đến khi xong, có thể đến một phút. Sau khi bị gián đoạn, không ai biết bộ điều khiển đang có gì.',
-    'write.restartNote':
-        'Sau đó Revvia khởi động lại bộ điều khiển và kiểm tra xem nó có giữ cài đặt không, thêm khoảng 10 giây. Việc này làm ngắt truyền động. Hãy giữ xe đứng yên và được cố định, và đừng chạm vào tay ga cho đến khi xong.',
-    'write.helpRestart':
-        'Revvia khởi động lại bộ điều khiển sau khi ghi, và so sánh lại.',
     'write.keepStill': 'Hãy giữ xe đứng yên, và đừng chạm vào tay ga.',
     'write.factory.title': 'Vẫn ghi, dù có thể không được lưu?',
     'write.factory.question':
@@ -230,7 +223,6 @@ export const viController: LanguageData = {
     'write.factory.action': 'Vẫn ghi',
     'write.factory.sent':
         'Số 15 ở mục hãng có thể là chế độ nhà máy không lưu cài đặt nào. Ở một số phiên bản, giới hạn thấp áp đúng bằng 2,1 V cũng vậy. Ở các phiên bản khác, đó là giới hạn thật, hầu như không bảo vệ pin. Chỉ khi khởi động lại mới biết là trường hợp nào.',
-    'write.questionTitle': 'Ghi vào bộ điều khiển ngay bây giờ?',
     'write.learningNote':
         '⚠ Chế độ tự học đang bật. Động cơ có thể tự quay vào lần khởi động tiếp theo. Hãy gắn động cơ chắc chắn và giữ mọi người tránh xa bánh xe.',
     'write.phase.reading': 'Đang đọc và kiểm tra bộ điều khiển',
@@ -251,11 +243,6 @@ export const viController: LanguageData = {
     'write.failed.compare': 'So sánh không thành công',
     'write.failed.restart': 'Việc khởi động lại chưa được xác nhận',
     'write.failed.notRestarted': 'Bộ điều khiển chưa được khởi động lại',
-    'write.notRestarted': 'Revvia không tự gửi lại bất cứ thứ gì.',
-    'write.anyway.title': 'Kiểm tra mà không có bằng chứng khởi động lại?',
-    'write.anyway.question':
-        'Nếu cài đặt khớp, Revvia không yêu cầu khởi động lại nữa. Nhưng trước khi khởi động lại, bộ điều khiển có thể hiển thị những cài đặt mà nó không lưu. Một số bộ điều khiển không bao giờ cho thấy rằng chúng đã khởi động lại. "Luôn làm vậy" cũng tắt "Yêu cầu bằng chứng khởi động lại" trong Tùy chọn ứng dụng.',
-    'write.anyway.always': 'Luôn làm vậy',
     'write.after.title': 'Cài đặt đã được gửi. Tiếp theo làm gì?',
     'write.after.note':
         '"Khởi động lại" làm ngắt truyền động, rồi so sánh. Chỉ cách đó mới cho biết cài đặt có được giữ hay không. Hãy giữ xe đứng yên và được cố định, và đừng chạm vào tay ga. "Kiểm tra" so sánh mà không khởi động lại.',
@@ -320,21 +307,12 @@ export const viController: LanguageData = {
     'write.verdict.partly': 'Không phải mọi thứ đều như đáng lẽ phải có',
     'write.verdict.unchecked':
         'Cài đặt đã được đọc ngược lại, nhưng còn thiếu một lần kiểm tra',
-    'write.verdict.unproven':
-        'Cài đặt khớp, nhưng việc khởi động lại chưa được xác nhận',
+    'write.verdict.unproven': 'Cài đặt đã có trong bộ điều khiển',
     'write.verdict.unknown': 'Không biết bộ điều khiển hiện đang có gì',
     'write.stored.details':
         'Đã đọc ngược lại hai lần. Mọi thứ đều đúng như phải có.',
     'write.stored.unproven':
         'Trước khi khởi động lại, bộ điều khiển có thể hiển thị những gì đã được gửi mà không lưu chúng. Chỉ khi khởi động lại mới biết cài đặt có được giữ hay không.',
-    'write.restart.noFault':
-        'Bộ điều khiển này không báo lỗi 9 sau lần ghi. Điều đó là bình thường với nhiều bộ, nhưng khi đó Revvia không thể chắc chắn rằng nó đã khởi động lại.',
-    'write.restart.answered':
-        'Nó đã trả lời lệnh khởi động lại. Đó là dấu hiệu tốt, nhưng không phải bằng chứng.',
-    'write.restart.silent':
-        'Nó không trả lời lệnh khởi động lại. Một số bộ điều khiển không bao giờ trả lời.',
-    'write.unproven.details':
-        'Trước khi khởi động lại, bộ điều khiển có thể hiển thị những gì đã được gửi, kể cả khi nó không lưu.',
     'write.stored.others':
         'Đã đọc ngược lại hai lần. Mọi thứ khác đều đúng như phải có.',
     'write.otherData.details':
@@ -463,7 +441,6 @@ export const viController: LanguageData = {
     'write.button.report': 'Lưu báo cáo sự cố',
     'write.button.restarted': 'Đã tắt và bật lại, so sánh',
     'write.button.accept': 'Giữ những gì bộ điều khiển có',
-    'write.showSteps': 'Xem việc cần làm tiếp theo',
     'write.button.anyway': 'Vẫn kiểm tra',
     'write.button.base': 'Mở cài đặt trước đó',
     'write.button.wanted': 'Mở cài đặt đáng lẽ phải có',
@@ -736,7 +713,7 @@ export const viController: LanguageData = {
     'problem.notListening':
         'Bộ chuyển đổi không xác nhận rằng nó chỉ nghe, nên không có gì được thu. Hãy ngắt nó khỏi xe.',
     'problem.notRecordingAdapter':
-        'Đó không phải là bộ chuyển đổi CAN có phần mềm Revvia Adapter. Hãy chọn một thiết bị khác.',
+        'Đó không phải là bộ chuyển đổi CAN có phần mềm Revvia CAN Bridge. Hãy chọn một thiết bị khác.',
     'problem.adapterFormat':
         'Phần mềm của bộ chuyển đổi không phù hợp với phiên bản Revvia này. Hãy cập nhật cả hai.',
     'problem.adapterSettings':
@@ -802,8 +779,6 @@ export const viController: LanguageData = {
         'Thiết bị này đã ngủ hoặc quá chậm, nên quá trình đã dừng. Hãy giữ màn hình bật.',
     'problem.writeNotRead':
         'Bộ điều khiển không gửi cài đặt của nó, hoặc không gửi giống nhau trong hai lần.',
-    'problem.writeNotRestarted':
-        'Bộ điều khiển không cho dấu hiệu nào rằng nó đã khởi động lại.',
     'problem.writeOnlyByHand':
         'Chế độ tự học hoặc chế độ nhà máy có thể đang bật. Vì vậy Revvia không tự khởi động lại bộ điều khiển này.',
     'problem.writeOtherTab':
@@ -1399,7 +1374,62 @@ export const viController: LanguageData = {
     'dangerous.canIdPort': 'được chọn bởi cổng {name}',
     'dangerous.remote': 'Điều khiển từ xa',
     'dangerous.firmware': 'Nạp firmware',
-    'dangerous.unavailable': 'Chưa có',
+
+    // Firmware
+    'firmware.title': 'Nạp firmware',
+    'firmware.open': 'Mở phần nạp firmware',
+    'firmware.dangerTitle': 'Việc này có thể làm xe không hoạt động được',
+    'firmware.dangerFile':
+        'Chỉ dùng tệp dành cho đúng bộ điều khiển này. Tệp sai có thể làm nó không dùng được nữa.',
+    'firmware.dangerFail':
+        'Nếu nạp thất bại, xe không chạy cho đến khi một lần nạp khác thành công.',
+    'firmware.dangerReady':
+        'Dựng xe trên chân chống, pin đã sạc và bộ sạc đã rút ra.',
+    'firmware.needAdapter':
+        'Trước tiên hãy kết nối bằng bộ chuyển đổi USB màu xanh dương.',
+    'firmware.silent':
+        'Bộ điều khiển không trả lời. Chỉ tiếp tục nếu trước đó đã có một lần nạp thất bại.',
+    'firmware.waiting': 'Đang chờ bộ điều khiển trả lời.',
+    'firmware.choose': 'Chọn tệp',
+    'firmware.known': 'Phiên bản {version} cho "{controller}"',
+    'firmware.unknown': 'Firmware không xác định. Tệp không bị hỏng.',
+    'firmware.unknownQuestion':
+        'Revvia không biết tệp này. Bạn có chắc nó dành cho bộ điều khiển này không?',
+    'firmware.silentQuestion':
+        'Revvia không thể kiểm tra thứ gì đang được kết nối. Đó có phải là bộ chuyển đổi màu xanh dương có băng dính đen không, và tệp có dành cho bộ điều khiển này không?',
+    'firmware.start': 'Nạp',
+    'firmware.phase.reading': 'Đang đọc cài đặt',
+    'firmware.phase.storing': 'Đang gửi tệp đến bộ chuyển đổi',
+    'firmware.phase.installing':
+        'Bộ chuyển đổi đang cập nhật bộ điều khiển. Việc này mất khoảng 15 giây. Đừng rút hoặc tắt bất cứ thứ gì.',
+    'firmware.phase.checking':
+        'Đang chờ bộ điều khiển, tối đa một phút. Đừng rút hoặc tắt bất cứ thứ gì.',
+    'firmware.result.cancelled': 'Đã hủy. Bộ điều khiển không bị thay đổi.',
+    'firmware.result.notStarted': 'Chưa có gì được nạp vào bộ điều khiển.',
+    'firmware.result.same':
+        'Bộ điều khiển trả lời, và cài đặt của nó vẫn như cũ.',
+    'firmware.result.different':
+        'Bộ điều khiển trả lời, nhưng một số cài đặt đã khác. Cài đặt trước đó nằm trong tệp vừa được lưu.',
+    'firmware.result.answers': 'Bộ điều khiển đã trả lời lại.',
+    'firmware.result.silent': 'Bộ điều khiển không trả lời.',
+    'firmware.result.interrupted':
+        'Kết nối đã kết thúc trong khi nạp. Bộ điều khiển hiện có thể không có firmware hoạt động được.',
+    'firmware.signals':
+        'Chỉ bộ chuyển đổi biết việc cập nhật kết thúc thế nào. Hai tiếng bíp nhanh và đèn xanh lá: đã thành công. Ba tiếng bíp và đèn đỏ nhấp nháy: đã thất bại, vì vậy hãy nạp lại tệp.',
+    'firmware.retry':
+        'Trước tiên hãy để nguyên mọi thứ cho đến khi bộ chuyển đổi kêu bíp ba lần, hoặc trong 2 phút. Có thể nó vẫn đang làm việc. Sau đó tắt xe, và bật lại sau 30 giây. Rút bộ chuyển đổi, cắm lại, và kết nối. Nếu bộ điều khiển không trả lời, hãy nạp lại đúng tệp đó.',
+    'firmware.again': 'Quay lại',
+    'problem.firmwareFile':
+        'Đây không phải là firmware cho bộ điều khiển có bus CAN, hoặc tệp bị hỏng.',
+    'problem.firmwareAdapter':
+        'Chỉ có thể nạp firmware bằng bộ chuyển đổi USB màu xanh dương.',
+    'problem.firmwareRefused':
+        'Bộ chuyển đổi không nhận tệp. Hãy cắm lại, kết nối, và thử lại.',
+    'problem.firmwareBusy':
+        'Bộ chuyển đổi không trả lời. Có thể nó vẫn đang làm việc, nên hãy chờ 2 phút. Sau đó cắm lại, kết nối, và thử lại.',
+    'problem.firmwareUnsure':
+        'Bộ chuyển đổi không xác nhận toàn bộ tệp. Hãy nạp lại, trừ khi bộ chuyển đổi đã kêu hai tiếng bíp nhanh.',
+
     'remote.title': 'Điều khiển từ xa',
     'remote.open': 'Mở điều khiển từ xa',
     'remote.dangerTitle': 'Bánh xe sẽ quay',

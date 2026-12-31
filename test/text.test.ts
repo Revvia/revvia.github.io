@@ -78,6 +78,10 @@ const composed = [
         `portPartHelp.${x}`,
         `portPartOriginal.${x}`,
     ]),
+    ...union('FirmwarePhase')
+        .filter((x) => x !== 'done' && x !== 'idle')
+        .map((x) => `firmware.phase.${x}`),
+    ...union('FirmwareResult').map((x) => `firmware.result.${x}`),
     ...union('RemoteReasonId').map((x) => `remote.reason.${x}`),
     ...union('RemotePhase')
         .filter((x) => x !== 'done')

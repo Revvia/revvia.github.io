@@ -3,7 +3,7 @@ import type { TranslatedTerms } from '../../i18n/terms';
 
 // See "The terms of use" in ../README.md before changing anything here.
 export const terms: TranslatedTerms = {
-    english: '55cb23de79381e6a',
+    english: '9d45b7ecc25dd9ec',
     html: html`
         <p>
             Bu yazılımı kullanarak, kişi veya tüzel kişi ("kullanıcı") aşağıdaki
@@ -27,6 +27,15 @@ export const terms: TranslatedTerms = {
                 hiçbir zarar için sorumluluk kabul etmez.
             </li>
             <li>
+                <b>MOTOR SÜRÜCÜSÜ YAZILIMI:</b> Bu yazılım, bir motor
+                sürücüsünün içindeki yazılımı kullanıcının seçtiği bir dosyayla
+                değiştirebilir. Yanlış bir dosya veya yarıda kesilen bir yükleme
+                bir aracı tehlikeli hâle getirebilir veya motor sürücüsünü
+                kullanılamaz hâle getirebilir; doğru dosyayı seçmek ve
+                kullanmadan önce aracı güvenli bir şekilde test etmek
+                kullanıcının sorumluluğundadır.
+            </li>
+            <li>
                 <b>YASALLIK:</b> Bu yazılım yalnızca yasal ve etik amaçlarla
                 kullanılmalıdır. Bu tür bir kullanımın yasa dışı olduğu veya
                 yazara ya da katkıda bulunanlara yükümlülükler getirdiği hiçbir
@@ -45,5 +54,5 @@ export const terms: TranslatedTerms = {
             nazik bir yer hâline getirebiliriz.
         </p>
     `,
-    version: 2,
+    version: 3,
 };

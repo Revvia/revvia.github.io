@@ -111,6 +111,8 @@ export const strings: LanguageData = {
     'updatePwa.skip': 'Beim nächsten Start',
     'updatePwa.waiting.edits':
         'Das Update wartet, bis es keine geänderten Einstellungen mehr gibt.',
+    'updatePwa.waiting.firmware':
+        'Das Update wartet, bis die Firmware aufgespielt ist.',
     'updatePwa.waiting.recording':
         'Das Update wartet, bis die Aufzeichnung beendet ist.',
     'updatePwa.waiting.writing':

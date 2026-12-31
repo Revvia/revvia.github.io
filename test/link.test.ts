@@ -12,12 +12,14 @@ const setup = () => {
     const device = { send: async () => {} };
     const link = new ControllerLink(
         {
+            cancelFirmware: async () => {},
             messages,
             send: (bytes) => {
                 sent.push(bytes[0]);
 
                 return device.send();
             },
+            sendFirmware: async () => {},
             sendPage: async () => {},
             sendRemote: async () => {},
             sendRestart: async () => {},

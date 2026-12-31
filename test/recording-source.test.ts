@@ -104,7 +104,7 @@ test('the adapter records over Bluetooth', async () => {
         await source.start(250, sink),
         'Bluetooth adapter, firmware 1.0.0, features 0x3'
     );
-    assert.deepEqual(requests[0].filters, [{ name: 'BLE Adapter' }]);
+    assert.deepEqual(requests[0].filters, [{ name: 'Revvia CAN Bridge' }]);
     adapter.receive([frame(2, 1, 2), frame(EXTENDED + 3)]);
     assert.deepEqual(events, ['2', `${EXTENDED + 3}`]);
     assert.deepEqual([...frames[0].data], [1, 2]);

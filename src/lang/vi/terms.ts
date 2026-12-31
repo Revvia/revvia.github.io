@@ -3,7 +3,7 @@ import type { TranslatedTerms } from '../../i18n/terms';
 
 // See "The terms of use" in ../README.md before changing anything here.
 export const terms: TranslatedTerms = {
-    english: '55cb23de79381e6a',
+    english: '9d45b7ecc25dd9ec',
     html: html`
         <p>
             Bằng việc sử dụng phần mềm này, cá nhân hoặc pháp nhân ("người
@@ -27,6 +27,14 @@ export const terms: TranslatedTerms = {
                 gây ra.
             </li>
             <li>
+                <b>FIRMWARE:</b> Phần mềm này có thể thay thế firmware của bộ
+                điều khiển động cơ bằng một tệp do người dùng chọn. Một tệp sai
+                hoặc một lần nạp bị gián đoạn có thể làm xe trở nên nguy hiểm
+                hoặc làm bộ điều khiển không thể sử dụng được, và người dùng có
+                trách nhiệm chọn đúng tệp và thử xe một cách an toàn trước khi
+                sử dụng xe.
+            </li>
+            <li>
                 <b>TÍNH HỢP PHÁP:</b> Phần mềm này chỉ được sử dụng cho các mục
                 đích hợp pháp và có đạo đức. Không được sử dụng phần mềm này tại
                 bất kỳ khu vực tài phán nào mà việc sử dụng đó là bất hợp pháp
@@ -46,5 +54,5 @@ export const terms: TranslatedTerms = {
             làm cho thế giới trở thành một nơi tử tế hơn.
         </p>
     `,
-    version: 2,
+    version: 3,
 };

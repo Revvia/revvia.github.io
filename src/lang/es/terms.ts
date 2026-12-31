@@ -3,7 +3,7 @@ import type { TranslatedTerms } from '../../i18n/terms';
 
 // See "The terms of use" in ../README.md before changing anything here.
 export const terms: TranslatedTerms = {
-    english: '55cb23de79381e6a',
+    english: '9d45b7ecc25dd9ec',
     html: html`
         <p>
             Al usar este software, la persona o entidad ("el usuario") acepta
@@ -27,6 +27,15 @@ export const terms: TranslatedTerms = {
                 causado por este software.
             </li>
             <li>
+                <b>FIRMWARE:</b> Este software puede reemplazar el firmware de
+                un controlador de motor por un archivo que el usuario elige. Un
+                archivo equivocado o una carga interrumpida del firmware pueden
+                hacer que un vehículo sea peligroso o dejar inutilizable el
+                controlador, y el usuario es responsable de elegir el archivo
+                correcto y de probar el vehículo de forma segura antes de
+                usarlo.
+            </li>
+            <li>
                 <b>LEGALIDAD:</b> Este software solo debe usarse con fines
                 lícitos y éticos. No puede usarse en ninguna jurisdicción en la
                 que dicho uso sea ilícito o imponga obligaciones al autor o a
@@ -46,5 +55,5 @@ export const terms: TranslatedTerms = {
             un lugar más amable.
         </p>
     `,
-    version: 2,
+    version: 3,
 };

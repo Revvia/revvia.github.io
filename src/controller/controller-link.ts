@@ -1,3 +1,4 @@
+import { FirmwareOrder } from '../firmware/upload';
 import { Observable } from 'rxjs';
 import { Problem } from './problem';
 import { RemoteOrder } from './remote-control';
@@ -5,9 +6,12 @@ import { within } from './async';
 import { WriteOrder } from './write-order';
 
 export interface LinkTransport {
+    cancelFirmware(order: FirmwareOrder): Promise<void>;
     // Payloads of complete messages, 20 bytes each
     messages: Observable<number[]>;
     send(payload: Uint8Array): Promise<void>;
+    // Sends the next part of a firmware file. Nobody is told about its bytes.
+    sendFirmware(order: FirmwareOrder): Promise<void>;
     // Sends the next page of settings. "sending" gets it right before that.
     sendPage(
         order: WriteOrder,
@@ -42,6 +46,9 @@ export interface LinkSession {
     sendRemote(order: RemoteOrder, timeout: number): Promise<void>;
     // The same for the message that restarts the controller
     sendRestart(timeout: number): Promise<void>;
+    // The same for the next part of a firmware file, and for ending it early
+    sendFirmware(order: FirmwareOrder, timeout: number): Promise<void>;
+    cancelFirmware(order: FirmwareOrder, timeout: number): Promise<void>;
 }
 
 // Runs a task while other tabs don't send, or not at the same time when it has to
@@ -52,8 +59,11 @@ export type LinkGuard = <T>(
     task: () => Promise<T>
 ) => Promise<T>;
 
+// A Problem is from before anything was sent.
 const failed = (error: unknown) =>
-    new Problem('sendFailed', `REV_4044 Sending failed: ${error}`);
+    error instanceof Problem
+        ? error
+        : new Problem('sendFailed', `REV_4044 Sending failed: ${error}`);
 const stuck = () =>
     new Problem('sendStuck', 'REV_4043 Sending did not finish in time');
 
@@ -127,10 +137,18 @@ export class ControllerLink {
 
     private _session(signal: AbortSignal): LinkSession {
         return {
+            cancelFirmware: (order, timeout) =>
+                this._sendOnce(signal, timeout, () =>
+                    this._transport.cancelFirmware(order)
+                ),
             pause: (ms) => this._pause(signal, ms),
             quiet: (ms) => this._quiet(signal, ms),
             request: (payload, timeout, accept) =>
                 this._request(signal, payload, timeout, accept),
+            sendFirmware: (order, timeout) =>
+                this._sendOnce(signal, timeout, () =>
+                    this._transport.sendFirmware(order)
+                ),
             sendPage: (order, timeout) =>
                 this._sendOnce(signal, timeout, () =>
                     this._transport.sendPage(order, this._sending)

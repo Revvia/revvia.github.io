@@ -32,6 +32,7 @@ const connect = async (t: TestContext, locks: LockManager | null = null) => {
     const lost = new Subject<Error>();
     const controller = new ControllerService(
         {
+            cancelFirmware: () => assert.fail('This uploads nothing'),
             close: () => ready.next(false),
             events: new Subject<string>(),
             lost,
@@ -39,6 +40,7 @@ const connect = async (t: TestContext, locks: LockManager | null = null) => {
             raw: new Subject<Uint8Array>(),
             restart: () => false,
             send: (x) => messages.sendMessage(x),
+            sendFirmware: () => assert.fail('This uploads nothing'),
             sendPage: () => assert.fail('This never writes'),
             sendRemote: (order, sending) => messages.sendRemote(order, sending),
             sendRestart: () => assert.fail('This never restarts'),

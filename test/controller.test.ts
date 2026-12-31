@@ -74,6 +74,7 @@ const setup = (answer: Answer = goodAnswer) => {
     const settingsService = new SettingsService();
     const service = new ControllerService(
         {
+            cancelFirmware: () => assert.fail('This uploads nothing'),
             close: () => {
                 device.closed += 1;
                 transport.next('closed');
@@ -104,6 +105,7 @@ const setup = (answer: Answer = goodAnswer) => {
                     device.delay
                 );
             },
+            sendFirmware: () => assert.fail('This uploads nothing'),
             sendPage: () => assert.fail('This never writes'),
             sendRemote: () => assert.fail('This controls nothing'),
             sendRestart: () => assert.fail('This never restarts'),
@@ -881,6 +883,7 @@ test('pausing and starting quickly does not double the requests', async () => {
 test('requests for live data are not faster than the interval', () => {
     const { timing } = new ControllerService(
         {
+            cancelFirmware: async () => {},
             close: () => {},
             events: new Subject<string>(),
             lost: new Subject<Error>(),
@@ -888,6 +891,7 @@ test('requests for live data are not faster than the interval', () => {
             raw: new Subject<Uint8Array>(),
             restart: () => false,
             send: async () => {},
+            sendFirmware: async () => {},
             sendPage: async () => {},
             sendRemote: async () => {},
             sendRestart: async () => {},

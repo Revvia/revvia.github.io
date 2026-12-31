@@ -119,7 +119,7 @@ test('a change of the terms needs a new version', () => {
     // If this fails, increase TERMS_VERSION and put the new hash here.
     const words = enUS['welcome.termsOfUseHtml'].replace(/\s+/g, ' ').trim();
     const hash = createHash('sha256').update(words).digest('hex').slice(0, 16);
-    assert.deepEqual([TERMS_VERSION, hash], [2, '55cb23de79381e6a']);
+    assert.deepEqual([TERMS_VERSION, hash], [3, '9d45b7ecc25dd9ec']);
 });
 
 test('the unit for temperatures comes from the country, until it is chosen', () => {

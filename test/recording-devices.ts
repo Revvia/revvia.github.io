@@ -1,5 +1,5 @@
 // Simulated devices for recording. They do what the documents of the real ones
-// say: docs/protocol.md of revvia-adapter, and gs_usb.c and candleLight_fw.
+// say: docs/protocol.md of CAN Bridge, and gs_usb.c and candleLight_fw.
 
 import {
     ADAPTER_SERVICE,
@@ -183,7 +183,7 @@ export class SimAdapter extends EventTarget {
     // It disconnects when this command arrives.
     dropsAt = 0;
     lostEarly = 0;
-    name = 'BLE Adapter';
+    name = 'Revvia CAN Bridge';
     operating = false;
     // All frames since the last start or clearing
     received = 0;

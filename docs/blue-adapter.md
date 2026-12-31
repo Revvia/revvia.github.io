@@ -21,7 +21,7 @@ All tests were done in December 2026 with one adapter. Others may have a differe
 - **The version says nothing about your controller.** 2.32 and 1.13 come from the adapter (bench, vehicle).
 - **Two beeps after writing** mean that the controller confirmed it, **three** that it refused or didn't answer (bench). A confirmation only means that the message arrived undamaged. The controller sends it before it stores anything (code), so read the settings again after a restart.
 - **When it behaves strangely,** unplug it from USB and plug it in again. That sets it back (bench), except for the stored firmware file, which stays.
-- **A light that blinks red:** the owner of one adapter saw this. What it means is not known, and also not if a restart of the adapter ends it.
+- **After an update of the firmware,** two quick beeps and a green light mean that it worked (vehicle, bench), three beeps and a light that blinks red that it failed (bench). While it sends the file, it ticks and blinks green.
 
 ## `CLERR` doesn't clear faults
 
@@ -35,13 +35,14 @@ The adapter keeps the last firmware file that was sent to it, also without power
 | The adapter says nothing on the USB side, whatever happens                                                                                                                                                                                           | Bench     |
 | When the motor is nearly standing still, a controller answers `06`, waits 1 second, turns the motor output off, marks itself for an update and starts its boot program                                                                               | Code      |
 | In the boot program of a 260S, which versions 30 and 94 probably share: it waits for a file, also after switching off and on. The old program is erased when the file comes, and the vehicle doesn't run until a complete, undamaged one has arrived | Code      |
-| If a real controller does the same                                                                                                                                                                                                                   | Not known |
+| A real controller with version 94 did the same when it got the file after `BLOOD`: it answered `06`, restarted, asked for the file and [ran again](firmware.md#how-it-works)                                                                         | Vehicle   |
+| If a real controller still waits for a file after an update that was cut off                                                                                                                                                                         | Not known |
 
 Nothing tells you if a file is stored, or which one. A used adapter may have the firmware of somebody else's controller in it, and it doesn't check if the file fits yours.
 
 **If it was sent by accident:** nobody has tested what is best. By the code of the 260S, an update that was cut off can be repeated, but a complete file for the wrong controller can make it unusable. So if you know that the stored file is the right one, leave everything connected for at least two minutes. If not, unplug the adapter from USB at once. Either way, the vehicle may not run until the right file was installed completely.
 
-To restart a controller, software has to use `RESET`. This is from the code, and nobody has recorded it with this adapter on a real one. Only send it when the vehicle stands still: versions 30 and 94 ignore it otherwise, and [others](writing.md#restarting-the-controller) cut the drive at once.
+To restart a controller, software has to use `RESET`. It was recorded twice with this adapter on a version 94: the controller was silent for about 0.7 seconds, and then started again (vehicle). Only send it when the vehicle stands still: versions 30 and 94 ignore it otherwise, and [others](writing.md#restarting-the-controller) cut the drive at once.
 
 ## What becomes of each command
 
@@ -52,10 +53,10 @@ Commands are messages of 24 bytes on the USB side, at 115200 baud, see [Messages
 | `LDGET`      | Asks the controller for the settings with `0a 55 aa aa`, gets 17 frames, confirms them with `55 55 aa aa`, and gives them out as 7 pages, number 7 first                  | Bench, vehicle |
 | `SHOW`       | Passes it on as 2 frames, gets 3 frames, and makes the live data from them. It passes on remote control unchanged, and doesn't repeat it                                  | Bench, vehicle |
 | `P`, 7 pages | Collects the pages, then writes 17 frames that start with `07 55 aa aa`                                                                                                   | Bench, vehicle |
-| `RESET`      | Sends `02 55 aa aa`. It says nothing on the USB side, also when the controller confirms. By the code, the controller restarts 1 second later                              | Bench          |
+| `RESET`      | Sends `02 55 aa aa`. It says nothing on the USB side, also when the controller confirms. The controller restarts                                                          | Bench, vehicle |
 | `RESTT`      | Restarts only the adapter. Nothing comes on the CAN bus                                                                                                                   | Bench          |
 | `CLERR`      | Sends the stored firmware file, see [above](#clerr-doesnt-clear-faults)                                                                                                   | Bench          |
-| `BLOOD`      | Takes a new firmware file, stores it and sends it, see [below](#blood-and-the-stored-firmware-file)                                                                       | Bench          |
+| `BLOOD`      | Takes a new firmware file, stores it and sends it, see [below](#blood-and-the-stored-firmware-file)                                                                       | Bench, vehicle |
 | `RSFSE`      | Nothing: no answer, nothing on the CAN bus, and no difference afterwards. Votol's program calls it a factory setting, but no controller firmware that was read acts on it | Bench, code    |
 | `STFSE`      | Belongs to `RSFSE`. It wasn't tried, so it could be that `RSFSE` only does something after it                                                                             | Not known      |
 
@@ -125,22 +126,20 @@ It limits some values without saying so (bench). So a value that comes back diff
 
 ## `BLOOD` and the stored firmware file
 
-**Wrong firmware can make a controller unusable, and nothing in the adapter protects you from that.** Revvia can't install firmware. This is here because the adapter's messages are easily misunderstood.
+**Wrong firmware can make a controller unusable, and nothing in the adapter protects you from that.** Revvia can [upload a file that you have](firmware.md), and that page also has what a real controller answers.
 
 1. After `BLOOD`, the adapter takes a file with the YMODEM protocol and stores it. The controller isn't involved yet. The first message about the new file already deletes the old one.
 2. When it has the file, it says `D` (`44`).
 3. Then it sends the file to the controller by itself, in the way that `CLERR` does.
 
-All of this was seen on the bench:
+All of this was seen on the bench, and the three steps also on a vehicle:
 
 - **`D` only means that the adapter has the file,** not the controller.
-- **It never reports a failure of the second part.** A controller that refuses, stops answering or isn't there looks the same as a success. Software can only ask the controller afterwards, and the version [doesn't help](#reading-settings), because the adapter makes it.
+- **It never tells the software how the second part ended.** A controller that refuses, stops answering or isn't there looks the same as a success. Only its [beeps and light](#for-users) tell the user. Software can only ask the controller afterwards, and the version [doesn't help](#reading-settings), because the adapter makes it.
 - **It checks one CRC-32 in the file,** at the bytes 57336 to 57339, over everything before them. When it is wrong, `D` comes anyway, and nothing is sent to the controller. It doesn't check the CRC of the single blocks, or for which controller the file is.
-- **It doesn't send a refused block again.** It goes on with the next one, so one damaged block ruins the update.
+- **It may not send a refused block again.** In one test, it always went on with the next one, so one damaged block would ruin the update. In a later one, it sent the block again, and the update was complete. The reason isn't known.
 - **The controller can't stop it.** While it sends, the adapter ignores `LDGET` and `BLOOD`. With a controller that answered everything, sending took about 6 seconds.
-- Before the file starts, `18 18` cancels. After that, the adapter gives up by itself after about 3 seconds without data.
-
-What a real controller answers during an update is not known.
+- Before the file starts, `18 18` cancels. After that, the adapter gives up by itself after about 3 seconds without data. Cancelling with `18 18` in the middle of the file worked too, and it took a new file without unplugging it.
 
 ## Channels A to H
 

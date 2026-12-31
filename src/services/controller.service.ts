@@ -9,6 +9,7 @@ import { BluetoothService, BluetoothState } from './bluetooth.service';
 import { changedFields, Settings } from '../controller/field-values';
 import { ControllerLink, LinkSession } from '../controller/controller-link';
 import { di } from 'fudgel';
+import { FirmwareOrder, UploadPort } from '../firmware/upload';
 import { distinctUntilChanged, filter, map } from 'rxjs/operators';
 import { I18nService } from '../i18n/i18n.service';
 import {
@@ -35,6 +36,7 @@ import { WriteOrder } from '../controller/write-order';
 export type TransportState = 'closed' | 'connecting' | 'open' | 'reconnecting';
 
 export interface ControllerConnection {
+    cancelFirmware(order: FirmwareOrder): Promise<void>;
     close(): void;
     // What happens to the connection, to add to the problem report
     events: Observable<string>;
@@ -48,6 +50,8 @@ export interface ControllerConnection {
     // again by itself. Returns false when that isn't possible.
     restart(): boolean;
     send(payload: Uint8Array): Promise<void>;
+    // Sends the next part of a firmware file. Only the blue adapter gets it.
+    sendFirmware(order: FirmwareOrder): Promise<void>;
     // Sends the next page of settings. "sending" gets it right before that.
     sendPage(
         order: WriteOrder,
@@ -78,6 +82,8 @@ export type ControllerState =
     | 'comparing'
     // The app controls the motor.
     | 'remote'
+    // The adapter gets firmware, or the controller does.
+    | 'updating'
     // Like comparing, before, during and after writing them
     | 'writing';
 
@@ -99,6 +105,7 @@ export const isConnected = (state: ControllerState) =>
     state === 'paused' ||
     state === 'comparing' ||
     state === 'remote' ||
+    state === 'updating' ||
     state === 'writing';
 
 // What remote control can do while nothing else uses the connection. Everything
@@ -110,6 +117,19 @@ export interface RemoteSession {
     read(): Promise<Settings | null>;
     // Resolves when it was sent, and doesn't wait for the answer
     send(order: RemoteOrder): Promise<void>;
+}
+
+// What an update of the firmware can do while nothing else uses the connection.
+// Everything fails after the connection ended.
+export interface UpdateSession extends UploadPort {
+    // Throws when the last answer is so old that another controller could be there.
+    checkAwake(): void;
+    // Null without an answer. Only right after read().
+    live(): Promise<LiveData | null>;
+    // Resolves when no message arrived for this long
+    quiet(ms: number): Promise<void>;
+    // Null without a complete answer
+    read(): Promise<Settings | null>;
 }
 
 // What a write can do while nothing else uses the connection. Everything fails
@@ -140,6 +160,7 @@ const defaultConnection = (): ControllerConnection => {
     const serialService = di(SerialService);
 
     return {
+        cancelFirmware: (order) => messageService.cancelFirmware(order),
         close: () => {
             bluetoothService.disconnect();
             serialService.disconnect();
@@ -151,6 +172,7 @@ const defaultConnection = (): ControllerConnection => {
         // A cable that doesn't send has to be plugged in again.
         restart: () => bluetoothService.restart(),
         send: (payload) => messageService.sendMessage(payload),
+        sendFirmware: (order) => messageService.sendFirmware(order),
         sendPage: (order, sending) => messageService.sendPage(order, sending),
         sendRemote: (order, sending) =>
             messageService.sendRemote(order, sending),
@@ -183,8 +205,9 @@ const defaultConnection = (): ControllerConnection => {
 
 // Talks to the controller. By itself, it only sends LDGET and SHOW, which read.
 // WriteService sends settings and restarts the controller, with whileWriting(), and
-// RemoteService controls the motor, with whileRemote(). Nothing ever sends anything
-// else that changes the controller.
+// RemoteService controls the motor, with whileRemote(). FirmwareService updates the
+// firmware, with whileUpdating(). Nothing ever sends anything else that changes the
+// controller.
 //
 // One loop runs for as long as there is a connection. It reads the settings and
 // then asks for live data. SHOW contains the calibration, so it may only be
@@ -219,8 +242,9 @@ export class ControllerService {
     private _i18nService = di(I18nService);
     // Pages of the last read may still come, even on the next connection.
     private _incomplete = false;
-    // Only WriteService or RemoteService sends something.
-    private _reserved: 'comparing' | 'remote' | 'writing' | null = null;
+    // Only WriteService, RemoteService or FirmwareService sends something.
+    private _reserved: 'comparing' | 'remote' | 'updating' | 'writing' | null =
+        null;
     private _lastAnswer = 0;
     // To notice another controller. Survives reconnecting.
     private _lastRead: Settings | null = null;
@@ -357,6 +381,32 @@ export class ControllerService {
                     session.sendRemote(order, this.timing.remoteTimeout),
             })
         );
+    }
+
+    // Only for FirmwareService. The same as whileWriting(). The settings are read again
+    // after it.
+    async whileUpdating(
+        task: (session: UpdateSession) => Promise<void>
+    ): Promise<void> {
+        await this._whileReserved('updating', (link) => {
+            const session = this._writeSession(link, () => {});
+
+            return task({
+                cancel: (order) =>
+                    link.cancelFirmware(order, this.timing.writeTimeout),
+                checkAwake: session.checkAwake,
+                live: session.live,
+                pause: session.pause,
+                quiet: link.quiet,
+                raw: session.raw,
+                read: session.read,
+                send: async (order) => {
+                    // What was read before may not be true any more.
+                    this._distrust();
+                    await link.sendFirmware(order, this.timing.writeTimeout);
+                },
+            });
+        });
     }
 
     // Only for WriteService. Nothing else is sent until the task ends, also not by
@@ -752,7 +802,7 @@ export class ControllerService {
     private _writeSession(
         session: LinkSession,
         finish: WriteSession['finish']
-    ): WriteSession {
+    ): WriteSession & Pick<UpdateSession, 'checkAwake'> {
         // The last sign that this is still the same controller. When a phone
         // sleeps for a moment, the adapter can be on another one after that.
         let last = steadyNow();
@@ -766,6 +816,7 @@ export class ControllerService {
         };
 
         return {
+            checkAwake,
             finish,
             live: async () => {
                 const reply = await this._show(session, ShowKind.BATTERY);

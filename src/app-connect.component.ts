@@ -86,7 +86,7 @@ import { SerialMethod, SerialService } from './services/serial.service';
                 <a *if="connected" class="button" href="/controller"
                     >{{text('connect.show')}}</a
                 >
-                <button .disabled="state === 'writing'" @click="cancel()">
+                <button .disabled="isBusy" @click="cancel()">
                     {{text(connected ? 'action.disconnect' : 'action.cancel')}}
                 </button>
             </div>
@@ -99,6 +99,8 @@ export class AppConnectComponent extends BaseComponent {
     bluetoothSupported: boolean;
     cable: SerialMethod | null;
     connected = false;
+    // The connection must not end now.
+    isBusy = false;
     otherCable: SerialMethod | null = null;
     state: ControllerState = 'notConnected';
     waiting = false;
@@ -111,6 +113,7 @@ export class AppConnectComponent extends BaseComponent {
         this.cable = di(SerialService).methods()[0] ?? null;
         this._watch(di(ControllerService).status(), ({ state }) => {
             this.connected = isConnected(state);
+            this.isBusy = state === 'updating' || state === 'writing';
             this.state = state;
             this.waiting = state === 'connecting';
         });

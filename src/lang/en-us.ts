@@ -1,6 +1,7 @@
 import { html } from 'fudgel';
 import { enUSCapture } from './en-us-capture';
 import { enUSController } from './en-us-controller';
+import { enUSFirmware } from './en-us-firmware';
 import { enUSRemote } from './en-us-remote';
 import { enUSRide } from './en-us-ride';
 import type { LanguageData } from '../i18n/languages';
@@ -8,6 +9,7 @@ import type { LanguageData } from '../i18n/languages';
 export const enUS: LanguageData = {
     ...enUSCapture,
     ...enUSController,
+    ...enUSFirmware,
     ...enUSRemote,
     ...enUSRide,
 
@@ -108,6 +110,8 @@ export const enUS: LanguageData = {
     'updatePwa.skip': 'Next Launch',
     'updatePwa.waiting.edits':
         'The update waits until there are no changed settings left.',
+    'updatePwa.waiting.firmware':
+        'The update waits until the firmware is uploaded.',
     'updatePwa.waiting.recording':
         'The update waits until the recording has ended.',
     'updatePwa.waiting.writing':
@@ -149,6 +153,14 @@ export const enUS: LanguageData = {
                 testing the vehicle safely before using it. The author and
                 contributors try to avoid mistakes, but take no responsibility
                 for any damage done by this software.
+            </li>
+            <li>
+                <b>FIRMWARE:</b> This software can replace the firmware of a
+                motor controller with a file that the user chooses. A wrong file
+                or an interrupted upload can make a vehicle dangerous or make
+                the controller unusable, and the user is responsible for
+                choosing the right file and testing the vehicle safely before
+                using it.
             </li>
             <li>
                 <b>LEGALITY:</b> This software must only be used for lawful and
