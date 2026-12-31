@@ -7,7 +7,7 @@ export const enUSAdapter = {
     'install.warning':
         'Only connect USB-C, and nothing else. Never connect the adapter to the vehicle at the same time.',
     'install.replaces':
-        'This replaces the program on the adapter. If Revvia installed its firmware before, phones and computers stay paired. Otherwise, the adapter forgets them, and the steps afterwards say how to pair again.',
+        'This replaces the program on the adapter. If it has working firmware that Revvia installed, phones and computers stay paired. Otherwise, the adapter forgets them, and the steps after installing say how to pair again.',
     'install.unsupported':
         'This browser can not install firmware. Use Chrome or Edge on a computer.',
     'install.before': 'Before Installing',
@@ -45,7 +45,7 @@ export const enUSAdapter = {
     'install.after.pair':
         'Pair each phone or computer, one after the other. If it was paired before, first remove "Revvia CAN Bridge" in its Bluetooth settings. On it, open the "Capture" page and choose "Bluetooth CAN Adapter". Then hold the large button on top of the adapter for 3 seconds until it blinks in cyan, and release it. Within 60 seconds, press "Start Recording" and allow pairing.',
     'install.after.paired':
-        'Phones and computers that were paired before are still paired. They can also read and write the settings of a Votol controller now. To forget all of them, hold the large button on top for 10 seconds, until it turns white.',
+        'Phones and computers that were paired before are still paired. They can also read and write the settings of a Votol controller now. To pair a new one, hold the large button on top for 3 seconds until it blinks in cyan, release it, and connect within 60 seconds. To forget all of them, hold the large button on top for 10 seconds, until it turns white.',
     'install.after.use':
         'Use it on the "Capture" page to record. For the settings of a Votol controller, press "Bluetooth Adapter" on the "Connection" page. It can only do one of them at a time.',
 

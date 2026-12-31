@@ -3,10 +3,12 @@ import { beforeEach, test } from 'node:test';
 import * as esptool from '../src/adapter/esptool';
 import { di, metadata } from 'fudgel';
 import { Esp32Device } from './esp32-device';
+import { FIRMWARE, PROGRAM_START } from '../src/adapter/firmware';
 import { InstallService, InstallState } from '../src/services/install.service';
 import { AppAdapterComponent } from '../src/app-adapter.component';
 import { Problem } from '../src/controller/problem';
 import { RecordingService } from '../src/services/recording.service';
+import { readFile } from 'node:fs/promises';
 import { UnsavedService } from '../src/services/unsaved.service';
 
 const firmware = new Uint8Array(5000).fill(7);
@@ -56,6 +58,16 @@ test('installs, and only offers ports of this chip', async () => {
         { filters: [{ usbProductId: 0x1001, usbVendorId: 0x303a }] },
     ]);
     assert.ok(device.flash.subarray(0, firmware.length).equals(firmware));
+});
+
+test('keeps the pairings of an adapter with a published program', async () => {
+    const file = await readFile(`site/public${FIRMWARE.path}`);
+    device.flash.set(file.subarray(PROGRAM_START), PROGRAM_START);
+    await service.install();
+
+    assert.equal(last().step, 'done');
+    assert.equal(last().isPaired, true);
+    assert.ok(device.flash.subarray(0x9000, 0xe000).every((x) => x === 0x5a));
 });
 
 test('says what to do when no port is chosen', async () => {

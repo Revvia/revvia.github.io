@@ -342,6 +342,7 @@ describe('bindings', () => {
             /⚠ \{\{text\('ports\.outputRisk'\)\}\}/,
         ],
         'app-connect.component.ts': [
+            /<adapter-link><\/adapter-link>\s*<a class="button" href="\/adapter">/,
             /<docs-link page="connecting"><\/docs-link>/,
         ],
         'shared/confirm-dialog.component.ts': [

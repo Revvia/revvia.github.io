@@ -152,6 +152,14 @@ test('installs everything after an interrupted update', async () => {
     assert.ok(device.flash.subarray(0, firmware.length).equals(firmware));
 });
 
+test('knows every published program', () => {
+    // Without its entry, everybody who has it would have to pair again. Only add here.
+    assert.deepEqual(PROGRAMS, [
+        { bytes: 501856, md5: 'fd8d8373178ececea86417eacce2545d' },
+        { bytes: 506192, md5: '81a2998226a38b71526dfc95585efe69' },
+    ]);
+});
+
 test('knows the program in the published file, which has no pairings', async () => {
     const file = await readFile(`site/public${FIRMWARE.path}`);
     const program = file.subarray(PROGRAM_START);

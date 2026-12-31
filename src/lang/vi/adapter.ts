@@ -9,7 +9,7 @@ export const viAdapter: LanguageData = {
     'install.warning':
         'Chỉ kết nối USB-C, và không kết nối gì khác. Đừng bao giờ kết nối bộ chuyển đổi với xe cùng lúc đó.',
     'install.replaces':
-        'Việc này thay thế chương trình trên bộ chuyển đổi. Nếu trước đây Revvia đã nạp firmware của mình, điện thoại và máy tính vẫn được ghép đôi. Nếu không, bộ chuyển đổi sẽ quên chúng, và các bước sau đó cho biết cách ghép đôi lại.',
+        'Việc này thay thế chương trình trên bộ chuyển đổi. Nếu bộ chuyển đổi có firmware đang hoạt động do Revvia nạp, điện thoại và máy tính vẫn được ghép đôi. Nếu không, bộ chuyển đổi sẽ quên chúng, và các bước sau khi nạp cho biết cách ghép đôi lại.',
     'install.unsupported':
         'Trình duyệt này không thể nạp firmware. Hãy dùng Chrome hoặc Edge trên máy tính.',
     'install.before': 'Trước khi nạp',
@@ -46,7 +46,7 @@ export const viAdapter: LanguageData = {
     'install.after.pair':
         'Hãy ghép đôi từng điện thoại hoặc máy tính, lần lượt từng thiết bị một. Nếu thiết bị đã được ghép đôi trước đây, trước tiên hãy xóa "Revvia CAN Bridge" trong cài đặt Bluetooth của thiết bị đó. Trên thiết bị đó, hãy mở trang "Thu dữ liệu CAN" và chọn "Bộ chuyển đổi Bluetooth CAN". Sau đó giữ nút lớn ở mặt trên của bộ chuyển đổi trong 3 giây cho đến khi nó nháy màu xanh lơ, rồi nhả nút. Trong vòng 60 giây, nhấn "Bắt đầu thu" và cho phép ghép đôi.',
     'install.after.paired':
-        'Điện thoại và máy tính đã ghép đôi trước đây vẫn được ghép đôi. Giờ đây chúng cũng có thể đọc và ghi cài đặt của bộ điều khiển Votol. Để bộ chuyển đổi quên tất cả, hãy giữ nút lớn ở mặt trên trong 10 giây, cho đến khi nó chuyển sang màu trắng.',
+        'Điện thoại và máy tính đã ghép đôi trước đây vẫn được ghép đôi. Giờ đây chúng cũng có thể đọc và ghi cài đặt của bộ điều khiển Votol. Để ghép đôi một thiết bị mới, hãy giữ nút lớn ở mặt trên trong 3 giây cho đến khi nó nháy màu xanh lơ, nhả nút, và kết nối trong vòng 60 giây. Để bộ chuyển đổi quên tất cả, hãy giữ nút lớn ở mặt trên trong 10 giây, cho đến khi nó chuyển sang màu trắng.',
     'install.after.use':
         'Dùng nó trên trang "Thu dữ liệu CAN" để thu. Với cài đặt của bộ điều khiển Votol, hãy nhấn "Bộ chuyển đổi Bluetooth" trên trang "Kết nối". Mỗi lần nó chỉ có thể làm một trong hai việc.',
 

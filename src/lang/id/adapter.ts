@@ -9,7 +9,7 @@ export const idAdapter: LanguageData = {
     'install.warning':
         'Hubungkan USB-C saja, dan jangan hubungkan yang lain. Jangan pernah menghubungkan adaptor ke kendaraan pada saat yang sama.',
     'install.replaces':
-        'Ini mengganti program di adaptor. Jika Revvia pernah menginstal firmware-nya di adaptor ini, ponsel dan komputer tetap dipasangkan (pairing). Jika tidak, adaptor melupakannya, dan langkah-langkah sesudahnya menjelaskan cara memasangkannya lagi.',
+        'Ini mengganti program di adaptor. Jika adaptor memiliki firmware yang berfungsi dan diinstal oleh Revvia, ponsel dan komputer tetap dipasangkan (pairing). Jika tidak, adaptor melupakannya, dan langkah-langkah setelah instalasi menjelaskan cara memasangkannya lagi.',
     'install.unsupported':
         'Browser ini tidak dapat menginstal firmware. Gunakan Chrome atau Edge di komputer.',
     'install.before': 'Sebelum menginstal',
@@ -47,9 +47,9 @@ export const idAdapter: LanguageData = {
     'install.after.pair':
         'Pasangkan (pairing) setiap ponsel atau komputer, satu per satu. Jika pernah dipasangkan, hapus dulu "Revvia CAN Bridge" di pengaturan Bluetooth perangkat itu. Di perangkat itu, buka halaman "Rekam CAN" dan pilih "Adaptor CAN Bluetooth". Lalu tahan tombol besar di atas adaptor selama 3 detik sampai berkedip dengan warna sian (cyan), dan lepaskan. Dalam 60 detik, tekan "Mulai merekam" dan izinkan pemasangan (pairing).',
     'install.after.paired':
-        'Ponsel dan komputer yang pernah dipasangkan (pairing) masih tetap dipasangkan. Sekarang semuanya juga dapat membaca dan menulis pengaturan controller Votol. Agar adaptor melupakan semuanya, tahan tombol besar di atas selama 10 detik, sampai menyala putih.',
+        'Ponsel dan komputer yang pernah dipasangkan (pairing) masih tetap dipasangkan. Sekarang semuanya juga dapat membaca dan menulis pengaturan kontroler Votol. Untuk memasangkan (pairing) perangkat baru, tahan tombol besar di atas selama 3 detik sampai berkedip dengan warna sian (cyan), lepaskan, dan hubungkan dalam 60 detik. Agar adaptor melupakan semuanya, tahan tombol besar di atas selama 10 detik, sampai menyala putih.',
     'install.after.use':
-        'Gunakan di halaman "Rekam CAN" untuk merekam. Untuk pengaturan controller Votol, tekan "Adaptor Bluetooth" di halaman "Koneksi". Adaptor hanya dapat melakukan salah satunya pada satu waktu.',
+        'Gunakan di halaman "Rekam CAN" untuk merekam. Untuk pengaturan kontroler Votol, tekan "Adaptor Bluetooth" di halaman "Koneksi". Adaptor hanya dapat melakukan salah satunya pada satu waktu.',
 
     'problem.firmwareDamaged':
         'File firmware tidak cocok dengan versi Revvia ini, sehingga tidak ada yang diinstal. Jika Revvia menawarkan pembaruan, instal pembaruan itu. Lalu coba lagi.',

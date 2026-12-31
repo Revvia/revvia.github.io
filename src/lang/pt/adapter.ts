@@ -9,7 +9,7 @@ export const ptAdapter: LanguageData = {
     'install.warning':
         'Conecte apenas o USB-C, e nada mais. Nunca conecte o adaptador ao veículo ao mesmo tempo.',
     'install.replaces':
-        'Isto substitui o programa no adaptador. Se o Revvia já instalou o firmware dele antes, os telefones e computadores continuam pareados. Caso contrário, o adaptador os esquece, e as etapas seguintes dizem como pareá-los novamente.',
+        'Isto substitui o programa no adaptador. Se ele tem um firmware que funciona e que o Revvia instalou, os telefones e computadores continuam pareados. Caso contrário, o adaptador os esquece, e as etapas depois da instalação dizem como pareá-los novamente.',
     'install.unsupported':
         'Este navegador não consegue instalar firmware. Use o Chrome ou o Edge em um computador.',
     'install.before': 'Antes de instalar',
@@ -47,7 +47,7 @@ export const ptAdapter: LanguageData = {
     'install.after.pair':
         'Pareie cada telefone ou computador, um de cada vez. Se ele já foi pareado antes, primeiro remova "Revvia CAN Bridge" nas configurações de Bluetooth dele. Nesse dispositivo, abra a página "Captura" e escolha "Adaptador CAN Bluetooth". Depois segure o botão grande em cima do adaptador por 3 segundos até piscar em ciano, e solte-o. Em até 60 segundos, pressione "Iniciar registro" e permita o pareamento.',
     'install.after.paired':
-        'Os telefones e computadores que já estavam pareados continuam pareados. Agora eles também podem ler e gravar as configurações de um controlador Votol. Para que o adaptador esqueça todos, segure o botão grande em cima por 10 segundos, até ficar branco.',
+        'Os telefones e computadores que já estavam pareados continuam pareados. Agora eles também podem ler e gravar as configurações de um controlador Votol. Para parear um dispositivo novo, segure o botão grande em cima por 3 segundos até piscar em ciano, solte-o e conecte em até 60 segundos. Para que o adaptador esqueça todos, segure o botão grande em cima por 10 segundos, até ficar branco.',
     'install.after.use':
         'Use-o na página "Captura" para registrar. Para as configurações de um controlador Votol, pressione "Adaptador Bluetooth" na página "Conexão". Ele só pode fazer uma das duas coisas de cada vez.',
 
