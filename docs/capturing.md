@@ -44,6 +44,17 @@ Revvia uses a USB adapter that you allowed before without asking. To choose anot
 
 Revvia never sends messages with these. An adapter with candleLight can't confirm that it only listens.
 
+## Firmware for the homemade adapter
+
+The "Revvia CAN Bridge" is an M5Stack AtomS3-Lite on an Atomic CAN Base. A new one needs its firmware first. On the Capture page, choose "Install Adapter Firmware" in Chrome or Edge on a computer, and follow the steps there. Only the USB-C cable may be connected, never the vehicle at the same time.
+
+- **The list is empty:** many cables only charge. Try another one, and another USB port. Then hold the small button on the side for about 2 seconds, until the green light comes on.
+- **It can't be opened on Linux:** you need permission to use serial ports, see [as serial port](#as-serial-port). Wait a minute after plugging it in, because ModemManager may be using it.
+- **It was interrupted:** install again. The part of the chip that installs can't be overwritten.
+- **Afterwards:** press the small button on the side briefly. The light slowly pulses in blue. Then pair it: hold the large button for 3 seconds until it blinks in cyan, and start recording within 60 seconds.
+
+Installing forgets all paired phones. Remove "Revvia CAN Bridge" in the phone's Bluetooth settings before you pair it again.
+
 ## Software for a CANable 2
 
 Many CANable 2 are sold with software that ignores the command to only listen. It sends no messages of its own, but it confirms every message on the CAN bus, like every other device there. At a wrong speed, it disturbs the bus: parts of the vehicle can report errors, or stop working until the vehicle is switched off and on. Its clock isn't very exact, so a bad adapter can do that at the right speed, too. In `lsusb`, its name ends with `normaldotcom/canable2.git`. Revvia asks before it starts one, once for each speed.

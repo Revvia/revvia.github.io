@@ -1,6 +1,6 @@
 import type * as Esptool from './esptool';
 import type { ESP32S3ROM } from '@espressif/esptool-js/lib/targets/esp32s3.js';
-import { errorName, Problem } from '../controller/problem';
+import { Problem } from '../controller/problem';
 import { usbId } from '../services/usb-serial-port';
 import { within } from '../controller/async';
 
@@ -12,10 +12,9 @@ const FLASH = '8MB';
 // USB has its own speed. When both of esptool's are the same, it doesn't open the port
 // a second time.
 const BAUD_RATE = 115200;
-const CLOSE_TIME = 5000;
-// It takes about 10 s. Without this, a chip that takes no more data would be waited for
-// forever, because sending has no time limit of its own.
-const INSTALL_TIME = 180000;
+// In ms. Installing takes about 10 s. The library has no time limit for sending, so a
+// chip that takes no more data would be waited for forever.
+const TIMING = { close: 5000, prepare: 30000, write: 120000 };
 
 export type InstallStep = 'connecting' | 'checking' | 'writing' | 'restarting';
 
@@ -28,8 +27,7 @@ export interface InstallOptions {
     onProgress: (part: number) => void;
     onStep: (step: InstallStep) => void;
     port: SerialPort;
-    // In ms, for everything
-    timeLimit?: number;
+    timing?: typeof TIMING;
 }
 
 export const assertAdapterPort = (port: Pick<SerialPort, 'getInfo'>) => {
@@ -69,39 +67,18 @@ const assertBoard = async (loader: Esptool.ESPLoader) => {
         );
     }
 
-    // The AtomS3R looks alike and also has 8 MB of flash, but other pins. It has a
-    // chip with more RAM in another package.
+    // The AtomS3-Lite has 8 MB of flash in its chip (1) and no extra RAM. The AtomS3R
+    // looks alike, but has a chip in another package, with RAM and other pins.
     const rom = loader.chip as ESP32S3ROM;
+    const flash = await rom.getFlashCap(loader);
     const packageNumber = await rom.getPkgVersion(loader);
-    const extraRam = await rom.getPsramCap(loader);
+    const ram = await rom.getPsramCap(loader);
 
-    if (packageNumber || extraRam) {
+    if (flash !== 1 || packageNumber || ram) {
         throw new Problem(
             'installOtherBoard',
-            `REV_7211 Another board: package ${packageNumber}, RAM ${extraRam}`
+            `REV_7211 Another board: ${flash}, ${packageNumber}, ${ram}`
         );
-    }
-};
-
-const connect = async (loader: Esptool.ESPLoader) => {
-    try {
-        await loader.detectChip();
-    } catch (error) {
-        // This page has it open already, or the system refused to open it.
-        if (
-            ['InvalidStateError', 'NetworkError'].includes(
-                errorName(error) ?? ''
-            )
-        ) {
-            throw new Problem('installInUse', `REV_7206 ${error}`);
-        }
-
-        // A chip that the library doesn't know
-        const isOther = /Unexpected chip/i.test(`${error}`);
-
-        throw isOther
-            ? new Problem('installOtherBoard', `REV_7215 ${error}`)
-            : new Problem('installConnect', `REV_7207 ${error}`);
     }
 };
 
@@ -114,7 +91,7 @@ export const install = async ({
     onProgress,
     onStep,
     port,
-    timeLimit = INSTALL_TIME,
+    timing = TIMING,
 }: InstallOptions) => {
     assertAdapterPort(port);
     const transport = new esptool.Transport(port);
@@ -125,16 +102,44 @@ export const install = async ({
         transport,
     });
     let isConnected = false;
+    // What takes too long can't be stopped, but it must not do anything any more.
+    let isOver = false;
+    let isOpening = false;
     let isWriting = false;
-    // It doesn't matter when this fails, because the button does it too.
+    const inTime = <T>(promise: Promise<T>, ms: number) =>
+        within(promise, ms, () => new Error('It took too long'));
+    const ignore = (what: string, promise: Promise<void>) =>
+        inTime(promise, timing.close).catch((error) =>
+            log(`${what} failed: ${error}`)
+        );
+    // The button does the same, so it doesn't matter when this fails.
     const restart = () =>
-        loader
-            .after('hard_reset', false)
-            .catch((error) => log(`Restarting failed: ${error}`));
+        ignore('Restarting', loader.after('hard_reset', false));
+    const assertGoesOn = () => {
+        if (isOver) {
+            throw new Error('Given up already');
+        }
+    };
 
-    const steps = async () => {
-        onStep('connecting');
-        await connect(loader);
+    const open = transport.connect.bind(transport);
+
+    // The library opens the port, and maybe a second time.
+    transport.connect = async (...options) => {
+        assertGoesOn();
+        isOpening = true;
+        await open(...options);
+        isOpening = false;
+
+        if (isOver) {
+            await transport.disconnect();
+            assertGoesOn();
+        }
+    };
+
+    // Changes nothing in the flash
+    const prepare = async () => {
+        await loader.detectChip();
+        assertGoesOn();
         isConnected = true;
         onStep('checking');
         await assertBoard(loader);
@@ -148,28 +153,31 @@ export const install = async ({
                 `REV_7208 The size of the flash is ${flash}`
             );
         }
-
-        onStep('writing');
-        isWriting = true;
-        // Also reads back the hash of what was written, and rejects when it differs.
-        await loader.writeFlash({
-            compress: true,
-            eraseAll: false,
-            fileArray: [{ address: 0, data: firmware }],
-            flashFreq: 'keep',
-            flashMode: 'keep',
-            flashSize: 'keep',
-            reportProgress: (_file, written, total) =>
-                onProgress(written / total),
-        });
-        isWriting = false;
-        onStep('restarting');
-        await restart();
     };
 
     try {
-        await within(steps(), timeLimit, () => new Error('It took too long'));
+        onStep('connecting');
+        await inTime(prepare(), timing.prepare);
+        onStep('writing');
+        isWriting = true;
+        // Also reads back the hash of what was written, and rejects when it differs.
+        await inTime(
+            loader.writeFlash({
+                compress: true,
+                eraseAll: false,
+                fileArray: [{ address: 0, data: firmware }],
+                flashFreq: 'keep',
+                flashMode: 'keep',
+                flashSize: 'keep',
+                reportProgress: (_file, written, total) =>
+                    !isOver && onProgress(written / total),
+            }),
+            timing.write
+        );
+        onStep('restarting');
+        await restart();
     } catch (error) {
+        isOver = true;
         log(`Installing failed: ${error}`);
 
         if (isWriting) {
@@ -181,15 +189,21 @@ export const install = async ({
             await restart();
         }
 
-        throw error instanceof Problem
-            ? error
-            : new Problem('installConnect', `REV_7210 ${error}`);
+        if (error instanceof Problem) {
+            throw error;
+        }
+
+        if (isOpening) {
+            throw new Problem('installInUse', `REV_7206 ${error}`);
+        }
+
+        // A chip that the library doesn't know
+        throw /Unexpected chip/i.test(`${error}`)
+            ? new Problem('installOtherBoard', `REV_7215 ${error}`)
+            : new Problem('installConnect', `REV_7207 ${error}`);
     } finally {
+        isOver = true;
         // Fails when the adapter was unplugged.
-        await within(
-            transport.disconnect(),
-            CLOSE_TIME,
-            () => new Error('Closing took too long')
-        ).catch((error) => log(`Closing the port failed: ${error}`));
+        await ignore('Closing the port', transport.disconnect());
     }
 };

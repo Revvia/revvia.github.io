@@ -18,11 +18,15 @@ export class Esp32Device extends EventTarget {
     flashCrypt = 0;
     // Everything that was sent, as numbers of commands
     commands: number[] = [];
+    // 1 is 8 MB inside of the chip.
+    flashInChip = 1;
     // Changes one byte in the flash after writing
     isFaulty = false;
     isOpen = false;
     // Never answers
     isSilent = false;
+    // What setting the signals does, once the port is open
+    onSignals: () => Promise<void> = async () => {};
     // Flags of the security information, 1 is secure boot and 4 secure download mode
     securityFlags = 0;
     // Takes no more data after this many blocks, without an answer
@@ -74,6 +78,7 @@ export class Esp32Device extends EventTarget {
 
     async setSignals(signals: SerialOutputSignals) {
         this.signals.push(signals);
+        await this.onSignals();
 
         // What the loader says after a reset, before anybody asks
         if (signals.requestToSend === false) {
@@ -199,7 +204,7 @@ export class Esp32Device extends EventTarget {
 
     private _read(address: number) {
         if (address === EFUSE + 12) {
-            return this.packageNumber << 21;
+            return (this.packageNumber << 21) | (this.flashInChip << 27);
         }
 
         if (address === EFUSE + 16) {

@@ -69,6 +69,28 @@ test('each language is a file of its own that is kept for offline use', async ()
     }
 });
 
+test('the installer of firmware is only loaded when it is used', async () => {
+    const files = await readdir(join(folder, 'assets'));
+    const worker = await readFile(join(folder, 'sw.js'), 'utf8');
+    const parts = [];
+
+    for (const name of files.filter((x) => x.endsWith('.js'))) {
+        const code = await readFile(join(folder, 'assets', name), 'utf8');
+
+        // The library, its chips and the programs for them
+        if (/IMAGE_CHIP_ID|text_start/.test(code)) {
+            parts.push(name);
+        }
+    }
+
+    assert.ok(parts.length > 2, `${parts}`);
+    assert.deepEqual(
+        parts.filter((x) => worker.includes(x)),
+        []
+    );
+    assert.ok(!worker.includes('firmware/'));
+});
+
 test('the policy allows no scripts except the files of this site', () => {
     for (const { html, name } of pages) {
         const policy = /Policy" content="([^"]+)"/.exec(html)![1];

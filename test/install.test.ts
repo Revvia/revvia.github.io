@@ -2,17 +2,19 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { randomBytes } from 'node:crypto';
 import * as esptool from '../src/adapter/esptool';
-import { checkFirmware } from '../src/adapter/firmware';
+import { checkFirmware, loadFirmware } from '../src/adapter/firmware';
 import { Esp32Device, FLASH_BYTES } from './esp32-device';
 import { install } from '../src/adapter/install';
 import { Problem } from '../src/controller/problem';
 
-// Random data doesn't get smaller, so it needs many blocks. The start is that of a
-// program for this chip.
+// Random data doesn't get smaller, so it needs many blocks.
 const firmware = new Uint8Array(randomBytes(300001));
-firmware[0] = 0xe9;
+const TIMING = { close: 300, prepare: 20000, write: 20000 };
 
-const run = async (device: Esp32Device, timeLimit?: number) => {
+const run = async (
+    device: Esp32Device,
+    timing: Partial<typeof TIMING> = {}
+) => {
     const progress: number[] = [];
     const steps: string[] = [];
     const log: string[] = [];
@@ -25,11 +27,14 @@ const run = async (device: Esp32Device, timeLimit?: number) => {
         onProgress: (part) => progress.push(part),
         onStep: (step) => steps.push(step),
         port: device as unknown as SerialPort,
-        timeLimit,
+        timing: { ...TIMING, ...timing },
     }).catch((problem) => (error = problem));
 
     return { error, log, progress, steps };
 };
+
+// Out of the reset. The library sets the other signal again after each one.
+const RESTART = [{ requestToSend: false }, { dataTerminalReady: false }];
 
 const assertUnchanged = (device: Esp32Device) => {
     assert.ok(device.flash.every((x) => x === 0x5a));
@@ -65,6 +70,7 @@ test('installs exactly the file, and nothing else', async () => {
     // Never the command that erases everything
     assert.ok(!device.commands.includes(0xd0));
     assert.equal(device.isOpen, false);
+    assert.deepEqual(device.signals.slice(-2), RESTART);
 });
 
 test('never opens another device', async () => {
@@ -88,8 +94,9 @@ test('changes nothing on another board', async () => {
     const boards: [string, Partial<Esp32Device>][] = [
         ['ESP32-C3', { chipId: 5 }],
         ['an unknown chip', { chipId: 250 }],
-        ['AtomS3R', { packageNumber: 1, psram: 1 }],
+        ['AtomS3R', { packageNumber: 1 }],
         ['more RAM', { psram: 2 }],
+        ['flash next to the chip', { flashInChip: 0 }],
         ['4 MB of flash', { flashSize: 0x16 }],
         ['encrypted flash', { flashCrypt: 1 }],
         ['secure boot', { securityFlags: 1 }],
@@ -103,6 +110,14 @@ test('changes nothing on another board', async () => {
         assertProblem(error, 'installOtherBoard');
         assertUnchanged(device);
         assert.equal(device.isOpen, false, name);
+
+        if (name !== 'an unknown chip') {
+            assert.deepEqual(
+                device.signals.slice(-2),
+                RESTART,
+                `${name} can go on`
+            );
+        }
     }
 });
 
@@ -112,6 +127,13 @@ test('says when the adapter is in use', async () => {
 
     assertProblem((await run(device)).error, 'installInUse');
     assertUnchanged(device);
+
+    // Another program has it, or there is no permission.
+    const other = new Esp32Device();
+    other.open = async () => {
+        throw new DOMException('Failed to open serial port', 'NetworkError');
+    };
+    assertProblem((await run(other)).error, 'installInUse');
 });
 
 test('says that it is incomplete when it is unplugged', async () => {
@@ -131,7 +153,10 @@ test('changes nothing when the adapter does not answer', async () => {
     const device = new Esp32Device();
     device.isSilent = true;
 
-    assertProblem((await run(device, 1500)).error, 'installConnect');
+    assertProblem(
+        (await run(device, { prepare: 1000 })).error,
+        'installConnect'
+    );
     assertUnchanged(device);
     assert.equal(device.isOpen, false);
 });
@@ -140,7 +165,70 @@ test('does not wait forever for a chip that takes no more data', async () => {
     const device = new Esp32Device();
     device.stallAfter = 2;
 
-    assertProblem((await run(device, 1500)).error, 'installIncomplete');
+    assertProblem(
+        (await run(device, { write: 1000 })).error,
+        'installIncomplete'
+    );
+});
+
+test('unplugging while connecting is not a port in use', async () => {
+    const device = new Esp32Device();
+    device.onSignals = async () => {
+        throw new DOMException('The device has been lost.', 'NetworkError');
+    };
+
+    assertProblem((await run(device)).error, 'installConnect');
+    assertUnchanged(device);
+});
+
+test('does nothing with a port that opens too late', async () => {
+    const device = new Esp32Device();
+    const open = device.open.bind(device);
+    device.open = async () => {
+        await new Promise((resolve) => setTimeout(resolve, 400));
+        await open();
+    };
+    const { error, steps } = await run(device, { prepare: 100 });
+    assertProblem(error, 'installInUse');
+    await new Promise((resolve) => setTimeout(resolve, 600));
+
+    assert.deepEqual(steps, ['connecting']);
+    assert.deepEqual(device.commands, []);
+    assert.equal(device.isOpen, false);
+});
+
+test('is installed, also when the restart never ends', async () => {
+    const device = new Esp32Device();
+    device.onSignals = () =>
+        device.commands.includes(0x13)
+            ? new Promise(() => {})
+            : Promise.resolve();
+    const { error } = await run(device);
+
+    assert.equal(error, null);
+    assert.ok(device.flash.subarray(0, firmware.length).equals(firmware));
+});
+
+test('writes a real program without changing its header', async (context) => {
+    // The library may only change those bytes of a complete program.
+    const device = new Esp32Device();
+    let options: any;
+    context.mock.method(
+        esptool.ESPLoader.prototype,
+        'writeFlash',
+        async (given: unknown) => void (options = given)
+    );
+    await run(device);
+
+    assert.deepEqual(
+        [
+            options.flashFreq,
+            options.flashMode,
+            options.flashSize,
+            options.eraseAll,
+        ],
+        ['keep', 'keep', 'keep', false]
+    );
 });
 
 test('finds a byte that was stored wrongly', async () => {
@@ -164,4 +252,28 @@ test('only takes the firmware with the right hash', async () => {
         (error) => error instanceof Problem && error.id === 'firmwareDamaged'
     );
     await assert.rejects(checkFirmware(data, { ...expected, bytes: 4 }));
+});
+
+test('loads the firmware, and only takes the right one', async (context) => {
+    const expected = {
+        bytes: 3,
+        path: '/firmware/test.bin',
+        sha256: '039058c6f2c0cb492c533b0a4d14ef77cc0f78abccced5287d84a1a2011cfb81',
+    };
+    const answer = (response: () => Response) =>
+        context.mock.method(globalThis, 'fetch', async () => response());
+    const isProblem = (id: string) => (error: unknown) =>
+        error instanceof Problem && error.id === id;
+    const good = new Uint8Array([1, 2, 3]);
+
+    answer(() => new Response(good));
+    assert.deepEqual(await loadFirmware(expected), good);
+    answer(() => new Response(new Uint8Array([1, 2, 4])));
+    await assert.rejects(loadFirmware(expected), isProblem('firmwareDamaged'));
+    answer(() => new Response(good, { status: 404 }));
+    await assert.rejects(loadFirmware(expected), isProblem('firmwareMissing'));
+    answer(() => {
+        throw new TypeError('Failed to fetch');
+    });
+    await assert.rejects(loadFirmware(expected), isProblem('firmwareMissing'));
 });

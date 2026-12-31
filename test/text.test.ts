@@ -150,6 +150,7 @@ const composed = [
     ...[
         ...union('InstallStep'),
         'loading',
+        'done',
         // Sent, but not compared yet
         'verifying',
     ].map((x) => `install.state.${x}`),

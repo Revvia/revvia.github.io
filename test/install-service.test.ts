@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 import * as esptool from '../src/adapter/esptool';
-import { di } from 'fudgel';
+import { di, metadata } from 'fudgel';
 import { Esp32Device } from './esp32-device';
 import { InstallService, InstallState } from '../src/services/install.service';
+import { AppAdapterComponent } from '../src/app-adapter.component';
 import { Problem } from '../src/controller/problem';
 import { RecordingService } from '../src/services/recording.service';
+import { UnsavedService } from '../src/services/unsaved.service';
 
 const firmware = new Uint8Array(5000).fill(7);
 let device: Esp32Device;
@@ -24,6 +26,7 @@ beforeEach(() => {
     Object.defineProperty(globalThis, 'navigator', {
         configurable: true,
         value: {
+            userAgent: 'Mozilla/5.0 (X11; Linux x86_64)',
             serial: {
                 addEventListener: () => {},
                 requestPort: (options: SerialPortRequestOptions) => {
@@ -52,17 +55,18 @@ test('installs, and only offers ports of this chip', async () => {
     assert.ok(device.flash.subarray(0, firmware.length).equals(firmware));
 });
 
-test('does nothing when no port is chosen', async () => {
+test('says what to do when no port is chosen', async () => {
     choose = async () => {
         throw new DOMException('', 'NotFoundError');
     };
     await service.install();
 
-    assert.deepEqual(
-        states.map((x) => x.step),
-        ['idle']
-    );
+    assert.deepEqual([last().step, last().isCancelled], ['idle', true]);
     assert.equal(last().error, null);
+
+    choose = async () => device;
+    await service.install();
+    assert.equal(last().isCancelled, false);
 });
 
 test('installs once when the button is used twice', async () => {
@@ -70,6 +74,7 @@ test('installs once when the button is used twice', async () => {
 
     assert.equal(last().step, 'done');
     assert.equal(device.commands.filter((x) => x === 0x10).length, 1);
+    assert.ok(states.every((x) => !x.error));
 });
 
 test('does not open the adapter without the right file', async () => {
@@ -92,4 +97,68 @@ test('does not interrupt a recording', async (context) => {
 
     assert.equal(problemId(), 'installRecording');
     assert.deepEqual(requests, []);
+});
+
+test('explains a blocked list and a library that does not load', async () => {
+    choose = async () => {
+        throw new DOMException('', 'SecurityError');
+    };
+    await service.install();
+    assert.equal(problemId(), 'blocked');
+
+    choose = async () => device;
+    service.loadEsptool = async () => ({
+        ...esptool,
+        loadChipProgram: async () => {
+            throw new TypeError('Failed to fetch');
+        },
+    });
+    await service.install();
+    assert.equal(problemId(), 'firmwareMissing');
+    assert.deepEqual(device.commands, []);
+});
+
+test('is for computers', () => {
+    assert.ok(service.supported());
+    (navigator as any).userAgent = 'Mozilla/5.0 (Linux; Android 17)';
+    assert.ok(!service.supported());
+});
+
+test('the page shows each step, and stays while installing', async () => {
+    const shared = di(InstallService) as any;
+    const unsaved = new UnsavedService();
+    unsaved.listenForEvents();
+    const page = new AppAdapterComponent();
+    // The button that was used is gone, twice.
+    let focused = 0;
+    const heading = { focus: () => (focused += 1) };
+    (page as any)[metadata] = { host: { querySelector: () => heading } };
+    const show = (change: object) => {
+        shared._change(change);
+
+        return [page.running, page.status, page.percent, unsaved.reason];
+    };
+
+    assert.deepEqual(show({}), [false, '', 0, null]);
+    assert.deepEqual(show({ progress: 0.999, step: 'writing' }), [
+        true,
+        'Installing',
+        99,
+        'installing',
+    ]);
+    assert.deepEqual(show({ progress: 1 }), [
+        true,
+        'Comparing what was installed',
+        100,
+        'installing',
+    ]);
+    show({ step: 'done' });
+    assert.deepEqual(
+        [page.done, page.running, unsaved.reason],
+        [true, false, null]
+    );
+    await new Promise((resolve) => setTimeout(resolve));
+    assert.equal(focused, 2);
+    page.onDestroy();
+    assert.equal(new AppAdapterComponent().done, false, 'seen already');
 });

@@ -1,5 +1,7 @@
 import { defineConfig, Plugin } from 'vite';
+import { checkFirmware, FIRMWARE } from './src/adapter/firmware';
 import { execFileSync } from 'node:child_process';
+import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import simpleHtmlPlugin from 'vite-plugin-simple-html';
 import { VitePWA } from 'vite-plugin-pwa';
@@ -42,6 +44,19 @@ const contentSecurityPolicy = (): Plugin => ({
     },
 });
 
+// Without this file, or with another one, the page for installing it can't work.
+const firmwareCheck = (): Plugin => ({
+    apply: 'build',
+    name: 'firmware-check',
+    async buildStart() {
+        const file = resolve(
+            import.meta.dirname,
+            `site/public${FIRMWARE.path}`
+        );
+        await checkFirmware(new Uint8Array(await readFile(file)));
+    },
+});
+
 const commit = () =>
     execFileSync('git', ['rev-parse', 'HEAD'], {
         cwd: import.meta.dirname,
@@ -77,6 +92,7 @@ export default defineConfig(({ mode }) => ({
             minify: true,
         }),
         contentSecurityPolicy(),
+        firmwareCheck(),
         VitePWA({
             manifest: {
                 icons: [

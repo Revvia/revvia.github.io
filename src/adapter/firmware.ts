@@ -3,10 +3,11 @@ import { Problem } from '../controller/problem';
 // The firmware of the homemade Bluetooth CAN adapter, which is published together
 // with the app. The file has everything from the first byte of the adapter's memory
 // on, see tools/package.py of the firmware, CAN Bridge. A new file needs its size and
-// hash here.
+// hash here, and the start of the hash in its name, so that an older version of the app
+// never gets it.
 export const FIRMWARE = {
     bytes: 567392,
-    path: '/firmware/can-bridge-atoms3-lite.bin',
+    path: '/firmware/can-bridge-atoms3-lite-4fa78635.bin',
     sha256: '4fa78635c6ef07b0dbc6436d76fb27fae57359901a00f16f096a0640df7f194e',
 };
 

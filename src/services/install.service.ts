@@ -1,11 +1,6 @@
 import { BehaviorSubject } from 'rxjs';
 import { di } from 'fudgel';
-import {
-    ADAPTER_USB,
-    assertAdapterPort,
-    install,
-    InstallStep,
-} from '../adapter/install';
+import { ADAPTER_USB, install, InstallStep } from '../adapter/install';
 import { errorName, Problem } from '../controller/problem';
 import { isActive, RecordingService } from './recording.service';
 import { loadFirmware } from '../adapter/firmware';
@@ -14,12 +9,19 @@ import { LogService } from './log.service';
 export interface InstallState {
     // Why the last one failed
     error: unknown;
+    // The list was closed without choosing, maybe because it was empty.
+    isCancelled: boolean;
     // From 0 to 1
     progress: number;
     step: 'idle' | 'loading' | InstallStep | 'done';
 }
 
-const IDLE: InstallState = { error: null, progress: 0, step: 'idle' };
+const IDLE: InstallState = {
+    error: null,
+    isCancelled: false,
+    progress: 0,
+    step: 'idle',
+};
 
 export const isInstalling = ({ step }: InstallState) =>
     step !== 'idle' && step !== 'done';
@@ -33,6 +35,13 @@ export class InstallService {
     private readonly _logService = di(LogService);
     private readonly _recordingService = di(RecordingService);
     private readonly _state = new BehaviorSubject(IDLE);
+
+    // Forgets how the last one went.
+    clear() {
+        if (!isInstalling(this._state.getValue())) {
+            this._change(IDLE);
+        }
+    }
 
     // Never rejects. The state says how it went.
     async install() {
@@ -51,7 +60,13 @@ export class InstallService {
             // First, because browsers only show the list right after a click
             const port = await this._choosePort();
 
-            if (!port || isInstalling(this._state.getValue())) {
+            if (isInstalling(this._state.getValue())) {
+                return;
+            }
+
+            if (!port) {
+                this._change({ ...IDLE, isCancelled: true });
+
                 return;
             }
 
@@ -79,8 +94,9 @@ export class InstallService {
         return this._state.asObservable();
     }
 
+    // Android has serial ports too, but they rarely work with cables.
     supported() {
-        return 'serial' in navigator;
+        return 'serial' in navigator && !/Android/.test(navigator.userAgent);
     }
 
     private _change(change: Partial<InstallState>) {
@@ -89,10 +105,8 @@ export class InstallService {
 
     // Null when the user closed the list without choosing
     private async _choosePort() {
-        let port: SerialPort;
-
         try {
-            port = await navigator.serial.requestPort({
+            return await navigator.serial.requestPort({
                 filters: [ADAPTER_USB],
             });
         } catch (error) {
@@ -102,15 +116,14 @@ export class InstallService {
 
             throw new Problem('blocked', `REV_7213 ${error}`);
         }
-
-        assertAdapterPort(port);
-
-        return port;
     }
 
     private async _loadEsptool() {
         try {
-            return await this.loadEsptool();
+            const esptool = await this.loadEsptool();
+            await esptool.loadChipProgram();
+
+            return esptool;
         } catch (error) {
             throw new Problem('firmwareMissing', `REV_7214 ${error}`);
         }

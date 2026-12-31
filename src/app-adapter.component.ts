@@ -1,5 +1,6 @@
 import { BaseComponent } from './shared/base-component';
-import { Component, css, di, html } from 'fudgel';
+import { Component, ControllerMetadata, css, di, html, metadata } from 'fudgel';
+import { focusHeading } from './shared/focus-heading';
 import {
     InstallService,
     InstallState,
@@ -75,27 +76,31 @@ const AFTER = ['press', 'base', 'light'];
     `,
     template: html`
         <page-title id="install.title"></page-title>
-        <p>{{text('install.intro')}}</p>
+        <p>{{text('install.board')}}</p>
         <p class="notice">⚠ {{text('install.warning')}}</p>
         <p *if="!supported" class="notice">{{text('install.unsupported')}}</p>
         <p *if="error" class="notice error" role="alert">{{error}}</p>
+        <p *if="cancelled" class="notice" role="alert">
+            {{text('install.cancelled')}}
+        </p>
+        <p role="status">{{status}}</p>
         <div *if="running">
-            <p role="status">{{status}}</p>
             <progress
                 max="100"
                 aria-label="{{text('install.title')}}"
                 .value="percent"
             ></progress>
+            <p aria-hidden="true">{{percent}} %</p>
             <p>{{text('install.keepConnected')}}</p>
         </div>
         <div *if="done" class="result">
-            <h2 role="status">✓ {{text('install.done')}}</h2>
-            <p>{{text('install.doneCheck')}}</p>
+            <h2>✓ {{text('install.done')}}</h2>
             <ol>
                 <li *for="id of after track id">
                     {{text('install.after.' + id)}}
                 </li>
             </ol>
+            <docs-link page="capturing"></docs-link>
         </div>
         <div *if="!running">
             <h2>{{text('install.before')}}</h2>
@@ -112,18 +117,21 @@ const AFTER = ['press', 'base', 'light'];
             >
                 {{text(done ? 'install.again' : 'install.start')}}
             </button>
+            <docs-link *if="!done" page="capturing"></docs-link>
         </div>
     `,
 })
 export class AppAdapterComponent extends BaseComponent {
     after = AFTER;
     before = BEFORE;
+    cancelled = false;
     done = false;
     error = '';
     percent = 0;
     running = false;
     status = '';
     supported: boolean;
+    [metadata]!: ControllerMetadata;
     private readonly _installService = di(InstallService);
 
     constructor() {
@@ -132,24 +140,37 @@ export class AppAdapterComponent extends BaseComponent {
         this._watch(this._installService.state(), (state) => this._show(state));
     }
 
+    // The user has seen how it went.
+    override onDestroy() {
+        super.onDestroy();
+        this._installService.clear();
+    }
+
     start() {
         this._installService.install();
     }
 
     private _show(state: InstallState) {
-        // Rounded down, so that 100 is only shown when everything is sent. The
+        // Rounded down, so that 100 is only reached when everything is sent. The
         // comparison comes after that.
         const percent = Math.floor(state.progress * 100);
         const step =
             state.step === 'writing' && percent === 100
                 ? 'verifying'
                 : state.step;
+        const wasRunning = this.running;
+        this.cancelled = state.isCancelled;
         this.done = step === 'done';
         this.error = state.error ? problemText(state.error, this._text) : '';
         this.percent = percent;
         this.running = isInstalling(state);
-        this.status = this.running
-            ? this.text(`install.state.${step}`, { percent })
-            : '';
+        // Without the number, because a screen reader says every change.
+        this.status =
+            this.running || this.done ? this.text(`install.state.${step}`) : '';
+
+        if (this.running !== wasRunning) {
+            // The button is gone, or a new one.
+            setTimeout(() => focusHeading(this[metadata]?.host));
+        }
     }
 }
