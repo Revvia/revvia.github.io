@@ -13,7 +13,8 @@ export enum MessageState {
 }
 
 export interface MessageInterface {
-    // If this is certainly the adapter that stores firmware. Only that one may get it.
+    // If this looks like the adapter that stores firmware. Only that one may get it.
+    // Another device with the same chip could look the same.
     isBlueAdapter?(): boolean;
     ready(): Observable<boolean>;
     receive(): Observable<Uint8Array>;

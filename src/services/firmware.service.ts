@@ -1,14 +1,16 @@
 import { BehaviorSubject } from 'rxjs';
 import { CAN_BYTE } from '../controller/can-setting';
-import { changedFields, Settings } from '../controller/field-values';
 import { ControllerService, UpdateSession } from './controller.service';
 import { di } from 'fudgel';
+import { differences } from '../controller/write-order';
 import { FileService } from './file.service';
 import { FirmwareImage } from '../firmware/image';
 import { FirmwareOrder, storeInAdapter } from '../firmware/upload';
 import { I18nService } from '../i18n/i18n.service';
 import { Problem, problemText } from '../controller/problem';
 import { ReportService } from './report.service';
+import type { Settings } from '../controller/field-values';
+import { steadyNow } from '../controller/clock';
 import { WakeLockService } from './wake-lock.service';
 
 export type FirmwarePhase =
@@ -16,14 +18,16 @@ export type FirmwarePhase =
     | 'reading'
     // To the adapter. The controller isn't involved, and the user can cancel it.
     | 'storing'
-    // The adapter updates the controller. Nothing can stop that.
+    // The adapter gets the end of the file, and updates the controller. Nothing can stop
+    // that.
     | 'installing'
     // Asks the controller until it answers
     | 'checking'
     | 'done';
 
 export type FirmwareResult =
-    // The controller got nothing. "error" says why, if the user didn't cancel it.
+    // The controller got nothing. "error" says why, if the user didn't cancel it. With
+    // the other results, it says what else was unusual.
     | 'cancelled'
     | 'notStarted'
     // It answers, and has the same settings, others, or nobody knows what it had.
@@ -87,7 +91,7 @@ export class FirmwareService {
 
     constructor(private readonly _controllerService = di(ControllerService)) {}
 
-    // Only until the adapter has the whole file
+    // Only until the last piece of the file
     cancel() {
         this._isCancelled = true;
     }
@@ -123,11 +127,9 @@ export class FirmwareService {
         } catch (error) {
             this._note(`failed: ${error}`);
             this._update({
-                error: problemText(error, (id, values) =>
-                    this._i18nService.get(id, values)
-                ),
+                error: this._textOf(error),
                 phase: 'done',
-                result: order.isComplete ? 'interrupted' : 'notStarted',
+                result: order.isCommitted ? 'interrupted' : 'notStarted',
             });
         } finally {
             this._note(`ended: ${this.snapshot().result}`);
@@ -201,6 +203,11 @@ export class FirmwareService {
         }
 
         await session.quiet(this.timing.settle);
+
+        if (before) {
+            session.checkAwake();
+        }
+
         this._update({ phase: 'storing' });
 
         if (!(await this._store(session, order))) {
@@ -209,8 +216,6 @@ export class FirmwareService {
             return;
         }
 
-        this._note('the adapter has it');
-        this._update({ phase: 'installing' });
         await session.pause(this.timing.install);
         this._update({ phase: 'checking' });
         const after = await this._waitForAnswer(session);
@@ -220,28 +225,43 @@ export class FirmwareService {
         } else if (!before) {
             this._end('answers');
         } else {
-            this._end(
-                changedFields(before, after).length ? 'different' : 'same'
-            );
+            const { bytes, fields } = differences(before, after);
+            this._end(bytes.length || fields.length ? 'different' : 'same');
         }
     }
 
+    // Resolves to false when the user cancelled it
     private async _store(session: UpdateSession, order: FirmwareOrder) {
         try {
-            return await storeInAdapter(order, session, {
+            const isStored = await storeInAdapter(order, session, {
+                committed: () => this._update({ phase: 'installing' }),
                 isCancelled: () => this._isCancelled,
                 progress: (progress) => this._update({ progress }),
                 timeout: this.timing.answer,
             });
+
+            if (isStored) {
+                this._note('the adapter has it');
+            }
+
+            return isStored;
         } catch (error) {
             if (
-                order.isComplete &&
+                order.isCommitted &&
                 error instanceof Problem &&
                 error.id === 'firmwareRefused'
             ) {
-                // It has everything, so it may be updating the controller now, whatever
-                // it says.
+                // It may be updating the controller now, so nothing else is sent, and the
+                // controller gets the time that it takes.
                 this._note(`no confirmation: ${error}`);
+                this._update({
+                    error: this._textOf(
+                        new Problem(
+                            'firmwareUnsure',
+                            `REV_4814 ${error.message}`
+                        )
+                    ),
+                });
 
                 return true;
             }
@@ -250,17 +270,23 @@ export class FirmwareService {
         }
     }
 
+    private _textOf(error: unknown) {
+        return problemText(error, (id, values) =>
+            this._i18nService.get(id, values)
+        );
+    }
+
     private _update(changes: Partial<FirmwareState>) {
         this._state.next({ ...this.snapshot(), ...changes });
     }
 
     private async _waitForAnswer(session: UpdateSession) {
-        const end = performance.now() + this.timing.check;
+        const end = steadyNow() + this.timing.check;
 
         for (;;) {
             const settings = await session.read();
 
-            if (settings || performance.now() > end) {
+            if (settings || steadyNow() > end) {
                 return settings;
             }
 

@@ -14,6 +14,7 @@ import { Problem } from '../src/controller/problem';
 import { SettingsService } from '../src/services/settings.service';
 import { TabLockService } from '../src/services/tab-lock.service';
 import { until, wait } from './helpers';
+import { WakeLockService } from '../src/services/wake-lock.service';
 
 const FILE = inventFirmware();
 const IMAGE = await checkFirmware(new Blob([FILE]));
@@ -77,11 +78,15 @@ describe('the file', () => {
     });
 });
 
+let last: FirmwareAdapter | undefined;
+
 const setup = async (
     t: TestContext,
     change: (adapter: FirmwareAdapter) => void = () => {}
 ) => {
-    const adapter = new FirmwareAdapter();
+    // One at a time, because each asks its controller again and again.
+    last?.unplug();
+    const adapter = (last = new FirmwareAdapter());
     change(adapter);
     const messages = new MessageService();
     const transport = new BehaviorSubject<TransportState>('closed');
@@ -118,8 +123,9 @@ const setup = async (
     });
     const firmware = new FirmwareService(controller);
     firmware.timing = {
+        // More than the time that the adapter takes to give up
         answer: 200,
-        check: 300,
+        check: 2000,
         checkInterval: 10,
         install: 15000 / SPEED,
         settle: 10,
@@ -155,6 +161,17 @@ const setup = async (
 
 const resultOf = ({ firmware }: { firmware: FirmwareService }) =>
     firmware.snapshot().result;
+
+// The last piece of the file, and with it the CRC-32
+const LAST_PIECE = 57;
+
+test('it waits long enough for a real adapter and controller', () => {
+    const { answer, check, install } = new FirmwareService().timing;
+    // In the recorded update, these took 0.5 and 7.6 seconds.
+    assert.ok(answer >= 2000);
+    assert.ok(install >= 15000);
+    assert.ok(check >= 30000);
+});
 
 describe('uploading', () => {
     test('the controller has the file, and nothing else was sent', async (t) => {
@@ -256,6 +273,59 @@ describe('uploading', () => {
         await first;
         assert.equal(tab.uploaded().length, 62);
     });
+
+    test('data without a known meaning counts as well', async (t) => {
+        const tab = await setup(t);
+        const done = tab.firmware.start(IMAGE, false);
+        await until(
+            'installing',
+            () => tab.firmware.snapshot().phase === 'installing'
+        );
+        // The first digit of a port
+        tab.adapter.settings[82] ^= 0x80;
+        await done;
+        assert.equal(resultOf(tab), 'different');
+    });
+
+    test('closing does nothing until it is over', async (t) => {
+        const tab = await setup(t);
+        tab.adapter.answer = () => {
+            tab.firmware.close();
+
+            return null;
+        };
+        await tab.firmware.start(IMAGE, false);
+        assert.equal(resultOf(tab), 'same');
+        assert.equal(tab.phases.filter((x) => x === 'idle').length, 1);
+        tab.firmware.close();
+        assert.equal(tab.firmware.snapshot().phase, 'idle');
+    });
+
+    test('the screen stays on until it is over', async (t) => {
+        const service = di(WakeLockService);
+        const calls: string[] = [];
+        t.mock.method(service, 'request', (x: string) => calls.push(`+${x}`));
+        t.mock.method(service, 'release', (x: string) => calls.push(`-${x}`));
+        const tab = await setup(t);
+        tab.adapter.answer = () => {
+            assert.equal(calls.at(-1), '+firmware');
+
+            return null;
+        };
+        await tab.firmware.start(IMAGE, false);
+        assert.equal(calls.at(-1), '-firmware');
+    });
+
+    test('the progress grows with each part', async (t) => {
+        const tab = await setup(t);
+        const steps = new Set<number>();
+        tab.firmware.state().subscribe((x) => steps.add(x.progress));
+        await tab.firmware.start(IMAGE, false);
+        assert.deepEqual(
+            [...steps].map((x) => Math.round(x * 62)),
+            Array.from({ length: 63 }, (_, i) => i)
+        );
+    });
 });
 
 const isUnchanged = (tab: Awaited<ReturnType<typeof setup>>) => {
@@ -264,8 +334,8 @@ const isUnchanged = (tab: Awaited<ReturnType<typeof setup>>) => {
 };
 
 describe('nothing reaches the controller', () => {
-    test('when the user cancels before the last part', async (t) => {
-        for (const part of [1, 2, 30, 60]) {
+    test('when the user cancels before the last piece', async (t) => {
+        for (const part of [1, 2, 30, LAST_PIECE - 1]) {
             const tab = await setup(t);
             tab.adapter.answer = (x) => {
                 if (x === part) {
@@ -279,6 +349,16 @@ describe('nothing reaches the controller', () => {
             isUnchanged(tab);
             assert.deepEqual(tab.uploaded().at(-1), [0x18, 0x18]);
             assert.equal(tab.adapter.isUploading, false);
+
+            // The next one isn't cancelled.
+            tab.adapter.answer = () => null;
+            tab.firmware.close();
+            await until(
+                'live',
+                () => tab.controller.snapshot().state === 'live'
+            );
+            await tab.firmware.start(IMAGE, false);
+            assert.equal(resultOf(tab), 'same');
         }
     });
 
@@ -297,7 +377,7 @@ describe('nothing reaches the controller', () => {
             [1, []],
             [20, [0x15]],
             [20, []],
-            [59, []],
+            [LAST_PIECE - 1, []],
         ] as const) {
             const tab = await setup(t);
             tab.adapter.answer = (x) => (x === part ? [...answer] : null);
@@ -307,6 +387,16 @@ describe('nothing reaches the controller', () => {
             isUnchanged(tab);
             assert.deepEqual(tab.uploaded().at(-1), [0x18, 0x18]);
         }
+    });
+
+    test('when the adapter is still busy, which nothing may disturb', async (t) => {
+        const tab = await setup(t, (x) => (x.isOff = true));
+        tab.adapter.isBusy = true;
+        await tab.firmware.start(IMAGE, true);
+        assert.equal(resultOf(tab), 'notStarted');
+        assert.match(tab.firmware.snapshot().error!, /2 minutes.*REV_4813/);
+        // Only the first message
+        assert.equal(tab.uploaded().length, 1);
     });
 
     test('when the adapter is unplugged', async (t) => {
@@ -324,6 +414,27 @@ describe('nothing reaches the controller', () => {
         // What was left behind sends nothing.
         await wait(250);
         assert.equal(tab.uploaded().length, 21);
+    });
+
+    test('when the computer slept before it', async (t) => {
+        const tab = await setup(t);
+        t.mock.method(di(FileService), 'saveBackup', () => {
+            tab.controller.timing.trust = -1;
+        });
+        await tab.firmware.start(IMAGE, false);
+        assert.match(tab.firmware.snapshot().error!, /REV_4721/);
+        assert.deepEqual(tab.uploaded(), []);
+    });
+
+    test('when there is no live data', async (t) => {
+        const tab = await setup(t);
+        tab.controller.timing.liveTimeout = 60;
+        const { bytes } = tab.adapter;
+        const next = bytes.next.bind(bytes);
+        bytes.next = (x) => (x?.[3] === 0x59 ? undefined : next(x));
+        await tab.firmware.start(IMAGE, false);
+        assert.match(tab.firmware.snapshot().error!, /REV_4811/);
+        assert.deepEqual(tab.uploaded(), []);
     });
 
     test('when the motor turns', async (t) => {
@@ -357,7 +468,7 @@ describe('nothing reaches the controller', () => {
     });
 });
 
-describe('after the adapter has the file', () => {
+describe('after the last piece of the file', () => {
     const installing = async (tab: Awaited<ReturnType<typeof setup>>) => {
         const done = tab.firmware.start(IMAGE, false);
         await until(
@@ -369,13 +480,66 @@ describe('after the adapter has the file', () => {
         return { done };
     };
 
-    test('cancelling changes nothing', async (t) => {
-        const tab = await setup(t);
-        const { done } = await installing(tab);
-        tab.firmware.cancel();
-        await done;
-        assert.equal(resultOf(tab), 'same');
-        assert.equal(tab.uploaded().length, 62);
+    test('it can not be cancelled any more, and the state says so', async (t) => {
+        for (const part of [LAST_PIECE, LAST_PIECE + 1, 60, 61]) {
+            const tab = await setup(t);
+            tab.adapter.answer = (x) => {
+                if (x === part) {
+                    assert.equal(tab.firmware.snapshot().phase, 'installing');
+                    tab.firmware.cancel();
+                }
+
+                return null;
+            };
+            await tab.firmware.start(IMAGE, false);
+            assert.equal(resultOf(tab), 'same');
+            assert.equal(tab.uploaded().length, 62);
+        }
+    });
+
+    test('without a confirmation, nothing else is sent', async (t) => {
+        for (const [part, answer] of [
+            [LAST_PIECE, []],
+            [LAST_PIECE, [0x15]],
+            [60, [0x44]],
+        ] as const) {
+            const tab = await setup(t);
+            tab.adapter.answer = (x) => {
+                if (x !== part) {
+                    return null;
+                }
+
+                // It gives up by itself.
+                setTimeout(() => tab.adapter.giveUp(), 300);
+
+                return [...answer];
+            };
+            await tab.firmware.start(IMAGE, false);
+            assert.equal(resultOf(tab), 'same');
+            assert.match(tab.firmware.snapshot().error!, /REV_4807/);
+            assert.equal(tab.uploaded().length, part + 1);
+            assert.deepEqual(tab.adapter.wrong, []);
+        }
+    });
+
+    test('unplugging it before its answer ends the upload for good', async (t) => {
+        for (const part of [LAST_PIECE, 61]) {
+            const tab = await setup(t);
+            tab.adapter.answer = (x) => {
+                if (x !== part) {
+                    return null;
+                }
+
+                setTimeout(tab.unplug, 20);
+
+                return [];
+            };
+            await tab.firmware.start(IMAGE, false);
+            assert.equal(resultOf(tab), 'interrupted');
+            await wait(tab.firmware.timing.answer + 100);
+            assert.equal(tab.firmware.snapshot().phase, 'done');
+            assert.equal(tab.uploaded().length, part + 1);
+        }
     });
 
     test('unplugging it is dangerous, and the page says so', async (t) => {
@@ -393,6 +557,7 @@ describe('after the adapter has the file', () => {
         bytes.next = (x) => (x?.[0] === 0x44 ? undefined : next(x));
         await tab.firmware.start(IMAGE, false);
         assert.equal(resultOf(tab), 'same');
+        assert.match(tab.firmware.snapshot().error!, /REV_4807/);
         assert.equal(tab.uploaded().length, 62);
         assert.deepEqual(tab.adapter.installed, [...FILE]);
     });
@@ -403,6 +568,8 @@ test('an order gives each part once, and nothing after its end', () => {
 
     for (let i = 0; i < order.count; i += 1) {
         assert.equal(order.isComplete, false);
+        assert.equal(order.isAtLastPiece, i === LAST_PIECE);
+        assert.equal(order.isCommitted, i > LAST_PIECE);
         FirmwareOrder.take(order);
     }
 

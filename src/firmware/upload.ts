@@ -3,8 +3,8 @@ import { Observable } from 'rxjs';
 import { Problem } from '../controller/problem';
 
 // Gives a firmware file to the blue adapter. It stores the whole file, and then sends
-// it to the controller by itself. So until the last part, the controller isn't
-// involved, and stopping is harmless. See docs/firmware.md.
+// it to the controller by itself. It checks the CRC-32 at the end of the file first, so
+// before the last piece of the file, stopping is harmless. See docs/firmware.md.
 //
 // The messages are exactly the ones of Votol's program in a recorded update.
 
@@ -15,6 +15,8 @@ const ACK = 0x06;
 const CANCEL = 0x18;
 const ASK = 0x43;
 const DONE = 0x44;
+// What follows the last piece of the file: filler, two times EOT and an empty header
+const PARTS_AFTER_FILE = 4;
 
 const BIG = 1024;
 const SMALL = 128;
@@ -103,7 +105,17 @@ export class FirmwareOrder {
         return this.#parts.length;
     }
 
-    // The last part was taken. From then on, the adapter may be updating the controller.
+    // The next part is the last piece of the file.
+    get isAtLastPiece() {
+        return this.#next === this.#parts.length - PARTS_AFTER_FILE - 1;
+    }
+
+    // The adapter may have the whole file, so it may update the controller, whatever it
+    // says.
+    get isCommitted() {
+        return this.#next >= this.#parts.length - PARTS_AFTER_FILE;
+    }
+
     get isComplete() {
         return this.#next === this.#parts.length;
     }
@@ -121,7 +133,7 @@ export class FirmwareOrder {
 
     // The message that ends it early
     static cancel(order: FirmwareOrder) {
-        if (order.isComplete || order.#isCancelled) {
+        if (order.isCommitted || order.#isCancelled) {
             throw new Error('REV_4806 Too late to cancel');
         }
 
@@ -133,12 +145,16 @@ export class FirmwareOrder {
 
 export interface UploadPort {
     cancel(order: FirmwareOrder): Promise<void>;
+    // Rejects when the connection ends.
+    pause(ms: number): Promise<void>;
     // Everything that arrives
     raw: Observable<Uint8Array>;
     send(order: FirmwareOrder): Promise<void>;
 }
 
 export interface UploadOptions {
+    // Called before the last piece of the file. From then on, it can't be cancelled.
+    committed(): void;
     isCancelled(): boolean;
     // After each part, from 0 to 1
     progress(part: number): void;
@@ -151,21 +167,22 @@ class Answers {
     private readonly _bytes: number[] = [];
     private _wake = () => {};
 
+    constructor(private readonly _pause: UploadPort['pause']) {}
+
     add(bytes: Uint8Array) {
-        this._bytes.push(...bytes);
-        this._wake();
+        if (bytes.length) {
+            this._bytes.push(...bytes);
+            this._wake();
+        }
     }
 
-    // Null when nothing came in time
+    // Null when nothing came in time. Rejects when the connection ends.
     async next(ms: number): Promise<number | null> {
         if (!this._bytes.length) {
-            await new Promise<void>((resolve) => {
-                const timer = setTimeout(resolve, ms);
-                this._wake = () => {
-                    clearTimeout(timer);
-                    resolve();
-                };
-            });
+            await Promise.race([
+                new Promise<void>((resolve) => (this._wake = resolve)),
+                this._pause(ms),
+            ]);
         }
 
         return this._bytes.shift() ?? null;
@@ -173,21 +190,28 @@ class Answers {
 }
 
 // Resolves to true when the adapter has the file, and to false when the user cancelled
-// it. When this rejects and the order isn't complete, the controller got nothing.
+// it. When this rejects and the order isn't committed, the controller got nothing.
 export const storeInAdapter = async (
     order: FirmwareOrder,
     port: UploadPort,
-    { isCancelled, progress, timeout }: UploadOptions
+    { committed, isCancelled, progress, timeout }: UploadOptions
 ): Promise<boolean> => {
-    const answers = new Answers();
+    const answers = new Answers(port.pause);
     const subscription = port.raw.subscribe((bytes) => answers.add(bytes));
+    let hasStarted = false;
     let sent = 0;
+    const cancel = async () => {
+        await port.cancel(order);
+        // Until then, it doesn't listen to anything else. Without an answer, it gives
+        // up by itself after some seconds.
+        await answers.next(timeout);
+    };
     const send = async () => {
         await port.send(order);
         sent += 1;
         progress(sent / order.count);
     };
-    const expect = async (wanted: number) => {
+    const answerTo = async (wanted: number) => {
         const end = performance.now() + timeout;
         let answer: number | null;
 
@@ -196,6 +220,11 @@ export const storeInAdapter = async (
         do {
             answer = await answers.next(Math.max(0, end - performance.now()));
         } while (answer === ASK && wanted !== ASK);
+
+        return answer;
+    };
+    const expect = async (wanted: number) => {
+        const answer = await answerTo(wanted);
 
         if (answer !== wanted) {
             throw new Problem(
@@ -207,15 +236,23 @@ export const storeInAdapter = async (
 
     try {
         await send();
-        await expect(ASK);
+        const first = await answerTo(ASK);
+
+        if (first !== ASK) {
+            throw new Problem('firmwareBusy', `REV_4813 Answer ${first}`);
+        }
+
+        hasStarted = true;
 
         while (!order.isComplete) {
-            if (isCancelled()) {
-                await port.cancel(order);
-                // Until then, it doesn't listen to anything else.
-                await answers.next(timeout);
+            if (!order.isCommitted && isCancelled()) {
+                await cancel();
 
                 return false;
+            }
+
+            if (order.isAtLastPiece) {
+                committed();
             }
 
             await send();
@@ -231,9 +268,10 @@ export const storeInAdapter = async (
 
         return true;
     } catch (error) {
-        if (!order.isComplete) {
-            // It may wait for more. It also gives up by itself, after some seconds.
-            await port.cancel(order).catch(() => {});
+        // It may wait for more. But nothing may disturb an update of the controller, and
+        // without any answer, it could still be busy with the one before.
+        if (hasStarted && !order.isCommitted) {
+            await cancel().catch(() => {});
         }
 
         throw error;

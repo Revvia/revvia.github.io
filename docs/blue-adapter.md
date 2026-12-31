@@ -35,7 +35,8 @@ The adapter keeps the last firmware file that was sent to it, also without power
 | The adapter says nothing on the USB side, whatever happens                                                                                                                                                                                           | Bench     |
 | When the motor is nearly standing still, a controller answers `06`, waits 1 second, turns the motor output off, marks itself for an update and starts its boot program                                                                               | Code      |
 | In the boot program of a 260S, which versions 30 and 94 probably share: it waits for a file, also after switching off and on. The old program is erased when the file comes, and the vehicle doesn't run until a complete, undamaged one has arrived | Code      |
-| If a real controller does the same                                                                                                                                                                                                                   | Not known |
+| A real controller with version 94 did the same when it got the file after `BLOOD`: it answered `06`, restarted, asked for the file and [ran again](firmware.md#how-it-works)                                                                         | Vehicle   |
+| If a real controller still waits for a file after an update that was cut off                                                                                                                                                                         | Not known |
 
 Nothing tells you if a file is stored, or which one. A used adapter may have the firmware of somebody else's controller in it, and it doesn't check if the file fits yours.
 
@@ -55,7 +56,7 @@ Commands are messages of 24 bytes on the USB side, at 115200 baud, see [Messages
 | `RESET`      | Sends `02 55 aa aa`. It says nothing on the USB side, also when the controller confirms. By the code, the controller restarts 1 second later                              | Bench          |
 | `RESTT`      | Restarts only the adapter. Nothing comes on the CAN bus                                                                                                                   | Bench          |
 | `CLERR`      | Sends the stored firmware file, see [above](#clerr-doesnt-clear-faults)                                                                                                   | Bench          |
-| `BLOOD`      | Takes a new firmware file, stores it and sends it, see [below](#blood-and-the-stored-firmware-file)                                                                       | Bench          |
+| `BLOOD`      | Takes a new firmware file, stores it and sends it, see [below](#blood-and-the-stored-firmware-file)                                                                       | Bench, vehicle |
 | `RSFSE`      | Nothing: no answer, nothing on the CAN bus, and no difference afterwards. Votol's program calls it a factory setting, but no controller firmware that was read acts on it | Bench, code    |
 | `STFSE`      | Belongs to `RSFSE`. It wasn't tried, so it could be that `RSFSE` only does something after it                                                                             | Not known      |
 

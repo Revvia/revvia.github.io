@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, test } from 'node:test';
-import { checkFirmware } from '../src/firmware/image';
+import { checkFirmware, knownFirmware } from '../src/firmware/image';
 import { di, metadata } from 'fudgel';
 import type { FirmwareState } from '../src/services/firmware.service';
 import { inventFirmware } from './firmware-adapter';
@@ -10,6 +10,9 @@ import { text } from './helpers';
 
 (globalThis as any).__REVVIA_VERSION__ = 'test';
 const { AppFirmwareComponent } = await import('../src/app-firmware.component');
+const { AppConnectComponent } = await import('../src/app-connect.component');
+const { HistoryService } = await import('../src/services/history.service');
+const { PageNoticesComponent } = await import('../src/page-notices.component');
 const { ConfirmService } = await import('../src/services/confirm.service');
 const { ControllerService } =
     await import('../src/services/controller.service');
@@ -101,26 +104,87 @@ test('it asks once before unknown firmware', async () => {
     assert.deepEqual(starts, [false]);
 });
 
-test('known firmware needs no question', async () => {
+test('known firmware needs no question, but silence does', async () => {
     const image = await checkFirmware(new Blob([file]));
     Object.assign(image, { known: { controller: 'EM150-3', version: '94' } });
     Object.assign(page, { _image: image });
+    setController('live');
+    await page.start();
+    assert.equal(questions, 0);
     setController('noAnswer');
     assert.equal(page.isSilent, true);
     await page.start();
-    assert.equal(questions, 0);
-    assert.deepEqual(starts, [true]);
+    assert.equal(questions, 1);
+    assert.deepEqual(starts, [false, true]);
 });
 
-test('the answer does not count when the connection changed meanwhile', async () => {
+test('the answer does not count when something changed meanwhile', async (t) => {
     await page.choose();
-    di(ConfirmService).ask = async () => {
-        setController('noAnswer');
 
-        return true;
-    };
-    await page.start();
-    assert.deepEqual(starts, []);
+    for (const change of [
+        async () => setController('noAnswer'),
+        () => page.choose(),
+    ]) {
+        setController('live');
+        t.mock.method(di(ConfirmService), 'ask', async () => {
+            await change();
+
+            return true;
+        });
+        await page.start();
+        assert.deepEqual(starts, []);
+    }
+});
+
+test('leaving the page forgets a good result', () => {
+    let closed = 0;
+    const { close } = service;
+    service.close = () => (closed += 1);
+    page.onDestroy();
+    assert.equal(closed, 1);
+    // But what to do about a broken controller stays.
+    setState({ phase: 'done', result: 'silent' });
+    new AppFirmwareComponent().onDestroy();
+    assert.equal(closed, 1);
+    service.close = close;
+});
+
+// A known one is uploaded without a question. The numbers are of the files themselves.
+test('only the two real files are known', () => {
+    const known = (hash: string) => knownFirmware(hash)?.version;
+    assert.equal(
+        known(
+            '842d9f27e3d04d3def4275cfe750bec75ece06673596aca3b0c2d7b802cd8ed7'
+        ),
+        '30'
+    );
+    assert.equal(
+        known(
+            '9e02d58faa90c451ace6a72d85761cd78cd83b7d28afbd31e652e87b0db856c2'
+        ),
+        '94'
+    );
+    assert.equal(known('0'.repeat(64)), undefined);
+});
+
+test('its messages leave out what the page says itself', () => {
+    const notices = new PageNoticesComponent();
+    (di(HistoryService) as any)._activeFaults.next([7]);
+    notices.page = 'firmware';
+    notices.onInit();
+    setController('noAnswer');
+    assert.deepEqual(notices.notices, []);
+    notices.onDestroy();
+    (di(HistoryService) as any)._activeFaults.next([]);
+});
+
+test('nobody can disconnect meanwhile', () => {
+    const connect = new AppConnectComponent();
+    setController('updating');
+    assert.equal(connect.isBusy, true);
+    setController('live');
+    assert.equal(connect.isBusy, false);
+    connect.onDestroy();
 });
 
 test('it can only be cancelled until the adapter has the file', () => {

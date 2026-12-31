@@ -27,9 +27,6 @@ export interface LinkTransport {
 }
 
 export interface LinkSession {
-    // Both are for a firmware file, and reject like request().
-    cancelFirmware(order: FirmwareOrder, timeout: number): Promise<void>;
-    sendFirmware(order: FirmwareOrder, timeout: number): Promise<void>;
     pause(ms: number): Promise<void>;
     // Resolves when no message arrived for this long, so late replies are gone.
     // Gives up after 10 times as long.
@@ -49,6 +46,9 @@ export interface LinkSession {
     sendRemote(order: RemoteOrder, timeout: number): Promise<void>;
     // The same for the message that restarts the controller
     sendRestart(timeout: number): Promise<void>;
+    // The same for the next part of a firmware file, and for ending it early
+    sendFirmware(order: FirmwareOrder, timeout: number): Promise<void>;
+    cancelFirmware(order: FirmwareOrder, timeout: number): Promise<void>;
 }
 
 // Runs a task while other tabs don't send, or not at the same time when it has to

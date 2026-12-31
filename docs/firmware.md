@@ -19,7 +19,7 @@ Revvia has no firmware and links to none. You open your own file.
 2. Open "Dangerous", then "Open Firmware", and choose the file.
 3. Press "Upload". Revvia saves the settings to a file first.
 4. The file goes to the adapter, for about 7 seconds. You can cancel this, and the controller isn't changed.
-5. The adapter updates the controller, for about 8 seconds. **Now nothing may be unplugged or switched off, and nothing can stop it.** Revvia waits longer than that, and then asks for the settings.
+5. The adapter gets the end of the file, and updates the controller, for about 8 seconds. **Now nothing may be unplugged or switched off, and nothing can stop it.** Revvia waits longer than that, and then asks for the settings.
 
 When the controller answers with the same settings, everything looks right. The adapter never says if the update worked, and the version that is shown comes from the adapter, not from the firmware. So Revvia can't prove that the new one is in it.
 
@@ -28,10 +28,10 @@ When the controller answers with the same settings, everything looks right. The 
 The controller probably waits for a file now, and the vehicle doesn't run until it gets one. By the program code of a very similar controller, it also does that after switching off and on, so the upload can be repeated. **Nobody has tried this on a real one yet.**
 
 1. Leave everything connected for two minutes. The adapter may still be trying.
-2. Switch the vehicle off, and on again after 30 seconds. If Revvia gets an answer now, you are done.
-3. Plug the adapter out and in again, and connect. Revvia says "No answer".
+2. Switch the vehicle off, and on again after 30 seconds.
+3. Plug the adapter out and in again, and connect. If Revvia gets an answer now, you are done. Otherwise it says "No answer".
 4. Open the same file and upload it again. This works without an answer from the controller.
-5. If that doesn't help, try the same with Votol's own program.
+5. If that doesn't help, try the same with Votol's own program. It is also the way out when a wrong firmware answers, but Revvia refuses to upload because it gets no live data or thinks that the motor turns.
 
 ## How it works
 
@@ -47,11 +47,12 @@ What is known about the adapter is in [How the blue adapter behaves](blue-adapte
 | 14.0    | The controller says `44`. The adapter doesn't pass that on                                                     |
 | 15.0    | The controller runs again. All settings are as before                                                          |
 
-Revvia sends exactly the same messages as that program, also its extra block of `1a` at the end, which the adapter cuts off.
+**Revvia itself has only been tested with a simulated adapter and controller yet.** It sends exactly the same messages as that program, also its extra block of `1a` at the end, which the adapter cuts off.
 
 - **The file:** 57,340 bytes for the addresses `08001800` to `0800F7FB`. The last 4 bytes are the CRC-32 of the rest, as the STM32 hardware calculates it. Revvia refuses everything else, also files for controllers with a serial connector, which are built differently.
-- **The adapter:** only the one with the USB ID `1a86:55d8`. When the controller answers, its settings must also have the bytes that this adapter always fills in.
-- **Until the last message,** the adapter doesn't touch the controller. When anything is unexpected, Revvia ends the upload with `18 18`. A damaged file in the adapter isn't used, because it checks the CRC-32.
+- **The adapter:** only one with the USB ID `1a86:55d8`. That is the ID of its USB chip, so another cable could have the same. When the controller answers, its settings must also have the bytes that this adapter always fills in. Without an answer, Revvia asks you if it is the right one.
+- **Until the last piece of the file,** the adapter doesn't touch the controller, because the CRC-32 is missing. When anything is unexpected, Revvia ends the upload with `18 18`.
+- **From the last piece on,** nobody can be sure of that, so it can't be cancelled any more. When the adapter doesn't confirm the rest, Revvia stops and says so at the end.
 - **After the last message,** Revvia sends nothing for 15 seconds, whatever the adapter says.
 - `CLERR` would send the stored file once more. Revvia never sends it.
 

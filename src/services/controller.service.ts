@@ -122,9 +122,10 @@ export interface RemoteSession {
 // What an update of the firmware can do while nothing else uses the connection.
 // Everything fails after the connection ended.
 export interface UpdateSession extends UploadPort {
+    // Throws when the last answer is so old that another controller could be there.
+    checkAwake(): void;
     // Null without an answer. Only right after read().
     live(): Promise<LiveData | null>;
-    pause(ms: number): Promise<void>;
     // Resolves when no message arrived for this long
     quiet(ms: number): Promise<void>;
     // Null without a complete answer
@@ -393,6 +394,7 @@ export class ControllerService {
             return task({
                 cancel: (order) =>
                     link.cancelFirmware(order, this.timing.writeTimeout),
+                checkAwake: session.checkAwake,
                 live: session.live,
                 pause: session.pause,
                 quiet: link.quiet,
@@ -800,7 +802,7 @@ export class ControllerService {
     private _writeSession(
         session: LinkSession,
         finish: WriteSession['finish']
-    ): WriteSession {
+    ): WriteSession & Pick<UpdateSession, 'checkAwake'> {
         // The last sign that this is still the same controller. When a phone
         // sleeps for a moment, the adapter can be on another one after that.
         let last = steadyNow();
@@ -814,6 +816,7 @@ export class ControllerService {
         };
 
         return {
+            checkAwake,
             finish,
             live: async () => {
                 const reply = await this._show(session, ShowKind.BATTERY);

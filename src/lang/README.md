@@ -5,7 +5,7 @@ The English texts are in `en-us*.ts` in this folder. Every other language has a 
 | File                                                 | What is in it                                                                                      |
 | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | `README.md`                                          | Who made and checked it, the glossary, and words that a native speaker has to decide               |
-| `index.ts`, `capture.ts`, `controller.ts`, `ride.ts` | The texts. Those of `en-us-remote.ts` are in `controller.ts`                                       |
+| `index.ts`, `capture.ts`, `controller.ts`, `ride.ts` | The texts. Those of `en-us-remote.ts` and `en-us-firmware.ts` are in `controller.ts`               |
 | `terms.ts`                                           | The terms of use. Only there when they are translated                                              |
 | `info.ts`                                            | Name and direction. `isUnfinished` hides the language, except on the development server            |
 | `check.ts`                                           | For the tests: the words for "not", and texts that are the same as in English on purpose           |

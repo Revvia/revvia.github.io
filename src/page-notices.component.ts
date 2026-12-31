@@ -132,15 +132,23 @@ export class PageNoticesComponent extends BaseComponent {
                 );
                 const isDangerous =
                     !!task && ['learning', 'memory', 'problem'].includes(task);
-                // The page for writing says more about silence.
-                const isShown = ({ id }: Notice) =>
-                    this.page === 'ride'
-                        ? id === 'write' && isDangerous
-                        : this.page === 'firmware' && id === 'noAnswer'
-                          ? false
-                          : this.page === 'remote' || this.page === 'firmware'
-                            ? id !== 'faults' && (id !== 'write' || isDangerous)
-                            : this.page !== 'write' || id !== 'noAnswer';
+                const isUrgent = ({ id }: Notice) =>
+                    id !== 'faults' && (id !== 'write' || isDangerous);
+                const isShown = (notice: Notice) => {
+                    switch (this.page) {
+                        case 'ride':
+                            return notice.id === 'write' && isDangerous;
+                        case 'remote':
+                            return isUrgent(notice);
+                        // These two say more about silence.
+                        case 'firmware':
+                            return notice.id !== 'noAnswer' && isUrgent(notice);
+                        case 'write':
+                            return notice.id !== 'noAnswer';
+                        default:
+                            return true;
+                    }
+                };
                 this.notices = all.filter(isShown);
             }
         );

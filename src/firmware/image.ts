@@ -30,6 +30,8 @@ const KNOWN = new Map<string, KnownFirmware>([
     ],
 ]);
 
+export const knownFirmware = (hash: string) => KNOWN.get(hash) ?? null;
+
 const KEY = Symbol('checked');
 
 // The CRC-32 of the STM32 hardware, over words with the low byte first. The adapter
@@ -108,5 +110,5 @@ export const checkFirmware = async (file: Blob): Promise<FirmwareImage> => {
     const digest = await crypto.subtle.digest('SHA-256', bytes);
     const hash = toHex(new Uint8Array(digest)).replace(/ /g, '');
 
-    return new FirmwareImage(KEY, bytes, hash, KNOWN.get(hash) ?? null);
+    return new FirmwareImage(KEY, bytes, hash, knownFirmware(hash));
 };

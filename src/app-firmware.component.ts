@@ -18,7 +18,7 @@ type View = 'done' | 'form' | 'progress';
 
 // The controller may have no program that works.
 const BROKEN: (FirmwareResult | null)[] = ['interrupted', 'silent'];
-const UNCHANGED: (FirmwareResult | null)[] = ['cancelled', 'notStarted'];
+const ANSWERS: (FirmwareResult | null)[] = ['answers', 'different', 'same'];
 
 const viewOf = ({ phase }: FirmwareState): View =>
     phase === 'idle' ? 'form' : phase === 'done' ? 'done' : 'progress';
@@ -90,6 +90,9 @@ const viewOf = ({ phase }: FirmwareState): View =>
             <p *if="!hasAdapter">
                 <a href="/connect">{{text('firmware.needAdapter')}}</a>
             </p>
+            <p *if="hasAdapter && !isReady" role="status">
+                {{text('firmware.waiting')}}
+            </p>
             <p *if="hasAdapter && isSilent" class="notice">
                 ⚠ {{text('firmware.silent')}}
             </p>
@@ -132,6 +135,7 @@ export class AppFirmwareComponent extends BaseComponent {
     // The blue adapter is connected.
     hasAdapter = false;
     isBroken = false;
+    isReady = false;
     isSilent = false;
     isStoring = false;
     isUnproven = false;
@@ -143,7 +147,6 @@ export class AppFirmwareComponent extends BaseComponent {
     private readonly _fileService = di(FileService);
     private readonly _firmwareService = di(FirmwareService);
     private _image: FirmwareImage | null = null;
-    private _isReady = false;
     private readonly _serialService = di(SerialService);
 
     constructor() {
@@ -162,14 +165,18 @@ export class AppFirmwareComponent extends BaseComponent {
                     isConnected(state) && this._serialService.isBlueAdapter();
                 this.isSilent = state === 'noAnswer';
                 // Until the first answer, nobody knows if it is silent.
-                this._isReady = this.hasAdapter && state !== 'reading';
+                this.isReady = this.hasAdapter && state !== 'reading';
                 this._showStart();
             }
         );
     }
 
     override onDestroy() {
-        this._firmwareService.close();
+        // What to do about a broken controller stays until the user closes it.
+        if (!this.isBroken) {
+            this._firmwareService.close();
+        }
+
         super.onDestroy();
     }
 
@@ -208,11 +215,16 @@ export class AppFirmwareComponent extends BaseComponent {
             return;
         }
 
+        // Without an answer, nothing else shows what is connected.
         const isSure =
-            !!image.known ||
+            (!!image.known && !isSilent) ||
             (await this._confirmService.ask({
                 action: this.text('firmware.start'),
-                question: this.text('firmware.unknownQuestion'),
+                question: this.text(
+                    isSilent
+                        ? 'firmware.silentQuestion'
+                        : 'firmware.unknownQuestion'
+                ),
                 title: this.text('firmware.title'),
             }));
 
@@ -230,13 +242,13 @@ export class AppFirmwareComponent extends BaseComponent {
     private _show(state: FirmwareState) {
         const { error, phase, progress, result } = state;
         const before = this.view;
+        const couldCancel = this.canCancel;
         this.view = viewOf(state);
         this.canCancel = phase === 'reading' || phase === 'storing';
         this.error = error ?? '';
         this.isBroken = BROKEN.includes(result);
         this.isStoring = phase === 'storing';
-        this.isUnproven =
-            !!result && !this.isBroken && !UNCHANGED.includes(result);
+        this.isUnproven = ANSWERS.includes(result);
         this.progress = progress;
         this.status = result
             ? this.text(`firmware.result.${result}`)
@@ -244,7 +256,7 @@ export class AppFirmwareComponent extends BaseComponent {
               ? ''
               : this.text(`firmware.phase.${phase}`);
 
-        if (this.view === before) {
+        if (this.view === before && this.canCancel === couldCancel) {
             return;
         }
 
@@ -257,6 +269,6 @@ export class AppFirmwareComponent extends BaseComponent {
     }
 
     private _showStart() {
-        this.canStart = !!this._image && this._isReady;
+        this.canStart = !!this._image && this.isReady;
     }
 }

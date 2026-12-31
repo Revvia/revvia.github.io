@@ -70,6 +70,8 @@ export class FirmwareAdapter {
     // What the controller runs. Null is a boot program that waits for a file.
     installed: number[] | null = [1];
     isBlue = true;
+    // Still sends to the controller, and listens to nothing
+    isBusy = false;
     // Answers nothing, such as when the vehicle is off
     isOff = false;
     readonly ready = new BehaviorSubject(true);
@@ -80,8 +82,8 @@ export class FirmwareAdapter {
     stored: number[] | null = null;
     // What must never happen
     readonly wrong: string[] = [];
-    // To make something fail. Gets the number of the part from 0, and returns the
-    // answer instead of the usual one.
+    // To make something fail. Gets the number of the part, 1 for the header, and returns
+    // the answer instead of the usual one. An empty one is silence.
     answer: (part: number) => number[] | null = () => null;
     // If the update of the controller works
     works = true;
@@ -106,6 +108,12 @@ export class FirmwareAdapter {
         },
     };
 
+    // The real one does it after about 3 seconds without data.
+    giveUp() {
+        this._next = -1;
+        clearInterval(this._timer);
+    }
+
     // Without power, it can't finish anything.
     unplug() {
         clearInterval(this._timer);
@@ -117,8 +125,7 @@ export class FirmwareAdapter {
     }
 
     private _fail(bytes: number[]) {
-        this._next = -1;
-        clearInterval(this._timer);
+        this.giveUp();
         this._say(bytes);
     }
 
@@ -140,6 +147,10 @@ export class FirmwareAdapter {
     }
 
     private _receive(bytes: number[]) {
+        if (this.isBusy) {
+            return;
+        }
+
         if (this._isInstalling) {
             this.wrong.push(`Sent during the update: ${ascii(bytes)}`);
         } else if (this.isUploading) {
@@ -196,7 +207,9 @@ export class FirmwareAdapter {
         if (`${bytes}` === `${[0x18, 0x18]}`) {
             setTimeout(() => this._fail([0x06, 0x45]));
         } else if (other) {
-            setTimeout(() => this._say(other));
+            if (other.length) {
+                setTimeout(() => this._say(other));
+            }
         } else {
             setTimeout(() => this._takePart(bytes), 1);
         }

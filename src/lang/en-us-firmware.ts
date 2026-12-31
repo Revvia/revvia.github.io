@@ -14,21 +14,23 @@ export const enUSFirmware: LanguageData = {
     'firmware.needAdapter': 'Connect with the blue USB adapter first.',
     'firmware.silent':
         'The controller does not answer. Only continue if an upload failed before.',
+    'firmware.waiting': 'Waiting for an answer from the controller.',
     'firmware.choose': 'Choose File',
     'firmware.known': 'Version {version} for "{controller}"',
     'firmware.unknown': 'Unknown firmware. The file is not damaged.',
     'firmware.unknownQuestion':
         'Revvia does not know this file. Are you sure that it is for this controller?',
+    'firmware.silentQuestion':
+        'Revvia cannot check what is connected. Is it the blue adapter with black tape, and is the file for this controller?',
     'firmware.start': 'Upload',
     'firmware.phase.reading': 'Reading the settings',
     'firmware.phase.storing': 'Sending the file to the adapter',
     'firmware.phase.installing':
-        'The adapter updates the controller. Do not unplug or switch off anything.',
+        'The adapter updates the controller. This takes about 15 seconds. Do not unplug or switch off anything.',
     'firmware.phase.checking':
-        'Waiting for the controller. Do not unplug or switch off anything.',
+        'Waiting for the controller, for up to a minute. Do not unplug or switch off anything.',
     'firmware.result.cancelled': 'Cancelled. The controller was not changed.',
-    'firmware.result.notStarted':
-        'Nothing was uploaded. The controller was not changed.',
+    'firmware.result.notStarted': 'Nothing was uploaded to the controller.',
     'firmware.result.same':
         'The controller answers, and its settings are the same.',
     'firmware.result.different':
@@ -40,7 +42,7 @@ export const enUSFirmware: LanguageData = {
     'firmware.unproven':
         'The adapter does not tell if the new firmware is installed.',
     'firmware.retry':
-        'Switch the vehicle off, and on again after 30 seconds. If it still does not answer, plug the adapter in again, connect, and upload the file again.',
+        'First leave everything as it is for 2 minutes, because the adapter may still be working. Then switch the vehicle off, and on again after 30 seconds. Unplug the adapter, plug it in again, and connect. If the controller does not answer, upload the same file again.',
     'firmware.again': 'Back',
 
     'problem.firmwareFile':
@@ -49,4 +51,8 @@ export const enUSFirmware: LanguageData = {
         'Firmware can only be uploaded with the blue USB adapter.',
     'problem.firmwareRefused':
         'The adapter did not take the file. Plug it in again, connect, and try again.',
+    'problem.firmwareBusy':
+        'The adapter does not answer. It may still be working, so wait 2 minutes. Then plug it in again, connect, and try again.',
+    'problem.firmwareUnsure':
+        'The adapter did not confirm the whole file. Upload it again to be sure.',
 };

@@ -466,6 +466,7 @@ test('either method can be used, and either cable can be unplugged', async () =>
     await service.connect(SerialMethod.WEB_USB);
     assert.equal(states.at(-1), SerialState.CONNECTED);
     assert.deepEqual(device.calls[0], ['open']);
+    assert.equal(service.isBlueAdapter(), true);
     listeners.disconnect({ device });
     await settle();
     assert.equal(states.at(-1), SerialState.CLOSED);
