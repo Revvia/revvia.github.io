@@ -1420,7 +1420,7 @@ export const jaController: LanguageData = {
 
     // Firmware
     'firmware.title': 'ファームウェアの書き込み',
-    'firmware.open': 'ファームウェアを開く',
+    'firmware.open': 'ファームウェアの書き込みを開く',
     'firmware.dangerTitle': '車両が動かなくなることがあります',
     'firmware.dangerFile':
         '必ず、このコントローラー専用のファイルだけを使用してください。間違ったファイルを使うと、コントローラーが使えなくなることがあります。',
@@ -1430,7 +1430,7 @@ export const jaController: LanguageData = {
         '車両をスタンドで駐車し、バッテリーを充電して、充電器を外しておいてください。',
     'firmware.needAdapter': '先に青いUSBアダプターで接続してください。',
     'firmware.silent':
-        'コントローラーが応答しません。以前に書き込みが失敗した場合にだけ続けてください。',
+        'コントローラーが応答しません。以前にファームウェアの書き込みが失敗した場合にだけ続けてください。',
     'firmware.waiting': 'コントローラーの応答を待っています。',
     'firmware.choose': 'ファイルを選択',
     'firmware.known': '「{controller}」用のバージョン{version}',
@@ -1446,7 +1446,7 @@ export const jaController: LanguageData = {
     'firmware.phase.installing':
         'アダプターがコントローラーを更新しています。約15秒かかります。何も抜かず、何も電源を切らないでください。',
     'firmware.phase.checking':
-        'コントローラーを待っています。最長で一分ほどかかります。何も抜かず、何も電源を切らないでください。',
+        'コントローラーを待っています。最長で一分かかります。何も抜かず、何も電源を切らないでください。',
     'firmware.result.cancelled':
         'キャンセルしました。コントローラーは変更されていません。',
     'firmware.result.notStarted':
@@ -1459,7 +1459,7 @@ export const jaController: LanguageData = {
     'firmware.result.interrupted':
         '書き込み中に接続が終了しました。コントローラーには現在、動作するファームウェアがない可能性があります。',
     'firmware.signals':
-        '更新の結果がわかるのはアダプターだけです。短いビープ音が二回鳴って緑のランプが点灯: 成功。ビープ音が三回鳴って赤いランプが点灯: 失敗。',
+        '更新の結果がわかるのはアダプターだけです。短いビープ音が二回鳴って緑のランプが点灯: 成功。ビープ音が三回鳴って赤いランプが点滅: 失敗。その場合は、ファイルをもう一度書き込んでください。',
     'firmware.retry':
         'まず、アダプターのビープ音が三回鳴るまで、または2分間、すべてをそのままにしてください。アダプターがまだ動作している可能性があります。次に車両の電源を切り、30秒後に再び入れてください。アダプターを抜いて差し直し、接続してください。コントローラーが応答しない場合は、同じファイルをもう一度書き込んでください。',
     'firmware.again': '戻る',
@@ -1472,7 +1472,7 @@ export const jaController: LanguageData = {
     'problem.firmwareBusy':
         'アダプターが応答しません。まだ動作している可能性があるので、2分待ってください。その後、差し直して接続し、もう一度試してください。',
     'problem.firmwareUnsure':
-        'アダプターはファイル全体を確認しませんでした。念のため、もう一度書き込んでください。',
+        'ファイル全体を受け取ったという確認が、アダプターからありませんでした。アダプターの短いビープ音が二回鳴った場合を除き、もう一度書き込んでください。',
 
     'remote.title': '遠隔操作',
     'remote.open': '遠隔操作を開く',

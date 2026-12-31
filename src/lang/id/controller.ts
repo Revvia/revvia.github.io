@@ -1416,7 +1416,7 @@ export const idController: LanguageData = {
     'firmware.open': 'Buka firmware',
     'firmware.dangerTitle': 'Ini dapat melumpuhkan kendaraan',
     'firmware.dangerFile':
-        'Hanya gunakan file untuk kontroler yang persis ini. File yang salah dapat membuatnya tidak dapat digunakan lagi.',
+        'Hanya gunakan file yang persis untuk kontroler ini. File yang salah dapat membuatnya tidak dapat digunakan lagi.',
     'firmware.dangerFail':
         'Jika pengunggahan gagal, kendaraan tidak berjalan sampai pengunggahan lain berhasil.',
     'firmware.dangerReady':
@@ -1449,7 +1449,7 @@ export const idController: LanguageData = {
     'firmware.result.interrupted':
         'Koneksi berakhir saat pengunggahan. Kontroler sekarang mungkin tidak memiliki firmware yang berfungsi.',
     'firmware.signals':
-        'Hanya adaptor yang tahu bagaimana pembaruan berakhir. Dua bip cepat dan lampu hijau: berhasil. Tiga bip dan lampu merah: gagal.',
+        'Hanya adaptor yang tahu bagaimana pembaruan berakhir. Dua bip cepat dan lampu hijau: berhasil. Tiga bip dan lampu merah berkedip: gagal, jadi unggah file lagi.',
     'firmware.retry':
         'Pertama, biarkan semuanya apa adanya sampai adaptor berbunyi bip tiga kali, atau selama 2 menit. Adaptor mungkin masih bekerja. Lalu matikan kendaraan, dan hidupkan lagi setelah 30 detik. Cabut adaptor, pasang lagi, dan hubungkan. Jika kontroler tidak menjawab, unggah lagi file yang sama.',
     'firmware.again': 'Kembali',
@@ -1458,11 +1458,11 @@ export const idController: LanguageData = {
     'problem.firmwareAdapter':
         'Firmware hanya dapat diunggah dengan adaptor USB biru.',
     'problem.firmwareRefused':
-        'Adaptor tidak menerima file. Pasang lagi, hubungkan, dan coba lagi.',
+        'Adaptor tidak menerima file. Pasang lagi adaptor, hubungkan, dan coba lagi.',
     'problem.firmwareBusy':
-        'Adaptor tidak menjawab. Adaptor mungkin masih bekerja, jadi tunggu 2 menit. Lalu pasang lagi, hubungkan, dan coba lagi.',
+        'Adaptor tidak menjawab. Adaptor mungkin masih bekerja, jadi tunggu 2 menit. Lalu pasang lagi adaptor, hubungkan, dan coba lagi.',
     'problem.firmwareUnsure':
-        'Adaptor tidak mengonfirmasi seluruh file. Unggah lagi untuk memastikan.',
+        'Adaptor tidak mengonfirmasi seluruh file. Unggah lagi, kecuali jika adaptor berbunyi dua bip cepat.',
 
     'remote.title': 'Kendali jarak jauh',
     'remote.open': 'Buka kendali jarak jauh',

@@ -110,7 +110,8 @@ export const strings: LanguageData = {
     'updatePwa.skip': 'Sonraki Açılışta',
     'updatePwa.waiting.edits':
         'Güncelleme, değiştirilmiş ayar kalmayana kadar bekler.',
-    'updatePwa.waiting.firmware': 'Güncelleme, yazılım yüklenene kadar bekler.',
+    'updatePwa.waiting.firmware':
+        'Güncelleme, motor sürücüsünün yazılımı yüklenene kadar bekler.',
     'updatePwa.waiting.recording': 'Güncelleme, kayıt sona erene kadar bekler.',
     'updatePwa.waiting.writing': 'Güncelleme, ayarlar yazılana kadar bekler.',
 

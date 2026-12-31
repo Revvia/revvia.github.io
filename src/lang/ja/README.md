@@ -2,7 +2,7 @@
 
 - **Made by:** Machine
 - **Checked by a native speaker:** No
-- **Terms translated back by a second translator:** Version 2: yes, by machine, on 2026-12-28
+- **Terms translated back by a second translator:** Version 3: yes, by machine, on 2026-12-31
 - **All texts compared with the English by a second translator:** Yes, by machine (an AI, not a native speaker), on 2026-12-28
 
 Texts with a number need only one form.
@@ -28,7 +28,7 @@ What the words mean is in [the shared glossary](../README.md#glossary).
 | to store                                | (この端末に)保存する                                          |
 | to save                                 | ファイルとして保存する                                        |
 | to record, recording                    | 記録する、記録                                                |
-| to upload                               | アップロードする                                              |
+| to upload                               | アップロードする (ファームウェア: 書き込む)                   |
 | to discard                              | 破棄する                                                      |
 | to undo                                 | 元に戻す                                                      |
 | battery                                 | バッテリー                                                    |

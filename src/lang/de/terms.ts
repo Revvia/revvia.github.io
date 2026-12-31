@@ -31,7 +31,7 @@ export const terms: TranslatedTerms = {
             <li>
                 <b>FIRMWARE:</b> Diese Software kann die Firmware eines
                 Motorcontrollers durch eine Datei ersetzen, die der Nutzer
-                auswählt. Eine falsche Datei oder ein unterbrochenes Hochladen
+                auswählt. Eine falsche Datei oder ein unterbrochenes Aufspielen
                 kann ein Fahrzeug gefährlich machen oder den Controller
                 unbrauchbar machen, und der Nutzer ist dafür verantwortlich, die
                 richtige Datei auszuwählen und das Fahrzeug sicher zu testen,

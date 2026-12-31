@@ -216,8 +216,8 @@ export const storeInAdapter = async (
         let answer: number | null;
 
         // It asks again and again while it waits, so a letter C can be older than what
-        // it was sent. While waiting for one, anything else is
-        // skipped, because the rest of a late message can arrive.
+        // it was sent. While waiting for one, anything else is skipped, because the rest
+        // of a late message can arrive.
         do {
             answer = await answers.next(Math.max(0, end - performance.now()));
         } while (

@@ -27,8 +27,8 @@ export const terms: TranslatedTerms = {
                 hiçbir zarar için sorumluluk kabul etmez.
             </li>
             <li>
-                <b>SÜRÜCÜ YAZILIMI:</b> Bu yazılım, bir motor sürücüsünün
-                içindeki yazılımı kullanıcının seçtiği bir dosyayla
+                <b>MOTOR SÜRÜCÜSÜ YAZILIMI:</b> Bu yazılım, bir motor
+                sürücüsünün içindeki yazılımı kullanıcının seçtiği bir dosyayla
                 değiştirebilir. Yanlış bir dosya veya yarıda kesilen bir yükleme
                 bir aracı tehlikeli hâle getirebilir veya motor sürücüsünü
                 kullanılamaz hâle getirebilir; doğru dosyayı seçmek ve

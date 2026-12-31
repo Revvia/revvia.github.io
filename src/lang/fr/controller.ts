@@ -1480,7 +1480,7 @@ export const frController: LanguageData = {
     'firmware.result.interrupted':
         'La connexion s’est terminée pendant le téléversement. Le contrôleur n’a peut-être plus de firmware qui fonctionne.',
     'firmware.signals':
-        'Seul l’adaptateur sait comment la mise à jour s’est terminée. Deux bips rapides et une lumière verte : elle a réussi. Trois bips et une lumière rouge : elle a échoué.',
+        'Seul l’adaptateur sait comment la mise à jour s’est terminée. Deux bips rapides et une lumière verte : elle a réussi. Trois bips et une lumière rouge qui clignote : elle a échoué, alors téléversez à nouveau le fichier.',
     'firmware.retry':
         'Laissez d’abord tout en l’état jusqu’à ce que l’adaptateur émette trois bips, ou pendant 2 minutes. Il travaille peut-être encore. Ensuite, éteignez le véhicule, et rallumez-le après 30 secondes. Débranchez l’adaptateur, rebranchez-le et connectez-vous. Si le contrôleur ne répond pas, téléversez à nouveau le même fichier.',
     'firmware.again': 'Retour',
@@ -1493,7 +1493,7 @@ export const frController: LanguageData = {
     'problem.firmwareBusy':
         'L’adaptateur ne répond pas. Il travaille peut-être encore, alors attendez 2 minutes. Ensuite, rebranchez-le, connectez-vous et réessayez.',
     'problem.firmwareUnsure':
-        'L’adaptateur n’a pas confirmé le fichier entier. Téléversez-le à nouveau pour en être sûr.',
+        'L’adaptateur n’a pas confirmé le fichier entier. Téléversez-le à nouveau, sauf si l’adaptateur a émis deux bips rapides.',
 
     'remote.title': 'Commande à distance',
     'remote.open': 'Ouvrir la commande à distance',

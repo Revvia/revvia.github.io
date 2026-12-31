@@ -1436,12 +1436,12 @@ export const trController: LanguageData = {
     'firmware.result.interrupted':
         'Bağlantı yükleme sırasında sona erdi. Motor sürücüsünde şu anda çalışan bir yazılım olmayabilir.',
     'firmware.signals':
-        'Güncellemenin nasıl bittiğini yalnızca adaptör bilir. İki kısa bip ve yeşil ışık: başarılı oldu. Üç bip ve kırmızı ışık: başarısız oldu.',
+        'Güncellemenin nasıl bittiğini yalnızca adaptör bilir. İki kısa bip ve yeşil ışık: başarılı oldu. Üç bip ve yanıp sönen kırmızı ışık: başarısız oldu, bu yüzden dosyayı tekrar yükleyin.',
     'firmware.retry':
         'Önce adaptör üç kez bipleyene kadar veya 2 dakika boyunca her şeyi olduğu gibi bırakın. Hâlâ çalışıyor olabilir. Sonra aracı kapatın ve 30 saniye sonra tekrar açın. Adaptörü çıkarıp tekrar takın ve bağlanın. Motor sürücüsü yanıt vermezse aynı dosyayı tekrar yükleyin.',
     'firmware.again': 'Geri',
     'problem.firmwareFile':
-        "Bu, CAN bus'lı bir motor sürücüsü için yazılım değil veya dosya bozuk.",
+        'Bu, CAN hattı olan bir motor sürücüsü için yazılım değil veya dosya bozuk.',
     'problem.firmwareAdapter':
         'Yazılım yalnızca mavi USB adaptörüyle yüklenebilir.',
     'problem.firmwareRefused':
@@ -1449,7 +1449,7 @@ export const trController: LanguageData = {
     'problem.firmwareBusy':
         'Adaptör yanıt vermiyor. Hâlâ çalışıyor olabilir, bu yüzden 2 dakika bekleyin. Sonra tekrar takın, bağlanın ve yeniden deneyin.',
     'problem.firmwareUnsure':
-        'Adaptör dosyanın tamamını onaylamadı. Emin olmak için tekrar yükleyin.',
+        'Adaptör dosyanın tamamını onaylamadı. Adaptör iki kısa bip sesi çıkarmadıysa dosyayı tekrar yükleyin.',
 
     'remote.title': 'Uzaktan Kumanda',
     'remote.open': 'Uzaktan Kumandayı Aç',

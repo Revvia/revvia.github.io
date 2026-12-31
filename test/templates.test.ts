@@ -311,7 +311,9 @@ describe('bindings', () => {
             /\*if="hasAdapter && isSilent"[^>]*>\s*⚠ \{\{text\('firmware\.silent'\)\}\}/,
             /\*if="canCancel">\s*<button @click="cancel\(\)"/,
             /\*if="isBroken">\{\{text\('firmware\.retry'\)\}\}/,
-            /\*if="hasSignals">\{\{text\('firmware\.signals'\)\}\}/,
+            // While it updates, and after that
+            /<progress \*if="!isStoring"><\/progress>\s*<p \*if="hasSignals">\{\{text\('firmware\.signals'\)\}\}/,
+            /<p \*if="hasSignals">\{\{text\('firmware\.signals'\)\}\}<\/p>\s*<button @click="again\(\)"/,
         ],
         'controller-settings.component.ts': [
             /<p \*if="group\.id === 'throttle'"[^>]*>\s*<a class="button" href="\/throttle"/,

@@ -1433,12 +1433,12 @@ export const esController: LanguageData = {
     'firmware.dangerFile':
         'Use solo un archivo para exactamente este controlador. Uno equivocado puede dejarlo inservible.',
     'firmware.dangerFail':
-        'Si la carga falla, el vehículo no funciona hasta que otra carga salga bien.',
+        'Si la carga del firmware falla, el vehículo no funciona hasta que otra salga bien.',
     'firmware.dangerReady':
         'Deje el vehículo sobre su caballete, con la batería cargada y el cargador desenchufado.',
     'firmware.needAdapter': 'Conéctese primero con el adaptador USB azul.',
     'firmware.silent':
-        'El controlador no responde. Continúe solo si antes falló una carga.',
+        'El controlador no responde. Continúe solo si antes falló una carga de firmware.',
     'firmware.waiting': 'Esperando una respuesta del controlador.',
     'firmware.choose': 'Elegir archivo',
     'firmware.known': 'Versión {version} para "{controller}"',
@@ -1463,9 +1463,9 @@ export const esController: LanguageData = {
     'firmware.result.answers': 'El controlador vuelve a responder.',
     'firmware.result.silent': 'El controlador no responde.',
     'firmware.result.interrupted':
-        'La conexión terminó durante la carga. Es posible que el controlador ahora no tenga un firmware que funcione.',
+        'La conexión terminó durante la carga del firmware. Es posible que el controlador ahora no tenga un firmware que funcione.',
     'firmware.signals':
-        'Solo el adaptador sabe cómo terminó la actualización. Dos pitidos rápidos y una luz verde: funcionó. Tres pitidos y una luz roja: falló.',
+        'Solo el adaptador sabe cómo terminó la actualización. Dos pitidos rápidos y una luz verde: funcionó. Tres pitidos y una luz roja que parpadea: falló, así que cargue el archivo otra vez.',
     'firmware.retry':
         'Primero déjelo todo como está hasta que el adaptador pite tres veces, o durante 2 minutos. Puede que siga trabajando. Después apague el vehículo, y vuelva a encenderlo pasados 30 segundos. Desenchufe el adaptador, vuelva a enchufarlo y conéctese. Si el controlador no responde, cargue otra vez el mismo archivo.',
     'firmware.again': 'Volver',
@@ -1478,7 +1478,7 @@ export const esController: LanguageData = {
     'problem.firmwareBusy':
         'El adaptador no responde. Puede que siga trabajando, así que espere 2 minutos. Después vuelva a enchufarlo, conéctese e inténtelo de nuevo.',
     'problem.firmwareUnsure':
-        'El adaptador no confirmó el archivo completo. Cárguelo otra vez para estar seguro.',
+        'El adaptador no confirmó el archivo completo. Cárguelo otra vez, a menos que el adaptador haya dado dos pitidos rápidos.',
 
     'remote.title': 'Control remoto',
     'remote.open': 'Abrir el control remoto',

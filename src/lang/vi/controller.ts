@@ -1441,12 +1441,12 @@ export const viController: LanguageData = {
     'firmware.result.interrupted':
         'Kết nối đã kết thúc trong khi nạp. Bộ điều khiển hiện có thể không có firmware hoạt động được.',
     'firmware.signals':
-        'Chỉ bộ chuyển đổi biết việc cập nhật kết thúc thế nào. Hai tiếng bíp nhanh và đèn xanh lá: đã thành công. Ba tiếng bíp và đèn đỏ: đã thất bại.',
+        'Chỉ bộ chuyển đổi biết việc cập nhật kết thúc thế nào. Hai tiếng bíp nhanh và đèn xanh lá: đã thành công. Ba tiếng bíp và đèn đỏ nhấp nháy: đã thất bại, vì vậy hãy nạp lại tệp.',
     'firmware.retry':
         'Trước tiên hãy để nguyên mọi thứ cho đến khi bộ chuyển đổi kêu bíp ba lần, hoặc trong 2 phút. Có thể nó vẫn đang làm việc. Sau đó tắt xe, và bật lại sau 30 giây. Rút bộ chuyển đổi, cắm lại, và kết nối. Nếu bộ điều khiển không trả lời, hãy nạp lại đúng tệp đó.',
     'firmware.again': 'Quay lại',
     'problem.firmwareFile':
-        'Đây không phải là firmware cho bộ điều khiển có CAN bus, hoặc tệp bị hỏng.',
+        'Đây không phải là firmware cho bộ điều khiển có bus CAN, hoặc tệp bị hỏng.',
     'problem.firmwareAdapter':
         'Chỉ có thể nạp firmware bằng bộ chuyển đổi USB màu xanh dương.',
     'problem.firmwareRefused':
@@ -1454,7 +1454,7 @@ export const viController: LanguageData = {
     'problem.firmwareBusy':
         'Bộ chuyển đổi không trả lời. Có thể nó vẫn đang làm việc, nên hãy chờ 2 phút. Sau đó cắm lại, kết nối, và thử lại.',
     'problem.firmwareUnsure':
-        'Bộ chuyển đổi không xác nhận toàn bộ tệp. Hãy nạp lại để chắc chắn.',
+        'Bộ chuyển đổi không xác nhận toàn bộ tệp. Hãy nạp lại, trừ khi bộ chuyển đổi đã kêu hai tiếng bíp nhanh.',
 
     'remote.title': 'Điều khiển từ xa',
     'remote.open': 'Mở điều khiển từ xa',

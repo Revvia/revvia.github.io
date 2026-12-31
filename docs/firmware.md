@@ -21,7 +21,7 @@ Revvia has no firmware and links to none. You open your own file.
 4. The file goes to the adapter, for about 7 seconds. You can cancel this, and the controller isn't changed.
 5. The adapter gets the end of the file, and updates the controller, for about 8 seconds. **Now nothing may be unplugged or switched off, and nothing can stop it.** Revvia waits longer than that, and then asks for the settings.
 
-**Listen to the adapter.** While it sends, it ticks and blinks green. Two quick beeps and a green light mean that the update worked, and three beeps and a red light that it failed. Revvia can't hear that: the adapter doesn't tell the software, and the version that is shown comes from the adapter, not from the firmware. When the controller answers with the same settings, everything looks right, but the old firmware could do that too.
+**Listen to the adapter.** While it sends, it ticks and blinks green. Two quick beeps and a green light mean that the update worked, and three beeps and a blinking red light that it failed. Then upload the file again. This was seen with one adapter. Revvia can't hear that: the adapter doesn't tell the software, and the version that is shown comes from the adapter, not from the firmware. When the controller answers with the same settings, everything looks right, but the old firmware could do that too.
 
 ## If it was interrupted, or the controller doesn't answer
 
@@ -29,7 +29,7 @@ The controller probably waits for a file now, and the vehicle doesn't run until 
 
 1. Leave everything connected until the adapter beeps three times, or for two minutes. It may still be trying.
 2. Switch the vehicle off, and on again after 30 seconds.
-3. Plug the adapter out and in again, and connect. If Revvia gets an answer now, you are done. Otherwise it says "No answer".
+3. Plug the adapter out and in again, and connect. If Revvia gets an answer now, the controller works, maybe with the old firmware. Upload the file again, unless you heard the two quick beeps. Without an answer, Revvia says "No answer".
 4. Open the same file and upload it again. This works without an answer from the controller.
 5. If that doesn't help, try the same with Votol's own program. It is also the way out when a wrong firmware answers, but Revvia refuses to upload because it gets no live data or thinks that the motor turns.
 

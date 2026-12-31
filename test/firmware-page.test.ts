@@ -206,12 +206,15 @@ test('it can only be cancelled until the adapter has the file', () => {
             setState({ phase });
             assert.equal(page.status, text(`firmware.phase.${phase}`));
 
-            assert.equal(page.hasSignals, !page.canCancel);
-
-            return page.canCancel;
+            return [page.canCancel, page.hasSignals];
         }
     );
-    assert.deepEqual(can, [true, true, false, false]);
+    assert.deepEqual(can, [
+        [true, false],
+        [true, false],
+        [false, true],
+        [false, true],
+    ]);
 });
 
 test('each end says what is true', () => {
@@ -248,6 +251,27 @@ test('the browser asks before the page is left during an upload', () => {
     assert.equal(unsaved.reason, null);
     setState({ phase: 'installing' });
     assert.equal(unsaved.reason, 'firmware');
+    // The page says what to do now, also after an update of the app.
+    for (const result of ['silent', 'interrupted'] as const) {
+        setState({ phase: 'done', result });
+        assert.equal(unsaved.reason, 'firmware');
+    }
+
     setState({ phase: 'done', result: 'same' });
     assert.equal(unsaved.reason, null);
+});
+
+test('a later answer keeps only the warning about the file', () => {
+    for (const [result, error] of [
+        ['silent', 'Not confirmed'],
+        ['interrupted', null],
+    ] as const) {
+        setController('noAnswer');
+        setState({ error: 'Not confirmed', phase: 'done', result });
+        setController('live');
+        const { error: left, result: now } = service.snapshot();
+        assert.deepEqual([now, left], ['answers', error]);
+    }
+
+    setState({});
 });

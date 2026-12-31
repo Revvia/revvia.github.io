@@ -139,12 +139,12 @@ export class AppFirmwareComponent extends BaseComponent {
     fileError = '';
     // The blue adapter is connected.
     hasAdapter = false;
+    // What the beeps mean. When it is broken, firmware.retry says what to do instead.
+    hasSignals = false;
     isBroken = false;
     isReady = false;
     isSilent = false;
     isStoring = false;
-    // The adapter beeps, or did it already.
-    hasSignals = false;
     [metadata]!: ControllerMetadata;
     progress = 0;
     status = '';

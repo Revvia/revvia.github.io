@@ -29,10 +29,11 @@ export const terms: TranslatedTerms = {
             <li>
                 <b>FIRMWARE:</b> Este software puede reemplazar el firmware de
                 un controlador de motor por un archivo que el usuario elige. Un
-                archivo equivocado o una carga interrumpida pueden hacer que un
-                vehículo sea peligroso o dejar inutilizable el controlador, y el
-                usuario es responsable de elegir el archivo correcto y de probar
-                el vehículo de forma segura antes de usarlo.
+                archivo equivocado o una carga interrumpida del firmware pueden
+                hacer que un vehículo sea peligroso o dejar inutilizable el
+                controlador, y el usuario es responsable de elegir el archivo
+                correcto y de probar el vehículo de forma segura antes de
+                usarlo.
             </li>
             <li>
                 <b>LEGALIDAD:</b> Este software solo debe usarse con fines
