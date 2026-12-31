@@ -41,6 +41,8 @@ There are two ways for a browser to use USB. If the first one doesn't work, Revv
 
 Translucent blue, with a band of black electrical tape. Confirmed with EM200-2SP. It should work with EM50-4, EM80GTSP (with CAN), EM100SP, EM150-2SP, EM260SP and SV120 (with CAN).
 
+Never use "CLR DTC" or "offline" of Votol's program with it: that doesn't clear faults, it can start a firmware update. See [how the blue adapter behaves](blue-adapter.md).
+
 ### Blue USB to serial adapter, without tape
 
 ![Blue USB plug with a cable](images/votol-usb-serial-blue.png)

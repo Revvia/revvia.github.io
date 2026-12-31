@@ -22,7 +22,7 @@ Settings are 119 bytes, in 7 pages of 17 bytes. They are at the same places as i
 - The answer has the same layout as the one to `SHOW`: the known ones make sense that way. So a fault in it is used, but the absence of one proves nothing.
 - It is not known if page 7 alone is enough for the answer. So it doesn't prove that all pages arrived.
 - The original programs also accept `0d 45 31` and `0d 45 32` ("E1", "E2") as live data. Their meaning is unknown, and Revvia ignores them.
-- What a controller answers when it refuses or can't store something: not known.
+- What a controller answers when it refuses or can't store something: not known. The blue adapter says `NE` when the controller refuses a write or doesn't answer, see [Writing settings](blue-adapter.md#writing-settings).
 
 ## Restarting the controller
 
@@ -32,8 +32,8 @@ Votol's apps restart the controller with one frame, `c9 14 02 52 45 53 45 54 00 
 - Versions 30 and 94 only restart when nearly standing still, and a refusal gives no sign. Most others do it at any speed, and the drive is gone at once. One of them doesn't know the command.
 - Versions 30 and 94 store a write about 0.6 seconds later, with the speed 0 and the throttle released.
 - **Fault bit 9** is set by a write in some, and a start clears it. A start of the drive also clears what is shown of it. **Many never set it**, so it is normal that it isn't there.
-- **The proof is both:** fault 9 in the live data right before `RESET` and not after it, and the answer to `RESET`. Each alone can be there without a restart. The answer may also come from the CAN cable, so with versions 30 and 94 it may only prove that the cable restarted.
-- Don't decide anything by the version numbers. On CAN bus, the cable probably makes them.
+- **The proof is both:** fault 9 in the live data right before `RESET` and not after it, and the answer to `RESET`. Each alone can be there without a restart. The blue adapter gives the same answer when only the adapter restarts, and gave none after `RESET` in a test, see [what becomes of each command](blue-adapter.md#what-becomes-of-each-command).
+- Don't decide anything by the version numbers. On CAN bus, the [blue adapter](blue-adapter.md#reading-settings) makes them.
 
 After a write, `_restart()` in `WriteService` does this:
 
