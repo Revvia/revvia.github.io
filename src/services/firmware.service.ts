@@ -95,13 +95,17 @@ export class FirmwareService {
 
     constructor(private readonly _controllerService = di(ControllerService)) {
         this._controllerService.status().subscribe(({ state }) => {
-            // It works again, such as after switching it off and on.
-            if (
-                (state === 'live' || state === 'paused') &&
-                isBroken(this.snapshot().result)
-            ) {
+            // It works again, such as after switching it off and on. Nobody can tell if
+            // it is the same one.
+            const { error, result } = this.snapshot();
+
+            if ((state === 'live' || state === 'paused') && isBroken(result)) {
                 this._note('it answers again');
-                this._update({ error: null, result: 'answers' });
+                this._update({
+                    // That the adapter didn't confirm the file is still true.
+                    error: result === 'silent' ? error : null,
+                    result: 'answers',
+                });
             }
         });
     }

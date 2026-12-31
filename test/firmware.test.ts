@@ -195,6 +195,7 @@ describe('uploading', () => {
             'live again',
             () => tab.controller.snapshot().state === 'live'
         );
+        assert.equal(resultOf(tab), 'same');
     });
 
     // These are the messages of Votol's program in the recorded update.
