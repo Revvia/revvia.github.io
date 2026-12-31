@@ -21,9 +21,13 @@ import { WriteService } from '../src/services/write.service';
 // simulated one answers RESET before it restarts, and until then it returns what
 // was sent, like the firmware.
 
-beforeEach(beginTest);
-afterEach(() => {
+beforeEach(() => {
+    beginTest();
+    // Most of these are about the proof. Usually, matching settings are enough.
     di(PreferenceService).setNeedsProof(true);
+});
+afterEach(() => {
+    di(PreferenceService).setNeedsProof(false);
     endTest();
 });
 
@@ -43,9 +47,13 @@ const begin = async () => {
 type Begun = Awaited<ReturnType<typeof begin>>;
 
 // Everything as after a write without a restart, and nothing was sent twice.
-const isLeftToTheUser = ({ device, write }: Begun, resets: number) => {
+const isLeftToTheUser = (
+    { device, write }: Begun,
+    resets: number,
+    failureId: string | undefined = resets ? undefined : 'notRestarted'
+) => {
     const { failure, record } = write.snapshot();
-    assert.equal(failure!.id, resets ? 'restart' : 'notRestarted');
+    assert.equal(failure?.id, failureId);
     assert.equal(record!.isRestarted, false);
     assert.notEqual(outcomeOf(write)!.level, 'ok');
     assert.match(outcomeOf(write)!.steps.join(), /Turn the vehicle off, give/);
@@ -150,7 +158,6 @@ test('the answer alone is no proof', async () => {
     t.device.forgets = true;
     t.device.rebooted = () => {};
     await t.write.write(t.plan(), undefined, true);
-    assert.match(t.write.snapshot().failure!.text, /REV_4736/);
     assert.equal(verdictOf(t.write), 'memory');
     isLeftToTheUser(t, 1);
     // The way with the switch still finds the truth.
@@ -163,7 +170,6 @@ test('a refusal and a fault that was never there are no proof', async () => {
     const refused = await begin();
     refused.device.obeysReset = false;
     await refused.write.write(refused.plan(), undefined, true);
-    assert.match(refused.write.snapshot().failure!.text, /REV_4736/);
     isLeftToTheUser(refused, 1);
     beginTest();
     const silent = await begin();
@@ -176,8 +182,7 @@ test('a refusal and a fault that was never there are no proof', async () => {
     const { buttons, details, level } = outcomeOf(silent.write)!;
     assert.equal(level, 'warning');
     assert.ok(buttons.includes('anyway'));
-    assert.ok(details.includes(text('write.restart.noFault')));
-    assert.ok(details.includes(text('write.restart.answered')));
+    assert.ok(details.includes(text('write.stored.unproven')));
     assert.equal(silent.device.resets, 1);
 });
 
@@ -189,7 +194,7 @@ test('a drive that starts clears the fault, and is no proof', async () => {
     };
     await t.write.write(t.plan(), undefined, true);
     assert.equal(t.write.snapshot().record!.isRestarted, false);
-    assert.equal(t.write.snapshot().failure!.id, 'restart');
+    assert.equal(t.write.snapshot().failure, null);
     assert.equal(t.device.resets, 1);
 });
 
@@ -224,7 +229,7 @@ test('the connection ends with the restart', async () => {
         t.unplug();
     };
     await t.write.write(t.plan(), undefined, true);
-    isLeftToTheUser(t, 1);
+    isLeftToTheUser(t, 1, 'restart');
     assert.equal(t.write.snapshot().phase, 'idle');
     // The next connection sends nothing of it again, and the user is asked.
     await t.connect(t.device);
@@ -245,7 +250,7 @@ test('it never answers again', async () => {
     };
     await t.write.write(t.plan(), undefined, true);
     assert.match(t.write.snapshot().failure!.text, /REV_4722/);
-    isLeftToTheUser(t, 1);
+    isLeftToTheUser(t, 1, 'restart');
 });
 
 test('settings that are not kept are noticed', async () => {
@@ -354,33 +359,22 @@ test('the factory mode and self-learning are left to the user', async () => {
     assert.equal(write.snapshot().failure, null);
 });
 
-test('a fault that the drive cleared is no proof, also when it stands again', async () => {
-    const t = await begin();
-    t.device.obeysReset = false;
-    t.device.forgets = true;
-    t.device.before = (_count, command) => {
-        if (command === 'RESET') {
-            setTimeout(() => (t.device.faults = 0), 5);
-        }
-    };
-    await t.write.write(t.plan(), undefined, true);
-    isLeftToTheUser(t, 1);
-    assert.match(t.write.snapshot().failure!.text, /REV_4736/);
-    assert.equal(verdictOf(t.write), 'stored');
-});
-
-test('a controller that never answers RESET gives no proof', async () => {
+test('the fault that is gone is the proof, also without an answer to RESET', async () => {
+    // Like version 94 through the blue adapter
     const t = await begin();
     t.device.answersReset = false;
-    t.device.forgets = true;
     await t.write.write(t.plan(), undefined, true);
-    isLeftToTheUser(t, 1);
-    assert.ok(
-        outcomeOf(t.write)!.details.includes(text('write.restart.silent'))
-    );
-    // It did restart and has the old settings, and the page asks nothing about it.
-    assert.equal(verdictOf(t.write), 'old');
-    assert.equal(t.asked(), null);
+    assert.equal(t.write.snapshot().failure, null);
+    assert.equal(verdictOf(t.write), 'kept');
+    assert.equal(outcomeOf(t.write)!.level, 'ok');
+    beginTest();
+    const lost = await begin();
+    lost.device.answersReset = false;
+    lost.device.forgets = true;
+    await lost.write.write(lost.plan(), undefined, true);
+    assert.equal(verdictOf(lost.write), 'old');
+    assert.equal(lost.write.snapshot().record!.isRestarted, true);
+    assert.equal(lost.asked(), null);
 });
 
 test('without the need for a proof, matching settings are enough', async () => {
@@ -388,20 +382,20 @@ test('without the need for a proof, matching settings are enough', async () => {
         di(PreferenceService).setNeedsProof(false);
         const t = await begin();
         t.device.setsFault = setsFault;
-        t.device.answersReset = false;
+        t.device.obeysReset = false;
         await t.write.write(t.plan(), undefined, true);
         assert.equal(t.write.snapshot().failure, null);
         assert.equal(t.write.snapshot().task, null);
         assert.equal(verdictOf(t.write), 'unproven');
-        const { buttons, details, level, steps, title } = outcomeOf(t.write)!;
+        const { buttons, level, steps, title } = outcomeOf(t.write)!;
         assert.equal(title, text('write.verdict.unproven'));
-        assert.equal(level, 'warning');
-        assert.deepEqual(steps, [text('write.step.test')]);
+        // The fault that stays shows that it didn't restart.
+        assert.equal(level, setsFault ? 'warning' : 'ok');
+        assert.deepEqual(steps, [
+            ...(setsFault ? [text('write.step.restartNow')] : []),
+            text('write.step.test'),
+        ]);
         assert.equal(buttons[0], 'close');
-        assert.equal(
-            details.includes(text('write.restart.noFault')),
-            !setsFault
-        );
         assert.equal(t.device.resets, 1);
         // It stays like that, and a restart by hand is still the better proof.
         await t.write.check();
@@ -422,7 +416,7 @@ test('without the need for a proof, other values are still not fine', async () =
     beginTest();
     const lost = await begin();
     lost.device.forgets = true;
-    lost.device.answersReset = false;
+    lost.device.setsFault = false;
     await lost.write.write(lost.plan(), undefined, true);
     assert.equal(verdictOf(lost.write), 'old');
     assert.equal(lost.write.snapshot().task, 'compareOld');
@@ -437,7 +431,9 @@ test('the user can go on without the proof', async () => {
     await t.write.checkAnyway();
     assert.equal(t.write.snapshot().failure, null);
     assert.equal(verdictOf(t.write), 'unproven');
-    assert.ok(outcomeOf(t.write)!.details.includes(text('write.fault9')));
+    assert.ok(
+        outcomeOf(t.write)!.steps.includes(text('write.step.restartNow'))
+    );
     assert.ok(!outcomeOf(t.write)!.buttons.includes('anyway'));
     assert.equal(t.device.resets, 1);
     // The next write needs its own answer.
@@ -485,26 +481,22 @@ test('the usual waiting times', async () => {
     assert.equal(timing.looks, 4);
 });
 
-test('looks again after a pause, but only once without the need for a proof', async () => {
-    for (const needsProof of [true, false]) {
-        di(PreferenceService).setNeedsProof(needsProof);
-        const t = await begin();
-        t.write.timing.look = 60;
-        t.device.rebooted = () => {};
-        const reads: number[] = [];
-        t.device.before = (_count, command) => {
-            if (command === 'LDGET' && t.device.resets) {
-                reads.push(performance.now());
-            }
-        };
-        await t.write.write(t.plan(), undefined, true);
-        // The last two compare.
-        const looks = reads.slice(0, needsProof ? 3 : 1);
-        assert.ok(reads.length >= looks.length + 2);
-        looks.slice(1).forEach((x, i) => assert.ok(x - looks[i] >= 58));
-        assert.ok(reads[looks.length] - looks.at(-1)! < 58);
-        beginTest();
-    }
+test('looks again after a pause, as long as the fault is there', async () => {
+    const t = await begin();
+    t.write.timing.look = 60;
+    t.device.rebooted = () => {};
+    const reads: number[] = [];
+    t.device.before = (_count, command) => {
+        if (command === 'LDGET' && t.device.resets) {
+            reads.push(performance.now());
+        }
+    };
+    await t.write.write(t.plan(), undefined, true);
+    // The last two compare.
+    const looks = reads.slice(0, 3);
+    assert.ok(reads.length >= looks.length + 2);
+    looks.slice(1).forEach((x, i) => assert.ok(x - looks[i] >= 58));
+    assert.ok(reads[looks.length] - looks.at(-1)! < 58);
 });
 
 test('the factory mode may still be stored, until a restart', async () => {

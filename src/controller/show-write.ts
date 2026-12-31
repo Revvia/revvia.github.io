@@ -17,6 +17,7 @@ import {
     isFactoryWrite,
     isLocked,
     isSameSettings,
+    MEMORY_FAULT,
     WritePlan,
 } from './write-order';
 import {
@@ -61,7 +62,6 @@ export type WriteCheck =
     | 'otherVersionStays'
     | 'sameController'
     | 'sameInFile'
-    | 'standing'
     // It isn't known what changes. For settings from somewhere else
     | 'unknown'
     // The same, for settings that a controller had before
@@ -396,7 +396,6 @@ export const writeForm = (
                 ...check('canId', selectsCanId(settings)),
                 ...check('learning', startsLearning(settings)),
                 ...(before ? oldFunction(before, settings) : []),
-                ...check('standing'),
             ],
             { kind: 'blind', settings },
             temperatureUnit,
@@ -472,6 +471,10 @@ export const writeForm = (
     }
 
     const planned = applyPlan(plan.before, plan);
+    // The last write is the reason for this one, until a restart.
+    const isExpected =
+        !!known?.fault && !known.isRestarted && !known.faultStays;
+    const unexpected = faults.filter((x) => x !== MEMORY_FAULT || !isExpected);
     const versionStays = left.fields.some((x) => VERSIONS.includes(x));
 
     return {
@@ -481,8 +484,10 @@ export const writeForm = (
             planned,
             plan.fields.length,
             [
-                ...check('fault', faults.length > 0, {
-                    faults: faults.map((x) => faultName(x, text)).join(', '),
+                ...check('fault', unexpected.length > 0, {
+                    faults: unexpected
+                        .map((x) => faultName(x, text))
+                        .join(', '),
                 }),
                 ...check(
                     'otherModelStays',
@@ -515,7 +520,6 @@ export const writeForm = (
                 ...check('learning', startsLearning(planned)),
                 ...oldFunction(plan.before, planned),
                 ...sameInFile(plan),
-                ...check('standing'),
             ],
             { kind: 'plan', left, plan },
             temperatureUnit,

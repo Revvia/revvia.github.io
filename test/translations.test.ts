@@ -101,10 +101,6 @@ const NAMED: [string, string[]][] = [
     ],
     ['dashboard.historyNote', ['menu.ride', 'tab.file']],
     ['faultHelp.unknown', ['tab.file']],
-    [
-        'write.anyway.question',
-        ['write.anyway.always', 'settings.restartProof', 'menu.settings'],
-    ],
     ['write.step.anyway', ['write.button.anyway']],
     ['write.after.note', ['write.after.restart', 'write.after.check']],
     ['write.step.writeAgain', ['write.button.wanted']],

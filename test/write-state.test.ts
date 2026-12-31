@@ -1795,23 +1795,27 @@ test('the app may restart it again after a restart', () => {
     assert.equal(writing(record(), SENT, { polePairs: 18 }).isByHand, false);
 });
 
-test('what is known about a restart is only said about that controller', () => {
-    const says = (id: number, changes: Partial<ControllerRecord> = {}) =>
-        writeOutcome(
-            {
-                contact: NO_CONTACT,
-                failure: null,
-                isConnected: true,
-                isStored: true,
-                record: record(changes),
-                unproven: { hadFault: false, id, isAnswered: true },
-            },
-            TemperatureUnit.CELSIUS,
-            text
-        )!.details.includes(text('write.restart.answered'));
-    assert.equal(says(1), true);
-    assert.equal(says(9), false);
-    assert.equal(says(1, DONE), false);
+test('without a proof of a restart, only what is left to do is said', () => {
+    const says = (fault: boolean | null) =>
+        show({
+            fault,
+            isUnproven: true,
+            write: { ...record().write, confirmed: false },
+        });
+    const restart = text('write.step.restartNow');
+
+    for (const fault of [false, null]) {
+        const { details, level, steps, title } = says(fault);
+        assert.equal(title, text('write.verdict.unproven'));
+        assert.equal(level, 'ok');
+        assert.deepEqual(steps, [text('write.step.test')]);
+        assert.deepEqual(details.slice(1), [text('write.stored.details')]);
+    }
+
+    // The fault is still there, so it didn't restart.
+    const { level, steps } = says(true);
+    assert.equal(level, 'warning');
+    assert.deepEqual(steps, [restart, text('write.step.test')]);
 });
 
 test('keeping what it has does not say what is stored', () => {

@@ -155,6 +155,8 @@ export const idController: LanguageData = {
         'Tutup semua tab dan jendela Revvia yang lain. Semua itu dapat mengganggu penulisan.',
     'write.noLocks':
         'Browser ini tidak dapat mencegah tab Revvia lain mengirim selama penulisan.',
+    'write.prepare':
+        'Parkir kendaraan sehingga tidak dapat menggelinding atau roboh. Jangan sentuh handel gas. Penulisan seketika memutus tenaga penggerak. Biarkan kendaraan dan adaptor tetap hidup sampai ini selesai, hingga satu menit.',
     'write.missingOne': '1 kotak belum dicentang.',
     'write.missingMany': '{count} kotak belum dicentang.',
     'write.showMissing': 'Ke yang pertama',
@@ -183,16 +185,12 @@ export const idController: LanguageData = {
         'Pengaturan ini berasal dari versi perangkat keras atau perangkat lunak lain ({other}), dan mungkin memiliki arti lain di sini ({now}). Saya telah memeriksa setiap pengaturan. Nomor versi tidak ditulis.',
     'write.check.sameController':
         'Pengaturan ini berasal dari tepat kontroler ini, bukan hanya dari jenis yang sama. Kalibrasi juga diganti. Kalibrasi yang salah membuat kontroler mengukur tegangan dan arus dengan salah.',
-    'write.check.standing':
-        'Kendaraan diparkir dan tidak dapat menggelinding atau roboh. Roda penggerak dapat berputar bebas, dan tidak ada orang yang menyentuh handel gas. Penulisan seketika memutus tenaga penggerak, juga saat motor penggerak berputar.',
     'write.check.unknown':
         'Revvia tidak dapat menunjukkan apa yang berubah, karena Revvia tidak tahu isi kontroler. Saya telah memeriksa semua pengaturan di atas. Data yang artinya tidak diketahui juga dikirim, dan tidak ada di daftar.',
     'write.check.unknownBackup':
         'Revvia tidak dapat menunjukkan apa yang berubah, karena Revvia tidak tahu isi kontroler. Saya menginginkan semua pengaturan ini, dengan perubahan di atas. Data yang artinya tidak diketahui juga dikirim.',
     'write.check.unknownData':
         'Data yang artinya tidak diketahui juga berbeda. Sebelumnya kontroler ini memilikinya seperti itu, dan saya ingin mengembalikannya.',
-    'write.backupHelp':
-        'Revvia menyimpan cadangan di perangkat ini dahulu. Simpan juga sebagai file.',
     'write.saveNow': 'Simpan pengaturan saat ini',
     'write.start': 'Tulis ke kontroler',
     'write.blind': 'Tulis tanpa membaca dahulu',
@@ -221,12 +219,6 @@ export const idController: LanguageData = {
     'write.unreadable.question':
         'Revvia mulai tanpa data itu dan tidak memperingatkan tentang isinya. Data itu tidak dihapus, hanya disimpan dengan nama lain.',
     'write.everything': 'Semua pengaturan diganti',
-    'write.question':
-        'Biarkan kendaraan dan adaptor tetap hidup sampai ini selesai, hingga satu menit. Setelah penulisan terputus, tidak ada yang tahu isi kontroler.',
-    'write.restartNote':
-        'Kemudian Revvia memulai ulang kontroler dan memeriksa apakah kontroler mempertahankan pengaturan, sekitar 10 detik lagi. Ini memutus tenaga penggerak. Pastikan kendaraan tetap diam dan ditahan dengan aman, dan jangan sentuh handel gas sampai ini selesai.',
-    'write.helpRestart':
-        'Revvia memulai ulang kontroler setelah penulisan, dan membandingkan lagi.',
     'write.keepStill':
         'Jaga kendaraan tetap diam, dan jangan sentuh handel gas.',
     'write.factory.title': 'Tulis, meskipun mungkin tidak disimpan?',
@@ -235,7 +227,6 @@ export const idController: LanguageData = {
     'write.factory.action': 'Tetap tulis',
     'write.factory.sent':
         'Angka 15 sebagai merek dapat berupa mode pabrik yang tidak menyimpan satu pun pengaturan. Di sebagian versi, tegangan kurang sebesar tepat 2,1 V sama artinya. Di versi lain, itu adalah batas yang sebenarnya, yang hampir tidak melindungi baterai. Hanya mulai ulang yang menunjukkan yang mana.',
-    'write.questionTitle': 'Tulis ke kontroler sekarang?',
     'write.learningNote':
         '⚠ Self-learning aktif. Motor penggerak mungkin berputar sendiri saat dihidupkan berikutnya. Pasang motor penggerak dengan kuat dan jauhkan semua orang dari roda.',
     'write.phase.reading': 'Membaca dan memeriksa kontroler',
@@ -256,12 +247,6 @@ export const idController: LanguageData = {
     'write.failed.compare': 'Pembandingan tidak berhasil',
     'write.failed.restart': 'Mulai ulang tidak dikonfirmasi',
     'write.failed.notRestarted': 'Kontroler tidak dimulai ulang',
-    'write.notRestarted':
-        'Revvia tidak mengirim apa pun lagi dengan sendirinya.',
-    'write.anyway.title': 'Periksa tanpa bukti mulai ulang?',
-    'write.anyway.question':
-        'Jika pengaturan cocok, Revvia tidak meminta mulai ulang lagi. Tetapi sebelum mulai ulang, kontroler dapat menampilkan pengaturan yang tidak disimpannya. Sebagian kontroler tidak pernah menunjukkan bahwa kontroler telah dimulai ulang. "Selalu lakukan itu" juga menonaktifkan "Wajibkan bukti mulai ulang" di Pengaturan aplikasi.',
-    'write.anyway.always': 'Selalu lakukan itu',
     'write.after.title': 'Pengaturan telah dikirim. Apa selanjutnya?',
     'write.after.note':
         '"Mulai ulang" memutus tenaga penggerak, lalu membandingkan. Hanya itu yang menunjukkan apakah pengaturan bertahan. Pastikan kendaraan tetap diam dan ditahan dengan aman, dan jangan sentuh handel gas. "Periksa" membandingkan tanpa mulai ulang.',
@@ -327,21 +312,12 @@ export const idController: LanguageData = {
     'write.verdict.partly': 'Tidak semuanya seperti yang seharusnya',
     'write.verdict.unchecked':
         'Pengaturan telah dibaca kembali, tetapi satu pemeriksaan belum ada',
-    'write.verdict.unproven':
-        'Pengaturan cocok, tetapi mulai ulang tidak dikonfirmasi',
+    'write.verdict.unproven': 'Pengaturan sudah ada di kontroler',
     'write.verdict.unknown': 'Isi kontroler sekarang tidak diketahui',
     'write.stored.details':
         'Dibaca kembali dua kali. Semuanya seperti yang seharusnya.',
     'write.stored.unproven':
         'Sebelum mulai ulang, kontroler dapat menampilkan apa yang dikirim tanpa telah menyimpannya. Hanya mulai ulang yang menunjukkan apakah pengaturan bertahan.',
-    'write.restart.noFault':
-        'Kontroler ini tidak melaporkan gangguan 9 setelah penulisan. Itu normal untuk banyak kontroler, tetapi dengan begitu Revvia tidak dapat memastikan bahwa kontroler telah dimulai ulang.',
-    'write.restart.answered':
-        'Kontroler menjawab perintah mulai ulang. Itu tanda yang baik, tetapi bukan bukti.',
-    'write.restart.silent':
-        'Kontroler tidak menjawab perintah mulai ulang. Sebagian kontroler tidak pernah menjawabnya.',
-    'write.unproven.details':
-        'Sebelum mulai ulang, kontroler dapat menampilkan apa yang dikirim, juga ketika kontroler tidak menyimpannya.',
     'write.stored.others':
         'Dibaca kembali dua kali. Semua yang lain seperti yang seharusnya.',
     'write.otherData.details':
@@ -811,8 +787,6 @@ export const idController: LanguageData = {
         'Perangkat ini tertidur atau terlalu lambat, sehingga penulisan berhenti. Biarkan layar tetap menyala.',
     'problem.writeNotRead':
         'Kontroler tidak mengirim pengaturannya, atau tidak mengirim hal yang sama dua kali.',
-    'problem.writeNotRestarted':
-        'Kontroler tidak memberi tanda bahwa kontroler telah dimulai ulang.',
     'problem.writeOnlyByHand':
         'Self-learning atau mode pabrik mungkin aktif. Jadi Revvia tidak memulai ulang kontroler ini dengan sendirinya.',
     'problem.writeOtherTab': 'Tab Revvia lain sedang menulis. Buka tab itu.',

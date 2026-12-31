@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, test } from 'node:test';
-import { di } from 'fudgel';
+import { di, metadata } from 'fudgel';
 import { EXAMPLE_PAGES, text } from './helpers';
 import { fields } from '../src/fields';
 import type { Question } from '../src/services/confirm.service';
@@ -86,6 +86,7 @@ beforeEach(() => {
         unreadable: null,
     });
     page = new AppWriteComponent();
+    page.minReadingTime = 0;
 });
 afterEach(() => page.onDestroy());
 const tickAll = () => page.form.ticks.forEach((x) => page.tick(x, true));
@@ -134,24 +135,19 @@ test('the button only works after everything was ticked', async () => {
     assert.equal(page.form.cannot, 'noChanges');
     settings.setText('polePairs', '17');
     settings.setText('overvoltage', '87');
-    assert.deepEqual(page.form.ticks, ['field:overvoltage', 'check:standing']);
-
-    for (const ticks of [[], ['field:overvoltage'], ['check:standing']]) {
-        page.ticked = [];
-        ticks.forEach((x) => page.tick(x, true));
-        assert.equal(page.isReady, false);
-        await page.write();
-    }
+    assert.deepEqual(page.form.ticks, ['field:overvoltage']);
+    assert.equal(page.isReady, false);
+    await page.write();
 
     assert.deepEqual([questions, written], [[], []]);
     tickAll();
     assert.equal(page.isReady, true);
-    page.tick('check:standing', false);
+    page.tick('field:overvoltage', false);
     assert.equal(page.isReady, false);
     tickAll();
     await page.write();
-    assert.equal(questions[0].details, '2 changes');
-    assert.equal(questions[0].warning, '');
+    // The boxes and the button were the answer.
+    assert.equal(questions.length, 0);
     assert.equal(written.length, 1);
     assert.equal(written[0][0], 'plan');
     assert.deepEqual((written[0][1] as any).fields.toSorted(), [
@@ -160,8 +156,34 @@ test('the button only works after everything was ticked', async () => {
     ]);
 });
 
-test('a No writes nothing, and neither does an old Yes', async () => {
+test('a normal write needs no boxes and no question', async () => {
     settings.setText('polePairs', '17');
+    assert.deepEqual(page.form.ticks, []);
+    assert.equal(page.isReady, true);
+    // A double tap that opened the page
+    page.minReadingTime = 700;
+    await page.write();
+    assert.equal(written.length, 0);
+    page.minReadingTime = 0;
+    await page.write();
+    assert.deepEqual([questions.length, written.length], [0, 1]);
+});
+
+test('changes can be undone right before writing', () => {
+    settings.setText('polePairs', '17');
+    settings.setText('overvoltage', '87');
+    assert.equal(page.canUndo, true);
+    const host = { querySelectorAll: () => [], querySelector: () => null };
+    Object.assign(page, { [metadata]: { host } });
+    page.undo('overvoltage');
+    assert.deepEqual((page.form.work as any).plan.fields, ['polePairs']);
+    // The rows of a file are not only what the user changed.
+    settings.load(SENT, { file: 'x', time: new Date() });
+    assert.equal(page.canUndo, false);
+});
+
+test('a No writes nothing, and neither does an old Yes', async () => {
+    settings.setText('underVoltage', '2.1');
     tickAll();
     answer = false;
     await page.write();
@@ -256,20 +278,19 @@ test('no other write has to wait', async () => {
     settings.setText('underVoltage', '2.2');
     tickAll();
     await page.write();
-    assert.equal(questions[0].wait, undefined);
-    assert.equal(questions[0].action, text('write.start'));
+    assert.equal(questions.length, 0);
     assert.equal((written[0][1] as any).factory, undefined);
 });
 
 test('other settings have to be ticked again', () => {
-    settings.setText('polePairs', '17');
+    settings.setText('overvoltage', '87');
     tickAll();
     const { form } = page;
     // The same settings again keep the form, so the page doesn't move.
     readController();
     assert.equal(page.form, form);
     assert.equal(page.isReady, true);
-    settings.setText('polePairs', '18');
+    settings.setText('overvoltage', '88');
     assert.equal(page.isReady, false);
     tickAll();
     setWrite({ phase: 'reading' });
@@ -277,6 +298,7 @@ test('other settings have to be ticked again', () => {
     setWrite({ phase: 'idle' });
     assert.equal(page.isReady, false);
     tickAll();
+    assert.equal(page.isReady, true);
     setState('notConnected');
     assert.equal(page.isReady, false);
 });
@@ -293,7 +315,8 @@ test('writing without reading is only there when it can help', async () => {
     assert.equal(page.blind, true);
     tickAll();
     await page.write();
-    assert.match(questions[0].details!, /^All settings are sent/);
+    assert.match(page.form.count, /^All settings are sent/);
+    assert.equal(questions.length, 0);
     assert.deepEqual(written, [
         ['blind', settings.snapshot().viewed!.current, undefined],
     ]);
@@ -318,9 +341,12 @@ test('writing without reading is only there when it can help', async () => {
     }
 });
 
-test('self-learning is in the last question too', async () => {
+test('self-learning has a box, and is in the question too', async () => {
     settings.setText('portPa11Program' as any, '21');
     assert.ok(page.form.checks.some((x) => x.id === 'learning'));
+    await page.write();
+    assert.equal(written.length, 0);
+    settings.setText('underVoltage', '2.1');
     tickAll();
     await page.write();
     assert.equal(questions[0].warning, text('write.learningNote'));
@@ -426,14 +452,17 @@ test('how many boxes are left, and which', () => {
     settings.setText('polePairs', '17');
     settings.setText('overvoltage', '87');
     assert.equal(page.summary, '2 changes. Boxes to tick in this list: 1.');
+    assert.equal(page.missing, '1 box is not ticked.');
+    setFaults([5]);
     assert.equal(page.missing, '2 boxes are not ticked.');
-    page.tick('field:overvoltage', true);
+    page.tick('check:fault', true);
     assert.equal(page.missing, '1 box is not ticked.');
     tickAll();
     assert.equal(page.missing, '');
 });
 
 test('after a short silence only the vehicle is asked about again', () => {
+    setFaults([5]);
     settings.setText('polePairs', '17');
     settings.setText('overvoltage', '87');
     tickAll();
@@ -443,7 +472,7 @@ test('after a short silence only the vehicle is asked about again', () => {
     assert.deepEqual(page.ticked, ['field:overvoltage']);
     assert.equal(page.isTickedAgain, true);
     assert.equal(page.isReady, false);
-    page.tick('check:standing', true);
+    page.tick('check:fault', true);
     assert.equal(page.isReady, true);
     // Something else needs everything again.
     settings.setText('overvoltage', '88');
@@ -467,6 +496,31 @@ test('a fault that forbids writing has its own box', () => {
     tickAll();
     setFaults([5, 9]);
     assert.equal(page.isReady, false);
+});
+
+test('fault 9 after an own write is no surprise', () => {
+    const known = { ...good, fault: true, now: EXAMPLE, wanted: EXAMPLE };
+    const checks = () => page.form.checks.map((x) => x.id);
+    setWrite({ contact: { ...NO_CONTACT, id: 3 } });
+    setFaults([9]);
+    settings.setText('polePairs', '17');
+
+    for (const [changes, expected] of [
+        [{}, []],
+        [{ isRestarted: true }, ['fault']],
+        [{ faultStays: true }, ['fault']],
+        [{ fault: false }, ['fault']],
+    ] as const) {
+        setRecords(record({ ...known, ...changes }));
+        assert.deepEqual(checks(), expected);
+        // It is still named for the last check before sending.
+        assert.deepEqual((page.form.work as any).plan.faults, [9]);
+    }
+
+    setRecords(record(known));
+    setFaults([5, 9]);
+    assert.deepEqual(checks(), ['fault']);
+    assert.ok(!page.form.checks[0].text.includes(`${text('fault.9')},`));
 });
 
 test('stopped live data can be started here', () => {
@@ -781,7 +835,7 @@ test('backups say what was changed after them', () => {
 });
 
 test('a yes after the page is gone writes nothing', async () => {
-    settings.setText('polePairs', '17');
+    settings.setText('underVoltage', '2.1');
     tickAll();
     answer = () => {
         page.onDestroy();
@@ -1016,19 +1070,17 @@ const { AfterWriting } = await import('../src/datatypes/after-writing');
 const { PreferenceService } =
     await import('../src/services/preference.service');
 
-test('one question for writing, restarting and comparing', async () => {
+test('one button for writing, restarting and comparing', async () => {
     settings.setText('polePairs', '17');
     tickAll();
     await page.write();
-    assert.equal(questions.length, 1);
-    assert.equal(questions[0].note, text('write.restartNote'));
+    assert.equal(questions.length, 0);
     assert.equal(written.length, 1);
     assert.equal(written[0][3], true);
     // Not where it isn't right
     settings.setText('underVoltage', '2.1');
     tickAll();
     await page.write();
-    assert.equal(questions[1].note, '');
     assert.equal(written[1][3], false);
 });
 
@@ -1077,7 +1129,6 @@ test('the user can decide after writing', async (t) => {
     };
     assert.deepEqual(await run(false), ['plan']);
     assert.equal(written[0][3], false);
-    assert.equal(questions[0].note, '');
     assert.deepEqual(
         [asked[0].action, asked[0].other, asked[0].cancel],
         ['Restart', 'Check', 'Done']
@@ -1139,32 +1190,14 @@ test('the user can decide after writing', async (t) => {
     assert.equal(asked.length, 0);
 });
 
-test('going on without a proof, once or from now on', async (t) => {
-    const preference = di(PreferenceService);
-    const confirm = di(ConfirmService);
-    const { choose } = confirm;
+test('going on without a proof asks nothing', async (t) => {
     const { checkAnyway } = service;
-    t.after(() => {
-        preference.setNeedsProof(true);
-        Object.assign(confirm, { choose });
-        Object.assign(service, { checkAnyway });
-    });
-    let reply: boolean | 'other' = false;
-    confirm.choose = async () => reply;
+    t.after(() => Object.assign(service, { checkAnyway }));
     service.checkAnyway = async () => void written.push(['anyway']);
     setRecords(record(good));
-    await page.checkAnyway();
-    assert.equal(written.length, 0);
-    reply = true;
     page.press('anyway');
-    await new Promise((resolve) => setTimeout(resolve));
-    assert.equal(written.length, 1);
-    assert.equal(preference.needsProof(), true);
-    reply = 'other';
-    await page.checkAnyway();
-    assert.equal(written.length, 2);
-    assert.equal(preference.needsProof(), false);
-    // Then nobody has to wait before turning it on again.
+    assert.deepEqual([questions.length, written.length], [0, 1]);
+    // Nobody has to wait before turning it on again.
     readController(SENT);
     setWrite({ contact: { ...NO_CONTACT, id: 4 } });
     setRecords(record({ ...good, id: 4 }));

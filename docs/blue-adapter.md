@@ -41,7 +41,7 @@ Nothing tells you if a file is stored, or which one. A used adapter may have the
 
 **If it was sent by accident:** nobody has tested what is best. By the code of the 260S, an update that was cut off can be repeated, but a complete file for the wrong controller can make it unusable. So if you know that the stored file is the right one, leave everything connected for at least two minutes. If not, unplug the adapter from USB at once. Either way, the vehicle may not run until the right file was installed completely.
 
-To restart a controller, software has to use `RESET`. This is from the code, and nobody has recorded it with this adapter on a real one. Only send it when the vehicle stands still: versions 30 and 94 ignore it otherwise, and [others](writing.md#restarting-the-controller) cut the drive at once.
+To restart a controller, software has to use `RESET`. It was recorded twice with this adapter on a version 94: the controller was silent for about 0.7 seconds, and then started again (vehicle). Only send it when the vehicle stands still: versions 30 and 94 ignore it otherwise, and [others](writing.md#restarting-the-controller) cut the drive at once.
 
 ## What becomes of each command
 
@@ -52,7 +52,7 @@ Commands are messages of 24 bytes on the USB side, at 115200 baud, see [Messages
 | `LDGET`      | Asks the controller for the settings with `0a 55 aa aa`, gets 17 frames, confirms them with `55 55 aa aa`, and gives them out as 7 pages, number 7 first                  | Bench, vehicle |
 | `SHOW`       | Passes it on as 2 frames, gets 3 frames, and makes the live data from them. It passes on remote control unchanged, and doesn't repeat it                                  | Bench, vehicle |
 | `P`, 7 pages | Collects the pages, then writes 17 frames that start with `07 55 aa aa`                                                                                                   | Bench, vehicle |
-| `RESET`      | Sends `02 55 aa aa`. It says nothing on the USB side, also when the controller confirms. By the code, the controller restarts 1 second later                              | Bench          |
+| `RESET`      | Sends `02 55 aa aa`. It says nothing on the USB side, also when the controller confirms. The controller restarts                                                          | Bench, vehicle |
 | `RESTT`      | Restarts only the adapter. Nothing comes on the CAN bus                                                                                                                   | Bench          |
 | `CLERR`      | Sends the stored firmware file, see [above](#clerr-doesnt-clear-faults)                                                                                                   | Bench          |
 | `BLOOD`      | Takes a new firmware file, stores it and sends it, see [below](#blood-and-the-stored-firmware-file)                                                                       | Bench          |

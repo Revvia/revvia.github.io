@@ -1326,7 +1326,7 @@ test('without reading first, everything is replaced', async () => {
     assert.deepEqual(
         checks.map((x) => x.id),
         // It can be another one by now.
-        ['unknownBackup', 'sameController', 'backup', 'canSetting', 'standing']
+        ['unknownBackup', 'sameController', 'backup', 'canSetting']
     );
     device.received = [];
     await blindly();

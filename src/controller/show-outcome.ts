@@ -235,9 +235,7 @@ export const writeOutcome = (
         isStored,
         needsProof = true,
         record,
-        unproven = null,
     }: Pick<WriteState, 'contact' | 'failure' | 'isStored' | 'record'> & {
-        unproven?: WriteState['unproven'];
         // With the values of the last write
         backups?: readonly Backup[];
         // The page asks if this is the one that is connected.
@@ -345,6 +343,7 @@ export const writeOutcome = (
             !isRestarted &&
             !isInterrupted &&
             !confirmed &&
+            verdict !== 'unproven' &&
             text('write.notConfirmed'),
     ];
     const waits = isWaiting(record);
@@ -541,13 +540,14 @@ export const writeOutcome = (
             steps: [...restart, connect, text('write.step.checkAgain')],
         }),
         unproven: () => ({
-            details: [
-                ...common,
-                rightDetails,
-                text('write.unproven.details'),
-                fault === true && text('write.fault9'),
+            details: [...common, rightDetails],
+            // The fault shows that it didn't restart. Without it, nothing is known
+            // about that, and nothing is left to do.
+            level: fault === true ? 'warning' : 'ok',
+            steps: [
+                fault === true && text('write.step.restartNow'),
+                text('write.step.test'),
             ],
-            steps: [text('write.step.test')],
         }),
         unknown: () => {
             // Everything was sent to a controller that didn't answer before.
@@ -707,16 +707,6 @@ export const writeOutcome = (
             failure?.id === 'interrupted' && failure.text,
             ...details,
             mayBeFactory && !isRestarted && text('write.factory.sent'),
-            ...(unproven?.id === record.id && !isRestarted
-                ? [
-                      !unproven.hadFault && text('write.restart.noFault'),
-                      text(
-                          unproven.isAnswered
-                              ? 'write.restart.answered'
-                              : 'write.restart.silent'
-                      ),
-                  ]
-                : []),
             isEarlier &&
                 (isMatch || isOld) &&
                 text(
