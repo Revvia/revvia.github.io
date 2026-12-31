@@ -108,8 +108,13 @@ export default defineConfig(({ mode }) => ({
             registerType: 'prompt',
             workbox: {
                 globPatterns: ['**/*.{js,css,html,png,svg,xml}'],
-                // The large original of the icons, which the app doesn't use.
-                globIgnores: ['**/revvia.png'],
+                globIgnores: [
+                    // The large original of the icons, which the app doesn't use
+                    '**/revvia.png',
+                    // For installing the adapter's firmware, only loaded then
+                    '**/esp*.js',
+                    '**/rom-*.js',
+                ],
             },
         }),
     ],

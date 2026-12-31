@@ -12,7 +12,7 @@ import { Problem } from '../src/controller/problem';
 const firmware = new Uint8Array(randomBytes(300001));
 firmware[0] = 0xe9;
 
-const run = async (device: Esp32Device, data = firmware) => {
+const run = async (device: Esp32Device, timeLimit?: number) => {
     const progress: number[] = [];
     const steps: string[] = [];
     const log: string[] = [];
@@ -20,11 +20,12 @@ const run = async (device: Esp32Device, data = firmware) => {
 
     await install({
         esptool,
-        firmware: data,
+        firmware,
         log: (message) => log.push(message),
         onProgress: (part) => progress.push(part),
         onStep: (step) => steps.push(step),
         port: device as unknown as SerialPort,
+        timeLimit,
     }).catch((problem) => (error = problem));
 
     return { error, log, progress, steps };
@@ -91,6 +92,8 @@ test('changes nothing on another board', async () => {
         ['more RAM', { psram: 2 }],
         ['4 MB of flash', { flashSize: 0x16 }],
         ['encrypted flash', { flashCrypt: 1 }],
+        ['secure boot', { securityFlags: 1 }],
+        ['secure download mode', { securityFlags: 4 }],
     ];
 
     for (const [name, change] of boards) {
@@ -116,6 +119,28 @@ test('says that it is incomplete when it is unplugged', async () => {
     device.unplugAfter = 3;
 
     assertProblem((await run(device)).error, 'installIncomplete');
+
+    // Connected again
+    const next = new Esp32Device();
+    next.flash = device.flash;
+    assert.equal((await run(next)).error, null);
+    assert.ok(next.flash.subarray(0, firmware.length).equals(firmware));
+});
+
+test('changes nothing when the adapter does not answer', async () => {
+    const device = new Esp32Device();
+    device.isSilent = true;
+
+    assertProblem((await run(device, 1500)).error, 'installConnect');
+    assertUnchanged(device);
+    assert.equal(device.isOpen, false);
+});
+
+test('does not wait forever for a chip that takes no more data', async () => {
+    const device = new Esp32Device();
+    device.stallAfter = 2;
+
+    assertProblem((await run(device, 1500)).error, 'installIncomplete');
 });
 
 test('finds a byte that was stored wrongly', async () => {

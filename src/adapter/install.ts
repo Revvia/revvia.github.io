@@ -13,6 +13,9 @@ const FLASH = '8MB';
 // a second time.
 const BAUD_RATE = 115200;
 const CLOSE_TIME = 5000;
+// It takes about 10 s. Without this, a chip that takes no more data would be waited for
+// forever, because sending has no time limit of its own.
+const INSTALL_TIME = 180000;
 
 export type InstallStep = 'connecting' | 'checking' | 'writing' | 'restarting';
 
@@ -25,6 +28,8 @@ export interface InstallOptions {
     onProgress: (part: number) => void;
     onStep: (step: InstallStep) => void;
     port: SerialPort;
+    // In ms, for everything
+    timeLimit?: number;
 }
 
 export const assertAdapterPort = (port: Pick<SerialPort, 'getInfo'>) => {
@@ -109,6 +114,7 @@ export const install = async ({
     onProgress,
     onStep,
     port,
+    timeLimit = INSTALL_TIME,
 }: InstallOptions) => {
     assertAdapterPort(port);
     const transport = new esptool.Transport(port);
@@ -126,7 +132,7 @@ export const install = async ({
             .after('hard_reset', false)
             .catch((error) => log(`Restarting failed: ${error}`));
 
-    try {
+    const steps = async () => {
         onStep('connecting');
         await connect(loader);
         isConnected = true;
@@ -159,6 +165,10 @@ export const install = async ({
         isWriting = false;
         onStep('restarting');
         await restart();
+    };
+
+    try {
+        await within(steps(), timeLimit, () => new Error('It took too long'));
     } catch (error) {
         log(`Installing failed: ${error}`);
 

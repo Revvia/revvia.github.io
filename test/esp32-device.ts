@@ -21,6 +21,12 @@ export class Esp32Device extends EventTarget {
     // Changes one byte in the flash after writing
     isFaulty = false;
     isOpen = false;
+    // Never answers
+    isSilent = false;
+    // Flags of the security information, 1 is secure boot and 4 secure download mode
+    securityFlags = 0;
+    // Takes no more data after this many blocks, without an answer
+    stallAfter = Infinity;
     locks = 0;
     // 0 is the ESP32-S3 alone, 1 is the ESP32-S3-PICO-1 of the AtomS3R.
     packageNumber = 0;
@@ -59,12 +65,22 @@ export class Esp32Device extends EventTarget {
             start: (controller) => void (this._controller = controller),
         });
         this.writable = new WritableStream({
-            write: (bytes) => this._receive(bytes),
+            write: (bytes) =>
+                this._blocks.length >= this.stallAfter
+                    ? new Promise<void>(() => {})
+                    : this._receive(bytes),
         });
     }
 
     async setSignals(signals: SerialOutputSignals) {
         this.signals.push(signals);
+
+        // What the loader says after a reset, before anybody asks
+        if (signals.requestToSend === false) {
+            this._controller?.enqueue(
+                Buffer.from('ESP-ROM:esp32s3\r\nwaiting for download\r\n')
+            );
+        }
     }
 
     // The loader answers with one more status byte pair than there is data.
@@ -85,6 +101,10 @@ export class Esp32Device extends EventTarget {
         const word = (index: number) => data.readUInt32LE(index * 4);
         this.commands.push(op);
 
+        if (this.isSilent) {
+            return;
+        }
+
         switch (op) {
             case 0x08:
                 // The program in RAM would answer with 0.
@@ -97,6 +117,7 @@ export class Esp32Device extends EventTarget {
                 return;
             case 0x14: {
                 const info = Buffer.alloc(20);
+                info.writeUInt32LE(this.securityFlags, 0);
                 info[4] = this.flashCrypt;
                 info.writeUInt32LE(this.chipId, 12);
                 this._answer(op, 0, [...info]);

@@ -2,7 +2,7 @@
 export const enUSAdapter = {
     'install.title': 'Install Adapter Firmware',
     'install.intro':
-        'This installs "Revvia CAN Bridge" on an M5Stack AtomS3-Lite and makes it a Bluetooth CAN adapter. It is not for the blue adapter, and it does not change the controller.',
+        'This installs "Revvia CAN Bridge" on an M5Stack AtomS3-Lite and makes it a Bluetooth CAN adapter. It is not for the blue adapter, and it does not change the controller. Revvia refuses most other boards, but it can not recognize all of them.',
     'install.warning':
         'Only connect USB-C, and nothing else. Never connect the adapter to the vehicle at the same time.',
     'install.replaces':
