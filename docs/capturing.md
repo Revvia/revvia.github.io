@@ -46,7 +46,7 @@ Revvia never sends messages with these. An adapter with candleLight can't confir
 
 ## Firmware for the homemade adapter
 
-The "Revvia CAN Bridge" is an M5Stack AtomS3-Lite on an Atomic CAN Base. A new one needs its firmware first. On the Capture page, choose "Install Adapter Firmware" in Chrome or Edge on a computer, and follow the steps there. Only the USB-C cable may be connected, never the vehicle at the same time.
+The "Revvia CAN Bridge" is an M5Stack AtomS3-Lite on an Atomic CAN Base. [Its own page](https://github.com/Revvia/can-bridge) describes the parts, the cable and the first start. A new one needs its firmware first. On the Capture page, choose "Install Adapter Firmware" in Chrome or Edge on a computer, and follow the steps there. Only the USB-C cable may be connected, never the vehicle at the same time.
 
 - **The list is empty:** many cables only charge. Try another one, and another USB port. Then hold the small button on the side for about 2 seconds, until the green light comes on.
 - **It can't be opened on Linux:** you need permission to use serial ports, see [as serial port](#as-serial-port). Wait a minute after plugging it in, because ModemManager may be using it.

@@ -3,6 +3,7 @@ import type { LanguageData } from '../../i18n/languages';
 // The Turkish texts of en-us-adapter.ts, in the same order
 export const trAdapter: LanguageData = {
     'install.title': 'Adaptör Yazılımını Yükle',
+    'install.about': 'Bluetooth CAN Adaptörü Hakkında',
     'install.board':
         'Yalnızca M5Stack AtomS3-Lite için, mavi adaptör için değil. Revvia diğer kartların çoğunu reddeder, ama hepsini tanıyamaz.',
     'install.warning':

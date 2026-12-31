@@ -3,6 +3,7 @@ import type { LanguageData } from '../../i18n/languages';
 // The Vietnamese texts of en-us-adapter.ts, in the same order
 export const viAdapter: LanguageData = {
     'install.title': 'Nạp firmware cho bộ chuyển đổi',
+    'install.about': 'Giới thiệu về bộ chuyển đổi Bluetooth CAN',
     'install.board':
         'Chỉ dành cho M5Stack AtomS3-Lite, không dành cho bộ chuyển đổi màu xanh dương. Revvia từ chối hầu hết các bo mạch khác, nhưng không thể nhận ra tất cả.',
     'install.warning':

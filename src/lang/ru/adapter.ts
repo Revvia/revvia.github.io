@@ -3,6 +3,7 @@ import type { LanguageData } from '../../i18n/languages';
 // The Russian texts of en-us-adapter.ts, in the same order
 export const ruAdapter: LanguageData = {
     'install.title': 'Установка прошивки адаптера',
+    'install.about': 'О Bluetooth-адаптере CAN',
     'install.board':
         'Только для M5Stack AtomS3-Lite, не для синего адаптера. Revvia отклоняет большинство других плат, но может распознать не все из них.',
     'install.warning':

@@ -3,6 +3,7 @@ import type { LanguageData } from '../../i18n/languages';
 // The Indonesian texts of en-us-adapter.ts, in the same order
 export const idAdapter: LanguageData = {
     'install.title': 'Instal firmware adaptor',
+    'install.about': 'Tentang adaptor CAN Bluetooth',
     'install.board':
         'Hanya untuk M5Stack AtomS3-Lite, bukan untuk adaptor biru. Revvia menolak sebagian besar papan lain, tetapi tidak dapat mengenali semuanya.',
     'install.warning':

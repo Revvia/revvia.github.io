@@ -4,6 +4,7 @@ import type { LanguageData } from '../../i18n/languages';
 
 export const zhAdapter: LanguageData = {
     'install.title': '安装适配器固件',
+    'install.about': '关于蓝牙 CAN 适配器',
     'install.board':
         '仅适用于 M5Stack AtomS3-Lite，不适用于蓝色适配器。Revvia 会拒绝大多数其他开发板，但并不能把其他开发板全部识别出来。',
     'install.warning':

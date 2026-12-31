@@ -78,6 +78,7 @@ const AFTER = ['press', 'base', 'light'];
     template: html`
         <page-title id="install.title"></page-title>
         <p>{{text('install.board')}}</p>
+        <adapter-link></adapter-link>
         <p class="notice">⚠ {{text('install.warning')}}</p>
         <p *if="!supported" class="notice">{{text('install.unsupported')}}</p>
         <p *if="error" class="notice error" role="alert">{{error}}</p>

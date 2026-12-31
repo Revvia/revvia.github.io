@@ -292,6 +292,7 @@ const NOTE_DELAY = 500;
                 .selected="source"
                 @choose="chooseSource($event.detail)"
             ></choice-buttons>
+            <adapter-link></adapter-link>
             <p *if="!supported" class="notice">
                 {{text('capture.unsupported.' + source)}}
             </p>

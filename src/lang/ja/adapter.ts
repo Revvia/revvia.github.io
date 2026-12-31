@@ -4,6 +4,7 @@ import type { LanguageData } from '../../i18n/languages';
 
 export const jaAdapter: LanguageData = {
     'install.title': 'アダプターのファームウェアをインストール',
+    'install.about': 'Bluetooth CANアダプターについて',
     'install.board':
         'M5Stack AtomS3-Lite専用です。青いアダプターには使えません。Revviaはほかのほとんどの基板を拒否しますが、すべてを見分けられるわけではありません。',
     'install.warning':

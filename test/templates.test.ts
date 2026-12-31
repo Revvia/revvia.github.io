@@ -161,6 +161,7 @@ describe('bindings', () => {
             /\*for="step of outcome\.steps">\{\{step\}\}/,
         ],
         'app-capture.component.ts': [
+            /<adapter-link><\/adapter-link>/,
             /<docs-link page="capturing"><\/docs-link>/,
             /\*if="error" class="notice error">\s*<span role="alert">\{\{error\}\}/,
             /@click="start\(\)"\s*>\s*\{\{text\('capture\.start'\)\}\}/,

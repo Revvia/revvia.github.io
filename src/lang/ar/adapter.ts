@@ -3,6 +3,7 @@ import type { LanguageData } from '../../i18n/languages';
 // The Arabic texts of en-us-adapter.ts, in the same order
 export const arAdapter: LanguageData = {
     'install.title': 'تثبيت البرنامج الثابت للمحوّل',
+    'install.about': 'حول محوّل CAN بلوتوث',
     'install.board':
         'فقط للوحة M5Stack AtomS3-Lite، وليس للمحوّل الأزرق. يرفض Revvia معظم اللوحات الأخرى، لكنه لا يستطيع التعرّف عليها كلها.',
     'install.warning':

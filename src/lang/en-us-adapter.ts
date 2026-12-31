@@ -1,6 +1,7 @@
 // The page that installs the firmware of the homemade Bluetooth CAN adapter
 export const enUSAdapter = {
     'install.title': 'Install Adapter Firmware',
+    'install.about': 'About the Bluetooth CAN Adapter',
     'install.board':
         'Only for an M5Stack AtomS3-Lite, not for the blue adapter. Revvia refuses most other boards, but it can not recognize all of them.',
     'install.warning':

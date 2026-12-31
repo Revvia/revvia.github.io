@@ -2,7 +2,7 @@ import { Problem } from '../controller/problem';
 
 // The firmware of the homemade Bluetooth CAN adapter, which is published together
 // with the app. The file has everything from the first byte of the adapter's memory
-// on, see tools/package.py of the firmware, CAN Bridge. A new file needs its size and
+// on, see tools/package.py in github.com/Revvia/can-bridge. A new file needs its size and
 // hash here, and the start of the hash in its name, so that an older version of the app
 // never gets it.
 export const FIRMWARE = {

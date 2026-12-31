@@ -3,6 +3,7 @@ import type { LanguageData } from '../../i18n/languages';
 // The German texts of en-us-adapter.ts, in the same order
 export const deAdapter: LanguageData = {
     'install.title': 'Adapter-Firmware installieren',
+    'install.about': 'Über den Bluetooth-CAN-Adapter',
     'install.board':
         'Nur für einen M5Stack AtomS3-Lite, nicht für den blauen Adapter. Revvia lehnt die meisten anderen Boards ab, kann aber nicht alle erkennen.',
     'install.warning':
