@@ -35,8 +35,9 @@ import { WriteOrder } from '../controller/write-order';
 export type TransportState = 'closed' | 'connecting' | 'open' | 'reconnecting';
 
 export interface ControllerConnection {
-    // If the adapter has remote control. Without this, it has.
-    canControl?(): boolean;
+    // It is the Revvia CAN Bridge. That has no remote control, and only writes after
+    // reading.
+    isBridge?(): boolean;
     close(): void;
     // What happens to the connection, to add to the problem report
     events: Observable<string>;
@@ -146,7 +147,7 @@ const defaultConnection = (): ControllerConnection => {
     const serialService = di(SerialService);
 
     return {
-        canControl: () => !bluetoothService.isBridge,
+        isBridge: () => bluetoothService.isBridge,
         close: () => {
             bluetoothService.disconnect();
             serialService.disconnect();
@@ -213,9 +214,9 @@ export class ControllerService {
         trust: 2000,
         // For sending one page of settings
         writeTimeout: 2000,
-        // For the message that restarts the controller. Revvia CAN Bridge waits before
-        // it, until the settings are certainly stored.
-        restartTimeout: 6000,
+        // The same with Revvia CAN Bridge, which waits for the controller. This is also
+        // for restarting it: that waits until the settings are certainly stored.
+        bridgeTimeout: 15000,
         // For sending one message of remote control. The controller stops by itself
         // after half a second.
         remoteTimeout: 1000,
@@ -350,10 +351,20 @@ export class ControllerService {
 
     // Only for RemoteService. The same as whileWriting(). The settings are read
     // again after it.
+    get isBridge() {
+        return !!this._connection.isBridge?.();
+    }
+
+    private get _writeTimeout() {
+        return this.isBridge
+            ? this.timing.bridgeTimeout
+            : this.timing.writeTimeout;
+    }
+
     async whileRemote(
         task: (session: RemoteSession) => Promise<void>
     ): Promise<void> {
-        if (this._connection.canControl?.() === false) {
+        if (this.isBridge) {
             throw new Problem(
                 'bridgeUnsupported',
                 'REV_4738 No remote control'
@@ -841,14 +852,14 @@ export class ControllerService {
                 checkAwake();
                 // What was read before may not be true any more.
                 this._distrust();
-                await session.sendPage(order, this.timing.writeTimeout);
+                await session.sendPage(order, this._writeTimeout);
                 checkAwake();
                 last = steadyNow();
             },
             sendRestart: async () => {
                 checkAwake();
                 this._distrust();
-                await session.sendRestart(this.timing.restartTimeout);
+                await session.sendRestart(this._writeTimeout);
             },
         };
     }

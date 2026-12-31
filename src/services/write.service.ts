@@ -485,6 +485,11 @@ export class WriteService {
     // "factory" is the same as in a plan.
     async writeBlind(confirmed: Settings, factory?: Settings) {
         await this._run('reading', 'refused', async (session) => {
+            // It would look like silence when the adapter hears damaged answers.
+            if (this._controllerService.isBridge) {
+                throw new Problem('bridgeReadFirst', 'REV_4740 Not read');
+            }
+
             this._checkContact(null);
             this._load();
             const { had, known: last } = this._sourceOf(null, null);

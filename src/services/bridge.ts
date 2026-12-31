@@ -30,10 +30,22 @@ import { within } from '../controller/async';
 
 // What the user has to do before the adapter goes on. The language file has
 // "notice.bridge.<hint>".
-export type BridgeHint = 'otherAdapter' | 'read' | 'vehicle' | 'write';
+export type BridgeHint =
+    'otherAdapter' | 'pair' | 'read' | 'smallPackets' | 'vehicle' | 'write';
 
 const pause = (ms: number) =>
     new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+// Live values are always as long as this. Zeros in place of missing ones would say
+// that the motor stands still.
+const LIVE_SIZE = 17;
+
+// What has to be remembered when Bluetooth reconnects by itself
+export interface BridgeMemory {
+    // A write failed. Until a restart, the controller gives a mix of old and new
+    // settings, and another write would store that.
+    isMixed: boolean;
+}
 
 const isSame = (a: Uint8Array, b: Uint8Array) => toHex(a) === toHex(b);
 
@@ -63,6 +75,8 @@ export class Bridge {
         storing: 3600,
         // For the question of the phone, and the button
         pairing: 60000,
+        // Reading works sooner than this with a paired phone.
+        unpaired: 3000,
     };
     readonly hint = new BehaviorSubject<BridgeHint | null>(null);
     private _abort = new AbortController();
@@ -77,6 +91,7 @@ export class Bridge {
     private constructor(
         private _command: BluetoothRemoteGATTCharacteristic,
         private _status: BluetoothRemoteGATTCharacteristic,
+        private _memory: BridgeMemory,
         private _receive: (message: Uint8Array) => void,
         private _log: (text: string) => void
     ) {
@@ -95,6 +110,7 @@ export class Bridge {
 
     static async open(
         server: BluetoothRemoteGATTServer,
+        memory: BridgeMemory,
         receive: (message: Uint8Array) => void,
         log: (text: string) => void
     ) {
@@ -103,6 +119,7 @@ export class Bridge {
         return new Bridge(
             await service.getCharacteristic(COMMAND_CHARACTERISTIC),
             await service.getCharacteristic(STATUS_CHARACTERISTIC),
+            memory,
             receive,
             log
         );
@@ -151,6 +168,10 @@ export class Bridge {
             );
         }
 
+        if (this._memory.isMixed) {
+            throw new Problem('bridgeMixed', 'REV_6322 Not restarted yet');
+        }
+
         // Pressing the button while writing is allowed would end everything.
         if (secondsToWrite(await this._readStatus())) {
             await this.finishWrite();
@@ -164,8 +185,9 @@ export class Bridge {
         this._check(await this._ask(bridgeCommands.allowReading()));
     }
 
-    // Resolves when the adapter has it, like the blue one. Its answer comes later, or
-    // never.
+    // Resolves like with the blue adapter, before there is an answer. That comes later, or
+    // never. But writing and restarting wait for the result, because the adapter knows
+    // more about them.
     async send(message: Uint8Array<ArrayBuffer>) {
         const payload = message.slice(2, 22);
 
@@ -184,24 +206,26 @@ export class Bridge {
             });
         } else if (isReadRequest(payload)) {
             // It has its own calibration for this, from the same settings.
-            this._forward(bridgeCommands.live(payload[13]), (answer) =>
-                this._reply([0x0d, 0x59, 0x42, ...answer])
-            );
+            this._forward(bridgeCommands.live(payload[13]), (answer) => {
+                if (answer.length < LIVE_SIZE) {
+                    throw new Error('REV_6323 Not all live values');
+                }
+
+                this._reply([0x0d, 0x59, 0x42, ...answer.slice(0, LIVE_SIZE)]);
+            });
         } else if (isSame(payload, resetPayload())) {
             // It refuses this while the controller may still be storing.
             await pause(
                 Math.max(0, this._written + Bridge.timing.storing - steadyNow())
             );
-            this._forward(bridgeCommands.restart(), () =>
-                this._reply([0x0d, 0xfe, 0xef])
-            );
+            await this._restart();
         } else {
-            this._addPage(payload);
+            await this._addPage(payload);
         }
     }
 
     // The adapter only takes all pages at once, so nothing is sent before the last one.
-    private _addPage(payload: Uint8Array) {
+    private async _addPage(payload: Uint8Array) {
         const page = payload[2];
         const bytes = [...payload.slice(3)];
         const start = (page - 1) * PAGE_BYTES;
@@ -222,12 +246,66 @@ export class Bridge {
         this._pages = page === PAGES ? [] : all;
 
         if (page === PAGES) {
-            this._written = steadyNow();
-            this._forward(bridgeCommands.write(canFromPages(all)), () => {
-                this._written = steadyNow();
-                this._reply([0x0d, 0x50, 0x4e]);
-            });
+            await this._write(all);
         }
+    }
+
+    // This waits for the result, unlike everything else, because the adapter knows more
+    // than an answer or none.
+    private async _write(pages: readonly number[]) {
+        // Until the adapter says something else
+        this._memory.isMixed = true;
+        const result = await this._resultOf(
+            bridgeCommands.write(canFromPages(pages))
+        );
+        this._written = steadyNow();
+
+        if (result === BridgeResult.OK) {
+            this._memory.isMixed = false;
+            this._reply([0x0d, 0x50, 0x4e]);
+        } else if (result === BridgeResult.REFUSED) {
+            throw new Problem('bridgeRefused', 'REV_6324 Refused');
+        } else if (
+            result === BridgeResult.INCOMPLETE ||
+            result === BridgeResult.OTHER_ADAPTER
+        ) {
+            throw new Problem('bridgeIncomplete', `REV_6325 Result ${result}`);
+        } else if (result !== BridgeResult.NOT_ANSWERED) {
+            this._memory.isMixed = false;
+            throw new Problem('bridgeNotSent', `REV_6326 Result ${result}`);
+        }
+    }
+
+    private async _restart() {
+        let result = await this._resultOf(bridgeCommands.restart());
+
+        // Another message was on its way, or it still waits for the controller to store.
+        for (let i = 0; i < 2 && result === BridgeResult.BUSY; i += 1) {
+            await pause(Bridge.timing.retry);
+            result = await this._resultOf(bridgeCommands.restart());
+        }
+
+        if (result === BridgeResult.OK) {
+            this._memory.isMixed = false;
+            this._reply([0x0d, 0xfe, 0xef]);
+        } else if (result !== BridgeResult.NOT_ANSWERED) {
+            throw new Problem(
+                'bridgeNotRestarted',
+                `REV_6327 Result ${result}`
+            );
+        }
+    }
+
+    // No answer of the adapter is the same as none of the controller.
+    private _resultOf(bytes: readonly number[]): Promise<BridgeResult> {
+        return this._ask(bytes).then(
+            (answer) => answer.getUint8(1),
+            (error) => {
+                this._log(`Command ${bytes[0]}: ${error}`);
+
+                return BridgeResult.NOT_ANSWERED;
+            }
+        );
     }
 
     // Writes a command, and waits for its answer
@@ -289,7 +367,20 @@ export class Bridge {
     // Empty until pairing is finished. Some systems only pair because of this.
     private async _firstStatus() {
         const end = steadyNow() + Bridge.timing.pairing;
+        const hint = setTimeout(
+            () => this.hint.next('pair'),
+            Bridge.timing.unpaired
+        );
 
+        try {
+            return await this._pairedStatus(end);
+        } finally {
+            clearTimeout(hint);
+            this.hint.next(null);
+        }
+    }
+
+    private async _pairedStatus(end: number) {
         for (;;) {
             const value = await within(
                 this._readStatus(),
@@ -342,6 +433,8 @@ export class Bridge {
 
                 if (result === BridgeResult.OTHER_ADAPTER) {
                     this.hint.next('otherAdapter');
+                } else if (result === BridgeResult.MTU_TOO_SMALL) {
+                    this.hint.next('smallPackets');
                 } else if (
                     result === BridgeResult.NEEDS_BUTTON &&
                     bytes[0] < BridgeCommand.WRITE &&

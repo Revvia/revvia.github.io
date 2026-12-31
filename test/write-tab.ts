@@ -107,7 +107,7 @@ export const openTab = (
         settle: 3,
         trust: 1000,
         writeTimeout: 50,
-        restartTimeout: 50,
+        bridgeTimeout: 1000,
         remoteTimeout: 50,
     };
     // No test waits for a silence. The clock moves instead.

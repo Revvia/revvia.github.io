@@ -53,7 +53,10 @@ export type LinkGuard = <T>(
 ) => Promise<T>;
 
 const failed = (error: unknown) =>
-    new Problem('sendFailed', `REV_4044 Sending failed: ${error}`);
+    // The adapter can know more than that.
+    error instanceof Problem
+        ? error
+        : new Problem('sendFailed', `REV_4044 Sending failed: ${error}`);
 const stuck = () =>
     new Problem('sendStuck', 'REV_4043 Sending did not finish in time');
 

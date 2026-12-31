@@ -67,6 +67,8 @@ export type WriteCheck =
     | 'unknown'
     // The same, for settings that a controller had before
     | 'unknownBackup'
+    // Nobody can tell if the file is for this model.
+    | 'unknownModel'
     // Data without a known meaning goes back to what it was.
     | 'unknownData';
 
@@ -444,6 +446,7 @@ export const writeForm = (
         otherModel,
         otherVersion,
         plan,
+        unknownModel,
         unknownStays,
         ...included
     } = prepareWrite(state, source, { faults, withCalibration, withCan });
@@ -490,6 +493,7 @@ export const writeForm = (
                     otherModel,
                     model(plan.before, plan.desired)
                 ),
+                ...check('unknownModel', unknownModel),
                 ...check('otherVersion', otherVersion && !versionStays),
                 ...check('otherVersionStays', versionStays, {
                     now: showValues(

@@ -1,4 +1,4 @@
-import { CAN_BYTE, isKnownByte } from './can-setting';
+import { CAN_BYTE, isFromCan, isKnownByte } from './can-setting';
 import {
     changedFields,
     copyField,
@@ -294,6 +294,10 @@ export const approveBlindWrite = (
     }
 
     checkFactory(settings, factory);
+
+    if (isFromCan(settings)) {
+        throw new Error('REV_4739 The CAN bus does not have everything');
+    }
 
     if (blindSettings(settings, had).join() !== settings.join()) {
         throw new Error(

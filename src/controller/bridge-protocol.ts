@@ -21,7 +21,9 @@ export enum BridgeResult {
     // It hears too little on the CAN bus.
     NO_TRAFFIC = 7,
     NOT_ANSWERED = 9,
+    REFUSED = 11,
     OTHER_ADAPTER = 13,
+    INCOMPLETE = 14,
     MTU_TOO_SMALL = 15,
 }
 

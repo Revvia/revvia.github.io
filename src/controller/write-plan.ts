@@ -67,6 +67,9 @@ export interface PreparedWrite {
     otherModel: boolean;
     // The file is from other software or hardware.
     otherVersion: boolean;
+    // It is a file from elsewhere, and the adapter can't tell which model it is for or
+    // which one this is.
+    unknownModel: boolean;
     plan: WritePlan | null;
     // Data without a known meaning is different too, and isn't written.
     unknownStays: boolean;
@@ -87,6 +90,7 @@ const NOTHING = {
     otherModel: false,
     otherVersion: false,
     plan: null,
+    unknownModel: false,
     unknownStays: false,
     withCalibration: false,
     withCan: false,
@@ -203,6 +207,10 @@ export const prepareWrite = (
                   isWhole: isFile,
               }
             : null,
+        unknownModel:
+            source.origin === 'file' &&
+            isFile &&
+            (isFromCan(before) || isFromCan(desired)),
         unknownStays: !goesBack && unknown.length > 0,
         withCalibration,
         withCan,
@@ -235,10 +243,11 @@ export const prepareBlindWrite = (
     const { had, known } = source;
     const before = known?.now ?? null;
     const now = known?.isUnread ? null : before;
+    const settings = viewed && blindSettings(viewed.current, had);
     // It would write a 0 where nobody knows what belongs there.
     const cannot =
         refusal(state, before, source) ??
-        (viewed && isFromCan(viewed.current) ? 'fromCan' : null);
+        (settings && isFromCan(settings) ? 'fromCan' : null);
 
     if (!viewed || cannot) {
         return {
@@ -264,7 +273,7 @@ export const prepareBlindWrite = (
         otherVersion:
             !!before &&
             differs(before, desired, ['hardwareVersion', 'softwareVersion']),
-        settings: blindSettings(desired, had),
+        settings,
         unknownDiffers:
             !!before && !isUnknown && unknownBytes(before, desired).length > 0,
         unknownStays: isUnknown,

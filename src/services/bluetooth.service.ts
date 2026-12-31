@@ -1,7 +1,7 @@
 import { BehaviorSubject, Subject } from 'rxjs';
 import { ADAPTER_SERVICE } from '../recording/adapter-protocol';
 import { bluetoothProblem, chooseBluetoothDevice } from './bluetooth-chooser';
-import { Bridge, BridgeHint } from './bridge';
+import { Bridge, BridgeHint, BridgeMemory } from './bridge';
 import { di } from 'fudgel';
 import { LogService } from './log.service';
 import { MessageInterface } from './message.service';
@@ -108,6 +108,9 @@ const findCharacteristic = (
         )
         .find((item) => item);
 
+const isUnpressed = (error: unknown): error is Problem =>
+    error instanceof Problem && error.id === 'bridgeButton';
+
 export class BluetoothService implements MessageInterface {
     // Phones may wait forever for an adapter that is off or out of range.
     timing = {
@@ -125,6 +128,7 @@ export class BluetoothService implements MessageInterface {
     // The Revvia CAN Bridge, while it is connected. Otherwise it is an adapter with a
     // serial service.
     private _bridge: Bridge | null = null;
+    private _bridgeMemory: BridgeMemory = { isMixed: false };
     private _bridgeHint = new BehaviorSubject<BridgeHint | null>(null);
     private _characteristic: BluetoothRemoteGATTCharacteristic | null = null;
     // Changes with every connection. What was started on another one must stop.
@@ -190,6 +194,8 @@ export class BluetoothService implements MessageInterface {
             this._device = device;
             this._reconnectUntil = null;
             this._logService.event(`Device selected: ${device.name}`);
+            // It asked the user to restart the controller before this.
+            this._bridgeMemory = { isMixed: false };
             this._state.next(BluetoothState.CONNECTING);
             await this._connectInTime(this.timing.connect, cancelled);
             this._lastDevice = device;
@@ -485,6 +491,7 @@ export class BluetoothService implements MessageInterface {
         try {
             return await Bridge.open(
                 server,
+                this._bridgeMemory,
                 (message) => this._receive.next(message),
                 (text) => this._logService.event(text)
             );
@@ -544,6 +551,11 @@ export class BluetoothService implements MessageInterface {
                 problem = error;
             }
 
+            // The adapter is there, but nobody is. Asking again would not help.
+            if (isUnpressed(problem)) {
+                break;
+            }
+
             // Another attempt may be using the device already.
             if (!cancelled()) {
                 device.gatt!.disconnect();
@@ -560,7 +572,9 @@ export class BluetoothService implements MessageInterface {
         if (!cancelled()) {
             this.disconnect();
             this._lost.next(
-                new Problem('bluetoothLost', `REV_1009 ${problem}`)
+                isUnpressed(problem)
+                    ? problem
+                    : new Problem('bluetoothLost', `REV_1009 ${problem}`)
             );
         }
     }

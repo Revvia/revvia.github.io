@@ -991,7 +991,10 @@ export class AppWriteComponent extends BaseComponent {
     ) {
         const { backups, contact, failure, phase, record, records } = write;
         this.connected = isConnected(state);
-        this.canBeBlind = state === 'noAnswer' && phase === 'idle';
+        this.canBeBlind =
+            state === 'noAnswer' &&
+            phase === 'idle' &&
+            !this._controllerService.isBridge;
         this.blind = this.blind && state === 'noAnswer';
         this.phase = phase;
         this.needsProof = this._preferenceService.needsProof();

@@ -190,6 +190,8 @@ export const enUSController: LanguageData = {
         'Revvia can not show what changes, because it does not know what the controller has. I checked all settings above. Data without a known meaning is sent too, and is not in the list.',
     'write.check.unknownBackup':
         'Revvia can not show what changes, because it does not know what the controller has. I want all of these settings, with the changes above. Data without a known meaning is sent, too.',
+    'write.check.unknownModel':
+        'Revvia CAN Bridge can not read the model and the versions. So Revvia can not check if this file is for this controller. I am sure that it is.',
     'write.check.unknownData':
         'Data without a known meaning is different, too. This controller had it like that before, and I want it back.',
     'write.backupHelp':
@@ -568,12 +570,16 @@ export const enUSController: LanguageData = {
     // Messages above the tabs
     'notice.bridge.otherAdapter':
         'Another adapter talks to the controller too. Unplug the blue adapter, or disconnect it.',
+    'notice.bridge.pair':
+        'Is this adapter new for this device? Then hold its large button for 3 seconds until the light is cyan (blue-green), release it, and accept the question of your device. If there is no question, connect again.',
     'notice.bridge.read':
         'Press the large button on the adapter briefly. This allows reading until you disconnect.',
+    'notice.bridge.smallPackets':
+        'Bluetooth only sends small packets here, and the settings need larger ones. Disconnect and connect again. If that does not help, use another phone or computer.',
     'notice.bridge.vehicle':
         'The adapter hears nothing on the CAN bus. Turn the vehicle on, and check the plugs.',
     'notice.bridge.write':
-        'Press the large button on the adapter briefly. This allows writing for one minute.',
+        'Press the large button on the adapter briefly. This allows writing and restarting for one minute.',
     'notice.cancelled':
         'No adapter was chosen. If it was not in the list, check its plug and power.',
     'notice.closing': 'Closing the last connection first.',
@@ -729,10 +735,20 @@ export const enUSController: LanguageData = {
         'This Bluetooth adapter is not supported yet. Please save the problem report on the File tab and send it to the author.',
     'problem.bridgeButton':
         'The button on the adapter was not pressed in time, so nothing was sent. Try again.',
+    'problem.bridgeIncomplete':
+        'Not all settings reached the controller, so it stored nothing. Until a restart, it can show a mix of old and new settings. Restart it before you write again.',
+    'problem.bridgeMixed':
+        'The last write failed, so the settings from the controller can be a mix of old and new ones. Restart the controller, or turn the vehicle off and on. Then disconnect, connect again and check the settings before you write.',
+    'problem.bridgeNotRestarted':
+        'The adapter did not restart the controller. Turn the vehicle off and on.',
+    'problem.bridgeNotSent':
+        'The adapter did not write anything. Check the settings, and try again.',
     'problem.bridgeOnlyListens':
         'The software on this Revvia CAN Bridge can only listen. Install the newest one to use it with a controller.',
     'problem.bridgeReadFirst':
         'This adapter only writes to a controller after reading its settings.',
+    'problem.bridgeRefused':
+        'The controller refused the settings and stored nothing. Until a restart, it can show the new ones anyway. Restart it before you write again.',
     'problem.bridgeSilent':
         'The adapter hears nothing on the CAN bus. Turn the vehicle on, check the plugs, and connect again.',
     'problem.bridgeUnsupported': 'Revvia CAN Bridge can not do this.',

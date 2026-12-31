@@ -120,7 +120,7 @@ const setup = (answer: Answer = goodAnswer) => {
         retryInterval: 5,
         trust: 200,
         writeTimeout: 15,
-        restartTimeout: 15,
+        bridgeTimeout: 15,
         remoteTimeout: 15,
     };
     running.push(() => transport.next('closed'));

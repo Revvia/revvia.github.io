@@ -91,6 +91,12 @@ export class SimBridge extends EventTarget {
     name = 'Revvia CAN Bridge';
     // Results of the next commands to the controller, instead of asking it
     failures: number[] = [];
+    // How much of the live values it sends
+    liveSize = 17;
+    // The result of a write that isn't stored. It can change what is read.
+    onWrite: ((written: number[]) => number) | null = null;
+    // The same for a restart
+    onRestart: (() => number) | null = null;
     // Nobody hears an answer to these commands.
     lost: number[] = [];
     rebootTime = 10;
@@ -319,10 +325,24 @@ export class SimBridge extends EventTarget {
             // As recorded
             return [
                 0,
-                [0x02, 0xf5, 0xff, 0xff, ...new Array(7).fill(0)].concat([
-                    0x33, 0x32, 0, 0, 0x09, 0,
+                [
+                    ...[0x02, 0xf5, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0],
+                    ...[0x33, 0x32, 0, 0, 0x09, 0],
+                ].slice(0, this.liveSize),
+            ];
+        }
+
+        if (command === 0x12 && this.onWrite) {
+            return [
+                this.onWrite([
+                    ...bytes.slice(1, 1 + 112),
+                    ...this.running.slice(112),
                 ]),
             ];
+        }
+
+        if (command === 0x13 && this.onRestart) {
+            return [this.onRestart()];
         }
 
         if (command === 0x12) {
