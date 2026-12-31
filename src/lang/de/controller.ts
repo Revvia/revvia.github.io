@@ -771,7 +771,7 @@ export const deController: LanguageData = {
     'problem.notListening':
         'Der Adapter bestätigt nicht, dass er nur mithört, daher wird nichts aufgezeichnet. Trennen Sie ihn vom Fahrzeug.',
     'problem.notRecordingAdapter':
-        'Das ist kein CAN-Adapter mit der Software „Revvia Adapter“. Wählen Sie einen anderen.',
+        'Das ist kein CAN-Adapter mit der Software „Revvia CAN Bridge“. Wählen Sie einen anderen.',
     'problem.adapterFormat':
         'Die Software des Adapters passt nicht zu dieser Version von Revvia. Aktualisieren Sie beide.',
     'problem.adapterSettings':

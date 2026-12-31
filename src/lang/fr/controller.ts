@@ -762,7 +762,7 @@ export const frController: LanguageData = {
     'problem.notListening':
         'L’adaptateur ne confirme pas qu’il écoute seulement, donc rien n’est enregistré. Débranchez-le du véhicule.',
     'problem.notRecordingAdapter':
-        'Ce n’est pas un adaptateur CAN avec le logiciel Revvia Adapter. Choisissez-en un autre.',
+        'Ce n’est pas un adaptateur CAN avec le logiciel Revvia CAN Bridge. Choisissez-en un autre.',
     'problem.adapterFormat':
         'Le logiciel de l’adaptateur ne correspond pas à cette version de Revvia. Mettez les deux à jour.',
     'problem.adapterSettings':

@@ -757,7 +757,7 @@ export const ruController: LanguageData = {
     'problem.notListening':
         'Адаптер не подтверждает, что он только слушает, поэтому ничего не записывается. Отсоедините его от транспортного средства.',
     'problem.notRecordingAdapter':
-        'Это не адаптер CAN с прошивкой Revvia Adapter. Выберите другой.',
+        'Это не адаптер CAN с прошивкой Revvia CAN Bridge. Выберите другой.',
     'problem.adapterFormat':
         'Прошивка адаптера не подходит к этой версии Revvia. Обновите и то и другое.',
     'problem.adapterSettings':

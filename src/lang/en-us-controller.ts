@@ -731,7 +731,7 @@ export const enUSController: LanguageData = {
     'problem.notListening':
         'The adapter does not confirm that it only listens, so nothing is recorded. Disconnect it from the vehicle.',
     'problem.notRecordingAdapter':
-        'That is not a CAN adapter with the Revvia Adapter software. Choose another one.',
+        'That is not a CAN adapter with the Revvia CAN Bridge software. Choose another one.',
     'problem.adapterFormat':
         'The adapter software does not fit this version of Revvia. Update both.',
     'problem.adapterSettings':

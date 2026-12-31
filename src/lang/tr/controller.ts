@@ -732,7 +732,7 @@ export const trController: LanguageData = {
     'problem.notListening':
         'Adaptör yalnızca dinlediğini onaylamıyor, bu yüzden hiçbir şey kaydedilmiyor. Adaptörü araçtan ayırın.',
     'problem.notRecordingAdapter':
-        'Bu, Revvia Adapter yazılımlı bir CAN adaptörü değil. Başka birini seçin.',
+        'Bu, Revvia CAN Bridge yazılımlı bir CAN adaptörü değil. Başka birini seçin.',
     'problem.adapterFormat':
         'Adaptörün yazılımı Revvia’nın bu sürümüne uymuyor. İkisini de güncelleyin.',
     'problem.adapterSettings':

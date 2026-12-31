@@ -183,7 +183,7 @@ export class SimAdapter extends EventTarget {
     // It disconnects when this command arrives.
     dropsAt = 0;
     lostEarly = 0;
-    name = 'BLE Adapter';
+    name = 'Revvia CAN Bridge';
     operating = false;
     // All frames since the last start or clearing
     received = 0;

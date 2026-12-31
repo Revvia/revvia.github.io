@@ -749,7 +749,7 @@ export const jaController: LanguageData = {
     'problem.notListening':
         'アダプターから、受信だけを行うという確認がないため、何も記録されません。アダプターを車両から外してください。',
     'problem.notRecordingAdapter':
-        'それは、Revvia Adapterソフトウェアを搭載したCANアダプターではありません。別のものを選んでください。',
+        'それは、Revvia CAN Bridgeソフトウェアを搭載したCANアダプターではありません。別のものを選んでください。',
     'problem.adapterFormat':
         'アダプターのソフトウェアが、このバージョンのRevviaに合っていません。両方を更新してください。',
     'problem.adapterSettings':

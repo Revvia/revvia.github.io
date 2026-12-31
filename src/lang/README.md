@@ -49,7 +49,7 @@ The tests find missing placeholders, tags, links and numbers, wrong names of but
 - `edit.range` has a unit after it, such as "0 to 100 %".
 - Write numbers with the digits 0 to 9, also in Arabic, Japanese and Chinese, and never as a word where English has digits.
 - Numbers in a text have the decimal sign of the language. But settings always have a point, on the screen and in what the user types, so the texts about fields say "point".
-- These stay as they are: units (km/h, RPM, V, A), names of products and models, "Revvia Adapter", "BLE Adapter", commands and file names, and names from the original software in quotes, such as "Secure boot". People look for those in the original software.
+- These stay as they are: units (km/h, RPM, V, A), names of products and models, "Revvia CAN Bridge", commands and file names, and names from the original software in quotes, such as "Secure boot". People look for those in the original software.
 - `portPartOriginal.*` keeps the English "Page 5". Texts of the original software, such as "Page 2, Low(%) left, 低速", are not in the language files, because they are only for finding a setting there.
 
 ## Plurals

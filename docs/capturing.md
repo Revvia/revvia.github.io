@@ -32,11 +32,11 @@ Do what the line says, press "Mark", and wait 2 seconds before the next one.
 
 ## Adapters
 
-| Choice in Revvia                 | Adapter                                                                                                                                                                              |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Bluetooth CAN Adapter            | The homemade "BLE Adapter" with the Revvia Adapter software. The first time, hold its large button for 3 seconds until it blinks in cyan, start within 60 seconds, and allow pairing |
-| USB CAN Adapter as serial port   | A CANable 2 that is a serial port, on a computer                                                                                                                                     |
-| USB CAN Adapter with candleLight | An adapter with candleLight software (gs_usb), on a computer                                                                                                                         |
+| Choice in Revvia                 | Adapter                                                                                                                                                                                        |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Bluetooth CAN Adapter            | The homemade "Revvia CAN Bridge" (with older software: "BLE Adapter"). The first time, hold its large button for 3 seconds until it blinks in cyan, start within 60 seconds, and allow pairing |
+| USB CAN Adapter as serial port   | A CANable 2 that is a serial port, on a computer                                                                                                                                               |
+| USB CAN Adapter with candleLight | An adapter with candleLight software (gs_usb), on a computer                                                                                                                                   |
 
 If the browser doesn't list your USB adapter, try the other USB choice.
 

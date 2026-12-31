@@ -736,7 +736,7 @@ export const viController: LanguageData = {
     'problem.notListening':
         'Bộ chuyển đổi không xác nhận rằng nó chỉ nghe, nên không có gì được thu. Hãy ngắt nó khỏi xe.',
     'problem.notRecordingAdapter':
-        'Đó không phải là bộ chuyển đổi CAN có phần mềm Revvia Adapter. Hãy chọn một thiết bị khác.',
+        'Đó không phải là bộ chuyển đổi CAN có phần mềm Revvia CAN Bridge. Hãy chọn một thiết bị khác.',
     'problem.adapterFormat':
         'Phần mềm của bộ chuyển đổi không phù hợp với phiên bản Revvia này. Hãy cập nhật cả hai.',
     'problem.adapterSettings':

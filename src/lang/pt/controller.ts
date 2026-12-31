@@ -749,7 +749,7 @@ export const ptController: LanguageData = {
     'problem.notListening':
         'O adaptador não confirma que apenas escuta, por isso nada é registrado. Desconecte-o do veículo.',
     'problem.notRecordingAdapter':
-        'Esse não é um adaptador CAN com o software Revvia Adapter. Escolha outro.',
+        'Esse não é um adaptador CAN com o software Revvia CAN Bridge. Escolha outro.',
     'problem.adapterFormat':
         'O software do adaptador não combina com esta versão do Revvia. Atualize os dois.',
     'problem.adapterSettings':

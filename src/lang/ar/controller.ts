@@ -733,7 +733,7 @@ export const arController: LanguageData = {
     'problem.notListening':
         'لا يؤكد المحوّل أنه يستمع فقط، لذلك لا يُسجَّل شيء. افصله عن المركبة.',
     'problem.notRecordingAdapter':
-        'ذلك ليس محوّل CAN مزوّدًا ببرنامج Revvia Adapter. اختر جهازًا آخر.',
+        'ذلك ليس محوّل CAN مزوّدًا ببرنامج Revvia CAN Bridge. اختر جهازًا آخر.',
     'problem.adapterFormat':
         'برنامج المحوّل لا يتوافق مع هذا الإصدار من Revvia. حدّث كليهما.',
     'problem.adapterSettings':

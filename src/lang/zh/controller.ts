@@ -659,7 +659,7 @@ export const zhController: LanguageData = {
     'problem.notListening':
         '适配器没有确认它只监听，因此不会录制任何内容。请将它与车辆断开。',
     'problem.notRecordingAdapter':
-        '该设备不是装有 Revvia Adapter 软件的 CAN 适配器。请选择另一个。',
+        '该设备不是装有 Revvia CAN Bridge 软件的 CAN 适配器。请选择另一个。',
     'problem.adapterFormat':
         '适配器的软件与此版本的 Revvia 不匹配。请更新两者。',
     'problem.adapterSettings':

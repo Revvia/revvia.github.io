@@ -745,7 +745,7 @@ export const idController: LanguageData = {
     'problem.notListening':
         'Adaptor tidak mengonfirmasi bahwa adaptor hanya mendengarkan, sehingga tidak ada yang direkam. Lepaskan adaptor dari kendaraan.',
     'problem.notRecordingAdapter':
-        'Itu bukan adaptor CAN dengan perangkat lunak Revvia Adapter. Pilih yang lain.',
+        'Itu bukan adaptor CAN dengan perangkat lunak Revvia CAN Bridge. Pilih yang lain.',
     'problem.adapterFormat':
         'Perangkat lunak adaptor tidak cocok dengan versi Revvia ini. Perbarui keduanya.',
     'problem.adapterSettings':
