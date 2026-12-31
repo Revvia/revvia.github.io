@@ -5,7 +5,7 @@ export const viAdapter: LanguageData = {
     'install.title': 'Nạp firmware cho bộ chuyển đổi',
     'install.about': 'Giới thiệu về bộ chuyển đổi Bluetooth CAN',
     'install.board':
-        'Chỉ dành cho M5Stack AtomS3-Lite, không dành cho bộ chuyển đổi màu xanh dương. Revvia từ chối hầu hết các bo mạch khác, nhưng không thể nhận ra tất cả.',
+        'Chỉ dành cho M5Stack AtomS3-Lite. Revvia từ chối hầu hết các bo mạch khác, nhưng không thể nhận ra tất cả.',
     'install.warning':
         'Chỉ kết nối USB-C, và không kết nối gì khác. Đừng bao giờ kết nối bộ chuyển đổi với xe cùng lúc đó.',
     'install.replaces':

@@ -5,7 +5,7 @@ export const arAdapter: LanguageData = {
     'install.title': 'تثبيت البرنامج الثابت للمحوّل',
     'install.about': 'حول محوّل CAN بلوتوث',
     'install.board':
-        'فقط للوحة M5Stack AtomS3-Lite، وليس للمحوّل الأزرق. يرفض Revvia معظم اللوحات الأخرى، لكنه لا يستطيع التعرّف عليها كلها.',
+        'فقط للوحة M5Stack AtomS3-Lite. يرفض Revvia معظم اللوحات الأخرى، لكنه لا يستطيع التعرّف عليها كلها.',
     'install.warning':
         'وصّل USB-C فقط، ولا شيء غيره. لا توصّل المحوّل بالمركبة في الوقت نفسه أبدًا.',
     'install.replaces':

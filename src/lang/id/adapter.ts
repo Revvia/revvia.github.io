@@ -5,7 +5,7 @@ export const idAdapter: LanguageData = {
     'install.title': 'Instal firmware adaptor',
     'install.about': 'Tentang adaptor CAN Bluetooth',
     'install.board':
-        'Hanya untuk M5Stack AtomS3-Lite, bukan untuk adaptor biru. Revvia menolak sebagian besar papan lain, tetapi tidak dapat mengenali semuanya.',
+        'Hanya untuk M5Stack AtomS3-Lite. Revvia menolak sebagian besar papan lain, tetapi tidak dapat mengenali semuanya.',
     'install.warning':
         'Hubungkan USB-C saja, dan jangan hubungkan yang lain. Jangan pernah menghubungkan adaptor ke kendaraan pada saat yang sama.',
     'install.replaces':

@@ -4,7 +4,7 @@ import { Problem } from '../controller/problem';
 // with the app. The file has everything from the first byte of the adapter's memory
 // on, see tools/package.py in github.com/Revvia/can-bridge. A new file needs its size and
 // hash here, and the start of the hash in its name, so that an older version of the app
-// never gets it.
+// never gets it. Its commit is in the README, in "License".
 export const FIRMWARE = {
     bytes: 567392,
     path: '/firmware/can-bridge-atoms3-lite-4fa78635.bin',

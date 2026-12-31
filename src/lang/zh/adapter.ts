@@ -1,12 +1,11 @@
 import type { LanguageData } from '../../i18n/languages';
 
 // The Simplified Chinese texts of en-us-adapter.ts, in the same order
-
 export const zhAdapter: LanguageData = {
     'install.title': '安装适配器固件',
     'install.about': '关于蓝牙 CAN 适配器',
     'install.board':
-        '仅适用于 M5Stack AtomS3-Lite，不适用于蓝色适配器。Revvia 会拒绝大多数其他开发板，但并不能把其他开发板全部识别出来。',
+        '仅适用于 M5Stack AtomS3-Lite。Revvia 会拒绝大多数其他开发板，但并不能把其他开发板全部识别出来。',
     'install.warning':
         '只连接 USB-C，不要连接任何其他东西。绝对不要同时将适配器连接到车辆。',
     'install.replaces':

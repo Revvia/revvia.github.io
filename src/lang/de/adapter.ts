@@ -5,7 +5,7 @@ export const deAdapter: LanguageData = {
     'install.title': 'Adapter-Firmware installieren',
     'install.about': 'Über den Bluetooth-CAN-Adapter',
     'install.board':
-        'Nur für einen M5Stack AtomS3-Lite, nicht für den blauen Adapter. Revvia lehnt die meisten anderen Boards ab, kann aber nicht alle erkennen.',
+        'Nur für einen M5Stack AtomS3-Lite. Revvia lehnt die meisten anderen Boards ab, kann aber nicht alle erkennen.',
     'install.warning':
         'Schließen Sie nur USB-C an und sonst nichts. Verbinden Sie den Adapter niemals gleichzeitig mit dem Fahrzeug.',
     'install.replaces':

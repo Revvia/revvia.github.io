@@ -5,7 +5,7 @@ export const trAdapter: LanguageData = {
     'install.title': 'Adaptör Yazılımını Yükle',
     'install.about': 'Bluetooth CAN Adaptörü Hakkında',
     'install.board':
-        'Yalnızca M5Stack AtomS3-Lite için, mavi adaptör için değil. Revvia diğer kartların çoğunu reddeder, ama hepsini tanıyamaz.',
+        'Yalnızca M5Stack AtomS3-Lite için. Revvia diğer kartların çoğunu reddeder, ama hepsini tanıyamaz.',
     'install.warning':
         'Yalnızca USB-C’yi bağlayın, başka hiçbir şey bağlamayın. Adaptörü asla aynı anda araca da bağlamayın.',
     'install.replaces':

@@ -5,7 +5,7 @@ export const ruAdapter: LanguageData = {
     'install.title': 'Установка прошивки адаптера',
     'install.about': 'О Bluetooth-адаптере CAN',
     'install.board':
-        'Только для M5Stack AtomS3-Lite, не для синего адаптера. Revvia отклоняет большинство других плат, но может распознать не все из них.',
+        'Только для M5Stack AtomS3-Lite. Revvia отклоняет большинство других плат, но может распознать не все из них.',
     'install.warning':
         'Подключайте только USB-C и больше ничего не подключайте. Никогда не подключайте адаптер одновременно и к транспортному средству.',
     'install.replaces':

@@ -1,12 +1,11 @@
 import type { LanguageData } from '../../i18n/languages';
 
 // The Japanese texts of en-us-adapter.ts, in the same order
-
 export const jaAdapter: LanguageData = {
     'install.title': 'アダプターのファームウェアをインストール',
     'install.about': 'Bluetooth CANアダプターについて',
     'install.board':
-        'M5Stack AtomS3-Lite専用です。青いアダプターには使えません。Revviaはほかのほとんどの基板を拒否しますが、すべてを見分けられるわけではありません。',
+        'M5Stack AtomS3-Lite専用です。Revviaはほかのほとんどの基板を拒否しますが、すべてを見分けられるわけではありません。',
     'install.warning':
         'USB-Cだけを接続し、ほかには何も接続しないでください。アダプターを同時に車両に接続することは絶対にしないでください。',
     'install.replaces':
