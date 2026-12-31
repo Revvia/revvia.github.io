@@ -18,6 +18,7 @@ export const esController: LanguageData = {
     'state.writing': 'Escribiendo',
     'state.comparing': 'Comparando',
     'state.remote': 'Control remoto',
+    'state.updating': 'Actualizando',
     'header.connection': 'Conexión:',
     'header.fault': 'Fallo. Mostrarlo en el panel.',
 
@@ -1424,6 +1425,61 @@ export const esController: LanguageData = {
     'dangerous.canIdPort': 'seleccionado por el puerto {name}',
     'dangerous.remote': 'Control remoto',
     'dangerous.firmware': 'Carga de firmware',
+
+    // Firmware
+    'firmware.title': 'Carga de firmware',
+    'firmware.open': 'Abrir el firmware',
+    'firmware.dangerTitle': 'Esto puede dejar el vehículo inutilizado',
+    'firmware.dangerFile':
+        'Use solo un archivo para exactamente este controlador. Uno equivocado puede dejarlo inservible.',
+    'firmware.dangerFail':
+        'Si la carga falla, el vehículo no funciona hasta que otra carga salga bien.',
+    'firmware.dangerReady':
+        'Deje el vehículo sobre su caballete, con la batería cargada y el cargador desenchufado.',
+    'firmware.needAdapter': 'Conéctese primero con el adaptador USB azul.',
+    'firmware.silent':
+        'El controlador no responde. Continúe solo si antes falló una carga.',
+    'firmware.waiting': 'Esperando una respuesta del controlador.',
+    'firmware.choose': 'Elegir archivo',
+    'firmware.known': 'Versión {version} para "{controller}"',
+    'firmware.unknown': 'Firmware desconocido. El archivo no está dañado.',
+    'firmware.unknownQuestion':
+        'Revvia no conoce este archivo. ¿Está seguro de que es para este controlador?',
+    'firmware.silentQuestion':
+        'Revvia no puede comprobar qué está conectado. ¿Es el adaptador azul con cinta negra, y es el archivo para este controlador?',
+    'firmware.start': 'Cargar',
+    'firmware.phase.reading': 'Leyendo los ajustes',
+    'firmware.phase.storing': 'Enviando el archivo al adaptador',
+    'firmware.phase.installing':
+        'El adaptador actualiza el controlador. Esto tarda unos 15 segundos. No desenchufe ni apague nada.',
+    'firmware.phase.checking':
+        'Esperando al controlador, hasta un minuto. No desenchufe ni apague nada.',
+    'firmware.result.cancelled': 'Cancelado. El controlador no se modificó.',
+    'firmware.result.notStarted': 'No se cargó nada en el controlador.',
+    'firmware.result.same':
+        'El controlador responde, y sus ajustes son los mismos.',
+    'firmware.result.different':
+        'El controlador responde, pero algunos ajustes son distintos. Los de antes están en el archivo que se acaba de guardar.',
+    'firmware.result.answers': 'El controlador vuelve a responder.',
+    'firmware.result.silent': 'El controlador no responde.',
+    'firmware.result.interrupted':
+        'La conexión terminó durante la carga. Es posible que el controlador ahora no tenga un firmware que funcione.',
+    'firmware.signals':
+        'Solo el adaptador sabe cómo terminó la actualización. Dos pitidos rápidos y una luz verde: funcionó. Tres pitidos y una luz roja: falló.',
+    'firmware.retry':
+        'Primero déjelo todo como está hasta que el adaptador pite tres veces, o durante 2 minutos. Puede que siga trabajando. Después apague el vehículo, y vuelva a encenderlo pasados 30 segundos. Desenchufe el adaptador, vuelva a enchufarlo y conéctese. Si el controlador no responde, cargue otra vez el mismo archivo.',
+    'firmware.again': 'Volver',
+    'problem.firmwareFile':
+        'Esto no es firmware para un controlador con bus CAN, o el archivo está dañado.',
+    'problem.firmwareAdapter':
+        'El firmware solo se puede cargar con el adaptador USB azul.',
+    'problem.firmwareRefused':
+        'El adaptador no aceptó el archivo. Vuelva a enchufarlo, conéctese e inténtelo de nuevo.',
+    'problem.firmwareBusy':
+        'El adaptador no responde. Puede que siga trabajando, así que espere 2 minutos. Después vuelva a enchufarlo, conéctese e inténtelo de nuevo.',
+    'problem.firmwareUnsure':
+        'El adaptador no confirmó el archivo completo. Cárguelo otra vez para estar seguro.',
+
     'remote.title': 'Control remoto',
     'remote.open': 'Abrir el control remoto',
     'remote.dangerTitle': 'La rueda girará',

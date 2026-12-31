@@ -21,7 +21,7 @@ All tests were done in December 2026 with one adapter. Others may have a differe
 - **The version says nothing about your controller.** 2.32 and 1.13 come from the adapter (bench, vehicle).
 - **Two beeps after writing** mean that the controller confirmed it, **three** that it refused or didn't answer (bench). A confirmation only means that the message arrived undamaged. The controller sends it before it stores anything (code), so read the settings again after a restart.
 - **When it behaves strangely,** unplug it from USB and plug it in again. That sets it back (bench), except for the stored firmware file, which stays.
-- **A light that blinks red:** the owner of one adapter saw this. What it means is not known, and also not if a restart of the adapter ends it.
+- **After an update of the firmware,** two quick beeps and a green light mean that it worked (vehicle, bench), three beeps and a light that blinks red that it failed (bench). While it sends the file, it ticks and blinks green.
 
 ## `CLERR` doesn't clear faults
 
@@ -135,11 +135,11 @@ It limits some values without saying so (bench). So a value that comes back diff
 All of this was seen on the bench, and the three steps also on a vehicle:
 
 - **`D` only means that the adapter has the file,** not the controller.
-- **It never reports a failure of the second part.** A controller that refuses, stops answering or isn't there looks the same as a success. Software can only ask the controller afterwards, and the version [doesn't help](#reading-settings), because the adapter makes it.
+- **It never tells the software how the second part ended.** A controller that refuses, stops answering or isn't there looks the same as a success. Only its [beeps and light](#for-users) tell the user. Software can only ask the controller afterwards, and the version [doesn't help](#reading-settings), because the adapter makes it.
 - **It checks one CRC-32 in the file,** at the bytes 57336 to 57339, over everything before them. When it is wrong, `D` comes anyway, and nothing is sent to the controller. It doesn't check the CRC of the single blocks, or for which controller the file is.
-- **It doesn't send a refused block again.** It goes on with the next one, so one damaged block ruins the update.
+- **It may not send a refused block again.** In one test, it always went on with the next one, so one damaged block would ruin the update. In a later one, it sent the block again, and the update was complete. The reason isn't known.
 - **The controller can't stop it.** While it sends, the adapter ignores `LDGET` and `BLOOD`. With a controller that answered everything, sending took about 6 seconds.
-- Before the file starts, `18 18` cancels. After that, the adapter gives up by itself after about 3 seconds without data.
+- Before the file starts, `18 18` cancels. After that, the adapter gives up by itself after about 3 seconds without data. Cancelling with `18 18` in the middle of the file worked too, and it took a new file without unplugging it.
 
 ## Channels A to H
 

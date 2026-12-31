@@ -18,6 +18,7 @@ export const jaController: LanguageData = {
     'state.writing': '書き込み中',
     'state.comparing': '比較中',
     'state.remote': '遠隔操作',
+    'state.updating': '更新中',
     'header.connection': '接続:',
     'header.fault': '異常があります。ダッシュボードに表示します。',
 
@@ -1416,6 +1417,63 @@ export const jaController: LanguageData = {
     'dangerous.canIdPort': 'ポート{name}で選択',
     'dangerous.remote': '遠隔操作',
     'dangerous.firmware': 'ファームウェアの書き込み',
+
+    // Firmware
+    'firmware.title': 'ファームウェアの書き込み',
+    'firmware.open': 'ファームウェアを開く',
+    'firmware.dangerTitle': '車両が動かなくなることがあります',
+    'firmware.dangerFile':
+        '必ず、このコントローラー専用のファイルだけを使用してください。間違ったファイルを使うと、コントローラーが使えなくなることがあります。',
+    'firmware.dangerFail':
+        '書き込みに失敗すると、次の書き込みが成功するまで車両は動きません。',
+    'firmware.dangerReady':
+        '車両をスタンドで駐車し、バッテリーを充電して、充電器を外しておいてください。',
+    'firmware.needAdapter': '先に青いUSBアダプターで接続してください。',
+    'firmware.silent':
+        'コントローラーが応答しません。以前に書き込みが失敗した場合にだけ続けてください。',
+    'firmware.waiting': 'コントローラーの応答を待っています。',
+    'firmware.choose': 'ファイルを選択',
+    'firmware.known': '「{controller}」用のバージョン{version}',
+    'firmware.unknown':
+        '不明なファームウェアです。ファイルは破損していません。',
+    'firmware.unknownQuestion':
+        'Revviaはこのファイルを知りません。このコントローラー用のファイルで間違いありませんか?',
+    'firmware.silentQuestion':
+        'Revviaは何が接続されているかを確認できません。接続されているのは黒いテープが付いた青いアダプターですか? また、ファイルはこのコントローラー用ですか?',
+    'firmware.start': '書き込む',
+    'firmware.phase.reading': '設定を読み取っています',
+    'firmware.phase.storing': 'ファイルをアダプターに送信しています',
+    'firmware.phase.installing':
+        'アダプターがコントローラーを更新しています。約15秒かかります。何も抜かず、何も電源を切らないでください。',
+    'firmware.phase.checking':
+        'コントローラーを待っています。最長で一分ほどかかります。何も抜かず、何も電源を切らないでください。',
+    'firmware.result.cancelled':
+        'キャンセルしました。コントローラーは変更されていません。',
+    'firmware.result.notStarted':
+        'コントローラーには何も書き込まれていません。',
+    'firmware.result.same': 'コントローラーは応答していて、設定は同じです。',
+    'firmware.result.different':
+        'コントローラーは応答していますが、一部の設定が異なります。以前の設定は、先ほど保存されたファイルにあります。',
+    'firmware.result.answers': 'コントローラーが再び応答しています。',
+    'firmware.result.silent': 'コントローラーが応答しません。',
+    'firmware.result.interrupted':
+        '書き込み中に接続が終了しました。コントローラーには現在、動作するファームウェアがない可能性があります。',
+    'firmware.signals':
+        '更新の結果がわかるのはアダプターだけです。短いビープ音が二回鳴って緑のランプが点灯: 成功。ビープ音が三回鳴って赤いランプが点灯: 失敗。',
+    'firmware.retry':
+        'まず、アダプターのビープ音が三回鳴るまで、または2分間、すべてをそのままにしてください。アダプターがまだ動作している可能性があります。次に車両の電源を切り、30秒後に再び入れてください。アダプターを抜いて差し直し、接続してください。コントローラーが応答しない場合は、同じファイルをもう一度書き込んでください。',
+    'firmware.again': '戻る',
+    'problem.firmwareFile':
+        'これはCANバス付きコントローラー用のファームウェアではないか、ファイルが破損しています。',
+    'problem.firmwareAdapter':
+        'ファームウェアは、青いUSBアダプターでのみ書き込めます。',
+    'problem.firmwareRefused':
+        'アダプターがファイルを受け付けませんでした。差し直して接続し、もう一度試してください。',
+    'problem.firmwareBusy':
+        'アダプターが応答しません。まだ動作している可能性があるので、2分待ってください。その後、差し直して接続し、もう一度試してください。',
+    'problem.firmwareUnsure':
+        'アダプターはファイル全体を確認しませんでした。念のため、もう一度書き込んでください。',
+
     'remote.title': '遠隔操作',
     'remote.open': '遠隔操作を開く',
     'remote.dangerTitle': '車輪が回転します',

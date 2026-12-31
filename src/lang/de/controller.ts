@@ -18,6 +18,7 @@ export const deController: LanguageData = {
     'state.writing': 'Schreibt',
     'state.comparing': 'Vergleicht',
     'state.remote': 'Fernsteuerung',
+    'state.updating': 'Aktualisiert',
     'header.connection': 'Verbindung:',
     'header.fault': 'Fehler. Auf dem Dashboard anzeigen.',
 
@@ -1442,6 +1443,64 @@ export const deController: LanguageData = {
     'dangerous.canIdPort': 'ausgewählt von Port {name}',
     'dangerous.remote': 'Fernsteuerung',
     'dangerous.firmware': 'Firmware aufspielen',
+
+    // Firmware
+    'firmware.title': 'Firmware aufspielen',
+    'firmware.open': 'Firmware öffnen',
+    'firmware.dangerTitle': 'Das kann das Fahrzeug lahmlegen',
+    'firmware.dangerFile':
+        'Benutzen Sie nur eine Datei für genau diesen Controller. Eine falsche kann ihn unbrauchbar machen.',
+    'firmware.dangerFail':
+        'Wenn das Hochladen fehlschlägt, fährt das Fahrzeug nicht, bis ein weiterer Versuch gelingt.',
+    'firmware.dangerReady':
+        'Stellen Sie das Fahrzeug auf seinen Ständer. Der Akku muss geladen und das Ladegerät ausgesteckt sein.',
+    'firmware.needAdapter':
+        'Verbinden Sie sich zuerst mit dem blauen USB-Adapter.',
+    'firmware.silent':
+        'Der Controller antwortet nicht. Machen Sie nur weiter, wenn zuvor ein Hochladen fehlgeschlagen ist.',
+    'firmware.waiting': 'Wartet auf eine Antwort vom Controller.',
+    'firmware.choose': 'Datei auswählen',
+    'firmware.known': 'Version {version} für „{controller}“',
+    'firmware.unknown': 'Unbekannte Firmware. Die Datei ist nicht beschädigt.',
+    'firmware.unknownQuestion':
+        'Revvia kennt diese Datei nicht. Sind Sie sicher, dass sie für diesen Controller ist?',
+    'firmware.silentQuestion':
+        'Revvia kann nicht prüfen, was angeschlossen ist. Ist es der blaue Adapter mit schwarzem Klebeband, und ist die Datei für diesen Controller?',
+    'firmware.start': 'Hochladen',
+    'firmware.phase.reading': 'Liest die Einstellungen',
+    'firmware.phase.storing': 'Sendet die Datei an den Adapter',
+    'firmware.phase.installing':
+        'Der Adapter aktualisiert den Controller. Das dauert etwa 15 Sekunden. Stecken Sie nichts aus und schalten Sie nichts ab.',
+    'firmware.phase.checking':
+        'Wartet auf den Controller, höchstens etwa eine Minute. Stecken Sie nichts aus und schalten Sie nichts ab.',
+    'firmware.result.cancelled':
+        'Abgebrochen. Der Controller wurde nicht verändert.',
+    'firmware.result.notStarted':
+        'Es wurde nichts auf den Controller hochgeladen.',
+    'firmware.result.same':
+        'Der Controller antwortet, und seine Einstellungen sind dieselben.',
+    'firmware.result.different':
+        'Der Controller antwortet, aber einige Einstellungen sind anders. Die von vorher stehen in der Datei, die gerade gespeichert wurde.',
+    'firmware.result.answers': 'Der Controller antwortet wieder.',
+    'firmware.result.silent': 'Der Controller antwortet nicht.',
+    'firmware.result.interrupted':
+        'Die Verbindung wurde während des Hochladens beendet. Der Controller hat jetzt vielleicht keine funktionierende Firmware.',
+    'firmware.signals':
+        'Nur der Adapter weiß, wie die Aktualisierung ausging. Zwei kurze Pieptöne und ein grünes Licht: Es hat geklappt. Drei Pieptöne und ein rotes Licht: Es ist fehlgeschlagen.',
+    'firmware.retry':
+        'Lassen Sie zuerst alles so, wie es ist, bis der Adapter dreimal piept, oder 2 Minuten lang. Er arbeitet vielleicht noch. Schalten Sie dann das Fahrzeug aus und nach 30 Sekunden wieder ein. Stecken Sie den Adapter aus und wieder ein, und verbinden Sie sich. Wenn der Controller nicht antwortet, laden Sie dieselbe Datei noch einmal hoch.',
+    'firmware.again': 'Zurück',
+    'problem.firmwareFile':
+        'Das ist keine Firmware für einen Controller mit CAN-Bus, oder die Datei ist beschädigt.',
+    'problem.firmwareAdapter':
+        'Firmware kann nur mit dem blauen USB-Adapter hochgeladen werden.',
+    'problem.firmwareRefused':
+        'Der Adapter hat die Datei nicht angenommen. Stecken Sie ihn neu ein, verbinden Sie sich, und versuchen Sie es noch einmal.',
+    'problem.firmwareBusy':
+        'Der Adapter antwortet nicht. Er arbeitet vielleicht noch, also warten Sie 2 Minuten. Stecken Sie ihn dann neu ein, verbinden Sie sich, und versuchen Sie es noch einmal.',
+    'problem.firmwareUnsure':
+        'Der Adapter hat nicht die ganze Datei bestätigt. Laden Sie sie zur Sicherheit noch einmal hoch.',
+
     'remote.title': 'Fernsteuerung',
     'remote.open': 'Fernsteuerung öffnen',
     'remote.dangerTitle': 'Das Rad wird sich drehen',

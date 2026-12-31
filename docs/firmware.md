@@ -21,13 +21,13 @@ Revvia has no firmware and links to none. You open your own file.
 4. The file goes to the adapter, for about 7 seconds. You can cancel this, and the controller isn't changed.
 5. The adapter gets the end of the file, and updates the controller, for about 8 seconds. **Now nothing may be unplugged or switched off, and nothing can stop it.** Revvia waits longer than that, and then asks for the settings.
 
-When the controller answers with the same settings, everything looks right. The adapter never says if the update worked, and the version that is shown comes from the adapter, not from the firmware. So Revvia can't prove that the new one is in it.
+**Listen to the adapter.** While it sends, it ticks and blinks green. Two quick beeps and a green light mean that the update worked, and three beeps and a red light that it failed. Revvia can't hear that: the adapter doesn't tell the software, and the version that is shown comes from the adapter, not from the firmware. When the controller answers with the same settings, everything looks right, but the old firmware could do that too.
 
 ## If it was interrupted, or the controller doesn't answer
 
-The controller probably waits for a file now, and the vehicle doesn't run until it gets one. By the program code of a very similar controller, it also does that after switching off and on, so the upload can be repeated. **Nobody has tried this on a real one yet.**
+The controller probably waits for a file now, and the vehicle doesn't run until it gets one. By the program code of a very similar controller, it also does that after switching off and on, so the upload can be repeated. **Nobody has tried this on a real one yet,** only with a simulated controller that lost its power in the middle. There, the adapter gave up within about a minute, and the second upload worked.
 
-1. Leave everything connected for two minutes. The adapter may still be trying.
+1. Leave everything connected until the adapter beeps three times, or for two minutes. It may still be trying.
 2. Switch the vehicle off, and on again after 30 seconds.
 3. Plug the adapter out and in again, and connect. If Revvia gets an answer now, you are done. Otherwise it says "No answer".
 4. Open the same file and upload it again. This works without an answer from the controller.
@@ -47,7 +47,7 @@ What is known about the adapter is in [How the blue adapter behaves](blue-adapte
 | 14.0    | The controller says `44`. The adapter doesn't pass that on                                                     |
 | 15.0    | The controller runs again. All settings are as before                                                          |
 
-**Revvia itself has only been tested with a simulated adapter and controller yet.** It sends exactly the same messages as that program, also its extra block of `1a` at the end, which the adapter cuts off.
+**Revvia did the same to that controller later that day,** also with version 94: two quick beeps, the same settings, and the vehicle ran after switching it off and on. It sends exactly the same messages as that program, also its extra block of `1a` at the end, which the adapter cuts off.
 
 - **The file:** 57,340 bytes for the addresses `08001800` to `0800F7FB`. The last 4 bytes are the CRC-32 of the rest, as the STM32 hardware calculates it. Revvia refuses everything else, also files for controllers with a serial connector, which are built differently.
 - **The adapter:** only one with the USB ID `1a86:55d8`. That is the ID of its USB chip, so another cable could have the same. When the controller answers, its settings must also have the bytes that this adapter always fills in. Without an answer, Revvia asks you if it is the right one.

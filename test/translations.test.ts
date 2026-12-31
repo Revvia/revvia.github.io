@@ -61,7 +61,7 @@ const isSafety = (id: string) =>
     /^(safety|risk|faultHelp|dangerous|firmware|remote|throttle|write|notice\.write)\./.test(
         id
     ) ||
-    /^problem\.write/.test(id) ||
+    /^problem\.(firmware|write)/.test(id) ||
     [
         'capture.bar.cutOffUsb',
         'capture.bar.wrongSpeed',

@@ -18,6 +18,7 @@ export const ptController: LanguageData = {
     'state.writing': 'Gravando',
     'state.comparing': 'Comparando',
     'state.remote': 'Controle remoto',
+    'state.updating': 'Atualizando',
     'header.connection': 'Conexão:',
     'header.fault': 'Falha. Mostrar no painel.',
 
@@ -1418,6 +1419,61 @@ export const ptController: LanguageData = {
     'dangerous.canIdPort': 'selecionado pela porta {name}',
     'dangerous.remote': 'Controle remoto',
     'dangerous.firmware': 'Carregamento de firmware',
+
+    // Firmware
+    'firmware.title': 'Carregamento de firmware',
+    'firmware.open': 'Abrir o firmware',
+    'firmware.dangerTitle': 'Isto pode deixar o veículo sem funcionar',
+    'firmware.dangerFile':
+        'Use somente um arquivo para exatamente este controlador. Um arquivo errado pode torná-lo inutilizável.',
+    'firmware.dangerFail':
+        'Se o carregamento falhar, o veículo não funciona até que outro dê certo.',
+    'firmware.dangerReady':
+        'Estacione o veículo no cavalete, com a bateria carregada e o carregador desconectado.',
+    'firmware.needAdapter': 'Conecte-se primeiro com o adaptador USB azul.',
+    'firmware.silent':
+        'O controlador não responde. Continue somente se um carregamento falhou antes.',
+    'firmware.waiting': 'Aguardando uma resposta do controlador.',
+    'firmware.choose': 'Escolher arquivo',
+    'firmware.known': 'Versão {version} para "{controller}"',
+    'firmware.unknown': 'Firmware desconhecido. O arquivo não está danificado.',
+    'firmware.unknownQuestion':
+        'O Revvia não conhece este arquivo. Tem certeza de que ele é para este controlador?',
+    'firmware.silentQuestion':
+        'O Revvia não consegue verificar o que está conectado. É o adaptador azul com fita preta, e o arquivo é para este controlador?',
+    'firmware.start': 'Carregar',
+    'firmware.phase.reading': 'Lendo as configurações',
+    'firmware.phase.storing': 'Enviando o arquivo ao adaptador',
+    'firmware.phase.installing':
+        'O adaptador atualiza o controlador. Isto leva cerca de 15 segundos. Não desconecte nem desligue nada.',
+    'firmware.phase.checking':
+        'Aguardando o controlador, por até um minuto. Não desconecte nem desligue nada.',
+    'firmware.result.cancelled': 'Cancelado. O controlador não foi alterado.',
+    'firmware.result.notStarted': 'Nada foi carregado no controlador.',
+    'firmware.result.same':
+        'O controlador responde, e as configurações dele são as mesmas.',
+    'firmware.result.different':
+        'O controlador responde, mas algumas configurações estão diferentes. As de antes estão no arquivo que acabou de ser salvo.',
+    'firmware.result.answers': 'O controlador voltou a responder.',
+    'firmware.result.silent': 'O controlador não responde.',
+    'firmware.result.interrupted':
+        'A conexão terminou durante o carregamento. O controlador pode estar agora sem um firmware que funcione.',
+    'firmware.signals':
+        'Só o adaptador sabe como a atualização terminou. Dois bipes rápidos e uma luz verde: deu certo. Três bipes e uma luz vermelha: falhou.',
+    'firmware.retry':
+        'Primeiro, deixe tudo como está até o adaptador bipar três vezes, ou por 2 minutos. Ele ainda pode estar trabalhando. Depois, desligue o veículo e ligue-o novamente após 30 segundos. Desconecte o adaptador da USB, conecte-o novamente e faça a conexão. Se o controlador não responder, carregue o mesmo arquivo novamente.',
+    'firmware.again': 'Voltar',
+    'problem.firmwareFile':
+        'Isto não é um firmware para um controlador com barramento CAN, ou o arquivo está danificado.',
+    'problem.firmwareAdapter':
+        'O firmware só pode ser carregado com o adaptador USB azul.',
+    'problem.firmwareRefused':
+        'O adaptador não aceitou o arquivo. Conecte-o novamente à USB, faça a conexão e tente de novo.',
+    'problem.firmwareBusy':
+        'O adaptador não responde. Ele ainda pode estar trabalhando, então espere 2 minutos. Depois, conecte-o novamente à USB, faça a conexão e tente de novo.',
+    'problem.firmwareUnsure':
+        'O adaptador não confirmou o arquivo inteiro. Carregue-o novamente para ter certeza.',
+
     'remote.title': 'Controle remoto',
     'remote.open': 'Abrir controle remoto',
     'remote.dangerTitle': 'A roda vai girar',

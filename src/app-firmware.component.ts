@@ -108,6 +108,7 @@ const canCancel = ({ phase }: FirmwareState) =>
             <p role="status">{{status}}</p>
             <progress *if="isStoring" max="1" value="{{progress}}"></progress>
             <progress *if="!isStoring"></progress>
+            <p *if="hasSignals">{{text('firmware.signals')}}</p>
             <p *if="canCancel">
                 <button @click="cancel()">{{text('action.cancel')}}</button>
             </p>
@@ -118,7 +119,7 @@ const canCancel = ({ phase }: FirmwareState) =>
                 <p *if="error">{{error}}</p>
                 <p *if="isBroken">{{text('firmware.retry')}}</p>
             </div>
-            <p *if="isUnproven">{{text('firmware.unproven')}}</p>
+            <p *if="hasSignals">{{text('firmware.signals')}}</p>
             <button @click="again()">
                 {{text(isBroken ? 'action.tryAgain' : 'firmware.again')}}
             </button>
@@ -142,7 +143,8 @@ export class AppFirmwareComponent extends BaseComponent {
     isReady = false;
     isSilent = false;
     isStoring = false;
-    isUnproven = false;
+    // The adapter beeps, or did it already.
+    hasSignals = false;
     [metadata]!: ControllerMetadata;
     progress = 0;
     status = '';
@@ -255,7 +257,10 @@ export class AppFirmwareComponent extends BaseComponent {
         this.error = error ?? '';
         this.isBroken = isBroken(result);
         this.isStoring = phase === 'storing';
-        this.isUnproven = ANSWERS.includes(result);
+        this.hasSignals =
+            phase === 'installing' ||
+            phase === 'checking' ||
+            ANSWERS.includes(result);
         this.progress = progress;
         this.status = result
             ? this.text(`firmware.result.${result}`)

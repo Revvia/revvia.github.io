@@ -18,6 +18,7 @@ export const idController: LanguageData = {
     'state.writing': 'Menulis',
     'state.comparing': 'Membandingkan',
     'state.remote': 'Kendali jarak jauh',
+    'state.updating': 'Memperbarui',
     'header.connection': 'Koneksi:',
     'header.fault': 'Gangguan. Tampilkan di dasbor.',
 
@@ -1408,7 +1409,61 @@ export const idController: LanguageData = {
         'Tidak ada port yang memilihnya, jadi kemungkinan yang berlaku adalah standarnya (A).',
     'dangerous.canIdPort': 'dipilih oleh port {name}',
     'dangerous.remote': 'Kendali jarak jauh',
-    'dangerous.firmware': 'Pemasangan firmware (download)',
+    'dangerous.firmware': 'Pemasangan firmware',
+
+    // Firmware
+    'firmware.title': 'Pemasangan firmware',
+    'firmware.open': 'Buka firmware',
+    'firmware.dangerTitle': 'Ini dapat melumpuhkan kendaraan',
+    'firmware.dangerFile':
+        'Hanya gunakan file untuk kontroler yang persis ini. File yang salah dapat membuatnya tidak dapat digunakan lagi.',
+    'firmware.dangerFail':
+        'Jika pengunggahan gagal, kendaraan tidak berjalan sampai pengunggahan lain berhasil.',
+    'firmware.dangerReady':
+        'Parkirkan kendaraan pada standarnya, dengan baterai terisi dan pengisi daya dicabut.',
+    'firmware.needAdapter': 'Hubungkan dahulu dengan adaptor USB biru.',
+    'firmware.silent':
+        'Kontroler tidak menjawab. Lanjutkan hanya jika sebelumnya ada pengunggahan yang gagal.',
+    'firmware.waiting': 'Menunggu jawaban dari kontroler.',
+    'firmware.choose': 'Pilih file',
+    'firmware.known': 'Versi {version} untuk "{controller}"',
+    'firmware.unknown': 'Firmware tidak dikenal. File tidak rusak.',
+    'firmware.unknownQuestion':
+        'Revvia tidak mengenal file ini. Apakah Anda yakin bahwa file ini untuk kontroler ini?',
+    'firmware.silentQuestion':
+        'Revvia tidak dapat memeriksa apa yang terhubung. Apakah itu adaptor biru dengan selotip hitam, dan apakah file ini untuk kontroler ini?',
+    'firmware.start': 'Unggah',
+    'firmware.phase.reading': 'Membaca pengaturan',
+    'firmware.phase.storing': 'Mengirim file ke adaptor',
+    'firmware.phase.installing':
+        'Adaptor memperbarui kontroler. Ini memerlukan waktu sekitar 15 detik. Jangan cabut atau matikan apa pun.',
+    'firmware.phase.checking':
+        'Menunggu kontroler, paling lama satu menit. Jangan cabut atau matikan apa pun.',
+    'firmware.result.cancelled': 'Dibatalkan. Kontroler tidak diubah.',
+    'firmware.result.notStarted': 'Tidak ada yang diunggah ke kontroler.',
+    'firmware.result.same': 'Kontroler menjawab, dan pengaturannya sama.',
+    'firmware.result.different':
+        'Kontroler menjawab, tetapi beberapa pengaturan berbeda. Pengaturan sebelumnya ada di file yang baru saja disimpan.',
+    'firmware.result.answers': 'Kontroler menjawab lagi.',
+    'firmware.result.silent': 'Kontroler tidak menjawab.',
+    'firmware.result.interrupted':
+        'Koneksi berakhir saat pengunggahan. Kontroler sekarang mungkin tidak memiliki firmware yang berfungsi.',
+    'firmware.signals':
+        'Hanya adaptor yang tahu bagaimana pembaruan berakhir. Dua bip cepat dan lampu hijau: berhasil. Tiga bip dan lampu merah: gagal.',
+    'firmware.retry':
+        'Pertama, biarkan semuanya apa adanya sampai adaptor berbunyi bip tiga kali, atau selama 2 menit. Adaptor mungkin masih bekerja. Lalu matikan kendaraan, dan hidupkan lagi setelah 30 detik. Cabut adaptor, pasang lagi, dan hubungkan. Jika kontroler tidak menjawab, unggah lagi file yang sama.',
+    'firmware.again': 'Kembali',
+    'problem.firmwareFile':
+        'Ini bukan firmware untuk kontroler dengan CAN bus, atau file rusak.',
+    'problem.firmwareAdapter':
+        'Firmware hanya dapat diunggah dengan adaptor USB biru.',
+    'problem.firmwareRefused':
+        'Adaptor tidak menerima file. Pasang lagi, hubungkan, dan coba lagi.',
+    'problem.firmwareBusy':
+        'Adaptor tidak menjawab. Adaptor mungkin masih bekerja, jadi tunggu 2 menit. Lalu pasang lagi, hubungkan, dan coba lagi.',
+    'problem.firmwareUnsure':
+        'Adaptor tidak mengonfirmasi seluruh file. Unggah lagi untuk memastikan.',
+
     'remote.title': 'Kendali jarak jauh',
     'remote.open': 'Buka kendali jarak jauh',
     'remote.dangerTitle': 'Roda akan berputar',

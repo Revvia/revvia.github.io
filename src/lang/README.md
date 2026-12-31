@@ -14,7 +14,7 @@ The English texts are in `en-us*.ts` in this folder. Every other language has a 
 ## Translating a language
 
 1. Read "Rules" and "Plurals" below. Then fill in the glossary in the `README.md` of your language, and use those words everywhere.
-2. Translate the safety texts first: everything that starts with `safety.`, `risk.`, `faultHelp.`, `dangerous.`, `write.`, `notice.write.` or `problem.write`, then the others in `isSafety()` in `test/translations.test.ts`. Never copy the texts of another language into yours: a missing text is shown in English, a copied one in the wrong language.
+2. Translate the safety texts first: everything that starts with `safety.`, `risk.`, `faultHelp.`, `dangerous.`, `firmware.`, `write.`, `notice.write.`, `problem.firmware` or `problem.write`, then the others in `isSafety()` in `test/translations.test.ts`. Never copy the texts of another language into yours: a missing text is shown in English, a copied one in the wrong language.
 3. Translate all other texts, in the order of the English files. Keep the comments between them.
 4. Run `npx prettier --write src/lang/<language>`, `npm run translated -- <language> new` and `npm test`. The test lists what is still missing, as soon as that is less than half. If it misses a "not" that is there, add the word in `check.ts`.
 5. Look at every page: `npm install`, `npm start`, then open the address that it says and choose the language in the App Settings. Open a settings file on the File tab, change something, and look at the page for writing. Open a ride file on the Ride page. Use a small screen (375 px) and large text (200 %) too. The header, the tabs, the buttons and the bar below the page have little room, so use short words there.

@@ -18,6 +18,7 @@ export const arController: LanguageData = {
     'state.writing': 'كتابة',
     'state.comparing': 'مقارنة',
     'state.remote': 'التحكم عن بُعد',
+    'state.updating': 'تحديث',
     'header.connection': 'الاتصال:',
     'header.fault': 'يوجد عطل. اعرضه في لوحة المعلومات.',
 
@@ -1398,6 +1399,60 @@ export const arController: LanguageData = {
     'dangerous.canIdPort': 'اختاره المنفذ {name}',
     'dangerous.remote': 'التحكم عن بُعد',
     'dangerous.firmware': 'تحميل البرنامج الثابت',
+
+    // Firmware
+    'firmware.title': 'تحميل البرنامج الثابت',
+    'firmware.open': 'فتح البرنامج الثابت',
+    'firmware.dangerTitle': 'قد يعطّل هذا المركبة',
+    'firmware.dangerFile':
+        'استخدم فقط ملفًا مخصصًا لوحدة التحكم هذه بالضبط. فالملف الخاطئ قد يجعلها غير صالحة للاستخدام.',
+    'firmware.dangerFail':
+        'إذا فشل التحميل، فلن تعمل المركبة حتى ينجح تحميل آخر.',
+    'firmware.dangerReady':
+        'أوقف المركبة على حاملها، والبطارية مشحونة والشاحن مفصول.',
+    'firmware.needAdapter': 'اتصل أولًا باستخدام محوّل USB الأزرق.',
+    'firmware.silent':
+        'وحدة التحكم لا تستجيب. لا تتابع إلا إذا فشل تحميل سابق.',
+    'firmware.waiting': 'في انتظار استجابة من وحدة التحكم.',
+    'firmware.choose': 'اختيار ملف',
+    'firmware.known': 'الإصدار {version} لوحدة التحكم "{controller}"',
+    'firmware.unknown': 'برنامج ثابت غير معروف. الملف غير تالف.',
+    'firmware.unknownQuestion':
+        'لا يعرف Revvia هذا الملف. هل أنت متأكد من أنه مخصص لوحدة التحكم هذه؟',
+    'firmware.silentQuestion':
+        'لا يستطيع Revvia التحقق مما هو موصول. هل هو المحوّل الأزرق ذو الشريط الأسود، وهل الملف مخصص لوحدة التحكم هذه؟',
+    'firmware.start': 'تحميل',
+    'firmware.phase.reading': 'جارٍ قراءة الإعدادات',
+    'firmware.phase.storing': 'جارٍ إرسال الملف إلى المحوّل',
+    'firmware.phase.installing':
+        'يحدّث المحوّل وحدة التحكم. يستغرق هذا نحو 15 ثانية. لا تفصل شيئًا ولا تطفئ شيئًا.',
+    'firmware.phase.checking':
+        'في انتظار وحدة التحكم، لمدة تصل إلى دقيقة. لا تفصل شيئًا ولا تطفئ شيئًا.',
+    'firmware.result.cancelled': 'أُلغي التحميل. لم تتغير وحدة التحكم.',
+    'firmware.result.notStarted': 'لم يُحمَّل شيء إلى وحدة التحكم.',
+    'firmware.result.same': 'وحدة التحكم تستجيب، وإعداداتها هي نفسها.',
+    'firmware.result.different':
+        'وحدة التحكم تستجيب، لكن بعض الإعدادات مختلفة. الإعدادات السابقة موجودة في الملف الذي حُفظ للتو.',
+    'firmware.result.answers': 'وحدة التحكم تستجيب من جديد.',
+    'firmware.result.silent': 'وحدة التحكم لا تستجيب.',
+    'firmware.result.interrupted':
+        'انتهى الاتصال أثناء التحميل. قد لا يكون في وحدة التحكم الآن برنامج ثابت يعمل.',
+    'firmware.signals':
+        'المحوّل وحده يعرف كيف انتهى التحديث. صفيران سريعان وضوء أخضر: نجح. ثلاث صفارات وضوء أحمر: فشل.',
+    'firmware.retry':
+        'اترك أولًا كل شيء كما هو حتى يُصدر المحوّل ثلاث صفارات، أو لمدة 2 دقيقة. فقد يكون لا يزال يعمل. ثم أطفئ المركبة، وشغّلها مرة أخرى بعد 30 ثانية. افصل المحوّل، ووصّله مرة أخرى، واتصل. إذا لم تستجب وحدة التحكم، فحمّل الملف نفسه مرة أخرى.',
+    'firmware.again': 'رجوع',
+    'problem.firmwareFile':
+        'هذا ليس برنامجًا ثابتًا لوحدة تحكم ذات ناقل CAN، أو أن الملف تالف.',
+    'problem.firmwareAdapter':
+        'لا يمكن تحميل البرنامج الثابت إلا باستخدام محوّل USB الأزرق.',
+    'problem.firmwareRefused':
+        'لم يقبل المحوّل الملف. وصّله مرة أخرى، واتصل، وحاول مرة أخرى.',
+    'problem.firmwareBusy':
+        'المحوّل لا يستجيب. قد يكون لا يزال يعمل، لذا انتظر 2 دقيقة. ثم وصّله مرة أخرى، واتصل، وحاول مرة أخرى.',
+    'problem.firmwareUnsure':
+        'لم يؤكد المحوّل استلام الملف كاملًا. حمّله مرة أخرى للتأكد.',
+
     'remote.title': 'التحكم عن بُعد',
     'remote.open': 'فتح التحكم عن بُعد',
     'remote.dangerTitle': 'ستدور العجلة',

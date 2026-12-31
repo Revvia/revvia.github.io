@@ -206,6 +206,8 @@ test('it can only be cancelled until the adapter has the file', () => {
             setState({ phase });
             assert.equal(page.status, text(`firmware.phase.${phase}`));
 
+            assert.equal(page.hasSignals, !page.canCancel);
+
             return page.canCancel;
         }
     );
@@ -227,7 +229,7 @@ test('each end says what is true', () => {
         setState({ phase: 'done', result });
         assert.equal(page.status, text(`firmware.result.${result}`));
 
-        return [page.isBroken, page.isUnproven];
+        return [page.isBroken, page.hasSignals];
     });
     assert.deepEqual(ends, [
         [false, false],

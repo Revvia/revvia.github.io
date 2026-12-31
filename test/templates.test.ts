@@ -311,7 +311,7 @@ describe('bindings', () => {
             /\*if="hasAdapter && isSilent"[^>]*>\s*⚠ \{\{text\('firmware\.silent'\)\}\}/,
             /\*if="canCancel">\s*<button @click="cancel\(\)"/,
             /\*if="isBroken">\{\{text\('firmware\.retry'\)\}\}/,
-            /\*if="isUnproven">\{\{text\('firmware\.unproven'\)\}\}/,
+            /\*if="hasSignals">\{\{text\('firmware\.signals'\)\}\}/,
         ],
         'controller-settings.component.ts': [
             /<p \*if="group\.id === 'throttle'"[^>]*>\s*<a class="button" href="\/throttle"/,

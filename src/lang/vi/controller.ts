@@ -18,6 +18,7 @@ export const viController: LanguageData = {
     'state.writing': 'Đang ghi',
     'state.comparing': 'Đang so sánh',
     'state.remote': 'Điều khiển từ xa',
+    'state.updating': 'Đang cập nhật',
     'header.connection': 'Kết nối:',
     'header.fault': 'Có lỗi. Xem trong tab Tổng quan.',
 
@@ -1399,6 +1400,62 @@ export const viController: LanguageData = {
     'dangerous.canIdPort': 'được chọn bởi cổng {name}',
     'dangerous.remote': 'Điều khiển từ xa',
     'dangerous.firmware': 'Nạp firmware',
+
+    // Firmware
+    'firmware.title': 'Nạp firmware',
+    'firmware.open': 'Mở phần nạp firmware',
+    'firmware.dangerTitle': 'Việc này có thể làm xe không hoạt động được',
+    'firmware.dangerFile':
+        'Chỉ dùng tệp dành cho đúng bộ điều khiển này. Tệp sai có thể làm nó không dùng được nữa.',
+    'firmware.dangerFail':
+        'Nếu nạp thất bại, xe không chạy cho đến khi một lần nạp khác thành công.',
+    'firmware.dangerReady':
+        'Dựng xe trên chân chống, pin đã sạc và bộ sạc đã rút ra.',
+    'firmware.needAdapter':
+        'Trước tiên hãy kết nối bằng bộ chuyển đổi USB màu xanh dương.',
+    'firmware.silent':
+        'Bộ điều khiển không trả lời. Chỉ tiếp tục nếu trước đó đã có một lần nạp thất bại.',
+    'firmware.waiting': 'Đang chờ bộ điều khiển trả lời.',
+    'firmware.choose': 'Chọn tệp',
+    'firmware.known': 'Phiên bản {version} cho "{controller}"',
+    'firmware.unknown': 'Firmware không xác định. Tệp không bị hỏng.',
+    'firmware.unknownQuestion':
+        'Revvia không biết tệp này. Bạn có chắc nó dành cho bộ điều khiển này không?',
+    'firmware.silentQuestion':
+        'Revvia không thể kiểm tra thứ gì đang được kết nối. Đó có phải là bộ chuyển đổi màu xanh dương có băng dính đen không, và tệp có dành cho bộ điều khiển này không?',
+    'firmware.start': 'Nạp',
+    'firmware.phase.reading': 'Đang đọc cài đặt',
+    'firmware.phase.storing': 'Đang gửi tệp đến bộ chuyển đổi',
+    'firmware.phase.installing':
+        'Bộ chuyển đổi đang cập nhật bộ điều khiển. Việc này mất khoảng 15 giây. Đừng rút hoặc tắt bất cứ thứ gì.',
+    'firmware.phase.checking':
+        'Đang chờ bộ điều khiển, tối đa một phút. Đừng rút hoặc tắt bất cứ thứ gì.',
+    'firmware.result.cancelled': 'Đã hủy. Bộ điều khiển không bị thay đổi.',
+    'firmware.result.notStarted': 'Chưa có gì được nạp vào bộ điều khiển.',
+    'firmware.result.same':
+        'Bộ điều khiển trả lời, và cài đặt của nó vẫn như cũ.',
+    'firmware.result.different':
+        'Bộ điều khiển trả lời, nhưng một số cài đặt đã khác. Cài đặt trước đó nằm trong tệp vừa được lưu.',
+    'firmware.result.answers': 'Bộ điều khiển đã trả lời lại.',
+    'firmware.result.silent': 'Bộ điều khiển không trả lời.',
+    'firmware.result.interrupted':
+        'Kết nối đã kết thúc trong khi nạp. Bộ điều khiển hiện có thể không có firmware hoạt động được.',
+    'firmware.signals':
+        'Chỉ bộ chuyển đổi biết việc cập nhật kết thúc thế nào. Hai tiếng bíp nhanh và đèn xanh lá: đã thành công. Ba tiếng bíp và đèn đỏ: đã thất bại.',
+    'firmware.retry':
+        'Trước tiên hãy để nguyên mọi thứ cho đến khi bộ chuyển đổi kêu bíp ba lần, hoặc trong 2 phút. Có thể nó vẫn đang làm việc. Sau đó tắt xe, và bật lại sau 30 giây. Rút bộ chuyển đổi, cắm lại, và kết nối. Nếu bộ điều khiển không trả lời, hãy nạp lại đúng tệp đó.',
+    'firmware.again': 'Quay lại',
+    'problem.firmwareFile':
+        'Đây không phải là firmware cho bộ điều khiển có CAN bus, hoặc tệp bị hỏng.',
+    'problem.firmwareAdapter':
+        'Chỉ có thể nạp firmware bằng bộ chuyển đổi USB màu xanh dương.',
+    'problem.firmwareRefused':
+        'Bộ chuyển đổi không nhận tệp. Hãy cắm lại, kết nối, và thử lại.',
+    'problem.firmwareBusy':
+        'Bộ chuyển đổi không trả lời. Có thể nó vẫn đang làm việc, nên hãy chờ 2 phút. Sau đó cắm lại, kết nối, và thử lại.',
+    'problem.firmwareUnsure':
+        'Bộ chuyển đổi không xác nhận toàn bộ tệp. Hãy nạp lại để chắc chắn.',
+
     'remote.title': 'Điều khiển từ xa',
     'remote.open': 'Mở điều khiển từ xa',
     'remote.dangerTitle': 'Bánh xe sẽ quay',

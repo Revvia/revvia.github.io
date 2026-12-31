@@ -18,6 +18,7 @@ export const frController: LanguageData = {
     'state.writing': 'Écriture',
     'state.comparing': 'Comparaison',
     'state.remote': 'Télécommande',
+    'state.updating': 'Mise à jour',
     'header.connection': 'Connexion :',
     'header.fault': 'Défaut. L’afficher sur le tableau de bord.',
 
@@ -1438,6 +1439,62 @@ export const frController: LanguageData = {
     'dangerous.canIdPort': 'sélectionné par le port {name}',
     'dangerous.remote': 'Commande à distance',
     'dangerous.firmware': 'Téléversement du firmware',
+
+    // Firmware
+    'firmware.title': 'Téléversement du firmware',
+    'firmware.open': 'Ouvrir le firmware',
+    'firmware.dangerTitle': 'Cela peut immobiliser le véhicule',
+    'firmware.dangerFile':
+        'Utilisez uniquement un fichier prévu pour ce contrôleur précis. Un mauvais fichier peut le rendre inutilisable.',
+    'firmware.dangerFail':
+        'Si le téléversement échoue, le véhicule ne fonctionne pas tant qu’un autre n’a pas réussi.',
+    'firmware.dangerReady':
+        'Mettez le véhicule sur sa béquille, avec la batterie chargée et le chargeur débranché.',
+    'firmware.needAdapter':
+        'Connectez-vous d’abord avec l’adaptateur USB bleu.',
+    'firmware.silent':
+        'Le contrôleur ne répond pas. Continuez uniquement si un téléversement a échoué auparavant.',
+    'firmware.waiting': 'En attente d’une réponse du contrôleur.',
+    'firmware.choose': 'Choisir un fichier',
+    'firmware.known': 'Version {version} pour « {controller} »',
+    'firmware.unknown': 'Firmware inconnu. Le fichier n’est pas endommagé.',
+    'firmware.unknownQuestion':
+        'Revvia ne connaît pas ce fichier. Êtes-vous sûr qu’il est prévu pour ce contrôleur ?',
+    'firmware.silentQuestion':
+        'Revvia ne peut pas vérifier ce qui est branché. Est-ce l’adaptateur bleu avec du ruban noir, et le fichier est-il prévu pour ce contrôleur ?',
+    'firmware.start': 'Téléverser',
+    'firmware.phase.reading': 'Lecture des réglages',
+    'firmware.phase.storing': 'Envoi du fichier à l’adaptateur',
+    'firmware.phase.installing':
+        'L’adaptateur met à jour le contrôleur. Cela prend environ 15 secondes. Ne débranchez rien et n’éteignez rien.',
+    'firmware.phase.checking':
+        'En attente du contrôleur, pendant une minute au plus. Ne débranchez rien et n’éteignez rien.',
+    'firmware.result.cancelled': 'Annulé. Le contrôleur n’a pas été modifié.',
+    'firmware.result.notStarted': 'Rien n’a été téléversé dans le contrôleur.',
+    'firmware.result.same':
+        'Le contrôleur répond, et ses réglages sont les mêmes.',
+    'firmware.result.different':
+        'Le contrôleur répond, mais certains réglages sont différents. Ceux d’avant sont dans le fichier qui vient d’être enregistré.',
+    'firmware.result.answers': 'Le contrôleur répond à nouveau.',
+    'firmware.result.silent': 'Le contrôleur ne répond pas.',
+    'firmware.result.interrupted':
+        'La connexion s’est terminée pendant le téléversement. Le contrôleur n’a peut-être plus de firmware qui fonctionne.',
+    'firmware.signals':
+        'Seul l’adaptateur sait comment la mise à jour s’est terminée. Deux bips rapides et une lumière verte : elle a réussi. Trois bips et une lumière rouge : elle a échoué.',
+    'firmware.retry':
+        'Laissez d’abord tout en l’état jusqu’à ce que l’adaptateur émette trois bips, ou pendant 2 minutes. Il travaille peut-être encore. Ensuite, éteignez le véhicule, et rallumez-le après 30 secondes. Débranchez l’adaptateur, rebranchez-le et connectez-vous. Si le contrôleur ne répond pas, téléversez à nouveau le même fichier.',
+    'firmware.again': 'Retour',
+    'problem.firmwareFile':
+        'Ce n’est pas un firmware pour un contrôleur avec bus CAN, ou le fichier est endommagé.',
+    'problem.firmwareAdapter':
+        'Le firmware peut être téléversé uniquement avec l’adaptateur USB bleu.',
+    'problem.firmwareRefused':
+        'L’adaptateur n’a pas accepté le fichier. Rebranchez-le, connectez-vous et réessayez.',
+    'problem.firmwareBusy':
+        'L’adaptateur ne répond pas. Il travaille peut-être encore, alors attendez 2 minutes. Ensuite, rebranchez-le, connectez-vous et réessayez.',
+    'problem.firmwareUnsure':
+        'L’adaptateur n’a pas confirmé le fichier entier. Téléversez-le à nouveau pour en être sûr.',
+
     'remote.title': 'Commande à distance',
     'remote.open': 'Ouvrir la commande à distance',
     'remote.dangerTitle': 'La roue va tourner',

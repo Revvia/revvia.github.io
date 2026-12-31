@@ -39,10 +39,10 @@ export const enUSFirmware: LanguageData = {
     'firmware.result.silent': 'The controller does not answer.',
     'firmware.result.interrupted':
         'The connection ended during the upload. The controller may have no working firmware now.',
-    'firmware.unproven':
-        'The adapter does not tell if the new firmware is installed.',
+    'firmware.signals':
+        'Only the adapter knows how the update ended. Two quick beeps and a green light: it worked. Three beeps and a red light: it failed.',
     'firmware.retry':
-        'First leave everything as it is for 2 minutes, because the adapter may still be working. Then switch the vehicle off, and on again after 30 seconds. Unplug the adapter, plug it in again, and connect. If the controller does not answer, upload the same file again.',
+        'First leave everything as it is until the adapter beeps three times, or for 2 minutes. It may still be working. Then switch the vehicle off, and on again after 30 seconds. Unplug the adapter, plug it in again, and connect. If the controller does not answer, upload the same file again.',
     'firmware.again': 'Back',
 
     'problem.firmwareFile':

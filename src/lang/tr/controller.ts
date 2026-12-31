@@ -18,6 +18,7 @@ export const trController: LanguageData = {
     'state.writing': 'Yazılıyor',
     'state.comparing': 'Karşılaştırılıyor',
     'state.remote': 'Uzaktan kumanda',
+    'state.updating': 'Güncelleniyor',
     'header.connection': 'Bağlantı:',
     'header.fault': 'Arıza var. Gösterge panelinde göster.',
 
@@ -1396,6 +1397,60 @@ export const trController: LanguageData = {
     'dangerous.canIdPort': 'seçen port: {name}',
     'dangerous.remote': 'Uzaktan kumanda',
     'dangerous.firmware': 'Motor sürücüsüne yazılım yükleme',
+
+    // Firmware
+    'firmware.title': 'Motor sürücüsüne yazılım yükleme',
+    'firmware.open': 'Yazılım Yüklemeyi Aç',
+    'firmware.dangerTitle': 'Bu, aracı çalışmaz hâle getirebilir',
+    'firmware.dangerFile':
+        'Yalnızca tam olarak bu motor sürücüsü için olan bir dosya kullanın. Yanlış bir dosya onu kullanılamaz hâle getirebilir.',
+    'firmware.dangerFail':
+        'Yükleme başarısız olursa araç, başka bir yükleme başarılı olana kadar çalışmaz.',
+    'firmware.dangerReady':
+        'Aracı sehpasına alın. Batarya dolu, şarj cihazı çıkarılmış olsun.',
+    'firmware.needAdapter': 'Önce mavi USB adaptörüyle bağlanın.',
+    'firmware.silent':
+        'Motor sürücüsü yanıt vermiyor. Yalnızca daha önce bir yükleme başarısız olduysa devam edin.',
+    'firmware.waiting': 'Motor sürücüsünden yanıt bekleniyor.',
+    'firmware.choose': 'Dosya Seç',
+    'firmware.known': '"{controller}" için sürüm {version}',
+    'firmware.unknown': 'Bilinmeyen yazılım. Dosya bozuk değil.',
+    'firmware.unknownQuestion':
+        'Revvia bu dosyayı tanımıyor. Bu motor sürücüsü için olduğundan emin misiniz?',
+    'firmware.silentQuestion':
+        'Revvia neyin bağlı olduğunu kontrol edemez. Bu, siyah bantlı mavi adaptör mü ve dosya bu motor sürücüsü için mi?',
+    'firmware.start': 'Yükle',
+    'firmware.phase.reading': 'Ayarlar okunuyor',
+    'firmware.phase.storing': 'Dosya adaptöre gönderiliyor',
+    'firmware.phase.installing':
+        'Adaptör motor sürücüsünü güncelliyor. Bu yaklaşık 15 saniye sürer. Hiçbir şeyi çıkarmayın veya kapatmayın.',
+    'firmware.phase.checking':
+        'Motor sürücüsü bekleniyor, en fazla bir dakika. Hiçbir şeyi çıkarmayın veya kapatmayın.',
+    'firmware.result.cancelled': 'İptal edildi. Motor sürücüsü değiştirilmedi.',
+    'firmware.result.notStarted': 'Motor sürücüsüne hiçbir şey yüklenmedi.',
+    'firmware.result.same': 'Motor sürücüsü yanıt veriyor ve ayarları aynı.',
+    'firmware.result.different':
+        'Motor sürücüsü yanıt veriyor, ama bazı ayarlar farklı. Öncekiler, az önce kaydedilen dosyada.',
+    'firmware.result.answers': 'Motor sürücüsü yeniden yanıt veriyor.',
+    'firmware.result.silent': 'Motor sürücüsü yanıt vermiyor.',
+    'firmware.result.interrupted':
+        'Bağlantı yükleme sırasında sona erdi. Motor sürücüsünde şu anda çalışan bir yazılım olmayabilir.',
+    'firmware.signals':
+        'Güncellemenin nasıl bittiğini yalnızca adaptör bilir. İki kısa bip ve yeşil ışık: başarılı oldu. Üç bip ve kırmızı ışık: başarısız oldu.',
+    'firmware.retry':
+        'Önce adaptör üç kez bipleyene kadar veya 2 dakika boyunca her şeyi olduğu gibi bırakın. Hâlâ çalışıyor olabilir. Sonra aracı kapatın ve 30 saniye sonra tekrar açın. Adaptörü çıkarıp tekrar takın ve bağlanın. Motor sürücüsü yanıt vermezse aynı dosyayı tekrar yükleyin.',
+    'firmware.again': 'Geri',
+    'problem.firmwareFile':
+        "Bu, CAN bus'lı bir motor sürücüsü için yazılım değil veya dosya bozuk.",
+    'problem.firmwareAdapter':
+        'Yazılım yalnızca mavi USB adaptörüyle yüklenebilir.',
+    'problem.firmwareRefused':
+        'Adaptör dosyayı kabul etmedi. Tekrar takın, bağlanın ve yeniden deneyin.',
+    'problem.firmwareBusy':
+        'Adaptör yanıt vermiyor. Hâlâ çalışıyor olabilir, bu yüzden 2 dakika bekleyin. Sonra tekrar takın, bağlanın ve yeniden deneyin.',
+    'problem.firmwareUnsure':
+        'Adaptör dosyanın tamamını onaylamadı. Emin olmak için tekrar yükleyin.',
+
     'remote.title': 'Uzaktan Kumanda',
     'remote.open': 'Uzaktan Kumandayı Aç',
     'remote.dangerTitle': 'Tekerlek dönecek',

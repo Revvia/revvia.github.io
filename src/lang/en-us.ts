@@ -155,6 +155,14 @@ export const enUS: LanguageData = {
                 for any damage done by this software.
             </li>
             <li>
+                <b>FIRMWARE:</b> This software can replace the firmware of a
+                motor controller with a file that the user chooses. A wrong file
+                or an interrupted upload can make a vehicle dangerous or make
+                the controller unusable, and the user is responsible for
+                choosing the right file and testing the vehicle safely before
+                using it.
+            </li>
+            <li>
                 <b>LEGALITY:</b> This software must only be used for lawful and
                 ethical purposes. It may not be used in any jurisdiction where
                 such use is unlawful or imposes obligations on the author or
