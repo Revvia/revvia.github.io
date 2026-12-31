@@ -51,7 +51,7 @@ The "Revvia CAN Bridge" is an M5Stack AtomS3-Lite on an Atomic CAN Base. [Its ow
 - **The list is empty:** many cables only charge. Try another one, and another USB port. Then hold the small button on the side for about 2 seconds, until the green light comes on.
 - **It can't be opened on Linux:** you need permission to use serial ports, see [as serial port](#as-serial-port). Wait a minute after plugging it in, because ModemManager may be using it.
 - **It was interrupted:** install again. The part of the chip that installs can't be overwritten.
-- **Afterwards:** press the small button on the side briefly. The light slowly pulses in blue. If it is new for your phone or computer, or forgot it, pair it: open the Capture page on the phone or computer, choose "Bluetooth CAN Adapter", hold the large button for 3 seconds until it blinks in cyan, release it, and start recording within 60 seconds. Do this again for every other phone or computer.
+- **Afterwards:** press the small button on the side briefly. The light slowly pulses in blue. If your phone or computer isn't paired with it, pair it: open the Capture page on the phone or computer, choose "Bluetooth CAN Adapter", hold the large button for 3 seconds until it blinks in cyan, release it, and start recording within 60 seconds. Do this again for every other phone or computer.
 
 When Revvia installs a newer version of the firmware, phones and computers stay paired. After a first installation, or when the adapter had other software or an interrupted installation, it knows none of them. Remove "Revvia CAN Bridge" in the Bluetooth settings of each one that was paired before, then pair it again.
 
