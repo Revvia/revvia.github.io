@@ -1,4 +1,5 @@
 import { BaseComponent } from './shared/base-component';
+import { BluetoothService } from './services/bluetooth.service';
 import { combineLatest } from 'rxjs';
 import { Component, css, di, html } from 'fudgel';
 import { ConnectService } from './services/connect.service';
@@ -82,6 +83,7 @@ export class PageNoticesComponent extends BaseComponent {
     // write. "remote" is the page for remote control, which says by itself what is
     // wrong.
     page = '';
+    private readonly _bluetoothService = di(BluetoothService);
     private readonly _connectService = di(ConnectService);
     private readonly _controllerService = di(ControllerService);
     private readonly _settingsService = di(SettingsService);
@@ -97,6 +99,7 @@ export class PageNoticesComponent extends BaseComponent {
                 this._controllerService.status(),
                 this._tabService.selected(),
                 this._writeService.state(),
+                this._bluetoothService.hint(),
             ]),
             ([
                 { cancelled, error, waiting, way },
@@ -105,10 +108,14 @@ export class PageNoticesComponent extends BaseComponent {
                 status,
                 tab,
                 { phase, task, unreadable },
+                bridge,
             ]) => {
                 const all = notices(
                     {
-                        bluetooth: way === 'bluetooth',
+                        bluetooth:
+                            way === 'bluetooth' &&
+                            !this._bluetoothService.isBridge,
+                        bridge,
                         canReconnect: !!way,
                         cancelled,
                         closing: waiting,
@@ -135,7 +142,7 @@ export class PageNoticesComponent extends BaseComponent {
                 // The page for writing says more about silence.
                 const isShown = ({ id }: Notice) =>
                     this.page === 'ride'
-                        ? id === 'write' && isDangerous
+                        ? id === 'bridge' || (id === 'write' && isDangerous)
                         : this.page === 'remote'
                           ? id !== 'faults' && (id !== 'write' || isDangerous)
                           : this.page !== 'write' || id !== 'noAnswer';

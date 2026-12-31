@@ -1,4 +1,5 @@
 import { CAN_BYTE, canText } from './can-setting';
+import { differentBytes } from './write-order';
 import { changedFields, readField, Settings } from './field-values';
 import { Edited, editedFields } from './edits';
 import {
@@ -384,7 +385,7 @@ export const writeForm = (
                 ...check('backup'),
                 ...check(
                     'canSetting',
-                    from?.[CAN_BYTE] !== settings[CAN_BYTE],
+                    !from || differentBytes(from, settings).includes(CAN_BYTE),
                     {
                         from: from
                             ? canText(from, text)

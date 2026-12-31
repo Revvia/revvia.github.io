@@ -35,6 +35,8 @@ import { WriteOrder } from '../controller/write-order';
 export type TransportState = 'closed' | 'connecting' | 'open' | 'reconnecting';
 
 export interface ControllerConnection {
+    // If the adapter has remote control. Without this, it has.
+    canControl?(): boolean;
     close(): void;
     // What happens to the connection, to add to the problem report
     events: Observable<string>;
@@ -42,6 +44,10 @@ export interface ControllerConnection {
     lost: Observable<Error>;
     // Payloads of complete messages, 20 bytes each
     messages: Observable<number[]>;
+    // Before a write, for an adapter that wants to be asked. finishWrite() is always
+    // called after it, also when this failed.
+    prepareWrite?(): Promise<void>;
+    finishWrite?(): void;
     // Everything that arrives, exactly as it was delivered
     raw: Observable<Uint8Array>;
     // For when a message may be half sent. Ends this connection and connects
@@ -140,6 +146,7 @@ const defaultConnection = (): ControllerConnection => {
     const serialService = di(SerialService);
 
     return {
+        canControl: () => !bluetoothService.isBridge,
         close: () => {
             bluetoothService.disconnect();
             serialService.disconnect();
@@ -147,6 +154,8 @@ const defaultConnection = (): ControllerConnection => {
         events: di(LogService).events(),
         lost: merge(bluetoothService.lost(), serialService.lost()),
         messages: messageService.listen(),
+        finishWrite: () => bluetoothService.finishWrite(),
+        prepareWrite: () => bluetoothService.prepareWrite(),
         raw: merge(bluetoothService.receive(), serialService.receive()),
         // A cable that doesn't send has to be plugged in again.
         restart: () => bluetoothService.restart(),
@@ -204,6 +213,9 @@ export class ControllerService {
         trust: 2000,
         // For sending one page of settings
         writeTimeout: 2000,
+        // For the message that restarts the controller. Revvia CAN Bridge waits before
+        // it, until the settings are certainly stored.
+        restartTimeout: 6000,
         // For sending one message of remote control. The controller stops by itself
         // after half a second.
         remoteTimeout: 1000,
@@ -341,6 +353,13 @@ export class ControllerService {
     async whileRemote(
         task: (session: RemoteSession) => Promise<void>
     ): Promise<void> {
+        if (this._connection.canControl?.() === false) {
+            throw new Problem(
+                'bridgeUnsupported',
+                'REV_4738 No remote control'
+            );
+        }
+
         await this._whileReserved('remote', (session) =>
             task({
                 answers: this._connection.messages.pipe(
@@ -366,17 +385,33 @@ export class ControllerService {
         task: (session: WriteSession) => Promise<void>,
         state: 'comparing' | 'writing' = 'writing'
     ): Promise<void> {
-        await this._whileReserved(state, (session, finish) =>
-            task(
-                this._writeSession(session, (settings, isWritten) => {
-                    finish();
-                    // Only live data shows when the vehicle is turned off, which
-                    // is needed next.
-                    this._paused &&= !isWritten;
-                    this._useSettings(settings, isWritten);
-                })
-            )
-        );
+        const isWrite = state === 'writing';
+
+        try {
+            if (
+                isWrite &&
+                this._connection.prepareWrite &&
+                isConnected(this.snapshot().state)
+            ) {
+                await this._connection.prepareWrite();
+            }
+
+            await this._whileReserved(state, (session, finish) =>
+                task(
+                    this._writeSession(session, (settings, isWritten) => {
+                        finish();
+                        // Only live data shows when the vehicle is turned off, which
+                        // is needed next.
+                        this._paused &&= !isWritten;
+                        this._useSettings(settings, isWritten);
+                    })
+                )
+            );
+        } finally {
+            if (isWrite) {
+                this._connection.finishWrite?.();
+            }
+        }
     }
 
     // Reads the settings again after it, unless "finish" was called.
@@ -813,7 +848,7 @@ export class ControllerService {
             sendRestart: async () => {
                 checkAwake();
                 this._distrust();
-                await session.sendRestart(this.timing.writeTimeout);
+                await session.sendRestart(this.timing.restartTimeout);
             },
         };
     }

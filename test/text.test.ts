@@ -132,6 +132,7 @@ const composed = [
         (x) => `capture.script.${x}`
     ),
     ...scripts.flatMap((x) => x.lines).map((x) => `capture.line.${x}`),
+    ...union('BridgeHint').map((x) => `notice.bridge.${x}`),
     ...union('GpsSignal').map((x) => `gps.signal.${x}`),
     ...['speedometer', 'rides'].map((x) => `tab.${x}`),
     ...['time', 'distance', 'energy'].map((x) => `ride.${x}`),

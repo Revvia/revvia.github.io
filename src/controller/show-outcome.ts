@@ -8,7 +8,12 @@ import {
     showFieldNames,
     showValue,
 } from './show-fields';
-import { Differences, hasUnknownOf, isSameSettings } from './write-order';
+import {
+    differentBytes,
+    Differences,
+    hasUnknownOf,
+    isSameSettings,
+} from './write-order';
 import { FieldName, fields } from '../fields';
 import { GetText } from '../i18n/fill-text';
 import { learningPorts, selectsCanId } from './write-plan';
@@ -323,7 +328,7 @@ export const writeOutcome = (
     const mayMoveCanId =
         selectsCanId(record.wanted) ||
         !base ||
-        base[CAN_BYTE] !== record.wanted[CAN_BYTE];
+        differentBytes(base, record.wanted).includes(CAN_BYTE);
     const isWritable = canWriteAgain(record);
     // It is no way back when it is there already, or when going back is what was
     // written.

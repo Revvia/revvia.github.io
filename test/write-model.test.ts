@@ -451,6 +451,7 @@ const makeTab = (locks: Locks) => {
             settle: 300,
             trust: 2000,
             writeTimeout: 2000,
+            restartTimeout: 2000,
             remoteTimeout: 1000,
         };
         tab.app.write.timing = {

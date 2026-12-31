@@ -1,4 +1,5 @@
 import { FieldDef, FieldName, fieldNames, fields, formats } from '../fields';
+import { isKnownByte } from './can-setting';
 import { PAGE_BYTES, PAGES } from './protocol';
 import { Problem } from './problem';
 
@@ -277,5 +278,7 @@ export const fieldBits = (names: readonly FieldName[], count: number) => {
 // written, differentBytes() finds the others.
 export const changedFields = (from: Settings, to: Settings): FieldName[] =>
     fieldNames.filter(
-        (name) => readRaw(from, fields[name]) !== readRaw(to, fields[name])
+        (name) =>
+            readRaw(from, fields[name]) !== readRaw(to, fields[name]) &&
+            isKnownByte(from, to, fields[name].byte)
     );

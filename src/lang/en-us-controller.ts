@@ -106,6 +106,8 @@ export const enUSController: LanguageData = {
         'All settings are sent. What changes is not known. Your own changes: {changes}',
     'write.offline': 'Connect to the controller first.',
     'write.repairLink': 'Why a controller keeps no settings',
+    'write.cannot.fromCan':
+        'These settings were read with Revvia CAN Bridge. It can not read all numbers, so they can only be written to a controller that answers.',
     'write.cannot.noChanges': 'There are no changes to write.',
     'write.onlyLeftOut':
         'Nothing else is different. Tick the box above to write that.',
@@ -139,6 +141,7 @@ export const enUSController: LanguageData = {
         'Data without a known meaning is also different. It is not written.',
     'write.unknownBlind':
         'One exception: data without a known meaning is sent as this controller had it before, not as in these settings.',
+    'can.unknown': 'not known, because this adapter can not read it',
     'can.setting': 'channel {id}, {speed} (number {raw})',
     'can.automatic': 'channel {id}, automatic speed (number {raw})',
     'write.unusual':
@@ -563,6 +566,14 @@ export const enUSController: LanguageData = {
         'High voltage, also when the vehicle is off. Only look, do not touch.',
 
     // Messages above the tabs
+    'notice.bridge.otherAdapter':
+        'Another adapter talks to the controller too. Unplug the blue adapter, or disconnect it.',
+    'notice.bridge.read':
+        'Press the large button on the adapter briefly. This allows reading until you disconnect.',
+    'notice.bridge.vehicle':
+        'The adapter hears nothing on the CAN bus. Turn the vehicle on, and check the plugs.',
+    'notice.bridge.write':
+        'Press the large button on the adapter briefly. This allows writing for one minute.',
     'notice.cancelled':
         'No adapter was chosen. If it was not in the list, check its plug and power.',
     'notice.closing': 'Closing the last connection first.',
@@ -716,6 +727,15 @@ export const enUSController: LanguageData = {
         'That device is not a serial adapter. Connect again and choose another one.',
     'problem.adapterUnsupported':
         'This Bluetooth adapter is not supported yet. Please save the problem report on the File tab and send it to the author.',
+    'problem.bridgeButton':
+        'The button on the adapter was not pressed in time, so nothing was sent. Try again.',
+    'problem.bridgeOnlyListens':
+        'The software on this Revvia CAN Bridge can only listen. Install the newest one to use it with a controller.',
+    'problem.bridgeReadFirst':
+        'This adapter only writes to a controller after reading its settings.',
+    'problem.bridgeSilent':
+        'The adapter hears nothing on the CAN bus. Turn the vehicle on, check the plugs, and connect again.',
+    'problem.bridgeUnsupported': 'Revvia CAN Bridge can not do this.',
     'problem.cableLost':
         'The connection to the adapter was lost. Check the USB plug, and connect again.',
     'problem.cableOpen':

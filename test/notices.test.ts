@@ -16,6 +16,7 @@ const loaded = (file: string | null) => ({
 });
 const base: NoticeInput = {
     bluetooth: false,
+    bridge: null,
     canReconnect: false,
     cancelled: false,
     closing: false,
@@ -119,7 +120,8 @@ test('a file is always labelled, and there is a way back', () => {
     const [notice] = show({ settings: file, status: status('live') });
     assert.match(notice.text, /a\.ini.*The controller may have other/);
     const textFor = (byte: number, value: number) => {
-        const bytes = new Array(119).fill(0);
+        // With a version, so it isn't from the CAN bus.
+        const bytes = new Array(119).fill(0).with(49, 1);
         const of = (x: number[], name: string | null) => ({
             ...loaded(name),
             current: x,

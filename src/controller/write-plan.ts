@@ -7,11 +7,12 @@ import {
 } from './field-values';
 import { FieldName, fieldNames, fields } from '../fields';
 import { SettingsState } from '../services/settings.service';
-import { CAN_BYTE } from './can-setting';
+import { CAN_BYTE, isFromCan } from './can-setting';
 import {
     applyPlan,
     blindSettings,
     Differences,
+    differentBytes,
     differences,
     hasUnknownOf,
     isFactoryWrite,
@@ -26,6 +27,8 @@ import { FIRST_CAN_ID, SELF_LEARNING } from './risks';
 
 // The language file has "write.cannot.<id>".
 export type CannotWrite =
+    // They don't have everything, see isFromCan().
+    | 'fromCan'
     | 'noChanges'
     | 'noController'
     | 'noSettings'
@@ -90,7 +93,7 @@ const NOTHING = {
 };
 
 const differs = (a: Settings, b: Settings, names: FieldName[]) =>
-    names.some((x) => readField(a, fields[x]) !== readField(b, fields[x]));
+    changedFields(a, b).some((x) => names.includes(x));
 
 const unknownBytes = (before: Settings, x: Settings) =>
     differences(before, x).bytes.filter((i) => i !== CAN_BYTE);
@@ -162,7 +165,7 @@ export const prepareWrite = (
         ? different
         : different.filter((x) => !calibration.includes(x));
     // Only a file can have others. They can't be edited.
-    const canDiffers = before[CAN_BYTE] !== desired[CAN_BYTE];
+    const canDiffers = differentBytes(before, desired).includes(CAN_BYTE);
     const unknown = unknownBytes(before, desired);
     const goesBack = isOwn && hasUnknownOf(desired, source.had);
     const bytes = [
@@ -232,7 +235,10 @@ export const prepareBlindWrite = (
     const { had, known } = source;
     const before = known?.now ?? null;
     const now = known?.isUnread ? null : before;
-    const cannot = refusal(state, before, source);
+    // It would write a 0 where nobody knows what belongs there.
+    const cannot =
+        refusal(state, before, source) ??
+        (viewed && isFromCan(viewed.current) ? 'fromCan' : null);
 
     if (!viewed || cannot) {
         return {

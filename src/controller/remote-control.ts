@@ -83,6 +83,8 @@ const word = (settings: Settings, at: number) =>
     settings[at] * 0x100 + settings[at + 1];
 
 export type RemoteReasonId =
+    // This one has no remote control.
+    | 'adapter'
     | 'answer'
     | 'battery'
     | 'brake'

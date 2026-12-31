@@ -10,6 +10,7 @@ import {
     RemoteReason,
 } from '../controller/remote-control';
 import { isSameSettings } from '../controller/write-order';
+import { Problem } from '../controller/problem';
 import { LiveData } from '../controller/protocol';
 import { ReportService } from './report.service';
 import { Settings } from '../controller/field-values';
@@ -125,7 +126,13 @@ export class RemoteService {
                 mayTurn: wasInControl,
                 phase: 'done',
                 // Why it stopped before that is more important.
-                reason: reason ?? { id: 'lost' },
+                reason: reason ?? {
+                    id:
+                        error instanceof Problem &&
+                        error.id === 'bridgeUnsupported'
+                            ? 'adapter'
+                            : 'lost',
+                },
             });
         } finally {
             const { mayTurn, reason } = this.snapshot();

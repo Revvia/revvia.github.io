@@ -14,7 +14,10 @@ import { writeOutcome } from '../src/controller/show-outcome';
 import { WriteService } from '../src/services/write.service';
 import { askAbout, writeVerdict } from '../src/controller/write-state';
 import { Problem } from '../src/controller/problem';
-import type { TransportState } from '../src/services/controller.service';
+import type {
+    ControllerConnection,
+    TransportState,
+} from '../src/services/controller.service';
 
 // What the tests of writing share: tabs of the app, and a browser's storage.
 
@@ -50,7 +53,10 @@ export const outcomeOf = (write: WriteService) =>
 
 // The app in one tab: everything between the port and the page is real. The locks
 // are the ones of Node, which work like in a browser. Null is a browser without.
-export const openTab = (locks: LockManager | null = navigator.locks) => {
+export const openTab = (
+    locks: LockManager | null = navigator.locks,
+    adapter: Partial<ControllerConnection> = {}
+) => {
     const messages = new MessageService();
     const tabLock = new TabLockService(locks);
     tabLock.timeout = 1000;
@@ -86,6 +92,7 @@ export const openTab = (locks: LockManager | null = navigator.locks) => {
             sendRemote: () => assert.fail('This controls nothing'),
             sendRestart: (sending) => messages.sendRestart(sending),
             state: transport,
+            ...adapter,
         },
         settings,
         tabLock
@@ -100,6 +107,7 @@ export const openTab = (locks: LockManager | null = navigator.locks) => {
         settle: 3,
         trust: 1000,
         writeTimeout: 50,
+        restartTimeout: 50,
         remoteTimeout: 50,
     };
     // No test waits for a silence. The clock moves instead.

@@ -1,4 +1,4 @@
-import { CAN_BYTE } from './can-setting';
+import { CAN_BYTE, isKnownByte } from './can-setting';
 import {
     changedFields,
     copyField,
@@ -94,7 +94,11 @@ export interface WriteEvidence {
 // The bytes with something else in them. Not only settings: some bits belong to
 // no field, and nobody knows what they do.
 export const differentBytes = (a: Settings, b: Settings) =>
-    a.flatMap((x, i) => (x === b[i] || NOT_COMPARED.includes(i) ? [] : [i]));
+    a.flatMap((x, i) =>
+        x === b[i] || NOT_COMPARED.includes(i) || !isKnownByte(a, b, i)
+            ? []
+            : [i]
+    );
 
 export const isSameSettings = (a: Settings, b: Settings) =>
     a.length === b.length && !differentBytes(a, b).length;
