@@ -745,7 +745,7 @@ export const enUSController: LanguageData = {
     'problem.bridgeBusFailed':
         'There were too many errors on the CAN bus, so nothing was sent. Check the plugs and wires, then disconnect and connect again.',
     'problem.bridgeForSettings':
-        'This adapter is connected for the settings. Disconnect it on the Connect page first, then start the recording again.',
+        'This adapter is connected for the settings. Disconnect it on the Connection page first, then start the recording again.',
     'problem.bridgeIncomplete':
         'Not all settings reached the controller, so it stored nothing.',
     'problem.bridgeNotRestarted':

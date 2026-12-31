@@ -104,6 +104,10 @@ export const jaController: LanguageData = {
         'すべての設定を送信します。何が変わるかは不明です。自分で行った変更:{changes}',
     'write.offline': '先にコントローラーに接続してください。',
     'write.repairLink': 'コントローラーが設定を保持しない理由',
+    'write.cannot.fromCan':
+        'これらの設定、またはこのコントローラーについてわかっていることは、Revvia CAN Bridgeで読み取ったものです。このアダプターはすべての数値を読み取れるわけではないため、応答するコントローラーにしか書き込めません。',
+    'write.cannot.mixed':
+        '前回の書き込みは確認されていません。まず上の説明のとおりに、コントローラーを再起動して比較してください。',
     'write.cannot.noChanges': '書き込む変更はありません。',
     'write.onlyLeftOut':
         'ほかに違いはありません。それを書き込むには、上の欄にチェックを入れてください。',
@@ -139,6 +143,7 @@ export const jaController: LanguageData = {
         '意味が不明なデータにも違いがあります。それは書き込まれません。',
     'write.unknownBlind':
         '例外が一つあります。意味が不明なデータは、これらの設定にある内容ではなく、このコントローラーが以前持っていた内容で送信されます。',
+    'can.unknown': '不明。このアダプターでは読み取れません',
     'can.setting': 'チャンネル{id}、{speed}(番号{raw})',
     'can.automatic': 'チャンネル{id}、速度は自動(番号{raw})',
     'write.unusual':
@@ -187,6 +192,8 @@ export const jaController: LanguageData = {
         'コントローラーの内容が不明なため、Revviaは何が変わるかを表示できません。上の設定をすべて確認しました。意味が不明なデータも送信されますが、リストにはありません。',
     'write.check.unknownBackup':
         'コントローラーの内容が不明なため、Revviaは何が変わるかを表示できません。上の変更を加えた、これらの設定すべてを書き込みます。意味が不明なデータも送信されます。',
+    'write.check.unknownModel':
+        'Revvia CAN Bridgeは、モデルとバージョンを読み取れません。そのためRevviaは、このファイルがこのコントローラー用かどうかを確認できません。このコントローラー用で間違いありません。',
     'write.check.unknownData':
         '意味が不明なデータにも違いがあります。このコントローラーは以前その内容を持っていたので、元に戻します。',
     'write.backupHelp':
@@ -260,6 +267,9 @@ export const jaController: LanguageData = {
     'write.after.title': '設定を送信しました。次はどうしますか?',
     'write.after.note':
         '「再起動」は、駆動を切ってから比較します。設定が残るかどうかは、これでしかわかりません。車両を固定して動かさず、スロットルに触れないでください。「確認」は、再起動せずに比較します。',
+    'write.restart.title': 'コントローラーを再起動しますか?',
+    'write.restart.note':
+        'これによって駆動が数秒間切れ、その後、設定が比較されます。車両を固定して動かさず、スロットルに触れないでください。',
     'write.after.restart': '再起動',
     'write.after.check': '確認',
     'write.after.done': '完了',
@@ -316,6 +326,8 @@ export const jaController: LanguageData = {
     'write.verdict.learned': '自己学習によって設定が変わりました',
     'write.verdict.memory':
         '設定が保存されたかどうかは、再起動しないとわかりません',
+    'write.verdict.mixed':
+        'ほかのことをする前に、コントローラーを再起動してください',
     'write.verdict.failed':
         'コントローラーが設定を保存していない可能性があります',
     'write.verdict.old': 'コントローラーには古い設定が入ったままです',
@@ -350,6 +362,8 @@ export const jaController: LanguageData = {
         '書き込まれませんでした。コントローラーに残っている内容:{fields}。',
     'write.memory.details':
         '読み戻した結果、あるべき状態になっています。コントローラーは異常9「メモリーへの書き込み中」も報告していますが、再起動するまでは正常なことがあります。設定が保存されたかどうかは、再起動しないとわかりません。',
+    'write.mixed.details':
+        'コントローラーはこの書き込みを確認しませんでした。再起動するまでは、古い設定と新しい設定が混ざって表示されることがあるため、その前には何も書き込めません。',
     'write.waits':
         '送信したとおりになっていないものがあります。再起動するまでは、そのことから何が保存されたかはまったくわかりません。',
     'write.fault9':
@@ -402,6 +416,8 @@ export const jaController: LanguageData = {
         '車両の電源を切り、数秒待ってから、電源を入れてください。',
     'write.step.anyway':
         '一致するだけで十分なら、「それでも確認」を使うこともできます。',
+    'write.step.restartButton':
+        '「コントローラーを再起動」を押してください。あとはRevviaが行います。うまくいかない場合は、次の手順を行ってください。',
     'write.step.restartNow': '車両の電源を入れ直してください。',
     'write.step.restartToUse':
         '車両の電源を切り、数秒待ってから、電源を入れてください。一部の設定は、その後に初めて使用されることがあります。',
@@ -469,6 +485,7 @@ export const jaController: LanguageData = {
     'write.button.connect': '接続',
     'write.button.isSame': 'やはり同じものだった',
     'write.button.report': '問題レポートを保存',
+    'write.button.restart': 'コントローラーを再起動',
     'write.button.restarted': '電源を入れ直したので比較',
     'write.button.accept': 'コントローラーの値を維持',
     'write.showSteps': '次にすることを表示',
@@ -572,6 +589,16 @@ export const jaController: LanguageData = {
         '危険、高電圧:48~96 V、満充電のバッテリーではさらに高くなります。感電や短絡によって死亡することがあり、車両の電源が切れていても同じです。電源を切り、目で確認するだけにしてください。何にも触れたり、抜いたり、開けたりしないでください。それ以外は、電動車両を扱う整備工場に任せてください。',
     'safety.wiring':
         '車両の電源が切れていても高電圧です。目で確認するだけにして、触れないでください。',
+    'notice.bridge.busFailed':
+        'CANバスのエラーが多すぎたため、アダプターは送信をやめました。プラグと配線を確認し、接続を切ってから、もう一度接続してください。',
+    'notice.bridge.otherAdapter':
+        '別のアダプターもコントローラーと通信しています。青いアダプターを抜くか、その接続を切ってください。',
+    'notice.bridge.pair':
+        '端末がペアリングを求めたら、許可してください。このアダプターをこの端末で使うのは初めてですか、またはアダプターのソフトウェアを入れ直しましたか?その場合は、この端末のBluetooth設定に「Revvia CAN Bridge」があれば削除してください。シアン色(青緑)に点滅するまでアダプターの大きいボタンを3秒間押し続け、離してから、60秒以内にもう一度接続してください。',
+    'notice.bridge.smallPackets':
+        'ここではBluetoothが小さいパケットしか送れませんが、設定にはもっと大きいパケットが必要です。接続を切ってから、もう一度接続してください。それでも解決しない場合は、別のスマートフォンかコンピューターを使ってください。',
+    'notice.bridge.vehicle':
+        'アダプターはCANバスで何も受信していません。車両の電源を入れ、プラグを確認してください。',
 
     // Messages above the tabs
     'notice.cancelled':
@@ -732,6 +759,29 @@ export const jaController: LanguageData = {
         'その機器はシリアルアダプターではありません。もう一度接続し、別のものを選んでください。',
     'problem.adapterUnsupported':
         'このBluetoothアダプターには、まだ対応していません。「ファイル」タブで問題レポートを保存し、作者に送ってください。',
+    'problem.bridgeBusFailed':
+        'CANバスのエラーが多すぎたため、何も送信されませんでした。プラグと配線を確認し、接続を切ってから、もう一度接続してください。',
+    'problem.bridgeForSettings':
+        'このアダプターは設定用に接続されています。まず「接続」ページで接続を切ってから、もう一度記録を開始してください。',
+    'problem.bridgeIncomplete':
+        '設定の一部がコントローラーに届かなかったため、コントローラーは何も保存していません。',
+    'problem.bridgeNotRestarted':
+        'アダプターはコントローラーを再起動しませんでした。車両の電源を切り、もう一度入れてください。',
+    'problem.bridgeNotSent':
+        'アダプターは何も書き込みませんでした。設定を確認して、もう一度試してください。',
+    'problem.bridgeOnlyListens':
+        'このRevvia CAN Bridgeのソフトウェアは、受信しかできません。コントローラーで使うには、最新のものを入れてください。',
+    'problem.bridgeReadFirst':
+        'このアダプターは、コントローラーの設定を読み取った後でなければ、そのコントローラーに書き込みません。',
+    'problem.bridgeRecords':
+        'このアダプターは現在、記録中です。まず「キャプチャ」ページで記録を停止してから、もう一度接続してください。',
+    'problem.bridgeRefused':
+        'コントローラーは設定を拒否し、何も保存しませんでした。',
+    'problem.bridgeSilent':
+        'アダプターはCANバスで何も受信していません。車両の電源を入れ、プラグを確認して、もう一度接続してください。',
+    'problem.bridgeUnreachable':
+        'アダプターが応答しませんでした。電源を確認し、近づいて、ほかの端末との接続を切ってください。アダプターのソフトウェアを入れ直しましたか?その場合は、この端末のBluetooth設定で「Revvia CAN Bridge」を削除し、シアン色に点滅するまでアダプターの大きいボタンを3秒間押し続け、60秒以内にもう一度接続してください。',
+    'problem.bridgeUnsupported': 'Revvia CAN Bridgeでは、これはできません。',
     'problem.cableLost':
         'アダプターとの接続が切れました。USBプラグを確認して、もう一度接続してください。',
     'problem.cableOpen':
@@ -745,9 +795,9 @@ export const jaController: LanguageData = {
     'problem.sendFailed':
         'アダプターへの送信に失敗しました。もう一度接続してください。',
     'problem.notPaired':
-        'アダプターは、まだこの端末を認識していません。シアン色に点滅するまでアダプターの大きいボタンを3秒間押し続け、60秒以内にもう一度開始して、ペアリングを許可してください。',
+        'アダプターは、この端末を認識していません。この端末のBluetooth設定に「Revvia CAN Bridge」がある場合は、まずそこから削除してください。次に、シアン色に点滅するまでアダプターの大きいボタンを3秒間押し続け、60秒以内にもう一度開始して、ペアリングを許可してください。ランプが緑の点灯に変わったのにこの端末が接続されなかった場合は、別の端末がペアリングされています。ボタンを10秒間押し続けてすべての端末の登録を消し、もう一度ペアリングしてください。',
     'problem.notListening':
-        'アダプターから、受信だけを行うという確認がないため、何も記録されません。アダプターを車両から外してください。',
+        'アダプターは現在、受信だけを行う状態ではないため、何も記録されません。別のタブやプログラムが使用している場合は、まずそこで接続を切ってから、もう一度開始してください。そうでない場合は、アダプターを車両から外してください。',
     'problem.notRecordingAdapter':
         'それは、Revvia CAN Bridgeソフトウェアを搭載したCANアダプターではありません。別のものを選んでください。',
     'problem.adapterFormat':
@@ -804,6 +854,8 @@ export const jaController: LanguageData = {
         'コントローラーの設定が画面の設定と違うか、別のコントローラーです。リストをもう一度確認してください。',
     'problem.writeNoLive':
         'モーターが停止しているかどうか、コントローラーから情報がありませんでした。もう一度試してください。',
+    'problem.writeMixed':
+        '前回の書き込みが確認されていないため、古い設定と新しい設定が混ざっている可能性があります。何も送信されませんでした。まずコントローラーを再起動してください。',
     'problem.writeMotor':
         'モーターが回転しています。停止するまで待ち、スロットルに触れないでください。',
     'problem.writeFault':
@@ -1453,6 +1505,8 @@ export const jaController: LanguageData = {
         'ギアは今、ミドルになっています。走行する前に、使うギアを選び直してください。',
     'remote.again': 'もう一度開始',
     'remote.ended': 'あなたが停止しました。操作は車両に戻りました。',
+    'remote.reason.adapter':
+        'Revvia CAN Bridgeには遠隔操作がありません。これには青いアダプターを使ってください。',
     'remote.reason.answer': '停止しました:コントローラーが応答しませんでした。',
     'remote.reason.battery':
         'バッテリー電圧{voltage} Vが、コントローラーの上限と下限の範囲外です。',

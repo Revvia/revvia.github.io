@@ -16,7 +16,7 @@ It needs an adapter of its own that listens. The USB and serial Bluetooth adapte
 
 ## Record
 
-1. To record live data too, connect the controller on the Connect page first. The two adapters work at the same time.
+1. To record live data too, connect the controller on the Connection page first. The two adapters work at the same time.
 2. Open the Capture page, choose the adapter and the speed, and press "Start Recording". Revvia remembers the choices.
 3. Press "Mark" when something happens, such as pressing the brake. That makes the messages much easier to understand. The marks are numbered, and you can write a text for each one afterwards.
 

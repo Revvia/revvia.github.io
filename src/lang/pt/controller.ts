@@ -110,6 +110,10 @@ export const ptController: LanguageData = {
     'write.offline': 'Primeiro conecte-se ao controlador.',
     'write.repairLink':
         'Por que um controlador não mantém nenhuma configuração',
+    'write.cannot.fromCan':
+        'Estas configurações, ou o que se sabe sobre este controlador, foram lidas com o Revvia CAN Bridge. Ele não consegue ler todos os números, por isso elas só podem ser gravadas em um controlador que responda.',
+    'write.cannot.mixed':
+        'A última gravação não foi confirmada. Primeiro reinicie o controlador e compare, como descrito acima.',
     'write.cannot.noChanges': 'Não há alterações para gravar.',
     'write.onlyLeftOut':
         'Nada mais é diferente. Marque a caixa acima para gravar isso.',
@@ -144,6 +148,7 @@ export const ptController: LanguageData = {
         'Dados sem significado conhecido também são diferentes. Eles não são gravados.',
     'write.unknownBlind':
         'Uma exceção: dados sem significado conhecido são enviados como este controlador os tinha antes, não como estão nestas configurações.',
+    'can.unknown': 'não se sabe, porque este adaptador não consegue ler isso',
     'can.setting': 'canal {id}, {speed} (número {raw})',
     'can.automatic': 'canal {id}, velocidade automática (número {raw})',
     'write.unusual':
@@ -193,6 +198,8 @@ export const ptController: LanguageData = {
         'O Revvia não consegue mostrar o que muda, porque não sabe o que o controlador tem. Verifiquei todas as configurações acima. Dados sem significado conhecido também são enviados e não estão na lista.',
     'write.check.unknownBackup':
         'O Revvia não consegue mostrar o que muda, porque não sabe o que o controlador tem. Quero todas estas configurações, com as alterações acima. Dados sem significado conhecido também são enviados.',
+    'write.check.unknownModel':
+        'O Revvia CAN Bridge não consegue ler o modelo e as versões. Por isso, o Revvia não consegue verificar se este arquivo é para este controlador. Tenho certeza de que é.',
     'write.check.unknownData':
         'Dados sem significado conhecido também são diferentes. Este controlador os tinha assim antes, e quero isso de volta.',
     'write.backupHelp':
@@ -269,6 +276,9 @@ export const ptController: LanguageData = {
     'write.after.title': 'As configurações foram enviadas. E agora?',
     'write.after.note':
         '"Reiniciar" corta a tração e depois compara. Só isso mostra se as configurações permanecem. Mantenha o veículo parado e preso, e não toque no acelerador. "Verificar" compara sem um reinício.',
+    'write.restart.title': 'Reiniciar o controlador?',
+    'write.restart.note':
+        'Isso corta a tração por alguns segundos e depois compara as configurações. Mantenha o veículo parado e preso, e não toque no acelerador.',
     'write.after.restart': 'Reiniciar',
     'write.after.check': 'Verificar',
     'write.after.done': 'Concluir',
@@ -326,6 +336,8 @@ export const ptController: LanguageData = {
     'write.verdict.learned': 'O autoaprendizado alterou as configurações',
     'write.verdict.memory':
         'Só um reinício mostra se as configurações foram armazenadas',
+    'write.verdict.mixed':
+        'Reinicie o controlador antes de qualquer outra coisa',
     'write.verdict.failed':
         'O controlador pode não ter armazenado as configurações',
     'write.verdict.old': 'O controlador ainda tem as configurações antigas',
@@ -359,6 +371,8 @@ export const ptController: LanguageData = {
     'write.left.details': 'Não gravado. O controlador ainda tem: {fields}.',
     'write.memory.details':
         'Relidas, e estão como deveriam. O controlador também informa a falha 9, "Gravando na memória", que pode ser normal até um reinício. Só o reinício mostra se as configurações foram armazenadas.',
+    'write.mixed.details':
+        'O controlador não confirmou esta gravação. Até um reinício, ele pode mostrar uma mistura de configurações antigas e novas, por isso nada pode ser gravado antes disso.',
     'write.waits':
         'Nem tudo está como foi enviado. Antes de um reinício, isso não diz nada sobre o que foi armazenado.',
     'write.fault9':
@@ -408,6 +422,8 @@ export const ptController: LanguageData = {
         'Desligue o veículo, espere alguns segundos e ligue-o.',
     'write.step.anyway':
         'Ou use "Verificar mesmo assim", se a coincidência for suficiente para você.',
+    'write.step.restartButton':
+        'Pressione "Reiniciar o controlador". O Revvia faz o resto. Se isso não funcionar, siga estes passos:',
     'write.step.restartNow': 'Desligue e ligue o veículo novamente.',
     'write.step.restartToUse':
         'Desligue o veículo, espere alguns segundos e ligue-o. Algumas configurações talvez só sejam usadas depois disso.',
@@ -473,6 +489,7 @@ export const ptController: LanguageData = {
     'write.button.connect': 'Conectar',
     'write.button.isSame': 'É o mesmo, afinal',
     'write.button.report': 'Salvar relatório de problema',
+    'write.button.restart': 'Reiniciar o controlador',
     'write.button.restarted': 'Foi desligado e ligado, comparar',
     'write.button.accept': 'Manter o que o controlador tem',
     'write.showSteps': 'Mostrar o que fazer agora',
@@ -576,6 +593,16 @@ export const ptController: LanguageData = {
         'Perigo, alta tensão: 48 a 96 V, mais com a bateria cheia. Um choque ou um curto-circuito pode matar, mesmo com o veículo desligado. Desligue-o e apenas olhe. Não toque, não desconecte e não abra nada. Deixe o resto para uma oficina de veículos elétricos.',
     'safety.wiring':
         'Alta tensão, mesmo com o veículo desligado. Apenas olhe, não toque.',
+    'notice.bridge.busFailed':
+        'Houve erros demais no barramento CAN, por isso o adaptador parou de enviar. Verifique os conectores e os fios, depois desconecte e conecte novamente.',
+    'notice.bridge.otherAdapter':
+        'Outro adaptador também fala com o controlador. Desplugue o adaptador azul, ou desconecte-o.',
+    'notice.bridge.pair':
+        'Se o seu dispositivo pedir o pareamento, aceite. Este adaptador é novo para este dispositivo, ou o software dele foi instalado novamente? Então remova "Revvia CAN Bridge" nas configurações de Bluetooth deste dispositivo, se estiver lá. Segure o botão grande do adaptador por 3 segundos até ele piscar em ciano (azul-esverdeado), solte-o e conecte novamente em até 60 segundos.',
+    'notice.bridge.smallPackets':
+        'O Bluetooth só envia pacotes pequenos aqui, e as configurações precisam de pacotes maiores. Desconecte e conecte novamente. Se isso não ajudar, use outro telefone ou computador.',
+    'notice.bridge.vehicle':
+        'O adaptador não ouve nada no barramento CAN. Ligue o veículo e verifique os conectores.',
 
     // Messages above the tabs
     'notice.cancelled':
@@ -733,6 +760,29 @@ export const ptController: LanguageData = {
         'Esse dispositivo não é um adaptador serial. Conecte novamente e escolha outro.',
     'problem.adapterUnsupported':
         'Este adaptador Bluetooth ainda não é compatível. Salve o relatório de problema na aba Arquivo e envie-o ao autor.',
+    'problem.bridgeBusFailed':
+        'Houve erros demais no barramento CAN, por isso nada foi enviado. Verifique os conectores e os fios, depois desconecte e conecte novamente.',
+    'problem.bridgeForSettings':
+        'Este adaptador está conectado para as configurações. Primeiro desconecte-o na página "Conexão", depois inicie o registro novamente.',
+    'problem.bridgeIncomplete':
+        'Nem todas as configurações chegaram ao controlador, por isso ele não armazenou nada.',
+    'problem.bridgeNotRestarted':
+        'O adaptador não reiniciou o controlador. Desligue e ligue o veículo.',
+    'problem.bridgeNotSent':
+        'O adaptador não gravou nada. Verifique as configurações e tente novamente.',
+    'problem.bridgeOnlyListens':
+        'O software deste Revvia CAN Bridge só consegue escutar. Instale o mais novo para usá-lo com um controlador.',
+    'problem.bridgeReadFirst':
+        'Este adaptador só grava em um controlador depois de ler as configurações dele.',
+    'problem.bridgeRecords':
+        'Este adaptador está registrando no momento. Primeiro pare o registro na página "Captura", depois conecte novamente.',
+    'problem.bridgeRefused':
+        'O controlador recusou as configurações e não armazenou nada.',
+    'problem.bridgeSilent':
+        'O adaptador não ouve nada no barramento CAN. Ligue o veículo, verifique os conectores e conecte novamente.',
+    'problem.bridgeUnreachable':
+        'O adaptador não respondeu. Verifique a energia dele, chegue mais perto e desconecte-o de outros dispositivos. O software dele foi instalado novamente? Então remova "Revvia CAN Bridge" nas configurações de Bluetooth deste dispositivo, segure o botão grande do adaptador por 3 segundos até ele piscar em ciano e conecte novamente em até 60 segundos.',
+    'problem.bridgeUnsupported': 'O Revvia CAN Bridge não consegue fazer isso.',
     'problem.cableLost':
         'A conexão com o adaptador foi perdida. Verifique o plugue USB e conecte novamente.',
     'problem.cableOpen':
@@ -745,9 +795,9 @@ export const ptController: LanguageData = {
         'O adaptador parou de aceitar dados. Conecte novamente.',
     'problem.sendFailed': 'O envio para o adaptador falhou. Conecte novamente.',
     'problem.notPaired':
-        'O adaptador ainda não conhece este dispositivo. Segure o botão grande dele por 3 segundos até piscar em ciano, inicie novamente em até 60 segundos e permita o pareamento.',
+        'O adaptador não conhece este dispositivo. Se "Revvia CAN Bridge" estiver nas configurações de Bluetooth deste dispositivo, remova-o de lá primeiro. Depois segure o botão grande do adaptador por 3 segundos até ele piscar em ciano, inicie novamente em até 60 segundos e permita o pareamento. Se a luz ficou verde fixa, mas este dispositivo não se conectou, outro dispositivo foi pareado: segure o botão por 10 segundos para esquecer todos e faça o pareamento novamente.',
     'problem.notListening':
-        'O adaptador não confirma que apenas escuta, por isso nada é registrado. Desconecte-o do veículo.',
+        'No momento, o adaptador não está apenas escutando, por isso nada é registrado. Se outra aba ou outro programa o usa, primeiro desconecte-o lá, depois inicie novamente. Caso contrário, desconecte-o do veículo.',
     'problem.notRecordingAdapter':
         'Esse não é um adaptador CAN com o software Revvia CAN Bridge. Escolha outro.',
     'problem.adapterFormat':
@@ -803,6 +853,8 @@ export const ptController: LanguageData = {
         'O controlador tem configurações diferentes das que estão na tela, ou é outro controlador. Olhe a lista novamente.',
     'problem.writeNoLive':
         'O controlador não disse se o motor está parado. Tente de novo.',
+    'problem.writeMixed':
+        'A última gravação não foi confirmada, por isso as configurações podem ser uma mistura de antigas e novas. Nada foi enviado. Primeiro reinicie o controlador.',
     'problem.writeMotor':
         'O motor está girando. Espere até ele parar e não toque no acelerador.',
     'problem.writeFault':
@@ -1455,6 +1507,8 @@ export const ptController: LanguageData = {
         'A marcha agora é Média. Escolha a sua novamente antes de andar com o veículo.',
     'remote.again': 'Iniciar novamente',
     'remote.ended': 'Você parou. O veículo tem o controle de volta.',
+    'remote.reason.adapter':
+        'O Revvia CAN Bridge não tem controle remoto. Use o adaptador azul para isso.',
     'remote.reason.answer': 'Parado: o controlador não respondeu.',
     'remote.reason.battery':
         'A tensão da bateria de {voltage} V está fora dos limites do controlador.',
