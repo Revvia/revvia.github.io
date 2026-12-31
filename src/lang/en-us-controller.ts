@@ -742,8 +742,10 @@ export const enUSController: LanguageData = {
         'That device is not a serial adapter. Connect again and choose another one.',
     'problem.adapterUnsupported':
         'This Bluetooth adapter is not supported yet. Please save the problem report on the File tab and send it to the author.',
-    'problem.busFailed':
+    'problem.bridgeBusFailed':
         'There were too many errors on the CAN bus, so nothing was sent. Check the plugs and wires, then disconnect and connect again.',
+    'problem.bridgeForSettings':
+        'This adapter is connected for the settings. Disconnect it on the Connect page first, then start the recording again.',
     'problem.bridgeIncomplete':
         'Not all settings reached the controller, so it stored nothing.',
     'problem.bridgeNotRestarted':
@@ -776,7 +778,7 @@ export const enUSController: LanguageData = {
     'problem.notPaired':
         'The adapter does not know this device. If "Revvia CAN Bridge" is in the Bluetooth settings of this device, remove it there first. Then hold the large button of the adapter for 3 seconds until it blinks in cyan, start again within 60 seconds, and allow pairing. If the light turned steady green, but this device did not connect, another device was paired: hold the button for 10 seconds to forget all of them, and pair again.',
     'problem.notListening':
-        'The adapter does not only listen at the moment, so nothing is recorded. If it is connected for the settings, disconnect it on the Connect page first, then start again. Otherwise disconnect it from the vehicle.',
+        'The adapter does not only listen at the moment, so nothing is recorded. If another tab or program uses it, disconnect it there first, then start again. Otherwise disconnect it from the vehicle.',
     'problem.notRecordingAdapter':
         'That is not a CAN adapter with the Revvia CAN Bridge software. Choose another one.',
     'problem.adapterFormat':

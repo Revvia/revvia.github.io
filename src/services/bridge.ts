@@ -146,7 +146,7 @@ export class Bridge {
         const status = await this._firstStatus();
         const { bitRate, streaming } = parseStatus(status)!;
 
-        // Both use the same Bluetooth connection, and a recording must only listen.
+        // Another tab can use the same adapter, and a recording must only listen.
         if (streaming) {
             throw new Problem('bridgeRecords', 'REV_6331 It is recording');
         }
@@ -361,7 +361,10 @@ export class Bridge {
 
     private _check(answer: DataView) {
         if (answer.getUint8(1) === BridgeResult.BUS_FAILED) {
-            throw new Problem('busFailed', 'REV_6330 Too many bus errors');
+            throw new Problem(
+                'bridgeBusFailed',
+                'REV_6330 Too many bus errors'
+            );
         }
 
         if (answer.getUint8(1) !== BridgeResult.OK) {

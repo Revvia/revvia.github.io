@@ -1,5 +1,6 @@
 import { BehaviorSubject, Subject } from 'rxjs';
 import { ADAPTER_SERVICE } from '../recording/adapter-protocol';
+import { claimAdapter, releaseAdapter } from '../recording/adapter-use';
 import {
     bluetoothProblem,
     chooseBluetoothDevice,
@@ -110,7 +111,8 @@ const findCharacteristic = (
         .find((item) => item);
 
 const isWaitOver = (error: unknown): error is Problem =>
-    error instanceof Problem && error.id === 'bridgeSilent';
+    error instanceof Problem &&
+    ['bridgeRecords', 'bridgeSilent'].includes(error.id);
 
 export class BluetoothService implements MessageInterface {
     // Phones may wait forever for an adapter that is off or out of range.
@@ -191,6 +193,7 @@ export class BluetoothService implements MessageInterface {
                 return false;
             }
 
+            claimAdapter('settings', device);
             this._device = device;
             this._reconnectUntil = null;
             this._logService.event(`Device selected: ${device.name}`);
@@ -211,8 +214,7 @@ export class BluetoothService implements MessageInterface {
             }
 
             const problem = bluetoothProblem(error, this._device);
-            // A recording goes on with the same connection.
-            this._close(problem.id !== 'bridgeRecords');
+            this.disconnect();
 
             throw problem;
         }
@@ -220,10 +222,6 @@ export class BluetoothService implements MessageInterface {
 
     // Also cancels connecting and reconnecting.
     async disconnect() {
-        this._close(true);
-    }
-
-    private _close(disconnects: boolean) {
         if (this._state.getValue() === BluetoothState.CLOSED) {
             return;
         }
@@ -233,12 +231,10 @@ export class BluetoothService implements MessageInterface {
 
         if (device) {
             this._endConnection();
-
-            if (disconnects) {
-                this._logService.event('Disconnecting from GATT server');
-                // This also ends an attempt to connect.
-                device.gatt!.disconnect();
-            }
+            this._logService.event('Disconnecting from GATT server');
+            // This also ends an attempt to connect.
+            device.gatt!.disconnect();
+            releaseAdapter('settings');
         }
 
         this._device = null;
@@ -557,7 +553,7 @@ export class BluetoothService implements MessageInterface {
                 problem = error;
             }
 
-            // The adapter is there, but the vehicle is off.
+            // The adapter is there, but the vehicle is off, or another tab is recording.
             // The user had enough time for that.
             if (isWaitOver(problem)) {
                 break;

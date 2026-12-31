@@ -1,3 +1,4 @@
+import { claimAdapter, releaseAdapter } from './adapter-use';
 import {
     ADAPTER_NAME,
     ADAPTER_SERVICE,
@@ -83,6 +84,7 @@ export class BluetoothSource implements RecordingSource {
     private _from: number | null = null;
     // The frames were asked for with those in the adapter's memory, so they begin
     // with the oldest one there. Only after an interruption.
+    private _isClaimed = false;
     private _hasHistory = false;
     // The first status from after the end was asked for
     private _last: AdapterStatus | null = null;
@@ -149,6 +151,9 @@ export class BluetoothSource implements RecordingSource {
                 return null;
             }
 
+            claimAdapter('recording', this._device);
+            this._isClaimed = true;
+
             await this._connect(bitRate, sink, cancelled, false);
 
             return cancelled() ? null : this._describe(this._version!);
@@ -158,16 +163,7 @@ export class BluetoothSource implements RecordingSource {
             }
 
             const problem = bluetoothProblem(error, this._device);
-
-            if (problem.id === 'notListening') {
-                // The page for the settings uses the same connection.
-                this._run += 1;
-                this._abort.abort();
-                this._command = null;
-            } else {
-                await this.stop();
-            }
-
+            await this.stop();
             // Next time there is a list again, in case this was the wrong one.
             this._device = null;
 
@@ -178,6 +174,12 @@ export class BluetoothSource implements RecordingSource {
     async stop() {
         this._run += 1;
         this._live = null;
+
+        // The device is remembered for the next time, and can have another use now.
+        if (!this._isClaimed) {
+            return;
+        }
+
         const gatt = this._device?.gatt;
 
         if (gatt?.connected && this._command) {
@@ -193,6 +195,8 @@ export class BluetoothSource implements RecordingSource {
         this._command = null;
         // This also ends an attempt to connect.
         gatt?.disconnect();
+        this._isClaimed = false;
+        releaseAdapter('recording');
     }
 
     supported() {
@@ -298,7 +302,7 @@ export class BluetoothSource implements RecordingSource {
         // This also makes the phone pair.
         const { asked, status: before } = await this._readStatus(status);
 
-        // Before anything changes for the one that uses it
+        // Before anything changes for another tab that uses it
         if (before.maySend) {
             throw notListening();
         }

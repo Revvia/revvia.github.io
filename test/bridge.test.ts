@@ -9,6 +9,7 @@ import {
     whenDone,
 } from './write-tab';
 import { BluetoothService } from '../src/services/bluetooth.service';
+import { BluetoothSource } from '../src/recording/bluetooth-source';
 import { Bridge } from '../src/services/bridge';
 import { canFromPages, settingsFromCan } from '../src/controller/can-block';
 import { canText, isFromCan } from '../src/controller/can-setting';
@@ -277,15 +278,71 @@ test('after too many errors on the CAN bus, it does not go on by itself', async 
     assert.notEqual(controller.snapshot().state, 'live');
 });
 
-test('leaves a recording with the same adapter alone', async () => {
+test('leaves a recording in another tab alone', async () => {
     const { bluetooth, bridge } = setup();
     bridge.streaming = true;
     await assert.rejects(bluetooth.connect(), /REV_6331/);
     assert.deepEqual(bridge.commands, []);
-    assert.equal(bridge.gatt.connected, true);
     bridge.streaming = false;
     await bluetooth.connect();
     assert.ok(bridge.mayRead);
+});
+
+test('a recording can not begin while the settings connect again', async () => {
+    const { bluetooth, bridge } = setup();
+    await bluetooth.connect();
+    bridge.traffic = false;
+    bridge.drop();
+    await until('connecting again', () => bridge.gatt.connected);
+    const source = new BluetoothSource();
+    await assert.rejects(source.start(250, {} as any), /REV_6333/);
+    await source.stop();
+    assert.equal(bridge.gatt.connected, true);
+    bridge.traffic = true;
+    await until('reading', () => bridge.mayRead);
+});
+
+test('stops connecting again when another tab records', async () => {
+    const { bluetooth, bridge } = setup();
+    await bluetooth.connect();
+    const lost: string[] = [];
+    bluetooth.lost().subscribe((x) => lost.push(x.message));
+    bridge.streaming = true;
+    bridge.drop();
+    await until('it gives up', () => lost.length > 0);
+    assert.match(lost[0], /REV_6331/);
+});
+
+test('recording and settings do not disturb each other', async () => {
+    const { bluetooth, bridge } = setup();
+    const source = new BluetoothSource();
+    const sink = {} as any;
+    // Also while the settings only wait for the vehicle
+    bridge.traffic = false;
+    const connecting = bluetooth.connect();
+    await until('the hint', () => bridge.commands.some(([x]) => x === 6));
+    const { length } = bridge.commands;
+    await assert.rejects(source.start(250, sink), /REV_6333/);
+    await source.stop();
+    assert.equal(bridge.gatt.connected, true);
+    bridge.traffic = true;
+    await connecting;
+    assert.ok(bridge.commands.slice(length).every(([x]) => x === 6));
+    await bluetooth.disconnect();
+
+    // This adapter can't record, so the recording waits for its status here.
+    bridge.unpaired = 1e9;
+    const recording = source.start(250, sink);
+    await until('the recording', () => bridge.gatt.connected);
+    await assert.rejects(bluetooth.connect(), /REV_6332/);
+    assert.equal(bridge.gatt.connected, true);
+    await source.stop();
+    assert.equal(await recording, null);
+    bridge.unpaired = 0;
+    await bluetooth.connect();
+    // What it used before isn't its own anymore.
+    await source.stop();
+    assert.equal(bridge.gatt.connected, true);
 });
 
 test('a write without an answer is read back', async () => {
@@ -754,7 +811,7 @@ test('a busy adapter makes the earlier question wait', async () => {
 });
 
 test('says which results mean that nothing was sent', async () => {
-    for (const result of [1, 2, 3, 4, 6, 7, 12, 15]) {
+    for (const result of [1, 2, 3, 4, 6, 7, 12, 15, 16]) {
         beginTest();
         const { write } = await failWrite(result, false);
         const { failure, record } = write.snapshot();

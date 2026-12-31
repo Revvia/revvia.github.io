@@ -171,8 +171,7 @@ test('nothing is recorded with an adapter that is not right', async () => {
         source.timing.pairing = id === 'notPaired' ? 100 : 3000;
         change(adapter);
         await assert.rejects(source.start(250, sink), problem(id));
-        // The page for the settings may use it then.
-        assert.equal(adapter.gatt.connected, id === 'notListening', id);
+        assert.equal(adapter.gatt.connected, false, id);
         assert.deepEqual(events, [], id);
         assert.ok(!adapter.commands.some(([x]) => x === 3), id);
     };
@@ -196,12 +195,11 @@ test('nothing is recorded with an adapter that is not right', async () => {
     await attempt('bridgeUnreachable', (x) => (x.failures = 1));
 });
 
-test('it leaves the connection for the settings alone', async () => {
+test('it changes nothing for another tab that uses the adapter', async () => {
     const { adapter, sink, source } = bluetooth();
     adapter.sending = true;
     await assert.rejects(source.start(250, sink), problem('notListening'));
     assert.deepEqual(adapter.commands, []);
-    assert.equal(adapter.gatt.connected, true);
     adapter.sending = false;
     await source.start(250, sink);
 });
