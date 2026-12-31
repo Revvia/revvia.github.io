@@ -9,6 +9,7 @@ import {
     FirmwareResult,
     FirmwareService,
     FirmwareState,
+    isBroken,
 } from './services/firmware.service';
 import { focusHeading, focusNew } from './shared/focus-heading';
 import { problemText } from './controller/problem';
@@ -16,8 +17,6 @@ import { SerialService } from './services/serial.service';
 
 type View = 'done' | 'form' | 'progress';
 
-// The controller may have no program that works.
-const BROKEN: (FirmwareResult | null)[] = ['interrupted', 'silent'];
 const ANSWERS: (FirmwareResult | null)[] = ['answers', 'different', 'same'];
 
 const viewOf = ({ phase }: FirmwareState): View =>
@@ -117,7 +116,9 @@ const viewOf = ({ phase }: FirmwareState): View =>
                 <p *if="isBroken">{{text('firmware.retry')}}</p>
             </div>
             <p *if="isUnproven">{{text('firmware.unproven')}}</p>
-            <button @click="again()">{{text('firmware.again')}}</button>
+            <button @click="again()">
+                {{text(isBroken ? 'action.tryAgain' : 'firmware.again')}}
+            </button>
         </div>
         <p *if="view !== 'progress'">
             <a class="button" href="/controller">{{text('changes.back')}}</a>
@@ -246,7 +247,7 @@ export class AppFirmwareComponent extends BaseComponent {
         this.view = viewOf(state);
         this.canCancel = phase === 'reading' || phase === 'storing';
         this.error = error ?? '';
-        this.isBroken = BROKEN.includes(result);
+        this.isBroken = isBroken(result);
         this.isStoring = phase === 'storing';
         this.isUnproven = ANSWERS.includes(result);
         this.progress = progress;

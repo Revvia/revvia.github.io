@@ -216,10 +216,13 @@ export const storeInAdapter = async (
         let answer: number | null;
 
         // It asks again and again while it waits, so a letter C can be older than what
-        // it was sent.
+        // it was sent. Before the first one, the rest of a late message can arrive.
         do {
             answer = await answers.next(Math.max(0, end - performance.now()));
-        } while (answer === ASK && wanted !== ASK);
+        } while (
+            answer !== null &&
+            (wanted === ASK ? answer !== ASK : answer === ASK)
+        );
 
         return answer;
     };
@@ -236,10 +239,9 @@ export const storeInAdapter = async (
 
     try {
         await send();
-        const first = await answerTo(ASK);
 
-        if (first !== ASK) {
-            throw new Problem('firmwareBusy', `REV_4813 Answer ${first}`);
+        if ((await answerTo(ASK)) === null) {
+            throw new Problem('firmwareBusy', 'REV_4813 No answer');
         }
 
         hasStarted = true;

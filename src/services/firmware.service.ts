@@ -63,6 +63,10 @@ const ADAPTER_BYTES: readonly [number, number][] = [
     [CAN_BYTE, 0x20],
 ];
 
+// The controller may have no program that works.
+export const isBroken = (result: FirmwareResult | null) =>
+    result === 'interrupted' || result === 'silent';
+
 export const isUpdating = ({ phase }: FirmwareState) =>
     phase !== 'idle' && phase !== 'done';
 
@@ -89,7 +93,18 @@ export class FirmwareService {
     private readonly _state = new BehaviorSubject(IDLE);
     private readonly _wakeLockService = di(WakeLockService);
 
-    constructor(private readonly _controllerService = di(ControllerService)) {}
+    constructor(private readonly _controllerService = di(ControllerService)) {
+        this._controllerService.status().subscribe(({ state }) => {
+            // It works again, such as after switching it off and on.
+            if (
+                (state === 'live' || state === 'paused') &&
+                isBroken(this.snapshot().result)
+            ) {
+                this._note('it answers again');
+                this._update({ error: null, result: 'answers' });
+            }
+        });
+    }
 
     // Only until the last piece of the file
     cancel() {

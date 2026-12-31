@@ -265,6 +265,31 @@ describe('uploading', () => {
         assert.deepEqual(tab.adapter.wrong, []);
     });
 
+    test('it is over when the controller answers later', async (t) => {
+        const tab = await setup(t, (x) => (x.works = false));
+        await tab.firmware.start(IMAGE, false);
+        assert.equal(resultOf(tab), 'silent');
+        tab.adapter.installed = [1];
+        await until('live', () => tab.controller.snapshot().state === 'live');
+        assert.equal(resultOf(tab), 'answers');
+    });
+
+    test('the rest of an old message before the first question is harmless', async (t) => {
+        const tab = await setup(t);
+        const { bytes, port } = tab.adapter;
+        const { sendBytes } = port;
+        port.sendBytes = async (data) => {
+            const isFirst = !tab.uploaded().length;
+            await sendBytes(data);
+
+            if (isFirst && tab.uploaded().length) {
+                bytes.next(Uint8Array.of(0xc0, 0x14));
+            }
+        };
+        await tab.firmware.start(IMAGE, false);
+        assert.equal(resultOf(tab), 'same');
+    });
+
     test('a second start does nothing', async (t) => {
         const tab = await setup(t);
         const first = tab.firmware.start(IMAGE, false);
