@@ -516,7 +516,7 @@ describe('after the last piece of the file', () => {
             };
             await tab.firmware.start(IMAGE, false);
             assert.equal(resultOf(tab), 'same');
-            assert.match(tab.firmware.snapshot().error!, /REV_4807/);
+            assert.match(tab.firmware.snapshot().error!, /REV_4814/);
             assert.equal(tab.uploaded().length, part + 1);
             assert.deepEqual(tab.adapter.wrong, []);
         }
@@ -557,7 +557,7 @@ describe('after the last piece of the file', () => {
         bytes.next = (x) => (x?.[0] === 0x44 ? undefined : next(x));
         await tab.firmware.start(IMAGE, false);
         assert.equal(resultOf(tab), 'same');
-        assert.match(tab.firmware.snapshot().error!, /REV_4807/);
+        assert.match(tab.firmware.snapshot().error!, /REV_4814/);
         assert.equal(tab.uploaded().length, 62);
         assert.deepEqual(tab.adapter.installed, [...FILE]);
     });
