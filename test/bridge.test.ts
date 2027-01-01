@@ -357,6 +357,8 @@ test('looks long enough to know that the bit rate is right', async () => {
     const connecting = bluetooth.connect();
     await wait(100);
     assert.equal(bridge.maySend, false, 'more than 10 % errors');
+    bridge.errorsReceived = 20;
+    await wait(30);
     bridge.errorsReceived = 5;
     const { looks } = bridge;
     await connecting;
