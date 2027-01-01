@@ -452,10 +452,20 @@ test('takes over what a closed tab left', async () => {
     const source = new BluetoothSource();
     await source.start(250, newSink());
     assert.equal(bridge.maySend, false);
+    assert.equal(values.size, 1);
     await source.stop();
     assert.equal(values.size, 0);
 
     close();
+    // Unless the browser doesn't say who uses it
+    const { locks } = navigator;
+    const silent = {
+        query: () => Promise.reject(new Error('No')),
+        request: async () => {},
+    };
+    Object.assign(navigator, { locks: silent });
+    await assert.rejects(bluetooth.connect(), /REV_6334/);
+    Object.assign(navigator, { locks });
     bridge.bitRate = 500;
     await bluetooth.connect();
     assert.equal(bridge.bitRate, 250);
