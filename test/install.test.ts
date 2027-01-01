@@ -152,7 +152,7 @@ test('installs everything after an interrupted update', async () => {
     assert.ok(device.flash.subarray(0, firmware.length).equals(firmware));
 });
 
-test('knows every published program, and the next one', () => {
+test('knows every published program', () => {
     // Without its entry, everybody who has it would have to pair again. Only add here.
     assert.deepEqual(PROGRAMS, [
         { bytes: 501856, md5: 'fd8d8373178ececea86417eacce2545d' },

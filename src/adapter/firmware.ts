@@ -7,9 +7,9 @@ import { Problem } from '../controller/problem';
 // never gets it. Its program also goes into PROGRAMS. Its commit is in the README, in
 // "License".
 export const FIRMWARE = {
-    bytes: 571728,
-    path: '/firmware/can-bridge-atoms3-lite-74d9983f.bin',
-    sha256: '74d9983f26f05fe6c4a176fe5118500590974ecab5844904ccebabe8ff280bdf',
+    bytes: 610144,
+    path: '/firmware/can-bridge-atoms3-lite-f50f9403.bin',
+    sha256: 'f50f94030a56b2aa770af9be13e6e1c98b0b2e7cecba71ee070b781f6da8e2ba',
 };
 
 // Where the adapter stores its pairings. The file is empty there.
@@ -22,16 +22,14 @@ export interface Program {
     md5: string;
 }
 
-// The part of each file from PROGRAM_START on, of every published version and the next
-// one. An adapter with one of them keeps its pairings when it gets another one. Never
-// remove a published one.
+// The part of each file from PROGRAM_START on, of every published version. An adapter with
+// one of them keeps its pairings when it gets another one. Never remove one.
 export const PROGRAMS: Program[] = [
     // Version 1, which only recorded
     { bytes: 501856, md5: 'fd8d8373178ececea86417eacce2545d' },
     // Version 2
     { bytes: 506192, md5: '81a2998226a38b71526dfc95585efe69' },
-    // Version 2.2, which also works over USB. Not published yet: if its file changes
-    // before that, change this too.
+    // Version 2.2, which also works over USB
     { bytes: 544608, md5: '3e07aaecd5d47fd68e8b10fe68c7bd69' },
 ];
 
