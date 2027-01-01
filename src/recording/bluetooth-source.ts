@@ -1,4 +1,4 @@
-import { claimAdapter, releaseAdapter } from './adapter-use';
+import { claimAdapter, isBridgeElsewhere, releaseAdapter } from './adapter-use';
 import {
     ADAPTER_NAME,
     ADAPTER_SERVICE,
@@ -19,7 +19,7 @@ import {
     bluetoothProblem,
     chooseBluetoothDevice,
 } from '../services/bluetooth-chooser';
-import { Problem } from '../controller/problem';
+import { errorName, Problem } from '../controller/problem';
 import { RecordingSource, SourceSink } from './source';
 import { steadyNow } from '../controller/clock';
 import { pause, within } from '../controller/async';
@@ -162,7 +162,23 @@ export class BluetoothSource implements RecordingSource {
             claimAdapter('recording', this._device);
             this._isClaimed = true;
 
-            await this._connect(bitRate, sink, cancelled, false);
+            try {
+                await this._connect(bitRate, sink, cancelled, false);
+            } catch (error) {
+                // Right after it was plugged in again, the first attempt can fail.
+                if (cancelled() || errorName(error) !== 'NetworkError') {
+                    throw error;
+                }
+
+                this._device.gatt!.disconnect();
+                await pause(this.timing.retry);
+
+                if (cancelled()) {
+                    return null;
+                }
+
+                await this._connect(bitRate, sink, cancelled, false);
+            }
 
             return cancelled() ? null : this._describe(this._version!);
         } catch (error) {
@@ -204,7 +220,7 @@ export class BluetoothSource implements RecordingSource {
         // This also ends an attempt to connect.
         gatt?.disconnect();
         this._isClaimed = false;
-        releaseAdapter('recording');
+        releaseAdapter('recording', this._device);
     }
 
     supported() {
@@ -318,7 +334,7 @@ export class BluetoothSource implements RecordingSource {
         }
 
         // Before anything changes for another tab that uses it
-        if (before.maySend) {
+        if (before.maySend && (await isBridgeElsewhere())) {
             throw notListening();
         }
 
@@ -342,6 +358,11 @@ export class BluetoothSource implements RecordingSource {
         this._command = command;
         const version = await this._readVersion();
         check();
+
+        // A tab that is closed left it like that. If it doesn't work, the status says so.
+        if (before.maySend) {
+            await this._send(commands.onlyListen()).catch(() => {});
+        }
 
         // The bus closes for a moment when this changes.
         if (before.bitRate !== bitRate) {

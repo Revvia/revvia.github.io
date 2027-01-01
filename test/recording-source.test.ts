@@ -192,7 +192,7 @@ test('nothing is recorded with an adapter that is not right', async () => {
         x.status = () => new DataView(new ArrayBuffer(43));
     });
     await attempt('notPaired', (x) => (x.unpaired = 1e9));
-    await attempt('bridgeUnreachable', (x) => (x.failures = 1));
+    await attempt('bridgeUnreachable', (x) => (x.failures = 2));
 });
 
 test('it changes nothing for another tab that uses the adapter', async () => {
@@ -223,10 +223,17 @@ test('it does not confuse closing the list with a problem', async () => {
 
 test('after a failure, the user can choose another adapter', async () => {
     const { adapter, requests, sink, source } = bluetooth();
-    adapter.failures = 1;
+    adapter.failures = 2;
     await assert.rejects(source.start(250, sink));
     await source.start(250, sink);
     assert.equal(requests.length, 2);
+});
+
+test('the first attempt to connect can fail', async () => {
+    const { adapter, requests, sink, source } = bluetooth();
+    adapter.failures = 1;
+    await source.start(250, sink);
+    assert.equal(requests.length, 1);
 });
 
 test('a drop while it is starting is not an interruption', async () => {

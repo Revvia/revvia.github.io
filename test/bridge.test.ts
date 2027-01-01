@@ -51,6 +51,7 @@ beforeEach(() => {
     beginTest();
     Bridge.timing = {
         // Long enough for a busy computer
+        leave: 100,
         answer: 3000,
         operation: 5000,
         packets: 10000,
@@ -373,8 +374,72 @@ test('a write that nobody heard of may have arrived', async () => {
     assert.equal(verdictOf(write), 'mixed');
 });
 
+// For a recording whose content doesn't matter
+const newSink = () => new Proxy({} as any, { get: () => () => {} });
+
+// Another tab of this browser that uses a CAN Bridge
+const openOtherTab = () => {
+    let close = () => {};
+    const closed = new Promise<void>((done) => (close = done));
+    navigator.locks.request(
+        'revvia-can-bridge another tab',
+        { mode: 'shared' },
+        () => closed
+    );
+    whenDone(close);
+};
+
+test('turns sending off before it leaves, because the link can stay', async () => {
+    const { bluetooth, bridge } = setup();
+    bridge.leaksLink = true;
+    await bluetooth.connect();
+    assert.ok(bridge.maySend);
+    await bluetooth.disconnect();
+    assert.equal(bridge.maySend, false);
+    assert.deepEqual(bridge.commands.slice(-2), [[6, 0], [4]]);
+
+    // Then it can record, and be used for the settings again.
+    const source = new BluetoothSource();
+    await source.start(250, newSink());
+    await source.stop();
+    await bluetooth.connect();
+    assert.ok(bridge.maySend);
+});
+
+test('takes over what a closed tab left', async () => {
+    const { bluetooth, bridge } = setup();
+    bridge.leaksLink = true;
+    bridge.leaveOn();
+    const source = new BluetoothSource();
+    await source.start(250, newSink());
+    assert.equal(bridge.maySend, false);
+    await source.stop();
+
+    bridge.leaveOn();
+    bridge.bitRate = 500;
+    await bluetooth.connect();
+    assert.equal(bridge.bitRate, 250);
+    assert.ok(bridge.maySend);
+});
+
+test('changes nothing for another tab, also when it gives up', async () => {
+    const { bluetooth, bridge } = setup();
+    openOtherTab();
+    const source = new BluetoothSource();
+    bridge.leaksLink = true;
+    await bluetooth.connect();
+    bridge.leak();
+    const { length } = bridge.commands;
+    await until('it gives up', () => !bluetooth.isBridge);
+    await bluetooth.disconnect();
+    await assert.rejects(source.start(250, newSink()), /REV_6202/);
+    assert.equal(bridge.commands.length, length);
+    assert.ok(bridge.maySend);
+});
+
 test('leaves a recording in another tab alone', async () => {
     const { bluetooth, bridge } = setup();
+    openOtherTab();
     bridge.streaming = true;
     await assert.rejects(bluetooth.connect(), /REV_6331/);
     assert.deepEqual(bridge.commands, []);
@@ -399,6 +464,7 @@ test('a recording can not begin while the settings connect again', async () => {
 
 test('stops connecting again when another tab records', async () => {
     const { bluetooth, bridge } = setup();
+    openOtherTab();
     await bluetooth.connect();
     const lost: string[] = [];
     bluetooth.lost().subscribe((x) => lost.push(x.message));

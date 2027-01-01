@@ -140,6 +140,8 @@ export class BluetoothService implements MessageInterface {
     private _disconnectListener: (() => void) | null = null;
     private _lastDevice: BluetoothDevice | null = null;
     private _logService = di(LogService);
+    // The last disconnect(), which still tells the adapter something
+    private _leaving: Promise<void> | null = null;
     private _lost = new Subject<Error>();
     private _notificationsListener: ((event: Event) => void) | null = null;
     private _receive = new Subject<Uint8Array>();
@@ -202,6 +204,14 @@ export class BluetoothService implements MessageInterface {
                 return false;
             }
 
+            if (this._leaving) {
+                await this._leaving;
+
+                if (cancelled()) {
+                    return false;
+                }
+            }
+
             claimAdapter('settings', device);
             this._device = device;
             this._reconnectUntil = null;
@@ -232,22 +242,38 @@ export class BluetoothService implements MessageInterface {
     // Also cancels connecting and reconnecting.
     async disconnect() {
         if (this._state.getValue() === BluetoothState.CLOSED) {
+            await this._leaving;
+
             return;
         }
 
         this._attempt += 1;
+        const bridge = this._bridge;
         const device = this._device;
+        // First, because the end of the connection also closes the bridge.
+        const left = bridge?.leave();
 
         if (device) {
             this._endConnection();
-            this._logService.event('Disconnecting from GATT server');
-            // This also ends an attempt to connect.
-            device.gatt!.disconnect();
-            releaseAdapter('settings');
+            const disconnect = () => {
+                this._logService.event('Disconnecting from GATT server');
+                // This also ends an attempt to connect.
+                device.gatt!.disconnect();
+                releaseAdapter('settings', device);
+            };
+
+            if (left) {
+                this._leaving = left.then(disconnect).finally(() => {
+                    this._leaving = null;
+                });
+            } else {
+                disconnect();
+            }
         }
 
         this._device = null;
         this._state.next(BluetoothState.CLOSED);
+        await this._leaving;
     }
 
     // What the user has to do with the Revvia CAN Bridge

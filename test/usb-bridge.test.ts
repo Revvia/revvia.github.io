@@ -254,11 +254,13 @@ test('gets no firmware while it is connected for the settings', async () => {
 
 test('gets no firmware while it is connected over Bluetooth', async () => {
     const { port } = newConnection();
-    whenDone(() => releaseAdapter('settings'));
-    claimAdapter('settings', { name: 'Revvia CAN Bridge' } as BluetoothDevice);
+    const bridge = { name: 'Revvia CAN Bridge' } as BluetoothDevice;
+    const other = { name: 'BT04-A' } as BluetoothDevice;
+    whenDone(() => releaseAdapter('settings', other));
+    claimAdapter('settings', bridge);
     assert.equal(await tryInstalling(), 'installForSettings');
     // Another adapter for the controller doesn't matter.
-    claimAdapter('settings', { name: 'BT04-A' } as BluetoothDevice);
+    claimAdapter('settings', other);
     assert.equal(await tryInstalling(), 'firmwareMissing');
     assert.equal(port.isOpen, false);
 });

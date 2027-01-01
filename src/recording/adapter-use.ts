@@ -11,6 +11,32 @@ const devices = {
 };
 type Use = keyof typeof devices;
 
+// Every tab holds a lock of its own while it uses a Revvia CAN Bridge. The browser also
+// gives it back when the tab is closed.
+const LOCK = 'revvia-can-bridge ';
+const ownLock = `${LOCK}${Math.random()}`;
+const locks: Partial<Record<Use, () => void>> = {};
+
+const hold = (use: Use) => {
+    locks[use]?.();
+    const held = new Promise<void>((done) => (locks[use] = done));
+    globalThis.navigator?.locks
+        ?.request(ownLock, { mode: 'shared' }, () => held)
+        .catch(() => {});
+};
+
+// Chrome on Linux keeps the Bluetooth connection of a paired device, also when the tab is
+// closed. Then the adapter still has what that tab turned on, which looks like a tab that
+// uses it. Without an answer of the browser, it is one.
+export const isBridgeElsewhere = async () => {
+    const { held } = (await globalThis.navigator?.locks?.query()) ?? {};
+
+    return (
+        !held ||
+        held.some(({ name }) => name?.startsWith(LOCK) && name !== ownLock)
+    );
+};
+
 // Until releaseAdapter(). Throws when the device has the other use.
 export const claimAdapter = (use: Use, device: BluetoothDevice) => {
     if (use === 'settings' && devices.recording === device) {
@@ -25,6 +51,10 @@ export const claimAdapter = (use: Use, device: BluetoothDevice) => {
     }
 
     devices[use] = device;
+
+    if (device.name === ADAPTER_NAME) {
+        hold(use);
+    }
 };
 
 // Installing restarts the adapter, which would interrupt a write. Nobody knows whether the
@@ -38,6 +68,13 @@ export const assertBridgeUnused = () => {
     }
 };
 
-export const releaseAdapter = (use: Use) => {
+// Not when somebody claimed another one meanwhile
+export const releaseAdapter = (use: Use, device: BluetoothDevice | null) => {
+    if (devices[use] !== device) {
+        return;
+    }
+
     devices[use] = null;
+    locks[use]?.();
+    delete locks[use];
 };

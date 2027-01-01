@@ -63,7 +63,6 @@ export const bridgeCommands = {
         ]),
         [BridgeCommand.FILTER_USE, ranges.length],
     ],
-    onlyListen: () => [BridgeCommand.MODE, 0],
     // Up to 20 frames and 244 bytes. They go out in this order, without others of this
     // adapter between them, and also when this disconnects meanwhile.
     send: (frames: readonly FrameToSend[]) => [

@@ -33,6 +33,7 @@ const later = (ms = 0) => new Promise<void>((done) => setTimeout(done, ms));
 
 class Characteristic extends EventTarget {
     notifying = false;
+    service: { device: SimBridge };
     value?: DataView;
 
     constructor(
@@ -41,6 +42,7 @@ class Characteristic extends EventTarget {
         private _write: (bytes: number[]) => void
     ) {
         super();
+        this.service = { device: _bridge };
     }
 
     notify(bytes: number[]) {
@@ -96,6 +98,8 @@ export class SimBridge extends EventTarget {
     framesReceived = 60;
     // A message with this first byte is sent, but this says nothing about it.
     keepsQuietAbout: number | null = null;
+    // As in Chrome on Linux, for a paired device
+    leaksLink = false;
     // How often somebody looked at the status
     looks = 0;
     // It looks for the bit rate.
@@ -132,7 +136,7 @@ export class SimBridge extends EventTarget {
             };
         },
         connected: false,
-        disconnect: () => this.drop(),
+        disconnect: () => (this.leaksLink ? this.leak() : this.drop()),
     };
     private _busy = false;
     private _characteristics: Record<string, Characteristic>;
@@ -165,6 +169,10 @@ export class SimBridge extends EventTarget {
         };
     }
 
+    get isStarted() {
+        return this._isStarted;
+    }
+
     get maySend() {
         return this._maySend;
     }
@@ -172,6 +180,20 @@ export class SimBridge extends EventTarget {
     checkPaired() {
         if (this.unpaired) {
             throw new DOMException('GATT Error: Not paired.', 'NetworkError');
+        }
+    }
+
+    // What a closed tab left, when the link stayed
+    leaveOn() {
+        this._maySend = true;
+        this._isStarted = true;
+    }
+
+    // The page is disconnected, but the adapter doesn't notice that.
+    leak() {
+        if (this.gatt.connected) {
+            this.gatt.connected = false;
+            this.dispatchEvent(new Event('gattserverdisconnected'));
         }
     }
 
@@ -271,17 +293,28 @@ export class SimBridge extends EventTarget {
             return;
         }
 
+        // No other bit rate while it may send
+        if (command === 2 && this._maySend) {
+            this._answer(command, 4);
+
+            return;
+        }
+
         if (command === 2) {
             this.bitRate = values[0] | (values[1] << 8);
             this.detecting = false;
         } else if (command === 3) {
             this._isStarted = true;
+        } else if (command === 4) {
+            this._isStarted = false;
         } else if (command === 6) {
             this._maySend = values[0] === 1;
 
             if (this._maySend && (this.bitRate !== 250 || !this.traffic)) {
                 this.wrong.push('Sending on a bus that it does not know');
             }
+        } else if (command === 7) {
+            this._filter = [];
         } else if (command === 8) {
             this._filter = [bytes];
         } else {

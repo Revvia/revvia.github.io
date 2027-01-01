@@ -17,19 +17,21 @@ const PACKET_HEADER_BYTES = 23;
 // How many frames fit into the adapter's memory in version 1
 const DEFAULT_MEMORY = 4096;
 
-// The only commands that there are here. None of them sends on the bus. The one
-// that asks to allow sending (06) isn't among them.
+// The only commands that there are here. None of them sends on the bus, or allows it.
 export const commands = {
     version: () => Uint8Array.of(0x01),
     bitRate: (kbit: number) => Uint8Array.of(0x02, kbit & 0xff, kbit >> 8),
     // With history, the frames that are still in the adapter's memory come first.
     start: (history: boolean) => Uint8Array.of(0x03, history ? 1 : 0),
     stop: () => Uint8Array.of(0x04),
+    onlyListen: () => Uint8Array.of(0x06, 0),
     recordAllIds: () => Uint8Array.of(0x07),
 };
 
 const isCommand = (bytes: Uint8Array) =>
-    bytes.length === ({ 1: 1, 2: 3, 3: 2, 4: 1, 7: 1 } as any)[bytes[0]];
+    bytes.length ===
+        ({ 1: 1, 2: 3, 3: 2, 4: 1, 6: 2, 7: 1 } as any)[bytes[0]] &&
+    (bytes[0] !== 6 || bytes[1] === 0);
 
 // Checked right before writing, whoever asks for it.
 export const assertCommand = (bytes: Uint8Array) => {
