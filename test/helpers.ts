@@ -82,7 +82,7 @@ export const EXAMPLE_PAGES = [
 
 // Those are from a blue adapter, which makes the versions and the CAN bus settings itself.
 // With others, they are what a controller says on the serial connector.
-export const SERIAL = EXAMPLE_PAGES.flat().with(101, 33);
+export const SERIAL = EXAMPLE_PAGES.flat().with(101, 0x60);
 export const LDGET_MESSAGE =
     'c9 14 02 4c 44 47 45 54 00 00 00 00 00 00 00 00 00 00 00 00 00 00 81 0d';
 export const SHOW_MESSAGE =

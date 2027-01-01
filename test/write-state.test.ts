@@ -25,7 +25,7 @@ import { mayRestart } from '../src/controller/write-plan';
 import { readField, writeField } from '../src/controller/field-values';
 import { TemperatureUnit } from '../src/controller/temperature';
 import { showDate } from '../src/i18n/format';
-import { text } from './helpers';
+import { EXAMPLE_PAGES, text } from './helpers';
 import type { WriteFailure } from '../src/services/write.service';
 import { writeOutcome } from '../src/controller/show-outcome';
 
@@ -1674,11 +1674,10 @@ test('the factory mode is explained instead of writing again', () => {
 });
 
 test('versions that the controller ignores are not sent again and again', () => {
-    const now = SENT.with(101, 33);
-    const wanted = now.with(49, 9);
+    const wanted = SENT.with(49, 9);
     const { buttons, primary, steps } = show({
         ...DONE,
-        now,
+        now: SENT,
         wanted,
         write: { ...record().write, arrived: false, fields: null },
     });
@@ -1777,6 +1776,28 @@ test('the problem report is there unless everything is right', () => {
     }
 
     assert.equal(count(DONE, null, true, { ...NO_CONTACT, id: 9 }), 0);
+});
+
+test('the other connection of the same controller changes nothing', () => {
+    // A blue adapter makes up the versions and the CAN bus settings.
+    const own = SENT.with(49, 99).with(50, 98);
+    const blue = [49, 50, 101].reduce(
+        (x, i) => x.with(i, EXAMPLE_PAGES.flat()[i]),
+        SENT
+    );
+
+    for (const [wanted, now] of [
+        [own, blue],
+        [blue, own],
+    ]) {
+        const { buttons, level } = show({ ...DONE, now, wanted });
+        assert.equal(level, 'ok');
+        assert.deepEqual(buttons, ['close', 'base']);
+    }
+
+    // But another value is still a problem.
+    const wrong = show({ ...DONE, now: blue.with(4, 77), wanted: own });
+    assert.equal(wrong.level, 'problem');
 });
 
 test('nothing is left to press or do after a write that was kept', () => {

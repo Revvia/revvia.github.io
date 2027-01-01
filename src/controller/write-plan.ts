@@ -7,13 +7,7 @@ import {
 } from './field-values';
 import { FieldName, fieldNames, fields } from '../fields';
 import { SettingsState } from '../services/settings.service';
-import {
-    CAN_BYTE,
-    hasVersions,
-    isFromBlueAdapter,
-    isFromCan,
-    withVersionsOf,
-} from './can-setting';
+import { CAN_BYTE, isFromCan, VERSIONS } from './can-setting';
 import {
     applyPlan,
     blindSettings,
@@ -163,11 +157,7 @@ export const prepareWrite = (
         };
     }
 
-    // A blue adapter makes up the versions and the CAN bus settings when it reads, and
-    // doesn't pass them on when it writes. So they stay out with one on either side.
-    const desired = [before, viewed.current].some(isFromBlueAdapter)
-        ? withVersionsOf(before, viewed.current)
-        : viewed.current;
+    const desired = viewed.current;
     const isFile = view === 'file';
     const isOwn = ['backup', 'wanted'].includes(source.origin);
     const withCalibration = options.withCalibration ?? isOwn;
@@ -209,10 +199,7 @@ export const prepareWrite = (
                       fields: all.filter((x) => !names.includes(x)),
                   },
         otherModel: differs(before, desired, ['model']),
-        otherVersion: differs(before, desired, [
-            'hardwareVersion',
-            'softwareVersion',
-        ]),
+        otherVersion: differs(before, desired, VERSIONS),
         plan: isPlan
             ? {
                   before,
@@ -284,10 +271,7 @@ export const prepareBlindWrite = (
         cannot: null,
         now,
         otherModel: !!before && differs(before, desired, ['model']),
-        otherVersion:
-            !!before &&
-            hasVersions(desired) &&
-            differs(before, desired, ['hardwareVersion', 'softwareVersion']),
+        otherVersion: !!before && differs(before, desired, VERSIONS),
         settings,
         unknownDiffers:
             !!before && !isUnknown && unknownBytes(before, desired).length > 0,

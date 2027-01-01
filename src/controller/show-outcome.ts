@@ -639,14 +639,13 @@ export const writeOutcome = (
         unknown: ['compare', 'restarted', 'wanted', 'base'],
     };
     const isOld = isOutdated || isAsked;
-    const isDone = verdict === 'stored' || verdict === 'kept';
-    const isMatch = isDone || verdict === 'unproven';
+    const isRightNow = verdict === 'stored' || verdict === 'kept';
+    const isMatch = isRightNow || verdict === 'unproven';
     // It worked, and nothing since then says otherwise. So nobody needs help, and the
     // report is also on the File tab.
     const isSuccess = isMatch && !isOld && !failure && !learning;
     // Then comparing again finds nothing new. "stored" has a button for after the restart.
-    const isFinished =
-        isSuccess && !(verdict === 'unproven' && (isRestartDue || fault));
+    const isFinished = isSuccess && (isRightNow || !(isRestartDue || fault));
     const isPossible: Partial<Record<WriteButton, boolean>> = {
         accept: canAccept(record),
         anyway: canGoOn,
@@ -725,9 +724,9 @@ export const writeOutcome = (
             ? text('write.earlier', { time: readTime })
             : isMatch && hasAny(left)
               ? text('write.verdict.left')
-              : isDone && hasAny(accepted)
+              : isRightNow && hasAny(accepted)
                 ? text(`write.verdict.${verdict}Accepted`)
-                : isDone && isBack
+                : isRightNow && isBack
                   ? text(`write.verdict.${verdict}Back`)
                   : isOldAgain
                     ? text(arrived ? 'write.verdict.lost' : 'write.verdict.old')

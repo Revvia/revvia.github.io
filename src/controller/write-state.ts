@@ -12,6 +12,7 @@ import {
 import { FieldName, fields } from '../fields';
 import { learningPorts, mayRestart, startsLearning } from './write-plan';
 import { PAGES } from './protocol';
+import { VERSIONS } from './can-setting';
 
 // What is known about a controller that was written to. Everything here is a pure
 // function, and nothing else decides what the app says about it. The rules are in
@@ -133,11 +134,7 @@ const LEARNED: FieldName[] = [
 ];
 // One try says enough about these. When the first one stays as it is, what is known
 // about its place is wrong. The others are versions, which a controller may ignore.
-const TRIED_ONCE: FieldName[] = [
-    'weakFluxCalibration',
-    'hardwareVersion',
-    'softwareVersion',
-];
+const TRIED_ONCE: FieldName[] = ['weakFluxCalibration', ...VERSIONS];
 // The firmware cuts these to limits that can't be read.
 const LIMITED: FieldName[] = [
     'busCurrentLimit',
