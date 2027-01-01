@@ -1,3 +1,4 @@
+import { ADAPTER_NAME } from './adapter-protocol';
 import { Problem } from '../controller/problem';
 
 // This page has one Bluetooth connection to each device. The Revvia CAN Bridge can be
@@ -24,6 +25,17 @@ export const claimAdapter = (use: Use, device: BluetoothDevice) => {
     }
 
     devices[use] = device;
+};
+
+// Installing restarts the adapter, which would interrupt a write. Nobody knows whether the
+// one at the USB port is the same, also when this one is connected over Bluetooth.
+export const assertBridgeUnused = () => {
+    if (devices.settings?.name === ADAPTER_NAME) {
+        throw new Problem(
+            'installForSettings',
+            'REV_7216 Used for the settings'
+        );
+    }
 };
 
 export const releaseAdapter = (use: Use) => {

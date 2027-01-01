@@ -10,9 +10,10 @@ import {
     BridgeUsbDevice,
     simLine,
 } from './usb-bridge-port';
+import { claimAdapter, releaseAdapter } from '../src/recording/adapter-use';
 import { ConnectService } from '../src/services/connect.service';
 import { frame, SimAdapter } from './recording-devices';
-import { InstallService, InstallState } from '../src/services/install.service';
+import { InstallService } from '../src/services/install.service';
 import { I18nService } from '../src/i18n/i18n.service';
 import { LogService } from '../src/services/log.service';
 import { MessageService } from '../src/services/message.service';
@@ -181,6 +182,19 @@ test('two adapters that are in use are different devices', async () => {
     assert.equal(usbBridge(port as any), bridge);
 });
 
+// It is loaded before the adapter is opened.
+const tryInstalling = async () => {
+    const install = new InstallService();
+    install.loadFirmware = async () => {
+        throw new Problem('firmwareMissing', 'REV_1');
+    };
+    let error: unknown = null;
+    install.state().subscribe((state) => (error = state.error));
+    await install.install();
+
+    return (error as Problem | null)?.id;
+};
+
 test('reads and writes the settings', async () => {
     const { bluetooth, device, firmware, opened, service } = newConnection();
     const tab = openTab(navigator.locks, {
@@ -215,24 +229,34 @@ test('reads and writes the settings', async () => {
 });
 
 test('gets no firmware while it is connected for the settings', async () => {
-    const { bluetooth, firmware, service } = newConnection();
+    const { bluetooth, firmware, plugged, port, service } = newConnection();
     assert.equal(await service.connect(SerialMethod.WEB_SERIAL), true);
-    const install = new InstallService();
-    const states: InstallState[] = [];
-    install.state().subscribe((x) => states.push(x));
-    const problemId = () => (states.at(-1)?.error as Problem | null)?.id;
-    // It is loaded before the adapter is opened.
-    install.loadFirmware = async () => {
-        throw new Problem('firmwareMissing', 'REV_1');
-    };
-    await install.install();
-    assert.equal(problemId(), 'installForSettings');
-    assert.equal(bluetooth.isBridge, true);
+    const { chosen } = plugged;
+    const problemId = await tryInstalling();
+    assert.equal(problemId, 'installForSettings');
+    assert.equal(plugged.chosen, chosen);
     assert.ok(!firmware.lines.includes('B'));
 
+    // While it tries to connect again
+    plugged.ports = [];
+    port.unplug();
+    await until('the interruption', () => !bluetooth.isBridge);
+    assert.equal(await tryInstalling(), 'installForSettings');
+
     await bluetooth.disconnect();
-    await install.install();
-    assert.equal(problemId(), 'firmwareMissing');
+    plugged.ports = [port];
+    assert.equal(await tryInstalling(), 'firmwareMissing');
+});
+
+test('gets no firmware while it is connected over Bluetooth', async () => {
+    const { port } = newConnection();
+    whenDone(() => releaseAdapter('settings'));
+    claimAdapter('settings', { name: 'Revvia CAN Bridge' } as BluetoothDevice);
+    assert.equal(await tryInstalling(), 'installForSettings');
+    // Another adapter for the controller doesn't matter.
+    claimAdapter('settings', { name: 'BT04-A' } as BluetoothDevice);
+    assert.equal(await tryInstalling(), 'firmwareMissing');
+    assert.equal(port.isOpen, false);
 });
 
 test('connects again by itself after it was plugged in again', async () => {

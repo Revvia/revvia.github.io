@@ -22,8 +22,9 @@ export interface Program {
     md5: string;
 }
 
-// The part of each published file from PROGRAM_START on. An adapter with one of them
-// keeps its pairings when it gets another one. Never remove any.
+// The part of each file from PROGRAM_START on, of every published version and the next
+// one. An adapter with one of them keeps its pairings when it gets another one. Never
+// remove a published one.
 export const PROGRAMS: Program[] = [
     // Version 1, which only recorded
     { bytes: 501856, md5: 'fd8d8373178ececea86417eacce2545d' },

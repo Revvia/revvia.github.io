@@ -213,10 +213,6 @@ class UsbBridge extends EventTarget {
         return true;
     }
 
-    isOpen(port: Port) {
-        return !!this._opened && this.uses(port);
-    }
-
     uses(port: Port) {
         return port instanceof UsbSerialPort
             ? this._port instanceof UsbSerialPort &&
@@ -528,7 +524,5 @@ export const usbBridge = (port: Port) => {
 
     return bridge as unknown as BluetoothDevice;
 };
-
-export const isBridgeOpen = (port: Port) => bridges.some((x) => x.isOpen(port));
 
 export const isUsbBridge = (device: unknown) => device instanceof UsbBridge;

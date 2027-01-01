@@ -1,6 +1,7 @@
 import { BehaviorSubject } from 'rxjs';
 import { di } from 'fudgel';
-import { BRIDGE_DEVICE, isBridgeOpen } from './usb-bridge';
+import { assertBridgeUnused } from '../recording/adapter-use';
+import { BRIDGE_DEVICE } from './usb-bridge';
 import { errorName, Problem } from '../controller/problem';
 import { install, InstallStep } from '../adapter/install';
 import { isActive, RecordingService } from './recording.service';
@@ -65,6 +66,7 @@ export class InstallService {
                 );
             }
 
+            assertBridgeUnused();
             // First, because browsers only show the list right after a click
             const port = await this._choosePort();
 
@@ -72,13 +74,6 @@ export class InstallService {
                 this._change({ ...IDLE, isCancelled: true });
 
                 return;
-            }
-
-            if (isBridgeOpen(port)) {
-                throw new Problem(
-                    'installForSettings',
-                    'REV_7216 Used for the settings'
-                );
             }
 
             this._change({ ...IDLE, step: 'loading' });
