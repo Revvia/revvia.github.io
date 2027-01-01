@@ -50,7 +50,7 @@ export const enUSUnlock: LanguageData = {
     'unlock.cannot.learning':
         'A port is set to self-learning, so the motor may turn by itself at a restart. Revvia does not unlock a controller like that.',
     'unlock.cannot.restart':
-        'The controller may show settings that it did not store. Turn the vehicle off and on, and connect again. If something was written with Revvia, compare it on the page for writing first. If this message stays, the controller has a fault, and Revvia can not unlock it.',
+        'The controller may show settings that it did not store. Turn the vehicle off and on, and connect again. If something was written with Revvia, compare it on the page for writing first. If this message stays, the controller may have a fault that Revvia can not unlock it with.',
     'unlock.cannot.which':
         'First say on the page for writing if this is the controller that was written before.',
     'unlock.cannot.unusual':

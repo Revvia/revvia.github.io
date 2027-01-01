@@ -201,7 +201,7 @@ export class WriteService {
         // To look again if another tab finished writing
         otherTab: 1000,
         // For storing, before the controller is restarted. Votol's apps wait as
-        // long, and the firmware needs about 0.6 s.
+        // long. Versions 30 and 94 store it at once.
         store: 1000,
         // From then until it is read. Before that, it may still have what was
         // sent, and that would look like a success.

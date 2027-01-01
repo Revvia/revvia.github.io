@@ -447,7 +447,8 @@ const editedOrFile = ({ view, viewed }: SettingsState) =>
     `,
 })
 export class AppWriteComponent extends BaseComponent {
-    // The question is also about a restart. Only for those who want a proof.
+    // The question is also about a restart. For those who want a proof, and when a wrong
+    // guess would be dangerous.
     asksOff = false;
     backups: ShownBackup[] = [];
     // Without reading first
@@ -1060,11 +1061,12 @@ export class AppWriteComponent extends BaseComponent {
                 : null;
         const isNewQuestion = !!asked && asked.id !== this._asked;
         this._asked = asked?.id ?? 0;
-        // A mix is different too, but only a restart ends it.
-        const mayBeMixed = records.some(
-            (x) => x.id === this._asked && x.mayBeMixed
-        );
-        this.asksOff = (this.needsProof || mayBeMixed) && !this.blind;
+        // A mix is different too, but only a restart ends it. And when something else
+        // may be stored than what it shows, such as self-learning, only the user can say
+        // that it was restarted.
+        const needsAnswer =
+            !!asked && (asked.mayBeMixed || !mayRestart(null, asked));
+        this.asksOff = (this.needsProof || needsAnswer) && !this.blind;
         this.question = asked
             ? showQuestion(asked, !this.asksOff, now, this._text)
             : '';
