@@ -36,7 +36,9 @@ export const enUSUnlock: LanguageData = {
         'Unlocking stopped early. Turn the vehicle off and on, connect again, and compare on the page for writing. Then you can try again.',
     'unlock.result.notStarted': 'Nothing was sent to the controller.',
     'unlock.result.unstored':
-        'The controller is still locked. It had settings that it never stored, and they are gone after the restart. Look at the settings. Then you can try again.',
+        'The controller is still locked. After the restart, it has other settings than before. Maybe it never stored the ones from before. Do not use the vehicle until the settings are right. Then you can try again.',
+    'unlock.undervoltageRisk':
+        'Do not use the vehicle before you compared. The undervoltage may be 2.1 V, which hardly protects the battery.',
     'unlock.showWrite': 'Open the Page for Writing',
     'unlock.cannot.notLocked':
         'This controller is not locked. Its brand number is not 15.',
@@ -48,7 +50,7 @@ export const enUSUnlock: LanguageData = {
     'unlock.cannot.learning':
         'A port is set to self-learning, so the motor may turn by itself at a restart. Revvia does not unlock a controller like that.',
     'unlock.cannot.restart':
-        'The controller may show settings that it did not store. Turn the vehicle off and on, and connect again. If something was written with Revvia, compare it on the page for writing first.',
+        'The controller may show settings that it did not store. Turn the vehicle off and on, and connect again. If something was written with Revvia, compare it on the page for writing first. If this message stays, the controller has a fault, and Revvia can not unlock it.',
     'unlock.cannot.which':
         'First say on the page for writing if this is the controller that was written before.',
     'unlock.cannot.unusual':

@@ -489,9 +489,34 @@ export class WriteService {
         });
     }
 
+    // Shows what has to be solved on the page for writing before these settings can be
+    // unlocked, also when the user closed that. When there is nothing left to do, it asks
+    // once more, because only the answer can say that the controller was off.
+    showObstacle(settings: Settings) {
+        const { contact, phase, records } = this.snapshot();
+        const record =
+            askAbout(contact, records, true, settings) ??
+            this._sourceOf(null, settings).known;
+
+        if (phase !== 'idle' || !record) {
+            return;
+        }
+
+        const open = { ...record, isClosed: false };
+
+        if (this._changeShown(() => open, record)) {
+            this.show(record.id);
+
+            if (!writeTask(open)) {
+                this.askAgain(record.id);
+            }
+        }
+    }
+
     // Ends the factory mode, after the user confirmed the settings and the new limit. The
     // steps are in unlock.ts. Each one is a write, a restart and a comparison, and the
-    // next one only comes when the controller has exactly what it should have by then. So
+    // next one only comes when the controller has exactly what it should have by then. Only
+    // a wrong undervoltage is put back at once. So
     // wherever this ends early, it has the settings from before, or the page for writing
     // says what is wrong and offers them.
     async unlock(before: Settings, limit: number) {
@@ -688,7 +713,7 @@ export class WriteService {
               }
             : started;
         // The backup of the unlock has other settings than this write, but they have to
-        // be as exactly right as those of any other.
+        // be right, too. Only numbers that are never sent can be different.
         const isOfUnlock = (stored: Backup) =>
             !!unlock &&
             !!stored.before &&

@@ -48,10 +48,10 @@ After each write, Revvia restarts the controller, because only then it shows wha
 | 3       | The same with the new limit and an undervoltage of 2.1 V                       | Stores the limits and the brand "common". **Done** | Should never get this                    |
 
 - **Step 1 comes first** because the settings can be higher than the old hidden limits. Then step 2 would cut them.
-- **Step 2 is there to tell the versions apart.** The version number doesn't help, see [the risks](#the-risks). It is done twice because version 30 stores nothing while the throttle is used, and then it looks like version 94. Before step 3, the controller must have shown the brand "common" until the restart, and the 15 after it, both times.
-- **What is left:** if version 30 doesn't store both times, step 3 does store the 2.1 V.
-- **If a controller has 2.1 V after step 3,** the real undervoltage is the next thing that Revvia writes. If the connection ends right there, the page for writing says that the undervoltage is wrong and offers the right one.
-- **If it ends early otherwise,** such as when a plug comes out, the settings are the same as before. The backup is on the page for writing. After a restart and a comparison, it can be done again.
+- **Step 2 is there to tell the versions apart.** The version number doesn't help, see [the risks](#the-risks). It is done twice because a version 30 that did not store the first one, for whatever reason, looks like version 94. Nothing in its code explains such a loss, but nobody has read the boot program, which does the storing. Before step 3, the controller must have shown the brand "common" until the restart, and the 15 after it, both times.
+- **What is left:** if version 30 doesn't store both times, step 3 does store the 2.1 V. And if step 1 isn't stored, nothing shows that, and step 2 cuts the settings to the old limits. Then Revvia stops and says that the settings are different. The backup has the old ones.
+- **If a controller has 2.1 V after step 3,** the real undervoltage is the next thing that Revvia writes. If that fails, because the connection ends right there or the motor turns, the page for writing says that the undervoltage is wrong and offers the right one.
+- **If it ends early otherwise,** such as when a plug comes out, the settings are the same as before, except when step 1 was lost as above. The backup is on the page for writing. After a restart and a comparison, it can be done again.
 - **Before it starts,** the controller must have been restarted since the last write, because until then it can show settings that it didn't store.
 - **It only works with an adapter that passes on everything:** the blue USB adapter, or one for the serial connector. The blue one [changes some values](blue-adapter.md#reading-settings) when they are unusual, like with every write. A phase current of 12450 or more is refused with it, because nobody can see then what the controller really has.
 

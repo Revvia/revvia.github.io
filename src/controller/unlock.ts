@@ -24,8 +24,8 @@ import { startsLearning } from './write-plan';
 //    the next write would cut the settings to the old ones.
 // 2. "brand": all as it was read, but the common brand. A firmware like version 30
 //    stores that, and is done. One like version 94 keeps the 15.
-// 3. "brandAgain": the same once more when the 15 is still there. Version 30 doesn't
-//    store while the throttle is used, and then it looks like version 94.
+// 3. "brandAgain": the same once more when the 15 is still there. If version 30 didn't
+//    store the first one, for whatever reason, it looks like version 94.
 // 4. "undervoltage": only when the 15 is there after that, too. The same with an
 //    undervoltage of 2.1 V. In version 94, that is a factory mode write which also
 //    stores the brand. Version 30 would store the 2.1 V as the real limit, so everything
@@ -76,7 +76,7 @@ export interface UnlockContext {
 }
 
 const COMMON = 0;
-// The highest limits of the firmware
+// The limits of firmware 30 and 94 when nobody set others
 const HIGHEST: Partial<Record<FieldName, number>> = {
     busCurrentLimit: 1000,
     fluxWeakening: 5000,

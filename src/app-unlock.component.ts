@@ -74,7 +74,9 @@ const viewOf = ({ unlock }: WriteState): View =>
         <div *if="view === 'form'">
             <p *if="cannot" class="notice" role="status">{{cannot}}</p>
             <p *if="needsPage">
-                <a class="button" href="/write">{{text('unlock.showWrite')}}</a>
+                <button @click="showWrite()">
+                    {{text('unlock.showWrite')}}
+                </button>
             </p>
             <div *if="!cannot">
                 <p>{{text('unlock.intro')}}</p>
@@ -122,6 +124,7 @@ const viewOf = ({ unlock }: WriteState): View =>
         <div *if="view === 'done'">
             <div role="alert" class="ended {{isUnlocked ? '' : 'box problem'}}">
                 <p><b>{{result}}</b></p>
+                <p *if="mayHaveMagic">{{text('unlock.undervoltageRisk')}}</p>
                 <p *if="error">{{error}}</p>
             </div>
             <p *if="!isUnlocked">
@@ -146,6 +149,8 @@ export class AppUnlockComponent extends BaseComponent {
     // Null until the user typed one that can be used
     limit: number | null = null;
     [metadata]!: ControllerMetadata;
+    // It may have an undervoltage of 2.1 V.
+    mayHaveMagic = false;
     // The page for writing is where that is solved.
     needsPage = false;
     phase = '';
@@ -195,6 +200,16 @@ export class AppUnlockComponent extends BaseComponent {
         this.limit = this._read((error) => {
             this.problem = problemHint(error, this._text);
         });
+    }
+
+    showWrite() {
+        const { controller } = this._settingsService.snapshot();
+
+        if (controller) {
+            this._writeService.showObstacle(controller.original);
+        }
+
+        history.pushState({}, '', '/write');
     }
 
     async start() {
@@ -267,6 +282,9 @@ export class AppUnlockComponent extends BaseComponent {
         const before = this.view;
         this.view = viewOf(state);
         this.isUnlocked = unlock?.result === 'unlocked';
+        this.mayHaveMagic =
+            ['failed', 'notRestarted'].includes(unlock?.result ?? '') &&
+            ['restore', 'undervoltage'].includes(unlock?.step ?? '');
         this.error = failure?.text ?? '';
         this.step = unlock?.step ? this.text(`unlock.step.${unlock.step}`) : '';
         this.phase = phase === 'idle' ? '' : this.text(`write.phase.${phase}`);

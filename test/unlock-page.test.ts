@@ -106,6 +106,38 @@ test('a fault is explained before anybody presses the button', () => {
     assert.equal(page.cannot, '');
 });
 
+test('the button to the page for writing shows there what is in the way', () => {
+    const shown: unknown[] = [];
+    service.showObstacle = (x: unknown) => void shown.push(x);
+    const paths: string[] = [];
+    (globalThis as any).history = {
+        pushState: (_state: unknown, _title: string, path: string) =>
+            void paths.push(path),
+    };
+
+    try {
+        page.showWrite();
+    } finally {
+        delete (globalThis as any).history;
+    }
+
+    assert.deepEqual(shown, [LOCKED]);
+    assert.deepEqual(paths, ['/write']);
+});
+
+test('it warns when the 2.1 V may still be there', () => {
+    const warns = (unlock: UnlockState) => {
+        setState({ unlock });
+
+        return page.mayHaveMagic;
+    };
+    assert.equal(warns({ result: 'failed', step: 'undervoltage' }), true);
+    assert.equal(warns({ result: 'failed', step: 'restore' }), true);
+    assert.equal(warns({ result: 'notRestarted', step: 'restore' }), true);
+    assert.equal(warns({ result: 'failed', step: 'brandAgain' }), false);
+    assert.equal(warns({ result: 'unlocked', step: 'undervoltage' }), false);
+});
+
 test('another range is checked again', () => {
     page.type('1');
     page.finish();
@@ -125,6 +157,11 @@ test('another controller during the question takes another press', async () => {
     meanwhile = () => load(LOCKED.with(47, LOCKED[47] + 1));
     await page.start();
     assert.equal(questions.length, 1);
+    assert.deepEqual(unlocks, []);
+    load(LOCKED);
+    meanwhile = () => page.type('600');
+    await page.start();
+    assert.equal(questions.length, 2);
     assert.deepEqual(unlocks, []);
 });
 

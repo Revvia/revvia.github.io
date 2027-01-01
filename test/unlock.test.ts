@@ -8,6 +8,7 @@ import {
     outcomeOf,
     start,
     storage,
+    stored,
     verdictOf,
 } from './write-tab';
 import {
@@ -27,6 +28,7 @@ import { PreferenceService } from '../src/services/preference.service';
 import { readField, writeField } from '../src/controller/field-values';
 import type { ControllerRecord } from '../src/controller/write-state';
 import { SELF_LEARNING } from '../src/controller/risks';
+import { until } from './helpers';
 import { SimulatedController } from './write-controller';
 
 // Ending the factory mode, with a simulated controller that has it like the firmware 94
@@ -114,7 +116,7 @@ test('version 30 never gets an undervoltage of 2.1 V', async () => {
 
 test('version 30 does not get it either when it did not store the brand', async () => {
     const t = await begin('30');
-    // As with the throttle in use
+    // For whatever reason
     t.device.before = () => {
         t.device.forgets = sentPages(t) >= 7 && sentPages(t) < 14;
     };
@@ -153,6 +155,44 @@ test('it also goes back when the controller did not restart', async () => {
         assert.deepEqual(undervoltages(t), [550, 550, 550, 21, 550]);
         isSame(t.device.memory, version === '94' ? GOAL : LOCKED);
         assert.equal(resultOf(t), version === '94' ? 'unlocked' : 'locked');
+    }
+});
+
+test('leaving the page does not change a running unlock', async () => {
+    const t = await begin();
+    const seen: unknown[] = [];
+    t.device.before = () => {
+        t.write.closeUnlock();
+        seen.push(t.write.snapshot().unlock);
+    };
+    await t.write.unlock(LOCKED, LIMIT);
+    assert.ok(seen.length > 28 && seen.every(Boolean));
+    assert.equal(resultOf(t), 'unlocked');
+    t.write.closeUnlock();
+    assert.equal(t.write.snapshot().unlock, null);
+});
+
+test('a backup that is gone or different after a step stops the next one', async () => {
+    for (const change of [
+        () => stored.delete('writeBackups'),
+        () =>
+            stored.set(
+                'writeBackups',
+                JSON.stringify(
+                    JSON.parse(stored.get('writeBackups')!),
+                    (name, x) => (name === 'sent' ? x.with(30, x[30] ^ 1) : x)
+                )
+            ),
+    ]) {
+        beginTest();
+        const t = await begin();
+        t.device.rebooted = () => {
+            t.device.restart();
+            change();
+        };
+        await t.write.unlock(LOCKED, LIMIT);
+        assert.equal(resultOf(t), 'failed');
+        assert.equal(sentPages(t), 7);
     }
 });
 
@@ -221,6 +261,52 @@ test('after a write without a restart, it asks for one first', async () => {
     assert.equal(t.write.cannotUnlock(now), null);
     await t.write.unlock(now, LIMIT);
     isSame(t.device.memory, GOAL);
+});
+
+test('a message that was closed is no dead end', async () => {
+    for (const isLost of [false, true]) {
+        beginTest();
+        di(PreferenceService).setNeedsProof(false);
+        const t = await begin();
+        const original = () => t.settings.snapshot().controller!.original;
+
+        if (isLost) {
+            // A write that never arrived. It has the settings from before, and nothing
+            // is left to do but to restart it.
+            t.device.setsFault = false;
+            t.device.loss = (direction, bytes) =>
+                direction === 'in' && bytes[3] === 0x50 && bytes[4] === 1
+                    ? 'lost'
+                    : 'ok';
+            await t.write.unlock(LOCKED, LIMIT);
+            assert.equal(resultOf(t), 'notRestarted');
+            t.write.closeUnlock();
+            t.device.loss = () => 'ok';
+        } else {
+            t.settings.setText('overvoltage', '60');
+            const plan = t.plan();
+            await t.write.write({ ...plan, factory: plan.desired });
+        }
+
+        await t.write.close();
+        t.disconnect();
+        t.device.restart();
+        await t.connect(t.device);
+        // What the page for writing asks by itself
+        assert.equal(t.asked(false), null);
+        assert.equal(
+            t.write.cannotUnlock(original()),
+            isLost ? 'restart' : 'which'
+        );
+        t.write.showObstacle(original());
+        await until('the question', () => !!t.asked(false));
+        const { id } = t.asked(false)!;
+        await t.write.answer(id, true, true);
+        assert.equal(t.write.cannotUnlock(original()), null);
+        await t.write.unlock(original(), LIMIT);
+        assert.equal(resultOf(t), 'unlocked');
+        isSame(t.device.memory, GOAL);
+    }
 });
 
 test('it can be done when another program locked the controller', async () => {
