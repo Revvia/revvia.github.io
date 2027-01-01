@@ -319,6 +319,8 @@ describe('bindings', () => {
             /@input="type\(\$event\.target\.value\)"\s+@change="finish\(\)"/,
             /<progress><\/progress>\s*<p>\{\{text\('unlock\.keep'\)\}\}/,
             /<p \*if="!isUnlocked">\s*<a class="button" href="\/write"/,
+            /<p \*if="mayHaveMagic">\{\{text\('unlock\.undervoltageRisk'\)\}\}/,
+            /<p \*if="needsPage">\s*<button @click="showWrite\(\)">/,
         ],
         'controller-settings.component.ts': [
             /<p \*if="group\.id === 'throttle'"[^>]*>\s*<a class="button" href="\/throttle"/,

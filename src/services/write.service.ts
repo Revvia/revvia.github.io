@@ -516,9 +516,8 @@ export class WriteService {
     // Ends the factory mode, after the user confirmed the settings and the new limit. The
     // steps are in unlock.ts. Each one is a write, a restart and a comparison, and the
     // next one only comes when the controller has exactly what it should have by then. Only
-    // a wrong undervoltage is put back at once. So
-    // wherever this ends early, it has the settings from before, or the page for writing
-    // says what is wrong and offers them.
+    // a wrong undervoltage is put back at once. So wherever this ends early, it has the
+    // settings from before, or the page for writing says what is wrong and offers them.
     async unlock(before: Settings, limit: number) {
         if (this.snapshot().phase !== 'idle') {
             return;
@@ -713,7 +712,7 @@ export class WriteService {
               }
             : started;
         // The backup of the unlock has other settings than this write, but they have to
-        // be right, too. Only numbers that are never sent can be different.
+        // be right, too. Only numbers that are never written back can be different.
         const isOfUnlock = (stored: Backup) =>
             !!unlock &&
             !!stored.before &&

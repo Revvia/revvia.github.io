@@ -37,6 +37,7 @@ export const esController: LanguageData = {
     'action.keep': 'Cancelar',
     'action.reconnect': 'Reconectar',
     'action.showFaults': 'Mostrar',
+    'action.showUnlock': 'Desbloquear',
     'action.showVehicle': 'Mostrar los ajustes del controlador',
     'action.showWrite': 'Mostrar',
     'action.tryAgain': 'Intentar de nuevo',
@@ -581,6 +582,8 @@ export const esController: LanguageData = {
         'Está viendo el archivo {name}. El controlador tiene los mismos ajustes.',
     'notice.last':
         'Se leyó antes ({time}), no es en vivo. El controlador puede ser diferente ahora.',
+    'notice.locked':
+        'Este controlador está bloqueado. Con el número 15 como marca del vehículo, no almacena ninguno de los ajustes que usted escribe.',
     'notice.noAnswer':
         'El controlador no responde. Encienda el vehículo, y compruebe el adaptador.',
     'notice.noAnswerBluetooth':
@@ -1498,6 +1501,68 @@ export const esController: LanguageData = {
         'El adaptador no responde. Puede que siga trabajando, así que espere 2 minutos. Después vuelva a enchufarlo, conéctese e inténtelo de nuevo.',
     'problem.firmwareUnsure':
         'El adaptador no confirmó el archivo completo. Cárguelo otra vez, a menos que el adaptador haya dado dos pitidos rápidos.',
+
+    // Ending the factory mode
+    'unlock.title': 'Desbloquear el controlador',
+    'unlock.intro':
+        'Este controlador está en el modo de fábrica, con el número 15 como marca del vehículo. Muchos llaman a esto un "busbar limit" bloqueado. No almacena ninguno de los ajustes que usted escribe, así que después de un reinicio vuelven los antiguos.',
+    'unlock.what':
+        'Desbloquearlo termina con eso. La marca del vehículo pasa a ser "Común", y los demás ajustes se vuelven a escribir tal como se leyeron. Revvia escribe unas cuantas veces, y reinicia el controlador después de cada una. Esto tarda aproximadamente un minuto.',
+    'unlock.tested':
+        'Esto funcionó en un controlador con firmware 94. Nadie lo ha probado en otros.',
+    'unlock.limitRisk':
+        'El controlador también recibe un nuevo valor máximo para "Límite de corriente del modo sport" y "Límite de corriente de carga". Demasiada corriente puede dañar la batería, los cables y el controlador, o provocar un incendio.',
+    'unlock.others':
+        'Para "Límite de sobrevoltaje", "Límite de corriente de fase" y "Debilitamiento de campo del modo sport", el valor máximo pasa a ser el que está ajustado ahora.',
+    'unlock.limit': 'Nueva corriente máxima (A)',
+    'unlock.range': '{min} a {max} A',
+    'unlock.start': 'Desbloquear',
+    'unlock.question':
+        '¿Desbloquear este controlador y permitir hasta {limit} A?',
+    'unlock.keep':
+        'No apague el vehículo, no toque el acelerador ni cierre esta página.',
+    'unlock.step.limits': 'Paso 1 de 3: límites nuevos',
+    'unlock.step.brand': 'Paso 2 de 3: marca del vehículo nueva',
+    'unlock.step.brandAgain':
+        'Paso 2 de 3: marca del vehículo nueva, una vez más',
+    'unlock.step.undervoltage': 'Paso 3 de 3: terminando el modo de fábrica',
+    'unlock.step.restore': 'Restableciendo el subvoltaje anterior',
+    'unlock.result.unlocked':
+        'El controlador está desbloqueado y vuelve a almacenar ajustes. Los límites de corriente siguen como antes. Ahora puede cambiarlos.',
+    'unlock.result.locked':
+        'El controlador sigue bloqueado. Sus ajustes son los mismos que antes.',
+    'unlock.result.notRestarted':
+        'Nada muestra que el controlador se haya reiniciado, así que Revvia se detuvo. Apague y encienda el vehículo, y vuelva a conectar. Después compare en la página para escribir.',
+    'unlock.result.different':
+        'El controlador no tiene los ajustes que debería tener. No use el vehículo hasta que sean correctos. La página para escribir muestra qué es diferente.',
+    'unlock.result.failed':
+        'El desbloqueo se detuvo antes de terminar. Apague y encienda el vehículo, vuelva a conectar y compare en la página para escribir. Después puede intentarlo de nuevo.',
+    'unlock.result.notStarted': 'No se envió nada al controlador.',
+    'unlock.result.unstored':
+        'El controlador sigue bloqueado. Después del reinicio, tiene otros ajustes que antes. Quizás nunca almacenó los de antes. No use el vehículo hasta que los ajustes sean correctos. Después puede intentarlo de nuevo.',
+    'unlock.undervoltageRisk':
+        'No use el vehículo antes de haber comparado. El subvoltaje puede ser de 2.1 V, que apenas protege la batería.',
+    'unlock.showWrite': 'Abrir la página para escribir',
+    'unlock.cannot.notLocked':
+        'Este controlador no está bloqueado. Su número de marca del vehículo no es 15.',
+    'unlock.cannot.adapter':
+        'Este adaptador no puede desbloquear un controlador. Use el adaptador USB azul, o uno para el conector serie.',
+    'unlock.cannot.fault':
+        'El controlador informa de un fallo en sí mismo, en su memoria o de un motor que giró cuando no debía. Revvia no lo desbloquea así.',
+    'unlock.cannot.edits': 'Primero deshaga sus cambios.',
+    'unlock.cannot.learning':
+        'Un puerto está configurado para autoaprendizaje, así que el motor puede girar por sí solo en un reinicio. Revvia no desbloquea un controlador así.',
+    'unlock.cannot.restart':
+        'Puede que el controlador muestre ajustes que no almacenó. Apague y encienda el vehículo, y vuelva a conectar. Si se escribió algo con Revvia, compárelo primero en la página para escribir. Si este mensaje se mantiene, puede que el controlador tenga un fallo con el que Revvia no puede desbloquearlo.',
+    'unlock.cannot.which':
+        'Primero diga en la página para escribir si este es el controlador en el que se escribió antes.',
+    'unlock.cannot.unusual':
+        'Desbloquearlo podría cambiar un ajuste: una corriente o un voltaje es muy alto, o el subvoltaje es de 2.1 V.',
+    'problem.unlockLimit': 'Introduzca un número entero de {min} a {max}.',
+    'problem.unlockRefused':
+        'El controlador no está como estaba antes, así que Revvia se detuvo.',
+    'problem.unlockFault':
+        'El controlador informa de un fallo en sí mismo, en su memoria o de un motor que giró cuando no debía. Por eso Revvia se detuvo.',
 
     'remote.title': 'Control remoto',
     'remote.open': 'Abrir el control remoto',

@@ -309,6 +309,39 @@ test('a message that was closed is no dead end', async () => {
     }
 });
 
+test('when nothing is left to do, it asks once more', async () => {
+    const t = await begin();
+    t.device.setsFault = false;
+    t.settings.setText('overvoltage', '60');
+    const plan = t.plan();
+    await t.write.write({ ...plan, factory: plan.desired });
+    await t.write.checkAnyway();
+    assert.equal(verdictOf(t.write), 'unproven');
+    const { original } = t.settings.snapshot().controller!;
+
+    for (const isClosed of [false, true]) {
+        if (isClosed) {
+            await t.write.close();
+        }
+
+        t.disconnect();
+        await t.connect(t.device);
+        assert.equal(t.asked(false), null);
+        assert.equal(t.write.cannotUnlock(original), 'restart');
+        t.write.showObstacle(original);
+        await until('the question', () => !!t.asked(false));
+        // The page shows what it is about.
+        assert.ok(t.write.snapshot().record);
+        assert.equal(t.write.snapshot().record!.isClosed, false);
+    }
+
+    t.device.restart();
+    await t.write.answer(t.asked(false)!.id, true, true);
+    const now = t.settings.snapshot().controller!.original;
+    isSame(now, LOCKED);
+    assert.equal(t.write.cannotUnlock(now), null);
+});
+
 test('it can be done when another program locked the controller', async () => {
     const other = await start([...OPEN]);
     other.device.setsFault = true;
