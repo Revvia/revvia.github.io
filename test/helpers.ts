@@ -79,6 +79,10 @@ export const EXAMPLE_PAGES = [
     'c0 00 c0 0f c0 8a c2 09 c1 10 c2 07 c0 00 cb 92 20',
     '3a c7 0f df 52 14 00 00 00 00 00 00 00 00 00 00 00',
 ].map(fromHex);
+
+// Those are from a blue adapter, which makes the versions itself. With another byte 67,
+// they are what a controller says on the serial connector.
+export const SERIAL = EXAMPLE_PAGES.flat().with(67, 4);
 export const LDGET_MESSAGE =
     'c9 14 02 4c 44 47 45 54 00 00 00 00 00 00 00 00 00 00 00 00 00 00 81 0d';
 export const SHOW_MESSAGE =

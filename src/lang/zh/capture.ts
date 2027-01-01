@@ -20,7 +20,6 @@ export const zhCapture: LanguageData = {
     'capture.unsupported.usbSerial': '此浏览器无法使用串口。',
     'capture.bitRate': 'CAN 总线的速率',
     'capture.kbit': '{count} kbit/s',
-    'capture.safety': '行驶中不要使用手机。',
 
     // Recording
     'capture.start': '开始录制',

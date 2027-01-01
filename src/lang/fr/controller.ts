@@ -53,8 +53,7 @@ export const frController: LanguageData = {
     'edit.still': 'Non utilisé, toujours {value}',
     'edit.undo': 'Annuler',
     'edit.undoField': 'Annuler la modification : {field}',
-    'edit.unlimited':
-        'Les limites ne sont pas connues. Faites attention aux valeurs très éloignées de l’original.',
+    'edit.unlimited': 'Les limites ne sont pas connues.',
     'edit.was': 'Modifié, avant : {value}',
     'ports.outputRisk':
         '« Sortie » sur une broche avec un interrupteur ou un capteur peut endommager le contrôleur.',
@@ -62,11 +61,11 @@ export const frController: LanguageData = {
     'info.more': 'Qu’est-ce que cela signifie ?',
     'info.plain': 'À quoi cela sert',
     'info.careful': 'À quoi cela sert, et les risques',
-    'careful.any': 'Faites attention',
-    'careful.higher': 'Faites attention avec des valeurs plus hautes',
-    'careful.lower': 'Faites attention avec des valeurs plus basses',
-    'careful.on': 'Faites attention en activant cela',
-    'careful.off': 'Faites attention en désactivant cela',
+    'careful.any': 'Risque',
+    'careful.higher': 'Risque avec des valeurs plus hautes',
+    'careful.lower': 'Risque avec des valeurs plus basses',
+    'careful.on': 'Risque en activant cela',
+    'careful.off': 'Risque en désactivant cela',
 
     // The list of all changes
     'changes.back': 'Retour aux réglages',
@@ -165,7 +164,7 @@ export const frController: LanguageData = {
     'write.noLocks':
         'Ce navigateur ne peut pas empêcher d’autres onglets de Revvia d’envoyer des données pendant l’écriture.',
     'write.prepare':
-        'Stationnez le véhicule de façon qu’il ne puisse ni rouler ni tomber. Ne touchez pas à l’accélérateur. Une écriture coupe l’entraînement immédiatement. Laissez le véhicule et l’adaptateur allumés jusqu’à la fin, jusqu’à une minute.',
+        'Stationnez le véhicule. Ne touchez pas à l’accélérateur. Une écriture coupe l’entraînement immédiatement. Laissez le véhicule et l’adaptateur allumés jusqu’à la fin, jusqu’à une minute.',
     'write.missingOne': '1 case n’est pas cochée.',
     'write.missingMany': '{count} cases ne sont pas cochées.',
     'write.missingMany#count.one': '{count} case n’est pas cochée.',
@@ -179,7 +178,7 @@ export const frController: LanguageData = {
     'write.check.canId':
         'Un port sélectionne un ID CAN. Il se peut que cet adaptateur ne puisse plus joindre le contrôleur après cela.',
     'write.check.learning':
-        'L’auto-apprentissage est activé, donc le moteur peut se mettre à tourner tout seul au prochain démarrage. Le moteur est solidement fixé, et personne n’est près de la roue.',
+        'L’auto-apprentissage est activé, donc le moteur peut se mettre à tourner tout seul au prochain démarrage. Le moteur est solidement fixé et peut tourner librement.',
     'write.check.sameInFile':
         '{values} Le fichier contient la même chose que le contrôleur. Je veux garder cela.',
     'write.check.oldFunction': '{ports} Je veux les nouvelles fonctions.',
@@ -207,7 +206,6 @@ export const frController: LanguageData = {
     'write.start': 'Écrire dans le contrôleur',
     'write.blind': 'Écrire sans lire d’abord',
     'write.blindTitle': 'Écrire sans lire d’abord',
-    'write.formTitle': 'Ce qui est écrit',
     'write.showForm': 'Afficher d’autres modifications à écrire',
     'write.blindHelp':
         'Seulement pour un contrôleur qui ne répond jamais. Tous les réglages sont envoyés, et non pas seulement les modifications, et il n’y a pas de sauvegarde. S’il répond finalement, rien n’est écrit.',
@@ -230,8 +228,6 @@ export const frController: LanguageData = {
     'write.unreadable.question':
         'Revvia démarre sans ces données et n’avertit pas de ce qu’elles contiennent. Elles ne sont pas supprimées, seulement stockées sous un autre nom.',
     'write.everything': 'Tous les réglages sont remplacés',
-    'write.keepStill':
-        'Gardez le véhicule immobile, et ne touchez pas à l’accélérateur.',
     'write.factory.title': 'Écrire, même si ce n’est peut-être pas mémorisé ?',
     'write.factory.question':
         'Le numéro 15 comme marque peut être un mode usine, comme dans les firmwares 30 et 94. Dans la version 94, une sous-tension d’exactement 2,1 V a le même effet. Dans la version 30, c’est la vraie limite, qui ne protège presque pas la batterie. En mode usine, une écriture ne mémorise aucun des réglages, seulement le modèle et des limites supérieures cachées que personne ne peut lire. Après un redémarrage, les anciens réglages sont de retour. Si le contrôleur garde le 15, il semble être en lecture seule. Pour éviter cela, annulez et modifiez cette valeur.',
@@ -239,7 +235,7 @@ export const frController: LanguageData = {
     'write.factory.sent':
         'Le numéro 15 comme marque peut être un mode usine qui ne mémorise aucun des réglages. Dans certaines versions, une sous-tension d’exactement 2,1 V a le même effet. Dans d’autres, c’est la vraie limite, qui ne protège presque pas la batterie. Seul un redémarrage montre lequel des deux cas s’applique.',
     'write.learningNote':
-        '⚠ L’auto-apprentissage est activé. Le moteur peut se mettre à tourner tout seul au prochain démarrage. Fixez-le solidement et tenez tout le monde éloigné de la roue.',
+        '⚠ L’auto-apprentissage est activé. Le moteur peut se mettre à tourner tout seul au prochain démarrage.',
     'write.phase.reading': 'Lecture et vérification du contrôleur',
     'write.phase.comparing': 'Lecture et comparaison',
     'write.phase.restarting': 'Redémarrage du contrôleur',
@@ -262,10 +258,10 @@ export const frController: LanguageData = {
     'write.failed.notRestarted': 'Le contrôleur n’a pas été redémarré',
     'write.after.title': 'Les réglages ont été envoyés. Et maintenant ?',
     'write.after.note':
-        '« Redémarrer » coupe l’entraînement, puis compare. Cela seul montre si les réglages restent. Gardez le véhicule immobile et sécurisé, et ne touchez pas à l’accélérateur. « Vérifier » compare sans redémarrage.',
+        '« Redémarrer » coupe l’entraînement, puis compare. Cela seul montre si les réglages restent. « Vérifier » compare sans redémarrage.',
     'write.restart.title': 'Redémarrer le contrôleur ?',
     'write.restart.note':
-        'Cela coupe l’entraînement pendant quelques secondes, puis compare les réglages. Gardez le véhicule immobile et sécurisé, et ne touchez pas à l’accélérateur.',
+        'Cela coupe l’entraînement pendant quelques secondes, puis compare les réglages. Ne touchez pas à l’accélérateur.',
     'write.after.restart': 'Redémarrer',
     'write.after.check': 'Vérifier',
     'write.after.done': 'Terminé',
@@ -278,7 +274,7 @@ export const frController: LanguageData = {
         'Depuis cette comparaison, Revvia a lu d’autres réglages dans un contrôleur, donc elle n’est peut-être plus vraie.',
     'write.otherOpenTitle': 'Un autre problème n’est pas résolu',
     'write.otherOpen':
-        'Un contrôleur a encore un problème dû à une autre écriture. N’utilisez pas ce véhicule-là.',
+        'Un contrôleur a encore un problème dû à une autre écriture.',
     'write.showOther': 'Afficher ce problème',
     'write.which':
         'Revvia a écrit dans un contrôleur à {time} : {what}. Est-ce le même ? Et a-t-il été éteint et rallumé depuis {since} ?',
@@ -391,9 +387,9 @@ export const frController: LanguageData = {
     'write.others':
         'Si cela ne fonctionne pas ou n’est pas ce que vous voulez :',
     'write.step.doNotDrive':
-        'N’utilisez pas le véhicule, et gardez la roue motrice décollée du sol.',
+        'N’utilisez pas le véhicule tant que ce n’est pas résolu.',
     'write.step.doNotDriveThat':
-        'N’utilisez pas ce véhicule-là, et gardez sa roue motrice décollée du sol.',
+        'N’utilisez pas ce véhicule-là tant que ce n’est pas résolu.',
     'write.step.keepOn':
         'Si vous le pouvez, laissez le véhicule allumé pour le moment.',
     'write.step.connect':
@@ -411,7 +407,7 @@ export const frController: LanguageData = {
     'write.step.restartToUse':
         'Éteignez le véhicule, attendez quelques secondes, et rallumez-le. Certains réglages ne sont peut-être utilisés qu’après cela.',
     'write.step.learning':
-        '⚠ L’auto-apprentissage est activé : le moteur peut se mettre à tourner tout seul au prochain démarrage. D’abord, fixez-le solidement, soulevez la roue motrice, et tenez tout le monde éloigné.',
+        '⚠ L’auto-apprentissage est activé : le moteur peut se mettre à tourner tout seul au prochain démarrage. D’abord, fixez-le solidement, ou mettez le véhicule sur un support, avec les roues motrices décollées du sol.',
     'write.step.learningRestart':
         'Éteignez le véhicule, attendez 10 secondes, et rallumez-le. Laissez le moteur terminer.',
     'write.step.learningPort':
@@ -422,10 +418,6 @@ export const frController: LanguageData = {
         'Quand Revvia pose la question, choisissez « Le même, il a été éteint ». S’il ne la pose pas, utilisez « Éteint et rallumé, comparer ».',
     'write.step.checkOld':
         'Quand Revvia pose la question, choisissez « Le même, il a été éteint ». S’il ne la pose pas, utilisez « Éteint et rallumé, comparer ». Cela seul montre que les anciens réglages restent.',
-    'write.step.test':
-        'Testez les freins et l’accélérateur avec la roue motrice décollée du sol.',
-    'write.step.testAndUse':
-        'Avant de rouler, testez les freins et l’accélérateur avec la roue motrice décollée du sol. Ensuite, c’est terminé.',
     'write.step.canId':
         'Le contrôleur ne répond pas après le démarrage ? L’ID CAN ou les réglages du bus CAN sont peut-être différents maintenant. Utilisez le connecteur série, ou écrivez les anciens réglages sans lire d’abord.',
     'write.step.power':
@@ -439,9 +431,9 @@ export const frController: LanguageData = {
     'write.step.repair':
         'Le contrôleur a peut-être besoin d’être réparé. Vous pouvez le redémarrer et comparer encore une fois.',
     'write.step.accept':
-        'S’il n’accepte jamais ces valeurs, ou si vous les avez modifiées avec un autre logiciel, vous pouvez garder ce que le contrôleur contient. Seulement si vous savez que c’est sûr.',
+        'S’il n’accepte jamais ces valeurs, ou si vous les avez modifiées avec un autre logiciel, vous pouvez garder ce que le contrôleur contient.',
     'write.step.keep':
-        'Revvia ne peut pas écrire ce qui est encore différent. Si vous savez que c’est sûr pour ce véhicule, gardez ce que le contrôleur contient.',
+        'Revvia ne peut pas écrire ce qui est encore différent. Vous pouvez garder ce que le contrôleur contient.',
     'write.step.keepOther':
         'Si la différence reste et que tout fonctionne, utilisez « Garder ce que le contrôleur contient ». Revvia n’avertit alors plus.',
     'write.step.report':
@@ -487,7 +479,7 @@ export const frController: LanguageData = {
     'write.closeAction': 'Fermer l’avertissement',
     'write.acceptTitle': 'Garder ce que le contrôleur contient ?',
     'write.acceptQuestion':
-        'Revvia considère ces valeurs comme correctes et n’avertit plus. Ne le faites que si vous savez qu’elles sont sûres pour ce véhicule.',
+        'Revvia considère ces valeurs comme correctes et n’avertit plus.',
     'write.backups': 'Sauvegardes sur cet appareil',
     'write.backupsHelp':
         'D’avant chacune des 20 dernières écritures. Effacer les données de cette page les supprime.',
@@ -505,19 +497,19 @@ export const frController: LanguageData = {
     'risk.batteryCurrent':
         'Un courant de batterie trop élevé, aussi lors de la charge en freinant, peut griller le contrôleur. La protection de la batterie peut aussi couper l’alimentation pendant la conduite.',
     'risk.brakeSwitch':
-        'Si cela ne correspond pas au contacteur de frein, le moteur peut continuer à tirer pendant que vous freinez. Testez le frein avec la roue motrice décollée du sol. Dans d’autres versions, c’est la réduction du bruit du moteur, et le moteur peut tourner trop vite à haute vitesse.',
+        'Si cela ne correspond pas au contacteur de frein, le moteur peut continuer à tirer pendant que vous freinez. Dans d’autres versions, c’est la réduction du bruit du moteur, et le moteur peut tourner trop vite à haute vitesse.',
     'risk.calibration':
         'Avec un nombre faux, il se peut que les limites de tension et de courant ne protègent pas la batterie et le contrôleur. Les manuels ne voient pas de raison de le modifier.',
     'risk.canId':
         'Cela change probablement l’ID CAN du contrôleur. Il se peut que Revvia, d’autres programmes et l’écran du véhicule ne puissent plus le joindre.',
     'risk.directionPort':
-        'D’après son nom, cette fonction change le sens de rotation du moteur, peut-être d’un certain angle. Si cela ne correspond pas, le moteur peut trembler, tourner dans le mauvais sens ou s’emballer, peut-être aussi pendant la conduite. Testez-la avec la roue motrice décollée du sol.',
+        'D’après son nom, cette fonction change le sens de rotation du moteur, peut-être d’un certain angle. Si cela ne correspond pas, le moteur peut trembler, tourner dans le mauvais sens ou s’emballer, peut-être aussi pendant la conduite.',
     'risk.fluxWeakening':
         'Une valeur trop élevée peut affaiblir définitivement les aimants du moteur et griller le contrôleur.',
     'risk.interlockPort':
         'D’après son nom, cette fonction arrête le moteur à certains moments, par exemple en mode parking ou avec un siège vide. Sans elle, ou avec un mauvais signal, le moteur peut tourner de façon inattendue.',
     'risk.motorMatch':
-        'Si cela ne correspond pas au moteur, il peut trembler, tourner dans le mauvais sens ou s’emballer. Testez-le avec la roue motrice décollée du sol.',
+        'Si cela ne correspond pas au moteur, il peut trembler, tourner dans le mauvais sens ou s’emballer.',
     'risk.outputPort':
         'Le contrôleur commande alors cette broche au lieu de la lire. Si un interrupteur ou un capteur y est connecté, le contrôleur peut être endommagé.',
     'risk.overvoltage':
@@ -535,7 +527,7 @@ export const frController: LanguageData = {
     'risk.secureBoot':
         'Il se peut que le véhicule soit prêt à rouler dès qu’il est allumé, sans l’interrupteur de sécurité. Le moteur peut tourner de façon inattendue.',
     'risk.selfLearning':
-        'Le moteur peut se mettre à tourner tout seul au prochain démarrage, pour apprendre son angle et ses paires de pôles. Fixez-le solidement, ne le tenez jamais à la main, gardez la roue motrice décollée du sol, et éloignez les mains et les vêtements. Redonnez ensuite au port son ancienne fonction. Seules certaines versions font cela.',
+        'Le moteur peut se mettre à tourner tout seul au prochain démarrage, pour apprendre son angle et ses paires de pôles. Fixez-le solidement, ou mettez le véhicule sur un support, avec les roues motrices décollées du sol. Redonnez ensuite au port son ancienne fonction. Seules certaines versions font cela.',
     'risk.startPhaseCurrent':
         'Un manuel dit que le courant de phase au démarrage ne doit pas être supérieur à la limite du courant de phase. Le contrôleur peut surchauffer et griller.',
     'risk.temperature':
@@ -543,7 +535,7 @@ export const frController: LanguageData = {
     'risk.temperaturePort':
         'Ce port a le capteur de température du moteur. Sans la bonne fonction, il se peut que le contrôleur ne remarque pas un moteur trop chaud. Les manuels disent de ne pas le modifier.',
     'risk.throttleEnd':
-        'La pleine puissance commence à cette tension. Si elle est plus basse, tourner un peu l’accélérateur peut déjà donner la pleine puissance.',
+        'La pleine puissance commence à cette tension. Si elle est plus basse, ouvrir un peu l’accélérateur peut déjà donner la pleine puissance.',
     'risk.throttlePort':
         'D’après son nom, cette fonction prend l’accélérateur sur le bus CAN. Il se peut que le moteur tourne sans que l’on utilise l’accélérateur, ou qu’il ne le suive pas.',
     'risk.throttleProtect':
@@ -553,7 +545,7 @@ export const frController: LanguageData = {
     'risk.undervoltage':
         'La batterie peut être trop déchargée. Si sa protection la coupe pendant qu’elle fournit du courant, le contrôleur peut griller.',
     'risk.weakFlux':
-        'Avec un nombre faux, le moteur peut trembler, perdre de la puissance ou devenir trop chaud à haute vitesse. Un manuel dit de ne pas le modifier. Procédez par petites étapes, regardez les valeurs des axes du moteur, et testez avec la roue motrice décollée du sol.',
+        'Avec un nombre faux, le moteur peut trembler, perdre de la puissance ou devenir trop chaud à haute vitesse. Un manuel dit de ne pas le modifier. Procédez par petites étapes, et regardez les valeurs des axes du moteur.',
     'risk.brand':
         '15 n’est pas une marque. Dans tous les firmwares que nous avons pu lire, une écriture ne mémorise alors aucun des réglages, seulement le modèle et des limites supérieures cachées, et le contrôleur semble être en lecture seule. Personne ne l’a essayé.',
     'risk.currentTimeOff':
@@ -561,7 +553,7 @@ export const frController: LanguageData = {
     'risk.hillDescent':
         'Un manuel dit que cela ne convient pas aux moteurs-roues, car l’arbre du moteur peut se desserrer.',
     'risk.hillHold':
-        'Cela cesse de retenir le véhicule quand le contrôleur devient trop chaud, et le véhicule peut se mettre à rouler. Utilisez toujours le frein pour rester à l’arrêt dans une côte.',
+        'Cela cesse de retenir le véhicule quand le contrôleur devient trop chaud, et le véhicule peut se mettre à rouler.',
     'risk.phaseTime':
         'Un courant trop élevé pendant trop longtemps fait surchauffer et grille le contrôleur. Dans le firmware que nous avons lu, 0 désactive cette protection.',
     'risk.rateOfDecline':
@@ -574,9 +566,8 @@ export const frController: LanguageData = {
     // Electrical safety. The second is next to every advice about faults
     // that is about wires, plugs or the relay. The first is above those faults.
     'safety.highVoltage':
-        'Danger, haute tension : 48 à 96 V, plus avec une batterie pleine. Un choc électrique ou un court-circuit peut tuer, même quand le véhicule est éteint. Éteignez-le et regardez seulement. Ne touchez, ne débranchez et n’ouvrez rien. Laissez le reste à un atelier spécialisé dans les véhicules électriques.',
-    'safety.wiring':
-        'Haute tension, même quand le véhicule est éteint. Regardez seulement, ne touchez pas.',
+        'Danger, haute tension : 48 à 96 V, plus avec une batterie pleine. Un choc électrique ou un court-circuit peut tuer, même quand le véhicule est éteint.',
+    'safety.wiring': 'Haute tension, même quand le véhicule est éteint.',
     'notice.bridge.busFailed':
         'Il y a eu trop d’erreurs sur le bus CAN, donc l’adaptateur a cessé d’envoyer. Vérifiez les connecteurs et les fils, puis déconnectez-vous et reconnectez-vous.',
     'notice.bridge.otherAdapter':
@@ -607,14 +598,13 @@ export const frController: LanguageData = {
         'L’adaptateur Bluetooth habituel n’a pas de bus CAN. Il fonctionne seulement sur le connecteur série du contrôleur.',
     'notice.write.running':
         'Écriture des réglages dans le contrôleur. Laissez le véhicule allumé.',
-    'notice.write.problem':
-        'Une écriture s’est mal terminée. N’utilisez pas ce véhicule-là tant que ce n’est pas résolu.',
+    'notice.write.problem': 'Une écriture ne s’est pas bien terminée.',
     'notice.write.compare':
         'Les nouveaux réglages n’ont pas encore été comparés après un redémarrage. Éteignez et rallumez le véhicule, connectez-vous, et comparez.',
     'notice.write.compareOld':
         'Le contrôleur a les réglages d’avant la dernière écriture. Éteignez et rallumez le véhicule, connectez-vous, et comparez.',
     'notice.write.memory':
-        'Seul un redémarrage montre ce que la dernière écriture a mémorisé. N’utilisez pas le véhicule avant de l’avoir éteint et rallumé et d’avoir comparé.',
+        'Seul un redémarrage montre ce que la dernière écriture a mémorisé. Éteignez et rallumez le véhicule, connectez-vous, et comparez.',
     'notice.write.otherData':
         'Après la dernière écriture, certaines données sans signification connue sont différentes. C’est peut-être normal.',
     'notice.write.unreadable':
@@ -1022,9 +1012,9 @@ export const frController: LanguageData = {
     'faultHelp.7':
         'La tension de l’accélérateur est hors de ses limites. Relâchez l’accélérateur, puis éteignez et rallumez le véhicule. Si le défaut revient, éteignez le véhicule et regardez le connecteur de l’accélérateur.',
     'faultHelp.8':
-        'Le moteur a tourné alors qu’il ne devait pas. N’utilisez pas le véhicule. Vérifiez l’accélérateur et les réglages du moteur.',
+        'Le moteur a tourné alors qu’il ne devait pas. Vérifiez l’accélérateur et les réglages du moteur.',
     'faultHelp.9':
-        'Normal après une écriture ou l’auto-apprentissage, jusqu’à un redémarrage. Si le défaut reste, il y a peut-être un problème avec les réglages mémorisés. N’utilisez pas le véhicule avant de l’avoir éteint et rallumé, et d’avoir comparé les réglages.',
+        'Normal après une écriture ou l’auto-apprentissage, jusqu’à un redémarrage. Si le défaut reste, il y a peut-être un problème avec les réglages mémorisés. Éteignez et rallumez le véhicule, et comparez les réglages.',
     'faultHelp.11':
         'Éteignez le véhicule, et rallumez-le sans toucher à l’accélérateur ni aux freins. Si le défaut revient, éteignez-le et regardez leurs connecteurs. La liste des défauts n’explique pas celui-ci.',
     'faultHelp.12':
@@ -1032,13 +1022,13 @@ export const frController: LanguageData = {
     'faultHelp.13':
         'Accélérez plus doucement. Si le défaut revient, éteignez le véhicule et regardez les fils du moteur.',
     'faultHelp.14':
-        'Le contrôleur ne reçoit pas de bon signal de l’accélérateur. N’utilisez pas le véhicule. Éteignez-le, et regardez le connecteur et les fils de l’accélérateur.',
+        'Le contrôleur ne reçoit pas de bon signal de l’accélérateur. Éteignez le véhicule, et regardez le connecteur et les fils de l’accélérateur.',
     'faultHelp.15':
         'Le contrôleur ne peut pas mesurer le courant. Éteignez et rallumez le véhicule. Si le défaut revient, le contrôleur a peut-être besoin d’être réparé.',
     'faultHelp.16':
         'Le contrôleur ne peut pas mesurer le courant. Éteignez et rallumez le véhicule. Si le défaut revient, le contrôleur a peut-être besoin d’être réparé.',
     'faultHelp.17':
-        'Vérifiez que les contacteurs de frein fonctionnent et que le frein n’est pas actionné en permanence. Testez les freins avant d’utiliser le véhicule.',
+        'Vérifiez que les contacteurs de frein fonctionnent et que le frein n’est pas actionné en permanence.',
     'faultHelp.18':
         'Dans le firmware que nous avons lu : de la tension derrière le relais principal avant qu’il doive se fermer. Éteignez le véhicule, et regardez les connecteurs du relais. Il a peut-être besoin d’être remplacé.',
     'faultHelp.19':
@@ -1187,17 +1177,16 @@ export const frController: LanguageData = {
         'L’interrupteur de sécurité doit être utilisé avant que le véhicule fonctionne. Sans un tel interrupteur, il se peut qu’il ne fonctionne pas du tout. Le logiciel d’origine appelle cela « Secure boot ».',
     'field.model': 'Modèle',
     'fieldHelp.model':
-        'Tel que signalé par le contrôleur. Un EM-200/2SP signale EM-100S.',
+        'Tel que signalé par le contrôleur. Un EM-200/2SP signale EM-100S. L’adaptateur bleu USB vers CAN signale 20 pour chaque contrôleur.',
     'field.brand': 'Marque',
     'fieldHelp.brand':
         'Le fabricant du véhicule. L’effet de la plupart des numéros est inconnu.',
     'field.softwareVersion': 'Version du firmware',
     'fieldHelp.softwareVersion':
-        'Des versions différentes peuvent signaler le même numéro. Sur le bus CAN, il vient probablement de l’adaptateur.',
+        'Des versions différentes peuvent signaler le même numéro.',
     'field.hardwareVersion': 'Version du matériel',
 
-    'fieldHelp.hardwareVersion':
-        'N’est peut-être pas exact. Sur le bus CAN, cela vient probablement de l’adaptateur.',
+    'fieldHelp.hardwareVersion': 'N’est peut-être pas exact.',
     'field.maxRpmGear1': 'Vitesse du niveau bas',
     'fieldHelp.maxRpmGear1':
         'La vitesse maximale du moteur au niveau bas, en pourcentage de « Vitesse du contrôle de descente ». Ne fonctionne probablement que lorsque le contrôle de descente est activé.',
@@ -1243,7 +1232,7 @@ export const frController: LanguageData = {
     'fieldHelp.reverseSpeedMax': 'En pourcentage de la vitesse maximale.',
     'field.cruiseControl': 'Régulateur de vitesse',
     'fieldHelp.cruiseControl':
-        'Maintient la vitesse sans l’accélérateur. Freiner ou faire quoi que ce soit d’autre y met fin. Testez cela d’abord. Nécessite un port avec une fonction de régulateur de vitesse.',
+        'Maintient la vitesse sans l’accélérateur. Freiner ou faire quoi que ce soit d’autre y met fin. Nécessite un port avec une fonction de régulateur de vitesse.',
     'field.hillDescentControlHDC': 'Contrôle de descente (HDC)',
     'fieldHelp.hillDescentControlHDC':
         'Limite le moteur à la vitesse ci-dessous, et freine au-dessus. Dans le firmware que nous avons lu, les autres limites de vitesse ne fonctionnent que lorsque cela est activé. Les programmes Votol plus récents appellent cela « Constant speed ».',
@@ -1252,7 +1241,7 @@ export const frController: LanguageData = {
         'La vitesse maximale du moteur. Le contrôle de descente freine au-dessus. Les limites pour les niveaux, le limiteur de vitesse, la marche arrière et l’aide à la poussée en sont des pourcentages.',
     'field.hillHoldControlHHC': 'Maintien en côte (HHC)',
     'fieldHelp.hillHoldControlHHC':
-        'Empêche le véhicule de reculer au démarrage en côte, pendant un moment. Ne remplace pas le frein, et chauffe le contrôleur. Un manuel dit que c’est pour les véhicules à trois roues.',
+        'Empêche le véhicule de reculer au démarrage en côte, pendant un moment. Chauffe le contrôleur. Un manuel dit que c’est pour les véhicules à trois roues.',
     'field.movingVehicleBooster': 'Aide à la poussée',
     'fieldHelp.movingVehicleBooster':
         'Le moteur aide quand vous poussez le véhicule. Le logiciel d’origine appelle cela « Moving vehicle booster ».',
@@ -1477,7 +1466,7 @@ export const frController: LanguageData = {
     'firmware.dangerFail':
         'Si le téléversement échoue, le véhicule ne fonctionne pas tant qu’un autre n’a pas réussi.',
     'firmware.dangerReady':
-        'Mettez le véhicule sur sa béquille, avec la batterie chargée et le chargeur débranché.',
+        'Chargez la batterie, débranchez le chargeur et stationnez le véhicule.',
     'firmware.needAdapter':
         'Connectez-vous d’abord avec l’adaptateur USB bleu.',
     'firmware.silent':
@@ -1525,15 +1514,15 @@ export const frController: LanguageData = {
 
     'remote.title': 'Commande à distance',
     'remote.open': 'Ouvrir la commande à distance',
-    'remote.dangerTitle': 'La roue va tourner',
+    'remote.dangerTitle': 'Le moteur va tourner',
     'remote.dangerWheel':
-        'La roue motrice doit être suspendue librement, sur un support qui ne peut pas basculer. Éloignez les mains, les vêtements et les câbles.',
+        'Mettez le véhicule sur un support, avec les roues motrices décollées du sol.',
     'remote.dangerSwitch':
         'Gardez l’interrupteur du véhicule à portée de main. C’est le seul arrêt qui fonctionne toujours.',
     'remote.dangerIgnored':
-        'Pendant ce temps, le mode parking, l’accélérateur, le levier de frein et la béquille latérale ne font rien.',
+        'Pendant ce temps, le mode parking, l’accélérateur, les freins et la béquille latérale ne font rien.',
     'remote.confirm':
-        'La roue est suspendue librement, personne n’est près d’elle, et je peux atteindre l’interrupteur.',
+        'Le véhicule est sur un support, avec les roues motrices décollées du sol, et je peux atteindre l’interrupteur.',
     'remote.level': 'Accélérateur, maximum',
     'remote.percent': '{percent} %',
     'remote.offline': 'Connectez-vous d’abord au contrôleur.',
@@ -1542,19 +1531,19 @@ export const frController: LanguageData = {
     'remote.forward': 'Maintenir : avant',
     'remote.reverse': 'Maintenir : arrière',
     'remote.stillTurning':
-        'La roue tourne encore. Attendez qu’elle soit à l’arrêt, et appuyez à nouveau.',
+        'Le moteur tourne encore. Attendez qu’il soit à l’arrêt, et appuyez à nouveau.',
     'remote.throttle': 'Accélérateur',
     'remote.phase.reading': 'Lecture des réglages',
-    'remote.phase.watching': 'Vérification que la roue est à l’arrêt',
+    'remote.phase.watching': 'Vérification que le moteur est à l’arrêt',
     'remote.phase.taking': 'Prise des commandes',
     'remote.phase.ready':
-        'Prêt. Maintenez un bouton appuyé pour faire tourner la roue.',
+        'Prêt. Maintenez un bouton appuyé pour faire tourner le moteur.',
     'remote.phase.running':
         'En marche. Lâchez le bouton pour relâcher l’accélérateur.',
     'remote.phase.stopping': 'Restitution des commandes',
-    'remote.phase.coasting': 'En attente de l’arrêt de la roue',
+    'remote.phase.coasting': 'En attente de l’arrêt du moteur',
     'remote.mayTurn':
-        'Il se peut que la roue tourne encore. Éteignez le véhicule, et ne touchez pas la roue avant qu’elle soit à l’arrêt.',
+        'Il se peut que le moteur tourne encore. Éteignez le véhicule.',
     'remote.oldFault':
         '« Erreur de l’accélérateur » est normal après la commande à distance. Cela disparaît quand vous roulez ou redémarrez le véhicule.',
     'remote.gear':
@@ -1569,7 +1558,7 @@ export const frController: LanguageData = {
     'remote.reason.calibration':
         'L’étalonnage de la tension ou du courant dans le contrôleur est inhabituel, donc la commande à distance n’est pas sûre.',
     'remote.reason.current':
-        'Arrêté : {current} A, c’est trop pour une roue en l’air. Vérifiez que rien ne la bloque.',
+        'Arrêté : {current} A, c’est trop pour un moteur sans charge. Vérifiez que rien ne le bloque.',
     'remote.reason.fault': 'Le contrôleur signale : {faults}',
     'remote.reason.hidden': 'Arrêté : l’app n’était plus à l’écran.',
     'remote.reason.idle':
@@ -1578,7 +1567,7 @@ export const frController: LanguageData = {
     'remote.reason.lost':
         'La connexion a échoué, ou un autre onglet l’utilise. Le contrôleur s’arrête tout seul une demi-seconde après le dernier message.',
     'remote.reason.moving':
-        'Le moteur tourne à {rpm} RPM. Attendez que la roue soit à l’arrêt.',
+        'Le moteur tourne à {rpm} RPM. Attendez qu’il soit à l’arrêt.',
     'remote.reason.brake':
         'Le frein est actionné. Relâchez-le, et recommencez.',
     'remote.reason.notTaken':
@@ -1599,7 +1588,7 @@ export const frController: LanguageData = {
     'throttle.untested':
         'C’est nouveau : personne ne l’a encore essayé sur un vrai véhicule.',
     'throttle.safety':
-        'Sécurisez le véhicule avec la roue motrice en l’air, et tenez tout le monde éloigné d’elle. Sans le mode parking, elle tourne à pleine vitesse quand vous ouvrez l’accélérateur.',
+        'Mettez le véhicule sur un support, avec les roues motrices décollées du sol. Sans le mode parking, le moteur tourne à pleine vitesse quand vous ouvrez l’accélérateur.',
     'throttle.wires':
         'Ne touchez que les fils fins de l’accélérateur, et n’en reliez jamais deux entre eux. Les gros portent la tension dangereuse de la batterie.',
     'throttle.stepStand':
@@ -1629,8 +1618,6 @@ export const frController: LanguageData = {
         'Les réglages conviennent à votre accélérateur. Aucune modification n’est nécessaire.',
     'throttle.someWrong':
         'Réglages qui ne conviennent pas à votre accélérateur : {count}',
-    'throttle.useHelp':
-        'Après l’écriture, soulevez la roue pour le premier essai.',
     'throttle.use': 'Utiliser les valeurs suggérées',
     'throttle.verdict.close': 'Trop près du réglage voisin.',
     'throttle.verdict.creeps': 'Trop bas : le moteur peut tourner tout seul.',

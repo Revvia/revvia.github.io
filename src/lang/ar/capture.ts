@@ -21,7 +21,6 @@ export const arCapture: LanguageData = {
         'لا يستطيع هذا المتصفح استخدام المنافذ التسلسلية.',
     'capture.bitRate': 'سرعة ناقل CAN',
     'capture.kbit': '{count} kbit/s',
-    'capture.safety': 'لا تستخدم الهاتف أثناء القيادة.',
 
     // Recording
     'capture.start': 'بدء التسجيل',

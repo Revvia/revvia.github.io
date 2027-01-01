@@ -33,8 +33,6 @@ export const idRide: LanguageData = {
         'Dihitung dari posisi: terlambat beberapa detik dan kurang akurat.',
     'gps.retry': 'Coba lagi',
     'gps.unknownSpeed': 'Kecepatan tidak diketahui',
-    'gps.notice':
-        'Lihat jalan, bukan ini. Jangan sentuh apa pun saat berkendara. Ini tidak menggantikan spidometer kendaraan.',
 
     // Recording
     'ride.start': 'Mulai perjalanan',
@@ -170,15 +168,14 @@ export const idRide: LanguageData = {
     'ride.help.heat':
         'Batas: saat kontroler mulai mengurangi tenaga. Jika tidak ada di sini, pengaturan tidak dibaca.',
     'ride.help.rpm':
-        'Dari bagian dengan kecepatan tetap sedikitnya 20 km/h (12 mph) dan GPS yang baik. Untuk memeriksa layar kendaraan, bagi putaran motor (RPM) dengan kecepatan di layar itu pada saat yang sama. Jika hasilnya lebih rendah dari angka di sini, layar kendaraan menampilkan terlalu tinggi. Jangan pernah membaca angka saat Anda berkendara. Biarkan penumpang atau kamera melakukannya.',
+        'Dari bagian dengan kecepatan tetap sedikitnya 20 km/h (12 mph) dan GPS yang baik. Untuk memeriksa layar kendaraan, bagi putaran motor (RPM) dengan kecepatan di layar itu pada saat yang sama. Jika hasilnya lebih rendah dari angka di sini, layar kendaraan menampilkan terlalu tinggi.',
     'ride.help.rpmMissing':
         'Data tidak cukup: memerlukan kontroler, GPS yang baik, dan sedikitnya 5 bagian selama 5 detik dengan kecepatan tetap 20 km/h (12 mph) atau lebih.',
     'ride.help.hills':
         'Ketinggian dari ponsel sering salah sebesar 10 m (33 ft). Angka pertama hanya memuat tanjakan dan turunan sedikitnya {threshold}, angka kedua setiap perubahan kecil, termasuk kesalahan. Nilai sebenarnya kemungkinan besar berada di antara keduanya. Tanjakan dan turunan yang sangat pendek, dan yang ada dalam 2 menit pertama atau setelah sinyal hilang, mungkin tidak ada. Energinya hanya berat dikali tinggi. Baterai memberikan lebih dari itu, karena kerugian energi. Saat turun, energi itu juga menggerakkan kendaraan, jadi jangan mengurangkannya dari energi terpakai.',
     'ride.help.hillsMissing':
         'Data tidak cukup: memerlukan GPS yang baik dengan ketinggian untuk hampir seluruh perjalanan, dan sedikitnya 500 m (0,3 mi).',
-    'ride.weight':
-        'Berat total dalam {unit}: kendaraan, pengendara, dan muatan',
+    'ride.weight': 'Berat total dalam {unit}: kendaraan, orang, dan muatan',
     'ride.weightInvalid': 'Masukkan berat dari {min} sampai {max} {unit}.',
     'ride.charts': 'Grafik',
     'ride.axis': 'Grafik menurut',
@@ -194,7 +191,7 @@ export const idRide: LanguageData = {
     'ride.includeHills': 'Sertakan tanjakan dan turunan',
     'ride.includePositions': 'Sertakan posisi',
     'ride.placesHelp':
-        'Hanya bagikan file ini kepada orang yang Anda percayai. Kecepatan, jarak, dan terutama tanjakan dan turunan dapat menunjukkan tempat tinggal Anda, dan posisi menunjukkannya secara langsung. File ini juga memuat catatan, berat, daya, dan pengaturan Anda. Untuk cadangan, sertakan keduanya.',
+        'Kecepatan, jarak, dan terutama tanjakan dan turunan dapat menunjukkan tempat tinggal Anda, dan posisi menunjukkannya secara langsung. File ini juga memuat catatan, berat, daya, dan pengaturan Anda. Untuk cadangan, sertakan keduanya.',
     'ride.save': 'Simpan file perjalanan',
 
     // Comparing

@@ -31,8 +31,6 @@ export const viRide: LanguageData = {
     'gps.derived': 'Tính từ các vị trí: trễ vài giây và kém chính xác hơn.',
     'gps.retry': 'Thử lại',
     'gps.unknownSpeed': 'Không rõ tốc độ',
-    'gps.notice':
-        'Hãy nhìn đường, đừng nhìn vào đây. Không chạm vào gì khi đang lái. Chức năng này không thay thế đồng hồ tốc độ của xe.',
 
     // Recording
     'ride.start': 'Bắt đầu chuyến đi',
@@ -165,14 +163,14 @@ export const viRide: LanguageData = {
     'ride.help.heat':
         'Giới hạn: nơi bộ điều khiển bắt đầu giảm công suất. Nếu ở đây không có giới hạn thì cài đặt chưa được đọc.',
     'ride.help.rpm':
-        'Từ những đoạn có tốc độ ổn định ít nhất 20 km/h (12 mph) và GPS tốt. Để kiểm tra màn hình của xe, hãy chia tốc độ động cơ (RPM) cho tốc độ trên màn hình đó tại cùng thời điểm. Nếu kết quả thấp hơn con số ở đây, màn hình của xe hiển thị quá cao. Không bao giờ đọc số khi đang lái. Hãy để người ngồi sau hoặc camera làm việc đó.',
+        'Từ những đoạn có tốc độ ổn định ít nhất 20 km/h (12 mph) và GPS tốt. Để kiểm tra màn hình của xe, hãy chia tốc độ động cơ (RPM) cho tốc độ trên màn hình đó tại cùng thời điểm. Nếu kết quả thấp hơn con số ở đây, màn hình của xe hiển thị quá cao.',
     'ride.help.rpmMissing':
         'Không đủ dữ liệu: cần bộ điều khiển, GPS tốt, và ít nhất 5 đoạn dài 5 giây ở tốc độ ổn định 20 km/h (12 mph) trở lên.',
     'ride.help.hills':
         'Độ cao từ điện thoại thường sai 10 m (33 ft). Con số đầu chỉ gồm các dốc ít nhất {threshold}, con số thứ hai gồm mọi thay đổi nhỏ, kể cả sai số. Giá trị thật rất có thể nằm giữa hai số đó. Các dốc rất ngắn, và các dốc trong 2 phút đầu hoặc sau khi mất tín hiệu, có thể bị thiếu. Năng lượng chỉ là trọng lượng nhân với chiều cao. Pin cung cấp nhiều hơn, vì có tổn hao. Việc xuống dốc cũng làm xe di chuyển, nên đừng trừ số này khỏi năng lượng đã dùng.',
     'ride.help.hillsMissing':
         'Không đủ dữ liệu: cần GPS tốt có độ cao trong gần như cả chuyến đi, và ít nhất 500 m (0,3 mi).',
-    'ride.weight': 'Tổng trọng lượng tính bằng {unit}: xe, người lái và hàng',
+    'ride.weight': 'Tổng trọng lượng tính bằng {unit}: xe, người và hàng',
     'ride.weightInvalid': 'Hãy nhập trọng lượng từ {min} đến {max} {unit}.',
     'ride.charts': 'Biểu đồ',
     'ride.axis': 'Biểu đồ theo',
@@ -188,7 +186,7 @@ export const viRide: LanguageData = {
     'ride.includeHills': 'Đưa dốc vào',
     'ride.includePositions': 'Đưa vị trí vào',
     'ride.placesHelp':
-        'Chỉ chia sẻ tệp này với người bạn tin tưởng. Tốc độ, quãng đường và nhất là dốc có thể cho thấy nơi bạn sống, và vị trí cho thấy điều đó trực tiếp. Tệp cũng có ghi chú, trọng lượng, công suất và cài đặt của bạn. Để sao lưu, hãy đưa cả hai vào.',
+        'Tốc độ, quãng đường và nhất là dốc có thể cho thấy nơi bạn sống, và vị trí cho thấy điều đó trực tiếp. Tệp cũng có ghi chú, trọng lượng, công suất và cài đặt của bạn. Để sao lưu, hãy đưa cả hai vào.',
     'ride.save': 'Lưu tệp chuyến đi',
 
     // Comparing

@@ -44,7 +44,7 @@ What the words mean is in [the shared glossary](../README.md#glossary).
 | overvoltage, undervoltage               | tegangan lebih, tegangan kurang                                |
 | overcurrent                             | arus lebih                                                     |
 | limit                                   | batas                                                          |
-| throttle                                | gas, the part itself: handel gas                               |
+| throttle                                | gas                                                            |
 | closed throttle, full throttle          | gas tertutup, gas penuh                                        |
 | gear: low, mid, high, sport             | gigi: rendah, sedang, tinggi, sport                            |
 | motor with a gearbox                    | motor dengan girboks. Its real gears: roda gigi                |

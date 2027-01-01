@@ -47,7 +47,7 @@ export const zhController: LanguageData = {
     'edit.still': '未采用，仍为 {value}',
     'edit.undo': '撤销',
     'edit.undoField': '撤销：{field}',
-    'edit.unlimited': '限值未知。对于与原值相差很大的值，请务必小心。',
+    'edit.unlimited': '限值未知。',
     'edit.was': '已更改，原为 {value}',
     'ports.outputRisk':
         '在接有开关或传感器的引脚上设为“输出”，可能会损坏控制器。',
@@ -55,11 +55,11 @@ export const zhController: LanguageData = {
     'info.more': '这是什么意思？',
     'info.plain': '它的作用',
     'info.careful': '它的作用及风险',
-    'careful.any': '请小心',
-    'careful.higher': '设为较高的值时请小心',
-    'careful.lower': '设为较低的值时请小心',
-    'careful.on': '开启此项时请小心',
-    'careful.off': '关闭此项时请小心',
+    'careful.any': '风险',
+    'careful.higher': '设为较高的值时的风险',
+    'careful.lower': '设为较低的值时的风险',
+    'careful.on': '开启此项时的风险',
+    'careful.off': '关闭此项时的风险',
 
     // The list of all changes
     'changes.back': '返回设置',
@@ -144,7 +144,7 @@ export const zhController: LanguageData = {
     'write.tabs': '请关闭 Revvia 的所有其他标签页和窗口。它们可能会干扰写入。',
     'write.noLocks': '此浏览器无法阻止 Revvia 的其他标签页在写入期间发送数据。',
     'write.prepare':
-        '请停好车辆，使其不会溜车或倒下。不要触碰转把。写入会立即切断驱动。完成之前，请让车辆和适配器的电源保持打开，最多需要一分钟。',
+        '请停好车辆。不要触碰油门。写入会立即切断驱动。完成之前，请让车辆和适配器的电源保持打开，最多需要一分钟。',
     'write.missingOne': '有 1 个框未勾选。',
     'write.missingMany': '有 {count} 个框未勾选。',
     'write.showMissing': '转到第一个',
@@ -156,7 +156,7 @@ export const zhController: LanguageData = {
     'write.check.canId':
         '有一个端口用于选择 CAN ID。之后此适配器可能无法连接到控制器。',
     'write.check.learning':
-        '自学习已开启，因此下次启动时电机可能会自行转动。电机已牢固安装，并且没有人在车轮附近。',
+        '自学习已开启，因此下次启动时电机可能会自行转动。电机已牢固安装，并且可以自由转动。',
     'write.check.sameInFile': '{values} 文件中的内容与控制器相同。我要保留它。',
     'write.check.oldFunction': '{ports} 我要使用新的功能。',
     'write.check.otherModel':
@@ -182,7 +182,6 @@ export const zhController: LanguageData = {
     'write.start': '写入控制器',
     'write.blind': '不先读取直接写入',
     'write.blindTitle': '不先读取直接写入',
-    'write.formTitle': '写入的内容',
     'write.showForm': '显示其他要写入的更改',
     'write.blindHelp':
         '仅用于始终没有应答的控制器。将发送所有设置，而不只是更改，并且没有备份。如果控制器其实有应答，就不会写入任何内容。',
@@ -203,15 +202,13 @@ export const zhController: LanguageData = {
     'write.unreadable.question':
         'Revvia 会在没有这些数据的情况下启动，也不会就其中的内容发出警告。它不会被删除，只是以另一个名称存储。',
     'write.everything': '所有设置都会被替换',
-    'write.keepStill': '请让车辆保持静止，不要触碰转把。',
     'write.factory.title': '设置可能不会被存储，仍要写入吗？',
     'write.factory.question':
         '品牌编号 15 可能是工厂模式，在版本 30 和 94 的固件中就是如此。在版本 94 中，欠压值恰好为 2.1 V 时也是一样。在版本 30 中，它是真实的限值，几乎无法保护电池。在工厂模式下，写入不会存储任何设置，只存储型号和没有人能读取的隐藏上限。重启之后，旧的设置又会恢复。如果控制器保留了编号 15，它看起来就像是只读的。要避免这种情况，请取消，并更改该值。',
     'write.factory.action': '仍然写入',
     'write.factory.sent':
         '品牌编号 15 可能是不存储任何设置的工厂模式。在某些版本中，欠压值恰好为 2.1 V 时也是一样。在其他版本中，它是真实的限值，几乎无法保护电池。只有重启才能知道是哪一种。',
-    'write.learningNote':
-        '⚠ 自学习已开启。下次启动时，电机可能会自行转动。请牢固安装电机，并让所有人远离车轮。',
+    'write.learningNote': '⚠ 自学习已开启。下次启动时，电机可能会自行转动。',
     'write.phase.reading': '正在读取并检查控制器',
     'write.phase.comparing': '正在读取并比较',
     'write.phase.restarting': '正在重启控制器',
@@ -230,10 +227,9 @@ export const zhController: LanguageData = {
     'write.failed.notRestarted': '控制器没有重启',
     'write.after.title': '设置已发送。接下来做什么？',
     'write.after.note':
-        '“重启”会切断驱动，然后进行比较。只有这样才能知道设置是否会保留。请让车辆保持静止并固定好，不要触碰转把。“检查”会在不重启的情况下进行比较。',
+        '“重启”会切断驱动，然后进行比较。只有这样才能知道设置是否会保留。“检查”会在不重启的情况下进行比较。',
     'write.restart.title': '重启控制器？',
-    'write.restart.note':
-        '这会切断驱动几秒钟，然后比较设置。请让车辆保持静止并固定好，不要触碰转把。',
+    'write.restart.note': '这会切断驱动几秒钟，然后比较设置。不要触碰油门。',
     'write.after.restart': '重启',
     'write.after.check': '检查',
     'write.after.done': '完成',
@@ -244,8 +240,7 @@ export const zhController: LanguageData = {
     'write.earlier.different':
         '在这次比较之后，Revvia 从某个控制器读取了其他设置，因此这可能已不再属实。',
     'write.otherOpenTitle': '另一个问题尚未解决',
-    'write.otherOpen':
-        '有一个控制器仍存在另一次写入造成的问题。请不要使用那辆车。',
+    'write.otherOpen': '有一个控制器仍存在另一次写入造成的问题。',
     'write.showOther': '查看那个问题',
     'write.which':
         'Revvia 曾在 {time} 写入一个控制器：{what}。这是同一个吗？自 {since} 以来，它是否关闭并重新打开过？',
@@ -335,8 +330,8 @@ export const zhController: LanguageData = {
     'write.unknown.blind':
         '已发送全部内容，但控制器没有应答。在重启之前，这是正常的。',
     'write.others': '如果这不起作用，或不是您想要的：',
-    'write.step.doNotDrive': '不要使用车辆，并让驱动轮保持离地。',
-    'write.step.doNotDriveThat': '不要使用那辆车，并让它的驱动轮保持离地。',
+    'write.step.doNotDrive': '在问题解决之前，不要使用车辆。',
+    'write.step.doNotDriveThat': '在问题解决之前，不要使用那辆车。',
     'write.step.keepOn': '如果可以，请让车辆电源暂时保持打开。',
     'write.step.connect': '检查插头，然后重新连接。',
     'write.step.compare': '读取并比较。这不会改变任何内容。',
@@ -351,7 +346,7 @@ export const zhController: LanguageData = {
     'write.step.restartToUse':
         '关闭车辆电源，等待几秒钟，然后打开。有些设置可能在此之后才会生效。',
     'write.step.learning':
-        '⚠ 自学习已开启：下次启动时，电机可能会自行转动。请先牢固安装电机，抬起驱动轮，并让所有人远离。',
+        '⚠ 自学习已开启：下次启动时，电机可能会自行转动。请先牢固安装电机，或将车辆置于支架上，使所有驱动轮离地。',
     'write.step.learningRestart':
         '关闭车辆电源，等待 10 秒，再打开。让电机完成自学习。',
     'write.step.learningPort':
@@ -362,9 +357,6 @@ export const zhController: LanguageData = {
         '当 Revvia 询问时，请选择“是同一个，曾关闭过”。如果没有询问，请使用“已关闭并重新打开，比较”。',
     'write.step.checkOld':
         '当 Revvia 询问时，请选择“是同一个，曾关闭过”。如果没有询问，请使用“已关闭并重新打开，比较”。只有这样才能知道旧的设置是否会保留。',
-    'write.step.test': '在驱动轮离地的情况下，测试刹车和转把。',
-    'write.step.testAndUse':
-        '行驶之前，请在驱动轮离地的情况下测试刹车和转把。之后就完成了。',
     'write.step.canId':
         '启动后没有应答？CAN ID 或 CAN 总线设置现在可能已经不同。请使用串口接头，或者不先读取，直接写入旧的设置。',
     'write.step.power':
@@ -376,9 +368,9 @@ export const zhController: LanguageData = {
         '在那之前，没有人知道设置是否会保留。如果重启后故障仍然存在，也许存储的设置有问题。',
     'write.step.repair': '控制器可能需要维修。您可以重启它，并再比较一次。',
     'write.step.accept':
-        '如果控制器始终不接受这些值，或者您用其他软件更改过它们，可以保留控制器现有的内容。只有当您知道这是安全的，才可以这样做。',
+        '如果控制器始终不接受这些值，或者您用其他软件更改过它们，可以保留控制器现有的内容。',
     'write.step.keep':
-        'Revvia 无法写入仍然不同的内容。如果您知道它对这辆车是安全的，请保留控制器现有的内容。',
+        'Revvia 无法写入仍然不同的内容。您可以保留控制器现有的内容。',
     'write.step.keepOther':
         '如果差异仍然存在，而一切工作正常，请使用“保留控制器现有的内容”。之后 Revvia 不再发出警告。',
     'write.step.report': '保存问题报告，并凭它寻求帮助。',
@@ -420,8 +412,7 @@ export const zhController: LanguageData = {
         '问题尚未解决，Revvia 不会再提醒您。它只会在下次写入之前询问这是哪个控制器。',
     'write.closeAction': '关闭警告',
     'write.acceptTitle': '保留控制器现有的内容？',
-    'write.acceptQuestion':
-        'Revvia 会把这些值视为正确，并不再发出警告。只有当您知道它们对这辆车是安全的，才可以这样做。',
+    'write.acceptQuestion': 'Revvia 会把这些值视为正确，并不再发出警告。',
     'write.backups': '本设备上的备份',
     'write.backupsHelp':
         '最近 20 次写入，每次写入之前的内容。清除此页面的数据会删除它们。',
@@ -439,18 +430,17 @@ export const zhController: LanguageData = {
     'risk.batteryCurrent':
         '电池电流过大可能会烧毁控制器，通过刹车充电时也是如此。电池的保护功能也可能在行驶中切断电源。',
     'risk.brakeSwitch':
-        '如果此项与刹车开关不匹配，刹车时电机可能会继续驱动。请在驱动轮离地的情况下测试刹车。在其他版本中，此项是电机降噪，电机在高速时可能会转得过快。',
+        '如果此项与刹车开关不匹配，刹车时电机可能会继续驱动。在其他版本中，此项是电机降噪，电机在高速时可能会转得过快。',
     'risk.calibration':
         '如果数值错误，电压和电流的限值可能无法保护电池和控制器。各手册认为没有必要更改此项。',
     'risk.canId':
         '这很可能会更改控制器的 CAN ID。Revvia、其他程序和仪表可能都无法再连接到它。',
     'risk.directionPort':
-        '从名称来看，此功能会改变电机的方向，也许是改变一个角度。如果不匹配，电机可能会抖动、反转或飞车，也许在行驶中也会发生。请在驱动轮离地的情况下测试。',
+        '从名称来看，此功能会改变电机的方向，也许是改变一个角度。如果不匹配，电机可能会抖动、反转或飞车，也许在行驶中也会发生。',
     'risk.fluxWeakening': '过大可能会使电机磁铁的磁性永久减弱，并烧毁控制器。',
     'risk.interlockPort':
         '从名称来看，此功能会在某些时候阻止电机运转，例如在驻车时或座位上没有人时。如果没有此功能，或信号错误，电机可能会意外运转。',
-    'risk.motorMatch':
-        '如果此项与电机不匹配，电机可能会抖动、反转或飞车。请在驱动轮离地的情况下测试。',
+    'risk.motorMatch': '如果此项与电机不匹配，电机可能会抖动、反转或飞车。',
     'risk.outputPort':
         '这样控制器会驱动此引脚，而不是读取它。如果它接有开关或传感器，控制器可能会损坏。',
     'risk.overvoltage': '如果过高，电池和控制器可能会损坏。',
@@ -467,36 +457,35 @@ export const zhController: LanguageData = {
     'risk.secureBoot':
         '车辆可能一通电就处于可行驶状态，而不必操作安全开关。电机可能会意外转动。',
     'risk.selfLearning':
-        '下次启动时，电机可能会自行转动，以学习其角度和极对数。请牢固安装电机，绝对不要用手拿着它，让驱动轮保持离地，并让手和衣物远离。之后请把端口改回原来的功能。只有某些版本会这样做。',
+        '下次启动时，电机可能会自行转动，以学习其角度和极对数。请牢固安装电机，或将车辆置于支架上，使所有驱动轮离地。之后请把端口改回原来的功能。只有某些版本会这样做。',
     'risk.startPhaseCurrent':
         '有一份手册说，起步相线电流不得高于相线电流限值。控制器可能会过热并烧毁。',
     'risk.temperature': '电机或控制器会在更热时才受到保护，可能会损坏。',
     'risk.temperaturePort':
         '此端口接有电机温度传感器。如果没有正确的功能，控制器可能检测不到电机过热。各手册都说不要更改它。',
     'risk.throttleEnd':
-        '从这个电压起输出全部功率。如果它较低，稍微转动转把可能就已经输出全部功率。',
+        '从这个电压起输出全部功率。如果它较低，稍微打开油门可能就已经输出全部功率。',
     'risk.throttlePort':
-        '从名称来看，此功能从 CAN 总线获取转把信号。电机可能会在未操作转把时转动，或不跟随转把。',
+        '从名称来看，此功能从 CAN 总线获取油门信号。电机可能会在未操作油门时转动，或不跟随油门。',
     'risk.throttleProtect':
-        '控制器可能检测不到转把断线。电机可能会在未操作转把时运转。',
+        '控制器可能检测不到油门断线。电机可能会在未操作油门时运转。',
     'risk.throttleStart':
-        '如果此值低于转把松开时的电压，车辆电源一打开，电机就可能会自行启动。',
+        '如果此值低于油门松开时的电压，车辆电源一打开，电机就可能会自行启动。',
     'risk.undervoltage':
         '电池可能会过度放电。如果电池的保护功能在负载下将其断开，控制器可能会烧毁。',
     'risk.weakFlux':
-        '如果数值错误，电机在高速时可能会抖动、失去动力或过热。有一份手册说不要更改它。请小步调整，查看电机轴的值，并在驱动轮离地的情况下测试。',
+        '如果数值错误，电机在高速时可能会抖动、失去动力或过热。有一份手册说不要更改它。请小步调整，并查看电机轴的值。',
     'risk.brand':
         '15 不是品牌。在我们能够读取的所有固件中，设为此值后，写入不会存储任何设置，只存储型号和隐藏的上限，并且控制器看起来就像是只读的。还没有人试过。',
     'risk.currentTimeOff':
         '在某个固件版本中，运动模式的电流限值此时会在每个档位中始终有效，而不会降到“充电电流限值”。',
     'risk.hillDescent':
         '有一份手册说，这不适用于轮毂电机，因为电机的转轴可能会松动。',
-    'risk.hillHold':
-        '控制器过热时，它会停止保持车辆，车辆可能会溜车。停在坡上时，请始终使用刹车。',
+    'risk.hillHold': '控制器过热时，它会停止保持车辆，车辆可能会溜车。',
     'risk.phaseTime':
         '过大的电流持续过久，会使控制器过热并烧毁。在我们读取的固件中，0 会关闭此保护。',
     'risk.rateOfDecline':
-        '松开转把后，电机继续驱动的时间可能会比您预期的更长。',
+        '松开油门后，电机继续驱动的时间可能会比您预期的更长。',
     'risk.speedLimitsOff':
         '在我们读取的固件中，档位、限速、倒车和移车助力的限值只有在此项开启时才有效。车辆可能会比预期快得多，倒车时也是如此。还没有人试过。',
     'risk.startingTorque': '如果大于 0，车辆在打开电源时可能会自行开走。',
@@ -504,8 +493,8 @@ export const zhController: LanguageData = {
     // Electrical safety. The second is next to every advice about faults
     // that is about wires, plugs or the relay. The first is above those faults.
     'safety.highVoltage':
-        '危险，高压：48 到 96 V，电池充满时更高。触电或短路可能致命，即使车辆电源已关闭也是如此。请关闭车辆电源，只用眼睛查看。不要触碰、拔下或打开任何东西。其余的事情请交给电动车维修店。',
-    'safety.wiring': '高压，即使车辆电源已关闭也是如此。只能查看，不要触碰。',
+        '危险，高压：48 到 96 V，电池充满时更高。触电或短路可能致命，即使车辆电源已关闭也是如此。',
+    'safety.wiring': '高压，即使车辆电源已关闭也是如此。',
     'notice.bridge.busFailed':
         'CAN 总线上的错误太多，因此适配器停止了发送。请检查插头和电线，然后断开并重新连接。',
     'notice.bridge.otherAdapter':
@@ -530,14 +519,13 @@ export const zhController: LanguageData = {
     'notice.noAnswerBluetooth':
         '常见的蓝牙适配器没有 CAN 总线。它只能在控制器的串口接头上工作。',
     'notice.write.running': '正在把设置写入控制器。请让车辆电源保持打开。',
-    'notice.write.problem':
-        '有一次写入没有正常结束。在问题解决之前，不要使用那辆车。',
+    'notice.write.problem': '有一次写入没有正常结束。',
     'notice.write.compare':
         '新的设置尚未在重启后进行比较。请将车辆电源关闭再打开，连接并比较。',
     'notice.write.compareOld':
         '控制器具有上次写入之前的设置。请将车辆电源关闭再打开，连接并比较。',
     'notice.write.memory':
-        '只有重启才能知道上次写入存储了什么。在您将车辆电源关闭再打开并进行比较之前，不要使用车辆。',
+        '只有重启才能知道上次写入存储了什么。请将车辆电源关闭再打开，连接并比较。',
     'notice.write.otherData':
         '上次写入之后，一些含义未知的数据有不同。这可能是正常的。',
     'notice.write.unreadable':
@@ -741,7 +729,7 @@ export const zhController: LanguageData = {
     'problem.writeNoLive': '控制器没有说明电机是否静止。请重试。',
     'problem.writeMixed':
         '上次写入没有得到确认，因此设置可能新旧混合。没有发送任何内容。请先重启控制器。',
-    'problem.writeMotor': '电机正在转动。请等待它静止，不要触碰转把。',
+    'problem.writeMotor': '电机正在转动。请等待它静止，不要触碰油门。',
     'problem.writeFault':
         '控制器报告了新的故障：涉及控制器本身、其存储器或电机飞车。请将车辆电源关闭再打开。如果故障仍然存在，此页面会询问您是否仍要写入。',
     'problem.writeFactory':
@@ -868,13 +856,13 @@ export const zhController: LanguageData = {
     'fault.4': '过压',
     'fault.5': '控制器错误',
     'fault.6': '电机堵转',
-    'fault.7': '转把错误',
+    'fault.7': '油门错误',
     'fault.8': '飞车',
     'fault.9': '写入存储器：写入后到重启前属于正常现象',
     'fault.11': '启动自检失败',
     'fault.12': '控制器或电机过热（故障 12）',
     'fault.13': '过流（软件）',
-    'fault.14': '转把失效',
+    'fault.14': '油门失效',
     'fault.15': '电流传感器错误 1',
     'fault.16': '电流传感器错误 2',
     'fault.17': '刹车失效',
@@ -902,25 +890,24 @@ export const zhController: LanguageData = {
         '在我们读取的大多数固件中：启动时电流传感器不在零位。请将车辆电源关闭再打开。如果故障再次出现，控制器可能需要维修。',
     'faultHelp.6': '请确认没有东西卡住电机或它所驱动的部件，并且刹车没有卡滞。',
     'faultHelp.7':
-        '转把电压超出了限值。请松开转把，将车辆电源关闭再打开。如果故障再次出现，请关闭车辆电源并查看转把的插头。',
-    'faultHelp.8':
-        '电机在不该转动时转动了。不要使用车辆。请检查转把和电机设置。',
+        '油门电压超出了限值。请松开油门，将车辆电源关闭再打开。如果故障再次出现，请关闭车辆电源并查看油门的插头。',
+    'faultHelp.8': '电机在不该转动时转动了。请检查油门和电机设置。',
     'faultHelp.9':
-        '写入或自学习后，在重启之前这是正常的。如果它仍然存在，也许存储的设置有问题。在您将车辆电源关闭再打开并比较设置之前，不要使用车辆。',
+        '写入或自学习后，在重启之前这是正常的。如果它仍然存在，也许存储的设置有问题。请将车辆电源关闭再打开，并比较设置。',
     'faultHelp.11':
-        '请关闭车辆电源，然后在不触碰转把和刹车的情况下打开。如果故障再次出现，请关闭车辆电源并查看它们的插头。故障列表没有解释此故障。',
+        '请关闭车辆电源，然后在不触碰油门和刹车的情况下打开。如果故障再次出现，请关闭车辆电源并查看它们的插头。故障列表没有解释此故障。',
     'faultHelp.12':
         '请停车，让电机和控制器冷却。哪一个过热取决于固件，所以请查看两者的温度。请确认空气能到达控制器。',
     'faultHelp.13':
         '请更平缓地加速。如果故障再次出现，请关闭车辆电源并查看电机线。',
     'faultHelp.14':
-        '转把没有正常的信号。不要使用车辆。请关闭车辆电源，查看转把的插头和电线。',
+        '油门没有正常的信号。请关闭车辆电源，查看油门的插头和电线。',
     'faultHelp.15':
         '控制器无法测量电流。请将车辆电源关闭再打开。如果故障再次出现，控制器可能需要维修。',
     'faultHelp.16':
         '控制器无法测量电流。请将车辆电源关闭再打开。如果故障再次出现，控制器可能需要维修。',
     'faultHelp.17':
-        '请检查刹车开关是否正常工作，并确认刹车没有一直处于启动状态。使用车辆之前，请测试刹车。',
+        '请检查刹车开关是否正常工作，并确认刹车没有一直处于启动状态。',
     'faultHelp.18':
         '在我们读取的固件中：主继电器应闭合之前，其后方已有电压。请关闭车辆电源，查看继电器的插头。继电器可能需要更换。',
     'faultHelp.19':
@@ -945,7 +932,7 @@ export const zhController: LanguageData = {
     // Groups
     'group.battery': '电池电压',
     'group.current': '电流',
-    'group.throttle': '转把电压',
+    'group.throttle': '油门电压',
     'group.start': '加速与起步',
     'group.device': '控制器',
     'group.gearSpeed': '各档位的速度',
@@ -1035,16 +1022,16 @@ export const zhController: LanguageData = {
     'fieldHelp.currentCalibration': '校正测得的电池电流。没有单位。',
     'field.throttleLowProtect': '低保护值',
     'fieldHelp.throttleLowProtect':
-        '低于此值即为转把故障，例如断线。必须低于转把松开时的电压。',
+        '低于此值即为油门故障，例如断线。必须低于油门松开时的电压。',
     'field.throttleStart': '起始电压',
     'fieldHelp.throttleStart':
-        '高于此值时，电机启动。必须高于转把松开时的电压。如果高出很多，转把的开始一段不起作用。',
-    'field.throttleEnd': '转把到底电压',
+        '高于此值时，电机启动。必须高于油门松开时的电压。如果高出很多，油门的开始一段不起作用。',
+    'field.throttleEnd': '油门到底电压',
     'fieldHelp.throttleEnd':
-        '从这个电压起输出全部功率。如果您的转把始终达不到它，您就永远得不到全部功率。',
+        '从这个电压起输出全部功率。如果您的油门始终达不到它，您就永远得不到全部功率。',
     'field.throttleHighProtect': '高保护值',
     'fieldHelp.throttleHighProtect':
-        '高于此值即为转把故障，例如短路。必须高于转把转到底时的电压，并低于它的 5 V 供电电压。',
+        '高于此值即为油门故障，例如短路。必须高于油门开到底时的电压，并低于它的 5 V 供电电压。',
     'field.startingTorque': '起始扭矩',
     'fieldHelp.startingTorque':
         '仅用于带变速箱的电机：起步时消除齿轮之间的间隙。通常为 0。',
@@ -1052,9 +1039,9 @@ export const zhController: LanguageData = {
     'fieldHelp.torqueSmoothingFactor':
         '仅用于带变速箱的电机：让齿轮平顺结合，没有冲击。较高的值会延迟全部扭矩。0 为关闭。',
     'field.rateOfRise': '上升斜率',
-    'fieldHelp.rateOfRise': '转动转把时，功率跟随的快慢。值越高越快。',
+    'fieldHelp.rateOfRise': '打开油门时，功率跟随的快慢。值越高越快。',
     'field.rateOfDecline': '下降斜率',
-    'fieldHelp.rateOfDecline': '松开转把时，功率下降的快慢。值越高越快。',
+    'fieldHelp.rateOfDecline': '松开油门时，功率下降的快慢。值越高越快。',
     'field.softStart': '软启动',
     'fieldHelp.softStart': '从静止状态平缓加速。',
     'field.softStartGrade': '软启动级别',
@@ -1063,16 +1050,15 @@ export const zhController: LanguageData = {
     'fieldHelp.secureBoot':
         '必须先操作安全开关，车辆才能运转。如果没有这样的开关，车辆可能完全无法运转。原版软件称之为“Secure boot”（安全启动）。',
     'field.model': '产品型号',
-    'fieldHelp.model': '由控制器报告。EM-200/2SP 会报告为 EM-100S。',
+    'fieldHelp.model':
+        '由控制器报告。EM-200/2SP 会报告为 EM-100S。蓝色 USB 转 CAN 适配器对每个控制器都报告 20。',
     'field.brand': '厂家品牌',
     'fieldHelp.brand': '车辆制造商。大多数编号的作用未知。',
     'field.softwareVersion': '固件版本',
-    'fieldHelp.softwareVersion':
-        '不同的版本可能报告相同的编号。使用 CAN 时，它很可能来自适配器。',
+    'fieldHelp.softwareVersion': '不同的版本可能报告相同的编号。',
     'field.hardwareVersion': '硬件版本',
 
-    'fieldHelp.hardwareVersion':
-        '可能不准确。使用 CAN 时，它很可能来自适配器。',
+    'fieldHelp.hardwareVersion': '可能不准确。',
     'field.maxRpmGear1': '低速档速度',
     'fieldHelp.maxRpmGear1':
         '低速档的最高电机转速，为“下坡电刹车速度”的百分比。很可能只有在下坡电刹车辅助开启时才有效。',
@@ -1115,7 +1101,7 @@ export const zhController: LanguageData = {
     'fieldHelp.reverseSpeedMax': '最高速度的百分比。',
     'field.cruiseControl': '巡航',
     'fieldHelp.cruiseControl':
-        '不用转把即可保持速度。刹车或您做的任何其他操作都会结束巡航。请先测试这一点。需要一个具有巡航功能的端口。',
+        '不用油门即可保持速度。刹车或您做的任何其他操作都会结束巡航。需要一个具有巡航功能的端口。',
     'field.hillDescentControlHDC': '下坡电刹车辅助 (HDC)',
     'fieldHelp.hillDescentControlHDC':
         '把电机限制在下面的速度，超过时会制动。在我们读取的固件中，其他速度限值只有在此项开启时才有效。较新的 Votol 程序称之为“Constant speed”（定速）。',
@@ -1124,7 +1110,7 @@ export const zhController: LanguageData = {
         '最高电机转速。超过时，下坡电刹车辅助会制动。档位、限速、倒车和移车助力的限值都是它的百分比。',
     'field.hillHoldControlHHC': '坡道驻车辅助 (HHC)',
     'fieldHelp.hillHoldControlHHC':
-        '在坡上起步时，防止车辆后溜一段时间。它不能代替刹车，并会使控制器发热。有一份手册说它用于三轮车。',
+        '在坡上起步时，防止车辆后溜一段时间。它会使控制器发热。有一份手册说它用于三轮车。',
     'field.movingVehicleBooster': '移车助力',
     'fieldHelp.movingVehicleBooster':
         '您推车时，电机提供助力。原版软件称之为“Moving vehicle booster”（移车助力）。',
@@ -1267,7 +1253,7 @@ export const zhController: LanguageData = {
     'portFunction.39': '主继电器',
     'portFunction.46': '两档',
     'portFunction.47': '四档',
-    'portFunction.49': '转把使能',
+    'portFunction.49': '油门使能',
     'portFunction.50': '滑行使能',
     'portFunction.51': 'KTY84-150 电机温度传感器',
     'portFunction.52': 'MF52-103 (B3380) 电机温度传感器',
@@ -1289,7 +1275,7 @@ export const zhController: LanguageData = {
     'portFunction.44': '电机方向（120，某些版本中为 120N）',
     'portFunction.45': '电机方向（60，某些版本中为 120P）',
     'portFunction.57': '驻车保持检测',
-    'portFunction.63': '通过 CAN 的转把信号',
+    'portFunction.63': '通过 CAN 的油门信号',
     'portFunction.64': '驻车、倒车、巡航和跛行模式',
     'portFunction.66': '驻车、倒车、换档和跛行模式',
     'portFunction.67': '钥匙联锁',
@@ -1337,7 +1323,7 @@ export const zhController: LanguageData = {
     'firmware.dangerFile':
         '只能使用专门用于此控制器的文件。错误的文件可能会使控制器无法再使用。',
     'firmware.dangerFail': '如果刷写失败，在另一次刷写成功之前，车辆无法行驶。',
-    'firmware.dangerReady': '请用脚撑停好车辆，电池充好电，并拔下充电器。',
+    'firmware.dangerReady': '请给电池充好电，拔下充电器，并停好车辆。',
     'firmware.needAdapter': '请先用蓝色 USB 适配器连接。',
     'firmware.silent': '控制器没有应答。只有在之前刷写失败过的情况下才继续。',
     'firmware.waiting': '正在等待控制器应答。',
@@ -1380,33 +1366,31 @@ export const zhController: LanguageData = {
 
     'remote.title': '远程控制',
     'remote.open': '打开远程控制',
-    'remote.dangerTitle': '车轮将会转动',
-    'remote.dangerWheel':
-        '驱动轮必须悬空，并使用不会翻倒的支架。请让手、衣物和线缆远离。',
+    'remote.dangerTitle': '电机将会转动',
+    'remote.dangerWheel': '请将车辆置于支架上，使所有驱动轮离地。',
     'remote.dangerSwitch':
         '请让车辆的电源开关保持在伸手可及的范围内。它是唯一始终有效的停止方式。',
-    'remote.dangerIgnored': '在此期间，驻车、转把、刹车手柄和边撑都不起作用。',
-    'remote.confirm': '车轮已悬空，没有人在它附近，并且我能够到开关。',
-    'remote.level': '最大转把开度',
+    'remote.dangerIgnored': '在此期间，驻车、油门、刹车和边撑都不起作用。',
+    'remote.confirm': '车辆已置于支架上，所有驱动轮离地，并且我能够到开关。',
+    'remote.level': '最大油门开度',
     'remote.percent': '{percent}%',
     'remote.offline': '请先连接控制器。',
     'remote.start': '接管控制',
     'remote.stop': '停止',
     'remote.forward': '按住前进',
     'remote.reverse': '按住倒车',
-    'remote.stillTurning': '车轮仍在转动。请等到它静止，然后重新按下。',
-    'remote.throttle': '转把',
+    'remote.stillTurning': '电机仍在转动。请等到它静止，然后重新按下。',
+    'remote.throttle': '油门',
     'remote.phase.reading': '正在读取设置',
-    'remote.phase.watching': '正在检查车轮是否静止',
+    'remote.phase.watching': '正在检查电机是否静止',
     'remote.phase.taking': '正在接管控制',
-    'remote.phase.ready': '已就绪。按住按钮即可转动车轮。',
-    'remote.phase.running': '正在运转。松手即可松开转把。',
+    'remote.phase.ready': '已就绪。按住按钮即可转动电机。',
+    'remote.phase.running': '正在运转。松手即可松开油门。',
     'remote.phase.stopping': '正在交还控制',
-    'remote.phase.coasting': '正在等待车轮静止',
-    'remote.mayTurn':
-        '车轮可能仍在转动。请关闭车辆电源，在车轮静止之前不要触碰它。',
+    'remote.phase.coasting': '正在等待电机静止',
+    'remote.mayTurn': '电机可能仍在转动。请关闭车辆电源。',
     'remote.oldFault':
-        '远程控制之后，“转把错误”是正常的。行驶或重启车辆后，它就会消失。',
+        '远程控制之后，“油门错误”是正常的。行驶或重启车辆后，它就会消失。',
     'remote.gear': '现在的档位是中速。行驶之前，请重新选择您的档位。',
     'remote.again': '重新开始',
     'remote.ended': '您已将其停止。车辆已重新获得控制。',
@@ -1417,72 +1401,71 @@ export const zhController: LanguageData = {
     'remote.reason.calibration':
         '控制器中的电压或电流标定值异常，因此远程控制不安全。',
     'remote.reason.current':
-        '已停止：对悬空的车轮来说，{current} A 过大。请确认没有东西卡住它。',
+        '已停止：对没有负载的电机来说，{current} A 过大。请确认没有东西卡住它。',
     'remote.reason.fault': '控制器报告：{faults}',
     'remote.reason.hidden': '已停止：应用已不在屏幕上。',
     'remote.reason.idle': '已停止：一分钟内没有使用任何按钮。',
     'remote.reason.left': '已停止：您离开了页面。',
     'remote.reason.lost':
         '连接失败，或另一个标签页正在使用它。控制器会在收到最后一条消息半秒后自行停止。',
-    'remote.reason.moving': '电机正以 {rpm} RPM 转动。请等到车轮静止。',
+    'remote.reason.moving': '电机正以 {rpm} RPM 转动。请等到它静止。',
     'remote.reason.brake': '刹车已启动。请松开刹车，然后重新开始。',
     'remote.reason.notTaken': '控制器停留在驻车状态，没有接受远程控制。',
     'remote.reason.otherButton': '已停止：两个方向同时被按下。',
     'remote.reason.paused':
         '已停止：浏览器将应用暂停了 {ms} ms。请关闭其他应用，然后重试。',
-    'remote.reason.speed': '已停止：{rpm} RPM 高于此转把开度的预期值。',
-    'remote.reason.throttle': '控制器中的转把电压彼此不匹配。请先检查它们。',
+    'remote.reason.speed': '已停止：{rpm} RPM 高于此油门开度的预期值。',
+    'remote.reason.throttle': '控制器中的油门电压彼此不匹配。请先检查它们。',
     'remote.reason.unread': '已读取设置两次，但两次不相同。请重试。',
-    'throttle.title': '转把标定',
-    'throttle.open': '与实际转把比较',
+    'throttle.title': '油门标定',
+    'throttle.open': '与实际油门比较',
     'throttle.how': '如何测量',
     'throttle.measure': '测量',
     'throttle.untested': '这是新功能：还没有人在真实的车辆上试过。',
     'throttle.safety':
-        '请固定好车辆，使驱动轮悬空，并让所有人远离它。如果未处于驻车状态，转动转把时，驱动轮会全速转动。',
+        '请将车辆置于支架上，使所有驱动轮离地。如果未处于驻车状态，打开油门时，电机会全速转动。',
     'throttle.wires':
-        '只触碰转把的细线，绝对不要将其中两根连接在一起。粗线带有电池的危险电压。',
+        '只触碰油门的细线，绝对不要将其中两根连接在一起。粗线带有电池的危险电压。',
     'throttle.stepStand': '打开车辆电源，如果车辆有驻车功能，请保持驻车。',
     'throttle.stepProbe':
         '万用表：直流电压档，红表笔线插入 V 插孔，而不是 A。黑表笔从插头背面接触地线。',
     'throttle.stepSupply': '红表笔接触供电线：通常接近 5 V。',
     'throttle.stepClosed':
-        '红表笔接触信号线，松开转把。读数三次：缓慢回位后、松手让它弹回后，以及晃动它的线缆时。',
-    'throttle.stepOpen': '缓慢转动转把到底，只停留片刻。读数三次。',
+        '红表笔接触信号线，松开油门。读数三次：缓慢回位后、松手让它弹回后，以及晃动它的线缆时。',
+    'throttle.stepOpen': '缓慢打开油门到底，只停留片刻。读数三次。',
     'throttle.closed': '松开',
     'throttle.opened': '转到底',
     'throttle.reading': '读数 {number}，单位 V',
     'throttle.supply': '供电线，单位 V',
     'throttle.needed':
-        '请输入供电电压、至少两个转把松开时的读数，以及一个转把转到底时的读数。',
+        '请输入供电电压、至少两个油门松开时的读数，以及一个油门开到底时的读数。',
     'throttle.spread':
-        '同一位置的读数相差很大。转把可能卡滞，或接触不良。请先解决此问题，再更改设置。',
+        '同一位置的读数相差很大。油门可能卡滞，或接触不良。请先解决此问题，再更改设置。',
     'throttle.result': '比较',
     'throttle.noSettings': '要进行比较，请连接控制器或打开文件。',
     'throttle.now': '现在为 {value}。',
     'throttle.suggested': '建议值：{value}',
-    'throttle.allFit': '设置适合您的转把。不需要更改。',
-    'throttle.someWrong': '不适合您转把的设置：{count}',
-    'throttle.useHelp': '写入之后，首次尝试时请抬起车轮。',
+    'throttle.allFit': '设置适合您的油门。不需要更改。',
+    'throttle.someWrong': '不适合您油门的设置：{count}',
     'throttle.use': '使用建议值',
     'throttle.verdict.close': '与相邻的设置太接近。',
     'throttle.verdict.creeps': '太低：电机可能会自行转动。',
-    'throttle.verdict.early': '偏低：转把提前达到全开。',
-    'throttle.verdict.faults': '正常使用会导致转把故障。',
+    'throttle.verdict.early': '偏低：油门提前达到全开。',
+    'throttle.verdict.faults': '正常使用会导致油门故障。',
     'throttle.verdict.fits': '适合。',
-    'throttle.verdict.late': '偏高：转把的开始一段不起作用。',
-    'throttle.verdict.never': '太高：转把不一定能达到全开。',
+    'throttle.verdict.late': '偏高：油门的开始一段不起作用。',
+    'throttle.verdict.never': '太高：油门不一定能达到全开。',
     'throttle.verdict.tight': '可用，但只是勉强。',
     'throttle.verdict.unnoticed': '断线或短路可能不会被检测到。',
     'throttle.problem.highOpen':
-        '转把转到底：与供电电压太接近，无法检测到短路。请重新测量，并检查转把。',
+        '油门开到底：与供电电压太接近，无法检测到短路。请重新测量，并检查油门。',
     'throttle.problem.lowClosed':
-        '转把松开：与 0 V 太接近，无法检测到断线。请重新测量，并检查转把。',
+        '油门松开：与 0 V 太接近，无法检测到断线。请重新测量，并检查油门。',
     'throttle.problem.number': '请输入数字，例如 1.25。',
     'throttle.problem.range':
-        '转把松开和转到底时的电压彼此太接近，无法得出安全的设置。请重新测量，并检查转把。',
+        '油门松开和开到底时的电压彼此太接近，无法得出安全的设置。请重新测量，并检查油门。',
     'throttle.problem.swapped':
-        '转动转把时，电压必须上升。请重新测量，不要只是对调数值。如果电压确实下降，不要使用这些设置：电机可能会以全部功率启动。',
+        '打开油门时，电压必须上升。请重新测量，不要只是对调数值。如果电压确实下降，不要使用这些设置：电机可能会以全部功率启动。',
     'throttle.problem.voltage':
-        '转把不可能有这些电压。供电电压为 3 到 5.5 V，信号电压更低。',
+        '油门不可能有这些电压。供电电压为 3 到 5.5 V，信号电压更低。',
 };

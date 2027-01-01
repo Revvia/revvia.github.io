@@ -21,7 +21,6 @@ export const trCapture: LanguageData = {
     'capture.unsupported.usbSerial': 'Bu tarayıcı seri portları kullanamaz.',
     'capture.bitRate': 'CAN hattının hızı',
     'capture.kbit': '{count} kbit/s',
-    'capture.safety': 'Sürüş sırasında telefonu kullanmayın.',
 
     // Recording
     'capture.start': 'Kaydı Başlat',

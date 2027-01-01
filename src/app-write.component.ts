@@ -170,9 +170,6 @@ const editedOrFile = ({ view, viewed }: SettingsState) =>
                     {{text(phase === 'comparing' ? 'write.phaseCompare' :
                     'write.keepOpen')}}
                 </p>
-                <p *if="phase === 'restarting'" class="body">
-                    {{text('write.keepStill')}}
-                </p>
             </div>
             <p *if="progress" class="body">{{progress}}</p>
         </section>
@@ -278,9 +275,7 @@ const editedOrFile = ({ view, viewed }: SettingsState) =>
         </button>
         <div *if="phase === 'idle' && !isFormFolded">
             <p *if="!connected" class="warning">{{text('write.offline')}}</p>
-            <h2 *if="hasForm" class="form">
-                {{text(blind ? 'write.blindTitle' : 'write.formTitle')}}
-            </h2>
+            <h2 *if="blind" class="form">{{text('write.blindTitle')}}</h2>
             <div *if="blind">
                 <p class="risk">{{text('write.blindHelp')}}</p>
                 <p>{{text('write.blindOpen')}}</p>
@@ -319,8 +314,8 @@ const editedOrFile = ({ view, viewed }: SettingsState) =>
             <p *if="form.unknownStays">
                 {{text(blind ? 'write.unknownBlind' : 'write.unknownStays')}}
             </p>
-            <p *if="cannot">{{cannot}}</p>
-            <p *if="summary" class="changes">
+            <p *if="cannot" class="form">{{cannot}}</p>
+            <p *if="summary" class="form">
                 <b>{{summary}}</b>
             </p>
             <button *if="isListFolded" @click="showAllRows()">
@@ -467,8 +462,6 @@ export class AppWriteComponent extends BaseComponent {
     connected = false;
     failure: WriteFailure | null = null;
     form: WriteForm;
-    // Something below is about writing.
-    hasForm = false;
     readonly hasLocks = di(TabLockService).isSupported;
     // The controller that is shown isn't the one that is connected.
     isAnother = false;
@@ -1138,7 +1131,6 @@ export class AppWriteComponent extends BaseComponent {
         this.showsOutcome = !!this.outcome && (!form.work || this.isFormFolded);
         this.isPaused = state === 'paused' && form.cannot === 'noController';
         this.cannot = this._cannotText(form);
-        this.hasForm = this.blind || !!form.work || !!this.cannot;
         this.canUndo = !this.blind && settings.view === 'controller';
         this.isListFolded = form.isLong && !this._areAllRows;
         this.tabs = this.isListFolded

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { EXAMPLE_PAGES, fromHex, text } from './helpers';
+import { EXAMPLE_PAGES, fromHex, SERIAL, text } from './helpers';
 import { FieldName, fieldNames, fields } from '../src/fields';
 import {
     copyDifferences,
@@ -281,10 +281,14 @@ test('what is sent is what was stored on the device', () => {
 });
 
 test('bytes that are always different are ignored, and only these', () => {
-    const ignored = EXAMPLE.flatMap((x, i) =>
-        isSameSettings(EXAMPLE, EXAMPLE.with(i, x ^ 1)) ? [i] : []
-    );
-    assert.deepEqual(ignored, [67, 112, 113, 114, 115, 116, 117, 118]);
+    const ignored = (settings: number[]) =>
+        settings.flatMap((x, i) =>
+            isSameSettings(settings, settings.with(i, x ^ 1)) ? [i] : []
+        );
+    const always = [67, 112, 113, 114, 115, 116, 117, 118];
+    assert.deepEqual(ignored(SERIAL), always);
+    // The blue adapter makes the versions.
+    assert.deepEqual(ignored(EXAMPLE), [49, 50, ...always]);
     assert.equal(isSameSettings(EXAMPLE, EXAMPLE.slice(0, 118)), false);
 });
 
@@ -469,13 +473,17 @@ test('writing without reading still looks at what is known', () => {
         'otherModel'
     );
     assert.equal(
-        prepareBlindWrite(stateOf(EXAMPLE, changed.with(49, 99)), said)
-            .otherVersion,
+        prepareBlindWrite(
+            stateOf(SERIAL, changed.with(49, 99)),
+            saidToBe(SERIAL)
+        ).otherVersion,
         true
     );
     assert.equal(
-        prepareBlindWrite(stateOf(EXAMPLE, changed.with(50, 99)), said)
-            .otherVersion,
+        prepareBlindWrite(
+            stateOf(SERIAL, changed.with(50, 99)),
+            saidToBe(SERIAL)
+        ).otherVersion,
         true
     );
     assert.equal(
@@ -591,13 +599,13 @@ test('each calibration and each version is noticed on its own', () => {
     }
 
     for (const byte of [49, 50]) {
-        const bytes = change(EXAMPLE, 'polePairs', 17).map((x, i) =>
+        const bytes = change(SERIAL, 'polePairs', 17).map((x, i) =>
             i === byte ? x + 1 : x
         );
-        const checks = (blind: boolean) =>
-            formWith(stateOf(EXAMPLE, bytes), {
+        const checks = (blind: boolean, now = SERIAL) =>
+            formWith(stateOf(now, bytes), {
                 blind,
-                source: saidToBe(EXAMPLE),
+                source: saidToBe(now),
             }).checks.filter((x) => x.id.startsWith('otherVersion'));
         // After reading, the numbers of a file stay out, and the box names them.
         const [box, ...others] = checks(false);
@@ -607,6 +615,11 @@ test('each calibration and each version is noticed on its own', () => {
             checks(true).map((x) => x.id),
             ['otherVersion'],
             `${byte}`
+        );
+        // Nobody knows the versions behind a blue adapter.
+        assert.deepEqual(
+            [checks(false, EXAMPLE), checks(true, EXAMPLE)],
+            [[], []]
         );
     }
 
@@ -967,16 +980,16 @@ test('without reading, the page does not say that something stays', () => {
 });
 
 test('going back also writes the versions, and names the model number', () => {
-    const now = change(EXAMPLE, 'polePairs', 17)
+    const now = change(SERIAL, 'polePairs', 17)
         .with(0, 5)
         .with(49, 9)
         .with(50, 9);
     const of = (origin: WriteSource['origin']) =>
         prepareWrite(
-            stateOf(now, EXAMPLE),
+            stateOf(now, SERIAL),
             {
                 ...unknown,
-                had: [EXAMPLE],
+                had: [SERIAL],
                 known: recordFor(now),
                 origin,
             },
@@ -992,7 +1005,7 @@ test('going back also writes the versions, and names the model number', () => {
     });
     assert.deepEqual(
         [next[0], next[49], next[50]],
-        [5, ...EXAMPLE.slice(49, 51)]
+        [5, ...SERIAL.slice(49, 51)]
     );
     // Never the ones of another controller
     assert.deepEqual(of('file').plan!.fields, ['polePairs']);

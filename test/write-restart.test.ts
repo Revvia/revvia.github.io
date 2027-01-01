@@ -391,10 +391,10 @@ test('without the need for a proof, matching settings are enough', async () => {
         assert.equal(title, text('write.verdict.unproven'));
         // The fault that stays shows that it didn't restart.
         assert.equal(level, setsFault ? 'warning' : 'ok');
-        assert.deepEqual(steps, [
-            ...(setsFault ? [text('write.step.restartNow')] : []),
-            text('write.step.test'),
-        ]);
+        assert.deepEqual(
+            steps,
+            setsFault ? [text('write.step.restartNow')] : []
+        );
         assert.equal(buttons[0], 'close');
         assert.equal(t.device.resets, 1);
         // It stays like that, and a restart by hand is still the better proof.

@@ -282,7 +282,10 @@ test('what is said is never better than what is known, in every combination', ()
     const check = (x: ControllerRecord) => {
         const { base, fault, isUnread, now, wanted } = x;
         const same = (a: readonly number[], b: readonly number[]) =>
-            a.slice(0, 112).every((y, i) => i === 67 || y === b[i]);
+            a
+                .slice(0, 112)
+                // These are from a blue adapter, which makes the versions.
+                .every((y, i) => [49, 50, 67].includes(i) || y === b[i]);
         const isRight = !!now && !isUnread && same(now, wanted);
         // Only data without a known meaning is different.
         const isOtherData =
@@ -381,8 +384,6 @@ test('what is said is never better than what is known, in every combination', ()
         if (!isRight || fault !== false) {
             assert.ok(!says('write.verdict.stored'), about);
             assert.ok(!says('write.verdict.kept'), about);
-            assert.ok(!says('write.step.testAndUse'), about);
-            assert.ok(!says('write.step.test') || isOtherData, about);
         }
 
         // Nothing is judged before a restart, and that is the only next step.
@@ -468,8 +469,8 @@ test('what is said is never better than what is known, in every combination', ()
                 !(says('write.step.writeAgain') || says('write.step.restore')),
             about
         );
-        // There is always a next step.
-        assert.ok(steps.length, title);
+        // There is always a next step, unless all is done.
+        assert.ok(steps.length || isRight, about);
         // The warning comes before the step that starts the motor.
         const warning = steps.indexOf(text('write.step.learning'));
         const restart = steps.findIndex((y) =>
@@ -1308,24 +1309,16 @@ test('values with their names and numbers', () => {
 });
 
 test('what the page offers fits to what is known', () => {
-    // Without the ones that are always there
+    // Without closing it, and without the report, which has a test below
     const buttons = (changes: Partial<ControllerRecord>, isConnected = true) =>
         show(changes, null, true, NO_CONTACT, isConnected).buttons.filter(
             (x) => x !== 'close' && x !== 'report'
         );
-    assert.deepEqual(buttons({}), ['restarted', 'compare', 'anyway', 'base']);
+    assert.deepEqual(buttons({}), ['restarted', 'anyway', 'base']);
     assert.deepEqual(buttons({}, false), ['connect', 'base']);
-    assert.deepEqual(buttons({ base: null }), [
-        'restarted',
-        'compare',
-        'anyway',
-    ]);
-    assert.deepEqual(buttons({ base: SENT }), [
-        'restarted',
-        'compare',
-        'anyway',
-    ]);
-    assert.deepEqual(buttons({ isRestarted: true }), ['compare', 'base']);
+    assert.deepEqual(buttons({ base: null }), ['restarted', 'anyway']);
+    assert.deepEqual(buttons({ base: SENT }), ['restarted', 'anyway']);
+    assert.deepEqual(buttons({ isRestarted: true }), ['base']);
     assert.equal(show({ isRestarted: true }).buttons[0], 'close');
     // They are what it should have, and that has its own button.
     assert.deepEqual(buttons({ ...DONE, base: SENT, now: SENT.with(47, 3) }), [
@@ -1684,10 +1677,11 @@ test('the factory mode is explained instead of writing again', () => {
 });
 
 test('versions that the controller ignores are not sent again and again', () => {
-    const wanted = SENT.with(49, 9);
+    const now = SENT.with(67, 4);
+    const wanted = now.with(49, 9);
     const { buttons, primary, steps } = show({
         ...DONE,
-        now: SENT,
+        now,
         wanted,
         write: { ...record().write, arrived: false, fields: null },
     });
@@ -1761,17 +1755,36 @@ test('it says that it may be another controller when others values are there', (
     assert.equal(has({ now: SENT, wanted, write: record().write }), true);
 });
 
-test('the problem report can always be saved', () => {
+test('the problem report is there unless everything is right', () => {
+    const count = (...of: Parameters<typeof show>) =>
+        show(...of).buttons.filter((x) => x === 'report').length;
+
     for (const changes of [
-        {},
-        { isRestarted: true },
         { now: EXAMPLE },
         { now: SENT.with(46, SENT[46] ^ 1) },
         { now: SENT.with(47, 9) },
+        { isUnread: true },
+        { fault: true },
+        { now: LEARNING, wanted: LEARNING },
     ]) {
-        const { buttons } = show(changes);
-        assert.equal(buttons.filter((x) => x === 'report').length, 1);
+        assert.equal(count(changes), 1, Object.keys(changes).join());
     }
+
+    for (const changes of [{}, { isRestarted: true }, DONE]) {
+        assert.equal(count(changes), 0, Object.keys(changes).join());
+    }
+
+    // Right when it was compared, but something went wrong since then
+    for (const id of ['compare', 'refused', 'interrupted'] as const) {
+        assert.equal(count(DONE, { id, text: '' }), 1, id);
+    }
+
+    assert.equal(count(DONE, null, true, { ...NO_CONTACT, id: 9 }), 0);
+});
+
+test('nothing is left to press or do after a write that was kept', () => {
+    const { buttons, steps } = show(DONE);
+    assert.deepEqual([buttons, steps], [['close', 'base'], []]);
 });
 
 test('settings with the memory fault are no way back, also without a proof', () => {
@@ -1832,15 +1845,19 @@ test('without a proof of a restart, only what is left to do is said', () => {
         [true, true, null, false],
         [false, false, null, false],
     ] as const) {
-        const { details, level, steps, title } = says(fault, isReset, contact);
+        const { buttons, details, level, steps, title } = says(
+            fault,
+            isReset,
+            contact
+        );
         assert.equal(title, text('write.verdict.unproven'));
         // Nothing is green after a fault that nobody saw go away.
         assert.equal(level, isDue || fault ? 'warning' : 'ok');
-        assert.deepEqual(steps, [
-            ...(isDue ? [restart] : []),
-            text('write.step.test'),
-        ]);
+        assert.deepEqual(steps, isDue ? [restart] : []);
         assert.equal(details.length, 2);
+        // Comparing again only helps when something is left to do.
+        assert.equal(buttons.includes('compare'), isDue || !!fault);
+        assert.equal(buttons.includes('report'), false);
     }
 });
 

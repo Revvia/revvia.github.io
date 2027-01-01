@@ -205,7 +205,9 @@ test('nothing known before, and what is said after it', async () => {
         ['unknown', 'sameController', 'backup', 'canSetting']
     );
     assert.match(checks[3].text, /from Unknown to channel A, 250/);
-    assert.match(source, /EM-100S.*1\.13.*2\.32/);
+    // The versions of the file are from a blue adapter.
+    assert.match(source, /EM-100S \(20\)/);
+    assert.doesNotMatch(source, /1\.13|2\.32/);
     const rows = tabs.flatMap((x) => x.rows);
     assert.ok(rows.length > 100);
     assert.ok(rows.every((x) => !x.from && x.to));

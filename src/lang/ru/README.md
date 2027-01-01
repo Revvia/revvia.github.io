@@ -40,8 +40,8 @@ What the words mean is in [the shared glossary](../README.md#glossary). Fill in 
 | overvoltage, undervoltage               | повышенное напряжение, пониженное напряжение                       |
 | overcurrent                             | превышение тока                                                    |
 | limit                                   | предел, ограничение                                                |
-| throttle                                | ручка газа                                                         |
-| closed throttle, full throttle          | отпущенная ручка газа, полный газ                                  |
+| throttle                                | акселератор                                                        |
+| closed throttle, full throttle          | отпущенный акселератор, полный газ                                 |
 | gear: low, mid, high, sport             | передача: низкая, средняя, высокая, спорт                          |
 | motor with a gearbox                    | мотор с редуктором                                                 |
 | reverse                                 | задний ход                                                         |
@@ -99,7 +99,7 @@ What the words mean is in [the shared glossary](../README.md#glossary). Fill in 
 | data without a known meaning            | данные неизвестного назначения                                     |
 | remote control                          | дистанционное управление. Status label: Дистанционно               |
 | to take control                         | взять управление                                                   |
-| throttle calibration                    | калибровка ручки газа                                              |
+| throttle calibration                    | калибровка акселератора                                            |
 | proof of a restart                      | подтверждение перезапуска                                          |
 | flux weakening coefficient              | коэффициент ослабления поля                                        |
 | supply wire, signal wire, ground wire   | провод питания, сигнальный провод, провод массы                    |

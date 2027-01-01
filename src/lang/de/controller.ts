@@ -55,8 +55,7 @@ export const deController: LanguageData = {
     'edit.still': 'Nicht übernommen, weiterhin {value}',
     'edit.undo': 'Rückgängig',
     'edit.undoField': 'Rückgängig: {field}',
-    'edit.unlimited':
-        'Die Grenzen sind nicht bekannt. Seien Sie vorsichtig mit Werten, die weit vom Original entfernt sind.',
+    'edit.unlimited': 'Die Grenzen sind nicht bekannt.',
     'edit.was': 'Geändert, war {value}',
     'ports.outputRisk':
         '„Ausgang“ an einem Pin mit einem Schalter oder einem Sensor kann den Controller beschädigen.',
@@ -64,11 +63,11 @@ export const deController: LanguageData = {
     'info.more': 'Was bedeutet das?',
     'info.plain': 'Was es bewirkt',
     'info.careful': 'Was es bewirkt, und die Risiken',
-    'careful.any': 'Seien Sie vorsichtig',
-    'careful.higher': 'Vorsicht mit höheren Werten',
-    'careful.lower': 'Vorsicht mit niedrigeren Werten',
-    'careful.on': 'Vorsicht beim Einschalten',
-    'careful.off': 'Vorsicht beim Ausschalten',
+    'careful.any': 'Risiko',
+    'careful.higher': 'Risiko bei höheren Werten',
+    'careful.lower': 'Risiko bei niedrigeren Werten',
+    'careful.on': 'Risiko beim Einschalten',
+    'careful.off': 'Risiko beim Ausschalten',
 
     // The list of all changes
     'changes.back': 'Zurück zu den Einstellungen',
@@ -168,7 +167,7 @@ export const deController: LanguageData = {
     'write.noLocks':
         'Dieser Browser kann andere Tabs von Revvia nicht daran hindern, während des Schreibvorgangs zu senden.',
     'write.prepare':
-        'Parken Sie das Fahrzeug so, dass es nicht wegrollen oder umfallen kann. Berühren Sie den Gasgriff nicht. Das Schreiben unterbricht den Antrieb sofort. Lassen Sie das Fahrzeug und den Adapter eingeschaltet, bis das fertig ist, bis zu einer Minute.',
+        'Parken Sie das Fahrzeug. Berühren Sie den Gasgeber nicht. Das Schreiben unterbricht den Antrieb sofort. Lassen Sie das Fahrzeug und den Adapter eingeschaltet, bis das fertig ist, bis zu einer Minute.',
     'write.missingOne': '1 Kästchen ist nicht angekreuzt.',
     'write.missingMany': '{count} Kästchen sind nicht angekreuzt.',
     'write.missingMany#count.one': '{count} Kästchen ist nicht angekreuzt.',
@@ -182,7 +181,7 @@ export const deController: LanguageData = {
     'write.check.canId':
         'Ein Port wählt eine CAN-ID. Dieser Adapter erreicht den Controller danach möglicherweise nicht.',
     'write.check.learning':
-        'Selbstlernen ist eingeschaltet, daher kann sich der Motor beim nächsten Start von selbst drehen. Der Motor ist fest montiert, und niemand ist in der Nähe des Rads.',
+        'Selbstlernen ist eingeschaltet, daher kann sich der Motor beim nächsten Start von selbst drehen. Der Motor ist fest montiert und kann sich frei drehen.',
     'write.check.sameInFile':
         '{values} In der Datei steht das Gleiche wie im Controller. Ich möchte das behalten.',
     'write.check.oldFunction': '{ports} Ich möchte die neuen Funktionen.',
@@ -210,7 +209,6 @@ export const deController: LanguageData = {
     'write.start': 'In den Controller schreiben',
     'write.blind': 'Schreiben, ohne vorher zu lesen',
     'write.blindTitle': 'Schreiben, ohne vorher zu lesen',
-    'write.formTitle': 'Was geschrieben wird',
     'write.showForm': 'Andere Änderungen zum Schreiben anzeigen',
     'write.blindHelp':
         'Nur für einen Controller, der nie antwortet. Alle Einstellungen werden gesendet, nicht nur die Änderungen, und es gibt kein Backup. Wenn er doch antwortet, wird nichts geschrieben.',
@@ -234,8 +232,6 @@ export const deController: LanguageData = {
     'write.unreadable.question':
         'Revvia startet ohne diese Daten und warnt nicht vor dem, was darin steht. Sie werden nicht gelöscht, nur unter einem anderen Namen gespeichert.',
     'write.everything': 'Alle Einstellungen werden ersetzt',
-    'write.keepStill':
-        'Halten Sie das Fahrzeug still, und berühren Sie den Gasgriff nicht.',
     'write.factory.title':
         'Schreiben, obwohl es möglicherweise nicht gespeichert wird?',
     'write.factory.question':
@@ -244,7 +240,7 @@ export const deController: LanguageData = {
     'write.factory.sent':
         'Die Nummer 15 als Marke kann ein Werksmodus sein, der keine der Einstellungen speichert. In manchen Versionen bewirkt eine Unterspannung von genau 2,1 V dasselbe. In anderen ist sie der echte Grenzwert, der den Akku kaum schützt. Nur ein Neustart zeigt, was davon zutrifft.',
     'write.learningNote':
-        '⚠ Selbstlernen ist eingeschaltet. Der Motor kann sich beim nächsten Start von selbst drehen. Montieren Sie ihn fest und halten Sie alle vom Rad fern.',
+        '⚠ Selbstlernen ist eingeschaltet. Der Motor kann sich beim nächsten Start von selbst drehen.',
     'write.phase.reading': 'Controller wird gelesen und geprüft',
     'write.phase.comparing': 'Lesen und Vergleichen',
     'write.phase.restarting': 'Controller wird neu gestartet',
@@ -267,10 +263,10 @@ export const deController: LanguageData = {
     'write.failed.notRestarted': 'Der Controller wurde nicht neu gestartet',
     'write.after.title': 'Die Einstellungen wurden gesendet. Was nun?',
     'write.after.note':
-        '„Neustart“ unterbricht den Antrieb und vergleicht dann. Nur das zeigt, ob die Einstellungen bleiben. Halten Sie das Fahrzeug still und gesichert, und berühren Sie den Gasgriff nicht. „Prüfen“ vergleicht ohne einen Neustart.',
+        '„Neustart“ unterbricht den Antrieb und vergleicht dann. Nur das zeigt, ob die Einstellungen bleiben. „Prüfen“ vergleicht ohne einen Neustart.',
     'write.restart.title': 'Den Controller neu starten?',
     'write.restart.note':
-        'Das unterbricht den Antrieb für ein paar Sekunden und vergleicht dann die Einstellungen. Halten Sie das Fahrzeug still und gesichert, und berühren Sie den Gasgriff nicht.',
+        'Das unterbricht den Antrieb für ein paar Sekunden und vergleicht dann die Einstellungen. Berühren Sie den Gasgeber nicht.',
     'write.after.restart': 'Neustart',
     'write.after.check': 'Prüfen',
     'write.after.done': 'Fertig',
@@ -283,7 +279,7 @@ export const deController: LanguageData = {
         'Seit diesem Vergleich hat Revvia andere Einstellungen von einem Controller gelesen, daher stimmt er möglicherweise nicht mehr.',
     'write.otherOpenTitle': 'Ein anderes Problem ist nicht gelöst',
     'write.otherOpen':
-        'Ein Controller hat noch ein Problem von einem anderen Schreibvorgang. Benutzen Sie das betreffende Fahrzeug nicht.',
+        'Ein Controller hat noch ein Problem von einem anderen Schreibvorgang.',
     'write.showOther': 'Dieses anzeigen',
     'write.which':
         'Revvia hat in einen Controller geschrieben ({time}): {what}. Ist das derselbe? Und wurde er seit diesem Zeitpunkt aus- und wieder eingeschaltet: {since}?',
@@ -400,9 +396,9 @@ export const deController: LanguageData = {
     'write.others':
         'Wenn das nicht funktioniert oder nicht das ist, was Sie möchten:',
     'write.step.doNotDrive':
-        'Benutzen Sie das Fahrzeug nicht, und lassen Sie das Antriebsrad vom Boden abgehoben.',
+        'Benutzen Sie das Fahrzeug nicht, bis das gelöst ist.',
     'write.step.doNotDriveThat':
-        'Benutzen Sie das betreffende Fahrzeug nicht, und lassen Sie sein Antriebsrad vom Boden abgehoben.',
+        'Benutzen Sie das betreffende Fahrzeug nicht, bis das gelöst ist.',
     'write.step.keepOn':
         'Wenn Sie können, lassen Sie das Fahrzeug vorerst eingeschaltet.',
     'write.step.connect':
@@ -420,7 +416,7 @@ export const deController: LanguageData = {
     'write.step.restartToUse':
         'Schalten Sie das Fahrzeug aus, warten Sie ein paar Sekunden und schalten Sie es ein. Manche Einstellungen werden möglicherweise erst danach verwendet.',
     'write.step.learning':
-        '⚠ Selbstlernen ist eingeschaltet: Der Motor kann sich beim nächsten Start von selbst drehen. Montieren Sie ihn zuerst fest, heben Sie das Antriebsrad an und halten Sie alle fern.',
+        '⚠ Selbstlernen ist eingeschaltet: Der Motor kann sich beim nächsten Start von selbst drehen. Montieren Sie ihn zuerst fest, oder stellen Sie das Fahrzeug auf einen Ständer, mit den Antriebsrädern vom Boden abgehoben.',
     'write.step.learningRestart':
         'Schalten Sie das Fahrzeug aus, warten Sie 10 Sekunden und schalten Sie es ein. Lassen Sie den Motor fertig werden.',
     'write.step.learningPort':
@@ -431,10 +427,6 @@ export const deController: LanguageData = {
         'Wenn Revvia fragt, wählen Sie „Derselbe, er war aus“. Wenn es nicht fragt, benutzen Sie „War aus und an, vergleichen“.',
     'write.step.checkOld':
         'Wenn Revvia fragt, wählen Sie „Derselbe, er war aus“. Wenn es nicht fragt, benutzen Sie „War aus und an, vergleichen“. Nur das zeigt, dass die alten Einstellungen bleiben.',
-    'write.step.test':
-        'Testen Sie die Bremsen und den Gasgriff mit vom Boden abgehobenem Antriebsrad.',
-    'write.step.testAndUse':
-        'Testen Sie vor der Fahrt die Bremsen und den Gasgriff mit vom Boden abgehobenem Antriebsrad. Dann ist das erledigt.',
     'write.step.canId':
         'Keine Antwort nach dem Start? Die CAN-ID oder die CAN-Bus-Einstellungen sind jetzt möglicherweise anders. Benutzen Sie den seriellen Anschluss, oder schreiben Sie die alten Einstellungen, ohne vorher zu lesen.',
     'write.step.power':
@@ -448,9 +440,9 @@ export const deController: LanguageData = {
     'write.step.repair':
         'Der Controller muss möglicherweise repariert werden. Sie können ihn neu starten und noch einmal vergleichen.',
     'write.step.accept':
-        'Wenn er diese Werte nie annimmt oder Sie sie mit anderer Software geändert haben, können Sie behalten, was der Controller hat. Nur wenn Sie wissen, dass es sicher ist.',
+        'Wenn er diese Werte nie annimmt oder Sie sie mit anderer Software geändert haben, können Sie behalten, was der Controller hat.',
     'write.step.keep':
-        'Revvia kann nicht schreiben, was noch anders ist. Wenn Sie wissen, dass es für dieses Fahrzeug sicher ist, behalten Sie, was der Controller hat.',
+        'Revvia kann nicht schreiben, was noch anders ist. Sie können behalten, was der Controller hat.',
     'write.step.keepOther':
         'Wenn der Unterschied bleibt und alles funktioniert, benutzen Sie „Werte im Controller behalten“. Dann warnt Revvia nicht mehr.',
     'write.step.report':
@@ -496,7 +488,7 @@ export const deController: LanguageData = {
     'write.closeAction': 'Warnung schließen',
     'write.acceptTitle': 'Werte im Controller behalten?',
     'write.acceptQuestion':
-        'Revvia nimmt diese Werte als richtig an und warnt nicht mehr. Tun Sie das nur, wenn Sie wissen, dass sie für dieses Fahrzeug sicher sind.',
+        'Revvia nimmt diese Werte als richtig an und warnt nicht mehr.',
     'write.backups': 'Backups auf diesem Gerät',
     'write.backupsHelp':
         'Von vor jedem der letzten 20 Schreibvorgänge. Wenn die Daten dieser Seite gelöscht werden, sind auch sie weg.',
@@ -514,19 +506,19 @@ export const deController: LanguageData = {
     'risk.batteryCurrent':
         'Zu viel Akkustrom, auch beim Laden durch Bremsen, kann den Controller durchbrennen lassen. Die Schutzschaltung des Akkus kann auch während der Fahrt den Strom abschalten.',
     'risk.brakeSwitch':
-        'Wenn das nicht zum Bremsschalter passt, zieht der Motor möglicherweise weiter, während Sie bremsen. Testen Sie die Bremse mit vom Boden abgehobenem Antriebsrad. In anderen Versionen ist das die Geräuschminderung des Motors, und der Motor dreht sich bei hoher Geschwindigkeit möglicherweise zu schnell.',
+        'Wenn das nicht zum Bremsschalter passt, zieht der Motor möglicherweise weiter, während Sie bremsen. In anderen Versionen ist das die Geräuschminderung des Motors, und der Motor dreht sich bei hoher Geschwindigkeit möglicherweise zu schnell.',
     'risk.calibration':
         'Mit einer falschen Zahl schützen die Grenzwerte für Spannung und Strom den Akku und den Controller möglicherweise nicht. Die Handbücher sehen keinen Grund, das zu ändern.',
     'risk.canId':
         'Das ändert wahrscheinlich die CAN-ID des Controllers. Revvia, andere Programme und das Display erreichen ihn dann möglicherweise nicht mehr.',
     'risk.directionPort':
-        'Dem Namen nach ändert das die Drehrichtung des Motors, vielleicht um einen Winkel. Wenn es nicht passt, kann der Motor rütteln, sich in die falsche Richtung drehen oder durchgehen, vielleicht auch während der Fahrt. Testen Sie es mit vom Boden abgehobenem Antriebsrad.',
+        'Dem Namen nach ändert das die Drehrichtung des Motors, vielleicht um einen Winkel. Wenn es nicht passt, kann der Motor rütteln, sich in die falsche Richtung drehen oder durchgehen, vielleicht auch während der Fahrt.',
     'risk.fluxWeakening':
         'Zu viel kann die Magnete des Motors dauerhaft schwächen und den Controller durchbrennen lassen.',
     'risk.interlockPort':
         'Dem Namen nach hält das den Motor zu bestimmten Zeiten an, zum Beispiel im Parkmodus oder bei leerem Sitz. Ohne das oder mit einem falschen Signal kann der Motor unerwartet laufen.',
     'risk.motorMatch':
-        'Wenn das nicht zum Motor passt, kann er rütteln, sich in die falsche Richtung drehen oder durchgehen. Testen Sie es mit vom Boden abgehobenem Antriebsrad.',
+        'Wenn das nicht zum Motor passt, kann er rütteln, sich in die falsche Richtung drehen oder durchgehen.',
     'risk.outputPort':
         'Der Controller steuert diesen Pin dann an, statt ihn zu lesen. Wenn ein Schalter oder ein Sensor daran angeschlossen ist, kann der Controller beschädigt werden.',
     'risk.overvoltage':
@@ -544,7 +536,7 @@ export const deController: LanguageData = {
     'risk.secureBoot':
         'Das Fahrzeug ist möglicherweise fahrbereit, sobald es an ist, ohne den Sicherheitsschalter. Der Motor kann sich unerwartet drehen.',
     'risk.selfLearning':
-        'Der Motor kann sich beim nächsten Start von selbst drehen, um seinen Winkel und seine Polpaare zu lernen. Montieren Sie ihn fest, halten Sie ihn nie mit der Hand, lassen Sie das Antriebsrad vom Boden abgehoben und halten Sie Hände und Kleidung fern. Geben Sie dem Port danach seine alte Funktion zurück. Nur manche Versionen tun das.',
+        'Der Motor kann sich beim nächsten Start von selbst drehen, um seinen Winkel und seine Polpaare zu lernen. Montieren Sie ihn fest, oder stellen Sie das Fahrzeug auf einen Ständer, mit den Antriebsrädern vom Boden abgehoben. Geben Sie dem Port danach seine alte Funktion zurück. Nur manche Versionen tun das.',
     'risk.startPhaseCurrent':
         'Ein Handbuch sagt, dass der Anfahr-Phasenstrom nicht höher sein darf als der Phasenstrom-Grenzwert. Der Controller kann überhitzen und durchbrennen.',
     'risk.temperature':
@@ -552,17 +544,17 @@ export const deController: LanguageData = {
     'risk.temperaturePort':
         'An diesem Port ist der Motortemperatursensor. Ohne die richtige Funktion bemerkt der Controller möglicherweise nicht, dass der Motor zu heiß ist. Die Handbücher sagen, dass man das nicht ändern soll.',
     'risk.throttleEnd':
-        'Volle Leistung beginnt bei dieser Spannung. Wenn sie niedriger ist, gibt schon ein leichtes Drehen am Gasgriff möglicherweise volle Leistung.',
+        'Volle Leistung beginnt bei dieser Spannung. Wenn sie niedriger ist, gibt schon ein leichtes Öffnen des Gasgebers möglicherweise volle Leistung.',
     'risk.throttlePort':
-        'Dem Namen nach kommt das Gas damit vom CAN-Bus. Der Motor kann sich drehen, ohne dass der Gasgriff benutzt wird, oder ihm nicht folgen.',
+        'Dem Namen nach kommt das Gas damit vom CAN-Bus. Der Motor kann sich drehen, ohne dass der Gasgeber benutzt wird, oder ihm nicht folgen.',
     'risk.throttleProtect':
-        'Der Controller bemerkt eine gebrochene Leitung des Gasgriffs möglicherweise nicht. Der Motor könnte laufen, ohne dass der Gasgriff benutzt wird.',
+        'Der Controller bemerkt eine gebrochene Leitung des Gasgebers möglicherweise nicht. Der Motor könnte laufen, ohne dass der Gasgeber benutzt wird.',
     'risk.throttleStart':
-        'Wenn das unter der Spannung des geschlossenen Gasgriffs liegt, kann der Motor von selbst anlaufen, sobald das Fahrzeug eingeschaltet ist.',
+        'Wenn das unter der Spannung des geschlossenen Gasgebers liegt, kann der Motor von selbst anlaufen, sobald das Fahrzeug eingeschaltet ist.',
     'risk.undervoltage':
         'Der Akku kann zu tief entladen werden. Wenn seine Schutzschaltung ihn unter Last abschaltet, kann der Controller durchbrennen.',
     'risk.weakFlux':
-        'Mit einer falschen Zahl kann der Motor bei hoher Geschwindigkeit rütteln, Leistung verlieren oder zu heiß werden. Ein Handbuch sagt, dass man das nicht ändern soll. Gehen Sie in kleinen Schritten vor, sehen Sie sich die Achsenwerte des Motors an und testen Sie mit vom Boden abgehobenem Antriebsrad.',
+        'Mit einer falschen Zahl kann der Motor bei hoher Geschwindigkeit rütteln, Leistung verlieren oder zu heiß werden. Ein Handbuch sagt, dass man das nicht ändern soll. Gehen Sie in kleinen Schritten vor, und sehen Sie sich die Achsenwerte des Motors an.',
     'risk.brand':
         '15 ist keine Marke. In jeder Firmware, die wir lesen konnten, speichert ein Schreibvorgang dann keine der Einstellungen, nur das Modell und verborgene Obergrenzen, und der Controller scheint schreibgeschützt zu sein. Niemand hat es ausprobiert.',
     'risk.currentTimeOff':
@@ -570,7 +562,7 @@ export const deController: LanguageData = {
     'risk.hillDescent':
         'Ein Handbuch sagt, dass das für Radnabenmotoren nicht geeignet ist, weil sich die Motorwelle lösen kann.',
     'risk.hillHold':
-        'Sie hält nicht mehr, wenn der Controller zu heiß wird, und das Fahrzeug kann wegrollen. Benutzen Sie immer die Bremse, um an einer Steigung zu stehen.',
+        'Sie hält nicht mehr, wenn der Controller zu heiß wird, und das Fahrzeug kann wegrollen.',
     'risk.phaseTime':
         'Zu viel Strom über zu lange Zeit überhitzt den Controller und lässt ihn durchbrennen. In der Firmware, die wir gelesen haben, schaltet 0 diesen Schutz aus.',
     'risk.rateOfDecline':
@@ -583,9 +575,8 @@ export const deController: LanguageData = {
     // Electrical safety. The second is next to every advice about faults
     // that is about wires, plugs or the relay. The first is above those faults.
     'safety.highVoltage':
-        'Gefahr, Hochspannung: 48 bis 96 V, mehr bei vollem Akku. Ein Stromschlag oder ein Kurzschluss kann tödlich sein, auch wenn das Fahrzeug aus ist. Schalten Sie es aus und schauen Sie nur. Berühren, trennen oder öffnen Sie nichts. Überlassen Sie den Rest einer Werkstatt für Elektrofahrzeuge.',
-    'safety.wiring':
-        'Hochspannung, auch wenn das Fahrzeug aus ist. Nur schauen, nicht berühren.',
+        'Gefahr, Hochspannung: 48 bis 96 V, mehr bei vollem Akku. Ein Stromschlag oder ein Kurzschluss kann tödlich sein, auch wenn das Fahrzeug aus ist.',
+    'safety.wiring': 'Hochspannung, auch wenn das Fahrzeug aus ist.',
     'notice.bridge.busFailed':
         'Es gab zu viele Fehler auf dem CAN-Bus, daher sendet der Adapter nicht mehr. Prüfen Sie die Stecker und Kabel, dann trennen und verbinden Sie neu.',
     'notice.bridge.otherAdapter':
@@ -616,14 +607,13 @@ export const deController: LanguageData = {
         'Der übliche Bluetooth-Adapter hat keinen CAN-Bus. Er funktioniert nur am seriellen Anschluss des Controllers.',
     'notice.write.running':
         'Einstellungen werden in den Controller geschrieben. Lassen Sie das Fahrzeug eingeschaltet.',
-    'notice.write.problem':
-        'Ein Schreibvorgang ist nicht gut ausgegangen. Benutzen Sie das betreffende Fahrzeug nicht, bis das gelöst ist.',
+    'notice.write.problem': 'Ein Schreibvorgang ist nicht gut ausgegangen.',
     'notice.write.compare':
         'Die neuen Einstellungen wurden noch nicht nach einem Neustart verglichen. Schalten Sie das Fahrzeug aus und wieder ein, verbinden Sie sich und vergleichen Sie.',
     'notice.write.compareOld':
         'Der Controller hat die Einstellungen von vor dem letzten Schreibvorgang. Schalten Sie das Fahrzeug aus und wieder ein, verbinden Sie sich und vergleichen Sie.',
     'notice.write.memory':
-        'Nur ein Neustart zeigt, was der letzte Schreibvorgang gespeichert hat. Benutzen Sie das Fahrzeug nicht, bevor Sie es aus- und wieder eingeschaltet und verglichen haben.',
+        'Nur ein Neustart zeigt, was der letzte Schreibvorgang gespeichert hat. Schalten Sie das Fahrzeug aus und wieder ein, verbinden Sie sich und vergleichen Sie.',
     'notice.write.otherData':
         'Nach dem letzten Schreibvorgang sind einige Daten ohne bekannte Bedeutung anders. Das kann normal sein.',
     'notice.write.unreadable':
@@ -858,7 +848,7 @@ export const deController: LanguageData = {
     'problem.writeMixed':
         'Der letzte Schreibvorgang wurde nicht bestätigt, daher können die Einstellungen eine Mischung aus alten und neuen sein. Es wurde nichts gesendet. Starten Sie zuerst den Controller neu.',
     'problem.writeMotor':
-        'Der Motor dreht sich. Warten Sie, bis er stillsteht, und berühren Sie den Gasgriff nicht.',
+        'Der Motor dreht sich. Warten Sie, bis er stillsteht, und berühren Sie den Gasgeber nicht.',
     'problem.writeFault':
         'Der Controller meldet einen neuen Fehler: bei sich selbst, bei seinem Speicher oder wegen eines durchgegangenen Motors. Schalten Sie das Fahrzeug aus und wieder ein. Wenn der Fehler bleibt, fragt diese Seite, ob Sie trotzdem schreiben möchten.',
     'problem.writeFactory':
@@ -992,14 +982,14 @@ export const deController: LanguageData = {
     'fault.4': 'Überspannung',
     'fault.5': 'Controllerfehler',
     'fault.6': 'Motor blockiert',
-    'fault.7': 'Gasgriff-Fehler',
+    'fault.7': 'Gasgeber-Fehler',
     'fault.8': 'Motor geht durch',
     'fault.9':
         'Schreiben in den Speicher: normal nach einem Schreibvorgang bis zu einem Neustart',
     'fault.11': 'Startprüfung fehlgeschlagen',
     'fault.12': 'Controller oder Motor zu heiß (Fehler 12)',
     'fault.13': 'Überstrom (Software)',
-    'fault.14': 'Gasgriff ausgefallen',
+    'fault.14': 'Gasgeber ausgefallen',
     'fault.15': 'Stromsensor-Fehler 1',
     'fault.16': 'Stromsensor-Fehler 2',
     'fault.17': 'Bremse ausgefallen',
@@ -1028,25 +1018,25 @@ export const deController: LanguageData = {
     'faultHelp.6':
         'Prüfen Sie, dass nichts den Motor oder das, was er antreibt, blockiert und dass die Bremsen nicht festsitzen.',
     'faultHelp.7':
-        'Die Spannung des Gasgriffs liegt außerhalb ihrer Grenzwerte. Lassen Sie den Gasgriff los und schalten Sie das Fahrzeug aus und wieder ein. Wenn der Fehler wiederkommt, schalten Sie es aus und sehen Sie sich den Stecker des Gasgriffs an.',
+        'Die Spannung des Gasgebers liegt außerhalb ihrer Grenzwerte. Lassen Sie den Gasgeber los und schalten Sie das Fahrzeug aus und wieder ein. Wenn der Fehler wiederkommt, schalten Sie es aus und sehen Sie sich den Stecker des Gasgebers an.',
     'faultHelp.8':
-        'Der Motor hat sich gedreht, als er es nicht sollte. Benutzen Sie das Fahrzeug nicht. Prüfen Sie den Gasgriff und die Motoreinstellungen.',
+        'Der Motor hat sich gedreht, als er es nicht sollte. Prüfen Sie den Gasgeber und die Motoreinstellungen.',
     'faultHelp.9':
-        'Nach einem Schreibvorgang oder dem Selbstlernen bis zu einem Neustart normal. Wenn der Fehler bleibt, stimmt vielleicht etwas mit den gespeicherten Einstellungen nicht. Benutzen Sie das Fahrzeug nicht, bevor Sie es aus- und wieder eingeschaltet und die Einstellungen verglichen haben.',
+        'Nach einem Schreibvorgang oder dem Selbstlernen bis zu einem Neustart normal. Wenn der Fehler bleibt, stimmt vielleicht etwas mit den gespeicherten Einstellungen nicht. Schalten Sie das Fahrzeug aus und wieder ein, und vergleichen Sie die Einstellungen.',
     'faultHelp.11':
-        'Schalten Sie das Fahrzeug aus und wieder ein, ohne Gasgriff und Bremsen zu berühren. Wenn der Fehler wiederkommt, schalten Sie es aus und sehen Sie sich deren Stecker an. Die Fehlerliste erklärt diesen nicht.',
+        'Schalten Sie das Fahrzeug aus und wieder ein, ohne Gasgeber und Bremsen zu berühren. Wenn der Fehler wiederkommt, schalten Sie es aus und sehen Sie sich deren Stecker an. Die Fehlerliste erklärt diesen nicht.',
     'faultHelp.12':
         'Halten Sie an und lassen Sie den Motor und den Controller abkühlen. Was davon zu heiß ist, hängt von der Firmware ab, sehen Sie sich also beide Temperaturen an. Prüfen Sie, dass Luft an den Controller kommt.',
     'faultHelp.13':
         'Beschleunigen Sie sanfter. Wenn der Fehler wiederkommt, schalten Sie das Fahrzeug aus und sehen Sie sich die Motorleitungen an.',
     'faultHelp.14':
-        'Kein gutes Signal vom Gasgriff. Benutzen Sie das Fahrzeug nicht. Schalten Sie es aus und sehen Sie sich den Stecker und die Leitungen des Gasgriffs an.',
+        'Kein gutes Signal vom Gasgeber. Schalten Sie das Fahrzeug aus und sehen Sie sich den Stecker und die Leitungen des Gasgebers an.',
     'faultHelp.15':
         'Der Controller kann den Strom nicht messen. Schalten Sie das Fahrzeug aus und wieder ein. Wenn der Fehler wiederkommt, muss der Controller möglicherweise repariert werden.',
     'faultHelp.16':
         'Der Controller kann den Strom nicht messen. Schalten Sie das Fahrzeug aus und wieder ein. Wenn der Fehler wiederkommt, muss der Controller möglicherweise repariert werden.',
     'faultHelp.17':
-        'Prüfen Sie, dass die Bremsschalter funktionieren und dass die Bremse nicht die ganze Zeit betätigt ist. Testen Sie die Bremsen, bevor Sie das Fahrzeug benutzen.',
+        'Prüfen Sie, dass die Bremsschalter funktionieren und dass die Bremse nicht die ganze Zeit betätigt ist.',
     'faultHelp.18':
         'In der Firmware, die wir gelesen haben: Spannung hinter dem Hauptrelais, bevor es schließen sollte. Schalten Sie das Fahrzeug aus und sehen Sie sich die Stecker des Relais an. Es muss möglicherweise ersetzt werden.',
     'faultHelp.19':
@@ -1071,7 +1061,7 @@ export const deController: LanguageData = {
     // Groups
     'group.battery': 'Akkuspannung',
     'group.current': 'Strom',
-    'group.throttle': 'Gasgriff-Spannung',
+    'group.throttle': 'Gasgeber-Spannung',
     'group.start': 'Beschleunigung und Anfahren',
     'group.device': 'Controller',
     'group.gearSpeed': 'Geschwindigkeit je Fahrstufe',
@@ -1163,16 +1153,16 @@ export const deController: LanguageData = {
         'Korrigiert den gemessenen Akkustrom. Keine Einheit.',
     'field.throttleLowProtect': 'Untere Fehlerspannung',
     'fieldHelp.throttleLowProtect':
-        'Niedriger ist ein Gasgriff-Fehler, zum Beispiel eine gebrochene Leitung. Muss unter der Spannung des geschlossenen Gasgriffs liegen.',
+        'Niedriger ist ein Gasgeber-Fehler, zum Beispiel eine gebrochene Leitung. Muss unter der Spannung des geschlossenen Gasgebers liegen.',
     'field.throttleStart': 'Startspannung',
     'fieldHelp.throttleStart':
-        'Darüber läuft der Motor an. Muss über der Spannung des geschlossenen Gasgriffs liegen. Wenn sie viel höher ist, bewirkt der erste Teil des Gasgriffs nichts.',
+        'Darüber läuft der Motor an. Muss über der Spannung des geschlossenen Gasgebers liegen. Wenn sie viel höher ist, bewirkt der erste Teil des Gasgebers nichts.',
     'field.throttleEnd': 'Vollgas-Spannung',
     'fieldHelp.throttleEnd':
-        'Volle Leistung ab dieser Spannung. Wenn Ihr Gasgriff sie nie erreicht, bekommen Sie nie volle Leistung.',
+        'Volle Leistung ab dieser Spannung. Wenn Ihr Gasgeber sie nie erreicht, bekommen Sie nie volle Leistung.',
     'field.throttleHighProtect': 'Obere Fehlerspannung',
     'fieldHelp.throttleHighProtect':
-        'Höher ist ein Gasgriff-Fehler, zum Beispiel ein Kurzschluss. Muss über der Spannung des ganz geöffneten Gasgriffs und unter seiner Versorgung von 5 V liegen.',
+        'Höher ist ein Gasgeber-Fehler, zum Beispiel ein Kurzschluss. Muss über der Spannung des ganz geöffneten Gasgebers und unter seiner Versorgung von 5 V liegen.',
     'field.startingTorque': 'Anfahr-Drehmoment',
     'fieldHelp.startingTorque':
         'Nur für Motoren mit Getriebe: schließt beim Anfahren den Spalt zwischen den Zähnen. Meistens 0.',
@@ -1195,17 +1185,16 @@ export const deController: LanguageData = {
         'Der Sicherheitsschalter muss benutzt werden, bevor das Fahrzeug läuft. Ohne einen solchen Schalter läuft es möglicherweise gar nicht. Im Original heißt das „Secure boot“.',
     'field.model': 'Modell',
     'fieldHelp.model':
-        'Wie vom Controller gemeldet. Ein EM-200/2SP meldet EM-100S.',
+        'Wie vom Controller gemeldet. Ein EM-200/2SP meldet EM-100S. Der blaue USB-zu-CAN-Adapter meldet 20 für jeden Controller.',
     'field.brand': 'Marke',
     'fieldHelp.brand':
         'Der Hersteller des Fahrzeugs. Was die meisten Nummern bewirken, ist nicht bekannt.',
     'field.softwareVersion': 'Firmwareversion',
     'fieldHelp.softwareVersion':
-        'Verschiedene Versionen können dieselbe Nummer melden. Über CAN kommt sie wahrscheinlich vom Adapter.',
+        'Verschiedene Versionen können dieselbe Nummer melden.',
     'field.hardwareVersion': 'Hardwareversion',
 
-    'fieldHelp.hardwareVersion':
-        'Möglicherweise nicht genau. Über CAN kommt sie wahrscheinlich vom Adapter.',
+    'fieldHelp.hardwareVersion': 'Möglicherweise nicht genau.',
     'field.maxRpmGear1': 'Drehzahl in Stufe Niedrig',
     'fieldHelp.maxRpmGear1':
         'Die höchste Motordrehzahl in Stufe Niedrig, in Prozent von „Drehzahl der Bergabfahrhilfe“. Wirkt wahrscheinlich nur, solange die Bergabfahrhilfe eingeschaltet ist.',
@@ -1251,7 +1240,7 @@ export const deController: LanguageData = {
     'fieldHelp.reverseSpeedMax': 'In Prozent der höchsten Geschwindigkeit.',
     'field.cruiseControl': 'Tempomat',
     'fieldHelp.cruiseControl':
-        'Hält die Geschwindigkeit ohne Gasgriff. Bremsen oder alles andere, was Sie tun, beendet das. Testen Sie das zuerst. Braucht einen Port mit einer Tempomat-Funktion.',
+        'Hält die Geschwindigkeit ohne Gasgeber. Bremsen oder alles andere, was Sie tun, beendet das. Braucht einen Port mit einer Tempomat-Funktion.',
     'field.hillDescentControlHDC': 'Bergabfahrhilfe (HDC)',
     'fieldHelp.hillDescentControlHDC':
         'Begrenzt den Motor auf die Drehzahl unten und bremst darüber. In der Firmware, die wir gelesen haben, wirken die anderen Geschwindigkeitsgrenzen nur, solange das eingeschaltet ist. Neuere Votol-Programme nennen es „Constant speed“.',
@@ -1260,7 +1249,7 @@ export const deController: LanguageData = {
         'Die höchste Motordrehzahl. Die Bergabfahrhilfe bremst darüber. Die Grenzen für Fahrstufen, Geschwindigkeitsbegrenzer, Rückwärtsfahrt und Schiebehilfe sind Prozentsätze davon.',
     'field.hillHoldControlHHC': 'Berganfahrhilfe (HHC)',
     'fieldHelp.hillHoldControlHHC':
-        'Verhindert eine Weile, dass das Fahrzeug beim Anfahren an einer Steigung zurückrollt. Ersetzt nicht die Bremse und erwärmt den Controller. Ein Handbuch sagt, dass das für Dreiräder ist.',
+        'Verhindert eine Weile, dass das Fahrzeug beim Anfahren an einer Steigung zurückrollt. Erwärmt den Controller. Ein Handbuch sagt, dass das für Dreiräder ist.',
     'field.movingVehicleBooster': 'Schiebehilfe',
     'fieldHelp.movingVehicleBooster':
         'Der Motor hilft, wenn Sie das Fahrzeug schieben. Im Original heißt das „Moving vehicle booster“.',
@@ -1406,7 +1395,7 @@ export const deController: LanguageData = {
     'portFunction.39': 'Hauptrelais',
     'portFunction.46': 'Zwei Fahrstufen',
     'portFunction.47': 'Vier Fahrstufen',
-    'portFunction.49': 'Gasgriff freigeben',
+    'portFunction.49': 'Gasgeber freigeben',
     'portFunction.50': 'Ausrollen freigeben',
     'portFunction.51': 'Motortemperatursensor KTY84-150',
     'portFunction.52': 'Motortemperatursensor MF52-103 (B3380)',
@@ -1482,7 +1471,7 @@ export const deController: LanguageData = {
     'firmware.dangerFail':
         'Wenn das Aufspielen fehlschlägt, fährt das Fahrzeug nicht, bis ein weiterer Versuch gelingt.',
     'firmware.dangerReady':
-        'Stellen Sie das Fahrzeug auf seinen Ständer. Der Akku muss geladen und das Ladegerät ausgesteckt sein.',
+        'Laden Sie den Akku, stecken Sie das Ladegerät aus, und parken Sie das Fahrzeug.',
     'firmware.needAdapter':
         'Verbinden Sie sich zuerst mit dem blauen USB-Adapter.',
     'firmware.silent':
@@ -1532,15 +1521,15 @@ export const deController: LanguageData = {
 
     'remote.title': 'Fernsteuerung',
     'remote.open': 'Fernsteuerung öffnen',
-    'remote.dangerTitle': 'Das Rad wird sich drehen',
+    'remote.dangerTitle': 'Der Motor wird sich drehen',
     'remote.dangerWheel':
-        'Das Antriebsrad muss frei hängen, auf einem Ständer, der nicht umkippen kann. Halten Sie Hände, Kleidung und Kabel fern.',
+        'Stellen Sie das Fahrzeug auf einen Ständer, mit den Antriebsrädern vom Boden abgehoben.',
     'remote.dangerSwitch':
         'Halten Sie den Schalter des Fahrzeugs in Reichweite. Er ist der einzige Stopp, der immer funktioniert.',
     'remote.dangerIgnored':
-        'Parkmodus, Gasgriff, Bremshebel und Seitenständer bewirken währenddessen nichts.',
+        'Parkmodus, Gasgeber, Bremsen und Seitenständer bewirken währenddessen nichts.',
     'remote.confirm':
-        'Das Rad hängt frei, niemand ist in seiner Nähe, und ich kann den Schalter erreichen.',
+        'Das Fahrzeug steht auf einem Ständer, mit den Antriebsrädern vom Boden abgehoben, und ich kann den Schalter erreichen.',
     'remote.level': 'Höchstes Gas',
     'remote.percent': '{percent} %',
     'remote.offline': 'Verbinden Sie sich zuerst mit dem Controller.',
@@ -1549,20 +1538,20 @@ export const deController: LanguageData = {
     'remote.forward': 'Halten: vorwärts',
     'remote.reverse': 'Halten: rückwärts',
     'remote.stillTurning':
-        'Das Rad dreht sich noch. Warten Sie, bis es steht, und drücken Sie noch einmal.',
+        'Der Motor dreht sich noch. Warten Sie, bis er stillsteht, und drücken Sie noch einmal.',
     'remote.throttle': 'Gas',
     'remote.phase.reading': 'Einstellungen werden gelesen',
-    'remote.phase.watching': 'Es wird geprüft, ob das Rad steht',
+    'remote.phase.watching': 'Es wird geprüft, ob der Motor stillsteht',
     'remote.phase.taking': 'Steuerung wird übernommen',
     'remote.phase.ready':
-        'Bereit. Halten Sie eine Schaltfläche gedrückt, um das Rad zu drehen.',
+        'Bereit. Halten Sie eine Schaltfläche gedrückt, um den Motor zu drehen.',
     'remote.phase.running': 'Läuft. Lassen Sie los, um das Gas wegzunehmen.',
     'remote.phase.stopping': 'Steuerung wird zurückgegeben',
-    'remote.phase.coasting': 'Warten, bis das Rad steht',
+    'remote.phase.coasting': 'Warten, bis der Motor stillsteht',
     'remote.mayTurn':
-        'Das Rad dreht sich möglicherweise noch. Schalten Sie das Fahrzeug aus, und berühren Sie das Rad nicht, bevor es steht.',
+        'Der Motor dreht sich möglicherweise noch. Schalten Sie das Fahrzeug aus.',
     'remote.oldFault':
-        '„Gasgriff-Fehler“ ist nach der Fernsteuerung normal. Er verschwindet, wenn Sie fahren oder das Fahrzeug neu starten.',
+        '„Gasgeber-Fehler“ ist nach der Fernsteuerung normal. Er verschwindet, wenn Sie fahren oder das Fahrzeug neu starten.',
     'remote.gear':
         'Die Fahrstufe ist jetzt Mittel. Wählen Sie wieder Ihre, bevor Sie fahren.',
     'remote.again': 'Noch einmal starten',
@@ -1576,7 +1565,7 @@ export const deController: LanguageData = {
     'remote.reason.calibration':
         'Die Spannungs- oder Stromkalibrierung im Controller ist ungewöhnlich, daher ist die Fernsteuerung nicht sicher.',
     'remote.reason.current':
-        'Gestoppt: {current} A sind zu viel für ein Rad in der Luft. Prüfen Sie, dass nichts es blockiert.',
+        'Gestoppt: {current} A sind zu viel für einen Motor ohne Last. Prüfen Sie, dass nichts ihn blockiert.',
     'remote.reason.fault': 'Der Controller meldet: {faults}',
     'remote.reason.hidden':
         'Gestoppt: Die App war nicht mehr auf dem Bildschirm.',
@@ -1586,7 +1575,7 @@ export const deController: LanguageData = {
     'remote.reason.lost':
         'Die Verbindung ist ausgefallen, oder ein anderer Tab benutzt sie. Der Controller stoppt von selbst eine halbe Sekunde nach der letzten Nachricht.',
     'remote.reason.moving':
-        'Der Motor dreht sich mit {rpm} RPM. Warten Sie, bis das Rad steht.',
+        'Der Motor dreht sich mit {rpm} RPM. Warten Sie, bis er stillsteht.',
     'remote.reason.brake':
         'Die Bremse ist betätigt. Lassen Sie sie los und starten Sie noch einmal.',
     'remote.reason.notTaken':
@@ -1597,19 +1586,19 @@ export const deController: LanguageData = {
     'remote.reason.speed':
         'Gestoppt: {rpm} RPM sind mehr, als bei diesem Gas zu erwarten ist.',
     'remote.reason.throttle':
-        'Die Gasgriff-Spannungen im Controller passen nicht zusammen. Prüfen Sie sie zuerst.',
+        'Die Gasgeber-Spannungen im Controller passen nicht zusammen. Prüfen Sie sie zuerst.',
     'remote.reason.unread':
         'Die Einstellungen wurden zweimal gelesen und waren nicht gleich. Versuchen Sie es noch einmal.',
-    'throttle.title': 'Gasgriff-Kalibrierung',
-    'throttle.open': 'Mit dem echten Gasgriff vergleichen',
+    'throttle.title': 'Gasgeber-Kalibrierung',
+    'throttle.open': 'Mit dem echten Gasgeber vergleichen',
     'throttle.how': 'So messen Sie',
     'throttle.measure': 'Messen',
     'throttle.untested':
         'Das ist neu: Noch niemand hat es an einem echten Fahrzeug ausprobiert.',
     'throttle.safety':
-        'Sichern Sie das Fahrzeug mit dem Antriebsrad in der Luft, und halten Sie alle davon fern. Ohne Parkmodus dreht sich das Rad mit voller Geschwindigkeit, wenn Sie den Gasgriff öffnen.',
+        'Stellen Sie das Fahrzeug auf einen Ständer, mit den Antriebsrädern vom Boden abgehoben. Ohne Parkmodus dreht sich der Motor mit voller Geschwindigkeit, wenn Sie Gas geben.',
     'throttle.wires':
-        'Berühren Sie nur die dünnen Leitungen des Gasgriffs, und verbinden Sie nie zwei davon. Die dicken führen die gefährliche Spannung des Akkus.',
+        'Berühren Sie nur die dünnen Leitungen des Gasgebers, und verbinden Sie nie zwei davon. Die dicken führen die gefährliche Spannung des Akkus.',
     'throttle.stepStand':
         'Schalten Sie das Fahrzeug ein, und lassen Sie es im Parkmodus, wenn es einen hat.',
     'throttle.stepProbe':
@@ -1617,51 +1606,49 @@ export const deController: LanguageData = {
     'throttle.stepSupply':
         'Rote Messspitze an die Versorgungsleitung: oft nahe 5 V.',
     'throttle.stepClosed':
-        'Rote Messspitze an die Signalleitung, Gasgriff losgelassen. Drei Messwerte: nach langsamem Schließen, nach dem Zurückschnappen und während Sie sein Kabel bewegen.',
+        'Rote Messspitze an die Signalleitung, Gasgeber losgelassen. Drei Messwerte: nach langsamem Schließen, nach dem Zurückschnappen und während Sie sein Kabel bewegen.',
     'throttle.stepOpen':
-        'Öffnen Sie den Gasgriff langsam bis zum Ende, nur für einen Moment. Drei Messwerte.',
+        'Öffnen Sie den Gasgeber langsam bis zum Ende, nur für einen Moment. Drei Messwerte.',
     'throttle.closed': 'Geschlossen',
     'throttle.opened': 'Ganz geöffnet',
     'throttle.reading': 'Messwert {number}, in V',
     'throttle.supply': 'Versorgungsleitung, in V',
     'throttle.needed':
-        'Geben Sie die Versorgung, mindestens zwei Messwerte des geschlossenen Gasgriffs und einen des geöffneten Gasgriffs ein.',
+        'Geben Sie die Versorgung, mindestens zwei Messwerte des geschlossenen Gasgebers und einen des geöffneten Gasgebers ein.',
     'throttle.spread':
-        'Messwerte derselben Stellung liegen weit auseinander. Der Gasgriff klemmt möglicherweise, oder ein Kontakt ist möglicherweise schlecht. Beheben Sie das, bevor Sie Einstellungen ändern.',
+        'Messwerte derselben Stellung liegen weit auseinander. Der Gasgeber klemmt möglicherweise, oder ein Kontakt ist möglicherweise schlecht. Beheben Sie das, bevor Sie Einstellungen ändern.',
     'throttle.result': 'Vergleichen',
     'throttle.noSettings':
         'Verbinden Sie sich mit dem Controller oder öffnen Sie eine Datei, um zu vergleichen.',
     'throttle.now': 'Jetzt {value}.',
     'throttle.suggested': 'Vorschlag: {value}',
     'throttle.allFit':
-        'Die Einstellungen passen zu Ihrem Gasgriff. Es ist keine Änderung nötig.',
+        'Die Einstellungen passen zu Ihrem Gasgeber. Es ist keine Änderung nötig.',
     'throttle.someWrong':
-        'Einstellungen, die nicht zu Ihrem Gasgriff passen: {count}',
-    'throttle.useHelp':
-        'Heben Sie nach dem Schreiben das Rad für den ersten Versuch an.',
+        'Einstellungen, die nicht zu Ihrem Gasgeber passen: {count}',
     'throttle.use': 'Vorgeschlagene Werte verwenden',
     'throttle.verdict.close': 'Zu nah an der Einstellung daneben.',
     'throttle.verdict.creeps':
         'Zu niedrig: Der Motor kann sich von selbst drehen.',
     'throttle.verdict.early': 'Niedrig: Vollgas kommt früh.',
     'throttle.verdict.faults':
-        'Normale Benutzung verursacht einen Gasgriff-Fehler.',
+        'Normale Benutzung verursacht einen Gasgeber-Fehler.',
     'throttle.verdict.fits': 'Passt.',
     'throttle.verdict.late':
-        'Hoch: Der erste Teil des Gasgriffs bewirkt nichts.',
+        'Hoch: Der erste Teil des Gasgebers bewirkt nichts.',
     'throttle.verdict.never': 'Zu hoch: Vollgas wird nicht immer erreicht.',
     'throttle.verdict.tight': 'Funktioniert, aber nur knapp.',
     'throttle.verdict.unnoticed':
         'Eine gebrochene Leitung oder ein Kurzschluss wird möglicherweise nicht bemerkt.',
     'throttle.problem.highOpen':
-        'Geöffneter Gasgriff: zu nah an der Versorgungsspannung, um einen Kurzschluss zu bemerken. Messen Sie noch einmal, und prüfen Sie den Gasgriff.',
+        'Geöffneter Gasgeber: zu nah an der Versorgungsspannung, um einen Kurzschluss zu bemerken. Messen Sie noch einmal, und prüfen Sie den Gasgeber.',
     'throttle.problem.lowClosed':
-        'Geschlossener Gasgriff: zu nah an 0 V, um eine gebrochene Leitung zu bemerken. Messen Sie noch einmal, und prüfen Sie den Gasgriff.',
+        'Geschlossener Gasgeber: zu nah an 0 V, um eine gebrochene Leitung zu bemerken. Messen Sie noch einmal, und prüfen Sie den Gasgeber.',
     'throttle.problem.number': 'Geben Sie Zahlen wie 1.25 ein.',
     'throttle.problem.range':
-        'Geschlossener und geöffneter Gasgriff liegen für sichere Einstellungen zu nah beieinander. Messen Sie noch einmal, und prüfen Sie den Gasgriff.',
+        'Geschlossener und geöffneter Gasgeber liegen für sichere Einstellungen zu nah beieinander. Messen Sie noch einmal, und prüfen Sie den Gasgeber.',
     'throttle.problem.swapped':
-        'Die Spannung muss steigen, wenn sich der Gasgriff öffnet. Messen Sie noch einmal, und vertauschen Sie nicht einfach die Zahlen. Wenn sie wirklich sinkt, verwenden Sie diese Einstellungen nicht: Der Motor könnte mit voller Leistung anlaufen.',
+        'Die Spannung muss steigen, wenn sich der Gasgeber öffnet. Messen Sie noch einmal, und vertauschen Sie nicht einfach die Zahlen. Wenn sie wirklich sinkt, verwenden Sie diese Einstellungen nicht: Der Motor könnte mit voller Leistung anlaufen.',
     'throttle.problem.voltage':
-        'Diese Spannungen sind bei einem Gasgriff nicht möglich. Die Versorgung beträgt 3 bis 5,5 V, und das Signal ist niedriger.',
+        'Diese Spannungen sind bei einem Gasgeber nicht möglich. Die Versorgung beträgt 3 bis 5,5 V, und das Signal ist niedriger.',
 };

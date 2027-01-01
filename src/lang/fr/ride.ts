@@ -34,8 +34,6 @@ export const frRide: LanguageData = {
         'Calculée à partir des positions : quelques secondes de retard et moins exacte.',
     'gps.retry': 'Réessayer',
     'gps.unknownSpeed': 'Vitesse inconnue',
-    'gps.notice':
-        'Regardez la route, et non ceci. Ne touchez à rien en roulant. Cela ne remplace pas le compteur de vitesse du véhicule.',
 
     // Recording
     'ride.start': 'Démarrer le trajet',
@@ -173,14 +171,14 @@ export const frRide: LanguageData = {
     'ride.help.heat':
         'Limites : à partir d’où le contrôleur commence à réduire la puissance. S’il n’y en a pas ici, les réglages n’ont pas été lus.',
     'ride.help.rpm':
-        'À partir des parties avec une vitesse stable d’au moins 20 km/h (12 mph) et un bon signal GPS. Pour vérifier l’écran du véhicule, divisez la vitesse du moteur (RPM) par la vitesse affichée au même moment. Si le résultat est inférieur au nombre indiqué ici, l’écran affiche trop. Ne lisez jamais de nombres en roulant. Laissez un passager ou une caméra le faire.',
+        'À partir des parties avec une vitesse stable d’au moins 20 km/h (12 mph) et un bon signal GPS. Pour vérifier l’écran du véhicule, divisez la vitesse du moteur (RPM) par la vitesse affichée au même moment. Si le résultat est inférieur au nombre indiqué ici, l’écran affiche trop.',
     'ride.help.rpmMissing':
         'Pas assez de données : nécessite le contrôleur, un bon signal GPS, et au moins 5 parties de 5 secondes à une vitesse stable de 20 km/h (12 mph) ou plus.',
     'ride.help.hills':
         'L’altitude donnée par un téléphone est souvent fausse de 10 m (33 ft). Le premier nombre ne contient que les côtes d’au moins {threshold}, le deuxième chaque petit changement, les erreurs aussi. La vraie valeur est très probablement entre les deux. De très courtes côtes, et celles des 2 premières minutes ou après une perte du signal, peuvent manquer. L’énergie est seulement le poids multiplié par la hauteur. La batterie fournit plus, à cause des pertes. Descendre fait aussi avancer le véhicule, donc ne soustrayez pas cela de l’énergie utilisée.',
     'ride.help.hillsMissing':
         'Pas assez de données : nécessite un bon signal GPS avec des altitudes pour presque tout le trajet, et au moins 500 m (0,3 mi).',
-    'ride.weight': 'Poids total en {unit} : véhicule, conducteur et charge',
+    'ride.weight': 'Poids total en {unit} : véhicule, personnes et charge',
     'ride.weightInvalid': 'Saisissez un poids de {min} à {max} {unit}.',
     'ride.charts': 'Graphiques',
     'ride.axis': 'Graphiques selon',
@@ -196,7 +194,7 @@ export const frRide: LanguageData = {
     'ride.includeHills': 'Inclure le relief',
     'ride.includePositions': 'Inclure les positions',
     'ride.placesHelp':
-        'Ne partagez ce fichier qu’avec des personnes de confiance. La vitesse, la distance et surtout le relief peuvent montrer où vous habitez, et les positions le montrent directement. Il contient aussi votre note, le poids, la puissance et les réglages. Pour une sauvegarde, incluez les deux.',
+        'La vitesse, la distance et surtout le relief peuvent montrer où vous habitez, et les positions le montrent directement. Le fichier contient aussi votre note, le poids, la puissance et les réglages. Pour une sauvegarde, incluez les deux.',
     'ride.save': 'Enregistrer le fichier de trajet',
 
     // Comparing

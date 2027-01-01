@@ -40,8 +40,8 @@ What the words mean is in [the shared glossary](../README.md#glossary). Fill in 
 | overvoltage, undervoltage               | quá áp, thấp áp                                                                                        |
 | overcurrent                             | quá dòng                                                                                               |
 | limit                                   | giới hạn                                                                                               |
-| throttle                                | tay ga                                                                                                 |
-| closed throttle, full throttle          | tay ga nhả hết, vặn hết ga                                                                             |
+| throttle                                | cần ga                                                                                                 |
+| closed throttle, full throttle          | cần ga nhả hết, mở hết ga                                                                              |
 | gear: low, mid, high, sport             | cấp tốc độ: thấp, trung bình, cao, thể thao. Not "số", which is also a number                          |
 | motor with a gearbox                    | động cơ có hộp số                                                                                      |
 | reverse                                 | lùi                                                                                                    |
@@ -99,7 +99,7 @@ What the words mean is in [the shared glossary](../README.md#glossary). Fill in 
 | data without a known meaning            | dữ liệu chưa rõ ý nghĩa                                                                                |
 | remote control                          | điều khiển từ xa                                                                                       |
 | to take control                         | nhận quyền điều khiển                                                                                  |
-| throttle calibration                    | hiệu chuẩn tay ga                                                                                      |
+| throttle calibration                    | hiệu chuẩn cần ga                                                                                      |
 | proof of a restart                      | bằng chứng khởi động lại                                                                               |
 | flux weakening coefficient              | hệ số giảm từ thông                                                                                    |
 | charging current limit                  | giới hạn dòng sạc                                                                                      |

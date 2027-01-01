@@ -32,7 +32,7 @@ An [adapter for the CAN bus](https://github.com/Revvia/can-bridge) that you put 
 - The first time over Bluetooth, pair it: hold its large button for 3 seconds until the light is cyan (blue-green), then connect within a minute.
 - After installing its software again, it may have forgotten your phone or computer. Then remove "Revvia CAN Bridge" in the Bluetooth settings there first, and pair again.
 - It can't record the CAN bus and be connected for the settings at the same time. End one before the other. Only one phone or computer can use it at a time, over Bluetooth or USB.
-- It can't read the model, the versions and the CAN bus settings of the controller, so Revvia shows "Unknown" there.
+- It can't read the model, the versions and the CAN bus settings of the controller, so Revvia shows "Unknown" for the model, and leaves out the others.
 - It has no remote control.
 
 ### Bluetooth to serial adapter

@@ -23,7 +23,6 @@ export const frCapture: LanguageData = {
         'Ce navigateur ne peut pas utiliser de ports série.',
     'capture.bitRate': 'Vitesse du bus CAN',
     'capture.kbit': '{count} kbit/s',
-    'capture.safety': 'N’utilisez pas le téléphone en roulant.',
 
     // Recording
     'capture.start': 'Démarrer l’enregistrement',

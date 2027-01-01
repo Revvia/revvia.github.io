@@ -50,8 +50,7 @@ export const viController: LanguageData = {
     'edit.still': 'Không được dùng, vẫn là {value}',
     'edit.undo': 'Hoàn tác',
     'edit.undoField': 'Hoàn tác: {field}',
-    'edit.unlimited':
-        'Chưa biết các giới hạn. Hãy cẩn thận với những giá trị khác xa giá trị ban đầu.',
+    'edit.unlimited': 'Chưa biết các giới hạn.',
     'edit.was': 'Đã thay đổi, trước đó là {value}',
     'ports.outputRisk':
         '"Đầu ra" trên một chân có công tắc hoặc cảm biến có thể làm hỏng bộ điều khiển.',
@@ -59,11 +58,11 @@ export const viController: LanguageData = {
     'info.more': 'Điều này nghĩa là gì?',
     'info.plain': 'Tác dụng',
     'info.careful': 'Tác dụng và rủi ro',
-    'careful.any': 'Hãy cẩn thận',
-    'careful.higher': 'Hãy cẩn thận với giá trị cao hơn',
-    'careful.lower': 'Hãy cẩn thận với giá trị thấp hơn',
-    'careful.on': 'Hãy cẩn thận khi bật mục này',
-    'careful.off': 'Hãy cẩn thận khi tắt mục này',
+    'careful.any': 'Rủi ro',
+    'careful.higher': 'Rủi ro với giá trị cao hơn',
+    'careful.lower': 'Rủi ro với giá trị thấp hơn',
+    'careful.on': 'Rủi ro khi bật mục này',
+    'careful.off': 'Rủi ro khi tắt mục này',
 
     // The list of all changes
     'changes.back': 'Quay lại phần cài đặt',
@@ -160,7 +159,7 @@ export const viController: LanguageData = {
     'write.noLocks':
         'Trình duyệt này không thể ngăn các tab Revvia khác gửi dữ liệu trong khi ghi.',
     'write.prepare':
-        'Hãy đỗ xe sao cho xe không thể trôi hoặc đổ. Đừng chạm vào tay ga. Việc ghi làm ngắt truyền động ngay lập tức. Hãy để xe và bộ chuyển đổi bật cho đến khi xong, có thể đến một phút.',
+        'Hãy đỗ xe. Đừng chạm vào cần ga. Việc ghi làm ngắt truyền động ngay lập tức. Hãy để xe và bộ chuyển đổi bật cho đến khi xong, có thể đến một phút.',
     'write.missingOne': '1 ô chưa được tích.',
     'write.missingMany': '{count} ô chưa được tích.',
     'write.showMissing': 'Đến ô đầu tiên',
@@ -173,7 +172,7 @@ export const viController: LanguageData = {
     'write.check.canId':
         'Có một cổng chọn CAN ID. Sau đó, bộ chuyển đổi này có thể không liên lạc được với bộ điều khiển.',
     'write.check.learning':
-        'Chế độ tự học đang bật, nên động cơ có thể tự quay vào lần khởi động tiếp theo. Động cơ đã được gắn chắc chắn, và không có ai ở gần bánh xe.',
+        'Chế độ tự học đang bật, nên động cơ có thể tự quay vào lần khởi động tiếp theo. Động cơ đã được gắn chắc chắn và có thể quay tự do.',
     'write.check.sameInFile':
         '{values} Tệp có giá trị giống như bộ điều khiển. Tôi muốn giữ nguyên như vậy.',
     'write.check.oldFunction': '{ports} Tôi muốn các chức năng mới.',
@@ -201,7 +200,6 @@ export const viController: LanguageData = {
     'write.start': 'Ghi vào bộ điều khiển',
     'write.blind': 'Ghi mà không đọc trước',
     'write.blindTitle': 'Ghi mà không đọc trước',
-    'write.formTitle': 'Những gì được ghi',
     'write.showForm': 'Xem các thay đổi khác cần ghi',
     'write.blindHelp':
         'Chỉ dành cho bộ điều khiển không bao giờ trả lời. Tất cả cài đặt được gửi, không chỉ các thay đổi, và không có bản sao lưu. Nếu rốt cuộc nó vẫn trả lời, sẽ không có gì được ghi.',
@@ -223,7 +221,6 @@ export const viController: LanguageData = {
     'write.unreadable.question':
         'Revvia sẽ khởi động mà không có dữ liệu này, và không cảnh báo về những gì có trong đó. Dữ liệu không bị xóa, chỉ được lưu dưới một tên khác.',
     'write.everything': 'Tất cả cài đặt bị thay thế',
-    'write.keepStill': 'Hãy giữ xe đứng yên, và đừng chạm vào tay ga.',
     'write.factory.title': 'Vẫn ghi, dù có thể không được lưu?',
     'write.factory.question':
         'Số 15 ở mục hãng có thể là chế độ nhà máy, như trong firmware 30 và 94. Ở phiên bản 94, giới hạn thấp áp đúng bằng 2,1 V cũng vậy. Ở phiên bản 30, đó là giới hạn thật, hầu như không bảo vệ pin. Trong chế độ nhà máy, một lần ghi không lưu cài đặt nào, chỉ lưu mẫu và các giới hạn trên bị ẩn mà không ai có thể đọc. Sau khi khởi động lại, các cài đặt cũ trở lại. Nếu bộ điều khiển giữ số 15, nó có vẻ như chỉ cho đọc. Để tránh điều này, hãy hủy và thay đổi giá trị đó.',
@@ -231,7 +228,7 @@ export const viController: LanguageData = {
     'write.factory.sent':
         'Số 15 ở mục hãng có thể là chế độ nhà máy không lưu cài đặt nào. Ở một số phiên bản, giới hạn thấp áp đúng bằng 2,1 V cũng vậy. Ở các phiên bản khác, đó là giới hạn thật, hầu như không bảo vệ pin. Chỉ khi khởi động lại mới biết là trường hợp nào.',
     'write.learningNote':
-        '⚠ Chế độ tự học đang bật. Động cơ có thể tự quay vào lần khởi động tiếp theo. Hãy gắn động cơ chắc chắn và giữ mọi người tránh xa bánh xe.',
+        '⚠ Chế độ tự học đang bật. Động cơ có thể tự quay vào lần khởi động tiếp theo.',
     'write.phase.reading': 'Đang đọc và kiểm tra bộ điều khiển',
     'write.phase.comparing': 'Đang đọc và so sánh',
     'write.phase.restarting': 'Đang khởi động lại bộ điều khiển',
@@ -252,10 +249,10 @@ export const viController: LanguageData = {
     'write.failed.notRestarted': 'Bộ điều khiển chưa được khởi động lại',
     'write.after.title': 'Cài đặt đã được gửi. Tiếp theo làm gì?',
     'write.after.note':
-        '"Khởi động lại" làm ngắt truyền động, rồi so sánh. Chỉ cách đó mới cho biết cài đặt có được giữ hay không. Hãy giữ xe đứng yên và được cố định, và đừng chạm vào tay ga. "Kiểm tra" so sánh mà không khởi động lại.',
+        '"Khởi động lại" làm ngắt truyền động, rồi so sánh. Chỉ cách đó mới cho biết cài đặt có được giữ hay không. "Kiểm tra" so sánh mà không khởi động lại.',
     'write.restart.title': 'Khởi động lại bộ điều khiển?',
     'write.restart.note':
-        'Việc này làm ngắt truyền động trong vài giây, rồi so sánh cài đặt. Hãy giữ xe đứng yên và được cố định, và đừng chạm vào tay ga.',
+        'Việc này làm ngắt truyền động trong vài giây, rồi so sánh cài đặt. Đừng chạm vào cần ga.',
     'write.after.restart': 'Khởi động lại',
     'write.after.check': 'Kiểm tra',
     'write.after.done': 'Xong',
@@ -267,8 +264,7 @@ export const viController: LanguageData = {
     'write.earlier.different':
         'Từ lần so sánh này đến nay, Revvia đã đọc các cài đặt khác từ một bộ điều khiển, nên điều này có thể không còn đúng nữa.',
     'write.otherOpenTitle': 'Một sự cố khác chưa được giải quyết',
-    'write.otherOpen':
-        'Một bộ điều khiển vẫn còn sự cố từ một lần ghi khác. Đừng sử dụng chiếc xe đó.',
+    'write.otherOpen': 'Một bộ điều khiển vẫn còn sự cố từ một lần ghi khác.',
     'write.showOther': 'Xem sự cố đó',
     'write.which':
         'Revvia đã ghi vào một bộ điều khiển lúc {time}: {what}. Đây có phải là bộ đó không? Và nó đã được tắt rồi bật lại kể từ {since} chưa?',
@@ -376,9 +372,9 @@ export const viController: LanguageData = {
         'Mọi thứ đã được gửi, nhưng bộ điều khiển không trả lời. Điều đó là bình thường cho đến khi khởi động lại.',
     'write.others': 'Nếu cách đó không hiệu quả hoặc không phải điều bạn muốn:',
     'write.step.doNotDrive':
-        'Đừng sử dụng xe, và giữ bánh chủ động không chạm đất.',
+        'Đừng sử dụng xe cho đến khi sự cố này được giải quyết.',
     'write.step.doNotDriveThat':
-        'Đừng sử dụng chiếc xe đó, và giữ bánh chủ động của nó không chạm đất.',
+        'Đừng sử dụng chiếc xe đó cho đến khi sự cố này được giải quyết.',
     'write.step.keepOn': 'Nếu có thể, tạm thời hãy để xe bật.',
     'write.step.connect': 'Hãy kiểm tra các đầu cắm và kết nối lại.',
     'write.step.compare': 'Hãy đọc và so sánh. Việc đó không thay đổi gì.',
@@ -393,7 +389,7 @@ export const viController: LanguageData = {
     'write.step.restartToUse':
         'Tắt xe, chờ vài giây, rồi bật lại. Một số cài đặt có thể chỉ được dùng sau đó.',
     'write.step.learning':
-        '⚠ Chế độ tự học đang bật: động cơ có thể tự quay vào lần khởi động tiếp theo. Trước tiên hãy gắn động cơ chắc chắn, nhấc bánh chủ động lên, và giữ mọi người tránh xa.',
+        '⚠ Chế độ tự học đang bật: động cơ có thể tự quay vào lần khởi động tiếp theo. Trước tiên hãy gắn động cơ chắc chắn, hoặc đặt xe lên giá đỡ, các bánh chủ động được nhấc khỏi mặt đất.',
     'write.step.learningRestart':
         'Tắt xe, chờ 10 giây, rồi bật lại. Hãy để động cơ hoàn tất.',
     'write.step.learningPort':
@@ -404,10 +400,6 @@ export const viController: LanguageData = {
         'Khi Revvia hỏi, hãy chọn "Cùng một bộ, đã được tắt". Nếu Revvia không hỏi, hãy dùng "Đã tắt và bật lại, so sánh".',
     'write.step.checkOld':
         'Khi Revvia hỏi, hãy chọn "Cùng một bộ, đã được tắt". Nếu Revvia không hỏi, hãy dùng "Đã tắt và bật lại, so sánh". Chỉ việc này mới cho thấy cài đặt cũ được giữ.',
-    'write.step.test':
-        'Hãy thử phanh và tay ga khi bánh chủ động được nhấc khỏi mặt đất.',
-    'write.step.testAndUse':
-        'Trước khi đi, hãy thử phanh và tay ga khi bánh chủ động được nhấc khỏi mặt đất. Như vậy là xong.',
     'write.step.canId':
         'Không trả lời sau khi khởi động? CAN ID hoặc cài đặt bus CAN có thể đã khác. Hãy dùng giắc nối tiếp, hoặc ghi cài đặt cũ mà không đọc trước.',
     'write.step.power':
@@ -421,9 +413,9 @@ export const viController: LanguageData = {
     'write.step.repair':
         'Bộ điều khiển có thể cần được sửa chữa. Bạn có thể khởi động lại nó và so sánh thêm một lần nữa.',
     'write.step.accept':
-        'Nếu nó không bao giờ nhận những giá trị này, hoặc bạn đã thay đổi chúng bằng phần mềm khác, bạn có thể giữ những gì bộ điều khiển có. Chỉ khi bạn biết rằng điều đó an toàn.',
+        'Nếu nó không bao giờ nhận những giá trị này, hoặc bạn đã thay đổi chúng bằng phần mềm khác, bạn có thể giữ những gì bộ điều khiển có.',
     'write.step.keep':
-        'Revvia không thể ghi những gì vẫn còn khác. Nếu bạn biết rằng điều đó an toàn cho chiếc xe này, hãy giữ những gì bộ điều khiển có.',
+        'Revvia không thể ghi những gì vẫn còn khác. Bạn có thể giữ những gì bộ điều khiển có.',
     'write.step.keepOther':
         'Nếu khác biệt vẫn còn và mọi thứ hoạt động, hãy dùng "Giữ những gì bộ điều khiển có". Khi đó Revvia ngừng cảnh báo.',
     'write.step.report': 'Hãy lưu báo cáo sự cố, và dùng nó để nhờ trợ giúp.',
@@ -468,7 +460,7 @@ export const viController: LanguageData = {
     'write.closeAction': 'Đóng cảnh báo',
     'write.acceptTitle': 'Giữ những gì bộ điều khiển có?',
     'write.acceptQuestion':
-        'Revvia coi những giá trị này là đúng và ngừng cảnh báo. Chỉ làm vậy nếu bạn biết rằng chúng an toàn cho chiếc xe này.',
+        'Revvia coi những giá trị này là đúng và ngừng cảnh báo.',
     'write.backups': 'Các bản sao lưu trên thiết bị này',
     'write.backupsHelp':
         'Từ trước mỗi lần ghi trong 20 lần ghi gần nhất. Xóa dữ liệu của trang này sẽ xóa chúng.',
@@ -486,19 +478,19 @@ export const viController: LanguageData = {
     'risk.batteryCurrent':
         'Dòng pin quá lớn, kể cả khi sạc bằng phanh, có thể làm cháy bộ điều khiển. Mạch bảo vệ của pin cũng có thể ngắt điện khi đang chạy.',
     'risk.brakeSwitch':
-        'Nếu giá trị này không khớp với công tắc phanh, động cơ có thể tiếp tục kéo trong khi bạn phanh. Hãy thử phanh khi bánh chủ động được nhấc khỏi mặt đất. Ở các phiên bản khác, đây là chức năng giảm tiếng ồn động cơ, và động cơ có thể quay quá nhanh ở tốc độ cao.',
+        'Nếu giá trị này không khớp với công tắc phanh, động cơ có thể tiếp tục kéo trong khi bạn phanh. Ở các phiên bản khác, đây là chức năng giảm tiếng ồn động cơ, và động cơ có thể quay quá nhanh ở tốc độ cao.',
     'risk.calibration':
         'Nếu số này sai, các giới hạn điện áp và dòng điện có thể không bảo vệ được pin và bộ điều khiển. Các tài liệu hướng dẫn cho rằng không cần thay đổi giá trị này.',
     'risk.canId':
         'Việc này nhiều khả năng thay đổi CAN ID của bộ điều khiển. Revvia, các chương trình khác và màn hình của xe có thể không còn liên lạc được với nó nữa.',
     'risk.directionPort':
-        'Theo tên gọi, chức năng này thay đổi chiều quay của động cơ, có thể theo một góc. Nếu không khớp, động cơ có thể rung giật, quay sai chiều hoặc quay mất kiểm soát, có thể cả khi đang chạy. Hãy thử khi bánh chủ động được nhấc khỏi mặt đất.',
+        'Theo tên gọi, chức năng này thay đổi chiều quay của động cơ, có thể theo một góc. Nếu không khớp, động cơ có thể rung giật, quay sai chiều hoặc quay mất kiểm soát, có thể cả khi đang chạy.',
     'risk.fluxWeakening':
         'Quá mức có thể làm yếu vĩnh viễn nam châm của động cơ và làm cháy bộ điều khiển.',
     'risk.interlockPort':
         'Theo tên gọi, chức năng này dừng động cơ vào những lúc nhất định, chẳng hạn khi đang đỗ (P) hoặc khi không có người ngồi trên yên. Nếu không có nó, hoặc nếu tín hiệu sai, động cơ có thể chạy bất ngờ.',
     'risk.motorMatch':
-        'Nếu giá trị này không khớp với động cơ, động cơ có thể rung giật, quay sai chiều hoặc quay mất kiểm soát. Hãy thử khi bánh chủ động được nhấc khỏi mặt đất.',
+        'Nếu giá trị này không khớp với động cơ, động cơ có thể rung giật, quay sai chiều hoặc quay mất kiểm soát.',
     'risk.outputPort':
         'Khi đó bộ điều khiển xuất tín hiệu ra chân này thay vì đọc nó. Nếu có công tắc hoặc cảm biến trên chân đó, bộ điều khiển có thể bị hỏng.',
     'risk.overvoltage': 'Nếu quá cao, pin và bộ điều khiển có thể bị hỏng.',
@@ -515,7 +507,7 @@ export const viController: LanguageData = {
     'risk.secureBoot':
         'Xe có thể sẵn sàng chạy ngay khi bật, mà không cần công tắc an toàn. Động cơ có thể quay bất ngờ.',
     'risk.selfLearning':
-        'Động cơ có thể tự quay vào lần khởi động tiếp theo, để học góc và số cặp cực của nó. Hãy gắn động cơ chắc chắn, không bao giờ giữ nó bằng tay, giữ bánh chủ động không chạm đất, và giữ tay và quần áo tránh xa. Sau đó trả lại chức năng cũ cho cổng. Chỉ một số phiên bản làm điều này.',
+        'Động cơ có thể tự quay vào lần khởi động tiếp theo, để học góc và số cặp cực của nó. Hãy gắn động cơ chắc chắn, hoặc đặt xe lên giá đỡ, các bánh chủ động được nhấc khỏi mặt đất. Sau đó trả lại chức năng cũ cho cổng. Chỉ một số phiên bản làm điều này.',
     'risk.startPhaseCurrent':
         'Một tài liệu hướng dẫn nói rằng dòng pha khởi động không được cao hơn giới hạn dòng pha. Bộ điều khiển có thể quá nhiệt và cháy.',
     'risk.temperature':
@@ -523,17 +515,17 @@ export const viController: LanguageData = {
     'risk.temperaturePort':
         'Cổng này có cảm biến nhiệt độ động cơ. Nếu không có đúng chức năng, bộ điều khiển có thể không nhận biết động cơ quá nóng. Các tài liệu hướng dẫn nói rằng đừng thay đổi cổng này.',
     'risk.throttleEnd':
-        'Toàn bộ công suất bắt đầu từ điện áp này. Nếu nó thấp hơn, chỉ vặn nhẹ tay ga cũng có thể đã cho toàn bộ công suất.',
+        'Toàn bộ công suất bắt đầu từ điện áp này. Nếu nó thấp hơn, chỉ mở nhẹ cần ga cũng có thể đã cho toàn bộ công suất.',
     'risk.throttlePort':
-        'Theo tên gọi, chức năng này lấy tín hiệu tay ga từ bus CAN. Động cơ có thể quay dù không dùng tay ga, hoặc không theo tay ga.',
+        'Theo tên gọi, chức năng này lấy tín hiệu cần ga từ bus CAN. Động cơ có thể quay dù không dùng cần ga, hoặc không theo cần ga.',
     'risk.throttleProtect':
-        'Bộ điều khiển có thể không nhận biết dây tay ga bị đứt. Động cơ có thể chạy dù không dùng tay ga.',
+        'Bộ điều khiển có thể không nhận biết dây cần ga bị đứt. Động cơ có thể chạy dù không dùng cần ga.',
     'risk.throttleStart':
-        'Nếu giá trị này thấp hơn điện áp khi tay ga nhả hết, động cơ có thể tự khởi động ngay khi xe được bật.',
+        'Nếu giá trị này thấp hơn điện áp khi cần ga nhả hết, động cơ có thể tự khởi động ngay khi xe được bật.',
     'risk.undervoltage':
         'Pin có thể bị xả quá mức. Nếu mạch bảo vệ của pin ngắt pin lúc đang có tải, bộ điều khiển có thể bị cháy.',
     'risk.weakFlux':
-        'Nếu số này sai, động cơ có thể rung giật, mất công suất hoặc quá nóng ở tốc độ cao. Một tài liệu hướng dẫn nói rằng đừng thay đổi giá trị này. Hãy thay đổi từng bước nhỏ, quan sát các giá trị trục động cơ, và thử khi bánh chủ động được nhấc khỏi mặt đất.',
+        'Nếu số này sai, động cơ có thể rung giật, mất công suất hoặc quá nóng ở tốc độ cao. Một tài liệu hướng dẫn nói rằng đừng thay đổi giá trị này. Hãy thay đổi từng bước nhỏ, và quan sát các giá trị trục động cơ.',
     'risk.brand':
         '15 không phải là một hãng. Trong tất cả firmware mà chúng tôi đọc được, khi đó một lần ghi không lưu cài đặt nào, chỉ lưu mẫu và các giới hạn trên bị ẩn, và bộ điều khiển có vẻ như chỉ cho đọc. Chưa ai thử điều này.',
     'risk.currentTimeOff':
@@ -541,11 +533,11 @@ export const viController: LanguageData = {
     'risk.hillDescent':
         'Một tài liệu hướng dẫn nói rằng chức năng này không phù hợp với động cơ trong bánh xe (hub), vì trục động cơ có thể bị lỏng.',
     'risk.hillHold':
-        'Chức năng này ngừng giữ khi bộ điều khiển quá nóng, và xe có thể trôi đi. Luôn dùng phanh để đứng trên dốc.',
+        'Chức năng này ngừng giữ khi bộ điều khiển quá nóng, và xe có thể trôi đi.',
     'risk.phaseTime':
         'Dòng điện quá lớn trong thời gian quá dài làm bộ điều khiển quá nhiệt và cháy. Trong firmware mà chúng tôi đã đọc, 0 tắt chức năng bảo vệ này.',
     'risk.rateOfDecline':
-        'Động cơ có thể tiếp tục kéo lâu hơn bạn nghĩ sau khi bạn nhả tay ga.',
+        'Động cơ có thể tiếp tục kéo lâu hơn bạn nghĩ sau khi bạn nhả cần ga.',
     'risk.speedLimitsOff':
         'Trong firmware mà chúng tôi đã đọc, các giới hạn cho cấp tốc độ, chức năng giới hạn tốc độ, lùi và hỗ trợ dắt xe chỉ hoạt động khi mục này đang bật. Xe có thể chạy nhanh hơn dự kiến rất nhiều, kể cả khi lùi. Chưa ai thử điều này.',
     'risk.startingTorque':
@@ -554,9 +546,8 @@ export const viController: LanguageData = {
     // Electrical safety. The second is next to every advice about faults
     // that is about wires, plugs or the relay. The first is above those faults.
     'safety.highVoltage':
-        'Nguy hiểm, điện áp cao: 48 đến 96 V, cao hơn khi pin đầy. Điện giật hoặc chập mạch có thể gây chết người, kể cả khi xe đã tắt. Hãy tắt xe và chỉ nhìn. Đừng chạm vào, đừng rút hoặc mở bất cứ thứ gì. Phần còn lại hãy để xưởng sửa chữa xe điện làm.',
-    'safety.wiring':
-        'Điện áp cao, kể cả khi xe đã tắt. Chỉ nhìn, đừng chạm vào.',
+        'Nguy hiểm, điện áp cao: 48 đến 96 V, cao hơn khi pin đầy. Điện giật hoặc chập mạch có thể gây chết người, kể cả khi xe đã tắt.',
+    'safety.wiring': 'Điện áp cao, kể cả khi xe đã tắt.',
     'notice.bridge.busFailed':
         'Có quá nhiều lỗi trên bus CAN, nên bộ chuyển đổi đã ngừng gửi. Hãy kiểm tra đầu cắm và dây, rồi ngắt kết nối và kết nối lại.',
     'notice.bridge.otherAdapter':
@@ -587,14 +578,13 @@ export const viController: LanguageData = {
         'Bộ chuyển đổi Bluetooth thông dụng không có bus CAN. Nó chỉ hoạt động trên giắc nối tiếp của bộ điều khiển.',
     'notice.write.running':
         'Đang ghi cài đặt vào bộ điều khiển. Hãy để xe bật.',
-    'notice.write.problem':
-        'Một lần ghi đã không kết thúc tốt đẹp. Đừng sử dụng chiếc xe đó cho đến khi sự cố được giải quyết.',
+    'notice.write.problem': 'Một lần ghi đã không kết thúc tốt đẹp.',
     'notice.write.compare':
         'Cài đặt mới vẫn chưa được so sánh sau khi khởi động lại. Hãy tắt xe rồi bật lại, kết nối, và so sánh.',
     'notice.write.compareOld':
         'Bộ điều khiển có cài đặt từ trước lần ghi cuối. Hãy tắt xe rồi bật lại, kết nối, và so sánh.',
     'notice.write.memory':
-        'Chỉ khi khởi động lại mới biết lần ghi cuối đã lưu những gì. Đừng sử dụng xe trước khi bạn đã tắt xe rồi bật lại và so sánh.',
+        'Chỉ khi khởi động lại mới biết lần ghi cuối đã lưu những gì. Hãy tắt xe rồi bật lại, kết nối, và so sánh.',
     'notice.write.otherData':
         'Sau lần ghi cuối, một số dữ liệu chưa rõ ý nghĩa bị khác. Điều đó có thể là bình thường.',
     'notice.write.unreadable':
@@ -824,7 +814,7 @@ export const viController: LanguageData = {
     'problem.writeMixed':
         'Lần ghi cuối chưa được xác nhận, nên cài đặt có thể lẫn lộn cũ và mới. Không có gì được gửi. Trước tiên hãy khởi động lại bộ điều khiển.',
     'problem.writeMotor':
-        'Động cơ đang quay. Hãy chờ cho đến khi nó đứng yên, và đừng chạm vào tay ga.',
+        'Động cơ đang quay. Hãy chờ cho đến khi nó đứng yên, và đừng chạm vào cần ga.',
     'problem.writeFault':
         'Bộ điều khiển báo một lỗi mới: của chính nó, của bộ nhớ, hoặc lỗi động cơ đã quay mất kiểm soát. Hãy tắt xe rồi bật lại. Nếu lỗi vẫn còn, trang này sẽ hỏi bạn có vẫn muốn ghi hay không.',
     'problem.writeFactory':
@@ -954,14 +944,14 @@ export const viController: LanguageData = {
     'fault.4': 'Quá áp',
     'fault.5': 'Lỗi bộ điều khiển',
     'fault.6': 'Động cơ bị kẹt',
-    'fault.7': 'Lỗi tay ga',
+    'fault.7': 'Lỗi cần ga',
     'fault.8': 'Động cơ quay mất kiểm soát',
     'fault.9':
         'Đang ghi vào bộ nhớ: bình thường sau một lần ghi cho đến khi khởi động lại',
     'fault.11': 'Kiểm tra khi khởi động không đạt',
     'fault.12': 'Bộ điều khiển hoặc động cơ quá nóng (lỗi 12)',
     'fault.13': 'Quá dòng (phần mềm)',
-    'fault.14': 'Tay ga hỏng',
+    'fault.14': 'Cần ga hỏng',
     'fault.15': 'Lỗi cảm biến dòng điện 1',
     'fault.16': 'Lỗi cảm biến dòng điện 2',
     'fault.17': 'Phanh hỏng',
@@ -990,25 +980,25 @@ export const viController: LanguageData = {
     'faultHelp.6':
         'Hãy kiểm tra để chắc chắn rằng không có gì cản động cơ hoặc bộ phận mà nó dẫn động, và phanh không bị kẹt.',
     'faultHelp.7':
-        'Điện áp tay ga nằm ngoài giới hạn. Hãy nhả tay ga, và tắt xe rồi bật lại. Nếu lỗi trở lại, hãy tắt xe và quan sát đầu cắm của tay ga.',
+        'Điện áp cần ga nằm ngoài giới hạn. Hãy nhả cần ga, và tắt xe rồi bật lại. Nếu lỗi trở lại, hãy tắt xe và quan sát đầu cắm của cần ga.',
     'faultHelp.8':
-        'Động cơ đã quay khi không được phép quay. Đừng sử dụng xe. Hãy kiểm tra tay ga và các cài đặt động cơ.',
+        'Động cơ đã quay khi không được phép quay. Hãy kiểm tra cần ga và các cài đặt động cơ.',
     'faultHelp.9':
-        'Bình thường sau một lần ghi hoặc sau khi tự học, cho đến khi khởi động lại. Nếu lỗi vẫn còn, có thể có gì đó không ổn với các cài đặt đã lưu. Đừng sử dụng xe trước khi bạn đã tắt xe rồi bật lại, và so sánh các cài đặt.',
+        'Bình thường sau một lần ghi hoặc sau khi tự học, cho đến khi khởi động lại. Nếu lỗi vẫn còn, có thể có gì đó không ổn với các cài đặt đã lưu. Hãy tắt xe rồi bật lại, và so sánh các cài đặt.',
     'faultHelp.11':
-        'Hãy tắt xe, rồi bật lại mà không chạm vào tay ga và phanh. Nếu lỗi trở lại, hãy tắt xe và quan sát các đầu cắm của chúng. Danh sách lỗi không giải thích lỗi này.',
+        'Hãy tắt xe, rồi bật lại mà không chạm vào cần ga và phanh. Nếu lỗi trở lại, hãy tắt xe và quan sát các đầu cắm của chúng. Danh sách lỗi không giải thích lỗi này.',
     'faultHelp.12':
         'Hãy dừng lại và để động cơ và bộ điều khiển nguội đi. Bộ phận nào quá nóng tùy thuộc vào firmware, nên hãy xem cả hai nhiệt độ. Hãy kiểm tra xem không khí có đến được bộ điều khiển không.',
     'faultHelp.13':
         'Hãy tăng tốc nhẹ nhàng hơn. Nếu lỗi trở lại, hãy tắt xe và quan sát các dây động cơ.',
     'faultHelp.14':
-        'Không có tín hiệu tốt từ tay ga. Đừng sử dụng xe. Hãy tắt xe, và quan sát đầu cắm và các dây của tay ga.',
+        'Không có tín hiệu tốt từ cần ga. Hãy tắt xe, và quan sát đầu cắm và các dây của cần ga.',
     'faultHelp.15':
         'Bộ điều khiển không thể đo dòng điện. Hãy tắt xe rồi bật lại. Nếu lỗi trở lại, bộ điều khiển có thể cần được sửa chữa.',
     'faultHelp.16':
         'Bộ điều khiển không thể đo dòng điện. Hãy tắt xe rồi bật lại. Nếu lỗi trở lại, bộ điều khiển có thể cần được sửa chữa.',
     'faultHelp.17':
-        'Hãy kiểm tra để chắc chắn rằng các công tắc phanh hoạt động và phanh không tác động liên tục. Hãy thử phanh trước khi sử dụng xe.',
+        'Hãy kiểm tra để chắc chắn rằng các công tắc phanh hoạt động và phanh không tác động liên tục.',
     'faultHelp.18':
         'Trong firmware mà chúng tôi đã đọc: có điện áp phía sau rơ-le chính trước khi nó phải đóng. Hãy tắt xe, và quan sát các đầu cắm của rơ-le. Có thể cần thay rơ-le.',
     'faultHelp.19':
@@ -1033,7 +1023,7 @@ export const viController: LanguageData = {
     // Groups
     'group.battery': 'Điện áp pin',
     'group.current': 'Dòng điện',
-    'group.throttle': 'Điện áp tay ga',
+    'group.throttle': 'Điện áp cần ga',
     'group.start': 'Tăng tốc và khởi hành',
     'group.device': 'Bộ điều khiển',
     'group.gearSpeed': 'Tốc độ của từng cấp',
@@ -1125,16 +1115,16 @@ export const viController: LanguageData = {
         'Hiệu chỉnh dòng pin đo được. Không có đơn vị.',
     'field.throttleLowProtect': 'Điện áp báo lỗi thấp',
     'fieldHelp.throttleLowProtect':
-        'Thấp hơn mức này là lỗi tay ga, chẳng hạn dây bị đứt. Phải thấp hơn điện áp khi tay ga nhả hết.',
+        'Thấp hơn mức này là lỗi cần ga, chẳng hạn dây bị đứt. Phải thấp hơn điện áp khi cần ga nhả hết.',
     'field.throttleStart': 'Điện áp bắt đầu',
     'fieldHelp.throttleStart':
-        'Động cơ khởi động khi vượt mức này. Phải cao hơn điện áp khi tay ga nhả hết. Nếu cao hơn nhiều, đoạn đầu của tay ga không có tác dụng.',
+        'Động cơ khởi động khi vượt mức này. Phải cao hơn điện áp khi cần ga nhả hết. Nếu cao hơn nhiều, đoạn đầu của cần ga không có tác dụng.',
     'field.throttleEnd': 'Điện áp hết ga',
     'fieldHelp.throttleEnd':
-        'Toàn bộ công suất từ điện áp này trở lên. Nếu tay ga của bạn không bao giờ đạt đến mức này, bạn không bao giờ có toàn bộ công suất.',
+        'Toàn bộ công suất từ điện áp này trở lên. Nếu cần ga của bạn không bao giờ đạt đến mức này, bạn không bao giờ có toàn bộ công suất.',
     'field.throttleHighProtect': 'Điện áp báo lỗi cao',
     'fieldHelp.throttleHighProtect':
-        'Cao hơn mức này là lỗi tay ga, chẳng hạn chập mạch. Phải cao hơn điện áp khi vặn hết ga, và thấp hơn nguồn cấp 5 V của tay ga.',
+        'Cao hơn mức này là lỗi cần ga, chẳng hạn chập mạch. Phải cao hơn điện áp khi mở hết ga, và thấp hơn nguồn cấp 5 V của cần ga.',
     'field.startingTorque': 'Mô-men xoắn khởi hành',
     'fieldHelp.startingTorque':
         'Chỉ dành cho động cơ có hộp số: khép khe hở giữa các răng khi khởi hành. Thường là 0.',
@@ -1143,7 +1133,7 @@ export const viController: LanguageData = {
         'Chỉ dành cho động cơ có hộp số: cho các bánh răng ăn khớp mà không bị giật. Giá trị cao hơn làm mô-men xoắn tối đa đến chậm hơn. 0 là tắt.',
     'field.rateOfRise': 'Tốc độ tăng công suất',
     'fieldHelp.rateOfRise':
-        'Công suất tăng theo nhanh như thế nào khi bạn vặn ga. Giá trị cao hơn là nhanh hơn.',
+        'Công suất tăng theo nhanh như thế nào khi bạn mở ga. Giá trị cao hơn là nhanh hơn.',
     'field.rateOfDecline': 'Tốc độ giảm công suất',
     'fieldHelp.rateOfDecline':
         'Công suất giảm nhanh như thế nào khi bạn nhả ga. Giá trị cao hơn là nhanh hơn.',
@@ -1157,16 +1147,15 @@ export const viController: LanguageData = {
         'Phải dùng công tắc an toàn trước thì xe mới chạy. Nếu không có công tắc như vậy, xe có thể hoàn toàn không chạy. Phần mềm gốc gọi đây là "Secure boot".',
     'field.model': 'Mẫu',
     'fieldHelp.model':
-        'Theo báo cáo của bộ điều khiển. EM-200/2SP báo là EM-100S.',
+        'Theo báo cáo của bộ điều khiển. EM-200/2SP báo là EM-100S. Bộ chuyển đổi USB sang CAN màu xanh dương báo 20 cho mọi bộ điều khiển.',
     'field.brand': 'Hãng',
     'fieldHelp.brand': 'Nhà sản xuất xe. Chưa rõ tác dụng của phần lớn các số.',
     'field.softwareVersion': 'Phiên bản firmware',
     'fieldHelp.softwareVersion':
-        'Các phiên bản khác nhau có thể báo cùng một số. Trên CAN, nó nhiều khả năng đến từ bộ chuyển đổi.',
+        'Các phiên bản khác nhau có thể báo cùng một số.',
     'field.hardwareVersion': 'Phiên bản phần cứng',
 
-    'fieldHelp.hardwareVersion':
-        'Có thể không chính xác. Trên CAN, nó nhiều khả năng đến từ bộ chuyển đổi.',
+    'fieldHelp.hardwareVersion': 'Có thể không chính xác.',
     'field.maxRpmGear1': 'Tốc độ ở cấp thấp',
     'fieldHelp.maxRpmGear1':
         'Tốc độ động cơ cao nhất ở cấp thấp, tính bằng phần trăm của "Tốc độ kiểm soát xuống dốc". Nhiều khả năng chỉ hoạt động khi kiểm soát xuống dốc đang bật.',
@@ -1211,7 +1200,7 @@ export const viController: LanguageData = {
     'fieldHelp.reverseSpeedMax': 'Tính bằng phần trăm của tốc độ cao nhất.',
     'field.cruiseControl': 'Giữ tốc độ (cruise)',
     'fieldHelp.cruiseControl':
-        'Giữ tốc độ mà không cần tay ga. Phanh hoặc bất cứ thao tác nào khác của bạn sẽ kết thúc nó. Hãy thử điều đó trước. Cần một cổng có chức năng giữ tốc độ (cruise).',
+        'Giữ tốc độ mà không dùng cần ga. Phanh hoặc bất cứ thao tác nào khác của bạn sẽ kết thúc nó. Cần một cổng có chức năng giữ tốc độ (cruise).',
     'field.hillDescentControlHDC': 'Kiểm soát xuống dốc (HDC)',
     'fieldHelp.hillDescentControlHDC':
         'Giới hạn động cơ ở tốc độ bên dưới, và phanh khi vượt quá. Trong firmware mà chúng tôi đã đọc, các giới hạn tốc độ khác chỉ hoạt động khi mục này đang bật. Các chương trình Votol mới hơn gọi đây là "Constant speed".',
@@ -1220,7 +1209,7 @@ export const viController: LanguageData = {
         'Tốc độ động cơ cao nhất. Kiểm soát xuống dốc phanh khi vượt quá mức này. Các giới hạn cho cấp tốc độ, chức năng giới hạn tốc độ, lùi và hỗ trợ dắt xe là phần trăm của giá trị này.',
     'field.hillHoldControlHHC': 'Giữ xe trên dốc (HHC)',
     'fieldHelp.hillHoldControlHHC':
-        'Giữ cho xe không trôi ngược khi khởi hành trên dốc, trong một lúc. Không thay thế phanh, và làm nóng bộ điều khiển. Một tài liệu hướng dẫn nói rằng nó dành cho xe ba bánh.',
+        'Giữ cho xe không trôi ngược khi khởi hành trên dốc, trong một lúc. Làm nóng bộ điều khiển. Một tài liệu hướng dẫn nói rằng nó dành cho xe ba bánh.',
     'field.movingVehicleBooster': 'Hỗ trợ dắt xe',
     'fieldHelp.movingVehicleBooster':
         'Động cơ hỗ trợ khi bạn đẩy xe. Phần mềm gốc gọi đây là "Moving vehicle booster".',
@@ -1366,7 +1355,7 @@ export const viController: LanguageData = {
     'portFunction.39': 'Rơ-le chính',
     'portFunction.46': 'Hai cấp tốc độ',
     'portFunction.47': 'Bốn cấp tốc độ',
-    'portFunction.49': 'Cho phép tay ga',
+    'portFunction.49': 'Cho phép cần ga',
     'portFunction.50': 'Cho phép chạy trớn',
     'portFunction.51': 'Cảm biến nhiệt độ động cơ KTY84-150',
     'portFunction.52': 'Cảm biến nhiệt độ động cơ MF52-103 (B3380)',
@@ -1388,7 +1377,7 @@ export const viController: LanguageData = {
     'portFunction.44': 'Chiều quay động cơ (120, hoặc 120N ở một số phiên bản)',
     'portFunction.45': 'Chiều quay động cơ (60, hoặc 120P ở một số phiên bản)',
     'portFunction.57': 'Phát hiện giữ khi đỗ (park hold)',
-    'portFunction.63': 'Tay ga qua CAN',
+    'portFunction.63': 'Cần ga qua CAN',
     'portFunction.64': 'Đỗ (P), lùi, giữ tốc độ (cruise) và chạy chậm về nhà',
     'portFunction.66': 'Đỗ (P), lùi, cấp tốc độ và chạy chậm về nhà',
     'portFunction.67': 'Khóa liên động (key interlock)',
@@ -1439,8 +1428,7 @@ export const viController: LanguageData = {
         'Chỉ dùng tệp dành cho đúng bộ điều khiển này. Tệp sai có thể làm nó không dùng được nữa.',
     'firmware.dangerFail':
         'Nếu nạp thất bại, xe không chạy cho đến khi một lần nạp khác thành công.',
-    'firmware.dangerReady':
-        'Dựng xe trên chân chống, pin đã sạc và bộ sạc đã rút ra.',
+    'firmware.dangerReady': 'Hãy sạc pin, rút bộ sạc ra và đỗ xe.',
     'firmware.needAdapter':
         'Trước tiên hãy kết nối bằng bộ chuyển đổi USB màu xanh dương.',
     'firmware.silent':
@@ -1488,15 +1476,15 @@ export const viController: LanguageData = {
 
     'remote.title': 'Điều khiển từ xa',
     'remote.open': 'Mở điều khiển từ xa',
-    'remote.dangerTitle': 'Bánh xe sẽ quay',
+    'remote.dangerTitle': 'Động cơ sẽ quay',
     'remote.dangerWheel':
-        'Bánh chủ động phải treo tự do, trên một giá đỡ không thể đổ. Giữ tay, quần áo và dây cáp tránh xa.',
+        'Hãy đặt xe lên giá đỡ, các bánh chủ động được nhấc khỏi mặt đất.',
     'remote.dangerSwitch':
         'Hãy để công tắc của xe trong tầm tay. Đó là cách dừng duy nhất luôn hoạt động.',
     'remote.dangerIgnored':
-        'Trong lúc đó, chế độ đỗ (P), tay ga, tay phanh và chân chống nghiêng không có tác dụng.',
+        'Trong lúc đó, chế độ đỗ (P), cần ga, phanh và chân chống nghiêng không có tác dụng.',
     'remote.confirm':
-        'Bánh xe treo tự do, không có ai ở gần nó, và tôi với tới được công tắc.',
+        'Xe ở trên giá đỡ, các bánh chủ động được nhấc khỏi mặt đất, và tôi với tới được công tắc.',
     'remote.level': 'Mức ga cao nhất',
     'remote.percent': '{percent} %',
     'remote.offline': 'Trước tiên hãy kết nối với bộ điều khiển.',
@@ -1505,19 +1493,18 @@ export const viController: LanguageData = {
     'remote.forward': 'Giữ để tiến',
     'remote.reverse': 'Giữ để lùi',
     'remote.stillTurning':
-        'Bánh xe vẫn đang quay. Hãy chờ cho đến khi nó đứng yên, rồi nhấn lại.',
+        'Động cơ vẫn đang quay. Hãy chờ cho đến khi nó đứng yên, rồi nhấn lại.',
     'remote.throttle': 'Mức ga',
     'remote.phase.reading': 'Đang đọc cài đặt',
-    'remote.phase.watching': 'Đang kiểm tra xem bánh xe có đứng yên không',
+    'remote.phase.watching': 'Đang kiểm tra xem động cơ có đứng yên không',
     'remote.phase.taking': 'Đang nhận quyền điều khiển',
-    'remote.phase.ready': 'Sẵn sàng. Nhấn giữ một nút để quay bánh xe.',
+    'remote.phase.ready': 'Sẵn sàng. Nhấn giữ một nút để quay động cơ.',
     'remote.phase.running': 'Đang chạy. Thả nút để nhả ga.',
     'remote.phase.stopping': 'Đang trả lại quyền điều khiển',
-    'remote.phase.coasting': 'Đang chờ cho đến khi bánh xe đứng yên',
-    'remote.mayTurn':
-        'Bánh xe có thể vẫn đang quay. Hãy tắt xe, và đừng chạm vào bánh xe trước khi nó đứng yên.',
+    'remote.phase.coasting': 'Đang chờ cho đến khi động cơ đứng yên',
+    'remote.mayTurn': 'Động cơ có thể vẫn đang quay. Hãy tắt xe.',
     'remote.oldFault':
-        '"Lỗi tay ga" là bình thường sau khi điều khiển từ xa. Lỗi này hết khi bạn chạy xe hoặc khởi động lại xe.',
+        '"Lỗi cần ga" là bình thường sau khi điều khiển từ xa. Lỗi này hết khi bạn chạy xe hoặc khởi động lại xe.',
     'remote.gear':
         'Cấp tốc độ hiện là Trung bình. Hãy chọn lại cấp của bạn trước khi chạy xe.',
     'remote.again': 'Bắt đầu lại',
@@ -1530,7 +1517,7 @@ export const viController: LanguageData = {
     'remote.reason.calibration':
         'Hiệu chuẩn điện áp hoặc dòng điện trong bộ điều khiển là bất thường, nên điều khiển từ xa không an toàn.',
     'remote.reason.current':
-        'Đã dừng: {current} A là quá nhiều đối với một bánh xe không chạm đất. Hãy kiểm tra để chắc chắn rằng không có gì cản nó.',
+        'Đã dừng: {current} A là quá nhiều đối với một động cơ không tải. Hãy kiểm tra để chắc chắn rằng không có gì cản nó.',
     'remote.reason.fault': 'Bộ điều khiển báo: {faults}',
     'remote.reason.hidden': 'Đã dừng: ứng dụng không còn trên màn hình nữa.',
     'remote.reason.idle': 'Đã dừng: không có nút nào được dùng trong một phút.',
@@ -1538,7 +1525,7 @@ export const viController: LanguageData = {
     'remote.reason.lost':
         'Kết nối bị lỗi, hoặc một tab khác đang dùng nó. Bộ điều khiển tự dừng nửa giây sau thông điệp cuối cùng.',
     'remote.reason.moving':
-        'Động cơ đang quay ở {rpm} RPM. Hãy chờ cho đến khi bánh xe đứng yên.',
+        'Động cơ đang quay ở {rpm} RPM. Hãy chờ cho đến khi nó đứng yên.',
     'remote.reason.brake':
         'Phanh đang tác động. Hãy nhả phanh, và bắt đầu lại.',
     'remote.reason.notTaken':
@@ -1549,66 +1536,64 @@ export const viController: LanguageData = {
     'remote.reason.speed':
         'Đã dừng: {rpm} RPM là nhiều hơn dự kiến đối với mức ga này.',
     'remote.reason.throttle':
-        'Các điện áp tay ga trong bộ điều khiển không khớp với nhau. Hãy kiểm tra chúng trước.',
+        'Các điện áp cần ga trong bộ điều khiển không khớp với nhau. Hãy kiểm tra chúng trước.',
     'remote.reason.unread':
         'Cài đặt đã được đọc hai lần, và không giống nhau. Hãy thử lại.',
-    'throttle.title': 'Hiệu chuẩn tay ga',
-    'throttle.open': 'So sánh với tay ga thật',
+    'throttle.title': 'Hiệu chuẩn cần ga',
+    'throttle.open': 'So sánh với cần ga thật',
     'throttle.how': 'Cách đo',
     'throttle.measure': 'Đo',
     'throttle.untested': 'Đây là chức năng mới: chưa ai thử nó trên xe thật.',
     'throttle.safety':
-        'Hãy cố định xe với bánh chủ động được nhấc khỏi mặt đất, và giữ mọi người tránh xa bánh. Nếu không ở chế độ đỗ (P), bánh quay ở tốc độ tối đa khi bạn vặn ga.',
+        'Hãy đặt xe lên giá đỡ, các bánh chủ động được nhấc khỏi mặt đất. Nếu không ở chế độ đỗ (P), động cơ quay ở tốc độ tối đa khi bạn mở ga.',
     'throttle.wires':
-        'Chỉ chạm vào các dây nhỏ của tay ga, và không bao giờ nối hai dây với nhau. Các dây to mang điện áp nguy hiểm của pin.',
+        'Chỉ chạm vào các dây nhỏ của cần ga, và không bao giờ nối hai dây với nhau. Các dây to mang điện áp nguy hiểm của pin.',
     'throttle.stepStand': 'Hãy bật xe, và để xe ở chế độ đỗ (P) nếu có.',
     'throttle.stepProbe':
         'Đồng hồ vạn năng: điện áp một chiều (DC), dây đỏ cắm vào lỗ V, không phải lỗ A. Que đen chạm vào dây mát, từ phía sau đầu cắm.',
     'throttle.stepSupply': 'Que đỏ trên dây nguồn: thường gần 5 V.',
     'throttle.stepClosed':
-        'Que đỏ trên dây tín hiệu, tay ga nhả hết. Ba lần đo: sau khi nhả từ từ, sau khi để tay ga tự bật về, và trong khi lắc dây cáp của nó.',
+        'Que đỏ trên dây tín hiệu, cần ga nhả hết. Ba lần đo: sau khi nhả từ từ, sau khi để cần ga tự bật về, và trong khi lắc dây cáp của nó.',
     'throttle.stepOpen':
-        'Vặn ga từ từ cho đến hết, chỉ trong chốc lát. Ba lần đo.',
+        'Mở ga từ từ cho đến hết, chỉ trong chốc lát. Ba lần đo.',
     'throttle.closed': 'Nhả hết',
-    'throttle.opened': 'Vặn hết ga',
+    'throttle.opened': 'Mở hết ga',
     'throttle.reading': 'Lần đo {number}, tính bằng V',
     'throttle.supply': 'Dây nguồn, tính bằng V',
     'throttle.needed':
-        'Hãy nhập điện áp nguồn, ít nhất hai lần đo khi tay ga nhả hết, và một lần đo khi vặn hết ga.',
+        'Hãy nhập điện áp nguồn, ít nhất hai lần đo khi cần ga nhả hết, và một lần đo khi mở hết ga.',
     'throttle.spread':
-        'Các lần đo ở cùng một vị trí cách xa nhau. Tay ga có thể bị kẹt, hoặc một chỗ tiếp xúc có thể kém. Hãy sửa điều đó trước khi bạn thay đổi cài đặt.',
+        'Các lần đo ở cùng một vị trí cách xa nhau. Cần ga có thể bị kẹt, hoặc một chỗ tiếp xúc có thể kém. Hãy sửa điều đó trước khi bạn thay đổi cài đặt.',
     'throttle.result': 'So sánh',
     'throttle.noSettings':
         'Hãy kết nối với bộ điều khiển hoặc mở một tệp để so sánh.',
     'throttle.now': 'Hiện là {value}.',
     'throttle.suggested': 'Đề xuất: {value}',
     'throttle.allFit':
-        'Các cài đặt phù hợp với tay ga của bạn. Không cần thay đổi.',
+        'Các cài đặt phù hợp với cần ga của bạn. Không cần thay đổi.',
     'throttle.someWrong':
-        'Số cài đặt không phù hợp với tay ga của bạn: {count}',
-    'throttle.useHelp':
-        'Sau khi ghi, hãy nhấc bánh xe lên cho lần thử đầu tiên.',
+        'Số cài đặt không phù hợp với cần ga của bạn: {count}',
     'throttle.use': 'Dùng các giá trị đề xuất',
     'throttle.verdict.close': 'Quá gần với cài đặt bên cạnh.',
     'throttle.verdict.creeps': 'Quá thấp: động cơ có thể tự quay.',
     'throttle.verdict.early': 'Thấp: đạt hết ga sớm.',
-    'throttle.verdict.faults': 'Sử dụng bình thường gây ra lỗi tay ga.',
+    'throttle.verdict.faults': 'Sử dụng bình thường gây ra lỗi cần ga.',
     'throttle.verdict.fits': 'Phù hợp.',
-    'throttle.verdict.late': 'Cao: đoạn đầu của tay ga không có tác dụng.',
+    'throttle.verdict.late': 'Cao: đoạn đầu của cần ga không có tác dụng.',
     'throttle.verdict.never':
         'Quá cao: không phải lúc nào cũng đạt được hết ga.',
     'throttle.verdict.tight': 'Dùng được, nhưng chỉ vừa đủ.',
     'throttle.verdict.unnoticed':
         'Dây bị đứt hoặc chập mạch có thể không được nhận biết.',
     'throttle.problem.highOpen':
-        'Vặn hết ga: quá gần với điện áp nguồn để nhận biết chập mạch. Hãy đo lại, và kiểm tra tay ga.',
+        'Mở hết ga: quá gần với điện áp nguồn để nhận biết chập mạch. Hãy đo lại, và kiểm tra cần ga.',
     'throttle.problem.lowClosed':
-        'Tay ga nhả hết: quá gần với 0 V để nhận biết dây bị đứt. Hãy đo lại, và kiểm tra tay ga.',
+        'Cần ga nhả hết: quá gần với 0 V để nhận biết dây bị đứt. Hãy đo lại, và kiểm tra cần ga.',
     'throttle.problem.number': 'Hãy nhập các số như 1.25.',
     'throttle.problem.range':
-        'Điện áp khi nhả hết và khi vặn hết ga quá gần nhau để có cài đặt an toàn. Hãy đo lại, và kiểm tra tay ga.',
+        'Điện áp khi nhả hết và khi mở hết ga quá gần nhau để có cài đặt an toàn. Hãy đo lại, và kiểm tra cần ga.',
     'throttle.problem.swapped':
-        'Điện áp phải tăng khi vặn ga. Hãy đo lại, và đừng chỉ đổi chỗ các số. Nếu nó thật sự giảm, đừng dùng những cài đặt này: động cơ có thể khởi động ở toàn bộ công suất.',
+        'Điện áp phải tăng khi mở ga. Hãy đo lại, và đừng chỉ đổi chỗ các số. Nếu nó thật sự giảm, đừng dùng những cài đặt này: động cơ có thể khởi động ở toàn bộ công suất.',
     'throttle.problem.voltage':
-        'Những điện áp này không thể có ở một tay ga. Nguồn là 3 đến 5,5 V, và tín hiệu thấp hơn.',
+        'Những điện áp này không thể có ở một cần ga. Nguồn là 3 đến 5,5 V, và tín hiệu thấp hơn.',
 };

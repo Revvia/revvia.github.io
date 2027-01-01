@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, test } from 'node:test';
-import { stopClocks, text, until, wait } from './helpers';
+import { SERIAL, stopClocks, text, until, wait } from './helpers';
 import { FieldName, fieldNames, fields } from '../src/fields';
 import { readField, writeField } from '../src/controller/field-values';
 import { ReportService } from '../src/services/report.service';
@@ -1356,10 +1356,10 @@ test('without reading first, everything is replaced', async () => {
 });
 
 test('a file: calibration only when wanted, and the right model', async () => {
-    const { device, form, plan, settings, write } = await start();
+    const { device, form, plan, settings, write } = await start(SERIAL);
     const open = (bytes: number[]) =>
         settings.load(bytes, { file: 'x.ini', time: new Date() });
-    const file = [...EXAMPLE];
+    const file = [...SERIAL];
     file[14] += 1;
     file[46] ^= 0x01;
     file[68] ^= 0x90;
@@ -1384,7 +1384,7 @@ test('a file: calibration only when wanted, and the right model', async () => {
     assert.equal(verdictOf(write), 'stored');
     assert.deepEqual(
         without(device.memory),
-        without(writeField(EXAMPLE, fields.polePairs, 17) as number[])
+        without(writeField(SERIAL, fields.polePairs, 17) as number[])
     );
     open(changed.with(fields.model.byte, 99));
     assert.equal(form().cannot, 'otherModel');

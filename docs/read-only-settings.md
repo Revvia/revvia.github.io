@@ -54,7 +54,7 @@ In the video, 700 A was written for the sport current, and 550 A came back. That
 - **Wrong firmware can make the controller unusable.** Firmware 30 and 94 call parts of the boot program at fixed places. With another boot program, they stop right at the start. People report an EM100 that no longer answered after it. The video is only about "/2" models with CAN bus.
 - **An interrupted installation leaves the controller without a program.** Maybe it can be repeated, but that isn't certain.
 - **The higher limits stay.** The limits for overvoltage and phase current also become whatever was on the screen. After that, nothing in the controller stops a current that is too high for it, the battery or the wires. The limits can only be lowered with another factory mode write.
-- **Each write sends everything on the screen.** Wrong values for the throttle or the motor get stored too, and the motor can turn unexpectedly. Keep the driven wheel off the ground.
+- **Each write sends everything on the screen.** Wrong values for the throttle or the motor get stored too, and the motor can turn unexpectedly.
 - **The version number doesn't help.** The video shows 2.32 before and after both installations. It comes from the [blue adapter](blue-adapter.md#reading-settings).
 
 ## What Revvia does

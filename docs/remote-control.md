@@ -53,11 +53,11 @@ They are no settings. They are what is left of the message before, so they diffe
 
 The page is reached from the Dangerous tab. Steps:
 
-1. The user confirms that the wheel hangs free, and chooses the highest throttle.
+1. The user confirms that the vehicle is on a stand, driven wheels off the ground, and chooses the highest throttle.
 2. Revvia reads the settings twice, and watches live data for a moment.
 3. It takes control with the throttle released, and waits until fault 7 is over.
 4. Forward and Reverse work for as long as they are held, with the same highest throttle. It is reached after 5 s. The controller holds reverse back by itself: there, the motor of that vehicle got faster and slower again and again, with 77 rpm at most at 5 to 10 %. The highest throttle can be changed while neither is held.
-5. Stop gives the control back, and Revvia watches until the wheel stands.
+5. Stop gives the control back, and Revvia watches until the motor stands still.
 
 ### When it stops
 
@@ -67,7 +67,7 @@ The page is reached from the Dangerous tab. Steps:
 | A held key stops repeating for 1 s, because its release got lost            | Throttle released                                  |
 | Page hidden, screen off, another page, closing                              | Gives the control back                             |
 | Both directions at once, Escape                                             | Gives the control back                             |
-| The brake is on while the wheel stands                                      | Gives the control back                             |
+| The brake is on while the motor stands still                                | Gives the control back                             |
 | A fault, too fast, too much current                                         | Gives the control back                             |
 | No answer for 0.7 s, or the browser or the adapter paused for 0.4 s         | Gives the control back                             |
 | A minute without a button                                                   | Gives the control back                             |

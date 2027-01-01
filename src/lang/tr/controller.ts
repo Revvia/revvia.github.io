@@ -51,8 +51,7 @@ export const trController: LanguageData = {
     'edit.still': 'Kullanılmadı, geçerli değer hâlâ {value}',
     'edit.undo': 'Geri Al',
     'edit.undoField': 'Geri al: {field}',
-    'edit.unlimited':
-        'Sınırları bilinmiyor. Orijinalinden çok farklı değerlerde dikkatli olun.',
+    'edit.unlimited': 'Sınırları bilinmiyor.',
     'edit.was': 'Değiştirildi, önceki değer: {value}',
     'ports.outputRisk':
         'Anahtar veya sensör bağlı bir pinde "Çıkış" motor sürücüsüne zarar verebilir.',
@@ -60,11 +59,11 @@ export const trController: LanguageData = {
     'info.more': 'Bu ne anlama geliyor?',
     'info.plain': 'Ne yapar',
     'info.careful': 'Ne yapar ve riskleri nelerdir',
-    'careful.any': 'Dikkatli olun',
-    'careful.higher': 'Daha yüksek değerlerde dikkatli olun',
-    'careful.lower': 'Daha düşük değerlerde dikkatli olun',
-    'careful.on': 'Bunu açarken dikkatli olun',
-    'careful.off': 'Bunu kapatırken dikkatli olun',
+    'careful.any': 'Risk',
+    'careful.higher': 'Daha yüksek değerlerde risk',
+    'careful.lower': 'Daha düşük değerlerde risk',
+    'careful.on': 'Bunu açarken risk',
+    'careful.off': 'Bunu kapatırken risk',
 
     // The list of all changes
     'changes.back': 'Ayarlara Dön',
@@ -158,7 +157,7 @@ export const trController: LanguageData = {
     'write.noLocks':
         'Bu tarayıcı, yazma sırasında Revvia’nın diğer sekmelerinin veri göndermesini engelleyemez.',
     'write.prepare':
-        'Aracı, kendiliğinden hareket edemeyecek ve devrilemeyecek şekilde park edin. Gaz koluna dokunmayın. Yazma tahriki hemen keser. Bu bitene kadar aracı ve adaptörü açık bırakın; bir dakikayı bulabilir.',
+        'Aracı park edin. Gaz kumandasına dokunmayın. Yazma tahriki hemen keser. Bu bitene kadar aracı ve adaptörü açık bırakın; bir dakikayı bulabilir.',
     'write.missingOne': '1 kutu işaretli değil.',
     'write.missingMany': '{count} kutu işaretli değil.',
     'write.showMissing': 'İlkine Git',
@@ -171,7 +170,7 @@ export const trController: LanguageData = {
     'write.check.canId':
         'Bir port bir CAN kimliği seçiyor. Bundan sonra bu adaptör motor sürücüsüne ulaşamayabilir.',
     'write.check.learning':
-        'Kendi kendine öğrenme açık, bu yüzden motor bir sonraki açılışta kendiliğinden dönebilir. Motor sağlam biçimde monte edilmiş ve tekerleğin yakınında kimse yok.',
+        'Kendi kendine öğrenme açık, bu yüzden motor bir sonraki açılışta kendiliğinden dönebilir. Motor sağlam biçimde monte edilmiş ve serbestçe dönebiliyor.',
     'write.check.sameInFile':
         '{values} Dosyada, motor sürücüsündekinin aynısı var. Bunun böyle kalmasını istiyorum.',
     'write.check.oldFunction': '{ports} Yeni işlevleri istiyorum.',
@@ -199,7 +198,6 @@ export const trController: LanguageData = {
     'write.start': 'Motor Sürücüsüne Yaz',
     'write.blind': 'Önce Okumadan Yaz',
     'write.blindTitle': 'Önce okumadan yaz',
-    'write.formTitle': 'Yazılacaklar',
     'write.showForm': 'Yazılacak Diğer Değişiklikleri Göster',
     'write.blindHelp':
         'Yalnızca hiç yanıt vermeyen bir motor sürücüsü için. Yalnızca değişiklikler değil, tüm ayarlar gönderilir ve yedek yoktur. Yine de yanıt verirse hiçbir şey yazılmaz.',
@@ -221,7 +219,6 @@ export const trController: LanguageData = {
     'write.unreadable.question':
         'Revvia onsuz başlar ve içindekiler hakkında uyarmaz. Silinmez, yalnızca başka bir adla saklanır.',
     'write.everything': 'Tüm ayarlar değiştirilir',
-    'write.keepStill': 'Aracı hareketsiz tutun ve gaz koluna dokunmayın.',
     'write.factory.title': 'Saklanmayabileceği hâlde yazılsın mı?',
     'write.factory.question':
         'Marka olarak 15 sayısı, 30 ve 94 yazılımlarında olduğu gibi, bir fabrika modu olabilir. 94 sürümünde tam 2,1 V olan bir düşük voltaj sınırı da öyledir. 30 sürümünde bu gerçek sınırdır ve bataryayı neredeyse hiç korumaz. Fabrika modunda bir yazma, ayarların hiçbirini saklamaz; yalnızca modeli ve kimsenin okuyamadığı gizli üst sınırları saklar. Yeniden başlatmadan sonra eski ayarlar geri gelir. Motor sürücüsü 15 sayısını korursa salt okunur gibi görünür. Bunu önlemek için iptal edin ve o değeri değiştirin.',
@@ -229,7 +226,7 @@ export const trController: LanguageData = {
     'write.factory.sent':
         'Marka olarak 15 sayısı, ayarların hiçbirini saklamayan bir fabrika modu olabilir. Bazı sürümlerde tam 2,1 V olan bir düşük voltaj sınırı da aynıdır. Diğerlerinde bu, bataryayı neredeyse hiç korumayan gerçek sınırdır. Hangisi olduğunu yalnızca yeniden başlatma gösterir.',
     'write.learningNote':
-        '⚠ Kendi kendine öğrenme açık. Motor bir sonraki açılışta kendiliğinden dönebilir. Motoru sağlam biçimde monte edin ve herkesi tekerlekten uzak tutun.',
+        '⚠ Kendi kendine öğrenme açık. Motor bir sonraki açılışta kendiliğinden dönebilir.',
     'write.phase.reading': 'Motor sürücüsü okunuyor ve kontrol ediliyor',
     'write.phase.comparing': 'Okunuyor ve karşılaştırılıyor',
     'write.phase.restarting': 'Motor sürücüsü yeniden başlatılıyor',
@@ -249,10 +246,10 @@ export const trController: LanguageData = {
     'write.failed.notRestarted': 'Motor sürücüsü yeniden başlatılmadı',
     'write.after.title': 'Ayarlar gönderildi. Sırada ne var?',
     'write.after.note':
-        '"Yeniden Başlat" tahriki keser ve sonra karşılaştırır. Ayarların kalıp kalmadığını yalnızca bu gösterir. Aracı hareketsiz ve emniyete alınmış tutun ve gaz koluna dokunmayın. "Kontrol Et", yeniden başlatmadan karşılaştırır.',
+        '"Yeniden Başlat" tahriki keser ve sonra karşılaştırır. Ayarların kalıp kalmadığını yalnızca bu gösterir. "Kontrol Et", yeniden başlatmadan karşılaştırır.',
     'write.restart.title': 'Motor sürücüsü yeniden başlatılsın mı?',
     'write.restart.note':
-        'Bu, tahriki birkaç saniyeliğine keser ve sonra ayarları karşılaştırır. Aracı hareketsiz ve emniyete alınmış tutun ve gaz koluna dokunmayın.',
+        'Bu, tahriki birkaç saniyeliğine keser ve sonra ayarları karşılaştırır. Gaz kumandasına dokunmayın.',
     'write.after.restart': 'Yeniden Başlat',
     'write.after.check': 'Kontrol Et',
     'write.after.done': 'Bitti',
@@ -265,7 +262,7 @@ export const trController: LanguageData = {
         'Bu karşılaştırmadan sonra Revvia bir motor sürücüsünden başka ayarlar okudu, bu yüzden bu artık doğru olmayabilir.',
     'write.otherOpenTitle': 'Başka bir sorun çözülmedi',
     'write.otherOpen':
-        'Bir motor sürücüsünde başka bir yazmadan kalan bir sorun hâlâ var. O aracı kullanmayın.',
+        'Bir motor sürücüsünde başka bir yazmadan kalan bir sorun hâlâ var.',
     'write.showOther': 'Onu Göster',
     'write.which':
         'Revvia bir motor sürücüsüne yazdı ({time}): {what}. Bu aynısı mı? Peki şu zamandan beri kapatılıp açıldı mı: {since}?',
@@ -370,10 +367,8 @@ export const trController: LanguageData = {
     'write.unknown.blind':
         'Her şey gönderildi, ama motor sürücüsü yanıt vermedi. Yeniden başlatmaya kadar bu normaldir.',
     'write.others': 'Bu işe yaramazsa veya istediğiniz bu değilse:',
-    'write.step.doNotDrive':
-        'Aracı kullanmayın ve tahrik tekerleğini yerden kaldırılmış durumda tutun.',
-    'write.step.doNotDriveThat':
-        'O aracı kullanmayın ve tahrik tekerleğini yerden kaldırılmış durumda tutun.',
+    'write.step.doNotDrive': 'Bu çözülene kadar aracı kullanmayın.',
+    'write.step.doNotDriveThat': 'Bu çözülene kadar o aracı kullanmayın.',
     'write.step.keepOn': 'Mümkünse aracı şimdilik açık bırakın.',
     'write.step.connect': 'Fişleri kontrol edin ve tekrar bağlanın.',
     'write.step.compare':
@@ -389,7 +384,7 @@ export const trController: LanguageData = {
     'write.step.restartToUse':
         'Aracı kapatın, birkaç saniye bekleyin ve açın. Bazı ayarlar belki ancak bundan sonra kullanılır.',
     'write.step.learning':
-        '⚠ Kendi kendine öğrenme açık: Motor bir sonraki açılışta kendiliğinden dönebilir. Önce motoru sağlam biçimde monte edin, tahrik tekerleğini yerden kaldırın ve herkesi uzak tutun.',
+        '⚠ Kendi kendine öğrenme açık: Motor bir sonraki açılışta kendiliğinden dönebilir. Önce motoru sağlam biçimde monte edin veya aracı, tahrik tekerlekleri yerden kaldırılmış durumda sehpaya alın.',
     'write.step.learningRestart':
         'Aracı kapatın, 10 saniye bekleyin ve açın. Motorun bitirmesini bekleyin.',
     'write.step.learningPort':
@@ -400,10 +395,6 @@ export const trController: LanguageData = {
         'Revvia sorduğunda "Aynısı, Kapatıldı" seçeneğini seçin. Sormazsa "Kapatılıp Açıldı, Karşılaştır" düğmesini kullanın.',
     'write.step.checkOld':
         'Revvia sorduğunda "Aynısı, Kapatıldı" seçeneğini seçin. Sormazsa "Kapatılıp Açıldı, Karşılaştır" düğmesini kullanın. Eski ayarların kaldığını yalnızca bu gösterir.',
-    'write.step.test':
-        'Frenleri ve gaz kolunu, tahrik tekerleği yerden kaldırılmış durumdayken test edin.',
-    'write.step.testAndUse':
-        'Sürüşe çıkmadan önce frenleri ve gaz kolunu, tahrik tekerleği yerden kaldırılmış durumdayken test edin. Sonra bu iş tamamdır.',
     'write.step.canId':
         'Açılıştan sonra yanıt yok mu? CAN kimliği veya CAN hattı ayarları artık farklı olabilir. Seri bağlantı soketini kullanın veya eski ayarları önce okumadan yazın.',
     'write.step.power':
@@ -417,9 +408,9 @@ export const trController: LanguageData = {
     'write.step.repair':
         'Motor sürücüsünün onarılması gerekebilir. Onu yeniden başlatıp bir kez daha karşılaştırabilirsiniz.',
     'write.step.accept':
-        'Motor sürücüsü bu değerleri hiç kabul etmiyorsa veya onları başka bir yazılımla değiştirdiyseniz motor sürücüsünde olanı koruyabilirsiniz. Yalnızca güvenli olduğunu biliyorsanız.',
+        'Motor sürücüsü bu değerleri hiç kabul etmiyorsa veya onları başka bir yazılımla değiştirdiyseniz motor sürücüsünde olanı koruyabilirsiniz.',
     'write.step.keep':
-        'Revvia hâlâ farklı olan şeyi yazamaz. Bunun bu araç için güvenli olduğunu biliyorsanız motor sürücüsünde olanı koruyun.',
+        'Revvia hâlâ farklı olan şeyi yazamaz. Motor sürücüsünde olanı koruyabilirsiniz.',
     'write.step.keepOther':
         'Fark kalırsa ve her şey çalışıyorsa "Motor Sürücüsündekini Koru" düğmesini kullanın. O zaman Revvia uyarmayı bırakır.',
     'write.step.report': 'Sorun raporunu kaydedin ve onunla yardım isteyin.',
@@ -464,7 +455,7 @@ export const trController: LanguageData = {
     'write.closeAction': 'Uyarıyı Kapat',
     'write.acceptTitle': 'Motor sürücüsündeki korunsun mu?',
     'write.acceptQuestion':
-        'Revvia bu değerleri doğru kabul eder ve uyarmayı bırakır. Bunu yalnızca bu araç için güvenli olduklarını biliyorsanız yapın.',
+        'Revvia bu değerleri doğru kabul eder ve uyarmayı bırakır.',
     'write.backups': 'Bu cihazdaki yedekler',
     'write.backupsHelp':
         'Son 20 yazmanın her birinden öncesi. Bu sayfanın verileri temizlenirse silinirler.',
@@ -482,19 +473,19 @@ export const trController: LanguageData = {
     'risk.batteryCurrent':
         'Frenlemeyle şarj ederken de, aşırı batarya akımı motor sürücüsünü yakabilir. Bataryanın koruması da sürüş sırasında gücü kesebilir.',
     'risk.brakeSwitch':
-        'Bu, fren anahtarıyla uyuşmazsa siz fren yaparken motor çekmeye devam edebilir. Freni, tahrik tekerleği yerden kaldırılmış durumdayken test edin. Diğer sürümlerde bu, motor gürültüsünü azaltmadır ve motor yüksek hızda fazla hızlı dönebilir.',
+        'Bu, fren anahtarıyla uyuşmazsa siz fren yaparken motor çekmeye devam edebilir. Diğer sürümlerde bu, motor gürültüsünü azaltmadır ve motor yüksek hızda fazla hızlı dönebilir.',
     'risk.calibration':
         'Yanlış bir sayı ile voltaj ve akım sınırları bataryayı ve motor sürücüsünü korumayabilir. Kılavuzlar bunu değiştirmeye gerek görmüyor.',
     'risk.canId':
         'Bu, muhtemelen motor sürücüsünün CAN kimliğini değiştirir. Revvia, diğer programlar ve gösterge ona artık ulaşamayabilir.',
     'risk.directionPort':
-        'Adına göre bu, motorun yönünü, belki de bir açı kadar, değiştirir. Uyuşmazsa motor sarsılabilir, yanlış yöne dönebilir veya kontrolden çıkabilir; belki sürüş sırasında da. Tahrik tekerleği yerden kaldırılmış durumdayken test edin.',
+        'Adına göre bu, motorun yönünü, belki de bir açı kadar, değiştirir. Uyuşmazsa motor sarsılabilir, yanlış yöne dönebilir veya kontrolden çıkabilir; belki sürüş sırasında da.',
     'risk.fluxWeakening':
         'Fazlası, motorun mıknatıslarını kalıcı olarak zayıflatabilir ve motor sürücüsünü yakabilir.',
     'risk.interlockPort':
         'Adına göre bu, park durumunda veya sele boşken olduğu gibi belirli durumlarda motoru durdurur. O olmadan veya yanlış bir sinyalle motor beklenmedik şekilde çalışabilir.',
     'risk.motorMatch':
-        'Bu, motorla uyuşmazsa motor sarsılabilir, yanlış yöne dönebilir veya kontrolden çıkabilir. Tahrik tekerleği yerden kaldırılmış durumdayken test edin.',
+        'Bu, motorla uyuşmazsa motor sarsılabilir, yanlış yöne dönebilir veya kontrolden çıkabilir.',
     'risk.outputPort':
         'Motor sürücüsü bu durumda pini okumak yerine ona çıkış verir. Pinde bir anahtar veya sensör varsa motor sürücüsü zarar görebilir.',
     'risk.overvoltage':
@@ -512,7 +503,7 @@ export const trController: LanguageData = {
     'risk.secureBoot':
         'Araç, emniyet anahtarı kullanılmadan, açılır açılmaz sürüşe hazır olabilir. Motor beklenmedik şekilde dönebilir.',
     'risk.selfLearning':
-        'Motor, açısını ve kutup çiftlerini öğrenmek için bir sonraki açılışta kendiliğinden dönebilir. Onu sağlam biçimde monte edin, asla elle tutmayın, tahrik tekerleğini yerden kaldırılmış durumda tutun ve ellerinizi ve giysilerinizi uzak tutun. Sonra porta eski işlevini geri verin. Bunu yalnızca bazı sürümler yapar.',
+        'Motor, açısını ve kutup çiftlerini öğrenmek için bir sonraki açılışta kendiliğinden dönebilir. Onu sağlam biçimde monte edin veya aracı, tahrik tekerlekleri yerden kaldırılmış durumda sehpaya alın. Sonra porta eski işlevini geri verin. Bunu yalnızca bazı sürümler yapar.',
     'risk.startPhaseCurrent':
         'Bir kılavuz, kalkış faz akımının faz akımı sınırından yüksek olmaması gerektiğini söylüyor. Motor sürücüsü aşırı ısınabilir ve yanabilir.',
     'risk.temperature':
@@ -520,19 +511,19 @@ export const trController: LanguageData = {
     'risk.temperaturePort':
         'Bu portta motor sıcaklık sensörü var. Doğru işlev olmadan motor sürücüsü motorun çok ısındığını fark etmeyebilir. Kılavuzlar bunun değiştirilmemesini söylüyor.',
     'risk.throttleEnd':
-        'Tam güç bu voltajda başlar. Daha düşükse gaz kolunu biraz çevirmek bile tam güç verebilir.',
+        'Tam güç bu voltajda başlar. Daha düşükse gaz kumandasını biraz açmak bile tam güç verebilir.',
     'risk.throttlePort':
-        'Adına göre bu, gaz bilgisini CAN hattından alır. Motor, gaz kolu kullanılmadan dönebilir veya gaz koluna uymayabilir.',
+        'Adına göre bu, gaz bilgisini CAN hattından alır. Motor, gaz kumandası kullanılmadan dönebilir veya gaz kumandasına uymayabilir.',
     'risk.throttleProtect':
-        'Motor sürücüsü, gaz kolunun kopuk bir kablosunu fark etmeyebilir. Motor, gaz kolu kullanılmadan çalışabilir.',
+        'Motor sürücüsü, gaz kumandasının kopuk bir kablosunu fark etmeyebilir. Motor, gaz kumandası kullanılmadan çalışabilir.',
     'risk.throttleStart':
-        'Bu değer, kapalı gaz kolunun voltajından düşükse motor, araç açılır açılmaz kendiliğinden çalışabilir.',
+        'Bu değer, kapalı gaz kumandasının voltajından düşükse motor, araç açılır açılmaz kendiliğinden çalışabilir.',
 
     // Electrical safety
     'risk.undervoltage':
         'Batarya aşırı boşalabilir. Koruması onu yük altındayken kapatırsa motor sürücüsü yanabilir.',
     'risk.weakFlux':
-        'Yanlış bir sayı ile motor yüksek hızda sarsılabilir, güç kaybedebilir veya çok ısınabilir. Bir kılavuz bunun değiştirilmemesini söylüyor. Küçük adımlarla ilerleyin, motor ekseni değerlerine bakın ve tahrik tekerleği yerden kaldırılmış durumdayken test edin.',
+        'Yanlış bir sayı ile motor yüksek hızda sarsılabilir, güç kaybedebilir veya çok ısınabilir. Bir kılavuz bunun değiştirilmemesini söylüyor. Küçük adımlarla ilerleyin ve motor ekseni değerlerine bakın.',
     'risk.brand':
         '15 bir marka değildir. Okuyabildiğimiz tüm yazılımlarda o zaman bir yazma, ayarların hiçbirini saklamaz, yalnızca modeli ve gizli üst sınırları saklar ve motor sürücüsü salt okunur gibi görünür. Bunu kimse denemedi.',
     'risk.currentTimeOff':
@@ -540,19 +531,18 @@ export const trController: LanguageData = {
     'risk.hillDescent':
         'Bir kılavuz, motor mili gevşeyebileceği için bunun hub motorlara uygun olmadığını söylüyor.',
     'risk.hillHold':
-        'Motor sürücüsü çok ısındığında tutmayı bırakır ve araç kayıp gidebilir. Yokuşta durmak için her zaman freni kullanın.',
+        'Motor sürücüsü çok ısındığında tutmayı bırakır ve araç kayıp gidebilir.',
     'risk.phaseTime':
         'Çok uzun süren aşırı akım motor sürücüsünü aşırı ısıtır ve yakar. Okuduğumuz yazılımda 0 bu korumayı kapatır.',
     'risk.rateOfDecline':
-        'Gaz kolunu kapattıktan sonra motor beklediğinizden daha uzun süre çekmeye devam edebilir.',
+        'Gaz kumandasını kapattıktan sonra motor beklediğinizden daha uzun süre çekmeye devam edebilir.',
     'risk.speedLimitsOff':
         'Okuduğumuz yazılımda vitesler, hız sınırlayıcı, geri vites ve itme desteği için olan sınırlar yalnızca bu açıkken çalışır. Araç, geri viteste de, beklenenden çok daha hızlı gidebilir. Bunu kimse denemedi.',
     'risk.startingTorque':
         '0’dan büyük bir değerle araç, açıldığında kendiliğinden hareket edebilir.',
     'safety.highVoltage':
-        'Tehlike, yüksek voltaj: 48 ile 96 V arası, dolu bataryada daha fazlası. Elektrik çarpması veya kısa devre, araç kapalıyken de öldürebilir. Aracı kapatın ve yalnızca bakın. Hiçbir şeye dokunmayın, hiçbir fişi çıkarmayın ve hiçbir şeyi açmayın. Gerisini elektrikli araç servisine bırakın.',
-    'safety.wiring':
-        'Yüksek voltaj, araç kapalıyken de. Yalnızca bakın, dokunmayın.',
+        'Tehlike, yüksek voltaj: 48 ile 96 V arası, dolu bataryada daha fazlası. Elektrik çarpması veya kısa devre, araç kapalıyken de öldürebilir.',
+    'safety.wiring': 'Yüksek voltaj, araç kapalıyken de.',
     'notice.bridge.busFailed':
         'CAN hattında çok fazla hata oldu, bu yüzden adaptör göndermeyi durdurdu. Fişleri ve kabloları kontrol edin, sonra bağlantıyı kesip yeniden bağlanın.',
     'notice.bridge.otherAdapter':
@@ -583,14 +573,13 @@ export const trController: LanguageData = {
         'Yaygın Bluetooth adaptöründe CAN hattı yoktur. Yalnızca motor sürücüsünün seri bağlantı soketinde çalışır.',
     'notice.write.running':
         'Ayarlar motor sürücüsüne yazılıyor. Aracı açık bırakın.',
-    'notice.write.problem':
-        'Bir yazma iyi bitmedi. Bu çözülene kadar o aracı kullanmayın.',
+    'notice.write.problem': 'Bir yazma iyi bitmedi.',
     'notice.write.compare':
         'Yeni ayarlar bir yeniden başlatmadan sonra henüz karşılaştırılmadı. Aracı kapatıp açın, bağlanın ve karşılaştırın.',
     'notice.write.compareOld':
         'Motor sürücüsünde son yazmadan önceki ayarlar var. Aracı kapatıp açın, bağlanın ve karşılaştırın.',
     'notice.write.memory':
-        'Son yazmanın neyi sakladığını yalnızca yeniden başlatma gösterir. Aracı kapatıp açmadan ve karşılaştırma yapmadan önce kullanmayın.',
+        'Son yazmanın neyi sakladığını yalnızca yeniden başlatma gösterir. Aracı kapatıp açın, bağlanın ve karşılaştırın.',
     'notice.write.otherData':
         'Son yazmadan sonra anlamı bilinmeyen bazı veriler farklı. Bu normal olabilir.',
     'notice.write.unreadable':
@@ -819,7 +808,7 @@ export const trController: LanguageData = {
     'problem.writeMixed':
         'Son yazma onaylanmadı, bu yüzden ayarlar eski ve yeni ayarların bir karışımı olabilir. Hiçbir şey gönderilmedi. Önce motor sürücüsünü yeniden başlatın.',
     'problem.writeMotor':
-        'Motor dönüyor. Durana kadar bekleyin ve gaz koluna dokunmayın.',
+        'Motor dönüyor. Durana kadar bekleyin ve gaz kumandasına dokunmayın.',
     'problem.writeFault':
         'Motor sürücüsü yeni bir arıza bildiriyor: kendisiyle, belleğiyle veya kontrolden çıkan bir motorla ilgili. Aracı kapatıp açın. Arıza kalırsa bu sayfa yine de yazmak isteyip istemediğinizi sorar.',
     'problem.writeFactory':
@@ -951,14 +940,14 @@ export const trController: LanguageData = {
     'fault.4': 'Aşırı voltaj',
     'fault.5': 'Motor sürücüsü hatası',
     'fault.6': 'Motor sıkışmış',
-    'fault.7': 'Gaz kolu hatası',
+    'fault.7': 'Gaz kumandası hatası',
     'fault.8': 'Motor kontrolden çıktı',
     'fault.9':
         'Belleğe yazma: bir yazmadan sonra yeniden başlatmaya kadar normal',
     'fault.11': 'Açılış kontrolü başarısız',
     'fault.12': 'Motor sürücüsü veya motor çok sıcak (arıza 12)',
     'fault.13': 'Aşırı akım (yazılım)',
-    'fault.14': 'Gaz kolu arızası',
+    'fault.14': 'Gaz kumandası arızası',
     'fault.15': 'Akım sensörü hatası 1',
     'fault.16': 'Akım sensörü hatası 2',
     'fault.17': 'Fren arızası',
@@ -987,25 +976,25 @@ export const trController: LanguageData = {
     'faultHelp.6':
         'Motoru veya döndürdüğü parçaları hiçbir şeyin engellemediğini ve frenlerin takılı kalmadığını kontrol edin.',
     'faultHelp.7':
-        'Gaz kolu voltajı sınırlarının dışında. Gaz kolunu bırakın, aracı kapatıp açın. Arıza geri gelirse aracı kapatın ve gaz kolunun fişine bakın.',
+        'Gaz kumandası voltajı sınırlarının dışında. Gaz kumandasını bırakın, aracı kapatıp açın. Arıza geri gelirse aracı kapatın ve gaz kumandasının fişine bakın.',
     'faultHelp.8':
-        'Motor dönmemesi gerekirken döndü. Aracı kullanmayın. Gaz kolunu ve motor ayarlarını kontrol edin.',
+        'Motor dönmemesi gerekirken döndü. Gaz kumandasını ve motor ayarlarını kontrol edin.',
     'faultHelp.9':
-        'Bir yazmadan veya kendi kendine öğrenmeden sonra, yeniden başlatmaya kadar normaldir. Kalırsa belki saklanan ayarlarda bir sorun vardır. Aracı kapatıp açmadan ve ayarları karşılaştırmadan önce kullanmayın.',
+        'Bir yazmadan veya kendi kendine öğrenmeden sonra, yeniden başlatmaya kadar normaldir. Kalırsa belki saklanan ayarlarda bir sorun vardır. Aracı kapatıp açın ve ayarları karşılaştırın.',
     'faultHelp.11':
-        'Aracı kapatın ve gaz koluna ve frenlere dokunmadan açın. Arıza geri gelirse aracı kapatın ve bunların fişlerine bakın. Arıza listesi bunu açıklamıyor.',
+        'Aracı kapatın ve gaz kumandasına ve frenlere dokunmadan açın. Arıza geri gelirse aracı kapatın ve bunların fişlerine bakın. Arıza listesi bunu açıklamıyor.',
     'faultHelp.12':
         'Durun, motorun ve motor sürücüsünün soğumasını bekleyin. Hangisinin çok sıcak olduğu yazılıma bağlıdır, bu yüzden iki sıcaklığa da bakın. Motor sürücüsüne hava ulaşabildiğini kontrol edin.',
     'faultHelp.13':
         'Daha yumuşak hızlanın. Arıza geri gelirse aracı kapatın ve motor kablolarına bakın.',
     'faultHelp.14':
-        'Gaz kolundan düzgün bir sinyal yok. Aracı kullanmayın. Aracı kapatın ve gaz kolunun fişine ve kablolarına bakın.',
+        'Gaz kumandasından düzgün bir sinyal yok. Aracı kapatın ve gaz kumandasının fişine ve kablolarına bakın.',
     'faultHelp.15':
         'Motor sürücüsü akımı ölçemiyor. Aracı kapatıp açın. Arıza geri gelirse motor sürücüsünün onarılması gerekebilir.',
     'faultHelp.16':
         'Motor sürücüsü akımı ölçemiyor. Aracı kapatıp açın. Arıza geri gelirse motor sürücüsünün onarılması gerekebilir.',
     'faultHelp.17':
-        'Fren anahtarlarının çalıştığını ve frenin sürekli basılı olmadığını kontrol edin. Aracı kullanmadan önce frenleri test edin.',
+        'Fren anahtarlarının çalıştığını ve frenin sürekli basılı olmadığını kontrol edin.',
     'faultHelp.18':
         'Okuduğumuz yazılımda: Ana rölenin arkasında, röle kontağının kapanması gerekenden önce voltaj var. Aracı kapatın ve rölenin fişlerine bakın. Rölenin değiştirilmesi gerekebilir.',
     'faultHelp.19':
@@ -1030,7 +1019,7 @@ export const trController: LanguageData = {
     // Groups
     'group.battery': 'Batarya voltajı',
     'group.current': 'Akım',
-    'group.throttle': 'Gaz kolu voltajı',
+    'group.throttle': 'Gaz kumandası voltajı',
     'group.start': 'Hızlanma ve kalkış',
     'group.device': 'Motor sürücüsü',
     'group.gearSpeed': 'Her vitesin hızı',
@@ -1122,16 +1111,16 @@ export const trController: LanguageData = {
         'Ölçülen batarya akımını düzeltir. Birimi yok.',
     'field.throttleLowProtect': 'Alt arıza voltajı',
     'fieldHelp.throttleLowProtect':
-        'Daha düşüğü, kopuk kablo gibi bir gaz kolu arızasıdır. Kapalı gaz kolunun voltajından düşük olmalıdır.',
+        'Daha düşüğü, kopuk kablo gibi bir gaz kumandası arızasıdır. Kapalı gaz kumandasının voltajından düşük olmalıdır.',
     'field.throttleStart': 'Başlangıç voltajı',
     'fieldHelp.throttleStart':
-        'Motor bunun üstünde çalışmaya başlar. Kapalı gaz kolunun voltajından yüksek olmalıdır. Çok daha yüksekse gaz kolunun ilk bölümü hiçbir şey yapmaz.',
+        'Motor bunun üstünde çalışmaya başlar. Kapalı gaz kumandasının voltajından yüksek olmalıdır. Çok daha yüksekse gaz kumandasının ilk bölümü hiçbir şey yapmaz.',
     'field.throttleEnd': 'Tam gaz voltajı',
     'fieldHelp.throttleEnd':
-        'Bu voltajdan itibaren tam güç. Gaz kolunuz buna hiç ulaşmazsa hiçbir zaman tam güç alamazsınız.',
+        'Bu voltajdan itibaren tam güç. Gaz kumandanız buna hiç ulaşmazsa hiçbir zaman tam güç alamazsınız.',
     'field.throttleHighProtect': 'Üst arıza voltajı',
     'fieldHelp.throttleHighProtect':
-        'Daha yükseği, kısa devre gibi bir gaz kolu arızasıdır. Tamamen açık gaz kolunun voltajından yüksek ve 5 V’luk beslemesinden düşük olmalıdır.',
+        'Daha yükseği, kısa devre gibi bir gaz kumandası arızasıdır. Tamamen açık gaz kumandasının voltajından yüksek ve 5 V’luk beslemesinden düşük olmalıdır.',
     'field.startingTorque': 'Kalkış torku',
     'fieldHelp.startingTorque':
         'Yalnızca dişli kutulu motorlar için: Kalkışta dişler arasındaki boşluğu kapatır. Genellikle 0.',
@@ -1140,10 +1129,10 @@ export const trController: LanguageData = {
         'Yalnızca dişli kutulu motorlar için: Dişlileri sarsıntısız kavratır. Daha yükseği tam torku geciktirir. 0 kapalıdır.',
     'field.rateOfRise': 'Hızlanma oranı',
     'fieldHelp.rateOfRise':
-        'Gaz kolunu açtığınızda gücün ne kadar çabuk arttığı. Yüksek değer daha hızlıdır.',
+        'Gaz kumandasını açtığınızda gücün ne kadar çabuk arttığı. Yüksek değer daha hızlıdır.',
     'field.rateOfDecline': 'Yavaşlama oranı',
     'fieldHelp.rateOfDecline':
-        'Gaz kolunu kapattığınızda gücün ne kadar çabuk düştüğü. Yüksek değer daha hızlıdır.',
+        'Gaz kumandasını kapattığınızda gücün ne kadar çabuk düştüğü. Yüksek değer daha hızlıdır.',
     'field.softStart': 'Yumuşak kalkış',
     'fieldHelp.softStart': 'Duruştan yumuşak şekilde hızlanır.',
     'field.softStartGrade': 'Yumuşak kalkış kademesi',
@@ -1154,16 +1143,14 @@ export const trController: LanguageData = {
         'Araç çalışmadan önce emniyet anahtarı kullanılmalıdır. Böyle bir anahtar yoksa araç hiç çalışmayabilir. Orijinal yazılım buna "Secure boot" diyor.',
     'field.model': 'Model',
     'fieldHelp.model':
-        'Motor sürücüsünün bildirdiği. Bir EM-200/2SP, EM-100S bildirir.',
+        'Motor sürücüsünün bildirdiği. Bir EM-200/2SP, EM-100S bildirir. Mavi USB-CAN adaptörü her motor sürücüsü için 20 bildirir.',
     'field.brand': 'Marka',
     'fieldHelp.brand': 'Araç üreticisi. Çoğu sayının etkisi bilinmiyor.',
     'field.softwareVersion': 'Yazılım sürümü',
-    'fieldHelp.softwareVersion':
-        'Farklı sürümler aynı sayıyı bildirebilir. CAN üzerinden muhtemelen adaptörden gelir.',
+    'fieldHelp.softwareVersion': 'Farklı sürümler aynı sayıyı bildirebilir.',
     'field.hardwareVersion': 'Donanım sürümü',
 
-    'fieldHelp.hardwareVersion':
-        'Kesin olmayabilir. CAN üzerinden muhtemelen adaptörden gelir.',
+    'fieldHelp.hardwareVersion': 'Kesin olmayabilir.',
     'field.maxRpmGear1': 'Düşük vites hızı',
     'fieldHelp.maxRpmGear1':
         'Düşük viteste en yüksek motor devri, "Yokuş iniş hızı" değerinin yüzdesi olarak. Muhtemelen yalnızca yokuş iniş kontrolü açıkken çalışır.',
@@ -1209,7 +1196,7 @@ export const trController: LanguageData = {
     'fieldHelp.reverseSpeedMax': 'En yüksek hızın yüzdesi olarak.',
     'field.cruiseControl': 'Hız sabitleyici',
     'fieldHelp.cruiseControl':
-        'Gaz kolu olmadan hızı korur. Frenlemek veya yaptığınız başka herhangi bir şey bunu sonlandırır. Önce bunu test edin. Hız sabitleyici işlevi olan bir port gerekir.',
+        'Gaz kumandası olmadan hızı korur. Frenlemek veya yaptığınız başka herhangi bir şey bunu sonlandırır. Hız sabitleyici işlevi olan bir port gerekir.',
     'field.hillDescentControlHDC': 'Yokuş iniş kontrolü (HDC)',
     'fieldHelp.hillDescentControlHDC':
         'Motoru aşağıdaki hızla sınırlar ve bunun üstünde fren yapar. Okuduğumuz yazılımda diğer hız sınırları yalnızca bu açıkken çalışır. Daha yeni Votol programları buna "Constant speed" diyor.',
@@ -1218,7 +1205,7 @@ export const trController: LanguageData = {
         'En yüksek motor devri. Yokuş iniş kontrolü bunun üstünde fren yapar. Vitesler, hız sınırlayıcı, geri vites ve itme desteği sınırları bunun yüzdeleridir.',
     'field.hillHoldControlHHC': 'Yokuşta tutma kontrolü (HHC)',
     'fieldHelp.hillHoldControlHHC':
-        'Yokuşta kalkarken aracın geri kaymasını bir süre önler. Frenin yerini tutmaz ve motor sürücüsünü ısıtır. Bir kılavuz, üç tekerlekliler için olduğunu söylüyor.',
+        'Yokuşta kalkarken aracın geri kaymasını bir süre önler. Motor sürücüsünü ısıtır. Bir kılavuz, üç tekerlekliler için olduğunu söylüyor.',
     'field.movingVehicleBooster': 'İtme desteği',
     'fieldHelp.movingVehicleBooster':
         'Aracı iterken motor yardım eder. Orijinal yazılım buna "Moving vehicle booster" diyor.',
@@ -1366,7 +1353,7 @@ export const trController: LanguageData = {
     'portFunction.39': 'Ana röle',
     'portFunction.46': 'İki vites',
     'portFunction.47': 'Dört vites',
-    'portFunction.49': 'Gaz kolunu etkinleştirme',
+    'portFunction.49': 'Gaz kumandasını etkinleştirme',
     'portFunction.50': 'Serbest gidişi etkinleştirme',
     'portFunction.51': 'KTY84-150 motor sıcaklık sensörü',
     'portFunction.52': 'MF52-103 (B3380) motor sıcaklık sensörü',
@@ -1437,7 +1424,7 @@ export const trController: LanguageData = {
     'firmware.dangerFail':
         'Yükleme başarısız olursa araç, başka bir yükleme başarılı olana kadar çalışmaz.',
     'firmware.dangerReady':
-        'Aracı sehpasına alın. Batarya dolu, şarj cihazı çıkarılmış olsun.',
+        'Bataryayı şarj edin, şarj cihazını çıkarın ve aracı park edin.',
     'firmware.needAdapter': 'Önce mavi USB adaptörüyle bağlanın.',
     'firmware.silent':
         'Motor sürücüsü yanıt vermiyor. Yalnızca daha önce bir yükleme başarısız olduysa devam edin.',
@@ -1483,15 +1470,15 @@ export const trController: LanguageData = {
 
     'remote.title': 'Uzaktan Kumanda',
     'remote.open': 'Uzaktan Kumandayı Aç',
-    'remote.dangerTitle': 'Tekerlek dönecek',
+    'remote.dangerTitle': 'Motor dönecek',
     'remote.dangerWheel':
-        'Tahrik tekerleği, devrilemeyecek bir sehpa üzerinde serbestçe havada durmalıdır. Elleri, giysileri ve kabloları uzak tutun.',
+        'Aracı, tahrik tekerlekleri yerden kaldırılmış durumda sehpaya alın.',
     'remote.dangerSwitch':
         'Aracın açma kapama anahtarını elinizin altında tutun. Her zaman çalışan tek durdurma yolu odur.',
     'remote.dangerIgnored':
-        'Bu sırada park, gaz kolu, fren kolu ve yan ayak hiçbir işe yaramaz.',
+        'Bu sırada park, gaz kumandası, frenler ve yan ayak hiçbir işe yaramaz.',
     'remote.confirm':
-        'Tekerlek serbestçe havada duruyor, yakınında kimse yok ve açma kapama anahtarına ulaşabiliyorum.',
+        'Araç, tahrik tekerlekleri yerden kaldırılmış durumda sehpa üzerinde ve açma kapama anahtarına ulaşabiliyorum.',
     'remote.level': 'En yüksek gaz',
     'remote.percent': '%{percent}',
     'remote.offline': 'Önce motor sürücüsüne bağlanın.',
@@ -1500,20 +1487,19 @@ export const trController: LanguageData = {
     'remote.forward': 'İleri İçin Basılı Tut',
     'remote.reverse': 'Geri İçin Basılı Tut',
     'remote.stillTurning':
-        'Tekerlek hâlâ dönüyor. Durana kadar bekleyin ve tekrar basın.',
+        'Motor hâlâ dönüyor. Durana kadar bekleyin ve tekrar basın.',
     'remote.throttle': 'Gaz',
     'remote.phase.reading': 'Ayarlar okunuyor',
-    'remote.phase.watching': 'Tekerleğin durduğu kontrol ediliyor',
+    'remote.phase.watching': 'Motorun durduğu kontrol ediliyor',
     'remote.phase.taking': 'Kontrol alınıyor',
     'remote.phase.ready':
-        'Hazır. Tekerleği döndürmek için bir düğmeyi basılı tutun.',
+        'Hazır. Motoru döndürmek için bir düğmeyi basılı tutun.',
     'remote.phase.running': 'Çalışıyor. Gazı kesmek için düğmeyi bırakın.',
     'remote.phase.stopping': 'Kontrol geri veriliyor',
-    'remote.phase.coasting': 'Tekerleğin durması bekleniyor',
-    'remote.mayTurn':
-        'Tekerlek hâlâ dönüyor olabilir. Aracı kapatın ve tekerlek durmadan ona dokunmayın.',
+    'remote.phase.coasting': 'Motorun durması bekleniyor',
+    'remote.mayTurn': 'Motor hâlâ dönüyor olabilir. Aracı kapatın.',
     'remote.oldFault':
-        '"Gaz kolu hatası" uzaktan kumandadan sonra normaldir. Aracı sürdüğünüzde veya yeniden başlattığınızda kaybolur.',
+        '"Gaz kumandası hatası" uzaktan kumandadan sonra normaldir. Aracı sürdüğünüzde veya yeniden başlattığınızda kaybolur.',
     'remote.gear':
         'Vites şimdi Orta. Sürmeden önce kendi vitesinizi tekrar seçin.',
     'remote.again': 'Tekrar Başlat',
@@ -1526,7 +1512,7 @@ export const trController: LanguageData = {
     'remote.reason.calibration':
         'Motor sürücüsündeki voltaj veya akım kalibrasyonu olağan dışı, bu yüzden uzaktan kumanda güvenli değil.',
     'remote.reason.current':
-        'Durduruldu: {current} A, havadaki bir tekerlek için çok fazla. Onu hiçbir şeyin engellemediğini kontrol edin.',
+        'Durduruldu: {current} A, yük olmadan dönen bir motor için çok fazla. Onu hiçbir şeyin engellemediğini kontrol edin.',
     'remote.reason.fault': 'Motor sürücüsünün bildirdiği: {faults}',
     'remote.reason.hidden': 'Durduruldu: Uygulama artık ekranda değildi.',
     'remote.reason.idle':
@@ -1535,7 +1521,7 @@ export const trController: LanguageData = {
     'remote.reason.lost':
         'Bağlantı başarısız oldu veya başka bir sekme onu kullanıyor. Motor sürücüsü, son mesajdan yarım saniye sonra kendiliğinden durur.',
     'remote.reason.moving':
-        'Motor {rpm} RPM ile dönüyor. Tekerlek durana kadar bekleyin.',
+        'Motor {rpm} RPM ile dönüyor. Durana kadar bekleyin.',
     'remote.reason.brake': 'Fren basılı. Bırakın ve tekrar başlatın.',
     'remote.reason.notTaken':
         'Motor sürücüsü parkta kaldı ve uzaktan kumandayı kabul etmedi.',
@@ -1545,65 +1531,64 @@ export const trController: LanguageData = {
     'remote.reason.speed':
         'Durduruldu: {rpm} RPM, bu gaz için beklenenden fazla.',
     'remote.reason.throttle':
-        'Motor sürücüsündeki gaz kolu voltajları birbirine uymuyor. Önce onları kontrol edin.',
+        'Motor sürücüsündeki gaz kumandası voltajları birbirine uymuyor. Önce onları kontrol edin.',
     'remote.reason.unread':
         'Ayarlar iki kez okundu ve aynı değildi. Tekrar deneyin.',
-    'throttle.title': 'Gaz Kolu Kalibrasyonu',
-    'throttle.open': 'Gerçek Gaz Koluyla Karşılaştır',
+    'throttle.title': 'Gaz Kumandası Kalibrasyonu',
+    'throttle.open': 'Gerçek Gaz Kumandasıyla Karşılaştır',
     'throttle.how': 'Nasıl ölçülür',
     'throttle.measure': 'Ölçüm',
     'throttle.untested': 'Bu yeni: Henüz kimse gerçek bir araçta denemedi.',
     'throttle.safety':
-        'Aracı, tahrik tekerleği havada olacak şekilde emniyete alın ve herkesi ondan uzak tutun. Park olmadan, gaz kolunu açtığınızda tekerlek tam hızda döner.',
+        'Aracı, tahrik tekerlekleri yerden kaldırılmış durumda sehpaya alın. Park olmadan, gaz kumandasını açtığınızda motor tam hızda döner.',
     'throttle.wires':
-        'Yalnızca gaz kolunun ince kablolarına dokunun ve asla ikisini birbirine bağlamayın. Kalın olanlar bataryanın tehlikeli voltajını taşır.',
+        'Yalnızca gaz kumandasının ince kablolarına dokunun ve asla ikisini birbirine bağlamayın. Kalın olanlar bataryanın tehlikeli voltajını taşır.',
     'throttle.stepStand': 'Aracı açın ve varsa parkta bırakın.',
     'throttle.stepProbe':
         'Multimetre: DC volt, kırmızı kablo A değil V soketinde. Siyah probu fişin arkasından şase kablosuna değdirin.',
     'throttle.stepSupply':
         'Kırmızı prob besleme kablosunda: çoğu zaman 5 V civarında.',
     'throttle.stepClosed':
-        'Kırmızı prob sinyal kablosunda, gaz kolu bırakılmış. Üç ölçüm: yavaşça kapattıktan sonra, bırakıp hızla kapanmasından sonra ve kablosunu oynatırken.',
+        'Kırmızı prob sinyal kablosunda, gaz kumandası bırakılmış. Üç ölçüm: yavaşça kapattıktan sonra, bırakıp hızla kapanmasından sonra ve kablosunu oynatırken.',
     'throttle.stepOpen':
-        'Gaz kolunu yavaşça sonuna kadar açın, yalnızca bir an için. Üç ölçüm.',
+        'Gaz kumandasını yavaşça sonuna kadar açın, yalnızca bir an için. Üç ölçüm.',
     'throttle.closed': 'Kapalı',
     'throttle.opened': 'Tam açık',
     'throttle.reading': 'Ölçüm {number}, V',
     'throttle.supply': 'Besleme kablosu, V',
     'throttle.needed':
-        'Beslemeyi, kapalı gaz kolunun en az iki ölçümünü ve açık gaz kolunun bir ölçümünü girin.',
+        'Beslemeyi, kapalı gaz kumandasının en az iki ölçümünü ve açık gaz kumandasının bir ölçümünü girin.',
     'throttle.spread':
-        'Aynı konumun ölçümleri birbirinden çok farklı. Gaz kolu takılıyor olabilir veya bir temas kötü olabilir. Ayarları değiştirmeden önce bunu giderin.',
+        'Aynı konumun ölçümleri birbirinden çok farklı. Gaz kumandası takılıyor olabilir veya bir temas kötü olabilir. Ayarları değiştirmeden önce bunu giderin.',
     'throttle.result': 'Karşılaştırma',
     'throttle.noSettings':
         'Karşılaştırmak için motor sürücüsüne bağlanın veya bir dosya açın.',
     'throttle.now': 'Şu an {value}.',
     'throttle.suggested': 'Önerilen: {value}',
-    'throttle.allFit': 'Ayarlar gaz kolunuza uyuyor. Değişiklik gerekmiyor.',
-    'throttle.someWrong': 'Gaz kolunuza uymayan ayarlar: {count}',
-    'throttle.useHelp':
-        'Yazdıktan sonra ilk deneme için tekerleği yerden kaldırın.',
+    'throttle.allFit': 'Ayarlar gaz kumandanıza uyuyor. Değişiklik gerekmiyor.',
+    'throttle.someWrong': 'Gaz kumandanıza uymayan ayarlar: {count}',
     'throttle.use': 'Önerilen Değerleri Kullan',
     'throttle.verdict.close': 'Yanındaki ayara çok yakın.',
     'throttle.verdict.creeps': 'Çok düşük: Motor kendiliğinden dönebilir.',
     'throttle.verdict.early': 'Düşük: Tam gaz erken gelir.',
-    'throttle.verdict.faults': 'Normal kullanım gaz kolu arızasına neden olur.',
+    'throttle.verdict.faults':
+        'Normal kullanım gaz kumandası arızasına neden olur.',
     'throttle.verdict.fits': 'Uyuyor.',
     'throttle.verdict.late':
-        'Yüksek: Gaz kolunun ilk bölümü hiçbir şey yapmaz.',
+        'Yüksek: Gaz kumandasının ilk bölümü hiçbir şey yapmaz.',
     'throttle.verdict.never': 'Çok yüksek: Tam gaza her zaman ulaşılmaz.',
     'throttle.verdict.tight': 'Çalışıyor, ama ucu ucuna.',
     'throttle.verdict.unnoticed':
         'Kopuk bir kablo veya kısa devre fark edilmeyebilir.',
     'throttle.problem.highOpen':
-        'Açık gaz kolu: Besleme voltajına, kısa devreyi fark edemeyecek kadar yakın. Tekrar ölçün ve gaz kolunu kontrol edin.',
+        'Açık gaz kumandası: Besleme voltajına, kısa devreyi fark edemeyecek kadar yakın. Tekrar ölçün ve gaz kumandasını kontrol edin.',
     'throttle.problem.lowClosed':
-        'Kapalı gaz kolu: 0 V’a, kopuk bir kabloyu fark edemeyecek kadar yakın. Tekrar ölçün ve gaz kolunu kontrol edin.',
+        'Kapalı gaz kumandası: 0 V’a, kopuk bir kabloyu fark edemeyecek kadar yakın. Tekrar ölçün ve gaz kumandasını kontrol edin.',
     'throttle.problem.number': '1.25 gibi sayılar girin.',
     'throttle.problem.range':
-        'Kapalı ve açık gaz kolu, güvenli ayarlar için birbirine çok yakın. Tekrar ölçün ve gaz kolunu kontrol edin.',
+        'Kapalı ve açık gaz kumandası, güvenli ayarlar için birbirine çok yakın. Tekrar ölçün ve gaz kumandasını kontrol edin.',
     'throttle.problem.swapped':
-        'Gaz kolu açıldığında voltaj yükselmelidir. Tekrar ölçün ve sayıların yerini öylece değiştirmeyin. Gerçekten düşüyorsa bu ayarları kullanmayın: Motor tam güçle çalışmaya başlayabilir.',
+        'Gaz kumandası açıldığında voltaj yükselmelidir. Tekrar ölçün ve sayıların yerini öylece değiştirmeyin. Gerçekten düşüyorsa bu ayarları kullanmayın: Motor tam güçle çalışmaya başlayabilir.',
     'throttle.problem.voltage':
-        'Bu voltajlar bir gaz kolu için mümkün değil. Besleme 3 ile 5,5 V arasındadır ve sinyal daha düşüktür.',
+        'Bu voltajlar bir gaz kumandası için mümkün değil. Besleme 3 ile 5,5 V arasındadır ve sinyal daha düşüktür.',
 };

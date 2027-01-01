@@ -22,7 +22,6 @@ export const esCapture: LanguageData = {
         'Este navegador no puede usar puertos serie.',
     'capture.bitRate': 'Velocidad del bus CAN',
     'capture.kbit': '{count} kbit/s',
-    'capture.safety': 'No use el teléfono durante la marcha.',
 
     // Recording
     'capture.start': 'Iniciar grabación',

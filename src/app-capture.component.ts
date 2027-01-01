@@ -308,7 +308,6 @@ const NOTE_DELAY = 500;
                 @choose="chooseBitRate($event.detail)"
             ></choice-buttons>
             <capture-options></capture-options>
-            <p>{{text('capture.safety')}}</p>
             <button
                 class="primary main"
                 .disabled="!supported"

@@ -50,8 +50,7 @@ export const enUSController: LanguageData = {
     'edit.still': 'Not used, still {value}',
     'edit.undo': 'Undo',
     'edit.undoField': 'Undo: {field}',
-    'edit.unlimited':
-        'Limits are not known. Be careful with values far from the original.',
+    'edit.unlimited': 'Limits are not known.',
     'edit.was': 'Changed, was {value}',
 
     // The icons next to settings. Screen readers say these, too.
@@ -62,11 +61,11 @@ export const enUSController: LanguageData = {
     'info.plain': 'What it does',
     'info.careful': 'What it does, and its risks',
     // Titles of the warnings in the explanations. The texts are "risk.<id>".
-    'careful.any': 'Be careful',
-    'careful.higher': 'Be careful with higher values',
-    'careful.lower': 'Be careful with lower values',
-    'careful.on': 'Be careful when turning this on',
-    'careful.off': 'Be careful when turning this off',
+    'careful.any': 'Risk',
+    'careful.higher': 'Risk with higher values',
+    'careful.lower': 'Risk with lower values',
+    'careful.on': 'Risk when turning this on',
+    'careful.off': 'Risk when turning this off',
 
     // The list of all changes
     'changes.back': 'Back to the Settings',
@@ -160,7 +159,7 @@ export const enUSController: LanguageData = {
     'write.noLocks':
         'This browser can not stop other tabs of Revvia from sending during the write.',
     'write.prepare':
-        'Park the vehicle so that it can not roll or fall. Do not touch the throttle. Writing cuts the drive at once. Leave the vehicle and the adapter on until this is done, up to a minute.',
+        'Park the vehicle. Do not touch the throttle. Writing cuts the drive at once. Leave the vehicle and the adapter on until this is done, up to a minute.',
     'write.missingOne': '1 box is not ticked.',
     'write.missingMany': '{count} boxes are not ticked.',
     'write.showMissing': 'Go to the First',
@@ -173,7 +172,7 @@ export const enUSController: LanguageData = {
     'write.check.canId':
         'A port selects a CAN ID. This adapter may not reach the controller after that.',
     'write.check.learning':
-        'Self-learning is on, so the motor may turn by itself at the next start. The motor is mounted firmly, and nobody is near the wheel.',
+        'Self-learning is on, so the motor may turn by itself at the next start. The motor is mounted firmly and can turn freely.',
     'write.check.sameInFile':
         '{values} The file has the same as the controller. I want to keep that.',
     'write.check.oldFunction': '{ports} I want the new functions.',
@@ -201,7 +200,6 @@ export const enUSController: LanguageData = {
     'write.start': 'Write to the Controller',
     'write.blind': 'Write Without Reading First',
     'write.blindTitle': 'Write without reading first',
-    'write.formTitle': 'What is written',
     'write.showForm': 'Show Other Changes to Write',
     'write.blindHelp':
         'Only for a controller that never answers. All settings are sent, not only the changes, and there is no backup. If it answers after all, nothing is written.',
@@ -223,7 +221,6 @@ export const enUSController: LanguageData = {
     'write.unreadable.question':
         'Revvia starts without it and does not warn about what is in it. It is not deleted, only stored under another name.',
     'write.everything': 'All settings are replaced',
-    'write.keepStill': 'Keep the vehicle still, and do not touch the throttle.',
     'write.factory.title': 'Write, although it may not be stored?',
     'write.factory.question':
         'Brand number 15 can be a factory mode, as in firmware 30 and 94. In version 94, so is an undervoltage of exactly 2.1 V. In version 30, that is the real limit, which hardly protects the battery.\n\nIn factory mode, a write stores none of the settings, only the model and hidden upper limits that nobody can read. After a restart, the old settings are back. If the controller keeps the 15, it seems to be read-only.\n\nTo avoid this, cancel and change that value.',
@@ -231,7 +228,7 @@ export const enUSController: LanguageData = {
     'write.factory.sent':
         'Brand number 15 can be a factory mode that stores none of the settings. In some versions, an undervoltage of exactly 2.1 V is the same. In others, it is the real limit, which hardly protects the battery. Only a restart shows which.',
     'write.learningNote':
-        '⚠ Self-learning is on. The motor may turn by itself at the next start. Mount it firmly and keep everybody away from the wheel.',
+        '⚠ Self-learning is on. The motor may turn by itself at the next start.',
     'write.phase.reading': 'Reading and checking the controller',
     'write.phase.comparing': 'Reading and comparing',
     'write.phase.restarting': 'Restarting the controller',
@@ -252,10 +249,10 @@ export const enUSController: LanguageData = {
     'write.failed.notRestarted': 'The controller was not restarted',
     'write.after.title': 'The settings were sent. What next?',
     'write.after.note':
-        '"Restart" cuts the drive, and then compares. Only that shows if the settings stay. Keep the vehicle still and secured, and do not touch the throttle. "Check" compares without a restart.',
+        '"Restart" cuts the drive, and then compares. Only that shows if the settings stay. "Check" compares without a restart.',
     'write.restart.title': 'Restart the controller?',
     'write.restart.note':
-        'This cuts the drive for a few seconds, and then compares the settings. Keep the vehicle still and secured, and do not touch the throttle.',
+        'This cuts the drive for a few seconds, and then compares the settings. Do not touch the throttle.',
     'write.after.restart': 'Restart',
     'write.after.check': 'Check',
     'write.after.done': 'Done',
@@ -267,8 +264,7 @@ export const enUSController: LanguageData = {
     'write.earlier.different':
         'Since this comparison, Revvia has read other settings from a controller, so it may not be true any more.',
     'write.otherOpenTitle': 'Another problem is not solved',
-    'write.otherOpen':
-        'A controller still has a problem from another write. Do not use that vehicle.',
+    'write.otherOpen': 'A controller still has a problem from another write.',
     'write.showOther': 'Show That One',
     'write.which':
         'Revvia wrote to a controller at {time}: {what}. Is this the same one? And was it turned off and on since {since}?',
@@ -370,10 +366,9 @@ export const enUSController: LanguageData = {
     'write.unknown.blind':
         'Everything was sent, but the controller did not answer. That is normal until a restart.',
     'write.others': 'If that does not work or is not what you want:',
-    'write.step.doNotDrive':
-        'Do not use the vehicle, and keep the driven wheel off the ground.',
+    'write.step.doNotDrive': 'Do not use the vehicle until this is solved.',
     'write.step.doNotDriveThat':
-        'Do not use that vehicle, and keep its driven wheel off the ground.',
+        'Do not use that vehicle until this is solved.',
     'write.step.keepOn': 'If you can, leave the vehicle on for now.',
     'write.step.connect': 'Check the plugs, and connect again.',
     'write.step.compare': 'Read and compare. That changes nothing.',
@@ -388,7 +383,7 @@ export const enUSController: LanguageData = {
     'write.step.restartToUse':
         'Turn the vehicle off, give it a few seconds, and turn it on. Some settings may only be used after that.',
     'write.step.learning':
-        '⚠ Self-learning is on: the motor may turn by itself at the next start. First mount it firmly, lift the driven wheel, and keep everybody away.',
+        '⚠ Self-learning is on: the motor may turn by itself at the next start. First mount it firmly, or put the vehicle on a stand, driven wheels off the ground.',
     'write.step.learningRestart':
         'Turn the vehicle off, wait 10 seconds, and turn it on. Let the motor finish.',
     'write.step.learningPort':
@@ -399,10 +394,6 @@ export const enUSController: LanguageData = {
         'When Revvia asks, choose "The Same One, It Was Off". If it does not ask, use "It Was Off and On, Compare".',
     'write.step.checkOld':
         'When Revvia asks, choose "The Same One, It Was Off". If it does not ask, use "It Was Off and On, Compare". Only this shows that the old settings stay.',
-    'write.step.test':
-        'Test the brakes and the throttle with the driven wheel off the ground.',
-    'write.step.testAndUse':
-        'Before you ride, test the brakes and the throttle with the driven wheel off the ground. Then this is done.',
     'write.step.canId':
         'No answer after the start? The CAN ID or CAN bus settings may be different now. Use the serial connector, or write the old settings without reading first.',
     'write.step.power':
@@ -416,9 +407,9 @@ export const enUSController: LanguageData = {
     'write.step.repair':
         'The controller may need repair. You can restart it and compare once more.',
     'write.step.accept':
-        'If it never takes these values, or you changed them with other software, you can keep what the controller has. Only if you know that it is safe.',
+        'If it never takes these values, or you changed them with other software, you can keep what the controller has.',
     'write.step.keep':
-        'Revvia can not write what is still different. If you know that it is safe for this vehicle, keep what the controller has.',
+        'Revvia can not write what is still different. You can keep what the controller has.',
     'write.step.keepOther':
         'If the difference stays and everything works, use "Keep What the Controller Has". Then Revvia stops warning.',
     'write.step.report': 'Save the problem report, and ask for help with it.',
@@ -462,7 +453,7 @@ export const enUSController: LanguageData = {
     'write.closeAction': 'Close the Warning',
     'write.acceptTitle': 'Keep what the controller has?',
     'write.acceptQuestion':
-        'Revvia takes these values as right and stops warning. Only do this if you know that they are safe for this vehicle.',
+        'Revvia takes these values as right and stops warning.',
     'write.backups': 'Backups on this device',
     'write.backupsHelp':
         'From before each of the last 20 writes. Clearing the data of this page deletes them.',
@@ -480,19 +471,19 @@ export const enUSController: LanguageData = {
     'risk.batteryCurrent':
         "Too much battery current, also when charging by braking, can burn out the controller. The battery's protection can also cut the power while driving.",
     'risk.brakeSwitch':
-        'If this does not match the brake switch, the motor may keep pulling while you brake. Test the brake with the driven wheel off the ground. In other versions, this is motor noise reduction, and the motor may turn too fast at high speed.',
+        'If this does not match the brake switch, the motor may keep pulling while you brake. In other versions, this is motor noise reduction, and the motor may turn too fast at high speed.',
     'risk.calibration':
         'With a wrong number, the voltage and current limits may not protect the battery and the controller. The manuals see no need to change it.',
     'risk.canId':
         'This probably changes the CAN ID of the controller. Revvia, other programs and the display may not reach it any more.',
     'risk.directionPort':
-        'By its name, this changes the direction of the motor, maybe by an angle. If it does not match, the motor may shake, turn the wrong way or run away, maybe also while driving. Test it with the driven wheel off the ground.',
+        'By its name, this changes the direction of the motor, maybe by an angle. If it does not match, the motor may shake, turn the wrong way or run away, maybe also while driving.',
     'risk.fluxWeakening':
         'Too much can permanently weaken the magnets of the motor and burn out the controller.',
     'risk.interlockPort':
         'By its name, this stops the motor at certain times, such as in park or with an empty seat. Without it, or with a wrong signal, the motor may run unexpectedly.',
     'risk.motorMatch':
-        'If this does not match the motor, it can shake, turn the wrong way or run away. Test it with the driven wheel off the ground.',
+        'If this does not match the motor, it can shake, turn the wrong way or run away.',
     'risk.outputPort':
         'The controller then drives this pin instead of reading it. With a switch or a sensor on it, the controller may be damaged.',
     'risk.overvoltage':
@@ -510,7 +501,7 @@ export const enUSController: LanguageData = {
     'risk.secureBoot':
         'The vehicle may be ready to drive as soon as it is on, without the safety switch. The motor may turn unexpectedly.',
     'risk.selfLearning':
-        'The motor may turn by itself at the next start, to learn its angle and pole pairs. Mount it firmly, never hold it by hand, keep the driven wheel off the ground, and keep hands and clothes away. Then give the port its old function back. Only some versions do this.',
+        'The motor may turn by itself at the next start, to learn its angle and pole pairs. Mount it firmly, or put the vehicle on a stand, driven wheels off the ground. Then give the port its old function back. Only some versions do this.',
     'risk.startPhaseCurrent':
         'A manual says that the starting phase current must not be higher than the phase current limit. The controller may overheat and burn out.',
     'risk.temperature':
@@ -518,7 +509,7 @@ export const enUSController: LanguageData = {
     'risk.temperaturePort':
         'This port has the motor temperature sensor. Without the right function, the controller may not notice a motor that is too hot. The manuals say not to change it.',
     'risk.throttleEnd':
-        'Full power starts at this voltage. If it is lower, turning the throttle a little may already give full power.',
+        'Full power starts at this voltage. If it is lower, opening the throttle a little may already give full power.',
     'risk.throttlePort':
         'By its name, this takes the throttle from the CAN bus. The motor may turn without using the throttle, or not follow it.',
     'risk.throttleProtect':
@@ -529,7 +520,7 @@ export const enUSController: LanguageData = {
         'The battery can be drained too far. If its protection turns it off under load, the controller can burn out.',
 
     'risk.weakFlux':
-        'With a wrong number, the motor may shake, lose power or get too hot at high speed. One manual says not to change it. Use small steps, look at the motor axis values, and test with the driven wheel off the ground.',
+        'With a wrong number, the motor may shake, lose power or get too hot at high speed. One manual says not to change it. Use small steps, and look at the motor axis values.',
     // Only in the explanations of settings
     'risk.brand':
         '15 is no brand. In all firmware that we could read, a write then stores none of the settings, only the model and hidden upper limits, and the controller seems to be read-only. Nobody has tried it.',
@@ -538,7 +529,7 @@ export const enUSController: LanguageData = {
     'risk.hillDescent':
         'A manual says that this is not suitable for hub motors, because the motor shaft can become loose.',
     'risk.hillHold':
-        'It stops holding when the controller gets too hot, and the vehicle can roll away. Always use the brake to stand on a hill.',
+        'It stops holding when the controller gets too hot, and the vehicle can roll away.',
     'risk.phaseTime':
         'Too much current for too long overheats and burns out the controller. In the firmware that we read, 0 turns this protection off.',
     'risk.rateOfDecline':
@@ -551,9 +542,8 @@ export const enUSController: LanguageData = {
     // Electrical safety. The second is next to every advice about faults
     // that is about wires, plugs or the relay. The first is above those faults.
     'safety.highVoltage':
-        'Danger, high voltage: 48 to 96 V, more with a full battery. A shock or a short circuit can kill, also when the vehicle is off. Turn it off and only look. Do not touch, unplug or open anything. Leave the rest to a workshop for electric vehicles.',
-    'safety.wiring':
-        'High voltage, also when the vehicle is off. Only look, do not touch.',
+        'Danger, high voltage: 48 to 96 V, more with a full battery. A shock or a short circuit can kill, also when the vehicle is off.',
+    'safety.wiring': 'High voltage, also when the vehicle is off.',
 
     // Messages above the tabs
     'notice.bridge.busFailed':
@@ -584,14 +574,13 @@ export const enUSController: LanguageData = {
         'The usual Bluetooth adapter has no CAN bus. It only works on the serial connector of the controller.',
     'notice.write.running':
         'Writing settings to the controller. Leave the vehicle on.',
-    'notice.write.problem':
-        'A write did not end well. Do not use that vehicle until it is solved.',
+    'notice.write.problem': 'A write did not end well.',
     'notice.write.compare':
         'The new settings were not compared after a restart yet. Turn the vehicle off and on, connect, and compare.',
     'notice.write.compareOld':
         'The controller has the settings from before the last write. Turn the vehicle off and on, connect, and compare.',
     'notice.write.memory':
-        'Only a restart shows what the last write stored. Do not use the vehicle before you turned it off and on and compared.',
+        'Only a restart shows what the last write stored. Turn the vehicle off and on, connect, and compare.',
     'notice.write.otherData':
         'After the last write, some data without a known meaning is different. That may be normal.',
     'notice.write.unreadable':
@@ -985,9 +974,9 @@ export const enUSController: LanguageData = {
     'faultHelp.7':
         'The throttle voltage is outside of its limits. Release the throttle, and turn the vehicle off and on. If it comes back, turn it off and look at the plug of the throttle.',
     'faultHelp.8':
-        'The motor turned when it should not. Do not use the vehicle. Check the throttle and the motor settings.',
+        'The motor turned when it should not. Check the throttle and the motor settings.',
     'faultHelp.9':
-        'Normal after a write or self-learning, until a restart. If it stays, maybe something is wrong with the stored settings. Do not use the vehicle before you turned it off and on, and compared the settings.',
+        'Normal after a write or self-learning, until a restart. If it stays, maybe something is wrong with the stored settings. Turn the vehicle off and on, and compare the settings.',
     'faultHelp.11':
         'Turn the vehicle off, and on without touching throttle and brakes. If it comes back, turn it off and look at their plugs. The list of faults does not explain this one.',
     'faultHelp.12':
@@ -995,13 +984,13 @@ export const enUSController: LanguageData = {
     'faultHelp.13':
         'Accelerate more gently. If it comes back, turn the vehicle off and look at the motor wires.',
     'faultHelp.14':
-        'No good signal from the throttle. Do not use the vehicle. Turn it off, and look at the plug and the wires of the throttle.',
+        'No good signal from the throttle. Turn the vehicle off, and look at the plug and the wires of the throttle.',
     'faultHelp.15':
         'The controller can not measure the current. Turn the vehicle off and on. If it comes back, the controller may need repair.',
     'faultHelp.16':
         'The controller can not measure the current. Turn the vehicle off and on. If it comes back, the controller may need repair.',
     'faultHelp.17':
-        'Check that the brake switches work and that the brake is not on all the time. Test the brakes before using the vehicle.',
+        'Check that the brake switches work and that the brake is not on all the time.',
     'faultHelp.18':
         'In the firmware that we read: voltage behind the main relay before it should close. Turn the vehicle off, and look at the plugs of the relay. It may need to be replaced.',
     'faultHelp.19':
@@ -1150,16 +1139,15 @@ export const enUSController: LanguageData = {
         'The safety switch must be used before the vehicle runs. Without such a switch, it may not run at all. The original calls this "Secure boot".',
     'field.model': 'Model',
     'fieldHelp.model':
-        'As reported by the controller. An EM-200/2SP reports EM-100S.',
+        'As reported by the controller. An EM-200/2SP reports EM-100S. The blue USB to CAN adapter reports 20 for every controller.',
     'field.brand': 'Brand',
     'fieldHelp.brand':
         'The vehicle manufacturer. The effect of most numbers is unknown.',
     'field.softwareVersion': 'Firmware version',
     'fieldHelp.softwareVersion':
-        'Different versions can report the same number. On CAN, it probably comes from the adapter.',
+        'Different versions can report the same number.',
     'field.hardwareVersion': 'Hardware version',
-    'fieldHelp.hardwareVersion':
-        'May not be exact. On CAN, it probably comes from the adapter.',
+    'fieldHelp.hardwareVersion': 'May not be exact.',
 
     'field.maxRpmGear1': 'Low gear speed',
     'fieldHelp.maxRpmGear1':
@@ -1205,7 +1193,7 @@ export const enUSController: LanguageData = {
     'fieldHelp.reverseSpeedMax': 'In percent of the highest speed.',
     'field.cruiseControl': 'Cruise control',
     'fieldHelp.cruiseControl':
-        'Keeps the speed without the throttle. Braking or anything else you do ends it. Test that first. Needs a port with a cruise function.',
+        'Keeps the speed without the throttle. Braking or anything else you do ends it. Needs a port with a cruise function.',
     'field.hillDescentControlHDC': 'Hill descent control (HDC)',
     'fieldHelp.hillDescentControlHDC':
         'Limits the motor to the speed below, and brakes above it. In the firmware that we read, the other speed limits only work while this is on. Newer Votol programs call it "Constant speed".',
@@ -1214,7 +1202,7 @@ export const enUSController: LanguageData = {
         'The highest motor speed. Hill descent control brakes above it. The limits for gears, speed limiter, reverse and walk assist are percentages of it.',
     'field.hillHoldControlHHC': 'Hill hold control (HHC)',
     'fieldHelp.hillHoldControlHHC':
-        'Keeps the vehicle from rolling back when starting on a hill, for a while. Does not replace the brake, and heats the controller. A manual says it is for three-wheelers.',
+        'Keeps the vehicle from rolling back when starting on a hill, for a while. Heats the controller. A manual says it is for three-wheelers.',
     'field.movingVehicleBooster': 'Walk assist',
     'fieldHelp.movingVehicleBooster':
         'The motor helps when you push the vehicle. The original calls this "Moving vehicle booster".',

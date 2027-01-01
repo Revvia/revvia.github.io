@@ -38,8 +38,8 @@ What the words mean is in [the shared glossary](../README.md#glossary).
 | overvoltage, undervoltage               | aşırı voltaj, düşük voltaj                                                                                |
 | overcurrent                             | aşırı akım                                                                                                |
 | limit                                   | sınır                                                                                                     |
-| throttle                                | gaz kolu                                                                                                  |
-| closed throttle, full throttle          | kapalı gaz kolu, tam gaz                                                                                  |
+| throttle                                | gaz kumandası                                                                                             |
+| closed throttle, full throttle          | kapalı gaz kumandası, tam gaz                                                                             |
 | gear: low, mid, high, sport             | vites: düşük, orta, yüksek, spor                                                                          |
 | motor with a gearbox                    | dişli kutulu motor                                                                                        |
 | reverse                                 | geri, geri vites                                                                                          |

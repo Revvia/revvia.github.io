@@ -2,13 +2,14 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { changedFields } from '../src/controller/field-values';
 import { Edited, enterText, Entries } from '../src/controller/edits';
-import { EXAMPLE_PAGES, text } from './helpers';
+import { EXAMPLE_PAGES, SERIAL, text } from './helpers';
 import { FieldName, fieldNames, fields } from '../src/fields';
 import {
     barText,
     countText,
     fileChangesText,
     missingText,
+    optionText,
     portOrder,
     savedText,
     showChanges,
@@ -16,10 +17,11 @@ import {
     showGroups,
     showPorts,
 } from '../src/controller/show-fields';
+import { isolate } from '../src/i18n/format';
 import { settingsTabs } from '../src/controller/layout';
 import { TemperatureUnit } from '../src/controller/temperature';
 
-const EXAMPLE: readonly number[] = EXAMPLE_PAGES.flat();
+const EXAMPLE: readonly number[] = SERIAL;
 const { CELSIUS, FAHRENHEIT } = TemperatureUnit;
 
 // The example with these texts in fields
@@ -91,6 +93,46 @@ test('what to be careful about is in the explanation, with a title', () => {
         brake.get('portPd0Program')!.careful.map((x) => x.text),
         [text('risk.safetyPort')]
     );
+});
+
+test('the versions are only there when the controller sent them', () => {
+    const has = (settings: readonly number[]) => {
+        const all = shown({
+            current: settings,
+            entries: {},
+            original: settings,
+        });
+
+        return [all.has('softwareVersion'), all.has('hardwareVersion')];
+    };
+    const blue = EXAMPLE_PAGES.flat();
+    const bridge = [...blue];
+    [0, 49, 50, 101].forEach((i) => (bridge[i] = 0));
+    assert.deepEqual(has(blue), [false, false]);
+    assert.deepEqual(has(bridge), [false, false]);
+    assert.deepEqual(has(SERIAL), [true, true]);
+
+    // All five numbers belong to the adapter. A controller can have some of them.
+    for (const i of [0, 49, 50, 67, 101]) {
+        assert.deepEqual(has(blue.with(i, 1)), [true, true], `${i}`);
+    }
+});
+
+test('the model and the brand have their number', () => {
+    const all = shown({
+        current: EXAMPLE.with(0, 7).with(1, 0x92),
+        entries: {},
+        original: EXAMPLE,
+    });
+    assert.equal(optionText('model', 20, text), isolate('EM-100S (20)'));
+    assert.equal(optionText('model', 7, text), 'Unknown (7)');
+    assert.equal(optionText('brand', 2, text), isolate('Lima (2)'));
+    assert.equal(optionText('voltage', 2, text), isolate('72 V'));
+
+    assert.equal(all.get('model')!.value, 'Unknown (7)');
+    const { choices, text: now, unknownChoices } = all.get('brand')!;
+    const brand = [...choices, ...unknownChoices].find((x) => x.value === now);
+    assert.equal(brand!.label, 'Unknown (9)');
 });
 
 test('the kind of control and the keyboard', () => {

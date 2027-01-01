@@ -22,7 +22,6 @@ export const deCapture: LanguageData = {
         'Dieser Browser kann keine seriellen Schnittstellen benutzen.',
     'capture.bitRate': 'Geschwindigkeit des CAN-Busses',
     'capture.kbit': '{count} kbit/s',
-    'capture.safety': 'Benutzen Sie das Telefon nicht während der Fahrt.',
 
     // Recording
     'capture.start': 'Aufzeichnung starten',

@@ -23,7 +23,6 @@ export const ruCapture: LanguageData = {
         'Этот браузер не может использовать последовательные порты.',
     'capture.bitRate': 'Скорость шины CAN',
     'capture.kbit': '{count} kbit/s',
-    'capture.safety': 'Не пользуйтесь телефоном во время езды.',
 
     // Recording
     'capture.start': 'Начать запись',

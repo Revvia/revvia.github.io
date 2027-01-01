@@ -1,4 +1,4 @@
-import { CAN_BYTE, canText } from './can-setting';
+import { CAN_BYTE, canText, hasVersions } from './can-setting';
 import { differentBytes } from './write-order';
 import { changedFields, readField, Settings } from './field-values';
 import { Edited, editedFields } from './edits';
@@ -10,6 +10,7 @@ import {
     ShownChange,
     showFieldNames,
     showValue,
+    VERSIONS,
 } from './show-fields';
 import {
     applyPlan,
@@ -125,8 +126,6 @@ export interface WriteChoices extends WriteOptions {
     isWhich: boolean;
     source: WriteSource;
 }
-
-const VERSIONS: FieldName[] = ['hardwareVersion', 'softwareVersion'];
 
 const showValues = (
     settings: Settings,
@@ -442,7 +441,7 @@ export const writeForm = (
                 ? ''
                 : showValues(
                       settings,
-                      ['model', ...VERSIONS],
+                      ['model', ...(hasVersions(settings) ? VERSIONS : [])],
                       temperatureUnit,
                       text
                   ),

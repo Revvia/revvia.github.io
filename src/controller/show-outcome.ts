@@ -431,9 +431,7 @@ export const writeOutcome = (
                 text('write.kept.details', { time: readTime }),
             ],
             level: 'ok',
-            steps: learning
-                ? [stopLearning, setPortBack]
-                : [text('write.step.testAndUse')],
+            steps: learning ? [stopLearning, setPortBack] : [],
         }),
         learned: () => ({
             details: [
@@ -447,9 +445,7 @@ export const writeOutcome = (
                     ),
                 }),
             ],
-            steps: learning
-                ? [stopLearning, setPortBack]
-                : [text('write.step.test')],
+            steps: learning ? [stopLearning, setPortBack] : [],
         }),
         memory: () => ({
             details: isRight
@@ -512,12 +508,7 @@ export const writeOutcome = (
                 hasBase && text('write.step.restore'),
                 text('write.step.report'),
             ],
-            steps: [
-                stopLearning,
-                !learning && text('write.step.test'),
-                text('write.step.keepOther'),
-                setPortBack,
-            ],
+            steps: [stopLearning, text('write.step.keepOther'), setPortBack],
         }),
         partly: () => ({
             details: [was, ...counts, faultText],
@@ -561,7 +552,6 @@ export const writeOutcome = (
                       connect,
                       needsProof && text('write.step.checkAgain'),
                       mayMoveCanId && text('write.step.canId'),
-                      text('write.step.test'),
                   ],
         }),
         unchecked: () => ({
@@ -575,10 +565,7 @@ export const writeOutcome = (
         unproven: () => ({
             details: [...common, rightDetails],
             level: isRestartDue || fault === true ? 'warning' : 'ok',
-            steps: [
-                isRestartDue && text('write.step.restartNow'),
-                text('write.step.test'),
-            ],
+            steps: [isRestartDue && text('write.step.restartNow')],
         }),
         unknown: () => {
             // Everything was sent to a controller that didn't answer before.
@@ -650,11 +637,20 @@ export const writeOutcome = (
         unproven: ['close', 'compare', 'base'],
         unknown: ['compare', 'restarted', 'wanted', 'base'],
     };
+    const isOld = isOutdated || isAsked;
+    const isDone = verdict === 'stored' || verdict === 'kept';
+    const isMatch = isDone || verdict === 'unproven';
+    // It worked, and nothing since then says otherwise. So nobody needs help, and the
+    // report is also on the File tab.
+    const isSuccess = isMatch && !isOld && !failure && !learning;
+    // Then comparing again finds nothing new. "stored" has a button for after the restart.
+    const isFinished =
+        isSuccess && !(verdict === 'unproven' && (isRestartDue || fault));
     const isPossible: Partial<Record<WriteButton, boolean>> = {
         accept: canAccept(record),
         anyway: canGoOn,
         // First the question has to be answered.
-        compare: isConnected && !isAsked,
+        compare: isConnected && !isAsked && !isFinished,
         restart: canRestart,
         restarted: isConnected && !isAsked,
         ...isOpenable,
@@ -685,15 +681,16 @@ export const writeOutcome = (
           ];
 
     for (const x of ['report', 'close'] as const) {
-        // Nothing can be written before that restart, and this says how to do it.
-        const isNeeded = x === 'close' && verdict === 'mixed' && !isOther;
+        // After "mixed", nothing can be written before a restart, and this says how
+        // to do it.
+        const isLeftOut =
+            x === 'close' ? verdict === 'mixed' && !isOther : isSuccess;
 
-        if (!buttons.includes(x) && !isNeeded) {
+        if (!buttons.includes(x) && !isLeftOut) {
             buttons.push(x);
         }
     }
 
-    const isOld = isOutdated || isAsked;
     const wantedButton =
         !isConnected && (isOld || !['kept', 'unproven'].includes(verdict))
             ? 'connect'
@@ -720,8 +717,6 @@ export const writeOutcome = (
             faultStays &&
             !!base &&
             isSameSettings(base, now!));
-    const isDone = verdict === 'stored' || verdict === 'kept';
-    const isMatch = isDone || verdict === 'unproven';
     // What was found out before may not be true any more.
     const isEarlier = level !== 'problem' && (isOld || !!failure);
     const title =

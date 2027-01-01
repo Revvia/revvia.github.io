@@ -32,8 +32,6 @@ export const ptRide: LanguageData = {
         'Calculado a partir das posições: alguns segundos de atraso e menos exato.',
     'gps.retry': 'Tentar de novo',
     'gps.unknownSpeed': 'Velocidade desconhecida',
-    'gps.notice':
-        'Olhe para a estrada, não para isto. Não toque em nada enquanto conduz. Isto não substitui o velocímetro do veículo.',
 
     // Recording
     'ride.start': 'Iniciar trajeto',
@@ -170,14 +168,14 @@ export const ptRide: LanguageData = {
     'ride.help.heat':
         'Limites: onde o controlador começa a reduzir a potência. Se não há nenhum aqui, as configurações não foram lidas.',
     'ride.help.rpm':
-        'De partes com velocidade constante de pelo menos 20 km/h (12 mph) e bom GPS. Para verificar o display, divida a rotação do motor (RPM) pela velocidade nele no mesmo momento. Se o resultado for menor que o número aqui, o display mostra demais. Nunca leia números enquanto conduz. Deixe um passageiro ou uma câmera fazer isso.',
+        'De partes com velocidade constante de pelo menos 20 km/h (12 mph) e bom GPS. Para verificar o display, divida a rotação do motor (RPM) pela velocidade nele no mesmo momento. Se o resultado for menor que o número aqui, o display mostra demais.',
     'ride.help.rpmMissing':
         'Dados insuficientes: precisa do controlador, de bom GPS e de pelo menos 5 partes de 5 segundos a uma velocidade constante de 20 km/h (12 mph) ou mais.',
     'ride.help.hills':
         'A altitude de um telefone muitas vezes está errada em 10 m (33 ft). O primeiro número só tem ladeiras de pelo menos {threshold}; o segundo, todas as pequenas mudanças, inclusive os erros. O valor real muito provavelmente está entre eles. Ladeiras muito curtas, e as dos primeiros 2 minutos ou depois de um sinal perdido, podem faltar. A energia é apenas peso vezes altura. A bateria fornece mais, por causa das perdas. A descida também move o veículo, então não subtraia isto da energia usada.',
     'ride.help.hillsMissing':
         'Dados insuficientes: precisa de bom GPS com altitudes durante quase todo o trajeto, e de pelo menos 500 m (0,3 mi).',
-    'ride.weight': 'Peso total em {unit}: veículo, condutor e carga',
+    'ride.weight': 'Peso total em {unit}: veículo, pessoas e carga',
     'ride.weightInvalid': 'Digite um peso de {min} a {max} {unit}.',
     'ride.charts': 'Gráficos',
     'ride.axis': 'Gráficos por',
@@ -193,7 +191,7 @@ export const ptRide: LanguageData = {
     'ride.includeHills': 'Incluir ladeiras',
     'ride.includePositions': 'Incluir posições',
     'ride.placesHelp':
-        'Só compartilhe este arquivo com pessoas em quem você confia. Velocidade, distância e principalmente ladeiras podem mostrar onde você mora, e posições mostram isso diretamente. Ele também contém sua nota, peso, potência e configurações. Para um backup, inclua as duas coisas.',
+        'Velocidade, distância e principalmente ladeiras podem mostrar onde você mora, e posições mostram isso diretamente. O arquivo também contém sua nota, peso, potência e configurações. Para um backup, inclua as duas coisas.',
     'ride.save': 'Salvar arquivo de trajeto',
 
     // Comparing

@@ -123,7 +123,6 @@ describe('bindings', () => {
             /<p>\{\{failure\.text\}\}<\/p>/,
             /\*if="showsOutcome" class="\{\{outcome\.level\}\}"/,
             /<h2 class="outcome">\{\{outcome\.title\}\}/,
-            /\*if="phase === 'restarting'" class="body">\s*\{\{text\('write\.keepStill'\)\}\}/,
             /<p>\{\{text\('write\.prepare'\)\}\}<\/p>/,
             /\*if="canUndo"\s+class="undo"[^]*@click="undo\(row\.id\)"/,
             /<h2 class="failure">\{\{text\('write\.failed\.' \+ failure\.id\)\}\}/,
@@ -143,7 +142,7 @@ describe('bindings', () => {
             /\*if="isFormFolded" @click="unfoldForm\(\)"/,
             /\*if="form\.origin">\{\{form\.origin\}\}/,
             /\*if="form\.unknownStays">\s*\{\{text\(blind \? 'write\.unknownBlind' : 'write\.unknownStays'\)\}\}/,
-            /\*if="cannot">\{\{cannot\}\}/,
+            /\*if="cannot" class="form">\{\{cannot\}\}/,
             /<span \*if="row\.from"\s*>\{\{row\.from\}\}/,
             /<b>\{\{row\.to\}\}<\/b>/,
             /\*if="row\.unusual">⚠ \{\{text\('write\.unusual'\)\}\}/,
@@ -172,7 +171,6 @@ describe('bindings', () => {
             /<h2 #ref="listHeading" tabindex="-1">/,
             /@input="type\(mark\.id, \$event\.target\.value\)"\s+@change="storeNote\(\)"\s+@blur="leaveNote\(\)"/,
             /\.details="item\.deleteDetails"/,
-            /<p>\{\{text\('capture\.safety'\)\}\}/,
             /<i18n-html id="capture\.contentsHtml">/,
             /role="alertdialog"\s+aria-labelledby="capture-question"[^]*<p id="capture-question">⚠ \{\{question\.text\}\}<\/p>[^]*@click="agree\(\)">\s*\{\{text\('capture\.continue'\)/,
             // Before each button that makes a file with positions
@@ -282,7 +280,6 @@ describe('bindings', () => {
             /<i18n-html id="gps\.explainHtml"><\/i18n-html>[^]*@click="turnOn\(\)"/,
             /class="speed">\{\{speed\}\}/,
             /<p \*if="derived">\{\{text\('gps\.derived'\)\}\}/,
-            /<p>⚠ \{\{text\('gps\.notice'\)\}\}<\/p>/,
         ],
         'ride-view.component.ts': [
             /\*for="warning of warnings[^>]*>\s*⚠ \{\{warning\}\}/,
