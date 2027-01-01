@@ -1566,7 +1566,7 @@ export const deController: LanguageData = {
     'unlock.cannot.notLocked':
         'Dieser Controller ist nicht gesperrt. Die Nummer seiner Marke ist nicht 15.',
     'unlock.cannot.adapter':
-        'Dieser Adapter kann keinen Controller entsperren. Benutzen Sie einen anderen.',
+        'Dieser Adapter kann keinen Controller entsperren. Benutzen Sie einen anderen Adapter.',
     'unlock.cannot.fault':
         'Der Controller meldet einen Fehler bei sich selbst oder seinem Speicher, oder dass sich der Motor gedreht hat, als er es nicht sollte. Revvia entsperrt ihn mit diesem Fehler nicht.',
     'unlock.cannot.edits': 'Machen Sie zuerst Ihre Änderungen rückgängig.',
