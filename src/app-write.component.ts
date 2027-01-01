@@ -72,6 +72,11 @@ const editedOrFile = ({ view, viewed }: SettingsState) =>
             padding: 0.5rem;
         }
 
+        /* It gets the focus, and a frame around all of it says nothing. */
+        .form:focus-visible {
+            outline: none;
+        }
+
         h2 {
             background-color: var(--heading-bg);
             font-size: 1.1em;

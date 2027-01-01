@@ -578,12 +578,13 @@ test('settings with unknown bytes are never written blindly', () => {
     const silence = { answers: 0, bytes: 0, live: null };
     assert.throws(() => approveBlindWrite(can, [], silence), /REV_4739/);
     // Also when they would come from what this controller had
-    const file = EXAMPLE_PAGES.flat();
-    assert.throws(
-        () => approveBlindWrite(blindSettings(file, [can]), [can], silence),
-        /REV_4739/
-    );
-    approveBlindWrite(file, [file], silence);
+    for (const file of [EXAMPLE_PAGES.flat(), SERIAL]) {
+        assert.throws(
+            () => approveBlindWrite(blindSettings(file, [can]), [can], silence),
+            /REV_4739/
+        );
+        approveBlindWrite(file, [file], silence);
+    }
 });
 
 test('nobody can check the model of a file, so the user has to', async () => {

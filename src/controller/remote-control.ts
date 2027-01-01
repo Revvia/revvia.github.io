@@ -256,9 +256,9 @@ export class RemoteOrder {
 
 const isFaultActive = ({ status }: LiveData) => status === STATUS_FAULT;
 
-// The brake is on while the motor stands still. Then the status is idle even with a fault,
-// so it doesn't say that the controller is ready. While the motor slows down, live
-// data have such a flag with another status.
+// The brake is on while the motor stands still. Then the status is idle even with a
+// fault, so it doesn't say that the controller is ready. While the motor slows down,
+// live data have such a flag with another status.
 const isBrakeOn = ({ flags, rpm, status }: LiveData) =>
     activeFlags(flags).some((x) => x === 'brake' || x === 'regen') &&
     status === STATUS_IDLE &&
@@ -362,7 +362,7 @@ export class RemoteControl {
         }
     }
 
-    // The wheel stands, so the direction can change.
+    // The motor stands still, so the direction can change.
     get isStanding() {
         return this._standing >= STANDING_COUNT;
     }

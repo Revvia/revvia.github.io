@@ -1674,11 +1674,10 @@ test('the factory mode is explained instead of writing again', () => {
 });
 
 test('versions that the controller ignores are not sent again and again', () => {
-    const now = SENT;
-    const wanted = now.with(49, 9);
+    const wanted = SENT.with(49, 9);
     const { buttons, primary, steps } = show({
         ...DONE,
-        now,
+        now: SENT,
         wanted,
         write: { ...record().write, arrived: false, fields: null },
     });

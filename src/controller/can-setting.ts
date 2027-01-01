@@ -14,7 +14,8 @@ export const VERSIONS: FieldName[] = ['hardwareVersion', 'softwareVersion'];
 // The model, the versions and the byte above. The controller doesn't send them on the
 // CAN bus. The usual blue adapter has them from somewhere else, and Revvia CAN Bridge
 // doesn't.
-const NOT_ON_CAN = [0, 49, 50, CAN_BYTE];
+const MODEL_BYTE = 0;
+const NOT_ON_CAN = [MODEL_BYTE, 49, 50, CAN_BYTE];
 
 // If these came over the CAN bus. Then nobody knows what the bytes above are. This is
 // also true for a damaged or made up file with zeros there, and that is fine, because
@@ -47,11 +48,15 @@ export const hasVersions = (settings: Settings) =>
 // a blue adapter is compared, because most controllers behind one have that.
 export const isKnownByte = (a: Settings, b: Settings, byte: number) =>
     !NOT_ON_CAN.includes(byte) ||
-    ![a, b].some((x) => isFromCan(x) || (byte && isFromBlueAdapter(x)));
+    ![a, b].some(
+        (x) => isFromCan(x) || (byte !== MODEL_BYTE && isFromBlueAdapter(x))
+    );
 
 // The same settings with the versions and the byte above of other ones
 export const withVersionsOf = (other: Settings, settings: Settings) =>
-    settings.map((x, i) => (i && NOT_ON_CAN.includes(i) ? other[i] : x));
+    settings.map((x, i) =>
+        i !== MODEL_BYTE && NOT_ON_CAN.includes(i) ? other[i] : x
+    );
 
 const SPEEDS = ['1 Mbit/s', '500 kbit/s', '250 kbit/s', '125 kbit/s'];
 

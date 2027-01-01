@@ -856,6 +856,16 @@ test('nothing that a blue adapter made up is written', () => {
     assert.deepEqual(blindly(blue, blue, own), [99, 98, 0x60]);
 });
 
+test('a result that only looks like a blue adapter can be written', () => {
+    const now = EXAMPLE.with(49, 99).with(50, 98).with(101, 0x20);
+    const plan = {
+        ...planFor(EXAMPLE, ['softwareVersion', 'hardwareVersion']),
+        before: now,
+    };
+    const sent = checkWrite(plan, { live, reads: [now, now] });
+    assert.deepEqual(sent, EXAMPLE_PAGES.flat());
+});
+
 test('going back restores everything, and a file from elsewhere does not', () => {
     // The controller now, and what it had
     const now = change(OTHER, 'voltageCalibration', 1600);

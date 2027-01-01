@@ -135,6 +135,8 @@ export const assertOnly = (
         isSettings(to) &&
         from.every((x, i) => !((x ^ to[i]) & ~allowed[i])) &&
         bytes.every((i) => (from[i] ^ to[i]) & ~USED[i]) &&
+        // Not changedFields(), which ignores what looks like a blue adapter's, and a mix
+        // of two settings can do that by accident.
         unequalFields(from, to).join() === [...names].join();
 
     if (!isExact) {
@@ -268,8 +270,8 @@ export const blindSettings = (
         return settings;
     }
 
-    // What a blue adapter made up is worth less than what was ever read from the
-    // controller. Nothing is known about what Revvia CAN Bridge leaves out.
+    // What a blue adapter made up is worth less than what these settings have, or what
+    // was ever read from the controller. Nothing is known about what Revvia CAN Bridge leaves out.
     const real = [settings, ...had].find(hasVersions);
     const from =
         real && !isFromCan(had[0]) && !hasVersions(had[0])
