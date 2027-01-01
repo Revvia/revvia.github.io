@@ -2,7 +2,7 @@
 
 Some functions on the Ports tab contain "limp home". When the controller has a throttle error, such a button can drive the motor without the throttle. This page says what is known about it.
 
-**Only try this with the driven wheel in the air.** You can't choose how much power it gives: it rises by itself while the button is held. In the air, one wheel reached roughly 55 mph (90 km/h) in 1.3 seconds. Nobody has tried it on the road.
+**Only try this with the driven wheel in the air.** You can't choose how much power it gives: it rises by itself while the button is held. In the air, one wheel reached roughly 59 mph (95 km/h) in 1.3 seconds. Nobody has tried it on the road.
 
 It was tried on one vehicle, a Sondors Metacycle with firmware 94, on 2026-12-31 and 2027-01-01. "Code" below means that it was only read in the program of firmware 94. Other versions may be different.
 
