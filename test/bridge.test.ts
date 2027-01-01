@@ -508,12 +508,13 @@ test('other tabs see who uses the adapter', async () => {
 test('leaves after the operation that is running', async () => {
     const { bluetooth, bridge } = setup();
     bridge.leaksLink = true;
-    await bluetooth.connect();
-    const checking = bluetooth.prepareWrite().catch(() => {});
-    await wait(0);
+    bridge.operation = 30;
+    const connecting = bluetooth.connect();
+    await until('the filter', () => bridge.commands.some(([x]) => x === 9));
+    // The next one has begun.
+    await wait(15);
     await bluetooth.disconnect();
-    await checking;
-    assert.equal(bridge.maySend, false);
+    assert.equal(await connecting, false);
     assert.deepEqual(bridge.commands.slice(-2), [[6, 0], [4]]);
 });
 

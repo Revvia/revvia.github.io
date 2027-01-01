@@ -212,6 +212,9 @@ export class SimBridge extends EventTarget {
     // These Bluetooth operations fail or never end.
     fails: (() => Promise<void>) | null = null;
 
+    // How long each of them takes
+    operation = 0;
+
     // A recording uses the same connection.
     streaming = false;
     // The first byte of a status
@@ -233,7 +236,7 @@ export class SimBridge extends EventTarget {
         }
 
         this._operating = true;
-        await later();
+        await later(this.operation);
         this._operating = false;
     }
 
