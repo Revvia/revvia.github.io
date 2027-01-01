@@ -97,7 +97,7 @@ export class BridgeFirmware extends SimFirmware {
         this.lines.push(text);
 
         if (text[0] === 'H') {
-            this._jobs = this._jobs.then(() => this._greet(text));
+            this._do(() => this._greet(text));
         } else if (text[0] === 'B') {
             this.device.drop();
         } else {
@@ -114,7 +114,7 @@ export class BridgeFirmware extends SimFirmware {
         }
     }
 
-    // One at a time, as the simulated Bluetooth wants it
+    // One at a time, as the simulated Bluetooth wants it. It can disconnect meanwhile.
     private _do(job: () => Promise<unknown>) {
         this._jobs = this._jobs.then(job).catch(() => {});
     }
