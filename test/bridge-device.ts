@@ -98,6 +98,8 @@ export class SimBridge extends EventTarget {
     name = 'Revvia CAN Bridge';
     // Results of the next commands to the controller, instead of asking it
     failures: number[] = [];
+    // Fault 9 is in the live values.
+    hasMemoryFault = false;
     // How much of the live values it sends
     liveSize = 17;
     // The result of a write that isn't stored. It can change what is read.
@@ -354,7 +356,8 @@ export class SimBridge extends EventTarget {
             return [
                 0,
                 [
-                    ...[0x02, 0xf5, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0],
+                    ...[0x02, 0xf5, 0xff, 0xff, 0, 0, 0],
+                    ...[this.hasMemoryFault ? 0x02 : 0, 0, 0, 0],
                     ...[0x33, 0x32, 0, 0, 0x09, 0],
                 ].slice(0, this.liveSize),
             ];
