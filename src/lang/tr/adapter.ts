@@ -48,7 +48,7 @@ export const trAdapter: LanguageData = {
     'install.after.paired':
         'Daha önce eşleştirilmiş telefonlar ve bilgisayarlar hâlâ eşleştirilmiş durumda. Artık bir Votol motor sürücüsünün ayarlarını da okuyup yazabilirler. Yeni bir cihazı eşleştirmek için üstteki büyük düğmeyi, camgöbeği renkte yanıp sönene kadar 3 saniye basılı tutun, bırakın ve 60 saniye içinde bağlanın. Adaptörün hepsini unutması için üstteki büyük düğmeyi, beyaz yanana kadar 10 saniye basılı tutun.',
     'install.after.use':
-        'Kayıt yapmak için "CAN Kaydı" sayfasında kullanın. Bir Votol motor sürücüsünün ayarları için "Bağlantı" sayfasında "Bluetooth Adaptörü" düğmesine basın. Aynı anda bunlardan yalnızca birini yapabilir.',
+        'Kayıt yapmak için "CAN Kaydı" sayfasında kullanın. Bir Votol motor sürücüsünün ayarları için "Bağlantı" sayfasında "Bluetooth Adaptörü" veya "USB Adaptörü" düğmesine basın. Aynı anda bunlardan yalnızca birini yapabilir.',
 
     'problem.firmwareDamaged':
         'Yazılım dosyası Revvia’nın bu sürümüne uymuyor, bu yüzden hiçbir şey yüklenmedi. Revvia bir güncelleme sunarsa onu yükleyin. Sonra tekrar deneyin.',

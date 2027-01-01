@@ -48,7 +48,7 @@ export const viAdapter: LanguageData = {
     'install.after.paired':
         'Điện thoại và máy tính đã ghép đôi trước đây vẫn được ghép đôi. Giờ đây chúng cũng có thể đọc và ghi cài đặt của bộ điều khiển Votol. Để ghép đôi một thiết bị mới, hãy giữ nút lớn ở mặt trên trong 3 giây cho đến khi nó nháy màu xanh lơ, nhả nút, và kết nối trong vòng 60 giây. Để bộ chuyển đổi quên tất cả, hãy giữ nút lớn ở mặt trên trong 10 giây, cho đến khi nó chuyển sang màu trắng.',
     'install.after.use':
-        'Dùng nó trên trang "Thu dữ liệu CAN" để thu. Với cài đặt của bộ điều khiển Votol, hãy nhấn "Bộ chuyển đổi Bluetooth" trên trang "Kết nối". Mỗi lần nó chỉ có thể làm một trong hai việc.',
+        'Dùng nó trên trang "Thu dữ liệu CAN" để thu. Với cài đặt của bộ điều khiển Votol, hãy nhấn "Bộ chuyển đổi Bluetooth" hoặc "Bộ chuyển đổi USB" trên trang "Kết nối". Mỗi lần nó chỉ có thể làm một trong hai việc.',
 
     'problem.firmwareDamaged':
         'Tệp firmware không phù hợp với phiên bản Revvia này, nên chưa nạp gì cả. Nếu Revvia đề nghị cập nhật, hãy cài bản cập nhật đó. Sau đó thử lại.',

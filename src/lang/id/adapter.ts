@@ -49,7 +49,7 @@ export const idAdapter: LanguageData = {
     'install.after.paired':
         'Ponsel dan komputer yang pernah dipasangkan (pairing) masih tetap dipasangkan. Sekarang semuanya juga dapat membaca dan menulis pengaturan kontroler Votol. Untuk memasangkan (pairing) perangkat baru, tahan tombol besar di atas selama 3 detik sampai berkedip dengan warna sian (cyan), lepaskan, dan hubungkan dalam 60 detik. Agar adaptor melupakan semuanya, tahan tombol besar di atas selama 10 detik, sampai menyala putih.',
     'install.after.use':
-        'Gunakan di halaman "Rekam CAN" untuk merekam. Untuk pengaturan kontroler Votol, tekan "Adaptor Bluetooth" di halaman "Koneksi". Adaptor hanya dapat melakukan salah satunya pada satu waktu.',
+        'Gunakan di halaman "Rekam CAN" untuk merekam. Untuk pengaturan kontroler Votol, tekan "Adaptor Bluetooth" atau "Adaptor USB" di halaman "Koneksi". Adaptor hanya dapat melakukan salah satunya pada satu waktu.',
 
     'problem.firmwareDamaged':
         'File firmware tidak cocok dengan versi Revvia ini, sehingga tidak ada yang diinstal. Jika Revvia menawarkan pembaruan, instal pembaruan itu. Lalu coba lagi.',

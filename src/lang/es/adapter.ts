@@ -49,7 +49,7 @@ export const esAdapter: LanguageData = {
     'install.after.paired':
         'Los teléfonos y computadoras que estaban vinculados antes siguen vinculados. Ahora también pueden leer y escribir los ajustes de un controlador Votol. Para vincular un dispositivo nuevo, mantenga pulsado el botón grande de arriba durante 3 segundos hasta que parpadee en cian, suéltelo y conecte en un plazo de 60 segundos. Para que el adaptador los olvide todos, mantenga pulsado el botón grande de arriba durante 10 segundos, hasta que se ponga blanco.',
     'install.after.use':
-        'Úselo en la página "Captura" para grabar. Para los ajustes de un controlador Votol, pulse "Adaptador Bluetooth" en la página "Conexión". Solo puede hacer una de las dos cosas a la vez.',
+        'Úselo en la página "Captura" para grabar. Para los ajustes de un controlador Votol, pulse "Adaptador Bluetooth" o "Adaptador USB" en la página "Conexión". Solo puede hacer una de las dos cosas a la vez.',
 
     'problem.firmwareDamaged':
         'El archivo de firmware no corresponde a esta versión de Revvia, así que no se instaló nada. Si Revvia ofrece una actualización, instálela. Después inténtelo de nuevo.',

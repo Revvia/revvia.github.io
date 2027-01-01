@@ -731,7 +731,7 @@ export const arController: LanguageData = {
     'problem.bridgeIncomplete':
         'لم تصل كل الإعدادات إلى وحدة التحكم، لذلك لم تخزّن شيئًا.',
     'problem.bridgeNoUsb':
-        'لا استجابة عبر USB. يتطلب هذا Revvia CAN Bridge ببرنامج من الإصدار 2.1 أو أحدث. إذا كان عليه إصدار أقدم، فثبّت الأحدث، أو اتصل به عبر بلوتوث.',
+        'لا استجابة عبر USB. يتطلب هذا Revvia CAN Bridge ببرنامج من الإصدار 2.2 أو أحدث. إذا كان عليه إصدار أقدم، فثبّت الأحدث، أو اتصل به عبر بلوتوث.',
     'problem.bridgeNotRestarted':
         'لم يُعد المحوّل تشغيل وحدة التحكم. أطفئ المركبة ثم شغّلها.',
     'problem.bridgeNotSent':

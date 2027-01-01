@@ -744,7 +744,7 @@ export const jaController: LanguageData = {
     'problem.bridgeIncomplete':
         '設定の一部がコントローラーに届かなかったため、コントローラーは何も保存していません。',
     'problem.bridgeNoUsb':
-        'USBで応答がありません。これには、ソフトウェアのバージョンが2.1以降のRevvia CAN Bridgeが必要です。それより古い場合は、最新のものを入れるか、Bluetoothで接続してください。',
+        'USBで応答がありません。これには、ソフトウェアのバージョンが2.2以降のRevvia CAN Bridgeが必要です。それより古い場合は、最新のものを入れるか、Bluetoothで接続してください。',
     'problem.bridgeNotRestarted':
         'アダプターはコントローラーを再起動しませんでした。車両の電源を切り、もう一度入れてください。',
     'problem.bridgeNotSent':

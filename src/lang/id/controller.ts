@@ -741,7 +741,7 @@ export const idController: LanguageData = {
     'problem.bridgeIncomplete':
         'Tidak semua pengaturan sampai ke kontroler, sehingga kontroler tidak menyimpan apa pun.',
     'problem.bridgeNoUsb':
-        'Tidak ada jawaban lewat USB. Ini memerlukan Revvia CAN Bridge dengan perangkat lunak versi 2.1 atau yang lebih baru. Jika versinya lebih lama, instal yang terbaru, atau hubungkan lewat Bluetooth.',
+        'Tidak ada jawaban lewat USB. Ini memerlukan Revvia CAN Bridge dengan perangkat lunak versi 2.2 atau yang lebih baru. Jika versinya lebih lama, instal yang terbaru, atau hubungkan lewat Bluetooth.',
     'problem.bridgeNotRestarted':
         'Adaptor tidak memulai ulang kontroler. Matikan dan hidupkan kendaraan.',
     'problem.bridgeNotSent':

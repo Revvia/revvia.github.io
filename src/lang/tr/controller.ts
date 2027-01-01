@@ -730,7 +730,7 @@ export const trController: LanguageData = {
     'problem.bridgeIncomplete':
         'Bazı ayarlar motor sürücüsüne ulaşmadı, bu yüzden motor sürücüsü hiçbir şey saklamadı.',
     'problem.bridgeNoUsb':
-        'USB üzerinden yanıt yok. Bunun için yazılımı 2.1 veya daha yeni sürüm olan bir Revvia CAN Bridge gerekir. Sürümü daha eskiyse en yenisini yükleyin veya Bluetooth ile bağlanın.',
+        'USB üzerinden yanıt yok. Bunun için yazılımı 2.2 veya daha yeni sürüm olan bir Revvia CAN Bridge gerekir. Sürümü daha eskiyse en yenisini yükleyin veya Bluetooth ile bağlanın.',
     'problem.bridgeNotRestarted':
         'Adaptör motor sürücüsünü yeniden başlatmadı. Aracı kapatıp açın.',
     'problem.bridgeNotSent':

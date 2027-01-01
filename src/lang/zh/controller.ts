@@ -660,7 +660,7 @@ export const zhController: LanguageData = {
     'problem.bridgeIncomplete':
         '并非所有设置都到达了控制器，因此它没有存储任何内容。',
     'problem.bridgeNoUsb':
-        '通过 USB 没有收到应答。这需要软件版本为 2.1 或更高的 Revvia CAN Bridge。如果它的版本较旧，请安装最新的软件，或通过蓝牙连接它。',
+        '通过 USB 没有收到应答。这需要软件版本为 2.2 或更高的 Revvia CAN Bridge。如果它的版本较旧，请安装最新的软件，或通过蓝牙连接它。',
     'problem.bridgeNotRestarted':
         '适配器没有重启控制器。请关闭车辆电源，然后重新打开。',
     'problem.bridgeNotSent': '适配器没有写入任何内容。请检查设置，然后重试。',

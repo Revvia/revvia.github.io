@@ -47,7 +47,7 @@ export const enUSAdapter = {
     'install.after.paired':
         'Phones and computers that were paired before are still paired. They can also read and write the settings of a Votol controller now. To pair a new one, hold the large button on top for 3 seconds until it blinks in cyan, release it, and connect within 60 seconds. To forget all of them, hold the large button on top for 10 seconds, until it turns white.',
     'install.after.use':
-        'Use it on the "Capture" page to record. For the settings of a Votol controller, press "Bluetooth Adapter" on the "Connection" page. It can only do one of them at a time.',
+        'Use it on the "Capture" page to record. For the settings of a Votol controller, press "Bluetooth Adapter" or "USB Adapter" on the "Connection" page. It can only do one of them at a time.',
 
     'problem.firmwareDamaged':
         'The firmware file does not fit this version of Revvia, so nothing was installed. If Revvia offers an update, install it. Then try again.',

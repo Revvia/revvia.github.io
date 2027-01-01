@@ -49,7 +49,7 @@ export const deAdapter: LanguageData = {
     'install.after.paired':
         'Telefone und Computer, die vorher gekoppelt waren, sind noch gekoppelt. Diese Geräte können jetzt auch die Einstellungen eines Votol-Controllers lesen und schreiben. Um ein neues Gerät zu koppeln, halten Sie die große Taste oben 3 Sekunden lang gedrückt, bis sie cyan blinkt, lassen Sie sie los, und verbinden Sie es innerhalb von 60 Sekunden. Damit der Adapter alle vergisst, halten Sie die große Taste oben 10 Sekunden lang gedrückt, bis sie weiß leuchtet.',
     'install.after.use':
-        'Benutzen Sie ihn auf der Seite „Mitschnitt“ zum Aufzeichnen. Für die Einstellungen eines Votol-Controllers drücken Sie „Bluetooth-Adapter“ auf der Seite „Verbindung“. Er kann immer nur eines von beiden auf einmal.',
+        'Benutzen Sie ihn auf der Seite „Mitschnitt“ zum Aufzeichnen. Für die Einstellungen eines Votol-Controllers drücken Sie „Bluetooth-Adapter“ oder „USB-Adapter“ auf der Seite „Verbindung“. Er kann immer nur eines von beiden auf einmal.',
 
     'problem.firmwareDamaged':
         'Die Firmwaredatei passt nicht zu dieser Version von Revvia, daher wurde nichts installiert. Wenn Revvia ein Update anbietet, installieren Sie es. Versuchen Sie es dann noch einmal.',
