@@ -5,7 +5,7 @@ import { WEAK_FLUX_BYTE, WRITTEN_WEAK_FLUX_BYTE } from './write-layout';
 
 // The CAN bus has the same settings as the serial messages, but not all in the same
 // place. The usual blue adapter translates that by itself. With the Revvia CAN Bridge
-// this does it. The places are in docs/controller.md of its firmware.
+// this does it. The places are in docs/can-bus.md.
 
 // Numbers with 16 bits have their low byte first there. A port counts as one number.
 const swapped: readonly number[] = [
@@ -65,15 +65,12 @@ export const crc16 = (bytes: readonly number[]) => {
     return crc;
 };
 
-// The bytes of the 7 pages for writing, as the controller wants them, and their
-// checksum. The weak flux calibration is in its place already, see toWriteLayout().
+// The bytes of the 7 pages for writing, as the controller wants them. The weak flux
+// calibration is in its place already, see toWriteLayout().
 export const canFromPages = (pages: readonly number[]) => {
     if (!isSettings(pages)) {
         throw new Error('REV_6302 Not settings');
     }
 
-    const bytes = swap(pages);
-    const crc = crc16(bytes);
-
-    return [...bytes, crc & 0xff, crc >> 8];
+    return swap(pages);
 };

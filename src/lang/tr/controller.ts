@@ -549,8 +549,6 @@ export const trController: LanguageData = {
         'Başka bir adaptör de motor sürücüsüyle konuşuyor. Mavi adaptörün fişini çıkarın veya bağlantısını kesin.',
     'notice.bridge.pair':
         'Cihazınız eşleştirme isterse kabul edin. Bu adaptör bu cihaz için yeni mi, ya da adaptör bu cihazı unuttu mu? O zaman bu cihazın Bluetooth ayarlarında varsa "Revvia CAN Bridge" kaydını kaldırın. Adaptörün büyük düğmesini, camgöbeği renkte (mavi-yeşil) yanıp sönene kadar 3 saniye basılı tutun, bırakın ve 60 saniye içinde yeniden bağlanın.',
-    'notice.bridge.smallPackets':
-        'Bluetooth burada yalnızca küçük paketler gönderiyor ve ayarlar için daha büyükleri gerekiyor. Bağlantıyı kesip yeniden bağlanın. Bu yardımcı olmazsa başka bir telefon veya bilgisayar kullanın.',
     'notice.bridge.vehicle':
         'Adaptör CAN hattında hiçbir şey duymuyor. Aracı açın ve fişleri kontrol edin.',
 
@@ -724,8 +722,6 @@ export const trController: LanguageData = {
         'Adaptör motor sürücüsünü yeniden başlatmadı. Aracı kapatıp açın.',
     'problem.bridgeNotSent':
         'Adaptör hiçbir şey yazmadı. Ayarları kontrol edin ve tekrar deneyin.',
-    'problem.bridgeOnlyListens':
-        'Bu Revvia CAN Bridge üzerindeki yazılım yalnızca dinleyebilir. Bir motor sürücüsüyle kullanmak için en yenisini yükleyin.',
     'problem.bridgeReadFirst':
         'Bu adaptör, bir motor sürücüsüne ancak ayarlarını okuduktan sonra yazar.',
     'problem.bridgeRecords':
@@ -734,6 +730,10 @@ export const trController: LanguageData = {
         'Motor sürücüsü ayarları reddetti ve hiçbir şey saklamadı.',
     'problem.bridgeSilent':
         'Adaptör CAN hattında hiçbir şey duymuyor. Aracı açın, fişleri kontrol edin ve yeniden bağlanın.',
+    'problem.bridgeSmallPackets':
+        'Bluetooth burada yalnızca küçük paketler gönderiyor ve ayarlar için daha büyükleri gerekiyor. Bağlantıyı kesip yeniden bağlanın. Bu yardımcı olmazsa başka bir telefon veya bilgisayar kullanın.',
+    'problem.bridgeTooOld':
+        'Bu Revvia CAN Bridge üzerindeki yazılım bunun için çok eski. En yenisini yükleyin.',
     'problem.bridgeUnreachable':
         'Adaptör yanıt vermedi. Elektrik aldığını kontrol edin, yaklaşın ve diğer cihazlarla bağlantısını kesin. Adaptör bu cihazı unuttu mu? O zaman bu cihazın Bluetooth ayarlarında "Revvia CAN Bridge" kaydını kaldırın, adaptörün büyük düğmesini camgöbeği renkte yanıp sönene kadar 3 saniye basılı tutun ve 60 saniye içinde yeniden bağlanın.',
     'problem.bridgeUnsupported': 'Revvia CAN Bridge bunu yapamaz.',

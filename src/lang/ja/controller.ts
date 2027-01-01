@@ -562,8 +562,6 @@ export const jaController: LanguageData = {
         '別のアダプターもコントローラーと通信しています。青いアダプターを抜くか、その接続を切ってください。',
     'notice.bridge.pair':
         '端末がペアリングを求めたら、許可してください。このアダプターをこの端末で使うのは初めてですか、またはこの端末のペアリング情報がアダプターから消えましたか?その場合は、この端末のBluetooth設定に「Revvia CAN Bridge」があれば削除してください。シアン色(青緑)に点滅するまでアダプターの大きいボタンを3秒間押し続け、離してから、60秒以内にもう一度接続してください。',
-    'notice.bridge.smallPackets':
-        'ここではBluetoothが小さいパケットしか送れませんが、設定にはもっと大きいパケットが必要です。接続を切ってから、もう一度接続してください。それでも解決しない場合は、別のスマートフォンかコンピューターを使ってください。',
     'notice.bridge.vehicle':
         'アダプターはCANバスで何も受信していません。車両の電源を入れ、プラグを確認してください。',
 
@@ -739,8 +737,6 @@ export const jaController: LanguageData = {
         'アダプターはコントローラーを再起動しませんでした。車両の電源を切り、もう一度入れてください。',
     'problem.bridgeNotSent':
         'アダプターは何も書き込みませんでした。設定を確認して、もう一度試してください。',
-    'problem.bridgeOnlyListens':
-        'このRevvia CAN Bridgeのソフトウェアは、受信しかできません。コントローラーで使うには、最新のものを入れてください。',
     'problem.bridgeReadFirst':
         'このアダプターは、コントローラーの設定を読み取った後でなければ、そのコントローラーに書き込みません。',
     'problem.bridgeRecords':
@@ -749,6 +745,10 @@ export const jaController: LanguageData = {
         'コントローラーは設定を拒否し、何も保存しませんでした。',
     'problem.bridgeSilent':
         'アダプターはCANバスで何も受信していません。車両の電源を入れ、プラグを確認して、もう一度接続してください。',
+    'problem.bridgeSmallPackets':
+        'ここではBluetoothが小さいパケットしか送れませんが、設定にはもっと大きいパケットが必要です。接続を切ってから、もう一度接続してください。それでも解決しない場合は、別のスマートフォンかコンピューターを使ってください。',
+    'problem.bridgeTooOld':
+        'このRevvia CAN Bridgeのソフトウェアは、これには古すぎます。最新のものを入れてください。',
     'problem.bridgeUnreachable':
         'アダプターが応答しませんでした。電源を確認し、近づいて、ほかの端末との接続を切ってください。この端末のペアリング情報がアダプターから消えましたか?その場合は、この端末のBluetooth設定で「Revvia CAN Bridge」を削除し、シアン色に点滅するまでアダプターの大きいボタンを3秒間押し続け、60秒以内にもう一度接続してください。',
     'problem.bridgeUnsupported': 'Revvia CAN Bridgeでは、これはできません。',

@@ -97,21 +97,24 @@ export class BridgeFirmware extends SimFirmware {
         this.lines.push(text);
 
         if (text[0] === 'H') {
-            this._jobs = this._jobs.then(() => this._greet(text));
+            this._do(() => this._greet(text));
         } else if (text[0] === 'B') {
             this.device.drop();
-        } else if (!this.device.gatt.connected) {
-            this.send('X');
-        } else if (text[0] === 'C') {
-            this._do(() =>
-                this._characteristics[
-                    COMMAND_CHARACTERISTIC
-                ].writeValueWithResponse(Buffer.from(text.slice(1), 'hex'))
-            );
+        } else {
+            // After what came before it, such as another hello
+            this._do(async () => {
+                if (!this.device.gatt.connected) {
+                    this.send('X');
+                } else if (text[0] === 'C') {
+                    await this._characteristics[
+                        COMMAND_CHARACTERISTIC
+                    ].writeValueWithResponse(Buffer.from(text.slice(1), 'hex'));
+                }
+            });
         }
     }
 
-    // One at a time, as the simulated Bluetooth wants it
+    // One at a time, as the simulated Bluetooth wants it. It can disconnect meanwhile.
     private _do(job: () => Promise<unknown>) {
         this._jobs = this._jobs.then(job).catch(() => {});
     }

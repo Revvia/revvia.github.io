@@ -12,6 +12,8 @@ export interface CanFrame {
     dlc: number;
     // With the bits above, never negative
     id: number;
+    // The adapter sent it itself.
+    isOwn?: boolean;
     // Microseconds on the adapter's clock, which never start over here
     time: number;
 }

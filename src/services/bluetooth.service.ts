@@ -255,16 +255,9 @@ export class BluetoothService implements MessageInterface {
         return this._bridgeHint.asObservable();
     }
 
-    // The next write needs no permission of an adapter after this. Most have none.
+    // Fails when a write is not possible with this connection.
     async prepareWrite() {
-        await this._bridge?.prepareWrite();
-    }
-
-    // Takes back that permission.
-    finishWrite() {
-        this._bridge
-            ?.finishWrite()
-            .catch((error) => this._logService.event(`${error}`));
+        await this._bridge?.checkWrite();
     }
 
     // It is on the CAN bus, and not on the serial connector.

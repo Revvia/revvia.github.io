@@ -562,8 +562,6 @@ export const idController: LanguageData = {
         'Adaptor lain juga berkomunikasi dengan kontroler. Cabut adaptor biru, atau putuskan koneksinya.',
     'notice.bridge.pair':
         'Jika perangkat Anda meminta pemasangan (pairing), terima permintaan itu. Apakah adaptor ini baru untuk perangkat ini, atau apakah adaptor melupakan perangkat ini? Jika ya, hapus "Revvia CAN Bridge" di pengaturan Bluetooth perangkat ini jika ada di sana. Tahan tombol besar adaptor selama 3 detik sampai berkedip dengan warna sian (cyan, biru kehijauan), lepaskan, dan hubungkan lagi dalam 60 detik.',
-    'notice.bridge.smallPackets':
-        'Bluetooth hanya mengirim paket kecil di sini, dan pengaturan memerlukan paket yang lebih besar. Putuskan koneksi dan hubungkan lagi. Jika itu tidak membantu, gunakan ponsel atau komputer lain.',
     'notice.bridge.vehicle':
         'Adaptor tidak mendengar apa pun di CAN bus. Hidupkan kendaraan, dan periksa konektor.',
 
@@ -736,8 +734,6 @@ export const idController: LanguageData = {
         'Adaptor tidak memulai ulang kontroler. Matikan dan hidupkan kendaraan.',
     'problem.bridgeNotSent':
         'Adaptor tidak menulis apa pun. Periksa pengaturan, dan coba lagi.',
-    'problem.bridgeOnlyListens':
-        'Perangkat lunak di Revvia CAN Bridge ini hanya dapat mendengarkan. Instal yang terbaru untuk menggunakannya dengan kontroler.',
     'problem.bridgeReadFirst':
         'Adaptor ini hanya menulis ke kontroler setelah membaca pengaturannya.',
     'problem.bridgeRecords':
@@ -746,6 +742,10 @@ export const idController: LanguageData = {
         'Kontroler menolak pengaturan dan tidak menyimpan apa pun.',
     'problem.bridgeSilent':
         'Adaptor tidak mendengar apa pun di CAN bus. Hidupkan kendaraan, periksa konektor, dan hubungkan lagi.',
+    'problem.bridgeSmallPackets':
+        'Bluetooth hanya mengirim paket kecil di sini, dan pengaturan memerlukan paket yang lebih besar. Putuskan koneksi dan hubungkan lagi. Jika itu tidak membantu, gunakan ponsel atau komputer lain.',
+    'problem.bridgeTooOld':
+        'Versi perangkat lunak di Revvia CAN Bridge ini sudah usang untuk ini. Instal yang terbaru.',
     'problem.bridgeUnreachable':
         'Adaptor tidak merespons. Periksa dayanya, mendekatlah, dan putuskan adaptor dari perangkat lain. Apakah adaptor melupakan perangkat ini? Jika ya, hapus "Revvia CAN Bridge" di pengaturan Bluetooth perangkat ini, tahan tombol besar adaptor selama 3 detik sampai berkedip dengan warna sian (cyan), dan hubungkan lagi dalam 60 detik.',
     'problem.bridgeUnsupported': 'Revvia CAN Bridge tidak dapat melakukan ini.',

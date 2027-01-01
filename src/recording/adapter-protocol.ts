@@ -41,6 +41,8 @@ export const assertCommand = (bytes: Uint8Array) => {
 export interface AdapterStatus {
     bitRate: number;
     busErrors: number;
+    // It looks for the bit rate.
+    detecting: boolean;
     // The ID filter leaves something out.
     filtered: boolean;
     // Another program uses the adapter, over Bluetooth or USB.
@@ -52,6 +54,8 @@ export interface AdapterStatus {
     maySend: boolean;
     // Bluetooth messages are too short for frames.
     mtuTooSmall: boolean;
+    // All frames that arrived, also those that the filter left out
+    received: number;
     running: boolean;
     // How many frames got a number since the start. When another program cleared the
     // memory, since then. The numbers themselves only go on.
@@ -78,6 +82,7 @@ export const parseStatus = (view: DataView): AdapterStatus | null => {
     return {
         bitRate: view.getUint16(4, true),
         busErrors: view.getUint32(18, true),
+        detecting: !!(bits & 0x08),
         filtered: !!(bits & 0x20),
         inUse: !!(bits & 0x80),
         lostEarly: view.getUint32(22, true),
@@ -86,6 +91,7 @@ export const parseStatus = (view: DataView): AdapterStatus | null => {
             view.getUint8(3) !== 0 ||
             (running && !(bits & 0x10)),
         mtuTooSmall: !!(bits & 0x04),
+        received: view.getUint32(10, true),
         running,
         // Received and sent frames, without those that the filter left out
         stored:
@@ -168,12 +174,18 @@ export const parsePacket = (view: DataView): FramePacket | null => {
         }
 
         time += view.getUint16(at, true);
-        frames.push({
+        const frame: CanFrame = {
             data: new Uint8Array(view.buffer, view.byteOffset + start, length),
             dlc,
             id: id + (isExtended ? EXTENDED : 0) + (isRemote ? REMOTE : 0),
             time,
-        });
+        };
+
+        if (bits & 0x20) {
+            frame.isOwn = true;
+        }
+
+        frames.push(frame);
         at = start + length;
     }
 
