@@ -55,7 +55,7 @@ After each write, Revvia restarts the controller, because only then it shows wha
 - **Before it starts,** the controller must have been restarted since the last write, because until then it can show settings that it didn't store.
 - **It only works with an adapter that passes on everything:** the blue USB adapter, or one for the serial connector. The blue one [changes some values](blue-adapter.md#reading-settings) when they are unusual, like with every write. A phase current of 12450 or more is refused with it, because nobody can see then what the controller really has.
 
-In the test with the Metacycle, a program on a computer did step 3, and the settings were the same before and after. Revvia's own steps were played through with a simulated controller. The code is in `src/controller/unlock.ts` and `unlock()` of `src/services/write.service.ts`.
+**Tested:** on 2027-01-01, a Metacycle with version 94 was locked on purpose, and Revvia unlocked it through the blue adapter. It took 4 writes and about 55 seconds. The settings were the same as before, except for the model number, which [the adapter makes up](blue-adapter.md#reading-settings). After that, a new current stayed after a restart. The new highest current was the same as before the lock, so raising it wasn't part of this test. Firmware 30 and everything that goes wrong on the way were only played through with a simulated controller, and the steps also with the program code. The code is in `src/controller/unlock.ts` and `unlock()` of `src/services/write.service.ts`.
 
 ## What the repair in the video does
 
