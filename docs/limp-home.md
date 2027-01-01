@@ -1,0 +1,32 @@
+# Limp home: driving with a broken throttle
+
+Some functions on the Ports tab contain "limp home". When the controller has a throttle error, such a button can drive the motor without the throttle. This page says what is known about it.
+
+**Only try this with the driven wheel in the air.** You can't choose how much power it gives: it rises by itself while the button is held. In the air, one wheel reached roughly 55 mph (90 km/h) in 1.3 seconds. Nobody has tried it on the road.
+
+It was tried on one vehicle, a Sondors Metacycle with firmware 94, on 2026-12-31 and 2027-01-01. "Code" below means that it was only read in the program of firmware 94. Other versions may be different.
+
+## Which function drives in which direction
+
+| Function of the port           | From a stop                                                             | Source                |
+| ------------------------------ | ----------------------------------------------------------------------- | --------------------- |
+| "Limp home"                    | Forward                                                                 | Tried, and code       |
+| "Cruise control and limp home" | **Backward**, because below about 5 mph the button also selects reverse | Tried, and code       |
+| The others with "limp home"    | Not known                                                               | Nobody has tried them |
+
+- "Limp home" was tried on port PD1, while PA15 was set to "Reverse". "Cruise control and limp home" was tried on PA15, with the "Cruise control" setting on and PD1 set to "Sport mode".
+- **Don't combine the two.** With "Cruise control and limp home" on PA15, a button on PD1 with "Limp home" probably doesn't drive (code).
+- **"Momentary" must be off for "Limp home".** With it on, each press switches the drive on or off, and the motor keeps going after the button is released (code).
+- **"Cruise control and limp home" can keep driving after the button is released** if the vehicle rolls forward faster than about 5 mph, whatever "Momentary" says. Pressing it again should end that (code). That speed is for the Metacycle's motor with 16 pole pairs and its wheel.
+
+## How it starts and ends
+
+1. The controller needs fault 7, "Throttle error". Fault 17, "Brake failure", works too (code), but don't drive with that. Without a fault, the button does nothing (code).
+2. Turn the vehicle off, unplug the throttle, and turn it on again. **Leave the throttle unplugged.** When it was plugged back in, the controller saw the throttle again and cleared the fault, and limp home wasn't possible.
+3. Press the button twice within about 3 seconds (code), in park. After that, limp home is ready. The controller then ignores the throttle, and no longer clears the fault by itself.
+4. In drive, holding the button drives. Let go to stop, then brake. In the tests with "Limp home", the brake lever took the power away within about half a second, but the motor drove again when the lever was released while the button was held.
+5. Turning the vehicle off ends it. With a working throttle plugged in, the fault is then gone.
+
+If the motor ever keeps going, hold the brake and turn the vehicle off.
+
+Check first that the button still works with the throttle unplugged. On the Metacycle it does: that plug seems to carry only the throttle and the hazard lights. Metacyclopedia has [the steps for that vehicle](https://metacyclopedia.github.io/limp-home/).
