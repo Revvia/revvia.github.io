@@ -1,9 +1,15 @@
 import { BehaviorSubject, Subject } from 'rxjs';
 import { ADAPTER_SERVICE } from '../recording/adapter-protocol';
-import { claimAdapter, releaseAdapter } from '../recording/adapter-use';
+import {
+    adapterLeft,
+    claimAdapter,
+    leaveAdapter,
+    releaseAdapter,
+} from '../recording/adapter-use';
 import {
     bluetoothProblem,
     chooseBluetoothDevice,
+    connectTwice,
     unreachable,
 } from './bluetooth-chooser';
 import { Bridge, BridgeHint } from './bridge';
@@ -140,8 +146,6 @@ export class BluetoothService implements MessageInterface {
     private _disconnectListener: (() => void) | null = null;
     private _lastDevice: BluetoothDevice | null = null;
     private _logService = di(LogService);
-    // The last disconnect(), which still tells the adapter something
-    private _leaving: Promise<void> | null = null;
     private _lost = new Subject<Error>();
     private _notificationsListener: ((event: Event) => void) | null = null;
     private _receive = new Subject<Uint8Array>();
@@ -204,12 +208,10 @@ export class BluetoothService implements MessageInterface {
                 return false;
             }
 
-            if (this._leaving) {
-                await this._leaving;
+            await adapterLeft();
 
-                if (cancelled()) {
-                    return false;
-                }
+            if (cancelled()) {
+                return false;
             }
 
             claimAdapter('settings', device);
@@ -217,7 +219,9 @@ export class BluetoothService implements MessageInterface {
             this._reconnectUntil = null;
             this._logService.event(`Device selected: ${device.name}`);
             this._state.next(BluetoothState.CONNECTING);
-            await this._connectInTime(this.timing.connect, cancelled);
+            await connectTwice(device, this.timing.retry, cancelled, () =>
+                this._connectInTime(this.timing.connect, cancelled)
+            );
             this._lastDevice = chosen ? this._lastDevice : device;
             this._state.next(BluetoothState.CONNECTED);
 
@@ -242,7 +246,7 @@ export class BluetoothService implements MessageInterface {
     // Also cancels connecting and reconnecting.
     async disconnect() {
         if (this._state.getValue() === BluetoothState.CLOSED) {
-            await this._leaving;
+            await adapterLeft();
 
             return;
         }
@@ -263,9 +267,7 @@ export class BluetoothService implements MessageInterface {
             };
 
             if (left) {
-                this._leaving = left.then(disconnect).finally(() => {
-                    this._leaving = null;
-                });
+                leaveAdapter(left.then(disconnect));
             } else {
                 disconnect();
             }
@@ -273,7 +275,7 @@ export class BluetoothService implements MessageInterface {
 
         this._device = null;
         this._state.next(BluetoothState.CLOSED);
-        await this._leaving;
+        await adapterLeft();
     }
 
     // What the user has to do with the Revvia CAN Bridge

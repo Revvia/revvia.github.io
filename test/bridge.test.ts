@@ -385,6 +385,22 @@ test('a write that nobody heard of may have arrived', async () => {
     assert.equal(verdictOf(write), 'mixed');
 });
 
+// What this browser remembers
+const store = () => {
+    const values = new Map<string, string>();
+    const before = globalThis.localStorage;
+    (globalThis as any).localStorage = {
+        getItem: (key: string) => values.get(key) ?? null,
+        removeItem: (key: string) => values.delete(key),
+        setItem: (key: string, value: string) => values.set(key, value),
+    };
+    whenDone(() => {
+        globalThis.localStorage = before;
+    });
+
+    return values;
+};
+
 // For a recording whose content doesn't matter
 const newSink = () => new Proxy({} as any, { get: () => () => {} });
 
@@ -402,10 +418,13 @@ const openOtherTab = () => {
 
 test('turns sending off before it leaves, because the link can stay', async () => {
     const { bluetooth, bridge } = setup();
+    const values = store();
     bridge.leaksLink = true;
     await bluetooth.connect();
     assert.ok(bridge.maySend);
+    assert.equal(values.size, 1);
     await bluetooth.disconnect();
+    assert.equal(values.size, 0);
     assert.equal(bridge.maySend, false);
     assert.deepEqual(bridge.commands.slice(-2), [[6, 0], [4]]);
 
@@ -419,23 +438,70 @@ test('turns sending off before it leaves, because the link can stay', async () =
 
 test('takes over what a closed tab left', async () => {
     const { bluetooth, bridge } = setup();
+    const values = store();
     bridge.leaksLink = true;
-    bridge.leaveOn();
+    await bluetooth.connect();
+    const changed = [...values];
+    await bluetooth.disconnect();
+    // As if the tab was closed instead
+    const close = () => {
+        changed.forEach(([key, value]) => values.set(key, value));
+        bridge.leaveOn();
+    };
+    close();
     const source = new BluetoothSource();
     await source.start(250, newSink());
     assert.equal(bridge.maySend, false);
     await source.stop();
+    assert.equal(values.size, 0);
 
-    bridge.leaveOn();
+    close();
     bridge.bitRate = 500;
     await bluetooth.connect();
     assert.equal(bridge.bitRate, 250);
     assert.ok(bridge.maySend);
 });
 
+test('changes nothing for another browser, program or website', async () => {
+    const { bluetooth, bridge } = setup();
+    store();
+    bridge.unpaired = 0;
+    bridge.leaveOn();
+    await assert.rejects(
+        new BluetoothSource().start(250, newSink()),
+        /REV_6202/
+    );
+    bridge.leaveOn();
+    await assert.rejects(bluetooth.connect(), /REV_6334/);
+    assert.deepEqual(bridge.commands, []);
+});
+
+test('a recording waits until the settings have left', async () => {
+    const { bluetooth, bridge } = setup();
+    bridge.leaksLink = true;
+    await bluetooth.connect();
+    const left = bluetooth.disconnect();
+    const source = new BluetoothSource();
+    await source.start(250, newSink());
+    await source.stop();
+    await left;
+});
+
+test('the first attempt to connect can fail', async () => {
+    const { bluetooth, bridge } = setup();
+    const { connect } = bridge.gatt;
+    bridge.gatt.connect = async () => {
+        bridge.gatt.connect = connect;
+        throw new DOMException('Connection failed.', 'NetworkError');
+    };
+    await bluetooth.connect();
+    assert.ok(bluetooth.isBridge);
+});
+
 test('changes nothing for another tab, also when it gives up', async () => {
     const { bluetooth, bridge } = setup();
     openOtherTab();
+    const values = store();
     const source = new BluetoothSource();
     bridge.leaksLink = true;
     await bluetooth.connect();
@@ -443,6 +509,8 @@ test('changes nothing for another tab, also when it gives up', async () => {
     const { length } = bridge.commands;
     await until('it gives up', () => !bluetooth.isBridge);
     await bluetooth.disconnect();
+    // Although this tab didn't turn off everything
+    assert.equal(values.size, 1);
     await assert.rejects(source.start(250, newSink()), /REV_6202/);
     assert.equal(bridge.commands.length, length);
     assert.ok(bridge.maySend);

@@ -11,31 +11,63 @@ const devices = {
 };
 type Use = keyof typeof devices;
 
-// Every tab holds a lock of its own while it uses a Revvia CAN Bridge. The browser also
-// gives it back when the tab is closed.
+// Each use of a Revvia CAN Bridge holds a lock of its own. The browser also gives it back
+// when the tab is closed.
 const LOCK = 'revvia-can-bridge ';
-const ownLock = `${LOCK}${Math.random()}`;
+const TAB = Math.random();
+const lockOf = (use: Use) => `${LOCK}${use} ${TAB}`;
 const locks: Partial<Record<Use, () => void>> = {};
+// In localStorage while something is turned on in the adapter
+const CHANGED = 'revvia-can-bridge-changed';
+// Until the settings have left the adapter. Never fails.
+let leaving: Promise<void> = Promise.resolve();
 
 const hold = (use: Use) => {
     locks[use]?.();
     const held = new Promise<void>((done) => (locks[use] = done));
     globalThis.navigator?.locks
-        ?.request(ownLock, { mode: 'shared' }, () => held)
+        ?.request(lockOf(use), { mode: 'shared' }, () => held)
         .catch(() => {});
 };
 
-// Chrome on Linux keeps the Bluetooth connection of a paired device, also when the tab is
-// closed. Then the adapter still has what that tab turned on, which looks like a tab that
-// uses it. Without an answer of the browser, it is one.
-export const isBridgeElsewhere = async () => {
-    const { held } = (await globalThis.navigator?.locks?.query()) ?? {};
-
-    return (
-        !held ||
-        held.some(({ name }) => name?.startsWith(LOCK) && name !== ownLock)
-    );
+// Before this turns something on in the adapter, and after turning it off
+export const markChanged = (isChanged: boolean) => {
+    try {
+        if (isChanged) {
+            localStorage.setItem(CHANGED, '1');
+        } else {
+            localStorage.removeItem(CHANGED);
+        }
+    } catch (_ignore) {
+        // Then what a closed tab leaves counts as somebody else's.
+    }
 };
+
+// Chrome on Linux keeps the Bluetooth connection of a paired device, also when the tab is
+// closed. Then the adapter still has what that tab turned on, as if somebody used it. Only
+// that may be changed. It can also be from another browser, program or website, which has no
+// lock here.
+export const isBridgeElsewhere = async (use: Use) => {
+    try {
+        if (localStorage.getItem(CHANGED) === null) {
+            return true;
+        }
+
+        const { held } = (await globalThis.navigator?.locks?.query()) ?? {};
+
+        return (
+            !held ||
+            held.some(
+                ({ name }) => name?.startsWith(LOCK) && name !== lockOf(use)
+            )
+        );
+    } catch (_ignore) {
+        return true;
+    }
+};
+
+export const leaveAdapter = (left: Promise<void>) => (leaving = left);
+export const adapterLeft = () => leaving;
 
 // Until releaseAdapter(). Throws when the device has the other use.
 export const claimAdapter = (use: Use, device: BluetoothDevice) => {
@@ -52,7 +84,8 @@ export const claimAdapter = (use: Use, device: BluetoothDevice) => {
 
     devices[use] = device;
 
-    if (device.name === ADAPTER_NAME) {
+    // Some browsers don't tell the name.
+    if (!device.name || device.name === ADAPTER_NAME) {
         hold(use);
     }
 };

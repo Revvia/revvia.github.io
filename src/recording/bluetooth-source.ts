@@ -1,4 +1,10 @@
-import { claimAdapter, isBridgeElsewhere, releaseAdapter } from './adapter-use';
+import {
+    adapterLeft,
+    claimAdapter,
+    isBridgeElsewhere,
+    markChanged,
+    releaseAdapter,
+} from './adapter-use';
 import {
     ADAPTER_NAME,
     ADAPTER_SERVICE,
@@ -18,8 +24,9 @@ import {
 import {
     bluetoothProblem,
     chooseBluetoothDevice,
+    connectTwice,
 } from '../services/bluetooth-chooser';
-import { errorName, Problem } from '../controller/problem';
+import { Problem } from '../controller/problem';
 import { RecordingSource, SourceSink } from './source';
 import { steadyNow } from '../controller/clock';
 import { pause, within } from '../controller/async';
@@ -154,6 +161,7 @@ export class BluetoothSource implements RecordingSource {
 
         try {
             this._device ??= await this._choose();
+            await adapterLeft();
 
             if (cancelled() || !this._device) {
                 return null;
@@ -162,23 +170,9 @@ export class BluetoothSource implements RecordingSource {
             claimAdapter('recording', this._device);
             this._isClaimed = true;
 
-            try {
-                await this._connect(bitRate, sink, cancelled, false);
-            } catch (error) {
-                // Right after it was plugged in again, the first attempt can fail.
-                if (cancelled() || errorName(error) !== 'NetworkError') {
-                    throw error;
-                }
-
-                this._device.gatt!.disconnect();
-                await pause(this.timing.retry);
-
-                if (cancelled()) {
-                    return null;
-                }
-
-                await this._connect(bitRate, sink, cancelled, false);
-            }
+            await connectTwice(this._device, this.timing.retry, cancelled, () =>
+                this._connect(bitRate, sink, cancelled, false)
+            );
 
             return cancelled() ? null : this._describe(this._version!);
         } catch (error) {
@@ -212,7 +206,10 @@ export class BluetoothSource implements RecordingSource {
                 this._send(commands.stop()),
                 this.timing.answer,
                 () => new Error('REV_6215 The adapter did not stop')
-            ).catch(() => {});
+            ).then(
+                () => markChanged(false),
+                () => {}
+            );
         }
 
         this._abort.abort();
@@ -334,7 +331,7 @@ export class BluetoothSource implements RecordingSource {
         }
 
         // Before anything changes for another tab that uses it
-        if (before.maySend && (await isBridgeElsewhere())) {
+        if (before.maySend && (await isBridgeElsewhere('recording'))) {
             throw notListening();
         }
 
@@ -353,6 +350,7 @@ export class BluetoothSource implements RecordingSource {
             this._noticeRestart(sink, restart === 'certain');
         }
 
+        markChanged(true);
         this._notice(before, bothClocks());
         await this._listen(command, signal, (value) => this._answer?.(value));
         this._command = command;

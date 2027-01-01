@@ -29,7 +29,7 @@ import {
     resetPayload,
     toHex,
 } from '../controller/protocol';
-import { isBridgeElsewhere } from '../recording/adapter-use';
+import { isBridgeElsewhere, markChanged } from '../recording/adapter-use';
 import { Problem } from '../controller/problem';
 import { steadyNow } from '../controller/clock';
 import { pause, unlessAborted, within } from '../controller/async';
@@ -196,6 +196,8 @@ export class Bridge {
                     ]) {
                         await this._command.writeValueWithResponse(command);
                     }
+
+                    markChanged(false);
                 })(),
                 Bridge.timing.leave,
                 () => new Error('REV_6336 It did not end in time')
@@ -210,7 +212,7 @@ export class Bridge {
         const status = await this._firstStatus();
         const { bitRate, detecting, inUse, maySend, streaming } = status;
 
-        const isElsewhere = streaming && (await isBridgeElsewhere());
+        const isElsewhere = streaming && (await isBridgeElsewhere('settings'));
 
         // Another tab can use the same adapter, also for the settings.
         if (inUse || (isElsewhere && maySend)) {
@@ -223,6 +225,7 @@ export class Bridge {
         }
 
         this._hasChanged = true;
+        markChanged(true);
         await this._do(() => this._command.startNotifications());
         const version = parseVersion(
             await this._ask([...commands.version()]).answer
