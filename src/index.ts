@@ -12,6 +12,7 @@ export * from './app-root.component';
 export * from './app-saved.component';
 export * from './app-settings.component';
 export * from './app-throttle.component';
+export * from './app-unlock.component';
 export * from './app-welcome.component';
 export * from './app-write.component';
 export * from './capture-options.component';

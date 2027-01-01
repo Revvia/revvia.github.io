@@ -59,13 +59,26 @@ import { ReportService } from './report.service';
 import { SettingsService } from './settings.service';
 import { steadyNow } from '../controller/clock';
 import { TabLockService } from './tab-lock.service';
+import {
+    afterStep,
+    cannotUnlock,
+    isStep,
+    unlocked,
+    unlockPlan,
+    UnlockResult,
+    UnlockStep,
+} from '../controller/unlock';
 import { WakeLockService } from './wake-lock.service';
 import {
     WEAK_FLUX_BYTE,
     WRITTEN_WEAK_FLUX_BYTE,
 } from '../controller/write-layout';
 import { Backup, BACKUPS_KEY, STATE_KEY, WriteStore } from './write-store';
-import { mayRestart, WriteSource } from '../controller/write-plan';
+import {
+    mayRestart,
+    startsLearning,
+    WriteSource,
+} from '../controller/write-plan';
 
 // The language file has "write.phase.<phase>" for all but the first.
 export type WritePhase =
@@ -77,6 +90,13 @@ export type WritePhase =
     | 'restarting'
     | 'sending'
     | 'verifying';
+
+export interface UnlockState {
+    // Null while it runs
+    result: UnlockResult | null;
+    // Null before the first one
+    step: UnlockStep | null;
+}
 
 export interface WriteFailure {
     // Comparing did not work, writing ended early, or nothing was sent. Or
@@ -107,6 +127,8 @@ export interface WriteState {
     records: ControllerRecord[];
     // The most important thing to do, about any of them
     task: WriteTask | null;
+    // The last unlock of this tab
+    unlock: UnlockState | null;
     // There is something stored that can't be read. With "all", nothing can be
     // written until it was put aside.
     unreadable: 'all' | 'some' | null;
@@ -127,6 +149,21 @@ const isDifferent = (record: ControllerRecord) => {
 const hasMemoryFault = ({ faults }: LiveData) =>
     !!((faults >>> MEMORY_FAULT) & 1);
 
+// The usual texts are about the page for writing.
+const unlockProblem = (error: unknown) => {
+    if (error instanceof Problem) {
+        if (error.id === 'writeFault') {
+            return new Problem('unlockFault', `REV_4752 ${error.message}`);
+        }
+
+        if (error.id === 'writeChanged' || error.id === 'writeCompared') {
+            return new Problem('unlockRefused', `REV_4753 ${error.message}`);
+        }
+    }
+
+    return error;
+};
+
 const countAll = <T>(source: Observable<T>, size: (x: T) => number) => {
     const counter = { count: 0, stop: () => subscription.unsubscribe() };
     const subscription = source.subscribe((x) => (counter.count += size(x)));
@@ -145,6 +182,8 @@ const countAll = <T>(source: Observable<T>, size: (x: T) => number) => {
 // 5. _restart, if the user wants that: restart the controller, once, look for the
 //    proof of it, and _verify again
 //
+// An unlock is some of these in a row, see unlock().
+//
 // What that means for the user is only worked out from the stored record of this
 // controller, see write-state.ts. What is known about the messages is in
 // docs/writing.md.
@@ -162,7 +201,7 @@ export class WriteService {
         // To look again if another tab finished writing
         otherTab: 1000,
         // For storing, before the controller is restarted. Votol's apps wait as
-        // long, and the firmware needs about 0.6 s.
+        // long. Versions 30 and 94 store it at once.
         store: 1000,
         // From then until it is read. Before that, it may still have what was
         // sent, and that would look like a success.
@@ -193,6 +232,7 @@ export class WriteService {
         record: null,
         records: [],
         task: null,
+        unlock: null,
         unreadable: null,
     });
     private _store = new WriteStore();
@@ -373,9 +413,9 @@ export class WriteService {
         const { record } = this.snapshot();
 
         if (record) {
-            await this._run('restarting', 'restart', (session) =>
-                this._restart(session, record.id)
-            );
+            await this._run('restarting', 'restart', async (session) => {
+                await this._restart(session, record.id);
+            });
         }
     }
 
@@ -429,78 +469,85 @@ export class WriteService {
     // a backup. With "restarts", the controller is restarted and compared after it.
     async write(plan: WritePlan, left = NOTHING, restarts = false) {
         await this._run('reading', 'refused', async (session) => {
-            const reads = [
-                await this._read(session),
-                await this._read(session),
-            ];
-            const live = reads[0] && reads[1] ? await session.live() : null;
-            const evidence = { live, reads };
-            const settings = checkWrite(plan, evidence);
-            const before = reads[1]!;
-            this._found(before);
-            this._checkContact(before);
-            this._load();
-            const { had, known } = this._sourceOf(null, before);
-
-            // Nobody knows what this data does, so it can only go back.
-            if (
-                plan.bytes.some((x) => x !== CAN_BYTE) &&
-                !hasUnknownOf(plan.desired, had)
-            ) {
-                throw new Problem('writeChanged', 'REV_4728 Unknown data');
-            }
-
-            const time = steadyNow();
-            const last =
-                known &&
-                readBack(known, {
-                    fault: hasMemoryFault(live!),
-                    isFirst: false,
-                    isRestart: !!this.snapshot().contact.wasOff,
-                    settings: before,
-                    time,
-                });
-
-            // It would be written over before the user knows about it.
-            if (last && !isAsRead(known, before) && isDifferent(last)) {
-                this._store.put(last);
-                this._shownId = last.id;
-                this._setContact({ ...this.presence.contact, wasOff: null });
-                throw new Problem('writeCompared', 'REV_4731 It is different');
-            }
-
-            // Checked here, because it was only the page that knew it until now.
-            if (last?.mayBeMixed) {
-                throw new Problem('writeMixed', 'REV_4741 Not restarted yet');
-            }
-
-            const record = startWrite(last, {
-                before,
-                had,
-                hadFault: hasMemoryFault(live!),
-                id: this._store.nextId(),
-                left,
-                plan,
-                settings,
-                time,
-            });
-            await this._send(session, {
-                approve: (backup) => approveWrite(plan, evidence, backup),
-                backup: {
-                    before,
-                    fields: [...plan.fields],
-                    sent: settings,
-                    time,
-                },
-                last,
-                names: plan.fields,
-                record,
-            });
+            const record = await this._writePlan(session, plan, { left });
 
             if (restarts && mayRestart(plan, record)) {
                 await this._restart(session, record.id);
             }
         });
+    }
+
+    // Why the factory mode of this controller can't be ended, or null
+    cannotUnlock(settings: Settings, faults: readonly number[] = []) {
+        const { contact, records } = this.snapshot();
+
+        return cannotUnlock(settings, {
+            faults,
+            isAsked: !!askAbout(contact, records, true, settings),
+            isBridge: this._controllerService.isBridge,
+            known: this._sourceOf(null, settings).known,
+        });
+    }
+
+    // Shows what has to be solved on the page for writing before these settings can be
+    // unlocked, also when the user closed that. When there is nothing left to do, it asks
+    // once more, because only the answer can say that the controller was off.
+    showObstacle(settings: Settings) {
+        const { contact, phase, records } = this.snapshot();
+        const record =
+            askAbout(contact, records, true, settings) ??
+            this._sourceOf(null, settings).known;
+
+        if (phase !== 'idle' || !record) {
+            return;
+        }
+
+        const open = { ...record, isClosed: false };
+
+        if (this._changeShown(() => open, record)) {
+            this.show(record.id);
+
+            if (!writeTask(open)) {
+                this.askAgain(record.id);
+            }
+        }
+    }
+
+    // Ends the factory mode, after the user confirmed the settings and the new limit. The
+    // steps are in unlock.ts. Each one is a write, a restart and a comparison, and the
+    // next one only comes when the controller has exactly what it should have by then. Only
+    // a wrong undervoltage is put back at once. So wherever this ends early, it has the
+    // settings from before, or the page for writing says what is wrong and offers them.
+    async unlock(before: Settings, limit: number) {
+        if (this.snapshot().phase !== 'idle') {
+            return;
+        }
+
+        this._update({ unlock: { result: null, step: null } });
+        await this._run('reading', 'refused', (session) =>
+            this._unlock(session, before, limit)
+        );
+
+        const { failure, unlock } = this.snapshot();
+
+        if (unlock && !unlock.result) {
+            const isUnsent =
+                failure?.id === 'refused' &&
+                [null, 'limits'].includes(unlock.step);
+            this._update({
+                unlock: {
+                    ...unlock,
+                    result: isUnsent ? 'notStarted' : 'failed',
+                },
+            });
+        }
+    }
+
+    // The user has seen how the unlock ended.
+    closeUnlock() {
+        if (this.snapshot().phase === 'idle') {
+            this._update({ unlock: null });
+        }
     }
 
     // Everything is replaced, and there is no backup. So this is only for a
@@ -576,6 +623,160 @@ export class WriteService {
                 answers.stop();
                 bytes.stop();
             }
+        });
+    }
+
+    // Reads, checks, stores the backup, sends and reads back. Returns the record from
+    // before sending. The unlock is more than one write, but the user sees it as one: with
+    // the settings from before the first one, and what the controller should have in the
+    // end. Its backup is stored with the first one.
+    private async _writePlan(
+        session: WriteSession,
+        plan: WritePlan,
+        {
+            left = NOTHING,
+            unlock,
+        }: {
+            left?: Differences;
+            unlock?: { backup?: Backup; before: Settings };
+        } = {}
+    ): Promise<ControllerRecord> {
+        const reads = [await this._read(session), await this._read(session)];
+        const live = reads[0] && reads[1] ? await session.live() : null;
+        const evidence = { live, reads };
+        const settings = checkWrite(plan, evidence);
+        const before = reads[1]!;
+        this._found(before);
+        this._checkContact(before);
+        this._load();
+        const { had, known } = this._sourceOf(null, before);
+
+        // Nobody knows what this data does, so it can only go back.
+        if (
+            plan.bytes.some((x) => x !== CAN_BYTE) &&
+            !hasUnknownOf(plan.desired, had)
+        ) {
+            throw new Problem('writeChanged', 'REV_4728 Unknown data');
+        }
+
+        const time = steadyNow();
+        const last =
+            known &&
+            readBack(known, {
+                fault: hasMemoryFault(live!),
+                isFirst: false,
+                isRestart: !!this.snapshot().contact.wasOff,
+                settings: before,
+                time,
+            });
+
+        // It would be written over before the user knows about it.
+        if (last && !isAsRead(known, before) && isDifferent(last)) {
+            this._store.put(last);
+            this._shownId = last.id;
+            this._setContact({ ...this.presence.contact, wasOff: null });
+            throw new Problem('writeCompared', 'REV_4731 It is different');
+        }
+
+        // Checked here, because it was only the page that knew it until now.
+        if (last?.mayBeMixed) {
+            throw new Problem('writeMixed', 'REV_4741 Not restarted yet');
+        }
+
+        const started = startWrite(last, {
+            before,
+            had,
+            hadFault: hasMemoryFault(live!),
+            id: this._store.nextId(),
+            left,
+            plan,
+            settings,
+            time,
+        });
+        const wanted = unlock ? unlocked(unlock.before) : settings;
+        const backup = unlock?.backup ?? {
+            before,
+            fields: unlock ? changedFields(before, wanted) : [...plan.fields],
+            sent: wanted,
+            time,
+        };
+        const record = unlock
+            ? {
+                  ...started,
+                  wanted,
+                  write: {
+                      ...started.write,
+                      fields: backup.fields,
+                      time: backup.time,
+                  },
+              }
+            : started;
+        // The backup of the unlock has other settings than this write, but they have to
+        // be right, too. Only numbers that are never written back can be different.
+        const isOfUnlock = (stored: Backup) =>
+            !!unlock &&
+            !!stored.before &&
+            isSameSettings(stored.before, unlock.before) &&
+            stored.sent.join() === wanted.join();
+        await this._send(session, {
+            approve: (stored) =>
+                approveWrite(
+                    plan,
+                    evidence,
+                    isOfUnlock(stored) ? { before, sent: settings } : stored
+                ),
+            backup,
+            last,
+            names: plan.fields,
+            record,
+        });
+
+        return record;
+    }
+
+    private async _unlock(
+        session: WriteSession,
+        before: Settings,
+        limit: number
+    ) {
+        this._load();
+        const cannot = this.cannotUnlock(before);
+
+        if (cannot) {
+            throw new Problem('unlockRefused', `REV_4751 ${cannot}`);
+        }
+
+        let backup: Backup | undefined;
+        let next: UnlockResult | UnlockStep = 'limits';
+        let now = before;
+
+        while (isStep(next)) {
+            const step: UnlockStep = next;
+            this._failureId = 'refused';
+            this._note(`unlock: ${step}, limit ${limit}`);
+            this._update({
+                attempt: 0,
+                page: 0,
+                phase: 'reading',
+                unlock: { result: null, step },
+            });
+            const { id } = await this._writePlan(
+                session,
+                unlockPlan(step, now, before, limit),
+                { unlock: { backup, before } }
+            ).catch((error) => {
+                throw unlockProblem(error);
+            });
+            backup ??= this._store.backups().find((x) => x.controller === id);
+            const shown = await this._restart(session, id, true);
+            const { isRestarted, now: read } = this._store.get(id)!;
+            now = read!;
+            next = afterStep(step, { before, isRestarted, limit, now, shown });
+        }
+
+        this._note(`unlock: ${next}`);
+        this._update({
+            unlock: { ...this.snapshot().unlock!, result: next },
         });
     }
 
@@ -759,7 +960,8 @@ export class WriteService {
         }: {
             // Right before the first page
             approve: (backup: Backup) => WriteOrder;
-            backup: Omit<Backup, 'controller' | 'id'>;
+            // With an ID, it is stored already.
+            backup: Omit<Backup, 'controller' | 'id'> | Backup;
             // What was known about this controller before
             last: ControllerRecord | null;
             names: readonly FieldName[];
@@ -790,13 +992,11 @@ export class WriteService {
         });
 
         try {
+            // Until the controller confirms it
+            const mayBeMixed = this._controllerService.isBridge;
             const stored = this._store.begin(
-                // Until the controller confirms it
-                { ...record, mayBeMixed: this._controllerService.isBridge },
-                {
-                    ...backup,
-                    controller: id,
-                }
+                { ...record, mayBeMixed },
+                { ...backup, controller: id }
             );
             this._note(
                 `starts, ${backup.before ? 'with backup' : 'BLIND'}: ${names.join(' ')}`
@@ -868,12 +1068,18 @@ export class WriteService {
     }
 
     // The settings were sent completely and read back. This sends one message, and
-    // never again, whatever happens.
-    private async _restart(session: WriteSession, id: number) {
+    // never again, whatever happens. Returns what the controller had right before that.
+    private async _restart(
+        session: WriteSession,
+        id: number,
+        // The factory mode is on, and the user agreed to restart it.
+        isUnlock = false
+    ) {
         this._failureId = 'notRestarted';
         this._update({ attempt: 0, phase: 'restarting' });
         await session.pause(this.timing.store);
-        const live = (await this._read(session)) && (await session.live());
+        const sent = await this._read(session);
+        const live = sent && (await session.live());
 
         if (this.snapshot().contact.id !== id) {
             throw new Problem('writeWhich', 'REV_4733 Which controller?');
@@ -891,7 +1097,11 @@ export class WriteService {
         }
 
         // Another tab can have changed it since the user agreed.
-        if (!mayRestart(null, this._store.get(id))) {
+        if (
+            isUnlock
+                ? startsLearning(sent)
+                : !mayRestart(null, this._store.get(id))
+        ) {
             throw new Problem('writeOnlyByHand', 'REV_4737 Not by itself');
         }
 
@@ -910,10 +1120,13 @@ export class WriteService {
             this._changeWrite(id, { isReset: true });
             await session.pause(this.timing.start);
             hasRestarted =
-                hadFault &&
-                (await this._isFaultCleared(session)) &&
-                // Only a restart of the controller ends a mix, not one of the drive.
-                (isAnswered || !this._store.get(id)?.mayBeMixed);
+                // What was sent in the factory mode is gone. Only a restart does that.
+                (isUnlock && (await this._isGone(session, sent))) ||
+                (hadFault &&
+                    (await this._isFaultCleared(session)) &&
+                    // Only a restart of the controller ends a mix, not one of the
+                    // drive.
+                    (isAnswered || !this._store.get(id)?.mayBeMixed));
             this._note(
                 `restart seen: ${hasRestarted}, fault before ${hadFault}, answer ${isAnswered}`
             );
@@ -934,6 +1147,15 @@ export class WriteService {
             isFirst: false,
             wasOff: hasRestarted,
         });
+
+        return sent;
+    }
+
+    private async _isGone(session: WriteSession, sent: Settings) {
+        this.presence.waiting();
+        const now = await this._read(session);
+
+        return !!now && !isSameSettings(now, sent);
     }
 
     // A write sets the memory fault, and only a start clears what is shown of it:

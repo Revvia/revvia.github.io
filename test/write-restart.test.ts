@@ -476,7 +476,7 @@ test('a long silence during the restart is still the same controller', async () 
 test('the usual waiting times', async () => {
     const { controller, settings, tabLock } = await begin();
     const { timing } = new WriteService(controller, settings, tabLock);
-    // Storing takes about 0.6 s, and a restart can begin 1 s after the answer.
+    // Storing is done at once in versions 30 and 94. A restart can begin 1 s after the answer.
     assert.equal(timing.store, 1000);
     assert.equal(timing.start, 4000);
     assert.equal(timing.look, 2000);

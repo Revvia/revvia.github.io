@@ -981,6 +981,22 @@ test('after an unconfirmed write, it always asks if it was off', () => {
     assert.equal(page.asksOff, false);
 });
 
+test('when something else may be stored, it asks if it was off', () => {
+    assert.equal(di(PreferenceService).needsProof(), false);
+    const locked = SENT.with(1, 0xf0 | (SENT[1] & 15));
+
+    for (const change of [
+        { isByHand: true },
+        { now: locked },
+        { wanted: locked },
+    ]) {
+        setRecords(record({ ...change, isRestarted: false }));
+        readController();
+        assert.ok(page.question);
+        assert.equal(page.asksOff, true);
+    }
+});
+
 test('a closed problem is asked about before the next write', () => {
     setRecords(record({ isClosed: true }));
     setWrite({ record: null });

@@ -102,8 +102,12 @@ export class WriteStore {
     }
 
     // Stores the state and a backup before anything is sent. Returns the backup
-    // that is on the device by then, or throws a Problem.
-    begin(record: ControllerRecord, backup: Omit<Backup, 'id'>): Backup {
+    // that is on the device by then, or throws a Problem. One with an ID is stored
+    // already, and only has to be there still.
+    begin(
+        record: ControllerRecord,
+        backup: Omit<Backup, 'id'> & { id?: number }
+    ): Backup {
         if (this.unreadable === 'all') {
             throw new Problem(
                 'writeUnreadable',
@@ -111,8 +115,12 @@ export class WriteStore {
             );
         }
 
-        const id = newId();
-        this._saveBackups([{ ...backup, id }, ...this.backups()]);
+        const { id = newId() } = backup;
+
+        if (backup.id === undefined) {
+            this._saveBackups([{ ...backup, id }, ...this.backups()]);
+        }
+
         const stored = this.backups().find((x) => x.id === id);
 
         // Without the backup, there is nothing to take back.

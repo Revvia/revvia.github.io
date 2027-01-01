@@ -34,6 +34,7 @@ export const zhController: LanguageData = {
     'action.keep': '取消',
     'action.reconnect': '重新连接',
     'action.showFaults': '查看',
+    'action.showUnlock': '解锁',
     'action.showVehicle': '显示控制器的设置',
     'action.showWrite': '查看',
     'action.tryAgain': '重试',
@@ -476,7 +477,7 @@ export const zhController: LanguageData = {
     'risk.weakFlux':
         '如果数值错误，电机在高速时可能会抖动、失去动力或过热。有一份手册说不要更改它。请小步调整，并查看电机轴的值。',
     'risk.brand':
-        '15 不是品牌。在我们能够读取的所有固件中，设为此值后，写入不会存储任何设置，只存储型号和隐藏的上限，并且控制器看起来就像是只读的。还没有人试过。',
+        '15 不是品牌。在我们能够读取的所有固件中，设为此值后，写入不会存储任何设置，只存储型号和隐藏的上限，并且控制器看起来就像是只读的。',
     'risk.currentTimeOff':
         '在某个固件版本中，运动模式的电流限值此时会在每个档位中始终有效，而不会降到“充电电流限值”。',
     'risk.hillDescent':
@@ -515,6 +516,8 @@ export const zhController: LanguageData = {
     'notice.fileUnknown': '正在查看文件 {name}。控制器中的设置可能不同。',
     'notice.fileSame': '正在查看文件 {name}。控制器中的设置与它相同。',
     'notice.last': '读取时间 {time}，不是实时的。控制器现在可能已不同。',
+    'notice.locked':
+        '此控制器已被锁定。品牌编号为 15 时，它不会存储您写入的任何设置。',
     'notice.noAnswer': '控制器没有应答。请打开车辆电源，并检查适配器。',
     'notice.noAnswerBluetooth':
         '常见的蓝牙适配器没有 CAN 总线。它只能在控制器的串口接头上工作。',
@@ -1468,4 +1471,61 @@ export const zhController: LanguageData = {
         '打开油门时，电压必须上升。请重新测量，不要只是对调数值。如果电压确实下降，不要使用这些设置：电机可能会以全部功率启动。',
     'throttle.problem.voltage':
         '油门不可能有这些电压。供电电压为 3 到 5.5 V，信号电压更低。',
+
+    // Ending the factory mode
+    'unlock.title': '解锁控制器',
+    'unlock.intro':
+        '此控制器处于工厂模式，品牌编号为 15。很多人把这称为“母线限流（busbar limit）被锁定”。它不会存储您写入的任何设置，因此重启之后，旧的设置又会恢复。',
+    'unlock.what':
+        '解锁会结束这种状态。品牌将变为“通用”，其他设置会按读取时的内容写回。Revvia 会写入几次，并在每次写入后重启控制器。这大约需要一分钟。',
+    'unlock.tested':
+        '这在一个固件版本为 94 的控制器上成功过。还没有人在其他控制器上尝试过。',
+    'unlock.limitRisk':
+        '控制器还会为“运动模式限流”和“充电电流限值”获得新的可设置最大值。电流过大可能会损坏电池、电线和控制器，或引起火灾。',
+    'unlock.others':
+        '对于“过压限值”、“相线电流限值”和“运动模式弱磁值”，可设置的最大值将变为当前的值。',
+    'unlock.limit': '新的最大电流 (A)',
+    'unlock.range': '{min} 到 {max} A',
+    'unlock.start': '解锁',
+    'unlock.question': '要解锁此控制器，并允许最高 {limit} A 的电流吗？',
+    'unlock.keep': '不要关闭车辆电源，不要触碰油门，也不要关闭此页面。',
+    'unlock.step.limits': '第 1 步，共 3 步：新的最大值',
+    'unlock.step.brand': '第 2 步，共 3 步：新的品牌',
+    'unlock.step.brandAgain': '第 2 步，共 3 步：新的品牌，再来一次',
+    'unlock.step.undervoltage': '第 3 步，共 3 步：结束工厂模式',
+    'unlock.step.restore': '正在恢复欠压限值',
+    'unlock.result.unlocked':
+        '控制器已解锁，并且又能存储设置了。电流限值仍与之前相同。您现在可以更改它们。',
+    'unlock.result.locked': '控制器仍处于锁定状态。它的设置与之前相同。',
+    'unlock.result.notRestarted':
+        '没有任何迹象表明控制器已重启，因此 Revvia 已停止。请将车辆电源关闭再打开，然后重新连接。之后请在“写入控制器”页面上进行比较。',
+    'unlock.result.different':
+        '控制器中的设置不是它应有的设置。在设置正确之前，不要使用车辆。“写入控制器”页面会显示哪些内容不同。',
+    'unlock.result.failed':
+        '解锁提前停止了。请将车辆电源关闭再打开，重新连接，并在“写入控制器”页面上进行比较。然后您可以再试一次。',
+    'unlock.result.notStarted': '没有向控制器发送任何内容。',
+    'unlock.result.unstored':
+        '控制器仍处于锁定状态。重启之后，它的设置与之前不同。也许它从未存储过之前的那些设置。在设置正确之前，不要使用车辆。然后您可以再试一次。',
+    'unlock.undervoltageRisk':
+        '在进行比较之前，不要使用车辆。欠压限值可能是 2.1 V，这几乎无法保护电池。',
+    'unlock.showWrite': '打开“写入控制器”页面',
+    'unlock.cannot.notLocked': '此控制器没有被锁定。它的品牌编号不是 15。',
+    'unlock.cannot.adapter':
+        '此适配器无法解锁控制器。请使用蓝色 USB 适配器，或用于串口接头的适配器。',
+    'unlock.cannot.fault':
+        '控制器报告了自身或其存储器的故障，或报告电机在不该转动时转动了。有这种故障时，Revvia 不会将其解锁。',
+    'unlock.cannot.edits': '请先撤销您的更改。',
+    'unlock.cannot.learning':
+        '有一个端口设为自学习，因此重启时电机可能会自行转动。Revvia 不会解锁这种状态下的控制器。',
+    'unlock.cannot.restart':
+        '控制器显示的设置可能并没有被它存储。请将车辆电源关闭再打开，然后重新连接。如果用 Revvia 写入过内容，请先在“写入控制器”页面上进行比较。如果此消息仍然存在，则控制器可能有故障。有这种故障时，Revvia 无法将其解锁。',
+    'unlock.cannot.which':
+        '请先在“写入控制器”页面上说明这是否是之前写入过的那个控制器。',
+    'unlock.cannot.unusual':
+        '解锁可能会改变某项设置：某个电流或电压非常高，或者欠压限值为 2.1 V。',
+
+    'problem.unlockLimit': '请输入 {min} 到 {max} 之间的整数。',
+    'problem.unlockRefused': '控制器的状态与之前不同，因此 Revvia 已停止。',
+    'problem.unlockFault':
+        '控制器报告了自身或其存储器的故障，或报告电机在不该转动时转动了。因此 Revvia 已停止。',
 };

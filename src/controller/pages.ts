@@ -13,6 +13,7 @@ const titles = new Map([
     ['saved', 'saved.title'],
     ['settings', 'settings.title'],
     ['throttle', 'throttle.title'],
+    ['unlock', 'unlock.title'],
     ['write', 'write.title'],
 ]);
 

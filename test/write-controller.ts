@@ -66,6 +66,10 @@ export class SimulatedController {
     // and no answer has them. From the firmware of two versions, like the factory
     // mode below.
     limits: Record<number, number> = {};
+    // Which firmware its factory mode is like. Without one, that mode stores nothing at
+    // all. "other" is none that anybody knows: it keeps the brand 15 like version 94,
+    // and uses an undervoltage of 2.1 V like version 30.
+    version: '30' | '94' | 'other' | null = null;
     // What RESET does, and how long after its answer. Until then, the settings are
     // still the ones that were sent.
     rebooted = () => this.restart();
@@ -256,15 +260,35 @@ export class SimulatedController {
 
         // The brand 15 or an undervoltage of 2.1 V: no settings are stored.
         const isFactory =
-            next[1] >> 4 === 15 || next[11] * 256 + next[12] === 21;
+            next[1] >> 4 === 15 ||
+            (next[11] * 256 + next[12] === 21 &&
+                this.version !== '30' &&
+                this.version !== 'other');
 
         if (isDone && isFactory) {
             this.factoryWrites += 1;
+
+            if (this.version) {
+                const at = (i: number) => next[i] * 256 + next[i + 1];
+                // The sport mode current has the limit of the battery current.
+                this.limits = {
+                    2: at(2),
+                    7: at(7),
+                    9: at(9),
+                    17: at(7),
+                    22: at(22),
+                };
+            }
+
+            if (this.version === '94') {
+                this.memory[1] = (this.memory[1] & 15) | (next[1] & 0xf0);
+            }
         }
 
         if (!this.forgets && !isFactory) {
             // A brand of 15 that is stored stays, and nobody sees that yet.
-            const brand = this.memory[1] >> 4 === 15 ? 0xf0 : 0;
+            const brand =
+                this.memory[1] >> 4 === 15 && this.version !== '30' ? 0xf0 : 0;
             this.memory = [...kept];
             this.memory[1] |= brand;
 

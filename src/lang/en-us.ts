@@ -5,6 +5,7 @@ import { enUSController } from './en-us-controller';
 import { enUSFirmware } from './en-us-firmware';
 import { enUSRemote } from './en-us-remote';
 import { enUSRide } from './en-us-ride';
+import { enUSUnlock } from './en-us-unlock';
 import type { LanguageData } from '../i18n/languages';
 
 export const enUS: LanguageData = {
@@ -14,6 +15,7 @@ export const enUS: LanguageData = {
     ...enUSFirmware,
     ...enUSRemote,
     ...enUSRide,
+    ...enUSUnlock,
 
     // About page
     'about.build': 'Built {date} with Node.js {node} ({system})',
