@@ -158,6 +158,7 @@ test('knows every published program', () => {
         { bytes: 501856, md5: 'fd8d8373178ececea86417eacce2545d' },
         { bytes: 506192, md5: '81a2998226a38b71526dfc95585efe69' },
         { bytes: 544608, md5: '3e07aaecd5d47fd68e8b10fe68c7bd69' },
+        { bytes: 540496, md5: '692aaf2517391b275a60f7daa7fd2034' },
     ]);
 });
 
