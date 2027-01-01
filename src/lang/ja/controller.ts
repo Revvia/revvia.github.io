@@ -611,7 +611,7 @@ export const jaController: LanguageData = {
         'コントローラーがまったく応答しない場合は、先に読み取らずに書き込むこともできます。',
     'notice.write.learning':
         'ポートがまだ自己学習に設定されています。次の起動時に、モーターがひとりでに回転するおそれがあります。終わったら、ポートを元に戻してください。',
-    'notice.reconnecting': 'Bluetooth接続が切れました。再接続しています...',
+    'notice.reconnecting': '接続が切れました。再接続しています...',
 
     // Tabs without settings
 
@@ -739,8 +739,12 @@ export const jaController: LanguageData = {
         'CANバスのエラーが多すぎたため、何も送信されませんでした。プラグと配線を確認し、接続を切ってから、もう一度接続してください。',
     'problem.bridgeForSettings':
         'このアダプターは設定用に接続されています。まず「接続」ページで接続を切ってから、もう一度記録を開始してください。',
+    'problem.bridgeInUse':
+        'ほかのスマートフォン、コンピューター、またはプログラムが、BluetoothかUSBでこのアダプターを使用しています。まずそちらで接続を切ってから、もう一度試してください。',
     'problem.bridgeIncomplete':
         '設定の一部がコントローラーに届かなかったため、コントローラーは何も保存していません。',
+    'problem.bridgeNoUsb':
+        'USBで応答がありません。これには、ソフトウェアのバージョンが2.1以降のRevvia CAN Bridgeが必要です。それより古い場合は、最新のものを入れるか、Bluetoothで接続してください。',
     'problem.bridgeNotRestarted':
         'アダプターはコントローラーを再起動しませんでした。車両の電源を切り、もう一度入れてください。',
     'problem.bridgeNotSent':

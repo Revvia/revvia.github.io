@@ -14,6 +14,8 @@ import {
     SlcanReader,
     speedCommand,
 } from './slcan';
+import { BluetoothSource } from './bluetooth-source';
+import { BRIDGE_DEVICE, isBridgePort, usbBridge } from '../services/usb-bridge';
 import { AskToAgree, RecordingSource, SourceSink } from './source';
 import { steadyNow } from '../controller/clock';
 import { usbId } from '../services/usb-serial-port';
@@ -51,7 +53,8 @@ interface Waiting {
 // USB CAN adapters that look like a serial port, over Web Serial. See slcan.ts.
 // The software has to say after it started that it only listens. The first one of the
 // CANable 2 can't do that, so the user is asked before each start with it, whatever its
-// version is. All others are refused. This has its own port and doesn't know the one of the
+// version is. All others are refused. The Revvia CAN Bridge is in the same list, but
+// BluetoothSource records from it. This has its own port and doesn't know the one of the
 // controller, which belongs to SerialService.
 export class SerialSource implements RecordingSource {
     timing = {
@@ -64,6 +67,8 @@ export class SerialSource implements RecordingSource {
         drain: 100,
         open: 15000,
     };
+    // When the Revvia CAN Bridge was chosen
+    private _bridge: BluetoothSource | null = null;
     private _closing: Promise<void> = Promise.resolve();
     // When something arrived last
     private _heard = 0;
@@ -96,6 +101,8 @@ export class SerialSource implements RecordingSource {
     }
 
     async finish() {
+        await this._bridge?.finish();
+
         if (this._opened) {
             await new Promise((resolve) =>
                 setTimeout(resolve, this.timing.drain)
@@ -110,6 +117,11 @@ export class SerialSource implements RecordingSource {
         const cancelled = () => run !== this._run;
 
         try {
+            // It finds its port again by itself.
+            if (this._bridge) {
+                return await this._bridge.start(bitRate, sink);
+            }
+
             this._port ??= await this._choose();
 
             if (cancelled() || !this._port) {
@@ -117,6 +129,15 @@ export class SerialSource implements RecordingSource {
             }
 
             const port = this._port;
+
+            if (isBridgePort(port)) {
+                this._bridge = new BluetoothSource(
+                    async () => usbBridge(port),
+                    'USB adapter'
+                );
+
+                return await this._bridge.start(bitRate, sink);
+            }
 
             // Nothing is sent to another device, whatever the browser offers.
             if (!isSlcanDevice(port.getInfo())) {
@@ -176,6 +197,7 @@ export class SerialSource implements RecordingSource {
 
             await this._close();
             // Next time there is a list again, in case this was the wrong one.
+            this._bridge = null;
             this._port = null;
             this._needsList = true;
 
@@ -187,6 +209,7 @@ export class SerialSource implements RecordingSource {
 
     async stop() {
         this._run += 1;
+        await this._bridge?.stop();
         await this._opening;
         await this._close();
     }
@@ -228,7 +251,7 @@ export class SerialSource implements RecordingSource {
 
         try {
             return await navigator.serial.requestPort({
-                filters: SLCAN_DEVICES,
+                filters: [...SLCAN_DEVICES, BRIDGE_DEVICE],
             });
         } catch (error) {
             if (errorName(error) === 'NotFoundError') {
@@ -246,7 +269,7 @@ export class SerialSource implements RecordingSource {
             await Promise.resolve(navigator.serial.getPorts?.()).catch(() => [])
         )?.filter(
             (x) =>
-                isSlcanDevice(x.getInfo()) &&
+                (isSlcanDevice(x.getInfo()) || isBridgePort(x)) &&
                 (x as { connected?: boolean }).connected !== false
         );
 

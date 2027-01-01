@@ -611,7 +611,7 @@ export const idController: LanguageData = {
         'Jika kontroler tidak pernah menjawab, Anda juga dapat menulis tanpa membaca dahulu.',
     'notice.write.learning':
         'Sebuah port masih diatur ke self-learning. Motor penggerak mungkin berputar sendiri saat dihidupkan berikutnya. Kembalikan port itu setelah selesai.',
-    'notice.reconnecting': 'Koneksi Bluetooth terputus. Menyambung ulang ...',
+    'notice.reconnecting': 'Koneksi terputus. Menyambung ulang ...',
 
     // Tabs without settings
 
@@ -736,8 +736,12 @@ export const idController: LanguageData = {
         'Ada terlalu banyak kesalahan di CAN bus, sehingga tidak ada yang dikirim. Periksa konektor dan kabel, lalu putuskan koneksi dan hubungkan lagi.',
     'problem.bridgeForSettings':
         'Adaptor ini terhubung untuk pengaturan. Putuskan dahulu di halaman "Koneksi", lalu mulai rekaman lagi.',
+    'problem.bridgeInUse':
+        'Ponsel, komputer, atau program lain menggunakan adaptor ini, lewat Bluetooth atau USB. Putuskan dahulu di sana, lalu coba lagi.',
     'problem.bridgeIncomplete':
         'Tidak semua pengaturan sampai ke kontroler, sehingga kontroler tidak menyimpan apa pun.',
+    'problem.bridgeNoUsb':
+        'Tidak ada jawaban lewat USB. Ini memerlukan Revvia CAN Bridge dengan perangkat lunak versi 2.1 atau yang lebih baru. Jika versinya lebih lama, instal yang terbaru, atau hubungkan lewat Bluetooth.',
     'problem.bridgeNotRestarted':
         'Adaptor tidak memulai ulang kontroler. Matikan dan hidupkan kendaraan.',
     'problem.bridgeNotSent':

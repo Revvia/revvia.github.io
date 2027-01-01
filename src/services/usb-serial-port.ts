@@ -45,6 +45,12 @@ export class UsbSerialPort {
         return port;
     }
 
+    getInfo() {
+        const { productId, vendorId } = this.device;
+
+        return { usbProductId: productId, usbVendorId: vendorId };
+    }
+
     describe() {
         const { configuration, configurations, manufacturerName } = this.device;
         const { productId, productName, vendorId } = this.device;

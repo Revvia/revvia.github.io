@@ -50,8 +50,14 @@ interface Live {
     sink: SourceSink;
 }
 
-// The homemade adapter over Bluetooth. It is independent of BluetoothService,
-// which is for adapters that talk to the controller.
+const chooseOverBluetooth = () =>
+    chooseBluetoothDevice({
+        filters: [{ name: ADAPTER_NAME }],
+        optionalServices: [ADAPTER_SERVICE],
+    });
+
+// The homemade adapter over Bluetooth, or what looks the same over USB. It is
+// independent of BluetoothService, which is for adapters that talk to the controller.
 export class BluetoothSource implements RecordingSource {
     timing = {
         answer: 5000,
@@ -117,6 +123,11 @@ export class BluetoothSource implements RecordingSource {
     private _storedBefore: number | null = null;
     private _version: AdapterVersion | null = null;
 
+    constructor(
+        private _choose: () => Promise<BluetoothDevice | null> = chooseOverBluetooth,
+        private _name = 'Bluetooth adapter'
+    ) {}
+
     async finish() {
         const live = this._live;
         const isComplete = !live || (await this._drain(live));
@@ -142,10 +153,7 @@ export class BluetoothSource implements RecordingSource {
         this._numbers.reset();
 
         try {
-            this._device ??= await chooseBluetoothDevice({
-                filters: [{ name: ADAPTER_NAME }],
-                optionalServices: [ADAPTER_SERVICE],
-            });
+            this._device ??= await this._choose();
 
             if (cancelled() || !this._device) {
                 return null;
@@ -302,6 +310,13 @@ export class BluetoothSource implements RecordingSource {
         // This also makes the phone pair.
         const { asked, status: before } = await this._readStatus(status);
 
+        if (before.inUse) {
+            throw new Problem(
+                'bridgeInUse',
+                'REV_6218 Another program uses the adapter'
+            );
+        }
+
         // Before anything changes for another tab that uses it
         if (before.maySend) {
             throw notListening();
@@ -398,7 +413,7 @@ export class BluetoothSource implements RecordingSource {
         const more =
             features === null ? '' : `, features 0x${features.toString(16)}`;
 
-        return `Bluetooth adapter, firmware ${firmware}${more}`;
+        return `${this._name}, firmware ${firmware}${more}`;
     }
 
     private _do<T>(operation: () => Promise<T>): Promise<T> {

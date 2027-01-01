@@ -1,5 +1,6 @@
 import { errorName, Problem } from '../controller/problem';
 import { ADAPTER_NAME } from '../recording/adapter-protocol';
+import { isUsbBridge } from './usb-bridge';
 
 // Lets the user choose a device. Returns null when the list was closed without
 // choosing. Must be called right after a tap.
@@ -27,9 +28,11 @@ export const unreachable = (
     details: string
 ) =>
     new Problem(
-        device?.name === ADAPTER_NAME
-            ? 'bridgeUnreachable'
-            : 'bluetoothUnreachable',
+        isUsbBridge(device)
+            ? 'cableLost'
+            : device?.name === ADAPTER_NAME
+              ? 'bridgeUnreachable'
+              : 'bluetoothUnreachable',
         details
     );
 

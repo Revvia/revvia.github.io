@@ -5,6 +5,7 @@ import { MessageInterface } from './message.service';
 import { map } from 'rxjs/operators';
 import { errorName, Problem } from '../controller/problem';
 import { isSlcanDevice } from '../recording/slcan';
+import { isBridgePort, usbBridge } from './usb-bridge';
 import { usbId, UsbSerialPort } from './usb-serial-port';
 import { within } from '../controller/async';
 
@@ -71,8 +72,11 @@ export class SerialService implements MessageInterface {
         }
     }
 
-    // Returns false when the user cancelled this. Rejects with a Problem.
-    async connect(method = this.methods()[0]): Promise<boolean> {
+    // Returns false when the user cancelled this. Rejects with a Problem. The Revvia CAN
+    // Bridge isn't opened but returned, because BluetoothService talks to it.
+    async connect(
+        method = this.methods()[0]
+    ): Promise<BluetoothDevice | boolean> {
         if (this._state.getValue() !== SerialState.CLOSED) {
             throw new Problem(
                 'alreadyConnected',
@@ -98,6 +102,12 @@ export class SerialService implements MessageInterface {
                 this._state.next(SerialState.CLOSED);
 
                 return false;
+            }
+
+            if (isBridgePort(port)) {
+                this._state.next(SerialState.CLOSED);
+
+                return usbBridge(port);
             }
 
             this._logService.event('Opening serial port');
@@ -174,14 +184,7 @@ export class SerialService implements MessageInterface {
     }
 
     isBlueAdapter() {
-        const port = this._port;
-        const info =
-            port instanceof UsbSerialPort
-                ? {
-                      usbProductId: port.device.productId,
-                      usbVendorId: port.device.vendorId,
-                  }
-                : port?.getInfo();
+        const info = this._port?.getInfo();
 
         return (
             info?.usbProductId === BLUE_ADAPTER.usbProductId &&
@@ -317,11 +320,7 @@ export class SerialService implements MessageInterface {
             const usbPort = await UsbSerialPort.request((message) =>
                 this._logService.event(message)
             );
-            const { productId, vendorId } = usbPort.device;
-            this._refuseCanAdapter({
-                usbProductId: productId,
-                usbVendorId: vendorId,
-            });
+            this._refuseCanAdapter(usbPort.getInfo());
 
             return usbPort;
         }

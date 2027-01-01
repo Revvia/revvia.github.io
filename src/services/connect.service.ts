@@ -39,6 +39,8 @@ export class ConnectService {
         waiting: false,
         way: null,
     });
+    // When that was the last cable
+    private _usbBridge: BluetoothDevice | null = null;
 
     constructor(
         private _bluetoothService = di(BluetoothService),
@@ -142,13 +144,7 @@ export class ConnectService {
 
     private async _open(way: ConnectWay, again: boolean, attempt: number) {
         if (way === 'bluetooth') {
-            const connected = await this._bluetoothService.connect(again);
-
-            if (connected) {
-                this._messageService.open(this._bluetoothService);
-            }
-
-            return connected;
+            return this._openBluetooth(again);
         }
 
         if (this._serialService.isClosing()) {
@@ -163,10 +159,34 @@ export class ConnectService {
             this._update({ waiting: false });
         }
 
-        const connected = await this._serialService.connect(way);
+        // The Revvia CAN Bridge can find its port again.
+        const result =
+            (again && this._usbBridge) ||
+            (await this._serialService.connect(way));
+
+        if (typeof result === 'object') {
+            this._usbBridge = result;
+
+            return (
+                attempt === this._attempt && this._openBluetooth(false, result)
+            );
+        }
+
+        this._usbBridge = null;
+
+        if (result) {
+            this._messageService.open(this._serialService);
+        }
+
+        return result;
+    }
+
+    // With a device, it isn't over Bluetooth, but works the same.
+    private async _openBluetooth(again: boolean, device?: BluetoothDevice) {
+        const connected = await this._bluetoothService.connect(again, device);
 
         if (connected) {
-            this._messageService.open(this._serialService);
+            this._messageService.open(this._bluetoothService);
         }
 
         return connected;

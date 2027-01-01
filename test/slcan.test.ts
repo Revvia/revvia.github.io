@@ -354,7 +354,12 @@ test('records frames, and only listens', async () => {
         'CAN adapter USB 16d0:117e, slcan protocol, CANable 2.5 software with version 107, sample point 75.0 %, it may not report every loss, times from when frames arrived'
     );
     assert.deepEqual(requests, [
-        { filters: [{ usbProductId: 0x117e, usbVendorId: 0x16d0 }] },
+        {
+            filters: [
+                { usbProductId: 0x117e, usbVendorId: 0x16d0 },
+                { usbProductId: 0x1001, usbVendorId: 0x303a },
+            ],
+        },
     ]);
     assert.equal(port.written, `${ASKED}MFED\rS5\rM1\rOS\r`);
     assert.deepEqual([firmware.bus, firmware.speed], ['silent', 250]);

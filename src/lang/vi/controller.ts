@@ -603,7 +603,7 @@ export const viController: LanguageData = {
         'Nếu bộ điều khiển không bao giờ trả lời, bạn cũng có thể ghi mà không đọc trước.',
     'notice.write.learning':
         'Một cổng vẫn đang được đặt ở chế độ tự học. Động cơ có thể tự quay vào lần khởi động tiếp theo. Hãy đặt cổng về như cũ khi tự học xong.',
-    'notice.reconnecting': 'Kết nối Bluetooth bị ngắt. Đang kết nối lại ...',
+    'notice.reconnecting': 'Kết nối bị ngắt. Đang kết nối lại ...',
 
     // Tabs without settings
 
@@ -728,8 +728,12 @@ export const viController: LanguageData = {
         'Có quá nhiều lỗi trên bus CAN, nên không có gì được gửi. Hãy kiểm tra đầu cắm và dây, rồi ngắt kết nối và kết nối lại.',
     'problem.bridgeForSettings':
         'Bộ chuyển đổi này đang được kết nối cho cài đặt. Trước tiên hãy ngắt kết nối nó trên trang "Kết nối", rồi bắt đầu thu lại.',
+    'problem.bridgeInUse':
+        'Một điện thoại, máy tính hoặc chương trình khác đang dùng bộ chuyển đổi này, qua Bluetooth hoặc USB. Trước tiên hãy ngắt kết nối nó ở đó, rồi thử lại.',
     'problem.bridgeIncomplete':
         'Không phải tất cả cài đặt đều đến được bộ điều khiển, nên nó không lưu gì.',
+    'problem.bridgeNoUsb':
+        'Không có trả lời qua USB. Việc này cần một Revvia CAN Bridge có phần mềm phiên bản 2.1 trở lên. Nếu phiên bản của nó cũ hơn, hãy cài phiên bản mới nhất, hoặc kết nối nó qua Bluetooth.',
     'problem.bridgeNotRestarted':
         'Bộ chuyển đổi không khởi động lại bộ điều khiển. Hãy tắt xe rồi bật lại.',
     'problem.bridgeNotSent':

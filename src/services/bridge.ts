@@ -48,6 +48,7 @@ interface Question {
 const NOTHING_SENT = [
     BridgeResult.BUS_FAILED,
     BridgeResult.BUSY,
+    BridgeResult.IN_USE,
     BridgeResult.NOT_ALLOWED,
     BridgeResult.NO_TRAFFIC,
     BridgeResult.READ_FIRST,
@@ -70,14 +71,17 @@ const envelope = (payload: readonly number[]) => {
     );
 };
 
-// One connection to the Revvia CAN Bridge. Everything else in this app talks like the
+const inUseProblem = () =>
+    new Problem('bridgeInUse', 'REV_6334 Another program uses it');
+
+// One connection to the Revvia CAN Bridge, over Bluetooth or USB. Everything else in this app talks like the
 // usual blue adapter, and this translates it, so there is only one way to read, check,
 // write and compare. It has no way to send anything else on the CAN bus.
 export class Bridge {
     static timing = {
         // The adapter answers within 5 s, whatever the controller does.
         answer: 6000,
-        // For one operation of Bluetooth
+        // For one operation of Bluetooth or USB
         operation: 5000,
         // Between questions, also for pairing
         retry: 1000,
@@ -135,7 +139,7 @@ export class Bridge {
         );
     }
 
-    // Bluetooth disconnected, or it will now.
+    // It disconnected, or it will now.
     close() {
         this._abort.abort(new Problem('disconnected', 'REV_6310 Disconnected'));
         this.hint.next(null);
@@ -144,7 +148,11 @@ export class Bridge {
     // Pairs, and waits until the vehicle is on.
     async start() {
         const status = await this._firstStatus();
-        const { bitRate, streaming } = parseStatus(status)!;
+        const { bitRate, inUse, streaming } = parseStatus(status)!;
+
+        if (inUse) {
+            throw inUseProblem();
+        }
 
         // Another tab can use the same adapter, and a recording must only listen.
         if (streaming) {
@@ -367,6 +375,10 @@ export class Bridge {
             );
         }
 
+        if (answer.getUint8(1) === BridgeResult.IN_USE) {
+            throw inUseProblem();
+        }
+
         if (answer.getUint8(1) !== BridgeResult.OK) {
             throw new Problem(
                 'adapterSettings',
@@ -387,7 +399,7 @@ export class Bridge {
             return within(
                 unlessAborted(signal, operation()),
                 limit,
-                () => new Error('REV_6328 A Bluetooth operation did not end')
+                () => new Error('REV_6328 An operation did not end')
             );
         });
         this._operations = result.catch(() => {});

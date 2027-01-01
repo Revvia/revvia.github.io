@@ -28,15 +28,17 @@ export enum BridgeResult {
     OTHER_ADAPTER = 13,
     INCOMPLETE = 14,
     MTU_TOO_SMALL = 15,
-    // Too many errors on the CAN bus. It sends nothing until Bluetooth disconnects.
+    // Too many errors on the CAN bus. It sends nothing until this disconnects.
     BUS_FAILED = 16,
+    // Another program uses it, over Bluetooth or USB.
+    IN_USE = 17,
 }
 
 export const BIT_RATE = 250;
 export const MAX_SECONDS = 60;
 
 export const bridgeCommands = {
-    // Until Bluetooth disconnects. Ends the permission to write.
+    // Until this disconnects. Ends the permission to write.
     allowReading: () => [BridgeCommand.PERMISSION, 2, 0],
     allowWriting: () => [BridgeCommand.PERMISSION, 1, MAX_SECONDS],
     live: (kind: number) => [BridgeCommand.LIVE, kind],

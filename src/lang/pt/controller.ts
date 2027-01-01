@@ -615,7 +615,7 @@ export const ptController: LanguageData = {
         'Se o controlador nunca responder, você também pode gravar sem ler antes.',
     'notice.write.learning':
         'Uma porta ainda está configurada para autoaprendizado. O motor pode girar sozinho na próxima partida. Coloque a porta de volta na função antiga quando ele terminar.',
-    'notice.reconnecting': 'A conexão Bluetooth caiu. Reconectando ...',
+    'notice.reconnecting': 'A conexão caiu. Reconectando ...',
 
     // Tabs without settings
 
@@ -740,8 +740,12 @@ export const ptController: LanguageData = {
         'Houve erros demais no barramento CAN, por isso nada foi enviado. Verifique os conectores e os fios, depois desconecte e conecte novamente.',
     'problem.bridgeForSettings':
         'Este adaptador está conectado para as configurações. Primeiro desconecte-o na página "Conexão", depois inicie o registro novamente.',
+    'problem.bridgeInUse':
+        'Outro telefone, computador ou programa usa este adaptador, por Bluetooth ou USB. Primeiro desconecte-o lá, depois tente novamente.',
     'problem.bridgeIncomplete':
         'Nem todas as configurações chegaram ao controlador, por isso ele não armazenou nada.',
+    'problem.bridgeNoUsb':
+        'Sem resposta por USB. Isso precisa de um Revvia CAN Bridge com a versão 2.1 do software ou uma mais nova. Se ele tiver uma mais antiga, instale a mais nova ou conecte-o por Bluetooth.',
     'problem.bridgeNotRestarted':
         'O adaptador não reiniciou o controlador. Desligue e ligue o veículo.',
     'problem.bridgeNotSent':

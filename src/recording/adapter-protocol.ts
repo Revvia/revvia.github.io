@@ -1,4 +1,4 @@
-// The Bluetooth protocol of the homemade adapter, as described in
+// The protocol of the homemade adapter, as described in
 // docs/protocol.md of its firmware, CAN Bridge. Numbers have the lowest byte
 // first.
 
@@ -43,6 +43,8 @@ export interface AdapterStatus {
     busErrors: number;
     // The ID filter leaves something out.
     filtered: boolean;
+    // Another program uses the adapter, over Bluetooth or USB.
+    inUse: boolean;
     // Lost before they had a number. The others are missing in the numbers.
     lostEarly: number;
     // Nothing confirms that it only listens. The adapter only checks that while the
@@ -77,6 +79,7 @@ export const parseStatus = (view: DataView): AdapterStatus | null => {
         bitRate: view.getUint16(4, true),
         busErrors: view.getUint32(18, true),
         filtered: !!(bits & 0x20),
+        inUse: !!(bits & 0x80),
         lostEarly: view.getUint32(22, true),
         maySend:
             !!(bits & 0x02) ||

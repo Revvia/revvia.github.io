@@ -600,7 +600,7 @@ export const enUSController: LanguageData = {
         'If the controller never answers, you can also write without reading first.',
     'notice.write.learning':
         'A port is still set to self-learning. The motor may turn by itself at the next start. Set the port back when it is done.',
-    'notice.reconnecting': 'The Bluetooth connection dropped. Reconnecting ...',
+    'notice.reconnecting': 'The connection dropped. Reconnecting ...',
 
     // What happened to changes that were not stored in the controller
     'edits.discarded':
@@ -723,8 +723,12 @@ export const enUSController: LanguageData = {
         'There were too many errors on the CAN bus, so nothing was sent. Check the plugs and wires, then disconnect and connect again.',
     'problem.bridgeForSettings':
         'This adapter is connected for the settings. Disconnect it on the Connection page first, then start the recording again.',
+    'problem.bridgeInUse':
+        'Another phone, computer or program uses this adapter, over Bluetooth or USB. Disconnect it there first, then try again.',
     'problem.bridgeIncomplete':
         'Not all settings reached the controller, so it stored nothing.',
+    'problem.bridgeNoUsb':
+        'No answer over USB. This needs a Revvia CAN Bridge with software version 2.1 or later. If it has an older one, install the newest, or connect it over Bluetooth.',
     'problem.bridgeNotRestarted':
         'The adapter did not restart the controller. Turn the vehicle off and on.',
     'problem.bridgeNotSent':

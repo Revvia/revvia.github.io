@@ -632,8 +632,7 @@ export const deController: LanguageData = {
         'Wenn der Controller nie antwortet, können Sie auch schreiben, ohne vorher zu lesen.',
     'notice.write.learning':
         'Ein Port ist noch auf Selbstlernen eingestellt. Der Motor kann sich beim nächsten Start von selbst drehen. Stellen Sie den Port zurück, wenn das Selbstlernen fertig ist.',
-    'notice.reconnecting':
-        'Die Bluetooth-Verbindung ist abgebrochen. Verbindet neu ...',
+    'notice.reconnecting': 'Die Verbindung ist abgebrochen. Verbindet neu ...',
 
     // Tabs without settings
 
@@ -762,8 +761,12 @@ export const deController: LanguageData = {
         'Es gab zu viele Fehler auf dem CAN-Bus, daher wurde nichts gesendet. Prüfen Sie die Stecker und Kabel, dann trennen und verbinden Sie neu.',
     'problem.bridgeForSettings':
         'Dieser Adapter ist für die Einstellungen verbunden. Trennen Sie ihn zuerst auf der Seite „Verbindung“, und starten Sie dann die Aufzeichnung noch einmal.',
+    'problem.bridgeInUse':
+        'Ein anderes Telefon, ein anderer Computer oder ein anderes Programm benutzt diesen Adapter, über Bluetooth oder USB. Trennen Sie ihn zuerst dort, und versuchen Sie es dann noch einmal.',
     'problem.bridgeIncomplete':
         'Nicht alle Einstellungen haben den Controller erreicht, daher hat er nichts gespeichert.',
+    'problem.bridgeNoUsb':
+        'Keine Antwort über USB. Dafür ist eine Revvia CAN Bridge mit Software ab Version 2.1 nötig. Hat sie eine ältere, installieren Sie die neueste, oder verbinden Sie sie über Bluetooth.',
     'problem.bridgeNotRestarted':
         'Der Adapter hat den Controller nicht neu gestartet. Schalten Sie das Fahrzeug aus und wieder ein.',
     'problem.bridgeNotSent':

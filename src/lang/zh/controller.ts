@@ -545,7 +545,7 @@ export const zhController: LanguageData = {
     'notice.silent': '如果控制器始终没有应答，您也可以不先读取就写入。',
     'notice.write.learning':
         '有一个端口仍设为自学习。下次启动时，电机可能会自行转动。完成后请把端口改回来。',
-    'notice.reconnecting': '蓝牙连接已断开。正在重新连接 ...',
+    'notice.reconnecting': '连接已断开。正在重新连接 ...',
 
     // Tabs without settings
 
@@ -655,8 +655,12 @@ export const zhController: LanguageData = {
         'CAN 总线上的错误太多，因此没有发送任何内容。请检查插头和电线，然后断开并重新连接。',
     'problem.bridgeForSettings':
         '此适配器已为设置而连接。请先在“连接”页面上断开它，然后重新开始录制。',
+    'problem.bridgeInUse':
+        '另一部手机、另一台电脑或另一个程序正在通过蓝牙或 USB 使用此适配器。请先在那里断开它，然后重试。',
     'problem.bridgeIncomplete':
         '并非所有设置都到达了控制器，因此它没有存储任何内容。',
+    'problem.bridgeNoUsb':
+        'USB 没有应答。这需要软件版本为 2.1 或更高的 Revvia CAN Bridge。如果它的版本较旧，请安装最新的软件，或通过蓝牙连接它。',
     'problem.bridgeNotRestarted':
         '适配器没有重启控制器。请关闭车辆电源，然后重新打开。',
     'problem.bridgeNotSent': '适配器没有写入任何内容。请检查设置，然后重试。',

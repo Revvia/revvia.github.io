@@ -599,7 +599,7 @@ export const trController: LanguageData = {
         'Motor sürücüsü hiç yanıt vermiyorsa önce okumadan da yazabilirsiniz.',
     'notice.write.learning':
         'Bir port hâlâ kendi kendine öğrenmeye ayarlı. Motor bir sonraki açılışta kendiliğinden dönebilir. Bittiğinde porta eski işlevini geri verin.',
-    'notice.reconnecting': 'Bluetooth bağlantısı koptu. Yeniden bağlanıyor ...',
+    'notice.reconnecting': 'Bağlantı koptu. Yeniden bağlanıyor ...',
 
     // Tabs without settings
 
@@ -725,8 +725,12 @@ export const trController: LanguageData = {
         'CAN hattında çok fazla hata oldu, bu yüzden hiçbir şey gönderilmedi. Fişleri ve kabloları kontrol edin, sonra bağlantıyı kesip yeniden bağlanın.',
     'problem.bridgeForSettings':
         'Bu adaptör ayarlar için bağlı. Önce "Bağlantı" sayfasında bağlantısını kesin, sonra kaydı tekrar başlatın.',
+    'problem.bridgeInUse':
+        'Başka bir telefon, bilgisayar veya program bu adaptörü Bluetooth veya USB ile kullanıyor. Önce oradaki bağlantısını kesin, sonra tekrar deneyin.',
     'problem.bridgeIncomplete':
         'Bazı ayarlar motor sürücüsüne ulaşmadı, bu yüzden motor sürücüsü hiçbir şey saklamadı.',
+    'problem.bridgeNoUsb':
+        'USB üzerinden yanıt yok. Bunun için yazılımı 2.1 veya daha yeni sürüm olan bir Revvia CAN Bridge gerekir. Sürümü daha eskiyse en yenisini yükleyin veya Bluetooth ile bağlanın.',
     'problem.bridgeNotRestarted':
         'Adaptör motor sürücüsünü yeniden başlatmadı. Aracı kapatıp açın.',
     'problem.bridgeNotSent':

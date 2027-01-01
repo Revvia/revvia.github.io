@@ -8,6 +8,7 @@ import {
 } from './bluetooth-chooser';
 import { Bridge, BridgeHint } from './bridge';
 import { di } from 'fudgel';
+import { isUsbBridge } from './usb-bridge';
 import { LogService } from './log.service';
 import { MessageInterface } from './message.service';
 import { map } from 'rxjs/operators';
@@ -112,7 +113,7 @@ const findCharacteristic = (
 
 const isWaitOver = (error: unknown): error is Problem =>
     error instanceof Problem &&
-    ['bridgeRecords', 'bridgeSilent'].includes(error.id);
+    ['bridgeInUse', 'bridgeRecords', 'bridgeSilent'].includes(error.id);
 
 export class BluetoothService implements MessageInterface {
     // Phones may wait forever for an adapter that is off or out of range.
@@ -158,8 +159,12 @@ export class BluetoothService implements MessageInterface {
     }
 
     // Returns false when the user cancelled this. Rejects with a Problem. Can use
-    // the last device again without asking.
-    async connect(again = false): Promise<boolean> {
+    // the last device again without asking. Or one that the user chose elsewhere: the
+    // Revvia CAN Bridge over USB.
+    async connect(
+        again = false,
+        chosen: BluetoothDevice | null = null
+    ): Promise<boolean> {
         if (this._state.getValue() !== BluetoothState.CLOSED) {
             throw new Problem(
                 'alreadyConnected',
@@ -175,12 +180,16 @@ export class BluetoothService implements MessageInterface {
 
         try {
             this._logService.event(
-                again
-                    ? 'Using the last Bluetooth device'
-                    : 'Requesting Bluetooth device'
+                chosen
+                    ? 'Using the Revvia CAN Bridge over USB'
+                    : again
+                      ? 'Using the last Bluetooth device'
+                      : 'Requesting Bluetooth device'
             );
             const device =
-                (again && this._lastDevice) || (await this._requestDevice());
+                chosen ||
+                (again && this._lastDevice) ||
+                (await this._requestDevice());
 
             if (cancelled()) {
                 return false;
@@ -199,7 +208,7 @@ export class BluetoothService implements MessageInterface {
             this._logService.event(`Device selected: ${device.name}`);
             this._state.next(BluetoothState.CONNECTING);
             await this._connectInTime(this.timing.connect, cancelled);
-            this._lastDevice = device;
+            this._lastDevice = chosen ? this._lastDevice : device;
             this._state.next(BluetoothState.CONNECTED);
 
             return true;
@@ -553,7 +562,7 @@ export class BluetoothService implements MessageInterface {
                 problem = error;
             }
 
-            // The adapter is there, but the vehicle is off, or another tab is recording.
+            // The adapter is there, but the vehicle is off, or somebody else uses it.
             // The user had enough time for that.
             if (isWaitOver(problem)) {
                 break;
@@ -577,7 +586,10 @@ export class BluetoothService implements MessageInterface {
             this._lost.next(
                 isWaitOver(problem)
                     ? problem
-                    : new Problem('bluetoothLost', `REV_1009 ${problem}`)
+                    : new Problem(
+                          isUsbBridge(device) ? 'cableLost' : 'bluetoothLost',
+                          `REV_1009 ${problem}`
+                      )
             );
         }
     }
