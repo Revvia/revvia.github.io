@@ -122,7 +122,12 @@ const NAMED: [string, string[]][] = [
     ],
     [
         'install.after.use',
-        ['capture.title', 'connect.bluetooth', 'connect.title'],
+        [
+            'capture.title',
+            'connect.bluetooth',
+            'connect.cable',
+            'connect.title',
+        ],
     ],
     ['install.step.choose', ['install.start']],
     ['problem.installForSettings', ['menu.connect']],
