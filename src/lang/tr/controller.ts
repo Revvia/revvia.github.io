@@ -1604,9 +1604,9 @@ export const trController: LanguageData = {
     'unlock.tested':
         'Bu, 94 yazılımlı bir motor sürücüsünde işe yaradı. Başkalarında kimse denemedi.',
     'unlock.limitRisk':
-        'Motor sürücüsü ayrıca "Spor modu akım sınırı" ve "Şarj akımı sınırı" için yeni bir en yüksek değer alır. Aşırı akım bataryaya, kablolara ve motor sürücüsüne zarar verebilir veya yangın çıkarabilir.',
+        'Motor sürücüsü ayrıca "Spor modu akım sınırı" ve "Şarj akımı sınırı" için ayarlanabilecek yeni bir en yüksek değer alır. Aşırı akım bataryaya, kablolara ve motor sürücüsüne zarar verebilir veya yangın çıkarabilir.',
     'unlock.others':
-        '"Aşırı voltaj sınırı", "Faz akımı sınırı" ve "Spor modu akı zayıflatma" için en yüksek değer, şu anda ayarlı olan değer olur.',
+        '"Aşırı voltaj sınırı", "Faz akımı sınırı" ve "Spor modu akı zayıflatma" için ayarlanabilecek en yüksek değer, şu anki değer olur.',
     'unlock.limit': 'Yeni en yüksek akım (A)',
     'unlock.range': '{min} – {max} A',
     'unlock.start': 'Kilidi Aç',
@@ -1640,14 +1640,14 @@ export const trController: LanguageData = {
     'unlock.cannot.adapter':
         'Bu adaptör bir motor sürücüsünün kilidini açamaz. Mavi USB adaptörünü veya seri bağlantı soketi için olan bir adaptörü kullanın.',
     'unlock.cannot.fault':
-        'Motor sürücüsü bir arıza bildiriyor: kendisiyle, belleğiyle veya dönmemesi gerekirken dönen bir motorla ilgili. Revvia bu durumda onun kilidini açmaz.',
+        'Motor sürücüsü kendisiyle veya belleğiyle ilgili bir arıza ya da motorun dönmemesi gerekirken döndüğünü bildiriyor. Revvia bu arızayla onun kilidini açmaz.',
     'unlock.cannot.edits': 'Önce değişikliklerinizi geri alın.',
     'unlock.cannot.learning':
         'Bir port kendi kendine öğrenmeye ayarlı, bu yüzden motor yeniden başlatmada kendiliğinden dönebilir. Revvia böyle bir motor sürücüsünün kilidini açmaz.',
     'unlock.cannot.restart':
-        'Motor sürücüsü, saklamadığı ayarları gösteriyor olabilir. Aracı kapatıp açın ve yeniden bağlanın. Revvia ile bir şey yazıldıysa önce onu yazma sayfasında karşılaştırın. Bu mesaj kalırsa motor sürücüsünde bir arıza olabilir ve Revvia bu arızayla onun kilidini açamaz.',
+        'Motor sürücüsü, saklamadığı ayarları gösteriyor olabilir. Aracı kapatıp açın ve yeniden bağlanın. Revvia ile bir şey yazıldıysa önce onu yazma sayfasında karşılaştırın. Bu mesaj kalırsa motor sürücüsünde bir arıza olabilir. Revvia bu arızayla onun kilidini açamaz.',
     'unlock.cannot.which':
-        'Önce yazma sayfasında, bunun daha önce yazılan motor sürücüsü olup olmadığını belirtin.',
+        'Önce yazma sayfasında, bunun daha önce ayar yazılan motor sürücüsü olup olmadığını belirtin.',
     'unlock.cannot.unusual':
         'Kilidi açmak bir ayarı değiştirebilir: Bir akım veya voltaj çok yüksek ya da düşük voltaj sınırı 2,1 V.',
 
@@ -1655,5 +1655,5 @@ export const trController: LanguageData = {
     'problem.unlockRefused':
         'Motor sürücüsü önceki durumunda değil, bu yüzden Revvia durdu.',
     'problem.unlockFault':
-        'Motor sürücüsü bir arıza bildiriyor: kendisiyle, belleğiyle veya dönmemesi gerekirken dönen bir motorla ilgili. Bu yüzden Revvia durdu.',
+        'Motor sürücüsü kendisiyle veya belleğiyle ilgili bir arıza ya da motorun dönmemesi gerekirken döndüğünü bildiriyor. Bu yüzden Revvia durdu.',
 };

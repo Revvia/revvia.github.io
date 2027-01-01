@@ -1524,9 +1524,9 @@ export const frController: LanguageData = {
     'unlock.tested':
         'Cela a fonctionné sur un contrôleur avec le firmware 94. Personne ne l’a essayé sur d’autres.',
     'unlock.limitRisk':
-        'Le contrôleur reçoit aussi une nouvelle valeur maximale pour « Limite de courant du mode sport » et « Limite du courant de charge ». Trop de courant peut endommager la batterie, les fils et le contrôleur, ou provoquer un incendie.',
+        'Le contrôleur reçoit aussi une nouvelle valeur maximale réglable pour « Limite de courant du mode sport » et « Limite du courant de charge ». Trop de courant peut endommager la batterie, les fils et le contrôleur, ou provoquer un incendie.',
     'unlock.others':
-        'Pour « Limite de surtension », « Limite du courant de phase » et « Défluxage du mode sport », la valeur maximale devient celle qui est réglée maintenant.',
+        'Pour « Limite de surtension », « Limite du courant de phase » et « Défluxage du mode sport », la valeur maximale réglable devient la valeur actuelle.',
     'unlock.limit': 'Nouveau courant maximal (A)',
     'unlock.range': '{min} à {max} A',
     'unlock.start': 'Déverrouiller',
@@ -1539,9 +1539,10 @@ export const frController: LanguageData = {
     'unlock.step.brandAgain':
         'Étape 2 sur 3 : nouvelle marque, encore une fois',
     'unlock.step.undervoltage': 'Étape 3 sur 3 : fin du mode usine',
-    'unlock.step.restore': 'Rétablissement de la sous-tension d’avant',
+    'unlock.step.restore':
+        'Rétablissement de la limite de sous-tension d’avant',
     'unlock.result.unlocked':
-        'Le contrôleur est déverrouillé et mémorise à nouveau les réglages. Les limites de courant sont encore comme avant. Vous pouvez les modifier maintenant.',
+        'Le contrôleur est déverrouillé et mémorise à nouveau les réglages. Les limites du courant sont encore comme avant. Vous pouvez les modifier maintenant.',
     'unlock.result.locked':
         'Le contrôleur est toujours verrouillé. Ses réglages sont les mêmes qu’avant.',
     'unlock.result.notRestarted':
@@ -1554,28 +1555,28 @@ export const frController: LanguageData = {
     'unlock.result.unstored':
         'Le contrôleur est toujours verrouillé. Après le redémarrage, il a d’autres réglages qu’avant. Peut-être qu’il n’a jamais mémorisé ceux d’avant. N’utilisez pas le véhicule tant que les réglages ne sont pas corrects. Ensuite, vous pouvez réessayer.',
     'unlock.undervoltageRisk':
-        'N’utilisez pas le véhicule avant d’avoir comparé. La sous-tension est peut-être de 2,1 V, ce qui ne protège presque pas la batterie.',
+        'N’utilisez pas le véhicule avant d’avoir comparé. La limite de sous-tension est peut-être de 2,1 V, ce qui ne protège presque pas la batterie.',
     'unlock.showWrite': 'Ouvrir la page d’écriture',
     'unlock.cannot.notLocked':
         'Ce contrôleur n’est pas verrouillé. Son numéro de marque n’est pas 15.',
     'unlock.cannot.adapter':
         'Cet adaptateur ne peut pas déverrouiller un contrôleur. Utilisez l’adaptateur USB bleu, ou un adaptateur pour le connecteur série.',
     'unlock.cannot.fault':
-        'Le contrôleur signale un défaut concernant lui-même, sa mémoire ou un moteur qui a tourné alors qu’il ne devait pas. Revvia ne le déverrouille pas dans cet état.',
+        'Le contrôleur signale un défaut concernant lui-même ou sa mémoire, ou que le moteur a tourné alors qu’il ne devait pas. Revvia ne le déverrouille pas avec ce défaut.',
     'unlock.cannot.edits': 'Annulez d’abord vos modifications.',
     'unlock.cannot.learning':
         'Un port est réglé sur l’auto-apprentissage, donc le moteur peut se mettre à tourner tout seul lors d’un redémarrage. Revvia ne déverrouille pas un contrôleur dans cet état.',
     'unlock.cannot.restart':
-        'Le contrôleur affiche peut-être des réglages qu’il n’a pas mémorisés. Éteignez et rallumez le véhicule, et reconnectez-vous. Si quelque chose a été écrit avec Revvia, comparez-le d’abord sur la page d’écriture. Si ce message reste, le contrôleur a peut-être un défaut avec lequel Revvia ne peut pas le déverrouiller.',
+        'Le contrôleur affiche peut-être des réglages qu’il n’a pas mémorisés. Éteignez et rallumez le véhicule, et reconnectez-vous. Si quelque chose a été écrit avec Revvia, comparez-le d’abord sur la page d’écriture. Si ce message reste, le contrôleur a peut-être un défaut. Revvia ne peut pas le déverrouiller avec ce défaut.',
     'unlock.cannot.which':
-        'Dites d’abord sur la page d’écriture si c’est le contrôleur dans lequel l’écriture précédente a eu lieu.',
+        'Indiquez d’abord sur la page d’écriture si c’est le contrôleur dans lequel on a écrit auparavant.',
     'unlock.cannot.unusual':
-        'Le déverrouillage pourrait modifier un réglage : une tension ou un courant est très élevé, ou la sous-tension est de 2,1 V.',
+        'Le déverrouillage pourrait modifier un réglage : une tension ou un courant est très élevé, ou la limite de sous-tension est de 2,1 V.',
     'problem.unlockLimit': 'Saisissez un nombre entier de {min} à {max}.',
     'problem.unlockRefused':
         'Le contrôleur n’est pas comme il était avant, donc Revvia s’est arrêté.',
     'problem.unlockFault':
-        'Le contrôleur signale un défaut concernant lui-même, sa mémoire ou un moteur qui a tourné alors qu’il ne devait pas. Revvia s’est donc arrêté.',
+        'Le contrôleur signale un défaut concernant lui-même ou sa mémoire, ou que le moteur a tourné alors qu’il ne devait pas. Revvia s’est donc arrêté.',
 
     'remote.title': 'Commande à distance',
     'remote.open': 'Ouvrir la commande à distance',

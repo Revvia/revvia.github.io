@@ -1609,9 +1609,9 @@ export const viController: LanguageData = {
     'unlock.tested':
         'Cách này đã thành công trên một bộ điều khiển có firmware 94. Chưa có ai thử trên những bộ khác.',
     'unlock.limitRisk':
-        'Bộ điều khiển cũng nhận giá trị tối đa mới cho "Giới hạn dòng ở chế độ thể thao" và "Giới hạn dòng sạc". Dòng điện quá lớn có thể làm hỏng pin, dây điện và bộ điều khiển, hoặc gây cháy.',
+        'Bộ điều khiển cũng nhận giá trị tối đa mới có thể đặt cho "Giới hạn dòng ở chế độ thể thao" và "Giới hạn dòng sạc". Dòng điện quá lớn có thể làm hỏng pin, dây điện và bộ điều khiển, hoặc gây cháy.',
     'unlock.others':
-        'Với "Giới hạn quá áp", "Giới hạn dòng pha" và "Giảm từ thông ở chế độ thể thao", giá trị tối đa sẽ là giá trị đang được đặt hiện giờ.',
+        'Với "Giới hạn quá áp", "Giới hạn dòng pha" và "Giảm từ thông ở chế độ thể thao", giá trị tối đa có thể đặt sẽ là giá trị hiện tại.',
     'unlock.limit': 'Dòng điện tối đa mới (A)',
     'unlock.range': '{min} đến {max} A',
     'unlock.start': 'Mở khóa',
@@ -1623,7 +1623,7 @@ export const viController: LanguageData = {
     'unlock.step.undervoltage': 'Bước 3/3: kết thúc chế độ nhà máy',
     'unlock.step.restore': 'Đang đặt giới hạn thấp áp về như cũ',
     'unlock.result.unlocked':
-        'Bộ điều khiển đã được mở khóa và lại lưu cài đặt. Các giới hạn dòng vẫn như trước. Bây giờ bạn có thể thay đổi chúng.',
+        'Bộ điều khiển đã được mở khóa và lại lưu cài đặt. Các giới hạn dòng điện vẫn như trước. Bây giờ bạn có thể thay đổi chúng.',
     'unlock.result.locked':
         'Bộ điều khiển vẫn bị khóa. Cài đặt của nó vẫn giống như trước.',
     'unlock.result.notRestarted':
@@ -1643,14 +1643,14 @@ export const viController: LanguageData = {
     'unlock.cannot.adapter':
         'Bộ chuyển đổi này không thể mở khóa bộ điều khiển. Hãy dùng bộ chuyển đổi USB màu xanh dương, hoặc một bộ dành cho giắc nối tiếp.',
     'unlock.cannot.fault':
-        'Bộ điều khiển báo một lỗi của chính nó, của bộ nhớ, hoặc lỗi động cơ đã quay khi không được phép quay. Revvia không mở khóa nó trong tình trạng như vậy.',
+        'Bộ điều khiển báo một lỗi của chính nó hoặc của bộ nhớ, hoặc báo rằng động cơ đã quay khi không được phép quay. Revvia không mở khóa nó khi có lỗi đó.',
     'unlock.cannot.edits': 'Trước tiên hãy hoàn tác các thay đổi của bạn.',
     'unlock.cannot.learning':
         'Một cổng đang được đặt ở chế độ tự học, nên động cơ có thể tự quay khi khởi động lại. Revvia không mở khóa bộ điều khiển trong tình trạng như vậy.',
     'unlock.cannot.restart':
-        'Bộ điều khiển có thể đang hiển thị những cài đặt mà nó đã không lưu. Hãy tắt xe rồi bật lại, và kết nối lại. Nếu đã ghi gì đó bằng Revvia, trước tiên hãy so sánh ở trang "Ghi vào bộ điều khiển". Nếu thông báo này vẫn còn, bộ điều khiển có thể có một lỗi mà khi có lỗi đó, Revvia không thể mở khóa nó.',
+        'Bộ điều khiển có thể đang hiển thị những cài đặt mà nó đã không lưu. Hãy tắt xe rồi bật lại, và kết nối lại. Nếu đã ghi gì đó bằng Revvia, trước tiên hãy so sánh ở trang "Ghi vào bộ điều khiển". Nếu thông báo này vẫn còn, bộ điều khiển có thể có lỗi. Revvia không thể mở khóa nó khi có lỗi đó.',
     'unlock.cannot.which':
-        'Trước tiên hãy cho biết ở trang "Ghi vào bộ điều khiển" đây có phải là bộ điều khiển đã được ghi trước đó không.',
+        'Trước tiên hãy cho biết ở trang "Ghi vào bộ điều khiển" đây có phải là bộ điều khiển đã được ghi vào trước đó không.',
     'unlock.cannot.unusual':
         'Việc mở khóa có thể làm thay đổi một cài đặt: một giá trị dòng điện hoặc điện áp rất cao, hoặc giới hạn thấp áp là 2,1 V.',
 
@@ -1658,5 +1658,5 @@ export const viController: LanguageData = {
     'problem.unlockRefused':
         'Bộ điều khiển không còn như trước đó, nên Revvia đã dừng.',
     'problem.unlockFault':
-        'Bộ điều khiển báo một lỗi của chính nó, của bộ nhớ, hoặc lỗi động cơ đã quay khi không được phép quay. Vì vậy Revvia đã dừng.',
+        'Bộ điều khiển báo một lỗi của chính nó hoặc của bộ nhớ, hoặc báo rằng động cơ đã quay khi không được phép quay. Vì vậy Revvia đã dừng.',
 };

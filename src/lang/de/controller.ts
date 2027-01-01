@@ -1531,9 +1531,9 @@ export const deController: LanguageData = {
     'unlock.tested':
         'Das hat bei einem Controller mit Firmware 94 funktioniert. Niemand hat es bei anderen ausprobiert.',
     'unlock.limitRisk':
-        'Der Controller bekommt auch einen neuen Höchstwert für „Strom-Grenzwert im Sportmodus“ und „Ladestrom-Grenzwert“. Zu viel Strom kann den Akku, die Leitungen und den Controller beschädigen oder einen Brand auslösen.',
+        'Der Controller bekommt auch einen neuen höchsten einstellbaren Wert für „Strom-Grenzwert im Sportmodus“ und „Ladestrom-Grenzwert“. Zu viel Strom kann den Akku, die Leitungen und den Controller beschädigen oder einen Brand auslösen.',
     'unlock.others':
-        'Bei „Überspannungs-Grenzwert“, „Phasenstrom-Grenzwert“ und „Feldschwächung im Sportmodus“ wird der Wert, der jetzt eingestellt ist, zum Höchstwert.',
+        'Bei „Überspannungs-Grenzwert“, „Phasenstrom-Grenzwert“ und „Feldschwächung im Sportmodus“ wird der jetzige Wert zum höchsten einstellbaren Wert.',
     'unlock.limit': 'Neuer höchster Strom (A)',
     'unlock.range': '{min} bis {max} A',
     'unlock.start': 'Entsperren',
@@ -1546,9 +1546,9 @@ export const deController: LanguageData = {
     'unlock.step.brandAgain': 'Schritt 2 von 3: neue Marke, noch einmal',
     'unlock.step.undervoltage': 'Schritt 3 von 3: Werksmodus wird beendet',
     'unlock.step.restore':
-        'Die Unterspannung wird auf den alten Wert zurückgestellt',
+        'Der Unterspannungs-Grenzwert wird auf den alten Wert zurückgestellt',
     'unlock.result.unlocked':
-        'Der Controller ist entsperrt und speichert wieder Einstellungen. Die Strom-Grenzwerte sind noch wie vorher. Sie können sie jetzt ändern.',
+        'Der Controller ist entsperrt und speichert wieder Einstellungen. Die Grenzwerte für den Strom sind noch wie vorher. Sie können sie jetzt ändern.',
     'unlock.result.locked':
         'Der Controller ist noch gesperrt. Seine Einstellungen sind dieselben wie vorher.',
     'unlock.result.notRestarted':
@@ -1561,28 +1561,28 @@ export const deController: LanguageData = {
     'unlock.result.unstored':
         'Der Controller ist noch gesperrt. Nach dem Neustart hat er andere Einstellungen als vorher. Vielleicht hat er die von vorher nie gespeichert. Benutzen Sie das Fahrzeug nicht, bis die Einstellungen richtig sind. Dann können Sie es noch einmal versuchen.',
     'unlock.undervoltageRisk':
-        'Benutzen Sie das Fahrzeug nicht, bevor Sie verglichen haben. Die Unterspannung kann 2,1 V betragen, was den Akku kaum schützt.',
+        'Benutzen Sie das Fahrzeug nicht, bevor Sie verglichen haben. Der Unterspannungs-Grenzwert beträgt möglicherweise 2,1 V, was den Akku kaum schützt.',
     'unlock.showWrite': 'Seite zum Schreiben öffnen',
     'unlock.cannot.notLocked':
-        'Dieser Controller ist nicht gesperrt. Seine Nummer als Marke ist nicht 15.',
+        'Dieser Controller ist nicht gesperrt. Die Nummer seiner Marke ist nicht 15.',
     'unlock.cannot.adapter':
         'Dieser Adapter kann keinen Controller entsperren. Benutzen Sie den blauen USB-Adapter oder einen für den seriellen Anschluss.',
     'unlock.cannot.fault':
-        'Der Controller meldet einen Fehler: bei sich selbst, bei seinem Speicher oder wegen eines Motors, der sich gedreht hat, obwohl er es nicht sollte. Revvia entsperrt ihn so nicht.',
+        'Der Controller meldet einen Fehler bei sich selbst oder seinem Speicher, oder dass sich der Motor gedreht hat, als er es nicht sollte. Revvia entsperrt ihn mit diesem Fehler nicht.',
     'unlock.cannot.edits': 'Machen Sie zuerst Ihre Änderungen rückgängig.',
     'unlock.cannot.learning':
         'Ein Port ist auf Selbstlernen eingestellt, daher kann sich der Motor bei einem Neustart von selbst drehen. Revvia entsperrt einen solchen Controller nicht.',
     'unlock.cannot.restart':
-        'Der Controller zeigt möglicherweise Einstellungen an, die er nicht gespeichert hat. Schalten Sie das Fahrzeug aus und wieder ein, und verbinden Sie sich erneut. Wenn etwas mit Revvia geschrieben wurde, vergleichen Sie es zuerst auf der Seite zum Schreiben. Wenn diese Meldung bleibt, hat der Controller möglicherweise einen Fehler, mit dem Revvia ihn nicht entsperren kann.',
+        'Der Controller zeigt möglicherweise Einstellungen an, die er nicht gespeichert hat. Schalten Sie das Fahrzeug aus und wieder ein, und verbinden Sie sich erneut. Wenn etwas mit Revvia geschrieben wurde, vergleichen Sie es zuerst auf der Seite zum Schreiben. Wenn diese Meldung bleibt, hat der Controller möglicherweise einen Fehler. Mit diesem Fehler kann Revvia ihn nicht entsperren.',
     'unlock.cannot.which':
-        'Geben Sie zuerst auf der Seite zum Schreiben an, ob das der Controller ist, in den vorher geschrieben wurde.',
+        'Geben Sie zuerst auf der Seite zum Schreiben an, ob das der Controller ist, in den zuvor geschrieben wurde.',
     'unlock.cannot.unusual':
-        'Das Entsperren könnte eine Einstellung ändern: Ein Strom oder eine Spannung ist sehr hoch, oder die Unterspannung beträgt 2,1 V.',
+        'Das Entsperren könnte eine Einstellung ändern: Ein Strom oder eine Spannung ist sehr hoch, oder der Unterspannungs-Grenzwert beträgt 2,1 V.',
     'problem.unlockLimit': 'Geben Sie eine ganze Zahl von {min} bis {max} ein.',
     'problem.unlockRefused':
         'Der Controller ist nicht so, wie er vorher war, daher hat Revvia aufgehört.',
     'problem.unlockFault':
-        'Der Controller meldet einen Fehler: bei sich selbst, bei seinem Speicher oder wegen eines Motors, der sich gedreht hat, obwohl er es nicht sollte. Daher hat Revvia aufgehört.',
+        'Der Controller meldet einen Fehler bei sich selbst oder seinem Speicher, oder dass sich der Motor gedreht hat, als er es nicht sollte. Daher hat Revvia aufgehört.',
 
     'remote.title': 'Fernsteuerung',
     'remote.open': 'Fernsteuerung öffnen',

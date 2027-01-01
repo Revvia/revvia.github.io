@@ -1504,9 +1504,9 @@ export const ptController: LanguageData = {
     'unlock.tested':
         'Isso funcionou em um controlador com firmware 94. Ninguém testou em outros.',
     'unlock.limitRisk':
-        'O controlador também recebe um novo valor máximo para "Limite de corrente do modo sport" e "Limite da corrente de recarga". Corrente demais pode danificar a bateria, os fios e o controlador, ou causar um incêndio.',
+        'O controlador também recebe um novo valor máximo que pode ser configurado para "Limite de corrente do modo sport" e "Limite da corrente de recarga". Corrente demais pode danificar a bateria, os fios e o controlador, ou causar um incêndio.',
     'unlock.others':
-        'Para "Limite de sobretensão", "Limite da corrente de fase" e "Enfraquecimento de campo do modo sport", o valor máximo passa a ser o que está configurado agora.',
+        'Para "Limite de sobretensão", "Limite da corrente de fase" e "Enfraquecimento de campo do modo sport", o valor máximo que pode ser configurado passa a ser o atual.',
     'unlock.limit': 'Nova corrente máxima (A)',
     'unlock.range': '{min} a {max} A',
     'unlock.start': 'Desbloquear',
@@ -1517,9 +1517,9 @@ export const ptController: LanguageData = {
     'unlock.step.brand': 'Etapa 2 de 3: nova marca',
     'unlock.step.brandAgain': 'Etapa 2 de 3: nova marca, mais uma vez',
     'unlock.step.undervoltage': 'Etapa 3 de 3: encerrando o modo de fábrica',
-    'unlock.step.restore': 'Restaurando a subtensão anterior',
+    'unlock.step.restore': 'Restaurando o limite de subtensão anterior',
     'unlock.result.unlocked':
-        'O controlador está desbloqueado e armazena configurações novamente. Os limites de corrente ainda estão como antes. Agora você pode alterá-los.',
+        'O controlador está desbloqueado e armazena configurações novamente. Os limites da corrente ainda estão como antes. Agora você pode alterá-los.',
     'unlock.result.locked':
         'O controlador ainda está bloqueado. As configurações dele são as mesmas de antes.',
     'unlock.result.notRestarted':
@@ -1532,28 +1532,28 @@ export const ptController: LanguageData = {
     'unlock.result.unstored':
         'O controlador ainda está bloqueado. Após o reinício, ele tem configurações diferentes das de antes. Talvez ele nunca tenha armazenado as de antes. Não use o veículo até que as configurações estejam corretas. Depois, você pode tentar de novo.',
     'unlock.undervoltageRisk':
-        'Não use o veículo antes de comparar. A subtensão pode ser de 2,1 V, o que quase não protege a bateria.',
+        'Não use o veículo antes de comparar. O limite de subtensão pode ser de 2,1 V, o que quase não protege a bateria.',
     'unlock.showWrite': 'Abrir a página de gravação',
     'unlock.cannot.notLocked':
         'Este controlador não está bloqueado. O número da marca dele não é 15.',
     'unlock.cannot.adapter':
         'Este adaptador não pode desbloquear um controlador. Use o adaptador USB azul, ou um para o conector serial.',
     'unlock.cannot.fault':
-        'O controlador informa uma falha nele mesmo, na sua memória ou de um motor que girou quando não devia. O Revvia não o desbloqueia assim.',
+        'O controlador informa uma falha nele mesmo ou na sua memória, ou que o motor girou quando não deveria. O Revvia não o desbloqueia com essa falha.',
     'unlock.cannot.edits': 'Primeiro, desfaça suas alterações.',
     'unlock.cannot.learning':
         'Uma porta está configurada para autoaprendizado, então o motor pode girar sozinho em um reinício. O Revvia não desbloqueia um controlador assim.',
     'unlock.cannot.restart':
-        'O controlador pode estar mostrando configurações que não armazenou. Desligue e ligue o veículo e conecte novamente. Se algo foi gravado com o Revvia, compare primeiro na página de gravação. Se esta mensagem permanecer, o controlador pode ter uma falha com a qual o Revvia não pode desbloqueá-lo.',
+        'O controlador pode estar mostrando configurações que não armazenou. Desligue e ligue o veículo e conecte novamente. Se algo foi gravado com o Revvia, compare primeiro na página de gravação. Se esta mensagem permanecer, o controlador pode ter uma falha. O Revvia não pode desbloqueá-lo com essa falha.',
     'unlock.cannot.which':
-        'Primeiro, diga na página de gravação se este é o controlador no qual foi gravado antes.',
+        'Primeiro, diga na página de gravação se este é o controlador em que se gravou antes.',
     'unlock.cannot.unusual':
-        'O desbloqueio poderia alterar uma configuração: uma corrente ou tensão está muito alta, ou a subtensão é de 2,1 V.',
+        'O desbloqueio poderia alterar uma configuração: uma corrente ou tensão está muito alta, ou o limite de subtensão é de 2,1 V.',
     'problem.unlockLimit': 'Digite um número inteiro de {min} a {max}.',
     'problem.unlockRefused':
         'O controlador não está como estava antes, então o Revvia parou.',
     'problem.unlockFault':
-        'O controlador informa uma falha nele mesmo, na sua memória ou de um motor que girou quando não devia. Por isso, o Revvia parou.',
+        'O controlador informa uma falha nele mesmo ou na sua memória, ou que o motor girou quando não deveria. Por isso, o Revvia parou.',
 
     'remote.title': 'Controle remoto',
     'remote.open': 'Abrir controle remoto',

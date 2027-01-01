@@ -1481,13 +1481,13 @@ export const zhController: LanguageData = {
     'unlock.tested':
         '这在一个固件版本为 94 的控制器上成功过。还没有人在其他控制器上尝试过。',
     'unlock.limitRisk':
-        '控制器的“运动模式限流”和“充电电流限值”还会得到新的最大值。电流过大可能会损坏电池、电线和控制器，或引起火灾。',
+        '控制器还会为“运动模式限流”和“充电电流限值”获得新的可设置最大值。电流过大可能会损坏电池、电线和控制器，或引起火灾。',
     'unlock.others':
-        '对于“过压限值”、“相线电流限值”和“运动模式弱磁值”，最大值将变为当前设置的值。',
+        '对于“过压限值”、“相线电流限值”和“运动模式弱磁值”，可设置的最大值将变为当前的值。',
     'unlock.limit': '新的最大电流 (A)',
     'unlock.range': '{min} 到 {max} A',
     'unlock.start': '解锁',
-    'unlock.question': '要解锁此控制器，并允许最高 {limit} A 吗？',
+    'unlock.question': '要解锁此控制器，并允许最高 {limit} A 的电流吗？',
     'unlock.keep': '不要关闭车辆电源，不要触碰油门，也不要关闭此页面。',
     'unlock.step.limits': '第 1 步，共 3 步：新的最大值',
     'unlock.step.brand': '第 2 步，共 3 步：新的品牌',
@@ -1513,12 +1513,12 @@ export const zhController: LanguageData = {
     'unlock.cannot.adapter':
         '此适配器无法解锁控制器。请使用蓝色 USB 适配器，或用于串口接头的适配器。',
     'unlock.cannot.fault':
-        '控制器报告了故障：涉及控制器本身、其存储器，或电机在不该转动时转动。在这种情况下，Revvia 不会将其解锁。',
+        '控制器报告了自身或其存储器的故障，或报告电机在不该转动时转动了。有这种故障时，Revvia 不会将其解锁。',
     'unlock.cannot.edits': '请先撤销您的更改。',
     'unlock.cannot.learning':
         '有一个端口设为自学习，因此重启时电机可能会自行转动。Revvia 不会解锁这种状态下的控制器。',
     'unlock.cannot.restart':
-        '控制器显示的设置可能并没有被它存储。请将车辆电源关闭再打开，然后重新连接。如果用 Revvia 写入过内容，请先在“写入控制器”页面上进行比较。如果此消息仍然存在，则控制器可能有故障，而在有这种故障时 Revvia 无法将其解锁。',
+        '控制器显示的设置可能并没有被它存储。请将车辆电源关闭再打开，然后重新连接。如果用 Revvia 写入过内容，请先在“写入控制器”页面上进行比较。如果此消息仍然存在，则控制器可能有故障。有这种故障时，Revvia 无法将其解锁。',
     'unlock.cannot.which':
         '请先在“写入控制器”页面上说明这是否是之前写入过的那个控制器。',
     'unlock.cannot.unusual':
@@ -1527,5 +1527,5 @@ export const zhController: LanguageData = {
     'problem.unlockLimit': '请输入 {min} 到 {max} 之间的整数。',
     'problem.unlockRefused': '控制器的状态与之前不同，因此 Revvia 已停止。',
     'problem.unlockFault':
-        '控制器报告了故障：涉及控制器本身、其存储器，或电机在不该转动时转动。因此 Revvia 已停止。',
+        '控制器报告了自身或其存储器的故障，或报告电机在不该转动时转动了。因此 Revvia 已停止。',
 };

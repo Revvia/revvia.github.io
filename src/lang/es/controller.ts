@@ -1511,9 +1511,9 @@ export const esController: LanguageData = {
     'unlock.tested':
         'Esto funcionó en un controlador con firmware 94. Nadie lo ha probado en otros.',
     'unlock.limitRisk':
-        'El controlador también recibe un nuevo valor máximo para "Límite de corriente del modo sport" y "Límite de corriente de carga". Demasiada corriente puede dañar la batería, los cables y el controlador, o provocar un incendio.',
+        'El controlador también recibe un nuevo valor máximo que se puede ajustar para "Límite de corriente del modo sport" y "Límite de corriente de carga". Demasiada corriente puede dañar la batería, los cables y el controlador, o provocar un incendio.',
     'unlock.others':
-        'Para "Límite de sobrevoltaje", "Límite de corriente de fase" y "Debilitamiento de campo del modo sport", el valor máximo pasa a ser el que está ajustado ahora.',
+        'Para "Límite de sobrevoltaje", "Límite de corriente de fase" y "Debilitamiento de campo del modo sport", el valor máximo que se puede ajustar pasa a ser el actual.',
     'unlock.limit': 'Nueva corriente máxima (A)',
     'unlock.range': '{min} a {max} A',
     'unlock.start': 'Desbloquear',
@@ -1522,13 +1522,13 @@ export const esController: LanguageData = {
     'unlock.keep':
         'No apague el vehículo, no toque el acelerador ni cierre esta página.',
     'unlock.step.limits': 'Paso 1 de 3: límites nuevos',
-    'unlock.step.brand': 'Paso 2 de 3: marca del vehículo nueva',
+    'unlock.step.brand': 'Paso 2 de 3: nueva marca del vehículo',
     'unlock.step.brandAgain':
-        'Paso 2 de 3: marca del vehículo nueva, una vez más',
+        'Paso 2 de 3: nueva marca del vehículo, una vez más',
     'unlock.step.undervoltage': 'Paso 3 de 3: terminando el modo de fábrica',
-    'unlock.step.restore': 'Restableciendo el subvoltaje anterior',
+    'unlock.step.restore': 'Restableciendo el límite de subvoltaje anterior',
     'unlock.result.unlocked':
-        'El controlador está desbloqueado y vuelve a almacenar ajustes. Los límites de corriente siguen como antes. Ahora puede cambiarlos.',
+        'El controlador está desbloqueado y vuelve a almacenar ajustes. Los límites de la corriente siguen como antes. Ahora puede cambiarlos.',
     'unlock.result.locked':
         'El controlador sigue bloqueado. Sus ajustes son los mismos que antes.',
     'unlock.result.notRestarted':
@@ -1539,30 +1539,30 @@ export const esController: LanguageData = {
         'El desbloqueo se detuvo antes de terminar. Apague y encienda el vehículo, vuelva a conectar y compare en la página para escribir. Después puede intentarlo de nuevo.',
     'unlock.result.notStarted': 'No se envió nada al controlador.',
     'unlock.result.unstored':
-        'El controlador sigue bloqueado. Después del reinicio, tiene otros ajustes que antes. Quizás nunca almacenó los de antes. No use el vehículo hasta que los ajustes sean correctos. Después puede intentarlo de nuevo.',
+        'El controlador sigue bloqueado. Después del reinicio, tiene ajustes diferentes a los de antes. Quizás nunca almacenó los de antes. No use el vehículo hasta que los ajustes sean correctos. Después puede intentarlo de nuevo.',
     'unlock.undervoltageRisk':
-        'No use el vehículo antes de haber comparado. El subvoltaje puede ser de 2.1 V, que apenas protege la batería.',
+        'No use el vehículo antes de haber comparado. Puede que el límite de subvoltaje sea de 2.1 V, que apenas protege la batería.',
     'unlock.showWrite': 'Abrir la página para escribir',
     'unlock.cannot.notLocked':
         'Este controlador no está bloqueado. Su número de marca del vehículo no es 15.',
     'unlock.cannot.adapter':
         'Este adaptador no puede desbloquear un controlador. Use el adaptador USB azul, o uno para el conector serie.',
     'unlock.cannot.fault':
-        'El controlador informa de un fallo en sí mismo, en su memoria o de un motor que giró cuando no debía. Revvia no lo desbloquea así.',
+        'El controlador informa de un fallo en sí mismo o en su memoria, o de que el motor giró cuando no debía. Revvia no lo desbloquea con ese fallo.',
     'unlock.cannot.edits': 'Primero deshaga sus cambios.',
     'unlock.cannot.learning':
         'Un puerto está configurado para autoaprendizaje, así que el motor puede girar por sí solo en un reinicio. Revvia no desbloquea un controlador así.',
     'unlock.cannot.restart':
-        'Puede que el controlador muestre ajustes que no almacenó. Apague y encienda el vehículo, y vuelva a conectar. Si se escribió algo con Revvia, compárelo primero en la página para escribir. Si este mensaje se mantiene, puede que el controlador tenga un fallo con el que Revvia no puede desbloquearlo.',
+        'Puede que el controlador muestre ajustes que no almacenó. Apague y encienda el vehículo, y vuelva a conectar. Si se escribió algo con Revvia, compárelo primero en la página para escribir. Si este mensaje se mantiene, puede que el controlador tenga un fallo. Revvia no puede desbloquearlo con ese fallo.',
     'unlock.cannot.which':
-        'Primero diga en la página para escribir si este es el controlador en el que se escribió antes.',
+        'Primero indique en la página para escribir si este es el controlador en el que se escribió antes.',
     'unlock.cannot.unusual':
-        'Desbloquearlo podría cambiar un ajuste: una corriente o un voltaje es muy alto, o el subvoltaje es de 2.1 V.',
+        'Desbloquearlo podría cambiar un ajuste: una corriente o un voltaje es muy alto, o el límite de subvoltaje es de 2.1 V.',
     'problem.unlockLimit': 'Introduzca un número entero de {min} a {max}.',
     'problem.unlockRefused':
         'El controlador no está como estaba antes, así que Revvia se detuvo.',
     'problem.unlockFault':
-        'El controlador informa de un fallo en sí mismo, en su memoria o de un motor que giró cuando no debía. Por eso Revvia se detuvo.',
+        'El controlador informa de un fallo en sí mismo o en su memoria, o de que el motor giró cuando no debía. Por eso Revvia se detuvo.',
 
     'remote.title': 'Control remoto',
     'remote.open': 'Abrir el control remoto',
