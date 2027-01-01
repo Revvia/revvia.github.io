@@ -342,6 +342,10 @@ test('rides from before the battery level was known still work', () => {
     const { samples } = parseRide(JSON.stringify(file));
     assert.equal(samples[0].batteryLevel, null);
     assert.equal(samples[0].rpm, stored.samples[0].rpm);
+    // No battery has more than 100 %.
+    const wrong = JSON.parse(contents);
+    wrong.controller.rows[0][column] = 101;
+    assert.throws(() => parseRide(JSON.stringify(wrong)), /REV_6501/);
 });
 
 test('a phone or a clock can not make a file that does not open', () => {

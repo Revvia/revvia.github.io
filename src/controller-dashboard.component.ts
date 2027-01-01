@@ -370,11 +370,20 @@ export class ControllerDashboardComponent extends BaseComponent {
 
     private _hasNewExtreme() {
         return this._shownMetrics().some((metric) => {
-            const current = this._historyService.history.current(metric);
+            const current = this._current(metric);
             const chart = this._findCard(metric)?.chart;
 
             return !!current && !!chart && isNewExtreme(chart, current.last);
         });
+    }
+
+    // An old value of something that is silent now would look like the one of now.
+    private _current(metric: Metric) {
+        const { history, latest } = this._historyService;
+        const isGone =
+            metric.optional && latest && metric.value(latest) === null;
+
+        return isGone ? null : history.current(metric);
     }
 
     private _findCard(metric: Metric) {
@@ -412,7 +421,6 @@ export class ControllerDashboardComponent extends BaseComponent {
     }
 
     private _showCards(samples: Sample[]) {
-        const { history } = this._historyService;
         const range = chartRange(samples, +this.range);
         // The graphs and long statistics are more work than the numbers.
         const age = steadyNow() - this._lastDraw;
@@ -435,18 +443,12 @@ export class ControllerDashboardComponent extends BaseComponent {
         this.graphHelp = [
             'dashboard.legend',
             'dashboard.historyNote',
-            ...(shown.some((x) => x.id === 'batteryLevel')
-                ? ['dashboard.batteryLevelNote']
-                : []),
+            ...shown.flatMap((x) => x.note ?? []),
         ]
             .map((id) => this.text(id))
             .join(' ');
         this.cards = shown.map((metric) => {
-            // An old battery level would look like the one of now.
-            const isGone =
-                metric.optional &&
-                metric.value(samples[samples.length - 1]) === null;
-            const current = isGone ? null : history.current(metric);
+            const current = this._current(metric);
             const format = this._formats.get(metric.id)!;
             const card = this._findCard(metric);
 

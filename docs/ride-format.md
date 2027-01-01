@@ -68,7 +68,7 @@ About 4 rows each second. A pause of more than 3 seconds is a gap.
 
 The controller sends one of three pairs at a time: battery, q or d. The others are `null`.
 
-`batteryLevel` is `null` when the battery didn't say it. The controller doesn't know it. Only Revvia CAN Bridge hears [the battery](can-bus.md#the-battery), and files from before 2027 don't have this column.
+`batteryLevel` is `null` when the battery didn't say it. The controller doesn't send it. Only Revvia CAN Bridge hears [the battery](can-bus.md#the-battery), and files from before 2027 don't have this column.
 
 ## Rows of `gps`
 

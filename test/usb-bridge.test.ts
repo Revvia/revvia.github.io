@@ -220,6 +220,8 @@ test('reads and writes the settings', async () => {
         tab.settings.snapshot().controller!.original,
         settingsFromCan(RECORDED)
     );
+    device.receive(0x90261051, [0xff, 2, 0x54, 0, 0x42, 3, 5, 0]);
+    await until('the battery level', () => bluetooth.batteryLevel === 66);
     tab.settings.setText('polePairs', '17');
     await tab.write.write(tab.plan());
     assert.equal(verdictOf(tab.write), 'stored');

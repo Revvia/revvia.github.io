@@ -443,3 +443,18 @@ test('the screen stays on while there is live data', () => {
     t.state('paused');
     assert.deepEqual(t.calls, ['request', 'release']);
 });
+
+test('no graph of the battery level goes above 100 %', () => {
+    for (const [value, low, high] of [
+        [100, 90, 100],
+        [98, 90, 100],
+        [50, 45, 55],
+        [0, 0, 10],
+    ]) {
+        const samples = [0, 250, 500].map((time) =>
+            toSample({ ...live, batteryLevel: value }, time, 1)
+        );
+        const chart = drawChart(samples, metric('batteryLevel'), 0, 500)!;
+        assert.deepEqual([chart.low, chart.high], [low, high]);
+    }
+});

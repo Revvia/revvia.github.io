@@ -64,7 +64,7 @@ The answer has `09 55 AA AA` and 3 bytes without a meaning, then these 17, with 
 
 ## The battery
 
-On the Sondors Metacycle, something sends the extended ID `10261051` every 0.1 seconds, even while the vehicle charges and the controller is silent. So it is probably the battery. Its byte 4, counting from 0, is a whole number that fell from 66 to 62 during a day of riding while the resting voltage fell too, and rose while charging. So Revvia shows it as the battery level in %. What the other bytes mean is unknown.
+On the Sondors Metacycle, something sends the extended ID `10261051` every 0.1 seconds, even while the vehicle charges and the controller is silent. So it is probably the battery. Its byte 4, counting from 0, is a whole number that fell from 66 to 62 during a day of use while the resting voltage fell too, and rose while charging. The bars of the vehicle's display follow it. So Revvia shows it as the battery level in %. What the other bytes mean is unknown.
 
 Revvia only uses a message with 8 bytes and a value up to 100, and shows nothing when the last one is older than 3 seconds. Another vehicle may use this ID for something else. Revvia never calculates a level from the voltage.
 

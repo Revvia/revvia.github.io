@@ -487,6 +487,7 @@ test('the battery level is only shown when the battery sends it', () => {
     sayLive(0, 66);
     assert.match(card()!.last, /66.*%/);
     assert.ok(card()!.chart);
+    assert.equal(card()!.lowest, true);
     assert.ok(page.graphHelp.includes(note));
     // The other cards keep their own graphs.
     assert.deepEqual(

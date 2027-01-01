@@ -840,6 +840,10 @@ test('the app uses all of this by itself', async () => {
     messages.open(bluetooth);
     await until('live', () => controller.snapshot().state === 'live');
     assert.ok(controller.isBridge);
+    let level: number | null | undefined = null;
+    controller.live().subscribe((x) => (level = x.batteryLevel));
+    all.bridge.receive(0x90261051, [0xff, 2, 0x54, 0, 0x42, 3, 5, 0]);
+    await until('the battery level', () => level === 66);
     await controller.whileWriting(async () => {});
 });
 

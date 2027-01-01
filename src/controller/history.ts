@@ -30,10 +30,14 @@ export interface Metric {
     decimals: number;
     // Show the lowest value too, because it means something
     lowest?: boolean;
+    // No graph goes above this.
+    max?: number;
     // Most connections never have it, so it is only shown when there is a value.
     optional?: boolean;
     // The smallest range of the graph, so noise doesn't look like a change
     minRange: number;
+    // A text below the graphs, only when this is shown
+    note?: string;
     value: (sample: Sample) => number | null;
 }
 
@@ -87,7 +91,9 @@ export const metrics: Metric[] = [
         unit: '%',
         decimals: 0,
         lowest: true,
+        max: 100,
         minRange: 10,
+        note: 'dashboard.batteryLevelNote',
         optional: true,
         value: (s) => s.batteryLevel ?? null,
     },
@@ -258,9 +264,9 @@ export class History {
         const temperatures = ['controllerTemp', 'motorTemp'];
         const { convert } = displayUnit('°C', temperatureUnit);
         const cell = (sample: Sample, name: keyof Sample) => {
-            const value = sample[name] ?? null;
+            const value = sample[name];
 
-            if (value === null) {
+            if (value == null) {
                 return '';
             }
 

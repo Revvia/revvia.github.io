@@ -8,7 +8,7 @@ export interface ChartRow {
     time: number;
 }
 
-export type ChartMetric<Row> = Pick<Metric, 'minRange'> & {
+export type ChartMetric<Row> = Pick<Metric, 'max' | 'minRange'> & {
     value: (row: Row) => number | null;
 };
 
@@ -187,6 +187,9 @@ export const drawChart = <Row extends ChartRow>(
         const below = low >= 0 ? Math.min(low, extra / 2) : extra / 2;
         low -= below;
         high += extra - below;
+        const above = Math.max(0, high - (metric.max ?? high));
+        low -= above;
+        high -= above;
     }
 
     const yOf = (value: number) =>
