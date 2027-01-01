@@ -1,8 +1,8 @@
 # A controller that keeps no settings
 
-You write settings, everything looks right, and after a restart the old values are back. Or one value, often the battery current, always stops at the same number. This page says why that happens, and what the known repair does inside the controller.
+You write settings, everything looks right, and after a restart the old values are back. Or one value, often the battery current, always stops at the same number. This page says why that happens, and how [Revvia can end it](#how-revvia-unlocks-it) without other firmware.
 
-It is based on the program code of firmware 30 and 94 for EM controllers, which was read and partly run in a simulation, and on [a video of the repair](https://www.youtube.com/watch?v=Y6rSq_TIzTU). Revvia's authors have not done this repair. Other versions may be different.
+It is based on the program code of firmware 30 and 94 for EM controllers, which was read and partly run in a simulation, on [a video of a repair](https://www.youtube.com/watch?v=Y6rSq_TIzTU), and on a test with one Metacycle that has version 94: it was locked and unlocked on purpose. Other versions may be different.
 
 ## Which of the two is it?
 
@@ -20,19 +20,39 @@ The original software shows brand 15 as `??-12`. In LD-EM, its box is hidden unt
 Brand 15 is no brand. A write with it stores none of the settings. It only stores:
 
 - the model
-- hidden upper limits, taken from that write: overvoltage, battery (busbar) current, phase current, and one more value that is not known
+- hidden upper limits, taken from that write: overvoltage, battery (busbar) current, phase current, and flux weakening in sport mode
 
 Firmware 94 also stores the 15 itself, and a normal write can't replace it any more. After every start it reports brand 15 again, programs send that back with the next write, and so that write stores nothing either. That is the whole "read-only" problem: nothing is broken or protected.
 
-According to the code, a write with another brand, such as "common" (0), is stored, up to the hidden limits. But the 15 stays, so the brand has to be changed again before every write. Nobody has tried that.
+According to the code, a write with another brand, such as "common" (0), is stored, up to the hidden limits. But the 15 stays, so the brand has to be changed again before every write.
 
-In firmware 94, an undervoltage of exactly 2.1 V also starts the factory mode for one write.
+In firmware 94, an undervoltage of exactly 2.1 V also starts the factory mode for one write. That write stores the limits and **its brand**, but not the 2.1 V. So with the brand "common", it replaces the 15, and the controller is unlocked. Firmware 30 has no such exception. It would store the 2.1 V as the real limit, which hardly protects the battery.
 
 ## Hidden limits
 
 Every normal write is cut to the limits that the last factory mode write stored. The sport current is cut to the one for the battery current. No message returns these limits, so no program can show them. Without any factory mode write, they are very high: 200 V and 1000 A.
 
 They are there so that the maker of a vehicle can lock what the controller, battery and motor can take.
+
+## How Revvia unlocks it
+
+When a controller with brand 15 is read, Revvia says so and has a button for this. You only choose the new highest current. The other limits become the values that are set now, so you can't raise those later without another factory mode write.
+
+After each write, Revvia restarts the controller, because only then it shows what it stored. The next step only comes when everything is as expected.
+
+| Step | What is written                                                                | Firmware like 94                                   | Firmware like 30                                 |
+| ---- | ------------------------------------------------------------------------------ | -------------------------------------------------- | ------------------------------------------------ |
+| 1    | All as it was read, with brand 15, and the new limit as charging current limit | Stores only the limits                             | Stores only the limits                           |
+| 2    | All as it was read, with the brand "common"                                    | Stores the same settings again, and keeps the 15   | Replaces the 15. **Done**, and step 3 is skipped |
+| 3    | The same with the new limit and an undervoltage of 2.1 V                       | Stores the limits and the brand "common". **Done** | Never gets this                                  |
+
+- **Step 1 comes first** because the settings can be higher than the old hidden limits. Then step 2 would cut them.
+- **Step 2 is there to tell the versions apart.** The version number doesn't help, see [the risks](#the-risks).
+- **If a controller has 2.1 V after step 3,** Revvia writes the real undervoltage back at once. No known version needs that.
+- **If it ends early,** such as when a plug comes out, the settings are the same as before in both known versions. The backup is on the page for writing, which also says what is wrong, if anything.
+- **It only works with an adapter that passes on everything:** the blue USB adapter, or one for the serial connector.
+
+In the test with the Metacycle, a program on a computer did step 3, and the settings were the same before and after. Revvia's own steps were played through with a simulated controller. The code is in `src/controller/unlock.ts` and `unlock()` of `src/services/write.service.ts`.
 
 ## What the repair in the video does
 
@@ -45,11 +65,13 @@ They are there so that the maker of a vehicle can lock what the controller, batt
 | Install firmware 94                                        | Back to a newer program. It doesn't lock the controller again by itself                                 |
 | Write with "common", restart, read                         | The settings are stored now, up to the new limits                                                       |
 
-So only two things matter: a factory mode write with higher limits, and one normal write with another brand under a firmware that accepts it. Installing firmware alone changes neither the brand nor the limits.
+So in the video, only two things matter: a factory mode write with higher limits, and one normal write with another brand under a firmware that accepts it. Installing firmware alone changes neither the brand nor the limits.
 
 In the video, 700 A was written for the sport current, and 550 A came back. That is the new hidden limit, from the battery current of the factory mode write.
 
 ## The risks
+
+The first two are only about the way in the video.
 
 - **Wrong firmware can make the controller unusable.** Firmware 30 and 94 call parts of the boot program at fixed places. With another boot program, they stop right at the start. People report an EM100 that no longer answered after it. The video is only about "/2" models with CAN bus.
 - **An interrupted installation leaves the controller without a program.** Maybe it can be repeated, but that isn't certain.
@@ -62,5 +84,6 @@ In the video, 700 A was written for the sport current, and 550 A came back. That
 - It has no firmware and links to no firmware files. It can [upload one that you have](firmware.md).
 - It warns before a write that may start the factory mode, and you have to wait 15 seconds before you can go on.
 - It compares after a restart and says when the factory mode or a hidden limit is the likely reason.
+- It [unlocks a controller](#how-revvia-unlocks-it) that keeps brand 15. It has nothing for a controller with another brand, where only a hidden limit is in the way.
 
-If your controller is locked, first save a problem report and a backup of the settings. Then ask the seller of the vehicle or of the controller for help. More about the firmware is in [Writing settings to the controller](writing.md#what-the-firmware-does).
+If unlocking doesn't work, save a problem report and a backup of the settings, and ask the seller of the vehicle or of the controller for help. More about the firmware is in [Writing settings to the controller](writing.md#what-the-firmware-does).

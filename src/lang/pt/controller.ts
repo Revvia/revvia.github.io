@@ -539,7 +539,7 @@ export const ptController: LanguageData = {
     'risk.weakFlux':
         'Com um número errado, o motor pode trepidar, perder potência ou ficar quente demais em alta velocidade. Um manual diz para não alterar isto. Use passos pequenos e olhe os valores dos eixos do motor.',
     'risk.brand':
-        '15 não é uma marca. Em todo firmware que conseguimos ler, uma gravação então não armazena nenhuma das configurações, só o modelo e limites superiores ocultos, e o controlador parece ser somente leitura. Ninguém testou isso.',
+        '15 não é uma marca. Em todo firmware que conseguimos ler, uma gravação então não armazena nenhuma das configurações, só o modelo e limites superiores ocultos, e o controlador parece ser somente leitura.',
     'risk.currentTimeOff':
         'Em uma versão do firmware, o limite de corrente do modo sport então vale o tempo todo, em todas as marchas, em vez de cair para "Limite da corrente de recarga".',
     'risk.hillDescent':

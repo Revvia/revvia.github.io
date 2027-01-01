@@ -527,7 +527,7 @@ export const viController: LanguageData = {
     'risk.weakFlux':
         'Nếu số này sai, động cơ có thể rung giật, mất công suất hoặc quá nóng ở tốc độ cao. Một tài liệu hướng dẫn nói rằng đừng thay đổi giá trị này. Hãy thay đổi từng bước nhỏ, và quan sát các giá trị trục động cơ.',
     'risk.brand':
-        '15 không phải là một hãng. Trong tất cả firmware mà chúng tôi đọc được, khi đó một lần ghi không lưu cài đặt nào, chỉ lưu mẫu và các giới hạn trên bị ẩn, và bộ điều khiển có vẻ như chỉ cho đọc. Chưa ai thử điều này.',
+        '15 không phải là một hãng. Trong tất cả firmware mà chúng tôi đọc được, khi đó một lần ghi không lưu cài đặt nào, chỉ lưu mẫu và các giới hạn trên bị ẩn, và bộ điều khiển có vẻ như chỉ cho đọc.',
     'risk.currentTimeOff':
         'Ở một phiên bản firmware, khi đó giới hạn dòng ở chế độ thể thao áp dụng suốt thời gian, ở mọi cấp, thay vì giảm xuống "Giới hạn dòng sạc".',
     'risk.hillDescent':

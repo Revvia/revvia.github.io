@@ -313,6 +313,13 @@ describe('bindings', () => {
             /<progress \*if="!isStoring"><\/progress>\s*<p \*if="hasSignals">\{\{text\('firmware\.signals'\)\}\}/,
             /<p \*if="hasSignals">\{\{text\('firmware\.signals'\)\}\}<\/p>\s*<button @click="again\(\)"/,
         ],
+        'app-unlock.component.ts': [
+            /⚠ \{\{text\('unlock\.limitRisk'\)\}\}[^]*text\('unlock\.others'\)[^]*text\('unlock\.tested'\)/,
+            /\.disabled="limit === null"\s+@click="start\(\)"/,
+            /@input="type\(\$event\.target\.value\)"\s+@change="finish\(\)"/,
+            /<progress><\/progress>\s*<p>\{\{text\('unlock\.keep'\)\}\}/,
+            /<p \*if="!isUnlocked">\s*<a class="button" href="\/write"/,
+        ],
         'controller-settings.component.ts': [
             /<p \*if="group\.id === 'throttle'"[^>]*>\s*<a class="button" href="\/throttle"/,
         ],

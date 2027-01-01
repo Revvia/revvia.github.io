@@ -535,7 +535,7 @@ export const idController: LanguageData = {
     'risk.weakFlux':
         'Dengan angka yang salah, motor penggerak mungkin bergetar, kehilangan tenaga, atau menjadi terlalu panas pada kecepatan tinggi. Satu manual menyebutkan agar ini tidak diubah. Gunakan langkah kecil, dan lihat nilai sumbu motor penggerak.',
     'risk.brand':
-        '15 bukan merek. Di semua firmware yang dapat kami baca, penulisan kemudian tidak menyimpan satu pun pengaturan, hanya model dan batas atas tersembunyi, dan kontroler tampak hanya dapat dibaca. Belum ada yang mencobanya.',
+        '15 bukan merek. Di semua firmware yang dapat kami baca, penulisan kemudian tidak menyimpan satu pun pengaturan, hanya model dan batas atas tersembunyi, dan kontroler tampak hanya dapat dibaca.',
     'risk.currentTimeOff':
         'Di satu versi firmware, batas arus mode sport kemudian berlaku sepanjang waktu, di setiap gigi, dan tidak turun ke "Batas arus pengisian".',
     'risk.hillDescent':

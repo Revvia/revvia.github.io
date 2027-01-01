@@ -525,7 +525,7 @@ export const trController: LanguageData = {
     'risk.weakFlux':
         'Yanlış bir sayı ile motor yüksek hızda sarsılabilir, güç kaybedebilir veya çok ısınabilir. Bir kılavuz bunun değiştirilmemesini söylüyor. Küçük adımlarla ilerleyin ve motor ekseni değerlerine bakın.',
     'risk.brand':
-        '15 bir marka değildir. Okuyabildiğimiz tüm yazılımlarda o zaman bir yazma, ayarların hiçbirini saklamaz, yalnızca modeli ve gizli üst sınırları saklar ve motor sürücüsü salt okunur gibi görünür. Bunu kimse denemedi.',
+        '15 bir marka değildir. Okuyabildiğimiz tüm yazılımlarda o zaman bir yazma, ayarların hiçbirini saklamaz, yalnızca modeli ve gizli üst sınırları saklar ve motor sürücüsü salt okunur gibi görünür.',
     'risk.currentTimeOff':
         'Bir yazılım sürümünde spor modu akım sınırı o zaman, "Şarj akımı sınırı" değerine düşmek yerine, her viteste sürekli geçerli olur.',
     'risk.hillDescent':

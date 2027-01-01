@@ -536,7 +536,7 @@ export const esController: LanguageData = {
     'risk.weakFlux':
         'Con un número equivocado, el motor puede vibrar, perder potencia o calentarse demasiado a alta velocidad. Un manual dice que no se cambie. Use pasos pequeños, y mire los valores de los ejes del motor.',
     'risk.brand':
-        'El 15 no es ninguna marca de vehículo. En todos los firmware que pudimos leer, una escritura entonces no almacena ninguno de los ajustes, solo el modelo y unos límites superiores ocultos, y el controlador parece ser de solo lectura. Nadie lo ha probado.',
+        'El 15 no es ninguna marca de vehículo. En todos los firmware que pudimos leer, una escritura entonces no almacena ninguno de los ajustes, solo el modelo y unos límites superiores ocultos, y el controlador parece ser de solo lectura.',
     'risk.currentTimeOff':
         'En una versión de firmware, el límite de corriente del modo sport se aplica entonces todo el tiempo, en todas las marchas, en lugar de bajar a "Límite de corriente de carga".',
     'risk.hillDescent':

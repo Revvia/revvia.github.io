@@ -547,7 +547,7 @@ export const frController: LanguageData = {
     'risk.weakFlux':
         'Avec un nombre faux, le moteur peut trembler, perdre de la puissance ou devenir trop chaud à haute vitesse. Un manuel dit de ne pas le modifier. Procédez par petites étapes, et regardez les valeurs des axes du moteur.',
     'risk.brand':
-        '15 n’est pas une marque. Dans tous les firmwares que nous avons pu lire, une écriture ne mémorise alors aucun des réglages, seulement le modèle et des limites supérieures cachées, et le contrôleur semble être en lecture seule. Personne ne l’a essayé.',
+        '15 n’est pas une marque. Dans tous les firmwares que nous avons pu lire, une écriture ne mémorise alors aucun des réglages, seulement le modèle et des limites supérieures cachées, et le contrôleur semble être en lecture seule.',
     'risk.currentTimeOff':
         'Dans une version du firmware, la limite de courant du mode sport s’applique alors tout le temps, à tous les niveaux de vitesse, au lieu de descendre à « Limite du courant de charge ».',
     'risk.hillDescent':

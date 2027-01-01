@@ -556,7 +556,7 @@ export const deController: LanguageData = {
     'risk.weakFlux':
         'Mit einer falschen Zahl kann der Motor bei hoher Geschwindigkeit rütteln, Leistung verlieren oder zu heiß werden. Ein Handbuch sagt, dass man das nicht ändern soll. Gehen Sie in kleinen Schritten vor, und sehen Sie sich die Achsenwerte des Motors an.',
     'risk.brand':
-        '15 ist keine Marke. In jeder Firmware, die wir lesen konnten, speichert ein Schreibvorgang dann keine der Einstellungen, nur das Modell und verborgene Obergrenzen, und der Controller scheint schreibgeschützt zu sein. Niemand hat es ausprobiert.',
+        '15 ist keine Marke. In jeder Firmware, die wir lesen konnten, speichert ein Schreibvorgang dann keine der Einstellungen, nur das Modell und verborgene Obergrenzen, und der Controller scheint schreibgeschützt zu sein.',
     'risk.currentTimeOff':
         'In einer Firmwareversion gilt der Strom-Grenzwert des Sportmodus dann die ganze Zeit, in jeder Fahrstufe, statt auf den „Ladestrom-Grenzwert“ zu sinken.',
     'risk.hillDescent':

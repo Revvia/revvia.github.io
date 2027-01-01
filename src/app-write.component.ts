@@ -1,4 +1,4 @@
-import { DOCS } from './shared/docs-link.component';
+import { REPAIR_PAGE } from './shared/docs-link.component';
 import { AfterWriting } from './datatypes/after-writing';
 import { BaseComponent } from './shared/base-component';
 import { combineLatest } from 'rxjs';
@@ -50,8 +50,6 @@ import {
     writeTask,
 } from './controller/write-state';
 
-// Why a controller keeps no settings, and what the repair does
-const REPAIR_PAGE = `${DOCS}read-only-settings.md`;
 // Before a write that may start the factory mode, in seconds
 const FACTORY_WAIT = 15;
 
