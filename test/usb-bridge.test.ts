@@ -291,7 +291,7 @@ test('says that the cable was lost, and can connect with it again', async () => 
     assert.equal(plugged.chosen, 1);
 });
 
-test('waits while the adapter starts again because the port opened', async () => {
+test('waits while the adapter is still starting', async () => {
     const { device, firmware, port, service } = newConnection();
     firmware.ignoredHellos = 2;
     // What was still on its way
@@ -546,6 +546,15 @@ test('gets what is still on its way at the end', async () => {
     device.flush();
     await finished;
     assert.deepEqual(events, ['1', '2']);
+});
+
+test('explains for a recording what a firmware without USB needs', async () => {
+    const { plugged, sink, source } = newRecorder();
+    const port = new BridgePort(new BridgeFirmware(new SimBridge()));
+    port.usbProductId = 0x1001;
+    plugged.ports = [port];
+    await assert.rejects(source.start(250, sink), problem('bridgeNoUsb'));
+    assert.equal(port.options, null);
 });
 
 test('shows the list again after a failure', async () => {

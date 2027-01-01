@@ -166,8 +166,8 @@ class UsbBridge extends EventTarget {
         // How often to look whether something arrived
         check: 2000,
         close: 3000,
-        // Until the adapter says that the connection began. It may start again when the
-        // port opens.
+        // Until the adapter says that the connection began. It may still be
+        // starting, when it was just plugged in.
         greeting: 6000,
         // Between attempts
         hello: 500,

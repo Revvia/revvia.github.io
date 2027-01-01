@@ -358,6 +358,7 @@ test('records frames, and only listens', async () => {
             filters: [
                 { usbProductId: 0x117e, usbVendorId: 0x16d0 },
                 { usbProductId: 0x4001, usbVendorId: 0x303a },
+                { usbProductId: 0x1001, usbVendorId: 0x303a },
             ],
         },
     ]);
