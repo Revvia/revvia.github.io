@@ -560,7 +560,7 @@ export const esController: LanguageData = {
     'notice.bridge.busFailed':
         'Hubo demasiados errores en el bus CAN, así que el adaptador dejó de enviar. Compruebe los conectores y los cables, y después desconecte y vuelva a conectar.',
     'notice.bridge.otherAdapter':
-        'Otro adaptador también habla con el controlador. Desenchufe el adaptador azul, o desconéctelo.',
+        'Otro adaptador también habla con el controlador. Desconéctelo o desenchúfelo.',
     'notice.bridge.pair':
         'Si su dispositivo pide la vinculación, acéptela. ¿Este adaptador es nuevo para este dispositivo, o el adaptador olvidó este dispositivo? Entonces elimine "Revvia CAN Bridge" en los ajustes de Bluetooth de este dispositivo, si está ahí. Mantenga pulsado el botón grande del adaptador durante 3 segundos hasta que parpadee en cian (azul verdoso), suéltelo, y vuelva a conectar en un plazo de 60 segundos.',
     'notice.bridge.smallPackets':
@@ -757,7 +757,7 @@ export const esController: LanguageData = {
     'problem.cableOpen':
         'El adaptador no se abrió. Cierre otros programas y páginas que lo usen, o vuelva a enchufarlo.',
     'problem.cableIsCanAdapter':
-        'Ese es el adaptador CAN para la página "Captura". Elija el adaptador azul para el controlador.',
+        'Ese adaptador solo funciona en la página "Captura". Elija otro para el controlador.',
     'problem.cableUnsupported':
         'Este dispositivo USB no funciona de esta manera. Pruebe el otro método USB, u otro adaptador.',
     'problem.sendStuck':
@@ -1537,7 +1537,7 @@ export const esController: LanguageData = {
     'remote.again': 'Empezar de nuevo',
     'remote.ended': 'Usted lo detuvo. El vehículo vuelve a tener el control.',
     'remote.reason.adapter':
-        'Revvia CAN Bridge no tiene control remoto. Use el adaptador azul para esto.',
+        'Revvia CAN Bridge no tiene control remoto. Use otro adaptador para esto.',
     'remote.reason.answer': 'Detenido: el controlador no respondió.',
     'remote.reason.battery':
         'El voltaje de la batería de {voltage} V está fuera de los límites del controlador.',

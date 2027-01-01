@@ -563,7 +563,7 @@ export const ptController: LanguageData = {
     'notice.bridge.busFailed':
         'Houve erros demais no barramento CAN, por isso o adaptador parou de enviar. Verifique os conectores e os fios, depois desconecte e conecte novamente.',
     'notice.bridge.otherAdapter':
-        'Outro adaptador também fala com o controlador. Desplugue o adaptador azul, ou desconecte-o.',
+        'Outro adaptador também fala com o controlador. Desconecte-o ou desplugue-o.',
     'notice.bridge.pair':
         'Se o seu dispositivo pedir o pareamento, aceite. Este adaptador é novo para este dispositivo, ou ele esqueceu este dispositivo? Então remova "Revvia CAN Bridge" nas configurações de Bluetooth deste dispositivo, se estiver lá. Segure o botão grande do adaptador por 3 segundos até ele piscar em ciano (azul-esverdeado), solte-o e conecte novamente em até 60 segundos.',
     'notice.bridge.smallPackets':
@@ -758,7 +758,7 @@ export const ptController: LanguageData = {
     'problem.cableOpen':
         'O adaptador não abriu. Feche outros programas e páginas que o usam ou conecte-o novamente.',
     'problem.cableIsCanAdapter':
-        'Esse é o adaptador CAN para a página Captura. Escolha o adaptador azul para o controlador.',
+        'Esse adaptador só funciona na página Captura. Escolha outro para o controlador.',
     'problem.cableUnsupported':
         'Este dispositivo USB não funciona desta forma. Tente o outro método USB ou outro adaptador.',
     'problem.sendStuck':
@@ -1528,7 +1528,7 @@ export const ptController: LanguageData = {
     'remote.again': 'Iniciar novamente',
     'remote.ended': 'Você parou. O veículo tem o controle de volta.',
     'remote.reason.adapter':
-        'O Revvia CAN Bridge não tem controle remoto. Use o adaptador azul para isso.',
+        'O Revvia CAN Bridge não tem controle remoto. Use outro adaptador para isso.',
     'remote.reason.answer': 'Parado: o controlador não respondeu.',
     'remote.reason.battery':
         'A tensão da bateria de {voltage} V está fora dos limites do controlador.',

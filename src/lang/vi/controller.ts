@@ -551,7 +551,7 @@ export const viController: LanguageData = {
     'notice.bridge.busFailed':
         'Có quá nhiều lỗi trên bus CAN, nên bộ chuyển đổi đã ngừng gửi. Hãy kiểm tra đầu cắm và dây, rồi ngắt kết nối và kết nối lại.',
     'notice.bridge.otherAdapter':
-        'Một bộ chuyển đổi khác cũng đang trao đổi với bộ điều khiển. Hãy rút bộ chuyển đổi màu xanh dương, hoặc ngắt kết nối nó.',
+        'Một bộ chuyển đổi khác cũng đang trao đổi với bộ điều khiển. Hãy ngắt kết nối hoặc rút nó ra.',
     'notice.bridge.pair':
         'Nếu thiết bị của bạn hỏi về ghép đôi, hãy chấp nhận. Đây có phải là lần đầu dùng bộ chuyển đổi này với thiết bị này, hoặc bộ chuyển đổi đã quên thiết bị này không? Nếu có, hãy xóa "Revvia CAN Bridge" trong cài đặt Bluetooth của thiết bị này nếu nó có ở đó. Giữ nút lớn của bộ chuyển đổi trong 3 giây cho đến khi nó nháy màu xanh lơ (xanh dương pha xanh lá), thả ra, và kết nối lại trong vòng 60 giây.',
     'notice.bridge.smallPackets':
@@ -746,7 +746,7 @@ export const viController: LanguageData = {
     'problem.cableOpen':
         'Bộ chuyển đổi không mở được. Hãy đóng các chương trình và trang khác đang dùng nó, hoặc cắm lại.',
     'problem.cableIsCanAdapter':
-        'Đó là bộ chuyển đổi CAN dành cho trang Thu CAN. Hãy chọn bộ chuyển đổi màu xanh dương dành cho bộ điều khiển.',
+        'Bộ chuyển đổi đó chỉ dùng được trên trang Thu CAN. Hãy chọn bộ chuyển đổi khác cho bộ điều khiển.',
     'problem.cableUnsupported':
         'Thiết bị USB này không hoạt động theo cách này. Hãy thử cách USB kia, hoặc một bộ chuyển đổi khác.',
     'problem.sendStuck': 'Bộ chuyển đổi ngừng nhận dữ liệu. Hãy kết nối lại.',
@@ -1510,7 +1510,7 @@ export const viController: LanguageData = {
     'remote.again': 'Bắt đầu lại',
     'remote.ended': 'Bạn đã dừng. Xe đã có lại quyền điều khiển.',
     'remote.reason.adapter':
-        'Revvia CAN Bridge không có điều khiển từ xa. Hãy dùng bộ chuyển đổi màu xanh dương cho việc này.',
+        'Revvia CAN Bridge không có điều khiển từ xa. Hãy dùng bộ chuyển đổi khác cho việc này.',
     'remote.reason.answer': 'Đã dừng: bộ điều khiển không trả lời.',
     'remote.reason.battery':
         'Điện áp pin {voltage} V nằm ngoài các giới hạn của bộ điều khiển.',
