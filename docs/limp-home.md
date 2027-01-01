@@ -8,14 +8,16 @@ It was tried on one vehicle, a Sondors Metacycle with firmware 94, on 2026-12-31
 
 ## Which function drives in which direction
 
-| Function of the port           | From a stop                                                             | Source                |
-| ------------------------------ | ----------------------------------------------------------------------- | --------------------- |
-| "Limp home"                    | Forward                                                                 | Recorded, and code    |
-| "Cruise control and limp home" | **Backward**, because below about 5 mph the button also selects reverse | Seen, and code        |
-| The others with "limp home"    | Not known                                                               | Nobody has tried them |
+| Function of the port                              | From a stop                                                             | Source                |
+| ------------------------------------------------- | ----------------------------------------------------------------------- | --------------------- |
+| "Limp home", with "Reverse" on another port       | Forward                                                                 | Recorded, and code    |
+| "Limp home", with no reverse function on any port | **Didn't drive** in one test                                            | Seen                  |
+| "Cruise control and limp home"                    | **Backward**, because below about 5 mph the button also selects reverse | Seen, and code        |
+| The others with "limp home"                       | Not known                                                               | Nobody has tried them |
 
-- "Limp home" was tried on port PD1, while PA15 was set to "Reverse". "Cruise control and limp home" was tried on PA15, with the "Cruise control" setting on and PD1 set to "Sport mode".
-- **Don't combine the two.** With "Cruise control and limp home" on PA15, a button on PD1 with "Limp home" probably doesn't drive (code).
+- "Limp home" was tried on port PD1, while PA15 was set to "Reverse", and on PA15, while PD1 was set to "Sport mode". "Cruise control and limp home" was tried on PA15, with the "Cruise control" setting on and PD1 set to "Sport mode".
+- **Use "Limp home" only with "Reverse" on another port.** That is the only combination that was seen to drive forward. With "Limp home" on PA15 and no reverse function anywhere, the motor got power but the wheel never turned, whether the button was pressed in park or after trying to shift into drive. With the throttle plugged in, the vehicle didn't shift into drive either, so it probably couldn't be ridden normally. The throttle wasn't tried, and it wasn't noted whether the display showed D. In the program, the reverse function is what sets the direction to forward after park. That explains why it didn't shift, and why pressing in park didn't work. Pressing after shifting should have driven it forward (code). Why it didn't isn't known, so don't count on the wheel staying still.
+- **Don't combine "Limp home" with "Cruise control and limp home".** With "Cruise control and limp home" on PA15, a button on PD1 with "Limp home" probably doesn't drive (code).
 - **"Momentary" must be off for "Limp home".** With it on, each press switches the drive on or off, and the motor keeps going after the button is released (code).
 - **"Cruise control and limp home" can keep driving after the button is released** if the vehicle rolls forward faster than about 5 mph, whatever "Momentary" says. Pressing it again should end that (code). That speed is for the Metacycle's motor with 16 pole pairs and its wheel.
 
