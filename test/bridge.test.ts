@@ -142,7 +142,7 @@ const start = async () => {
 };
 
 test('the settings are the same as over the serial connector', () => {
-    // From docs/controller.md of the firmware
+    // From docs/can-bus.md
     const swapped = [
         ...[2, 4, 7, 9, 11, 17, 22, 24, 26, 34, 39, 41, 43, 52, 54, 56],
         ...[61, 63, 65, 68, 70, 72, 74, 76, 78, 80, 82],
@@ -343,6 +343,32 @@ test('sends nothing at a wrong bit rate', async () => {
     // A few errors are normal.
     await connecting;
     assert.ok(bridge.maySend);
+});
+
+test('looks long enough to know that the bit rate is right', async () => {
+    const few = setup();
+    few.bridge.framesReceived = 10;
+    await few.bluetooth.connect();
+    assert.ok(few.bridge.looks >= 6, `${few.bridge.looks}`);
+    await few.bluetooth.disconnect();
+
+    const { bluetooth, bridge } = setup();
+    bridge.errorsReceived = 7;
+    const connecting = bluetooth.connect();
+    await wait(100);
+    assert.equal(bridge.maySend, false, 'more than 10 % errors');
+    bridge.errorsReceived = 5;
+    const { looks } = bridge;
+    await connecting;
+    // What was before doesn't count anymore.
+    assert.ok(bridge.looks - looks <= 4, `${bridge.looks - looks}`);
+});
+
+test('a write that nobody heard of may have arrived', async () => {
+    Bridge.timing.answer = 50;
+    const { write } = await failWrite((x) => (x.keepsQuietAbout = 7));
+    assert.equal(write.snapshot().failure, null);
+    assert.equal(verdictOf(write), 'mixed');
 });
 
 test('leaves a recording in another tab alone', async () => {

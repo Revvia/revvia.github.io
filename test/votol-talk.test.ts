@@ -96,6 +96,7 @@ const setup = () => {
 };
 
 const WRITE: VotolRequest = { kind: 'write', settings: RECORDED };
+const READ_REQUEST = [0x0a, 0x55, 0xaa, 0xaa, 0, 0, 0, 0];
 const LIVE: VotolRequest = { kind: 'live', value: 0 };
 
 test('the messages are the ones of the blue adapter', () => {
@@ -287,7 +288,7 @@ test('sends nothing while somebody else asks', async () => {
     const first = await ask(LIVE);
     pass();
     reached(2);
-    hear(0x3ff, [0x0a, 0x55, 0xaa, 0xaa, 0, 0, 0, 0]);
+    hear(0x3ff, READ_REQUEST);
     assert.equal((await first.answer).result, 'otherAdapter');
     const { length } = sent;
     assert.equal((await talk.ask(LIVE).answer).result, 'otherAdapter');
@@ -296,7 +297,7 @@ test('sends nothing while somebody else asks', async () => {
     const write = await ask(WRITE);
     pass();
     reached(17);
-    hear(0x3ff, [0x0a, 0x55, 0xaa, 0xaa, 0, 0, 0, 0]);
+    hear(0x3ff, READ_REQUEST);
     // It may have worked.
     assert.equal((await write.answer).result, 'notAnswered');
     assert.equal(talk.canWrite, false);
@@ -338,4 +339,78 @@ test('gives an incomplete write time to be stored', async () => {
     const end = performance.now();
     await ask({ kind: 'restart' });
     assert.ok(sent.at(-1)!.at - end > 110);
+});
+
+test('an equal frame of somebody else is not the own one', async () => {
+    const { ask, hear, reached, read } = setup();
+    await read();
+    const { answer } = await ask(LIVE);
+    hear(0x3ff, LIVE_REQUEST);
+    reached(2);
+    assert.equal((await answer).result, 'otherAdapter');
+});
+
+test('the first restart waits for what was not heard', async () => {
+    const begin = performance.now();
+    const { ask, sent } = setup();
+    await ask({ kind: 'restart' });
+    assert.ok(sent[0].at - begin > 110);
+});
+
+test('a restart does not interrupt a write without an answer', async () => {
+    const { ask, pass, reached, read, sent } = setup();
+    await read();
+    const { answer } = await ask(WRITE);
+    pass();
+    reached(17);
+    assert.equal((await answer).result, 'notAnswered');
+    const end = performance.now();
+    await ask({ kind: 'restart' });
+    assert.ok(sent.at(-1)!.at - end > 110);
+});
+
+test('an old answer decides nothing', async () => {
+    const { ask, pass, reached, read, say } = setup();
+    await read();
+    const write = await ask(WRITE);
+    say([0xaa, 0, 0, 0, 0, 0, 0, 0]);
+    pass();
+    say(WRITE_ANSWER);
+    reached(17);
+    assert.equal((await write.answer).result, 'ok');
+    const restart = await ask({ kind: 'restart' });
+    say(RESTART_ANSWER);
+    pass();
+    reached(1);
+    assert.equal((await restart.answer).result, 'notAnswered');
+});
+
+test('a disturbed restart may have worked', async () => {
+    const { ask, hear, pass, reached } = setup();
+    const { answer } = await ask({ kind: 'restart' });
+    pass();
+    reached(1);
+    hear(0x3ff, READ_REQUEST);
+    assert.equal((await answer).result, 'notAnswered');
+});
+
+test('knows what can be a calibration', () => {
+    const isOne = (current: number, voltage: number) => {
+        const settings = [...RECORDED];
+        settings.splice(
+            112,
+            4,
+            ...[current & 0xff, current >> 8, voltage & 0xff, voltage >> 8]
+        );
+
+        return !!calibrationOf(settings);
+    };
+    assert.ok(isOne(5, 300) && isOne(3000, 6000));
+    assert.ok(!isOne(4, 1000) && !isOne(3001, 1000));
+    assert.ok(!isOne(100, 299) && !isOne(100, 6001));
+});
+
+test('zeros are no settings, although their checksum is right', () => {
+    const block = [...READ_ANSWER].fill(0, 12);
+    assert.equal(settingsOf(block), null);
 });

@@ -118,7 +118,6 @@ export class Bridge {
     // One operation at a time, because Android refuses more
     private _operations: Promise<unknown> = Promise.resolve();
     private _pages: number[] = [];
-    private _questions = new Map<number, Question>();
     private _talk = new VotolTalk((frames) => this._sendFrames(frames));
 
     private constructor(
@@ -521,23 +520,17 @@ export class Bridge {
         }
     }
 
-    // Writes a command. When the same one still waits for its answer, this waits for that
-    // first, because an answer only says which command it is for.
+    // Writes a command. Nobody asks the same again before the answer to the first, because
+    // an answer only says which command it is for.
     private _ask(bytes: readonly number[]): Question {
         const { signal } = this._abort;
         const [command] = bytes;
-        const earlier = this._questions.get(command)?.answer;
-        let arrived = (_answer: DataView) => {};
-        const arriving = new Promise<DataView>(
-            (resolve) => (arrived = resolve)
+        const arriving = new Promise<DataView>((resolve) =>
+            this._answers.set(command, resolve)
         );
-        const written = Promise.resolve(earlier?.catch(() => {})).then(() => {
-            this._answers.set(command, arrived);
-
-            return this._do(() =>
-                this._command.writeValueWithResponse(Uint8Array.from(bytes))
-            );
-        });
+        const written = this._do(() =>
+            this._command.writeValueWithResponse(Uint8Array.from(bytes))
+        );
         const answer = written
             .then(() =>
                 within(
@@ -546,19 +539,12 @@ export class Bridge {
                     () => new Error(`REV_6315 No answer to command ${command}`)
                 )
             )
-            .finally(() => {
-                if (this._questions.get(command) === question) {
-                    this._answers.delete(command);
-                    this._questions.delete(command);
-                }
-            });
+            .finally(() => this._answers.delete(command));
         // Not everybody waits for both.
         answer.catch(() => {});
         written.catch(() => {});
-        const question = { answer, written };
-        this._questions.set(command, question);
 
-        return question;
+        return { answer, written };
     }
 
     // One that never ends must not keep the others waiting forever.

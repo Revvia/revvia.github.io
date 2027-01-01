@@ -755,7 +755,7 @@ export const idController: LanguageData = {
     'problem.bridgeSmallPackets':
         'Bluetooth hanya mengirim paket kecil di sini, dan pengaturan memerlukan paket yang lebih besar. Putuskan koneksi dan hubungkan lagi. Jika itu tidak membantu, gunakan ponsel atau komputer lain.',
     'problem.bridgeTooOld':
-        'Perangkat lunak di Revvia CAN Bridge ini terlalu lama untuk ini. Instal yang terbaru.',
+        'Versi perangkat lunak di Revvia CAN Bridge ini sudah usang untuk ini. Instal yang terbaru.',
     'problem.bridgeUnreachable':
         'Adaptor tidak merespons. Periksa dayanya, mendekatlah, dan putuskan adaptor dari perangkat lain. Apakah adaptor melupakan perangkat ini? Jika ya, hapus "Revvia CAN Bridge" di pengaturan Bluetooth perangkat ini, tahan tombol besar adaptor selama 3 detik sampai berkedip dengan warna sian (cyan), dan hubungkan lagi dalam 60 detik.',
     'problem.bridgeUnsupported': 'Revvia CAN Bridge tidak dapat melakukan ini.',

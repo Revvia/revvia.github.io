@@ -81,8 +81,10 @@ class Characteristic extends EventTarget {
 
 export class SimBridge extends EventTarget {
     bitRate = 250;
-    // For each look at the status
+    // In the status
     busErrors = 0;
+    // More of them for each look
+    errorsReceived = 0;
     commands: number[][] = [];
     features = 0x17;
     // What the app must never do
@@ -90,6 +92,12 @@ export class SimBridge extends EventTarget {
     controller = new SimController((frames) => this._say(frames), this.wrong);
     // How long until an answer or frames arrive, as with slow Bluetooth
     delay = 0;
+    // For each look at the status
+    framesReceived = 60;
+    // A message with this first byte is sent, but this says nothing about it.
+    keepsQuietAbout: number | null = null;
+    // How often somebody looked at the status
+    looks = 0;
     // It looks for the bit rate.
     detecting = false;
     // The MTU minus 3
@@ -311,6 +319,10 @@ export class SimBridge extends EventTarget {
             return this._answer(command, result);
         }
 
+        if (this.keepsQuietAbout === bytes[4]) {
+            return;
+        }
+
         this._busy = true;
         let count = 0;
 
@@ -356,7 +368,9 @@ export class SimBridge extends EventTarget {
 
         const status = new Array<number>(44).fill(0);
         const isStreaming = this.streaming || this._isStarted;
-        this._received += this.traffic ? 60 : 0;
+        this.looks += 1;
+        this._received += this.traffic ? this.framesReceived : 0;
+        this.busErrors += this.errorsReceived;
         status[0] = this.statusFormat;
         status[1] =
             (this._maySend ? 0x02 : 0x10) |

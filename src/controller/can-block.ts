@@ -65,7 +65,8 @@ export const crc16 = (bytes: readonly number[]) => {
     return crc;
 };
 
-// The bytes of the 7 pages for writing, as the controller wants them. The weak flux calibration is in its place already, see toWriteLayout().
+// The bytes of the 7 pages for writing, as the controller wants them. The weak flux
+// calibration is in its place already, see toWriteLayout().
 export const canFromPages = (pages: readonly number[]) => {
     if (!isSettings(pages)) {
         throw new Error('REV_6302 Not settings');

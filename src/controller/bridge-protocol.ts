@@ -37,6 +37,7 @@ export interface IdRange {
     last: number;
 }
 
+// A data frame: remote frames are not possible here.
 export interface FrameToSend extends Pick<CanFrame, 'id'> {
     data: readonly number[];
     // At least this many ms after the frame before it
