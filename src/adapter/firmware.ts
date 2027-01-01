@@ -7,9 +7,9 @@ import { Problem } from '../controller/problem';
 // never gets it. Its program also goes into PROGRAMS. Its commit is in the README, in
 // "License".
 export const FIRMWARE = {
-    bytes: 610144,
-    path: '/firmware/can-bridge-atoms3-lite-f50f9403.bin',
-    sha256: 'f50f94030a56b2aa770af9be13e6e1c98b0b2e7cecba71ee070b781f6da8e2ba',
+    bytes: 606032,
+    path: '/firmware/can-bridge-atoms3-lite-1748ae6c.bin',
+    sha256: '1748ae6c82d49c12e8e8517ecb2e5deb8de3411fdf72b47f782c8a99d3fe9f92',
 };
 
 // Where the adapter stores its pairings. The file is empty there.
@@ -31,6 +31,8 @@ export const PROGRAMS: Program[] = [
     { bytes: 506192, md5: '81a2998226a38b71526dfc95585efe69' },
     // Version 2.2, which also works over USB
     { bytes: 544608, md5: '3e07aaecd5d47fd68e8b10fe68c7bd69' },
+    // Version 3, which sends any frames
+    { bytes: 540496, md5: '692aaf2517391b275a60f7daa7fd2034' },
 ];
 
 const toHex = (bytes: Uint8Array) =>
