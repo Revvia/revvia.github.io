@@ -668,6 +668,7 @@ export class RecordingService {
             bitRate,
             ...(this._confirmsFrames && { confirmsFrames: true }),
             ended: null,
+            ...(this._sources[kind].isBridge && { isBridge: true }),
             saved: time,
             segments: [],
             source,

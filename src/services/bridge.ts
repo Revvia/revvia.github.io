@@ -74,9 +74,9 @@ const envelope = (payload: readonly number[]) => {
 const inUseProblem = () =>
     new Problem('bridgeInUse', 'REV_6334 Another program uses it');
 
-// One connection to the Revvia CAN Bridge, over Bluetooth or USB. Everything else in this app talks like the
-// usual blue adapter, and this translates it, so there is only one way to read, check,
-// write and compare. It has no way to send anything else on the CAN bus.
+// One connection to the Revvia CAN Bridge, over Bluetooth or USB. Everything else in this
+// app talks like the usual blue adapter, and this translates it, so there is only one way
+// to read, check, write and compare. It has no way to send anything else on the CAN bus.
 export class Bridge {
     static timing = {
         // The adapter answers within 5 s, whatever the controller does.

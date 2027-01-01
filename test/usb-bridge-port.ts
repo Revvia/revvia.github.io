@@ -68,7 +68,10 @@ export class BridgeFirmware extends SimFirmware {
 
     send(text: string) {
         if (!this.isQuiet) {
-            this.say(`\r${simLine(text)}`);
+            // In pieces, as USB brings it
+            (`\r${simLine(text)}`.match(/[^]{1,64}/g) ?? []).forEach((x) =>
+                this.say(x)
+            );
         }
     }
 
@@ -144,7 +147,7 @@ export class BridgeFirmware extends SimFirmware {
             }
         }
 
-        this.send(text);
+        this.send(`G${text.slice(1)}`);
         this._sendStatus(signal);
     }
 
@@ -182,5 +185,72 @@ export class BridgePort extends SimPort {
         super.unplug();
         // This one never comes back.
         this.isBusy = true;
+    }
+}
+
+// The same over WebUSB, as on Android. Here the browser's own device has no streams.
+export class BridgeUsbDevice {
+    configuration = {
+        interfaces: [
+            { alternates: [{ endpoints: [], interfaceClass: 2 }] },
+            {
+                alternates: [
+                    {
+                        endpoints: [
+                            { direction: 'out', endpointNumber: 1 },
+                            { direction: 'in', endpointNumber: 1 },
+                        ],
+                        interfaceClass: 10,
+                    },
+                ],
+            },
+        ].map((x, interfaceNumber) => ({ ...x, interfaceNumber })),
+    };
+    productId = 0x1001;
+    vendorId = 0x303a;
+    private _reader: ReadableStreamDefaultReader<Uint8Array> | null = null;
+    private _writer: WritableStreamDefaultWriter<Uint8Array> | null = null;
+
+    constructor(readonly port: BridgePort) {}
+
+    async claimInterface() {}
+
+    async close() {
+        const { _reader: reader, _writer: writer } = this;
+        this._reader = null;
+        this._writer = null;
+        await reader?.cancel().catch(() => {});
+        reader?.releaseLock();
+        writer?.releaseLock();
+        await this.port.close();
+    }
+
+    async controlTransferOut() {
+        return { status: 'ok' };
+    }
+
+    async open() {
+        await this.port.open({});
+        this._reader = this.port.readable!.getReader();
+        this._writer = this.port.writable!.getWriter();
+        this._writer.closed.catch(() => {});
+    }
+
+    async transferIn() {
+        const { done, value } = await this._reader!.read();
+
+        if (done) {
+            throw new DOMException('Closed.', 'AbortError');
+        }
+
+        return { data: new DataView(value.buffer), status: 'ok' };
+    }
+
+    async transferOut(_endpoint: number, data: Uint8Array) {
+        await this._writer!.write(data);
+        // Unlike a serial port, it waits until the device has it.
+        await new Promise((done) => setTimeout(done, 1));
+
+        return { status: 'ok' };
     }
 }

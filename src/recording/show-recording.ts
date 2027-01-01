@@ -10,6 +10,7 @@ import {
     Mark,
     recordingBytes,
     RecordingInfo,
+    adapterKind,
     recordingWarnings,
 } from './recording';
 import { passedTime } from '../controller/time-text';
@@ -62,7 +63,7 @@ export const missingText = (info: RecordingInfo, text: GetText) => {
         damaged ||
         interrupted ||
         lostUnknown ||
-        info.sourceKind === 'usbSerial'
+        adapterKind(info) === 'usbSerial'
         ? text('capture.missingUnknown', { count: new Count(lost) })
         : `${new Count(lost)}`;
 };

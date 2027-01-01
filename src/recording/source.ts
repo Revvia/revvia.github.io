@@ -7,9 +7,11 @@ export interface RecordingSource {
     // Like stop(), but gets what the adapter still has first. That can take some
     // seconds, and what doesn't come is reported as lost.
     finish(): Promise<void>;
+    // After the start: it is the Revvia CAN Bridge, whatever it is connected with.
+    readonly isBridge?: boolean;
     // Chooses a device if there is none yet, and starts. Must be called right
-    // after a tap. Only uses "agree" for an adapter that can't only listen. Resolves to the description of the source for the file, or
-    // null when the user cancelled it. Rejects with a Problem.
+    // after a tap. Only uses "agree" for an adapter that can't only listen. Resolves to
+    // the description of the source for the file, or null when the user cancelled it. Rejects with a Problem.
     start(
         bitRate: number,
         sink: SourceSink,

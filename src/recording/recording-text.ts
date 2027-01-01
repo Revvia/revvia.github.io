@@ -11,7 +11,12 @@ import {
     StoredFrame,
 } from './frames';
 import { fixText, sampleText } from '../ride/ride-file';
-import { RecordingEvent, RecordingInfo, SourceKind } from './recording';
+import {
+    adapterKind,
+    RecordingEvent,
+    RecordingInfo,
+    SourceKind,
+} from './recording';
 
 const HEX = Array.from({ length: 256 }, (_unused, i) =>
     i.toString(16).toUpperCase().padStart(2, '0')
@@ -113,7 +118,7 @@ export const headerText = (
         `# bit rate: ${info.bitRate} kbit/s`,
         info.confirmsFrames
             ? '# listen-only: no, the adapter confirmed the frames of others'
-            : `# listen-only: yes, ${LISTEN_ONLY[info.sourceKind]}`,
+            : `# listen-only: yes, ${LISTEN_ONLY[adapterKind(info)]}`,
         '# ID filter: off',
         `# started: ${new Date(info.started).toISOString()}`,
         `# ended: ${new Date(end).toISOString()}${info.unfinished || info.ended === null ? ', cut off' : ''}`,

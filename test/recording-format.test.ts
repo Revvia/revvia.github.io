@@ -837,6 +837,11 @@ test('writes what the file needs to be understood', () => {
         headerText(info({ sourceKind: 'usbSerial' }), 0),
         /\n# listen-only: yes, the software of the adapter says so\n/
     );
+    // The Revvia CAN Bridge is as good over USB.
+    assert.match(
+        headerText(info({ isBridge: true, sourceKind: 'usbSerial' }), 0),
+        /\n# listen-only: yes, confirmed by the adapter\n/
+    );
     assert.doesNotMatch(header, /incomplete/);
     assert.match(
         headerText(info(), 0, 1),

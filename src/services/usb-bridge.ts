@@ -45,7 +45,7 @@ enum FromBridge {
     ANSWER = 'A',
     FRAMES = 'F',
     GONE = 'X',
-    HELLO = 'H',
+    GREETING = 'G',
     STATUS = 'S',
 }
 
@@ -163,7 +163,8 @@ class UsbBridge extends EventTarget {
         greeting: 6000,
         // Between attempts
         hello: 500,
-        open: 15000,
+        // With the greeting, this is less than what the services wait for a connection.
+        open: 10000,
         // Its status comes every second. After this it is asked whether it is there, for
         // example because this computer slept.
         quiet: 3500,
@@ -200,6 +201,18 @@ class UsbBridge extends EventTarget {
         );
     }
 
+    // For another port, unless this one is in use. An adapter that was unplugged has a new
+    // one, and must not get a second UsbBridge.
+    adopt(port: Port) {
+        if (this._opened) {
+            return false;
+        }
+
+        this._port = port;
+
+        return true;
+    }
+
     uses(port: Port) {
         return port instanceof UsbSerialPort
             ? this._port instanceof UsbSerialPort &&
@@ -226,23 +239,17 @@ class UsbBridge extends EventTarget {
             };
             await this._closing;
             check();
+            const before = this._port;
             await this._findAgain();
             check();
-            const opened = await this._open(this._port, check);
 
             try {
-                await within(
-                    Promise.all([this._greet(opened), opened.ready]),
-                    UsbBridge.timing.greeting,
-                    () =>
-                        new Problem(
-                            'bridgeNoUsb',
-                            'REV_6702 No answer over USB'
-                        )
-                );
-                check();
+                await this._start(check);
             } catch (error) {
-                this._end(opened, true);
+                // It was not the right one.
+                if (attempt === this._attempt) {
+                    this._port = before;
+                }
 
                 throw error;
             }
@@ -417,7 +424,7 @@ class UsbBridge extends EventTarget {
         const { content, kind } = message;
         opened.heard = steadyNow();
 
-        if (kind === FromBridge.HELLO) {
+        if (kind === FromBridge.GREETING) {
             opened.isGreeted ||= `${content}` === `${opened.nonce}`;
         } else if (!opened.isGreeted) {
             // It is from before.
@@ -477,6 +484,23 @@ class UsbBridge extends EventTarget {
         }
     }
 
+    private async _start(check: () => void) {
+        const opened = await this._open(this._port, check);
+
+        try {
+            await within(
+                Promise.all([this._greet(opened), opened.ready]),
+                UsbBridge.timing.greeting,
+                () => new Problem('bridgeNoUsb', 'REV_6702 No answer over USB')
+            );
+            check();
+        } catch (error) {
+            this._end(opened, true);
+
+            throw error;
+        }
+    }
+
     private async _write({ writer }: Opened, text: string) {
         await writer.write(Uint8Array.from(text, (x) => x.charCodeAt(0)));
     }
@@ -486,10 +510,12 @@ export const usbBridgeTiming = UsbBridge.timing;
 
 const bridges: UsbBridge[] = [];
 
-// Always the same one for the same port, so that adapter-use.ts knows when it is used
-// twice.
+// Always the same one for the same adapter, so that adapter-use.ts knows when it is used
+// twice. Nobody uses two of them at once, so a new port belongs to one without a
+// connection.
 export const usbBridge = (port: Port) => {
-    let bridge = bridges.find((x) => x.uses(port));
+    let bridge =
+        bridges.find((x) => x.uses(port)) ?? bridges.find((x) => x.adopt(port));
 
     if (!bridge) {
         bridge = new UsbBridge(port);

@@ -733,7 +733,7 @@ export const viController: LanguageData = {
     'problem.bridgeIncomplete':
         'Không phải tất cả cài đặt đều đến được bộ điều khiển, nên nó không lưu gì.',
     'problem.bridgeNoUsb':
-        'Không có trả lời qua USB. Việc này cần một Revvia CAN Bridge có phần mềm phiên bản 2.1 trở lên. Nếu phiên bản của nó cũ hơn, hãy cài phiên bản mới nhất, hoặc kết nối nó qua Bluetooth.',
+        'Không có phản hồi qua USB. Việc này cần một Revvia CAN Bridge có phần mềm phiên bản 2.1 trở lên. Nếu phiên bản của nó cũ hơn, hãy cài phiên bản mới nhất, hoặc kết nối nó qua Bluetooth.',
     'problem.bridgeNotRestarted':
         'Bộ chuyển đổi không khởi động lại bộ điều khiển. Hãy tắt xe rồi bật lại.',
     'problem.bridgeNotSent':

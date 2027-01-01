@@ -6,7 +6,7 @@ import { filter, first } from 'rxjs/operators';
 import { I18nService } from '../i18n/i18n.service';
 import { LogService } from './log.service';
 import { MessageService } from './message.service';
-import { problemText } from '../controller/problem';
+import { Problem, problemText } from '../controller/problem';
 import { SerialMethod, SerialService, SerialState } from './serial.service';
 
 // An iPad says that it is a Mac, but no Mac has a touch screen.
@@ -39,6 +39,8 @@ export class ConnectService {
         waiting: false,
         way: null,
     });
+    // What the last attempt failed with
+    private _problem: string | null = null;
     // When that was the last cable
     private _usbBridge: BluetoothDevice | null = null;
 
@@ -104,6 +106,7 @@ export class ConnectService {
             this._logService.event(`Failed to connect with ${way}: ${error}`);
 
             if (attempt === this._attempt) {
+                this._problem = error instanceof Problem ? error.id : null;
                 this._update({
                     error: problemText(error, (id, values) =>
                         this._i18nService.get(id, values)
@@ -123,11 +126,20 @@ export class ConnectService {
             return null;
         }
 
+        // The Revvia CAN Bridge answered, so the other way would say the same.
+        if (
+            this._usbBridge &&
+            !['bridgeNoUsb', 'cableOpen'].includes(`${this._problem}`)
+        ) {
+            return null;
+        }
+
         return this._serialService.methods().find((x) => x !== way) ?? null;
     }
 
     // Connects with the last adapter. A cable has to be chosen again, because
-    // plugging it in makes it a new one for the browser.
+    // plugging it in makes it a new one for the browser. Only the Revvia CAN Bridge finds
+    // its port again.
     async reconnect(): Promise<boolean> {
         const { way } = this.snapshot();
 
@@ -159,10 +171,9 @@ export class ConnectService {
             this._update({ waiting: false });
         }
 
-        // The Revvia CAN Bridge can find its port again.
-        const result =
-            (again && this._usbBridge) ||
-            (await this._serialService.connect(way));
+        const known = again ? this._usbBridge : null;
+        this._usbBridge = null;
+        const result = known ?? (await this._serialService.connect(way));
 
         if (typeof result === 'object') {
             this._usbBridge = result;
@@ -171,8 +182,6 @@ export class ConnectService {
                 attempt === this._attempt && this._openBluetooth(false, result)
             );
         }
-
-        this._usbBridge = null;
 
         if (result) {
             this._messageService.open(this._serialService);

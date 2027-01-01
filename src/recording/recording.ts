@@ -8,9 +8,15 @@ import type { Sample } from '../controller/history';
 // "usb" is candleLight, and "usbSerial" looks like a serial port.
 export type SourceKind = 'bluetooth' | 'usb' | 'usbSerial';
 
+type Adapter = Pick<RecordingInfo, 'isBridge' | 'sourceKind'>;
+
+// What to expect of it. The Revvia CAN Bridge counts every loss, and stops by itself. It
+// does that over USB too.
+export const adapterKind = ({ isBridge, sourceKind }: Adapter): SourceKind =>
+    isBridge ? 'bluetooth' : sourceKind;
+
 // These can stay active on the CAN bus when the page ends without stopping them.
-export const isUsb = ({ sourceKind }: { sourceKind: SourceKind }) =>
-    sourceKind !== 'bluetooth';
+export const isUsb = (info: Adapter) => adapterKind(info) !== 'bluetooth';
 
 export interface RecordingInfo {
     // Version of this app
@@ -34,6 +40,8 @@ export interface RecordingInfo {
     // Set by RecordingStore
     id: number;
     interrupted: number;
+    // The Revvia CAN Bridge, over USB
+    isBridge?: boolean;
     // How many events have live data. Missing in recordings of older versions.
     live?: number;
     // Known to be missing

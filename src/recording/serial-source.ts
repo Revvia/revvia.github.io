@@ -100,6 +100,10 @@ export class SerialSource implements RecordingSource {
         }
     }
 
+    get isBridge() {
+        return !!this._bridge;
+    }
+
     async finish() {
         await this._bridge?.finish();
 

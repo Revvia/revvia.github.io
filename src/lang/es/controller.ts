@@ -740,7 +740,7 @@ export const esController: LanguageData = {
     'problem.bridgeForSettings':
         'Este adaptador está conectado para los ajustes. Desconéctelo primero en la página "Conexión", y después empiece la grabación de nuevo.',
     'problem.bridgeInUse':
-        'Otro teléfono, computadora o programa usa este adaptador, por Bluetooth o USB. Desconéctelo primero allí, y después inténtelo de nuevo.',
+        'Otro teléfono, otra computadora u otro programa usa este adaptador, por Bluetooth o USB. Desconéctelo primero allí, y después inténtelo de nuevo.',
     'problem.bridgeIncomplete':
         'No todos los ajustes llegaron al controlador, así que no almacenó nada.',
     'problem.bridgeNoUsb':

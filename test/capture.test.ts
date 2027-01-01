@@ -131,6 +131,10 @@ test('starts with what was chosen, and says what is wrong', () => {
         id: 'missing',
         value: '2, maybe more',
     });
+    first({
+        info: { ...info, isBridge: true, lost: 2, sourceKind: 'usbSerial' },
+    });
+    assert.deepEqual(page.numbers.at(-1), { id: 'missing', value: '2' });
     first({ info: { ...info, live: 7, positions: 3 } });
     assert.deepEqual(page.numbers.slice(-2), [
         { id: 'live', value: '7' },
@@ -639,11 +643,19 @@ test('the bar tells about a recording that was cut off', () => {
     cutOff(2, 1);
     // A USB adapter can stay active on the CAN bus.
     assert.match(next.label, /was cut off.*[Uu]nplug the USB/);
-    list.next({
-        ...list.getValue(),
-        unfinished: [{ ...info, id: 4, sourceKind: 'bluetooth' }],
-    });
-    assert.equal(next.label, 'A recording was cut off.');
+
+    for (const more of [
+        { sourceKind: 'bluetooth' as const },
+        // It stops by itself.
+        { isBridge: true, sourceKind: 'usbSerial' as const },
+    ]) {
+        list.next({
+            ...list.getValue(),
+            unfinished: [{ ...info, id: 4, ...more }],
+        });
+        assert.equal(next.label, 'A recording was cut off.');
+    }
+
     state.next(recording);
     assert.equal(next.label, 'Recording CAN');
     next.onDestroy();
