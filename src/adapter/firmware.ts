@@ -32,7 +32,7 @@ export const PROGRAMS: Program[] = [
     { bytes: 506192, md5: '81a2998226a38b71526dfc95585efe69' },
     // Version 2.1, which also works over USB. Not published yet: if its file changes
     // before that, change this too.
-    { bytes: 542016, md5: '2293812d81e019b719a58f2269c71d30' },
+    { bytes: 542160, md5: '63bcad6de66bcc259af4bd996f0b6f78' },
 ];
 
 const toHex = (bytes: Uint8Array) =>
