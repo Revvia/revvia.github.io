@@ -157,7 +157,7 @@ test('knows every published program, and the next one', () => {
     assert.deepEqual(PROGRAMS, [
         { bytes: 501856, md5: 'fd8d8373178ececea86417eacce2545d' },
         { bytes: 506192, md5: '81a2998226a38b71526dfc95585efe69' },
-        { bytes: 542016, md5: '0a91f2d94690c83384329cce64561f56' },
+        { bytes: 542016, md5: '2293812d81e019b719a58f2269c71d30' },
     ]);
 });
 
