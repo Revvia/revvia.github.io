@@ -80,9 +80,9 @@ export const EXAMPLE_PAGES = [
     '3a c7 0f df 52 14 00 00 00 00 00 00 00 00 00 00 00',
 ].map(fromHex);
 
-// Those are from a blue adapter, which makes the versions itself. With another byte 67,
-// they are what a controller says on the serial connector.
-export const SERIAL = EXAMPLE_PAGES.flat().with(67, 4);
+// Those are from a blue adapter, which makes the versions and the CAN bus settings itself.
+// With others, they are what a controller says on the serial connector.
+export const SERIAL = EXAMPLE_PAGES.flat().with(101, 33);
 export const LDGET_MESSAGE =
     'c9 14 02 4c 44 47 45 54 00 00 00 00 00 00 00 00 00 00 00 00 00 00 81 0d';
 export const SHOW_MESSAGE =

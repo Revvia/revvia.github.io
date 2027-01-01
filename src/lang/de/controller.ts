@@ -566,7 +566,7 @@ export const deController: LanguageData = {
     'risk.phaseTime':
         'Zu viel Strom über zu lange Zeit überhitzt den Controller und lässt ihn durchbrennen. In der Firmware, die wir gelesen haben, schaltet 0 diesen Schutz aus.',
     'risk.rateOfDecline':
-        'Der Motor zieht möglicherweise länger weiter, als Sie erwarten, nachdem Sie das Gas geschlossen haben.',
+        'Der Motor zieht möglicherweise länger weiter, als Sie erwarten, nachdem Sie das Gas weggenommen haben.',
     'risk.speedLimitsOff':
         'In der Firmware, die wir gelesen haben, wirken die Grenzen für Fahrstufen, Geschwindigkeitsbegrenzer, Rückwärtsfahrt und Schiebehilfe nur, solange das eingeschaltet ist. Das Fahrzeug fährt möglicherweise viel schneller als erwartet, auch rückwärts. Niemand hat es ausprobiert.',
     'risk.startingTorque':
@@ -1174,7 +1174,7 @@ export const deController: LanguageData = {
         'Wie schnell die Leistung folgt, wenn Sie Gas geben. Höher ist schneller.',
     'field.rateOfDecline': 'Verzögerungsrate',
     'fieldHelp.rateOfDecline':
-        'Wie schnell die Leistung sinkt, wenn Sie das Gas schließen. Höher ist schneller.',
+        'Wie schnell die Leistung sinkt, wenn Sie das Gas wegnehmen. Höher ist schneller.',
     'field.softStart': 'Sanftanlauf',
     'fieldHelp.softStart': 'Beschleunigt sanft aus dem Stand.',
     'field.softStartGrade': 'Stufe des Sanftanlaufs',
@@ -1319,7 +1319,7 @@ export const deController: LanguageData = {
         'Ab dieser Temperatur sinkt die Leistung, und bei etwa 20 °C (36 °F) mehr stoppt sie. Eine Firmwareversion benutzt 120 °C statt Werten unter 51 °C oder über 199 °C. Manche Versionen benutzen das nicht oder für etwas anderes.',
     'field.regenerativeBrakingEBS': 'Rekuperation (EBS)',
     'fieldHelp.regenerativeBrakingEBS':
-        'Wie stark der Motor bremst und den Akku lädt. Beginnen Sie niedrig: Das Rad kann auf nasser Straße rutschen. Die Handbücher sagen 8 bis 20 % für zwei Räder und 20 bis 30 % für drei oder vier. 0 ist aus, für Akkus, die nicht auf diese Weise geladen werden können.',
+        'Wie stark der Motor bremst und den Akku lädt. Zu viel kann die Räder auf nasser Straße rutschen lassen. Die Handbücher sagen 8 bis 20 % für zwei Räder und 20 bis 30 % für drei oder vier. 0 ist aus, für Akkus, die nicht auf diese Weise geladen werden können.',
     'field.lowBrake': 'Low-Bremse',
     'fieldHelp.lowBrake':
         'Ein Bremsschalter, der mit Masse verbindet. Andere Versionen nennen das „Motor noise reduction“ und sagen, dass man damit „Feldschwächungs-Koeffizient“ um 25 erhöhen soll, sonst dreht sich der Motor bei hoher Geschwindigkeit zu schnell.',

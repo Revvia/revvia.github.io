@@ -112,8 +112,11 @@ test('the versions are only there when the controller sent them', () => {
     assert.deepEqual(has(bridge), [false, false]);
     assert.deepEqual(has(SERIAL), [true, true]);
 
-    // All five numbers belong to the adapter. A controller can have some of them.
-    for (const i of [0, 49, 50, 67, 101]) {
+    // The original software saves something else there.
+    assert.deepEqual(has(blue.with(67, 10)), [false, false]);
+
+    // All four numbers belong to the adapter. A controller can have some of them.
+    for (const i of [0, 49, 50, 101]) {
         assert.deepEqual(has(blue.with(i, 1)), [true, true], `${i}`);
     }
 });

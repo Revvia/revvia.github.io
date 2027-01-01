@@ -1,4 +1,10 @@
-import { CAN_BYTE, isFromCan, isKnownByte } from './can-setting';
+import {
+    CAN_BYTE,
+    isFromBlueAdapter,
+    isFromCan,
+    isKnownByte,
+    withVersionsOf,
+} from './can-setting';
 import {
     changedFields,
     copyField,
@@ -261,10 +267,14 @@ export const blindSettings = (
         return settings;
     }
 
-    const { bytes, fields: names } = differences(settings, had[0]);
+    // What a blue adapter made up is worth less than what was there.
+    const wanted = isFromBlueAdapter(settings)
+        ? withVersionsOf(had[0], settings)
+        : settings;
+    const { bytes, fields: names } = differences(wanted, had[0]);
     const isKnown = hasUnknownOf(settings, had);
 
-    return copyDifferences(settings, had[0], {
+    return copyDifferences(wanted, had[0], {
         bytes: bytes.filter((i) => isKnown || i === CAN_BYTE),
         fields: names,
     });

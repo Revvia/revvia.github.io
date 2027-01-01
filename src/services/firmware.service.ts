@@ -1,5 +1,5 @@
 import { BehaviorSubject } from 'rxjs';
-import { CAN_BYTE } from '../controller/can-setting';
+import { BLUE_ADAPTER } from '../controller/can-setting';
 import { ControllerService, UpdateSession } from './controller.service';
 import { di } from 'fudgel';
 import { differences } from '../controller/write-order';
@@ -53,15 +53,6 @@ const IDLE: FirmwareState = {
     result: null,
 };
 const READ_ATTEMPTS = 3;
-// What the blue adapter puts into all settings, whatever the controller says. See
-// docs/blue-adapter.md.
-const ADAPTER_BYTES: readonly [number, number][] = [
-    [0, 20],
-    [49, 232],
-    [50, 113],
-    [67, 3],
-    [CAN_BYTE, 0x20],
-];
 
 // The controller may have no program that works.
 export const isBroken = (result: FirmwareResult | null) =>
@@ -184,7 +175,7 @@ export class FirmwareService {
             throw new Problem('writeNoRead', 'REV_4809 No settings');
         }
 
-        if (ADAPTER_BYTES.some(([i, value]) => settings[i] !== value)) {
+        if (BLUE_ADAPTER.some(([i, value]) => settings[i] !== value)) {
             throw new Problem('firmwareAdapter', 'REV_4810 Other settings');
         }
 

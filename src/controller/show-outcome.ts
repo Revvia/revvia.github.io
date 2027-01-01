@@ -452,7 +452,8 @@ export const writeOutcome = (
                 ? [...common, text('write.memory.details')]
                 : [was, text('write.waits'), ...counts, faultText],
             steps: [
-                doNotDrive,
+                // When it is right, this is what every write does before a restart.
+                !isRight && doNotDrive,
                 !isRight && mayBeOther && text('write.step.wrongOne'),
                 ...restart,
                 connect,

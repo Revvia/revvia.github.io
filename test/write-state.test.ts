@@ -282,10 +282,7 @@ test('what is said is never better than what is known, in every combination', ()
     const check = (x: ControllerRecord) => {
         const { base, fault, isUnread, now, wanted } = x;
         const same = (a: readonly number[], b: readonly number[]) =>
-            a
-                .slice(0, 112)
-                // These are from a blue adapter, which makes the versions.
-                .every((y, i) => [49, 50, 67].includes(i) || y === b[i]);
+            a.slice(0, 112).every((y, i) => i === 67 || y === b[i]);
         const isRight = !!now && !isUnread && same(now, wanted);
         // Only data without a known meaning is different.
         const isOtherData =
@@ -428,7 +425,6 @@ test('what is said is never better than what is known, in every combination', ()
         assert.ok(!base || !says('write.step.noBackup'), about);
         const isBad =
             level === 'problem' ||
-            (isRight && !!fault) ||
             (!isRight && isTooEarly) ||
             (isAsBefore && !isRight && !x.isRestarted);
         assert.equal(says('write.step.doNotDrive'), isBad && !isOther, about);
@@ -1166,7 +1162,8 @@ test('fault 9 only means that storing failed after a restart', () => {
     assert.equal(before.level, 'warning');
     assert.equal(before.title, text('write.verdict.memory'));
     assert.ok(before.steps.includes(text('write.step.restart')));
-    assert.ok(before.steps.includes(text('write.step.doNotDrive')));
+    // Nothing is wrong so far.
+    assert.ok(!before.steps.includes(text('write.step.doNotDrive')));
     assert.ok(before.buttons.includes('restarted'));
     // Compared again without a restart: the same
     const again = readBack(first, reading(SENT, { fault: true }));
@@ -1677,7 +1674,7 @@ test('the factory mode is explained instead of writing again', () => {
 });
 
 test('versions that the controller ignores are not sent again and again', () => {
-    const now = SENT.with(67, 4);
+    const now = SENT.with(101, 33);
     const wanted = now.with(49, 9);
     const { buttons, primary, steps } = show({
         ...DONE,

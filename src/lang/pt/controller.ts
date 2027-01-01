@@ -1294,7 +1294,7 @@ export const ptController: LanguageData = {
         'A potência cai a partir desta temperatura e para com cerca de 20 °C (36 °F) a mais. Uma versão do firmware usa 120 °C em vez de valores abaixo de 51 °C ou acima de 199 °C. Algumas versões não usam isto, ou usam para outra coisa.',
     'field.regenerativeBrakingEBS': 'Frenagem regenerativa (EBS)',
     'fieldHelp.regenerativeBrakingEBS':
-        'Com que força o motor freia e carrega a bateria. Comece com um valor baixo: a roda pode derrapar em uma pista molhada. Os manuais dizem 8 a 20 % para duas rodas e 20 a 30 % para três ou quatro. 0 é desativado, para baterias que não podem ser carregadas desta forma.',
+        'Com que força o motor freia e carrega a bateria. Um valor alto demais pode fazer as rodas derraparem em uma pista molhada. Os manuais dizem 8 a 20 % para duas rodas e 20 a 30 % para três ou quatro. 0 é desativado, para baterias que não podem ser carregadas desta forma.',
     'field.lowBrake': 'Freio em nível baixo',
     'fieldHelp.lowBrake':
         'Um interruptor do freio que conecta ao terra. Outras versões chamam isto de "Motor noise reduction" e dizem para aumentar "Coeficiente do enfraquecimento de campo" em 25 com isto, senão o motor gira rápido demais em alta velocidade.',
@@ -1574,7 +1574,7 @@ export const ptController: LanguageData = {
     'throttle.stepClosed':
         'Ponta vermelha no fio de sinal, acelerador solto. Três leituras: depois de soltá-lo devagar, depois de deixá-lo voltar de uma vez e enquanto move o cabo dele.',
     'throttle.stepOpen':
-        'Gire o acelerador devagar até o fim, só por um momento. Três leituras.',
+        'Abra o acelerador devagar até o fim, só por um momento. Três leituras.',
     'throttle.closed': 'Solto',
     'throttle.opened': 'No máximo',
     'throttle.reading': 'Leitura {number}, em V',
@@ -1613,7 +1613,7 @@ export const ptController: LanguageData = {
     'throttle.problem.range':
         'O acelerador solto e o acelerador no máximo estão próximos demais um do outro para configurações seguras. Meça novamente e verifique o acelerador.',
     'throttle.problem.swapped':
-        'A tensão precisa subir quando você gira o acelerador. Meça novamente e não troque simplesmente os números. Se ela realmente cair, não use estas configurações: o motor poderia arrancar com potência total.',
+        'A tensão precisa subir quando você abre o acelerador. Meça novamente e não troque simplesmente os números. Se ela realmente cair, não use estas configurações: o motor poderia arrancar com potência total.',
     'throttle.problem.voltage':
         'Estas tensões não são possíveis para um acelerador. A alimentação é de 3 a 5,5 V, e o sinal é mais baixo.',
 };

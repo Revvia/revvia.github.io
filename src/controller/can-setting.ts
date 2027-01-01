@@ -11,8 +11,7 @@ export const CAN_BYTE = 101;
 // The model, the versions and the byte above. The controller doesn't send them on the
 // CAN bus. The usual blue adapter has them from somewhere else, and Revvia CAN Bridge
 // doesn't.
-const VERSION_BYTES = [49, 50];
-const NOT_ON_CAN = [0, ...VERSION_BYTES, CAN_BYTE];
+const NOT_ON_CAN = [0, 49, 50, CAN_BYTE];
 
 // If these came over the CAN bus. Then nobody knows what the bytes above are. This is
 // also true for a damaged or made up file with zeros there, and that is fine, because
@@ -22,25 +21,33 @@ export const isFromCan = (settings: Settings) =>
 
 // If this byte can be compared. A number that nobody read is no difference.
 export const isKnownByte = (a: Settings, b: Settings, byte: number) =>
-    VERSION_BYTES.includes(byte)
-        ? hasVersions(a) && hasVersions(b)
-        : !NOT_ON_CAN.includes(byte) || !(isFromCan(a) || isFromCan(b));
+    !NOT_ON_CAN.includes(byte) || !(isFromCan(a) || isFromCan(b));
 
-// What the usual blue adapter always says about the model, the versions, a byte without
-// a known meaning, and the byte above, see docs/blue-adapter.md. The versions alone are
-// not enough, because a controller on the serial connector had the same.
-const BLUE_ADAPTER = new Map([
+// What the usual blue adapter puts into all settings, whatever the controller says: the
+// model, the versions, a byte without a known meaning, and the byte above. See
+// docs/blue-adapter.md.
+export const BLUE_ADAPTER: readonly (readonly [number, number])[] = [
     [0, 20],
     [49, 232],
     [50, 113],
     [67, 3],
-    [CAN_BYTE, 32],
-]);
+    [CAN_BYTE, 0x20],
+];
+
+// Only for settings as they were read, not for a mix of two. The versions alone are not
+// enough, because controllers on the serial connector had the same. Byte 67 doesn't
+// count, because the original software puts something else there when it saves a file.
+export const isFromBlueAdapter = (settings: Settings) =>
+    BLUE_ADAPTER.every(([i, x]) => i === 67 || settings[i] === x);
 
 // If the versions are from the controller, and not from a CAN adapter or nowhere
 export const hasVersions = (settings: Settings) =>
-    !isFromCan(settings) &&
-    [...BLUE_ADAPTER].some(([i, value]) => settings[i] !== value);
+    !isFromCan(settings) && !isFromBlueAdapter(settings);
+
+// The same settings with the versions and the byte above of other ones. Nobody should
+// write what a blue adapter made up. The model stays, because it is only compared.
+export const withVersionsOf = (other: Settings, settings: Settings) =>
+    settings.map((x, i) => (i && NOT_ON_CAN.includes(i) ? other[i] : x));
 
 const SPEEDS = ['1 Mbit/s', '500 kbit/s', '250 kbit/s', '125 kbit/s'];
 

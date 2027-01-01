@@ -488,7 +488,7 @@ export const viController: LanguageData = {
     'risk.fluxWeakening':
         'Quá mức có thể làm yếu vĩnh viễn nam châm của động cơ và làm cháy bộ điều khiển.',
     'risk.interlockPort':
-        'Theo tên gọi, chức năng này dừng động cơ vào những lúc nhất định, chẳng hạn khi đang đỗ (P) hoặc khi không có người ngồi trên yên. Nếu không có nó, hoặc nếu tín hiệu sai, động cơ có thể chạy bất ngờ.',
+        'Theo tên gọi, chức năng này dừng động cơ vào những lúc nhất định, chẳng hạn khi đang đỗ (P) hoặc khi không có người ngồi trên ghế. Nếu không có nó, hoặc nếu tín hiệu sai, động cơ có thể chạy bất ngờ.',
     'risk.motorMatch':
         'Nếu giá trị này không khớp với động cơ, động cơ có thể rung giật, quay sai chiều hoặc quay mất kiểm soát.',
     'risk.outputPort':
@@ -1279,7 +1279,7 @@ export const viController: LanguageData = {
         'Công suất giảm từ nhiệt độ này trở lên, và dừng khi cao hơn khoảng 20 °C (36 °F). Một phiên bản firmware dùng 120 °C thay cho các giá trị dưới 51 °C hoặc trên 199 °C. Một số phiên bản không dùng giá trị này, hoặc dùng nó cho việc khác.',
     'field.regenerativeBrakingEBS': 'Phanh tái sinh (EBS)',
     'fieldHelp.regenerativeBrakingEBS':
-        'Động cơ phanh và sạc pin mạnh như thế nào. Hãy bắt đầu ở mức thấp: bánh xe có thể trượt trên đường ướt. Các tài liệu hướng dẫn nói là 8 đến 20 % cho hai bánh, và 20 đến 30 % cho ba hoặc bốn bánh. 0 là tắt, dành cho pin không thể sạc theo cách này.',
+        'Động cơ phanh và sạc pin mạnh như thế nào. Giá trị quá cao có thể làm các bánh xe trượt trên đường ướt. Các tài liệu hướng dẫn nói là 8 đến 20 % cho hai bánh, và 20 đến 30 % cho ba hoặc bốn bánh. 0 là tắt, dành cho pin không thể sạc theo cách này.',
     'field.lowBrake': 'Phanh mức thấp',
     'fieldHelp.lowBrake':
         'Công tắc phanh nối với mát. Các phiên bản khác gọi đây là "Motor noise reduction", và nói rằng phải tăng "Hệ số giảm từ thông" thêm 25 cùng với nó, nếu không động cơ quay quá nhanh ở tốc độ cao.',
@@ -1364,7 +1364,7 @@ export const viController: LanguageData = {
     'portFunction.55': 'Đỗ (P), có thể tự vào hoặc tự thoát',
     'portFunction.56': 'Ắc quy axit-chì hoặc pin lithium',
     'portFunction.58': 'Giữ tốc độ (cruise) và lùi',
-    'portFunction.60': 'Công tắc yên xe',
+    'portFunction.60': 'Công tắc ghế',
     'portFunction.61': 'Quạt',
     'portFunction.65': 'Tắt kiểm soát lực kéo',
     // Only names in the original software say what these do, except for

@@ -1298,7 +1298,7 @@ export const esController: LanguageData = {
         'La potencia baja a partir de esta temperatura, y se corta a unos 20 °C (36 °F) más. Una versión de firmware usa 120 °C en lugar de valores por debajo de 51 °C o por encima de 199 °C. Algunas versiones no usan esto, o lo usan para otra cosa.',
     'field.regenerativeBrakingEBS': 'Frenado regenerativo (EBS)',
     'fieldHelp.regenerativeBrakingEBS':
-        'Con qué fuerza frena el motor y carga la batería. Empiece bajo: la rueda puede patinar en una carretera mojada. Los manuales dicen de 8 a 20 % para dos ruedas, y de 20 a 30 % para tres o cuatro. 0 es desactivado, para baterías que no se pueden cargar de esta manera.',
+        'Con qué fuerza frena el motor y carga la batería. Demasiado puede hacer que las ruedas patinen en una carretera mojada. Los manuales dicen de 8 a 20 % para dos ruedas, y de 20 a 30 % para tres o cuatro. 0 es desactivado, para baterías que no se pueden cargar de esta manera.',
     'field.lowBrake': 'Freno bajo',
     'fieldHelp.lowBrake':
         'Un interruptor de freno que conecta a masa. Otras versiones llaman a esto "Motor noise reduction", y dicen que con ello se suba "Coeficiente de debilitamiento de campo" en 25, o el motor gira demasiado rápido a alta velocidad.',

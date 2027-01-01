@@ -1272,7 +1272,7 @@ export const enUSController: LanguageData = {
         'Power falls from this temperature on, and stops at about 20 °C (36 °F) more. One firmware version uses 120 °C instead of values below 51 °C or above 199 °C. Some versions do not use this, or use it for something else.',
     'field.regenerativeBrakingEBS': 'Regenerative braking (EBS)',
     'fieldHelp.regenerativeBrakingEBS':
-        'How strongly the motor brakes and charges the battery. Start low: the wheel can slip on a wet road. The manuals say 8 to 20 % for two wheels, and 20 to 30 % for three or four. 0 is off, for batteries that can not be charged in this way.',
+        'How strongly the motor brakes and charges the battery. Too much can make the wheels slip on a wet road. The manuals say 8 to 20 % for two wheels, and 20 to 30 % for three or four. 0 is off, for batteries that can not be charged in this way.',
     'field.lowBrake': 'Low brake',
     'fieldHelp.lowBrake':
         'A brake switch that connects to ground. Other versions call this "Motor noise reduction", and say to raise "Flux weakening coefficient" by 25 with it, or the motor turns too fast at high speed.',

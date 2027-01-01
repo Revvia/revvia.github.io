@@ -1186,7 +1186,7 @@ export const frController: LanguageData = {
         'Des versions différentes peuvent signaler le même numéro.',
     'field.hardwareVersion': 'Version du matériel',
 
-    'fieldHelp.hardwareVersion': 'N’est peut-être pas exact.',
+    'fieldHelp.hardwareVersion': 'N’est peut-être pas exacte.',
     'field.maxRpmGear1': 'Vitesse du niveau bas',
     'fieldHelp.maxRpmGear1':
         'La vitesse maximale du moteur au niveau bas, en pourcentage de « Vitesse du contrôle de descente ». Ne fonctionne probablement que lorsque le contrôle de descente est activé.',
@@ -1311,7 +1311,7 @@ export const frController: LanguageData = {
         'La puissance baisse à partir de cette température, et s’arrête à environ 20 °C (36 °F) de plus. Une version du firmware utilise 120 °C au lieu de valeurs en dessous de 51 °C ou au-dessus de 199 °C. Certaines versions n’utilisent pas cela, ou l’utilisent pour autre chose.',
     'field.regenerativeBrakingEBS': 'Freinage régénératif (EBS)',
     'fieldHelp.regenerativeBrakingEBS':
-        'Avec quelle force le moteur freine et charge la batterie. Commencez bas : la roue peut glisser sur une route mouillée. Les manuels disent 8 à 20 % pour deux roues, et 20 à 30 % pour trois ou quatre. 0 signifie désactivé, pour les batteries qui ne peuvent pas être chargées de cette manière.',
+        'Avec quelle force le moteur freine et charge la batterie. Une valeur trop élevée peut faire glisser les roues sur une route mouillée. Les manuels disent 8 à 20 % pour deux roues, et 20 à 30 % pour trois ou quatre. 0 signifie désactivé, pour les batteries qui ne peuvent pas être chargées de cette manière.',
     'field.lowBrake': 'Frein à l’état bas (Low brake)',
     'fieldHelp.lowBrake':
         'Un contacteur de frein qui relie à la masse. D’autres versions appellent cela « Motor noise reduction », et disent d’augmenter « Coefficient de défluxage » de 25 avec cela, sinon le moteur tourne trop vite à haute vitesse.',

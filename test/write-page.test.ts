@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, test } from 'node:test';
 import { di, metadata } from 'fudgel';
-import { EXAMPLE_PAGES, text } from './helpers';
+import { SERIAL, text } from './helpers';
 import { fields } from '../src/fields';
 import type { Question } from '../src/services/confirm.service';
 import { readField, writeField } from '../src/controller/field-values';
@@ -31,7 +31,7 @@ const { SettingsService } = await import('../src/services/settings.service');
 const { UnsavedService } = await import('../src/services/unsaved.service');
 const { WriteService } = await import('../src/services/write.service');
 
-const EXAMPLE = EXAMPLE_PAGES.flat();
+const EXAMPLE = SERIAL;
 const settings = di(SettingsService);
 const service = di(WriteService) as any;
 const written: unknown[][] = [];

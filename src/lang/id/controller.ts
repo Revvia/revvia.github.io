@@ -1286,7 +1286,7 @@ export const idController: LanguageData = {
         'Tenaga turun mulai dari suhu ini, dan berhenti pada suhu sekitar 20 °C (36 °F) lebih tinggi. Satu versi firmware menggunakan 120 °C sebagai ganti nilai di bawah 51 °C atau di atas 199 °C. Sebagian versi tidak menggunakan ini, atau menggunakannya untuk hal lain.',
     'field.regenerativeBrakingEBS': 'Pengereman regeneratif (EBS)',
     'fieldHelp.regenerativeBrakingEBS':
-        'Seberapa kuat motor penggerak mengerem dan mengisi baterai. Mulailah dari nilai rendah: roda dapat selip di jalan basah. Manual-manual menyebutkan 8 sampai 20 % untuk roda dua, dan 20 sampai 30 % untuk roda tiga atau empat. 0 berarti nonaktif, untuk baterai yang tidak dapat diisi dengan cara ini.',
+        'Seberapa kuat motor penggerak mengerem dan mengisi baterai. Nilai yang terlalu tinggi dapat membuat roda-roda selip di jalan basah. Manual-manual menyebutkan 8 sampai 20 % untuk roda dua, dan 20 sampai 30 % untuk roda tiga atau empat. 0 berarti nonaktif, untuk baterai yang tidak dapat diisi dengan cara ini.',
     'field.lowBrake': 'Rem low',
     'fieldHelp.lowBrake':
         'Sakelar rem yang terhubung ke ground. Versi lain menyebutnya "Motor noise reduction", dan menyebutkan agar "Koefisien pelemahan fluks" dinaikkan 25 bersamanya, atau motor penggerak berputar terlalu cepat pada kecepatan tinggi.',

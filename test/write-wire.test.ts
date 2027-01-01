@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { afterEach, beforeEach, test } from 'node:test';
 import { ControllerService } from '../src/services/controller.service';
 import { fields } from '../src/fields';
-import { fromHex, until, wait } from './helpers';
+import { SERIAL, fromHex, until, wait } from './helpers';
 import {
     beginTest,
     endTest,
@@ -42,6 +42,9 @@ const PAGE_4_WITH_12 =
 // Without a known old one, it is in both.
 const PAGE_5_WITH_12 =
     'c9 14 02 50 05 c0 00 c0 00 c8 80 c0 0b c0 25 c3 11 c0 00 58 00 0c aa 0d';
+// Channel B and 250 kbit/s
+const PAGE_6_WITH_33 =
+    'c9 14 02 50 06 c0 00 c0 0f c0 8a c2 09 c1 10 c2 07 c0 00 cb 92 21 ab 0d';
 // Channel B and 500 kbit/s
 const PAGE_6_WITH_CAN =
     'c9 14 02 50 06 c0 00 c0 0f c0 8a c2 09 c1 10 c2 07 c0 00 cb 92 11 9b 0d';
@@ -167,17 +170,20 @@ test('without reading first', async () => {
 });
 
 test('CAN bus settings only when they are wanted', async () => {
-    const tab = await start();
-    openFile(tab, EXAMPLE.with(101, 0x11).with(47, 17));
+    const tab = await start(SERIAL);
+    openFile(tab, SERIAL.with(101, 0x11).with(47, 17));
     assert.match(tab.form().can, /channel B, 500 kbit\/s/);
     assert.deepEqual(
         tab.form().checks.map((x) => x.id),
         []
     );
     await tab.write.write(tab.plan());
-    assert.deepEqual(framesOf(tab.device), expected({ 3: PAGE_3_WITH_17 }));
+    assert.deepEqual(
+        framesOf(tab.device),
+        expected({ 3: PAGE_3_WITH_17, 6: PAGE_6_WITH_33 })
+    );
     tab.device.received = [];
-    openFile(tab, EXAMPLE.with(101, 0x11).with(47, 17));
+    openFile(tab, SERIAL.with(101, 0x11).with(47, 17));
     // Nothing else is different now.
     assert.equal(tab.form().cannot, 'noChanges');
     const { checks } = tab.form({ withCan: true });
@@ -185,7 +191,7 @@ test('CAN bus settings only when they are wanted', async () => {
         checks.map((x) => x.id),
         ['canSetting']
     );
-    assert.match(checks[0].text, /channel A, 250 kbit\/s.*channel B, 500/);
+    assert.match(checks[0].text, /channel B, 250 kbit\/s.*channel B, 500/);
     await tab.write.write(tab.plan({ withCan: true }));
     assert.deepEqual(
         framesOf(tab.device),

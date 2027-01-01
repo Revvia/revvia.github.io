@@ -1179,7 +1179,7 @@ export const zhController: LanguageData = {
         '从这个温度起，功率下降，再高约 20 °C (36 °F) 时停止。某个固件版本会用 120 °C 代替低于 51 °C 或高于 199 °C 的值。有些版本不使用此项，或把它用于其他用途。',
     'field.regenerativeBrakingEBS': '再生制动 (EBS)',
     'fieldHelp.regenerativeBrakingEBS':
-        '电机制动并给电池充电的强度。请从低值开始：车轮在湿滑路面上可能会打滑。各手册说两轮车为 8 到 20 %，三轮或四轮车为 20 到 30 %。0 为关闭，用于不能以这种方式充电的电池。',
+        '电机制动并给电池充电的强度。过高时，车轮在湿滑路面上可能会打滑。各手册说两轮车为 8 到 20 %，三轮或四轮车为 20 到 30 %。0 为关闭，用于不能以这种方式充电的电池。',
     'field.lowBrake': '低刹',
     'fieldHelp.lowBrake':
         '接地的刹车开关。其他版本称之为“Motor noise reduction”（电机降噪），并说开启时要把“弱磁系数”调高 25，否则电机在高速时会转得过快。',
@@ -1434,7 +1434,7 @@ export const zhController: LanguageData = {
         '红表笔接触信号线，松开油门。读数三次：缓慢回位后、松手让它弹回后，以及晃动它的线缆时。',
     'throttle.stepOpen': '缓慢打开油门到底，只停留片刻。读数三次。',
     'throttle.closed': '松开',
-    'throttle.opened': '转到底',
+    'throttle.opened': '开到底',
     'throttle.reading': '读数 {number}，单位 V',
     'throttle.supply': '供电线，单位 V',
     'throttle.needed':

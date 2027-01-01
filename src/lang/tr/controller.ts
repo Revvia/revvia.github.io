@@ -1277,7 +1277,7 @@ export const trController: LanguageData = {
         'Güç bu sıcaklıktan itibaren düşer ve yaklaşık 20 °C (36 °F) fazlasında kesilir. Bir yazılım sürümü, 51 °C altındaki veya 199 °C üstündeki değerler yerine 120 °C kullanır. Bazı sürümler bunu kullanmaz veya başka bir şey için kullanır.',
     'field.regenerativeBrakingEBS': 'Rejeneratif frenleme (EBS)',
     'fieldHelp.regenerativeBrakingEBS':
-        'Motorun ne kadar güçlü fren yaptığı ve bataryayı şarj ettiği. Düşük başlayın: Tekerlek ıslak yolda kayabilir. Kılavuzlar iki tekerlek için %8 ile %20, üç veya dört tekerlek için %20 ile %30 arasını söylüyor. 0 kapalıdır; bu şekilde şarj edilemeyen bataryalar içindir.',
+        'Motorun ne kadar güçlü fren yaptığı ve bataryayı şarj ettiği. Çok yüksek bir değer, tekerleklerin ıslak yolda kaymasına neden olabilir. Kılavuzlar iki tekerlek için %8 ile %20, üç veya dört tekerlek için %20 ile %30 arasını söylüyor. 0 kapalıdır; bu şekilde şarj edilemeyen bataryalar içindir.',
     'field.lowBrake': 'Düşük seviyeli fren',
     'fieldHelp.lowBrake':
         'Şaseye bağlayan bir fren anahtarı. Diğer sürümler buna "Motor noise reduction" diyor ve bununla birlikte "Akı zayıflatma katsayısı" değerinin 25 artırılmasını söylüyor, yoksa motor yüksek hızda fazla hızlı döner.',
