@@ -260,6 +260,11 @@ export class BluetoothService implements MessageInterface {
         await this._bridge?.checkWrite();
     }
 
+    // Only the Revvia CAN Bridge can hear the battery.
+    get batteryLevel() {
+        return this._bridge?.batteryLevel ?? null;
+    }
+
     // It is on the CAN bus, and not on the serial connector.
     get isBridge() {
         return !!this._bridge;

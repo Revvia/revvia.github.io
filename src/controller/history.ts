@@ -19,6 +19,8 @@ export interface Sample {
     flags: number;
     status: number;
     faults: number;
+    // Null when the battery didn't send it. Rides from before 2027 don't have it.
+    batteryLevel?: number | null;
 }
 
 export interface Metric {
@@ -28,6 +30,8 @@ export interface Metric {
     decimals: number;
     // Show the lowest value too, because it means something
     lowest?: boolean;
+    // Most connections never have it, so it is only shown when there is a value.
+    optional?: boolean;
     // The smallest range of the graph, so noise doesn't look like a change
     minRange: number;
     value: (sample: Sample) => number | null;
@@ -77,6 +81,15 @@ export const metrics: Metric[] = [
         decimals: 0,
         minRange: 10,
         value: (s) => s.motorTemp,
+    },
+    {
+        id: 'batteryLevel',
+        unit: '%',
+        decimals: 0,
+        lowest: true,
+        minRange: 10,
+        optional: true,
+        value: (s) => s.batteryLevel ?? null,
     },
 ];
 
@@ -144,6 +157,7 @@ export const toSample = (
         flags,
         status,
         faults,
+        batteryLevel: live.batteryLevel ?? null,
     };
 };
 
@@ -244,7 +258,7 @@ export class History {
         const temperatures = ['controllerTemp', 'motorTemp'];
         const { convert } = displayUnit('°C', temperatureUnit);
         const cell = (sample: Sample, name: keyof Sample) => {
-            const value = sample[name];
+            const value = sample[name] ?? null;
 
             if (value === null) {
                 return '';

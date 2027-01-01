@@ -906,6 +906,8 @@ export const jaController: LanguageData = {
         '線:5秒間の平均と、その周りの最小値から最大値までの範囲。赤:設定の上限または下限を超えていて、部品やバッテリーが損傷することがあります。黄:それに近く、出力がすでに下げられている可能性があります。色がない場合は、制限値が不明か、近くにありません。',
     'dashboard.historyNote':
         'アプリを閉じるまで保持されます。長く残すには、「走行」ページで走行を記録するか、「ファイル」タブで保存してください。',
+    'dashboard.batteryLevelNote':
+        'バッテリー残量は、バッテリー自体がCANバスで送っている値です。Sondors Metacycleでしか確認されていないため、ほかの車両では正しくないことがあります。',
     'chart.danger': '赤の領域',
     'chart.dangerReached': '赤の領域に達しました。',
     'chart.warning': '黄の領域',
@@ -927,6 +929,7 @@ export const jaController: LanguageData = {
     'metric.power': 'バッテリー電力',
     'metric.current': 'バッテリー電流',
     'metric.voltage': 'バッテリー電圧',
+    'metric.batteryLevel': 'バッテリー残量',
     'metric.controllerTemp': 'コントローラー温度',
     'metric.motorTemp': 'モーター温度',
     'metric.qCurrent': 'Q軸電流',

@@ -71,6 +71,7 @@ const SAMPLE_COLUMNS: Column<Sample>[] = [
     whole('flags', 0, 255),
     whole('status', 0, 255),
     whole('faults', 0, 0xffffffff),
+    { ...whole('batteryLevel', 0, 100), optional: true },
 ];
 
 const PLACE_COLUMNS: Column<Fix>[] = [
@@ -131,7 +132,7 @@ const round = (value: number, decimals: number) => +value.toFixed(decimals);
 const rowText = <Row>(row: Row, columns: Column<Row>[]) =>
     columns
         .flatMap(({ decimals, name, property }) => {
-            const value = row[property] as number | null;
+            const value = (row[property] ?? null) as number | null;
 
             return value === null ? [] : [`${name}=${round(value, decimals)}`];
         })
@@ -163,7 +164,7 @@ const table = <Row extends { time: number }>(
     rows: rows.map((row) => [
         round((row.time - started) / 1000, 3),
         ...columns.map(({ decimals, property }) => {
-            const value = row[property] as number | null;
+            const value = (row[property] ?? null) as number | null;
 
             return value === null ? null : round(value, decimals);
         }),

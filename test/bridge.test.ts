@@ -107,6 +107,7 @@ const start = async () => {
     const all = setup();
     const { bluetooth } = all;
     const tab = openTab(navigator.locks, {
+        batteryLevel: () => bluetooth.batteryLevel,
         isBridge: () => bluetooth.isBridge,
         prepareWrite: () => bluetooth.prepareWrite(),
     });
@@ -214,6 +215,18 @@ test('shows the settings and live data', async () => {
     await until('live data', () => voltage > 0);
     assert.equal(voltage, 75.7);
     assert.ok(bridge.controller.asked.every((x) => x === 0x09 || x === 0x0a));
+});
+
+test('live data have the battery level once the battery sends it', async () => {
+    const { bluetooth, bridge, controller } = await start();
+    const levels: (number | null | undefined)[] = [];
+    controller.live().subscribe((x) => levels.push(x.batteryLevel));
+    await until('live data', () => levels.length > 0);
+    assert.equal(levels[0], null);
+    bridge.receive(0x90261051, [0xff, 2, 0x54, 0, 0x42, 3, 5, 0]);
+    await until('the level', () => levels.at(-1) === 66);
+    bluetooth.disconnect();
+    assert.equal(bluetooth.batteryLevel, null);
 });
 
 test('writes what the user changed, and nothing else', async () => {

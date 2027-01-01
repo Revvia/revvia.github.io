@@ -890,6 +890,8 @@ export const arController: LanguageData = {
         'الخط: متوسط 5 ثوانٍ، وحوله من أدنى قيمة إلى أعلى قيمة. الأحمر: بعد تجاوز حد في الإعدادات، يمكن أن تتلف مكوّنات أو البطارية نفسها. الأصفر: قريب من الحد، وقد تكون القدرة مخفَّضة بالفعل. بدون ألوان، لا يوجد حد معروف أو قريب.',
     'dashboard.historyNote':
         'يبقى إلى أن يُغلق التطبيق. للاحتفاظ بالمزيد، سجّل رحلة في صفحة "الرحلة"، أو احفظه من علامة التبويب "الملف".',
+    'dashboard.batteryLevelNote':
+        'مستوى شحن البطارية هو ما ترسله البطارية نفسها على ناقل CAN. لا يُعرف هذا إلا من Sondors Metacycle، لذا قد يكون خاطئًا في مركبة أخرى.',
     'chart.danger': 'المنطقة الحمراء',
     'chart.dangerReached': 'وصل إلى المنطقة الحمراء.',
     'chart.warning': 'المنطقة الصفراء',
@@ -911,6 +913,7 @@ export const arController: LanguageData = {
     'metric.power': 'قدرة البطارية',
     'metric.current': 'تيار البطارية',
     'metric.voltage': 'جهد البطارية',
+    'metric.batteryLevel': 'مستوى شحن البطارية',
     'metric.controllerTemp': 'حرارة وحدة التحكم',
     'metric.motorTemp': 'حرارة المحرك',
     'metric.qCurrent': 'تيار المحور Q',

@@ -905,6 +905,8 @@ export const esController: LanguageData = {
         'Línea: media de 5 segundos, con el valor más bajo al más alto alrededor. Rojo: más allá de un límite de los ajustes, pueden dañarse componentes o la batería. Amarillo: cerca de él, y puede que la potencia ya esté reducida. Sin colores, no se conoce ningún límite o no hay ninguno cerca.',
     'dashboard.historyNote':
         'Se conserva hasta que se cierra la app. Para conservar más, grabe un recorrido en la página "Recorrido", o guárdelo en la pestaña "Archivo".',
+    'dashboard.batteryLevelNote':
+        'El nivel de la batería es lo que la propia batería envía por el bus CAN. Esto solo se conoce de la Sondors Metacycle, así que puede ser incorrecto en otro vehículo.',
     'chart.danger': 'zona roja',
     'chart.dangerReached': 'Llegó a la zona roja.',
     'chart.warning': 'zona amarilla',
@@ -926,6 +928,7 @@ export const esController: LanguageData = {
     'metric.power': 'Potencia de la batería',
     'metric.current': 'Corriente de la batería',
     'metric.voltage': 'Voltaje de la batería',
+    'metric.batteryLevel': 'Nivel de la batería',
     'metric.controllerTemp': 'Temperatura del controlador',
     'metric.motorTemp': 'Temperatura del motor',
     'metric.qCurrent': 'Corriente del eje Q',

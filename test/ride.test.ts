@@ -740,6 +740,12 @@ test('graphs of a ride by time and by distance', () => {
     // The start is 0, not 200 m.
     near(byTime[7].chart!.highest, 0);
 
+    ride.samples.forEach((x) => (x.batteryLevel = 66));
+    const level = drawRide(ride, analysis, 'time', format).find(
+        (x) => x.id === 'batteryLevel'
+    )!;
+    assert.match(level.last, /66.*%/);
+
     const byDistance = drawRide(ride, analysis, 'distance', format);
     const rpm = byDistance[2].chart!;
     // Where the distance isn't known, there is no place for them.

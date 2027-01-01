@@ -904,6 +904,8 @@ export const ptController: LanguageData = {
         'Linha: média de 5 segundos, com o valor mais baixo ao mais alto em volta dela. Vermelho: além de um limite das configurações, peças ou a bateria podem ser danificadas. Amarelo: perto dele, e a potência já pode estar reduzida. Sem cores, nenhum limite é conhecido ou está perto.',
     'dashboard.historyNote':
         'Mantido até o app ser fechado. Para guardar mais, registre um trajeto na página Trajeto ou salve na aba Arquivo.',
+    'dashboard.batteryLevelNote':
+        'O nível da bateria é o que a própria bateria envia no barramento CAN. Isso só é conhecido da Sondors Metacycle, então pode estar errado em outro veículo.',
     'chart.danger': 'área vermelha',
     'chart.dangerReached': 'Chegou à área vermelha.',
     'chart.warning': 'área amarela',
@@ -925,6 +927,7 @@ export const ptController: LanguageData = {
     'metric.power': 'Potência da bateria',
     'metric.current': 'Corrente da bateria',
     'metric.voltage': 'Tensão da bateria',
+    'metric.batteryLevel': 'Nível da bateria',
     'metric.controllerTemp': 'Temperatura do controlador',
     'metric.motorTemp': 'Temperatura do motor',
     'metric.qCurrent': 'Corrente do eixo Q',

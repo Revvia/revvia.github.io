@@ -298,7 +298,7 @@ export class ControllerDashboardComponent extends BaseComponent {
     faults: ShownFault[] = [];
     flags: string[] = [];
     fromText = '';
-    readonly graphHelp = `${this.text('dashboard.legend')} ${this.text('dashboard.historyNote')}`;
+    graphHelp = '';
     hasData = false;
     lastData = '';
     // The numbers are from now.
@@ -318,8 +318,11 @@ export class ControllerDashboardComponent extends BaseComponent {
     wiring = false;
     private readonly _controllerService = di(ControllerService);
     private readonly _historyService = di(HistoryService);
-    private readonly _formats = metrics.map((metric) =>
-        metricText(metric, di(PreferenceService).temperatureUnit())
+    private readonly _formats = new Map(
+        metrics.map((metric) => [
+            metric.id,
+            metricText(metric, di(PreferenceService).temperatureUnit()),
+        ])
     );
     private _lastDraw = 0;
 
@@ -366,12 +369,22 @@ export class ControllerDashboardComponent extends BaseComponent {
     }
 
     private _hasNewExtreme() {
-        return metrics.some((metric, i) => {
+        return this._shownMetrics().some((metric) => {
             const current = this._historyService.history.current(metric);
-            const { chart } = this.cards[i];
+            const chart = this._findCard(metric)?.chart;
 
             return !!current && !!chart && isNewExtreme(chart, current.last);
         });
+    }
+
+    private _findCard(metric: Metric) {
+        return this.cards.find((x) => x.id === metric.id);
+    }
+
+    private _shownMetrics() {
+        const { history } = this._historyService;
+
+        return metrics.filter((x) => !x.optional || history.statistics(x));
     }
 
     // Also the graphs, which are not always drawn otherwise
@@ -418,14 +431,29 @@ export class ControllerDashboardComponent extends BaseComponent {
                 : longTime(range.to);
         }
 
-        this.cards = metrics.map((metric, i) => {
-            const current = history.current(metric);
-            const format = this._formats[i];
+        const shown = this._shownMetrics();
+        this.graphHelp = [
+            'dashboard.legend',
+            'dashboard.historyNote',
+            ...(shown.some((x) => x.id === 'batteryLevel')
+                ? ['dashboard.batteryLevelNote']
+                : []),
+        ]
+            .map((id) => this.text(id))
+            .join(' ');
+        this.cards = shown.map((metric) => {
+            // An old battery level would look like the one of now.
+            const isGone =
+                metric.optional &&
+                metric.value(samples[samples.length - 1]) === null;
+            const current = isGone ? null : history.current(metric);
+            const format = this._formats.get(metric.id)!;
+            const card = this._findCard(metric);
 
             return {
-                ...(draw || !this.cards[i]
+                ...(draw || !card
                     ? this._drawCard(metric, samples, range, format)
-                    : this.cards[i]),
+                    : card),
                 floating: current ? format(current.floating) : '-',
                 last: current ? format(current.last) : '-',
             };

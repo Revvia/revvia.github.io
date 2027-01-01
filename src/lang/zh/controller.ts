@@ -802,6 +802,8 @@ export const zhController: LanguageData = {
         '曲线：5 秒平均值，周围是从最低值到最高值的范围。红色：超过设置中的限值，部件或电池可能会损坏。黄色：接近限值，功率可能已经降低。没有颜色时，表示限值未知或不接近限值。',
     'dashboard.historyNote':
         '保留到应用关闭为止。要保留更多，请在“行程”页面上录制行程，或在“文件”标签页上保存。',
+    'dashboard.batteryLevelNote':
+        '电池电量是电池自己在 CAN 总线上发送的值。目前只在 Sondors Metacycle 上得到确认，因此在其他车辆上可能不正确。',
     'chart.danger': '红色区域',
     'chart.dangerReached': '它达到了红色区域。',
     'chart.warning': '黄色区域',
@@ -823,6 +825,7 @@ export const zhController: LanguageData = {
     'metric.power': '电池功率',
     'metric.current': '电池电流',
     'metric.voltage': '电池电压',
+    'metric.batteryLevel': '电池电量',
     'metric.controllerTemp': '控制器温度',
     'metric.motorTemp': '电机温度',
     'metric.qCurrent': 'Q 轴电流',

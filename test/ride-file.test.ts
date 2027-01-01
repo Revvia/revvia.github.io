@@ -327,6 +327,23 @@ test('the summary, worked out by hand', () => {
     assert.deepEqual([...new Set(Object.values(others))], [null]);
 });
 
+test('rides from before the battery level was known still work', () => {
+    // As they are stored in the browser
+    const stored = makeRide();
+    stored.samples.forEach((x) => delete x.batteryLevel);
+    const contents = rideToText(stored, NOTHING);
+    assert.equal(parseRide(contents).samples[0].batteryLevel, null);
+    // And as a file
+    const file = JSON.parse(contents);
+    const column = file.controller.columns.indexOf('batteryLevel');
+    [file.controller.columns, ...file.controller.rows].forEach((x) =>
+        x.splice(column, 1)
+    );
+    const { samples } = parseRide(JSON.stringify(file));
+    assert.equal(samples[0].batteryLevel, null);
+    assert.equal(samples[0].rpm, stored.samples[0].rpm);
+});
+
 test('a phone or a clock can not make a file that does not open', () => {
     // In winter, going backward, with a fault of the highest bits
     const ride = makeRide();
@@ -341,6 +358,8 @@ test('a phone or a clock can not make a file that does not open', () => {
         motorTemp: 205,
         rpm: 32767,
     });
+    ride.samples[0].batteryLevel = 0;
+    ride.samples[1].batteryLevel = 100;
     // The page was hidden while the last part was stored.
     const ended = ride.info.ended!;
     ride.events.push({ kind: 'hidden', n: 9, time: ended + 5 });

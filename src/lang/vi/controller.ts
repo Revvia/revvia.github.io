@@ -890,6 +890,8 @@ export const viController: LanguageData = {
         'Đường kẻ: trung bình trong 5 giây, xung quanh là từ giá trị thấp nhất đến cao nhất. Đỏ: vượt quá một giới hạn trong cài đặt, các bộ phận hoặc pin có thể bị hỏng. Vàng: gần giới hạn đó, và công suất có thể đã bị giảm. Nếu không có màu, không có giới hạn nào được biết hoặc ở gần.',
     'dashboard.historyNote':
         'Được giữ cho đến khi đóng ứng dụng. Để giữ nhiều hơn, hãy thu một chuyến đi trên trang Chuyến đi, hoặc lưu dữ liệu trong tab Tệp.',
+    'dashboard.batteryLevelNote':
+        'Mức pin là giá trị do chính pin gửi trên bus CAN. Điều này chỉ được biết từ Sondors Metacycle, nên có thể sai trên xe khác.',
     'chart.danger': 'vùng đỏ',
     'chart.dangerReached': 'Đã chạm đến vùng đỏ.',
     'chart.warning': 'vùng vàng',
@@ -911,6 +913,7 @@ export const viController: LanguageData = {
     'metric.power': 'Công suất pin',
     'metric.current': 'Dòng pin',
     'metric.voltage': 'Điện áp pin',
+    'metric.batteryLevel': 'Mức pin',
     'metric.controllerTemp': 'Nhiệt độ bộ điều khiển',
     'metric.motorTemp': 'Nhiệt độ động cơ',
     'metric.qCurrent': 'Dòng trục Q',

@@ -886,6 +886,8 @@ export const trController: LanguageData = {
         'Çizgi: 5 saniyelik ortalama; çevresinde en düşükten en yükseğe kadar değerler. Kırmızı: ayarlardaki bir sınırın ötesi, parçalar veya batarya zarar görebilir. Sarı: sınıra yakın, güç şimdiden azaltılmış olabilir. Renk yoksa bilinen veya yakında olan bir sınır yoktur.',
     'dashboard.historyNote':
         'Uygulama kapatılana kadar tutulur. Daha uzun süre saklamak için Sürüş sayfasında bir sürüş kaydedin veya Dosya sekmesinde kaydedin.',
+    'dashboard.batteryLevelNote':
+        'Batarya seviyesi, bataryanın kendisinin CAN veri yolunda gönderdiği değerdir. Bu yalnızca Sondors Metacycle için biliniyor, bu yüzden başka bir araçta yanlış olabilir.',
     'chart.danger': 'kırmızı alan',
     'chart.dangerReached': 'Kırmızı alana ulaştı.',
     'chart.warning': 'sarı alan',
@@ -907,6 +909,7 @@ export const trController: LanguageData = {
     'metric.power': 'Batarya gücü',
     'metric.current': 'Batarya akımı',
     'metric.voltage': 'Batarya voltajı',
+    'metric.batteryLevel': 'Batarya seviyesi',
     'metric.controllerTemp': 'Motor sürücüsü sıcaklığı',
     'metric.motorTemp': 'Motor sıcaklığı',
     'metric.qCurrent': 'Q ekseni akımı',

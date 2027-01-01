@@ -63,11 +63,12 @@ About 4 rows each second. A pause of more than 3 seconds is a gap.
 | `rpm`                                          | Speed of the motor, not of the wheel                                                                                        |
 | `controllerTemp`, `motorTemp`                  | In °C                                                                                                                       |
 | `gear`                                         | 0 low, 1 middle, 2 high, 3 sport                                                                                            |
+| `batteryLevel`                                 | How full the battery is, in %                                                                                               |
 | `flags`, `status`, `faults`                    | Bits and numbers as the controller sends them, see the [serial protocol](https://metacyclopedia.github.io/serial-protocol/) |
 
 The controller sends one of three pairs at a time: battery, q or d. The others are `null`.
 
-The controller doesn't send how full the battery is, so that isn't here.
+`batteryLevel` is `null` when the battery didn't say it. The controller doesn't know it. Only Revvia CAN Bridge hears [the battery](can-bus.md#the-battery), and files from before 2027 don't have this column.
 
 ## Rows of `gps`
 

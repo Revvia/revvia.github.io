@@ -30,6 +30,7 @@ Choose "Bluetooth Adapter" in Revvia, and then the adapter in the list of the br
 An [adapter for the CAN bus](https://github.com/Revvia/can-bridge) that you put together yourself. It works over Bluetooth and USB. For USB, choose "USB Adapter", and "Revvia CAN Bridge" in the list. Reading and writing settings needs its version 3. "Install Adapter Firmware" on the Connection page installs it. What is different from the other adapters:
 
 - The first time over Bluetooth, pair it: hold its large button for 3 seconds until the light is cyan (blue-green), then connect within a minute.
+- It also hears the battery of the Sondors Metacycle, so there is a graph of the battery level in %. The other adapters don't pass that on.
 - After installing its software again, it may have forgotten your phone or computer. Then remove "Revvia CAN Bridge" in the Bluetooth settings there first, and pair again.
 - It can't record the CAN bus and be connected for the settings at the same time. End one before the other. Only one phone or computer can use it at a time, over Bluetooth or USB.
 - It can't read the model, the versions and the CAN bus settings of the controller, so Revvia shows "Unknown" for the model, and leaves out the others.

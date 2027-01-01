@@ -919,6 +919,8 @@ export const frController: LanguageData = {
         'Ligne : moyenne sur 5 secondes, entourée de la plage de la valeur la plus basse à la plus haute. Rouge : au-delà d’une limite des réglages, des pièces ou la batterie peuvent être endommagées. Jaune : près d’une telle limite, et la puissance est peut-être déjà réduite. Sans couleurs, aucune limite n’est connue ou proche.',
     'dashboard.historyNote':
         'Gardé jusqu’à la fermeture de l’app. Pour en garder plus, enregistrez un trajet sur la page « Trajet », ou enregistrez cela dans l’onglet « Fichier ».',
+    'dashboard.batteryLevelNote':
+        'Le niveau de la batterie est ce que la batterie elle-même envoie sur le bus CAN. Cela n’est connu que pour la Sondors Metacycle, il peut donc être faux sur un autre véhicule.',
     'chart.danger': 'zone rouge',
     'chart.dangerReached': 'La zone rouge a été atteinte.',
     'chart.warning': 'zone jaune',
@@ -941,6 +943,7 @@ export const frController: LanguageData = {
     'metric.power': 'Puissance de la batterie',
     'metric.current': 'Courant de batterie',
     'metric.voltage': 'Tension de la batterie',
+    'metric.batteryLevel': 'Niveau de la batterie',
     'metric.controllerTemp': 'Température du contrôleur',
     'metric.motorTemp': 'Température du moteur',
     'metric.qCurrent': 'Courant de l’axe Q',

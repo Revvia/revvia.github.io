@@ -896,6 +896,8 @@ export const idController: LanguageData = {
         'Garis: rata-rata 5 detik, dengan nilai terendah sampai tertinggi di sekitarnya. Merah: melampaui batas di pengaturan, komponen atau baterai dapat rusak. Kuning: mendekati batas itu, dan tenaga mungkin sudah dikurangi. Tanpa warna, tidak ada batas yang diketahui atau yang dekat.',
     'dashboard.historyNote':
         'Disimpan sampai aplikasi ditutup. Untuk menyimpan lebih banyak, rekam perjalanan di halaman Perjalanan, atau simpan di tab File.',
+    'dashboard.batteryLevelNote':
+        'Tingkat baterai adalah yang dikirim baterai itu sendiri di bus CAN. Ini hanya diketahui dari Sondors Metacycle, jadi bisa salah pada kendaraan lain.',
     'chart.danger': 'area merah',
     'chart.dangerReached': 'Nilainya mencapai area merah.',
     'chart.warning': 'area kuning',
@@ -917,6 +919,7 @@ export const idController: LanguageData = {
     'metric.power': 'Daya baterai',
     'metric.current': 'Arus baterai',
     'metric.voltage': 'Tegangan baterai',
+    'metric.batteryLevel': 'Tingkat baterai',
     'metric.controllerTemp': 'Suhu kontroler',
     'metric.motorTemp': 'Suhu motor penggerak',
     'metric.qCurrent': 'Arus sumbu Q',

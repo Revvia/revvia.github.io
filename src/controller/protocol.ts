@@ -25,6 +25,8 @@ export interface LiveData {
     gear: number;
     flags: number;
     status: number;
+    // In %. The battery sends it, so it isn't in the reply of the controller.
+    batteryLevel?: number | null;
 }
 
 const ascii = (text: string) => [...text].map((c) => c.charCodeAt(0));

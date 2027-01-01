@@ -17,6 +17,7 @@ import {
     IdRange,
     SENDS_FRAMES,
 } from '../controller/bridge-protocol';
+import { BATTERY_ID, BatteryLevel } from '../controller/battery-level';
 import { ANSWER_ID, BIT_RATE, REQUEST_ID } from '../controller/votol-can';
 import type { CanFrame } from '../recording/frames';
 import { canFromPages, settingsFromCan } from '../controller/can-block';
@@ -42,6 +43,7 @@ export type BridgeHint = 'busFailed' | 'otherAdapter' | 'pair' | 'vehicle';
 const WANTED_IDS: readonly IdRange[] = [
     { first: ANSWER_ID, last: ANSWER_ID },
     { first: REQUEST_ID, last: REQUEST_ID },
+    { first: BATTERY_ID, last: BATTERY_ID },
 ];
 
 // The command with a whole write, which has 17 frames. That is the longest one.
@@ -110,6 +112,7 @@ export class Bridge {
     readonly frames = new Subject<CanFrame>();
     readonly hint = new BehaviorSubject<BridgeHint | null>(null);
     private _abort = new AbortController();
+    private _batteryLevel = new BatteryLevel();
     private _answers = new Map<number, (answer: DataView) => void>();
     // Since too many errors on the bus. It says so until this disconnects.
     private _busFailed = false;
@@ -216,6 +219,11 @@ export class Bridge {
         // Sending at a wrong bit rate would disturb the bus.
         await this._waitForTraffic();
         await this._set(bridgeCommands.allowSending());
+    }
+
+    // In %, or null when the battery doesn't send it
+    get batteryLevel() {
+        return this._batteryLevel.value(steadyNow());
     }
 
     // Before a write, while nothing has changed yet
@@ -402,6 +410,7 @@ export class Bridge {
             if (frame.id === ANSWER_ID || frame.id === REQUEST_ID) {
                 this._talk.receive(frame);
             } else {
+                this._batteryLevel.receive(frame, steadyNow());
                 this.frames.next(frame);
             }
         }

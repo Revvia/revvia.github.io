@@ -351,6 +351,7 @@ const CONTROLLER_CHARTS = [
     'motorTemp',
     'current',
     'voltage',
+    'batteryLevel',
 ];
 
 export const rideLength = (

@@ -26,7 +26,8 @@ const FILTER = [
     [8, 0],
     [9, 0, 0xfe, 3, 0, 0, 0xfe, 3, 0, 0],
     [9, 0, 0xff, 3, 0, 0, 0xff, 3, 0, 0],
-    [10, 2],
+    [9, 1, 0x51, 0x10, 0x26, 0x10, 0x51, 0x10, 0x26, 0x10],
+    [10, 3],
 ];
 
 const later = (ms = 0) => new Promise<void>((done) => setTimeout(done, ms));

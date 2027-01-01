@@ -883,6 +883,8 @@ export const enUSController: LanguageData = {
         'Line: 5-second average, with the lowest to the highest value around it. Red: beyond a limit in the settings, parts or the battery can be damaged. Yellow: close to it, and power may already be reduced. Without colors, no limit is known or near.',
     'dashboard.historyNote':
         'Kept until the app is closed. To keep more, record a ride on the Ride page, or save it on the File tab.',
+    'dashboard.batteryLevelNote':
+        'The battery level is what the battery itself sends on the CAN bus. This is only known from the Sondors Metacycle, so it can be wrong on another vehicle.',
     'chart.danger': 'red area',
     'chart.dangerReached': 'It reached the red area.',
     'chart.warning': 'yellow area',
@@ -904,6 +906,7 @@ export const enUSController: LanguageData = {
     'metric.power': 'Battery power',
     'metric.current': 'Battery current',
     'metric.voltage': 'Battery voltage',
+    'metric.batteryLevel': 'Battery level',
     'metric.controllerTemp': 'Controller temperature',
     'metric.motorTemp': 'Motor temperature',
     'metric.qCurrent': 'Q axis current',

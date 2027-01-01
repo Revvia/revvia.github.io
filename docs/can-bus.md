@@ -62,6 +62,12 @@ The answer has `09 55 AA AA` and 3 bytes without a meaning, then these 17, with 
 | 15     | 1    | Gear in the lowest 2 bits, and other states                   |
 | 16     | 1    | Status                                                        |
 
+## The battery
+
+On the Sondors Metacycle, something sends the extended ID `10261051` every 0.1 seconds, even while the vehicle charges and the controller is silent. So it is probably the battery. Its byte 4, counting from 0, is a whole number that fell from 66 to 62 during a day of riding while the resting voltage fell too, and rose while charging. So Revvia shows it as the battery level in %. What the other bytes mean is unknown.
+
+Revvia only uses a message with 8 bytes and a value up to 100, and shows nothing when the last one is older than 3 seconds. Another vehicle may use this ID for something else. Revvia never calculates a level from the voltage.
+
 ## Trying it on a desk
 
 `tools/pretend_controller.py` plays this controller through a CANable 2 with its serial (slcan) firmware. It says what it hears, and warns about messages that must never come. It needs Linux or macOS with Python, and a small bus: H to H, L to L, and 120 ohms at each end. **Nothing else may be on it, and never a vehicle.**

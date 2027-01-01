@@ -49,6 +49,7 @@ const { drawChart } = await import('../src/controller/chart');
 const { HistoryChartComponent } =
     await import('../src/history-chart.component');
 const { HistoryService } = await import('../src/services/history.service');
+const { I18nService } = await import('../src/i18n/i18n.service');
 const { metrics } = await import('../src/controller/history');
 const { BluetoothService } = await import('../src/services/bluetooth.service');
 const { PageNoticesComponent } = await import('../src/page-notices.component');
@@ -360,8 +361,9 @@ test('a tab without settings says so, and others show them', () => {
 // What the controller service says, without a connection
 const say = (state: string, connection = 1) =>
     (di(ControllerService) as any)._update({ connection, state });
-const sayLive = (faults = 0) =>
+const sayLive = (faults = 0, batteryLevel: number | null = null) =>
     (di(ControllerService) as any)._live.next({
+        batteryLevel,
         controllerTemp: 20,
         faults,
         first: 80,
@@ -467,6 +469,32 @@ test('the dashboard can only be paused while it is live', () => {
     assert.equal(page.live, false, 'this is from before the pause');
     sayLive();
     assert.equal(page.live, true);
+});
+
+test('the battery level is only shown when the battery sends it', () => {
+    const service = di(HistoryService);
+    restore.push(() => {
+        say('notConnected');
+        service.clear();
+    });
+    const page = make(ControllerDashboardComponent);
+    const card = () => page.cards.find((x) => x.id === 'batteryLevel');
+    const note = di(I18nService).get('dashboard.batteryLevelNote');
+    say('live');
+    sayLive();
+    assert.equal(card(), undefined);
+    assert.ok(!page.graphHelp.includes(note));
+    sayLive(0, 66);
+    assert.match(card()!.last, /66.*%/);
+    assert.ok(card()!.chart);
+    assert.ok(page.graphHelp.includes(note));
+    // The other cards keep their own graphs.
+    assert.deepEqual(
+        page.cards.map((x) => x.id),
+        metrics.map((x) => x.id)
+    );
+    sayLive();
+    assert.equal(card()!.last, '-', 'an old level is not the one of now');
 });
 
 test('the long warning is only for faults that are about wires', () => {

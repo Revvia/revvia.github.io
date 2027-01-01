@@ -37,6 +37,8 @@ import { WriteOrder } from '../controller/write-order';
 export type TransportState = 'closed' | 'connecting' | 'open' | 'reconnecting';
 
 export interface ControllerConnection {
+    // In %, when this connection can hear the battery and it says so
+    batteryLevel?(): number | null;
     cancelFirmware(order: FirmwareOrder): Promise<void>;
     // It is the Revvia CAN Bridge. That has no remote control, and only writes after
     // reading.
@@ -166,6 +168,7 @@ const defaultConnection = (): ControllerConnection => {
     const serialService = di(SerialService);
 
     return {
+        batteryLevel: () => bluetoothService.batteryLevel,
         cancelFirmware: (order) => messageService.cancelFirmware(order),
         isBridge: () => bluetoothService.isBridge,
         close: () => {
@@ -704,7 +707,10 @@ export class ControllerService {
             return;
         }
 
-        this._live.next(parseShowReply(reply, kind));
+        this._live.next({
+            ...parseShowReply(reply, kind),
+            batteryLevel: this._connection.batteryLevel?.() ?? null,
+        });
         // At most the interval, whatever the clock does
         const elapsed = Math.max(0, steadyNow() - started);
         await this._rest(

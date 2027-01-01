@@ -928,6 +928,8 @@ export const deController: LanguageData = {
         'Linie: 5-Sekunden-Mittelwert, darum herum der niedrigste bis höchste Wert. Rot: jenseits eines Grenzwerts in den Einstellungen, Teile oder der Akku können beschädigt werden. Gelb: nahe daran, und die Leistung ist möglicherweise schon verringert. Ohne Farben ist kein Grenzwert bekannt oder in der Nähe.',
     'dashboard.historyNote':
         'Bleibt erhalten, bis die App geschlossen wird. Um mehr zu behalten, zeichnen Sie auf der Seite „Fahrt“ eine Fahrt auf, oder speichern Sie es auf dem Tab „Datei“.',
+    'dashboard.batteryLevelNote':
+        'Den Akkustand sendet der Akku selbst auf dem CAN-Bus. Das ist nur von der Sondors Metacycle bekannt, also kann er bei einem anderen Fahrzeug falsch sein.',
     'chart.danger': 'roter Bereich',
     'chart.dangerReached': 'Der rote Bereich wurde erreicht.',
     'chart.warning': 'gelber Bereich',
@@ -949,6 +951,7 @@ export const deController: LanguageData = {
     'metric.power': 'Akkuleistung',
     'metric.current': 'Akkustrom',
     'metric.voltage': 'Akkuspannung',
+    'metric.batteryLevel': 'Akkustand',
     'metric.controllerTemp': 'Controllertemperatur',
     'metric.motorTemp': 'Motortemperatur',
     'metric.qCurrent': 'Strom der Q-Achse',
