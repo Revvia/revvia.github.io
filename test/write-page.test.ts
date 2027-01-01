@@ -974,6 +974,11 @@ test('after an unconfirmed write, it always asks if it was off', () => {
     assert.ok(page.question);
     assert.equal(page.asksOff, true);
     assert.match(page.question, /turned off/);
+    // Only when it is about that controller
+    setRecords(record(), record({ id: 4, mayBeMixed: true }));
+    readController();
+    assert.ok(page.question);
+    assert.equal(page.asksOff, false);
 });
 
 test('a closed problem is asked about before the next write', () => {

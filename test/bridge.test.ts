@@ -518,6 +518,23 @@ test('with the default settings, only a restart ends a mix', async () => {
     assert.equal(verdictOf(write), 'old');
 });
 
+test('a fault that is gone ends no mix when nothing answered the restart', async () => {
+    const { bridge, plan, settings, write } = await start();
+    bridge.lost = [0x12];
+    settings.setText('polePairs', '17');
+    await write.write(plan());
+    assert.equal(verdictOf(write), 'mixed');
+    bridge.hasMemoryFault = true;
+    bridge.onRestart = () => {
+        bridge.hasMemoryFault = false;
+
+        return 9;
+    };
+    await write.restart();
+    assert.equal(bridge.hasMemoryFault, false);
+    assert.equal(verdictOf(write), 'mixed');
+});
+
 test('it never gets firmware for the controller', async () => {
     const { bluetooth, bridge } = setup();
     const messages = di(MessageService);
