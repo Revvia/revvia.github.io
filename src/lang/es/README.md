@@ -3,6 +3,7 @@
 - **Made by:** Machine
 - **Checked by a native speaker:** No
 - **Terms translated back by a second translator:** Version 3: yes, by an AI, on 2026-12-31 (the clause about firmware; the rest on 2026-12-28). It checked all other texts too. It is not a native speaker
+- **`adapter.ts`:** Made and checked by two different AIs (Claude), not by a native speaker, on 2026-12-31
 
 Texts with a number have more forms: one. See "Plurals" in the shared rules.
 
@@ -104,6 +105,10 @@ What the words mean is in [the shared glossary](../README.md#glossary).
 | supply wire, signal wire, ground wire   | cable de alimentación, cable de señal, masa                |
 | probe (of a multimeter)                 | punta                                                      |
 | reading (measured)                      | lectura                                                    |
+| firmware                                | firmware                                                   |
+| board                                   | placa                                                      |
+| to install                              | instalar                                                   |
+| to overwrite                            | sobrescribir                                               |
 
 **For a native speaker who knows Votol to decide:** "limp home" as "modo de emergencia", "park hold detection" as "detección de retención en estacionamiento", "key interlock" as "bloqueo por llave", "weak flux" as "flujo débil", "engagement torque" as "par de acoplamiento", "runaway" (`fault.8`) as "El motor gira sin control", "coasting" as "marcha por inercia", and "driver failure" (`fault.19`) as "fallo de la etapa de potencia".
 

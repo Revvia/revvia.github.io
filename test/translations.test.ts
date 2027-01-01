@@ -61,7 +61,7 @@ const isSafety = (id: string) =>
     /^(safety|risk|faultHelp|dangerous|firmware|remote|throttle|write|notice\.write)\./.test(
         id
     ) ||
-    /^problem\.(firmware|write)/.test(id) ||
+    /^problem\.(firmware|install|write)/.test(id) ||
     [
         'capture.bar.cutOffUsb',
         'capture.bar.wrongSpeed',
@@ -75,6 +75,13 @@ const isSafety = (id: string) =>
         'edit.riskNote',
         'edit.unlimited',
         'gps.notice',
+        'install.after.light',
+        'install.board',
+        'install.keepConnected',
+        'install.replaces',
+        'install.step.plug',
+        'install.step.unplug',
+        'install.warning',
         'ports.outputRisk',
         'problem.serialNotSilent',
         'problem.usbLost',
@@ -109,6 +116,17 @@ const NAMED: [string, string[]][] = [
     ['write.step.writeAgain', ['write.button.wanted']],
     ['problem.adapterUnsupported', ['tab.file']],
     ['problem.cableIsCanAdapter', ['menu.capture']],
+    [
+        'install.after.pair',
+        ['capture.title', 'capture.source.bluetooth', 'capture.start'],
+    ],
+    [
+        'install.after.use',
+        ['capture.title', 'connect.bluetooth', 'connect.title'],
+    ],
+    ['install.step.choose', ['install.start']],
+    ['problem.installForSettings', ['menu.connect']],
+    ['problem.installInUse', ['info.start']],
     ['problem.serialAccess', ['info.start']],
     ['problem.serialNotSilent', ['info.start']],
     ['problem.usbAccess', ['info.start']],

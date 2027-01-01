@@ -161,6 +161,7 @@ describe('bindings', () => {
             /\*for="step of outcome\.steps">\{\{step\}\}/,
         ],
         'app-capture.component.ts': [
+            /<adapter-link><\/adapter-link>/,
             /<docs-link page="capturing"><\/docs-link>/,
             /\*if="error" class="notice error">\s*<span role="alert">\{\{error\}\}/,
             /@click="start\(\)"\s*>\s*\{\{text\('capture\.start'\)\}\}/,
@@ -341,6 +342,7 @@ describe('bindings', () => {
             /⚠ \{\{text\('ports\.outputRisk'\)\}\}/,
         ],
         'app-connect.component.ts': [
+            /<adapter-link><\/adapter-link>\s*<a class="button" href="\/adapter">/,
             /<docs-link page="connecting"><\/docs-link>/,
         ],
         'shared/confirm-dialog.component.ts': [

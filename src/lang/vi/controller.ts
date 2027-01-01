@@ -562,7 +562,7 @@ export const viController: LanguageData = {
     'notice.bridge.otherAdapter':
         'Một bộ chuyển đổi khác cũng đang trao đổi với bộ điều khiển. Hãy rút bộ chuyển đổi màu xanh dương, hoặc ngắt kết nối nó.',
     'notice.bridge.pair':
-        'Nếu thiết bị của bạn hỏi về ghép đôi, hãy chấp nhận. Đây có phải là lần đầu dùng bộ chuyển đổi này với thiết bị này, hoặc phần mềm của nó đã được cài lại không? Nếu có, hãy xóa "Revvia CAN Bridge" trong cài đặt Bluetooth của thiết bị này nếu nó có ở đó. Giữ nút lớn của bộ chuyển đổi trong 3 giây cho đến khi nó nháy màu xanh lơ (xanh dương pha xanh lá), thả ra, và kết nối lại trong vòng 60 giây.',
+        'Nếu thiết bị của bạn hỏi về ghép đôi, hãy chấp nhận. Đây có phải là lần đầu dùng bộ chuyển đổi này với thiết bị này, hoặc bộ chuyển đổi đã quên thiết bị này không? Nếu có, hãy xóa "Revvia CAN Bridge" trong cài đặt Bluetooth của thiết bị này nếu nó có ở đó. Giữ nút lớn của bộ chuyển đổi trong 3 giây cho đến khi nó nháy màu xanh lơ (xanh dương pha xanh lá), thả ra, và kết nối lại trong vòng 60 giây.',
     'notice.bridge.smallPackets':
         'Ở đây Bluetooth chỉ gửi các gói nhỏ, còn cài đặt cần các gói lớn hơn. Hãy ngắt kết nối và kết nối lại. Nếu cách đó không giúp được, hãy dùng điện thoại hoặc máy tính khác.',
     'notice.bridge.vehicle':
@@ -749,7 +749,7 @@ export const viController: LanguageData = {
     'problem.bridgeSilent':
         'Bộ chuyển đổi không nghe thấy gì trên bus CAN. Hãy bật xe, kiểm tra đầu cắm, và kết nối lại.',
     'problem.bridgeUnreachable':
-        'Bộ chuyển đổi không phản hồi. Hãy kiểm tra nguồn điện của nó, lại gần hơn, và ngắt nó khỏi các thiết bị khác. Phần mềm của nó đã được cài lại phải không? Nếu vậy, hãy xóa "Revvia CAN Bridge" trong cài đặt Bluetooth của thiết bị này, giữ nút lớn của bộ chuyển đổi trong 3 giây cho đến khi nó nháy màu xanh lơ, và kết nối lại trong vòng 60 giây.',
+        'Bộ chuyển đổi không phản hồi. Hãy kiểm tra nguồn điện của nó, lại gần hơn, và ngắt nó khỏi các thiết bị khác. Bộ chuyển đổi đã quên thiết bị này phải không? Nếu vậy, hãy xóa "Revvia CAN Bridge" trong cài đặt Bluetooth của thiết bị này, giữ nút lớn của bộ chuyển đổi trong 3 giây cho đến khi nó nháy màu xanh lơ, và kết nối lại trong vòng 60 giây.',
     'problem.bridgeUnsupported': 'Revvia CAN Bridge không thể làm việc này.',
     'problem.cableLost':
         'Đã mất kết nối với bộ chuyển đổi. Hãy kiểm tra đầu cắm USB, và kết nối lại.',

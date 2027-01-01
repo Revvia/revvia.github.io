@@ -4,6 +4,7 @@
 - **Checked by a second translator:** Yes, all texts, by an AI (Claude) and not by a native speaker, on 2026-12-28, and the ones about Revvia CAN Bridge on 2026-12-31
 - **Checked by a native speaker:** No
 - **Terms translated back by a second translator:** Version 3: yes, by an AI (Claude) and not by a native speaker, on 2026-12-31 (the clause about firmware; the rest on 2026-12-28)
+- **`adapter.ts`:** Made and checked by two different AIs (Claude), not by a native speaker, on 2026-12-31
 
 Texts with a number have more forms: zero, one, two, few and many. See "Plurals" in the shared rules.
 
@@ -106,5 +107,10 @@ What the words mean is in [the shared glossary](../README.md#glossary).
 | probe (of a multimeter)                 | المجس                                                                                              |
 | reading (measured)                      | قراءة                                                                                              |
 | switch of the vehicle                   | مفتاح إطفاء المركبة. Never only "مفتاح المركبة", which is also the key                             |
+| firmware                                | البرنامج الثابت                                                                                    |
+| to install (firmware)                   | التثبيت                                                                                            |
+| board (electronics)                     | اللوحة                                                                                             |
+| to overwrite                            | الكتابة فوق                                                                                        |
+| CAN base (of the adapter)               | قاعدة CAN                                                                                          |
 
 **For a native speaker who knows Votol to decide:** "وحدة التحكم" or "الكنترولر" for controller, "الغيار" for gear (a speed level), "العودة البطيئة" for limp home, "قفل منع التشغيل" for key interlock, "كشف التثبيت في وضع الركن" for park hold detection, "معامل إضعاف الفيض" for weak flux, "التخميد" for damping, "حد الجهد المنخفض التمهيدي" for soft undervoltage, and "عطل دائرة قيادة المحرك" (`fault.19`). Also "الفرامل المنخفضة" for low brake (`field.lowBrake`) and "التضمين الزائد" for overmodulation (`field.overModulation`).

@@ -150,6 +150,17 @@ const composed = [
         `chart.${x}`,
         `chart.${x}Reached`,
     ]),
+    ...['unplug', 'plug', 'hold', 'choose'].map((x) => `install.step.${x}`),
+    ...['press', 'base', 'light', 'pair', 'paired', 'use'].map(
+        (x) => `install.after.${x}`
+    ),
+    ...[
+        ...union('InstallStep'),
+        'loading',
+        'done',
+        // Sent, but not compared yet
+        'verifying',
+    ].map((x) => `install.state.${x}`),
     ...union('UnsavedReason').map((x) => `updatePwa.waiting.${x}`),
     ...[0, 1, 2, 3].map((x) => `gear.${x}`),
     ...[0, 1, 2, 3, 4, 5, 6, 7].map((x) => `status.${x}`),

@@ -1,5 +1,6 @@
 import { html } from 'fudgel';
 import type { LanguageData } from '../../i18n/languages';
+import { frAdapter } from './adapter';
 import { frCapture } from './capture';
 import { frController } from './controller';
 import { frRide } from './ride';
@@ -8,6 +9,7 @@ export { terms } from './terms';
 
 // The French texts of en-us.ts, in the same order
 export const strings: LanguageData = {
+    ...frAdapter,
     ...frCapture,
     ...frController,
     ...frRide,
@@ -114,6 +116,8 @@ export const strings: LanguageData = {
         'La mise à jour attend qu’il n’y ait plus de réglages modifiés.',
     'updatePwa.waiting.firmware':
         'La mise à jour attend que le firmware soit téléversé.',
+    'updatePwa.waiting.installing':
+        'La mise à jour attend que le firmware soit installé.',
     'updatePwa.waiting.recording':
         'La mise à jour attend la fin de l’enregistrement.',
     'updatePwa.waiting.writing':

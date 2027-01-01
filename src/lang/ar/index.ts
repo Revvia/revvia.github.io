@@ -1,5 +1,6 @@
 import { html } from 'fudgel';
 import type { LanguageData } from '../../i18n/languages';
+import { arAdapter } from './adapter';
 import { arCapture } from './capture';
 import { arController } from './controller';
 import { arRide } from './ride';
@@ -8,6 +9,7 @@ export { terms } from './terms';
 
 // The Arabic texts of en-us.ts, in the same order
 export const strings: LanguageData = {
+    ...arAdapter,
     ...arCapture,
     ...arController,
     ...arRide,
@@ -110,6 +112,7 @@ export const strings: LanguageData = {
     'updatePwa.waiting.edits':
         'ينتظر التحديث إلى ألا تبقى أي إعدادات تم تغييرها.',
     'updatePwa.waiting.firmware': 'ينتظر التحديث حتى يُحمَّل البرنامج الثابت.',
+    'updatePwa.waiting.installing': 'ينتظر التحديث حتى يُثبَّت البرنامج الثابت.',
     'updatePwa.waiting.recording': 'ينتظر التحديث حتى ينتهي التسجيل.',
     'updatePwa.waiting.writing': 'ينتظر التحديث حتى تُكتب الإعدادات.',
 

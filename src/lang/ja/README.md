@@ -4,6 +4,7 @@
 - **Checked by a native speaker:** No
 - **Terms translated back by a second translator:** Version 3: yes, by machine, on 2026-12-31 (the clause about firmware; the rest on 2026-12-28)
 - **All texts compared with the English by a second translator:** Yes, by machine (an AI, not a native speaker), on 2026-12-28
+- **`adapter.ts`:** Made and checked by two different AIs (Claude), not by a native speaker, on 2026-12-31
 
 Texts with a number need only one form.
 
@@ -104,6 +105,11 @@ What the words mean is in [the shared glossary](../README.md#glossary).
 | charging current limit                  | 充電電流の上限                                                |
 | supply wire, signal wire, ground wire   | 電源線、信号線、グランド線                                    |
 | probe (of a multimeter)                 | プローブ                                                      |
+| firmware                                | ファームウェア                                                |
+| board                                   | 基板                                                          |
+| to install                              | インストールする                                              |
+| to overwrite                            | 上書きする                                                    |
+| light (of the adapter)                  | ランプ                                                        |
 
 **For a native speaker who knows Votol to decide:**
 

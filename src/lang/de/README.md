@@ -4,6 +4,7 @@
 - **Checked by a second translator:** Yes, all texts, by an AI (Claude) and not by a native speaker, on 2026-12-28, and the ones about Revvia CAN Bridge on 2026-12-31
 - **Checked by a native speaker:** No
 - **Terms translated back by a second translator:** Version 3: yes, by an AI (Claude) and not by a native speaker, on 2026-12-31 (the clause about firmware; the rest on 2026-12-28)
+- **`adapter.ts`:** Made and checked by two different AIs (Claude), not by a native speaker, on 2026-12-31
 
 Texts with a number have more forms: one. See "Plurals" in the shared rules.
 
@@ -105,5 +106,9 @@ What the words mean is in [the shared glossary](../README.md#glossary).
 | supply wire, signal wire, ground wire   | Versorgungsleitung, Signalleitung, Masseleitung            |
 | probe (of a multimeter)                 | Messspitze                                                 |
 | reading (measured)                      | Messwert                                                   |
+| firmware                                | Firmware                                                   |
+| board                                   | Board                                                      |
+| to install                              | installieren                                               |
+| to overwrite                            | überschreiben                                              |
 
 **For a native speaker who knows Votol to decide:** "Schlüsselverriegelung" for key interlock (`portFunction.67`), "Parkhalte-Erkennung" for park hold detection (`portFunction.57`), "Ausrollen freigeben" for coasting enable (`portFunction.50`), "weicher Unterspannungs-Grenzwert" for soft undervoltage limit, "Feldschwächungs-Koeffizient" for weak flux coefficient, "Einrück-Drehmoment" for engagement torque, and "Durchgehen" for a motor that runs away.

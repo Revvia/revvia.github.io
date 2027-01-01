@@ -1,4 +1,5 @@
 export * from './app-about.component';
+export * from './app-adapter.component';
 export * from './app-capture.component';
 export * from './app-changes.component';
 export * from './app-connect.component';

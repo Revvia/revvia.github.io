@@ -1,5 +1,6 @@
 import { html } from 'fudgel';
 import type { LanguageData } from '../../i18n/languages';
+import { viAdapter } from './adapter';
 import { viCapture } from './capture';
 import { viController } from './controller';
 import { viRide } from './ride';
@@ -8,6 +9,7 @@ export { terms } from './terms';
 
 // The Vietnamese texts of en-us.ts, in the same order
 export const strings: LanguageData = {
+    ...viAdapter,
     ...viCapture,
     ...viController,
     ...viRide,
@@ -112,6 +114,8 @@ export const strings: LanguageData = {
     'updatePwa.waiting.edits':
         'Bản cập nhật chờ cho đến khi không còn cài đặt nào đã thay đổi.',
     'updatePwa.waiting.firmware':
+        'Bản cập nhật chờ cho đến khi firmware được nạp xong.',
+    'updatePwa.waiting.installing':
         'Bản cập nhật chờ cho đến khi firmware được nạp xong.',
     'updatePwa.waiting.recording':
         'Bản cập nhật chờ cho đến khi việc thu kết thúc.',

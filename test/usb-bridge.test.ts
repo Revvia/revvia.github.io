@@ -12,6 +12,7 @@ import {
 } from './usb-bridge-port';
 import { ConnectService } from '../src/services/connect.service';
 import { frame, SimAdapter } from './recording-devices';
+import { InstallService, InstallState } from '../src/services/install.service';
 import { I18nService } from '../src/i18n/i18n.service';
 import { LogService } from '../src/services/log.service';
 import { MessageService } from '../src/services/message.service';
@@ -211,6 +212,27 @@ test('reads and writes the settings', async () => {
     await bluetooth.disconnect();
     await until('the goodbye', () => firmware.lines.at(-1) === 'B');
     assert.equal(device.mayRead, false);
+});
+
+test('gets no firmware while it is connected for the settings', async () => {
+    const { bluetooth, firmware, service } = newConnection();
+    assert.equal(await service.connect(SerialMethod.WEB_SERIAL), true);
+    const install = new InstallService();
+    const states: InstallState[] = [];
+    install.state().subscribe((x) => states.push(x));
+    const problemId = () => (states.at(-1)?.error as Problem | null)?.id;
+    // It is loaded before the adapter is opened.
+    install.loadFirmware = async () => {
+        throw new Problem('firmwareMissing', 'REV_1');
+    };
+    await install.install();
+    assert.equal(problemId(), 'installForSettings');
+    assert.equal(bluetooth.isBridge, true);
+    assert.ok(!firmware.lines.includes('B'));
+
+    await bluetooth.disconnect();
+    await install.install();
+    assert.equal(problemId(), 'firmwareMissing');
 });
 
 test('connects again by itself after it was plugged in again', async () => {

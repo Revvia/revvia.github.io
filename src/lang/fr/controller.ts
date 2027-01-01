@@ -582,7 +582,7 @@ export const frController: LanguageData = {
     'notice.bridge.otherAdapter':
         'Un autre adaptateur parle aussi au contrôleur. Débranchez l’adaptateur bleu, ou déconnectez-le.',
     'notice.bridge.pair':
-        'Si votre appareil demande l’association, acceptez-la. Cet adaptateur est-il nouveau pour cet appareil, ou son logiciel a-t-il été réinstallé ? Alors supprimez « Revvia CAN Bridge » dans les réglages Bluetooth de cet appareil s’il s’y trouve. Maintenez le grand bouton de l’adaptateur appuyé pendant 3 secondes jusqu’à ce qu’il clignote en cyan (bleu-vert), relâchez-le, et connectez-vous à nouveau dans les 60 secondes.',
+        'Si votre appareil demande l’association, acceptez-la. Cet adaptateur est-il nouveau pour cet appareil, ou a-t-il oublié cet appareil ? Alors supprimez « Revvia CAN Bridge » dans les réglages Bluetooth de cet appareil s’il s’y trouve. Maintenez le grand bouton de l’adaptateur appuyé pendant 3 secondes jusqu’à ce qu’il clignote en cyan (bleu-vert), relâchez-le, et connectez-vous à nouveau dans les 60 secondes.',
     'notice.bridge.smallPackets':
         'Le Bluetooth n’envoie ici que de petits paquets, et les réglages en demandent de plus grands. Déconnectez-vous et reconnectez-vous. Si cela n’aide pas, utilisez un autre téléphone ou ordinateur.',
     'notice.bridge.vehicle':
@@ -772,7 +772,7 @@ export const frController: LanguageData = {
     'problem.bridgeSilent':
         'L’adaptateur n’entend rien sur le bus CAN. Allumez le véhicule, vérifiez les connecteurs, et connectez-vous à nouveau.',
     'problem.bridgeUnreachable':
-        'L’adaptateur n’a pas répondu. Vérifiez son alimentation, rapprochez-vous, et déconnectez-le des autres appareils. Son logiciel a-t-il été réinstallé ? Alors supprimez « Revvia CAN Bridge » dans les réglages Bluetooth de cet appareil, maintenez le grand bouton de l’adaptateur appuyé pendant 3 secondes jusqu’à ce qu’il clignote en cyan, et connectez-vous à nouveau dans les 60 secondes.',
+        'L’adaptateur n’a pas répondu. Vérifiez son alimentation, rapprochez-vous, et déconnectez-le des autres appareils. A-t-il oublié cet appareil ? Alors supprimez « Revvia CAN Bridge » dans les réglages Bluetooth de cet appareil, maintenez le grand bouton de l’adaptateur appuyé pendant 3 secondes jusqu’à ce qu’il clignote en cyan, et connectez-vous à nouveau dans les 60 secondes.',
     'problem.bridgeUnsupported': 'Revvia CAN Bridge ne peut pas faire cela.',
     'problem.cableLost':
         'La connexion à l’adaptateur a été perdue. Vérifiez la fiche USB, et connectez-vous à nouveau.',

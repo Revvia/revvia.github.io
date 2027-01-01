@@ -1,5 +1,6 @@
 import { html } from 'fudgel';
 import type { LanguageData } from '../../i18n/languages';
+import { jaAdapter } from './adapter';
 import { jaCapture } from './capture';
 import { jaController } from './controller';
 import { jaRide } from './ride';
@@ -8,6 +9,7 @@ export { terms } from './terms';
 
 // The Japanese texts of en-us.ts, in the same order
 export const strings: LanguageData = {
+    ...jaAdapter,
     ...jaCapture,
     ...jaController,
     ...jaRide,
@@ -108,6 +110,8 @@ export const strings: LanguageData = {
     'updatePwa.waiting.edits': '変更した設定がなくなるまで、更新は待機します。',
     'updatePwa.waiting.firmware':
         'ファームウェアの書き込みが終わるまで、更新は待機します。',
+    'updatePwa.waiting.installing':
+        'ファームウェアのインストールが終わるまで、更新は待機します。',
     'updatePwa.waiting.recording': '記録が終わるまで、更新は待機します。',
     'updatePwa.waiting.writing':
         '設定の書き込みが終わるまで、更新は待機します。',

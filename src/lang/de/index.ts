@@ -1,5 +1,6 @@
 import { html } from 'fudgel';
 import type { LanguageData } from '../../i18n/languages';
+import { deAdapter } from './adapter';
 import { deCapture } from './capture';
 import { deController } from './controller';
 import { deRide } from './ride';
@@ -8,6 +9,7 @@ export { terms } from './terms';
 
 // The German texts of en-us.ts, in the same order
 export const strings: LanguageData = {
+    ...deAdapter,
     ...deCapture,
     ...deController,
     ...deRide,
@@ -113,6 +115,8 @@ export const strings: LanguageData = {
         'Das Update wartet, bis es keine geänderten Einstellungen mehr gibt.',
     'updatePwa.waiting.firmware':
         'Das Update wartet, bis die Firmware aufgespielt ist.',
+    'updatePwa.waiting.installing':
+        'Das Update wartet, bis die Firmware installiert ist.',
     'updatePwa.waiting.recording':
         'Das Update wartet, bis die Aufzeichnung beendet ist.',
     'updatePwa.waiting.writing':
