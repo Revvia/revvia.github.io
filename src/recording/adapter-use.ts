@@ -17,7 +17,8 @@ const LOCK = 'revvia-can-bridge ';
 const TAB = Math.random();
 const lockOf = (use: Use) => `${LOCK}${use} ${TAB}`;
 const locks: Partial<Record<Use, () => void>> = {};
-// In localStorage while something is turned on in the adapter
+// In localStorage while something is turned on in the adapter. It is one for all adapters,
+// and can be old after one was unplugged.
 const CHANGED = 'revvia-can-bridge-changed';
 // Until the settings have left the adapter. Never fails.
 let leaving: Promise<void> = Promise.resolve();
