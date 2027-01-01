@@ -873,7 +873,11 @@ test('shows a recording', () => {
         'interrupted',
         'lostUnknown',
     ] as const) {
-        assert.equal(missingText(info({ [id]: 1 }), text), '0, maybe more');
+        assert.equal(missingText(info({ [id]: 1 }), text), 'Unknown');
+        assert.equal(
+            missingText(info({ [id]: 1, lost: 7 }), text),
+            '7, maybe more'
+        );
     }
 
     // Two of them in one minute look different.

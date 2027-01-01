@@ -64,6 +64,7 @@ export const frCapture: LanguageData = {
     'capture.missing': 'Manquantes',
     'capture.live': 'Données en direct',
     'capture.positions': 'Positions',
+    'capture.missingNotCounted': 'Nombre inconnu',
     'capture.missingUnknown': '{count}, peut-être plus',
     'capture.neverReceived':
         'Rien n’est reçu. Le véhicule est-il allumé ? CAN H et CAN L sont-ils connectés, et pas inversés ? Si tout cela est correct, essayez une autre vitesse.',

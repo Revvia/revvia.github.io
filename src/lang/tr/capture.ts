@@ -59,6 +59,7 @@ export const trCapture: LanguageData = {
     'capture.missing': 'Eksik',
     'capture.live': 'Canlı veriler',
     'capture.positions': 'Konumlar',
+    'capture.missingNotCounted': 'Bilinmiyor',
     'capture.missingUnknown': '{count}, belki daha fazla',
     'capture.neverReceived':
         'Hiçbir şey alınmıyor. Araç açık mı? CAN H ve CAN L bağlı mı, yer değiştirmemiş mi? Bunların hepsi doğruysa başka bir hız deneyin.',

@@ -59,13 +59,20 @@ export const missingText = (info: RecordingInfo, text: GetText) => {
     const { background, damaged, interrupted, lost, lostUnknown } = info;
 
     // Serial ports can lose something without anybody noticing.
-    return background ||
+    const isUncertain =
+        background ||
         damaged ||
         interrupted ||
         lostUnknown ||
-        adapterKind(info) === 'usbSerial'
+        adapterKind(info) === 'usbSerial';
+
+    if (!isUncertain) {
+        return `${new Count(lost)}`;
+    }
+
+    return lost
         ? text('capture.missingUnknown', { count: new Count(lost) })
-        : `${new Count(lost)}`;
+        : text('capture.missingNotCounted');
 };
 
 // The one that shows less is the first.

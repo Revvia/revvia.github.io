@@ -61,6 +61,7 @@ export const deCapture: LanguageData = {
     'capture.missing': 'Fehlend',
     'capture.live': 'Livedaten',
     'capture.positions': 'Positionen',
+    'capture.missingNotCounted': 'Unbekannt',
     'capture.missingUnknown': '{count}, vielleicht mehr',
     'capture.neverReceived':
         'Es wird nichts empfangen. Ist das Fahrzeug an? Sind CAN H und CAN L verbunden und nicht vertauscht? Wenn das alles stimmt, versuchen Sie eine andere Geschwindigkeit.',

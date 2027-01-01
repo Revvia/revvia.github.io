@@ -59,6 +59,7 @@ export const jaCapture: LanguageData = {
     'capture.missing': '欠落',
     'capture.live': 'ライブデータ',
     'capture.positions': '位置情報',
+    'capture.missingNotCounted': '不明',
     'capture.missingUnknown': '{count}、さらに多い可能性あり',
     'capture.neverReceived':
         '何も受信していません。車両の電源は入っていますか?CAN HとCAN Lは接続されていて、逆になっていませんか?すべて問題なければ、別の速度を試してください。',

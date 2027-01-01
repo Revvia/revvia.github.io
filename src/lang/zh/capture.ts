@@ -57,6 +57,7 @@ export const zhCapture: LanguageData = {
     'capture.missing': '缺少',
     'capture.live': '实时数据',
     'capture.positions': '位置',
+    'capture.missingNotCounted': '数量未知',
     'capture.missingUnknown': '{count}，也许更多',
     'capture.neverReceived':
         '没有收到任何内容。车辆电源是否已打开？CAN H 和 CAN L 是否已连接，并且没有接反？如果这些都正确，请尝试另一个速率。',

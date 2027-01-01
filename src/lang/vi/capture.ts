@@ -61,6 +61,7 @@ export const viCapture: LanguageData = {
     'capture.missing': 'Bị thiếu',
     'capture.live': 'Dữ liệu trực tiếp',
     'capture.positions': 'Vị trí',
+    'capture.missingNotCounted': 'Không rõ',
     'capture.missingUnknown': '{count}, có thể nhiều hơn',
     'capture.neverReceived':
         'Không nhận được gì. Xe đã bật chưa? CAN H và CAN L đã được nối, và không bị đảo chứ? Nếu tất cả đều đúng, hãy thử tốc độ khác.',

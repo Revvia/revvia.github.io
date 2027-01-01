@@ -62,6 +62,7 @@ export const ptCapture: LanguageData = {
     'capture.missing': 'Faltando',
     'capture.live': 'Dados ao vivo',
     'capture.positions': 'Posições',
+    'capture.missingNotCounted': 'Quantidade desconhecida',
     'capture.missingUnknown': '{count}, talvez mais',
     'capture.neverReceived':
         'Nada é recebido. O veículo está ligado? CAN H e CAN L estão conectados, e não trocados? Se tudo isso estiver certo, tente outra velocidade.',

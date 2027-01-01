@@ -62,6 +62,7 @@ export const ruCapture: LanguageData = {
     'capture.missing': 'Не хватает',
     'capture.live': 'Текущие данные',
     'capture.positions': 'Координаты',
+    'capture.missingNotCounted': 'Неизвестно',
     'capture.missingUnknown': '{count}, возможно, больше',
     'capture.neverReceived':
         'Ничего не принимается. Транспортное средство включено? CAN H и CAN L подключены и не перепутаны? Если всё это правильно, попробуйте другую скорость.',

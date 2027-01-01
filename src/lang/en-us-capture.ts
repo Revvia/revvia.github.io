@@ -60,6 +60,7 @@ export const enUSCapture = {
     'capture.missing': 'Missing',
     'capture.live': 'Live data',
     'capture.positions': 'Positions',
+    'capture.missingNotCounted': 'Unknown',
     'capture.missingUnknown': '{count}, maybe more',
     'capture.neverReceived':
         'Nothing is received. Is the vehicle on? Are CAN H and CAN L connected, and not swapped? If all that is right, try another speed.',

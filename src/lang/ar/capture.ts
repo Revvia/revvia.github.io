@@ -58,6 +58,7 @@ export const arCapture: LanguageData = {
     'capture.missing': 'المفقودة',
     'capture.live': 'البيانات المباشرة',
     'capture.positions': 'المواقع',
+    'capture.missingNotCounted': 'العدد غير معروف',
     'capture.missingUnknown': '{count}، وربما أكثر',
     'capture.neverReceived':
         'لا يُستلم شيء. هل المركبة مشغّلة؟ هل CAN H وCAN L موصولان وغير معكوسين؟ إذا كان كل ذلك صحيحًا، فجرّب سرعة أخرى.',

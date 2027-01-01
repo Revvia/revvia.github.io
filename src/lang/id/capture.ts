@@ -61,6 +61,7 @@ export const idCapture: LanguageData = {
     'capture.missing': 'Hilang',
     'capture.live': 'Data langsung',
     'capture.positions': 'Posisi',
+    'capture.missingNotCounted': 'Tidak diketahui',
     'capture.missingUnknown': '{count}, mungkin lebih',
     'capture.neverReceived':
         'Tidak ada yang diterima. Apakah kendaraan hidup? Apakah CAN H dan CAN L terhubung, dan tidak tertukar? Jika semua itu benar, coba kecepatan lain.',
