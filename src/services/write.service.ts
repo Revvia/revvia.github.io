@@ -909,7 +909,11 @@ export class WriteService {
             await session.sendRestart();
             this._changeWrite(id, { isReset: true });
             await session.pause(this.timing.start);
-            hasRestarted = hadFault && (await this._isFaultCleared(session));
+            hasRestarted =
+                hadFault &&
+                (await this._isFaultCleared(session)) &&
+                // Only a restart of the controller ends a mix, not one of the drive.
+                (isAnswered || !this._store.get(id)?.mayBeMixed);
             this._note(
                 `restart seen: ${hasRestarted}, fault before ${hadFault}, answer ${isAnswered}`
             );

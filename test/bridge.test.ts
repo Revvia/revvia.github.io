@@ -18,6 +18,7 @@ import { EXAMPLE_PAGES, text, until, wait } from './helpers';
 import { fields } from '../src/fields';
 import { di } from 'fudgel';
 import { ADAPTER_SERVICE } from '../src/recording/adapter-protocol';
+import { PreferenceService } from '../src/services/preference.service';
 import { RemoteService } from '../src/services/remote.service';
 import { ShowKind, showPayload } from '../src/controller/protocol';
 import { showValue } from '../src/controller/show-fields';
@@ -489,6 +490,43 @@ test('a restart waits until the settings are stored', async () => {
     assert.equal(restarts.length, 1);
     assert.ok(restarts[0] - bridge.times[written] >= 400);
     assert.equal(write.snapshot().record?.write?.isReset, true);
+});
+
+test('with the default settings, only a restart ends a mix', async () => {
+    const tab = await start();
+    const { bridge, plan, reconnect, settings, source, write } = tab;
+    di(PreferenceService).setNeedsProof(false);
+    settings.setText('polePairs', '17');
+    bridge.onWrite = () => {
+        // Only a part of it arrived, and something else changed.
+        bridge.running = [...bridge.running];
+        bridge.running[fields.polePairs.byte] = 20;
+
+        return 14;
+    };
+    await write.write(plan());
+    assert.equal(verdictOf(write), 'mixed');
+    bridge.onWrite = null;
+    await reconnect();
+    const { id } = write.snapshot().record!;
+    await write.answer(id, true, false);
+    assert.equal(verdictOf(write), 'mixed');
+    await write.write(plan({ source: { ...source(), known: null } }));
+    assert.equal(bridge.writes, 0);
+    await write.restart();
+    assert.equal(bridge.restarts, 1);
+    assert.equal(verdictOf(write), 'old');
+});
+
+test('it never gets firmware for the controller', async () => {
+    const { bluetooth, bridge } = setup();
+    const messages = di(MessageService);
+    await bluetooth.connect();
+    messages.open(bluetooth);
+    const count = bridge.commands.length;
+    await assert.rejects(messages.sendFirmware({} as any), /REV_4808/);
+    await assert.rejects(messages.cancelFirmware({} as any), /REV_4808/);
+    assert.equal(bridge.commands.length, count);
 });
 
 test('the real limits leave enough time', () => {

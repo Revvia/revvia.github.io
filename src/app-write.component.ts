@@ -1049,7 +1049,6 @@ export class AppWriteComponent extends BaseComponent {
         this.blind = this.blind && state === 'noAnswer';
         this.phase = phase;
         this.needsProof = this._preferenceService.needsProof();
-        this.asksOff = this.needsProof && !this.blind;
         this.progress = this._progress(write);
         this.unreadable = phase === 'idle' ? write.unreadable : null;
         // Something is about to be written, or it can be compared. A paused one
@@ -1065,6 +1064,11 @@ export class AppWriteComponent extends BaseComponent {
                 : null;
         const isNewQuestion = !!asked && asked.id !== this._asked;
         this._asked = asked?.id ?? 0;
+        // A mix is different too, but only a restart ends it.
+        const mayBeMixed = records.some(
+            (x) => x.id === this._asked && x.mayBeMixed
+        );
+        this.asksOff = (this.needsProof || mayBeMixed) && !this.blind;
         this.question = asked
             ? showQuestion(asked, !this.asksOff, now, this._text)
             : '';

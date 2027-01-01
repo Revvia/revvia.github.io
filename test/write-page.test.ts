@@ -967,6 +967,15 @@ test('the question is only about which one it is', async (t) => {
     assert.match(page.question, /turned off/);
 });
 
+test('after an unconfirmed write, it always asks if it was off', () => {
+    assert.equal(di(PreferenceService).needsProof(), false);
+    setRecords(record({ mayBeMixed: true }));
+    readController();
+    assert.ok(page.question);
+    assert.equal(page.asksOff, true);
+    assert.match(page.question, /turned off/);
+});
+
 test('a closed problem is asked about before the next write', () => {
     setRecords(record({ isClosed: true }));
     setWrite({ record: null });

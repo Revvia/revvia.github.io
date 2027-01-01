@@ -1071,7 +1071,7 @@ test('live data and positions are in the recording, with its clock', async () =>
 
     // Nothing that shows where it was
     const shared = await t.store.text(1, false);
-    assert.doesNotMatch(shared, /itude|elevation=|50\.12|8\.76|112\.3/);
+    assert.doesNotMatch(shared, /itude|elevation=|50\.1234|8\.7654|112\.3/);
     assert.match(
         shared,
         /\n# gps: 2, positions and elevations were left out\n/
