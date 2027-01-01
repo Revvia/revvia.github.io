@@ -34,7 +34,16 @@ class Characteristic extends EventTarget {
         this.uuid = `0000${id}-0000-1000-8000-00805f9b34fb`;
     }
 
-    async startNotifications() {}
+    notifications: string[] = [];
+
+    async startNotifications() {
+        this.notifications.push('start');
+    }
+
+    async stopNotifications() {
+        this.notifications.push('stop');
+        throw new Error('Not on');
+    }
 
     async writeValue(chunk: Uint8Array) {
         // Android refuses to write to a characteristic that isn't writable.
@@ -124,6 +133,12 @@ const setup = () => {
 
     return { device, lost, received, service, states };
 };
+
+test('turns notifications off first, because the last ones can be lost', async () => {
+    const { device, service } = setup();
+    await service.connect();
+    assert.deepEqual(device.characteristic.notifications, ['stop', 'start']);
+});
 
 test('delivers only the bytes of the notification', async () => {
     const { device, received, service } = setup();

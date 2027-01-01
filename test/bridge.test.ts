@@ -497,6 +497,12 @@ test('a recording waits until the settings have left', async () => {
     await left;
 });
 
+test('reads the settings again when the link stayed', async () => {
+    const { bridge, reconnect } = await start();
+    bridge.leaksLink = true;
+    await reconnect();
+});
+
 test('other tabs see who uses the adapter', async () => {
     const { bluetooth } = setup();
     const uses = async () =>

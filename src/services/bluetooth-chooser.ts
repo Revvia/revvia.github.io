@@ -39,8 +39,9 @@ export const unreachable = (
 
 // Chrome on Linux keeps the connection of a paired device when this disconnects. Then it
 // says that the values are on, but they still go to what the page had before. Turning them
-// off first also ends that.
-export const startValues = async (
+// off first also ends that. Over USB there is nothing to turn off, and when it fails, they
+// may still start.
+export const restartNotifications = async (
     characteristic: BluetoothRemoteGATTCharacteristic
 ) => {
     await characteristic.stopNotifications?.().catch(() => {});
