@@ -1510,8 +1510,7 @@ export const zhController: LanguageData = {
         '在进行比较之前，不要使用车辆。欠压限值可能是 2.1 V，这几乎无法保护电池。',
     'unlock.showWrite': '打开“写入控制器”页面',
     'unlock.cannot.notLocked': '此控制器没有被锁定。它的品牌编号不是 15。',
-    'unlock.cannot.adapter':
-        '此适配器无法解锁控制器。请使用蓝色 USB 适配器，或用于串口接头的适配器。',
+    'unlock.cannot.adapter': '此适配器无法解锁控制器。请使用其他适配器。',
     'unlock.cannot.fault':
         '控制器报告了自身或其存储器的故障，或报告电机在不该转动时转动了。有这种故障时，Revvia 不会将其解锁。',
     'unlock.cannot.edits': '请先撤销您的更改。',

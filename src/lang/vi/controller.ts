@@ -1641,7 +1641,7 @@ export const viController: LanguageData = {
     'unlock.cannot.notLocked':
         'Bộ điều khiển này không bị khóa. Số ở mục hãng của nó không phải là 15.',
     'unlock.cannot.adapter':
-        'Bộ chuyển đổi này không thể mở khóa bộ điều khiển. Hãy dùng bộ chuyển đổi USB màu xanh dương, hoặc một bộ dành cho giắc nối tiếp.',
+        'Bộ chuyển đổi này không thể mở khóa bộ điều khiển. Hãy dùng bộ chuyển đổi khác.',
     'unlock.cannot.fault':
         'Bộ điều khiển báo một lỗi của chính nó hoặc của bộ nhớ, hoặc báo rằng động cơ đã quay khi không được phép quay. Revvia không mở khóa nó khi có lỗi đó.',
     'unlock.cannot.edits': 'Trước tiên hãy hoàn tác các thay đổi của bạn.',

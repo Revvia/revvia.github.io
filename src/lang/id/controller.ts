@@ -1658,7 +1658,7 @@ export const idController: LanguageData = {
     'unlock.cannot.notLocked':
         'Kontroler ini tidak terkunci. Angka mereknya bukan 15.',
     'unlock.cannot.adapter':
-        'Adaptor ini tidak dapat membuka kunci kontroler. Gunakan adaptor USB biru, atau adaptor untuk konektor serial.',
+        'Adaptor ini tidak dapat membuka kunci kontroler. Gunakan adaptor lain.',
     'unlock.cannot.fault':
         'Kontroler melaporkan gangguan pada dirinya sendiri atau memorinya, atau bahwa motor penggerak berputar saat tidak seharusnya. Revvia tidak membuka kuncinya dengan gangguan itu.',
     'unlock.cannot.edits': 'Urungkan perubahan Anda dahulu.',

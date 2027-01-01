@@ -1546,7 +1546,7 @@ export const esController: LanguageData = {
     'unlock.cannot.notLocked':
         'Este controlador no está bloqueado. Su número de marca del vehículo no es 15.',
     'unlock.cannot.adapter':
-        'Este adaptador no puede desbloquear un controlador. Use el adaptador USB azul, o uno para el conector serie.',
+        'Este adaptador no puede desbloquear un controlador. Use otro.',
     'unlock.cannot.fault':
         'El controlador informa de un fallo en sí mismo o en su memoria, o de que el motor giró cuando no debía. Revvia no lo desbloquea con ese fallo.',
     'unlock.cannot.edits': 'Primero deshaga sus cambios.',

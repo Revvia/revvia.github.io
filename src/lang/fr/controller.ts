@@ -1560,7 +1560,7 @@ export const frController: LanguageData = {
     'unlock.cannot.notLocked':
         'Ce contrôleur n’est pas verrouillé. Son numéro de marque n’est pas 15.',
     'unlock.cannot.adapter':
-        'Cet adaptateur ne peut pas déverrouiller un contrôleur. Utilisez l’adaptateur USB bleu, ou un adaptateur pour le connecteur série.',
+        'Cet adaptateur ne peut pas déverrouiller un contrôleur. Utilisez-en un autre.',
     'unlock.cannot.fault':
         'Le contrôleur signale un défaut concernant lui-même ou sa mémoire, ou que le moteur a tourné alors qu’il ne devait pas. Revvia ne le déverrouille pas avec ce défaut.',
     'unlock.cannot.edits': 'Annulez d’abord vos modifications.',

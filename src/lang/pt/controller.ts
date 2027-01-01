@@ -1537,7 +1537,7 @@ export const ptController: LanguageData = {
     'unlock.cannot.notLocked':
         'Este controlador não está bloqueado. O número da marca dele não é 15.',
     'unlock.cannot.adapter':
-        'Este adaptador não pode desbloquear um controlador. Use o adaptador USB azul, ou um para o conector serial.',
+        'Este adaptador não pode desbloquear um controlador. Use outro.',
     'unlock.cannot.fault':
         'O controlador informa uma falha nele mesmo ou na sua memória, ou que o motor girou quando não deveria. O Revvia não o desbloqueia com essa falha.',
     'unlock.cannot.edits': 'Primeiro, desfaça suas alterações.',

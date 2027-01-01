@@ -1638,7 +1638,7 @@ export const trController: LanguageData = {
     'unlock.cannot.notLocked':
         'Bu motor sürücüsü kilitli değil. Marka sayısı 15 değil.',
     'unlock.cannot.adapter':
-        'Bu adaptör bir motor sürücüsünün kilidini açamaz. Mavi USB adaptörünü veya seri bağlantı soketi için olan bir adaptörü kullanın.',
+        'Bu adaptör bir motor sürücüsünün kilidini açamaz. Başka bir adaptör kullanın.',
     'unlock.cannot.fault':
         'Motor sürücüsü kendisiyle veya belleğiyle ilgili bir arıza ya da motorun dönmemesi gerekirken döndüğünü bildiriyor. Revvia bu arızayla onun kilidini açmaz.',
     'unlock.cannot.edits': 'Önce değişikliklerinizi geri alın.',
