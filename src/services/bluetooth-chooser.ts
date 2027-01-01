@@ -58,9 +58,11 @@ export const connectTwice = async (
         device.gatt!.disconnect();
         await pause(ms);
 
-        if (!cancelled()) {
-            await connect();
+        if (cancelled()) {
+            throw error;
         }
+
+        await connect();
     }
 };
 

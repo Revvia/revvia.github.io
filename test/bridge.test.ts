@@ -530,6 +530,22 @@ test('disconnects from an adapter that does not respond', async () => {
     assert.equal(values.size, 1);
 });
 
+test('does not try again after it was disconnected', async () => {
+    const { bluetooth, bridge } = setup();
+    bluetooth.timing.retry = 50;
+    let attempts = 0;
+    bridge.gatt.connect = async () => {
+        attempts += 1;
+        throw new DOMException('Connection failed.', 'NetworkError');
+    };
+    const connecting = bluetooth.connect();
+    await until('the first attempt', () => attempts === 1);
+    await wait(5);
+    await bluetooth.disconnect();
+    assert.equal(await connecting, false);
+    assert.equal(attempts, 1);
+});
+
 test('the first attempt to connect can fail', async () => {
     const { bluetooth, bridge } = setup();
     const { connect } = bridge.gatt;
