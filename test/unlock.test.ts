@@ -19,6 +19,7 @@ import {
     unlockPlan,
     UnlockStep,
 } from '../src/controller/unlock';
+import { BLUE_ADAPTER } from '../src/controller/can-setting';
 import { di } from 'fudgel';
 import { FieldName, fieldNames, fields } from '../src/fields';
 import { isSameSettings } from '../src/controller/write-order';
@@ -425,11 +426,14 @@ test('it refuses what it can not keep or what is dangerous', () => {
     assert.equal(cannot(LOCKED.with(22, 19).with(23, 137)), 'unusual');
     assert.equal(cannot(set(LOCKED, 'sportCurrentLimit', 1000)), null);
 
-    // The blue adapter, as in the example, shows 12450 for everything above it.
-    const most = set(LOCKED, 'phaseCurrentMax', 12450);
-    assert.equal(cannot(most), 'unusual');
-    assert.equal(cannot(set(LOCKED, 'phaseCurrentMax', 12449)), null);
-    assert.equal(cannot(most.with(50, 112)), null);
+    // The blue adapter shows 12450 for everything above it.
+    const blue = BLUE_ADAPTER.reduce(
+        (x, [at, value]) => x.with(at, value),
+        [...LOCKED]
+    );
+    assert.equal(cannot(set(LOCKED, 'phaseCurrentMax', 12450)), null);
+    assert.equal(cannot(set(blue, 'phaseCurrentMax', 12450)), 'unusual');
+    assert.equal(cannot(set(blue, 'phaseCurrentMax', 12449)), null);
 
     // What a write left, until the controller was restarted
     const known = {
