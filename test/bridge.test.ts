@@ -14,7 +14,7 @@ import { Bridge } from '../src/services/bridge';
 import { canFromPages, settingsFromCan } from '../src/controller/can-block';
 import { canText, isFromCan } from '../src/controller/can-setting';
 import { changedFields, readField } from '../src/controller/field-values';
-import { EXAMPLE_PAGES, text, until, wait } from './helpers';
+import { EXAMPLE_PAGES, SERIAL, text, until, wait } from './helpers';
 import { fields } from '../src/fields';
 import { di } from 'fudgel';
 import { ADAPTER_SERVICE } from '../src/recording/adapter-protocol';
@@ -37,6 +37,7 @@ import { VotolTalk } from '../src/controller/votol-talk';
 import {
     approveBlindWrite,
     blindSettings,
+    differentBytes,
 } from '../src/controller/write-order';
 
 const { timing } = Bridge;
@@ -180,12 +181,22 @@ test('the settings are the same as over the serial connector', () => {
 });
 
 test('what the CAN bus does not have is no difference', () => {
-    const serial = EXAMPLE_PAGES.flat();
+    const serial = SERIAL;
     const can = [...serial];
     [0, 49, 50, 101].forEach((i) => (can[i] = 0));
     assert.deepEqual(changedFields(serial, can), []);
     assert.deepEqual(changedFields(can, serial), []);
-    assert.notDeepEqual(changedFields(serial, serial.with(49, 1)), []);
+    assert.deepEqual(changedFields(serial, serial.with(49, 1)), [
+        'softwareVersion',
+    ]);
+    // The versions of a blue adapter aren't those of the controller either.
+    const blue = EXAMPLE_PAGES.flat();
+    const other = serial.with(49, 1).with(50, 1);
+    assert.deepEqual(changedFields(blue, other), []);
+    assert.deepEqual(changedFields(other, blue), []);
+    assert.deepEqual(differentBytes(blue, other), []);
+    // But the model is compared.
+    assert.deepEqual(changedFields(blue, serial.with(0, 5)), ['model']);
     assert.deepEqual(
         changedFields(serial, can.with(fields.polePairs.byte, 17)),
         ['polePairs']
@@ -720,12 +731,13 @@ test('settings with unknown bytes are never written blindly', () => {
     const silence = { answers: 0, bytes: 0, live: null };
     assert.throws(() => approveBlindWrite(can, [], silence), /REV_4739/);
     // Also when they would come from what this controller had
-    const file = EXAMPLE_PAGES.flat();
-    assert.throws(
-        () => approveBlindWrite(blindSettings(file, [can]), [can], silence),
-        /REV_4739/
-    );
-    approveBlindWrite(file, [file], silence);
+    for (const file of [EXAMPLE_PAGES.flat(), SERIAL]) {
+        assert.throws(
+            () => approveBlindWrite(blindSettings(file, [can]), [can], silence),
+            /REV_4739/
+        );
+        approveBlindWrite(file, [file], silence);
+    }
 });
 
 test('nobody can check the model of a file, so the user has to', async () => {

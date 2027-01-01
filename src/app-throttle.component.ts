@@ -177,7 +177,6 @@ const volts = (value: number) => withUnit(showDecimal(value, 2), 'V');
             </div>
         </section>
         <div *if="canUse">
-            <p>{{text('throttle.useHelp')}}</p>
             <p>
                 <button class="primary" @click="use()">
                     {{text('throttle.use')}}

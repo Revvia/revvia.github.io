@@ -72,6 +72,11 @@ const editedOrFile = ({ view, viewed }: SettingsState) =>
             padding: 0.5rem;
         }
 
+        /* It gets the focus, and a frame around all of it says nothing. */
+        .form:focus-visible {
+            outline: none;
+        }
+
         h2 {
             background-color: var(--heading-bg);
             font-size: 1.1em;
@@ -169,9 +174,6 @@ const editedOrFile = ({ view, viewed }: SettingsState) =>
                 <p class="body">
                     {{text(phase === 'comparing' ? 'write.phaseCompare' :
                     'write.keepOpen')}}
-                </p>
-                <p *if="phase === 'restarting'" class="body">
-                    {{text('write.keepStill')}}
                 </p>
             </div>
             <p *if="progress" class="body">{{progress}}</p>
@@ -276,11 +278,9 @@ const editedOrFile = ({ view, viewed }: SettingsState) =>
         <button *if="isFormFolded" @click="unfoldForm()">
             {{text('write.showForm')}}
         </button>
-        <div *if="phase === 'idle' && !isFormFolded">
+        <div *if="phase === 'idle' && !isFormFolded" class="form">
             <p *if="!connected" class="warning">{{text('write.offline')}}</p>
-            <h2 *if="hasForm" class="form">
-                {{text(blind ? 'write.blindTitle' : 'write.formTitle')}}
-            </h2>
+            <h2 *if="blind">{{text('write.blindTitle')}}</h2>
             <div *if="blind">
                 <p class="risk">{{text('write.blindHelp')}}</p>
                 <p>{{text('write.blindOpen')}}</p>
@@ -320,7 +320,7 @@ const editedOrFile = ({ view, viewed }: SettingsState) =>
                 {{text(blind ? 'write.unknownBlind' : 'write.unknownStays')}}
             </p>
             <p *if="cannot">{{cannot}}</p>
-            <p *if="summary" class="changes">
+            <p *if="summary">
                 <b>{{summary}}</b>
             </p>
             <button *if="isListFolded" @click="showAllRows()">
@@ -467,8 +467,6 @@ export class AppWriteComponent extends BaseComponent {
     connected = false;
     failure: WriteFailure | null = null;
     form: WriteForm;
-    // Something below is about writing.
-    hasForm = false;
     readonly hasLocks = di(TabLockService).isSupported;
     // The controller that is shown isn't the one that is connected.
     isAnother = false;
@@ -1138,7 +1136,6 @@ export class AppWriteComponent extends BaseComponent {
         this.showsOutcome = !!this.outcome && (!form.work || this.isFormFolded);
         this.isPaused = state === 'paused' && form.cannot === 'noController';
         this.cannot = this._cannotText(form);
-        this.hasForm = this.blind || !!form.work || !!this.cannot;
         this.canUndo = !this.blind && settings.view === 'controller';
         this.isListFolded = form.isLong && !this._areAllRows;
         this.tabs = this.isListFolded

@@ -20,7 +20,6 @@ export const jaCapture: LanguageData = {
         'このブラウザーではシリアルポートを使えません。',
     'capture.bitRate': 'CANバスの速度',
     'capture.kbit': '{count} kbit/s',
-    'capture.safety': '走行中はスマートフォンを使わないでください。',
 
     // Recording
     'capture.start': '記録を開始',

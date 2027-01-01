@@ -17,12 +17,12 @@ import { Settings } from '../controller/field-values';
 import { WakeLockService } from './wake-lock.service';
 
 export interface RemoteState {
-    // The wheel stands, so the direction can change.
+    // The motor stands still, so the direction can change.
     isStanding: boolean;
     // The vehicle was in L or Sport, and stays in M now.
     changesGear: boolean;
     live: LiveData | null;
-    // Nobody knows if the wheel stands.
+    // Nobody knows if the motor stands still.
     mayTurn: boolean;
     percent: number;
     phase: RemotePhase | 'idle' | 'reading';

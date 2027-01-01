@@ -3,7 +3,7 @@ import { BehaviorSubject, Subject, Subscription } from 'rxjs';
 import { di } from 'fudgel';
 import { PreferenceService } from '../src/services/preference.service';
 import { ControllerService } from '../src/services/controller.service';
-import { EXAMPLE_PAGES, text, until } from './helpers';
+import { SERIAL, text, until } from './helpers';
 import { MessageService, MessageState } from '../src/services/message.service';
 import { SettingsService } from '../src/services/settings.service';
 import { SimulatedController } from './write-controller';
@@ -23,7 +23,8 @@ import type {
 
 // What the tests of writing share: tabs of the app, and a browser's storage.
 
-export const EXAMPLE = EXAMPLE_PAGES.flat();
+// As on the serial connector, because there everything is from the controller
+export const EXAMPLE = SERIAL;
 export const stored = new Map<string, string>();
 export const storage = {
     getItem: (key: string) => stored.get(key) ?? null,

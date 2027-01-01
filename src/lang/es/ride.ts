@@ -32,8 +32,6 @@ export const esRide: LanguageData = {
         'Calculada a partir de las posiciones: algunos segundos de retraso y menos exacta.',
     'gps.retry': 'Intentar de nuevo',
     'gps.unknownSpeed': 'Velocidad desconocida',
-    'gps.notice':
-        'Mire la carretera, no esto. No toque nada durante la marcha. Esto no reemplaza el velocímetro del vehículo.',
 
     // Recording
     'ride.start': 'Iniciar recorrido',
@@ -167,14 +165,14 @@ export const esRide: LanguageData = {
     'ride.help.heat':
         'Límites: donde el controlador empieza a reducir la potencia. Si aquí no hay ninguno, es que los ajustes no se leyeron.',
     'ride.help.rpm':
-        'De partes con una velocidad constante de al menos 20 km/h (12 mph) y buen GPS. Para comprobar la pantalla, divida la velocidad del motor (RPM) por la velocidad que muestra en el mismo momento. Si el resultado es menor que el número de aquí, la pantalla muestra demasiado. Nunca lea números mientras conduce. Deje que lo haga un pasajero o una cámara.',
+        'De partes con una velocidad constante de al menos 20 km/h (12 mph) y buen GPS. Para comprobar la pantalla, divida la velocidad del motor (RPM) por la velocidad que muestra en el mismo momento. Si el resultado es menor que el número de aquí, la pantalla muestra demasiado.',
     'ride.help.rpmMissing':
         'No hay suficientes datos: necesita el controlador, buen GPS y al menos 5 partes de 5 segundos a una velocidad constante de 20 km/h (12 mph) o más.',
     'ride.help.hills':
         'La altitud de un teléfono a menudo tiene un error de 10 m (33 ft). El primer número solo tiene cuestas de al menos {threshold}, el segundo cada cambio pequeño, también los errores. El valor real está muy probablemente entre ambos. Pueden faltar cuestas muy cortas, y las de los primeros 2 minutos o de después de perderse la señal. La energía es solo peso por altura. La batería da más, por las pérdidas. Bajar también mueve el vehículo, así que no reste esto de la energía usada.',
     'ride.help.hillsMissing':
         'No hay suficientes datos: necesita buen GPS con altitudes durante casi todo el recorrido, y al menos 500 m (0,3 mi).',
-    'ride.weight': 'Peso total en {unit}: vehículo, conductor y carga',
+    'ride.weight': 'Peso total en {unit}: vehículo, personas y carga',
     'ride.weightInvalid': 'Introduzca un peso de {min} a {max} {unit}.',
     'ride.charts': 'Gráficos',
     'ride.axis': 'Gráficos por',
@@ -190,7 +188,7 @@ export const esRide: LanguageData = {
     'ride.includeHills': 'Incluir cuestas',
     'ride.includePositions': 'Incluir posiciones',
     'ride.placesHelp':
-        'Comparta este archivo solo con personas de confianza. La velocidad, la distancia y sobre todo las cuestas pueden mostrar dónde vive, y las posiciones lo muestran directamente. También tiene su nota, el peso, la potencia y los ajustes. Para una copia de seguridad, incluya ambas.',
+        'La velocidad, la distancia y sobre todo las cuestas pueden mostrar dónde vive, y las posiciones lo muestran directamente. El archivo también tiene su nota, el peso, la potencia y los ajustes. Para una copia de seguridad, incluya ambas.',
     'ride.save': 'Guardar archivo de recorrido',
 
     // Comparing

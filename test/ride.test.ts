@@ -1147,10 +1147,9 @@ test('a graph with very many gaps', () => {
     assert.deepEqual([chart.lowest, chart.highest], [0, 199999]);
 });
 
-test('the help never asks anybody to read numbers while riding', () => {
+test('the help for the motor speed says what two rides have together', () => {
     const analysis = analyzeRide(simulateRide({ altitudeError: 1 }));
     const help = rideHelp('rpm', [analysis], format);
-    assert.match(help, /Never read numbers while you ride/);
     assert.match(help, /divide the motor speed \(RPM\) by the speed/);
     // For two rides, what one of them has counts.
     const none = analyzeRide(simulateRide({ noGps: () => true }));

@@ -1,5 +1,4 @@
-import { CAN_BYTE, canText } from './can-setting';
-import { differentBytes } from './write-order';
+import { CAN_BYTE, canText, hasVersions, VERSIONS } from './can-setting';
 import { changedFields, readField, Settings } from './field-values';
 import { Edited, editedFields } from './edits';
 import {
@@ -125,8 +124,6 @@ export interface WriteChoices extends WriteOptions {
     isWhich: boolean;
     source: WriteSource;
 }
-
-const VERSIONS: FieldName[] = ['hardwareVersion', 'softwareVersion'];
 
 const showValues = (
     settings: Settings,
@@ -400,7 +397,8 @@ export const writeForm = (
                 ...check('backup'),
                 ...check(
                     'canSetting',
-                    !from || differentBytes(from, settings).includes(CAN_BYTE),
+                    // Also when an adapter made up the old one. It is written.
+                    !from || from[CAN_BYTE] !== settings[CAN_BYTE],
                     {
                         from: from
                             ? canText(from, text)
@@ -442,7 +440,7 @@ export const writeForm = (
                 ? ''
                 : showValues(
                       settings,
-                      ['model', ...VERSIONS],
+                      ['model', ...(hasVersions(settings) ? VERSIONS : [])],
                       temperatureUnit,
                       text
                   ),

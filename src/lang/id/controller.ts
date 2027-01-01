@@ -52,8 +52,7 @@ export const idController: LanguageData = {
     'edit.still': 'Tidak digunakan, masih {value}',
     'edit.undo': 'Urungkan',
     'edit.undoField': 'Urungkan: {field}',
-    'edit.unlimited':
-        'Batasnya tidak diketahui. Berhati-hatilah dengan nilai yang jauh dari nilai aslinya.',
+    'edit.unlimited': 'Batasnya tidak diketahui.',
     'edit.was': 'Diubah, sebelumnya {value}',
     'ports.outputRisk':
         '"Keluaran" pada pin dengan sakelar atau sensor dapat merusak kontroler.',
@@ -61,11 +60,11 @@ export const idController: LanguageData = {
     'info.more': 'Apa artinya ini?',
     'info.plain': 'Apa fungsinya',
     'info.careful': 'Apa fungsinya, dan risikonya',
-    'careful.any': 'Berhati-hatilah',
-    'careful.higher': 'Berhati-hatilah dengan nilai yang lebih tinggi',
-    'careful.lower': 'Berhati-hatilah dengan nilai yang lebih rendah',
-    'careful.on': 'Berhati-hatilah saat mengaktifkan ini',
-    'careful.off': 'Berhati-hatilah saat menonaktifkan ini',
+    'careful.any': 'Risiko',
+    'careful.higher': 'Risiko dengan nilai yang lebih tinggi',
+    'careful.lower': 'Risiko dengan nilai yang lebih rendah',
+    'careful.on': 'Risiko saat mengaktifkan ini',
+    'careful.off': 'Risiko saat menonaktifkan ini',
 
     // The list of all changes
     'changes.back': 'Kembali ke pengaturan',
@@ -162,7 +161,7 @@ export const idController: LanguageData = {
     'write.noLocks':
         'Browser ini tidak dapat mencegah tab Revvia lain mengirim selama penulisan.',
     'write.prepare':
-        'Parkir kendaraan sehingga tidak dapat menggelinding atau roboh. Jangan sentuh handel gas. Penulisan seketika memutus tenaga penggerak. Biarkan kendaraan dan adaptor tetap hidup sampai ini selesai, hingga satu menit.',
+        'Parkirkan kendaraan. Jangan sentuh gas. Penulisan seketika memutus tenaga penggerak. Biarkan kendaraan dan adaptor tetap hidup sampai ini selesai, hingga satu menit.',
     'write.missingOne': '1 kotak belum dicentang.',
     'write.missingMany': '{count} kotak belum dicentang.',
     'write.showMissing': 'Ke yang pertama',
@@ -175,7 +174,7 @@ export const idController: LanguageData = {
     'write.check.canId':
         'Sebuah port memilih CAN ID. Setelah itu, adaptor ini mungkin tidak dapat menjangkau kontroler.',
     'write.check.learning':
-        'Self-learning aktif, sehingga motor penggerak mungkin berputar sendiri saat dihidupkan berikutnya. Motor penggerak terpasang dengan kuat, dan tidak ada orang di dekat roda.',
+        'Self-learning aktif, sehingga motor penggerak mungkin berputar sendiri saat dihidupkan berikutnya. Motor penggerak terpasang dengan kuat dan dapat berputar bebas.',
     'write.check.sameInFile':
         '{values} Isi file sama dengan isi kontroler. Saya ingin mempertahankannya.',
     'write.check.oldFunction': '{ports} Saya menginginkan fungsi yang baru.',
@@ -203,7 +202,6 @@ export const idController: LanguageData = {
     'write.start': 'Tulis ke kontroler',
     'write.blind': 'Tulis tanpa membaca dahulu',
     'write.blindTitle': 'Menulis tanpa membaca dahulu',
-    'write.formTitle': 'Apa yang ditulis',
     'write.showForm': 'Tampilkan perubahan lain untuk ditulis',
     'write.blindHelp':
         'Hanya untuk kontroler yang tidak pernah menjawab. Semua pengaturan dikirim, bukan hanya perubahannya, dan tidak ada cadangan. Jika ternyata kontroler menjawab, tidak ada yang ditulis.',
@@ -227,8 +225,6 @@ export const idController: LanguageData = {
     'write.unreadable.question':
         'Revvia mulai tanpa data itu dan tidak memperingatkan tentang isinya. Data itu tidak dihapus, hanya disimpan dengan nama lain.',
     'write.everything': 'Semua pengaturan diganti',
-    'write.keepStill':
-        'Jaga kendaraan tetap diam, dan jangan sentuh handel gas.',
     'write.factory.title': 'Tulis, meskipun mungkin tidak disimpan?',
     'write.factory.question':
         'Angka 15 sebagai merek dapat berupa mode pabrik, seperti di firmware 30 dan 94. Di versi 94, begitu juga tegangan kurang sebesar tepat 2,1 V. Di versi 30, itu adalah batas yang sebenarnya, yang hampir tidak melindungi baterai. Dalam mode pabrik, penulisan tidak menyimpan satu pun pengaturan, hanya model dan batas atas tersembunyi yang tidak dapat dibaca siapa pun. Setelah mulai ulang, pengaturan lama kembali. Jika kontroler mempertahankan angka 15, kontroler tampak hanya dapat dibaca. Untuk menghindari ini, batalkan dan ubah nilai itu.',
@@ -236,7 +232,7 @@ export const idController: LanguageData = {
     'write.factory.sent':
         'Angka 15 sebagai merek dapat berupa mode pabrik yang tidak menyimpan satu pun pengaturan. Di sebagian versi, tegangan kurang sebesar tepat 2,1 V sama artinya. Di versi lain, itu adalah batas yang sebenarnya, yang hampir tidak melindungi baterai. Hanya mulai ulang yang menunjukkan yang mana.',
     'write.learningNote':
-        '⚠ Self-learning aktif. Motor penggerak mungkin berputar sendiri saat dihidupkan berikutnya. Pasang motor penggerak dengan kuat dan jauhkan semua orang dari roda.',
+        '⚠ Self-learning aktif. Motor penggerak mungkin berputar sendiri saat dihidupkan berikutnya.',
     'write.phase.reading': 'Membaca dan memeriksa kontroler',
     'write.phase.comparing': 'Membaca dan membandingkan',
     'write.phase.restarting': 'Memulai ulang kontroler',
@@ -257,10 +253,10 @@ export const idController: LanguageData = {
     'write.failed.notRestarted': 'Kontroler tidak dimulai ulang',
     'write.after.title': 'Pengaturan telah dikirim. Apa selanjutnya?',
     'write.after.note':
-        '"Mulai ulang" memutus tenaga penggerak, lalu membandingkan. Hanya itu yang menunjukkan apakah pengaturan bertahan. Pastikan kendaraan tetap diam dan ditahan dengan aman, dan jangan sentuh handel gas. "Periksa" membandingkan tanpa mulai ulang.',
+        '"Mulai ulang" memutus tenaga penggerak, lalu membandingkan. Hanya itu yang menunjukkan apakah pengaturan bertahan. "Periksa" membandingkan tanpa mulai ulang.',
     'write.restart.title': 'Mulai ulang kontroler?',
     'write.restart.note':
-        'Ini memutus tenaga penggerak selama beberapa detik, lalu membandingkan pengaturan. Pastikan kendaraan tetap diam dan ditahan dengan aman, dan jangan sentuh handel gas.',
+        'Ini memutus tenaga penggerak selama beberapa detik, lalu membandingkan pengaturan. Jangan sentuh gas.',
     'write.after.restart': 'Mulai ulang',
     'write.after.check': 'Periksa',
     'write.after.done': 'Selesai',
@@ -273,7 +269,7 @@ export const idController: LanguageData = {
         'Sejak pembandingan ini, Revvia telah membaca pengaturan lain dari sebuah kontroler, jadi hasil ini mungkin tidak benar lagi.',
     'write.otherOpenTitle': 'Masalah lain belum terselesaikan',
     'write.otherOpen':
-        'Sebuah kontroler masih memiliki masalah dari penulisan lain. Jangan gunakan kendaraan itu.',
+        'Sebuah kontroler masih memiliki masalah dari penulisan lain.',
     'write.showOther': 'Tampilkan yang itu',
     'write.which':
         'Revvia menulis ke sebuah kontroler pada {time}: {what}. Apakah ini kontroler yang sama? Dan apakah kontroler itu telah dimatikan lalu dihidupkan sejak {since}?',
@@ -381,9 +377,9 @@ export const idController: LanguageData = {
         'Semuanya telah dikirim, tetapi kontroler tidak menjawab. Itu normal sampai mulai ulang.',
     'write.others': 'Jika itu tidak berhasil atau bukan yang Anda inginkan:',
     'write.step.doNotDrive':
-        'Jangan gunakan kendaraan, dan biarkan roda penggerak terangkat dari tanah.',
+        'Jangan gunakan kendaraan sampai ini terselesaikan.',
     'write.step.doNotDriveThat':
-        'Jangan gunakan kendaraan itu, dan biarkan roda penggeraknya terangkat dari tanah.',
+        'Jangan gunakan kendaraan itu sampai ini terselesaikan.',
     'write.step.keepOn':
         'Jika bisa, biarkan kendaraan tetap hidup untuk saat ini.',
     'write.step.connect': 'Periksa konektornya, lalu hubungkan lagi.',
@@ -400,7 +396,7 @@ export const idController: LanguageData = {
     'write.step.restartToUse':
         'Matikan kendaraan, tunggu beberapa detik, dan hidupkan. Sebagian pengaturan mungkin baru digunakan setelah itu.',
     'write.step.learning':
-        '⚠ Self-learning aktif: motor penggerak mungkin berputar sendiri saat dihidupkan berikutnya. Pasang dahulu dengan kuat, angkat roda penggerak, dan jauhkan semua orang.',
+        '⚠ Self-learning aktif: motor penggerak mungkin berputar sendiri saat dihidupkan berikutnya. Pasang dahulu dengan kuat, atau letakkan kendaraan pada penyangga, dengan roda-roda penggerak terangkat dari tanah.',
     'write.step.learningRestart':
         'Matikan kendaraan, tunggu 10 detik, lalu hidupkan. Biarkan motor penggerak sampai selesai.',
     'write.step.learningPort':
@@ -411,10 +407,6 @@ export const idController: LanguageData = {
         'Ketika Revvia bertanya, pilih "Yang sama, sudah dimatikan". Jika Revvia tidak bertanya, gunakan "Sudah dimatikan dan dihidupkan, bandingkan".',
     'write.step.checkOld':
         'Ketika Revvia bertanya, pilih "Yang sama, sudah dimatikan". Jika Revvia tidak bertanya, gunakan "Sudah dimatikan dan dihidupkan, bandingkan". Hanya ini yang menunjukkan bahwa pengaturan lama bertahan.',
-    'write.step.test':
-        'Uji rem dan gas dengan roda penggerak terangkat dari tanah.',
-    'write.step.testAndUse':
-        'Sebelum Anda berkendara, uji rem dan gas dengan roda penggerak terangkat dari tanah. Setelah itu, ini selesai.',
     'write.step.canId':
         'Tidak ada jawaban setelah dihidupkan? CAN ID atau pengaturan CAN bus mungkin berbeda sekarang. Gunakan konektor serial, atau tulis pengaturan lama tanpa membaca dahulu.',
     'write.step.power':
@@ -428,9 +420,9 @@ export const idController: LanguageData = {
     'write.step.repair':
         'Kontroler mungkin perlu diperbaiki. Anda dapat memulai ulang kontroler dan membandingkan sekali lagi.',
     'write.step.accept':
-        'Jika kontroler tidak pernah menerima nilai ini, atau Anda mengubahnya dengan perangkat lunak lain, Anda dapat mempertahankan isi kontroler. Hanya jika Anda tahu bahwa itu aman.',
+        'Jika kontroler tidak pernah menerima nilai ini, atau Anda mengubahnya dengan perangkat lunak lain, Anda dapat mempertahankan isi kontroler.',
     'write.step.keep':
-        'Revvia tidak dapat menulis yang masih berbeda. Jika Anda tahu bahwa itu aman untuk kendaraan ini, pertahankan isi kontroler.',
+        'Revvia tidak dapat menulis yang masih berbeda. Anda dapat mempertahankan isi kontroler.',
     'write.step.keepOther':
         'Jika perbedaannya tetap ada dan semuanya berfungsi, gunakan "Pertahankan isi kontroler". Setelah itu, Revvia berhenti memperingatkan.',
     'write.step.report':
@@ -475,7 +467,7 @@ export const idController: LanguageData = {
     'write.closeAction': 'Tutup peringatan',
     'write.acceptTitle': 'Pertahankan isi kontroler?',
     'write.acceptQuestion':
-        'Revvia menganggap nilai ini benar dan berhenti memperingatkan. Hanya lakukan ini jika Anda tahu bahwa nilai itu aman untuk kendaraan ini.',
+        'Revvia menganggap nilai ini benar dan berhenti memperingatkan.',
     'write.backups': 'Cadangan di perangkat ini',
     'write.backupsHelp':
         'Dari sebelum setiap penulisan, untuk 20 penulisan terakhir. Membersihkan data halaman ini menghapusnya.',
@@ -493,19 +485,19 @@ export const idController: LanguageData = {
     'risk.batteryCurrent':
         'Arus baterai yang terlalu besar, juga saat mengisi melalui pengereman, dapat membuat kontroler rusak terbakar. Proteksi baterai juga dapat memutus daya saat berkendara.',
     'risk.brakeSwitch':
-        'Jika ini tidak cocok dengan sakelar rem, motor penggerak mungkin terus menarik saat Anda mengerem. Uji rem dengan roda penggerak terangkat dari tanah. Di versi lain, ini adalah pengurangan kebisingan motor penggerak, dan motor penggerak mungkin berputar terlalu cepat pada kecepatan tinggi.',
+        'Jika ini tidak cocok dengan sakelar rem, motor penggerak mungkin terus menarik saat Anda mengerem. Di versi lain, ini adalah pengurangan kebisingan motor penggerak, dan motor penggerak mungkin berputar terlalu cepat pada kecepatan tinggi.',
     'risk.calibration':
         'Dengan angka yang salah, batas tegangan dan arus mungkin tidak melindungi baterai dan kontroler. Manual-manual menganggap ini tidak perlu diubah.',
     'risk.canId':
         'Ini kemungkinan mengubah CAN ID kontroler. Revvia, program lain, dan layar kendaraan mungkin tidak dapat menjangkaunya lagi.',
     'risk.directionPort':
-        'Menurut namanya, ini mengubah arah putaran motor penggerak, mungkin sebesar suatu sudut. Jika tidak cocok, motor penggerak mungkin bergetar, berputar ke arah yang salah, atau berputar tak terkendali, mungkin juga saat berkendara. Uji dengan roda penggerak terangkat dari tanah.',
+        'Menurut namanya, ini mengubah arah putaran motor penggerak, mungkin sebesar suatu sudut. Jika tidak cocok, motor penggerak mungkin bergetar, berputar ke arah yang salah, atau berputar tak terkendali, mungkin juga saat berkendara.',
     'risk.fluxWeakening':
         'Nilai yang terlalu besar dapat melemahkan magnet motor penggerak secara permanen dan membuat kontroler rusak terbakar.',
     'risk.interlockPort':
         'Menurut namanya, ini menghentikan motor penggerak pada saat tertentu, misalnya saat parkir atau saat jok kosong. Tanpa ini, atau dengan sinyal yang salah, motor penggerak mungkin bekerja tanpa diduga.',
     'risk.motorMatch':
-        'Jika ini tidak cocok dengan motor penggerak, motor itu dapat bergetar, berputar ke arah yang salah, atau berputar tak terkendali. Uji dengan roda penggerak terangkat dari tanah.',
+        'Jika ini tidak cocok dengan motor penggerak, motor itu dapat bergetar, berputar ke arah yang salah, atau berputar tak terkendali.',
     'risk.outputPort':
         'Kontroler kemudian memberi keluaran pada pin ini, bukan membacanya. Jika ada sakelar atau sensor di pin ini, kontroler mungkin rusak.',
     'risk.overvoltage':
@@ -523,7 +515,7 @@ export const idController: LanguageData = {
     'risk.secureBoot':
         'Kendaraan mungkin siap berjalan begitu dihidupkan, tanpa sakelar pengaman. Motor penggerak mungkin berputar tanpa diduga.',
     'risk.selfLearning':
-        'Motor penggerak mungkin berputar sendiri saat dihidupkan berikutnya, untuk mempelajari sudut dan pasang kutubnya. Pasang dengan kuat, jangan pernah menahannya dengan tangan, pastikan roda penggerak terangkat dari tanah, dan jauhkan tangan dan pakaian. Kemudian kembalikan port ke fungsi lamanya. Hanya sebagian versi yang melakukan ini.',
+        'Motor penggerak mungkin berputar sendiri saat dihidupkan berikutnya, untuk mempelajari sudut dan pasang kutubnya. Pasang dengan kuat, atau letakkan kendaraan pada penyangga, dengan roda-roda penggerak terangkat dari tanah. Kemudian kembalikan port ke fungsi lamanya. Hanya sebagian versi yang melakukan ini.',
     'risk.startPhaseCurrent':
         'Sebuah manual menyebutkan bahwa arus fase awal tidak boleh lebih tinggi dari batas arus fase. Kontroler mungkin terlalu panas dan rusak terbakar.',
     'risk.temperature':
@@ -531,7 +523,7 @@ export const idController: LanguageData = {
     'risk.temperaturePort':
         'Port ini memiliki sensor suhu motor penggerak. Tanpa fungsi yang benar, kontroler mungkin tidak mendeteksi motor penggerak yang terlalu panas. Manual-manual menyebutkan agar ini tidak diubah.',
     'risk.throttleEnd':
-        'Tenaga penuh mulai dari tegangan ini. Jika lebih rendah, memutar gas sedikit saja mungkin sudah memberi tenaga penuh.',
+        'Tenaga penuh mulai dari tegangan ini. Jika lebih rendah, membuka gas sedikit saja mungkin sudah memberi tenaga penuh.',
     'risk.throttlePort':
         'Menurut namanya, ini mengambil gas dari CAN bus. Motor penggerak mungkin berputar meskipun gas tidak digunakan, atau tidak mengikutinya.',
     'risk.throttleProtect':
@@ -541,7 +533,7 @@ export const idController: LanguageData = {
     'risk.undervoltage':
         'Baterai dapat terkuras terlalu dalam. Jika proteksinya memutus baterai saat berbeban, kontroler dapat rusak terbakar.',
     'risk.weakFlux':
-        'Dengan angka yang salah, motor penggerak mungkin bergetar, kehilangan tenaga, atau menjadi terlalu panas pada kecepatan tinggi. Satu manual menyebutkan agar ini tidak diubah. Gunakan langkah kecil, lihat nilai sumbu motor penggerak, dan uji dengan roda penggerak terangkat dari tanah.',
+        'Dengan angka yang salah, motor penggerak mungkin bergetar, kehilangan tenaga, atau menjadi terlalu panas pada kecepatan tinggi. Satu manual menyebutkan agar ini tidak diubah. Gunakan langkah kecil, dan lihat nilai sumbu motor penggerak.',
     'risk.brand':
         '15 bukan merek. Di semua firmware yang dapat kami baca, penulisan kemudian tidak menyimpan satu pun pengaturan, hanya model dan batas atas tersembunyi, dan kontroler tampak hanya dapat dibaca. Belum ada yang mencobanya.',
     'risk.currentTimeOff':
@@ -549,7 +541,7 @@ export const idController: LanguageData = {
     'risk.hillDescent':
         'Sebuah manual menyebutkan bahwa ini tidak cocok untuk motor hub, karena poros motor dapat menjadi longgar.',
     'risk.hillHold':
-        'Ini berhenti menahan ketika kontroler terlalu panas, dan kendaraan dapat menggelinding. Selalu gunakan rem untuk tetap diam di tanjakan.',
+        'Ini berhenti menahan ketika kontroler terlalu panas, dan kendaraan dapat menggelinding.',
     'risk.phaseTime':
         'Arus yang terlalu besar terlalu lama membuat kontroler terlalu panas dan rusak terbakar. Di firmware yang kami baca, 0 menonaktifkan proteksi ini.',
     'risk.rateOfDecline':
@@ -562,9 +554,8 @@ export const idController: LanguageData = {
     // Electrical safety. The second is next to every advice about faults
     // that is about wires, plugs or the relay. The first is above those faults.
     'safety.highVoltage':
-        'Bahaya, tegangan tinggi: 48 sampai 96 V, lebih tinggi dengan baterai penuh. Sengatan listrik atau korsleting dapat menyebabkan kematian, juga saat kendaraan mati. Matikan kendaraan dan hanya lihat. Jangan sentuh, cabut, atau buka apa pun. Serahkan sisanya kepada bengkel kendaraan listrik.',
-    'safety.wiring':
-        'Tegangan tinggi, juga saat kendaraan mati. Hanya lihat, jangan sentuh.',
+        'Bahaya, tegangan tinggi: 48 sampai 96 V, lebih tinggi dengan baterai penuh. Sengatan listrik atau korsleting dapat menyebabkan kematian, juga saat kendaraan mati.',
+    'safety.wiring': 'Tegangan tinggi, juga saat kendaraan mati.',
     'notice.bridge.busFailed':
         'Ada terlalu banyak kesalahan di CAN bus, sehingga adaptor berhenti mengirim. Periksa konektor dan kabel, lalu putuskan koneksi dan hubungkan lagi.',
     'notice.bridge.otherAdapter':
@@ -593,14 +584,13 @@ export const idController: LanguageData = {
         'Adaptor Bluetooth yang biasa tidak memiliki CAN bus. Adaptor itu hanya berfungsi di konektor serial kontroler.',
     'notice.write.running':
         'Menulis pengaturan ke kontroler. Biarkan kendaraan tetap hidup.',
-    'notice.write.problem':
-        'Sebuah penulisan tidak berakhir dengan baik. Jangan gunakan kendaraan itu sampai masalahnya terselesaikan.',
+    'notice.write.problem': 'Sebuah penulisan tidak berakhir dengan baik.',
     'notice.write.compare':
         'Pengaturan baru belum dibandingkan setelah mulai ulang. Matikan lalu hidupkan kendaraan, hubungkan, dan bandingkan.',
     'notice.write.compareOld':
         'Kontroler memiliki pengaturan dari sebelum penulisan terakhir. Matikan lalu hidupkan kendaraan, hubungkan, dan bandingkan.',
     'notice.write.memory':
-        'Hanya mulai ulang yang menunjukkan apa yang disimpan oleh penulisan terakhir. Jangan gunakan kendaraan sebelum Anda mematikan lalu menghidupkannya dan membandingkan.',
+        'Hanya mulai ulang yang menunjukkan apa yang disimpan oleh penulisan terakhir. Matikan lalu hidupkan kendaraan, hubungkan, dan bandingkan.',
     'notice.write.otherData':
         'Setelah penulisan terakhir, sebagian data yang artinya tidak diketahui berbeda. Itu mungkin normal.',
     'notice.write.unreadable':
@@ -831,7 +821,7 @@ export const idController: LanguageData = {
     'problem.writeMixed':
         'Penulisan terakhir tidak dikonfirmasi, sehingga pengaturan dapat berupa campuran yang lama dan yang baru. Tidak ada yang dikirim. Mulai ulang kontroler terlebih dahulu.',
     'problem.writeMotor':
-        'Motor penggerak sedang berputar. Tunggu sampai motor penggerak diam, dan jangan sentuh handel gas.',
+        'Motor penggerak sedang berputar. Tunggu sampai motor penggerak diam, dan jangan sentuh gas.',
     'problem.writeFault':
         'Kontroler melaporkan gangguan baru: pada dirinya sendiri, memorinya, atau motor penggerak yang berputar tak terkendali. Matikan lalu hidupkan kendaraan. Jika gangguan tetap ada, halaman ini bertanya apakah Anda tetap ingin menulis.',
     'problem.writeFactory':
@@ -997,9 +987,9 @@ export const idController: LanguageData = {
     'faultHelp.7':
         'Tegangan gas berada di luar batasnya. Lepaskan gas, lalu matikan dan hidupkan kendaraan. Jika muncul lagi, matikan kendaraan dan lihat konektor gas.',
     'faultHelp.8':
-        'Motor penggerak berputar saat tidak seharusnya. Jangan gunakan kendaraan. Periksa gas dan pengaturan motor penggerak.',
+        'Motor penggerak berputar saat tidak seharusnya. Periksa gas dan pengaturan motor penggerak.',
     'faultHelp.9':
-        'Normal setelah penulisan atau self-learning, sampai mulai ulang. Jika tetap ada, mungkin ada yang salah dengan pengaturan yang disimpan. Jangan gunakan kendaraan sebelum Anda mematikan lalu menghidupkannya, dan membandingkan pengaturan.',
+        'Normal setelah penulisan atau self-learning, sampai mulai ulang. Jika tetap ada, mungkin ada yang salah dengan pengaturan yang disimpan. Matikan lalu hidupkan kendaraan, dan bandingkan pengaturan.',
     'faultHelp.11':
         'Matikan kendaraan, dan hidupkan tanpa menyentuh gas dan rem. Jika muncul lagi, matikan kendaraan dan lihat konektor keduanya. Daftar gangguan tidak menjelaskan yang satu ini.',
     'faultHelp.12':
@@ -1007,13 +997,13 @@ export const idController: LanguageData = {
     'faultHelp.13':
         'Berakselerasilah lebih halus. Jika muncul lagi, matikan kendaraan dan lihat kabel motor penggerak.',
     'faultHelp.14':
-        'Tidak ada sinyal yang baik dari gas. Jangan gunakan kendaraan. Matikan kendaraan, dan lihat konektor dan kabel gas.',
+        'Tidak ada sinyal yang baik dari gas. Matikan kendaraan, dan lihat konektor dan kabel gas.',
     'faultHelp.15':
         'Kontroler tidak dapat mengukur arus. Matikan lalu hidupkan kendaraan. Jika muncul lagi, kontroler mungkin perlu diperbaiki.',
     'faultHelp.16':
         'Kontroler tidak dapat mengukur arus. Matikan lalu hidupkan kendaraan. Jika muncul lagi, kontroler mungkin perlu diperbaiki.',
     'faultHelp.17':
-        'Periksa bahwa sakelar rem berfungsi dan bahwa rem tidak aktif terus-menerus. Uji rem sebelum menggunakan kendaraan.',
+        'Periksa bahwa sakelar rem berfungsi dan bahwa rem tidak aktif terus-menerus.',
     'faultHelp.18':
         'Di firmware yang kami baca: ada tegangan di belakang relai utama sebelum relai itu seharusnya menutup. Matikan kendaraan, dan lihat konektor relai. Relai mungkin perlu diganti.',
     'faultHelp.19':
@@ -1133,7 +1123,7 @@ export const idController: LanguageData = {
         'Di bawah ini adalah gangguan gas, misalnya kabel putus. Harus di bawah tegangan gas tertutup.',
     'field.throttleStart': 'Tegangan mulai',
     'fieldHelp.throttleStart':
-        'Motor penggerak mulai di atas ini. Harus di atas tegangan gas tertutup. Jika jauh lebih tinggi, bagian awal putaran gas tidak berpengaruh.',
+        'Motor penggerak mulai di atas ini. Harus di atas tegangan gas tertutup. Jika jauh lebih tinggi, bagian awal langkah gas tidak berpengaruh.',
     'field.throttleEnd': 'Tegangan gas penuh',
     'fieldHelp.throttleEnd':
         'Tenaga penuh mulai dari tegangan ini. Jika gas Anda tidak pernah mencapainya, Anda tidak pernah mendapat tenaga penuh.',
@@ -1162,17 +1152,16 @@ export const idController: LanguageData = {
         'Sakelar pengaman harus digunakan sebelum kendaraan berjalan. Tanpa sakelar seperti itu, kendaraan mungkin tidak berjalan sama sekali. Perangkat lunak asli menyebutnya "Secure boot".',
     'field.model': 'Model',
     'fieldHelp.model':
-        'Seperti yang dilaporkan kontroler. EM-200/2SP melaporkan EM-100S.',
+        'Seperti yang dilaporkan kontroler. EM-200/2SP melaporkan EM-100S. Adaptor biru USB ke CAN melaporkan 20 untuk setiap kontroler.',
     'field.brand': 'Merek',
     'fieldHelp.brand':
         'Produsen kendaraan. Pengaruh sebagian besar angka tidak diketahui.',
     'field.softwareVersion': 'Versi firmware',
     'fieldHelp.softwareVersion':
-        'Versi yang berbeda dapat melaporkan nomor yang sama. Pada CAN, ini kemungkinan berasal dari adaptor.',
+        'Versi yang berbeda dapat melaporkan nomor yang sama.',
     'field.hardwareVersion': 'Versi perangkat keras',
 
-    'fieldHelp.hardwareVersion':
-        'Mungkin tidak tepat. Pada CAN, ini kemungkinan berasal dari adaptor.',
+    'fieldHelp.hardwareVersion': 'Mungkin tidak tepat.',
     'field.maxRpmGear1': 'Kecepatan gigi rendah',
     'fieldHelp.maxRpmGear1':
         'Putaran tertinggi motor penggerak di gigi rendah, dalam persen dari "Kecepatan kontrol turunan". Kemungkinan hanya berfungsi selama kontrol turunan aktif.',
@@ -1218,7 +1207,7 @@ export const idController: LanguageData = {
     'fieldHelp.reverseSpeedMax': 'Dalam persen dari kecepatan tertinggi.',
     'field.cruiseControl': 'Cruise control',
     'fieldHelp.cruiseControl':
-        'Menjaga kecepatan tanpa gas. Mengerem atau hal lain apa pun yang Anda lakukan mengakhirinya. Uji itu dahulu. Memerlukan port dengan fungsi cruise.',
+        'Menjaga kecepatan tanpa gas. Mengerem atau hal lain apa pun yang Anda lakukan mengakhirinya. Memerlukan port dengan fungsi cruise.',
     'field.hillDescentControlHDC': 'Kontrol turunan (HDC)',
     'fieldHelp.hillDescentControlHDC':
         'Membatasi motor penggerak ke kecepatan di bawah, dan mengerem di atasnya. Di firmware yang kami baca, batas kecepatan lainnya hanya berfungsi selama ini aktif. Program Votol yang lebih baru menyebutnya "Constant speed".',
@@ -1227,7 +1216,7 @@ export const idController: LanguageData = {
         'Putaran tertinggi motor penggerak. Kontrol turunan mengerem di atasnya. Batas untuk gigi, pembatas kecepatan, mundur, dan bantuan dorong adalah persentase darinya.',
     'field.hillHoldControlHHC': 'Penahan di tanjakan (HHC)',
     'fieldHelp.hillHoldControlHHC':
-        'Mencegah kendaraan mundur saat mulai berjalan di tanjakan, untuk beberapa saat. Tidak menggantikan rem, dan memanaskan kontroler. Sebuah manual menyebutkan bahwa ini untuk kendaraan roda tiga.',
+        'Mencegah kendaraan mundur saat mulai berjalan di tanjakan, untuk beberapa saat. Memanaskan kontroler. Sebuah manual menyebutkan bahwa ini untuk kendaraan roda tiga.',
     'field.movingVehicleBooster': 'Bantuan dorong',
     'fieldHelp.movingVehicleBooster':
         'Motor penggerak membantu saat Anda mendorong kendaraan. Perangkat lunak asli menyebutnya "Moving vehicle booster".',
@@ -1297,7 +1286,7 @@ export const idController: LanguageData = {
         'Tenaga turun mulai dari suhu ini, dan berhenti pada suhu sekitar 20 °C (36 °F) lebih tinggi. Satu versi firmware menggunakan 120 °C sebagai ganti nilai di bawah 51 °C atau di atas 199 °C. Sebagian versi tidak menggunakan ini, atau menggunakannya untuk hal lain.',
     'field.regenerativeBrakingEBS': 'Pengereman regeneratif (EBS)',
     'fieldHelp.regenerativeBrakingEBS':
-        'Seberapa kuat motor penggerak mengerem dan mengisi baterai. Mulailah dari nilai rendah: roda dapat selip di jalan basah. Manual-manual menyebutkan 8 sampai 20 % untuk roda dua, dan 20 sampai 30 % untuk roda tiga atau empat. 0 berarti nonaktif, untuk baterai yang tidak dapat diisi dengan cara ini.',
+        'Seberapa kuat motor penggerak mengerem dan mengisi baterai. Nilai yang terlalu tinggi dapat membuat roda-roda selip di jalan basah. Manual-manual menyebutkan 8 sampai 20 % untuk roda dua, dan 20 sampai 30 % untuk roda tiga atau empat. 0 berarti nonaktif, untuk baterai yang tidak dapat diisi dengan cara ini.',
     'field.lowBrake': 'Rem low',
     'fieldHelp.lowBrake':
         'Sakelar rem yang terhubung ke ground. Versi lain menyebutnya "Motor noise reduction", dan menyebutkan agar "Koefisien pelemahan fluks" dinaikkan 25 bersamanya, atau motor penggerak berputar terlalu cepat pada kecepatan tinggi.',
@@ -1448,7 +1437,7 @@ export const idController: LanguageData = {
     'firmware.dangerFail':
         'Jika pengunggahan gagal, kendaraan tidak berjalan sampai pengunggahan lain berhasil.',
     'firmware.dangerReady':
-        'Parkirkan kendaraan pada standarnya, dengan baterai terisi dan pengisi daya dicabut.',
+        'Isi baterai, cabut pengisi daya, dan parkirkan kendaraan.',
     'firmware.needAdapter': 'Hubungkan dahulu dengan adaptor USB biru.',
     'firmware.silent':
         'Kontroler tidak menjawab. Lanjutkan hanya jika sebelumnya ada pengunggahan yang gagal.',
@@ -1494,15 +1483,15 @@ export const idController: LanguageData = {
 
     'remote.title': 'Kendali jarak jauh',
     'remote.open': 'Buka kendali jarak jauh',
-    'remote.dangerTitle': 'Roda akan berputar',
+    'remote.dangerTitle': 'Motor penggerak akan berputar',
     'remote.dangerWheel':
-        'Roda penggerak harus menggantung bebas, pada penyangga yang tidak dapat terguling. Jauhkan tangan, pakaian, dan kabel.',
+        'Letakkan kendaraan pada penyangga, dengan roda-roda penggerak terangkat dari tanah.',
     'remote.dangerSwitch':
         'Pastikan sakelar kendaraan dalam jangkauan. Itu satu-satunya cara menghentikan yang selalu berfungsi.',
     'remote.dangerIgnored':
-        'Selama itu, parkir, gas, tuas rem, dan standar samping tidak berpengaruh.',
+        'Selama itu, parkir, gas, rem, dan standar samping tidak berpengaruh.',
     'remote.confirm':
-        'Roda menggantung bebas, tidak ada orang di dekatnya, dan saya dapat menjangkau sakelar kendaraan.',
+        'Kendaraan berada pada penyangga, dengan roda-roda penggerak terangkat dari tanah, dan saya dapat menjangkau sakelar kendaraan.',
     'remote.level': 'Gas tertinggi',
     'remote.percent': '{percent}%',
     'remote.offline': 'Hubungkan ke kontroler dahulu.',
@@ -1511,17 +1500,17 @@ export const idController: LanguageData = {
     'remote.forward': 'Tahan untuk maju',
     'remote.reverse': 'Tahan untuk mundur',
     'remote.stillTurning':
-        'Roda masih berputar. Tunggu sampai roda diam, lalu tekan lagi.',
+        'Motor penggerak masih berputar. Tunggu sampai motor itu diam, lalu tekan lagi.',
     'remote.throttle': 'Gas',
     'remote.phase.reading': 'Membaca pengaturan',
-    'remote.phase.watching': 'Memeriksa bahwa roda diam',
+    'remote.phase.watching': 'Memeriksa bahwa motor penggerak diam',
     'remote.phase.taking': 'Mengambil kendali',
-    'remote.phase.ready': 'Siap. Tahan tombol untuk memutar roda.',
+    'remote.phase.ready': 'Siap. Tahan tombol untuk memutar motor penggerak.',
     'remote.phase.running': 'Berjalan. Lepaskan tombol untuk melepas gas.',
     'remote.phase.stopping': 'Mengembalikan kendali',
-    'remote.phase.coasting': 'Menunggu sampai roda diam',
+    'remote.phase.coasting': 'Menunggu sampai motor penggerak diam',
     'remote.mayTurn':
-        'Roda mungkin masih berputar. Matikan kendaraan, dan jangan sentuh roda sebelum roda diam.',
+        'Motor penggerak mungkin masih berputar. Matikan kendaraan.',
     'remote.oldFault':
         '"Kesalahan gas" adalah normal setelah kendali jarak jauh. Itu hilang ketika Anda berkendara atau memulai ulang kendaraan.',
     'remote.gear':
@@ -1537,7 +1526,7 @@ export const idController: LanguageData = {
     'remote.reason.calibration':
         'Kalibrasi tegangan atau arus di kontroler tidak biasa, sehingga kendali jarak jauh tidak aman.',
     'remote.reason.current':
-        'Dihentikan: {current} A terlalu besar untuk roda yang terangkat. Periksa bahwa tidak ada yang menghalanginya.',
+        'Dihentikan: {current} A terlalu besar untuk motor penggerak tanpa beban. Periksa bahwa tidak ada yang menghalanginya.',
     'remote.reason.fault': 'Kontroler melaporkan: {faults}',
     'remote.reason.hidden': 'Dihentikan: aplikasi tidak lagi ada di layar.',
     'remote.reason.idle':
@@ -1546,7 +1535,7 @@ export const idController: LanguageData = {
     'remote.reason.lost':
         'Koneksi gagal, atau tab lain menggunakannya. Kontroler berhenti sendiri setengah detik setelah pesan terakhir.',
     'remote.reason.moving':
-        'Motor penggerak berputar dengan {rpm} RPM. Tunggu sampai roda diam.',
+        'Motor penggerak berputar dengan {rpm} RPM. Tunggu sampai motor itu diam.',
     'remote.reason.brake': 'Rem aktif. Lepaskan rem, dan mulai lagi.',
     'remote.reason.notTaken':
         'Kontroler tetap dalam parkir dan tidak menerima kendali jarak jauh.',
@@ -1566,7 +1555,7 @@ export const idController: LanguageData = {
     'throttle.untested':
         'Ini baru: belum ada yang mencobanya pada kendaraan sungguhan.',
     'throttle.safety':
-        'Amankan kendaraan dengan roda penggerak terangkat, dan jauhkan semua orang darinya. Tanpa parkir, roda berputar dengan kecepatan penuh saat Anda membuka gas.',
+        'Letakkan kendaraan pada penyangga, dengan roda-roda penggerak terangkat dari tanah. Tanpa parkir, motor penggerak berputar dengan kecepatan penuh saat Anda membuka gas.',
     'throttle.wires':
         'Hanya sentuh kabel tipis gas, dan jangan pernah menghubungkan dua di antaranya. Kabel yang tebal membawa tegangan baterai yang berbahaya.',
     'throttle.stepStand':
@@ -1596,7 +1585,6 @@ export const idController: LanguageData = {
         'Pengaturan cocok dengan gas Anda. Tidak perlu perubahan.',
     'throttle.someWrong':
         'Pengaturan yang tidak cocok dengan gas Anda: {count}',
-    'throttle.useHelp': 'Setelah menulis, angkat roda untuk percobaan pertama.',
     'throttle.use': 'Gunakan nilai yang disarankan',
     'throttle.verdict.close': 'Terlalu dekat dengan pengaturan di sebelahnya.',
     'throttle.verdict.creeps':
@@ -1605,7 +1593,7 @@ export const idController: LanguageData = {
     'throttle.verdict.faults': 'Penggunaan normal menyebabkan gangguan gas.',
     'throttle.verdict.fits': 'Cocok.',
     'throttle.verdict.late':
-        'Tinggi: bagian awal putaran gas tidak berpengaruh.',
+        'Tinggi: bagian awal langkah gas tidak berpengaruh.',
     'throttle.verdict.never':
         'Terlalu tinggi: gas penuh tidak selalu tercapai.',
     'throttle.verdict.tight': 'Berfungsi, tetapi hanya pas-pasan.',

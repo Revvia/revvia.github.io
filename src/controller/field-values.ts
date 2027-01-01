@@ -273,12 +273,16 @@ export const fieldBits = (names: readonly FieldName[], count: number) => {
     return bits;
 };
 
+// The fields with other numbers, also when nobody knows if they are right
+export const unequalFields = (from: Settings, to: Settings): FieldName[] =>
+    fieldNames.filter(
+        (name) => readRaw(from, fields[name]) !== readRaw(to, fields[name])
+    );
+
 // The fields that are different. Ignores bytes that no field uses, because some of
 // them are leftovers from the memory of the controller. When settings are
 // written, differentBytes() finds the others.
 export const changedFields = (from: Settings, to: Settings): FieldName[] =>
-    fieldNames.filter(
-        (name) =>
-            readRaw(from, fields[name]) !== readRaw(to, fields[name]) &&
-            isKnownByte(from, to, fields[name].byte)
+    unequalFields(from, to).filter((name) =>
+        isKnownByte(from, to, fields[name].byte)
     );

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { afterEach, beforeEach, test } from 'node:test';
 import type { Backup } from '../src/services/write-store';
 import { di } from 'fudgel';
-import { EXAMPLE_PAGES, text } from './helpers';
+import { SERIAL, text } from './helpers';
 import { fields } from '../src/fields';
 import {
     comparable,
@@ -55,7 +55,7 @@ const { SettingsService } = await import('../src/services/settings.service');
 
 di(ToastService).pop = () => {};
 
-const example = EXAMPLE_PAGES.flat();
+const example = SERIAL;
 const other = writeField(
     writeField(example, fields.softStartGrade, 9),
     fields.overvoltage,
@@ -206,7 +206,7 @@ test('data without a known meaning is compared, but not the leftovers', () => {
     const [{ from, label, to }] = tabs[0].rows;
     assert.equal(label, 'Byte 101');
     assert.match(from, /channel A.*250 kbit/);
-    assert.match(to, /33/);
+    assert.match(to, /97/);
 });
 
 test('which saved settings the controller has', () => {

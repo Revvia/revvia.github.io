@@ -32,8 +32,6 @@ export const trRide: LanguageData = {
         'Konumlardan hesaplanır: birkaç saniye gecikir ve daha az kesindir.',
     'gps.retry': 'Tekrar Dene',
     'gps.unknownSpeed': 'Hız bilinmiyor',
-    'gps.notice':
-        'Buraya değil, yola bakın. Sürüş sırasında hiçbir şeye dokunmayın. Bu, aracın hız göstergesinin yerini tutmaz.',
 
     // Recording
     'ride.start': 'Sürüşü Başlat',
@@ -167,14 +165,14 @@ export const trRide: LanguageData = {
     'ride.help.heat':
         'Sınırlar: motor sürücüsünün gücü azaltmaya başladığı yer. Burada sınır yoksa ayarlar okunmamıştır.',
     'ride.help.rpm':
-        'En az 20 km/h (12 mph) sabit hızla ve iyi GPS ile geçen bölümlerden. Göstergeyi kontrol etmek için motor devrini (RPM) aynı anda göstergedeki hıza bölün. Sonuç buradaki sayıdan düşükse gösterge fazla gösteriyordur. Sürüş sırasında asla sayıları okumayın. Bunu bir yolcu veya kamera yapsın.',
+        'En az 20 km/h (12 mph) sabit hızla ve iyi GPS ile geçen bölümlerden. Göstergeyi kontrol etmek için motor devrini (RPM) aynı anda göstergedeki hıza bölün. Sonuç buradaki sayıdan düşükse gösterge fazla gösteriyordur.',
     'ride.help.rpmMissing':
         'Yeterli veri yok: Motor sürücüsü, iyi GPS ve sabit 20 km/h (12 mph) veya daha hızlı, 5 saniyelik en az 5 bölüm gerekir.',
     'ride.help.hills':
         'Telefonun verdiği yükseklik çoğu zaman 10 m (33 ft) yanlıştır. İlk sayıda yalnızca en az {threshold} olan yokuşlar vardır, ikincisinde hatalar da dahil her küçük değişim. Gerçek değer büyük olasılıkla ikisinin arasındadır. Çok kısa yokuşlar ve ilk 2 dakikadaki veya sinyal kaybından sonraki yokuşlar eksik olabilir. Enerji yalnızca ağırlık çarpı yüksekliktir. Kayıplar nedeniyle batarya daha fazlasını verir. Aşağı inmek aracı da hareket ettirir, bu yüzden bunu kullanılan enerjiden çıkarmayın.',
     'ride.help.hillsMissing':
         'Yeterli veri yok: Sürüşün neredeyse tamamında yükseklik içeren iyi GPS ve en az 500 m (0,3 mi) gerekir.',
-    'ride.weight': 'Toplam ağırlık, {unit}: araç, kullanıcı ve yük',
+    'ride.weight': 'Toplam ağırlık, {unit}: araç, kişiler ve yük',
     'ride.weightInvalid': '{min} ile {max} {unit} arasında bir ağırlık girin.',
     'ride.charts': 'Grafikler',
     'ride.axis': 'Grafiklerin ekseni',
@@ -190,7 +188,7 @@ export const trRide: LanguageData = {
     'ride.includeHills': 'Yokuşları ekle',
     'ride.includePositions': 'Konumları ekle',
     'ride.placesHelp':
-        'Bu dosyayı yalnızca güvendiğiniz kişilerle paylaşın. Hız, mesafe ve özellikle yokuşlar nerede yaşadığınızı gösterebilir, konumlar ise bunu doğrudan gösterir. Dosyada notunuz, ağırlık, güç ve ayarlar da bulunur. Yedek için ikisini de ekleyin.',
+        'Hız, mesafe ve özellikle yokuşlar nerede yaşadığınızı gösterebilir, konumlar ise bunu doğrudan gösterir. Dosyada notunuz, ağırlık, güç ve ayarlar da bulunur. Yedek için ikisini de ekleyin.',
     'ride.save': 'Sürüş Dosyasını Kaydet',
 
     // Comparing

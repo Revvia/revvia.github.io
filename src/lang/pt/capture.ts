@@ -23,7 +23,6 @@ export const ptCapture: LanguageData = {
         'Este navegador não consegue usar portas seriais.',
     'capture.bitRate': 'Velocidade do barramento CAN',
     'capture.kbit': '{count} kbit/s',
-    'capture.safety': 'Não use o telefone enquanto conduz.',
 
     // Recording
     'capture.start': 'Iniciar registro',

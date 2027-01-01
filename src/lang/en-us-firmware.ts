@@ -10,7 +10,7 @@ export const enUSFirmware: LanguageData = {
     'firmware.dangerFail':
         'If the upload fails, the vehicle does not run until another one works.',
     'firmware.dangerReady':
-        'Park the vehicle on its stand, with the battery charged and the charger unplugged.',
+        'Charge the battery, unplug the charger, and park the vehicle.',
     'firmware.needAdapter': 'Connect with the blue USB adapter first.',
     'firmware.silent':
         'The controller does not answer. Only continue if an upload failed before.',

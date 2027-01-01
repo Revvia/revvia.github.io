@@ -7,7 +7,7 @@ import {
 } from './field-values';
 import { FieldName, fieldNames, fields } from '../fields';
 import { SettingsState } from '../services/settings.service';
-import { CAN_BYTE, isFromCan } from './can-setting';
+import { CAN_BYTE, isFromCan, VERSIONS } from './can-setting';
 import {
     applyPlan,
     blindSettings,
@@ -199,10 +199,7 @@ export const prepareWrite = (
                       fields: all.filter((x) => !names.includes(x)),
                   },
         otherModel: differs(before, desired, ['model']),
-        otherVersion: differs(before, desired, [
-            'hardwareVersion',
-            'softwareVersion',
-        ]),
+        otherVersion: differs(before, desired, VERSIONS),
         plan: isPlan
             ? {
                   before,
@@ -274,9 +271,7 @@ export const prepareBlindWrite = (
         cannot: null,
         now,
         otherModel: !!before && differs(before, desired, ['model']),
-        otherVersion:
-            !!before &&
-            differs(before, desired, ['hardwareVersion', 'softwareVersion']),
+        otherVersion: !!before && differs(before, desired, VERSIONS),
         settings,
         unknownDiffers:
             !!before && !isUnknown && unknownBytes(before, desired).length > 0,

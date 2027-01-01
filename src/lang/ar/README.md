@@ -40,8 +40,8 @@ What the words mean is in [the shared glossary](../README.md#glossary).
 | overvoltage, undervoltage               | الجهد الزائد، الجهد المنخفض                                                                        |
 | overcurrent                             | التيار الزائد                                                                                      |
 | limit                                   | الحد                                                                                               |
-| throttle                                | مقبض التسارع                                                                                       |
-| closed throttle, full throttle          | مقبض التسارع المغلق، أقصى فتح لمقبض التسارع                                                        |
+| throttle                                | المسرّع                                                                                             |
+| closed throttle, full throttle          | المسرّع المغلق، أقصى فتح للمسرّع                                                                     |
 | gear: low, mid, high, sport             | الغيار: منخفض، متوسط، عالٍ، رياضي                                                                   |
 | motor with a gearbox                    | محرك بعلبة تروس                                                                                    |
 | reverse                                 | الرجوع للخلف                                                                                       |
@@ -99,7 +99,7 @@ What the words mean is in [the shared glossary](../README.md#glossary).
 | data without a known meaning            | بيانات غير معروفة المعنى                                                                           |
 | remote control                          | التحكم عن بُعد                                                                                      |
 | to take control                         | تولّي التحكم                                                                                        |
-| throttle calibration                    | معايرة مقبض التسارع                                                                                |
+| throttle calibration                    | معايرة المسرّع                                                                                      |
 | proof of a restart                      | إثبات إعادة التشغيل                                                                                |
 | flux weakening coefficient              | معامل إضعاف الفيض                                                                                  |
 | charging current limit                  | حد تيار الشحن                                                                                      |

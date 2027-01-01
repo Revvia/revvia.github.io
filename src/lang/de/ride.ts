@@ -34,8 +34,6 @@ export const deRide: LanguageData = {
         'Aus Positionen berechnet: einige Sekunden zu spät und weniger genau.',
     'gps.retry': 'Erneut versuchen',
     'gps.unknownSpeed': 'Geschwindigkeit unbekannt',
-    'gps.notice':
-        'Schauen Sie auf die Straße, nicht hierauf. Berühren Sie während der Fahrt nichts. Das ersetzt nicht den Tacho des Fahrzeugs.',
 
     // Recording
     'ride.start': 'Fahrt starten',
@@ -171,14 +169,14 @@ export const deRide: LanguageData = {
     'ride.help.heat':
         'Grenzwerte: wo der Controller beginnt, die Leistung zu verringern. Wenn hier keine stehen, wurden die Einstellungen nicht gelesen.',
     'ride.help.rpm':
-        'Aus Teilen mit einer gleichmäßigen Geschwindigkeit von mindestens 20 km/h (12 mph) und gutem GPS. Um das Display zu prüfen, teilen Sie die Motordrehzahl (RPM) durch die Geschwindigkeit darauf im selben Moment. Wenn das niedriger ist als die Zahl hier, zeigt das Display zu viel an. Lesen Sie nie Zahlen ab, während Sie fahren. Lassen Sie das einen Mitfahrer oder eine Kamera tun.',
+        'Aus Teilen mit einer gleichmäßigen Geschwindigkeit von mindestens 20 km/h (12 mph) und gutem GPS. Um das Display zu prüfen, teilen Sie die Motordrehzahl (RPM) durch die Geschwindigkeit darauf im selben Moment. Wenn das niedriger ist als die Zahl hier, zeigt das Display zu viel an.',
     'ride.help.rpmMissing':
         'Nicht genug Daten: Das braucht den Controller, gutes GPS und mindestens 5 Teile von 5 Sekunden mit gleichmäßig 20 km/h (12 mph) oder mehr.',
     'ride.help.hills':
         'Die Höhe von einem Telefon ist oft um 10 m (33 ft) falsch. Die erste Zahl enthält nur Hügel von mindestens {threshold}, die zweite jede kleine Änderung, auch Fehler. Der echte Wert liegt höchstwahrscheinlich dazwischen. Sehr kurze Hügel und die in den ersten 2 Minuten oder nach einem verlorenen Signal können fehlen. Die Energie ist nur Gewicht mal Höhe. Der Akku gibt wegen der Verluste mehr ab. Auch das Bergabfahren bewegt das Fahrzeug, ziehen Sie das also nicht von der verbrauchten Energie ab.',
     'ride.help.hillsMissing':
         'Nicht genug Daten: Das braucht gutes GPS mit Höhen für fast die ganze Fahrt und mindestens 500 m (0,3 mi).',
-    'ride.weight': 'Gesamtgewicht in {unit}: Fahrzeug, Fahrer und Ladung',
+    'ride.weight': 'Gesamtgewicht in {unit}: Fahrzeug, Personen und Ladung',
     'ride.weightInvalid':
         'Geben Sie ein Gewicht von {min} bis {max} {unit} ein.',
     'ride.charts': 'Diagramme',
@@ -195,7 +193,7 @@ export const deRide: LanguageData = {
     'ride.includeHills': 'Hügel mit aufnehmen',
     'ride.includePositions': 'Positionen mit aufnehmen',
     'ride.placesHelp':
-        'Geben Sie diese Datei nur an Menschen weiter, denen Sie vertrauen. Geschwindigkeit, Strecke und vor allem Hügel können zeigen, wo Sie wohnen, und Positionen zeigen es direkt. Sie enthält auch Ihre Notiz, das Gewicht, die Leistung und die Einstellungen. Nehmen Sie für ein Backup beides mit auf.',
+        'Geschwindigkeit, Strecke und vor allem Hügel können zeigen, wo Sie wohnen, und Positionen zeigen es direkt. Die Datei enthält auch Ihre Notiz, das Gewicht, die Leistung und die Einstellungen. Nehmen Sie für ein Backup beides mit auf.',
     'ride.save': 'Fahrtdatei speichern',
 
     // Comparing

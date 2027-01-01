@@ -4,15 +4,15 @@ import type { LanguageData } from '../i18n/languages';
 export const enUSRemote: LanguageData = {
     'remote.title': 'Remote Control',
     'remote.open': 'Open Remote Control',
-    'remote.dangerTitle': 'The wheel will turn',
+    'remote.dangerTitle': 'The motor will turn',
     'remote.dangerWheel':
-        'The driven wheel must hang free, on a stand that can not tip over. Keep hands, clothes and cables away.',
+        'Put the vehicle on a stand, driven wheels off the ground.',
     'remote.dangerSwitch':
         'Keep the switch of the vehicle within reach. It is the only stop that always works.',
     'remote.dangerIgnored':
-        'Park, throttle, brake lever and side stand do nothing meanwhile.',
+        'Park, throttle, brakes and side stand do nothing meanwhile.',
     'remote.confirm':
-        'The wheel hangs free, nobody is near it, and I can reach the switch.',
+        'The vehicle is on a stand, driven wheels off the ground, and I can reach the switch.',
     'remote.level': 'Highest throttle',
     'remote.percent': '{percent}%',
     'remote.offline': 'Connect to the controller first.',
@@ -21,17 +21,16 @@ export const enUSRemote: LanguageData = {
     'remote.forward': 'Hold for Forward',
     'remote.reverse': 'Hold for Reverse',
     'remote.stillTurning':
-        'The wheel still turns. Wait until it stands, and press again.',
+        'The motor still turns. Wait until it stands still, and press again.',
     'remote.throttle': 'Throttle',
     'remote.phase.reading': 'Reading the settings',
-    'remote.phase.watching': 'Checking that the wheel stands',
+    'remote.phase.watching': 'Checking that the motor stands still',
     'remote.phase.taking': 'Taking control',
-    'remote.phase.ready': 'Ready. Hold a button to turn the wheel.',
+    'remote.phase.ready': 'Ready. Hold a button to turn the motor.',
     'remote.phase.running': 'Running. Let go to release the throttle.',
     'remote.phase.stopping': 'Giving the control back',
-    'remote.phase.coasting': 'Waiting until the wheel stands',
-    'remote.mayTurn':
-        'The wheel may still turn. Switch the vehicle off, and do not touch the wheel before it stands.',
+    'remote.phase.coasting': 'Waiting until the motor stands still',
+    'remote.mayTurn': 'The motor may still turn. Switch the vehicle off.',
     'remote.oldFault':
         '"Throttle error" is normal after remote control. It goes away when you drive or restart the vehicle.',
     'remote.gear': 'The gear is Mid now. Choose yours again before you drive.',
@@ -47,7 +46,7 @@ export const enUSRemote: LanguageData = {
     'remote.reason.calibration':
         'The voltage or current calibration in the controller is unusual, so remote control is not safe.',
     'remote.reason.current':
-        'Stopped: {current} A is too much for a wheel in the air. Check that nothing blocks it.',
+        'Stopped: {current} A is too much for a motor without load. Check that nothing blocks it.',
     'remote.reason.fault': 'The controller reports: {faults}',
     'remote.reason.hidden': 'Stopped: the app was not on the screen any more.',
     'remote.reason.idle': 'Stopped: no button was used for a minute.',
@@ -55,7 +54,7 @@ export const enUSRemote: LanguageData = {
     'remote.reason.lost':
         'The connection failed, or another tab uses it. The controller stops by itself half a second after the last message.',
     'remote.reason.moving':
-        'The motor turns with {rpm} RPM. Wait until the wheel stands.',
+        'The motor turns with {rpm} RPM. Wait until it stands still.',
     'remote.reason.brake': 'The brake is on. Release it, and start again.',
     'remote.reason.notTaken':
         'The controller stayed in park and did not accept remote control.',
@@ -77,7 +76,7 @@ export const enUSRemote: LanguageData = {
     'throttle.untested':
         'This is new: nobody has tried it on a real vehicle yet.',
     'throttle.safety':
-        'Secure the vehicle with the driven wheel in the air, and keep everybody away from it. Without park, it turns at full speed when you open the throttle.',
+        'Put the vehicle on a stand, driven wheels off the ground. Without park, the motor turns at full speed when you open the throttle.',
     'throttle.wires':
         'Only touch the thin wires of the throttle, and never connect two of them. The thick ones carry the dangerous voltage of the battery.',
     'throttle.stepStand':
@@ -104,7 +103,6 @@ export const enUSRemote: LanguageData = {
     'throttle.suggested': 'Suggested: {value}',
     'throttle.allFit': 'The settings fit your throttle. No change is needed.',
     'throttle.someWrong': 'Settings that do not fit your throttle: {count}',
-    'throttle.useHelp': 'After writing, lift the wheel for the first try.',
     'throttle.use': 'Use the Suggested Values',
     'throttle.verdict.close': 'Too close to the setting next to it.',
     'throttle.verdict.creeps': 'Too low: the motor can turn by itself.',

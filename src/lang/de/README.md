@@ -40,8 +40,8 @@ What the words mean is in [the shared glossary](../README.md#glossary).
 | overvoltage, undervoltage               | Überspannung, Unterspannung                                |
 | overcurrent                             | Überstrom                                                  |
 | limit                                   | Grenzwert, Grenze                                          |
-| throttle                                | Gasgriff, Gas                                              |
-| closed throttle, full throttle          | geschlossener Gasgriff, Vollgas                            |
+| throttle                                | Gasgeber, Gas                                              |
+| closed throttle, full throttle          | geschlossener Gasgeber, Vollgas                            |
 | gear: low, mid, high, sport             | Fahrstufe: Niedrig, Mittel, Hoch, Sport                    |
 | motor with a gearbox                    | Motor mit Getriebe                                         |
 | reverse                                 | Rückwärtsfahrt                                             |
@@ -99,7 +99,7 @@ What the words mean is in [the shared glossary](../README.md#glossary).
 | data without a known meaning            | Daten ohne bekannte Bedeutung                              |
 | remote control                          | Fernsteuerung                                              |
 | to take control                         | Steuerung übernehmen                                       |
-| throttle calibration                    | Gasgriff-Kalibrierung                                      |
+| throttle calibration                    | Gasgeber-Kalibrierung                                      |
 | proof of a restart                      | Nachweis eines Neustarts                                   |
 | flux weakening coefficient              | Feldschwächungs-Koeffizient                                |
 | charging current limit                  | Ladestrom-Grenzwert                                        |

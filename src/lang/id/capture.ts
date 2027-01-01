@@ -23,7 +23,6 @@ export const idCapture: LanguageData = {
         'Browser ini tidak dapat menggunakan port serial.',
     'capture.bitRate': 'Kecepatan CAN bus',
     'capture.kbit': '{count} kbit/s',
-    'capture.safety': 'Jangan gunakan ponsel saat berkendara.',
 
     // Recording
     'capture.start': 'Mulai merekam',

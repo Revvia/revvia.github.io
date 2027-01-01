@@ -108,8 +108,8 @@ The words of each language are in the `README.md` of its folder.
 | overvoltage, undervoltage               | Above or below the limit                                                    |
 | overcurrent                             |                                                                             |
 | limit                                   | A value that must not be passed                                             |
-| throttle                                | The handle for the speed                                                    |
-| closed throttle, full throttle          | Not turned, turned all the way                                              |
+| throttle                                | The control for the speed: a grip, a lever or a pedal. Use a word for all   |
+| closed throttle, full throttle          | Not used, used all the way                                                  |
 | gear: low, mid, high, sport             | Speed levels, not a gearbox                                                 |
 | motor with a gearbox                    | Has real gears                                                              |
 | reverse                                 | Driving backwards                                                           |

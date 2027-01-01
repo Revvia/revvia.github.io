@@ -9,7 +9,7 @@ Revvia has no firmware and links to none. You open your own file.
 ## Before you start
 
 - Know that the file is for exactly your controller, best because the same one is in it already.
-- Charge the battery, unplug the charger, and put the vehicle on its stand, in park. The motor must stand still.
+- Charge the battery, unplug the charger, and park the vehicle. The motor must stand still.
 - Use a computer that doesn't run out of battery or go to sleep.
 - Have a second way ready if you can, such as Votol's own program.
 

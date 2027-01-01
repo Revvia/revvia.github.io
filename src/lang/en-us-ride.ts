@@ -30,8 +30,6 @@ export const enUSRide = {
         'Calculated from positions: some seconds late and less exact.',
     'gps.retry': 'Try Again',
     'gps.unknownSpeed': 'Speed unknown',
-    'gps.notice':
-        "Look at the road, not at this. Touch nothing while riding. This does not replace the vehicle's speedometer.",
 
     // Recording
     'ride.start': 'Start Ride',
@@ -161,14 +159,14 @@ export const enUSRide = {
     'ride.help.heat':
         'Limits: where the controller starts to reduce power. None here means that the settings were not read.',
     'ride.help.rpm':
-        'From parts with a steady speed of at least 20 km/h (12 mph) and good GPS. To check the display, divide the motor speed (RPM) by the speed on it at the same moment. If that is lower than the number here, the display shows too much. Never read numbers while you ride. Let a passenger or a camera do it.',
+        'From parts with a steady speed of at least 20 km/h (12 mph) and good GPS. To check the display, divide the motor speed (RPM) by the speed on it at the same moment. If that is lower than the number here, the display shows too much.',
     'ride.help.rpmMissing':
         'Not enough data: needs the controller, good GPS, and at least 5 parts of 5 seconds at a steady 20 km/h (12 mph) or more.',
     'ride.help.hills':
         'Elevation from a phone is often wrong by 10 m (33 ft). The first number only has hills of at least {threshold}, the second one every small change, errors too. The real value is most likely between them. Very short hills, and those in the first 2 minutes or after a lost signal, can be missing. The energy is only weight times height. The battery gives more, because of losses. Going down also moves the vehicle, so do not subtract this from the energy used.',
     'ride.help.hillsMissing':
         'Not enough data: needs good GPS with elevations for nearly the whole ride, and at least 500 m (0.3 mi).',
-    'ride.weight': 'Total weight in {unit}: vehicle, rider and load',
+    'ride.weight': 'Total weight in {unit}: vehicle, people and load',
     'ride.weightInvalid': 'Enter a weight from {min} to {max} {unit}.',
     'ride.charts': 'Graphs',
     'ride.axis': 'Graphs by',
@@ -184,7 +182,7 @@ export const enUSRide = {
     'ride.includeHills': 'Include hills',
     'ride.includePositions': 'Include positions',
     'ride.placesHelp':
-        'Only share this file with people you trust. Speed, distance and above all hills can show where you live, and positions show it directly. It also has your note, weight, power and settings. For a backup, include both.',
+        'Speed, distance and above all hills can show where you live, and positions show it directly. The file also has your note, weight, power and settings. For a backup, include both.',
     'ride.save': 'Save Ride File',
 
     // Comparing

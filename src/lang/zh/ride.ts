@@ -29,8 +29,6 @@ export const zhRide: LanguageData = {
     'gps.derived': '由位置计算得出：延迟几秒钟，而且不太精确。',
     'gps.retry': '重试',
     'gps.unknownSpeed': '速度未知',
-    'gps.notice':
-        '请看路，不要看这里。行驶中不要触碰任何东西。这不能代替车辆的车速表。',
 
     // Recording
     'ride.start': '开始行程',
@@ -151,14 +149,14 @@ export const zhRide: LanguageData = {
     'ride.help.heat':
         '限值：达到此温度时，控制器开始降低功率。如果这里没有限值，说明没有读取设置。',
     'ride.help.rpm':
-        '取自速度稳定在至少 20 km/h (12 mph) 且 GPS 信号良好的部分。要检查仪表，请用电机转速 (RPM) 除以同一时刻仪表上的速度。如果结果低于这里的数值，则仪表显示的速度偏高。绝对不要在行驶中读取数字。请让乘客或摄像机来做。',
+        '取自速度稳定在至少 20 km/h (12 mph) 且 GPS 信号良好的部分。要检查仪表，请用电机转速 (RPM) 除以同一时刻仪表上的速度。如果结果低于这里的数值，则仪表显示的速度偏高。',
     'ride.help.rpmMissing':
         '数据不足：需要控制器、良好的 GPS 信号，以及至少 5 段、每段 5 秒、稳定在 20 km/h (12 mph) 或以上的速度。',
     'ride.help.hills':
         '手机提供的海拔常常有 10 m (33 ft) 的误差。第一个数值只包含至少 {threshold} 的坡，第二个数值包含每一个微小的变化，也包括误差。实际值最有可能在两者之间。很短的坡，以及最初 2 分钟内或信号丢失之后的坡，可能会缺少。能量只是重量乘以高度。由于有损耗，电池提供的能量更多。下坡也会推动车辆，所以不要从消耗的能量中减去它。',
     'ride.help.hillsMissing':
         '数据不足：需要几乎整个行程都有带海拔的良好 GPS 信号，并且至少 500 m (0.3 mi)。',
-    'ride.weight': '总重量，单位 {unit}：车辆、驾驶者和载物',
+    'ride.weight': '总重量，单位 {unit}：车辆、人员和载物',
     'ride.weightInvalid': '请输入 {min} 到 {max} {unit} 的重量。',
     'ride.charts': '曲线图',
     'ride.axis': '曲线图横轴',
@@ -174,7 +172,7 @@ export const zhRide: LanguageData = {
     'ride.includeHills': '包含坡道起伏',
     'ride.includePositions': '包含位置',
     'ride.placesHelp':
-        '只与您信任的人分享此文件。速度、距离，尤其是坡道起伏，可能会显示您住在哪里，而位置会直接显示出来。它还包含您的备注、重量、功率和设置。用于备份时，请两者都包含。',
+        '速度、距离，尤其是坡道起伏，可能会显示您住在哪里，而位置会直接显示出来。文件还包含您的备注、重量、功率和设置。用于备份时，请两者都包含。',
     'ride.save': '保存行程文件',
 
     // Comparing

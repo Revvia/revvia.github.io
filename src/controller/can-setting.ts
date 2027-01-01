@@ -1,3 +1,4 @@
+import { FieldName } from '../fields';
 import { GetText } from '../i18n/fill-text';
 import { Settings } from './field-values';
 
@@ -8,10 +9,13 @@ import { Settings } from './field-values';
 // by another page. Nobody can tell for sure, so every text says "probably".
 export const CAN_BYTE = 101;
 
+export const VERSIONS: FieldName[] = ['hardwareVersion', 'softwareVersion'];
+
 // The model, the versions and the byte above. The controller doesn't send them on the
 // CAN bus. The usual blue adapter has them from somewhere else, and Revvia CAN Bridge
 // doesn't.
-const NOT_ON_CAN = [0, 49, 50, CAN_BYTE];
+const MODEL_BYTE = 0;
+const NOT_ON_CAN = [MODEL_BYTE, 49, 50, CAN_BYTE];
 
 // If these came over the CAN bus. Then nobody knows what the bytes above are. This is
 // also true for a damaged or made up file with zeros there, and that is fine, because
@@ -19,9 +23,40 @@ const NOT_ON_CAN = [0, 49, 50, CAN_BYTE];
 export const isFromCan = (settings: Settings) =>
     NOT_ON_CAN.every((i) => !settings[i]);
 
-// If this byte can be compared. A number that nobody read is no difference.
+// What the usual blue adapter puts into all settings, whatever the controller says: the
+// model, the versions, a byte without a known meaning, and the byte above. See
+// docs/blue-adapter.md.
+export const BLUE_ADAPTER: readonly (readonly [number, number])[] = [
+    [0, 20],
+    [49, 232],
+    [50, 113],
+    [67, 3],
+    [CAN_BYTE, 0x20],
+];
+
+// Only for settings as they were read, not for a mix of two. The versions alone are not
+// enough, because controllers on the serial connector had the same. Byte 67 doesn't
+// count, because the original software puts something else there when it saves a file.
+const isFromBlueAdapter = (settings: Settings) =>
+    BLUE_ADAPTER.every(([i, x]) => i === 67 || settings[i] === x);
+
+// If the versions are from the controller, and not from a CAN adapter or nowhere
+export const hasVersions = (settings: Settings) =>
+    !isFromCan(settings) && !isFromBlueAdapter(settings);
+
+// If this byte can be compared. A number that nobody read is no difference. The model of
+// a blue adapter is compared, because most controllers behind one have that.
 export const isKnownByte = (a: Settings, b: Settings, byte: number) =>
-    !NOT_ON_CAN.includes(byte) || !(isFromCan(a) || isFromCan(b));
+    !NOT_ON_CAN.includes(byte) ||
+    ![a, b].some(
+        (x) => isFromCan(x) || (byte !== MODEL_BYTE && isFromBlueAdapter(x))
+    );
+
+// The same settings with the versions and the byte above of other ones
+export const withVersionsOf = (other: Settings, settings: Settings) =>
+    settings.map((x, i) =>
+        i !== MODEL_BYTE && NOT_ON_CAN.includes(i) ? other[i] : x
+    );
 
 const SPEEDS = ['1 Mbit/s', '500 kbit/s', '250 kbit/s', '125 kbit/s'];
 

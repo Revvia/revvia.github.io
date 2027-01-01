@@ -25,10 +25,10 @@ Remote control was tried with Revvia on one vehicle on 2026-12-28, with the whee
 
 - Code: the main loop calls the function for faults with `80` when the flag for remote control goes on, and again when it goes off (version 94 at `0800ea4a`, version 30 at the same place of its loop). The power stage is off until the fault is gone.
 - Recording: every begin and every end shows it, also with the original software. The status of the live data goes to 7 (fault), and back to 0 after 0.5 to 0.8 s.
-- It ends when the wheel stands, the throttle in the request is released and between the low and the high fault voltage, and about 0.6 s are over. With the throttle not released it stays: in one recording the original software began with 10 %, and the status was 7 until it stopped.
+- It ends when the motor stands still, the throttle in the request is released and between the low and the high fault voltage, and about 0.6 s are over. With the throttle not released it stays: in one recording the original software began with 10 %, and the status was 7 until it stopped.
 - **The fault bit is not the same as the fault.** Live data has a copy of the faults, which is only cleared when the motor starts or the controller restarts. So the bit can be there for hours. The status says if the fault is still active.
 
-The original software shows this bit as "Hall Fault", with the code `00000080`. That the bit is back 0.3 s after remote control ended is the fault of the end itself, and says nothing about the throttle grip.
+The original software shows this bit as "Hall Fault", with the code `00000080`. That the bit is back 0.3 s after remote control ended is the fault of the end itself, and says nothing about the throttle.
 
 So Revvia accepts fault 7 before it begins, if the status isn't 7. The original software does the same. After taking control it waits for up to 2 s until the status isn't 7 any more. Every other fault stops it, and so does fault 7 when it comes later.
 
@@ -53,11 +53,11 @@ They are no settings. They are what is left of the message before, so they diffe
 
 The page is reached from the Dangerous tab. Steps:
 
-1. The user confirms that the wheel hangs free, and chooses the highest throttle.
+1. The user confirms that the vehicle is on a stand, driven wheels off the ground, and chooses the highest throttle.
 2. Revvia reads the settings twice, and watches live data for a moment.
 3. It takes control with the throttle released, and waits until fault 7 is over.
 4. Forward and Reverse work for as long as they are held, with the same highest throttle. It is reached after 5 s. The controller holds reverse back by itself: there, the motor of that vehicle got faster and slower again and again, with 77 rpm at most at 5 to 10 %. The highest throttle can be changed while neither is held.
-5. Stop gives the control back, and Revvia watches until the wheel stands.
+5. Stop gives the control back, and Revvia watches until the motor stands still.
 
 ### When it stops
 
@@ -67,7 +67,7 @@ The page is reached from the Dangerous tab. Steps:
 | A held key stops repeating for 1 s, because its release got lost            | Throttle released                                  |
 | Page hidden, screen off, another page, closing                              | Gives the control back                             |
 | Both directions at once, Escape                                             | Gives the control back                             |
-| The brake is on while the wheel stands                                      | Gives the control back                             |
+| The brake is on while the motor stands still                                | Gives the control back                             |
 | A fault, too fast, too much current                                         | Gives the control back                             |
 | No answer for 0.7 s, or the browser or the adapter paused for 0.4 s         | Gives the control back                             |
 | A minute without a button                                                   | Gives the control back                             |

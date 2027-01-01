@@ -374,8 +374,6 @@ test('advice about wires has a warning, and starts with turning it off', () => {
         /^Danger, high voltage/,
         /48 to 96 V, more with a full battery/,
         /can kill, also when the vehicle is off/,
-        /only look\. Do not touch, unplug or open anything/,
-        /Leave the rest to a workshop/,
     ]) {
         assert.match(warning, part);
     }

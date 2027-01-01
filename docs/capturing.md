@@ -22,7 +22,7 @@ It needs an adapter of its own that listens. The USB and serial Bluetooth adapte
 
 Keep Revvia open and in front while it records. You can use its other pages, such as the Speedometer. The screen stays on.
 
-Don't use the phone while riding. For a drive, turn on "Record GPS positions" or start a ride, then put the phone away: positions, speed and live data show later what the vehicle did.
+For a drive, turn on "Record GPS positions" or start a ride: positions, speed and live data show later what the vehicle did.
 
 ### Scripts
 

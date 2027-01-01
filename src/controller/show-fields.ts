@@ -1,7 +1,7 @@
 import { changedFields, describeField, fieldOptions } from './field-values';
 import { changeRisks, RiskId, standingRisks, unknownRisks } from './risks';
 import { displayUnit, TemperatureUnit } from './temperature';
-import { isKnownByte } from './can-setting';
+import { hasVersions, isKnownByte, VERSIONS } from './can-setting';
 import { Edited, editedFields, entryProblem, unusedFields } from './edits';
 import { FieldDef, FieldName, fieldNames, fields } from '../fields';
 import { fieldRange, parseNumber, readField, Settings } from './field-values';
@@ -76,12 +76,19 @@ const inFahrenheit = (
     return other === unit ? '' : withUnit(convert(+text).toFixed(0), other);
 };
 
+// Not all of their numbers have a known name, so the number is always shown.
+const WITH_NUMBER: FieldName[] = ['brand', 'model'];
+
 export const optionText = (name: FieldName, value: number, text: GetText) => {
     const { option } = describeField(fields[name], value);
 
     if (option) {
+        const label = text(option);
+
         // Such as "72 V", also in a list
-        return isolate(text(option));
+        return isolate(
+            WITH_NUMBER.includes(name) ? `${label} (${value})` : label
+        );
     }
 
     // The original software counts the functions of ports from 1.
@@ -269,19 +276,24 @@ export const showGroups = (
     layout.groups.map(({ id, rows }) => ({
         id,
         label: text(`group.${id}`),
-        rows: rows.map(({ field, original }) =>
-            showField(
-                edited,
-                field,
-                {
-                    help: text(`fieldHelp.${field}`),
-                    label: text(`field.${field}`),
-                    original,
-                },
-                temperatureUnit,
-                text
+        rows: rows
+            .filter(
+                ({ field }) =>
+                    !VERSIONS.includes(field) || hasVersions(edited.current)
             )
-        ),
+            .map(({ field, original }) =>
+                showField(
+                    edited,
+                    field,
+                    {
+                        help: text(`fieldHelp.${field}`),
+                        label: text(`field.${field}`),
+                        original,
+                    },
+                    temperatureUnit,
+                    text
+                )
+            ),
     }));
 
 const splitPortField = (name: FieldName) => {

@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { EXAMPLE_PAGES, fromHex, text } from './helpers';
+import { EXAMPLE_PAGES, fromHex, SERIAL, text } from './helpers';
 import { FieldName, fieldNames, fields } from '../src/fields';
 import {
+    blindSettings,
     copyDifferences,
     applyPlan,
     approveBlindWrite,
@@ -35,7 +36,7 @@ import { REAL_ANSWERS } from './write-controller';
 import { SettingsState } from '../src/services/settings.service';
 import { WriteChoices, writeForm } from '../src/controller/show-write';
 
-const EXAMPLE = EXAMPLE_PAGES.flat();
+const EXAMPLE = SERIAL;
 const program = fieldNames.find((x) => x.endsWith('Program'))!;
 const live = { faults: 0, rpm: 0 } as LiveData;
 const change = (bytes: readonly number[], name: FieldName, stored: number) =>
@@ -66,7 +67,10 @@ test('the messages are the documented ones', () => {
     assert.equal(order.isStarted, true);
     const rest = [2, 3, 4, 5, 6, 7].map(() => [...WriteOrder.take(order)]);
     // Page 4 ends with the calibration, which page 5 ends with when it is read.
-    const pages = EXAMPLE_PAGES.with(3, EXAMPLE_PAGES[3].with(16, 0x0a));
+    const pages = EXAMPLE_PAGES.with(3, EXAMPLE_PAGES[3].with(16, 0x0a)).with(
+        5,
+        EXAMPLE_PAGES[5].with(16, 0x60)
+    );
     assert.deepEqual(
         rest,
         pages.slice(1).map((x, i) => [0x02, 0x50, i + 2, ...x])
@@ -281,10 +285,17 @@ test('what is sent is what was stored on the device', () => {
 });
 
 test('bytes that are always different are ignored, and only these', () => {
-    const ignored = EXAMPLE.flatMap((x, i) =>
-        isSameSettings(EXAMPLE, EXAMPLE.with(i, x ^ 1)) ? [i] : []
-    );
-    assert.deepEqual(ignored, [67, 112, 113, 114, 115, 116, 117, 118]);
+    const ignored = (settings: readonly number[]) =>
+        settings.flatMap((x, i) =>
+            isSameSettings(settings, settings.with(i, x ^ 1)) ? [i] : []
+        );
+    const leftovers = [112, 113, 114, 115, 116, 117, 118];
+    assert.deepEqual(ignored(EXAMPLE), [67, ...leftovers]);
+    // The blue adapter makes the versions and the CAN bus settings.
+    assert.deepEqual(ignored(EXAMPLE_PAGES.flat()), [
+        ...[49, 50, 67, 101],
+        ...leftovers,
+    ]);
     assert.equal(isSameSettings(EXAMPLE, EXAMPLE.slice(0, 118)), false);
 });
 
@@ -545,13 +556,13 @@ test('CAN bus settings are only in the plan when they are confirmed', () => {
         i === 101 ? 0x11 : x
     );
     const plan = planFor(desired, ['polePairs']);
-    assert.equal(checkWrite(plan, evidence)[101], 0x20);
+    assert.equal(checkWrite(plan, evidence)[101], 0x60);
     assert.equal(checkWrite({ ...plan, bytes: [101] }, evidence)[101], 0x11);
     // Without a difference, somebody confirmed something else.
     assert.throws(
         () =>
             checkWrite(
-                { ...plan, bytes: [101], desired: desired.with(101, 0x20) },
+                { ...plan, bytes: [101], desired: desired.with(101, 0x60) },
                 evidence
             ),
         /REV_4701/
@@ -791,6 +802,68 @@ test('there is no order for unknown data of somebody else', () => {
 
     assert.throws(() => approve(OTHER), /REV_4716/);
     assert.ok(approve(KEPT));
+});
+
+test('nothing that a blue adapter made up is written', () => {
+    const blue = EXAMPLE_PAGES.flat();
+    const own = change(SERIAL, 'polePairs', 17).with(49, 99).with(50, 98);
+    // The original software saves the calibration there.
+    const saved = blue.with(67, 10);
+
+    for (const [now, opened] of [
+        [own, blue],
+        [own, saved],
+        [blue, own],
+    ]) {
+        const { checks, work } = formWith(stateOf(now, opened), {
+            source: { ...unknown, had: [opened], origin: 'backup' },
+        });
+        assert.ok(work?.kind === 'plan');
+        assert.deepEqual(work.plan.fields, ['polePairs']);
+        assert.deepEqual(work.plan.bytes, []);
+        assert.deepEqual(work.left, { bytes: [], fields: [] });
+        const ids = checks.map((x) => x.id);
+        assert.ok(!ids.some((x) => /Version|canSetting/.test(x)), ids.join());
+        const sent = checkWrite(work.plan, { live, reads: [now, now] });
+        assert.deepEqual(
+            [49, 50, 101].map((i) => sent[i]),
+            [49, 50, 101].map((i) => now[i])
+        );
+    }
+
+    // Settings from a Revvia CAN Bridge don't have another model either.
+    const bridge = [0, 49, 50, 101].reduce((x, i) => x.with(i, 0), own);
+    const { otherModel, plan, unknownModel } = prepareWrite(
+        stateOf(blue, bridge),
+        { ...unknown, origin: 'file' },
+        { faults: [], withCalibration: null, withCan: null }
+    );
+    assert.deepEqual([otherModel, unknownModel], [false, true]);
+    assert.deepEqual(plan!.fields, ['polePairs']);
+
+    const blindly = (opened: number[], ...had: number[][]) => {
+        const sent = blindSettings(opened, had);
+        // It is what was confirmed, also when it is worked out again.
+        assert.deepEqual(blindSettings(sent, had), sent);
+
+        return [49, 50, 101].map((i) => sent[i]);
+    };
+    assert.deepEqual(blindly(blue, own), [99, 98, 0x60]);
+    assert.deepEqual(blindly(saved, own), [99, 98, 0x60]);
+    // The ones of the file are better than those.
+    assert.deepEqual(blindly(own, blue), [99, 98, 0x60]);
+    // And so are the last ones that are from the controller.
+    assert.deepEqual(blindly(blue, blue, own), [99, 98, 0x60]);
+});
+
+test('a result that only looks like a blue adapter can be written', () => {
+    const now = EXAMPLE.with(49, 99).with(50, 98).with(101, 0x20);
+    const plan = {
+        ...planFor(EXAMPLE, ['softwareVersion', 'hardwareVersion']),
+        before: now,
+    };
+    const sent = checkWrite(plan, { live, reads: [now, now] });
+    assert.deepEqual(sent, EXAMPLE_PAGES.flat());
 });
 
 test('going back restores everything, and a file from elsewhere does not', () => {

@@ -22,7 +22,6 @@ export const enUSCapture = {
     'capture.unsupported.usbSerial': 'This browser can not use serial ports.',
     'capture.bitRate': 'Speed of the CAN bus',
     'capture.kbit': '{count} kbit/s',
-    'capture.safety': 'Do not use the phone while riding.',
 
     // Recording
     'capture.start': 'Start Recording',

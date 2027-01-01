@@ -11,7 +11,7 @@ import {
 } from './write-tab';
 import { WriteChoices } from '../src/controller/show-write';
 import { SimulatedController, without } from './write-controller';
-import { text, until, wait } from './helpers';
+import { EXAMPLE_PAGES, text, until, wait } from './helpers';
 import type { WriteService } from '../src/services/write.service';
 import { WriteStore } from '../src/services/write-store';
 import { writeField } from '../src/controller/field-values';
@@ -206,6 +206,18 @@ test('nothing known before, and what is said after it', async () => {
     );
     assert.match(checks[3].text, /from Unknown to channel A, 250/);
     assert.match(source, /EM-100S.*1\.13.*2\.32/);
+    // A blue adapter made these, so they aren't named.
+    tab.settings.load(EXAMPLE_PAGES.flat(), {
+        file: 'blue.ini',
+        time: new Date(),
+    });
+    const { source: fromBlue } = tab.form({ blind: true });
+    assert.match(fromBlue, /EM-100S \(20\)/);
+    assert.doesNotMatch(fromBlue, /version/i);
+    tab.settings.load(writeField(EXAMPLE, fields.polePairs, 17), {
+        file: 'x.ini',
+        time: new Date(),
+    });
     const rows = tabs.flatMap((x) => x.rows);
     assert.ok(rows.length > 100);
     assert.ok(rows.every((x) => !x.from && x.to));

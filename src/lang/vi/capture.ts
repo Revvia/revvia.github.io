@@ -22,7 +22,6 @@ export const viCapture: LanguageData = {
         'Trình duyệt này không dùng được cổng nối tiếp.',
     'capture.bitRate': 'Tốc độ của bus CAN',
     'capture.kbit': '{count} kbit/s',
-    'capture.safety': 'Không dùng điện thoại khi đang lái xe.',
 
     // Recording
     'capture.start': 'Bắt đầu thu',
