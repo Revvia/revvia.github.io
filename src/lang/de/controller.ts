@@ -581,7 +581,7 @@ export const deController: LanguageData = {
     'notice.bridge.busFailed':
         'Es gab zu viele Fehler auf dem CAN-Bus, daher sendet der Adapter nicht mehr. Prüfen Sie die Stecker und Kabel, dann trennen und verbinden Sie neu.',
     'notice.bridge.otherAdapter':
-        'Ein anderer Adapter spricht auch mit dem Controller. Ziehen Sie den blauen Adapter ab, oder trennen Sie seine Verbindung.',
+        'Ein anderer Adapter spricht auch mit dem Controller. Trennen Sie seine Verbindung, oder ziehen Sie ihn ab.',
     'notice.bridge.pair':
         'Wenn Ihr Gerät koppeln möchte, erlauben Sie das. Ist dieser Adapter neu für dieses Gerät, oder hat er dieses Gerät vergessen? Dann entfernen Sie „Revvia CAN Bridge“ in den Bluetooth-Einstellungen dieses Geräts, falls es dort steht. Halten Sie die große Taste des Adapters 3 Sekunden lang gedrückt, bis er cyan (blaugrün) blinkt, lassen Sie sie los, und verbinden Sie innerhalb von 60 Sekunden noch einmal.',
     'notice.bridge.vehicle':
@@ -782,7 +782,7 @@ export const deController: LanguageData = {
     'problem.cableOpen':
         'Der Adapter ließ sich nicht öffnen. Schließen Sie andere Programme und Seiten, die ihn benutzen, oder stecken Sie ihn neu ein.',
     'problem.cableIsCanAdapter':
-        'Das ist der CAN-Adapter für die Seite „Mitschnitt“. Wählen Sie den blauen Adapter für den Controller.',
+        'Dieser Adapter funktioniert nur auf der Seite „Mitschnitt“. Wählen Sie einen anderen für den Controller.',
     'problem.cableUnsupported':
         'Dieses USB-Gerät funktioniert auf diese Weise nicht. Versuchen Sie die andere USB-Methode oder einen anderen Adapter.',
     'problem.sendStuck':
@@ -1566,7 +1566,7 @@ export const deController: LanguageData = {
     'unlock.cannot.notLocked':
         'Dieser Controller ist nicht gesperrt. Die Nummer seiner Marke ist nicht 15.',
     'unlock.cannot.adapter':
-        'Dieser Adapter kann keinen Controller entsperren. Benutzen Sie den blauen USB-Adapter oder einen für den seriellen Anschluss.',
+        'Dieser Adapter kann keinen Controller entsperren. Benutzen Sie einen anderen Adapter.',
     'unlock.cannot.fault':
         'Der Controller meldet einen Fehler bei sich selbst oder seinem Speicher, oder dass sich der Motor gedreht hat, als er es nicht sollte. Revvia entsperrt ihn mit diesem Fehler nicht.',
     'unlock.cannot.edits': 'Machen Sie zuerst Ihre Änderungen rückgängig.',
@@ -1623,7 +1623,7 @@ export const deController: LanguageData = {
     'remote.ended':
         'Sie haben gestoppt. Das Fahrzeug hat seine Steuerung zurück.',
     'remote.reason.adapter':
-        'Revvia CAN Bridge hat keine Fernsteuerung. Verwenden Sie dafür den blauen Adapter.',
+        'Revvia CAN Bridge hat keine Fernsteuerung. Verwenden Sie dafür einen anderen Adapter.',
     'remote.reason.answer': 'Gestoppt: Der Controller hat nicht geantwortet.',
     'remote.reason.battery':
         'Die Akkuspannung von {voltage} V liegt außerhalb der Grenzwerte des Controllers.',

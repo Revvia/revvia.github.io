@@ -499,7 +499,7 @@ export const zhController: LanguageData = {
     'notice.bridge.busFailed':
         'CAN 总线上的错误太多，因此适配器停止了发送。请检查插头和电线，然后断开并重新连接。',
     'notice.bridge.otherAdapter':
-        '另一个适配器也在与控制器通信。请拔下蓝色适配器，或断开它的连接。',
+        '另一个适配器也在与控制器通信。请断开它的连接，或将它拔下。',
     'notice.bridge.pair':
         '如果您的设备要求配对，请接受。此适配器是第一次与本设备一起使用，或者它忘记了本设备吗？如果是，请在本设备的蓝牙设置中移除“Revvia CAN Bridge”（如果有）。按住适配器的大按钮 3 秒，直到它闪烁青色（蓝绿色），松开，然后在 60 秒内重新连接。',
     'notice.bridge.vehicle':
@@ -672,7 +672,7 @@ export const zhController: LanguageData = {
     'problem.cableOpen':
         '适配器没有打开。请关闭使用它的其他程序和页面，或重新插入它。',
     'problem.cableIsCanAdapter':
-        '那是用于“CAN 录制”页面的 CAN 适配器。请选择用于控制器的蓝色适配器。',
+        '该适配器只能在“CAN 录制”页面上使用。请为控制器选择另一个适配器。',
     'problem.cableUnsupported':
         '此 USB 设备无法以这种方式工作。请尝试另一种 USB 方式，或另一个适配器。',
     'problem.sendStuck': '适配器停止接收数据。请重新连接。',
@@ -1398,7 +1398,7 @@ export const zhController: LanguageData = {
     'remote.again': '重新开始',
     'remote.ended': '您已将其停止。车辆已重新获得控制。',
     'remote.reason.adapter':
-        'Revvia CAN Bridge 没有远程控制。请使用蓝色适配器来进行远程控制。',
+        'Revvia CAN Bridge 没有远程控制。请使用其他适配器来进行远程控制。',
     'remote.reason.answer': '已停止：控制器没有应答。',
     'remote.reason.battery': '电池电压 {voltage} V 超出了控制器的限值范围。',
     'remote.reason.calibration':
@@ -1510,8 +1510,7 @@ export const zhController: LanguageData = {
         '在进行比较之前，不要使用车辆。欠压限值可能是 2.1 V，这几乎无法保护电池。',
     'unlock.showWrite': '打开“写入控制器”页面',
     'unlock.cannot.notLocked': '此控制器没有被锁定。它的品牌编号不是 15。',
-    'unlock.cannot.adapter':
-        '此适配器无法解锁控制器。请使用蓝色 USB 适配器，或用于串口接头的适配器。',
+    'unlock.cannot.adapter': '此适配器无法解锁控制器。请使用其他适配器。',
     'unlock.cannot.fault':
         '控制器报告了自身或其存储器的故障，或报告电机在不该转动时转动了。有这种故障时，Revvia 不会将其解锁。',
     'unlock.cannot.edits': '请先撤销您的更改。',

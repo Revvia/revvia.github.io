@@ -560,7 +560,7 @@ export const idController: LanguageData = {
     'notice.bridge.busFailed':
         'Ada terlalu banyak kesalahan di CAN bus, sehingga adaptor berhenti mengirim. Periksa konektor dan kabel, lalu putuskan koneksi dan hubungkan lagi.',
     'notice.bridge.otherAdapter':
-        'Adaptor lain juga berkomunikasi dengan kontroler. Cabut adaptor biru, atau putuskan koneksinya.',
+        'Adaptor lain juga berkomunikasi dengan kontroler. Putuskan koneksinya, atau cabut adaptor itu.',
     'notice.bridge.pair':
         'Jika perangkat Anda meminta pemasangan (pairing), terima permintaan itu. Apakah adaptor ini baru untuk perangkat ini, atau apakah adaptor melupakan perangkat ini? Jika ya, hapus "Revvia CAN Bridge" di pengaturan Bluetooth perangkat ini jika ada di sana. Tahan tombol besar adaptor selama 3 detik sampai berkedip dengan warna sian (cyan, biru kehijauan), lepaskan, dan hubungkan lagi dalam 60 detik.',
     'notice.bridge.vehicle':
@@ -757,7 +757,7 @@ export const idController: LanguageData = {
     'problem.cableOpen':
         'Adaptor tidak dapat dibuka. Tutup program dan halaman lain yang menggunakannya, atau pasang lagi adaptor.',
     'problem.cableIsCanAdapter':
-        'Itu adaptor CAN untuk halaman "Rekam CAN". Pilih adaptor biru untuk kontroler.',
+        'Adaptor itu hanya berfungsi di halaman "Rekam CAN". Pilih adaptor lain untuk kontroler.',
     'problem.cableUnsupported':
         'Perangkat USB ini tidak berfungsi dengan cara ini. Coba metode USB yang lain, atau adaptor lain.',
     'problem.sendStuck': 'Adaptor berhenti menerima data. Hubungkan lagi.',
@@ -1522,7 +1522,7 @@ export const idController: LanguageData = {
     'remote.ended':
         'Anda menghentikannya. Kendaraan memegang kendalinya kembali.',
     'remote.reason.adapter':
-        'Revvia CAN Bridge tidak memiliki kendali jarak jauh. Gunakan adaptor biru untuk ini.',
+        'Revvia CAN Bridge tidak memiliki kendali jarak jauh. Gunakan adaptor lain untuk ini.',
     'remote.reason.answer': 'Dihentikan: kontroler tidak menjawab.',
     'remote.reason.battery':
         'Tegangan baterai {voltage} V berada di luar batas kontroler.',
@@ -1658,7 +1658,7 @@ export const idController: LanguageData = {
     'unlock.cannot.notLocked':
         'Kontroler ini tidak terkunci. Angka mereknya bukan 15.',
     'unlock.cannot.adapter':
-        'Adaptor ini tidak dapat membuka kunci kontroler. Gunakan adaptor USB biru, atau adaptor untuk konektor serial.',
+        'Adaptor ini tidak dapat membuka kunci kontroler. Gunakan adaptor lain.',
     'unlock.cannot.fault':
         'Kontroler melaporkan gangguan pada dirinya sendiri atau memorinya, atau bahwa motor penggerak berputar saat tidak seharusnya. Revvia tidak membuka kuncinya dengan gangguan itu.',
     'unlock.cannot.edits': 'Urungkan perubahan Anda dahulu.',

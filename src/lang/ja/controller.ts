@@ -560,7 +560,7 @@ export const jaController: LanguageData = {
     'notice.bridge.busFailed':
         'CANバスのエラーが多すぎたため、アダプターは送信をやめました。プラグと配線を確認し、接続を切ってから、もう一度接続してください。',
     'notice.bridge.otherAdapter':
-        '別のアダプターもコントローラーと通信しています。青いアダプターを抜くか、その接続を切ってください。',
+        '別のアダプターもコントローラーと通信しています。その接続を切るか、アダプターを抜いてください。',
     'notice.bridge.pair':
         '端末がペアリングを求めたら、許可してください。このアダプターをこの端末で使うのは初めてですか、またはこの端末のペアリング情報がアダプターから消えましたか?その場合は、この端末のBluetooth設定に「Revvia CAN Bridge」があれば削除してください。シアン色(青緑)に点滅するまでアダプターの大きいボタンを3秒間押し続け、離してから、60秒以内にもう一度接続してください。',
     'notice.bridge.vehicle':
@@ -760,7 +760,7 @@ export const jaController: LanguageData = {
     'problem.cableOpen':
         'アダプターを開けませんでした。アダプターを使用しているほかのプログラムとページを閉じるか、アダプターを差し直してください。',
     'problem.cableIsCanAdapter':
-        'それは「キャプチャ」ページ用のCANアダプターです。コントローラー用の青いアダプターを選んでください。',
+        'そのアダプターは「キャプチャ」ページでしか使えません。コントローラー用に別のアダプターを選んでください。',
     'problem.cableUnsupported':
         'このUSB機器は、この方法では動作しません。もう一つのUSB接続方法か、別のアダプターを試してください。',
     'problem.sendStuck':
@@ -1533,7 +1533,7 @@ export const jaController: LanguageData = {
     'remote.again': 'もう一度開始',
     'remote.ended': 'あなたが停止しました。操作は車両に戻りました。',
     'remote.reason.adapter':
-        'Revvia CAN Bridgeには遠隔操作がありません。これには青いアダプターを使ってください。',
+        'Revvia CAN Bridgeには遠隔操作がありません。これには別のアダプターを使ってください。',
     'remote.reason.answer': '停止しました:コントローラーが応答しませんでした。',
     'remote.reason.battery':
         'バッテリー電圧{voltage} Vが、コントローラーの上限と下限の範囲外です。',
@@ -1665,7 +1665,7 @@ export const jaController: LanguageData = {
     'unlock.cannot.notLocked':
         'このコントローラーはロックされていません。ブランドの番号は15ではありません。',
     'unlock.cannot.adapter':
-        'このアダプターでは、コントローラーのロックを解除できません。青いUSBアダプターか、シリアルコネクター用のアダプターを使ってください。',
+        'このアダプターでは、コントローラーのロックを解除できません。別のアダプターを使ってください。',
     'unlock.cannot.fault':
         'コントローラーが、コントローラー自体かメモリーの異常、または回転してはならないときにモーターが回転したことを報告しています。この異常がある状態では、Revviaはロックを解除しません。',
     'unlock.cannot.edits': '先に、変更を元に戻してください。',

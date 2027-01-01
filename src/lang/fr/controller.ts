@@ -572,7 +572,7 @@ export const frController: LanguageData = {
     'notice.bridge.busFailed':
         'Il y a eu trop d’erreurs sur le bus CAN, donc l’adaptateur a cessé d’envoyer. Vérifiez les connecteurs et les fils, puis déconnectez-vous et reconnectez-vous.',
     'notice.bridge.otherAdapter':
-        'Un autre adaptateur parle aussi au contrôleur. Débranchez l’adaptateur bleu, ou déconnectez-le.',
+        'Un autre adaptateur parle aussi au contrôleur. Déconnectez-le, ou débranchez-le.',
     'notice.bridge.pair':
         'Si votre appareil demande l’association, acceptez-la. Cet adaptateur est-il nouveau pour cet appareil, ou a-t-il oublié cet appareil ? Alors supprimez « Revvia CAN Bridge » dans les réglages Bluetooth de cet appareil s’il s’y trouve. Maintenez le grand bouton de l’adaptateur appuyé pendant 3 secondes jusqu’à ce qu’il clignote en cyan (bleu-vert), relâchez-le, et connectez-vous à nouveau dans les 60 secondes.',
     'notice.bridge.vehicle':
@@ -772,7 +772,7 @@ export const frController: LanguageData = {
     'problem.cableOpen':
         'L’adaptateur ne s’est pas ouvert. Fermez les autres programmes et pages qui l’utilisent, ou rebranchez-le.',
     'problem.cableIsCanAdapter':
-        'C’est l’adaptateur CAN pour la page « Capture ». Choisissez l’adaptateur bleu pour le contrôleur.',
+        'Cet adaptateur ne fonctionne que sur la page « Capture ». Choisissez-en un autre pour le contrôleur.',
     'problem.cableUnsupported':
         'Cet appareil USB ne fonctionne pas de cette manière. Essayez l’autre méthode USB, ou un autre adaptateur.',
     'problem.sendStuck':
@@ -1560,7 +1560,7 @@ export const frController: LanguageData = {
     'unlock.cannot.notLocked':
         'Ce contrôleur n’est pas verrouillé. Son numéro de marque n’est pas 15.',
     'unlock.cannot.adapter':
-        'Cet adaptateur ne peut pas déverrouiller un contrôleur. Utilisez l’adaptateur USB bleu, ou un adaptateur pour le connecteur série.',
+        'Cet adaptateur ne peut pas déverrouiller un contrôleur. Utilisez un autre adaptateur.',
     'unlock.cannot.fault':
         'Le contrôleur signale un défaut concernant lui-même ou sa mémoire, ou que le moteur a tourné alors qu’il ne devait pas. Revvia ne le déverrouille pas avec ce défaut.',
     'unlock.cannot.edits': 'Annulez d’abord vos modifications.',
@@ -1617,7 +1617,7 @@ export const frController: LanguageData = {
     'remote.again': 'Recommencer',
     'remote.ended': 'Vous l’avez arrêtée. Le véhicule a repris les commandes.',
     'remote.reason.adapter':
-        'Revvia CAN Bridge ne permet pas la commande à distance. Utilisez l’adaptateur bleu pour cela.',
+        'Revvia CAN Bridge ne permet pas la commande à distance. Utilisez un autre adaptateur pour cela.',
     'remote.reason.answer': 'Arrêté : le contrôleur n’a pas répondu.',
     'remote.reason.battery':
         'La tension de la batterie de {voltage} V est hors des limites du contrôleur.',

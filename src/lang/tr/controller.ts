@@ -547,7 +547,7 @@ export const trController: LanguageData = {
     'notice.bridge.busFailed':
         'CAN hattında çok fazla hata oldu, bu yüzden adaptör göndermeyi durdurdu. Fişleri ve kabloları kontrol edin, sonra bağlantıyı kesip yeniden bağlanın.',
     'notice.bridge.otherAdapter':
-        'Başka bir adaptör de motor sürücüsüyle konuşuyor. Mavi adaptörün fişini çıkarın veya bağlantısını kesin.',
+        'Başka bir adaptör de motor sürücüsüyle konuşuyor. Bağlantısını kesin veya fişini çıkarın.',
     'notice.bridge.pair':
         'Cihazınız eşleştirme isterse kabul edin. Bu adaptör bu cihaz için yeni mi, ya da adaptör bu cihazı unuttu mu? O zaman bu cihazın Bluetooth ayarlarında varsa "Revvia CAN Bridge" kaydını kaldırın. Adaptörün büyük düğmesini, camgöbeği renkte (mavi-yeşil) yanıp sönene kadar 3 saniye basılı tutun, bırakın ve 60 saniye içinde yeniden bağlanın.',
     'notice.bridge.vehicle':
@@ -745,7 +745,7 @@ export const trController: LanguageData = {
     'problem.cableOpen':
         'Adaptör açılamadı. Onu kullanan diğer programları ve sayfaları kapatın veya adaptörü tekrar takın.',
     'problem.cableIsCanAdapter':
-        'Bu, CAN Kaydı sayfası için olan CAN adaptörü. Motor sürücüsü için mavi adaptörü seçin.',
+        'Bu adaptör yalnızca CAN Kaydı sayfasında çalışır. Motor sürücüsü için başka bir adaptör seçin.',
     'problem.cableUnsupported':
         'Bu USB cihazı bu şekilde çalışmıyor. Diğer USB yöntemini veya başka bir adaptörü deneyin.',
     'problem.sendStuck': 'Adaptör veri almayı bıraktı. Yeniden bağlanın.',
@@ -1508,7 +1508,7 @@ export const trController: LanguageData = {
     'remote.again': 'Tekrar Başlat',
     'remote.ended': 'Siz durdurdunuz. Kontrol yeniden araçta.',
     'remote.reason.adapter':
-        'Revvia CAN Bridge ile uzaktan kumanda yapılamaz. Bunun için mavi adaptörü kullanın.',
+        'Revvia CAN Bridge ile uzaktan kumanda yapılamaz. Bunun için başka bir adaptör kullanın.',
     'remote.reason.answer': 'Durduruldu: Motor sürücüsü yanıt vermedi.',
     'remote.reason.battery':
         '{voltage} V olan batarya voltajı, motor sürücüsünün sınırlarının dışında.',
@@ -1638,7 +1638,7 @@ export const trController: LanguageData = {
     'unlock.cannot.notLocked':
         'Bu motor sürücüsü kilitli değil. Marka sayısı 15 değil.',
     'unlock.cannot.adapter':
-        'Bu adaptör bir motor sürücüsünün kilidini açamaz. Mavi USB adaptörünü veya seri bağlantı soketi için olan bir adaptörü kullanın.',
+        'Bu adaptör bir motor sürücüsünün kilidini açamaz. Başka bir adaptör kullanın.',
     'unlock.cannot.fault':
         'Motor sürücüsü kendisiyle veya belleğiyle ilgili bir arıza ya da motorun dönmemesi gerekirken döndüğünü bildiriyor. Revvia bu arızayla onun kilidini açmaz.',
     'unlock.cannot.edits': 'Önce değişikliklerinizi geri alın.',
