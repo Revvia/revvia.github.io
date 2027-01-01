@@ -125,6 +125,7 @@ test('reads the status from the tests of the adapter', () => {
     assert.deepEqual(parseStatus(view(...bytes)), {
         bitRate: 250,
         busErrors: 5,
+        detecting: true,
         filtered: true,
         inUse: false,
         lostEarly: 6,
@@ -165,6 +166,7 @@ test('reads the status', () => {
     const good = {
         bitRate: 500,
         busErrors: 7,
+        detecting: false,
         filtered: false,
         inUse: false,
         lostEarly: 70000,

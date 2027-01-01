@@ -66,6 +66,10 @@ class Characteristic extends EventTarget {
         await this._bridge.operate();
         this._bridge.checkPaired();
 
+        if (bytes.length > this._bridge.largestWrite) {
+            throw new Error('GATT failed');
+        }
+
         // The first byte for the controller is after the head of the first frame.
         if (bytes[0] === 0x14 && bytes[5] === this._bridge.failing) {
             throw new Error('GATT failed');
@@ -86,6 +90,10 @@ export class SimBridge extends EventTarget {
     controller = new SimController((frames) => this._say(frames), this.wrong);
     // How long until an answer or frames arrive, as with slow Bluetooth
     delay = 0;
+    // It looks for the bit rate.
+    detecting = false;
+    // The MTU minus 3
+    largestWrite = 244;
     name = 'Revvia CAN Bridge';
     mtuTooSmall = false;
     // For the next message with this first byte: the result, and then nothing is sent
@@ -232,6 +240,13 @@ export class SimBridge extends EventTarget {
             return;
         }
 
+        // Revvia tries if a write fits.
+        if (command === 1 && bytes.length === 205) {
+            this._answer(command, 2);
+
+            return;
+        }
+
         if (SIZES[command] !== bytes.length) {
             this.wrong.push(`Not a command: ${bytes}`);
             this._answer(command, SIZES[command] ? 2 : 1);
@@ -250,6 +265,7 @@ export class SimBridge extends EventTarget {
 
         if (command === 2) {
             this.bitRate = values[0] | (values[1] << 8);
+            this.detecting = false;
         } else if (command === 3) {
             this._isStarted = true;
         } else if (command === 6) {
@@ -345,6 +361,7 @@ export class SimBridge extends EventTarget {
         status[1] =
             (this._maySend ? 0x02 : 0x10) |
             (isStreaming ? 0x01 : 0) |
+            (this.detecting ? 0x08 : 0) |
             (this.mtuTooSmall ? 0x04 : 0);
         status[2] = 1;
         status[4] = this.bitRate & 0xff;

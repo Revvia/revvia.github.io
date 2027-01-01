@@ -262,6 +262,44 @@ test('changes the bit rate that a recording left', async () => {
     assert.equal(all.bridge.bitRate, 250);
 });
 
+test('ends the search for a bit rate that another program left', async () => {
+    const { bluetooth, bridge } = setup();
+    bridge.detecting = true;
+    await bluetooth.connect();
+    assert.equal(bridge.detecting, false);
+});
+
+test('sends nothing when the bit rate changes meanwhile', async () => {
+    const { bluetooth, bridge, hints } = setup();
+    bridge.traffic = false;
+    const connecting = bluetooth.connect();
+    await until('the hint', () => hints.at(-1) === 'vehicle');
+    bridge.bitRate = 500;
+    bridge.traffic = true;
+    await wait(60);
+    assert.equal(bridge.maySend, false);
+    bridge.bitRate = 250;
+    await connecting;
+    assert.equal(bridge.maySend, true);
+});
+
+test('says before a write that the packets are too small for it', async () => {
+    const { bridge, plan, settings, write } = await start();
+    bridge.largestWrite = 204;
+    settings.setText('polePairs', '17');
+    await write.write(plan());
+    assert.ok(
+        write
+            .snapshot()
+            .failure!.text.startsWith(text('problem.bridgeSmallPackets'))
+    );
+    assert.ok(!write.snapshot().record?.mayBeMixed);
+    assert.equal(bridge.controller.asked.includes(7), false);
+    bridge.largestWrite = 205;
+    await write.write(plan());
+    assert.equal(bridge.controller.writes, 1);
+});
+
 test('stops waiting for the vehicle when Bluetooth disconnects', async () => {
     const { bluetooth, bridge, hints } = setup();
     bridge.traffic = false;

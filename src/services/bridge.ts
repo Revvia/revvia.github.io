@@ -44,6 +44,8 @@ const WANTED_IDS: readonly IdRange[] = [
     { first: REQUEST_ID, last: REQUEST_ID },
 ];
 
+// The command with a whole write, which has 17 frames. That is the longest one.
+const WRITE_COMMAND_BYTES = 1 + 17 * 12;
 // A bus at another bit rate has more errors than frames.
 const MIN_FRAMES = 50;
 const MAX_ERROR_SHARE = 0.1;
@@ -169,7 +171,7 @@ export class Bridge {
     // Pairs, and waits until the vehicle is on.
     async start() {
         const status = await this._firstStatus();
-        const { bitRate, inUse, maySend, streaming } = status;
+        const { bitRate, detecting, inUse, maySend, streaming } = status;
 
         // Another tab can use the same adapter, also for the settings.
         if (inUse || (streaming && maySend)) {
@@ -201,7 +203,8 @@ export class Bridge {
             );
         }
 
-        if (bitRate !== BIT_RATE) {
+        // The search of an earlier program goes on without it.
+        if (detecting || bitRate !== BIT_RATE) {
             await this._set(commands.bitRate(BIT_RATE));
         }
 
@@ -217,7 +220,7 @@ export class Bridge {
     }
 
     // Before a write, while nothing has changed yet
-    checkWrite() {
+    async checkWrite() {
         if (this._busFailed) {
             throw new Problem(
                 'bridgeBusFailed',
@@ -229,6 +232,22 @@ export class Bridge {
             throw new Problem(
                 'bridgeReadFirst',
                 'REV_6313 Nothing was read on this connection'
+            );
+        }
+
+        // Reading also works with small packets, but this is one command, and the adapter takes
+        // no long writes. So try one of the same size, which it only refuses.
+        try {
+            await this._ask([
+                ...commands.version(),
+                ...Array(WRITE_COMMAND_BYTES - 1).fill(0),
+            ]).answer;
+        } catch (error) {
+            this._abort.signal.throwIfAborted();
+            this._log(`${error}`);
+            throw new Problem(
+                'bridgeSmallPackets',
+                'REV_6335 A write does not fit'
             );
         }
     }
@@ -473,7 +492,7 @@ export class Bridge {
                             'REV_6323 The MTU is too small'
                         );
                     }
-                } else if (status?.running) {
+                } else if (status?.running && status.bitRate === BIT_RATE) {
                     from ??= status;
                     const frames = status.received - from.received;
                     const errors = status.busErrors - from.busErrors;

@@ -41,6 +41,8 @@ export const assertCommand = (bytes: Uint8Array) => {
 export interface AdapterStatus {
     bitRate: number;
     busErrors: number;
+    // It looks for the bit rate.
+    detecting: boolean;
     // The ID filter leaves something out.
     filtered: boolean;
     // Another program uses the adapter, over Bluetooth or USB.
@@ -80,6 +82,7 @@ export const parseStatus = (view: DataView): AdapterStatus | null => {
     return {
         bitRate: view.getUint16(4, true),
         busErrors: view.getUint32(18, true),
+        detecting: !!(bits & 0x08),
         filtered: !!(bits & 0x20),
         inUse: !!(bits & 0x80),
         lostEarly: view.getUint32(22, true),

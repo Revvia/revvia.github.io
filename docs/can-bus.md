@@ -19,7 +19,7 @@ The controller uses 250 kbit/s. Revvia asks with the standard ID `3FF`, and the 
 
 The blue adapter also sends `55 55 AA AA` and 4 more bytes after it got the settings. The controller ignores that, and Revvia doesn't send it.
 
-Revvia only lets the adapter send after that heard at least 50 frames with few errors, because sending at a wrong bit rate would disturb the bus. So it can't be used with a controller that never sends anything by itself.
+Revvia only lets the adapter send after it heard at least 50 frames with few errors, because sending at a wrong bit rate would disturb the bus. So it can't be used with a controller that never sends anything by itself.
 
 All frames of a message go to the adapter in one command, so that Bluetooth doesn't delay them in the middle. The adapter sends what it has, also when the connection ends meanwhile.
 
@@ -66,7 +66,11 @@ The answer has `09 55 AA AA` and 3 bytes without a meaning, then these 17, with 
 
 `tools/pretend_controller.py` plays this controller through a CANable 2 with its serial (slcan) firmware. It says what it hears, and warns about messages that must never come. It needs Linux or macOS with Python, and a small bus: H to H, L to L, and 120 ohms at each end. **Nothing else may be on it, and never a vehicle.**
 
-1. Start it: `python3 tools/pretend_controller.py` 2. Connect with Revvia through Revvia CAN Bridge. It shows the settings and live values. 3. Change one setting and write it. The program shows exactly this change, and Revvia says that it was stored. 4. Restart the controller when Revvia offers it. The setting is still there. 5. Begin a write, and disconnect at once. The write is complete, or nothing is stored.
+1. Start it: `python3 tools/pretend_controller.py`
+2. Connect with Revvia through Revvia CAN Bridge. It shows the settings and live values.
+3. Change one setting and write it. The program shows exactly this change, and Revvia says that it was stored.
+4. Restart the controller when Revvia offers it. The setting is still there.
+5. Begin a write, and disconnect at once. The write is complete, or nothing is stored.
 
 ## The blue Votol adapter at the same time
 

@@ -301,3 +301,41 @@ test('sends nothing while somebody else asks', async () => {
     assert.equal((await write.answer).result, 'notAnswered');
     assert.equal(talk.canWrite, false);
 });
+
+test('waits again when somebody else wrote meanwhile', async () => {
+    VotolTalk.timing.other = 20;
+
+    for (const request of [WRITE, { kind: 'restart' } as const]) {
+        const { ask, hear, read, sent } = setup();
+        await read();
+        const asked = ask(request);
+        await wait(20);
+        hear(0x3ff, WRITE_END);
+        const end = performance.now();
+        await asked;
+        assert.ok(sent.at(-1)!.at - end > 110, 'it is still storing');
+    }
+});
+
+test('believes what was on the bus more than a late answer', async () => {
+    const { ask, pass, reached, read, say } = setup();
+    await read();
+    const { answer } = await ask(WRITE);
+    pass();
+    reached(2);
+    await wait(10);
+    say(WRITE_ANSWER);
+    assert.equal((await answer).result, 'ok');
+});
+
+test('gives an incomplete write time to be stored', async () => {
+    const { ask, pass, reached, read, sent } = setup();
+    await read();
+    const { answer } = await ask(WRITE);
+    pass(3);
+    reached(2);
+    assert.equal((await answer).result, 'incomplete');
+    const end = performance.now();
+    await ask({ kind: 'restart' });
+    assert.ok(sent.at(-1)!.at - end > 110);
+});

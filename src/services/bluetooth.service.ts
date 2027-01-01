@@ -257,7 +257,7 @@ export class BluetoothService implements MessageInterface {
 
     // Fails when a write is not possible with this connection.
     async prepareWrite() {
-        this._bridge?.checkWrite();
+        await this._bridge?.checkWrite();
     }
 
     // It is on the CAN bus, and not on the serial connector.

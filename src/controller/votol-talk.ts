@@ -215,14 +215,21 @@ export class VotolTalk {
         request: VotolRequest,
         begun: (written: Promise<void>) => void
     ): Promise<VotolReply> {
-        const until = isChange(request)
-            ? Math.max(this._quietUntil, this._storingUntil)
-            : this._quietUntil;
-        await pause(Math.max(0, until - steadyNow()));
+        // Somebody else can write meanwhile, and then it takes longer.
+        for (;;) {
+            const until = isChange(request)
+                ? Math.max(this._quietUntil, this._storingUntil)
+                : this._quietUntil;
+            await pause(Math.max(0, until - steadyNow()));
 
-        // Two who ask at once would mix their frames.
-        if (steadyNow() < this._otherUntil) {
-            return { data: [], result: 'otherAdapter' };
+            // Two who ask at once would mix their frames.
+            if (steadyNow() < this._otherUntil) {
+                return { data: [], result: 'otherAdapter' };
+            }
+
+            if (!isChange(request) || steadyNow() >= this._storingUntil) {
+                break;
+            }
         }
 
         const frames = this._messageFor(request);
@@ -285,7 +292,9 @@ export class VotolTalk {
             const { reached, written } = this._send(frames);
             begun(written);
             await written;
-            const count = await reached;
+            // A late answer of the adapter can be for an earlier message. What was on the bus
+            // is certain.
+            const count = Math.max(await reached, waiting.seen);
 
             if (count < frames.length) {
                 finish(count ? 'incomplete' : 'notSent');
@@ -347,7 +356,8 @@ export class VotolTalk {
         }
 
         if (request.kind === 'write') {
-            if (result === 'ok' || result === 'notAnswered') {
+            // The rest of an incomplete one can still be on its way.
+            if (result !== 'notSent' && result !== 'refused') {
                 this._storingUntil = now + VotolTalk.timing.storing;
             }
 

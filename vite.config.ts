@@ -124,7 +124,7 @@ export default defineConfig(({ mode }) => ({
             registerType: 'prompt',
             workbox: {
                 // The CAN Bridge's own site, which is not part of this app
-                navigateFallbackDenylist: [/^\/can-bridge(?:\/|$)/],
+                navigateFallbackDenylist: [/^\/can-bridge(?:[/?]|$)/],
                 globPatterns: ['**/*.{js,css,html,png,svg,xml}'],
                 globIgnores: [
                     // The large original of the icons, which the app doesn't use
