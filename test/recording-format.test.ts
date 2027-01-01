@@ -98,6 +98,7 @@ test('reads the packet from the tests of the adapter', () => {
         {
             ...frame(0x3fe, 1, 2, 3, 4, 5, 6, 7, 8),
             dlc: 15,
+            isOwn: true,
             time: 1000260,
         },
     ];
@@ -107,11 +108,11 @@ test('reads the packet from the tests of the adapter', () => {
         sequence: 0,
     });
     // The simulated adapter says the same.
-    const simulated = framePacket(
-        0,
-        frames.map((x, i) => ({ ...x, sent: i === 3 })),
-        { filter: 2, leftOut: 9, lost: 7 }
-    );
+    const simulated = framePacket(0, frames, {
+        filter: 2,
+        leftOut: 9,
+        lost: 7,
+    });
     assert.deepEqual([...new Uint8Array(simulated.buffer)], bytes);
 });
 
@@ -129,6 +130,7 @@ test('reads the status from the tests of the adapter', () => {
         lostEarly: 6,
         maySend: false,
         mtuTooSmall: false,
+        received: 0x01020304,
         running: true,
         stored: 0x01020304 + 4 - 0x0a0b,
         streaming: true,
@@ -168,6 +170,7 @@ test('reads the status', () => {
         lostEarly: 70000,
         maySend: false,
         mtuTooSmall: false,
+        received: 0,
         running: true,
         stored: 0,
         streaming: false,

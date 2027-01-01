@@ -33,7 +33,7 @@ export const frame = (id: number, ...data: number[]): CanFrame => ({
 // A packet of the homemade adapter. The filter is 0 when it is off.
 export const framePacket = (
     sequence: number,
-    frames: (CanFrame & { sent?: boolean })[],
+    frames: CanFrame[],
     { filter = 0, leftOut = 0, lost = 0 } = {}
 ) => {
     const bytes: number[] = [];
@@ -51,14 +51,14 @@ export const framePacket = (
     add(frames[0].time, 8);
     let last = frames[0].time;
 
-    for (const { data, dlc, id, sent, time } of frames) {
+    for (const { data, dlc, id, isOwn, time } of frames) {
         const isExtended = id >= 0x80000000;
         const isRemote = !!(id & 0x40000000);
         add(time - last, 2);
         add(
             (isExtended ? 0x80 : 0) |
                 (isRemote ? 0x40 : 0) |
-                (sent ? 0x20 : 0) |
+                (isOwn ? 0x20 : 0) |
                 dlc,
             1
         );

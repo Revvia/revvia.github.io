@@ -171,13 +171,14 @@ export class Bridge {
         const status = await this._firstStatus();
         const { bitRate, inUse, maySend, streaming } = status;
 
-        // Another tab can use the same adapter, and a recording must only listen.
-        if (streaming && !maySend) {
-            throw new Problem('bridgeRecords', 'REV_6331 It is recording');
+        // Another tab can use the same adapter, also for the settings.
+        if (inUse || (streaming && maySend)) {
+            throw inUseProblem();
         }
 
-        if (inUse || streaming) {
-            throw inUseProblem();
+        // A recording must only listen.
+        if (streaming) {
+            throw new Problem('bridgeRecords', 'REV_6331 It is recording');
         }
 
         await this._do(() => this._command.startNotifications());

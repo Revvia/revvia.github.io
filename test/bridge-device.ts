@@ -373,7 +373,7 @@ export class SimBridge extends EventTarget {
                 data: Uint8Array.from(data),
                 dlc: data.length,
                 id,
-                sent: isOwn,
+                isOwn,
                 time: 1000,
             })),
             { filter: 1 }

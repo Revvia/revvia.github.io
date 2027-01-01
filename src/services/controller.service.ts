@@ -444,8 +444,12 @@ export class ControllerService {
         task: (session: WriteSession) => Promise<void>,
         state: 'comparing' | 'writing' = 'writing'
     ): Promise<void> {
-        if (state === 'writing' && isConnected(this.snapshot().state)) {
-            await this._connection.prepareWrite?.();
+        if (
+            state === 'writing' &&
+            this._connection.prepareWrite &&
+            isConnected(this.snapshot().state)
+        ) {
+            await this._connection.prepareWrite();
         }
 
         await this._whileReserved(state, (session, finish) =>
