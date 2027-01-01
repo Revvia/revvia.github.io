@@ -10,6 +10,7 @@ import { GpsService } from '../src/services/gps.service';
 import { I18nService } from '../src/i18n/i18n.service';
 import { frame } from './recording-devices';
 import { LiveData, ShowKind } from '../src/controller/protocol';
+import { toSample } from '../src/controller/history';
 import { headerText, RecordingWriter } from '../src/recording/recording-text';
 import {
     isMark,
@@ -1000,6 +1001,27 @@ const LIVE: LiveData = {
     second: 12.3,
     status: 3,
 };
+
+test('a stored recording from before the battery level can be saved', () => {
+    const sample = toSample(LIVE, 0, 1);
+    const line = () => {
+        const event = {
+            kind: 'live',
+            n: 1,
+            sample,
+            text: '',
+            time: 0,
+        } as const;
+
+        return new RecordingWriter([], [event]).end();
+    };
+    assert.ok(!line().includes('batteryLevel'));
+    sample.batteryLevel = 66;
+    assert.match(line(), / faults=0 batteryLevel=66\n/);
+    // As older versions stored it
+    delete sample.batteryLevel;
+    assert.match(line(), / faults=0\n/);
+});
 
 test('live data and positions are in the recording, with its clock', async () => {
     const gps = di(GpsService);

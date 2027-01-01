@@ -132,7 +132,8 @@ const round = (value: number, decimals: number) => +value.toFixed(decimals);
 const rowText = <Row>(row: Row, columns: Column<Row>[]) =>
     columns
         .flatMap(({ decimals, name, property }) => {
-            const value = row[property] as number | null;
+            // Recordings from before 2027 have samples without the battery level.
+            const value = (row[property] ?? null) as number | null;
 
             return value === null ? [] : [`${name}=${round(value, decimals)}`];
         })
