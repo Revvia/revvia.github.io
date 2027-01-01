@@ -5,7 +5,7 @@ import { MessageInterface } from './message.service';
 import { map } from 'rxjs/operators';
 import { errorName, Problem } from '../controller/problem';
 import { isSlcanDevice } from '../recording/slcan';
-import { isBridgePort, usbBridge } from './usb-bridge';
+import { isBridgePort, isChipPort, usbBridge } from './usb-bridge';
 import { usbId, UsbSerialPort } from './usb-serial-port';
 import { within } from '../controller/async';
 
@@ -102,6 +102,13 @@ export class SerialService implements MessageInterface {
                 this._state.next(SerialState.CLOSED);
 
                 return false;
+            }
+
+            if (isChipPort(port)) {
+                throw new Problem(
+                    'bridgeNoUsb',
+                    'REV_8522 The chip without our firmware for USB'
+                );
             }
 
             if (isBridgePort(port)) {

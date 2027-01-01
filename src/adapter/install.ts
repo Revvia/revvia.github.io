@@ -1,7 +1,7 @@
 import type * as Esptool from './esptool';
 import type { ESP32S3ROM } from '@espressif/esptool-js/lib/targets/esp32s3.js';
 import { PAIRINGS, Program, PROGRAM_START, PROGRAMS } from './firmware';
-import { isBridgePort } from '../services/usb-bridge';
+import { isChipPort } from '../services/usb-bridge';
 import { Problem } from '../controller/problem';
 import { usbId } from '../services/usb-serial-port';
 import { within } from '../controller/async';
@@ -34,7 +34,7 @@ export interface InstallOptions {
 // The blue adapter (1a86:55d8) and USB CAN adapters (such as 16d0:117e) have other
 // numbers, so they are never opened.
 export const assertAdapterPort = (port: SerialPort) => {
-    if (!isBridgePort(port)) {
+    if (!isChipPort(port)) {
         const { usbProductId, usbVendorId } = port.getInfo();
 
         throw new Problem(

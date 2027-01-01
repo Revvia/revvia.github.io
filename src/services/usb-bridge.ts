@@ -17,17 +17,25 @@ import { UsbSerialPort } from './usb-serial-port';
 
 type Port = SerialPort | UsbSerialPort;
 
-// Every ESP32-S3 has these. Only its answer shows that it is the adapter.
-export const BRIDGE_DEVICE = { usbProductId: 0x1001, usbVendorId: 0x303a };
+// The same as in src/usb_serial.cpp of its firmware. Other devices with an Espressif chip
+// can have them too, so only its answer shows that it is the adapter.
+export const BRIDGE_DEVICE = { usbProductId: 0x4001, usbVendorId: 0x303a };
+// The USB port that is built into every ESP32-S3. The adapter has it while it waits for a
+// new firmware, and always with a firmware before 2.1.
+export const CHIP_DEVICE = { usbProductId: 0x1001, usbVendorId: 0x303a };
 
-export const isBridgePort = (port: Port) => {
+const isDevice = (port: Port, wanted: typeof BRIDGE_DEVICE) => {
     const { usbProductId, usbVendorId } = port.getInfo();
 
     return (
-        usbProductId === BRIDGE_DEVICE.usbProductId &&
-        usbVendorId === BRIDGE_DEVICE.usbVendorId
+        usbProductId === wanted.usbProductId &&
+        usbVendorId === wanted.usbVendorId
     );
 };
+
+export const isBridgePort = (port: Port) => isDevice(port, BRIDGE_DEVICE);
+
+export const isChipPort = (port: Port) => isDevice(port, CHIP_DEVICE);
 
 // The browser only has room for 255 bytes otherwise.
 const BUFFER_BYTES = 65536;

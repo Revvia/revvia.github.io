@@ -1,7 +1,7 @@
 import { BehaviorSubject } from 'rxjs';
 import { di } from 'fudgel';
 import { assertBridgeUnused } from '../recording/adapter-use';
-import { BRIDGE_DEVICE } from './usb-bridge';
+import { CHIP_DEVICE } from './usb-bridge';
 import { errorName, Problem } from '../controller/problem';
 import { install, InstallStep } from '../adapter/install';
 import { isActive, RecordingService } from './recording.service';
@@ -115,7 +115,7 @@ export class InstallService {
     private async _choosePort() {
         try {
             return await navigator.serial.requestPort({
-                filters: [BRIDGE_DEVICE],
+                filters: [CHIP_DEVICE],
             });
         } catch (error) {
             if (errorName(error) === 'NotFoundError') {

@@ -310,6 +310,14 @@ test('waits while the adapter starts again because the port opened', async () =>
     assert.ok(device.mayRead);
 });
 
+test('explains what to do with a firmware without USB', async () => {
+    const { port, service } = newConnection();
+    port.usbProductId = 0x1001;
+    assert.equal(await service.connect(SerialMethod.WEB_SERIAL), false);
+    assert.equal(service.snapshot().error, 'problem.bridgeNoUsb (REV_8522)');
+    assert.equal(port.options, null);
+});
+
 test('explains what to do when nothing answers', async () => {
     const { bluetooth, firmware, port, service } = newConnection();
     usbBridgeTiming.greeting = 60;
