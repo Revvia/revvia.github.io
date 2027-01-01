@@ -10,8 +10,8 @@ It was tried on one vehicle, a Sondors Metacycle with firmware 94, on 2026-12-31
 
 | Function of the port           | From a stop                                                             | Source                |
 | ------------------------------ | ----------------------------------------------------------------------- | --------------------- |
-| "Limp home"                    | Forward                                                                 | Tried, and code       |
-| "Cruise control and limp home" | **Backward**, because below about 5 mph the button also selects reverse | Tried, and code       |
+| "Limp home"                    | Forward                                                                 | Recorded, and code    |
+| "Cruise control and limp home" | **Backward**, because below about 5 mph the button also selects reverse | Seen, and code        |
 | The others with "limp home"    | Not known                                                               | Nobody has tried them |
 
 - "Limp home" was tried on port PD1, while PA15 was set to "Reverse". "Cruise control and limp home" was tried on PA15, with the "Cruise control" setting on and PD1 set to "Sport mode".
@@ -23,9 +23,9 @@ It was tried on one vehicle, a Sondors Metacycle with firmware 94, on 2026-12-31
 
 1. The controller needs fault 7, "Throttle error". Fault 17, "Brake failure", works too (code), but don't drive with that. Without a fault, the button does nothing (code).
 2. Turn the vehicle off, unplug the throttle, and turn it on again. **Leave the throttle unplugged.** When it was plugged back in, the controller saw the throttle again and cleared the fault, and limp home wasn't possible.
-3. Press the button twice within about 3 seconds (code), in park. After that, limp home is ready. The controller then ignores the throttle, and no longer clears the fault by itself.
-4. In drive, holding the button drives. Let go to stop, then brake. In the tests with "Limp home", the brake lever took the power away within about half a second, but the motor drove again when the lever was released while the button was held.
-5. Turning the vehicle off ends it. With a working throttle plugged in, the fault is then gone.
+3. Press the button twice within about 3 seconds (code), in park. After that, limp home is ready. The controller then ignores the throttle, and keeps the fault until it is turned off. While the button is held, the fault isn't shown.
+4. In drive, holding the button drives. Let go to stop, then brake. Stopping was only seen with "Limp home". For "Cruise control and limp home" it comes from the code, and not for rolling forward, see above. In the tests with "Limp home", the brake lever took the power away within about half a second, but the motor drove again when the lever was released while the button was held.
+5. Turning the vehicle off ends it. With a working throttle plugged in, the fault is then gone. **Don't plug in a broken throttle and shift into drive:** the fault may be gone, and the throttle could add power by itself.
 
 If the motor ever keeps going, hold the brake and turn the vehicle off.
 
