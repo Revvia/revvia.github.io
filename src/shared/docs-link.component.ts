@@ -4,6 +4,9 @@ import { Component, css, html } from 'fudgel';
 export const DOCS =
     'https://github.com/Revvia/revvia.github.io/blob/master/docs/';
 
+// Why a controller keeps no settings, and how it is unlocked
+export const REPAIR_PAGE = `${DOCS}read-only-settings.md`;
+
 // Leads from a page of the app to one in docs/, where all the background is.
 @Component('docs-link', {
     attr: ['page'],

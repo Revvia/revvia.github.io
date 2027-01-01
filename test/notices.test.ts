@@ -67,6 +67,29 @@ test('nothing special needs no room', () => {
     assert.deepEqual(show({ status: status('reading') }), []);
 });
 
+test('a locked controller is named, until something is written', () => {
+    const settings = (brand: number) => ({
+        ...base.settings,
+        controller: { ...loaded(null), original: zeros().with(1, brand << 4) },
+        current: true,
+        view: 'controller' as const,
+    });
+    const locked = { settings: settings(15), showsLocked: true };
+    assert.deepEqual(actions(locked), [['locked', 'showUnlock']]);
+    assert.deepEqual(actions({ ...locked, settings: settings(0) }), []);
+    assert.deepEqual(actions({ ...locked, showsLocked: false }), []);
+    assert.deepEqual(
+        actions({
+            ...locked,
+            settings: { ...locked.settings, current: false },
+        }),
+        []
+    );
+    assert.deepEqual(actions({ ...locked, write: 'running' }), [
+        ['write', 'showWrite'],
+    ]);
+});
+
 test('a fault is first on every tab, and leads to the dashboard', () => {
     const faults = ['Overvoltage', 'Runaway'];
 

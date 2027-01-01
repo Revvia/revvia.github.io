@@ -2,19 +2,19 @@
 
 The English texts are in `en-us*.ts` in this folder. Every other language has a folder, such as `tr`, with a file for each of the English ones, the same IDs and the same order. A translator only changes the files in the folder of one language, so many can work at the same time.
 
-| File                                                               | What is in it                                                                                      |
-| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
-| `README.md`                                                        | Who made and checked it, the glossary, and words that a native speaker has to decide               |
-| `index.ts`, `adapter.ts`, `capture.ts`, `controller.ts`, `ride.ts` | The texts. Those of `en-us-remote.ts` and `en-us-firmware.ts` are in `controller.ts`               |
-| `terms.ts`                                                         | The terms of use. Only there when they are translated                                              |
-| `info.ts`                                                          | Name and direction. `isUnfinished` hides the language, except on the development server            |
-| `check.ts`                                                         | For the tests: the words for "not", and texts that are the same as in English on purpose           |
-| `english.json`                                                     | For the tests: which English text each translation belongs to. Only `npm run translated` writes it |
+| File                                                               | What is in it                                                                                           |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| `README.md`                                                        | Who made and checked it, the glossary, and words that a native speaker has to decide                    |
+| `index.ts`, `adapter.ts`, `capture.ts`, `controller.ts`, `ride.ts` | The texts. Those of `en-us-remote.ts`, `en-us-firmware.ts` and `en-us-unlock.ts` are in `controller.ts` |
+| `terms.ts`                                                         | The terms of use. Only there when they are translated                                                   |
+| `info.ts`                                                          | Name and direction. `isUnfinished` hides the language, except on the development server                 |
+| `check.ts`                                                         | For the tests: the words for "not", and texts that are the same as in English on purpose                |
+| `english.json`                                                     | For the tests: which English text each translation belongs to. Only `npm run translated` writes it      |
 
 ## Translating a language
 
 1. Read "Rules" and "Plurals" below. Then fill in the glossary in the `README.md` of your language, and use those words everywhere.
-2. Translate the safety texts first: everything that starts with `safety.`, `risk.`, `faultHelp.`, `dangerous.`, `firmware.`, `write.`, `notice.write.`, `problem.firmware` or `problem.write`, then the others in `isSafety()` in `test/translations.test.ts`. Never copy the texts of another language into yours: a missing text is shown in English, a copied one in the wrong language.
+2. Translate the safety texts first: everything that starts with `safety.`, `risk.`, `faultHelp.`, `dangerous.`, `firmware.`, `unlock.`, `write.`, `notice.write.`, `problem.firmware`, `problem.unlock` or `problem.write`, then the others in `isSafety()` in `test/translations.test.ts`. Never copy the texts of another language into yours: a missing text is shown in English, a copied one in the wrong language.
 3. Translate all other texts, in the order of the English files. Keep the comments between them.
 4. Run `npx prettier --write src/lang/<language>`, `npm run translated -- <language> new` and `npm test`. The test lists what is still missing, as soon as that is less than half. If it misses a "not" that is there, add the word in `check.ts`.
 5. Look at every page: `npm install`, `npm start`, then open the address that it says and choose the language in the App Settings. Open a settings file on the File tab, change something, and look at the page for writing. Open a ride file on the Ride page. Use a small screen (375 px) and large text (200 %) too. The header, the tabs, the buttons and the bar below the page have little room, so use short words there.

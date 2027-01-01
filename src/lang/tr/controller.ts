@@ -35,6 +35,7 @@ export const trController: LanguageData = {
     'action.keep': 'İptal',
     'action.reconnect': 'Yeniden Bağlan',
     'action.showFaults': 'Göster',
+    'action.showUnlock': 'Kilidi Aç',
     'action.showVehicle': 'Motor Sürücüsünün Ayarlarını Göster',
     'action.showWrite': 'Göster',
     'action.tryAgain': 'Tekrar Dene',
@@ -525,7 +526,7 @@ export const trController: LanguageData = {
     'risk.weakFlux':
         'Yanlış bir sayı ile motor yüksek hızda sarsılabilir, güç kaybedebilir veya çok ısınabilir. Bir kılavuz bunun değiştirilmemesini söylüyor. Küçük adımlarla ilerleyin ve motor ekseni değerlerine bakın.',
     'risk.brand':
-        '15 bir marka değildir. Okuyabildiğimiz tüm yazılımlarda o zaman bir yazma, ayarların hiçbirini saklamaz, yalnızca modeli ve gizli üst sınırları saklar ve motor sürücüsü salt okunur gibi görünür. Bunu kimse denemedi.',
+        '15 bir marka değildir. Okuyabildiğimiz tüm yazılımlarda o zaman bir yazma, ayarların hiçbirini saklamaz, yalnızca modeli ve gizli üst sınırları saklar ve motor sürücüsü salt okunur gibi görünür.',
     'risk.currentTimeOff':
         'Bir yazılım sürümünde spor modu akım sınırı o zaman, "Şarj akımı sınırı" değerine düşmek yerine, her viteste sürekli geçerli olur.',
     'risk.hillDescent':
@@ -565,6 +566,8 @@ export const trController: LanguageData = {
         'Gösterilen dosya: {name}. Motor sürücüsünde aynı ayarlar var.',
     'notice.last':
         'Okunma zamanı: {time}, canlı değil. Motor sürücüsündekiler şu anda farklı olabilir.',
+    'notice.locked':
+        'Bu motor sürücüsü kilitli. Marka olarak 15 sayısıyla, yazdığınız ayarların hiçbirini saklamaz.',
     'notice.noAnswer':
         'Motor sürücüsünden yanıt yok. Aracı açın ve adaptörü kontrol edin.',
     'notice.noAnswerBluetooth':
@@ -1591,4 +1594,66 @@ export const trController: LanguageData = {
         'Gaz kumandası açıldığında voltaj yükselmelidir. Tekrar ölçün ve sayıların yerini öylece değiştirmeyin. Gerçekten düşüyorsa bu ayarları kullanmayın: Motor tam güçle çalışmaya başlayabilir.',
     'throttle.problem.voltage':
         'Bu voltajlar bir gaz kumandası için mümkün değil. Besleme 3 ile 5,5 V arasındadır ve sinyal daha düşüktür.',
+
+    // Ending the factory mode of a controller
+    'unlock.title': 'Motor Sürücüsünün Kilidini Aç',
+    'unlock.intro':
+        'Bu motor sürücüsü, marka olarak 15 sayısıyla fabrika modunda. Birçok kişi buna kilitli bara sınırı (busbar limit) diyor. Yazdığınız ayarların hiçbirini saklamaz, bu yüzden yeniden başlatmadan sonra eskileri geri gelir.',
+    'unlock.what':
+        'Kilidi açmak buna son verir. Marka "Genel" olur ve diğer ayarlar okundukları gibi geri yazılır. Revvia birkaç kez yazar ve her seferinden sonra motor sürücüsünü yeniden başlatır. Bu yaklaşık bir dakika sürer.',
+    'unlock.tested':
+        'Bu, 94 yazılımlı bir motor sürücüsünde işe yaradı. Başkalarında kimse denemedi.',
+    'unlock.limitRisk':
+        'Motor sürücüsü ayrıca "Spor modu akım sınırı" ve "Şarj akımı sınırı" için ayarlanabilecek yeni bir en yüksek değer alır. Aşırı akım bataryaya, kablolara ve motor sürücüsüne zarar verebilir veya yangın çıkarabilir.',
+    'unlock.others':
+        '"Aşırı voltaj sınırı", "Faz akımı sınırı" ve "Spor modu akı zayıflatma" için ayarlanabilecek en yüksek değer, şu anki değer olur.',
+    'unlock.limit': 'Yeni en yüksek akım (A)',
+    'unlock.range': '{min} – {max} A',
+    'unlock.start': 'Kilidi Aç',
+    'unlock.question':
+        'Bu motor sürücüsünün kilidi açılsın ve en fazla {limit} A akıma izin verilsin mi?',
+    'unlock.keep':
+        'Aracı kapatmayın, gaz kumandasına dokunmayın ve bu sayfayı kapatmayın.',
+    'unlock.step.limits': 'Adım 1 / 3: yeni sınırlar',
+    'unlock.step.brand': 'Adım 2 / 3: yeni marka',
+    'unlock.step.brandAgain': 'Adım 2 / 3: yeni marka, bir kez daha',
+    'unlock.step.undervoltage': 'Adım 3 / 3: fabrika modunu sonlandırma',
+    'unlock.step.restore': 'Düşük voltaj sınırı eski değerine getiriliyor',
+    'unlock.result.unlocked':
+        'Motor sürücüsünün kilidi açıldı ve ayarları yeniden saklıyor. Akım sınırları hâlâ önceki gibi. Onları şimdi değiştirebilirsiniz.',
+    'unlock.result.locked':
+        'Motor sürücüsü hâlâ kilitli. Ayarları öncekiyle aynı.',
+    'unlock.result.notRestarted':
+        'Motor sürücüsünün yeniden başladığını gösteren hiçbir şey yok, bu yüzden Revvia durdu. Aracı kapatıp açın ve yeniden bağlanın. Sonra yazma sayfasında karşılaştırın.',
+    'unlock.result.different':
+        'Motor sürücüsünde olması gereken ayarlar yok. Ayarlar doğru olana kadar aracı kullanmayın. Neyin farklı olduğunu yazma sayfası gösterir.',
+    'unlock.result.failed':
+        'Kilit açma erken durdu. Aracı kapatıp açın, yeniden bağlanın ve yazma sayfasında karşılaştırın. Sonra tekrar deneyebilirsiniz.',
+    'unlock.result.notStarted': 'Motor sürücüsüne hiçbir şey gönderilmedi.',
+    'unlock.result.unstored':
+        'Motor sürücüsü hâlâ kilitli. Yeniden başlatmadan sonra, öncekinden farklı ayarları var. Belki öncekileri hiç saklamamıştı. Ayarlar doğru olana kadar aracı kullanmayın. Sonra tekrar deneyebilirsiniz.',
+    'unlock.undervoltageRisk':
+        'Karşılaştırmadan önce aracı kullanmayın. Düşük voltaj sınırı 2,1 V olabilir; bu, bataryayı neredeyse hiç korumaz.',
+    'unlock.showWrite': 'Yazma Sayfasını Aç',
+    'unlock.cannot.notLocked':
+        'Bu motor sürücüsü kilitli değil. Marka sayısı 15 değil.',
+    'unlock.cannot.adapter':
+        'Bu adaptör bir motor sürücüsünün kilidini açamaz. Mavi USB adaptörünü veya seri bağlantı soketi için olan bir adaptörü kullanın.',
+    'unlock.cannot.fault':
+        'Motor sürücüsü kendisiyle veya belleğiyle ilgili bir arıza ya da motorun dönmemesi gerekirken döndüğünü bildiriyor. Revvia bu arızayla onun kilidini açmaz.',
+    'unlock.cannot.edits': 'Önce değişikliklerinizi geri alın.',
+    'unlock.cannot.learning':
+        'Bir port kendi kendine öğrenmeye ayarlı, bu yüzden motor yeniden başlatmada kendiliğinden dönebilir. Revvia böyle bir motor sürücüsünün kilidini açmaz.',
+    'unlock.cannot.restart':
+        'Motor sürücüsü, saklamadığı ayarları gösteriyor olabilir. Aracı kapatıp açın ve yeniden bağlanın. Revvia ile bir şey yazıldıysa önce onu yazma sayfasında karşılaştırın. Bu mesaj kalırsa motor sürücüsünde bir arıza olabilir. Revvia bu arızayla onun kilidini açamaz.',
+    'unlock.cannot.which':
+        'Önce yazma sayfasında, bunun daha önce ayar yazılan motor sürücüsü olup olmadığını belirtin.',
+    'unlock.cannot.unusual':
+        'Kilidi açmak bir ayarı değiştirebilir: Bir akım veya voltaj çok yüksek ya da düşük voltaj sınırı 2,1 V.',
+
+    'problem.unlockLimit': '{min} ile {max} arasında bir tam sayı girin.',
+    'problem.unlockRefused':
+        'Motor sürücüsü önceki durumunda değil, bu yüzden Revvia durdu.',
+    'problem.unlockFault':
+        'Motor sürücüsü kendisiyle veya belleğiyle ilgili bir arıza ya da motorun dönmemesi gerekirken döndüğünü bildiriyor. Bu yüzden Revvia durdu.',
 };

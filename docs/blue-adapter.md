@@ -95,7 +95,7 @@ Numbers of two bytes have the high byte first on the USB side, and the low byte 
 - **Page 7 can be replaced by an old one.** The adapter writes about 0.2 seconds after page 6, also when page 7 didn't come. Then it uses the last page 7 that it read or wrote, and still reports success (bench). Reading the settings again shows that.
 - **The answer:** `PN` when the controller confirms with `55`, and `NE` when it says something else or nothing for about 2.2 seconds (bench). `PN` was also seen in the vehicle.
 - **The calibration in the bytes 13 to 16 isn't taken from your pages.** The adapter sends the one that it read last (bench). After `RESTT` or unplugging it, read the settings before you write any.
-- **The model, the version and the bytes 84 and 101 aren't passed on** (bench). The weak flux calibration is taken from byte 67.
+- **The model, the version and the bytes 84 and 101 aren't passed on** (bench). For the model it writes a number of its own, 46 in one test with a vehicle. The weak flux calibration is taken from byte 67.
 
 ## Values that it changes
 

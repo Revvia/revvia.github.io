@@ -34,6 +34,7 @@ export const enUSController: LanguageData = {
     'action.keep': 'Cancel',
     'action.reconnect': 'Reconnect',
     'action.showFaults': 'Show',
+    'action.showUnlock': 'Unlock',
     'action.showVehicle': "Show the Controller's Settings",
     'action.showWrite': 'Show',
     'action.tryAgain': 'Try Again',
@@ -523,7 +524,7 @@ export const enUSController: LanguageData = {
         'With a wrong number, the motor may shake, lose power or get too hot at high speed. One manual says not to change it. Use small steps, and look at the motor axis values.',
     // Only in the explanations of settings
     'risk.brand':
-        '15 is no brand. In all firmware that we could read, a write then stores none of the settings, only the model and hidden upper limits, and the controller seems to be read-only. Nobody has tried it.',
+        '15 is no brand. In all firmware that we could read, a write then stores none of the settings, only the model and hidden upper limits, and the controller seems to be read-only.',
     'risk.currentTimeOff':
         'In one firmware version, the sport mode current limit then applies all the time, in every gear, instead of falling to "Charging current limit".',
     'risk.hillDescent':
@@ -566,6 +567,8 @@ export const enUSController: LanguageData = {
         'Viewing the file {name}. The controller has the same settings.',
     'notice.last':
         'Read at {time}, not live. The controller may be different now.',
+    'notice.locked':
+        'This controller is locked. With brand number 15, it stores none of the settings that you write.',
     'notice.noAnswer':
         'No answer from the controller. Turn the vehicle on, and check the adapter.',
     'notice.noAnswerBluetooth':

@@ -34,6 +34,7 @@ export const viController: LanguageData = {
     'action.keep': 'Hủy',
     'action.reconnect': 'Kết nối lại',
     'action.showFaults': 'Xem',
+    'action.showUnlock': 'Mở khóa',
     'action.showVehicle': 'Xem cài đặt của bộ điều khiển',
     'action.showWrite': 'Xem',
     'action.tryAgain': 'Thử lại',
@@ -527,7 +528,7 @@ export const viController: LanguageData = {
     'risk.weakFlux':
         'Nếu số này sai, động cơ có thể rung giật, mất công suất hoặc quá nóng ở tốc độ cao. Một tài liệu hướng dẫn nói rằng đừng thay đổi giá trị này. Hãy thay đổi từng bước nhỏ, và quan sát các giá trị trục động cơ.',
     'risk.brand':
-        '15 không phải là một hãng. Trong tất cả firmware mà chúng tôi đọc được, khi đó một lần ghi không lưu cài đặt nào, chỉ lưu mẫu và các giới hạn trên bị ẩn, và bộ điều khiển có vẻ như chỉ cho đọc. Chưa ai thử điều này.',
+        '15 không phải là một hãng. Trong tất cả firmware mà chúng tôi đọc được, khi đó một lần ghi không lưu cài đặt nào, chỉ lưu mẫu và các giới hạn trên bị ẩn, và bộ điều khiển có vẻ như chỉ cho đọc.',
     'risk.currentTimeOff':
         'Ở một phiên bản firmware, khi đó giới hạn dòng ở chế độ thể thao áp dụng suốt thời gian, ở mọi cấp, thay vì giảm xuống "Giới hạn dòng sạc".',
     'risk.hillDescent':
@@ -570,6 +571,8 @@ export const viController: LanguageData = {
         'Đang xem tệp {name}. Bộ điều khiển có cùng các cài đặt đó.',
     'notice.last':
         'Đọc lúc {time}, không phải trực tiếp. Bộ điều khiển bây giờ có thể đã khác.',
+    'notice.locked':
+        'Bộ điều khiển này đang bị khóa. Với số 15 ở mục hãng, nó không lưu cài đặt nào mà bạn ghi.',
     'notice.noAnswer':
         'Bộ điều khiển không trả lời. Hãy bật xe, và kiểm tra bộ chuyển đổi.',
     'notice.noAnswerBluetooth':
@@ -1596,4 +1599,64 @@ export const viController: LanguageData = {
         'Điện áp phải tăng khi mở ga. Hãy đo lại, và đừng chỉ đổi chỗ các số. Nếu nó thật sự giảm, đừng dùng những cài đặt này: động cơ có thể khởi động ở toàn bộ công suất.',
     'throttle.problem.voltage':
         'Những điện áp này không thể có ở một cần ga. Nguồn là 3 đến 5,5 V, và tín hiệu thấp hơn.',
+
+    // Ending the factory mode
+    'unlock.title': 'Mở khóa bộ điều khiển',
+    'unlock.intro':
+        'Bộ điều khiển này đang ở chế độ nhà máy, với số 15 ở mục hãng. Nhiều người gọi đây là giới hạn busbar (busbar limit) bị khóa. Nó không lưu cài đặt nào mà bạn ghi, nên sau khi khởi động lại, các cài đặt cũ trở lại.',
+    'unlock.what':
+        'Việc mở khóa sẽ chấm dứt tình trạng đó. Hãng sẽ thành "Chung", và các cài đặt khác được ghi lại đúng như khi đã đọc. Revvia ghi vài lần, và khởi động lại bộ điều khiển sau mỗi lần. Việc này mất khoảng một phút.',
+    'unlock.tested':
+        'Cách này đã thành công trên một bộ điều khiển có firmware 94. Chưa có ai thử trên những bộ khác.',
+    'unlock.limitRisk':
+        'Bộ điều khiển cũng nhận giá trị tối đa mới có thể đặt cho "Giới hạn dòng ở chế độ thể thao" và "Giới hạn dòng sạc". Dòng điện quá lớn có thể làm hỏng pin, dây điện và bộ điều khiển, hoặc gây cháy.',
+    'unlock.others':
+        'Với "Giới hạn quá áp", "Giới hạn dòng pha" và "Giảm từ thông ở chế độ thể thao", giá trị tối đa có thể đặt sẽ là giá trị hiện tại.',
+    'unlock.limit': 'Dòng điện tối đa mới (A)',
+    'unlock.range': '{min} đến {max} A',
+    'unlock.start': 'Mở khóa',
+    'unlock.question': 'Mở khóa bộ điều khiển này, và cho phép đến {limit} A?',
+    'unlock.keep': 'Đừng tắt xe, đừng chạm vào cần ga, và đừng đóng trang này.',
+    'unlock.step.limits': 'Bước 1/3: các giới hạn mới',
+    'unlock.step.brand': 'Bước 2/3: hãng mới',
+    'unlock.step.brandAgain': 'Bước 2/3: hãng mới, thêm một lần nữa',
+    'unlock.step.undervoltage': 'Bước 3/3: kết thúc chế độ nhà máy',
+    'unlock.step.restore': 'Đang đặt giới hạn thấp áp về như cũ',
+    'unlock.result.unlocked':
+        'Bộ điều khiển đã được mở khóa và lại lưu cài đặt. Các giới hạn dòng điện vẫn như trước. Bây giờ bạn có thể thay đổi chúng.',
+    'unlock.result.locked':
+        'Bộ điều khiển vẫn bị khóa. Cài đặt của nó vẫn giống như trước.',
+    'unlock.result.notRestarted':
+        'Không có gì cho thấy bộ điều khiển đã khởi động lại, nên Revvia đã dừng. Hãy tắt xe rồi bật lại, và kết nối lại. Sau đó so sánh ở trang "Ghi vào bộ điều khiển".',
+    'unlock.result.different':
+        'Bộ điều khiển không có những cài đặt mà nó đáng lẽ phải có. Đừng dùng xe cho đến khi các cài đặt đúng. Trang "Ghi vào bộ điều khiển" cho thấy những gì khác biệt.',
+    'unlock.result.failed':
+        'Việc mở khóa đã dừng sớm. Hãy tắt xe rồi bật lại, kết nối lại, và so sánh ở trang "Ghi vào bộ điều khiển". Sau đó bạn có thể thử lại.',
+    'unlock.result.notStarted': 'Không có gì được gửi đến bộ điều khiển.',
+    'unlock.result.unstored':
+        'Bộ điều khiển vẫn bị khóa. Sau khi khởi động lại, nó có cài đặt khác với trước đó. Có thể nó chưa bao giờ lưu các cài đặt trước đó. Đừng dùng xe cho đến khi các cài đặt đúng. Sau đó bạn có thể thử lại.',
+    'unlock.undervoltageRisk':
+        'Đừng dùng xe trước khi bạn so sánh. Giới hạn thấp áp có thể đang là 2,1 V, hầu như không bảo vệ pin.',
+    'unlock.showWrite': 'Mở trang "Ghi vào bộ điều khiển"',
+    'unlock.cannot.notLocked':
+        'Bộ điều khiển này không bị khóa. Số ở mục hãng của nó không phải là 15.',
+    'unlock.cannot.adapter':
+        'Bộ chuyển đổi này không thể mở khóa bộ điều khiển. Hãy dùng bộ chuyển đổi USB màu xanh dương, hoặc một bộ dành cho giắc nối tiếp.',
+    'unlock.cannot.fault':
+        'Bộ điều khiển báo một lỗi của chính nó hoặc của bộ nhớ, hoặc báo rằng động cơ đã quay khi không được phép quay. Revvia không mở khóa nó khi có lỗi đó.',
+    'unlock.cannot.edits': 'Trước tiên hãy hoàn tác các thay đổi của bạn.',
+    'unlock.cannot.learning':
+        'Một cổng đang được đặt ở chế độ tự học, nên động cơ có thể tự quay khi khởi động lại. Revvia không mở khóa bộ điều khiển trong tình trạng như vậy.',
+    'unlock.cannot.restart':
+        'Bộ điều khiển có thể đang hiển thị những cài đặt mà nó đã không lưu. Hãy tắt xe rồi bật lại, và kết nối lại. Nếu đã ghi gì đó bằng Revvia, trước tiên hãy so sánh ở trang "Ghi vào bộ điều khiển". Nếu thông báo này vẫn còn, bộ điều khiển có thể có lỗi. Revvia không thể mở khóa nó khi có lỗi đó.',
+    'unlock.cannot.which':
+        'Trước tiên hãy cho biết ở trang "Ghi vào bộ điều khiển" đây có phải là bộ điều khiển đã được ghi vào trước đó không.',
+    'unlock.cannot.unusual':
+        'Việc mở khóa có thể làm thay đổi một cài đặt: một giá trị dòng điện hoặc điện áp rất cao, hoặc giới hạn thấp áp là 2,1 V.',
+
+    'problem.unlockLimit': 'Hãy nhập một số nguyên từ {min} đến {max}.',
+    'problem.unlockRefused':
+        'Bộ điều khiển không còn như trước đó, nên Revvia đã dừng.',
+    'problem.unlockFault':
+        'Bộ điều khiển báo một lỗi của chính nó hoặc của bộ nhớ, hoặc báo rằng động cơ đã quay khi không được phép quay. Vì vậy Revvia đã dừng.',
 };

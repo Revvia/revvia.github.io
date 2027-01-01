@@ -161,6 +161,9 @@ const composed = [
         // Sent, but not compared yet
         'verifying',
     ].map((x) => `install.state.${x}`),
+    ...union('UnlockStep').map((x) => `unlock.step.${x}`),
+    ...union('UnlockResult').map((x) => `unlock.result.${x}`),
+    ...[...union('CannotUnlock'), 'edits'].map((x) => `unlock.cannot.${x}`),
     ...union('UnsavedReason').map((x) => `updatePwa.waiting.${x}`),
     ...[0, 1, 2, 3].map((x) => `gear.${x}`),
     ...[0, 1, 2, 3, 4, 5, 6, 7].map((x) => `status.${x}`),

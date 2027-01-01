@@ -5,7 +5,7 @@ import { editedFields } from './edits';
 import { GetText } from '../i18n/fill-text';
 import { SettingsState } from '../services/settings.service';
 import { showFieldNames } from './show-fields';
-import { isSameSettings } from './write-order';
+import { isLocked, isSameSettings } from './write-order';
 import type { WriteTask } from './write-state';
 
 // What is above the tabs of the controller page, whichever tab is open.
@@ -16,6 +16,7 @@ export type NoticeAction =
     | 'connect'
     | 'reconnect'
     | 'showFaults'
+    | 'showUnlock'
     | 'showVehicle'
     | 'showWrite'
     | 'tryAgain';
@@ -31,6 +32,7 @@ export type NoticeId =
     | 'fileError'
     | 'keptEdits'
     | 'last'
+    | 'locked'
     | 'noAnswer'
     | 'silent'
     | 'waiting'
@@ -63,6 +65,8 @@ export interface NoticeInput {
     // Names of the faults that are active now
     faults: string[];
     settings: SettingsState;
+    // The page is about settings, so a controller that keeps none matters there.
+    showsLocked?: boolean;
     // The page has tabs for the settings.
     showsSettings: boolean;
     status: ControllerStatus;
@@ -93,6 +97,7 @@ export const notices = (
         faults,
         isBridge = false,
         settings,
+        showsLocked = false,
         showsSettings,
         status,
         tab,
@@ -140,6 +145,16 @@ export const notices = (
             text(`notice.write.${write}`),
             'showWrite'
         );
+    }
+
+    // While something is written, what was read says nothing.
+    if (
+        showsLocked &&
+        write !== 'running' &&
+        current &&
+        isLocked(settings.controller!.original)
+    ) {
+        add('locked', 'warning', text('notice.locked'), 'showUnlock');
     }
 
     if (error) {
