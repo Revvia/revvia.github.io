@@ -1,6 +1,6 @@
 import {
     CAN_BYTE,
-    isFromBlueAdapter,
+    hasVersions,
     isFromCan,
     isKnownByte,
     withVersionsOf,
@@ -12,6 +12,7 @@ import {
     isSettings,
     readField,
     Settings,
+    unequalFields,
 } from './field-values';
 import { faultBits } from './faults';
 import { FieldName, fieldNames, fields } from '../fields';
@@ -134,7 +135,7 @@ export const assertOnly = (
         isSettings(to) &&
         from.every((x, i) => !((x ^ to[i]) & ~allowed[i])) &&
         bytes.every((i) => (from[i] ^ to[i]) & ~USED[i]) &&
-        changedFields(from, to).join() === [...names].join();
+        unequalFields(from, to).join() === [...names].join();
 
     if (!isExact) {
         throw new Error('REV_4701 The bytes are not what was confirmed');
@@ -267,14 +268,17 @@ export const blindSettings = (
         return settings;
     }
 
-    // What a blue adapter made up is worth less than what was there.
-    const wanted = isFromBlueAdapter(settings)
-        ? withVersionsOf(had[0], settings)
-        : settings;
-    const { bytes, fields: names } = differences(wanted, had[0]);
+    // What a blue adapter made up is worth less than what was ever read from the
+    // controller. Nothing is known about what Revvia CAN Bridge leaves out.
+    const real = [settings, ...had].find(hasVersions);
+    const from =
+        real && !isFromCan(had[0]) && !hasVersions(had[0])
+            ? withVersionsOf(real, had[0])
+            : had[0];
+    const { bytes, fields: names } = differences(settings, from);
     const isKnown = hasUnknownOf(settings, had);
 
-    return copyDifferences(wanted, had[0], {
+    return copyDifferences(settings, from, {
         bytes: bytes.filter((i) => isKnown || i === CAN_BYTE),
         fields: names,
     });

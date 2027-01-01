@@ -1,7 +1,7 @@
 import { changedFields, describeField, fieldOptions } from './field-values';
 import { changeRisks, RiskId, standingRisks, unknownRisks } from './risks';
 import { displayUnit, TemperatureUnit } from './temperature';
-import { hasVersions, isKnownByte } from './can-setting';
+import { hasVersions, isKnownByte, VERSIONS } from './can-setting';
 import { Edited, editedFields, entryProblem, unusedFields } from './edits';
 import { FieldDef, FieldName, fieldNames, fields } from '../fields';
 import { fieldRange, parseNumber, readField, Settings } from './field-values';
@@ -19,8 +19,6 @@ import { readPorts } from './ports';
 
 // Turns settings, and what the user changed in them, into the text of the
 // screens. Everything here is a pure function.
-
-export const VERSIONS: FieldName[] = ['hardwareVersion', 'softwareVersion'];
 
 export interface FieldChoice {
     label: string;

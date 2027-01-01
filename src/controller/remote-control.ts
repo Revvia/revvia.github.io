@@ -256,7 +256,7 @@ export class RemoteOrder {
 
 const isFaultActive = ({ status }: LiveData) => status === STATUS_FAULT;
 
-// The brake is on while the wheel stands. Then the status is idle even with a fault,
+// The brake is on while the motor stands still. Then the status is idle even with a fault,
 // so it doesn't say that the controller is ready. While the motor slows down, live
 // data have such a flag with another status.
 const isBrakeOn = ({ flags, rpm, status }: LiveData) =>
@@ -304,7 +304,7 @@ export type RemotePhase =
     | 'running'
     // Gives the control back
     | 'stopping'
-    // Only live data, until the wheel stands
+    // Only live data, until the motor stands still
     | 'coasting'
     | 'done';
 
@@ -315,7 +315,7 @@ export class RemoteControl {
     changesGear = false;
     // Has the last answer
     live: LiveData | null = null;
-    // Nobody knows if the wheel stands.
+    // Nobody knows if the motor stands still.
     mayTurn = false;
     percent = 0;
     phase: RemotePhase = 'watching';

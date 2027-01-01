@@ -273,9 +273,9 @@ const editedOrFile = ({ view, viewed }: SettingsState) =>
         <button *if="isFormFolded" @click="unfoldForm()">
             {{text('write.showForm')}}
         </button>
-        <div *if="phase === 'idle' && !isFormFolded">
+        <div *if="phase === 'idle' && !isFormFolded" class="form">
             <p *if="!connected" class="warning">{{text('write.offline')}}</p>
-            <h2 *if="blind" class="form">{{text('write.blindTitle')}}</h2>
+            <h2 *if="blind">{{text('write.blindTitle')}}</h2>
             <div *if="blind">
                 <p class="risk">{{text('write.blindHelp')}}</p>
                 <p>{{text('write.blindOpen')}}</p>
@@ -314,8 +314,8 @@ const editedOrFile = ({ view, viewed }: SettingsState) =>
             <p *if="form.unknownStays">
                 {{text(blind ? 'write.unknownBlind' : 'write.unknownStays')}}
             </p>
-            <p *if="cannot" class="form">{{cannot}}</p>
-            <p *if="summary" class="form">
+            <p *if="cannot">{{cannot}}</p>
+            <p *if="summary">
                 <b>{{summary}}</b>
             </p>
             <button *if="isListFolded" @click="showAllRows()">

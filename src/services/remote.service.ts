@@ -22,7 +22,7 @@ export interface RemoteState {
     // The vehicle was in L or Sport, and stays in M now.
     changesGear: boolean;
     live: LiveData | null;
-    // Nobody knows if the wheel stands.
+    // Nobody knows if the motor stands still.
     mayTurn: boolean;
     percent: number;
     phase: RemotePhase | 'idle' | 'reading';

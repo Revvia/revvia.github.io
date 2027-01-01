@@ -31,6 +31,7 @@ import { toWriteLayout } from '../src/controller/write-layout';
 import {
     approveBlindWrite,
     blindSettings,
+    differentBytes,
 } from '../src/controller/write-order';
 
 const { timing } = Bridge;
@@ -171,6 +172,14 @@ test('what the CAN bus does not have is no difference', () => {
     assert.deepEqual(changedFields(serial, serial.with(49, 1)), [
         'softwareVersion',
     ]);
+    // The versions of a blue adapter aren't those of the controller either.
+    const blue = EXAMPLE_PAGES.flat();
+    const other = serial.with(49, 1).with(50, 1);
+    assert.deepEqual(changedFields(blue, other), []);
+    assert.deepEqual(changedFields(other, blue), []);
+    assert.deepEqual(differentBytes(blue, other), []);
+    // But the model is compared.
+    assert.deepEqual(changedFields(blue, serial.with(0, 5)), ['model']);
     assert.deepEqual(
         changedFields(serial, can.with(fields.polePairs.byte, 17)),
         ['polePairs']
