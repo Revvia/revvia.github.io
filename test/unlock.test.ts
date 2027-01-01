@@ -322,6 +322,7 @@ test('when nothing is left to do, it asks once more', async () => {
     for (const isClosed of [false, true]) {
         if (isClosed) {
             await t.write.close();
+            await until('closed', () => t.write.snapshot().records[0].isClosed);
         }
 
         t.disconnect();
@@ -331,7 +332,7 @@ test('when nothing is left to do, it asks once more', async () => {
         t.write.showObstacle(original);
         await until('the question', () => !!t.asked(false));
         // The page shows what it is about.
-        assert.ok(t.write.snapshot().record);
+        await until('the record', () => !!t.write.snapshot().record);
         assert.equal(t.write.snapshot().record!.isClosed, false);
     }
 
