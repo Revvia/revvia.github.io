@@ -236,6 +236,18 @@ test('the first attempt to connect can fail', async () => {
     assert.equal(requests.length, 1);
 });
 
+test('does not try again after it was stopped', async () => {
+    const { adapter, sink, source } = bluetooth();
+    source.timing.retry = 50;
+    adapter.failures = 1;
+    const starting = source.start(250, sink);
+    await until('the first attempt', () => !adapter.failures);
+    await source.stop();
+    assert.equal(await starting, null);
+    assert.equal(adapter.gatt.connected, false);
+    assert.equal(adapter.connects, 1);
+});
+
 test('a drop while it is starting is not an interruption', async () => {
     for (const command of [1, 3]) {
         const { adapter, events, sink, source } = bluetooth();

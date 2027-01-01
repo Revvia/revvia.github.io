@@ -176,6 +176,7 @@ export class Bridge {
 
     // Before this disconnects. Some systems keep the connection of a paired device, and then
     // the adapter would go on with what this turned on. What it already has, it still sends.
+    // It does these two in order, and nobody could do anything about another answer.
     async leave() {
         const isConnected = !this._abort.signal.aborted;
         this.close();

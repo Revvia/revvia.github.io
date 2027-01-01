@@ -50,7 +50,7 @@ const littleEndian = (value: number, size: number) =>
 const isExtended = (id: number) => id >= EXTENDED;
 
 export const bridgeCommands = {
-    // Until this disconnects
+    // Until onlyListen(), or the adapter notices that this disconnected
     allowSending: () => [BridgeCommand.MODE, 1],
     // Its frames are only these. One command for each part, in this order
     filter: (ranges: readonly IdRange[]) => [

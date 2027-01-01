@@ -52,7 +52,7 @@ beforeEach(() => {
     beginTest();
     Bridge.timing = {
         // Long enough for a busy computer
-        leave: 100,
+        leave: 3000,
         answer: 3000,
         operation: 5000,
         packets: 10000,
@@ -485,6 +485,48 @@ test('a recording waits until the settings have left', async () => {
     await source.start(250, newSink());
     await source.stop();
     await left;
+});
+
+test('other tabs see who uses the adapter', async () => {
+    const { bluetooth } = setup();
+    const uses = async () =>
+        (await navigator.locks.query())
+            .held!.map(({ name }) => name!.split(' '))
+            .filter(([name]) => name === 'revvia-can-bridge')
+            .map(([, use]) => use);
+    await bluetooth.connect();
+    assert.deepEqual(await uses(), ['settings']);
+    await bluetooth.disconnect();
+    assert.deepEqual(await uses(), []);
+    const source = new BluetoothSource();
+    await source.start(250, newSink());
+    assert.deepEqual(await uses(), ['recording']);
+    await source.stop();
+    assert.deepEqual(await uses(), []);
+});
+
+test('leaves after the operation that is running', async () => {
+    const { bluetooth, bridge } = setup();
+    bridge.leaksLink = true;
+    await bluetooth.connect();
+    const checking = bluetooth.prepareWrite().catch(() => {});
+    await wait(0);
+    await bluetooth.disconnect();
+    await checking;
+    assert.equal(bridge.maySend, false);
+    assert.deepEqual(bridge.commands.slice(-2), [[6, 0], [4]]);
+});
+
+test('disconnects from an adapter that does not respond', async () => {
+    const { bluetooth, bridge } = setup();
+    const values = store();
+    Bridge.timing.leave = 30;
+    await bluetooth.connect();
+    bridge.fails = () => new Promise(() => {});
+    await bluetooth.disconnect();
+    assert.equal(bridge.gatt.connected, false);
+    // So the next one may turn it off.
+    assert.equal(values.size, 1);
 });
 
 test('the first attempt to connect can fail', async () => {

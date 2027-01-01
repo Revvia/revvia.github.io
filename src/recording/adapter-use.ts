@@ -4,7 +4,7 @@ import { Problem } from '../controller/problem';
 // This page has one Bluetooth connection to each device. The Revvia CAN Bridge can be
 // used for a recording or for the settings, but a recording must only listen. Whoever
 // comes second would also disconnect the first one when it gives up. Other tabs have
-// their own connection, and only the status of the adapter tells about them.
+// their own connection. The status of the adapter tells about them, see isBridgeElsewhere().
 const devices = {
     recording: null as BluetoothDevice | null,
     settings: null as BluetoothDevice | null,
@@ -26,7 +26,7 @@ const hold = (use: Use) => {
     locks[use]?.();
     const held = new Promise<void>((done) => (locks[use] = done));
     globalThis.navigator?.locks
-        ?.request(lockOf(use), { mode: 'shared' }, () => held)
+        ?.request(lockOf(use), () => held)
         .catch(() => {});
 };
 
