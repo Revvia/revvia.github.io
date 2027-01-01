@@ -1,47 +1,35 @@
-// A simulated Revvia CAN Bridge with a controller behind it, made from docs/protocol.md
-// and docs/controller.md of its firmware. It uses nothing of the app's code for
-// messages, so that a mistake there is noticed here.
+// A simulated Revvia CAN Bridge with a controller behind it, made from docs/protocol.md of
+// its firmware. It uses nothing of the app's code for commands, so that a mistake there is
+// noticed here.
 
 import {
     ADAPTER_SERVICE,
     COMMAND_CHARACTERISTIC,
+    FRAMES_CHARACTERISTIC,
     STATUS_CHARACTERISTIC,
 } from '../src/recording/adapter-protocol';
-import { fromHex } from './helpers';
+import { framePacket } from './recording-devices';
+import { SimController } from './votol-controller';
 
-// The settings of a Sondors Metacycle as they were on the CAN bus. From
-// test/recorded.h of the firmware, without the start and the checksum.
-export const RECORDED = fromHex(
-    `00 02 5c 03 3a 02 0a 78 00 e8 26 26 02 00 00 00 00 fa 00 50 64 64 b8 0b e0 2e 70 17
-    04 25 08 78 1e 0a 78 00 8c af b4 69 00 54 24 d4 24 0a 70 10 23 00 00 04 cc 0c e8 03
-    b0 04 51 5a 14 2c 01 88 13 28 00 0a 00 c0 00 c0 80 c8 0b c0 25 c0 11 c3 00 c0 00 58
-    00 00 c0 0f c0 8a c0 09 c2 10 c1 07 c2 00 c0 92 cb 00 3a c7 0f df 52 ff 00 00 00 00
-    51 00 d2 05 00 00 00`
-);
-
-const SETTINGS = 119;
 const SIZES: Record<number, number> = {
     0x01: 1,
     0x02: 3,
-    0x06: 3,
-    0x10: 1,
-    0x11: 2,
-    0x12: 122,
-    0x13: 1,
+    0x03: 2,
+    0x04: 1,
+    0x06: 2,
+    0x08: 2,
+    0x09: 10,
+    0x0a: 2,
 };
+// The only IDs that the app wants
+const FILTER = [
+    [8, 0],
+    [9, 0, 0xfe, 3, 0, 0, 0xfe, 3, 0, 0],
+    [9, 0, 0xff, 3, 0, 0, 0xff, 3, 0, 0],
+    [10, 2],
+];
 
 const later = (ms = 0) => new Promise<void>((done) => setTimeout(done, ms));
-
-const crc = (bytes: number[]) =>
-    bytes.reduce((sum, byte) => {
-        let x = sum ^ (byte << 8);
-
-        for (let i = 0; i < 8; i += 1) {
-            x = ((x << 1) ^ (x & 0x8000 ? 0x1021 : 0)) & 0xffff;
-        }
-
-        return x;
-    }, 0);
 
 class Characteristic extends EventTarget {
     notifying = false;
@@ -78,7 +66,8 @@ class Characteristic extends EventTarget {
         await this._bridge.operate();
         this._bridge.checkPaired();
 
-        if (bytes[0] === this._bridge.failing) {
+        // The first byte for the controller is after the head of the first frame.
+        if (bytes[0] === 0x14 && bytes[5] === this._bridge.failing) {
             throw new Error('GATT failed');
         }
 
@@ -88,38 +77,25 @@ class Characteristic extends EventTarget {
 
 export class SimBridge extends EventTarget {
     bitRate = 250;
-    // When each command arrived
-    times: number[] = [];
+    // For each look at the status
+    busErrors = 0;
     commands: number[][] = [];
-    features = 0x0b;
-    // The settings that stay without power, and the ones that it uses
-    memory = [...RECORDED];
-    running = [...RECORDED];
+    features = 0x17;
+    // What the app must never do
+    wrong: string[] = [];
+    controller = new SimController((frames) => this._say(frames), this.wrong);
+    // How long until an answer or frames arrive, as with slow Bluetooth
+    delay = 0;
     name = 'Revvia CAN Bridge';
-    // Results of the next commands to the controller, instead of asking it
-    failures: number[] = [];
-    // Fault 9 is in the live values.
-    hasMemoryFault = false;
-    // How much of the live values it sends
-    liveSize = 17;
-    // The result of a write that isn't stored. It can change what is read.
-    onWrite: ((written: number[]) => number) | null = null;
-    // The same for a restart
-    onRestart: (() => number) | null = null;
-    // Nobody hears an answer to these commands.
-    lost: number[] = [];
-    rebootTime = 10;
-    restarts = 0;
-    storingTime = 10;
-    // How long the controller needs to answer to a write
-    writingTime = 1;
+    mtuTooSmall = false;
+    // For the next message with this first byte: the result, and then nothing is sent
+    refuses: { first: number; result: number } | null = null;
+    // The next write ends after so many frames.
+    stopsAfter: number | null = null;
     // The vehicle is on.
     traffic = true;
     // How many statuses are empty, until the user allowed pairing
     unpaired = 1;
-    writes = 0;
-    // What the app must never do
-    wrong: string[] = [];
     gatt = {
         connect: async () => {
             await later();
@@ -145,13 +121,12 @@ export class SimBridge extends EventTarget {
     private _busy = false;
     private _characteristics: Record<string, Characteristic>;
     private _connection = 0;
-    private _failed = false;
-    private _hasRead = false;
-    private _mayRead = false;
-    private _offUntil = 0;
+    private _filter: number[][] = [];
+    private _isStarted = false;
+    private _maySend = false;
     private _operating = false;
-    private _storingUntil = 0;
-    private _writeUntil = 0;
+    private _received = 0;
+    private _sequence = 0;
 
     constructor() {
         super();
@@ -161,6 +136,11 @@ export class SimBridge extends EventTarget {
                 () => [],
                 (x) => this._command(x)
             ),
+            [FRAMES_CHARACTERISTIC]: new Characteristic(
+                this,
+                () => [],
+                () => {}
+            ),
             [STATUS_CHARACTERISTIC]: new Characteristic(
                 this,
                 () => this._status(),
@@ -169,12 +149,8 @@ export class SimBridge extends EventTarget {
         };
     }
 
-    get mayRead() {
-        return this._mayRead;
-    }
-
-    get mayWrite() {
-        return performance.now() < this._writeUntil;
+    get maySend() {
+        return this._maySend;
     }
 
     checkPaired() {
@@ -187,10 +163,10 @@ export class SimBridge extends EventTarget {
         if (this.gatt.connected) {
             this.gatt.connected = false;
             this._connection += 1;
-            this._close();
-            this._failed = false;
-            this._hasRead = false;
+            this._maySend = false;
+            this._isStarted = false;
             this._characteristics[COMMAND_CHARACTERISTIC].notifying = false;
+            this._characteristics[FRAMES_CHARACTERISTIC].notifying = false;
             this.dispatchEvent(new Event('gattserverdisconnected'));
         }
     }
@@ -202,7 +178,7 @@ export class SimBridge extends EventTarget {
     streaming = false;
     // The first byte of a status
     statusFormat = 1;
-    // Bluetooth can't send this command.
+    // Bluetooth can't send messages with this first byte.
     failing: number | null = null;
 
     // Android refuses a second operation meanwhile.
@@ -223,203 +199,136 @@ export class SimBridge extends EventTarget {
         this._operating = false;
     }
 
-    // Too many errors on the CAN bus
-    busOff() {
-        this._close();
-        this._failed = true;
+    // Somebody else asks the controller.
+    disturb() {
+        this._stream([[0x0a, 0x55, 0xaa, 0xaa, 0, 0, 0, 0]], 0x3ff, false);
+    }
+
+    // A frame that isn't from the controller
+    receive(id: number, data: number[]) {
+        this._stream([data], id, false);
     }
 
     private _answer(command: number, result: number, data: number[] = []) {
-        this._characteristics[COMMAND_CHARACTERISTIC].notify([
-            command | 0x80,
-            result,
-            ...data,
-        ]);
-    }
-
-    private _ask(bytes: number[]) {
-        const [command] = bytes;
         const connection = this._connection;
-        const isChange = command >= 0x12;
-        const now = performance.now();
-
-        if (this._busy) {
-            return this._answer(command, 4);
-        }
-
-        if (this._failed) {
-            return this._answer(command, 16);
-        }
-
-        if (!(isChange ? this.mayWrite : this._mayRead)) {
-            return this._answer(command, 6);
-        }
-
-        if (command === 0x12) {
-            const block = bytes.slice(1);
-            const sum = block[119] | (block[120] << 8);
-
-            if (sum !== crc(block.slice(0, SETTINGS))) {
-                this.wrong.push('A wrong checksum');
-
-                return this._answer(command, 3);
+        setTimeout(() => {
+            if (connection === this._connection) {
+                this._characteristics[COMMAND_CHARACTERISTIC].notify([
+                    command | 0x80,
+                    result,
+                    ...data,
+                ]);
             }
-        }
-
-        if (isChange && now < this._storingUntil) {
-            return this._answer(command, 4);
-        }
-
-        if ((command === 0x11 || command === 0x12) && !this._hasRead) {
-            return this._answer(command, 12);
-        }
-
-        this._busy = true;
-        setTimeout(
-            () => {
-                this._busy = false;
-                const [result, data = []] = this._controller(bytes);
-
-                if (
-                    connection === this._connection &&
-                    !this._forgets(command)
-                ) {
-                    this._answer(command, result, data);
-                }
-            },
-            command === 0x12 ? this.writingTime : 1
-        );
-    }
-
-    private _close() {
-        this._mayRead = false;
-        this._writeUntil = 0;
+        }, this.delay);
     }
 
     private _command(bytes: number[]) {
         this.commands.push(bytes);
-        this.times.push(performance.now());
         const [command, ...values] = bytes;
+
+        if (command === 0x14) {
+            this._send(values);
+
+            return;
+        }
 
         if (SIZES[command] !== bytes.length) {
             this.wrong.push(`Not a command: ${bytes}`);
+            this._answer(command, SIZES[command] ? 2 : 1);
 
-            return this._answer(command, SIZES[command] ? 2 : 1);
+            return;
         }
 
         if (command === 1) {
             this._answer(command, 0, [
-                1,
-                1,
-                0,
-                1,
-                0xc3,
-                0,
-                0x10,
-                32,
-                this.features,
-                0,
-                0,
-                0,
+                ...[1, 3, 0, 1, 0xc3, 0, 0x10, 32],
+                ...[this.features, 0, 0, 0],
             ]);
-        } else if (command === 2) {
+
+            return;
+        }
+
+        if (command === 2) {
             this.bitRate = values[0] | (values[1] << 8);
-            this._answer(command, 0);
+        } else if (command === 3) {
+            this._isStarted = true;
         } else if (command === 6) {
-            this._answer(command, this._permit(values[0], values[1]));
+            this._maySend = values[0] === 1;
+
+            if (this._maySend && (this.bitRate !== 250 || !this.traffic)) {
+                this.wrong.push('Sending on a bus that it does not know');
+            }
+        } else if (command === 8) {
+            this._filter = [bytes];
         } else {
-            this._ask(bytes);
+            this._filter.push(bytes);
         }
+
+        this._answer(command, 0);
     }
 
-    // What the controller does
-    private _controller(bytes: number[]): [number, number[]?] {
-        const [command] = bytes;
-        const now = performance.now();
-
-        if (this.failures.length) {
-            return [this.failures.shift()!];
-        }
-
-        if (now < this._offUntil) {
-            return [9];
-        }
-
-        if (command === 0x10) {
-            this._hasRead = true;
-
-            return [0, [...this.running]];
-        }
-
-        if (command === 0x11) {
-            // As recorded
-            return [
-                0,
-                [
-                    ...[0x02, 0xf5, 0xff, 0xff, 0, 0, 0],
-                    ...[this.hasMemoryFault ? 0x02 : 0, 0, 0, 0],
-                    ...[0x33, 0x32, 0, 0, 0x09, 0],
-                ].slice(0, this.liveSize),
-            ];
-        }
-
-        if (command === 0x12 && this.onWrite) {
-            return [
-                this.onWrite([
-                    ...bytes.slice(1, 1 + 112),
-                    ...this.running.slice(112),
-                ]),
-            ];
-        }
-
-        if (command === 0x13 && this.onRestart) {
-            return [this.onRestart()];
-        }
-
-        if (command === 0x12) {
-            this.writes += 1;
-            // The adapter puts in the calibration that it read.
-            this.running = [
-                ...bytes.slice(1, 1 + 112),
-                ...this.running.slice(112),
-            ];
-            this._storingUntil = now + this.storingTime;
-            this.memory = [...this.running];
-        } else {
-            this.restarts += 1;
-            this._offUntil = now + this.rebootTime;
-            this.running = [...this.memory];
-        }
-
-        return [0];
+    private _say(frames: number[][]) {
+        this._stream(frames, 0x3fe, false);
     }
 
-    private _forgets(command: number) {
-        const i = this.lost.indexOf(command);
-        this.lost.splice(i, i < 0 ? 0 : 1);
+    private async _send(bytes: number[]) {
+        const command = 0x14;
 
-        return i >= 0;
-    }
-
-    private _permit(mode: number, seconds: number) {
-        if (mode === 0) {
-            this._close();
-
-            return 0;
+        if (bytes.length > 243) {
+            this.wrong.push('Too long');
         }
 
-        if (this._failed) {
-            return 16;
+        if (!this._maySend) {
+            return this._answer(command, 6);
         }
 
-        if (!this._mayRead && (this.bitRate !== 250 || !this.traffic)) {
-            return 7;
+        if (this._busy) {
+            this.wrong.push('Sent while it still sends');
+
+            return this._answer(command, 4);
         }
 
-        this._mayRead = true;
-        this._writeUntil = mode === 1 ? performance.now() + seconds * 1000 : 0;
+        if (this.refuses?.first === bytes[4]) {
+            const { result } = this.refuses;
+            this.refuses = null;
 
-        return 0;
+            return this._answer(command, result);
+        }
+
+        this._busy = true;
+        let count = 0;
+
+        // Goes on without a connection
+        for (let at = 0; at < bytes.length; at += 12) {
+            const [pause, flags, low, high] = bytes.slice(at);
+
+            if (flags !== 8 || low !== 0xff || high !== 3) {
+                this.wrong.push(`Not for the controller: ${bytes.slice(at)}`);
+            }
+
+            if (pause) {
+                await later(pause);
+            }
+
+            if (
+                !this.traffic ||
+                (bytes[4] === 0x07 && count === this.stopsAfter)
+            ) {
+                this.stopsAfter = null;
+                this._busy = false;
+
+                return this._answer(command, 14, [count]);
+            }
+
+            const data = bytes.slice(at + 4, at + 12);
+            this._stream([data], 0x3ff, true);
+            this.controller.receive(data);
+            count += 1;
+        }
+
+        this._busy = false;
+
+        this._answer(command, 0, [count]);
     }
 
     private _status() {
@@ -430,15 +339,52 @@ export class SimBridge extends EventTarget {
         }
 
         const status = new Array<number>(44).fill(0);
+        const isStreaming = this.streaming || this._isStarted;
+        this._received += this.traffic ? 60 : 0;
         status[0] = this.statusFormat;
-        status[1] = (this._mayRead ? 0x02 : 0x10) | (this.streaming ? 0x01 : 0);
+        status[1] =
+            (this._maySend ? 0x02 : 0x10) |
+            (isStreaming ? 0x01 : 0) |
+            (this.mtuTooSmall ? 0x04 : 0);
         status[2] = 1;
         status[4] = this.bitRate & 0xff;
         status[5] = this.bitRate >> 8;
-        status[43] = Math.ceil(
-            Math.max(0, this._writeUntil - performance.now()) / 1000
-        );
+        status[10] = this._received & 0xff;
+        status[11] = this._received >> 8;
+        status[18] = this.busErrors & 0xff;
+        status[19] = this.busErrors >> 8;
 
         return status;
+    }
+
+    private _stream(frames: number[][], id: number, isOwn: boolean) {
+        if (!this._isStarted) {
+            return;
+        }
+
+        if (`${this._filter}` !== `${FILTER}`) {
+            this.wrong.push(`Another filter: ${this._filter.join(' ')}`);
+        }
+
+        const connection = this._connection;
+        const packet = framePacket(
+            this._sequence,
+            frames.map((data) => ({
+                data: Uint8Array.from(data),
+                dlc: data.length,
+                id,
+                sent: isOwn,
+                time: 1000,
+            })),
+            { filter: 1 }
+        );
+        this._sequence += frames.length;
+        setTimeout(() => {
+            if (connection === this._connection) {
+                this._characteristics[FRAMES_CHARACTERISTIC].notify([
+                    ...new Uint8Array(packet.buffer),
+                ]);
+            }
+        }, this.delay);
     }
 }

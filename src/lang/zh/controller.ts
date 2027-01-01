@@ -512,8 +512,6 @@ export const zhController: LanguageData = {
         '另一个适配器也在与控制器通信。请拔下蓝色适配器，或断开它的连接。',
     'notice.bridge.pair':
         '如果您的设备要求配对，请接受。此适配器是第一次与本设备一起使用，或者它忘记了本设备吗？如果是，请在本设备的蓝牙设置中移除“Revvia CAN Bridge”（如果有）。按住适配器的大按钮 3 秒，直到它闪烁青色（蓝绿色），松开，然后在 60 秒内重新连接。',
-    'notice.bridge.smallPackets':
-        '蓝牙在这里只发送小数据包，而设置需要更大的数据包。请断开并重新连接。如果没有帮助，请使用另一部手机或另一台电脑。',
     'notice.bridge.vehicle':
         '适配器在 CAN 总线上没有听到任何内容。请打开车辆电源，并检查插头。',
 
@@ -664,8 +662,6 @@ export const zhController: LanguageData = {
     'problem.bridgeNotRestarted':
         '适配器没有重启控制器。请关闭车辆电源，然后重新打开。',
     'problem.bridgeNotSent': '适配器没有写入任何内容。请检查设置，然后重试。',
-    'problem.bridgeOnlyListens':
-        '此 Revvia CAN Bridge 上的软件只能监听。要将它用于控制器，请安装最新的软件。',
     'problem.bridgeReadFirst':
         '此适配器只有在读取控制器的设置之后，才会写入该控制器。',
     'problem.bridgeRecords':
@@ -673,6 +669,10 @@ export const zhController: LanguageData = {
     'problem.bridgeRefused': '控制器拒绝了这些设置，没有存储任何内容。',
     'problem.bridgeSilent':
         '适配器在 CAN 总线上没有听到任何内容。请打开车辆电源，检查插头，然后重新连接。',
+    'problem.bridgeSmallPackets':
+        '蓝牙在这里只发送小数据包，而设置需要更大的数据包。请断开并重新连接。如果没有帮助，请使用另一部手机或另一台电脑。',
+    'problem.bridgeTooOld':
+        '此 Revvia CAN Bridge 上的软件太旧，无法用于此功能。请安装最新的软件。',
     'problem.bridgeUnreachable':
         '适配器没有响应。请检查它的供电，靠近一些，并将它与其他设备断开。它忘记了本设备吗？如果是，请在本设备的蓝牙设置中移除“Revvia CAN Bridge”，按住适配器的大按钮 3 秒，直到它闪烁青色，然后在 60 秒内重新连接。',
     'problem.bridgeUnsupported': 'Revvia CAN Bridge 不能执行此操作。',

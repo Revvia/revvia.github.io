@@ -23,10 +23,12 @@ import { RecordingService } from '../src/services/recording.service';
 import { SerialMethod, SerialService } from '../src/services/serial.service';
 import { SerialSource } from '../src/recording/serial-source';
 import { settingsFromCan } from '../src/controller/can-block';
-import { RECORDED, SimBridge } from './bridge-device';
+import { RECORDED } from './votol-controller';
+import { SimBridge } from './bridge-device';
 import { SimPort } from './slcan-devices';
 import { SourceSink } from '../src/recording/source';
 import { until, wait } from './helpers';
+import { VotolTalk } from '../src/controller/votol-talk';
 import {
     bridgeLine,
     isUsbBridge,
@@ -38,6 +40,7 @@ import {
 Object.assign(globalThis, { __BUILD_DATE__: '', __REVVIA_VERSION__: 'test' });
 
 const bridgeTiming = { ...Bridge.timing };
+const talkTiming = VotolTalk.timing;
 const usbTiming = { ...usbBridgeTiming };
 // What happens when the page is closed
 const pages: (() => void)[] = [];
@@ -49,12 +52,14 @@ globalThis.addEventListener = ((name: string, listener: () => void) => {
 beforeEach(() => {
     beginTest();
     // Long enough for a busy computer
-    Object.assign(Bridge.timing, { answer: 3000, retry: 2, storing: 15 });
+    Object.assign(Bridge.timing, { answer: 3000, retry: 2, traffic: 2 });
+    VotolTalk.timing = { ...talkTiming, quiet: 25, storing: 15 };
     Object.assign(usbBridgeTiming, { hello: 30 });
 });
 afterEach(() => {
     endTest();
     Object.assign(Bridge.timing, bridgeTiming);
+    VotolTalk.timing = talkTiming;
     Object.assign(usbBridgeTiming, usbTiming);
 });
 
@@ -198,7 +203,6 @@ const tryInstalling = async () => {
 test('reads and writes the settings', async () => {
     const { bluetooth, device, firmware, opened, service } = newConnection();
     const tab = openTab(navigator.locks, {
-        finishWrite: () => bluetooth.finishWrite(),
         isBridge: () => bluetooth.isBridge,
         prepareWrite: () => bluetooth.prepareWrite(),
     });
@@ -219,13 +223,13 @@ test('reads and writes the settings', async () => {
     tab.settings.setText('polePairs', '17');
     await tab.write.write(tab.plan());
     assert.equal(verdictOf(tab.write), 'stored');
-    assert.equal(device.writes, 1);
-    assert.ok(device.mayRead);
+    assert.equal(device.controller.writes, 1);
+    assert.ok(device.maySend);
     // It answers every status, so that the adapter knows that it is there.
     assert.ok(firmware.lines.includes('K'));
     await bluetooth.disconnect();
     await until('the goodbye', () => firmware.lines.at(-1) === 'B');
-    assert.equal(device.mayRead, false);
+    assert.equal(device.maySend, false);
 });
 
 test('gets no firmware while it is connected for the settings', async () => {
@@ -270,7 +274,7 @@ test('connects again by itself after it was plugged in again', async () => {
     assert.equal(port.isOpen, false);
     // It is another one for the browser.
     plugged.ports = [new SimPort(), new BridgePort(firmware)];
-    await until('reading', () => bluetooth.isBridge && device.mayRead);
+    await until('reading', () => bluetooth.isBridge && device.maySend);
     assert.equal(plugged.chosen, 1);
 });
 
@@ -286,7 +290,7 @@ test('says that the cable was lost, and can connect with it again', async () => 
     problem('cableLost')(lost[0]);
     plugged.ports = [new BridgePort(firmware)];
     assert.equal(await service.reconnect(), true);
-    assert.ok(device.mayRead);
+    assert.ok(device.maySend);
     // Without the list
     assert.equal(plugged.chosen, 1);
 });
@@ -307,7 +311,7 @@ test('waits while the adapter is still starting', async () => {
     port.say('84\r!XFDDB\r# Bluetooth connection 0\r\n!A8400C1FD\r!H0102');
     assert.equal(await connecting, true);
     assert.ok(firmware.lines.filter((x) => x[0] === 'H').length >= 3);
-    assert.ok(device.mayRead);
+    assert.ok(device.maySend);
 });
 
 test('explains what to do with a firmware without USB', async () => {
@@ -358,12 +362,12 @@ test('works over WebUSB, also after it was plugged in again', async () => {
         },
     });
     assert.equal(await service.connect(SerialMethod.WEB_USB), true);
-    assert.ok(device.mayRead);
+    assert.ok(device.maySend);
     devices = [];
     port.unplug();
     await until('it notices', () => !bluetooth.isBridge);
     devices = [new BridgeUsbDevice(new BridgePort(firmware))];
-    await until('reading', () => bluetooth.isBridge && device.mayRead);
+    await until('reading', () => bluetooth.isBridge && device.maySend);
     // The same device has a new object each time.
     await bluetooth.disconnect();
     assert.equal(await service.reconnect(), true);
@@ -465,20 +469,21 @@ test('notices when the adapter ended the connection', async () => {
     // After its button was pressed
     firmware.end();
     await until('connected again', () => greetings() > before);
-    await until('reading', () => bluetooth.isBridge && device.mayRead);
+    await until('reading', () => bluetooth.isBridge && device.maySend);
 
     // Without a word, because this computer slept for too long
     const later = greetings();
     device.drop();
     await until('connected again', () => greetings() > later);
-    await until('reading', () => bluetooth.isBridge && device.mayRead);
+    await until('reading', () => bluetooth.isBridge && device.maySend);
 
-    // It hangs.
+    // It hangs, after the answer to the last command.
+    await wait(20);
     usbBridgeTiming.silent = 100;
     firmware.isQuiet = true;
     await until('it notices', () => !bluetooth.isBridge);
     firmware.isQuiet = false;
-    await until('reading', () => bluetooth.isBridge && device.mayRead);
+    await until('reading', () => bluetooth.isBridge && device.maySend);
 });
 
 test('records, and goes on after an interruption', async () => {

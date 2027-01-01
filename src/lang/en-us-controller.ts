@@ -562,8 +562,6 @@ export const enUSController: LanguageData = {
         'Another adapter talks to the controller too. Unplug the blue adapter, or disconnect it.',
     'notice.bridge.pair':
         'If your device asks to pair, accept that. Is this adapter new for this device, or did it forget this device? Then remove "Revvia CAN Bridge" in the Bluetooth settings of this device if it is there. Hold the large button of the adapter for 3 seconds until it blinks in cyan (blue-green), release it, and connect again within 60 seconds.',
-    'notice.bridge.smallPackets':
-        'Bluetooth only sends small packets here, and the settings need larger ones. Disconnect and connect again. If that does not help, use another phone or computer.',
     'notice.bridge.vehicle':
         'The adapter hears nothing on the CAN bus. Turn the vehicle on, and check the plugs.',
     'notice.cancelled':
@@ -733,8 +731,6 @@ export const enUSController: LanguageData = {
         'The adapter did not restart the controller. Turn the vehicle off and on.',
     'problem.bridgeNotSent':
         'The adapter did not write anything. Check the settings, and try again.',
-    'problem.bridgeOnlyListens':
-        'The software on this Revvia CAN Bridge can only listen. Install the newest one to use it with a controller.',
     'problem.bridgeReadFirst':
         'This adapter only writes to a controller after reading its settings.',
     'problem.bridgeRecords':
@@ -743,6 +739,10 @@ export const enUSController: LanguageData = {
         'The controller refused the settings and stored nothing.',
     'problem.bridgeSilent':
         'The adapter hears nothing on the CAN bus. Turn the vehicle on, check the plugs, and connect again.',
+    'problem.bridgeSmallPackets':
+        'Bluetooth only sends small packets here, and the settings need larger ones. Disconnect and connect again. If that does not help, use another phone or computer.',
+    'problem.bridgeTooOld':
+        'The software on this Revvia CAN Bridge is too old for this. Install the newest one.',
     'problem.bridgeUnreachable':
         'The adapter did not respond. Check its power, move closer, and disconnect it from other devices. Did it forget this device? Then remove "Revvia CAN Bridge" in the Bluetooth settings of this device, hold the large button of the adapter for 3 seconds until it blinks in cyan, and connect again within 60 seconds.',
     'problem.bridgeUnsupported': 'Revvia CAN Bridge can not do this.',

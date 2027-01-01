@@ -1,15 +1,18 @@
-// The commands of the Revvia CAN Bridge for the controller, as described in
-// docs/protocol.md of its firmware. What is only for recording is in
+// How the Revvia CAN Bridge sends, as described in docs/protocol.md of its firmware. It
+// knows nothing about what it sends. What is also for recording is in
 // recording/adapter-protocol.ts.
 
-export const TALKS_TO_VOTOL = 0x08;
+import { CanFrame, EXTENDED } from '../recording/frames';
+
+// Bit 4 of the features
+export const SENDS_FRAMES = 0x10;
 
 export enum BridgeCommand {
-    PERMISSION = 0x06,
-    READ = 0x10,
-    LIVE = 0x11,
-    WRITE = 0x12,
-    RESTART = 0x13,
+    MODE = 0x06,
+    FILTER_BEGIN = 0x08,
+    FILTER_ADD = 0x09,
+    FILTER_USE = 0x0a,
+    SEND = 0x14,
 }
 
 export enum BridgeResult {
@@ -20,30 +23,55 @@ export enum BridgeResult {
     BUSY = 4,
     // A command has to allow it first.
     NOT_ALLOWED = 6,
-    // It hears too little on the CAN bus.
-    NO_TRAFFIC = 7,
-    NOT_ANSWERED = 9,
-    REFUSED = 11,
-    READ_FIRST = 12,
-    OTHER_ADAPTER = 13,
-    INCOMPLETE = 14,
-    MTU_TOO_SMALL = 15,
-    // Too many errors on the CAN bus. It sends nothing until this disconnects.
+    // Maybe some of the frames were sent.
+    NOT_SENT = 14,
+    // Too many errors on the CAN bus
     BUS_FAILED = 16,
     // Another program uses it, over Bluetooth or USB.
     IN_USE = 17,
 }
 
-export const BIT_RATE = 250;
-export const MAX_SECONDS = 60;
+// An ID has the EXTENDED bit when it is one.
+export interface IdRange {
+    first: number;
+    last: number;
+}
+
+export interface FrameToSend extends Pick<CanFrame, 'id'> {
+    data: readonly number[];
+    // At least this many ms after the frame before it
+    pause: number;
+}
+
+const littleEndian = (value: number, size: number) =>
+    Array.from({ length: size }, (_, i) => Math.floor(value / 256 ** i) % 256);
+
+const isExtended = (id: number) => id >= EXTENDED;
 
 export const bridgeCommands = {
-    // Until this disconnects. Ends the permission to write.
-    allowReading: () => [BridgeCommand.PERMISSION, 2, 0],
-    allowWriting: () => [BridgeCommand.PERMISSION, 1, MAX_SECONDS],
-    live: (kind: number) => [BridgeCommand.LIVE, kind],
-    read: () => [BridgeCommand.READ],
-    restart: () => [BridgeCommand.RESTART],
-    // With the checksum, see canFromPages()
-    write: (settings: readonly number[]) => [BridgeCommand.WRITE, ...settings],
+    // Until this disconnects
+    allowSending: () => [BridgeCommand.MODE, 1],
+    // Its frames are only these. One command for each part, in this order
+    filter: (ranges: readonly IdRange[]) => [
+        [BridgeCommand.FILTER_BEGIN, 0],
+        ...ranges.map(({ first, last }) => [
+            BridgeCommand.FILTER_ADD,
+            isExtended(first) ? 1 : 0,
+            ...littleEndian(first % EXTENDED, 4),
+            ...littleEndian(last % EXTENDED, 4),
+        ]),
+        [BridgeCommand.FILTER_USE, ranges.length],
+    ],
+    onlyListen: () => [BridgeCommand.MODE, 0],
+    // Up to 20 frames and 244 bytes. They go out in this order, without others of this
+    // adapter between them, and also when this disconnects meanwhile.
+    send: (frames: readonly FrameToSend[]) => [
+        BridgeCommand.SEND,
+        ...frames.flatMap(({ data, id, pause }) => [
+            pause,
+            (isExtended(id) ? 0x80 : 0) | data.length,
+            ...littleEndian(id % EXTENDED, isExtended(id) ? 4 : 2),
+            ...data,
+        ]),
+    ],
 };

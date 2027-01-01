@@ -48,10 +48,8 @@ export interface ControllerConnection {
     lost: Observable<Error>;
     // Payloads of complete messages, 20 bytes each
     messages: Observable<number[]>;
-    // Before a write, for an adapter that wants to be asked. finishWrite() is always
-    // called after it, also when this failed.
+    // Fails when a write is not possible, before anything changes.
     prepareWrite?(): Promise<void>;
-    finishWrite?(): void;
     // Everything that arrives, exactly as it was delivered
     raw: Observable<Uint8Array>;
     // For when a message may be half sent. Ends this connection and connects
@@ -177,7 +175,6 @@ const defaultConnection = (): ControllerConnection => {
         events: di(LogService).events(),
         lost: merge(bluetoothService.lost(), serialService.lost()),
         messages: messageService.listen(),
-        finishWrite: () => bluetoothService.finishWrite(),
         prepareWrite: () => bluetoothService.prepareWrite(),
         raw: merge(bluetoothService.receive(), serialService.receive()),
         // A cable that doesn't send has to be plugged in again.
@@ -239,8 +236,7 @@ export class ControllerService {
         // For sending one page of settings
         writeTimeout: 2000,
         // The same with Revvia CAN Bridge, which waits for the controller. This is also
-        // for restarting it: that waits until the settings are certainly stored, and
-        // asks up to 3 times. The adapter says at once that it is busy.
+        // for restarting it: that waits until the settings are certainly stored.
         bridgeTimeout: 15000,
         // For sending one message of remote control. The controller stops by itself
         // after half a second.
@@ -448,33 +444,21 @@ export class ControllerService {
         task: (session: WriteSession) => Promise<void>,
         state: 'comparing' | 'writing' = 'writing'
     ): Promise<void> {
-        const isWrite = state === 'writing';
-
-        try {
-            if (
-                isWrite &&
-                this._connection.prepareWrite &&
-                isConnected(this.snapshot().state)
-            ) {
-                await this._connection.prepareWrite();
-            }
-
-            await this._whileReserved(state, (session, finish) =>
-                task(
-                    this._writeSession(session, (settings, isWritten) => {
-                        finish();
-                        // Only live data shows when the vehicle is turned off, which
-                        // is needed next.
-                        this._paused &&= !isWritten;
-                        this._useSettings(settings, isWritten);
-                    })
-                )
-            );
-        } finally {
-            if (isWrite) {
-                this._connection.finishWrite?.();
-            }
+        if (state === 'writing' && isConnected(this.snapshot().state)) {
+            await this._connection.prepareWrite?.();
         }
+
+        await this._whileReserved(state, (session, finish) =>
+            task(
+                this._writeSession(session, (settings, isWritten) => {
+                    finish();
+                    // Only live data shows when the vehicle is turned off, which is needed
+                    // next.
+                    this._paused &&= !isWritten;
+                    this._useSettings(settings, isWritten);
+                })
+            )
+        );
     }
 
     // Reads the settings again after it, unless "finish" was called.

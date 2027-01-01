@@ -27,7 +27,7 @@ Choose "Bluetooth Adapter" in Revvia, and then the adapter in the list of the br
 
 ### Revvia CAN Bridge
 
-An [adapter for the CAN bus](https://github.com/Revvia/can-bridge) that you put together yourself. It works over Bluetooth, and from version 2.2 also over USB: choose "USB Adapter" then, and "Revvia CAN Bridge" in the list. Its version 2 can read and write settings. "Install Adapter Firmware" on the Connection page installs it. What is different from the other adapters:
+An [adapter for the CAN bus](https://github.com/Revvia/can-bridge) that you put together yourself. It works over Bluetooth and USB. For USB, choose "USB Adapter", and "Revvia CAN Bridge" in the list. Reading and writing settings needs its version 3. "Install Adapter Firmware" on the Connection page installs it. What is different from the other adapters:
 
 - The first time over Bluetooth, pair it: hold its large button for 3 seconds until the light is cyan (blue-green), then connect within a minute.
 - After installing its software again, it may have forgotten your phone or computer. Then remove "Revvia CAN Bridge" in the Bluetooth settings there first, and pair again.
