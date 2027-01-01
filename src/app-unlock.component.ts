@@ -1,14 +1,14 @@
 import { BaseComponent } from './shared/base-component';
 import { combineLatest } from 'rxjs';
-import { cannotUnlock, checkLimit, limitRange } from './controller/unlock';
+import { checkLimit, limitRange } from './controller/unlock';
 import { Component, ControllerMetadata, css, di, html, metadata } from 'fudgel';
 import { ConfirmService } from './services/confirm.service';
-import { ControllerService } from './services/controller.service';
-import { REPAIR_PAGE } from './shared/docs-link.component';
 import { focusHeading, focusNew } from './shared/focus-heading';
 import { hasEdits, SettingsService } from './services/settings.service';
+import { HistoryService } from './services/history.service';
 import { parseTyped, Settings } from './controller/field-values';
 import { problemHint } from './controller/problem';
+import { REPAIR_PAGE } from './shared/docs-link.component';
 import { WriteService, WriteState } from './services/write.service';
 
 type View = 'done' | 'form' | 'progress';
@@ -73,6 +73,9 @@ const viewOf = ({ unlock }: WriteState): View =>
         <page-notices page="unlock"></page-notices>
         <div *if="view === 'form'">
             <p *if="cannot" class="notice" role="status">{{cannot}}</p>
+            <p *if="needsPage">
+                <a class="button" href="/write">{{text('unlock.showWrite')}}</a>
+            </p>
             <div *if="!cannot">
                 <p>{{text('unlock.intro')}}</p>
                 <p>{{text('unlock.what')}}</p>
@@ -143,6 +146,8 @@ export class AppUnlockComponent extends BaseComponent {
     // Null until the user typed one that can be used
     limit: number | null = null;
     [metadata]!: ControllerMetadata;
+    // The page for writing is where that is solved.
+    needsPage = false;
     phase = '';
     problem = '';
     range = '';
@@ -154,7 +159,6 @@ export class AppUnlockComponent extends BaseComponent {
     // What the controller has, when it can be unlocked
     private _before: Settings | null = null;
     private readonly _confirmService = di(ConfirmService);
-    private readonly _controllerService = di(ControllerService);
     private readonly _settingsService = di(SettingsService);
     private readonly _writeService = di(WriteService);
 
@@ -166,9 +170,10 @@ export class AppUnlockComponent extends BaseComponent {
             combineLatest([
                 this._settingsService.state(),
                 this._writeService.state(),
+                di(HistoryService).activeFaults(),
             ]),
-            ([, write]) => {
-                this._showForm();
+            ([, write, faults]) => {
+                this._showForm(faults);
                 this._showState(write);
             }
         );
@@ -229,28 +234,32 @@ export class AppUnlockComponent extends BaseComponent {
         }
     }
 
-    private _showForm() {
+    private _showForm(faults: readonly number[]) {
         const settings = this._settingsService.snapshot();
         const { controller, current } = settings;
         const before = (current && controller?.original) || null;
         const cannot =
             before &&
-            (cannotUnlock(
-                before,
-                this._writeService.source().known,
-                this._controllerService.isBridge
-            ) ??
+            (this._writeService.cannotUnlock(before, faults) ??
                 (hasEdits(settings) ? 'edits' : null));
         this.cannot = before
             ? cannot
                 ? this.text(`unlock.cannot.${cannot}`)
                 : ''
             : this.text('write.offline');
+        this.needsPage = cannot === 'restart' || cannot === 'which';
         this._before = this.cannot ? null : before;
         this.range = this._before
             ? this.text('unlock.range', { ...limitRange(this._before) })
             : '';
-        this.limit = this._read();
+        const limit = this._read();
+
+        // Another range. What was wrong before may be right now.
+        if (limit !== this.limit) {
+            this.problem = '';
+        }
+
+        this.limit = limit;
     }
 
     private _showState(state: WriteState) {

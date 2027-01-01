@@ -12,7 +12,9 @@ const { PageNoticesComponent } = await import('../src/page-notices.component');
 const { ConfirmService } = await import('../src/services/confirm.service');
 const { ControllerService } =
     await import('../src/services/controller.service');
+const { HistoryService } = await import('../src/services/history.service');
 const { SettingsService } = await import('../src/services/settings.service');
+const { TabService } = await import('../src/services/tab.service');
 const { WriteService } = await import('../src/services/write.service');
 
 const EXAMPLE = EXAMPLE_PAGES.flat();
@@ -92,6 +94,32 @@ test('it only starts for a locked controller that was just read', () => {
     assert.equal(page.cannot, text('write.offline'));
 });
 
+test('a fault is explained before anybody presses the button', () => {
+    const faults = (di(HistoryService) as any)._activeFaults;
+    faults.next([9]);
+    assert.equal(page.cannot, text('unlock.cannot.restart'));
+    assert.equal(page.needsPage, true);
+    faults.next([5]);
+    assert.equal(page.cannot, text('unlock.cannot.fault'));
+    assert.equal(page.needsPage, false);
+    faults.next([]);
+    assert.equal(page.cannot, '');
+});
+
+test('another range is checked again', () => {
+    page.type('1');
+    page.finish();
+    assert.ok(page.problem);
+    page.type('550');
+    load(LOCKED.with(7, 2).with(8, 88));
+    assert.equal(page.limit, null);
+    page.finish();
+    assert.ok(page.problem);
+    load(LOCKED);
+    assert.equal(page.limit, 550);
+    assert.equal(page.problem, '');
+});
+
 test('another controller during the question takes another press', async () => {
     page.type('550');
     meanwhile = () => load(LOCKED.with(47, LOCKED[47] + 1));
@@ -116,6 +144,8 @@ test('it shows the step, and how it ended', () => {
         'failed',
         'locked',
         'notRestarted',
+        'notStarted',
+        'unstored',
     ] as const) {
         show(
             { result, step: 'limits' },
@@ -138,18 +168,24 @@ test('the notice is where settings are changed', () => {
         errorTime: null,
         state: 'live',
     });
-    const isShown = (name: string) => {
+    const shown = (name: string) => {
         const notices = new PageNoticesComponent();
         notices.page = name;
         notices.onInit();
         notices.onDestroy();
 
-        return notices.notices.some((x) => x.id === 'locked');
+        return notices.notices.find((x) => x.id === 'locked');
     };
     assert.deepEqual(
         ['write', 'unlock', 'ride', 'remote', 'firmware', 'connect'].filter(
-            isShown
+            shown
         ),
         ['write']
     );
+    // On the page with the settings, all tabs but the dashboard
+    const tabs = di(TabService);
+    tabs.select('dashboard');
+    assert.equal(shown(''), undefined);
+    tabs.select('basic');
+    assert.equal(shown('')!.action, 'showUnlock');
 });

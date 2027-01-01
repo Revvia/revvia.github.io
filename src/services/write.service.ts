@@ -60,10 +60,12 @@ import { SettingsService } from './settings.service';
 import { steadyNow } from '../controller/clock';
 import { TabLockService } from './tab-lock.service';
 import {
+    afterStep,
     cannotUnlock,
-    hasMagicUndervoltage,
+    isStep,
     unlocked,
     unlockPlan,
+    UnlockResult,
     UnlockStep,
 } from '../controller/unlock';
 import { WakeLockService } from './wake-lock.service';
@@ -72,7 +74,11 @@ import {
     WRITTEN_WEAK_FLUX_BYTE,
 } from '../controller/write-layout';
 import { Backup, BACKUPS_KEY, STATE_KEY, WriteStore } from './write-store';
-import { mayRestart, WriteSource } from '../controller/write-plan';
+import {
+    mayRestart,
+    startsLearning,
+    WriteSource,
+} from '../controller/write-plan';
 
 // The language file has "write.phase.<phase>" for all but the first.
 export type WritePhase =
@@ -84,18 +90,6 @@ export type WritePhase =
     | 'restarting'
     | 'sending'
     | 'verifying';
-
-// The language file has "unlock.result.<id>".
-export type UnlockResult =
-    // It has other settings than it should have by then.
-    | 'different'
-    // See "failure" for why.
-    | 'failed'
-    // All steps were done, and it has the brand 15 again.
-    | 'locked'
-    // Nothing shows that it restarted, so nobody knows what it stored.
-    | 'notRestarted'
-    | 'unlocked';
 
 export interface UnlockState {
     // Null while it runs
@@ -155,6 +149,21 @@ const isDifferent = (record: ControllerRecord) => {
 const hasMemoryFault = ({ faults }: LiveData) =>
     !!((faults >>> MEMORY_FAULT) & 1);
 
+// The usual texts are about the page for writing.
+const unlockProblem = (error: unknown) => {
+    if (error instanceof Problem) {
+        if (error.id === 'writeFault') {
+            return new Problem('unlockFault', `REV_4752 ${error.message}`);
+        }
+
+        if (error.id === 'writeChanged' || error.id === 'writeCompared') {
+            return new Problem('unlockRefused', `REV_4753 ${error.message}`);
+        }
+    }
+
+    return error;
+};
+
 const countAll = <T>(source: Observable<T>, size: (x: T) => number) => {
     const counter = { count: 0, stop: () => subscription.unsubscribe() };
     const subscription = source.subscribe((x) => (counter.count += size(x)));
@@ -173,7 +182,7 @@ const countAll = <T>(source: Observable<T>, size: (x: T) => number) => {
 // 5. _restart, if the user wants that: restart the controller, once, look for the
 //    proof of it, and _verify again
 //
-// An unlock is up to four of these in a row, see unlock().
+// An unlock is some of these in a row, see unlock().
 //
 // What that means for the user is only worked out from the stored record of this
 // controller, see write-state.ts. What is known about the messages is in
@@ -404,9 +413,9 @@ export class WriteService {
         const { record } = this.snapshot();
 
         if (record) {
-            await this._run('restarting', 'restart', (session) =>
-                this._restart(session, record.id)
-            );
+            await this._run('restarting', 'restart', async (session) => {
+                await this._restart(session, record.id);
+            });
         }
     }
 
@@ -468,6 +477,18 @@ export class WriteService {
         });
     }
 
+    // Why the factory mode of this controller can't be ended, or null
+    cannotUnlock(settings: Settings, faults: readonly number[] = []) {
+        const { contact, records } = this.snapshot();
+
+        return cannotUnlock(settings, {
+            faults,
+            isAsked: !!askAbout(contact, records, true, settings),
+            isBridge: this._controllerService.isBridge,
+            known: this._sourceOf(null, settings).known,
+        });
+    }
+
     // Ends the factory mode, after the user confirmed the settings and the new limit. The
     // steps are in unlock.ts. Each one is a write, a restart and a comparison, and the
     // next one only comes when the controller has exactly what it should have by then. So
@@ -483,11 +504,18 @@ export class WriteService {
             this._unlock(session, before, limit)
         );
 
-        const { unlock } = this.snapshot();
+        const { failure, unlock } = this.snapshot();
 
-        // "failure" says why.
         if (unlock && !unlock.result) {
-            this._update({ unlock: { ...unlock, result: 'failed' } });
+            const isUnsent =
+                failure?.id === 'refused' &&
+                [null, 'limits'].includes(unlock.step);
+            this._update({
+                unlock: {
+                    ...unlock,
+                    result: isUnsent ? 'notStarted' : 'failed',
+                },
+            });
         }
     }
 
@@ -575,16 +603,19 @@ export class WriteService {
     }
 
     // Reads, checks, stores the backup, sends and reads back. Returns the record from
-    // before sending. The unlock is more than one write. "wanted" is then what the
-    // controller should have after all of them, and "backup" the one of the first.
+    // before sending. The unlock is more than one write, but the user sees it as one: with
+    // the settings from before the first one, and what the controller should have in the
+    // end. Its backup is stored with the first one.
     private async _writePlan(
         session: WriteSession,
         plan: WritePlan,
         {
-            backup,
             left = NOTHING,
-            wanted,
-        }: { backup?: Backup; left?: Differences; wanted?: Settings } = {}
+            unlock,
+        }: {
+            left?: Differences;
+            unlock?: { backup?: Backup; before: Settings };
+        } = {}
     ): Promise<ControllerRecord> {
         const reads = [await this._read(session), await this._read(session)];
         const live = reads[0] && reads[1] ? await session.live() : null;
@@ -638,23 +669,39 @@ export class WriteService {
             settings,
             time,
         });
-        const record = wanted ? { ...started, wanted } : started;
+        const wanted = unlock ? unlocked(unlock.before) : settings;
+        const backup = unlock?.backup ?? {
+            before,
+            fields: unlock ? changedFields(before, wanted) : [...plan.fields],
+            sent: wanted,
+            time,
+        };
+        const record = unlock
+            ? {
+                  ...started,
+                  wanted,
+                  write: {
+                      ...started.write,
+                      fields: backup.fields,
+                      time: backup.time,
+                  },
+              }
+            : started;
+        // The backup of the unlock has other settings than this write, but they have to
+        // be as exactly right as those of any other.
+        const isOfUnlock = (stored: Backup) =>
+            !!unlock &&
+            !!stored.before &&
+            isSameSettings(stored.before, unlock.before) &&
+            stored.sent.join() === wanted.join();
         await this._send(session, {
             approve: (stored) =>
                 approveWrite(
                     plan,
                     evidence,
-                    // That one is about all writes together.
-                    wanted && isSameSettings(stored.sent, wanted)
-                        ? { before, sent: settings }
-                        : stored
+                    isOfUnlock(stored) ? { before, sent: settings } : stored
                 ),
-            backup: backup ?? {
-                before,
-                fields: [...plan.fields],
-                sent: wanted ?? settings,
-                time,
-            },
+            backup,
             last,
             names: plan.fields,
             record,
@@ -668,12 +715,19 @@ export class WriteService {
         before: Settings,
         limit: number
     ) {
-        const wanted = unlocked(before);
+        this._load();
+        const cannot = this.cannotUnlock(before);
+
+        if (cannot) {
+            throw new Problem('unlockRefused', `REV_4751 ${cannot}`);
+        }
+
         let backup: Backup | undefined;
+        let next: UnlockResult | UnlockStep = 'limits';
         let now = before;
 
-        // Resolves when the controller has restarted and "now" is what it has.
-        const take = async (step: UnlockStep) => {
+        while (isStep(next)) {
+            const step: UnlockStep = next;
             this._failureId = 'refused';
             this._note(`unlock: ${step}, limit ${limit}`);
             this._update({
@@ -685,59 +739,21 @@ export class WriteService {
             const { id } = await this._writePlan(
                 session,
                 unlockPlan(step, now, before, limit),
-                { backup, wanted }
-            );
-            backup ??= this._store.backups().find((x) => x.controller === id);
-            await this._restart(session, id, true);
-            const record = this._store.get(id)!;
-            now = record.now!;
-
-            return record.isRestarted;
-        };
-        const end = (result: UnlockResult) => {
-            this._note(`unlock: ${result}`);
-            this._update({
-                unlock: { ...this.snapshot().unlock!, result },
+                { unlock: { backup, before } }
+            ).catch((error) => {
+                throw unlockProblem(error);
             });
-        };
-        const { contact, records } = this.snapshot();
-        const cannot = cannotUnlock(
-            before,
-            recordOf(contact, records, before),
-            this._controllerService.isBridge
-        );
-
-        if (cannot) {
-            throw new Problem('unlockRefused', `REV_4751 ${cannot}`);
+            backup ??= this._store.backups().find((x) => x.controller === id);
+            const shown = await this._restart(session, id, true);
+            const { isRestarted, now: read } = this._store.get(id)!;
+            now = read!;
+            next = afterStep(step, { before, isRestarted, limit, now, shown });
         }
 
-        if (!(await take('limits'))) {
-            end('notRestarted');
-        } else if (!isSameSettings(now, before)) {
-            end('different');
-        } else if (!(await take('brand'))) {
-            end('notRestarted');
-        } else if (isSameSettings(now, wanted)) {
-            end('unlocked');
-        } else if (!isSameSettings(now, before)) {
-            end('different');
-        } else {
-            let isRestarted = await take('undervoltage');
-
-            if (hasMagicUndervoltage(now)) {
-                isRestarted = await take('restore');
-            }
-
-            end(
-                isSameSettings(now, wanted)
-                    ? isRestarted
-                        ? 'unlocked'
-                        : 'notRestarted'
-                    : isSameSettings(now, before)
-                      ? 'locked'
-                      : 'different'
-            );
-        }
+        this._note(`unlock: ${next}`);
+        this._update({
+            unlock: { ...this.snapshot().unlock!, result: next },
+        });
     }
 
     // Changes what is shown, after the user pressed a button. That is only about
@@ -1028,7 +1044,7 @@ export class WriteService {
     }
 
     // The settings were sent completely and read back. This sends one message, and
-    // never again, whatever happens.
+    // never again, whatever happens. Returns what the controller had right before that.
     private async _restart(
         session: WriteSession,
         id: number,
@@ -1057,7 +1073,11 @@ export class WriteService {
         }
 
         // Another tab can have changed it since the user agreed.
-        if (!isUnlock && !mayRestart(null, this._store.get(id))) {
+        if (
+            isUnlock
+                ? startsLearning(sent)
+                : !mayRestart(null, this._store.get(id))
+        ) {
             throw new Problem('writeOnlyByHand', 'REV_4737 Not by itself');
         }
 
@@ -1103,6 +1123,8 @@ export class WriteService {
             isFirst: false,
             wasOff: hasRestarted,
         });
+
+        return sent;
     }
 
     private async _isGone(session: WriteSession, sent: Settings) {

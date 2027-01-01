@@ -40,17 +40,20 @@ When a controller with brand 15 is read, Revvia says so and has a button for thi
 
 After each write, Revvia restarts the controller, because only then it shows what it stored. The next step only comes when everything is as expected.
 
-| Step | What is written                                                                | Firmware like 94                                   | Firmware like 30                                 |
-| ---- | ------------------------------------------------------------------------------ | -------------------------------------------------- | ------------------------------------------------ |
-| 1    | All as it was read, with brand 15, and the new limit as charging current limit | Stores only the limits                             | Stores only the limits                           |
-| 2    | All as it was read, with the brand "common"                                    | Stores the same settings again, and keeps the 15   | Replaces the 15. **Done**, and step 3 is skipped |
-| 3    | The same with the new limit and an undervoltage of 2.1 V                       | Stores the limits and the brand "common". **Done** | Never gets this                                  |
+| Step    | What is written                                                                | Firmware like 94                                   | Firmware like 30                         |
+| ------- | ------------------------------------------------------------------------------ | -------------------------------------------------- | ---------------------------------------- |
+| 1       | All as it was read, with brand 15, and the new limit as charging current limit | Stores only the limits                             | Stores only the limits                   |
+| 2       | All as it was read, with the brand "common"                                    | Stores the same settings again, and keeps the 15   | Replaces the 15. **Done**                |
+| 2 again | The same                                                                       | The same                                           | Only if it stored nothing the first time |
+| 3       | The same with the new limit and an undervoltage of 2.1 V                       | Stores the limits and the brand "common". **Done** | Should never get this                    |
 
 - **Step 1 comes first** because the settings can be higher than the old hidden limits. Then step 2 would cut them.
-- **Step 2 is there to tell the versions apart.** The version number doesn't help, see [the risks](#the-risks).
-- **If a controller has 2.1 V after step 3,** Revvia writes the real undervoltage back at once. No known version needs that.
-- **If it ends early,** such as when a plug comes out, the settings are the same as before in both known versions. The backup is on the page for writing, which also says what is wrong, if anything.
-- **It only works with an adapter that passes on everything:** the blue USB adapter, or one for the serial connector.
+- **Step 2 is there to tell the versions apart.** The version number doesn't help, see [the risks](#the-risks). It is done twice because version 30 stores nothing while the throttle is used, and then it looks like version 94. Before step 3, the controller must have shown the brand "common" until the restart, and the 15 after it, both times.
+- **What is left:** if version 30 doesn't store both times, step 3 does store the 2.1 V.
+- **If a controller has 2.1 V after step 3,** the real undervoltage is the next thing that Revvia writes. If the connection ends right there, the page for writing says that the undervoltage is wrong and offers the right one.
+- **If it ends early otherwise,** such as when a plug comes out, the settings are the same as before. The backup is on the page for writing. After a restart and a comparison, it can be done again.
+- **Before it starts,** the controller must have been restarted since the last write, because until then it can show settings that it didn't store.
+- **It only works with an adapter that passes on everything:** the blue USB adapter, or one for the serial connector. The blue one [changes some values](blue-adapter.md#reading-settings) when they are unusual, like with every write. A phase current of 12450 or more is refused with it, because nobody can see then what the controller really has.
 
 In the test with the Metacycle, a program on a computer did step 3, and the settings were the same before and after. Revvia's own steps were played through with a simulated controller. The code is in `src/controller/unlock.ts` and `unlock()` of `src/services/write.service.ts`.
 

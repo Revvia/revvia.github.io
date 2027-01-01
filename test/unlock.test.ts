@@ -1,17 +1,30 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, test } from 'node:test';
-import { beginTest, EXAMPLE, endTest, start, verdictOf } from './write-tab';
 import {
+    beginTest,
+    EXAMPLE,
+    endTest,
+    openTab,
+    outcomeOf,
+    start,
+    storage,
+    verdictOf,
+} from './write-tab';
+import {
+    afterStep,
     cannotUnlock,
     limitRange,
+    StepOutcome,
     unlocked,
     unlockPlan,
+    UnlockStep,
 } from '../src/controller/unlock';
 import { di } from 'fudgel';
 import { FieldName, fieldNames, fields } from '../src/fields';
 import { isSameSettings } from '../src/controller/write-order';
 import { PreferenceService } from '../src/services/preference.service';
 import { readField, writeField } from '../src/controller/field-values';
+import type { ControllerRecord } from '../src/controller/write-state';
 import { SELF_LEARNING } from '../src/controller/risks';
 import { SimulatedController } from './write-controller';
 
@@ -40,6 +53,7 @@ const OPEN = set(
 const LOCKED = withBrand(OPEN, 15);
 const GOAL = unlocked(LOCKED);
 
+const sentPages = ({ device }: Begun) => device.pages.length;
 const begin = async (version: SimulatedController['version'] = '94') => {
     const tab = await start(LOCKED);
     tab.device.version = version;
@@ -64,13 +78,9 @@ test('ends the factory mode of version 94, and nothing else changes', async () =
     assert.equal(resultOf(t), 'unlocked');
     isSame(t.device.memory, GOAL);
     isSame(t.settings.snapshot().controller!.original, GOAL);
-    assert.equal(t.device.resets, 3);
-    assert.equal(t.device.pages.length, 21);
-    assert.deepEqual(undervoltages(t).slice(0, 2), [
-        undervoltages(t)[0],
-        undervoltages(t)[0],
-    ]);
-    assert.equal(undervoltages(t)[2], 21);
+    assert.equal(t.device.resets, 4);
+    assert.equal(t.device.pages.length, 28);
+    assert.deepEqual(undervoltages(t), [550, 550, 550, 21]);
     assert.deepEqual([t.device.limits[7], t.device.limits[17]], [LIMIT, LIMIT]);
     assert.equal(verdictOf(t.write), 'kept');
     assert.equal(t.write.snapshot().task, null);
@@ -80,6 +90,8 @@ test('ends the factory mode of version 94, and nothing else changes', async () =
     assert.equal(backups.length, 1);
     isSame(backups[0].before!, LOCKED);
     isSame(backups[0].sent, GOAL);
+    assert.deepEqual(backups[0].fields, ['brand']);
+    assert.ok(outcomeOf(t.write)!.details.some((x) => /Brand: .*→/.test(x)));
 
     // Now it stores settings, up to the new limit.
     t.settings.setText('sportCurrentLimit', '400');
@@ -96,17 +108,138 @@ test('version 30 never gets an undervoltage of 2.1 V', async () => {
     assert.equal(t.device.resets, 2);
     assert.ok(!undervoltages(t).includes(21));
     assert.equal(verdictOf(t.write), 'kept');
+    assert.deepEqual([t.device.limits[7], t.device.limits[17]], [LIMIT, LIMIT]);
+});
+
+test('version 30 does not get it either when it did not store the brand', async () => {
+    const t = await begin('30');
+    // As with the throttle in use
+    t.device.before = () => {
+        t.device.forgets = sentPages(t) >= 7 && sentPages(t) < 14;
+    };
+    await t.write.unlock(LOCKED, LIMIT);
+    assert.equal(resultOf(t), 'unlocked');
+    isSame(t.device.memory, GOAL);
+    assert.deepEqual(undervoltages(t), [550, 550, 550]);
+
+    // Or when it never took it
+    beginTest();
+    const other = await begin('30');
+    other.device.stores = (next) => withBrand(next, 15);
+    await other.write.unlock(LOCKED, LIMIT);
+    assert.equal(resultOf(other), 'locked');
+    assert.ok(!undervoltages(other).includes(21));
 });
 
 test('when 2.1 V are stored after all, the right value goes back at once', async () => {
     const t = await begin('other');
     await t.write.unlock(LOCKED, LIMIT);
-    assert.equal(undervoltages(t).length, 4);
-    assert.equal(undervoltages(t)[2], 21);
+    assert.deepEqual(undervoltages(t), [550, 550, 550, 21, 550]);
     assert.equal(readField(t.device.memory, fields.underVoltage), 55);
     // It keeps the brand, and nothing else is wrong.
     isSame(t.device.memory, LOCKED);
     assert.equal(resultOf(t), 'locked');
+});
+
+test('it also goes back when the controller did not restart', async () => {
+    for (const version of ['94', 'other'] as const) {
+        beginTest();
+        const t = await begin(version);
+        t.device.before = () => {
+            t.device.obeysReset = sentPages(t) !== 28;
+        };
+        await t.write.unlock(LOCKED, LIMIT);
+        assert.deepEqual(undervoltages(t), [550, 550, 550, 21, 550]);
+        isSame(t.device.memory, version === '94' ? GOAL : LOCKED);
+        assert.equal(resultOf(t), version === '94' ? 'unlocked' : 'locked');
+    }
+});
+
+test('a wrong backup stops it before the first byte', async () => {
+    const t = await begin();
+    const { setItem } = storage;
+    // One byte of the only way back is different there.
+    storage.setItem = (key: string, value: string) =>
+        setItem(
+            key,
+            key === 'writeBackups'
+                ? JSON.stringify(JSON.parse(value), (name, x) =>
+                      name === 'before' ? x.with(30, x[30] ^ 1) : x
+                  )
+                : value
+        );
+
+    try {
+        await t.write.unlock(LOCKED, LIMIT);
+    } finally {
+        storage.setItem = setItem;
+    }
+
+    assert.equal(resultOf(t), 'notStarted');
+    assert.equal(sentPages(t), 0);
+    assert.match(t.write.snapshot().failure!.text, /REV_4711/);
+});
+
+test('a fault stops it, and the text is not about the page for writing', async () => {
+    const t = await begin();
+    t.device.faults = 1 << 9;
+    await t.write.unlock(LOCKED, LIMIT);
+    assert.equal(resultOf(t), 'notStarted');
+    assert.equal(sentPages(t), 0);
+    assert.match(
+        t.write.snapshot().failure!.text,
+        /So Revvia stopped\. \(REV_4752/
+    );
+});
+
+test('after a write without a restart, it asks for one first', async () => {
+    const t = await begin();
+    t.device.setsFault = false;
+    t.settings.setText('overvoltage', '60');
+    const plan = t.plan();
+    await t.write.write({ ...plan, factory: plan.desired });
+    const shown = t.settings.snapshot().controller!.original;
+    assert.equal(readField(shown, fields.overvoltage), 60);
+    assert.equal(t.write.cannotUnlock(shown), 'restart');
+    await t.write.unlock(shown, LIMIT);
+    assert.equal(sentPages(t), 7);
+    assert.equal(resultOf(t), 'notStarted');
+    t.write.closeUnlock();
+
+    // The vehicle was turned off and on.
+    t.disconnect();
+    t.device.restart();
+    await t.connect(t.device);
+    assert.equal(
+        t.write.cannotUnlock(t.settings.snapshot().controller!.original),
+        'which'
+    );
+    await t.write.answer(t.write.snapshot().record!.id, true, true);
+    const now = t.settings.snapshot().controller!.original;
+    isSame(now, LOCKED);
+    assert.equal(t.write.cannotUnlock(now), null);
+    await t.write.unlock(now, LIMIT);
+    isSame(t.device.memory, GOAL);
+});
+
+test('it can be done when another program locked the controller', async () => {
+    const other = await start([...OPEN]);
+    other.device.setsFault = true;
+    other.settings.setText('polePairs', '17');
+    await other.write.write(other.plan(), undefined, true);
+    assert.equal(verdictOf(other.write), 'kept');
+    other.disconnect();
+    other.device.version = '94';
+    other.device.limits = { 7: 250, 17: 250 };
+    other.device.memory = [...withBrand(other.device.memory, 15)];
+    other.device.restart();
+    await other.connect(other.device);
+    await other.write.answer(other.write.snapshot().record!.id, true, true);
+    const now = other.settings.snapshot().controller!.original;
+    assert.equal(other.write.cannotUnlock(now), null);
+    await other.write.unlock(now, LIMIT);
+    assert.equal(resultOf(other), 'unlocked');
+    isSame(other.device.memory, unlocked(now));
 });
 
 test('wherever the connection ends, no setting changes', async () => {
@@ -114,7 +247,7 @@ test('wherever the connection ends, no setting changes', async () => {
         isSameSettings(settings, LOCKED) || isSameSettings(settings, GOAL);
 
     for (const version of ['94', '30'] as const) {
-        const count = version === '94' ? 21 : 14;
+        const count = version === '94' ? 28 : 14;
 
         for (let pages = 1; pages <= count; pages += 1) {
             beginTest();
@@ -144,7 +277,7 @@ test('wherever the connection ends, no setting changes', async () => {
 test('when the 2.1 V stay because the connection ended, the way back is known', async () => {
     const t = await begin('other');
     t.device.before = () => {
-        if (t.device.pages.length === 20) {
+        if (t.device.pages.length === 27) {
             setTimeout(t.disconnect);
         }
     };
@@ -172,6 +305,28 @@ test('without a sign of a restart, it stops after the first write', async () => 
     isSame(t.device.memory, LOCKED);
 });
 
+test('silence after the restart message is no proof', async () => {
+    const t = await begin();
+    t.device.setsFault = false;
+    t.device.rebooted = () => {
+        t.device.silent = true;
+        setTimeout(() => (t.device.silent = false), 500);
+    };
+    await t.write.unlock(LOCKED, LIMIT);
+    assert.equal(resultOf(t), 'notRestarted');
+    assert.equal(sentPages(t), 7);
+});
+
+test('it is not restarted when a port has self-learning by then', async () => {
+    const t = await begin();
+    const port = fieldNames.find((x) => x.endsWith('Program'))!;
+    t.device.stores = (next) => [...set(next, port, SELF_LEARNING)];
+    await t.write.unlock(LOCKED, LIMIT);
+    assert.equal(resultOf(t), 'failed');
+    assert.equal(t.device.resets, 0);
+    assert.match(t.write.snapshot().failure!.text, /REV_4737/);
+});
+
 test('without the memory fault, the first and the last restart are still seen', async () => {
     const t = await begin();
     t.device.setsFault = false;
@@ -194,7 +349,7 @@ test('it stops when something else changes', async () => {
         t.device.running = [...t.device.memory];
     };
     await t.write.unlock(LOCKED, LIMIT);
-    assert.equal(resultOf(t), 'different');
+    assert.equal(resultOf(t), 'unstored');
     assert.equal(t.device.pages.length, 7);
     assert.equal(t.write.snapshot().task, 'problem');
 });
@@ -215,7 +370,7 @@ test('nothing is sent when it does not fit any more', async () => {
     const t = await begin();
     // The user saw something else.
     await t.write.unlock(set(LOCKED, 'polePairs', 17), LIMIT);
-    assert.equal(resultOf(t), 'failed');
+    assert.equal(resultOf(t), 'notStarted');
 
     for (const [settings, limit, error] of [
         [LOCKED, 250, /REV_4750/],
@@ -233,11 +388,21 @@ test('nothing is sent when it does not fit any more', async () => {
 });
 
 test('it refuses what it can not keep or what is dangerous', () => {
-    const cannot = (settings: readonly number[], isBridge = false) =>
-        cannotUnlock(settings, null, isBridge);
+    const cannot = (
+        settings: readonly number[],
+        changes: Partial<Parameters<typeof cannotUnlock>[1]> = {}
+    ) =>
+        cannotUnlock(settings, {
+            faults: [],
+            isAsked: false,
+            isBridge: false,
+            known: null,
+            ...changes,
+        });
     assert.equal(cannot(LOCKED), null);
     assert.equal(cannot(OPEN), 'notLocked');
-    assert.equal(cannot(LOCKED, true), 'adapter');
+    assert.equal(cannot(LOCKED, { isBridge: true }), 'adapter');
+    assert.equal(cannot(LOCKED, { isAsked: true }), 'which');
     // As from the CAN bus
     assert.equal(
         cannot(LOCKED.with(0, 0).with(49, 0).with(50, 0).with(101, 0)),
@@ -249,14 +414,110 @@ test('it refuses what it can not keep or what is dangerous', () => {
     for (const [name, value] of [
         ['underVoltage', 2.1],
         ['overvoltage', 200.1],
-        ['phaseCurrentMax', 12451],
+        ['phaseCurrentMax', 15001],
         ['busCurrentLimit', 1000],
         ['sportCurrentLimit', 1001],
     ] as const) {
         assert.equal(cannot(set(LOCKED, name, value)), 'unusual', name);
     }
 
+    // 5001, more than anybody can type
+    assert.equal(cannot(LOCKED.with(22, 19).with(23, 137)), 'unusual');
     assert.equal(cannot(set(LOCKED, 'sportCurrentLimit', 1000)), null);
+
+    // The blue adapter, as in the example, shows 12450 for everything above it.
+    const most = set(LOCKED, 'phaseCurrentMax', 12450);
+    assert.equal(cannot(most), 'unusual');
+    assert.equal(cannot(set(LOCKED, 'phaseCurrentMax', 12449)), null);
+    assert.equal(cannot(most.with(50, 112)), null);
+
+    // What a write left, until the controller was restarted
+    const known = {
+        faultStays: false,
+        isRestarted: true,
+        isUnread: false,
+        now: LOCKED,
+    } as unknown as ControllerRecord;
+    assert.equal(cannot(LOCKED, { known }), null);
+
+    for (const change of [
+        { isRestarted: false },
+        { mayBeMixed: true },
+        { isUnread: true },
+        { now: OPEN },
+    ]) {
+        assert.equal(
+            cannot(LOCKED, { known: { ...known, ...change } }),
+            'restart'
+        );
+    }
+
+    assert.equal(cannot(LOCKED, { faults: [9], known }), 'restart');
+    assert.equal(
+        cannot(LOCKED, { faults: [9], known: { ...known, faultStays: true } }),
+        'fault'
+    );
+    assert.equal(cannot(LOCKED, { faults: [5] }), 'fault');
+    assert.equal(cannot(LOCKED, { faults: [0] }), null);
+});
+
+test('not through Revvia CAN Bridge', () => {
+    const tab = (isBridge: boolean) =>
+        openTab(navigator.locks, { isBridge: () => isBridge });
+    assert.equal(tab(true).write.cannotUnlock(LOCKED), 'adapter');
+    assert.equal(tab(false).write.cannotUnlock(LOCKED), null);
+});
+
+test('what comes after each step', () => {
+    const sent = (step: UnlockStep) =>
+        unlockPlan(step, LOCKED, LOCKED, LIMIT).desired;
+    const after = (step: UnlockStep, changes: Partial<StepOutcome> = {}) =>
+        afterStep(step, {
+            before: LOCKED,
+            isRestarted: true,
+            limit: LIMIT,
+            now: LOCKED,
+            shown: sent(step),
+            ...changes,
+        });
+    const WRONG = set(LOCKED, 'polePairs', 17);
+    const MAGIC = set(LOCKED, 'underVoltage', 2.1);
+    assert.equal(after('limits'), 'brand');
+    assert.equal(after('brand'), 'brandAgain');
+    assert.equal(after('brandAgain'), 'undervoltage');
+    assert.equal(after('undervoltage'), 'locked');
+    assert.equal(after('restore'), 'locked');
+
+    for (const step of [
+        'limits',
+        'brand',
+        'brandAgain',
+        'undervoltage',
+        'restore',
+    ] as const) {
+        assert.equal(after(step, { now: GOAL }), 'unlocked');
+        assert.equal(after(step, { isRestarted: false }), 'notRestarted');
+        assert.equal(
+            after(step, { isRestarted: false, now: GOAL }),
+            'notRestarted'
+        );
+        assert.equal(
+            after(step, { now: WRONG }),
+            step === 'limits' ? 'unstored' : 'different'
+        );
+        assert.equal(after(step, { shown: LOCKED }), 'locked');
+
+        // Only this one can be why it is there.
+        for (const isRestarted of [true, false]) {
+            assert.equal(
+                after(step, { isRestarted, now: MAGIC }) === 'restore',
+                step === 'undervoltage'
+            );
+        }
+    }
+
+    // It kept the limit as a setting, so this isn't the factory mode.
+    assert.equal(after('limits', { now: sent('limits') }), 'different');
 });
 
 test('the limit is above both currents', () => {
@@ -265,6 +526,12 @@ test('the limit is above both currents', () => {
         max: 1000,
         min: 300,
     });
+    assert.deepEqual(unlockPlan('limits', LOCKED, LOCKED, 300).fields, [
+        'busCurrentLimit',
+    ]);
+    assert.deepEqual(unlockPlan('brandAgain', LOCKED, LOCKED, 300).fields, [
+        'brand',
+    ]);
     assert.deepEqual(unlockPlan('undervoltage', LOCKED, LOCKED, 300).fields, [
         'brand',
         'busCurrentLimit',

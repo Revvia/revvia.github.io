@@ -55,8 +55,13 @@ export const isLocked = (settings: Settings) =>
 
 // In version 94, an undervoltage of 2.1 V does the same, but isn't kept. Version 30
 // uses it as the real limit.
+export const MAGIC_UNDERVOLTAGE = 2.1;
+
+export const hasMagicUndervoltage = (settings: Settings) =>
+    readField(settings, fields.underVoltage) === MAGIC_UNDERVOLTAGE;
+
 export const isFactoryWrite = (settings: Settings) =>
-    isLocked(settings) || readField(settings, fields.underVoltage) === 2.1;
+    isLocked(settings) || hasMagicUndervoltage(settings);
 
 // Other controllers may use them as normal values. So they can be sent, but only
 // after the user confirmed exactly these settings.

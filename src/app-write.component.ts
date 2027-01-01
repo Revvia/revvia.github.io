@@ -1,4 +1,3 @@
-import { REPAIR_PAGE } from './shared/docs-link.component';
 import { AfterWriting } from './datatypes/after-writing';
 import { BaseComponent } from './shared/base-component';
 import { combineLatest } from 'rxjs';
@@ -49,6 +48,7 @@ import {
     isOutdated,
     writeTask,
 } from './controller/write-state';
+import { REPAIR_PAGE } from './shared/docs-link.component';
 
 // Before a write that may start the factory mode, in seconds
 const FACTORY_WAIT = 15;
