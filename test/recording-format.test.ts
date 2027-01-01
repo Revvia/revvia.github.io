@@ -237,8 +237,17 @@ test('only knows commands that never send on the bus', () => {
         commands.start(false),
         commands.stop(),
         commands.recordAllIds(),
+        commands.onlyListen(),
     ].map((x) => [...x]);
-    assert.deepEqual(all, [[1], [2, 0xe8, 3], [3, 1], [3, 0], [4], [7]]);
+    assert.deepEqual(all, [
+        [1],
+        [2, 0xe8, 3],
+        [3, 1],
+        [3, 0],
+        [4],
+        [7],
+        [6, 0],
+    ]);
     all.forEach((x) => assertCommand(Uint8Array.from(x)));
 
     for (let command = 0; command < 256; command += 1) {

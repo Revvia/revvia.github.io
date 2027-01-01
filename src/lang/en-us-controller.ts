@@ -34,6 +34,7 @@ export const enUSController: LanguageData = {
     'action.keep': 'Cancel',
     'action.reconnect': 'Reconnect',
     'action.showFaults': 'Show',
+    'action.showUnlock': 'Unlock',
     'action.showVehicle': "Show the Controller's Settings",
     'action.showWrite': 'Show',
     'action.tryAgain': 'Try Again',
@@ -523,7 +524,7 @@ export const enUSController: LanguageData = {
         'With a wrong number, the motor may shake, lose power or get too hot at high speed. One manual says not to change it. Use small steps, and look at the motor axis values.',
     // Only in the explanations of settings
     'risk.brand':
-        '15 is no brand. In all firmware that we could read, a write then stores none of the settings, only the model and hidden upper limits, and the controller seems to be read-only. Nobody has tried it.',
+        '15 is no brand. In all firmware that we could read, a write then stores none of the settings, only the model and hidden upper limits, and the controller seems to be read-only.',
     'risk.currentTimeOff':
         'In one firmware version, the sport mode current limit then applies all the time, in every gear, instead of falling to "Charging current limit".',
     'risk.hillDescent':
@@ -549,7 +550,7 @@ export const enUSController: LanguageData = {
     'notice.bridge.busFailed':
         'There were too many errors on the CAN bus, so the adapter stopped sending. Check the plugs and wires, then disconnect and connect again.',
     'notice.bridge.otherAdapter':
-        'Another adapter talks to the controller too. Unplug the blue adapter, or disconnect it.',
+        'Another adapter talks to the controller too. Disconnect it, or unplug it.',
     'notice.bridge.pair':
         'If your device asks to pair, accept that. Is this adapter new for this device, or did it forget this device? Then remove "Revvia CAN Bridge" in the Bluetooth settings of this device if it is there. Hold the large button of the adapter for 3 seconds until it blinks in cyan (blue-green), release it, and connect again within 60 seconds.',
     'notice.bridge.vehicle':
@@ -566,6 +567,8 @@ export const enUSController: LanguageData = {
         'Viewing the file {name}. The controller has the same settings.',
     'notice.last':
         'Read at {time}, not live. The controller may be different now.',
+    'notice.locked':
+        'This controller is locked. With brand number 15, it stores none of the settings that you write.',
     'notice.noAnswer':
         'No answer from the controller. Turn the vehicle on, and check the adapter.',
     'notice.noAnswerBluetooth':
@@ -740,7 +743,7 @@ export const enUSController: LanguageData = {
     'problem.cableOpen':
         'The adapter did not open. Close other programs and pages that use it, or plug it in again.',
     'problem.cableIsCanAdapter':
-        'That is the CAN adapter for the Capture page. Choose the blue adapter for the controller.',
+        'That adapter only works on the Capture page. Choose another one for the controller.',
     'problem.cableUnsupported':
         'This USB device does not work in this way. Try the other USB method, or another adapter.',
     'problem.sendStuck': 'The adapter stopped accepting data. Connect again.',

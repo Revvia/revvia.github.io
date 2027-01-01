@@ -52,6 +52,7 @@ beforeEach(() => {
     beginTest();
     Bridge.timing = {
         // Long enough for a busy computer
+        leave: 3000,
         answer: 3000,
         operation: 5000,
         packets: 10000,
@@ -397,8 +398,215 @@ test('a write that nobody heard of may have arrived', async () => {
     assert.equal(verdictOf(write), 'mixed');
 });
 
+// What this browser remembers
+const store = () => {
+    const values = new Map<string, string>();
+    const before = globalThis.localStorage;
+    (globalThis as any).localStorage = {
+        getItem: (key: string) => values.get(key) ?? null,
+        removeItem: (key: string) => values.delete(key),
+        setItem: (key: string, value: string) => values.set(key, value),
+    };
+    whenDone(() => {
+        globalThis.localStorage = before;
+    });
+
+    return values;
+};
+
+// For a recording whose content doesn't matter
+const newSink = () => new Proxy({} as any, { get: () => () => {} });
+
+// Another tab of this browser that uses a CAN Bridge
+const openOtherTab = () => {
+    let close = () => {};
+    const closed = new Promise<void>((done) => (close = done));
+    navigator.locks.request(
+        'revvia-can-bridge another tab',
+        { mode: 'shared' },
+        () => closed
+    );
+    whenDone(close);
+};
+
+test('turns sending off before it leaves, because the link can stay', async () => {
+    const { bluetooth, bridge } = setup();
+    const values = store();
+    bridge.leaksLink = true;
+    await bluetooth.connect();
+    assert.ok(bridge.maySend);
+    assert.equal(values.size, 1);
+    await bluetooth.disconnect();
+    assert.equal(values.size, 0);
+    assert.equal(bridge.maySend, false);
+    assert.deepEqual(bridge.commands.slice(-2), [[6, 0], [4]]);
+
+    // Then it can record, and be used for the settings again.
+    const source = new BluetoothSource();
+    await source.start(250, newSink());
+    await source.stop();
+    await bluetooth.connect();
+    assert.ok(bridge.maySend);
+});
+
+test('takes over what a closed tab left', async () => {
+    const { bluetooth, bridge } = setup();
+    const values = store();
+    bridge.leaksLink = true;
+    await bluetooth.connect();
+    const changed = [...values];
+    await bluetooth.disconnect();
+    // As if the tab was closed instead
+    const close = () => {
+        changed.forEach(([key, value]) => values.set(key, value));
+        bridge.leaveOn();
+    };
+    close();
+    const source = new BluetoothSource();
+    await source.start(250, newSink());
+    assert.equal(bridge.maySend, false);
+    assert.equal(values.size, 1);
+    await source.stop();
+    assert.equal(values.size, 0);
+
+    close();
+    // Unless the browser doesn't say who uses it
+    const { locks } = navigator;
+    const silent = {
+        query: () => Promise.reject(new Error('No')),
+        request: async () => {},
+    };
+    Object.assign(navigator, { locks: silent });
+    await assert.rejects(bluetooth.connect(), /REV_6334/);
+    Object.assign(navigator, { locks });
+    bridge.bitRate = 500;
+    await bluetooth.connect();
+    assert.equal(bridge.bitRate, 250);
+    assert.ok(bridge.maySend);
+});
+
+test('changes nothing for another browser, program or website', async () => {
+    const { bluetooth, bridge } = setup();
+    store();
+    bridge.unpaired = 0;
+    bridge.leaveOn();
+    await assert.rejects(
+        new BluetoothSource().start(250, newSink()),
+        /REV_6202/
+    );
+    bridge.leaveOn();
+    await assert.rejects(bluetooth.connect(), /REV_6334/);
+    assert.deepEqual(bridge.commands, []);
+});
+
+test('a recording waits until the settings have left', async () => {
+    const { bluetooth, bridge } = setup();
+    bridge.leaksLink = true;
+    await bluetooth.connect();
+    const left = bluetooth.disconnect();
+    const source = new BluetoothSource();
+    await source.start(250, newSink());
+    await source.stop();
+    await left;
+});
+
+test('reads the settings again when the link stayed', async () => {
+    const { bridge, reconnect } = await start();
+    bridge.leaksLink = true;
+    await reconnect();
+});
+
+test('other tabs see who uses the adapter', async () => {
+    const { bluetooth } = setup();
+    const uses = async () =>
+        (await navigator.locks.query())
+            .held!.map(({ name }) => name!.split(' '))
+            .filter(([name]) => name === 'revvia-can-bridge')
+            .map(([, use]) => use);
+    await bluetooth.connect();
+    assert.deepEqual(await uses(), ['settings']);
+    await bluetooth.disconnect();
+    assert.deepEqual(await uses(), []);
+    const source = new BluetoothSource();
+    await source.start(250, newSink());
+    assert.deepEqual(await uses(), ['recording']);
+    await source.stop();
+    assert.deepEqual(await uses(), []);
+});
+
+test('leaves after the operation that is running', async () => {
+    const { bluetooth, bridge } = setup();
+    bridge.leaksLink = true;
+    bridge.operation = 30;
+    const connecting = bluetooth.connect();
+    await until('the filter', () => bridge.commands.some(([x]) => x === 9));
+    // The next one has begun.
+    await wait(15);
+    await bluetooth.disconnect();
+    assert.equal(await connecting, false);
+    assert.deepEqual(bridge.commands.slice(-2), [[6, 0], [4]]);
+});
+
+test('disconnects from an adapter that does not respond', async () => {
+    const { bluetooth, bridge } = setup();
+    const values = store();
+    Bridge.timing.leave = 30;
+    await bluetooth.connect();
+    bridge.fails = () => new Promise(() => {});
+    await bluetooth.disconnect();
+    assert.equal(bridge.gatt.connected, false);
+    // So the next one may turn it off.
+    assert.equal(values.size, 1);
+});
+
+test('does not try again after it was disconnected', async () => {
+    const { bluetooth, bridge } = setup();
+    bluetooth.timing.retry = 50;
+    let attempts = 0;
+    bridge.gatt.connect = async () => {
+        attempts += 1;
+        throw new DOMException('Connection failed.', 'NetworkError');
+    };
+    const connecting = bluetooth.connect();
+    await until('the first attempt', () => attempts === 1);
+    await wait(5);
+    await bluetooth.disconnect();
+    assert.equal(await connecting, false);
+    assert.equal(attempts, 1);
+});
+
+test('the first attempt to connect can fail', async () => {
+    const { bluetooth, bridge } = setup();
+    const { connect } = bridge.gatt;
+    bridge.gatt.connect = async () => {
+        bridge.gatt.connect = connect;
+        throw new DOMException('Connection failed.', 'NetworkError');
+    };
+    await bluetooth.connect();
+    assert.ok(bluetooth.isBridge);
+});
+
+test('changes nothing for another tab, also when it gives up', async () => {
+    const { bluetooth, bridge } = setup();
+    openOtherTab();
+    const values = store();
+    const source = new BluetoothSource();
+    bridge.leaksLink = true;
+    await bluetooth.connect();
+    bridge.leak();
+    const { length } = bridge.commands;
+    await until('it gives up', () => !bluetooth.isBridge);
+    await bluetooth.disconnect();
+    // Although this tab didn't turn off everything
+    assert.equal(values.size, 1);
+    await assert.rejects(source.start(250, newSink()), /REV_6202/);
+    assert.equal(bridge.commands.length, length);
+    assert.ok(bridge.maySend);
+});
+
 test('leaves a recording in another tab alone', async () => {
     const { bluetooth, bridge } = setup();
+    openOtherTab();
     bridge.streaming = true;
     await assert.rejects(bluetooth.connect(), /REV_6331/);
     assert.deepEqual(bridge.commands, []);
@@ -423,6 +631,7 @@ test('a recording can not begin while the settings connect again', async () => {
 
 test('stops connecting again when another tab records', async () => {
     const { bluetooth, bridge } = setup();
+    openOtherTab();
     await bluetooth.connect();
     const lost: string[] = [];
     bluetooth.lost().subscribe((x) => lost.push(x.message));

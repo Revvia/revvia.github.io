@@ -30,7 +30,9 @@ import {
     resetPayload,
     toHex,
 } from '../controller/protocol';
+import { isBridgeElsewhere, markChanged } from '../recording/adapter-use';
 import { Problem } from '../controller/problem';
+import { restartNotifications } from './bluetooth-chooser';
 import { steadyNow } from '../controller/clock';
 import { pause, unlessAborted, within } from '../controller/async';
 import { VotolReply, VotolRequest, VotolTalk } from '../controller/votol-talk';
@@ -91,6 +93,8 @@ export class Bridge {
     static timing = {
         // The adapter gives up sooner than this when it can't send.
         answer: 6000,
+        // For turning everything off before disconnecting
+        leave: 1000,
         // For one operation of Bluetooth or USB
         operation: 5000,
         // Between attempts to read while pairing
@@ -118,9 +122,13 @@ export class Bridge {
     private _busFailed = false;
     // Questions whose answer is passed on already
     private _forwarded = new WeakSet<Promise<VotolReply>>();
+    // Since this changes something in the adapter
+    private _hasChanged = false;
     // One operation at a time, because Android refuses more
     private _operations: Promise<unknown> = Promise.resolve();
     private _pages: number[] = [];
+    // The last operation, also when nobody waits for it anymore
+    private _running: Promise<unknown> = Promise.resolve();
     private _talk = new VotolTalk((frames) => this._sendFrames(frames));
 
     private constructor(
@@ -170,22 +178,60 @@ export class Bridge {
         this.hint.next(null);
     }
 
+    // Before this disconnects. Some systems keep the connection of a paired device, and then
+    // the adapter would go on with what this turned on. What it already has, it still sends.
+    // It does these two in order, and nobody could do anything about another answer.
+    async leave() {
+        const isConnected = !this._abort.signal.aborted;
+        this.close();
+
+        // Somebody else can use it.
+        if (!isConnected || !this._hasChanged) {
+            return;
+        }
+
+        try {
+            await within(
+                (async () => {
+                    await this._running;
+
+                    for (const command of [
+                        commands.onlyListen(),
+                        commands.stop(),
+                    ]) {
+                        await this._command.writeValueWithResponse(command);
+                    }
+
+                    markChanged(false);
+                })(),
+                Bridge.timing.leave,
+                () => new Error('REV_6336 It did not end in time')
+            );
+        } catch (error) {
+            this._log(`${error}`);
+        }
+    }
+
     // Pairs, and waits until the vehicle is on.
     async start() {
         const status = await this._firstStatus();
         const { bitRate, detecting, inUse, maySend, streaming } = status;
 
+        const isElsewhere = streaming && (await isBridgeElsewhere('settings'));
+
         // Another tab can use the same adapter, also for the settings.
-        if (inUse || (streaming && maySend)) {
+        if (inUse || (isElsewhere && maySend)) {
             throw inUseProblem();
         }
 
         // A recording must only listen.
-        if (streaming) {
+        if (isElsewhere) {
             throw new Problem('bridgeRecords', 'REV_6331 It is recording');
         }
 
-        await this._do(() => this._command.startNotifications());
+        this._hasChanged = true;
+        markChanged(true);
+        await this._do(() => restartNotifications(this._command));
         const version = parseVersion(
             await this._ask([...commands.version()]).answer
         );
@@ -205,6 +251,11 @@ export class Bridge {
             );
         }
 
+        // A tab that is closed left it like that, and it keeps the bit rate meanwhile.
+        if (maySend) {
+            await this._set(commands.onlyListen());
+        }
+
         // The search of an earlier program goes on without it.
         if (detecting || bitRate !== BIT_RATE) {
             await this._set(commands.bitRate(BIT_RATE));
@@ -214,7 +265,7 @@ export class Bridge {
             await this._set(command);
         }
 
-        await this._do(() => this._frames.startNotifications());
+        await this._do(() => restartNotifications(this._frames));
         await this._set(commands.start(false));
         // Sending at a wrong bit rate would disturb the bus.
         await this._waitForTraffic();
@@ -461,7 +512,7 @@ export class Bridge {
     private _stopSending() {
         this._busFailed = true;
         this.hint.next('busFailed');
-        this._set(bridgeCommands.onlyListen()).catch((error) =>
+        this._set(commands.onlyListen()).catch((error) =>
             this._log(`${error}`)
         );
     }
@@ -564,9 +615,11 @@ export class Bridge {
         const { signal } = this._abort;
         const result = this._operations.then(() => {
             signal.throwIfAborted();
+            const running = operation();
+            this._running = running.catch(() => {});
 
             return within(
-                unlessAborted(signal, operation()),
+                unlessAborted(signal, running),
                 limit,
                 () => new Error('REV_6328 An operation did not end')
             );

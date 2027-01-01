@@ -81,7 +81,7 @@ export class PageNoticesComponent extends BaseComponent {
     // "connect" is the page for connecting, which shows no settings. "ride" only
     // has what makes riding dangerous. "write" says by itself what happened to a
     // write. "remote" is the page for remote control, which says by itself what is
-    // wrong, and so does "firmware".
+    // wrong, and so do "firmware" and "unlock".
     page = '';
     private readonly _bluetoothService = di(BluetoothService);
     private readonly _connectService = di(ConnectService);
@@ -123,6 +123,9 @@ export class PageNoticesComponent extends BaseComponent {
                         connectError: error,
                         faults: faults.map((bit) => faultName(bit, this._text)),
                         settings,
+                        showsLocked:
+                            this.page === 'write' ||
+                            (this.page === '' && tab !== 'dashboard'),
                         showsSettings: this.page === '',
                         status,
                         tab,
@@ -150,6 +153,7 @@ export class PageNoticesComponent extends BaseComponent {
                                 (notice.id === 'write' && isDangerous)
                             );
                         case 'remote':
+                        case 'unlock':
                             return isUrgent(notice);
                         // These two say more about silence.
                         case 'firmware':
@@ -172,6 +176,7 @@ export class PageNoticesComponent extends BaseComponent {
             connect: () => history.pushState({}, '', '/connect'),
             reconnect: () => this._connectService.reconnect(),
             showFaults: () => this._tabService.select('dashboard'),
+            showUnlock: () => history.pushState({}, '', '/unlock'),
             showWrite: () => history.pushState({}, '', '/write'),
             showVehicle: () => this._settingsService.showVehicle(),
             tryAgain: () => this._controllerService.read(),

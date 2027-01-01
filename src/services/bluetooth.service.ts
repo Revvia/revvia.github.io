@@ -1,9 +1,16 @@
 import { BehaviorSubject, Subject } from 'rxjs';
 import { ADAPTER_SERVICE } from '../recording/adapter-protocol';
-import { claimAdapter, releaseAdapter } from '../recording/adapter-use';
+import {
+    adapterLeft,
+    claimAdapter,
+    leaveAdapter,
+    releaseAdapter,
+} from '../recording/adapter-use';
 import {
     bluetoothProblem,
     chooseBluetoothDevice,
+    connectTwice,
+    restartNotifications,
     unreachable,
 } from './bluetooth-chooser';
 import { Bridge, BridgeHint } from './bridge';
@@ -202,12 +209,20 @@ export class BluetoothService implements MessageInterface {
                 return false;
             }
 
+            await adapterLeft();
+
+            if (cancelled()) {
+                return false;
+            }
+
             claimAdapter('settings', device);
             this._device = device;
             this._reconnectUntil = null;
             this._logService.event(`Device selected: ${device.name}`);
             this._state.next(BluetoothState.CONNECTING);
-            await this._connectInTime(this.timing.connect, cancelled);
+            await connectTwice(device, this.timing.retry, cancelled, () =>
+                this._connectInTime(this.timing.connect, cancelled)
+            );
             this._lastDevice = chosen ? this._lastDevice : device;
             this._state.next(BluetoothState.CONNECTED);
 
@@ -232,22 +247,36 @@ export class BluetoothService implements MessageInterface {
     // Also cancels connecting and reconnecting.
     async disconnect() {
         if (this._state.getValue() === BluetoothState.CLOSED) {
+            await adapterLeft();
+
             return;
         }
 
         this._attempt += 1;
+        const bridge = this._bridge;
         const device = this._device;
+        // First, because the end of the connection also closes the bridge.
+        const left = bridge?.leave();
 
         if (device) {
             this._endConnection();
-            this._logService.event('Disconnecting from GATT server');
-            // This also ends an attempt to connect.
-            device.gatt!.disconnect();
-            releaseAdapter('settings');
+            const disconnect = () => {
+                this._logService.event('Disconnecting from GATT server');
+                // This also ends an attempt to connect.
+                device.gatt!.disconnect();
+                releaseAdapter('settings', device);
+            };
+
+            if (left) {
+                leaveAdapter(left.then(disconnect));
+            } else {
+                disconnect();
+            }
         }
 
         this._device = null;
         this._state.next(BluetoothState.CLOSED);
+        await adapterLeft();
     }
 
     // What the user has to do with the Revvia CAN Bridge
@@ -453,7 +482,7 @@ export class BluetoothService implements MessageInterface {
         }
 
         this._logService.event('Starting notifications');
-        await characteristic.startNotifications();
+        await restartNotifications(characteristic);
         checkCancelled();
         this._endConnection();
         this._characteristic = characteristic;

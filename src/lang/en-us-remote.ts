@@ -39,7 +39,7 @@ export const enUSRemote: LanguageData = {
     // Why it stopped, or never began
     'remote.ended': 'You stopped it. The vehicle has its control back.',
     'remote.reason.adapter':
-        'Revvia CAN Bridge has no remote control. Use the blue adapter for this.',
+        'Revvia CAN Bridge has no remote control. Use another adapter for this.',
     'remote.reason.answer': 'Stopped: the controller did not answer.',
     'remote.reason.battery':
         'The battery voltage of {voltage} V is outside of the limits of the controller.',

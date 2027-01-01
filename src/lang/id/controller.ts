@@ -36,6 +36,7 @@ export const idController: LanguageData = {
     'action.keep': 'Batal',
     'action.reconnect': 'Hubungkan lagi',
     'action.showFaults': 'Tampilkan',
+    'action.showUnlock': 'Buka kunci',
     'action.showVehicle': 'Tampilkan pengaturan kontroler',
     'action.showWrite': 'Tampilkan',
     'action.tryAgain': 'Coba lagi',
@@ -535,7 +536,7 @@ export const idController: LanguageData = {
     'risk.weakFlux':
         'Dengan angka yang salah, motor penggerak mungkin bergetar, kehilangan tenaga, atau menjadi terlalu panas pada kecepatan tinggi. Satu manual menyebutkan agar ini tidak diubah. Gunakan langkah kecil, dan lihat nilai sumbu motor penggerak.',
     'risk.brand':
-        '15 bukan merek. Di semua firmware yang dapat kami baca, penulisan kemudian tidak menyimpan satu pun pengaturan, hanya model dan batas atas tersembunyi, dan kontroler tampak hanya dapat dibaca. Belum ada yang mencobanya.',
+        '15 bukan merek. Di semua firmware yang dapat kami baca, penulisan kemudian tidak menyimpan satu pun pengaturan, hanya model dan batas atas tersembunyi, dan kontroler tampak hanya dapat dibaca.',
     'risk.currentTimeOff':
         'Di satu versi firmware, batas arus mode sport kemudian berlaku sepanjang waktu, di setiap gigi, dan tidak turun ke "Batas arus pengisian".',
     'risk.hillDescent':
@@ -559,7 +560,7 @@ export const idController: LanguageData = {
     'notice.bridge.busFailed':
         'Ada terlalu banyak kesalahan di CAN bus, sehingga adaptor berhenti mengirim. Periksa konektor dan kabel, lalu putuskan koneksi dan hubungkan lagi.',
     'notice.bridge.otherAdapter':
-        'Adaptor lain juga berkomunikasi dengan kontroler. Cabut adaptor biru, atau putuskan koneksinya.',
+        'Adaptor lain juga berkomunikasi dengan kontroler. Putuskan koneksinya, atau cabut adaptor itu.',
     'notice.bridge.pair':
         'Jika perangkat Anda meminta pemasangan (pairing), terima permintaan itu. Apakah adaptor ini baru untuk perangkat ini, atau apakah adaptor melupakan perangkat ini? Jika ya, hapus "Revvia CAN Bridge" di pengaturan Bluetooth perangkat ini jika ada di sana. Tahan tombol besar adaptor selama 3 detik sampai berkedip dengan warna sian (cyan, biru kehijauan), lepaskan, dan hubungkan lagi dalam 60 detik.',
     'notice.bridge.vehicle':
@@ -578,6 +579,8 @@ export const idController: LanguageData = {
         'Menampilkan file {name}. Kontroler memiliki pengaturan yang sama.',
     'notice.last':
         'Dibaca pada {time}, bukan data langsung. Kontroler mungkin berbeda sekarang.',
+    'notice.locked':
+        'Kontroler ini terkunci. Dengan angka 15 sebagai merek, kontroler tidak menyimpan satu pun pengaturan yang Anda tulis.',
     'notice.noAnswer':
         'Tidak ada jawaban dari kontroler. Hidupkan kendaraan, dan periksa adaptor.',
     'notice.noAnswerBluetooth':
@@ -754,7 +757,7 @@ export const idController: LanguageData = {
     'problem.cableOpen':
         'Adaptor tidak dapat dibuka. Tutup program dan halaman lain yang menggunakannya, atau pasang lagi adaptor.',
     'problem.cableIsCanAdapter':
-        'Itu adaptor CAN untuk halaman "Rekam CAN". Pilih adaptor biru untuk kontroler.',
+        'Adaptor itu hanya berfungsi di halaman "Rekam CAN". Pilih adaptor lain untuk kontroler.',
     'problem.cableUnsupported':
         'Perangkat USB ini tidak berfungsi dengan cara ini. Coba metode USB yang lain, atau adaptor lain.',
     'problem.sendStuck': 'Adaptor berhenti menerima data. Hubungkan lagi.',
@@ -1522,7 +1525,7 @@ export const idController: LanguageData = {
     'remote.ended':
         'Anda menghentikannya. Kendaraan memegang kendalinya kembali.',
     'remote.reason.adapter':
-        'Revvia CAN Bridge tidak memiliki kendali jarak jauh. Gunakan adaptor biru untuk ini.',
+        'Revvia CAN Bridge tidak memiliki kendali jarak jauh. Gunakan adaptor lain untuk ini.',
     'remote.reason.answer': 'Dihentikan: kontroler tidak menjawab.',
     'remote.reason.battery':
         'Tegangan baterai {voltage} V berada di luar batas kontroler.',
@@ -1613,4 +1616,67 @@ export const idController: LanguageData = {
         'Tegangan harus naik saat gas dibuka. Ukur lagi, dan jangan hanya menukar angkanya. Jika tegangan memang turun, jangan gunakan pengaturan ini: motor penggerak dapat mulai dengan tenaga penuh.',
     'throttle.problem.voltage':
         'Tegangan ini tidak mungkin untuk gas. Pasokannya 3 sampai 5,5 V, dan sinyalnya lebih rendah.',
+
+    // Ending the factory mode of a controller
+    'unlock.title': 'Buka kunci kontroler',
+    'unlock.intro':
+        'Kontroler ini dalam mode pabrik, dengan angka 15 sebagai merek. Banyak orang menyebut ini batas busbar yang terkunci (busbar limit). Kontroler tidak menyimpan satu pun pengaturan yang Anda tulis, sehingga setelah mulai ulang pengaturan lama kembali.',
+    'unlock.what':
+        'Membuka kunci mengakhiri itu. Merek menjadi "Umum", dan pengaturan lainnya ditulis kembali seperti saat dibaca. Revvia menulis beberapa kali, dan memulai ulang kontroler setiap kali selesai menulis. Ini memakan waktu sekitar satu menit.',
+    'unlock.tested':
+        'Ini berhasil pada satu kontroler dengan firmware 94. Belum ada yang mencobanya pada kontroler lain.',
+    'unlock.limitRisk':
+        'Kontroler juga mendapat nilai tertinggi baru yang dapat diatur untuk "Batas arus mode sport" dan "Batas arus pengisian". Arus yang terlalu besar dapat merusak baterai, kabel, dan kontroler, atau menimbulkan kebakaran.',
+    'unlock.others':
+        'Untuk "Batas tegangan lebih", "Batas arus fase", dan "Pelemahan fluks mode sport", nilai tertinggi yang dapat diatur menjadi nilai saat ini.',
+    'unlock.limit': 'Arus tertinggi baru (A)',
+    'unlock.range': '{min} sampai {max} A',
+    'unlock.start': 'Buka kunci',
+    'unlock.question':
+        'Buka kunci kontroler ini, dan izinkan arus hingga {limit} A?',
+    'unlock.keep':
+        'Jangan matikan kendaraan, jangan sentuh gas, dan jangan tutup halaman ini.',
+    'unlock.step.limits': 'Langkah 1 dari 3: batas baru',
+    'unlock.step.brand': 'Langkah 2 dari 3: merek baru',
+    'unlock.step.brandAgain': 'Langkah 2 dari 3: merek baru, sekali lagi',
+    'unlock.step.undervoltage': 'Langkah 3 dari 3: mengakhiri mode pabrik',
+    'unlock.step.restore':
+        'Mengembalikan batas tegangan kurang ke nilai semula',
+    'unlock.result.unlocked':
+        'Kunci kontroler sudah terbuka dan kontroler menyimpan pengaturan lagi. Batas arus masih seperti sebelumnya. Anda dapat mengubahnya sekarang.',
+    'unlock.result.locked':
+        'Kontroler masih terkunci. Pengaturannya sama seperti sebelumnya.',
+    'unlock.result.notRestarted':
+        'Tidak ada yang menunjukkan bahwa kontroler telah dimulai ulang, jadi Revvia berhenti. Matikan lalu hidupkan kendaraan, dan hubungkan lagi. Kemudian bandingkan di halaman penulisan.',
+    'unlock.result.different':
+        'Kontroler tidak memiliki pengaturan yang seharusnya. Jangan gunakan kendaraan sampai pengaturannya benar. Halaman penulisan menunjukkan apa yang berbeda.',
+    'unlock.result.failed':
+        'Pembukaan kunci berhenti sebelum selesai. Matikan lalu hidupkan kendaraan, hubungkan lagi, dan bandingkan di halaman penulisan. Kemudian Anda dapat mencoba lagi.',
+    'unlock.result.notStarted': 'Tidak ada yang dikirim ke kontroler.',
+    'unlock.result.unstored':
+        'Kontroler masih terkunci. Setelah mulai ulang, pengaturannya berbeda dari sebelumnya. Mungkin kontroler tidak pernah menyimpan pengaturan yang sebelumnya. Jangan gunakan kendaraan sampai pengaturannya benar. Kemudian Anda dapat mencoba lagi.',
+    'unlock.undervoltageRisk':
+        'Jangan gunakan kendaraan sebelum Anda membandingkan. Batas tegangan kurang mungkin 2,1 V, yang hampir tidak melindungi baterai.',
+    'unlock.showWrite': 'Buka halaman penulisan',
+    'unlock.cannot.notLocked':
+        'Kontroler ini tidak terkunci. Angka mereknya bukan 15.',
+    'unlock.cannot.adapter':
+        'Adaptor ini tidak dapat membuka kunci kontroler. Gunakan adaptor lain.',
+    'unlock.cannot.fault':
+        'Kontroler melaporkan gangguan pada dirinya sendiri atau memorinya, atau bahwa motor penggerak berputar saat tidak seharusnya. Revvia tidak membuka kuncinya dengan gangguan itu.',
+    'unlock.cannot.edits': 'Urungkan perubahan Anda dahulu.',
+    'unlock.cannot.learning':
+        'Sebuah port diatur ke self-learning, sehingga motor penggerak mungkin berputar sendiri saat mulai ulang. Revvia tidak membuka kunci kontroler seperti itu.',
+    'unlock.cannot.restart':
+        'Kontroler mungkin menampilkan pengaturan yang tidak disimpannya. Matikan lalu hidupkan kendaraan, dan hubungkan lagi. Jika ada yang ditulis dengan Revvia, bandingkan dahulu di halaman penulisan. Jika pesan ini tetap ada, kontroler mungkin mengalami gangguan. Dengan gangguan itu, Revvia tidak dapat membuka kuncinya.',
+    'unlock.cannot.which':
+        'Nyatakan dahulu di halaman penulisan apakah ini kontroler yang telah ditulisi sebelumnya.',
+    'unlock.cannot.unusual':
+        'Membuka kunci dapat mengubah suatu pengaturan: ada arus atau tegangan yang sangat tinggi, atau batas tegangan kurang adalah 2,1 V.',
+
+    'problem.unlockLimit': 'Masukkan bilangan bulat dari {min} sampai {max}.',
+    'problem.unlockRefused':
+        'Kontroler tidak seperti sebelumnya, jadi Revvia berhenti.',
+    'problem.unlockFault':
+        'Kontroler melaporkan gangguan pada dirinya sendiri atau memorinya, atau bahwa motor penggerak berputar saat tidak seharusnya. Jadi Revvia berhenti.',
 };

@@ -39,6 +39,7 @@ export const deController: LanguageData = {
     'action.keep': 'Abbrechen',
     'action.reconnect': 'Neu verbinden',
     'action.showFaults': 'Anzeigen',
+    'action.showUnlock': 'Entsperren',
     'action.showVehicle': 'Einstellungen des Controllers anzeigen',
     'action.showWrite': 'Anzeigen',
     'action.tryAgain': 'Erneut versuchen',
@@ -556,7 +557,7 @@ export const deController: LanguageData = {
     'risk.weakFlux':
         'Mit einer falschen Zahl kann der Motor bei hoher Geschwindigkeit rütteln, Leistung verlieren oder zu heiß werden. Ein Handbuch sagt, dass man das nicht ändern soll. Gehen Sie in kleinen Schritten vor, und sehen Sie sich die Achsenwerte des Motors an.',
     'risk.brand':
-        '15 ist keine Marke. In jeder Firmware, die wir lesen konnten, speichert ein Schreibvorgang dann keine der Einstellungen, nur das Modell und verborgene Obergrenzen, und der Controller scheint schreibgeschützt zu sein. Niemand hat es ausprobiert.',
+        '15 ist keine Marke. In jeder Firmware, die wir lesen konnten, speichert ein Schreibvorgang dann keine der Einstellungen, nur das Modell und verborgene Obergrenzen, und der Controller scheint schreibgeschützt zu sein.',
     'risk.currentTimeOff':
         'In einer Firmwareversion gilt der Strom-Grenzwert des Sportmodus dann die ganze Zeit, in jeder Fahrstufe, statt auf den „Ladestrom-Grenzwert“ zu sinken.',
     'risk.hillDescent':
@@ -580,7 +581,7 @@ export const deController: LanguageData = {
     'notice.bridge.busFailed':
         'Es gab zu viele Fehler auf dem CAN-Bus, daher sendet der Adapter nicht mehr. Prüfen Sie die Stecker und Kabel, dann trennen und verbinden Sie neu.',
     'notice.bridge.otherAdapter':
-        'Ein anderer Adapter spricht auch mit dem Controller. Ziehen Sie den blauen Adapter ab, oder trennen Sie seine Verbindung.',
+        'Ein anderer Adapter spricht auch mit dem Controller. Trennen Sie seine Verbindung, oder ziehen Sie ihn ab.',
     'notice.bridge.pair':
         'Wenn Ihr Gerät koppeln möchte, erlauben Sie das. Ist dieser Adapter neu für dieses Gerät, oder hat er dieses Gerät vergessen? Dann entfernen Sie „Revvia CAN Bridge“ in den Bluetooth-Einstellungen dieses Geräts, falls es dort steht. Halten Sie die große Taste des Adapters 3 Sekunden lang gedrückt, bis er cyan (blaugrün) blinkt, lassen Sie sie los, und verbinden Sie innerhalb von 60 Sekunden noch einmal.',
     'notice.bridge.vehicle':
@@ -599,6 +600,8 @@ export const deController: LanguageData = {
         'Angezeigt wird die Datei {name}. Der Controller hat dieselben Einstellungen.',
     'notice.last':
         'Um {time} gelesen, nicht live. Der Controller kann jetzt anders sein.',
+    'notice.locked':
+        'Dieser Controller ist gesperrt. Mit der Nummer 15 als Marke speichert er keine der Einstellungen, die Sie schreiben.',
     'notice.noAnswer':
         'Keine Antwort vom Controller. Schalten Sie das Fahrzeug ein und prüfen Sie den Adapter.',
     'notice.noAnswerBluetooth':
@@ -779,7 +782,7 @@ export const deController: LanguageData = {
     'problem.cableOpen':
         'Der Adapter ließ sich nicht öffnen. Schließen Sie andere Programme und Seiten, die ihn benutzen, oder stecken Sie ihn neu ein.',
     'problem.cableIsCanAdapter':
-        'Das ist der CAN-Adapter für die Seite „Mitschnitt“. Wählen Sie den blauen Adapter für den Controller.',
+        'Dieser Adapter funktioniert nur auf der Seite „Mitschnitt“. Wählen Sie einen anderen für den Controller.',
     'problem.cableUnsupported':
         'Dieses USB-Gerät funktioniert auf diese Weise nicht. Versuchen Sie die andere USB-Methode oder einen anderen Adapter.',
     'problem.sendStuck':
@@ -1522,6 +1525,68 @@ export const deController: LanguageData = {
     'problem.firmwareUnsure':
         'Der Adapter hat nicht die ganze Datei bestätigt. Spielen Sie sie noch einmal auf, außer wenn der Adapter zweimal kurz gepiept hat.',
 
+    // Ending the factory mode
+    'unlock.title': 'Controller entsperren',
+    'unlock.intro':
+        'Dieser Controller ist im Werksmodus, mit der Nummer 15 als Marke. Viele nennen das ein gesperrtes „busbar limit“. Er speichert keine der Einstellungen, die Sie schreiben, daher sind nach einem Neustart die alten wieder da.',
+    'unlock.what':
+        'Das Entsperren beendet das. Die Marke wird zu „Allgemein“, und die anderen Einstellungen werden so zurückgeschrieben, wie sie gelesen wurden. Revvia schreibt ein paar Mal und startet den Controller jedes Mal danach neu. Das dauert ungefähr eine Minute.',
+    'unlock.tested':
+        'Das hat bei einem Controller mit Firmware 94 funktioniert. Niemand hat es bei anderen ausprobiert.',
+    'unlock.limitRisk':
+        'Der Controller bekommt auch einen neuen höchsten einstellbaren Wert für „Strom-Grenzwert im Sportmodus“ und „Ladestrom-Grenzwert“. Zu viel Strom kann den Akku, die Leitungen und den Controller beschädigen oder einen Brand auslösen.',
+    'unlock.others':
+        'Bei „Überspannungs-Grenzwert“, „Phasenstrom-Grenzwert“ und „Feldschwächung im Sportmodus“ wird der jetzige Wert zum höchsten einstellbaren Wert.',
+    'unlock.limit': 'Neuer höchster Strom (A)',
+    'unlock.range': '{min} bis {max} A',
+    'unlock.start': 'Entsperren',
+    'unlock.question':
+        'Diesen Controller entsperren und bis zu {limit} A erlauben?',
+    'unlock.keep':
+        'Schalten Sie das Fahrzeug nicht aus, berühren Sie den Gasgeber nicht, und schließen Sie diese Seite nicht.',
+    'unlock.step.limits': 'Schritt 1 von 3: neue Grenzwerte',
+    'unlock.step.brand': 'Schritt 2 von 3: neue Marke',
+    'unlock.step.brandAgain': 'Schritt 2 von 3: neue Marke, noch einmal',
+    'unlock.step.undervoltage': 'Schritt 3 von 3: Werksmodus wird beendet',
+    'unlock.step.restore':
+        'Der Unterspannungs-Grenzwert wird auf den alten Wert zurückgestellt',
+    'unlock.result.unlocked':
+        'Der Controller ist entsperrt und speichert wieder Einstellungen. Die Grenzwerte für den Strom sind noch wie vorher. Sie können sie jetzt ändern.',
+    'unlock.result.locked':
+        'Der Controller ist noch gesperrt. Seine Einstellungen sind dieselben wie vorher.',
+    'unlock.result.notRestarted':
+        'Nichts zeigt, dass der Controller neu gestartet ist, daher hat Revvia aufgehört. Schalten Sie das Fahrzeug aus und wieder ein, und verbinden Sie sich erneut. Vergleichen Sie dann auf der Seite zum Schreiben.',
+    'unlock.result.different':
+        'Der Controller hat nicht die Einstellungen, die er haben sollte. Benutzen Sie das Fahrzeug nicht, bis sie richtig sind. Die Seite zum Schreiben zeigt, was anders ist.',
+    'unlock.result.failed':
+        'Das Entsperren wurde vorzeitig beendet. Schalten Sie das Fahrzeug aus und wieder ein, verbinden Sie sich erneut, und vergleichen Sie auf der Seite zum Schreiben. Dann können Sie es noch einmal versuchen.',
+    'unlock.result.notStarted': 'Es wurde nichts an den Controller gesendet.',
+    'unlock.result.unstored':
+        'Der Controller ist noch gesperrt. Nach dem Neustart hat er andere Einstellungen als vorher. Vielleicht hat er die von vorher nie gespeichert. Benutzen Sie das Fahrzeug nicht, bis die Einstellungen richtig sind. Dann können Sie es noch einmal versuchen.',
+    'unlock.undervoltageRisk':
+        'Benutzen Sie das Fahrzeug nicht, bevor Sie verglichen haben. Der Unterspannungs-Grenzwert beträgt möglicherweise 2,1 V, was den Akku kaum schützt.',
+    'unlock.showWrite': 'Seite zum Schreiben öffnen',
+    'unlock.cannot.notLocked':
+        'Dieser Controller ist nicht gesperrt. Die Nummer seiner Marke ist nicht 15.',
+    'unlock.cannot.adapter':
+        'Dieser Adapter kann keinen Controller entsperren. Benutzen Sie einen anderen Adapter.',
+    'unlock.cannot.fault':
+        'Der Controller meldet einen Fehler bei sich selbst oder seinem Speicher, oder dass sich der Motor gedreht hat, als er es nicht sollte. Revvia entsperrt ihn mit diesem Fehler nicht.',
+    'unlock.cannot.edits': 'Machen Sie zuerst Ihre Änderungen rückgängig.',
+    'unlock.cannot.learning':
+        'Ein Port ist auf Selbstlernen eingestellt, daher kann sich der Motor bei einem Neustart von selbst drehen. Revvia entsperrt einen solchen Controller nicht.',
+    'unlock.cannot.restart':
+        'Der Controller zeigt möglicherweise Einstellungen an, die er nicht gespeichert hat. Schalten Sie das Fahrzeug aus und wieder ein, und verbinden Sie sich erneut. Wenn etwas mit Revvia geschrieben wurde, vergleichen Sie es zuerst auf der Seite zum Schreiben. Wenn diese Meldung bleibt, hat der Controller möglicherweise einen Fehler. Mit diesem Fehler kann Revvia ihn nicht entsperren.',
+    'unlock.cannot.which':
+        'Geben Sie zuerst auf der Seite zum Schreiben an, ob das der Controller ist, in den zuvor geschrieben wurde.',
+    'unlock.cannot.unusual':
+        'Das Entsperren könnte eine Einstellung ändern: Ein Strom oder eine Spannung ist sehr hoch, oder der Unterspannungs-Grenzwert beträgt 2,1 V.',
+    'problem.unlockLimit': 'Geben Sie eine ganze Zahl von {min} bis {max} ein.',
+    'problem.unlockRefused':
+        'Der Controller ist nicht so, wie er vorher war, daher hat Revvia aufgehört.',
+    'problem.unlockFault':
+        'Der Controller meldet einen Fehler bei sich selbst oder seinem Speicher, oder dass sich der Motor gedreht hat, als er es nicht sollte. Daher hat Revvia aufgehört.',
+
     'remote.title': 'Fernsteuerung',
     'remote.open': 'Fernsteuerung öffnen',
     'remote.dangerTitle': 'Der Motor wird sich drehen',
@@ -1561,7 +1626,7 @@ export const deController: LanguageData = {
     'remote.ended':
         'Sie haben gestoppt. Das Fahrzeug hat seine Steuerung zurück.',
     'remote.reason.adapter':
-        'Revvia CAN Bridge hat keine Fernsteuerung. Verwenden Sie dafür den blauen Adapter.',
+        'Revvia CAN Bridge hat keine Fernsteuerung. Verwenden Sie dafür einen anderen Adapter.',
     'remote.reason.answer': 'Gestoppt: Der Controller hat nicht geantwortet.',
     'remote.reason.battery':
         'Die Akkuspannung von {voltage} V liegt außerhalb der Grenzwerte des Controllers.',

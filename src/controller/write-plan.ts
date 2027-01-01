@@ -316,7 +316,7 @@ export const selectsCanId = (settings: Settings) =>
 // If the app may restart the controller by itself. "record" is what is known about
 // it, and "plan" what is written next. With self-learning in any of them, the motor
 // may turn at the next start. In the factory mode, a restart brings back the old
-// settings, and repairing that needs steps that only the user can decide about.
+// settings. Only the unlock restarts it then, after the user agreed, see unlock.ts.
 export const mayRestart = (
     plan: WritePlan | null,
     record: ControllerRecord | null

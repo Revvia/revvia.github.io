@@ -37,7 +37,7 @@ export const BLUE_ADAPTER: readonly (readonly [number, number])[] = [
 // Only for settings as they were read, not for a mix of two. The versions alone are not
 // enough, because controllers on the serial connector had the same. Byte 67 doesn't
 // count, because the original software puts something else there when it saves a file.
-const isFromBlueAdapter = (settings: Settings) =>
+export const isFromBlueAdapter = (settings: Settings) =>
     BLUE_ADAPTER.every(([i, x]) => i === 67 || settings[i] === x);
 
 // If the versions are from the controller, and not from a CAN adapter or nowhere

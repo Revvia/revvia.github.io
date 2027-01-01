@@ -37,6 +37,7 @@ export const frController: LanguageData = {
     'action.keep': 'Annuler',
     'action.reconnect': 'Reconnecter',
     'action.showFaults': 'Afficher',
+    'action.showUnlock': 'Déverrouiller',
     'action.showVehicle': 'Afficher les réglages du contrôleur',
     'action.showWrite': 'Afficher',
     'action.tryAgain': 'Réessayer',
@@ -547,7 +548,7 @@ export const frController: LanguageData = {
     'risk.weakFlux':
         'Avec un nombre faux, le moteur peut trembler, perdre de la puissance ou devenir trop chaud à haute vitesse. Un manuel dit de ne pas le modifier. Procédez par petites étapes, et regardez les valeurs des axes du moteur.',
     'risk.brand':
-        '15 n’est pas une marque. Dans tous les firmwares que nous avons pu lire, une écriture ne mémorise alors aucun des réglages, seulement le modèle et des limites supérieures cachées, et le contrôleur semble être en lecture seule. Personne ne l’a essayé.',
+        '15 n’est pas une marque. Dans tous les firmwares que nous avons pu lire, une écriture ne mémorise alors aucun des réglages, seulement le modèle et des limites supérieures cachées, et le contrôleur semble être en lecture seule.',
     'risk.currentTimeOff':
         'Dans une version du firmware, la limite de courant du mode sport s’applique alors tout le temps, à tous les niveaux de vitesse, au lieu de descendre à « Limite du courant de charge ».',
     'risk.hillDescent':
@@ -571,7 +572,7 @@ export const frController: LanguageData = {
     'notice.bridge.busFailed':
         'Il y a eu trop d’erreurs sur le bus CAN, donc l’adaptateur a cessé d’envoyer. Vérifiez les connecteurs et les fils, puis déconnectez-vous et reconnectez-vous.',
     'notice.bridge.otherAdapter':
-        'Un autre adaptateur parle aussi au contrôleur. Débranchez l’adaptateur bleu, ou déconnectez-le.',
+        'Un autre adaptateur parle aussi au contrôleur. Déconnectez-le, ou débranchez-le.',
     'notice.bridge.pair':
         'Si votre appareil demande l’association, acceptez-la. Cet adaptateur est-il nouveau pour cet appareil, ou a-t-il oublié cet appareil ? Alors supprimez « Revvia CAN Bridge » dans les réglages Bluetooth de cet appareil s’il s’y trouve. Maintenez le grand bouton de l’adaptateur appuyé pendant 3 secondes jusqu’à ce qu’il clignote en cyan (bleu-vert), relâchez-le, et connectez-vous à nouveau dans les 60 secondes.',
     'notice.bridge.vehicle':
@@ -590,6 +591,8 @@ export const frController: LanguageData = {
         'Affichage du fichier {name}. Le contrôleur a les mêmes réglages.',
     'notice.last':
         'Lu à {time}, pas en direct. Le contrôleur est peut-être différent maintenant.',
+    'notice.locked':
+        'Ce contrôleur est verrouillé. Avec le numéro 15 comme marque, il ne mémorise aucun des réglages que vous écrivez.',
     'notice.noAnswer':
         'Pas de réponse du contrôleur. Allumez le véhicule, et vérifiez l’adaptateur.',
     'notice.noAnswerBluetooth':
@@ -769,7 +772,7 @@ export const frController: LanguageData = {
     'problem.cableOpen':
         'L’adaptateur ne s’est pas ouvert. Fermez les autres programmes et pages qui l’utilisent, ou rebranchez-le.',
     'problem.cableIsCanAdapter':
-        'C’est l’adaptateur CAN pour la page « Capture ». Choisissez l’adaptateur bleu pour le contrôleur.',
+        'Cet adaptateur ne fonctionne que sur la page « Capture ». Choisissez-en un autre pour le contrôleur.',
     'problem.cableUnsupported':
         'Cet appareil USB ne fonctionne pas de cette manière. Essayez l’autre méthode USB, ou un autre adaptateur.',
     'problem.sendStuck':
@@ -1515,6 +1518,69 @@ export const frController: LanguageData = {
     'problem.firmwareUnsure':
         'L’adaptateur n’a pas confirmé le fichier entier. Téléversez-le à nouveau, sauf si l’adaptateur a émis deux bips rapides.',
 
+    // Ending the factory mode
+    'unlock.title': 'Déverrouiller le contrôleur',
+    'unlock.intro':
+        'Ce contrôleur est en mode usine, avec le numéro 15 comme marque. Beaucoup appellent cela un « busbar limit » verrouillé. Il ne mémorise aucun des réglages que vous écrivez, donc après un redémarrage, les anciens sont de retour.',
+    'unlock.what':
+        'Le déverrouillage met fin à cela. La marque devient « Commune », et les autres réglages sont réécrits tels qu’ils ont été lus. Revvia écrit plusieurs fois, et redémarre le contrôleur après chaque écriture. Cela prend environ une minute.',
+    'unlock.tested':
+        'Cela a fonctionné sur un contrôleur avec le firmware 94. Personne ne l’a essayé sur d’autres.',
+    'unlock.limitRisk':
+        'Le contrôleur reçoit aussi une nouvelle valeur maximale réglable pour « Limite de courant du mode sport » et « Limite du courant de charge ». Trop de courant peut endommager la batterie, les fils et le contrôleur, ou provoquer un incendie.',
+    'unlock.others':
+        'Pour « Limite de surtension », « Limite du courant de phase » et « Défluxage du mode sport », la valeur maximale réglable devient la valeur actuelle.',
+    'unlock.limit': 'Nouveau courant maximal (A)',
+    'unlock.range': '{min} à {max} A',
+    'unlock.start': 'Déverrouiller',
+    'unlock.question':
+        'Déverrouiller ce contrôleur, et autoriser jusqu’à {limit} A ?',
+    'unlock.keep':
+        'N’éteignez pas le véhicule, ne touchez pas à l’accélérateur, et ne fermez pas cette page.',
+    'unlock.step.limits': 'Étape 1 sur 3 : nouvelles limites',
+    'unlock.step.brand': 'Étape 2 sur 3 : nouvelle marque',
+    'unlock.step.brandAgain':
+        'Étape 2 sur 3 : nouvelle marque, encore une fois',
+    'unlock.step.undervoltage': 'Étape 3 sur 3 : fin du mode usine',
+    'unlock.step.restore':
+        'Rétablissement de la limite de sous-tension d’avant',
+    'unlock.result.unlocked':
+        'Le contrôleur est déverrouillé et mémorise à nouveau les réglages. Les limites du courant sont encore comme avant. Vous pouvez les modifier maintenant.',
+    'unlock.result.locked':
+        'Le contrôleur est toujours verrouillé. Ses réglages sont les mêmes qu’avant.',
+    'unlock.result.notRestarted':
+        'Rien ne montre que le contrôleur a redémarré, donc Revvia s’est arrêté. Éteignez et rallumez le véhicule, et reconnectez-vous. Comparez ensuite sur la page d’écriture.',
+    'unlock.result.different':
+        'Le contrôleur n’a pas les réglages qu’il devrait avoir. N’utilisez pas le véhicule tant qu’ils ne sont pas corrects. La page d’écriture montre ce qui est différent.',
+    'unlock.result.failed':
+        'Le déverrouillage s’est arrêté avant la fin. Éteignez et rallumez le véhicule, reconnectez-vous, et comparez sur la page d’écriture. Ensuite, vous pouvez réessayer.',
+    'unlock.result.notStarted': 'Rien n’a été envoyé au contrôleur.',
+    'unlock.result.unstored':
+        'Le contrôleur est toujours verrouillé. Après le redémarrage, il a d’autres réglages qu’avant. Peut-être qu’il n’a jamais mémorisé ceux d’avant. N’utilisez pas le véhicule tant que les réglages ne sont pas corrects. Ensuite, vous pouvez réessayer.',
+    'unlock.undervoltageRisk':
+        'N’utilisez pas le véhicule avant d’avoir comparé. La limite de sous-tension est peut-être de 2,1 V, ce qui ne protège presque pas la batterie.',
+    'unlock.showWrite': 'Ouvrir la page d’écriture',
+    'unlock.cannot.notLocked':
+        'Ce contrôleur n’est pas verrouillé. Son numéro de marque n’est pas 15.',
+    'unlock.cannot.adapter':
+        'Cet adaptateur ne peut pas déverrouiller un contrôleur. Utilisez un autre adaptateur.',
+    'unlock.cannot.fault':
+        'Le contrôleur signale un défaut concernant lui-même ou sa mémoire, ou que le moteur a tourné alors qu’il ne devait pas. Revvia ne le déverrouille pas avec ce défaut.',
+    'unlock.cannot.edits': 'Annulez d’abord vos modifications.',
+    'unlock.cannot.learning':
+        'Un port est réglé sur l’auto-apprentissage, donc le moteur peut se mettre à tourner tout seul lors d’un redémarrage. Revvia ne déverrouille pas un contrôleur dans cet état.',
+    'unlock.cannot.restart':
+        'Le contrôleur affiche peut-être des réglages qu’il n’a pas mémorisés. Éteignez et rallumez le véhicule, et reconnectez-vous. Si quelque chose a été écrit avec Revvia, comparez-le d’abord sur la page d’écriture. Si ce message reste, le contrôleur a peut-être un défaut. Revvia ne peut pas le déverrouiller avec ce défaut.',
+    'unlock.cannot.which':
+        'Indiquez d’abord sur la page d’écriture si c’est le contrôleur dans lequel on a écrit auparavant.',
+    'unlock.cannot.unusual':
+        'Le déverrouillage pourrait modifier un réglage : une tension ou un courant est très élevé, ou la limite de sous-tension est de 2,1 V.',
+    'problem.unlockLimit': 'Saisissez un nombre entier de {min} à {max}.',
+    'problem.unlockRefused':
+        'Le contrôleur n’est pas comme il était avant, donc Revvia s’est arrêté.',
+    'problem.unlockFault':
+        'Le contrôleur signale un défaut concernant lui-même ou sa mémoire, ou que le moteur a tourné alors qu’il ne devait pas. Revvia s’est donc arrêté.',
+
     'remote.title': 'Commande à distance',
     'remote.open': 'Ouvrir la commande à distance',
     'remote.dangerTitle': 'Le moteur va tourner',
@@ -1554,7 +1620,7 @@ export const frController: LanguageData = {
     'remote.again': 'Recommencer',
     'remote.ended': 'Vous l’avez arrêtée. Le véhicule a repris les commandes.',
     'remote.reason.adapter':
-        'Revvia CAN Bridge ne permet pas la commande à distance. Utilisez l’adaptateur bleu pour cela.',
+        'Revvia CAN Bridge ne permet pas la commande à distance. Utilisez un autre adaptateur pour cela.',
     'remote.reason.answer': 'Arrêté : le contrôleur n’a pas répondu.',
     'remote.reason.battery':
         'La tension de la batterie de {voltage} V est hors des limites du contrôleur.',

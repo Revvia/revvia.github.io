@@ -143,6 +143,7 @@ import { TermsService } from './services/terms.service';
                 <div path="/saved" component="app-saved"></div>
                 <div path="/settings" component="app-settings"></div>
                 <div path="/throttle" component="app-throttle"></div>
+                <div path="/unlock" component="app-unlock"></div>
                 <div path="/write" component="app-write"></div>
                 <div path="**" component="app-redirect"></div>
             </app-router>
