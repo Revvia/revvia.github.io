@@ -321,6 +321,8 @@ test('when nothing is left to do, it asks once more', async () => {
 
     for (const isClosed of [false, true]) {
         if (isClosed) {
+            // Nobody is faster than the page.
+            await new Promise((resolve) => setTimeout(resolve, 50));
             await t.write.close();
             await until('closed', () => t.write.snapshot().records[0].isClosed);
         }
