@@ -574,7 +574,7 @@ export const ptController: LanguageData = {
     'notice.bridge.otherAdapter':
         'Outro adaptador também fala com o controlador. Desplugue o adaptador azul, ou desconecte-o.',
     'notice.bridge.pair':
-        'Se o seu dispositivo pedir o pareamento, aceite. Este adaptador é novo para este dispositivo, ou o software dele foi instalado novamente? Então remova "Revvia CAN Bridge" nas configurações de Bluetooth deste dispositivo, se estiver lá. Segure o botão grande do adaptador por 3 segundos até ele piscar em ciano (azul-esverdeado), solte-o e conecte novamente em até 60 segundos.',
+        'Se o seu dispositivo pedir o pareamento, aceite. Este adaptador é novo para este dispositivo, ou ele esqueceu este dispositivo? Então remova "Revvia CAN Bridge" nas configurações de Bluetooth deste dispositivo, se estiver lá. Segure o botão grande do adaptador por 3 segundos até ele piscar em ciano (azul-esverdeado), solte-o e conecte novamente em até 60 segundos.',
     'notice.bridge.smallPackets':
         'O Bluetooth só envia pacotes pequenos aqui, e as configurações precisam de pacotes maiores. Desconecte e conecte novamente. Se isso não ajudar, use outro telefone ou computador.',
     'notice.bridge.vehicle':
@@ -757,7 +757,7 @@ export const ptController: LanguageData = {
     'problem.bridgeSilent':
         'O adaptador não ouve nada no barramento CAN. Ligue o veículo, verifique os conectores e conecte novamente.',
     'problem.bridgeUnreachable':
-        'O adaptador não respondeu. Verifique a energia dele, chegue mais perto e desconecte-o de outros dispositivos. O software dele foi instalado novamente? Então remova "Revvia CAN Bridge" nas configurações de Bluetooth deste dispositivo, segure o botão grande do adaptador por 3 segundos até ele piscar em ciano e conecte novamente em até 60 segundos.',
+        'O adaptador não respondeu. Verifique a energia dele, chegue mais perto e desconecte-o de outros dispositivos. Ele esqueceu este dispositivo? Então remova "Revvia CAN Bridge" nas configurações de Bluetooth deste dispositivo, segure o botão grande do adaptador por 3 segundos até ele piscar em ciano e conecte novamente em até 60 segundos.',
     'problem.bridgeUnsupported': 'O Revvia CAN Bridge não consegue fazer isso.',
     'problem.cableLost':
         'A conexão com o adaptador foi perdida. Verifique o plugue USB e conecte novamente.',

@@ -561,7 +561,7 @@ export const enUSController: LanguageData = {
     'notice.bridge.otherAdapter':
         'Another adapter talks to the controller too. Unplug the blue adapter, or disconnect it.',
     'notice.bridge.pair':
-        'If your device asks to pair, accept that. Is this adapter new for this device, or was its software installed again? Then remove "Revvia CAN Bridge" in the Bluetooth settings of this device if it is there. Hold the large button of the adapter for 3 seconds until it blinks in cyan (blue-green), release it, and connect again within 60 seconds.',
+        'If your device asks to pair, accept that. Is this adapter new for this device, or did it forget this device? Then remove "Revvia CAN Bridge" in the Bluetooth settings of this device if it is there. Hold the large button of the adapter for 3 seconds until it blinks in cyan (blue-green), release it, and connect again within 60 seconds.',
     'notice.bridge.smallPackets':
         'Bluetooth only sends small packets here, and the settings need larger ones. Disconnect and connect again. If that does not help, use another phone or computer.',
     'notice.bridge.vehicle':
@@ -740,7 +740,7 @@ export const enUSController: LanguageData = {
     'problem.bridgeSilent':
         'The adapter hears nothing on the CAN bus. Turn the vehicle on, check the plugs, and connect again.',
     'problem.bridgeUnreachable':
-        'The adapter did not respond. Check its power, move closer, and disconnect it from other devices. Was its software installed again? Then remove "Revvia CAN Bridge" in the Bluetooth settings of this device, hold the large button of the adapter for 3 seconds until it blinks in cyan, and connect again within 60 seconds.',
+        'The adapter did not respond. Check its power, move closer, and disconnect it from other devices. Did it forget this device? Then remove "Revvia CAN Bridge" in the Bluetooth settings of this device, hold the large button of the adapter for 3 seconds until it blinks in cyan, and connect again within 60 seconds.',
     'problem.bridgeUnsupported': 'Revvia CAN Bridge can not do this.',
     'problem.cableLost':
         'The connection to the adapter was lost. Check the USB plug, and connect again.',

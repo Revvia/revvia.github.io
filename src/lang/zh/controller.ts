@@ -511,7 +511,7 @@ export const zhController: LanguageData = {
     'notice.bridge.otherAdapter':
         '另一个适配器也在与控制器通信。请拔下蓝色适配器，或断开它的连接。',
     'notice.bridge.pair':
-        '如果您的设备要求配对，请接受。此适配器是第一次与本设备一起使用，或者它的软件重新安装过吗？如果是，请在本设备的蓝牙设置中移除“Revvia CAN Bridge”（如果有）。按住适配器的大按钮 3 秒，直到它闪烁青色（蓝绿色），松开，然后在 60 秒内重新连接。',
+        '如果您的设备要求配对，请接受。此适配器是第一次与本设备一起使用，或者它忘记了本设备吗？如果是，请在本设备的蓝牙设置中移除“Revvia CAN Bridge”（如果有）。按住适配器的大按钮 3 秒，直到它闪烁青色（蓝绿色），松开，然后在 60 秒内重新连接。',
     'notice.bridge.smallPackets':
         '蓝牙在这里只发送小数据包，而设置需要更大的数据包。请断开并重新连接。如果没有帮助，请使用另一部手机或另一台电脑。',
     'notice.bridge.vehicle':
@@ -670,7 +670,7 @@ export const zhController: LanguageData = {
     'problem.bridgeSilent':
         '适配器在 CAN 总线上没有听到任何内容。请打开车辆电源，检查插头，然后重新连接。',
     'problem.bridgeUnreachable':
-        '适配器没有响应。请检查它的供电，靠近一些，并将它与其他设备断开。它的软件重新安装过吗？如果是，请在本设备的蓝牙设置中移除“Revvia CAN Bridge”，按住适配器的大按钮 3 秒，直到它闪烁青色，然后在 60 秒内重新连接。',
+        '适配器没有响应。请检查它的供电，靠近一些，并将它与其他设备断开。它忘记了本设备吗？如果是，请在本设备的蓝牙设置中移除“Revvia CAN Bridge”，按住适配器的大按钮 3 秒，直到它闪烁青色，然后在 60 秒内重新连接。',
     'problem.bridgeUnsupported': 'Revvia CAN Bridge 不能执行此操作。',
     'problem.cableLost':
         '与适配器的连接已丢失。请检查 USB 插头，然后重新连接。',

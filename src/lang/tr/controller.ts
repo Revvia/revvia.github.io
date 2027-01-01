@@ -558,7 +558,7 @@ export const trController: LanguageData = {
     'notice.bridge.otherAdapter':
         'Başka bir adaptör de motor sürücüsüyle konuşuyor. Mavi adaptörün fişini çıkarın veya bağlantısını kesin.',
     'notice.bridge.pair':
-        'Cihazınız eşleştirme isterse kabul edin. Bu adaptör bu cihaz için yeni mi veya yazılımı yeniden mi yüklendi? O zaman bu cihazın Bluetooth ayarlarında varsa "Revvia CAN Bridge" kaydını kaldırın. Adaptörün büyük düğmesini, camgöbeği renkte (mavi-yeşil) yanıp sönene kadar 3 saniye basılı tutun, bırakın ve 60 saniye içinde yeniden bağlanın.',
+        'Cihazınız eşleştirme isterse kabul edin. Bu adaptör bu cihaz için yeni mi yoksa adaptör bu cihazı unuttu mu? O zaman bu cihazın Bluetooth ayarlarında varsa "Revvia CAN Bridge" kaydını kaldırın. Adaptörün büyük düğmesini, camgöbeği renkte (mavi-yeşil) yanıp sönene kadar 3 saniye basılı tutun, bırakın ve 60 saniye içinde yeniden bağlanın.',
     'notice.bridge.smallPackets':
         'Bluetooth burada yalnızca küçük paketler gönderiyor ve ayarlar için daha büyükleri gerekiyor. Bağlantıyı kesip yeniden bağlanın. Bu yardımcı olmazsa başka bir telefon veya bilgisayar kullanın.',
     'notice.bridge.vehicle':
@@ -742,7 +742,7 @@ export const trController: LanguageData = {
     'problem.bridgeSilent':
         'Adaptör CAN hattında hiçbir şey duymuyor. Aracı açın, fişleri kontrol edin ve yeniden bağlanın.',
     'problem.bridgeUnreachable':
-        'Adaptör yanıt vermedi. Elektrik aldığını kontrol edin, yaklaşın ve diğer cihazlarla bağlantısını kesin. Yazılımı yeniden mi yüklendi? O zaman bu cihazın Bluetooth ayarlarında "Revvia CAN Bridge" kaydını kaldırın, adaptörün büyük düğmesini camgöbeği renkte yanıp sönene kadar 3 saniye basılı tutun ve 60 saniye içinde yeniden bağlanın.',
+        'Adaptör yanıt vermedi. Elektrik aldığını kontrol edin, yaklaşın ve diğer cihazlarla bağlantısını kesin. Adaptör bu cihazı unuttu mu? O zaman bu cihazın Bluetooth ayarlarında "Revvia CAN Bridge" kaydını kaldırın, adaptörün büyük düğmesini camgöbeği renkte yanıp sönene kadar 3 saniye basılı tutun ve 60 saniye içinde yeniden bağlanın.',
     'problem.bridgeUnsupported': 'Revvia CAN Bridge bunu yapamaz.',
     'problem.cableLost':
         'Adaptörle bağlantı koptu. USB fişini kontrol edin ve yeniden bağlanın.',

@@ -591,7 +591,7 @@ export const deController: LanguageData = {
     'notice.bridge.otherAdapter':
         'Ein anderer Adapter spricht auch mit dem Controller. Ziehen Sie den blauen Adapter ab, oder trennen Sie seine Verbindung.',
     'notice.bridge.pair':
-        'Wenn Ihr Gerät koppeln möchte, erlauben Sie das. Ist dieser Adapter neu für dieses Gerät, oder wurde seine Software neu installiert? Dann entfernen Sie „Revvia CAN Bridge“ in den Bluetooth-Einstellungen dieses Geräts, falls es dort steht. Halten Sie die große Taste des Adapters 3 Sekunden lang gedrückt, bis er cyan (blaugrün) blinkt, lassen Sie sie los, und verbinden Sie innerhalb von 60 Sekunden noch einmal.',
+        'Wenn Ihr Gerät koppeln möchte, erlauben Sie das. Ist dieser Adapter neu für dieses Gerät, oder hat er dieses Gerät vergessen? Dann entfernen Sie „Revvia CAN Bridge“ in den Bluetooth-Einstellungen dieses Geräts, falls es dort steht. Halten Sie die große Taste des Adapters 3 Sekunden lang gedrückt, bis er cyan (blaugrün) blinkt, lassen Sie sie los, und verbinden Sie innerhalb von 60 Sekunden noch einmal.',
     'notice.bridge.smallPackets':
         'Bluetooth sendet hier nur kleine Pakete, und die Einstellungen brauchen größere. Trennen und verbinden Sie neu. Wenn das nicht hilft, verwenden Sie ein anderes Telefon oder einen anderen Computer.',
     'notice.bridge.vehicle':
@@ -779,7 +779,7 @@ export const deController: LanguageData = {
     'problem.bridgeSilent':
         'Der Adapter hört nichts auf dem CAN-Bus. Schalten Sie das Fahrzeug ein, prüfen Sie die Stecker, und verbinden Sie noch einmal.',
     'problem.bridgeUnreachable':
-        'Der Adapter hat nicht reagiert. Prüfen Sie, ob er Strom hat, gehen Sie näher heran, und trennen Sie ihn von anderen Geräten. Wurde seine Software neu installiert? Dann entfernen Sie „Revvia CAN Bridge“ in den Bluetooth-Einstellungen dieses Geräts, halten Sie die große Taste des Adapters 3 Sekunden lang gedrückt, bis er cyan blinkt, und verbinden Sie innerhalb von 60 Sekunden noch einmal.',
+        'Der Adapter hat nicht reagiert. Prüfen Sie, ob er Strom hat, gehen Sie näher heran, und trennen Sie ihn von anderen Geräten. Hat er dieses Gerät vergessen? Dann entfernen Sie „Revvia CAN Bridge“ in den Bluetooth-Einstellungen dieses Geräts, halten Sie die große Taste des Adapters 3 Sekunden lang gedrückt, bis er cyan blinkt, und verbinden Sie innerhalb von 60 Sekunden noch einmal.',
     'problem.bridgeUnsupported': 'Revvia CAN Bridge kann das nicht.',
     'problem.cableLost':
         'Die Verbindung zum Adapter ging verloren. Prüfen Sie den USB-Stecker und verbinden Sie sich noch einmal.',
