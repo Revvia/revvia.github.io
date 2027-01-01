@@ -45,11 +45,11 @@ export const esAdapter: LanguageData = {
     'install.after.light':
         'Funciona cuando la luz late lentamente en azul. Si sigue apagada, instale de nuevo. Una luz roja larga con pausas cortas significa que el hardware CAN no arrancó. En ese caso, no conecte el adaptador al vehículo.',
     'install.after.pair':
-        'Vincule cada teléfono o computadora, uno tras otro. Si ya estaba vinculado antes, primero elimine "Revvia CAN Bridge" en sus ajustes de Bluetooth. En ese dispositivo, abra la página "Captura" y elija "Adaptador CAN Bluetooth". Después mantenga pulsado el botón grande de la parte superior del adaptador durante 3 segundos hasta que parpadee en cian, y suéltelo. En un plazo de 60 segundos, pulse "Iniciar grabación" y permita la vinculación.',
+        'Para usar Bluetooth, vincule cada teléfono o computadora, uno tras otro. Si ya estaba vinculado antes, primero elimine "Revvia CAN Bridge" en sus ajustes de Bluetooth. En ese dispositivo, abra la página "Captura" y elija "Adaptador CAN Bluetooth". Después mantenga pulsado el botón grande de la parte superior del adaptador durante 3 segundos hasta que parpadee en cian, y suéltelo. En un plazo de 60 segundos, pulse "Iniciar grabación" y permita la vinculación.',
     'install.after.paired':
         'Los teléfonos y computadoras que estaban vinculados antes siguen vinculados. Ahora también pueden leer y escribir los ajustes de un controlador Votol. Para vincular un dispositivo nuevo, mantenga pulsado el botón grande de arriba durante 3 segundos hasta que parpadee en cian, suéltelo y conecte en un plazo de 60 segundos. Para que el adaptador los olvide todos, mantenga pulsado el botón grande de arriba durante 10 segundos, hasta que se ponga blanco.',
     'install.after.use':
-        'Úselo en la página "Captura" para grabar. Para los ajustes de un controlador Votol, pulse "Adaptador Bluetooth" o "Adaptador USB" en la página "Conexión". Solo puede hacer una de las dos cosas a la vez.',
+        'Úselo en la página "Captura" para grabar. Para los ajustes de un controlador Votol, pulse "Adaptador Bluetooth" o "Adaptador USB" en la página "Conexión". No puede grabar y manejar los ajustes al mismo tiempo.',
 
     'problem.firmwareDamaged':
         'El archivo de firmware no corresponde a esta versión de Revvia, así que no se instaló nada. Si Revvia ofrece una actualización, instálela. Después inténtelo de nuevo.',

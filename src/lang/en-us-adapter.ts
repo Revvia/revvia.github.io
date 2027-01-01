@@ -43,11 +43,11 @@ export const enUSAdapter = {
     'install.after.light':
         'It works when the light slowly pulses in blue. If it stays dark, install again. A long red light with short gaps means that the CAN hardware did not start. Do not connect it to the vehicle then.',
     'install.after.pair':
-        'Pair each phone or computer, one after the other. If it was paired before, first remove "Revvia CAN Bridge" in its Bluetooth settings. On it, open the "Capture" page and choose "Bluetooth CAN Adapter". Then hold the large button on top of the adapter for 3 seconds until it blinks in cyan, and release it. Within 60 seconds, press "Start Recording" and allow pairing.',
+        'For Bluetooth, pair each phone or computer, one after the other. If it was paired before, first remove "Revvia CAN Bridge" in its Bluetooth settings. On it, open the "Capture" page and choose "Bluetooth CAN Adapter". Then hold the large button on top of the adapter for 3 seconds until it blinks in cyan, and release it. Within 60 seconds, press "Start Recording" and allow pairing.',
     'install.after.paired':
         'Phones and computers that were paired before are still paired. They can also read and write the settings of a Votol controller now. To pair a new one, hold the large button on top for 3 seconds until it blinks in cyan, release it, and connect within 60 seconds. To forget all of them, hold the large button on top for 10 seconds, until it turns white.',
     'install.after.use':
-        'Use it on the "Capture" page to record. For the settings of a Votol controller, press "Bluetooth Adapter" or "USB Adapter" on the "Connection" page. It can only do one of them at a time.',
+        'Use it on the "Capture" page to record. For the settings of a Votol controller, press "Bluetooth Adapter" or "USB Adapter" on the "Connection" page. It cannot record and handle settings at the same time.',
 
     'problem.firmwareDamaged':
         'The firmware file does not fit this version of Revvia, so nothing was installed. If Revvia offers an update, install it. Then try again.',

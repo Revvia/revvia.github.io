@@ -45,11 +45,11 @@ export const ptAdapter: LanguageData = {
     'install.after.light':
         'O adaptador funciona quando a luz pulsa lentamente em azul. Se ela continuar apagada, instale novamente. Uma luz vermelha longa com intervalos curtos significa que o hardware CAN não iniciou. Nesse caso, não conecte o adaptador ao veículo.',
     'install.after.pair':
-        'Pareie cada telefone ou computador, um de cada vez. Se ele já foi pareado antes, primeiro remova "Revvia CAN Bridge" nas configurações de Bluetooth dele. Nesse dispositivo, abra a página "Captura" e escolha "Adaptador CAN Bluetooth". Depois segure o botão grande em cima do adaptador por 3 segundos até piscar em ciano, e solte-o. Em até 60 segundos, pressione "Iniciar registro" e permita o pareamento.',
+        'Para usar o Bluetooth, pareie cada telefone ou computador, um de cada vez. Se ele já foi pareado antes, primeiro remova "Revvia CAN Bridge" nas configurações de Bluetooth dele. Nesse dispositivo, abra a página "Captura" e escolha "Adaptador CAN Bluetooth". Depois segure o botão grande em cima do adaptador por 3 segundos até piscar em ciano, e solte-o. Em até 60 segundos, pressione "Iniciar registro" e permita o pareamento.',
     'install.after.paired':
         'Os telefones e computadores que já estavam pareados continuam pareados. Agora eles também podem ler e gravar as configurações de um controlador Votol. Para parear um dispositivo novo, segure o botão grande em cima por 3 segundos até piscar em ciano, solte-o e conecte em até 60 segundos. Para que o adaptador esqueça todos, segure o botão grande em cima por 10 segundos, até ficar branco.',
     'install.after.use':
-        'Use-o na página "Captura" para registrar. Para as configurações de um controlador Votol, pressione "Adaptador Bluetooth" ou "Adaptador USB" na página "Conexão". Ele só pode fazer uma das duas coisas de cada vez.',
+        'Use-o na página "Captura" para registrar. Para as configurações de um controlador Votol, pressione "Adaptador Bluetooth" ou "Adaptador USB" na página "Conexão". Ele não pode registrar e lidar com as configurações ao mesmo tempo.',
 
     'problem.firmwareDamaged':
         'O arquivo do firmware não é compatível com esta versão do Revvia, por isso nada foi instalado. Se o Revvia oferecer uma atualização, instale-a. Depois tente novamente.',

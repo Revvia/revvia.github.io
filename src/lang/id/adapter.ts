@@ -45,11 +45,11 @@ export const idAdapter: LanguageData = {
     'install.after.light':
         'Adaptor berfungsi jika lampu berdenyut perlahan dengan warna biru. Jika lampu tetap padam, instal lagi. Lampu merah yang menyala lama dengan jeda singkat berarti perangkat keras CAN tidak mulai bekerja. Jika begitu, jangan hubungkan adaptor ke kendaraan.',
     'install.after.pair':
-        'Pasangkan (pairing) setiap ponsel atau komputer, satu per satu. Jika pernah dipasangkan, hapus dulu "Revvia CAN Bridge" di pengaturan Bluetooth perangkat itu. Di perangkat itu, buka halaman "Rekam CAN" dan pilih "Adaptor CAN Bluetooth". Lalu tahan tombol besar di atas adaptor selama 3 detik sampai berkedip dengan warna sian (cyan), dan lepaskan. Dalam 60 detik, tekan "Mulai merekam" dan izinkan pemasangan (pairing).',
+        'Untuk Bluetooth, pasangkan (pairing) setiap ponsel atau komputer, satu per satu. Jika pernah dipasangkan, hapus dulu "Revvia CAN Bridge" di pengaturan Bluetooth perangkat itu. Di perangkat itu, buka halaman "Rekam CAN" dan pilih "Adaptor CAN Bluetooth". Lalu tahan tombol besar di atas adaptor selama 3 detik sampai berkedip dengan warna sian (cyan), dan lepaskan. Dalam 60 detik, tekan "Mulai merekam" dan izinkan pemasangan (pairing).',
     'install.after.paired':
         'Ponsel dan komputer yang pernah dipasangkan (pairing) masih tetap dipasangkan. Sekarang semuanya juga dapat membaca dan menulis pengaturan kontroler Votol. Untuk memasangkan (pairing) perangkat baru, tahan tombol besar di atas selama 3 detik sampai berkedip dengan warna sian (cyan), lepaskan, dan hubungkan dalam 60 detik. Agar adaptor melupakan semuanya, tahan tombol besar di atas selama 10 detik, sampai menyala putih.',
     'install.after.use':
-        'Gunakan di halaman "Rekam CAN" untuk merekam. Untuk pengaturan kontroler Votol, tekan "Adaptor Bluetooth" atau "Adaptor USB" di halaman "Koneksi". Adaptor hanya dapat melakukan salah satunya pada satu waktu.',
+        'Gunakan di halaman "Rekam CAN" untuk merekam. Untuk pengaturan kontroler Votol, tekan "Adaptor Bluetooth" atau "Adaptor USB" di halaman "Koneksi". Adaptor tidak dapat merekam dan menangani pengaturan secara bersamaan.',
 
     'problem.firmwareDamaged':
         'File firmware tidak cocok dengan versi Revvia ini, sehingga tidak ada yang diinstal. Jika Revvia menawarkan pembaruan, instal pembaruan itu. Lalu coba lagi.',

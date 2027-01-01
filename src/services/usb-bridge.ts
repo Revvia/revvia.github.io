@@ -21,7 +21,7 @@ type Port = SerialPort | UsbSerialPort;
 // can have them too, so only its answer shows that it is the adapter.
 export const BRIDGE_DEVICE = { usbProductId: 0x4001, usbVendorId: 0x303a };
 // The USB port that is built into every ESP32-S3. The adapter has it while it waits for a
-// new firmware, and always with a firmware before 2.1.
+// new firmware, and always with a firmware before 2.2.
 export const CHIP_DEVICE = { usbProductId: 0x1001, usbVendorId: 0x303a };
 
 const isDevice = (port: Port, wanted: typeof BRIDGE_DEVICE) => {

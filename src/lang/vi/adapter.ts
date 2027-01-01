@@ -44,11 +44,11 @@ export const viAdapter: LanguageData = {
     'install.after.light':
         'Bộ chuyển đổi hoạt động khi đèn xanh dương sáng dần rồi mờ dần một cách chậm rãi. Nếu đèn vẫn tắt, hãy nạp lại. Đèn đỏ sáng lâu với những quãng tắt ngắn nghĩa là phần cứng CAN không khởi động được. Khi đó đừng kết nối bộ chuyển đổi với xe.',
     'install.after.pair':
-        'Hãy ghép đôi từng điện thoại hoặc máy tính, lần lượt từng thiết bị một. Nếu thiết bị đã được ghép đôi trước đây, trước tiên hãy xóa "Revvia CAN Bridge" trong cài đặt Bluetooth của thiết bị đó. Trên thiết bị đó, hãy mở trang "Thu dữ liệu CAN" và chọn "Bộ chuyển đổi Bluetooth CAN". Sau đó giữ nút lớn ở mặt trên của bộ chuyển đổi trong 3 giây cho đến khi nó nháy màu xanh lơ, rồi nhả nút. Trong vòng 60 giây, nhấn "Bắt đầu thu" và cho phép ghép đôi.',
+        'Để dùng Bluetooth, hãy ghép đôi từng điện thoại hoặc máy tính, lần lượt từng thiết bị một. Nếu thiết bị đã được ghép đôi trước đây, trước tiên hãy xóa "Revvia CAN Bridge" trong cài đặt Bluetooth của thiết bị đó. Trên thiết bị đó, hãy mở trang "Thu dữ liệu CAN" và chọn "Bộ chuyển đổi Bluetooth CAN". Sau đó giữ nút lớn ở mặt trên của bộ chuyển đổi trong 3 giây cho đến khi nó nháy màu xanh lơ, rồi nhả nút. Trong vòng 60 giây, nhấn "Bắt đầu thu" và cho phép ghép đôi.',
     'install.after.paired':
         'Điện thoại và máy tính đã ghép đôi trước đây vẫn được ghép đôi. Giờ đây chúng cũng có thể đọc và ghi cài đặt của bộ điều khiển Votol. Để ghép đôi một thiết bị mới, hãy giữ nút lớn ở mặt trên trong 3 giây cho đến khi nó nháy màu xanh lơ, nhả nút, và kết nối trong vòng 60 giây. Để bộ chuyển đổi quên tất cả, hãy giữ nút lớn ở mặt trên trong 10 giây, cho đến khi nó chuyển sang màu trắng.',
     'install.after.use':
-        'Dùng nó trên trang "Thu dữ liệu CAN" để thu. Với cài đặt của bộ điều khiển Votol, hãy nhấn "Bộ chuyển đổi Bluetooth" hoặc "Bộ chuyển đổi USB" trên trang "Kết nối". Mỗi lần nó chỉ có thể làm một trong hai việc.',
+        'Dùng nó trên trang "Thu dữ liệu CAN" để thu. Với cài đặt của bộ điều khiển Votol, hãy nhấn "Bộ chuyển đổi Bluetooth" hoặc "Bộ chuyển đổi USB" trên trang "Kết nối". Nó không thể vừa thu vừa xử lý cài đặt cùng một lúc.',
 
     'problem.firmwareDamaged':
         'Tệp firmware không phù hợp với phiên bản Revvia này, nên chưa nạp gì cả. Nếu Revvia đề nghị cập nhật, hãy cài bản cập nhật đó. Sau đó thử lại.',

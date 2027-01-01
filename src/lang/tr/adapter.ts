@@ -44,11 +44,11 @@ export const trAdapter: LanguageData = {
     'install.after.light':
         'Işık mavi renkte yavaşça parlayıp sönüyorsa adaptör çalışıyor. Işık hiç yanmıyorsa yazılımı tekrar yükleyin. Uzun süre yanan ve arada kısaca sönen kırmızı ışık, CAN donanımının başlamadığı anlamına gelir. O zaman adaptörü araca bağlamayın.',
     'install.after.pair':
-        'Her telefonu veya bilgisayarı sırayla, tek tek eşleştirin. Cihaz daha önce eşleştirildiyse önce onun Bluetooth ayarlarından "Revvia CAN Bridge" cihazını kaldırın. O cihazda "CAN Kaydı" sayfasını açın ve "Bluetooth CAN Adaptörü" seçeneğini seçin. Sonra adaptörün üstündeki büyük düğmeyi, camgöbeği renkte yanıp sönene kadar 3 saniye basılı tutun ve bırakın. 60 saniye içinde "Kaydı Başlat" düğmesine basın ve eşleştirmeye izin verin.',
+        'Bluetooth için her telefonu veya bilgisayarı sırayla, tek tek eşleştirin. Cihaz daha önce eşleştirildiyse önce onun Bluetooth ayarlarından "Revvia CAN Bridge" cihazını kaldırın. O cihazda "CAN Kaydı" sayfasını açın ve "Bluetooth CAN Adaptörü" seçeneğini seçin. Sonra adaptörün üstündeki büyük düğmeyi, camgöbeği renkte yanıp sönene kadar 3 saniye basılı tutun ve bırakın. 60 saniye içinde "Kaydı Başlat" düğmesine basın ve eşleştirmeye izin verin.',
     'install.after.paired':
         'Daha önce eşleştirilmiş telefonlar ve bilgisayarlar hâlâ eşleştirilmiş durumda. Artık bir Votol motor sürücüsünün ayarlarını da okuyup yazabilirler. Yeni bir cihazı eşleştirmek için üstteki büyük düğmeyi, camgöbeği renkte yanıp sönene kadar 3 saniye basılı tutun, bırakın ve 60 saniye içinde bağlanın. Adaptörün hepsini unutması için üstteki büyük düğmeyi, beyaz yanana kadar 10 saniye basılı tutun.',
     'install.after.use':
-        'Kayıt yapmak için "CAN Kaydı" sayfasında kullanın. Bir Votol motor sürücüsünün ayarları için "Bağlantı" sayfasında "Bluetooth Adaptörü" veya "USB Adaptörü" düğmesine basın. Aynı anda bunlardan yalnızca birini yapabilir.',
+        'Kayıt yapmak için "CAN Kaydı" sayfasında kullanın. Bir Votol motor sürücüsünün ayarları için "Bağlantı" sayfasında "Bluetooth Adaptörü" veya "USB Adaptörü" düğmesine basın. Aynı anda hem kayıt yapıp hem ayarlarla çalışamaz.',
 
     'problem.firmwareDamaged':
         'Yazılım dosyası Revvia’nın bu sürümüne uymuyor, bu yüzden hiçbir şey yüklenmedi. Revvia bir güncelleme sunarsa onu yükleyin. Sonra tekrar deneyin.',
