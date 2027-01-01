@@ -355,12 +355,18 @@ test('can be stopped while it connects', async () => {
 
 test('leaves an adapter alone that another program uses', async () => {
     const { device, firmware, service } = newConnection();
+    Object.assign(navigator, { usb: { addEventListener: () => {} } });
     firmware.inUse = true;
     assert.equal(await service.connect(SerialMethod.WEB_SERIAL), false);
     assert.equal(service.snapshot().error, 'problem.bridgeInUse (REV_6334)');
     assert.deepEqual(device.commands, []);
     // Over WebUSB it would be the same.
     assert.equal(service.otherSerialMethod(), null);
+    // Without an answer, it can help.
+    firmware.isOld = true;
+    usbBridgeTiming.greeting = 40;
+    assert.equal(await service.connect(SerialMethod.WEB_SERIAL), false);
+    assert.equal(service.otherSerialMethod(), SerialMethod.WEB_USB);
 
     const recorder = newRecorder();
     recorder.firmware.inUse = true;

@@ -427,19 +427,25 @@ test('after a failed write, nothing is written before a restart', async () => {
     }
 });
 
-test('a write that never began can be repeated', async () => {
-    const { bridge, controller, plan, write } = await failWrite(4, false);
-    assert.equal(
-        write.snapshot().failure!.text,
-        `${text('problem.bridgeNotSent')} (REV_6326)`
-    );
-    // As before it
-    assert.equal(write.snapshot().record, null);
-    bridge.onWrite = null;
-    await until('live', () => controller.snapshot().state === 'live');
-    await write.write(plan());
-    assert.equal(bridge.writes, 1);
-});
+// Busy, and used by another program
+for (const result of [4, 17]) {
+    test(`a write that never began can be repeated, result ${result}`, async () => {
+        const { bridge, controller, plan, write } = await failWrite(
+            result,
+            false
+        );
+        assert.equal(
+            write.snapshot().failure!.text,
+            `${text('problem.bridgeNotSent')} (REV_6326)`
+        );
+        // As before it
+        assert.equal(write.snapshot().record, null);
+        bridge.onWrite = null;
+        await until('live', () => controller.snapshot().state === 'live');
+        await write.write(plan());
+        assert.equal(bridge.writes, 1);
+    });
+}
 
 test('damaged answers are no silence, so nothing is written blindly', async () => {
     const { bridge, write } = await start();
