@@ -31,6 +31,7 @@ import {
 } from '../controller/protocol';
 import { isBridgeElsewhere, markChanged } from '../recording/adapter-use';
 import { Problem } from '../controller/problem';
+import { startValues } from './bluetooth-chooser';
 import { steadyNow } from '../controller/clock';
 import { pause, unlessAborted, within } from '../controller/async';
 import { VotolReply, VotolRequest, VotolTalk } from '../controller/votol-talk';
@@ -227,7 +228,7 @@ export class Bridge {
 
         this._hasChanged = true;
         markChanged(true);
-        await this._do(() => this._command.startNotifications());
+        await this._do(() => startValues(this._command));
         const version = parseVersion(
             await this._ask([...commands.version()]).answer
         );
@@ -261,7 +262,7 @@ export class Bridge {
             await this._set(command);
         }
 
-        await this._do(() => this._frames.startNotifications());
+        await this._do(() => startValues(this._frames));
         await this._set(commands.start(false));
         // Sending at a wrong bit rate would disturb the bus.
         await this._waitForTraffic();

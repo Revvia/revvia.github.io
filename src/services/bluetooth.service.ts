@@ -10,6 +10,7 @@ import {
     bluetoothProblem,
     chooseBluetoothDevice,
     connectTwice,
+    startValues,
     unreachable,
 } from './bluetooth-chooser';
 import { Bridge, BridgeHint } from './bridge';
@@ -476,7 +477,7 @@ export class BluetoothService implements MessageInterface {
         }
 
         this._logService.event('Starting notifications');
-        await characteristic.startNotifications();
+        await startValues(characteristic);
         checkCancelled();
         this._endConnection();
         this._characteristic = characteristic;

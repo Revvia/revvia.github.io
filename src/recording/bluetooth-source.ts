@@ -25,6 +25,7 @@ import {
     bluetoothProblem,
     chooseBluetoothDevice,
     connectTwice,
+    startValues,
 } from '../services/bluetooth-chooser';
 import { Problem } from '../controller/problem';
 import { RecordingSource, SourceSink } from './source';
@@ -542,7 +543,7 @@ export class BluetoothSource implements RecordingSource {
             },
             { signal }
         );
-        await this._do(() => characteristic.startNotifications());
+        await this._do(() => startValues(characteristic));
     }
 
     // Asks for something, so that the status after it has a time that is certainly

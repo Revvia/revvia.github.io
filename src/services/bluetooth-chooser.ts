@@ -37,6 +37,16 @@ export const unreachable = (
         details
     );
 
+// Chrome on Linux keeps the connection of a paired device when this disconnects. Then it
+// says that the values are on, but they still go to what the page had before. Turning them
+// off first also ends that.
+export const startValues = async (
+    characteristic: BluetoothRemoteGATTCharacteristic
+) => {
+    await characteristic.stopNotifications?.().catch(() => {});
+    await characteristic.startNotifications();
+};
+
 // Right after the Revvia CAN Bridge was plugged in again, the first attempt can fail.
 export const connectTwice = async (
     device: BluetoothDevice,

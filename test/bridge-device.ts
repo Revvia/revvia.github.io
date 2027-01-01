@@ -32,6 +32,8 @@ const FILTER = [
 const later = (ms = 0) => new Promise<void>((done) => setTimeout(done, ms));
 
 class Characteristic extends EventTarget {
+    // A page that disconnected gets the values, and this one doesn't.
+    lost = false;
     notifying = false;
     service: { device: SimBridge };
     value?: DataView;
@@ -46,7 +48,7 @@ class Characteristic extends EventTarget {
     }
 
     notify(bytes: number[]) {
-        if (this.notifying && this._bridge.gatt.connected) {
+        if (this.notifying && !this.lost && this._bridge.gatt.connected) {
             this.value = new DataView(Uint8Array.from(bytes).buffer);
             this.dispatchEvent(new Event('characteristicvaluechanged'));
         }
@@ -62,6 +64,12 @@ class Characteristic extends EventTarget {
         await this._bridge.operate();
         this._bridge.checkPaired();
         this.notifying = true;
+    }
+
+    async stopNotifications() {
+        await this._bridge.operate();
+        this.lost = false;
+        this.notifying = false;
     }
 
     async writeValueWithResponse(bytes: Uint8Array) {
@@ -193,6 +201,11 @@ export class SimBridge extends EventTarget {
     leak() {
         if (this.gatt.connected) {
             this.gatt.connected = false;
+
+            for (const characteristic of Object.values(this._characteristics)) {
+                characteristic.lost = characteristic.notifying;
+            }
+
             this.dispatchEvent(new Event('gattserverdisconnected'));
         }
     }
@@ -203,8 +216,12 @@ export class SimBridge extends EventTarget {
             this._connection += 1;
             this._maySend = false;
             this._isStarted = false;
-            this._characteristics[COMMAND_CHARACTERISTIC].notifying = false;
-            this._characteristics[FRAMES_CHARACTERISTIC].notifying = false;
+
+            for (const characteristic of Object.values(this._characteristics)) {
+                characteristic.lost = false;
+                characteristic.notifying = false;
+            }
+
             this.dispatchEvent(new Event('gattserverdisconnected'));
         }
     }
