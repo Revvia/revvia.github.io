@@ -29,12 +29,13 @@ A block has 136 bytes: `07 55 AA AA`, 4 bytes without a meaning, `37 5A 00 00`, 
 
 The settings are almost the ones of [the serial protocol](https://metacyclopedia.github.io/serial-protocol/), in the same order, but pairs of bytes are the other way around here. These are all values with 16 bits, and also **the ports,** whose function comes first here. The pairs begin at 2, 4, 7, 9, 11, 17, 22, 24, 26, 34, 39, 41, 43, 52, 54, 56, 61, 63, 65, every second one from 68 to 82 and from 85 to 99, 108 and 110, counting from 0. The rest is different:
 
-| Bytes                                    |                                                                                                                                     |
-| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| 67                                       | The weak flux calibration. Over serial it is at 84. **What serial has at 67 is something else, and must not be copied to 67 here.** |
-| 112, 113                                 | The calibration of the current. Over serial it is at 15 and 16.                                                                     |
-| 114, 115                                 | The calibration of the voltage. Over serial it is at 13 and 14.                                                                     |
-| 0, 13 to 16, 49, 50, 84, 101, 116 to 118 | 0 when read, and ignored when written                                                                                               |
+| Bytes                                 |                                                                                                                                                                        |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 67                                    | The weak flux calibration. Over serial it is at 84. **What serial has at 67 is something else, and must not be copied to 67 here.**                                    |
+| 112, 113                              | The calibration of the current. Over serial it is at 15 and 16.                                                                                                        |
+| 114, 115                              | The calibration of the voltage. Over serial it is at 13 and 14.                                                                                                        |
+| 0                                     | The model. Usually 0. After [the blue adapter](blue-adapter.md#writing-settings) wrote settings, it can be a number of that adapter, such as 46. So Revvia ignores it. |
+| 13 to 16, 49, 50, 84, 101, 116 to 118 | 0 when read, and ignored when written                                                                                                                                  |
 
 The controller ignores 112 to 115 in a write, but gives them back until it is restarted. So Revvia always writes the calibration that it read before.
 

@@ -34,8 +34,8 @@ const CURRENT_CALIBRATION = 112;
 const VOLTAGE_CALIBRATION = 114;
 
 // From what the controller sends when it is read. The model, the versions and the CAN
-// bus settings aren't there. They become 0, because isFromCan() needs that, and a number
-// there isn't from the controller. See docs/blue-adapter.md.
+// bus settings aren't there. They become 0, because nobody can tell if a number there
+// is real. See docs/blue-adapter.md.
 export const settingsFromCan = (bytes: readonly number[]): Settings => {
     const result = swap(bytes).fill(0, LEFTOVERS);
 

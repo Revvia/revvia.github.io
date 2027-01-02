@@ -37,6 +37,7 @@ import { VotolTalk } from '../src/controller/votol-talk';
 import {
     approveBlindWrite,
     blindSettings,
+    differences,
     differentBytes,
 } from '../src/controller/write-order';
 
@@ -181,15 +182,30 @@ test('the settings are the same as over the serial connector', () => {
     assert.throws(() => canFromPages(RECORDED.slice(1)), /REV_6302/);
 });
 
-test('a model that an adapter wrote is not shown as one of the controller', () => {
-    // A blue adapter leaves 46 as the model. Without this, the settings would seem to have
-    // versions, and channel A with 1 Mbit/s.
+test('numbers that the CAN bus does not really have are ignored', () => {
+    // A blue adapter leaves 46 as the model, byte 0. Without this, the settings would seem
+    // to have versions, and channel A with 1 Mbit/s. The other bytes are a precaution.
     for (const i of [0, 49, 50, 101]) {
         const settings = settingsFromCan(RECORDED.with(i, 46));
         assert.deepEqual(settings, settingsFromCan(RECORDED), `byte ${i}`);
         assert.ok(isFromCan(settings));
         assert.equal(hasVersions(settings), false);
         assert.equal(canText(settings, text), text('can.unknown'));
+    }
+});
+
+test('settings that were saved with the model of an adapter are from the CAN bus', () => {
+    const old = settingsFromCan(RECORDED).with(0, 46);
+    assert.ok(isFromCan(old));
+    assert.equal(hasVersions(old), false);
+    assert.equal(canText(old, text), text('can.unknown'));
+    // Zeros never replace real versions and CAN bus settings.
+    assert.ok(!changedFields(SERIAL, old).includes('softwareVersion'));
+    assert.ok(!changedFields(SERIAL, old).includes('model'));
+    assert.ok(!differences(SERIAL, old).bytes.includes(101));
+    // One number is enough to be from somewhere else.
+    for (const i of [49, 50, 101]) {
+        assert.equal(isFromCan(old.with(i, 1)), false, `byte ${i}`);
     }
 });
 
@@ -898,6 +914,11 @@ test('settings with unknown bytes are never written blindly', () => {
     const can = settingsFromCan(RECORDED);
     const silence = { answers: 0, bytes: 0, live: null };
     assert.throws(() => approveBlindWrite(can, [], silence), /REV_4739/);
+    // Also when an older Revvia saved it with the model of an adapter
+    assert.throws(
+        () => approveBlindWrite(can.with(0, 46), [], silence),
+        /REV_4739/
+    );
     // Also when they would come from what this controller had
     for (const file of [EXAMPLE_PAGES.flat(), SERIAL]) {
         assert.throws(

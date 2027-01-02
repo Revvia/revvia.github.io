@@ -7,7 +7,8 @@ import { READ_ANSWER } from './recorded-can';
 // the checksum
 export const RECORDED = READ_ANSWER.slice(12, 131);
 
-// 0 when read, and ignored when written
+// 0 when read, and ignored when written. Only the model, byte 0, can be another number:
+// one that a blue adapter wrote.
 const IGNORED = [0, 13, 14, 15, 16, 49, 50, 84, 101, 116, 117, 118];
 
 const crc = (bytes: number[]) =>
