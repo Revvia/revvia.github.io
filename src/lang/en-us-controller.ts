@@ -485,6 +485,8 @@ export const enUSController: LanguageData = {
         'Too much can permanently weaken the magnets of the motor and burn out the controller.',
     'risk.interlockPort':
         'By its name, this stops the motor at certain times, such as in park or with an empty seat. Without it, or with a wrong signal, the motor may run unexpectedly.',
+    'risk.limpHomePort':
+        'While this is on, the vehicle can drive without the throttle, forward or backward. Usually, the throttle or brake needs a fault first, but not in every version. The vehicle may keep driving after this is off again. Then hold the brake and turn the vehicle off. Only try limp home with the driven wheels off the ground.',
     'risk.motorMatch':
         'If this does not match the motor, it can shake, turn the wrong way or run away.',
     'risk.outputPort':

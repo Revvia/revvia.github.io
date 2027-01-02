@@ -487,6 +487,8 @@ export const trController: LanguageData = {
         'Fazlası, motorun mıknatıslarını kalıcı olarak zayıflatabilir ve motor sürücüsünü yakabilir.',
     'risk.interlockPort':
         'Adına göre bu, park durumunda veya sele boşken olduğu gibi belirli durumlarda motoru durdurur. O olmadan veya yanlış bir sinyalle motor beklenmedik şekilde çalışabilir.',
+    'risk.limpHomePort':
+        'Bu açıkken araç, gaz kumandası olmadan ileri veya geri gidebilir. Bunun için genellikle önce gaz kumandasında veya frende bir arıza olması gerekir, ancak her sürümde değil. Bu tekrar kapatıldıktan sonra da araç gitmeye devam edebilir. O zaman freni basılı tutun ve aracı kapatın. Eve dönüş modunu yalnızca tahrik tekerlekleri yerden kesilmişken deneyin.',
     'risk.motorMatch':
         'Bu, motorla uyuşmazsa motor sarsılabilir, yanlış yöne dönebilir veya kontrolden çıkabilir.',
     'risk.outputPort':

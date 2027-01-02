@@ -500,6 +500,8 @@ export const esController: LanguageData = {
         'Demasiado puede debilitar de forma permanente los imanes del motor y quemar el controlador.',
     'risk.interlockPort':
         'Por su nombre, esto detiene el motor en ciertos momentos, por ejemplo en estacionamiento o con el asiento vacío. Sin ello, o con una señal equivocada, el motor puede funcionar de forma inesperada.',
+    'risk.limpHomePort':
+        'Mientras esto está activado, el vehículo puede moverse sin el acelerador, hacia delante o marcha atrás. Normalmente hace falta antes un fallo del acelerador o del freno, pero no en todas las versiones. Puede que el vehículo siga moviéndose después de que esto se desactive. En ese caso, mantenga pulsado el freno y apague el vehículo. Pruebe el modo de emergencia solo con las ruedas motrices levantadas del suelo.',
     'risk.motorMatch':
         'Si esto no coincide con el motor, este puede vibrar, girar en sentido contrario o girar sin control.',
     'risk.outputPort':

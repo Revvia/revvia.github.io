@@ -511,6 +511,8 @@ export const frController: LanguageData = {
         'Une valeur trop élevée peut affaiblir définitivement les aimants du moteur et griller le contrôleur.',
     'risk.interlockPort':
         'D’après son nom, cette fonction arrête le moteur à certains moments, par exemple en mode parking ou avec un siège vide. Sans elle, ou avec un mauvais signal, le moteur peut tourner de façon inattendue.',
+    'risk.limpHomePort':
+        'Tant que ceci est activé, le véhicule peut rouler sans l’accélérateur, en marche avant ou en marche arrière. En général, il faut d’abord un défaut de l’accélérateur ou du frein, mais certaines versions n’en ont pas besoin. Le véhicule peut continuer à rouler quand ceci est désactivé. Dans ce cas, maintenez le frein serré et éteignez le véhicule. Essayez le mode dégradé uniquement avec les roues motrices décollées du sol.',
     'risk.motorMatch':
         'Si cela ne correspond pas au moteur, il peut trembler, tourner dans le mauvais sens ou s’emballer.',
     'risk.outputPort':

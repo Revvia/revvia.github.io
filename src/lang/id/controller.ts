@@ -499,6 +499,8 @@ export const idController: LanguageData = {
         'Nilai yang terlalu besar dapat melemahkan magnet motor penggerak secara permanen dan membuat kontroler rusak terbakar.',
     'risk.interlockPort':
         'Menurut namanya, ini menghentikan motor penggerak pada saat tertentu, misalnya saat parkir atau saat jok kosong. Tanpa ini, atau dengan sinyal yang salah, motor penggerak mungkin bekerja tanpa diduga.',
+    'risk.limpHomePort':
+        'Selama fungsi ini aktif, kendaraan dapat berjalan tanpa gas, maju atau mundur. Biasanya harus ada gangguan pada gas atau rem lebih dahulu, tetapi tidak di semua versi. Kendaraan mungkin terus berjalan setelah fungsi ini nonaktif lagi. Jika begitu, tahan rem dan matikan kendaraan. Cobalah limp home hanya dengan roda-roda penggerak terangkat dari tanah.',
     'risk.motorMatch':
         'Jika ini tidak cocok dengan motor penggerak, motor itu dapat bergetar, berputar ke arah yang salah, atau berputar tak terkendali.',
     'risk.outputPort':

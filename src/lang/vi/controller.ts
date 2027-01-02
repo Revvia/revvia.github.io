@@ -492,6 +492,8 @@ export const viController: LanguageData = {
         'Quá mức có thể làm yếu vĩnh viễn nam châm của động cơ và làm cháy bộ điều khiển.',
     'risk.interlockPort':
         'Theo tên gọi, chức năng này dừng động cơ vào những lúc nhất định, chẳng hạn khi đang đỗ (P) hoặc khi không có người ngồi trên ghế. Nếu không có nó, hoặc nếu tín hiệu sai, động cơ có thể chạy bất ngờ.',
+    'risk.limpHomePort':
+        'Khi chức năng này đang bật, xe có thể chạy tiến hoặc chạy lùi mà không cần đến cần ga. Thường thì trước đó phải có lỗi cần ga hoặc lỗi phanh, nhưng không phải ở mọi phiên bản. Xe có thể tiếp tục chạy sau khi chức năng này tắt. Khi đó, hãy giữ phanh và tắt xe. Chỉ thử chế độ chạy chậm về nhà khi các bánh chủ động được nhấc khỏi mặt đất.',
     'risk.motorMatch':
         'Nếu giá trị này không khớp với động cơ, động cơ có thể rung giật, quay sai chiều hoặc quay mất kiểm soát.',
     'risk.outputPort':

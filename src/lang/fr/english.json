@@ -1079,6 +1079,7 @@
     "risk.hillDescent": "5fb7492e 33153786",
     "risk.hillHold": "41bfff02 abf075b9",
     "risk.interlockPort": "df34e005 0364100e",
+    "risk.limpHomePort": "a2177d3d 661136fa",
     "risk.motorMatch": "37885f09 3604d64f",
     "risk.outputPort": "4ef84f7f cf87a94d",
     "risk.overvoltage": "d23353e8 80dd9743",

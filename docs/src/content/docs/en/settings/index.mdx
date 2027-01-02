@@ -39,6 +39,7 @@ From the manuals of Votol, unless marked otherwise. <E is="claim" on="Votol manu
 | Setting | What can happen |
 | --- | --- |
 | <span id="danger-self-learning"></span>A port with a [self-learning function](/docs/en/settings/ports/) | The motor turns by itself after the next restart. Put the driven wheels off the ground, and set the port back afterwards |
+| A port with [limp home](/docs/en/guides/limp-home/): function 9, 26, 27, 30, 65 or 67 | The vehicle can drive without the throttle, forward or backward, mostly after a fault. <E is="firmware" fw="94" /> <E is="vehicle" /> It may keep driving after the function is off again. <E is="firmware" fw="94" /> For 65 and 67, this is a guess. <E is="guess" /> |
 | A port with [function 31](/docs/en/settings/ports/#function-31), "Reverse while pressed" | The vehicle can drive backward by itself, without the throttle <E is="firmware" fw="all read" /> |
 | <span id="danger-encoder"></span>Remote control and lock together, with firmware for a magnetic encoder | The same |
 | Currents above the limit of the model | The controller burns |

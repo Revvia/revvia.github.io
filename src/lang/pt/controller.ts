@@ -503,6 +503,8 @@ export const ptController: LanguageData = {
         'Em excesso, pode enfraquecer permanentemente os ímãs do motor e queimar o controlador.',
     'risk.interlockPort':
         'Pelo nome, isto para o motor em certos momentos, como em estacionamento (P) ou com o assento vazio. Sem isto, ou com um sinal errado, o motor pode funcionar inesperadamente.',
+    'risk.limpHomePort':
+        'Enquanto isto está ativado, o veículo pode andar sem o acelerador, para a frente ou de ré. Normalmente é preciso haver antes uma falha do acelerador ou do freio, mas não em todas as versões. O veículo pode continuar andando depois que isto é desativado. Nesse caso, segure o freio e desligue o veículo. Só experimente o modo de emergência com as rodas motrizes fora do chão.',
     'risk.motorMatch':
         'Se isto não corresponder ao motor, ele pode trepidar, girar no sentido errado ou disparar (girar sem controle).',
     'risk.outputPort':

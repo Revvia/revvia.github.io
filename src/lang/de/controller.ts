@@ -520,6 +520,8 @@ export const deController: LanguageData = {
         'Zu viel kann die Magnete des Motors dauerhaft schwächen und den Controller durchbrennen lassen.',
     'risk.interlockPort':
         'Dem Namen nach hält das den Motor zu bestimmten Zeiten an, zum Beispiel im Parkmodus oder bei leerem Sitz. Ohne das oder mit einem falschen Signal kann der Motor unerwartet laufen.',
+    'risk.limpHomePort':
+        'Solange dies eingeschaltet ist, kann das Fahrzeug ohne den Gasgeber fahren, vorwärts oder rückwärts. Meist ist dafür zuerst ein Fehler am Gasgeber oder an der Bremse nötig, aber nicht in jeder Version. Das Fahrzeug fährt möglicherweise weiter, wenn dies wieder aus ist. Halten Sie dann die Bremse gedrückt und schalten Sie das Fahrzeug aus. Probieren Sie den Notlauf nur mit vom Boden abgehobenen Antriebsrädern aus.',
     'risk.motorMatch':
         'Wenn das nicht zum Motor passt, kann er rütteln, sich in die falsche Richtung drehen oder durchgehen.',
     'risk.outputPort':
