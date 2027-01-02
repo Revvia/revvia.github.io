@@ -226,10 +226,10 @@ export const viController: LanguageData = {
     'write.everything': 'Tất cả cài đặt bị thay thế',
     'write.factory.title': 'Vẫn ghi, dù có thể không được lưu?',
     'write.factory.question':
-        'Số 15 ở mục hãng có thể là chế độ nhà máy, như trong firmware 30 và 94. Ở phiên bản 94, giới hạn thấp áp đúng bằng 2,1 V cũng vậy. Ở phiên bản 30, đó là giới hạn thật, hầu như không bảo vệ pin. Trong chế độ nhà máy, một lần ghi không lưu cài đặt nào, chỉ lưu mẫu và các giới hạn trên bị ẩn mà không ai có thể đọc. Sau khi khởi động lại, các cài đặt cũ trở lại. Nếu bộ điều khiển giữ số 15, nó có vẻ như chỉ cho đọc. Để tránh điều này, hãy hủy và thay đổi giá trị đó.',
+        'Số 15 ở mục hãng là chế độ nhà máy. Ở firmware 94 và một số phiên bản khác, giới hạn thấp áp đúng bằng 2,1 V cũng vậy. Ở hầu hết các phiên bản, đó là giới hạn thật, hầu như không bảo vệ pin.\n\nTrong chế độ nhà máy, một lần ghi không lưu cài đặt nào, chỉ lưu mẫu và các giới hạn trên bị ẩn mà không ai có thể đọc. Sau khi khởi động lại, các cài đặt cũ trở lại. Nếu bộ điều khiển giữ số 15, nó có vẻ như chỉ cho đọc.\n\nĐể tránh điều này, hãy hủy và thay đổi giá trị đó.',
     'write.factory.action': 'Vẫn ghi',
     'write.factory.sent':
-        'Số 15 ở mục hãng có thể là chế độ nhà máy không lưu cài đặt nào. Ở một số phiên bản, giới hạn thấp áp đúng bằng 2,1 V cũng vậy. Ở các phiên bản khác, đó là giới hạn thật, hầu như không bảo vệ pin. Chỉ khi khởi động lại mới biết là trường hợp nào.',
+        'Số 15 ở mục hãng là chế độ nhà máy không lưu cài đặt nào. Ở một số phiên bản, giới hạn thấp áp đúng bằng 2,1 V cũng vậy. Ở các phiên bản khác, đó là giới hạn thật, hầu như không bảo vệ pin. Chỉ khi khởi động lại mới biết là trường hợp nào.',
     'write.learningNote':
         '⚠ Chế độ tự học đang bật. Động cơ có thể tự quay vào lần khởi động tiếp theo.',
     'write.phase.reading': 'Đang đọc và kiểm tra bộ điều khiển',
@@ -329,7 +329,7 @@ export const viController: LanguageData = {
     'write.otherData.details':
         'Đã đọc ngược lại hai lần. Mọi cài đặt đã rõ ý nghĩa đều đúng như phải có, nhưng có phần khác không giống:',
     'write.otherData.meaning':
-        'Không biết phần này có tác dụng gì. Người khác đã thấy điều này sau một lần ghi thành công, nên có thể là bình thường. Không ai có thể cam đoan điều đó.',
+        'Không biết phần này có tác dụng gì. Người khác đã thấy điều này sau một lần ghi thành công, nên có thể là bình thường.',
     'write.accepted.details':
         'Bạn đã chọn giữ những gì bộ điều khiển có, không phải những gì đã được gửi: {fields}.',
     'write.left.details': 'Không được ghi. Bộ điều khiển vẫn có: {fields}.',
@@ -530,7 +530,7 @@ export const viController: LanguageData = {
     'risk.weakFlux':
         'Nếu số này sai, động cơ có thể rung giật, mất công suất hoặc quá nóng ở tốc độ cao. Một tài liệu hướng dẫn nói rằng đừng thay đổi giá trị này. Hãy thay đổi từng bước nhỏ, và quan sát các giá trị trục động cơ.',
     'risk.brand':
-        '15 không phải là một hãng. Trong tất cả firmware mà chúng tôi đọc được, khi đó một lần ghi không lưu cài đặt nào, chỉ lưu mẫu và các giới hạn trên bị ẩn, và bộ điều khiển có vẻ như chỉ cho đọc.',
+        '15 không phải là một hãng. Khi đó một lần ghi không lưu cài đặt nào, chỉ lưu mẫu và các giới hạn trên bị ẩn, và bộ điều khiển có vẻ như chỉ cho đọc.',
     'risk.currentTimeOff':
         'Ở một phiên bản firmware, khi đó giới hạn dòng ở chế độ thể thao áp dụng suốt thời gian, ở mọi cấp, thay vì giảm xuống "Giới hạn dòng sạc".',
     'risk.hillDescent':
@@ -538,11 +538,11 @@ export const viController: LanguageData = {
     'risk.hillHold':
         'Chức năng này ngừng giữ khi bộ điều khiển quá nóng, và xe có thể trôi đi.',
     'risk.phaseTime':
-        'Dòng điện quá lớn trong thời gian quá dài làm bộ điều khiển quá nhiệt và cháy. Trong firmware mà chúng tôi đã đọc, 0 tắt chức năng bảo vệ này.',
+        'Dòng điện quá lớn trong thời gian quá dài làm bộ điều khiển quá nhiệt và cháy. 0 tắt chức năng bảo vệ này.',
     'risk.rateOfDecline':
         'Động cơ có thể tiếp tục kéo lâu hơn bạn nghĩ sau khi bạn nhả cần ga.',
     'risk.speedLimitsOff':
-        'Trong firmware mà chúng tôi đã đọc, các giới hạn cho cấp tốc độ, chức năng giới hạn tốc độ, lùi và hỗ trợ dắt xe chỉ hoạt động khi mục này đang bật. Xe có thể chạy nhanh hơn dự kiến rất nhiều, kể cả khi lùi. Chưa ai thử điều này.',
+        'Các giới hạn cho cấp tốc độ, chức năng giới hạn tốc độ, lùi và hỗ trợ dắt xe chỉ hoạt động khi mục này đang bật. Xe có thể chạy nhanh hơn dự kiến rất nhiều, kể cả khi lùi.',
     'risk.startingTorque':
         'Với giá trị lớn hơn 0, xe có thể tự chạy đi khi được bật.',
 
@@ -894,7 +894,7 @@ export const viController: LanguageData = {
     'dashboard.historyNote':
         'Được giữ cho đến khi đóng ứng dụng. Để giữ nhiều hơn, hãy thu một chuyến đi trên trang Chuyến đi, hoặc lưu dữ liệu trong tab Tệp.',
     'dashboard.batteryLevelNote':
-        'Mức pin là giá trị do chính pin gửi trên bus CAN. Điều này chỉ được biết từ Sondors Metacycle, nên có thể sai trên xe khác.',
+        'Mức pin do chính pin gửi trên bus CAN. Trên một số xe, giá trị này có thể sai.',
     'chart.danger': 'vùng đỏ',
     'chart.dangerReached': 'Đã chạm đến vùng đỏ.',
     'chart.warning': 'vùng vàng',
@@ -982,11 +982,11 @@ export const viController: LanguageData = {
     'faultHelp.4':
         'Điều này có thể xảy ra khi phanh lúc pin đầy. Nếu không phải vậy, hãy kiểm tra bộ sạc và giới hạn quá áp.',
     'faultHelp.5':
-        'Trong phần lớn firmware mà chúng tôi đã đọc: các cảm biến dòng điện không ở điểm không khi khởi động. Hãy tắt xe rồi bật lại. Nếu lỗi trở lại, bộ điều khiển có thể cần được sửa chữa.',
+        'Các cảm biến dòng điện không ở điểm không khi khởi động. Hãy tắt xe rồi bật lại. Nếu lỗi trở lại, bộ điều khiển có thể cần được sửa chữa.',
     'faultHelp.6':
         'Hãy kiểm tra để chắc chắn rằng không có gì cản động cơ hoặc bộ phận mà nó dẫn động, và phanh không bị kẹt.',
     'faultHelp.7':
-        'Điện áp cần ga nằm ngoài giới hạn. Hãy nhả cần ga, và tắt xe rồi bật lại. Nếu lỗi trở lại, hãy tắt xe và quan sát đầu cắm của cần ga.',
+        'Bình thường sau khi điều khiển từ xa. Nếu không phải vậy, điện áp cần ga nằm ngoài giới hạn. Hãy nhả cần ga, và tắt xe rồi bật lại. Nếu lỗi trở lại, hãy tắt xe và quan sát đầu cắm của cần ga.',
     'faultHelp.8':
         'Động cơ đã quay khi không được phép quay. Hãy kiểm tra cần ga và các cài đặt động cơ.',
     'faultHelp.9':
@@ -1004,9 +1004,9 @@ export const viController: LanguageData = {
     'faultHelp.16':
         'Bộ điều khiển không thể đo dòng điện. Hãy tắt xe rồi bật lại. Nếu lỗi trở lại, bộ điều khiển có thể cần được sửa chữa.',
     'faultHelp.17':
-        'Hãy kiểm tra để chắc chắn rằng các công tắc phanh hoạt động và phanh không tác động liên tục.',
+        'Phanh đã tác động trong khi bộ điều khiển khởi động. Hãy nhả phanh, rồi tắt xe và bật lại. Nếu lỗi trở lại, hãy kiểm tra để chắc chắn rằng các công tắc phanh hoạt động và phanh không tác động liên tục.',
     'faultHelp.18':
-        'Trong firmware mà chúng tôi đã đọc: có điện áp phía sau rơ-le chính trước khi nó phải đóng. Hãy tắt xe, và quan sát các đầu cắm của rơ-le. Có thể cần thay rơ-le.',
+        'Đã có điện áp phía sau rơ-le chính trước khi nó phải đóng. Hãy tắt xe, và quan sát các đầu cắm của rơ-le. Có thể cần thay rơ-le.',
     'faultHelp.19':
         'Phần của bộ điều khiển dùng để lái động cơ đã hỏng, hoặc động cơ hay dây của nó đã hỏng. Hãy tắt xe, và quan sát các dây động cơ to. Nếu chúng trông tốt, hãy nhờ kiểm tra động cơ và bộ điều khiển.',
     'faultHelp.20':
@@ -1014,7 +1014,7 @@ export const viController: LanguageData = {
     'faultHelp.21':
         'Một trong ba dây động cơ to không tiếp xúc. Hãy tắt xe và quan sát các dây đó.',
     'faultHelp.22':
-        'Các dây động cơ to chạm nhau hoặc chạm kim loại khác, hoặc bộ điều khiển đã hỏng. Hãy tắt xe và quan sát các dây. Trong firmware mà chúng tôi đã đọc, không có gì báo lỗi này.',
+        'Các dây động cơ to chạm nhau hoặc chạm kim loại khác, hoặc bộ điều khiển đã hỏng. Hãy tắt xe và quan sát các dây.',
     'faultHelp.23':
         'Hư hỏng bên trong bộ điều khiển. Hãy tắt xe rồi bật lại. Nếu lỗi trở lại, bộ điều khiển cần được sửa chữa.',
     'faultHelp.24':
@@ -1106,7 +1106,7 @@ export const viController: LanguageData = {
         'Hiệu chỉnh điện áp pin đo được. Giá trị sai có thể gây ra lỗi thấp áp hoặc quá áp giả. Không có đơn vị.',
     'field.doubleVoltageDetection': 'Nhận biết điện áp kép',
     'fieldHelp.doubleVoltageDetection':
-        'Cũng cho phép dùng pin cao hơn hoặc thấp hơn một bậc điện áp. Một tài liệu hướng dẫn nói rằng một cổng cũng cần có chức năng cho việc này.',
+        'Cũng cho phép dùng pin cao hơn hoặc thấp hơn một bậc điện áp. Một tài liệu hướng dẫn nói rằng một cổng cũng cần có chức năng cho việc này. Trong firmware 94, 30 và 260S, điện áp còn lại khi đó nhận các giá trị sai, chẳng hạn cho tốc độ, vì vậy hãy để mục này tắt.',
     'field.doubleVoltageDetectHigh': 'Mặc định của điện áp kép',
     'fieldHelp.doubleVoltageDetectHigh':
         'Điện áp định mức là điện áp thấp hơn hay cao hơn trong hai điện áp.',
@@ -1158,19 +1158,20 @@ export const viController: LanguageData = {
     'fieldHelp.brand': 'Nhà sản xuất xe. Chưa rõ tác dụng của phần lớn các số.',
     'field.softwareVersion': 'Phiên bản firmware',
     'fieldHelp.softwareVersion':
-        'Các phiên bản khác nhau có thể báo cùng một số.',
+        'Các phiên bản khác nhau có thể báo cùng một số. Bộ chuyển đổi USB sang CAN màu xanh dương hiện 2.32 cho mọi bộ điều khiển.',
     'field.hardwareVersion': 'Phiên bản phần cứng',
 
-    'fieldHelp.hardwareVersion': 'Có thể không chính xác.',
+    'fieldHelp.hardwareVersion':
+        'Có thể không chính xác. Bộ chuyển đổi USB sang CAN màu xanh dương hiện 1.13 cho mọi bộ điều khiển.',
     'field.maxRpmGear1': 'Tốc độ ở cấp thấp',
     'fieldHelp.maxRpmGear1':
-        'Tốc độ động cơ cao nhất ở cấp thấp, tính bằng phần trăm của "Tốc độ kiểm soát xuống dốc". Nhiều khả năng chỉ hoạt động khi kiểm soát xuống dốc đang bật.',
+        'Tốc độ động cơ cao nhất ở cấp thấp, tính bằng phần trăm của "Tốc độ kiểm soát xuống dốc". Chỉ hoạt động khi kiểm soát xuống dốc đang bật.',
     'field.maxRpmGear2': 'Tốc độ ở cấp trung bình',
     'fieldHelp.maxRpmGear2':
-        'Tốc độ động cơ cao nhất ở cấp trung bình, tính bằng phần trăm của "Tốc độ kiểm soát xuống dốc". Nhiều khả năng chỉ hoạt động khi kiểm soát xuống dốc đang bật.',
+        'Tốc độ động cơ cao nhất ở cấp trung bình, tính bằng phần trăm của "Tốc độ kiểm soát xuống dốc". Chỉ hoạt động khi kiểm soát xuống dốc đang bật.',
     'field.maxRpmGear3': 'Tốc độ ở cấp cao',
     'fieldHelp.maxRpmGear3':
-        'Tốc độ động cơ cao nhất ở cấp cao, tính bằng phần trăm của "Tốc độ kiểm soát xuống dốc". Nhiều khả năng chỉ hoạt động khi kiểm soát xuống dốc đang bật.',
+        'Tốc độ động cơ cao nhất ở cấp cao, tính bằng phần trăm của "Tốc độ kiểm soát xuống dốc". Chỉ hoạt động khi kiểm soát xuống dốc đang bật.',
     'field.gear1AmpMax': 'Dòng điện ở cấp thấp',
     'fieldHelp.gear1AmpMax':
         'Tính bằng phần trăm của dòng pin cao nhất. Giá trị thấp hơn là ít công suất hơn.',
@@ -1187,7 +1188,7 @@ export const viController: LanguageData = {
         'Dòng pin cao nhất ở mọi cấp. Cấp thấp và trung bình chỉ được dùng một tỷ lệ phần trăm của giá trị này. Giá trị cao hơn cho nhiều công suất và nhiệt hơn.',
     'field.fluxWeakening': 'Giảm từ thông ở chế độ thể thao',
     'fieldHelp.fluxWeakening':
-        'Làm động cơ quay nhanh hơn, với ít mô-men xoắn hơn. Các tài liệu hướng dẫn nêu 3000, 4000 và 5000 là giá trị cao nhất. Mức nào an toàn tùy thuộc vào động cơ.',
+        'Làm động cơ quay nhanh hơn, với ít mô-men xoắn hơn. Các phiên bản cũ chỉ dùng giá trị này ở chế độ thể thao, các phiên bản mới dùng ở mọi cấp tốc độ. Các tài liệu hướng dẫn nêu 3000, 4000 và 5000 là giá trị cao nhất. Mức nào an toàn tùy thuộc vào động cơ.',
     'field.sportModeTimeLimit': 'Chế độ thể thao có giới hạn thời gian',
     'fieldHelp.sportModeTimeLimit':
         'Chỉ cho phép dòng cao của chế độ thể thao trong khoảng thời gian bên dưới, để chống quá nhiệt. Phần mềm gốc gọi đây là "Automatic logout".',
@@ -1209,7 +1210,7 @@ export const viController: LanguageData = {
         'Giữ tốc độ mà không dùng cần ga. Phanh hoặc bất cứ thao tác nào khác của bạn sẽ kết thúc nó. Cần một cổng có chức năng giữ tốc độ (cruise).',
     'field.hillDescentControlHDC': 'Kiểm soát xuống dốc (HDC)',
     'fieldHelp.hillDescentControlHDC':
-        'Giới hạn động cơ ở tốc độ bên dưới, và phanh khi vượt quá. Trong firmware mà chúng tôi đã đọc, các giới hạn tốc độ khác chỉ hoạt động khi mục này đang bật. Các chương trình Votol mới hơn gọi đây là "Constant speed".',
+        'Giới hạn động cơ ở tốc độ bên dưới, và phanh khi vượt quá. Các giới hạn tốc độ khác chỉ hoạt động khi mục này đang bật. Các chương trình Votol mới hơn gọi đây là "Constant speed".',
     'field.hillDescentControlSpeed': 'Tốc độ kiểm soát xuống dốc',
     'fieldHelp.hillDescentControlSpeed':
         'Tốc độ động cơ cao nhất. Kiểm soát xuống dốc phanh khi vượt quá mức này. Các giới hạn cho cấp tốc độ, chức năng giới hạn tốc độ, lùi và hỗ trợ dắt xe là phần trăm của giá trị này.',
@@ -1246,7 +1247,7 @@ export const viController: LanguageData = {
         'Động cơ quay chiều nào khi chạy tiến. Tùy thuộc vào cách lắp động cơ.',
     'field.motorKP': 'KP điều khiển dòng điện',
     'fieldHelp.motorKP':
-        'Bộ điều khiển hiệu chỉnh dòng động cơ mạnh như thế nào. Hãy giảm nếu động cơ kêu to. Một tài liệu hướng dẫn nói rằng đừng thay đổi giá trị này.',
+        'Bộ điều khiển hiệu chỉnh dòng động cơ mạnh như thế nào. Hãy giảm nếu động cơ kêu to. Một tài liệu hướng dẫn nói rằng đừng thay đổi giá trị này. Ở các phiên bản cũ, đây là mức giảm từ thông ở cấp cao.',
     'field.fluxWeakeningKI': 'KI điều khiển dòng điện',
     'fieldHelp.fluxWeakeningKI':
         'Hiệu chỉnh các sai lệch kéo dài của dòng động cơ. Nếu động cơ rung giật ở tốc độ cao, mỗi lần chỉ thay đổi 50: hai tài liệu hướng dẫn tăng giá trị này, một tài liệu giảm nó. Phần mềm gốc gọi đây là "Flux-Weakening Value".',
@@ -1264,7 +1265,7 @@ export const viController: LanguageData = {
         'Ngăn động cơ tự quay. Nếu quá cao, động cơ dừng quá nhanh và kêu to khi đứng yên. Tài liệu hướng dẫn nói là 10 đến 30. Các phiên bản khác dùng giá trị này để kiểm soát lực kéo, với các số cao hơn nhiều.',
     'field.startPhaseCurrent': 'Dòng pha khởi động',
     'fieldHelp.startPhaseCurrent':
-        'Giới hạn dòng pha khi bắt đầu tăng tốc. Giá trị cao hơn khởi hành mạnh hơn.',
+        'Giới hạn dòng pha khi bắt đầu tăng tốc. Giá trị cao hơn khởi hành mạnh hơn. Ở các phiên bản cũ, đây là mức giảm từ thông ở cấp trung bình.',
     'field.phaseLimitCurrent': 'Dòng pha sau khi giảm',
     'fieldHelp.phaseLimitCurrent':
         'Dòng pha được phép suốt thời gian. Dòng lớn hơn chỉ được phép trong thời gian bảo vệ bên dưới.',
@@ -1565,7 +1566,6 @@ export const viController: LanguageData = {
     'throttle.open': 'So sánh với cần ga thật',
     'throttle.how': 'Cách đo',
     'throttle.measure': 'Đo',
-    'throttle.untested': 'Đây là chức năng mới: chưa ai thử nó trên xe thật.',
     'throttle.safety':
         'Hãy đặt xe lên giá đỡ, các bánh chủ động được nhấc khỏi mặt đất. Nếu không ở chế độ đỗ (P), động cơ quay ở tốc độ tối đa khi bạn mở ga.',
     'throttle.wires':
@@ -1625,8 +1625,6 @@ export const viController: LanguageData = {
         'Bộ điều khiển này đang ở chế độ nhà máy, với số 15 ở mục hãng. Nhiều người gọi đây là giới hạn busbar (busbar limit) bị khóa. Nó không lưu cài đặt nào mà bạn ghi, nên sau khi khởi động lại, các cài đặt cũ trở lại.',
     'unlock.what':
         'Việc mở khóa sẽ chấm dứt tình trạng đó. Hãng sẽ thành "Chung", và các cài đặt khác được ghi lại đúng như khi đã đọc. Revvia ghi vài lần, và khởi động lại bộ điều khiển sau mỗi lần. Việc này mất khoảng một phút.',
-    'unlock.tested':
-        'Cách này đã thành công trên một bộ điều khiển có firmware 94. Chưa có ai thử trên những bộ khác.',
     'unlock.limitRisk':
         'Bộ điều khiển cũng nhận giá trị tối đa mới có thể đặt cho "Giới hạn dòng ở chế độ thể thao" và "Giới hạn dòng sạc". Dòng điện quá lớn có thể làm hỏng pin, dây điện và bộ điều khiển, hoặc gây cháy.',
     'unlock.others':

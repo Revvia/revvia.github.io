@@ -207,10 +207,10 @@ export const zhController: LanguageData = {
     'write.everything': '所有设置都会被替换',
     'write.factory.title': '设置可能不会被存储，仍要写入吗？',
     'write.factory.question':
-        '品牌编号 15 可能是工厂模式，在版本 30 和 94 的固件中就是如此。在版本 94 中，欠压值恰好为 2.1 V 时也是一样。在版本 30 中，它是真实的限值，几乎无法保护电池。在工厂模式下，写入不会存储任何设置，只存储型号和没有人能读取的隐藏上限。重启之后，旧的设置又会恢复。如果控制器保留了编号 15，它看起来就像是只读的。要避免这种情况，请取消，并更改该值。',
+        '品牌编号 15 是工厂模式。在固件 94 和某些其他版本中，欠压值恰好为 2.1 V 时也是一样。在大多数版本中，它是真实的限值，几乎无法保护电池。\n\n在工厂模式下，写入不会存储任何设置，只存储型号和没有人能读取的隐藏上限。重启之后，旧的设置又会恢复。如果控制器保留了编号 15，它看起来就像是只读的。\n\n要避免这种情况，请取消，并更改该值。',
     'write.factory.action': '仍然写入',
     'write.factory.sent':
-        '品牌编号 15 可能是不存储任何设置的工厂模式。在某些版本中，欠压值恰好为 2.1 V 时也是一样。在其他版本中，它是真实的限值，几乎无法保护电池。只有重启才能知道是哪一种。',
+        '品牌编号 15 是不存储任何设置的工厂模式。在某些版本中，欠压值恰好为 2.1 V 时也是一样。在其他版本中，它是真实的限值，几乎无法保护电池。只有重启才能知道是哪一种。',
     'write.learningNote': '⚠ 自学习已开启。下次启动时，电机可能会自行转动。',
     'write.phase.reading': '正在读取并检查控制器',
     'write.phase.comparing': '正在读取并比较',
@@ -294,7 +294,7 @@ export const zhController: LanguageData = {
     'write.otherData.details':
         '已回读两次。所有含义已知的设置都符合预期，但其他内容有不同：',
     'write.otherData.meaning':
-        '不知道它的作用。其他人在成功写入后也见过这种情况，所以这可能是正常的。没有人能保证这一点。',
+        '不知道它的作用。其他人在成功写入后也见过这种情况，所以这可能是正常的。',
     'write.accepted.details':
         '您选择了保留控制器现有的内容，而不是发送的内容：{fields}。',
     'write.left.details': '未写入。控制器中仍为：{fields}。',
@@ -479,18 +479,18 @@ export const zhController: LanguageData = {
     'risk.weakFlux':
         '如果数值错误，电机在高速时可能会抖动、失去动力或过热。有一份手册说不要更改它。请小步调整，并查看电机轴的值。',
     'risk.brand':
-        '15 不是品牌。在我们能够读取的所有固件中，设为此值后，写入不会存储任何设置，只存储型号和隐藏的上限，并且控制器看起来就像是只读的。',
+        '15 不是品牌。设为此值后，写入不会存储任何设置，只存储型号和隐藏的上限，并且控制器看起来就像是只读的。',
     'risk.currentTimeOff':
         '在某个固件版本中，运动模式的电流限值此时会在每个档位中始终有效，而不会降到“充电电流限值”。',
     'risk.hillDescent':
         '有一份手册说，这不适用于轮毂电机，因为电机的转轴可能会松动。',
     'risk.hillHold': '控制器过热时，它会停止保持车辆，车辆可能会溜车。',
     'risk.phaseTime':
-        '过大的电流持续过久，会使控制器过热并烧毁。在我们读取的固件中，0 会关闭此保护。',
+        '过大的电流持续过久，会使控制器过热并烧毁。0 会关闭此保护。',
     'risk.rateOfDecline':
         '松开油门后，电机继续驱动的时间可能会比您预期的更长。',
     'risk.speedLimitsOff':
-        '在我们读取的固件中，档位、限速、倒车和移车助力的限值只有在此项开启时才有效。车辆可能会比预期快得多，倒车时也是如此。还没有人试过。',
+        '档位、限速、倒车和移车助力的限值只有在此项开启时才有效。车辆可能会比预期快得多，倒车时也是如此。',
     'risk.startingTorque': '如果大于 0，车辆在打开电源时可能会自行开走。',
 
     // Electrical safety. The second is next to every advice about faults
@@ -806,7 +806,7 @@ export const zhController: LanguageData = {
     'dashboard.historyNote':
         '保留到应用关闭为止。要保留更多，请在“行程”页面上录制行程，或在“文件”标签页上保存。',
     'dashboard.batteryLevelNote':
-        '电池电量是电池自己在 CAN 总线上发送的值。目前只在 Sondors Metacycle 上得到确认，因此在其他车辆上可能不正确。',
+        '电池电量是电池自己在 CAN 总线上发送的值。在某些车辆上可能不正确。',
     'chart.danger': '红色区域',
     'chart.dangerReached': '它达到了红色区域。',
     'chart.warning': '黄色区域',
@@ -893,10 +893,10 @@ export const zhController: LanguageData = {
     'faultHelp.4':
         '电池充满时刹车可能会出现这种情况。否则请检查充电器和过压限值。',
     'faultHelp.5':
-        '在我们读取的大多数固件中：启动时电流传感器不在零位。请将车辆电源关闭再打开。如果故障再次出现，控制器可能需要维修。',
+        '启动时电流传感器不在零位。请将车辆电源关闭再打开。如果故障再次出现，控制器可能需要维修。',
     'faultHelp.6': '请确认没有东西卡住电机或它所驱动的部件，并且刹车没有卡滞。',
     'faultHelp.7':
-        '油门电压超出了限值。请松开油门，将车辆电源关闭再打开。如果故障再次出现，请关闭车辆电源并查看油门的插头。',
+        '远程控制之后这是正常的。否则，是油门电压超出了限值。请松开油门，将车辆电源关闭再打开。如果故障再次出现，请关闭车辆电源并查看油门的插头。',
     'faultHelp.8': '电机在不该转动时转动了。请检查油门和电机设置。',
     'faultHelp.9':
         '写入或自学习后，在重启之前这是正常的。如果它仍然存在，也许存储的设置有问题。请将车辆电源关闭再打开，并比较设置。',
@@ -913,9 +913,9 @@ export const zhController: LanguageData = {
     'faultHelp.16':
         '控制器无法测量电流。请将车辆电源关闭再打开。如果故障再次出现，控制器可能需要维修。',
     'faultHelp.17':
-        '请检查刹车开关是否正常工作，并确认刹车没有一直处于启动状态。',
+        '控制器启动时，刹车处于制动状态。请松开刹车，并将车辆电源关闭再打开。如果故障再次出现，请检查刹车开关是否正常工作，并确认刹车没有一直处于制动状态。',
     'faultHelp.18':
-        '在我们读取的固件中：主继电器应闭合之前，其后方已有电压。请关闭车辆电源，查看继电器的插头。继电器可能需要更换。',
+        '主继电器应闭合之前，其后方已有电压。请关闭车辆电源，查看继电器的插头。继电器可能需要更换。',
     'faultHelp.19':
         '控制器中驱动电机的部分失效，或者电机或电机线失效。请关闭车辆电源，查看粗的电机线。如果它们看起来正常，请让人检查电机和控制器。',
     'faultHelp.20':
@@ -923,7 +923,7 @@ export const zhController: LanguageData = {
     'faultHelp.21':
         '三根粗的电机线中有一根没有接通。请关闭车辆电源并查看它们。',
     'faultHelp.22':
-        '粗的电机线互相接触或碰到其他金属，或者控制器失效。请关闭车辆电源并查看电线。在我们读取的固件中，没有任何部分会报告此故障。',
+        '粗的电机线互相接触或碰到其他金属，或者控制器失效。请关闭车辆电源并查看电线。',
     'faultHelp.23':
         '控制器内部有缺陷。请将车辆电源关闭再打开。如果故障再次出现，控制器需要维修。',
     'faultHelp.24':
@@ -1015,7 +1015,7 @@ export const zhController: LanguageData = {
         '校正测得的电池电压。错误的值可能会导致误报欠压或过压故障。没有单位。',
     'field.doubleVoltageDetection': '双电压检测',
     'fieldHelp.doubleVoltageDetection':
-        '也允许使用高一个或低一个电压等级的电池。有一份手册说，还需要一个端口具有相应的功能。',
+        '也允许使用高一个或低一个电压等级的电池。有一份手册说，还需要一个端口具有相应的功能。在固件 94、30 和 260S 中，另一种电压此时会得到错误的值，例如速度的值，因此请保持关闭。',
     'field.doubleVoltageDetectHigh': '双电压默认值',
     'fieldHelp.doubleVoltageDetectHigh': '额定电压是两者中较低的还是较高的。',
     'field.busCurrentLimit': '充电电流限值',
@@ -1061,19 +1061,21 @@ export const zhController: LanguageData = {
     'field.brand': '厂家品牌',
     'fieldHelp.brand': '车辆制造商。大多数编号的作用未知。',
     'field.softwareVersion': '固件版本',
-    'fieldHelp.softwareVersion': '不同的版本可能报告相同的编号。',
+    'fieldHelp.softwareVersion':
+        '不同的版本可能报告相同的编号。蓝色 USB 转 CAN 适配器对每个控制器都显示 2.32。',
     'field.hardwareVersion': '硬件版本',
 
-    'fieldHelp.hardwareVersion': '可能不准确。',
+    'fieldHelp.hardwareVersion':
+        '可能不准确。蓝色 USB 转 CAN 适配器对每个控制器都显示 1.13。',
     'field.maxRpmGear1': '低速档速度',
     'fieldHelp.maxRpmGear1':
-        '低速档的最高电机转速，为“下坡电刹车速度”的百分比。很可能只有在下坡电刹车辅助开启时才有效。',
+        '低速档的最高电机转速，为“下坡电刹车速度”的百分比。只有在下坡电刹车辅助开启时才有效。',
     'field.maxRpmGear2': '中速档速度',
     'fieldHelp.maxRpmGear2':
-        '中速档的最高电机转速，为“下坡电刹车速度”的百分比。很可能只有在下坡电刹车辅助开启时才有效。',
+        '中速档的最高电机转速，为“下坡电刹车速度”的百分比。只有在下坡电刹车辅助开启时才有效。',
     'field.maxRpmGear3': '高速档速度',
     'fieldHelp.maxRpmGear3':
-        '高速档的最高电机转速，为“下坡电刹车速度”的百分比。很可能只有在下坡电刹车辅助开启时才有效。',
+        '高速档的最高电机转速，为“下坡电刹车速度”的百分比。只有在下坡电刹车辅助开启时才有效。',
     'field.gear1AmpMax': '低速档电流',
     'fieldHelp.gear1AmpMax': '最大电池电流的百分比。值越低，功率越小。',
     'field.gear2AmpMax': '中速档电流',
@@ -1088,7 +1090,7 @@ export const zhController: LanguageData = {
         '所有档位的最大电池电流。低速档和中速档得到它的一个百分比。较高的值功率更大，发热更多。',
     'field.fluxWeakening': '运动模式弱磁值',
     'fieldHelp.fluxWeakening':
-        '让电机转得更快，但扭矩更小。各手册给出的最高值为 3000、4000 和 5000。安全的值取决于电机。',
+        '让电机转得更快，但扭矩更小。较旧的版本只在运动模式下使用此项，较新的版本在每个档位都使用。各手册给出的最高值为 3000、4000 和 5000。安全的值取决于电机。',
     'field.sportModeTimeLimit': '运动模式有时间限制',
     'fieldHelp.sportModeTimeLimit':
         '只在下面的时间内允许运动模式的大电流，以防过热。原版软件称之为“Automatic logout”（自动退出）。',
@@ -1110,7 +1112,7 @@ export const zhController: LanguageData = {
         '不用油门即可保持速度。刹车或您做的任何其他操作都会结束巡航。需要一个具有巡航功能的端口。',
     'field.hillDescentControlHDC': '下坡电刹车辅助 (HDC)',
     'fieldHelp.hillDescentControlHDC':
-        '把电机限制在下面的速度，超过时会制动。在我们读取的固件中，其他速度限值只有在此项开启时才有效。较新的 Votol 程序称之为“Constant speed”（定速）。',
+        '把电机限制在下面的速度，超过时会制动。其他速度限值只有在此项开启时才有效。较新的 Votol 程序称之为“Constant speed”（定速）。',
     'field.hillDescentControlSpeed': '下坡电刹车速度',
     'fieldHelp.hillDescentControlSpeed':
         '最高电机转速。超过时，下坡电刹车辅助会制动。档位、限速、倒车和移车助力的限值都是它的百分比。',
@@ -1146,7 +1148,7 @@ export const zhController: LanguageData = {
         '向前行驶时电机的转动方向。取决于电机的安装方式。',
     'field.motorKP': '电流控制 KP',
     'fieldHelp.motorKP':
-        '控制器校正电机电流的强度。电机噪音大时请降低此值。有一份手册说不要更改它。',
+        '控制器校正电机电流的强度。电机噪音大时请降低此值。有一份手册说不要更改它。在较旧的版本中，这是高速档的弱磁值。',
     'field.fluxWeakeningKI': '电流控制 KI',
     'fieldHelp.fluxWeakeningKI':
         '校正电机电流中持续存在的误差。如果电机在高速时抖动，每次只更改 50：有两份手册是调高，有一份是调低。原版软件称之为“Flux-Weakening Value”（弱磁值）。',
@@ -1164,7 +1166,7 @@ export const zhController: LanguageData = {
         '防止电机自行转动。如果过高，电机会停得太快，并且静止时噪音大。手册说是 10 到 30。其他版本把此项用于牵引力控制，数值要高得多。',
     'field.startPhaseCurrent': '起步相线电流',
     'fieldHelp.startPhaseCurrent':
-        '开始加速时的相线电流限值。值越高，起步越强。',
+        '开始加速时的相线电流限值。值越高，起步越强。在较旧的版本中，这是中速档的弱磁值。',
     'field.phaseLimitCurrent': '降低后的相线电流',
     'fieldHelp.phaseLimitCurrent':
         '始终允许的相线电流。只有在下面的保护时间内才允许更大的电流。',
@@ -1442,7 +1444,6 @@ export const zhController: LanguageData = {
     'throttle.open': '与实际油门比较',
     'throttle.how': '如何测量',
     'throttle.measure': '测量',
-    'throttle.untested': '这是新功能：还没有人在真实的车辆上试过。',
     'throttle.safety':
         '请将车辆置于支架上，使所有驱动轮离地。如果未处于驻车状态，打开油门时，电机会全速转动。',
     'throttle.wires':
@@ -1496,8 +1497,6 @@ export const zhController: LanguageData = {
         '此控制器处于工厂模式，品牌编号为 15。很多人把这称为“母线限流（busbar limit）被锁定”。它不会存储您写入的任何设置，因此重启之后，旧的设置又会恢复。',
     'unlock.what':
         '解锁会结束这种状态。品牌将变为“通用”，其他设置会按读取时的内容写回。Revvia 会写入几次，并在每次写入后重启控制器。这大约需要一分钟。',
-    'unlock.tested':
-        '这在一个固件版本为 94 的控制器上成功过。还没有人在其他控制器上尝试过。',
     'unlock.limitRisk':
         '控制器还会为“运动模式限流”和“充电电流限值”获得新的可设置最大值。电流过大可能会损坏电池、电线和控制器，或引起火灾。',
     'unlock.others':

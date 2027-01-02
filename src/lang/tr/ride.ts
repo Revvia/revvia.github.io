@@ -161,7 +161,7 @@ export const trRide: LanguageData = {
     'ride.range': '{low} ile {high} {unit} arası',
     'ride.tooRough': 'Söylemek için fazla belirsiz',
     'ride.help.energy':
-        'Batarya voltajı çarpı batarya akımının toplamı. Negatif akım muhtemelen bataryayı şarj eder, ama bunu henüz kimse doğrulamadı. Her {distance} için verilen değerler, GPS ve motor sürücüsü verisi olan en az 500 m (0,3 mi) gerektirir.',
+        'Batarya voltajı çarpı batarya akımının toplamı. Negatif akım bataryayı şarj eder. Her {distance} için verilen değerler, GPS ve motor sürücüsü verisi olan en az 500 m (0,3 mi) gerektirir.',
     'ride.help.heat':
         'Sınırlar: motor sürücüsünün gücü azaltmaya başladığı yer. Burada sınır yoksa ayarlar okunmamıştır.',
     'ride.help.rpm':

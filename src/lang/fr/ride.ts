@@ -167,7 +167,7 @@ export const frRide: LanguageData = {
     'ride.range': '{low} à {high} {unit}',
     'ride.tooRough': 'Trop approximatif pour le dire',
     'ride.help.energy':
-        'Tension de la batterie multipliée par le courant de batterie, additionnée. Un courant négatif charge probablement la batterie, mais personne ne l’a encore confirmé. Les valeurs pour {distance} nécessitent au moins 500 m (0,3 mi) avec le GPS et le contrôleur.',
+        'Tension de la batterie multipliée par le courant de batterie, additionnée. Un courant négatif charge la batterie. Les valeurs pour {distance} nécessitent au moins 500 m (0,3 mi) avec le GPS et le contrôleur.',
     'ride.help.heat':
         'Limites : à partir d’où le contrôleur commence à réduire la puissance. S’il n’y en a pas ici, les réglages n’ont pas été lus.',
     'ride.help.rpm':

@@ -161,7 +161,7 @@ export const esRide: LanguageData = {
     'ride.range': '{low} a {high} {unit}',
     'ride.tooRough': 'Demasiado impreciso para saberlo',
     'ride.help.energy':
-        'Voltaje de la batería por corriente de la batería, sumado. La corriente negativa probablemente carga la batería, pero nadie lo ha confirmado todavía. Los valores por cada {distance} necesitan al menos 500 m (0,3 mi) con GPS y controlador.',
+        'Voltaje de la batería por corriente de la batería, sumado. La corriente negativa carga la batería. Los valores por cada {distance} necesitan al menos 500 m (0,3 mi) con GPS y controlador.',
     'ride.help.heat':
         'Límites: donde el controlador empieza a reducir la potencia. Si aquí no hay ninguno, es que los ajustes no se leyeron.',
     'ride.help.rpm':

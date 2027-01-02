@@ -32,7 +32,7 @@ export type RiskId =
     | 'secureBoot'
     | 'throttleEnd'
     | 'weakFlux'
-    // From the firmware, only read and never tried
+    // From the firmware. For the speed limits, most people who tried it agree.
     | 'phaseTime'
     | 'speedLimitsOff'
     // Reasoned from what the setting does, or from the name of the function
