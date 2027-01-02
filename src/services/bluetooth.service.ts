@@ -13,7 +13,8 @@ import {
     restartNotifications,
     unreachable,
 } from './bluetooth-chooser';
-import { Bridge, BridgeHint } from './bridge';
+import { Bridge } from './bridge';
+import type { BridgeHint } from './can-adapter';
 import { di } from 'fudgel';
 import { isUsbBridge } from './usb-bridge';
 import { LogService } from './log.service';
@@ -22,6 +23,7 @@ import { map } from 'rxjs/operators';
 import { errorName, Problem } from '../controller/problem';
 import { steadyNow } from '../controller/clock';
 import { pause, within } from '../controller/async';
+import { VotolConnection } from './votol-connection';
 
 export enum BluetoothState {
     CLOSED = 'CLOSED',
@@ -138,7 +140,7 @@ export class BluetoothService implements MessageInterface {
     private _attempt = 0;
     // The Revvia CAN Bridge, while it is connected. Otherwise it is an adapter with a
     // serial service.
-    private _bridge: Bridge | null = null;
+    private _bridge: VotolConnection | null = null;
     private _bridgeHint = new BehaviorSubject<BridgeHint | null>(null);
     private _characteristic: BluetoothRemoteGATTCharacteristic | null = null;
     // Changes with every connection. What was started on another one must stop.
@@ -528,10 +530,12 @@ export class BluetoothService implements MessageInterface {
     // The homemade adapter for the CAN bus has a service of its own.
     private async _findBridge(server: BluetoothRemoteGATTServer) {
         try {
-            return await Bridge.open(
-                server,
+            const log = (text: string) => this._logService.event(text);
+
+            return new VotolConnection(
+                await Bridge.open(server, log),
                 (message) => this._receive.next(message),
-                (text) => this._logService.event(text)
+                log
             );
         } catch (error) {
             this._logService.event(`Could not reach the CAN Bridge: ${error}`);
@@ -542,7 +546,10 @@ export class BluetoothService implements MessageInterface {
 
     // This takes as long as the user needs to pair and to turn the vehicle on, so the
     // time limit for connecting doesn't count here.
-    private async _startBridge(bridge: Bridge, cancelled: () => boolean) {
+    private async _startBridge(
+        bridge: VotolConnection,
+        cancelled: () => boolean
+    ) {
         const device = this._device!;
         const dropped = () => bridge.close();
         bridge.hint.subscribe((x) => this._bridgeHint.next(x));

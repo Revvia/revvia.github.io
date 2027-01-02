@@ -1,5 +1,5 @@
 import { shortTime } from '../i18n/format';
-import type { BridgeHint } from '../services/bridge';
+import type { BridgeHint } from '../services/can-adapter';
 import { ControllerStatus } from '../services/controller.service';
 import { editedFields } from './edits';
 import { GetText } from '../i18n/fill-text';

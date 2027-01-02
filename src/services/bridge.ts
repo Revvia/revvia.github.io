@@ -17,39 +17,16 @@ import {
     IdRange,
     SENDS_FRAMES,
 } from '../controller/bridge-protocol';
-import { BATTERY_ID, BatteryLevel } from '../controller/battery-level';
-import { ANSWER_ID, BIT_RATE, REQUEST_ID } from '../controller/votol-can';
+import type { BridgeHint, CanAdapter, Sending } from './can-adapter';
 import type { CanFrame } from '../recording/frames';
-import { canFromPages, settingsFromCan } from '../controller/can-block';
-import {
-    isReadRequest,
-    ldgetPayload,
-    PAGE_BYTES,
-    PAGES,
-    programPayload,
-    resetPayload,
-    toHex,
-} from '../controller/protocol';
 import { isBridgeElsewhere, markChanged } from '../recording/adapter-use';
 import { Problem } from '../controller/problem';
 import { restartNotifications } from './bluetooth-chooser';
 import { steadyNow } from '../controller/clock';
 import { pause, unlessAborted, within } from '../controller/async';
-import { VotolReply, VotolRequest, VotolTalk } from '../controller/votol-talk';
 
-// What the user has to do before the adapter goes on. The language file has
-// "notice.bridge.<hint>".
-export type BridgeHint = 'busFailed' | 'otherAdapter' | 'pair' | 'vehicle';
-
-// What the adapter passes on. Everything else would only slow Bluetooth down.
-const WANTED_IDS: readonly IdRange[] = [
-    { first: ANSWER_ID, last: ANSWER_ID },
-    { first: REQUEST_ID, last: REQUEST_ID },
-    { first: BATTERY_ID, last: BATTERY_ID },
-];
-
-// The command with a whole write, which has 17 frames. That is the longest one.
-const WRITE_COMMAND_BYTES = 1 + 17 * 12;
+// In bridgeCommands.send(), with an ID of 11 bits and 8 bytes of data
+const SENT_FRAME_BYTES = 12;
 // A bus at another bit rate has more errors than frames.
 const MIN_FRAMES = 50;
 const MAX_ERROR_SHARE = 0.1;
@@ -70,26 +47,11 @@ const NOTHING_SENT = [
     BridgeResult.WRONG_VALUE,
 ];
 
-const isSame = (a: Uint8Array, b: Uint8Array) => toHex(a) === toHex(b);
-
-// With the envelope that MessageService expects
-const envelope = (payload: readonly number[]) => {
-    const message = [0xc0, 0x14, ...payload];
-
-    return Uint8Array.of(
-        ...message,
-        message.reduce((sum, x) => sum ^ x, 0),
-        0x0d
-    );
-};
-
 const inUseProblem = () =>
     new Problem('bridgeInUse', 'REV_6334 Another program uses it');
 
-// One connection to the Revvia CAN Bridge, over Bluetooth or USB. Everything else in this
-// app talks like the usual blue adapter, and this translates it, so there is only one way
-// to read, check, write and compare. VotolTalk makes everything that it sends.
-export class Bridge {
+// One connection to the Revvia CAN Bridge, over Bluetooth or USB
+export class Bridge implements CanAdapter {
     static timing = {
         // The adapter gives up sooner than this when it can't send.
         answer: 6000,
@@ -112,30 +74,23 @@ export class Bridge {
         // A bus that is on has enough frames sooner than this.
         silence: 2500,
     };
-    // Frames of WANTED_IDS that aren't from the controller or for it
     readonly frames = new Subject<CanFrame>();
     readonly hint = new BehaviorSubject<BridgeHint | null>(null);
     private _abort = new AbortController();
-    private _batteryLevel = new BatteryLevel();
     private _answers = new Map<number, (answer: DataView) => void>();
     // Since too many errors on the bus. It says so until this disconnects.
     private _busFailed = false;
-    // Questions whose answer is passed on already
-    private _forwarded = new WeakSet<Promise<VotolReply>>();
     // Since this changes something in the adapter
     private _hasChanged = false;
     // One operation at a time, because Android refuses more
     private _operations: Promise<unknown> = Promise.resolve();
-    private _pages: number[] = [];
     // The last operation, also when nobody waits for it anymore
     private _running: Promise<unknown> = Promise.resolve();
-    private _talk = new VotolTalk((frames) => this._sendFrames(frames));
 
     private constructor(
         private _command: BluetoothRemoteGATTCharacteristic,
         private _frames: BluetoothRemoteGATTCharacteristic,
         private _status: BluetoothRemoteGATTCharacteristic,
-        private _receive: (message: Uint8Array) => void,
         private _log: (text: string) => void
     ) {
         _command.addEventListener(
@@ -151,14 +106,13 @@ export class Bridge {
         );
         _frames.addEventListener(
             'characteristicvaluechanged',
-            () => this._receiveFrames(_frames.value!),
+            () => this._receive(_frames.value!),
             { signal: this._abort.signal }
         );
     }
 
     static async open(
         server: BluetoothRemoteGATTServer,
-        receive: (message: Uint8Array) => void,
         log: (text: string) => void
     ) {
         const service = await server.getPrimaryService(ADAPTER_SERVICE);
@@ -167,12 +121,14 @@ export class Bridge {
             await service.getCharacteristic(COMMAND_CHARACTERISTIC),
             await service.getCharacteristic(FRAMES_CHARACTERISTIC),
             await service.getCharacteristic(STATUS_CHARACTERISTIC),
-            receive,
             log
         );
     }
 
-    // It disconnected, or it will now.
+    get signal() {
+        return this._abort.signal;
+    }
+
     close() {
         this._abort.abort(new Problem('disconnected', 'REV_6310 Disconnected'));
         this.hint.next(null);
@@ -212,10 +168,11 @@ export class Bridge {
         }
     }
 
-    // Pairs, and waits until the vehicle is on.
-    async start() {
+    // Pairs, and waits until the vehicle is on. It passes on nothing else than the wanted
+    // frames, because they would only slow Bluetooth down.
+    async start(bitRate: number, wanted: readonly IdRange[]) {
         const status = await this._firstStatus();
-        const { bitRate, detecting, inUse, maySend, streaming } = status;
+        const { detecting, inUse, maySend, streaming } = status;
 
         const isElsewhere = streaming && (await isBridgeElsewhere('settings'));
 
@@ -257,28 +214,22 @@ export class Bridge {
         }
 
         // The search of an earlier program goes on without it.
-        if (detecting || bitRate !== BIT_RATE) {
-            await this._set(commands.bitRate(BIT_RATE));
+        if (detecting || status.bitRate !== bitRate) {
+            await this._set(commands.bitRate(bitRate));
         }
 
-        for (const command of bridgeCommands.filter(WANTED_IDS)) {
+        for (const command of bridgeCommands.filter(wanted)) {
             await this._set(command);
         }
 
         await this._do(() => restartNotifications(this._frames));
         await this._set(commands.start(false));
         // Sending at a wrong bit rate would disturb the bus.
-        await this._waitForTraffic();
+        await this._waitForTraffic(bitRate);
         await this._set(bridgeCommands.allowSending());
     }
 
-    // In %, or null when the battery doesn't send it
-    get batteryLevel() {
-        return this._batteryLevel.value(steadyNow());
-    }
-
-    // Before a write, while nothing has changed yet
-    async checkWrite() {
+    async checkSend(count: number) {
         if (this._busFailed) {
             throw new Problem(
                 'bridgeBusFailed',
@@ -286,22 +237,15 @@ export class Bridge {
             );
         }
 
-        if (!this._talk.canWrite) {
-            throw new Problem(
-                'bridgeReadFirst',
-                'REV_6313 Nothing was read on this connection'
-            );
-        }
-
-        // Reading also works with small packets, but this is one command, and the adapter takes
-        // no long writes. So try one of the same size, which it only refuses.
+        // Smaller packets are enough for reading, but this is one command, and the adapter
+        // takes no long writes. So try one of the same size, which it only refuses.
         try {
             await this._ask([
                 ...commands.version(),
-                ...Array(WRITE_COMMAND_BYTES - 1).fill(0),
+                ...Array(count * SENT_FRAME_BYTES).fill(0),
             ]).answer;
         } catch (error) {
-            this._abort.signal.throwIfAborted();
+            this.signal.throwIfAborted();
             this._log(`${error}`);
             throw new Problem(
                 'bridgeSmallPackets',
@@ -310,164 +254,7 @@ export class Bridge {
         }
     }
 
-    // Resolves like with the blue adapter, when the adapter has it. An answer comes later,
-    // or never. But writing and restarting wait for the result, because the adapter knows
-    // more about them.
-    async send(message: Uint8Array<ArrayBuffer>) {
-        const payload = message.slice(2, 22);
-
-        if (isSame(payload, ldgetPayload())) {
-            await this._forward({ kind: 'read' }, (answer) => {
-                const settings = settingsFromCan(answer);
-
-                for (let page = PAGES; page > 0; page -= 1) {
-                    const start = (page - 1) * PAGE_BYTES;
-                    this._reply([
-                        ...[0x05, 0x52, page],
-                        ...settings.slice(start, start + PAGE_BYTES),
-                    ]);
-                }
-            });
-        } else if (isReadRequest(payload)) {
-            // VotolTalk has its own calibration for this, from the same settings.
-            await this._forward(
-                { kind: 'live', value: payload[13] },
-                (answer) => this._reply([0x0d, 0x59, 0x42, ...answer])
-            );
-        } else if (isSame(payload, resetPayload())) {
-            await this._restart();
-        } else {
-            await this._addPage(payload);
-        }
-    }
-
-    // The controller only takes all pages at once here, so nothing is sent before the last one.
-    private async _addPage(payload: Uint8Array) {
-        const page = payload[2];
-        const bytes = [...payload.slice(3)];
-        const start = (page - 1) * PAGE_BYTES;
-        const all = [...this._pages.slice(0, start), ...bytes];
-
-        if (
-            page < 1 ||
-            page > PAGES ||
-            // Pages are missing before it. The comparison refuses that too.
-            all.length !== start + PAGE_BYTES ||
-            !isSame(payload, programPayload(all, page))
-        ) {
-            throw new Problem(
-                'bridgeUnsupported',
-                `REV_6314 Not possible with this adapter: ${toHex(payload)}`
-            );
-        }
-
-        this._pages = page === PAGES ? [] : all;
-
-        if (page === PAGES) {
-            await this._write(all);
-        }
-    }
-
-    // This waits for the result, because it says more than an answer or none.
-    private async _write(pages: readonly number[]) {
-        const result = await this._resultOf({
-            kind: 'write',
-            settings: canFromPages(pages),
-        });
-
-        if (result === 'ok') {
-            this._reply([0x0d, 0x50, 0x4e]);
-        } else if (result === 'refused') {
-            throw new Problem('bridgeRefused', 'REV_6324 Refused');
-        } else if (result === 'incomplete') {
-            throw new Problem('bridgeIncomplete', 'REV_6325 Incomplete');
-        } else if (result !== 'notAnswered') {
-            throw new Problem('bridgeNotSent', `REV_6326 Result ${result}`);
-        }
-    }
-
-    private async _restart() {
-        const result = await this._resultOf({ kind: 'restart' });
-
-        if (result === 'ok') {
-            this._reply([0x0d, 0xfe, 0xef]);
-        } else if (result !== 'notAnswered') {
-            throw new Problem(
-                'bridgeNotRestarted',
-                `REV_6327 Result ${result}`
-            );
-        }
-    }
-
-    // When it could not even be sent, this fails like with the blue adapter.
-    private async _resultOf(
-        request: VotolRequest
-    ): Promise<VotolReply['result']> {
-        const { result } = await this._talk.ask(request).answer;
-        this._notice(request, result);
-
-        return result;
-    }
-
-    // Asks the controller. What happens then is the same as with the blue adapter:
-    // there is an answer, or none.
-    private async _forward(
-        request: VotolRequest,
-        answered: (answer: number[]) => void
-    ) {
-        const { answer, written } = this._talk.ask(request);
-
-        // Its answer is for both.
-        if (!this._forwarded.has(answer)) {
-            this._forwarded.add(answer);
-            answer
-                .then(({ data, result }) => {
-                    this._notice(request, result);
-
-                    if (result === 'ok') {
-                        answered(data);
-                    }
-                })
-                .catch((error) => this._log(`${request.kind}: ${error}`));
-        }
-
-        return written;
-    }
-
-    private _notice({ kind }: VotolRequest, result: VotolReply['result']) {
-        if (result !== 'ok') {
-            this._log(`CAN Bridge, ${kind}: ${result}`);
-        }
-
-        if (this._busFailed || this._abort.signal.aborted) {
-            return;
-        }
-
-        if (result === 'otherAdapter') {
-            this.hint.next('otherAdapter');
-        } else if (result === 'ok') {
-            this.hint.next(null);
-        }
-    }
-
-    private _receiveFrames(packet: DataView) {
-        const frames = parsePacket(packet)?.frames;
-
-        if (!frames) {
-            this._log('CAN Bridge: damaged frames');
-        }
-
-        for (const frame of frames ?? []) {
-            if (frame.id === ANSWER_ID || frame.id === REQUEST_ID) {
-                this._talk.receive(frame);
-            } else {
-                this._batteryLevel.receive(frame, steadyNow());
-                this.frames.next(frame);
-            }
-        }
-    }
-
-    private _sendFrames(frames: readonly FrameToSend[]) {
+    send(frames: readonly FrameToSend[]): Sending {
         if (this._busFailed) {
             return { reached: Promise.resolve(0), written: Promise.resolve() };
         }
@@ -509,6 +296,16 @@ export class Bridge {
         return { reached, written };
     }
 
+    private _receive(packet: DataView) {
+        const frames = parsePacket(packet)?.frames;
+
+        if (!frames) {
+            this._log('CAN Bridge: damaged frames');
+        }
+
+        frames?.forEach((x) => this.frames.next(x));
+    }
+
     private _stopSending() {
         this._busFailed = true;
         this.hint.next('busFailed');
@@ -535,7 +332,7 @@ export class Bridge {
     }
 
     // Until the vehicle is on, and its frames arrive without many errors
-    private async _waitForTraffic() {
+    private async _waitForTraffic(bitRate: number) {
         const begin = steadyNow();
         let from: AdapterStatus | null = null;
 
@@ -551,7 +348,7 @@ export class Bridge {
                             'REV_6323 The MTU is too small'
                         );
                     }
-                } else if (status?.running && status.bitRate === BIT_RATE) {
+                } else if (status?.running && status.bitRate === bitRate) {
                     from ??= status;
                     const frames = status.received - from.received;
                     const errors = status.busErrors - from.busErrors;
@@ -682,10 +479,5 @@ export class Bridge {
 
     private _readStatus(limit?: number) {
         return this._do(() => this._status.readValue(), limit);
-    }
-
-    private _reply(payload: readonly number[]) {
-        const full = [...payload, ...new Array(20 - payload.length).fill(0)];
-        this._receive(envelope(full));
     }
 }

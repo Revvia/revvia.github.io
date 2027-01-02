@@ -13,6 +13,7 @@ import {
     WEAK_FLUX_AT,
     writeMessage,
 } from './votol-can';
+import type { CanAdapter } from '../services/can-adapter';
 import type { CanFrame } from '../recording/frames';
 import type { FrameToSend } from './bridge-protocol';
 import { pause } from './async';
@@ -25,12 +26,7 @@ export type VotolRequest =
     // As in writeMessage()
     | { kind: 'write'; settings: readonly number[] };
 
-export type Send = (frames: readonly FrameToSend[]) => {
-    // How many of the frames may have reached the controller
-    reached: Promise<number>;
-    // The adapter has them. Fails when it doesn't.
-    written: Promise<void>;
-};
+export type Send = CanAdapter['send'];
 
 export interface VotolReply {
     // The settings, or the live values

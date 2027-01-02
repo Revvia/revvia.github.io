@@ -1,0 +1,249 @@
+import { ANSWER_ID, BIT_RATE, REQUEST_ID } from '../controller/votol-can';
+import { BATTERY_ID, BatteryLevel } from '../controller/battery-level';
+import type { CanAdapter } from './can-adapter';
+import { canFromPages, settingsFromCan } from '../controller/can-block';
+import type { CanFrame } from '../recording/frames';
+import type { IdRange } from '../controller/bridge-protocol';
+import {
+    isReadRequest,
+    ldgetPayload,
+    PAGE_BYTES,
+    PAGES,
+    programPayload,
+    resetPayload,
+    toHex,
+} from '../controller/protocol';
+import { Problem } from '../controller/problem';
+import { steadyNow } from '../controller/clock';
+import { VotolReply, VotolRequest, VotolTalk } from '../controller/votol-talk';
+
+const WANTED_IDS: readonly IdRange[] = [
+    { first: ANSWER_ID, last: ANSWER_ID },
+    { first: REQUEST_ID, last: REQUEST_ID },
+    { first: BATTERY_ID, last: BATTERY_ID },
+];
+
+// A whole write. That is the longest message.
+const WRITE_FRAMES = 17;
+
+const isSame = (a: Uint8Array, b: Uint8Array) => toHex(a) === toHex(b);
+
+// With the envelope that MessageService expects
+const envelope = (payload: readonly number[]) => {
+    const message = [0xc0, 0x14, ...payload];
+
+    return Uint8Array.of(
+        ...message,
+        message.reduce((sum, x) => sum ^ x, 0),
+        0x0d
+    );
+};
+
+// A Votol controller behind an adapter that only passes on CAN frames. Everything else in
+// this app talks like the usual blue adapter, and this translates it, so there is only one
+// way to read, check, write and compare. VotolTalk makes everything that it sends.
+export class VotolConnection {
+    private _batteryLevel = new BatteryLevel();
+    // Questions whose answer is passed on already
+    private _forwarded = new WeakSet<Promise<VotolReply>>();
+    private _pages: number[] = [];
+    private _talk: VotolTalk;
+
+    constructor(
+        private _adapter: CanAdapter,
+        private _receive: (message: Uint8Array) => void,
+        private _log: (text: string) => void
+    ) {
+        this._talk = new VotolTalk((frames) => _adapter.send(frames));
+        _adapter.frames.subscribe((x) => this._receiveFrame(x));
+    }
+
+    // In %, or null when the battery doesn't send it
+    get batteryLevel() {
+        return this._batteryLevel.value(steadyNow());
+    }
+
+    close() {
+        this._adapter.close();
+    }
+
+    get hint() {
+        return this._adapter.hint.asObservable();
+    }
+
+    leave() {
+        return this._adapter.leave();
+    }
+
+    start() {
+        return this._adapter.start(BIT_RATE, WANTED_IDS);
+    }
+
+    // Before a write, while nothing has changed yet
+    async checkWrite() {
+        if (!this._talk.canWrite) {
+            throw new Problem(
+                'bridgeReadFirst',
+                'REV_6313 Nothing was read on this connection'
+            );
+        }
+
+        await this._adapter.checkSend(WRITE_FRAMES);
+    }
+
+    // Resolves like with the blue adapter, when the adapter has it. An answer comes later,
+    // or never. But writing and restarting wait for the result, because the adapter knows
+    // more about them.
+    async send(message: Uint8Array<ArrayBuffer>) {
+        const payload = message.slice(2, 22);
+
+        if (isSame(payload, ldgetPayload())) {
+            await this._forward({ kind: 'read' }, (answer) => {
+                const settings = settingsFromCan(answer);
+
+                for (let page = PAGES; page > 0; page -= 1) {
+                    const start = (page - 1) * PAGE_BYTES;
+                    this._reply([
+                        ...[0x05, 0x52, page],
+                        ...settings.slice(start, start + PAGE_BYTES),
+                    ]);
+                }
+            });
+        } else if (isReadRequest(payload)) {
+            // VotolTalk has its own calibration for this, from the same settings.
+            await this._forward(
+                { kind: 'live', value: payload[13] },
+                (answer) => this._reply([0x0d, 0x59, 0x42, ...answer])
+            );
+        } else if (isSame(payload, resetPayload())) {
+            await this._restart();
+        } else {
+            await this._addPage(payload);
+        }
+    }
+
+    // The controller only takes all pages at once here, so nothing is sent before the last one.
+    private async _addPage(payload: Uint8Array) {
+        const page = payload[2];
+        const bytes = [...payload.slice(3)];
+        const start = (page - 1) * PAGE_BYTES;
+        const all = [...this._pages.slice(0, start), ...bytes];
+
+        if (
+            page < 1 ||
+            page > PAGES ||
+            // Pages are missing before it. The comparison refuses that too.
+            all.length !== start + PAGE_BYTES ||
+            !isSame(payload, programPayload(all, page))
+        ) {
+            throw new Problem(
+                'bridgeUnsupported',
+                `REV_6314 Not possible with this adapter: ${toHex(payload)}`
+            );
+        }
+
+        this._pages = page === PAGES ? [] : all;
+
+        if (page === PAGES) {
+            await this._write(all);
+        }
+    }
+
+    // This waits for the result, because it says more than an answer or none.
+    private async _write(pages: readonly number[]) {
+        const result = await this._resultOf({
+            kind: 'write',
+            settings: canFromPages(pages),
+        });
+
+        if (result === 'ok') {
+            this._reply([0x0d, 0x50, 0x4e]);
+        } else if (result === 'refused') {
+            throw new Problem('bridgeRefused', 'REV_6324 Refused');
+        } else if (result === 'incomplete') {
+            throw new Problem('bridgeIncomplete', 'REV_6325 Incomplete');
+        } else if (result !== 'notAnswered') {
+            throw new Problem('bridgeNotSent', `REV_6326 Result ${result}`);
+        }
+    }
+
+    private async _restart() {
+        const result = await this._resultOf({ kind: 'restart' });
+
+        if (result === 'ok') {
+            this._reply([0x0d, 0xfe, 0xef]);
+        } else if (result !== 'notAnswered') {
+            throw new Problem(
+                'bridgeNotRestarted',
+                `REV_6327 Result ${result}`
+            );
+        }
+    }
+
+    // When it could not even be sent, this fails like with the blue adapter.
+    private async _resultOf(
+        request: VotolRequest
+    ): Promise<VotolReply['result']> {
+        const { result } = await this._talk.ask(request).answer;
+        this._notice(request, result);
+
+        return result;
+    }
+
+    // Asks the controller. What happens then is the same as with the blue adapter:
+    // there is an answer, or none.
+    private async _forward(
+        request: VotolRequest,
+        answered: (answer: number[]) => void
+    ) {
+        const { answer, written } = this._talk.ask(request);
+
+        // Its answer is for both.
+        if (!this._forwarded.has(answer)) {
+            this._forwarded.add(answer);
+            answer
+                .then(({ data, result }) => {
+                    this._notice(request, result);
+
+                    if (result === 'ok') {
+                        answered(data);
+                    }
+                })
+                .catch((error) => this._log(`${request.kind}: ${error}`));
+        }
+
+        return written;
+    }
+
+    private _notice({ kind }: VotolRequest, result: VotolReply['result']) {
+        if (result !== 'ok') {
+            this._log(`CAN, ${kind}: ${result}`);
+        }
+
+        if (
+            this._adapter.hint.getValue() === 'busFailed' ||
+            this._adapter.signal.aborted
+        ) {
+            return;
+        }
+
+        if (result === 'otherAdapter') {
+            this._adapter.hint.next('otherAdapter');
+        } else if (result === 'ok') {
+            this._adapter.hint.next(null);
+        }
+    }
+
+    private _receiveFrame(frame: CanFrame) {
+        if (frame.id === ANSWER_ID || frame.id === REQUEST_ID) {
+            this._talk.receive(frame);
+        } else {
+            this._batteryLevel.receive(frame, steadyNow());
+        }
+    }
+
+    private _reply(payload: readonly number[]) {
+        const full = [...payload, ...new Array(20 - payload.length).fill(0)];
+        this._receive(envelope(full));
+    }
+}

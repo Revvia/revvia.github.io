@@ -13,9 +13,7 @@ import { crc16 } from '../controller/can-block';
 import { pause, within } from '../controller/async';
 import { Problem } from '../controller/problem';
 import { steadyNow } from '../controller/clock';
-import { UsbSerialPort } from './usb-serial-port';
-
-type Port = SerialPort | UsbSerialPort;
+import { deviceFinder, notConnected, Port, UsbDevice } from './usb-device';
 
 // The same as in src/usb_serial.cpp of its firmware. Other devices with an Espressif chip
 // can have them too, so only its answer shows that it is the adapter.
@@ -37,8 +35,6 @@ export const isBridgePort = (port: Port) => isDevice(port, BRIDGE_DEVICE);
 
 export const isChipPort = (port: Port) => isDevice(port, CHIP_DEVICE);
 
-// The browser only has room for 255 bytes otherwise.
-const BUFFER_BYTES = 65536;
 // More than any line of it
 const MAX_LINE = 4096;
 
@@ -79,9 +75,6 @@ export const readBridgeLine = (line: string) => {
 
     return `${line}\r` === bridgeLine(kind, content) ? { content, kind } : null;
 };
-
-const notConnected = () =>
-    new DOMException('REV_6701 USB is not connected', 'NetworkError');
 
 class Characteristic extends EventTarget {
     value?: DataView;
@@ -145,23 +138,31 @@ class Characteristic extends EventTarget {
     }
 }
 
-interface Opened {
-    // When something arrived last
-    heard: number;
+// From the hello until the connection ends
+interface Greeting {
     isGreeted: boolean;
     nonce: number[];
-    port: Port;
-    reader: ReadableStreamDefaultReader<Uint8Array> | null;
-    // The loop that reads. Never rejects.
-    reading: Promise<void>;
     // After the greeting and the first status. Fails when the port closes before that.
     ready: Promise<void>;
     settle(error?: Error): void;
-    watch: ReturnType<typeof setInterval> | undefined;
-    writer: WritableStreamDefaultWriter<Uint8Array>;
 }
 
-class UsbBridge extends EventTarget {
+const newGreeting = (): Greeting => {
+    let settle = (_error?: Error) => {};
+    const ready = new Promise<void>((resolve, reject) => {
+        settle = (error) => (error ? reject(error) : resolve());
+    });
+    ready.catch(() => {});
+
+    return {
+        isGreeted: false,
+        nonce: [...crypto.getRandomValues(new Uint8Array(4))],
+        ready,
+        settle,
+    };
+};
+
+class UsbBridge extends UsbDevice {
     static timing = {
         // How often to look whether something arrived
         check: 2000,
@@ -178,22 +179,17 @@ class UsbBridge extends EventTarget {
         quiet: 3500,
         silent: 10000,
     };
-    readonly gatt = {
-        connect: () => this._connect(),
-        connected: false,
-        disconnect: () => {
-            this._attempt += 1;
-            this._end(this._opened, true);
-        },
-    };
     readonly name = ADAPTER_NAME;
-    private _attempt = 0;
+    // The adapter also notices by itself after some seconds that this is gone.
+    protected readonly goodbye = bridgeLine(ToBridge.BYE);
     private _characteristics: Record<string, Characteristic>;
-    private _closing: Promise<void> = Promise.resolve();
-    private _opened: Opened | null = null;
+    private _greeting = newGreeting();
+    // When something arrived last
+    private _heard = 0;
+    private _watching: ReturnType<typeof setInterval> | undefined;
 
-    constructor(private _port: Port) {
-        super();
+    constructor(port: Port) {
+        super(port);
         const refuse = () => Promise.reject(notConnected());
         this._characteristics = {
             [COMMAND_CHARACTERISTIC]: new Characteristic(this, (bytes) =>
@@ -202,69 +198,49 @@ class UsbBridge extends EventTarget {
             [FRAMES_CHARACTERISTIC]: new Characteristic(this, refuse),
             [STATUS_CHARACTERISTIC]: new Characteristic(this, refuse),
         };
+    }
 
-        // The adapter also notices this by itself after some seconds.
-        globalThis.window?.addEventListener('pagehide', () =>
-            this._end(this._opened, true)
+    protected get timing() {
+        return UsbBridge.timing;
+    }
+
+    protected accepts(port: Port) {
+        return isBridgePort(port);
+    }
+
+    protected async begin() {
+        await within(
+            Promise.all([this._greet(), this._greeting.ready]),
+            UsbBridge.timing.greeting,
+            () => new Problem('bridgeNoUsb', 'REV_6702 No answer over USB')
         );
     }
 
-    // For another port, unless this one is in use. An adapter that was unplugged has a new
-    // one, and must not get a second UsbBridge.
-    adopt(port: Port) {
-        if (this._opened) {
-            return false;
-        }
-
-        this._port = port;
-
-        return true;
+    protected ended() {
+        clearInterval(this._watching);
+        this._greeting.settle(notConnected());
+        Object.values(this._characteristics).forEach((x) => x.reset());
     }
 
-    uses(port: Port) {
-        return port instanceof UsbSerialPort
-            ? this._port instanceof UsbSerialPort &&
-                  this._port.device === port.device
-            : this._port === port;
+    protected newReader() {
+        let rest = '';
+        this._greeting = newGreeting();
+        this._heard = steadyNow();
+        this._watching = setInterval(
+            () => this._watch(),
+            UsbBridge.timing.check
+        );
+
+        return (bytes: Uint8Array) => {
+            const lines = (rest + String.fromCharCode(...bytes)).split(
+                /[\r\n]+/
+            );
+            rest = lines.pop()!.slice(-MAX_LINE);
+            lines.forEach((x) => this._receive(x));
+        };
     }
 
-    private async _command(bytes: number[]) {
-        if (!this.gatt.connected || !this._opened) {
-            throw notConnected();
-        }
-
-        await this._write(this._opened, bridgeLine(ToBridge.COMMAND, bytes));
-    }
-
-    private async _connect() {
-        if (!this.gatt.connected) {
-            this._end(this._opened, true);
-            const attempt = (this._attempt += 1);
-            const check = () => {
-                if (attempt !== this._attempt) {
-                    throw notConnected();
-                }
-            };
-            await this._closing;
-            check();
-            const before = this._port;
-            await this._findAgain();
-            check();
-
-            try {
-                await this._start(check);
-            } catch (error) {
-                // It was not the right one.
-                if (attempt === this._attempt) {
-                    this._port = before;
-                }
-
-                throw error;
-            }
-
-            this.gatt.connected = true;
-        }
-
+    protected server() {
         return {
             getPrimaryService: async (id: BluetoothServiceUUID) => {
                 if (id !== ADAPTER_SERVICE) {
@@ -280,161 +256,43 @@ class UsbBridge extends EventTarget {
         };
     }
 
-    private _end(opened: Opened | null, sayBye = false) {
-        if (!opened || opened !== this._opened) {
-            return;
+    private async _command(bytes: number[]) {
+        if (!this.gatt.connected) {
+            throw notConnected();
         }
 
-        const wasConnected = this.gatt.connected;
-        this._opened = null;
-        this.gatt.connected = false;
-        clearInterval(opened.watch);
-        opened.settle(notConnected());
-        this._closing = this._shut(opened, sayBye);
-        Object.values(this._characteristics).forEach((x) => x.reset());
-
-        if (wasConnected) {
-            this.dispatchEvent(new Event('gattserverdisconnected'));
-        }
-    }
-
-    // An adapter that was unplugged is a new one for the browser when it comes back, but
-    // it is still allowed.
-    private async _findAgain() {
-        const ports: Port[] =
-            this._port instanceof UsbSerialPort
-                ? ((await navigator.usb.getDevices?.()) ?? []).map(
-                      (x) => new UsbSerialPort(x, () => {})
-                  )
-                : ((await navigator.serial.getPorts?.()) ?? []);
-        const found = ports.filter(
-            (x) =>
-                isBridgePort(x) &&
-                (x as { connected?: boolean }).connected !== false
-        );
-
-        // With several, nobody knows which one it is.
-        if (found.length === 1 && !this.uses(found[0])) {
-            this._port = found[0];
-        }
+        await this.write(bridgeLine(ToBridge.COMMAND, bytes));
     }
 
     // Says hello until it answers.
-    private async _greet(opened: Opened) {
-        while (this._opened === opened && !opened.isGreeted) {
-            await this._write(
-                opened,
-                `\r${bridgeLine(ToBridge.HELLO, opened.nonce)}`
-            );
-            await Promise.race([opened.ready, pause(UsbBridge.timing.hello)]);
-        }
-    }
+    private async _greet() {
+        const greeting = this._greeting;
 
-    private async _open(port: Port, check: () => void) {
-        const opening = port.open({
-            baudRate: 115200,
-            bufferSize: BUFFER_BYTES,
-        });
-
-        try {
-            await within(
-                opening,
-                UsbBridge.timing.open,
-                () => new Error('Opening took too long')
-            );
-        } catch (error) {
-            // If it opens later anyway, nothing uses it.
-            opening.then(() => port.close()).catch(() => {});
-
-            throw error instanceof Problem
-                ? error
-                : new Problem('cableOpen', `REV_6703 ${error}`);
-        }
-
-        try {
-            check();
-        } catch (error) {
-            this._closing = port.close().catch(() => {});
-
-            throw error;
-        }
-
-        let settle = (_error?: Error) => {};
-        const ready = new Promise<void>((resolve, reject) => {
-            settle = (error) => (error ? reject(error) : resolve());
-        });
-        ready.catch(() => {});
-        const opened: Opened = {
-            heard: steadyNow(),
-            isGreeted: false,
-            nonce: [...crypto.getRandomValues(new Uint8Array(4))],
-            port,
-            reader: null,
-            reading: Promise.resolve(),
-            ready,
-            settle,
-            watch: setInterval(
-                () => this._watch(opened),
-                UsbBridge.timing.check
-            ),
-            writer: port.writable!.getWriter(),
-        };
-        // Reading also ends when it is unplugged.
-        opened.writer.closed.catch(() => {});
-        this._opened = opened;
-        opened.reading = this._read(opened);
-
-        return opened;
-    }
-
-    private async _read(opened: Opened) {
-        const { port } = opened;
-        let rest = '';
-
-        // After some errors, such as a buffer that is full, there is a new stream.
-        while (this._opened === opened && port.readable) {
-            const reader = port.readable.getReader();
-            opened.reader = reader;
-
-            try {
-                for (;;) {
-                    const { done, value } = await reader.read();
-
-                    if (done) {
-                        this._end(opened);
-                        break;
-                    }
-
-                    const lines = (rest + String.fromCharCode(...value)).split(
-                        /[\r\n]+/
-                    );
-                    rest = lines.pop()!.slice(-MAX_LINE);
-                    lines.forEach((x) => this._receive(opened, x));
-                }
-            } catch (_ignore) {
-                // What is missing is noticed by the checksum and the numbers of frames.
-            } finally {
-                opened.reader = null;
-                reader.releaseLock();
+        while (this.isOpen && this._greeting === greeting) {
+            if (greeting.isGreeted) {
+                return;
             }
-        }
 
-        this._end(opened);
+            await this.write(`\r${bridgeLine(ToBridge.HELLO, greeting.nonce)}`);
+            await Promise.race([greeting.ready, pause(UsbBridge.timing.hello)]);
+        }
     }
 
-    private _receive(opened: Opened, line: string) {
+    private _receive(line: string) {
         const message = readBridgeLine(line);
 
-        if (!message || opened !== this._opened) {
+        // A line before this one can have ended the connection.
+        if (!message || !this.isOpen) {
             return;
         }
 
         const { content, kind } = message;
-        opened.heard = steadyNow();
+        const greeting = this._greeting;
+        this._heard = steadyNow();
 
         if (kind === FromBridge.GREETING) {
-            opened.isGreeted ||= `${content}` === `${opened.nonce}`;
-        } else if (!opened.isGreeted) {
+            greeting.isGreeted ||= `${content}` === `${greeting.nonce}`;
+        } else if (!greeting.isGreeted) {
             // It is from before.
         } else if (kind === FromBridge.ANSWER) {
             this._characteristics[COMMAND_CHARACTERISTIC].receive(content);
@@ -442,95 +300,33 @@ class UsbBridge extends EventTarget {
             this._characteristics[FRAMES_CHARACTERISTIC].receive(content);
         } else if (kind === FromBridge.STATUS) {
             // Not with a timer, because browsers slow those down in the background.
-            this._sayStillHere(opened);
+            this._sayStillHere();
             this._characteristics[STATUS_CHARACTERISTIC].receive(content);
-            opened.settle();
+            greeting.settle();
         } else if (kind === FromBridge.GONE) {
-            this._end(opened);
+            this.end();
         }
     }
 
-    private _sayStillHere(opened: Opened) {
+    private _sayStillHere() {
         // When it can't be written, reading ends too.
-        this._write(opened, bridgeLine(ToBridge.STILL_HERE)).catch(() => {});
+        this.write(bridgeLine(ToBridge.STILL_HERE)).catch(() => {});
     }
 
-    // Nothing in here can wait forever, and it never rejects.
-    private async _shut(opened: Opened, sayBye: boolean) {
-        const { port, reader, reading, writer } = opened;
-        const limit = (action: () => Promise<unknown> | undefined) =>
-            within(
-                (async () => action())(),
-                UsbBridge.timing.close,
-                () => new Error('Too long')
-            ).catch(() => {});
-
-        if (sayBye) {
-            // Closing the port alone could throw away what wasn't sent yet. Closing the
-            // writer waits for it.
-            await limit(() =>
-                this._write(opened, bridgeLine(ToBridge.BYE)).then(() =>
-                    writer.close()
-                )
-            );
-        }
-
-        writer.releaseLock();
-        await limit(() => reader?.cancel());
-        await limit(() => reading);
-        await limit(() => port.close());
-    }
-
-    private _watch(opened: Opened) {
-        const silence = steadyNow() - opened.heard;
+    private _watch() {
+        const silence = steadyNow() - this._heard;
 
         if (silence > UsbBridge.timing.silent) {
-            this._end(opened, true);
+            this.end(true);
         } else if (silence > UsbBridge.timing.quiet) {
             // If it ended the connection, it answers that.
-            this._sayStillHere(opened);
+            this._sayStillHere();
         }
-    }
-
-    private async _start(check: () => void) {
-        const opened = await this._open(this._port, check);
-
-        try {
-            await within(
-                Promise.all([this._greet(opened), opened.ready]),
-                UsbBridge.timing.greeting,
-                () => new Problem('bridgeNoUsb', 'REV_6702 No answer over USB')
-            );
-            check();
-        } catch (error) {
-            this._end(opened, true);
-
-            throw error;
-        }
-    }
-
-    private async _write({ writer }: Opened, text: string) {
-        await writer.write(Uint8Array.from(text, (x) => x.charCodeAt(0)));
     }
 }
 
 export const usbBridgeTiming = UsbBridge.timing;
 
-const bridges: UsbBridge[] = [];
-
-// Always the same one for the same adapter, so that adapter-use.ts knows when it is used
-// twice. Nobody uses two of them at once, so a new port belongs to one without a
-// connection.
-export const usbBridge = (port: Port) => {
-    let bridge =
-        bridges.find((x) => x.uses(port)) ?? bridges.find((x) => x.adopt(port));
-
-    if (!bridge) {
-        bridge = new UsbBridge(port);
-        bridges.push(bridge);
-    }
-
-    return bridge as unknown as BluetoothDevice;
-};
+export const usbBridge = deviceFinder((port) => new UsbBridge(port));
 
 export const isUsbBridge = (device: unknown) => device instanceof UsbBridge;

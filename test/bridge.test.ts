@@ -1263,22 +1263,22 @@ test('the rest of a write goes out without a connection', async () => {
     assert.equal(write.snapshot().record!.mayBeMixed, true);
 });
 
-test('passes on frames that are not for the controller', async () => {
+test('the adapter passes on every frame that was asked for', async () => {
     const bridge = new SimBridge();
     bridge.unpaired = 0;
     const server: any = await bridge.gatt.connect();
-    const adapter = await Bridge.open(
-        server,
-        () => {},
-        () => {}
+    const adapter = await Bridge.open(server, () => {});
+    await adapter.start(
+        250,
+        [0x3fe, 0x3ff, 0x90261051].map((x) => ({ first: x, last: x }))
     );
-    await adapter.start();
     const ids: number[] = [];
     adapter.frames.subscribe((x) => ids.push(x.id));
     bridge.receive(0x90261051, [1, 2]);
     bridge.receive(0x3fe, [1, 2]);
-    await until('the frame', () => ids.length > 0);
-    await wait(5);
-    assert.deepEqual(ids, [0x90261051]);
+    await until('the frames', () => ids.length > 1);
+    assert.deepEqual(ids, [0x90261051, 0x3fe]);
+    assert.equal(adapter.signal.aborted, false);
     adapter.close();
+    assert.equal(adapter.signal.aborted, true);
 });
