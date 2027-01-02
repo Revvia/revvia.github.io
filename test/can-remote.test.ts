@@ -218,8 +218,12 @@ test('a slow answer ends it too', async () => {
 test('another program that asks the controller ends it', async () => {
     const tab = await startMotor();
     const { done } = await run(tab);
+    const hints: unknown[] = [];
+    const watching = tab.bluetooth.hint().subscribe((x) => hints.push(x));
+    whenDone(() => watching.unsubscribe());
     tab.bridge.disturb();
     await done;
+    assert.ok(hints.includes('otherAdapter'));
     assert.equal(tab.remote.snapshot().reason?.id, 'answer');
     checkGaps(tab);
 });
