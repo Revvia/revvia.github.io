@@ -7,10 +7,10 @@ Revvia talks to Votol motor controllers through an adapter, over Bluetooth or US
 - **A browser that can use adapters:** Chrome on Android, or Chrome or Edge on a computer. For the others, see [iPhones and iPads](#iphones-and-ipads).
 - **An adapter that fits the connection of the controller.** There are two kinds, and one can't replace the other:
 
-| The controller has | Wires              | Adapter                                       |
-| ------------------ | ------------------ | --------------------------------------------- |
-| Serial connector   | TXD, RXD, 5 V, GND | Bluetooth adapter, or a USB to serial adapter |
-| CAN bus            | CAN H, CAN L       | USB to CAN adapter, or Revvia CAN Bridge      |
+| The controller has | Wires              | Adapter                                           |
+| ------------------ | ------------------ | ------------------------------------------------- |
+| Serial connector   | TXD, RXD, 5 V, GND | Bluetooth adapter, or a USB to serial adapter     |
+| CAN bus            | CAN H, CAN L       | USB to CAN adapter, CANable, or Revvia CAN Bridge |
 
 The label or manual of the controller says which model it is and what it has. The wiring diagram of your vehicle shows which of them you can reach, and where. Sometimes you have to make a cable.
 
@@ -30,11 +30,11 @@ Choose "Bluetooth Adapter" in Revvia, and then the adapter in the list of the br
 An [adapter for the CAN bus](https://github.com/Revvia/can-bridge) that you put together yourself. It works over Bluetooth and USB. For USB, choose "USB Adapter", and "Revvia CAN Bridge" in the list. Reading and writing settings needs its version 3. "Install Adapter Firmware" on the Connection page installs it. What is different from the other adapters:
 
 - The first time over Bluetooth, pair it: hold its large button for 3 seconds until the light is cyan (blue-green), then connect within a minute.
-- It also hears the battery of the Sondors Metacycle, so there is a graph of the battery level in %. The other adapters don't pass that on. The graph is made with the live data of the controller, so it stops while the Metacycle charges, because its controller is off then.
+- It also hears the battery of the Sondors Metacycle, so there is a graph of the battery level in %. The other adapters don't pass that on, except a CANable. The graph is made with the live data of the controller, so it stops while the Metacycle charges, because its controller is off then.
 - After installing its software again, it may have forgotten your phone or computer. Then remove "Revvia CAN Bridge" in the Bluetooth settings there first, and pair again.
 - It can't record the CAN bus and be connected for the settings at the same time. End one before the other. Only one phone or computer can use it at a time, over Bluetooth or USB.
 - It can't read the model, the versions and the CAN bus settings of the controller, so Revvia shows "Unknown" for the model, and leaves out the others.
-- It has no remote control.
+- It has no remote control yet.
 
 ### Bluetooth to serial adapter
 
@@ -55,6 +55,16 @@ There are two ways for a browser to use USB. If the first one doesn't work, Revv
 Translucent blue, with a band of black electrical tape. Confirmed with EM200-2SP. It should work with EM50-4, EM80GTSP (with CAN), EM100SP, EM150-2SP, EM260SP and SV120 (with CAN).
 
 Never use "CLR DTC" or "offline" of Votol's program with it: that doesn't clear faults, it can start a firmware update. See [how the blue adapter behaves](blue-adapter.md).
+
+### CANable
+
+A CANable, CANable 2 or CANtact with software for a serial port (slcan). With candleLight software, it only works for [recording](capturing.md).
+
+- Turn off its terminating resistor (120 ohms, often a small switch or jumper). The vehicle has its own.
+- Like every device that sends on the CAN bus, it also confirms the messages of others. Revvia uses 250 kbit/s, like the controller. At another speed of the bus, it disturbs it until you disconnect.
+- It can't read the model, the versions and the CAN bus settings of the controller, and has no remote control yet. That is the same as with Revvia CAN Bridge.
+- It can't be used for the settings and for recording at the same time. End one before the other. With software for a serial port, recording only works with a CANable 2.
+- If Revvia doesn't get an answer from it any more, unplug it from the computer and plug it in again.
 
 ### Blue USB to serial adapter, without tape
 

@@ -4,7 +4,7 @@ The Capture page records everything on the CAN bus of a vehicle in a file, to fi
 
 The file has everything from the CAN adapter, the live data of the controller when it is connected over its own adapter, and the GPS when you turn it on here or for a ride. It stays on your phone or computer until you save or share it. Nothing is uploaded.
 
-It needs an adapter of its own that listens. The USB and serial Bluetooth adapters that Revvia uses for the controller don't work for this. Revvia CAN Bridge can do both, but not at the same time: while it is connected for the settings, disconnect it on the Connection page before you record. The browser has to be Chrome or Edge on a computer. The Bluetooth CAN adapter also works with Chrome on Android.
+It needs an adapter of its own that listens. The USB and serial Bluetooth adapters that Revvia uses for the controller don't work for this. Revvia CAN Bridge and a CANable 2 that is a serial port can do both, but not at the same time: while one is connected for the settings, disconnect it on the Connection page before you record. The browser has to be Chrome or Edge on a computer. The Bluetooth CAN adapter also works with Chrome on Android.
 
 ## Connect it
 

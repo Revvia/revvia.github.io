@@ -81,7 +81,7 @@ The controller sends one of three pairs at a time: battery, q or d. The others a
 
 Older files have `qCurrent`, `dCurrent`, `qVoltage` and `dVoltage` instead, with a tenth of these numbers. They were meant as A and V, but nothing says that they are. Multiply them by 10 to compare. Revvia does that when it opens or saves an older ride.
 
-`batteryLevel` is `null` when the battery didn't say it. The controller doesn't send it. Only Revvia CAN Bridge hears [the battery](can-bus.md#the-battery), and files from before 2027 don't have this column.
+`batteryLevel` is `null` when the battery didn't say it. The controller doesn't send it. Only adapters that pass on all CAN frames, such as Revvia CAN Bridge, hear [the battery](can-bus.md#the-battery), and files from before 2027 don't have this column.
 
 ## Rows of `gps`
 
@@ -103,11 +103,11 @@ About 1 row each second. A pause of more than 5 seconds is a gap, such as a tunn
 
 ## Rows of `messages`
 
-What Revvia and the controller said to each other, with the bytes as hexadecimal digits. It is the same as `sent` and `received` in a [recording](capture-format.md#messages-of-the-controller), and described there. The rows of `controller` are made from it. With the Revvia CAN Bridge, the real messages are in `can`, and these are the same in the form of the serial connector.
+What Revvia and the controller said to each other, with the bytes as hexadecimal digits. It is the same as `sent` and `received` in a [recording](capture-format.md#messages-of-the-controller), and described there. The rows of `controller` are made from it. With a CAN adapter, the real messages are in `can`, and these are the same in the form of the serial connector.
 
 ## CAN Messages
 
-`can` has everything that a CAN adapter heard: the Revvia CAN Bridge while it is connected for the controller, and any adapter that the Capture page records from during the ride. With two adapters, the messages are there twice.
+`can` has everything that a CAN adapter heard: the one that is connected for the controller, and any adapter that the Capture page records from during the ride. With two adapters, the messages are there twice.
 
 - `count`: How many messages there are. An hour can have several 100,000.
 - `packed`: The messages, compressed with gzip, and then as base64. Each has 24 bytes, with the highest byte first: the time in microseconds on the clock of the adapter (8 bytes, a floating-point number), the ID (4), the index of the clock in `clocks` (2), the length code (1, plus 128 when the adapter sent it itself), the number of bytes (1) and the bytes (8, with zeros at the end). In the ID, `80000000` is for an extended one and `40000000` for a remote frame.

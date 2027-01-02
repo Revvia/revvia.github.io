@@ -1,6 +1,6 @@
 # A Votol controller on the CAN bus
 
-What Revvia says to a Votol controller through Revvia CAN Bridge, and what it answers. The blue adapter does this by itself. `src/controller/votol-can.ts` makes the messages, and `votol-talk.ts` decides when they are sent. Numbers are hexadecimal unless they are lengths, places or bit rates.
+What Revvia says to a Votol controller through Revvia CAN Bridge or a CANable, and what it answers. The blue adapter does this by itself. `src/controller/votol-can.ts` makes the messages, and `votol-talk.ts` decides when they are sent. Numbers are hexadecimal unless they are lengths, places or bit rates.
 
 This was recorded on a Sondors Metacycle in December 2026, while the usual blue adapter read, wrote and restarted its controller. `test/recorded-can.ts` has some of these messages, and the tests compare every byte.
 
@@ -110,10 +110,10 @@ Revvia only uses a message with 8 bytes and a value up to 100, and shows nothing
 
 ## Trying it on a desk
 
-`tools/pretend_controller.py` plays this controller through a CANable 2 with its serial (slcan) firmware. It says what it hears, and warns about messages that must never come. It needs Linux or macOS with Python, and a small bus: H to H, L to L, and 120 ohms at each end. **Nothing else may be on it, and never a vehicle.**
+`tools/pretend_controller.py` plays this controller through a CANable 2 with its serial (slcan) firmware, or through Revvia CAN Bridge over USB, to try the other one. It says what it hears, and warns about messages that must never come. It needs Linux or macOS with Python, and a small bus: H to H, L to L, and 120 ohms at each end. **Nothing else may be on it, and never a vehicle.**
 
 1. Start it: `python3 tools/pretend_controller.py`
-2. Connect with Revvia through Revvia CAN Bridge. It shows the settings and live values.
+2. Connect with Revvia through the other adapter. It shows the settings and live values.
 3. Change one setting and write it. The program shows exactly this change, and Revvia says that it was stored.
 4. Restart the controller when Revvia offers it. The setting is still there.
 5. Begin a write, and disconnect at once. The write is complete, or nothing is stored.
