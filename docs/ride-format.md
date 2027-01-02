@@ -28,7 +28,17 @@ The values are what the controller and the GPS of the phone said. Nothing is mad
         { "seconds": 75, "kind": "shown" }
     ],
     "controller": { "columns": ["seconds", "connection", "voltage", "current"], "rows": [[0.25, 1, 80.1, 12.3]] },
-    "gps": { "columns": ["seconds", "elevation", "elevationAccuracy", "accuracy", "speed", "calculated"], "rows": [[0.8, 0, 3, 4.5, 11.25, 0]] }
+    "gps": {
+        "columns": ["seconds", "elevation", "elevationAccuracy", "accuracy", "speed", "calculated", "measured"],
+        "rows": [[0.8, 0, 3, 4.5, 11.25, 0, 0.55]]
+    },
+    "messages": { "columns": ["seconds", "kind", "bytes"], "rows": [[0.19, "sent", "0253484f57"]] },
+    "can": {
+        "clocks": [{ "accuracy": null, "drift": 0.00001, "offset": 1798311000000000 }],
+        "count": 439200,
+        "lost": [{ "seconds": 12, "count": 3 }],
+        "packed": "H4sIAAAA"
+    }
 }
 ```
 
@@ -49,6 +59,7 @@ The values are made up, and lists are shortened.
 - `summary`: What Revvia calculated, see below. When the file is opened, this isn't used.
 - `settings`: The settings that each controller had when its first values came, and again after different ones were written to it or read from it. `connection` is the number that is also in the rows, and it is another one after that. `bytes` are the 119 bytes that the controller sent, and `values` are the same with names, in the units of the controller. The names are in `src/fields.ts`, and `src/lang/en-us-controller.ts` explains them. In files from before Revvia could write settings, `weakFluxCalibration` in `values` is byte 67, which is something else. `bytes` is right in all of them. The list is empty when nothing was read.
 - `events`: `hidden` and `shown` say when Revvia was in the background, where browsers give no data. `clock` means that the clock of the phone was changed or it slept, so times and distances around it can be wrong.
+- `messages`, `can`: Everything that was said, so that an old ride can be read again when more is known about it. See [below](#rows-of-messages). Files from before 2027-01-02 don't have them, and there is no `can` without a CAN adapter.
 
 ## Rows of `controller`
 
@@ -76,15 +87,47 @@ Older files have `qCurrent`, `dCurrent`, `qVoltage` and `dVoltage` instead, with
 
 About 1 row each second. A pause of more than 5 seconds is a gap, such as a tunnel.
 
-| Column                  | Meaning                                                                                                       |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `seconds`               | When it arrived, which can be up to about a second after it was measured                                      |
-| `latitude`, `longitude` | In degrees. Only when the user chose to include positions                                                     |
-| `elevation`             | In m, see `elevationFrom`. Only when the user chose to include hills                                          |
-| `elevationAccuracy`     | In m, as the phone says, for 68 % of the values. Android gives none. Only with `elevation`                    |
-| `accuracy`              | Of the position, in m, as the phone says. 68 % of the positions are not further off                           |
-| `speed`                 | In m/s, from the GPS, never from the RPM                                                                      |
-| `calculated`            | 1 when the phone gave no speed, so that Revvia calculated it from two positions that are 4 to 8 seconds apart |
+| Column                  | Meaning                                                                                                                             |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `seconds`               | When it arrived, which can be up to about a second after it was measured                                                            |
+| `latitude`, `longitude` | In degrees. Only when the user chose to include positions                                                                           |
+| `elevation`             | In m, see `elevationFrom`. Only when the user chose to include hills                                                                |
+| `elevationAccuracy`     | In m, as the phone says, for 68 % of the values. Android gives none. Only with `elevation`                                          |
+| `accuracy`              | Of the position, in m, as the phone says. 68 % of the positions are not further off                                                 |
+| `speed`                 | In m/s, from the GPS, never from the RPM                                                                                            |
+| `calculated`            | 1 when the phone gave no speed, so that Revvia calculated it from two positions that are 4 to 8 seconds apart                       |
+| `heading`               | Where it moved to, in degrees clockwise from north, or `null` while standing. Only with positions, because it shows the way as well |
+| `measured`              | When the phone measured it, by the clock of its GPS. It can be before the start                                                     |
+
+`heading` and `measured` are missing in files from before 2027-01-02. This is everything that a browser gives.
+
+## Rows of `messages`
+
+What Revvia and the controller said to each other, with the bytes as hexadecimal digits. It is the same as `sent` and `received` in a [recording](capture-format.md#messages-of-the-controller), and described there. The rows of `controller` are made from it. With the Revvia CAN Bridge, the real messages are in `can`, and these are the same in the form of the serial connector.
+
+## CAN Messages
+
+`can` has everything that a CAN adapter heard: the Revvia CAN Bridge while it is connected for the controller, and any adapter that the Capture page records from during the ride. With two adapters, the messages are there twice.
+
+- `count`: How many messages there are. An hour can have several 100,000.
+- `packed`: The messages, compressed with gzip, and then as base64. Each has 24 bytes, with the highest byte first: the time in microseconds on the clock of the adapter (8 bytes, a floating-point number), the ID (4), the index of the clock in `clocks` (2), the length code (1, plus 128 when the adapter sent it itself), the number of bytes (1) and the bytes (8, with zeros at the end). In the ID, `80000000` is for an extended one and `40000000` for a remote frame.
+- `clocks`: One for each connection, and another one when a clock was set or started over. Microseconds since 1970 are `time * (1 + drift) + offset`. That is at most `accuracy` microseconds off. `null` means that this isn't known, and the times can be a bit too late.
+- `lost`: How many messages are known to be missing, in the seconds before this moment.
+
+This reads them in Python:
+
+```python
+import base64, gzip, json, struct
+
+can = json.load(open("ride.json"))["can"]
+
+for time, id, clock, _, length, data in struct.iter_unpack(
+    ">dIHBB8s", gzip.decompress(base64.b64decode(can["packed"]))
+):
+    relation = can["clocks"][clock]
+    seconds = (time * (1 + relation["drift"]) + relation["offset"]) / 1e6
+    print(f"({seconds:.6f}) can0 {id & 0x1FFFFFFF:X}#{data[:length].hex().upper()}")
+```
 
 ## Hills, Positions and Privacy
 
@@ -97,7 +140,7 @@ About 1 row each second. A pause of more than 5 seconds is a gap, such as a tunn
 
 This was tried with simulated rides of about 7 km in made-up towns of about 7.5 x 7.5 km. With hills, a program found the start and the end of 8 of 8 rides in hilly and in gentle areas, and of 1 in a flat one, although it only knew the town. Without hills, a simple program found 0 of 8, and one that searched harder found 3 of 8. When it knew the start, that was 1 and 4 of 8. Neither program used the power, which can make it easier. Real maps and rides are messier, so this shows that it is possible, not how often it works.
 
-Without hills, the totals of the climbing in `summary` are `null` too. The note, the weight and the date are always in the file. All times are in UTC, also in the name of the file, so they don't show the time zone.
+Without hills, the totals of the climbing in `summary` are `null` too. The note, the weight and the date are always in the file, and so is everything that the controller and the CAN bus said. What another vehicle says on its CAN bus can be anything, also a position or the number of the vehicle, and Revvia can't tell. All times are in UTC, also in the name of the file, so they don't show the time zone.
 
 ## Calculations
 

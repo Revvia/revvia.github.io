@@ -113,7 +113,7 @@ New kinds can be added. Skip the ones that you don't know.
 
 All of this is in one file, with the times of the same clock as the marks.
 
-When the user saves the file without positions, the `gps` lines have only `accuracy`, `speed` and `calculated`, and the line `gps` at the beginning says that positions and elevations were left out.
+When the user saves the file without positions, the `gps` lines have only `accuracy`, `speed` and `calculated`, and the line `gps` at the beginning says that positions and elevations were left out. `heading`, the direction of moving in degrees, is left out with them.
 
 ## Messages of the Controller
 
