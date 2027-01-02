@@ -7,7 +7,7 @@ import E from '/src/components/E.astro';
 
 This page is for developers, and for people who want to know why Revvia behaves as it does. The bytes of remote control are in [live data](/docs/en/protocol/live-data/#remote-control).
 
-Remote control was tried with Revvia on one vehicle on December 28, 2026, with the wheel in the air: with 5 % and 30 %, forward and reverse. <E is="vehicle" /> Nobody has tried the page for the throttle calibration on a vehicle yet.
+Remote control was tried with Revvia and the blue adapter on one vehicle on December 28, 2026, with the wheel in the air: with 5 % and 30 %, forward and reverse. <E is="vehicle" /> Nobody has tried the page for the throttle calibration on a vehicle yet.
 
 ## What the controller does
 
@@ -35,9 +35,9 @@ While the brake is on, the controller raises no fault 7, and its status is 0 eve
 
 ### Timing
 
-Votol's program sends a request every 250 to 266 ms, in some recordings every 140 ms. The two CAN frames of each are 0 to 2 ms apart. <E is="vehicle" /> Revvia sends one every 200 to 220 ms, and "released" and "stop" sooner, but never less than 100 ms after the last one. With 50 ms, the blue adapter dropped frames. <E is="bench" />
+Votol's program sends a request every 250 to 266 ms, in some recordings every 140 ms. The two CAN frames of each are 0 to 2 ms apart. <E is="vehicle" /> Revvia sends one every 200 to 220 ms, and "released" and "stop" sooner, but never less than 100 ms after the last one. With 50 ms, the blue adapter dropped frames. <E is="bench" /> With an adapter for CAN frames, it waits for each answer first, so with slow Bluetooth it can be up to 400 ms.
 
-One lost request changes nothing: the gap is at most 440 ms, and the controller waits for at least 460. After two, it ends remote control by itself, and the next request would begin it again. So Revvia stops when its last message is more than 420 ms old. It doesn't send "released" then either, because that is a message of remote control too.
+With the blue adapter, one lost request changes nothing: the gap is at most 440 ms, and the controller waits for at least 460. After two, it ends remote control by itself, and the next request would begin it again. So Revvia stops when its last message is more than 420 ms old. It doesn't send "released" then either, because that is a message of remote control too.
 
 ## How Revvia does it
 
@@ -46,7 +46,7 @@ One lost request changes nothing: the gap is at most 440 ms, and the controller 
 - `MessageService.sendRemote()` only sends a `RemoteOrder`, which only the first file can make. Each can be used once, and one with throttle only right after it was made.
 - `ControllerService.whileRemote()` keeps everything else from sending, also other tabs.
 
-The page is reached from the Dangerous tab. It works with the blue adapter and with adapters for serial, not yet with Revvia CAN Bridge or a CANable.
+The page is reached from the Dangerous tab. It is the same with every adapter. On a desk, every message of remote control from the blue adapter had the same bytes as the ones that Revvia makes for CAN adapters, and a CANable sent them to a simulated controller. <E is="bench" />
 
 1. The user confirms that the vehicle is on a stand, driven wheels off the ground, and chooses the highest throttle.
 2. Revvia reads the settings twice, and watches live data for a moment. The last 7 bytes of the two readings are [leftovers](/docs/en/settings/), so they aren't compared.
@@ -69,6 +69,7 @@ Gear L is never sent. It is M, or H if the vehicle was in H.
 | The brake is on while the motor stands still | Gives the control back |
 | A fault, too fast, too much current | Gives the control back |
 | No answer for 0.7 s, or the browser or the adapter paused for 0.4 s | Gives the control back |
+| With an adapter for CAN frames: no answer to one message for 0.3 s | Sends no remote control any more, so the controller stops by itself. After 0.8 s, normal requests begin |
 | A minute without a button | Gives the control back |
 | Connection lost, app crashed, a message stuck in the adapter | The controller stops by itself after half a second |
 

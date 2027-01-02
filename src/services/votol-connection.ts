@@ -1,4 +1,9 @@
-import { ANSWER_ID, BIT_RATE, REQUEST_ID } from '../controller/votol-can';
+import {
+    ANSWER_ID,
+    BIT_RATE,
+    RemoteValues,
+    REQUEST_ID,
+} from '../controller/votol-can';
 import { BATTERY_ID, BatteryLevel } from '../controller/battery-level';
 import type { CanAdapter } from './can-adapter';
 import { CHANNELS, idOffset, USUAL_CHANNEL } from '../controller/channels';
@@ -14,7 +19,9 @@ import {
     toHex,
 } from '../controller/protocol';
 import { Problem } from '../controller/problem';
+import { remoteValuesOf, Unanswered } from '../controller/remote-control';
 import { steadyNow } from '../controller/clock';
+import { within } from '../controller/async';
 import { VotolReply, VotolRequest, VotolTalk } from '../controller/votol-talk';
 
 // The IDs of all channels
@@ -30,6 +37,11 @@ const WANTED_IDS: readonly IdRange[] = [
 const WRITE_FRAMES = 17;
 
 const isSame = (a: Uint8Array, b: Uint8Array) => toHex(a) === toHex(b);
+
+const LIVE_REPLY = [0x0d, 0x59, 0x42];
+
+const unanswered = (why: string) =>
+    new Unanswered(`REV_6337 Remote control: ${why}`);
 
 // With the envelope that MessageService expects
 const envelope = (payload: readonly number[]) => {
@@ -125,6 +137,7 @@ export class VotolConnection {
     // more about them.
     async send(message: Uint8Array<ArrayBuffer>) {
         const payload = message.slice(2, 22);
+        const remote = remoteValuesOf(payload);
 
         if (isSame(payload, ldgetPayload())) {
             await this._forward({ kind: 'read' }, (answer) => {
@@ -142,13 +155,35 @@ export class VotolConnection {
             // VotolTalk has its own calibration for this, from the same settings.
             await this._forward(
                 { kind: 'live', value: payload[13] },
-                (answer) => this._reply([0x0d, 0x59, 0x42, ...answer])
+                (answer) => this._reply([...LIVE_REPLY, ...answer])
             );
+        } else if (remote) {
+            await this._control(remote);
         } else if (isSame(payload, resetPayload())) {
             await this._restart();
         } else {
             await this._addPage(payload);
         }
+    }
+
+    // This waits for the answer, so that there is never more than one on its way. Without an
+    // answer, nobody may go on: the controller could take the next message as the rest of
+    // this one. It ends remote control by itself then. The limit here includes the time until
+    // the adapter has sent it. VotolTalk has its own one, to get ready for the next message.
+    private async _control(values: RemoteValues) {
+        const request: VotolRequest = { kind: 'remote', ...values };
+        const { data, result } = await within(
+            this._talk.ask(request).answer,
+            VotolTalk.timing.remote,
+            () => unanswered('too late')
+        );
+        this._notice(request, result);
+
+        if (result !== 'ok') {
+            throw unanswered(result);
+        }
+
+        this._reply([...LIVE_REPLY, ...data]);
     }
 
     // The controller only takes all pages at once here, so nothing is sent before the last one.

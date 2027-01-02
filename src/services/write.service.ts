@@ -484,7 +484,6 @@ export class WriteService {
         return cannotUnlock(settings, {
             faults,
             isAsked: !!askAbout(contact, records, true, settings),
-            isBridge: this._controllerService.isBridge,
             known: this._sourceOf(null, settings).known,
         });
     }
@@ -769,9 +768,17 @@ export class WriteService {
             });
             backup ??= this._store.backups().find((x) => x.controller === id);
             const shown = await this._restart(session, id, true);
-            const { isRestarted, now: read } = this._store.get(id)!;
+            const { isRestarted, now: read, write } = this._store.get(id)!;
             now = read!;
-            next = afterStep(step, { before, isRestarted, limit, now, shown });
+            next = afterStep(step, {
+                before,
+                isRestarted,
+                isUnconfirmed:
+                    this._controllerService.isBridge && !write.confirmed,
+                limit,
+                now,
+                shown,
+            });
         }
 
         this._note(`unlock: ${next}`);

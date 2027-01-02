@@ -94,9 +94,20 @@ class ControllerTest(unittest.TestCase):
         self.send([bytes.fromhex("0655aaaa00000000")])
         self.send([bytes.fromhex("0955aaaa00550000"), bytes.fromhex("000a550000000000")])
         self.assertEqual(
-            {"DANGEROUS", "REMOTE", "STORES"},
+            {"DANGEROUS", "STORES"},
             {x.split()[1] for x in self.said if x.startswith("!!!")} - {"WRONG"},
         )
+
+    def test_remote_control(self):
+        # Recorded on 2026-12-28
+        answer = self.send(
+            [bytes.fromhex("0955aaaa00551240"), bytes.fromhex("020aaa05d20051ff")]
+        )
+        self.assertEqual(len(answer), 3)
+        self.assertEqual(self.said[0], "REMOTE CONTROL: throttle 4672, bits 02")
+        self.assertFalse(any("!!!" in x for x in self.said))
+        self.send([bytes.fromhex("0955aaaa00540000"), bytes(8)])
+        self.assertIn("!!! UNKNOWN", " ".join(self.said))
 
     def test_a_wrong_live_request_is_shown(self):
         first, second = recorded("LIVE_REQUEST")

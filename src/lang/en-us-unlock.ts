@@ -40,8 +40,6 @@ export const enUSUnlock: LanguageData = {
     'unlock.showWrite': 'Open the Page for Writing',
     'unlock.cannot.notLocked':
         'This controller is not locked. Its brand number is not 15.',
-    'unlock.cannot.adapter':
-        'This adapter can not unlock a controller. Use another adapter.',
     'unlock.cannot.fault':
         'The controller reports a fault with itself or its memory, or that the motor turned when it should not. Revvia does not unlock it with that fault.',
     'unlock.cannot.edits': 'Undo your changes first.',

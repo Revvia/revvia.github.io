@@ -19,7 +19,6 @@ Can you answer one of these? A [recording of your vehicle](/docs/en/guides/recor
 | What is the message `556`? | The battery sends it once when the charger is plugged in. <E is="vehicle" /> | Recordings of other vehicles |
 | Can a CAN message wake the battery? | `202` wakes another Greenway battery from deep sleep in about 6 seconds. None of 182 other tries turned on its output. <E is="recorded" on="Talaria battery" src="talaria" /> | The same on a Metacycle |
 | Does the controller need the battery's messages? | Unknown. It has always had them in our recordings | A controller on a desk, with no battery on the CAN bus |
-| Why does the vehicle sometimes start by itself after the charger is unplugged? | It did twice and didn't twice. <E is="vehicle" /> | More recordings with the exact order of steps |
 
 ## Messages on the CAN bus
 
@@ -28,7 +27,7 @@ Can you answer one of these? A [recording of your vehicle](/docs/en/guides/recor
 | What does `10262001` contain? | Only its name in a program for the Unu scooter. <E is="code" src="librescoot" /> A Metacycle never sent it <E is="vehicle" /> | A recording of a vehicle that sends it |
 | What do byte 3, the state bits `03` of byte 2 and the fault bits in the bytes 6 and 7 of `100855a0` mean? | The rest is [decoded](/docs/en/can-messages/controller/#100855a0). Byte 3 was always 100, probably a share in % <E is="guess" /> | Recordings of other vehicles and firmware |
 | Which message does the display use for the speed? | Both `10261022` and `100955a0` have it. Nobody has separated them | Playing them one at a time to a display on a desk |
-| Do controllers obey messages such as `105aa0a5`, `0cff55a1`, `100ca3a5`, `1800f905` or `358`? | Only the program was read. <E is="firmware" fw="30, 94, 260S" /> | A controller on a desk. Some of them can move the motor or limit it |
+| Do controllers obey messages such as `105aa0a5`, `0cff55a1`, `1800f905` or `358`? | Only the program was read. <E is="firmware" fw="30, 94, 260S" /> | A controller on a desk. Some of them can move the motor or limit it |
 | Does `10261101` change anything in the controller? | It is read there. <E is="firmware" fw="30, 94" /> | The same |
 | What do the bytes 9, 18 and 19 of the live data **answer** mean (serial, on CAN 11, 20 and 21)? | Always 0 on a Metacycle. <E is="vehicle" /> Others had `01` and `02` at byte 9, see [live data](/docs/en/protocol/live-data/#answer) | Recordings where they aren't 0 |
 | What do the bytes 7 to 11 and bit `04` of byte 15 of the live data **request** do (serial, on CAN byte 4 and bit `04` of byte 8)? | The bytes are always 0 in requests of Votol's program. <E is="vehicle" /> In the answer, `04` of the gear byte is reverse, <E is="vehicle" /> but that says nothing about the request | Firmware that reads them |
@@ -68,8 +67,8 @@ Can you answer one of these? A [recording of your vehicle](/docs/en/guides/recor
 | Does a controller wait for ever after an interrupted update? | Yes, by its boot program. <E is="firmware" fw="260S, FD" /> | Only seen when an update fails. Not worth testing on purpose |
 | What is best after an accidental `CLERR`? | Unknown | The same |
 | How do firmware 30 and others behave when they lock or unlock? | Parts of 30 were run in a simulated processor. <E is="firmware" fw="30" /> Firmware 94 was tried. <E is="vehicle" /> | A controller with 30 |
-| Do serial controllers use 9600 baud, and what does `CLERR` do there? | The program of most ignores `CLERR`. <E is="firmware" fw="EM100, EM80S" /> Sources disagree about the speed | Somebody with a serial plug |
-| Does EM80S really lock itself after the first connection? | There is code for it, but it isn't clear if it ever starts. <E is="firmware" fw="EM80S" /> | Such a controller on a desk |
+| Do serial controllers use 9600 baud, and what does `CLERR` do there? | By their programs 9600, but 115200 in EM100GT and CAN_63. <E is="firmware" fw="EM100, EM80S, V5.0, FD, EM100GT, CAN_63" /> `CLERR` does nothing in any. <E is="firmware" fw="all 11 with a serial plug" /> Nobody has tried it | Somebody with a serial plug |
+| Does EM80S really lock itself? | By its program yes, [after the first 20 starts](/docs/en/settings/locked/#em80s). <E is="firmware" fw="EM80S" /> | Such a controller on a desk |
 | What is the `J` command for? | Many serial controllers have it, and send something after it. <E is="firmware" fw="EM100, GD73, V3V4" /> | A recording of a program that uses it |
 | Do the channels C to H work on a controller? | B worked. <E is="vehicle" /> The others were only tried with the adapter and a program that played the controller. <E is="bench" /> | A controller that is set to them |
 | Does the blue adapter repeat a piece of firmware that was refused? | Two tests had different results. <E is="bench" /> | More tests on a desk |
@@ -84,7 +83,7 @@ A recording wins against code, and code against a claim. When both sides can be 
 | Topic | One side | Other side | Decision |
 | --- | --- | --- | --- |
 | Speed of the CAN bus | 1 Mbit/s for an EM260 <E is="claim" on="EM260" src="bananu7" />, 500 kbit/s in MetaHack <E is="code" src="metahack" /> | 250 kbit/s in the program for the same EM260, <E is="code" src="bananu7" /> and on a Metacycle <E is="vehicle" /> | 250. MetaHack's 500 is probably [250 in reality](/docs/en/adapters/can/#esp32). An Unu scooter has 125 |
-| Speed of the serial port | 9600 baud | 115200 baud | Depends on the controller. Try both, see [serial](/docs/en/protocol/serial/) |
+| Speed of the serial port | 9600 baud | 115200 baud | Depends on the controller: most 9600, EM100GT and CAN_63 115200. See [serial](/docs/en/protocol/serial/) |
 | Frames of a live data answer | 3 | 2 | 3, also in the recording of the source that says 2, and on a Metacycle <E is="vehicle" /> |
 | Position of the rpm in live data | Bytes 14 and 15 | Bytes 16 and 17 | 14 and 15. The other count fits the CAN frames, which have two more bytes in front |
 | Reverse in live data | Bit `04` | Bit `40` | Bit `04` in the answer. In the request, `40` is reverse |
@@ -94,8 +93,8 @@ A recording wins against code, and code against a claim. When both sides can be 
 | What the blue adapter is | A plain converter | A translator with its own firmware <E is="bench" /> | A [translator](/docs/en/adapters/blue/) |
 | Fault 7 | "Hall fault" <E is="software" src="votol-software" /> | Throttle error <E is="vehicle" /> <E is="firmware" fw="30, 94" /> | Throttle. Maybe its own Hall sensor was meant |
 | Fault 9 | Controller or memory error <E is="software" src="votol-software" /> | Something was stored, restart needed <E is="firmware" fw="30, 94" /> | Stored |
-| Fault 11 | Out of control <E is="software" src="votol-software" /> | The motor turns too fast <E is="firmware" fw="94, 30, CAN_63, GD73, EM100" /> | Too fast, which fits the first name |
-| Faults 12 and 27 | 12 is the controller, 27 the motor. One manual has the motor for blink code 33, which is bit 27 <E is="claim" on="manuals of sellers" src="blink-codes" /> | 12 is the motor, 27 the controller <E is="firmware" fw="30, 94" /> | The firmware. The blink code stays unexplained |
+| Fault 11 | Out of control <E is="software" src="votol-software" /> | The motor turns too fast <E is="firmware" fw="all read" /> | Too fast, which fits the first name |
+| Faults 12 and 27 | 12 is the controller, 27 the motor. One manual has the motor for blink code 33, which is bit 27 <E is="claim" on="manuals of sellers" src="blink-codes" /> | 12 is the motor, 27 the controller <E is="firmware" fw="30, 94, 260S" /> | [Both, for different firmware](/docs/en/faults/#too-hot). CAN_63 and FD are like the first side |
 | Fault 18 | Hall selection <E is="code" src="votol-studio" /> | Main relay <E is="firmware" fw="30, 94" /> | Main relay |
 | Faults 23 and 24 | Pre-charge and SPI, in Votol's mini app <E is="software" src="votol-software" /> | Supply of the chip, and pre-charge <E is="firmware" fw="30, 94" /> | The firmware |
 | Axis values | Tenths of amperes and volts | Plain numbers without a unit <E is="software" src="votol-software" /> | Plain numbers |
@@ -124,7 +123,7 @@ These claims were published before, on Metacyclopedia, in Revvia or in its docs,
 | On channels B to H, the controller's own broadcasts move by 2 for each channel | They move by `10`, which is 16. Only requests and answers move by 2 | December 31, 2026 |
 | "Cruise control and limp home" drives forward | It drives backward from a stop, and the throttle has to stay unplugged | January 1, 2027 |
 | Axis values are tenths of amperes and volts | They are plain numbers, and their unit is unknown | January 1, 2027 |
-| In firmware 94 and 30, fault 12 is the controller's temperature, and 27 the motor's | The other way around in these two. Votol's manual may be right for [other firmware](/docs/en/faults/#bit-12) | January 1, 2027 |
+| In firmware 94 and 30, fault 12 is the controller's temperature, and 27 the motor's | The other way around in these two. Votol's manual is right for [CAN_63 and FD](/docs/en/faults/#too-hot) | January 1, 2027 |
 | The display of a Metacycle uses the one-wire line (One-LIN) | It uses only the CAN bus | January 1, 2027 |
 | `1026105a` comes from the controller | It comes from the display | January 1, 2027 |
 | A silent CAN bus means that the battery was disconnected | The battery goes to sleep about 15 to 20 seconds after the last message of the controller or the charger | January 1, 2027 |

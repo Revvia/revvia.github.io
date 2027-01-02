@@ -450,6 +450,8 @@ test('the page for connecting says nothing about settings', () => {
     };
     assert.deepEqual(ids(''), ['noAnswer', 'silent', 'last']);
     assert.deepEqual(ids('connect'), ['noAnswer']);
+    // It tells people to press "Try Again".
+    assert.ok(ids('write').includes('noAnswer'));
 });
 
 test('the dashboard can only be paused while it is live', () => {

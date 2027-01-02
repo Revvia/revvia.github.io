@@ -105,14 +105,15 @@ Low gear, forward, full throttle. This motorcycle always had `01 40` in the last
 
 ## Speed number
 
-**The number isn't always the rpm of the motor.** It depends on the firmware and, in 94, on the option of the port with [function 11](/docs/en/settings/ports/#function-11), "One-wire display". <E is="firmware" fw="94, 30" />
+**The number isn't always the rpm of the motor.** It depends on the firmware and, in 94 and 260S, on the option of the port with [function 11](/docs/en/settings/ports/#function-11), "One-wire display". <E is="firmware" fw="94, 260S, 30, CAN_63" />
 
 | Firmware | Option | Number |
 | --- | --- | --- |
 | 30 | Any | The rpm of the motor |
-| 94 | U | The rpm of the motor |
-| 94 | F, or no such port | The rpm divided by about 1.19, with 16 pole pairs |
-| 94 | D | As F. If "Speedometer correction" ([byte 43](/docs/en/settings/#byte-43)) isn't 0, it is used instead |
+| 94, 260S | U | The rpm of the motor |
+| 94, 260S | F, or no such port | The rpm divided by about 1.19, with 16 pole pairs |
+| 94, 260S | D | As F. If "Speedometer correction" ([byte 43](/docs/en/settings/#byte-43)) isn't 0, it is used instead |
+| CAN_63 | Any | The rpm divided by about 1.28, with 16 pole pairs |
 
 On a Metacycle with F, the live data had 1.18 to 1.21 times this number. <E is="vehicle" /> What a [display](/docs/en/can-messages/display/#speed) makes of it is its own matter.
 

@@ -2,7 +2,7 @@
 
 - **Made by:** Machine
 - **Checked by a native speaker:** No
-- **Checked by a second translator:** Yes, all texts, by machine (an AI, not a native speaker), on 2026-12-28, and the ones about Revvia CAN Bridge on 2026-12-31. The texts about unlocking and about functions of ports: on 2027-01-01, by another AI and not by a native speaker
+- **Checked by a second translator:** Yes, all texts, by machine (an AI, not a native speaker), on 2026-12-28, and the ones about Revvia CAN Bridge on 2026-12-31. The texts about unlocking, functions of ports and fault 11: on 2027-01-01, and about limp home on 2027-01-02, by another AI and not by a native speaker
 - **Terms translated back by a second translator:** Version 3: yes, by machine (an AI, not a native speaker), on 2026-12-31 (the clause about firmware; the rest on 2026-12-28)
 - **`adapter.ts`:** Made and checked by two different AIs (Claude), not by a native speaker, on 2026-12-31
 

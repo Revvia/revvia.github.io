@@ -43,7 +43,7 @@ These are the [serial commands](/docs/en/protocol/commands/). 94, 30 and 260S do
 - **SHE1 and SHE2, "No answer":** the program knows them, but has no answer for them.
 - **Second protocol:** it starts with `4a 01 70 01` and is answered with `5a 01`. In GD73, it can store a few settings. What it is for is unknown.
 - **Says that it started:** the controller sends `c0 14 0d fe ef 55 aa` once at every start. The blue adapter says the same [when only the adapter restarts](/docs/en/adapters/blue/#restt-looks-like-a-restart-of-the-controller).
-- **EM80S may be locked.** Its file name says "Lock after first connect". The program has a second kind of message with a secret calculation, and can refuse the normal commands until that was answered. Reading the program didn't settle if the lock is on after a normal start. A test on a controller would.
+- **EM80S locks itself after its first 20 starts.** Its file name says "Lock after first connect". It counts them. Until then, it only leaves the first few messages of each start without a normal answer. Later, it answers nothing before a program has passed a secret handshake. See [the lock](/docs/en/settings/locked/#em80s). Nobody has watched such a controller.
 
 ### Restart, faults and update
 
@@ -64,10 +64,14 @@ Four of the programs use the CAN bus. In the other ten, nothing touches the CAN 
 | [Other channels](/docs/en/protocol/can/#channels) with port PD15 | Yes | Yes, but only for `3ff` and `3fe` | Yes | No |
 | Sends `10261022` and `10261023` | Yes | Yes | Yes | Yes |
 | Sends `100955a0` and `100855a0` | Yes | Yes | Yes | No |
-| Obeys `105aa0a5`, `105ba0a5`, `0cff55a1`, `0cff55a2`, `100ca3a5`, `1800f905`, `10261101` and `358` | Yes | Yes | Yes | None found |
-| Obeys `100855x0` as second controller | Yes | Yes | Yes | None found |
-| Obeys `10261002` as second controller | Yes | No | Yes | None found |
-| `1026105a` | Ignored | Ignored | Ignored | Not found |
+| Obeys `105aa0a5`, `105ba0a5`, `0cff55a1`, `0cff55a2`, `1800f905` and `358` | Yes | Yes | Yes | No |
+| Obeys `10261101` | Bytes 0 to 3 | Only byte 0 | Bytes 0 to 3 | No |
+| `100ca3a5` | No effect | No effect | No effect | No |
+| Obeys `100855x0` as second controller | Yes | No | Yes | No |
+| Obeys `102610x2` as second controller | Yes | No | Yes | No |
+| `1026105a` | Ignored | Ignored | Ignored | Ignored |
+
+**CAN_63 gives the CAN bus up** when it hears no message in the first 3 seconds after a start, and also at the first contact over its serial plug. Then it sends nothing there until the next start.
 
 What 94 sends, and its channels A and B, were also recorded <E is="vehicle" />. What it obeys is only known from the program, except for `3ff`. The meaning of each ID is in [Messages on the CAN bus](/docs/en/can-messages/).
 
@@ -106,9 +110,9 @@ What the numbers mean is in [Faults](/docs/en/faults/).
 
 The numbers are those that Votol's programs and Revvia show, from 1. The stored number is one less. The [meaning of each function](/docs/en/settings/ports/) is on its own page.
 
-- **Empty** means that the function does nothing when its port is used. Other parts of the program can still look for it, such as for 53, the temperature sensor.
-- **22 is something else where it doesn't learn.** In W232, EM50, V3V4 and GD73, it switches between levels that depend on the throttle. In 30, it is empty.
-- **The same number can do different things.** From about 53 on, EM80S, V5.0, EM100GT and FD have functions of their own. Only the ones in 94 and 30 were read one by one.
+- **Without effect** means that nothing happens when such a port is used. Either the function is empty, or it only remembers something that nothing uses, such as 37, the brake output, in most versions. 20 and 21 change one bit for the display in V5.0, EM100GT, EM50 and V3V4, and nothing else. 45 and 46 count as used in 30, which reads them only at the start.
+- **22 is something else where it doesn't learn.** In W232, EM50, V3V4, GD73 and CAN_63, it switches between levels that depend on the throttle. In 30, it is empty.
+- **The same number can do different things.** From about 53 on, EM80S, V5.0, EM100GT and FD have functions of their own.
 
 ## Corrected
 
@@ -118,3 +122,5 @@ Read again for this page on January 1, 2027. Older notes said:
 - "EM100GT sets fault 9 after a write." It doesn't.
 - "FD doesn't say that it started." It does.
 - "The program in the 7255/7280 file is close to EM100." It is the same, byte for byte.
+- "30 can follow a first controller as the second one." It can't.
+- "37, the brake output, works everywhere but in 94 and 30." It only works in CAN_63, W232 and EM50, where it is always on.

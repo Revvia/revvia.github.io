@@ -494,6 +494,8 @@ export const viController: LanguageData = {
         'Quá mức có thể làm yếu vĩnh viễn nam châm của động cơ và làm cháy bộ điều khiển.',
     'risk.interlockPort':
         'Theo tên gọi, chức năng này dừng động cơ vào những lúc nhất định, chẳng hạn khi đang đỗ (P) hoặc khi không có người ngồi trên ghế. Nếu không có nó, hoặc nếu tín hiệu sai, động cơ có thể chạy bất ngờ.',
+    'risk.limpHomePort':
+        'Khi chức năng này đang bật, xe có thể chạy tiến hoặc chạy lùi mà không cần đến cần ga. Thường thì trước đó phải có lỗi cần ga hoặc lỗi phanh, nhưng không phải ở mọi phiên bản. Xe có thể tiếp tục chạy sau khi chức năng này tắt. Khi đó, hãy giữ phanh và tắt xe. Chỉ thử chế độ chạy chậm về nhà khi các bánh chủ động được nhấc khỏi mặt đất.',
     'risk.motorMatch':
         'Nếu giá trị này không khớp với động cơ, động cơ có thể rung giật, quay sai chiều hoặc quay mất kiểm soát.',
     'risk.outputPort':
@@ -505,6 +507,8 @@ export const viController: LanguageData = {
         'Dành cho rơ-le chính hoặc mạch sạc trước (pre-charge) của nó. Nếu sai, xe có thể không bật được, mất điện khi đang chạy, hoặc làm hỏng rơ-le.',
     'risk.regeneration':
         'Việc này sạc pin. Nếu quá mức, mạch bảo vệ của pin có thể ngắt pin, và bộ điều khiển có thể bị cháy.',
+    'risk.reversePort':
+        'Xe có thể tự chạy lùi khi chức năng này đang bật, không cần đến cần ga. Phanh giữ xe lại. Trong một số phiên bản, việc này có thể không kết thúc khi chức năng này tắt, mà chỉ kết thúc khi tắt xe. Chỉ thử khi các bánh chủ động được nhấc khỏi mặt đất.',
     'risk.reverseSpeed':
         'Một tài liệu hướng dẫn nói rằng đừng dùng quá 30 % khi lùi, vì có thể xảy ra tai nạn.',
     'risk.safetyPort':
@@ -958,7 +962,7 @@ export const viController: LanguageData = {
     'fault.8': 'Động cơ quay mất kiểm soát',
     'fault.9':
         'Đang ghi vào bộ nhớ: bình thường sau một lần ghi cho đến khi khởi động lại',
-    'fault.11': 'Kiểm tra khi khởi động không đạt',
+    'fault.11': 'Động cơ quay quá nhanh',
     'fault.12': 'Động cơ quá nóng',
     'fault.13': 'Quá dòng (phần mềm)',
     'fault.14': 'Cần ga hỏng',
@@ -996,7 +1000,7 @@ export const viController: LanguageData = {
     'faultHelp.9':
         'Bình thường sau một lần ghi hoặc sau khi tự học, cho đến khi khởi động lại. Nếu lỗi vẫn còn, có thể có gì đó không ổn với các cài đặt đã lưu. Hãy tắt xe rồi bật lại, và so sánh các cài đặt.',
     'faultHelp.11':
-        'Hãy tắt xe, rồi bật lại mà không chạm vào cần ga và phanh. Nếu lỗi trở lại, hãy tắt xe và quan sát các đầu cắm của chúng. Danh sách lỗi không giải thích lỗi này.',
+        'Động cơ đã quay nhanh hơn mức bộ điều khiển cho phép. Hãy nhả cần ga, nhấn phanh và để xe dừng lại. Nếu lỗi vẫn còn, hãy tắt xe rồi bật lại. Nếu lỗi trở lại, hãy chạy chậm hơn. Trong một số phiên bản, lỗi này cũng có thể có nghĩa là dòng điện của động cơ bị sai. Nếu lỗi cũng xuất hiện ở tốc độ thấp, đừng chạy xe.',
     'faultHelp.12':
         'Hãy dừng lại và để động cơ nguội đi. Trong firmware 94 và 30, lỗi này là về động cơ. Các phiên bản khác có thể muốn nói bộ điều khiển, nên hãy xem cả hai nhiệt độ.',
     'faultHelp.13':
@@ -1412,9 +1416,11 @@ export const viController: LanguageData = {
     'portFunction.126': 'CAN ID B',
     'portFunction.127': 'CAN ID A',
     'portFunctionHelp.6':
-        'Trong firmware 94, nhấn giữ nút này khi xe gần như đứng yên cũng bật chế độ lùi, nếu một cổng khác có chức năng có thể lùi, chẳng hạn như "Giữ tốc độ (cruise) và chạy chậm về nhà". Sau đó, nút này không tắt được chế độ lùi. Tắt xe thì tắt được.',
+        'Trong firmware 94, 260S, EM100GT và FD, nhấn giữ nút này khi xe gần như đứng yên cũng bật chế độ lùi, nếu một cổng khác có chức năng có thể lùi, chẳng hạn như "Lùi". Nút này có thể không tắt được chế độ lùi. Tắt xe thì tắt được.',
     'portFunctionHelp.18':
         'Trong firmware 94 và 30, các tùy chọn của cổng này thay đổi cách xe chạy, và chân của cổng không được dùng. "Nhấn nhả": động cơ phanh khi nhả cần ga, mạnh như "Phanh tái sinh (EBS)" quy định. "Mức tích cực ngược lại": khi cần ga mở một phần, công suất giảm khi động cơ quay nhanh hơn. Với cả hai, động cơ cũng có thể phanh trong khi cần ga đang mở. Nếu nhiều cổng có chức năng này hoặc một CAN ID, chỉ một trong số đó có hiệu lực.',
+    'portFunctionHelp.30':
+        'Trong firmware 30 và nhiều phiên bản khác, xe tự chạy lùi khi chức năng này đang bật, không cần đến cần ga. Trong firmware 94, 260S và một số phiên bản khác, cần ga không có tác dụng khi chức năng này đang bật, có thể cả sau đó cho đến khi tắt xe. Ở đó, xe cũng có thể tự chạy.',
     'portFunctionHelp.43':
         'Trong firmware 94 và 30: tốc độ thấp khi chỉ chức năng này bật, chế độ thể thao khi chỉ "Công tắc tốc độ cao" ở một cổng khác bật, và tốc độ trung bình trong các trường hợp còn lại.',
     'portFunctionHelp.52':
@@ -1422,7 +1428,7 @@ export const viController: LanguageData = {
     'portFunctionHelp.62':
         'Trong firmware 94, phanh này giữ xe khi xe đứng yên và cần ga được nhả. Nó luôn dùng cùng một chân của bộ điều khiển, không phải cổng này. Sau bất kỳ lỗi nào, phanh sẽ tác động ngay cả khi đang chạy, và giữ nguyên cho đến khi tắt xe.',
     'portFunctionHelp.70':
-        'Trong firmware 94, nhấn giữ nút khi xe gần như đứng yên sẽ bật chế độ lùi, và nhấn nhanh sẽ tắt nó. Một cổng khác cần có chức năng có thể lùi, chẳng hạn như "Giữ tốc độ (cruise) và chạy chậm về nhà".',
+        'Trong firmware 94 và 260S, nhấn giữ nút khi xe gần như đứng yên sẽ bật chế độ lùi, và nhấn nhanh sẽ tắt nó. Một cổng khác cần có chức năng có thể lùi, chẳng hạn như "Giữ tốc độ (cruise) và chạy chậm về nhà".',
     'portFunctionHelp.118':
         'Trong firmware 94, chức năng này dành cho hai bộ điều khiển được nối với nhau qua CAN. Khi chỉ có một, nó có thể giữ động cơ chạy rất chậm.',
     'portFunctionHelp.119':
@@ -1538,8 +1544,6 @@ export const viController: LanguageData = {
         'Cấp tốc độ hiện là Trung bình. Hãy chọn lại cấp của bạn trước khi chạy xe.',
     'remote.again': 'Bắt đầu lại',
     'remote.ended': 'Bạn đã dừng. Xe đã có lại quyền điều khiển.',
-    'remote.reason.adapter':
-        'Bộ chuyển đổi này không có điều khiển từ xa. Hãy dùng bộ chuyển đổi khác cho việc này.',
     'remote.reason.answer': 'Đã dừng: bộ điều khiển không trả lời.',
     'remote.reason.battery':
         'Điện áp pin {voltage} V nằm ngoài các giới hạn của bộ điều khiển.',
@@ -1663,8 +1667,6 @@ export const viController: LanguageData = {
     'unlock.showWrite': 'Mở trang "Ghi vào bộ điều khiển"',
     'unlock.cannot.notLocked':
         'Bộ điều khiển này không bị khóa. Số ở mục hãng của nó không phải là 15.',
-    'unlock.cannot.adapter':
-        'Bộ chuyển đổi này không thể mở khóa bộ điều khiển. Hãy dùng bộ chuyển đổi khác.',
     'unlock.cannot.fault':
         'Bộ điều khiển báo một lỗi của chính nó hoặc của bộ nhớ, hoặc báo rằng động cơ đã quay khi không được phép quay. Revvia không mở khóa nó khi có lỗi đó.',
     'unlock.cannot.edits': 'Trước tiên hãy hoàn tác các thay đổi của bạn.',

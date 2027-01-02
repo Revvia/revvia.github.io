@@ -487,6 +487,8 @@ export const enUSController: LanguageData = {
         'Too much can permanently weaken the magnets of the motor and burn out the controller.',
     'risk.interlockPort':
         'By its name, this stops the motor at certain times, such as in park or with an empty seat. Without it, or with a wrong signal, the motor may run unexpectedly.',
+    'risk.limpHomePort':
+        'While this is on, the vehicle can drive without the throttle, forward or backward. Usually, the throttle or brake needs a fault first, but not in every version. The vehicle may keep driving after this is off again. Then hold the brake and turn the vehicle off. Only try limp home with the driven wheels off the ground.',
     'risk.motorMatch':
         'If this does not match the motor, it can shake, turn the wrong way or run away.',
     'risk.outputPort':
@@ -499,6 +501,8 @@ export const enUSController: LanguageData = {
         'For the main relay or its pre-charge. If wrong, the vehicle may not turn on, lose power while driving, or damage the relay.',
     'risk.regeneration':
         "This charges the battery. If it is too much, the battery's protection can cut it off, and the controller can burn out.",
+    'risk.reversePort':
+        'The vehicle may drive backward by itself while this is on, without the throttle. The brake holds it back. In some versions, this may not end when it is off again, only when the vehicle is turned off. Only try it with the driven wheels off the ground.',
     'risk.reverseSpeed':
         'A manual says not to use more than 30 % in reverse, because of accidents.',
     'risk.safetyPort':
@@ -950,7 +954,7 @@ export const enUSController: LanguageData = {
     'fault.7': 'Throttle error',
     'fault.8': 'Runaway',
     'fault.9': 'Writing to memory: normal after a write until a restart',
-    'fault.11': 'Startup check failed',
+    'fault.11': 'Motor too fast',
     'fault.12': 'Motor too hot',
     'fault.13': 'Overcurrent (software)',
     'fault.14': 'Throttle failure',
@@ -988,7 +992,7 @@ export const enUSController: LanguageData = {
     'faultHelp.9':
         'Normal after a write or self-learning, until a restart. If it stays, maybe something is wrong with the stored settings. Turn the vehicle off and on, and compare the settings.',
     'faultHelp.11':
-        'Turn the vehicle off, and on without touching throttle and brakes. If it comes back, turn it off and look at their plugs. The list of faults does not explain this one.',
+        'The motor turned faster than the controller allows. Release the throttle, brake, and let the vehicle stop. If the fault stays, turn the vehicle off and on. If it comes back, ride slower. In some versions, it may also mean that the current of the motor is wrong. If it also comes at low speed, do not ride.',
     'faultHelp.12':
         'Stop and let the motor cool down. In firmware 94 and 30, this is about the motor. Other versions may mean the controller, so look at both temperatures.',
     'faultHelp.13':
@@ -1406,12 +1410,14 @@ export const enUSController: LanguageData = {
     'portFunction.126': 'CAN ID B',
     'portFunction.127': 'CAN ID A',
 
-    // What the programs of firmware 94 and 30 do with them. Also for functions
-    // that work the same, see port-functions.ts.
+    // What the programs of firmware 94 and 30 do with them, and others where the
+    // text says so. Also for functions that work the same, see port-functions.ts.
     'portFunctionHelp.6':
-        'In firmware 94, holding this button while the vehicle almost stands also turns on reverse, if another port has a function that can reverse, such as "Cruise control and limp home". After that, this button does not end it. Turning the vehicle off does.',
+        'In firmware 94, 260S, EM100GT and FD, holding this button while the vehicle almost stands also turns on reverse, if another port has a function that can reverse, such as "Reverse". This button may not end it. Turning the vehicle off does.',
     'portFunctionHelp.18':
         'In firmware 94 and 30, the options of this port change how the vehicle drives, and its pin is not used. "Momentary": the motor brakes when the throttle is released, as strongly as "Regenerative braking (EBS)" says. "Other active level": with the throttle partly open, the power falls as the motor turns faster. With both, the motor may also brake while the throttle is open. If several ports have this function or a CAN ID, only one of them counts.',
+    'portFunctionHelp.30':
+        'In firmware 30 and many other versions, the vehicle drives backward by itself while this is on, without the throttle. In firmware 94, 260S, and some others, the throttle has no effect while this is on, maybe also after that until the vehicle is turned off. The vehicle may also drive by itself there.',
     'portFunctionHelp.43':
         'In firmware 94 and 30: low speed when only this is on, sport mode when only "High speed switch" on another port is on, and mid speed otherwise.',
     'portFunctionHelp.52':
@@ -1419,7 +1425,7 @@ export const enUSController: LanguageData = {
     'portFunctionHelp.62':
         'In firmware 94, this brake holds while the vehicle stands and the throttle is released. It always uses the same pin of the controller, not this port. After any fault, the brake comes on even while driving, and stays on until the vehicle is turned off.',
     'portFunctionHelp.70':
-        'In firmware 94, holding the button while the vehicle almost stands turns on reverse, and a short press ends it. Another port needs a function that can reverse, such as "Cruise control and limp home".',
+        'In firmware 94 and 260S, holding the button while the vehicle almost stands turns on reverse, and a short press ends it. Another port needs a function that can reverse, such as "Cruise control and limp home".',
     'portFunctionHelp.118':
         'In firmware 94, this is for two controllers that are connected with each other through CAN. With only one, it can keep the motor very slow.',
     'portFunctionHelp.119':

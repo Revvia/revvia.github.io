@@ -61,7 +61,6 @@ An [adapter for the CAN bus](https://revvia.github.io/can-bridge/) that you put 
 - **After installing its software again,** it may have forgotten your phone or computer. Then remove "Revvia CAN Bridge" in the Bluetooth settings there first, and pair again.
 - **It does one thing at a time.** It can't record the CAN bus and be connected for the settings together, and only one phone or computer can use it, over Bluetooth or USB.
 - **It can't read the model, the versions and the CAN bus settings,** because the controller doesn't send them on the CAN bus. Revvia shows "Unknown" for the model and leaves out the others.
-- **Revvia has no remote control with it yet.**
 
 More about it is on [CAN adapters](/docs/en/adapters/can/#revvia-can-bridge).
 
@@ -93,7 +92,7 @@ A CANable, CANable 2 or CANtact with software for a serial port (slcan). With ca
 
 - **Turn off its terminating resistor** (120 Ω, often a small switch or jumper). The vehicle has its own.
 - **It confirms the messages of others,** like every device that sends on the CAN bus. Revvia uses 250 kbit/s, like the controller. At another speed of the bus, it disturbs the bus until you disconnect.
-- **It can't read the model, the versions and the CAN bus settings,** and Revvia has no remote control with it yet. That is the same as with Revvia CAN Bridge.
+- **It can't read the model, the versions and the CAN bus settings,** the same as Revvia CAN Bridge.
 - **It does one thing at a time.** End the connection for the settings before you record, and the other way around. With software for a serial port, recording only works with a CANable 2.
 - **When Revvia gets no answer from it any more,** unplug it from the computer and plug it in again.
 

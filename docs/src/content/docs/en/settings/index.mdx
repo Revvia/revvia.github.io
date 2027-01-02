@@ -16,9 +16,9 @@ A controller has 119 bytes of settings. Programs read and write all of them at o
 
 ## Two families of firmware
 
-**The bytes 22 to 27 and 61 to 66 have two meanings.** Older firmware keeps flux weakening for each gear there. Newer firmware uses them for other things. So a good value from one controller can be nonsense in another: a flux weakening of 0 in mid gear becomes a starting phase current of 0. <E is="firmware" fw="30, 94, CAN_63, GD73, EM100, FD, V3V4, W232, EM50, EM234" />
+**The bytes 22 to 27 and 61 to 66 have two meanings.** Older firmware keeps flux weakening for each gear there. Newer firmware uses them for other things. So a good value from one controller can be nonsense in another: a flux weakening of 0 in mid gear becomes a starting phase current of 0. <E is="firmware" fw="all read" />
 
-| Bytes | Older: V3V4, W232, EM50, EM234 | Newer: 30, 94, CAN_63, GD73, EM100, FD |
+| Bytes | Older: V3V4, W232, EM50, EM234 | Newer: all others |
 | --- | --- | --- |
 | 22-23 | Flux weakening, sport | Flux weakening, all gears |
 | 24-25 | Flux weakening, high gear | KP of the current regulators |
@@ -29,7 +29,6 @@ A controller has 119 bytes of settings. Programs read and write all of them at o
 
 - **The older meaning was real:** on an EM-50 from 2019, more in 24-25 made the motor faster, 782 rpm with 1000 and [835 rpm with 1500](https://endless-sphere.com/sphere/goto/post?id=1489699). <E is="claim" on="forum" src="forum-main" />
 - **Nothing that a controller answers tells the families apart.** The versions 2.32 and 2.33 are in both.
-- 260S, V5.0, EM80S and EM100GT are close relatives of newer ones, so they probably belong there. These bytes weren't checked in them. <E is="guess" />
 - **Votol changed the names later than the firmware.** EM_V3-37 to V3-49 still say "flux weakening" in English, V3-50 has the new names. See [other names](#names). <E is="software" src="votol-software" />
 - In published settings files, both kinds of values occur. People probably typed flux weakening numbers because of the old names, and got a wrong KP. <E is="guess" />
 
@@ -40,6 +39,8 @@ From the manuals of Votol, unless marked otherwise. <E is="claim" on="Votol manu
 | Setting | What can happen |
 | --- | --- |
 | <span id="danger-self-learning"></span>A port with a [self-learning function](/docs/en/settings/ports/) | The motor turns by itself after the next restart. Put the driven wheels off the ground, and set the port back afterwards |
+| A port with [limp home](/docs/en/guides/limp-home/): function 9, 26, 27, 30, 65 or 67 | The vehicle can drive without the throttle, forward or backward, mostly after a fault. <E is="firmware" fw="94" /> <E is="vehicle" /> It may keep driving after the function is off again. <E is="firmware" fw="94" /> For 65 and 67, this is a guess. <E is="guess" /> |
+| A port with [function 31](/docs/en/settings/ports/#function-31), "Reverse while pressed" | The vehicle can drive backward by itself, without the throttle <E is="firmware" fw="all read" /> |
 | <span id="danger-encoder"></span>Remote control and lock together, with firmware for a magnetic encoder | The same |
 | Currents above the limit of the model | The controller burns |
 | Charging current (7-8) and regenerative braking (48) above what the battery accepts | The battery turns itself off, and the controller can burn. Set both to 0 before you use an unknown battery |
@@ -87,7 +88,7 @@ Names, units and places are from Votol's programs and manuals. <E is="software" 
 <SettingsRow id="byte-28" hasNumber={false}>See [flags](#flags)</SettingsRow>
 <SettingsRow id="byte-29">Share of the highest motor speed, when the speed limiter is on. Also needs [speed limits on](#speed-limits)</SettingsRow>
 <SettingsRow id="byte-30">How fast the phase current climbs. Higher is faster. <E is="firmware" fw="94" /> In W232, and probably in the rest of the older family, soft start limits the voltage of the motor instead. <E is="firmware" fw="W232" /></SettingsRow>
-<SettingsRow id="byte-31">Sport mode ends by itself after this time, when byte 46 has bit `40`</SettingsRow>
+<SettingsRow id="byte-31">Sport mode ends by itself after this time, when byte 46 has bit `40`. 30, EM50 and V3V4 have no such timer. <E is="firmware" fw="30, EM50, V3V4" /></SettingsRow>
 <SettingsRow id="byte-32">Until sport mode works again</SettingsRow>
 <SettingsRow id="byte-33">More flux weakening with more torque. Only used with a V-type motor (byte 28, bit `10`). Not the same as the [weak flux calibration](/docs/en/settings/calibration/#weak-flux). <E is="firmware" fw="94" /></SettingsRow>
 </SettingsTable>
@@ -223,9 +224,8 @@ The bytes 9-10, 22-23, 26-27 and 63-64 have the same unit, which isn't ampere. T
 | Firmware | 39-40 | 41-42 | 43-44 |
 | --- | --- | --- | --- |
 | 94, 260S | Temperature of the controller from which the power falls. 23 °C above, it stops after a while, and 25 °C above at once. Outside 51 to 199, it is 120 | [Two uses](#damping) | Byte 43: factor for the speed that it sends, only [with one option of the display port](/docs/en/can-messages/controller/). Byte 44: no effect found |
-| EM100GT | Temperature, the same | The same | Byte 43 the same. Byte 44: no effect found |
-| V5.0 | Temperature, the same | The same | No effect found |
-| FD | Temperature, the same | The same | Byte 43 the same. Byte 44: limit when traction control is off |
+| V5.0, EM100GT | Temperature, the same | The same | Byte 43 the same. Byte 44: no effect found |
+| FD | Temperature, the same | The same | Byte 43 the same. Byte 44: limits how fast the motor speeds up while traction control is on |
 | 30 | No effect found. Its limits are fixed: less power from 90 °C and a stop above 114 °C | Only the correction of the [two uses](#damping) | No effect found |
 | V3V4, W232, EM50, EM234 | Factor for a calculated load, usually 200 | Load from which the power falls | Load at the end of that |
 | CAN_63 | The same factor | The same load, and also the correction of the [two uses](#damping) | The same load. Byte 44 also has a second use that is unknown |
