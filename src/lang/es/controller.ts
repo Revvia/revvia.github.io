@@ -178,7 +178,7 @@ export const esController: LanguageData = {
     'write.check.backup':
         'No hay ninguna copia de seguridad nueva. Lo que el controlador tiene ahora se puede perder para siempre.',
     'write.check.canId':
-        'Un puerto selecciona un ID CAN. Después de eso, puede que este adaptador no pueda comunicarse con el controlador.',
+        'Un puerto selecciona otro ID CAN. Después de eso, puede que otros programas y la pantalla no puedan comunicarse con el controlador.',
     'write.check.learning':
         'El autoaprendizaje está activado, así que el motor puede girar por sí solo en el próximo arranque. El motor está montado firmemente y puede girar libremente.',
     'write.check.sameInFile':
@@ -217,9 +217,9 @@ export const esController: LanguageData = {
     'write.notBlind': 'No hacerlo',
     'write.silentTitle': 'El controlador no responde',
     'write.silent':
-        'Encienda el vehículo, y compruebe los conectores. Si nunca responde, por ejemplo después de un ID CAN equivocado, puede escribir sin leer antes.',
+        'Si "Intentar de nuevo" no ayuda, puede escribir sin leer antes.',
     'write.silentRestart':
-        'Es normal mientras el vehículo está apagado. Vuelva a encenderlo, y Revvia continúa por sí sola. Solo si nunca responde, escriba sin leer antes.',
+        'Es normal mientras el vehículo está apagado. Vuelva a encenderlo, y Revvia continúa por sí sola. Si no lo hace, pulse "Intentar de nuevo". Solo si eso tampoco ayuda, escriba sin leer antes.',
     'write.unreadable.title': 'Algo almacenado aquí no se puede leer',
     'write.unreadable.some':
         'Algunos datos almacenados sobre una escritura o una copia de seguridad no se pueden leer. Pueden estar dañados, y pueden tratar de un problema sin resolver. Se quedan como están.',

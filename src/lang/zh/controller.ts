@@ -159,7 +159,7 @@ export const zhController: LanguageData = {
         '控制器报告：{faults}。它可能会错误地存储设置或根本不存储，或者电机可能会意外转动。（写入之后，“写入存储器”属于正常现象。请先重启。）我仍然要写入。',
     'write.check.backup': '没有新的备份。控制器中现有的内容可能会永久丢失。',
     'write.check.canId':
-        '有一个端口用于选择 CAN ID。之后此适配器可能无法连接到控制器。',
+        '有一个端口选择了另一个 CAN ID。之后其他程序和仪表可能无法连接到控制器。',
     'write.check.learning':
         '自学习已开启，因此下次启动时电机可能会自行转动。电机已牢固安装，并且可以自由转动。',
     'write.check.sameInFile': '{values} 文件中的内容与控制器相同。我要保留它。',
@@ -194,10 +194,9 @@ export const zhController: LanguageData = {
     'write.blindList': '如果您不打开任何内容，将发送下面的设置。',
     'write.notBlind': '不要这样做',
     'write.silentTitle': '控制器没有应答',
-    'write.silent':
-        '请打开车辆电源并检查插头。如果控制器始终没有应答，例如在写入了错误的 CAN ID 之后，您可以不先读取就写入。',
+    'write.silent': '如果“重试”没有帮助，您可以不先读取就写入。',
     'write.silentRestart':
-        '车辆电源关闭时，这是正常的。重新打开后，Revvia 会自动继续。只有当控制器始终没有应答时，才不先读取就写入。',
+        '车辆电源关闭时，这是正常的。重新打开后，Revvia 会自动继续。如果没有继续，请按“重试”。只有当这样也没有帮助时，才不先读取就写入。',
     'write.unreadable.title': '此处存储的某些内容无法读取',
     'write.unreadable.some':
         '存储的有关某次写入或备份的部分数据无法读取。它可能已损坏，也可能涉及尚未解决的问题。它会保持原样。',

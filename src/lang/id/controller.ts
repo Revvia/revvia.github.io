@@ -177,7 +177,7 @@ export const idController: LanguageData = {
     'write.check.backup':
         'Tidak ada cadangan baru. Isi kontroler saat ini dapat hilang selamanya.',
     'write.check.canId':
-        'Sebuah port memilih CAN ID. Setelah itu, adaptor ini mungkin tidak dapat menjangkau kontroler.',
+        'Sebuah port memilih CAN ID lain. Setelah itu, program lain dan layar kendaraan mungkin tidak dapat menjangkau kontroler.',
     'write.check.learning':
         'Self-learning aktif, sehingga motor penggerak mungkin berputar sendiri saat dihidupkan berikutnya. Motor penggerak terpasang dengan kuat dan dapat berputar bebas.',
     'write.check.sameInFile':
@@ -217,9 +217,9 @@ export const idController: LanguageData = {
     'write.notBlind': 'Jangan lakukan itu',
     'write.silentTitle': 'Kontroler tidak menjawab',
     'write.silent':
-        'Hidupkan kendaraan, dan periksa konektornya. Jika kontroler tidak pernah menjawab, misalnya setelah CAN ID yang salah, Anda dapat menulis tanpa membaca dahulu.',
+        'Jika "Coba lagi" tidak membantu, Anda dapat menulis tanpa membaca dahulu.',
     'write.silentRestart':
-        'Normal selama kendaraan mati. Hidupkan lagi, dan Revvia melanjutkan dengan sendirinya. Hanya jika kontroler tidak pernah menjawab, tulis tanpa membaca dahulu.',
+        'Normal selama kendaraan mati. Hidupkan lagi, dan Revvia melanjutkan dengan sendirinya. Jika tidak, tekan "Coba lagi". Hanya jika itu juga tidak membantu, tulis tanpa membaca dahulu.',
     'write.unreadable.title':
         'Sesuatu yang disimpan di sini tidak dapat dibaca',
     'write.unreadable.some':

@@ -171,7 +171,7 @@ const PORT_RISKS: [RiskId, 'any' | 'gets' | 'loses', number[]][] = [
     ['interlockPort', 'loses', [16, 29, 49, 55, 57, 60, 64, 66, 67]],
 ];
 // CAN IDs are 120 and up. The last one is the usual one.
-export const FIRST_CAN_ID = 120;
+const FIRST_CAN_ID = 120;
 export const USUAL_CAN_ID = 127;
 
 const portRisks = (from: Settings, to: Settings, name: FieldName): RiskId[] => {

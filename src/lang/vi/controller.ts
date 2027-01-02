@@ -175,7 +175,7 @@ export const viController: LanguageData = {
     'write.check.backup':
         'Không có bản sao lưu mới. Những gì hiện có trong bộ điều khiển có thể mất vĩnh viễn.',
     'write.check.canId':
-        'Có một cổng chọn CAN ID. Sau đó, bộ chuyển đổi này có thể không liên lạc được với bộ điều khiển.',
+        'Có một cổng chọn CAN ID khác. Sau đó, các chương trình khác và màn hình của xe có thể không liên lạc được với bộ điều khiển.',
     'write.check.learning':
         'Chế độ tự học đang bật, nên động cơ có thể tự quay vào lần khởi động tiếp theo. Động cơ đã được gắn chắc chắn và có thể quay tự do.',
     'write.check.sameInFile':
@@ -214,9 +214,9 @@ export const viController: LanguageData = {
     'write.notBlind': 'Không làm vậy',
     'write.silentTitle': 'Bộ điều khiển không trả lời',
     'write.silent':
-        'Hãy bật xe, và kiểm tra các đầu cắm. Nếu nó không bao giờ trả lời, chẳng hạn sau khi ghi sai CAN ID, bạn có thể ghi mà không đọc trước.',
+        'Nếu "Thử lại" không giúp được, bạn có thể ghi mà không đọc trước.',
     'write.silentRestart':
-        'Bình thường khi xe đang tắt. Hãy bật xe lại, và Revvia sẽ tự tiếp tục. Chỉ khi nó không bao giờ trả lời thì mới ghi mà không đọc trước.',
+        'Bình thường khi xe đang tắt. Hãy bật xe lại, và Revvia sẽ tự tiếp tục. Nếu không, hãy nhấn "Thử lại". Chỉ khi cách đó cũng không giúp được thì mới ghi mà không đọc trước.',
     'write.unreadable.title': 'Có dữ liệu lưu ở đây không đọc được',
     'write.unreadable.some':
         'Không đọc được một số dữ liệu đã lưu về một lần ghi hoặc một bản sao lưu. Dữ liệu đó có thể bị hỏng, và có thể nói về một sự cố chưa được giải quyết. Nó được giữ nguyên.',
@@ -1433,7 +1433,7 @@ export const viController: LanguageData = {
         'Những mục này có thể làm xe di chuyển, hoặc làm bộ điều khiển ngừng hoạt động.',
     'dangerous.canId': 'CAN ID',
     'dangerous.canIdHelp':
-        'Được chọn bằng cổng PD15 trong tab Cổng, bằng "CAN ID A" đến "CAN ID H". Hầu hết các chương trình chỉ liên lạc được với bộ điều khiển ở A. Revvia tìm các bộ điều khiển khác bằng "Thử lại".',
+        'Được chọn bằng cổng PD15 trong tab Cổng, với "CAN ID A" đến "CAN ID H". Hầu hết các chương trình chỉ liên lạc được với bộ điều khiển ở A. Revvia tìm các bộ điều khiển khác bằng "Thử lại".',
     'dangerous.canIdNone':
         'Không có cổng nào chọn CAN ID, nên có khả năng là mặc định (A).',
     'dangerous.canIdPort': 'được chọn bởi cổng {name}',

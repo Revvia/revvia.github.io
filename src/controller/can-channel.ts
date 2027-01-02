@@ -9,10 +9,13 @@ import { USUAL_CAN_ID } from './risks';
 // function leaves it at A.
 export const CHANNEL_FIELD = 'portPd15Program';
 
+// The channel of a function, or null for every other function
+export const channelOf = (program: number): string | null =>
+    CHANNELS[USUAL_CAN_ID - program] ?? null;
+
 // What the settings say about it
 export const selectedChannel = (settings: Settings) =>
-    CHANNELS[USUAL_CAN_ID - readField(settings, fields[CHANNEL_FIELD])] ??
-    USUAL_CHANNEL;
+    channelOf(readField(settings, fields[CHANNEL_FIELD])) ?? USUAL_CHANNEL;
 
 // The blue adapter puts its own channel there, whatever the controller selects. Null for
 // settings that didn't come through one.

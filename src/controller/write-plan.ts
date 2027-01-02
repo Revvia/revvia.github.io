@@ -19,7 +19,9 @@ import {
     WritePlan,
 } from './write-order';
 import type { ControllerRecord, Origin } from './write-state';
-import { FIRST_CAN_ID, SELF_LEARNING } from './risks';
+import { selectedChannel } from './can-channel';
+import { USUAL_CHANNEL } from './channels';
+import { SELF_LEARNING } from './risks';
 
 // Works out what a write would change: everything that is different between the
 // settings that were read from the controller and the ones on the screen, which
@@ -309,9 +311,9 @@ export const learningPorts = (settings: Settings) =>
 export const startsLearning = (settings: Settings) =>
     learningPorts(settings).length > 0;
 
-// The controller may listen to another CAN ID than the adapter uses.
+// The controller may use another CAN ID than the usual one.
 export const selectsCanId = (settings: Settings) =>
-    portsWith(settings, (x) => x >= FIRST_CAN_ID).length > 0;
+    selectedChannel(settings) !== USUAL_CHANNEL;
 
 // If the app may restart the controller by itself. "record" is what is known about
 // it, and "plan" what is written next. With self-learning in any of them, the motor

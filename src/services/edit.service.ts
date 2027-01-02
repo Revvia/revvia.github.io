@@ -30,6 +30,8 @@ export class EditService {
     private readonly _asking = new Set<FieldName>();
     // The dangerous changes that the user wants, from what to what
     private readonly _confirmed = new Map<FieldName, string>();
+    // What selectUsualChannel() chose
+    private _usualFunction: number | null = null;
     private readonly _confirmService = di(ConfirmService);
     private readonly _i18nService = di(I18nService);
     private readonly _preferenceService = di(PreferenceService);
@@ -143,14 +145,27 @@ export class EditService {
     }
 
     // So that the controller uses the usual CAN channel again after the next write.
-    // "earlier" are settings that it had, with the newest first. Going back there has no
-    // risk to ask about.
+    // "earlier" are settings that it had, with the newest first. The page for writing
+    // shows what that changes.
     selectUsualChannel(earlier: readonly Settings[]) {
         this._settingsService.showVehicle();
-        this._settingsService.setText(
-            CHANNEL_FIELD,
-            `${usualFunction(earlier)}`
-        );
+        this._usualFunction = usualFunction(earlier);
+        this._settingsService.setText(CHANNEL_FIELD, `${this._usualFunction}`);
+    }
+
+    // The user said which controller this is, so now it is known what it had. This only
+    // changes what the one above selected, and nothing that the user chose after it.
+    updateUsualChannel(earlier: readonly Settings[]) {
+        const { viewed } = this._settingsService.snapshot();
+        const field = fields[CHANNEL_FIELD];
+
+        if (
+            viewed &&
+            readField(viewed.current, field) === this._usualFunction &&
+            readField(viewed.original, field) !== this._usualFunction
+        ) {
+            this.selectUsualChannel(earlier);
+        }
     }
 
     undo(field: FieldName) {

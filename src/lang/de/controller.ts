@@ -184,7 +184,7 @@ export const deController: LanguageData = {
     'write.check.backup':
         'Es gibt kein neues Backup. Was der Controller jetzt hat, kann endgültig verloren gehen.',
     'write.check.canId':
-        'Ein Port wählt eine CAN-ID. Dieser Adapter erreicht den Controller danach möglicherweise nicht.',
+        'Ein Port wählt eine andere CAN-ID. Andere Programme und das Display erreichen den Controller danach möglicherweise nicht.',
     'write.check.learning':
         'Selbstlernen ist eingeschaltet, daher kann sich der Motor beim nächsten Start von selbst drehen. Der Motor ist fest montiert und kann sich frei drehen.',
     'write.check.sameInFile':
@@ -224,9 +224,9 @@ export const deController: LanguageData = {
     'write.notBlind': 'Das nicht tun',
     'write.silentTitle': 'Der Controller antwortet nicht',
     'write.silent':
-        'Schalten Sie das Fahrzeug ein und prüfen Sie die Stecker. Wenn der Controller nie antwortet, zum Beispiel nach einer falschen CAN-ID, können Sie schreiben, ohne vorher zu lesen.',
+        'Wenn „Erneut versuchen“ nicht hilft, können Sie schreiben, ohne vorher zu lesen.',
     'write.silentRestart':
-        'Das ist normal, solange das Fahrzeug aus ist. Schalten Sie es wieder ein, und Revvia macht von selbst weiter. Nur wenn der Controller nie antwortet, schreiben Sie, ohne vorher zu lesen.',
+        'Das ist normal, solange das Fahrzeug aus ist. Schalten Sie es wieder ein, und Revvia macht von selbst weiter. Wenn nicht, drücken Sie „Erneut versuchen“. Nur wenn auch das nicht hilft, schreiben Sie, ohne vorher zu lesen.',
     'write.unreadable.title':
         'Etwas, das hier gespeichert ist, kann nicht gelesen werden',
     'write.unreadable.some':

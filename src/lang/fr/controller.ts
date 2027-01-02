@@ -181,7 +181,7 @@ export const frController: LanguageData = {
     'write.check.backup':
         'Il n’y a pas de nouvelle sauvegarde. Ce que le contrôleur contient maintenant peut être perdu définitivement.',
     'write.check.canId':
-        'Un port sélectionne un ID CAN. Il se peut que cet adaptateur ne puisse plus joindre le contrôleur après cela.',
+        'Un port sélectionne un autre ID CAN. Il se peut que d’autres programmes et l’écran du véhicule ne puissent plus joindre le contrôleur après cela.',
     'write.check.learning':
         'L’auto-apprentissage est activé, donc le moteur peut se mettre à tourner tout seul au prochain démarrage. Le moteur est solidement fixé et peut tourner librement.',
     'write.check.sameInFile':
@@ -221,9 +221,9 @@ export const frController: LanguageData = {
     'write.notBlind': 'Ne pas faire cela',
     'write.silentTitle': 'Le contrôleur ne répond pas',
     'write.silent':
-        'Allumez le véhicule et vérifiez les connecteurs. S’il ne répond jamais, par exemple après un mauvais ID CAN, vous pouvez écrire sans lire d’abord.',
+        'Si « Réessayer » n’aide pas, vous pouvez écrire sans lire d’abord.',
     'write.silentRestart':
-        'Normal tant que le véhicule est éteint. Rallumez-le, et Revvia continue tout seul. N’écrivez sans lire d’abord que s’il ne répond jamais.',
+        'Normal tant que le véhicule est éteint. Rallumez-le, et Revvia continue tout seul. Sinon, appuyez sur « Réessayer ». N’écrivez sans lire d’abord que si cela n’aide pas non plus.',
     'write.unreadable.title': 'Une donnée stockée ici ne peut pas être lue',
     'write.unreadable.some':
         'Certaines données stockées à propos d’une écriture ou d’une sauvegarde ne peuvent pas être lues. Elles sont peut-être endommagées, et concernent peut-être un problème qui n’est pas résolu. Elles restent telles quelles.',

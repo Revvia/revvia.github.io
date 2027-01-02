@@ -175,7 +175,7 @@ export const enUSController: LanguageData = {
     'write.check.backup':
         'There is no new backup. What the controller has now can be lost for good.',
     'write.check.canId':
-        'A port selects a CAN ID. This adapter may not reach the controller after that.',
+        'A port selects another CAN ID. Other programs and the display may not reach the controller after that.',
     'write.check.learning':
         'Self-learning is on, so the motor may turn by itself at the next start. The motor is mounted firmly and can turn freely.',
     'write.check.sameInFile':
@@ -214,9 +214,9 @@ export const enUSController: LanguageData = {
     'write.notBlind': 'Do Not Do That',
     'write.silentTitle': 'The controller does not answer',
     'write.silent':
-        'Turn the vehicle on, and check the plugs. If it never answers, such as after a wrong CAN ID, you can write without reading first.',
+        'If "Try Again" does not help, you can write without reading first.',
     'write.silentRestart':
-        'Normal while the vehicle is off. Turn it on again, and Revvia goes on by itself. Only if it never answers, write without reading first.',
+        'Normal while the vehicle is off. Turn it on again, and Revvia goes on by itself. If it does not, press "Try Again". Only if that does not help either, write without reading first.',
     'write.unreadable.title': 'Something stored here can not be read',
     'write.unreadable.some':
         'Some stored data about a write or a backup can not be read. It may be damaged, and may be about an unsolved problem. It stays as it is.',

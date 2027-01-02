@@ -168,12 +168,12 @@ export class PageNoticesComponent extends BaseComponent {
                         case 'remote':
                         case 'unlock':
                             return isUrgent(notice);
-                        // These two say more about silence.
+                        // This one says more about silence.
                         case 'firmware':
                             return notice.id !== 'noAnswer' && isUrgent(notice);
                         // This one also says why it didn't restart.
                         case 'write':
-                            return !['noAnswer', 'restart'].includes(notice.id);
+                            return notice.id !== 'restart';
                         default:
                             return true;
                     }

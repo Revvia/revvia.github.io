@@ -2,7 +2,12 @@ import assert from 'node:assert/strict';
 import { afterEach, beforeEach, test } from 'node:test';
 import { beginTest, endTest, EXAMPLE, openTab, whenDone } from './write-tab';
 import { SimulatedController } from './write-controller';
+import { BluetoothService } from '../src/services/bluetooth.service';
+import { channelOf, usualFunction } from '../src/controller/can-channel';
+import { ControllerService } from '../src/services/controller.service';
+import { di } from 'fudgel';
 import { EditService } from '../src/services/edit.service';
+import { MessageService } from '../src/services/message.service';
 import { Problem } from '../src/controller/problem';
 import { until, wait } from './helpers';
 
@@ -303,4 +308,100 @@ test('there is no update of the firmware on another channel', async () => {
         t.tab.controller.whileUpdating(async () => assert.fail('It began')),
         (error: Problem) => error.id === 'firmwareChannel'
     );
+});
+
+test('PD15 gets back what it had last, if that can be chosen', () => {
+    assert.deepEqual([127, 126, 120, 119, 0].map(channelOf), [
+        'A',
+        'B',
+        'H',
+        null,
+        null,
+    ]);
+    const had = (...functions: number[]) =>
+        usualFunction(functions.map(withPort));
+    assert.equal(had(125, 18, 9), 18);
+    assert.equal(had(125, 9, 18), 9);
+    // Nobody can select this one.
+    assert.equal(had(125, 100, 18), 18);
+    assert.equal(had(125), 127);
+    assert.equal(had(), 127);
+});
+
+test('what PD15 had is selected as soon as the controller is known', async () => {
+    const t = setup();
+    throughAdapter(t);
+    t.device.memory = [...withPort(18)];
+    t.device.running = [...withPort(18)];
+    await t.connect();
+    t.tab.settings.setText('portPd15Program', '125');
+    await t.tab.write.write(t.tab.plan(), undefined, true);
+    await t.live();
+    // Long enough for another controller to be there
+    t.tab.disconnect();
+    t.tab.passes(3600000);
+    await t.connect();
+    await t.live();
+    const edit = new EditService();
+    Object.assign(edit, { _settingsService: t.tab.settings });
+    const selected = () =>
+        t.tab.settings.snapshot().viewed!.current[PD15] & 0x7f;
+    const { write } = t.tab;
+    assert.deepEqual(write.source().had, []);
+    edit.selectUsualChannel(write.source().had);
+    assert.equal(selected(), 127);
+    await t.tab.isSame();
+    edit.updateUsualChannel(write.source().had);
+    assert.equal(selected(), 18);
+
+    // Not what the user chose after that
+    t.tab.settings.setText('portPd15Program', '9');
+    edit.updateUsualChannel(write.source().had);
+    assert.equal(selected(), 9);
+});
+
+test('another blue adapter follows the controller, too', async () => {
+    // It says something else in its settings than the known one.
+    const t = setup();
+    await t.connect();
+    await t.live();
+    assert.equal(t.tab.controller.snapshot().channel, null);
+    t.tab.settings.setText('portPd15Program', '125');
+    await t.tab.write.write(t.tab.plan(), undefined, true);
+    await t.live();
+    assert.equal(t.tab.write.snapshot().failure, null);
+    assert.equal(t.device.adapterChannel, 'C');
+});
+
+test('only the blue adapter gets a message for another channel', async () => {
+    const calls: string[] = [];
+    const { useChannel } = BluetoothService.prototype;
+    const { sendAdapterChannel } = MessageService.prototype;
+    const isBridge = Object.getOwnPropertyDescriptor(
+        BluetoothService.prototype,
+        'isBridge'
+    )!;
+    let usesBridge = true;
+    Object.defineProperty(BluetoothService.prototype, 'isBridge', {
+        configurable: true,
+        get: () => usesBridge,
+    });
+    BluetoothService.prototype.useChannel = async (x) =>
+        void calls.push(`bridge ${x}`);
+    MessageService.prototype.sendAdapterChannel = async (x) =>
+        void calls.push(`blue ${x}`);
+
+    try {
+        di(BluetoothService);
+        const service: any = new ControllerService();
+        await service._connection.sendAdapterChannel('C', () => {});
+        usesBridge = false;
+        await service._connection.sendAdapterChannel('D', () => {});
+    } finally {
+        Object.defineProperty(BluetoothService.prototype, 'isBridge', isBridge);
+        Object.assign(BluetoothService.prototype, { useChannel });
+        Object.assign(MessageService.prototype, { sendAdapterChannel });
+    }
+
+    assert.deepEqual(calls, ['bridge C', 'blue D']);
 });

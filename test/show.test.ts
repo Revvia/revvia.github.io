@@ -127,8 +127,11 @@ test('ports that are used come first, in plain words', () => {
 
 test('the port that selects the CAN ID', () => {
     assert.match(showCanId(EMPTY, text), /default \(A\)/);
-    const settings = writeField(EMPTY, fields.portPb3Program, 126);
-    assert.equal(showCanId(settings, text), 'B: selected by port PB3');
+    const settings = writeField(EMPTY, fields.portPd15Program, 126);
+    assert.equal(showCanId(settings, text), 'B: selected by port PD15');
+    // It does nothing there.
+    const other = writeField(EMPTY, fields.portPb3Program, 126);
+    assert.match(showCanId(other, text), /default \(A\)/);
 });
 
 test('faults have a name, times and what to check', () => {

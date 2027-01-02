@@ -4,7 +4,7 @@ import {
     isAboutWiring,
     knownFaultBits,
 } from './faults';
-import { canIdPorts } from './ports';
+import { canIdPort } from './ports';
 import { displayUnit, TemperatureUnit } from './temperature';
 import { GetText } from '../i18n/fill-text';
 import { History, Metric, Sample } from './history';
@@ -16,13 +16,13 @@ import { SettingsState } from '../services/settings.service';
 // so the components only have to put it in the right place. The settings are in
 // show-fields.ts.
 
-export const showCanId = (settings: Settings, text: GetText) =>
-    canIdPorts(settings)
-        .map(
-            ({ channel, name }) =>
-                `${channel}: ${text('dangerous.canIdPort', { name })}`
-        )
-        .join(', ') || text('dangerous.canIdNone');
+export const showCanId = (settings: Settings, text: GetText) => {
+    const port = canIdPort(settings);
+
+    return port
+        ? `${port.channel}: ${text('dangerous.canIdPort', { name: port.name })}`
+        : text('dangerous.canIdNone');
+};
 
 export const faultName = (bit: number, text: GetText) =>
     knownFaultBits.includes(bit)

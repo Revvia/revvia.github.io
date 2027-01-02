@@ -181,7 +181,7 @@ export const ptController: LanguageData = {
     'write.check.backup':
         'Não há um novo backup. O que o controlador tem agora pode ser perdido para sempre.',
     'write.check.canId':
-        'Uma porta seleciona um ID CAN. Depois disso, este adaptador pode não conseguir acessar o controlador.',
+        'Uma porta seleciona outro ID CAN. Depois disso, outros programas e o display podem não conseguir acessar o controlador.',
     'write.check.learning':
         'O autoaprendizado está ativado, então o motor pode girar sozinho na próxima partida. O motor está montado com firmeza e pode girar livremente.',
     'write.check.sameInFile':
@@ -221,9 +221,9 @@ export const ptController: LanguageData = {
     'write.notBlind': 'Não fazer isso',
     'write.silentTitle': 'O controlador não responde',
     'write.silent':
-        'Ligue o veículo e verifique os conectores. Se ele nunca responder, por exemplo depois de um ID CAN errado, você pode gravar sem ler antes.',
+        'Se "Tentar de novo" não ajudar, você pode gravar sem ler antes.',
     'write.silentRestart':
-        'Normal enquanto o veículo está desligado. Ligue-o novamente, e o Revvia continua sozinho. Só se ele nunca responder, grave sem ler antes.',
+        'Normal enquanto o veículo está desligado. Ligue-o novamente, e o Revvia continua sozinho. Se não continuar, pressione "Tentar de novo". Só se isso também não ajudar, grave sem ler antes.',
     'write.unreadable.title': 'Algo armazenado aqui não pode ser lido',
     'write.unreadable.some':
         'Alguns dados armazenados sobre uma gravação ou um backup não podem ser lidos. Eles podem estar danificados e podem ser sobre um problema não resolvido. Eles ficam como estão.',

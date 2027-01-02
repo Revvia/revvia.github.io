@@ -266,7 +266,8 @@ const defaultConnection = (): ControllerConnection => {
 };
 
 // Talks to the controller. By itself, it only sends LDGET and SHOW, which read, and
-// moves the adapter to another CAN channel when nobody answers.
+// moves the adapter to another CAN channel: when nobody answers, and after a restart that
+// changed the one of the controller.
 // WriteService sends settings and restarts the controller, with whileWriting(), and
 // RemoteService controls the motor, with whileRemote(). FirmwareService updates the
 // firmware, with whileUpdating(). RestartService restarts the controller or the
@@ -402,7 +403,9 @@ export class ControllerService {
             return Promise.resolve();
         }
 
-        if (!this._asked) {
+        if (this._asked) {
+            this._asked.searches ||= searches;
+        } else {
             let done = () => {};
             const promise = new Promise<void>((resolve) => (done = resolve));
             this._asked = { done, promise, searches };
@@ -783,17 +786,15 @@ export class ControllerService {
                 return null;
             }
 
+            const tried = this.snapshot().channel;
+            let channels = [USUAL_CHANNEL];
+
             if (searches) {
                 this._update({ state: 'searching' });
+                channels = [...CHANNELS].filter((x) => x !== tried);
             }
 
-            const tried = this.snapshot().channel;
-
-            for (const channel of searches ? CHANNELS : USUAL_CHANNEL) {
-                if (searches && channel === tried) {
-                    continue;
-                }
-
+            for (const channel of channels) {
                 await this._useChannel(session, channel);
                 const settings = await this._readPages(
                     session,
@@ -816,10 +817,11 @@ export class ControllerService {
     // Some versions only store the channel, and don't use it. So without an answer, this
     // goes back to the last one.
     private async _followChannel(session: LinkSession, settings: Settings) {
-        const last = this.snapshot().channel;
+        // Null when a blue adapter says something else in its settings than the known one.
+        const last = this.snapshot().channel ?? USUAL_CHANNEL;
         const next = selectedChannel(settings);
 
-        if (!this._hasChannels || !last || last === next) {
+        if (!this._hasChannels || last === next) {
             return;
         }
 

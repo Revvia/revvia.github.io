@@ -173,7 +173,7 @@ export const trController: LanguageData = {
     'write.check.backup':
         'Yeni bir yedek yok. Motor sürücüsünde şu anda olanlar kalıcı olarak kaybolabilir.',
     'write.check.canId':
-        'Bir port bir CAN kimliği seçiyor. Bundan sonra bu adaptör motor sürücüsüne ulaşamayabilir.',
+        'Bir port başka bir CAN kimliği seçiyor. Bundan sonra diğer programlar ve gösterge motor sürücüsüne ulaşamayabilir.',
     'write.check.learning':
         'Kendi kendine öğrenme açık, bu yüzden motor bir sonraki açılışta kendiliğinden dönebilir. Motor sağlam biçimde monte edilmiş ve serbestçe dönebiliyor.',
     'write.check.sameInFile':
@@ -212,9 +212,9 @@ export const trController: LanguageData = {
     'write.notBlind': 'Bunu Yapma',
     'write.silentTitle': 'Motor sürücüsü yanıt vermiyor',
     'write.silent':
-        'Aracı açın ve fişleri kontrol edin. Örneğin yanlış bir CAN kimliğinden sonra hiç yanıt vermiyorsa önce okumadan yazabilirsiniz.',
+        '"Tekrar Dene" yardımcı olmazsa önce okumadan yazabilirsiniz.',
     'write.silentRestart':
-        'Araç kapalıyken bu normaldir. Aracı tekrar açın, Revvia kendiliğinden devam eder. Yalnızca hiç yanıt vermiyorsa önce okumadan yazın.',
+        'Araç kapalıyken bu normaldir. Aracı tekrar açın, Revvia kendiliğinden devam eder. Devam etmezse "Tekrar Dene" düğmesine basın. Yalnızca bu da yardımcı olmazsa önce okumadan yazın.',
     'write.unreadable.title': 'Burada saklanan bir şey okunamıyor',
     'write.unreadable.some':
         'Bir yazma veya yedekle ilgili saklanan bazı veriler okunamıyor. Bozulmuş olabilir ve çözülmemiş bir sorunla ilgili olabilir. Olduğu gibi kalır.',

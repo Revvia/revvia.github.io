@@ -577,6 +577,7 @@ export class AppWriteComponent extends BaseComponent {
 
     async answer(isSame: boolean, wasOff: boolean | null = null) {
         const done = this._writeService.answer(this._asked, isSame, wasOff);
+        this._editService.updateUsualChannel(this._writeService.source().had);
         showTop();
         await done;
         this._focus(

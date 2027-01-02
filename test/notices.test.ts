@@ -400,7 +400,7 @@ test('why nothing was restarted can be dismissed', () => {
 });
 
 test('a controller on another CAN channel can be moved back', () => {
-    const on = (channel: string | null, program: number) =>
+    const on = (channel: string | null, program: number, more = {}) =>
         show({
             settings: {
                 ...base.settings,
@@ -412,6 +412,7 @@ test('a controller on another CAN channel can be moved back', () => {
                 view: 'controller' as const,
             },
             status: { ...status('live'), channel },
+            ...more,
         }).find((x) => x.id === 'channel');
     assert.equal(on('C', 125)?.action, 'moveChannel');
     assert.match(on('C', 125)!.text, /channel C/);
@@ -419,4 +420,5 @@ test('a controller on another CAN channel can be moved back', () => {
     assert.equal(on(null, 125), undefined);
     // It only has to restart.
     assert.equal(on('C', 18), undefined);
+    assert.equal(on('C', 125, { write: 'running' }), undefined);
 });
