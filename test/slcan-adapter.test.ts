@@ -617,7 +617,7 @@ test('keeps nothing for the next connection', async () => {
 });
 
 test('leaves the next connection alone', async () => {
-    Object.assign(SlcanAdapter.timing, { forget: 40, unsent: 10 });
+    Object.assign(SlcanAdapter.timing, { forget: 400, unsent: 10 });
     const { adapter, bus, device, firmware } = await connectAdapter();
     await adapter.start(250);
     bus.isOn = false;
@@ -632,7 +632,7 @@ test('leaves the next connection alone', async () => {
     whenDone(() => next.close());
     await next.start(250);
     const { length } = firmware.modes;
-    await wait(80);
+    await wait(600);
     assert.equal(firmware.modes.length, length);
     assert.equal(firmware.bus, 'normal');
 });

@@ -81,6 +81,8 @@ export class UsbSlcan extends UsbDevice {
     }
 
     async command(...commands: string[]) {
+        const { signal } = this;
+
         try {
             await within(
                 this.write(lines(commands)),
@@ -88,7 +90,10 @@ export class UsbSlcan extends UsbDevice {
                 () => new Problem('cableLost', 'REV_6713 It takes nothing')
             );
         } catch (error) {
-            this.fail();
+            // A late failure must not end the next connection.
+            if (!signal.aborted) {
+                this.fail();
+            }
 
             throw error;
         }

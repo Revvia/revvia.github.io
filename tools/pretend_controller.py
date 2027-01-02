@@ -4,8 +4,9 @@
 usage: tools/pretend_controller.py [--port /dev/ttyACM0]
 
 Needs a CANable 2 with its serial (slcan) firmware or Revvia CAN Bridge, on Linux or macOS.
-Connect its H and L with those of the other adapter, the one to try, and nothing else. NEVER USE THIS ON A VEHICLE. It listens
-first, and stops when anything is there. End it with Ctrl+C.
+Connect its H and L with those of the other adapter, the one to try, and nothing else.
+NEVER USE THIS ON A VEHICLE. It listens first, and stops when anything is there. End it with
+Ctrl+C.
 
 It has the settings of a Sondors Metacycle that were recorded on 2026-12-31. It keeps
 what is written, checks the checksum like the real one, and shows every request.
