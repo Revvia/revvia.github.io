@@ -33,7 +33,7 @@ All were recorded from the blue adapter, and worked with Revvia CAN Bridge on a 
 
 ## When it refuses or waits
 
-- **It only sends after the adapter heard at least 50 frames with few errors,** because sending at a wrong speed would disturb the bus. So it can't be used with a controller that never sends anything by itself.
+- **It only sends after the adapter heard at least 50 frames with few errors,** because sending at a wrong speed would disturb the bus. A CANable reports no errors, so only the 50 frames count there. So it can't be used with a controller that never sends anything by itself.
 - **Live data and writing need settings that were read before,** from the same controller on the same connection. The request for live data contains [the calibration](/docs/en/protocol/live-data/#request), and the controller uses it at once. With zeros it would measure 0 V.
 - **It is quiet for 0.8 seconds after connecting, and after a message of several frames failed.** After the first frame of `07` or `09`, the controller takes everything on `3ff` as the rest of it, for half a second. When it missed the second frame of `09`, it would use the next message as its calibration. <E is="firmware" fw="30, 94" />
 - **After a write it waits 3.5 seconds** before the next write or restart. The controller confirms a write before it stores it. <E is="firmware" fw="30, 94" />
@@ -41,7 +41,7 @@ All were recorded from the blue adapter, and worked with Revvia CAN Bridge on a 
 - **It stops when somebody else asks the controller,** because the answers would be mixed. That can be the blue adapter on the same bus.
 - **The calibration in a write is always the one that was read.** The controller ignores it there, but gives it back until it is restarted.
 
-All frames of a message go to the adapter in one command, so that Bluetooth doesn't delay them in the middle. The adapter sends what it has, also when the connection ends meanwhile.
+All frames of a message go to Revvia CAN Bridge in one command, so that Bluetooth doesn't delay them in the middle. The adapter sends what it has, also when the connection ends meanwhile. A CANable gets them one by one. When nothing is heard after sending, Revvia makes it forget what is left.
 
 ## What it doesn't show
 
