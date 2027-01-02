@@ -1364,7 +1364,7 @@ export const deController: LanguageData = {
     'ports.nothing.30': 'Bewirkt nichts in Firmware 30.',
     'ports.nothing.both': 'Bewirkt nichts in Firmware 94 und 30.',
     'ports.output': 'Ausgang (IO)',
-    'ports.unknown': 'Unbekannte Funktion ({number})',
+    'ports.unknown': 'Unbekannte Funktion',
     'ports.unknownGroup': 'Unbekannte Funktionen',
     'ports.variant': 'Variante {mode}',
     'portFunction.0': 'Nicht benutzt',
@@ -1440,17 +1440,6 @@ export const deController: LanguageData = {
     'portFunction.70': 'Rückwärts durch langes Drücken',
     'portFunction.118': 'Schlupfbegrenzung für zwei Controller',
     'portFunction.119': 'Sanftes Gas',
-    // It isn't known what these do. The number is the one in the original
-    // software, which counts from 1. Its name is shown below this.
-    'portFunction.20': 'Unbekannte Funktion (21)',
-    'portFunction.22': 'Unbekannte Funktion (23)',
-    'portFunction.28': 'Unbekannte Funktion (29)',
-    'portFunction.48': 'Unbekannte Funktion (49)',
-    'portFunction.59': 'Unbekannte Funktion (60)',
-    'portFunction.71': 'Unbekannte Funktion (72)',
-    'portFunction.72': 'Unbekannte Funktion (73)',
-    'portFunction.73': 'Unbekannte Funktion (74)',
-    'portFunction.74': 'Unbekannte Funktion (75)',
     // The CAN ID of the controller
     'portFunction.120': 'CAN-ID H',
     'portFunction.121': 'CAN-ID G',

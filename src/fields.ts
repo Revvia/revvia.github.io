@@ -1,4 +1,5 @@
 import {
+    isUnknownFunction,
     portFunctionNames,
     PortId,
     portIds,
@@ -319,7 +320,10 @@ const portParts = {
         mask: 0x7f,
         type: 'list',
         options: Object.fromEntries(
-            Object.keys(portFunctionNames).map((x) => [x, `portFunction.${x}`])
+            Object.keys(portFunctionNames).map((x) => [
+                x,
+                isUnknownFunction(+x) ? 'ports.unknown' : `portFunction.${x}`,
+            ])
         ),
     },
     Io: {

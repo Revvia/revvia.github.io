@@ -20,10 +20,9 @@ export const portIds = [
 
 export type PortId = (typeof portIds)[number];
 
-// The language file has "portFunction.<number>" for these. The original
-// software shows the number + 1. EM_V3-50 and the Dongwei versions add Chinese
-// names to many of them. Where versions disagree, the text in the language file
-// says so:
+// The language file has "portFunction.<number>" for these, except for
+// unknownFunctions. EM_V3-50 and the Dongwei versions add Chinese names to many
+// of them. Where versions disagree, the text in the language file says so:
 // - 19 is "LY safe start" in EM_V3-50, Dongwei, EMsport-SIA-1 and sport-9.
 // - 42, 44 and 45 are the direction of the motor "+180°", "+120°" and "+60°" in
 //   EM_V3-50 and Dongwei. The last two are "120N" and "120P" in EMsport-SIA-1
@@ -121,12 +120,15 @@ export const portFunctionNames: Record<number, string> = {
     127: 'A_CAN_ID',
 };
 
-// Nobody knows what these are for. The programs of firmware 94 and 30 do nothing
-// with them.
+// Nobody knows what these are for, so they are all "ports.unknown" in the
+// language file. The programs of firmware 94 and 30 do nothing with them.
 const unknownFunctions = [20, 22, 28, 48, 59, 71, 72, 73, 74];
 
 export const isUnknownFunction = (number: number) =>
     !portFunctionNames[number] || unknownFunctions.includes(number);
+
+// The original software counts from 1, and people tell each other its numbers.
+export const shownFunctionNumber = (number: number) => number + 1;
 
 const range = (from: number, to: number) =>
     Array.from({ length: to - from + 1 }, (_ignore, index) => from + index);

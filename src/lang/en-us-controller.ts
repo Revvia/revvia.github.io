@@ -1317,9 +1317,10 @@ export const enUSController: LanguageData = {
     'ports.nothing.30': 'Does nothing in firmware 30.',
     'ports.nothing.both': 'Does nothing in firmware 94 and 30.',
     'ports.output': 'Output (IO)',
-    'ports.unknown': 'Unknown function ({number})',
+    'ports.unknown': 'Unknown function',
     'ports.unknownGroup': 'Unknown functions',
     'ports.variant': 'variant {mode}',
+    // The app shows the number + 1 in front, as the original software does.
     'portFunction.0': 'Not used',
     'portFunction.1': 'Low speed switch',
     'portFunction.2': 'Low gear light',
@@ -1390,17 +1391,6 @@ export const enUSController: LanguageData = {
     'portFunction.70': 'Reverse with a long press',
     'portFunction.118': 'Limited slip for two controllers',
     'portFunction.119': 'Gentle throttle',
-    // It isn't known what these do. The number is the one in the original
-    // software, which counts from 1. Its name is shown below this.
-    'portFunction.20': 'Unknown function (21)',
-    'portFunction.22': 'Unknown function (23)',
-    'portFunction.28': 'Unknown function (29)',
-    'portFunction.48': 'Unknown function (49)',
-    'portFunction.59': 'Unknown function (60)',
-    'portFunction.71': 'Unknown function (72)',
-    'portFunction.72': 'Unknown function (73)',
-    'portFunction.73': 'Unknown function (74)',
-    'portFunction.74': 'Unknown function (75)',
     // The CAN ID of the controller
     'portFunction.120': 'CAN ID H',
     'portFunction.121': 'CAN ID G',

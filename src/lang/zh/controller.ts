@@ -1222,7 +1222,7 @@ export const zhController: LanguageData = {
     'ports.nothing.30': '在固件 30 中不起任何作用。',
     'ports.nothing.both': '在固件 94 和 30 中不起任何作用。',
     'ports.output': '输出 (IO)',
-    'ports.unknown': '未知功能 ({number})',
+    'ports.unknown': '未知功能',
     'ports.unknownGroup': '未知功能',
     'ports.variant': '变体 {mode}',
     'portFunction.0': '未使用',
@@ -1295,17 +1295,6 @@ export const zhController: LanguageData = {
     'portFunction.70': '长按进入倒车',
     'portFunction.118': '两个控制器的限滑',
     'portFunction.119': '柔和油门',
-    // It isn't known what these do. The number is the one in the original
-    // software, which counts from 1. Its name is shown below this.
-    'portFunction.20': '未知功能 (21)',
-    'portFunction.22': '未知功能 (23)',
-    'portFunction.28': '未知功能 (29)',
-    'portFunction.48': '未知功能 (49)',
-    'portFunction.59': '未知功能 (60)',
-    'portFunction.71': '未知功能 (72)',
-    'portFunction.72': '未知功能 (73)',
-    'portFunction.73': '未知功能 (74)',
-    'portFunction.74': '未知功能 (75)',
     // The CAN ID of the controller
     'portFunction.120': 'CAN ID H',
     'portFunction.121': 'CAN ID G',

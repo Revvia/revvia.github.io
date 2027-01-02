@@ -1319,7 +1319,7 @@ export const arController: LanguageData = {
     'ports.nothing.30': 'لا تفعل شيئًا في البرنامج الثابت 30.',
     'ports.nothing.both': 'لا تفعل شيئًا في البرنامج الثابت 94 و30.',
     'ports.output': 'خرج (IO)',
-    'ports.unknown': 'وظيفة غير معروفة ({number})',
+    'ports.unknown': 'وظيفة غير معروفة',
     'ports.unknownGroup': 'وظائف غير معروفة',
     'ports.variant': 'النوع الفرعي {mode}',
     'portFunction.0': 'غير مستخدم',
@@ -1392,17 +1392,6 @@ export const arController: LanguageData = {
     'portFunction.70': 'الرجوع للخلف بضغطة طويلة',
     'portFunction.118': 'انزلاق محدود لوحدتي تحكم',
     'portFunction.119': 'مسرّع سلس',
-    // It isn't known what these do. The number is the one in the original
-    // software, which counts from 1. Its name is shown below this.
-    'portFunction.20': 'وظيفة غير معروفة (21)',
-    'portFunction.22': 'وظيفة غير معروفة (23)',
-    'portFunction.28': 'وظيفة غير معروفة (29)',
-    'portFunction.48': 'وظيفة غير معروفة (49)',
-    'portFunction.59': 'وظيفة غير معروفة (60)',
-    'portFunction.71': 'وظيفة غير معروفة (72)',
-    'portFunction.72': 'وظيفة غير معروفة (73)',
-    'portFunction.73': 'وظيفة غير معروفة (74)',
-    'portFunction.74': 'وظيفة غير معروفة (75)',
     // The CAN ID of the controller
     'portFunction.120': 'CAN ID H',
     'portFunction.121': 'CAN ID G',

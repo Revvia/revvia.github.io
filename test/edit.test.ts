@@ -164,7 +164,7 @@ test('a CAN ID is only changed after a yes', async () => {
     await enter('portPd0Program', '126');
     assert.equal(valueOf(settings, 'portPd0Program'), 0);
     assert.match(questions[0].question, /CAN ID/);
-    assert.equal(questions[0].details, 'Not used → CAN ID B');
+    assert.equal(questions[0].details, '1: Not used → 127: CAN ID B');
     answer = () => true;
     await enter('portPd0Program', '126');
     assert.equal(valueOf(settings, 'portPd0Program'), 126);

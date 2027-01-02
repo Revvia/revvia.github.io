@@ -162,16 +162,16 @@ const PORT_FUNCTIONS: [number, string, string][] = [
     [0x11, 'sport_input', 'Sport mode'],
     [0x12, 'undef_IO_option', 'Braking and throttle options'],
     [0x13, 'emergency_stop', 'Emergency stop (safe start in some versions)'],
-    [0x14, 'LY_undef_IO_option', 'Unknown function (21)'],
+    [0x14, 'LY_undef_IO_option', 'Unknown function'],
     // "self-learning / LY_e_gear", and "22:LY_e_gear" in the manual about it
     [0x15, 'LY_e_gear', 'Self-learning, the motor may turn'],
-    [0x16, 'LY_single_wire_communication', 'Unknown function (23)'],
+    [0x16, 'LY_single_wire_communication', 'Unknown function'],
     [0x17, 'speed_limit', 'Speed limiter'],
     [0x18, 'eabs_on_off', 'Electronic braking on or off'],
     [0x19, 'cruise_with_lamehome', 'Cruise control and limp home'],
     [0x1a, 'egear_with_lamehome', 'Gears and limp home'],
     [0x1b, 'low_brake', 'Brake, active low'],
-    [0x1c, 'half_test_single_wire_communication', 'Unknown function (29)'],
+    [0x1c, 'half_test_single_wire_communication', 'Unknown function'],
     [0x1d, 'park_with_lamehome', 'Park and limp home'],
     [0x1e, 'reverse_pressed_run', 'Reverse while pressed'],
     [0x1f, 'hill_down_disable', 'Hill descent off'],
@@ -203,7 +203,7 @@ const PORT_FUNCTIONS: [number, string, string][] = [
     ],
     [0x2e, 'two_egear', 'Two gears'],
     [0x2f, 'four_egear', 'Four gears'],
-    [0x30, 'egear_two_current', 'Unknown function (49)'],
+    [0x30, 'egear_two_current', 'Unknown function'],
     [0x31, 'footplate_enable', 'Throttle enable'],
     [0x32, 'coast_enable', 'Coasting enable'],
     [0x33, 'Ext_temperature_KTY84_150', 'KTY84-150 motor temperature sensor'],
@@ -218,7 +218,7 @@ const PORT_FUNCTIONS: [number, string, string][] = [
     [0x38, 'Lead_acid_Lithium_select', 'Lead-acid or lithium battery'],
     [0x39, 'park_hold_detect', 'Park hold detection'],
     [0x3a, 'cruise_with_reverse', 'Cruise control and reverse'],
-    [0x3b, 'remove_speed_limit_with_58', 'Unknown function (60)'],
+    [0x3b, 'remove_speed_limit_with_58', 'Unknown function'],
     [0x3c, 'seat_switch_detect', 'Seat switch'],
     [0x3d, 'fan_ctrl', 'Fan'],
     [
@@ -236,10 +236,10 @@ const PORT_FUNCTIONS: [number, string, string][] = [
     [0x42, 'park_R_egear_lamehome', 'Park, reverse, gears and limp home'],
     [0x43, 'Key_power_InterLock', 'Key interlock'],
     [0x46, 'long_press_enter_Reverse', 'Reverse with a long press'],
-    [0x47, 'LED_ERR_flash', 'Unknown function (72)'],
-    [0x48, 'Res_VOL_ctl_output', 'Unknown function (73)'],
-    [0x49, 'Pb_Li_switch', 'Unknown function (74)'],
-    [0x4a, 'Vol_switch', 'Unknown function (75)'],
+    [0x47, 'LED_ERR_flash', 'Unknown function'],
+    [0x48, 'Res_VOL_ctl_output', 'Unknown function'],
+    [0x49, 'Pb_Li_switch', 'Unknown function'],
+    [0x4a, 'Vol_switch', 'Unknown function'],
     [0x76, 'Limited_Slip_Differential', 'Limited slip for two controllers'],
     [0x77, 'accelerator_moden_select', 'Gentle throttle'],
     [0x78, 'H_CAN_ID', 'CAN ID H'],
@@ -511,8 +511,8 @@ test('the functions of ports', () => {
             ['Pd0'],
             text
         )[0];
-        assert.equal(port.label, shown);
-        // The original software counts from 1.
+        // The original software counts from 1, and Revvia shows its numbers.
+        assert.equal(port.label, `${id + 1}: ${shown}`);
         assert.equal(
             port.function.original,
             `Original software: Page 5, ${id + 1}: ${name}`

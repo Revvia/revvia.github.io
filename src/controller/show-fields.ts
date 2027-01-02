@@ -16,6 +16,7 @@ import {
     portFunctionNames,
     PortId,
     portIds,
+    shownFunctionNumber,
 } from './port-functions';
 import { problemHint } from './problem';
 import { readPorts } from './ports';
@@ -87,6 +88,13 @@ const WITH_NUMBER: FieldName[] = ['brand', 'model'];
 export const optionText = (name: FieldName, value: number, text: GetText) => {
     const { option } = describeField(fields[name], value);
 
+    // Such as "15: Cruise control button"
+    if (name.endsWith('Program')) {
+        return isolate(
+            `${shownFunctionNumber(value)}: ${text(option || 'ports.unknown')}`
+        );
+    }
+
     if (option) {
         const label = text(option);
 
@@ -96,10 +104,7 @@ export const optionText = (name: FieldName, value: number, text: GetText) => {
         );
     }
 
-    // The original software counts the functions of ports from 1.
-    return name.endsWith('Program')
-        ? text('ports.unknown', { number: value + 1 })
-        : `${text('controller.unknownValue')} (${value})`;
+    return `${text('controller.unknownValue')} (${value})`;
 };
 
 // A value with its unit, such as "86.0 V" or "175 °C (347 °F)"
@@ -387,7 +392,7 @@ export const showPorts = (
             changed: details.some((x) => x.changed),
             details,
             // The function is what a port is about, so it has the name of the
-            // port. The original software counts from 1.
+            // port.
             function: part(id, 'Program', {
                 help: [
                     text('portPartHelp.Program'),
@@ -399,7 +404,7 @@ export const showPorts = (
                 note: nothing ? text(`ports.nothing.${nothing}`) : '',
                 original: text('portPartOriginal.Program', {
                     name: portFunctionNames[port.function] || '?',
-                    number: port.function + 1,
+                    number: shownFunctionNumber(port.function),
                 }),
             }),
             id,

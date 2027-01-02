@@ -301,6 +301,11 @@ test('options and sizes keep their order in Arabic', async () => {
     assert.equal(service.language, 'ar');
     const text = service.get.bind(service);
     assert.equal(optionText('voltage', 2, text), '\u206872 V\u2069');
+    // A number in front doesn't change the direction of a name.
+    assert.match(
+        optionText('portPd0Program', 14, text),
+        /^\u206815: \p{Script=Arabic}[^]*\u2069$/u
+    );
     assert.match(megabytes(5e5, text), /^\u2068[^]*0\.5[^]* MB\u2069$/);
     await service.choose('en-US');
     assert.equal(optionText('voltage', 2, text), '72 V');

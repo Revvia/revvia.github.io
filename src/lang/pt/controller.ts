@@ -1339,7 +1339,7 @@ export const ptController: LanguageData = {
     'ports.nothing.30': 'Não faz nada no firmware 30.',
     'ports.nothing.both': 'Não faz nada no firmware 94 e 30.',
     'ports.output': 'Saída (IO)',
-    'ports.unknown': 'Função desconhecida ({number})',
+    'ports.unknown': 'Função desconhecida',
     'ports.unknownGroup': 'Funções desconhecidas',
     'ports.variant': 'variante {mode}',
     'portFunction.0': 'Não usada',
@@ -1415,17 +1415,6 @@ export const ptController: LanguageData = {
     'portFunction.70': 'Ré com toque longo',
     'portFunction.118': 'Deslizamento limitado para dois controladores',
     'portFunction.119': 'Acelerador suave',
-    // It isn't known what these do. The number is the one in the original
-    // software, which counts from 1. Its name is shown below this.
-    'portFunction.20': 'Função desconhecida (21)',
-    'portFunction.22': 'Função desconhecida (23)',
-    'portFunction.28': 'Função desconhecida (29)',
-    'portFunction.48': 'Função desconhecida (49)',
-    'portFunction.59': 'Função desconhecida (60)',
-    'portFunction.71': 'Função desconhecida (72)',
-    'portFunction.72': 'Função desconhecida (73)',
-    'portFunction.73': 'Função desconhecida (74)',
-    'portFunction.74': 'Função desconhecida (75)',
     // The CAN ID of the controller
     'portFunction.120': 'ID CAN H',
     'portFunction.121': 'ID CAN G',

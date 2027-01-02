@@ -117,7 +117,7 @@ The app says "вы" with a small letter. Names of buttons, tabs and pages are in
 **For a native speaker who knows Votol to decide:**
 
 - "передача" for the speed levels (low, mid, high, sport). They are no real gears. The other word would be "режим скорости".
-- "движение накатом" for coasting (port function 50), and "удержание на парковке (park hold)" for port function 57. Nobody knows for sure what the second one does.
+- "движение накатом" for coasting (`portFunction.50`), and "удержание на парковке (park hold)" for `portFunction.57`. Nobody knows for sure what the second one does.
 - "основное из двух напряжений" for the dual voltage default, and "тормоз по низкому уровню" for the low brake.
 - "пойти вразнос" and "вращаться неуправляемо" for a motor that runs away.
 - "аварийный ход" for limp home, "помощь при толкании" for walk assist, and "концевик тормоза" for the brake switch.

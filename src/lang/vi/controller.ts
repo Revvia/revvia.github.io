@@ -1324,7 +1324,7 @@ export const viController: LanguageData = {
     'ports.nothing.30': 'Không làm gì trong firmware 30.',
     'ports.nothing.both': 'Không làm gì trong firmware 94 và 30.',
     'ports.output': 'Đầu ra (IO)',
-    'ports.unknown': 'Chức năng không rõ ({number})',
+    'ports.unknown': 'Chức năng không rõ',
     'ports.unknownGroup': 'Các chức năng không rõ',
     'ports.variant': 'biến thể {mode}',
     'portFunction.0': 'Không dùng',
@@ -1397,17 +1397,6 @@ export const viController: LanguageData = {
     'portFunction.70': 'Lùi bằng cách nhấn giữ lâu',
     'portFunction.118': 'Chống trượt giới hạn cho hai bộ điều khiển',
     'portFunction.119': 'Cần ga êm',
-    // It isn't known what these do. The number is the one in the original
-    // software, which counts from 1. Its name is shown below this.
-    'portFunction.20': 'Chức năng không rõ (21)',
-    'portFunction.22': 'Chức năng không rõ (23)',
-    'portFunction.28': 'Chức năng không rõ (29)',
-    'portFunction.48': 'Chức năng không rõ (49)',
-    'portFunction.59': 'Chức năng không rõ (60)',
-    'portFunction.71': 'Chức năng không rõ (72)',
-    'portFunction.72': 'Chức năng không rõ (73)',
-    'portFunction.73': 'Chức năng không rõ (74)',
-    'portFunction.74': 'Chức năng không rõ (75)',
     // The CAN ID of the controller
     'portFunction.120': 'CAN ID H',
     'portFunction.121': 'CAN ID G',

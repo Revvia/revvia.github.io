@@ -1356,7 +1356,7 @@ export const frController: LanguageData = {
     'ports.nothing.30': 'Ne fait rien dans le firmware 30.',
     'ports.nothing.both': 'Ne fait rien dans les firmwares 94 et 30.',
     'ports.output': 'Sortie (IO)',
-    'ports.unknown': 'Fonction inconnue ({number})',
+    'ports.unknown': 'Fonction inconnue',
     'ports.unknownGroup': 'Fonctions inconnues',
     'ports.variant': 'variante {mode}',
     'portFunction.0': 'Non utilisé',
@@ -1436,17 +1436,6 @@ export const frController: LanguageData = {
     'portFunction.70': 'Marche arrière par appui long',
     'portFunction.118': 'Glissement limité pour deux contrôleurs',
     'portFunction.119': 'Accélérateur doux',
-    // It isn't known what these do. The number is the one in the original
-    // software, which counts from 1. Its name is shown below this.
-    'portFunction.20': 'Fonction inconnue (21)',
-    'portFunction.22': 'Fonction inconnue (23)',
-    'portFunction.28': 'Fonction inconnue (29)',
-    'portFunction.48': 'Fonction inconnue (49)',
-    'portFunction.59': 'Fonction inconnue (60)',
-    'portFunction.71': 'Fonction inconnue (72)',
-    'portFunction.72': 'Fonction inconnue (73)',
-    'portFunction.73': 'Fonction inconnue (74)',
-    'portFunction.74': 'Fonction inconnue (75)',
     // The CAN ID of the controller
     'portFunction.120': 'ID CAN H',
     'portFunction.121': 'ID CAN G',

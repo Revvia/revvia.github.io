@@ -1331,7 +1331,7 @@ export const idController: LanguageData = {
     'ports.nothing.30': 'Tidak melakukan apa-apa di firmware 30.',
     'ports.nothing.both': 'Tidak melakukan apa-apa di firmware 94 dan 30.',
     'ports.output': 'Keluaran (IO)',
-    'ports.unknown': 'Fungsi tidak dikenal ({number})',
+    'ports.unknown': 'Fungsi tidak dikenal',
     'ports.unknownGroup': 'Fungsi tidak dikenal',
     'ports.variant': 'varian {mode}',
     'portFunction.0': 'Tidak digunakan',
@@ -1406,17 +1406,6 @@ export const idController: LanguageData = {
     'portFunction.70': 'Mundur dengan tekan lama',
     'portFunction.118': 'Limited slip untuk dua kontroler',
     'portFunction.119': 'Gas halus',
-    // It isn't known what these do. The number is the one in the original
-    // software, which counts from 1. Its name is shown below this.
-    'portFunction.20': 'Fungsi tidak dikenal (21)',
-    'portFunction.22': 'Fungsi tidak dikenal (23)',
-    'portFunction.28': 'Fungsi tidak dikenal (29)',
-    'portFunction.48': 'Fungsi tidak dikenal (49)',
-    'portFunction.59': 'Fungsi tidak dikenal (60)',
-    'portFunction.71': 'Fungsi tidak dikenal (72)',
-    'portFunction.72': 'Fungsi tidak dikenal (73)',
-    'portFunction.73': 'Fungsi tidak dikenal (74)',
-    'portFunction.74': 'Fungsi tidak dikenal (75)',
     // The CAN ID of the controller
     'portFunction.120': 'CAN ID H',
     'portFunction.121': 'CAN ID G',

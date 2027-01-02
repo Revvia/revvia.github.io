@@ -1340,7 +1340,7 @@ export const jaController: LanguageData = {
     'ports.nothing.30': 'ファームウェア30では何もしません。',
     'ports.nothing.both': 'ファームウェア94と30では何もしません。',
     'ports.output': '出力(IO)',
-    'ports.unknown': '不明な機能({number})',
+    'ports.unknown': '不明な機能',
     'ports.unknownGroup': '不明な機能',
     'ports.variant': 'バリエーション{mode}',
     'portFunction.0': '未使用',
@@ -1414,17 +1414,6 @@ export const jaController: LanguageData = {
     'portFunction.70': '長押しで後進',
     'portFunction.118': 'コントローラー二台用のリミテッドスリップ',
     'portFunction.119': '穏やかなスロットル',
-    // It isn't known what these do. The number is the one in the original
-    // software, which counts from 1. Its name is shown below this.
-    'portFunction.20': '不明な機能(21)',
-    'portFunction.22': '不明な機能(23)',
-    'portFunction.28': '不明な機能(29)',
-    'portFunction.48': '不明な機能(49)',
-    'portFunction.59': '不明な機能(60)',
-    'portFunction.71': '不明な機能(72)',
-    'portFunction.72': '不明な機能(73)',
-    'portFunction.73': '不明な機能(74)',
-    'portFunction.74': '不明な機能(75)',
     // The CAN ID of the controller
     'portFunction.120': 'CAN ID H',
     'portFunction.121': 'CAN ID G',

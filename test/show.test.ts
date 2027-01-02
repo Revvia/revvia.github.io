@@ -106,9 +106,9 @@ test('ports that are used come first, in plain words', () => {
     assert.deepEqual(
         ports.slice(0, 3).map((x) => [x.name, x.label, x.used]),
         [
-            ['PA0', 'Braking and throttle options', true],
-            ['PD15', 'Park', true],
-            ['PD0', 'Not used', false],
+            ['PA0', '19: Braking and throttle options', true],
+            ['PD15', '17: Park', true],
+            ['PD0', '1: Not used', false],
         ]
     );
     assert.equal(
@@ -121,7 +121,7 @@ test('ports that are used come first, in plain words', () => {
     const odd = [...EMPTY];
     odd[69] = 100;
     const [port] = showPorts(odd);
-    assert.equal(port.label, 'Unknown function (101)');
+    assert.equal(port.label, '101: Unknown function');
     assert.equal(port.function.note, 'Does nothing in firmware 94 and 30.');
 });
 

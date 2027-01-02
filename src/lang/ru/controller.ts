@@ -1353,7 +1353,7 @@ export const ruController: LanguageData = {
     'ports.nothing.30': 'Ничего не делает в прошивке 30.',
     'ports.nothing.both': 'Ничего не делает в прошивках 94 и 30.',
     'ports.output': 'Выход (IO)',
-    'ports.unknown': 'Неизвестная функция ({number})',
+    'ports.unknown': 'Неизвестная функция',
     'ports.unknownGroup': 'Неизвестные функции',
     'ports.variant': 'вариант {mode}',
     'portFunction.0': 'Не используется',
@@ -1429,17 +1429,6 @@ export const ruController: LanguageData = {
     'portFunction.70': 'Задний ход долгим нажатием',
     'portFunction.118': 'Ограничение проскальзывания для двух контроллеров',
     'portFunction.119': 'Плавный акселератор',
-    // It isn't known what these do. The number is the one in the original
-    // software, which counts from 1. Its name is shown below this.
-    'portFunction.20': 'Неизвестная функция (21)',
-    'portFunction.22': 'Неизвестная функция (23)',
-    'portFunction.28': 'Неизвестная функция (29)',
-    'portFunction.48': 'Неизвестная функция (49)',
-    'portFunction.59': 'Неизвестная функция (60)',
-    'portFunction.71': 'Неизвестная функция (72)',
-    'portFunction.72': 'Неизвестная функция (73)',
-    'portFunction.73': 'Неизвестная функция (74)',
-    'portFunction.74': 'Неизвестная функция (75)',
     // The CAN ID of the controller
     'portFunction.120': 'CAN ID H',
     'portFunction.121': 'CAN ID G',

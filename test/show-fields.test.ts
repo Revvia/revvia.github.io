@@ -263,7 +263,7 @@ test('functions that nobody knows are after the others', () => {
         []
     );
     assert.deepEqual(
-        unknownChoices.filter((x) => !/^Unknown function/.test(x.label)),
+        unknownChoices.filter((x) => !/^\d+: Unknown function$/.test(x.label)),
         []
     );
     // One that isn't in any list
@@ -272,7 +272,7 @@ test('functions that nobody knows are after the others', () => {
     const edited = { current: bytes, entries: {}, original: bytes };
     assert.deepEqual(
         shown(edited).get('portPd0Program')!.unknownChoices.at(-1),
-        { label: 'Unknown function (81)', value: '80' }
+        { label: '81: Unknown function', value: '80' }
     );
     assert.deepEqual(shown(change({})).get('voltage')!.unknownChoices, []);
 });
@@ -331,7 +331,7 @@ test('the review has every change once, by tab', () => {
             [
                 'Ports',
                 'PD0: Momentary: Off → On',
-                'PD0: Function: Not used → CAN ID A',
+                'PD0: Function: 1: Not used → 128: CAN ID A',
             ],
         ]
     );

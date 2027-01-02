@@ -1,6 +1,6 @@
 # What the functions of ports do
 
-Most names of the functions on the Ports tab are from the original software. This page says what the programs of firmware 94 and 30 really do with them. It comes from reading these two programs, and other versions can be different. The numbers are the ones of the original software, which counts from 1.
+Most names of the functions on the Ports tab are from the original software. This page says what the programs of firmware 94 and 30 really do with them. It comes from reading these two programs, and other versions can be different. The numbers are the ones of the original software, which counts from 1. Revvia shows the same numbers in front of the names.
 
 ## Functions that do nothing
 
