@@ -244,22 +244,65 @@ test('a bus that fails during the upload is named', async () => {
 test('a ride does not get the file', async () => {
     const all = await start();
     const own: number[] = [];
+    let hasUploaded = false;
+    let after = 0;
     let others = 0;
     all.bluetooth.canPackets().subscribe(({ frames }) =>
         frames.forEach(({ data, id, isOwn }) => {
             if (isOwn) {
                 own.push(data[0]);
+                after += hasUploaded ? 1 : 0;
             } else {
                 others += id === 0x3fe ? 1 : 0;
             }
         })
     );
+    all.firmware.state().subscribe(({ phase }) => {
+        hasUploaded ||= phase === 'checking';
+    });
     await all.firmware.start(IMAGE, false);
     all.check('same', true, null);
     assert.ok(others > 50);
+    assert.ok(after > 0, 'it gets everything again');
     // Settings, live data and their calibration, before and after it
     assert.ok(own.length > 0 && own.length < 200, `${own.length}`);
     assert.ok(!own.includes(0x06));
+});
+
+test('a start that the adapter refuses changes nothing', async () => {
+    const all = await start();
+    all.bridge.refuses = { first: 0x06, result: 4 };
+    await all.firmware.start(IMAGE, false);
+    all.check('notStarted', false, /REV_4820/);
+    assert.ok(all.boot.received.every((x) => x[0] !== 0x06));
+});
+
+test('another CAN channel is refused, also for the next start', async () => {
+    const all = await start();
+    const { _status: status } = all.tab.controller as any;
+    status.next({ ...status.getValue(), channel: 'B' });
+    await all.firmware.start(IMAGE, false);
+    all.check('notStarted', false, /REV_4746/);
+    all.firmware.close();
+    status.next({ ...status.getValue(), channel: 'A' });
+    const { firmware } = all;
+    const prepare = (firmware as any)._prepare.bind(firmware);
+    (firmware as any)._prepare = (session: any, isSilent: boolean) =>
+        prepare(
+            {
+                ...session,
+                read: async () => {
+                    const settings = [...(await session.read())];
+                    settings[100] = 125;
+
+                    return settings;
+                },
+            },
+            isSilent
+        );
+    await firmware.start(IMAGE, false);
+    all.check('notStarted', false, /REV_4747/);
+    assert.ok(all.boot.received.every((x) => x[0] !== 0x06));
 });
 
 test('nothing is sent while somebody else asks the controller', async () => {

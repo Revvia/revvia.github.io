@@ -80,7 +80,8 @@ const isChange = ({ kind }: VotolRequest) =>
 
 // Talks to a Votol controller with frames, one question at a time. /docs/en/revvia/can/ has
 // the messages, and why it waits. It never makes one for storing a calibration. For a
-// firmware update it only waits, see alone(), and can-upload.ts makes the messages. Remote control is only for what remote-control.ts decided just now.
+// firmware update it only waits, see alone(), and can-upload.ts makes the messages. Remote
+// control is only for what remote-control.ts decided just now.
 export class VotolTalk {
     static timing = {
         // After the last frame that was sent or received. The controller needs up to 0.3 s,

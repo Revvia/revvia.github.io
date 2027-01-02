@@ -52,6 +52,8 @@ beforeEach(() => {
     beginTest();
     Bridge.timing = {
         // Long enough for a busy computer
+        late: 500,
+        afterLate: 100,
         leave: 3000,
         answer: 3000,
         operation: 5000,
@@ -439,6 +441,47 @@ test('a controller that waits for firmware is enough, when it is alone', async (
     bridge.framesReceived = 1;
     await bluetooth.connect();
     assert.ok(bridge.looks >= 4 && bridge.looks < 40, `${bridge.looks}`);
+});
+
+test('sends many frames in parts, and ends when the rest is not wanted', async () => {
+    const { bluetooth, bridge } = setup();
+    await bluetooth.connect();
+    const adapter = (bluetooth as any)._bridge._adapter as Bridge;
+    const heard: number[] = [];
+    bridge.controller.receive = ([x]) => void heard.push(x);
+    const frames = Array.from({ length: 50 }, (_, i) => ({
+        data: [i, 0, 0, 0, 0, 0, 0, 0],
+        id: 0x3ff,
+        pause: 0,
+    }));
+    assert.equal(await adapter.send(frames).reached, 50);
+    assert.deepEqual(
+        heard,
+        frames.map(({ data }) => data[0])
+    );
+
+    let asked = 0;
+    const some = adapter.send(frames, () => (asked += 1) < 2);
+    assert.equal(await some.reached, 40);
+
+    // What is held back arrives together.
+    Bridge.timing.late = 20;
+    Bridge.timing.afterLate = 30;
+    bridge.delay = 40;
+    let isLate = false;
+    const late = adapter.send(frames, () => !isLate);
+    setTimeout(() => (isLate = true), 55);
+    assert.equal(await late.reached, 20);
+
+    // Nobody confirms any more.
+    bridge.delay = 0;
+    Bridge.timing.late = 500;
+    const stopped = adapter.send(frames, () => {
+        bridge.traffic = false;
+
+        return true;
+    });
+    assert.equal(await stopped.reached, 21);
 });
 
 test('takes part in a silent bus, so that a controller alone finds its bit rate', async () => {

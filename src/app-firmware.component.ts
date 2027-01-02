@@ -144,7 +144,8 @@ export class AppFirmwareComponent extends BaseComponent {
     // An adapter that can do this is connected.
     hasAdapter = false;
     hasProgress = false;
-    // What the beeps of the blue adapter mean. When it is broken, firmware.retry says what to do instead.
+    // What the beeps of the blue adapter mean. When it is broken, firmware.retry says what to
+    // do instead.
     hasSignals = false;
     isBroken = false;
     isConfirmed = false;
@@ -159,7 +160,8 @@ export class AppFirmwareComponent extends BaseComponent {
     private readonly _controllerService = di(ControllerService);
     private readonly _fileService = di(FileService);
     private readonly _firmwareService = di(FirmwareService);
-    private _connection = 0;
+    // Counts how often there was no connection
+    private _ended = 0;
     private _image: FirmwareImage | null = null;
     private readonly _serialService = di(SerialService);
 
@@ -177,8 +179,8 @@ export class AppFirmwareComponent extends BaseComponent {
                 this._controllerService.status(),
                 this._serialService.state(),
             ]),
-            ([{ connection, state }]) => {
-                this._connection = connection;
+            ([{ state }]) => {
+                this._ended += isConnected(state) ? 0 : 1;
                 this.hasAdapter =
                     isConnected(state) &&
                     (this._controllerService.isBridge ||
@@ -231,7 +233,7 @@ export class AppFirmwareComponent extends BaseComponent {
     }
 
     async start() {
-        const { _connection: connection, _image: image, isSilent } = this;
+        const { _ended: ended, _image: image, isSilent } = this;
 
         if (!image || !this.canStart) {
             return;
@@ -256,7 +258,7 @@ export class AppFirmwareComponent extends BaseComponent {
         if (
             isSure &&
             this.canStart &&
-            this._connection === connection &&
+            this._ended === ended &&
             this._image === image &&
             this.isSilent === isSilent
         ) {

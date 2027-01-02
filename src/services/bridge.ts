@@ -62,6 +62,10 @@ export class Bridge implements CanAdapter {
     static timing = {
         // The adapter gives up sooner than this when it can't send.
         answer: 6000,
+        // A command with many frames that takes longer than this was held back, and then this
+        // waits for what else was.
+        late: 500,
+        afterLate: 100,
         // For turning everything off before disconnecting
         leave: 1000,
         // For one operation of Bluetooth or USB
@@ -85,7 +89,6 @@ export class Bridge implements CanAdapter {
     readonly packets = new Subject<CanPacket>();
     private _abort = new AbortController();
     private _answers = new Map<number, (answer: DataView) => void>();
-    // Since too many errors on the bus. It says so until this disconnects.
     // While start() waits for frames
     private _bus: {
         // When something was heard, right or wrong
@@ -94,6 +97,7 @@ export class Bridge implements CanAdapter {
         failing: number | null;
         status: AdapterStatus;
     } | null = null;
+    // Since too many errors on the bus. It says so until this disconnects.
     private _busFailed = false;
     // One change of the filter after the other. Never fails.
     private _filtering: Promise<unknown> = Promise.resolve();
@@ -107,9 +111,9 @@ export class Bridge implements CanAdapter {
     private _operations: Promise<unknown> = Promise.resolve();
     // The last operation, also when nobody waits for it anymore
     private _running: Promise<unknown> = Promise.resolve();
-    // Null before start() gets there
     // It can send, and confirms the frames of others.
     private _takesPart = false;
+    // Null before start() gets there
     private _wanted: readonly IdRange[] | null = null;
     private _wantsAll = false;
 
@@ -302,16 +306,25 @@ export class Bridge implements CanAdapter {
 
         let count = 0;
         const written = (async () => {
+            let begin = steadyNow();
+
             for (let i = SENT_FRAMES, sending = first; ; i += SENT_FRAMES) {
                 await sending.written;
                 const reached = await sending.reached;
                 count += reached;
                 const isComplete = reached === SENT_FRAMES;
 
+                // After a pause of Bluetooth, what the controller said meanwhile arrives right
+                // after this. "goesOn" should know it.
+                if (steadyNow() > begin + Bridge.timing.late) {
+                    await pause(Bridge.timing.afterLate);
+                }
+
                 if (i >= frames.length || !isComplete || !goesOn()) {
                     return;
                 }
 
+                begin = steadyNow();
                 sending = this._sendSome(frames.slice(i, i + SENT_FRAMES));
             }
         })();

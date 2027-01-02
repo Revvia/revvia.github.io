@@ -105,8 +105,8 @@ export class MessageService {
         await this._send(payload);
     }
 
-    // The only way to send firmware to the blue adapter: the next part of a file that was checked, see
-    // src/firmware/upload.ts. There is no way to choose the bytes here. Never add CLERR,
+    // The only way to send firmware to the blue adapter: the next part of a file that was
+    // checked, see src/firmware/upload.ts. There is no way to choose the bytes here. Never add CLERR,
     // which sends whatever file the adapter has, or BLOTD.
     async sendFirmware(order: FirmwareOrder): Promise<void> {
         const adapter = this._checkBlueAdapter();

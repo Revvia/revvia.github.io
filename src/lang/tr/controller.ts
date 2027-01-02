@@ -1498,7 +1498,7 @@ export const trController: LanguageData = {
     'firmware.retry':
         'Önce adaptör üç kez bipleyene kadar veya 2 dakika boyunca her şeyi olduğu gibi bırakın. Hâlâ çalışıyor olabilir. Sonra aracı kapatın ve 30 saniye sonra tekrar açın. Adaptörü çıkarıp tekrar takın ve bağlanın. Motor sürücüsü yanıt vermezse aynı dosyayı tekrar yükleyin.',
     'firmware.retryDirect':
-        'Bağlantı sona erdiyse yeniden bağlanın. Sonra aynı dosyayı tekrar yükleyin. Motor sürücüsü dosyayı istemezse adaptörü takılı bırakın, aracı kapatın ve 30 saniye sonra tekrar açın. Sonra dosyayı tekrar yükleyin. Revvia bağlanamazsa aracı kapatın, bağlanmayı başlatın ve Revvia istediğinde aracı açın.',
+        'Bağlantı sona erdiyse yeniden bağlanın. Sonra aynı dosyayı tekrar yükleyin. Motor sürücüsü dosyayı istemezse adaptörü takılı bırakın, aracı kapatın ve 30 saniye sonra tekrar açın. Sonra dosyayı tekrar yükleyin. Revvia bağlanamazsa aracı kapatın, bağlantıyı başlatın ve Revvia istediğinde aracı açın.',
     'firmware.again': 'Geri',
     'problem.firmwareFile':
         'Bu, CAN hattı olan bir motor sürücüsü için yazılım değil veya dosya bozuk.',

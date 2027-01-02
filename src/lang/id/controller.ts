@@ -1510,7 +1510,7 @@ export const idController: LanguageData = {
     'firmware.retry':
         'Pertama, biarkan semuanya apa adanya sampai adaptor berbunyi bip tiga kali, atau selama 2 menit. Adaptor mungkin masih bekerja. Lalu matikan kendaraan, dan hidupkan lagi setelah 30 detik. Cabut adaptor, pasang lagi, dan hubungkan. Jika kontroler tidak menjawab, unggah lagi file yang sama.',
     'firmware.retryDirect':
-        'Hubungkan lagi jika koneksi berakhir. Lalu unggah lagi file yang sama. Jika kontroler tidak meminta file itu, biarkan adaptor tetap terpasang, matikan kendaraan, dan hidupkan lagi setelah 30 detik. Lalu unggah lagi file itu. Jika Revvia tidak dapat terhubung, matikan kendaraan, mulai hubungkan, dan hidupkan kendaraan saat Revvia memintanya.',
+        'Hubungkan lagi jika koneksi berakhir. Lalu unggah lagi file yang sama. Jika kontroler tidak meminta file itu, biarkan adaptor tetap terpasang, matikan kendaraan, dan hidupkan lagi setelah 30 detik. Lalu unggah lagi file itu. Jika Revvia tidak dapat terhubung, matikan kendaraan, mulai menghubungkan, dan hidupkan kendaraan saat Revvia memintanya.',
     'firmware.again': 'Kembali',
     'problem.firmwareFile':
         'Ini bukan firmware untuk kontroler dengan CAN bus, atau file rusak.',

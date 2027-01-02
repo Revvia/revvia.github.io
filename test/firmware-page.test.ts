@@ -35,9 +35,9 @@ service.start = async (_image: unknown, isSilent: boolean) =>
     void starts.push(isSilent);
 const setState = (changes: Partial<FirmwareState>) =>
     service._state.next({ ...IDLE, ...changes });
-const setController = (state: string, connection = 1) =>
+const setController = (state: string) =>
     (di(ControllerService) as any)._status.next({
-        connection,
+        connection: 1,
         error: null,
         errorTime: null,
         state,
@@ -173,7 +173,10 @@ test('the answer does not count when something changed meanwhile', async (t) => 
 
     for (const change of [
         async () => setController('noAnswer'),
-        async () => setController('live', 2),
+        async () => {
+            setController('notConnected');
+            setController('live');
+        },
         () => page.choose(),
     ]) {
         setController('live');

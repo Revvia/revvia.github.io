@@ -1547,7 +1547,7 @@ export const deController: LanguageData = {
     'firmware.retry':
         'Lassen Sie zuerst alles so, wie es ist, bis der Adapter dreimal piept, oder 2 Minuten lang. Er arbeitet vielleicht noch. Schalten Sie dann das Fahrzeug aus und nach 30 Sekunden wieder ein. Stecken Sie den Adapter aus und wieder ein, und verbinden Sie sich. Wenn der Controller nicht antwortet, spielen Sie dieselbe Datei noch einmal auf.',
     'firmware.retryDirect':
-        'Verbinden Sie sich wieder, falls die Verbindung beendet wurde. Spielen Sie dann dieselbe Datei noch einmal auf. Wenn der Controller sie nicht anfordert, lassen Sie den Adapter eingesteckt, und schalten Sie das Fahrzeug aus und nach 30 Sekunden wieder ein. Spielen Sie die Datei danach noch einmal auf. Wenn Revvia sich nicht verbinden kann, schalten Sie das Fahrzeug aus, beginnen Sie die Verbindung, und schalten Sie es ein, wenn Revvia dazu auffordert.',
+        'Verbinden Sie sich wieder, falls die Verbindung beendet wurde. Spielen Sie dann dieselbe Datei noch einmal auf. Wenn der Controller sie nicht anfordert, lassen Sie den Adapter eingesteckt, und schalten Sie das Fahrzeug aus und nach 30 Sekunden wieder ein. Spielen Sie die Datei danach noch einmal auf. Wenn Revvia sich nicht verbinden kann, schalten Sie das Fahrzeug aus, starten Sie die Verbindung, und schalten Sie das Fahrzeug ein, wenn Revvia dazu auffordert.',
     'firmware.again': 'Zurück',
     'problem.firmwareFile':
         'Das ist keine Firmware für einen Controller mit CAN-Bus, oder die Datei ist beschädigt.',

@@ -4,8 +4,8 @@ import { wait } from './helpers';
 
 // The boot program of a controller with a CAN bus, which takes new firmware. It follows
 // step by step what was read in the program of a very similar controller, and the recorded
-// update of 2026-12-31, see /docs/en/firmware/update/. It uses nothing of the app's code. Never make
-// it accept something because the app sends it.
+// update of 2026-12-31, see /docs/en/firmware/update/. It uses nothing of the app's code.
+// Never make it accept something because the app sends it.
 
 const PROGRAM = 57340;
 
