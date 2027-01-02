@@ -497,6 +497,12 @@ describe('nothing reaches the controller', () => {
         await tab.firmware.start(IMAGE, false);
         assert.match(tab.firmware.snapshot().error!, /REV_4746/);
         assert.deepEqual(tab.uploaded(), []);
+
+        // It was selected, and is used from the next start.
+        const next = await setup(t, (x) => (x.settings[100] = 125));
+        await next.firmware.start(IMAGE, false);
+        assert.match(next.firmware.snapshot().error!, /REV_4747/);
+        assert.deepEqual(next.uploaded(), []);
     });
 
     test('when it is another adapter', async (t) => {

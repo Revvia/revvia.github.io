@@ -51,7 +51,7 @@ The connection follows the controller to its [CAN channel](/docs/en/protocol/can
 - **"Try Again" asks on all channels,** one after the other, and only reads. Revvia stays where the controller answers, or goes back to A.
 - **After a restart,** Revvia goes to the channel that the function of port PD15 selects, in the settings that the controller has then. Without an answer, it goes back, because some firmware stores the function but [doesn't use it](/docs/en/firmware/versions/).
 - **"Move to Channel A" writes nothing by itself.** It selects the function that PD15 had before, when Revvia knows it, or `CAN ID A`. The user checks and writes it like any other change.
-- **No firmware upload on another channel.** Nobody has tried it there.
+- **No firmware upload on another channel,** also when it is only selected for the next start. Nobody has tried it there, and the program that receives the file [uses that channel](/docs/en/firmware/update/).
 
 `src/controller/channels.ts` and `src/controller/can-channel.ts` have the rules, and `ControllerService` does the steps.
 
