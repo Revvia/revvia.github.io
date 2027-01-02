@@ -20,7 +20,7 @@ All tests were done in December 2026 with one adapter. Others may have a differe
 - **Don't press "CLR DTC" or "offline"** in Votol's Windows program with this adapter. With the box for CAN ticked, that button sends `CLERR` (code). Other programs may use the same command to clear faults. Revvia doesn't send it.
 - **The version says nothing about your controller.** 2.32 and 1.13 come from the adapter (bench, vehicle).
 - **Two beeps after writing** mean that the controller confirmed it, **three** that it refused or didn't answer (bench). A confirmation only means that the message arrived undamaged. The controller sends it before it stores anything (code), so read the settings again after a restart.
-- **When it behaves strangely,** unplug it from USB and plug it in again. That sets it back (bench), except for the stored firmware file and the [channel](#channels-a-to-h), which stay.
+- **When it behaves strangely,** unplug it from USB and plug it in again. That sets it back (bench), except for the stored firmware file and the [channel](#channels-a-to-h), which stay. You can try "Restart the Adapter" on the Connection page of Revvia first.
 - **After an update of the firmware,** two quick beeps and a green light mean that it worked (vehicle, bench), three beeps and a light that blinks red that it failed (bench). While it sends the file, it ticks and blinks green.
 
 ## `CLERR` doesn't clear faults
@@ -69,7 +69,8 @@ So without a controller, the adapter only answers `RESTT`, `BLOOD` and, with `NE
 About 0.9 seconds after `RESTT`, the adapter says `c0 14 0d fe ef 55 aa` and zeros. About 2 seconds later comes a text that starts with `AT+PIN` (bench). It probably sets up a Bluetooth module.
 
 - Some programs take `c0 14 0d fe ef` for "the controller has restarted". From this adapter, it doesn't prove that.
-- The text has a Bluetooth PIN in it. Remove it before you share a log.
+- The text has a Bluetooth PIN in it. Remove it before you share a log. Revvia replaces it with stars.
+- Revvia sends nothing for 3.5 seconds after `RESTT`, and then reads the settings again.
 
 ## Reading settings
 

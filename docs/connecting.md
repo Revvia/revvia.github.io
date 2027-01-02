@@ -80,7 +80,7 @@ Both are from other companies. They could read what Revvia stores and change wha
 ## When it doesn't work
 
 - **The adapter isn't in the list:** check its plug and its power. Close other programs and pages that use it.
-- **It connects, but the controller doesn't answer:** turn the vehicle on, check that the adapter fits the connection (serial or CAN), and that CAN H and CAN L, or TXD and RXD, aren't swapped.
+- **It connects, but the controller doesn't answer:** turn the vehicle on, check that the adapter fits the connection (serial or CAN), and that CAN H and CAN L, or TXD and RXD, aren't swapped. With the blue USB to CAN adapter, "Restart the Adapter" can help, too.
 - **Linux:** you need permission to use serial ports. On most systems, the group `dialout` has it: `sudo usermod -aG dialout $USER`, then log out and in again. Wait a minute after plugging it in, because ModemManager may be using it.
 
 ## Examples

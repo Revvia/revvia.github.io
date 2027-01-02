@@ -51,6 +51,8 @@ The app doesn't restart it when a port is set to self-learning, because the moto
 
 With "Let me decide" in the App Settings, a dialog after the write offers "Restart", which does the steps above, "Check", which only reads and compares, and "Done", which leaves everything as it is.
 
+**"Restart the Controller" on the Dangerous tab** is for a restart at any time (`RestartService`). If a write waits for one, it does the steps above, which need live data unless the controller was already silent and the user said yes. Otherwise it reads, asks for live data, refuses when the motor turns, sends `RESET` once, waits 4 seconds and reads again. Nothing says if the controller restarted, because there is no proof without fault 9. It asks first when self-learning may be on, also when only the record of a write says so, and when the controller is silent or sends no live data, also when it only finds that out while checking the motor. After a yes, such a controller gets `RESET` without knowing if the motor turns, unless live data arrived while the question was open. Restarting the blue adapter takes longer than the silence after which Revvia can't be sure that it is the same controller, so it may ask that after a write.
+
 Some bytes can change at a restart without a mistake: byte 51 bit 5 with automatic voltage detection, and byte 101, which has a leftover of the last message in some controllers. They are compared, so the page may list them.
 
 ## Two layouts

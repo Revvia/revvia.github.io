@@ -27,7 +27,7 @@ Revvia has no firmware and links to none. You open your own file.
 
 The controller probably waits for a file now, and the vehicle doesn't run until it gets one. By the program code of a very similar controller, it also does that after switching off and on, so the upload can be repeated. **Nobody has tried this on a real one yet,** only with a simulated controller that lost its power in the middle. There, the adapter gave up within about a minute, and the second upload worked.
 
-1. Leave everything connected until the adapter beeps three times, or for two minutes. It may still be trying.
+1. Leave everything connected until the adapter beeps three times, or for two minutes. It may still be trying. Don't use "Restart the Adapter" until then.
 2. Switch the vehicle off, and on again after 30 seconds.
 3. Plug the adapter out and in again, and connect. If Revvia gets an answer now, the controller works, maybe with the old firmware. Upload the file again, unless you heard the two quick beeps. Without an answer, Revvia says "No answer".
 4. Open the same file and upload it again. This works without an answer from the controller.
