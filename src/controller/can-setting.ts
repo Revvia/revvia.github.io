@@ -11,11 +11,11 @@ export const CAN_BYTE = 101;
 
 export const VERSIONS: FieldName[] = ['hardwareVersion', 'softwareVersion'];
 
-// The model, the versions and the byte above. The controller doesn't send them on the
-// CAN bus. The usual blue adapter has them from somewhere else, and Revvia CAN Bridge
-// doesn't.
+// The model, the versions and the byte above. The CAN bus doesn't have them: they are 0
+// there, or a number that says nothing, such as the model that a blue adapter wrote. The
+// usual blue adapter has its own, and settingsFromCan() makes all of them 0.
 const MODEL_BYTE = 0;
-const NOT_ON_CAN = [MODEL_BYTE, 49, 50, CAN_BYTE];
+export const NOT_ON_CAN: readonly number[] = [MODEL_BYTE, 49, 50, CAN_BYTE];
 
 // If these came over the CAN bus. Then nobody knows what the bytes above are. This is
 // also true for a damaged or made up file with zeros there, and that is fine, because

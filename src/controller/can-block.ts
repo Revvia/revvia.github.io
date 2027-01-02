@@ -1,4 +1,5 @@
 import { FieldDef, fieldNames, fields } from '../fields';
+import { NOT_ON_CAN } from './can-setting';
 import { isSettings, Settings } from './field-values';
 import { portIds } from './port-functions';
 import { WEAK_FLUX_BYTE, WRITTEN_WEAK_FLUX_BYTE } from './write-layout';
@@ -33,9 +34,15 @@ const CURRENT_CALIBRATION = 112;
 const VOLTAGE_CALIBRATION = 114;
 
 // From what the controller sends when it is read. The model, the versions and the CAN
-// bus settings aren't there and stay 0, see isFromCan().
+// bus settings aren't there. They become 0, because isFromCan() needs that, and a number
+// there isn't from the controller. See docs/blue-adapter.md.
 export const settingsFromCan = (bytes: readonly number[]): Settings => {
     const result = swap(bytes).fill(0, LEFTOVERS);
+
+    for (const i of NOT_ON_CAN) {
+        result[i] = 0;
+    }
+
     result[WEAK_FLUX_BYTE] = bytes[WRITTEN_WEAK_FLUX_BYTE];
     result[WRITTEN_WEAK_FLUX_BYTE] = 0;
     result[13] = bytes[VOLTAGE_CALIBRATION + 1];

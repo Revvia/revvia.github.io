@@ -12,7 +12,7 @@ import { BluetoothService } from '../src/services/bluetooth.service';
 import { BluetoothSource } from '../src/recording/bluetooth-source';
 import { Bridge } from '../src/services/bridge';
 import { canFromPages, settingsFromCan } from '../src/controller/can-block';
-import { canText, isFromCan } from '../src/controller/can-setting';
+import { canText, hasVersions, isFromCan } from '../src/controller/can-setting';
 import { changedFields, readField } from '../src/controller/field-values';
 import { EXAMPLE_PAGES, SERIAL, text, until, wait } from './helpers';
 import { fields } from '../src/fields';
@@ -179,6 +179,18 @@ test('the settings are the same as over the serial connector', () => {
     );
     assert.throws(() => settingsFromCan(RECORDED.slice(1)), /REV_6301/);
     assert.throws(() => canFromPages(RECORDED.slice(1)), /REV_6302/);
+});
+
+test('a model that an adapter wrote is not shown as one of the controller', () => {
+    // A blue adapter leaves 46 as the model. Without this, the settings would seem to have
+    // versions, and channel A with 1 Mbit/s.
+    for (const i of [0, 49, 50, 101]) {
+        const settings = settingsFromCan(RECORDED.with(i, 46));
+        assert.deepEqual(settings, settingsFromCan(RECORDED), `byte ${i}`);
+        assert.ok(isFromCan(settings));
+        assert.equal(hasVersions(settings), false);
+        assert.equal(canText(settings, text), text('can.unknown'));
+    }
 });
 
 test('what the CAN bus does not have is no difference', () => {
