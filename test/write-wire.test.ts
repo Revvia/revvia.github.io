@@ -16,7 +16,7 @@ import { WriteService } from '../src/services/write.service';
 import { writeField } from '../src/controller/field-values';
 
 // The bytes on the wire. The frames are written by hand from the protocol page
-// and docs/writing.md, and not made by the app's code.
+// and /docs/en/revvia/writing/, and not made by the app's code.
 
 beforeEach(beginTest);
 afterEach(endTest);

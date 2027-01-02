@@ -1,0 +1,48 @@
+---
+// Says how a fact is known: <E is="firmware" fw="30, 94" />, <E is="vehicle" />,
+// <E is="recorded" on="EM260" src="bananu7" />. See "How we know" for the meaning.
+import { kinds, type Kind } from '../data/evidence';
+import { firmwares } from '../data/firmwares';
+import { sources } from '../data/sources';
+
+interface Props {
+    is: Kind;
+    fw?: string; // For firmware: the versions that were read.
+    on?: string; // The vehicle or controller, or who says it.
+    src?: string; // The ID of a source in sources.ts
+}
+
+const { fw, is, on, src } = Astro.props;
+
+if (src && !sources.some((x) => x.id === src)) {
+    throw new Error(`No source has the ID "${src}"`);
+}
+
+if (!kinds[is]) {
+    throw new Error(`There is no kind of evidence "${is}"`);
+}
+
+if ((is === 'firmware') !== Boolean(fw) || (fw && on)) {
+    throw new Error('Firmware needs its versions in "fw", and nothing else does');
+}
+
+// Such as "30, 94", or "all read".
+const unknown = fw
+    ?.split(', ')
+    .find((x) => !x.startsWith('all ') && !firmwares.some(({ id }) => id === x));
+
+if (unknown) {
+    throw new Error(`No firmware has the short name "${unknown}"`);
+}
+
+const text = is === 'firmware' ? `${kinds[is]} ${fw}` : kinds[is];
+const target = src
+    ? `/docs/en/sources/#${src}`
+    : is === 'firmware'
+      ? '/docs/en/firmware/versions/'
+      : '/docs/en/how-we-know/#marks';
+---
+
+<a class:list={['evidence', is]} href={target}
+    ><span class="sr-only">Evidence: </span>{text}{on && `: ${on}`}</a
+>

@@ -1,6 +1,6 @@
 import { CanFrame, EXTENDED } from '../recording/frames';
 
-// The battery sends this every 0.1 s. See docs/can-bus.md for how it was found.
+// The battery sends this every 0.1 s. See /docs/en/can-messages/battery/ for how it was found.
 export const BATTERY_ID = EXTENDED + 0x10261051;
 const LEVEL_BYTE = 4;
 // The battery is gone or off when it is silent for so long.

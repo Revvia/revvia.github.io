@@ -1,0 +1,130 @@
+---
+title: CAN protocol
+description: How to talk to a Votol controller directly on the CAN bus, with the bit rate, request and answer IDs, channels A to H and the meaning of the first byte.
+---
+
+import E from '/src/components/E.astro';
+import Frames from '/src/components/Frames.astro';
+import { Aside } from '@astrojs/starlight/components';
+
+This page is about requests and answers. The messages that a controller sends by itself are on [CAN messages](/docs/en/can-messages/).
+
+It is for controllers that take their settings over CAN: versions 30, 94 and 260S. Most other firmware that was read has no CAN at all. CAN_63 sends some messages, but takes settings only over its serial port. <E is="firmware" fw="all read" />
+
+## Basics
+
+| What | Value | How we know |
+| ---- | ----- | ----------- |
+| <span id="speed"></span>Bit rate | 250 kbit/s. No setting changes it in 30 and 94. [An EM260-SP](https://endless-sphere.com/sphere/goto/post?id=1745608) has it too | <E is="vehicle" /> <E is="firmware" fw="30, 94" /> <E is="claim" on="EM260-SP" /> |
+| | 125 kbit/s on the Unu scooter | <E is="code" src="scootie" /> |
+| | 1 Mbit/s on an EM260, by the notes of one project. Not confirmed | <E is="claim" src="bananu7" /> |
+| To the controller | `3ff`, 11-bit ID | <E is="vehicle" /> <E is="recorded" on="EM260" src="bananu7" /> |
+| From it | `3fe`, 11-bit ID, only as an answer | <E is="vehicle" /> <E is="recorded" on="EM260" src="bananu7" /> |
+| Wires | On an EM200, CAN-H and CAN-L have to be swapped at the adapter. Not checked | <E is="claim" on="manual" src="manuals" /> |
+| Frames | 8 bytes each, without a number. A lost one is only noticed by a checksum or by the time | <E is="vehicle" /> |
+| 16-bit numbers | High byte first in live data, low byte first in settings | <E is="vehicle" /> |
+
+Listen first. If frames arrive without errors, the bit rate is right. Sending at a wrong one disturbs every device on the bus.
+
+Any adapter that can send CAN frames can do this. Reading, writing and restarting worked on a Metacycle with two that aren't from Votol, [Revvia CAN Bridge and a CANable 2](/docs/en/adapters/can/). <E is="vehicle" />
+
+## First byte
+
+Every message starts with its type and `55 aa aa`. The blocks of a [firmware file](/docs/en/firmware/update/) are the only exception.
+
+| First byte | To the controller | From the controller | How we know |
+| ---------- | ----------------- | ------------------- | ----------- |
+| <span id="type-01"></span>`01` | **The throttle does nothing until the next restart.** Only taken at nearly 0 rpm. The purpose is unknown | | <E is="firmware" fw="30, 94" /> |
+| `02` | [Restart](/docs/en/protocol/commands/#reset), 1 frame | `02 55`: it will restart. The other bytes are leftovers | <E is="vehicle" /> <E is="firmware" fw="30, 94, 260S" /> |
+| `06` | **[Starts a firmware update](/docs/en/protocol/commands/#clerr),** 1 frame | `06 55`: it goes into update mode. The other bytes are leftovers | <E is="vehicle" /> <E is="firmware" fw="30, 94, 260S" /> |
+| `07` | [Writes all settings](/docs/en/protocol/read-and-write/), 17 frames | All settings, 17 frames | <E is="vehicle" /> |
+| `09` | [Asks for live data](/docs/en/protocol/live-data/#request), 2 frames | Live data, 3 frames | <E is="vehicle" /> |
+| `0a` | [Asks for all settings](/docs/en/protocol/read-and-write/), 1 frame | | <E is="vehicle" /> |
+| `55` | The blue adapter confirms settings that it read. The controller ignores that, so others can leave it out | Settings have arrived | <E is="vehicle" /> <E is="firmware" fw="30, 94" /> |
+| `aa` | The blue adapter: the checksum of the settings was wrong <E is="bench" /> | The checksum was wrong, nothing is stored | <E is="firmware" fw="30, 94" /> |
+| `03`, `04`, `05`, `08` | Ignored | | <E is="firmware" fw="30, 94" /> |
+
+<Aside type="danger" title="Nobody checks who sends">
+Every device on the bus can send these, and there is no password. In 30 and 94, `02` and `06` are refused while the motor turns faster than about 50 rpm (with 16 pole pairs). `06` is then taken for the start of new settings.
+</Aside>
+
+MetaHack marks display messages with `0e` on its Bluetooth side. That byte isn't on the bus. <E is="code" src="metahack" />
+
+## Sending
+
+- **Send the frames of a message without a long pause,** and no other frame on `3ff` in between. After the first frame of `07` or `09`, the controller takes everything on `3ff` as the rest of that message, for 0.5 seconds. <E is="firmware" fw="30, 94" />
+- **After a message that broke off, wait for more than 0.5 seconds.** If the second frame of `09` got lost, the next message would be used as its calibration, and the voltage and current would be measured wrong. <E is="firmware" fw="30, 94" />
+- **Look for `55 aa aa` inside settings.** If the first frame of a write gets lost, a later one with these values at its bytes 1 to 3 could be taken for a command. <E is="firmware" fw="30, 94" />
+- <span id="one-at-a-time"></span>**Only one program at a time.** All adapters use the same `3ff`, so their frames can mix. One program stays quiet for 3 seconds after it heard somebody else there. <E is="code" src="votol-monitor" />
+
+## Receiving
+
+This is the same for live data and settings.
+
+- **Take only `3fe`.** Other messages come in between. <E is="vehicle" /> <E is="recorded" on="93 V motorcycle" src="votol-monitor" />
+- **Start at `09 55 aa aa` (3 frames) or `07 55 aa aa` (17 frames),** and count from there. Don't look for a new start in between, because data can have the same bytes.
+- **Give up after some time.** The answer to a live data request begins within about 2 ms. <E is="vehicle" /> Waiting 250 ms for live data and 1 second for settings is enough.
+- **Check settings** with their [checksum](/docs/en/protocol/read-and-write/). A block of zeros also has a right one, so refuse it. <E is="code" src="votol-monitor" />
+- **For `02` and `06`, compare only the first two bytes.** The rest is different each time. <E is="vehicle" />
+- Some drivers give you your own frames back. Don't take them for an answer. <E is="code" on="ESP32" src="fox-esp32" />
+
+A restart, as it was recorded: <E is="vehicle" />
+
+<Frames
+    label="Restart of a controller, recorded"
+    text={`3ff  02 55 aa aa 00 aa 00 00
+3fe  02 55 33 32 00 00 09 00`}
+/>
+
+## Channels
+
+A controller can use one of eight channels, which are sets of CAN IDs. The function of [port PD15](/docs/en/settings/ports/) selects it, and it counts after a restart. <E is="firmware" fw="94, 260S, 30" /> In version 30, only the IDs of the request and the answer change, not those of the messages that it sends by itself. <E is="firmware" fw="30" />
+
+Each channel after A takes 2 off the IDs of request and answer, and `10` off the [four messages](/docs/en/can-messages/controller/) that the controller sends by itself.
+
+| Channel | To the controller | From it | By itself | PD15 function, as Votol counts |
+| ------- | ----------------- | ------- | --------- | ------------- |
+| A | `3ff` | `3fe` | `10261022`, `10261023`, `100855a0`, `100955a0` | 128, or any below 121 |
+| B | `3fd` | `3fc` | `10261012`, `10261013`, `10085590`, `10095590` | 127 |
+| C | `3fb` | `3fa` | `10261002`, `10261003`, `10085580`, `10095580` | 126 |
+| D | `3f9` | `3f8` | `10260ff2`, `10260ff3`, `10085570`, `10095570` | 125 |
+| E | `3f7` | `3f6` | `10260fe2`, `10260fe3`, `10085560`, `10095560` | 124 |
+| F | `3f5` | `3f4` | `10260fd2`, `10260fd3`, `10085550`, `10095550` | 123 |
+| G | `3f3` | `3f2` | `10260fc2`, `10260fc3`, `10085540`, `10095540` | 122 |
+| H | `3f1` | `3f0` | `10260fb2`, `10260fb3`, `10085530`, `10095530` | 121 |
+
+- **A and B were used on a Metacycle,** with the IDs in the table. Reading, writing and restarting worked on B as on A, and the display no longer showed "P". A cold start on channel B wasn't tried. <E is="vehicle" />
+- **C to H:** the blue adapter used these IDs for request and answer. <E is="bench" /> What the controller sends by itself there is calculated from its program. <E is="firmware" fw="94, 260S" />
+- **Corrected:** older pages only guessed the answer IDs of B to H. The test with channel B confirmed the rule.
+
+### Channel of the adapter
+
+The blue adapter has to use the same channel as the controller. The bytes 5 and 6 of a serial `SHOW` request select it. They are `4f 57` ("OW") in a normal one, and aren't sent on the bus.
+
+| Byte 5 | Channel |
+| ------ | ------- |
+| `4f` ("O") to `56` ("V") | A to H |
+
+| Byte 6 | Bit rate |
+| ------ | -------- |
+| `57` ("W") | 1 Mbit/s |
+| `58` ("X") | 500 kbit/s |
+| `59` ("Y") | 250 kbit/s |
+| `5a` ("Z") | 125 kbit/s |
+| `41` ("A") | Automatic |
+
+The channels were tried with `59`. <E is="bench" /> The other speeds are from Votol's programs. <E is="software" src="votol-software" />
+
+- **The normal "OW" changes nothing,** although it would mean 1 Mbit/s. `SHOY`, with `4f 59`, brings the adapter back to channel A with 250 kbit/s. <E is="bench" />
+- **The adapter keeps its channel without power.** <E is="vehicle" /> <E is="bench" /> EM_V3-40 also keeps one in the Windows registry, in keys named "EM_V3". <E is="software" src="votol-software" /> Deleting these doesn't reset the adapter.
+- **Don't send it another speed** than the one of the bus. After "W" with the channels B to H, nothing readable came at 250 kbit/s. <E is="bench" />
+
+## Serial and CAN compared
+
+| Message | Serial byte | CAN byte |
+| ------- | ----------- | -------- |
+| [Live data request](/docs/en/protocol/live-data/#request) | n | n - 7 |
+| [Live data answer](/docs/en/protocol/live-data/#answer) | n | n + 2 |
+| [Settings](/docs/en/protocol/read-and-write/) | 7 pages | One block, with another byte order and some values at other places |
+
+The serial start, the text of the command and the last `0d` aren't on the bus. <E is="vehicle" /> <E is="recorded" on="EM260" src="bananu7" />

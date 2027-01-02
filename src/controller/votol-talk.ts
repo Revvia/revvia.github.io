@@ -73,7 +73,7 @@ const ANSWERS = {
 const isChange = ({ kind }: VotolRequest) =>
     kind === 'restart' || kind === 'write';
 
-// Talks to a Votol controller with frames, one question at a time. docs/can-bus.md has
+// Talks to a Votol controller with frames, one question at a time. /docs/en/revvia/can/ has
 // the messages, and why it waits. It never makes one for remote control, for storing a
 // calibration or for a firmware update.
 export class VotolTalk {

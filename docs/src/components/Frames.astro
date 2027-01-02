@@ -1,0 +1,11 @@
+---
+// Messages as bytes, one in each line. Long lines scroll.
+interface Props {
+    label: string; // What the bytes are, for screen readers
+    text: string;
+}
+
+const { label, text } = Astro.props;
+---
+
+<pre class="frames" role="group" aria-label={label} tabindex="0"><code>{text}</code></pre>

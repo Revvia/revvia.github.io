@@ -2,7 +2,7 @@ import { BehaviorSubject, Subject } from 'rxjs';
 import { envelope, EXAMPLE_PAGES } from './helpers';
 
 // A simulated blue adapter with a controller behind it, for uploading firmware. It is
-// made from the bench and the recorded update of 2026-12-31, see docs/firmware.md, and
+// made from the bench and the recorded update of 2026-12-31, see /docs/en/guides/firmware-upload/, and
 // uses nothing of the app's code. Never make it accept something because the app sends
 // it. The real times are divided by SPEED.
 

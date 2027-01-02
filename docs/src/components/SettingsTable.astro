@@ -1,0 +1,24 @@
+---
+// A table for some of the settings. Its rows are <SettingsRow /> on the page, so that
+// the check of the links sees their IDs.
+interface Props {
+    label: string; // What is in it, for screen readers
+}
+
+const { label } = Astro.props;
+---
+
+<table aria-label={label}>
+    <thead>
+        <tr>
+            <th scope="col">Byte</th>
+            <th scope="col">Setting</th>
+            <th scope="col">Serial</th>
+            <th scope="col">CAN</th>
+            <th scope="col">Sample</th>
+        </tr>
+    </thead>
+    <tbody>
+        <slot />
+    </tbody>
+</table>

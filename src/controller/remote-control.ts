@@ -4,7 +4,7 @@
 // tick() returns.
 //
 // What the controller does, and where that is known from, is in
-// docs/remote-control.md.
+// /docs/en/revvia/remote-control/.
 
 import { activeFlags, alarmBits } from './faults';
 import { isSettings, Settings } from './field-values';

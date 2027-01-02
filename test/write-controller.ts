@@ -2,7 +2,7 @@ import { BehaviorSubject, Subject } from 'rxjs';
 import { fromHex } from './helpers';
 
 // A simulated controller for writing. It is made from the documentation
-// (docs/writing.md and the protocol page), and uses nothing of the app's code for
+// (/docs/en/revvia/writing/ and the protocol page), and uses nothing of the app's code for
 // messages, so that a mistake there is noticed here. Everything that no source
 // says can be chosen: when it stores, what it answers, and what it refuses.
 //

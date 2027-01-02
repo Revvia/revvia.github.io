@@ -1,0 +1,109 @@
+---
+title: CAN adapters
+description: CAN adapters for Votol controllers compared, candleLight, slcan, CANable 2 and Revvia CAN Bridge, silent mode, termination, transceivers and setup on Linux.
+---
+
+import E from '/src/components/E.astro';
+import { Aside } from '@astrojs/starlight/components';
+
+A CAN adapter hears every message on the bus. Votol's [blue adapter](/docs/en/adapters/blue/) doesn't: it only passes on what belongs to its own requests. For recording, you need one of the adapters on this page. For reading and writing settings in Revvia, you can use the blue adapter, Revvia CAN Bridge, or a CANable or CANtact that is a serial port (slcan).
+
+## Comparison
+
+| Adapter | Record | Settings and live data in Revvia | Only listens |
+| --- | --- | --- | --- |
+| [Revvia CAN Bridge](#revvia-can-bridge), homemade, Bluetooth and USB | Yes | Yes, from version 3 | Yes, until a program turns sending on |
+| [CANable 2](#canable-2) with its first firmware (slcan) | Yes | Yes | **No,** it always confirms messages |
+| CANable 2 with other firmware, such as [CANable 2.5](https://github.com/Elmue/CANable-2.5-firmware-Slcan-and-Candlelight) | Yes | Yes, as a serial port | Yes, by its manual. We haven't tested it |
+| Other CANable or CANtact as a serial port (slcan) | No | Yes | It sends requests |
+| Others with [candleLight](https://github.com/candle-usb/candleLight_fw) (gs_usb) | Yes | No | Yes, by its manual. We haven't tested it |
+| [Blue adapter](/docs/en/adapters/blue/) | No | Yes | It sends requests |
+| [MetaHack](https://metacyclopedia.github.io/metahack/), can be bought | With its own app | No | Unknown |
+| Votol's Bluetooth box | No | Only with a serial connector | It isn't for CAN |
+
+On a parked Metacycle, the Revvia CAN Bridge recorded the same messages as a CANable. <E is="vehicle" />
+
+## Silent mode
+
+In silent mode, also called listen-only mode, an adapter sends nothing at all. In normal mode, it confirms the messages of others, like every device on the bus. At the right speed, that mostly does no harm. **At a wrong speed, it destroys the messages with error frames.** Then parts of the vehicle can report errors or stop working until the vehicle is switched off and on. Somebody saw a display freeze with an adapter in normal mode. <E is="claim" on="Fox R" src="fox-esp32" />
+
+**To check an adapter,** connect it on a desk to only one other CAN device that sends, with a 120 Ω resistor at both ends. In normal mode, there must be no errors. In silent mode, the other device has to report errors, because nobody confirms its messages. Only this difference proves it. Turn the adapter's resistor off again afterwards.
+
+## Termination
+
+A CAN bus has a 120 Ω resistor at each end. With everything turned off, about 60 Ω between CAN H and CAN L means that both are there, and 120 Ω only one. A Metacycle has 57 Ω. <E is="vehicle" />
+
+So turn off the resistor of your adapter, often a small switch or jumper. Only a bus that you build on a desk needs it. One blue adapter has 236 Ω of its own and works. <E is="vehicle" />
+
+## Revvia CAN Bridge
+
+An M5Stack AtomS3-Lite on an Atomic CAN Base, put together without soldering. [Its own site](https://revvia.github.io/can-bridge/) has the parts, the cable, the protocol and what was tested. It is a general CAN adapter: it passes on everything, sends what a program tells it, and knows nothing about Votol.
+
+- After each start and each new connection it only listens, until a program turns sending on.
+- It numbers the frames, so a program knows how many got lost.
+- Over USB it also speaks slcan, so other CAN programs can use it. Nobody has tried it yet with python-can, SavvyCAN or `slcand`.
+- When it gets its power, it may disturb the bus for a moment, which wasn't measured. So connect it while the vehicle is parked.
+
+### Installing its firmware
+
+Choose "Install Adapter Firmware" on the Capture or the Connection page, in Chrome or Edge on a computer, and follow the steps there. Only the USB-C cable may be connected, never the vehicle at the same time.
+
+- **The list is empty:** many cables only charge. Try another one, and another USB port. Then hold the small button on the side for about 2 seconds, until the green light comes on.
+- **It can't be opened on Linux:** you need [permission](/docs/en/guides/connecting/#linux), and may have to wait a minute after plugging it in.
+- **It was interrupted:** install again. The part of the chip that installs can't be overwritten.
+- **Afterwards:** press the small button on the side briefly. The light slowly pulses in blue.
+
+When Revvia installs a newer version, phones and computers stay paired. After a first or an interrupted installation, or when the adapter had other software, it knows none of them. Then remove "Revvia CAN Bridge" in the Bluetooth settings of each one that was paired before, and pair it again: hold the large button for 3 seconds until it blinks in cyan, release it, and connect within 60 seconds.
+
+## CANable 2
+
+Many CANable 2 are sold with the slcan firmware of `normaldotcom/canable2`. In `lsusb`, its name ends with `normaldotcom/canable2.git`.
+
+- **It can't listen silently.** It accepts the command for it (`M1`), but sets normal mode again when the channel opens, in [line 92 of `can.c`](https://github.com/normaldotcom/canable2-fw/blob/b158aa7ab106bc018715cd4d5f02f544f9de1830/src/can.c#L92). <E is="code" src="canable2" />
+- **Its clock isn't very exact,** so a bad one can disturb the bus at the right speed, too. <E is="code" src="canable2" />
+- **It answers no command and reports no errors or losses.** <E is="code" src="canable2" />
+- **It can stay active** when the program crashes or the page is reloaded. Then unplug it from the computer.
+
+It sends no messages of its own. For reading and writing settings, see [connecting a CANable](/docs/en/guides/connecting/#canable). Set 250 kbit/s before you connect it to the bus, and don't try other speeds. Most recordings in these docs were made with one in this way, and the Metacycle showed no trouble. <E is="vehicle" /> Revvia asks before it starts one, once for each speed.
+
+Safer for the vehicle is firmware that can only listen, such as CANable 2.5, which isn't from the author of Revvia. Its manual says how to install it and which file fits: "Slcan2.5" for a serial port, "Candlelight2.5" for the other kind. Install it while the adapter isn't connected to the vehicle, and turn the terminating resistor off again if you changed a switch or jumper.
+
+## Slcan
+
+Slcan is a text protocol of adapters that look like a serial port. Each command ends with CR (`0d`). The commands in `this type` are text here, not hexadecimal numbers. <E is="code" src="canable2" />
+
+| Text | Meaning |
+| --- | --- |
+| `S4`, `S5`, `S6`, `S8` | 125, 250, 500, 1000 kbit/s |
+| `M0`, `M1` | Normal mode, silent mode |
+| `O`, `C` | Open and close the channel |
+| `t`, `T` | A frame with an 11-bit ID, with a 29-bit ID |
+| `r`, `R` | The same for remote frames, which ask for data |
+
+With the first firmware of the CANable 2, an empty line repeats the command before it, which can be one that sends a frame. So never send an empty line. <E is="code" src="canable2" />
+
+On Linux, you need [permission to use serial ports](/docs/en/guides/connecting/#linux). Don't use `slcand` at the same time as the browser.
+
+## CandleLight on Linux
+
+Linux has its own driver for these adapters, `gs_usb`. While it uses the adapter, the browser can't. The browser also needs permission to open it.
+
+1. Once: put this line into the file `/etc/udev/rules.d/70-candle-usb.rules`. If your adapter has other numbers (see `lsusb`), change them.
+
+    ```
+    SUBSYSTEMS=="usb", ATTRS{idVendor}=="1d50", ATTRS{idProduct}=="606f", MODE="660", TAG+="uaccess"
+    ```
+
+    Then run `sudo udevadm control --reload`.
+
+2. Plug the adapter in.
+3. Each time after that, take it from the driver: `sudo modprobe -r gs_usb`
+
+An adapter with candleLight can't confirm that it only listens.
+
+## Building your own
+
+- **Transceivers** are the chips between adapter and wires. A TJA1050 needs 5 V and doesn't work with 3.3 V. The SN65HVD230 is for 3.3 V. <E is="claim" on="Fox R" src="fox-jam" />
+- <span id="esp32"></span>**The ESP32 trap:** an old Arduino library for CAN runs at **half the speed** on newer ESP32 chips, because one bit of its interrupt register halves the clock there. So 500k in a program is really 250k. That would explain why MetaHack's code says 500 on a bus with 250. <E is="guess" /> Use the TWAI driver of the chip's maker instead, with 250k.
+- **Filters:** the library of MetaHack doesn't filter 11-bit and 29-bit IDs together. Accept everything and choose in your program. <E is="code" src="metahack" />
+- **Ground and isolation:** see [wiring](/docs/en/guides/connecting/#wiring).

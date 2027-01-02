@@ -5,7 +5,7 @@ import { steadyNow } from './clock';
 // Finds out if it is still the same controller. It only sees what happens on the
 // connection, and the clock. After every interruption that can hide another one,
 // only the user knows which one it is, and if it was off. See the rules 3 and 4 in
-// docs/writing.md.
+// /docs/en/revvia/writing/.
 export class Presence {
     contact = NO_CONTACT;
     timing = {

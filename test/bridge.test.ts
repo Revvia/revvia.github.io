@@ -146,7 +146,7 @@ const start = async () => {
 };
 
 test('the settings are the same as over the serial connector', () => {
-    // From docs/can-bus.md
+    // From /docs/en/revvia/can/
     const swapped = [
         ...[2, 4, 7, 9, 11, 17, 22, 24, 26, 34, 39, 41, 43, 52, 54, 56],
         ...[61, 63, 65, 68, 70, 72, 74, 76, 78, 80, 82],

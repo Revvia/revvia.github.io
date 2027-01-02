@@ -2,7 +2,7 @@ import { BehaviorSubject, Subject } from 'rxjs';
 import { envelope, EXAMPLE_PAGES } from './helpers';
 
 // A simulated controller for remote control. It is made from recordings of a
-// Metacycle and the program of the controller, see docs/remote-control.md, and uses
+// Metacycle and the program of the controller, see /docs/en/revvia/remote-control/, and uses
 // nothing of the app's code. The motor is invented. Never make it accept something
 // because the app sends it.
 

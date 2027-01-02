@@ -1,6 +1,6 @@
 import { WEAK_FLUX_BYTE } from './write-layout';
 
-// The messages are described at https://metacyclopedia.github.io/serial-protocol/
+// The messages are described at https://revvia.github.io/docs/en/protocol/
 
 export const PAGES = 7;
 export const PAGE_BYTES = 17;
@@ -46,11 +46,11 @@ const commandPayload = (name: string) => {
 export const ldgetPayload = () => commandPayload('LDGET');
 
 // Restarts the controller, and cuts the drive. Votol's apps send exactly this. Only
-// MessageService.sendRestart() uses it. See docs/writing.md for its answer.
+// MessageService.sendRestart() uses it. See /docs/en/revvia/writing/ for its answer.
 export const resetPayload = () => commandPayload('RESET');
 
 // Restarts only the blue adapter, and sends nothing to the controller. Only
-// MessageService.sendAdapterRestart() uses it. See docs/blue-adapter.md.
+// MessageService.sendAdapterRestart() uses it. See /docs/en/adapters/blue/.
 export const resetAdapterPayload = () => commandPayload('RESTT');
 
 // The controller uses the calibration values in this request, so they must be

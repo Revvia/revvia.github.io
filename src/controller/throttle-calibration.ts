@@ -3,7 +3,7 @@ import { parseTyped, readField, Settings } from './field-values';
 
 // Compares the four throttle voltages of the controller with what the user
 // measured, and suggests others. Why it needs a multimeter, and where the margins
-// are from, is in docs/remote-control.md.
+// are from, is in /docs/en/revvia/remote-control/.
 
 export interface Readings {
     // With the throttle closed, in V

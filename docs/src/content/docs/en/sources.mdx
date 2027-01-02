@@ -1,0 +1,65 @@
+---
+title: Sources
+description: Who found what about Votol controllers, the repositories, forum threads, manuals and our own recordings behind these docs, and which sources copy each other.
+---
+
+import E from '/src/components/E.astro';
+import { sources } from '/src/data/sources';
+
+Many people published what they found, and made these pages possible. Thank you!
+
+The facts are described in our own words, and no code was copied. "License: none" means that you may read the code, but have to ask the author before you use it.
+
+## Everybody's sources
+
+The marks of the facts lead here. Each repository is linked at the commit that was read.
+
+<table>
+    <thead>
+        <tr>
+            <th>Source</th>
+            <th>Good for</th>
+            <th>License</th>
+        </tr>
+    </thead>
+    <tbody>
+        {sources.map(({ also, commit, id, license, name, repo, text, url }) => (
+            <tr id={id}>
+                <td>
+                    {repo ? <a href={`https://github.com/${repo}/tree/${commit}`}>{repo}</a> : url ? <a href={url}>{name}</a> : name}
+                    {commit && <> ({commit})</>}
+                </td>
+                <td>
+                    {text}.{also && <> Its branch "{also.branch}" (commit <a href={`https://github.com/${repo}/tree/${also.commit}`}>{also.commit}</a>) {also.text}</>}
+                </td>
+                <td>{license ?? ''}</td>
+            </tr>
+        ))}
+    </tbody>
+</table>
+
+Facts from forums are marked as claims, also when the writer measured something, because we can't check it. Only recordings that were published with their bytes are marked as recorded, because everybody can read those again. The threads may have links to firmware and programs. We don't know if those files are safe or fit your controller.
+
+## Not independent
+
+Sources that copy each other count as one:
+
+- votol-monitor used the code of MetaHack.
+- The example with the calibration `05 d2 00 20`, the layout of the live data and the example with 696 rpm are in many projects. They all come from the same forum threads.
+- The serial thread and VotolAIO are behind several lists of fields and commands.
+- The IDs of the Fox R come from one project, and many others copied them.
+
+## Our own recordings
+
+| Date | What | Mark |
+| --- | --- | --- |
+| December 28, 2026 | A Sondors Metacycle with firmware 94: settings, live data, remote control, a first write | <E is="vehicle" /> |
+| December 31, 2026 | The same vehicle: CAN bus and blue adapter at the same time, brakes, gears, limp home, channel B | <E is="vehicle" /> |
+| January 1, 2027 | The same vehicle: charging, waking and sleeping, display, locking and unlocking, axis values, settings over Revvia CAN Bridge | <E is="vehicle" /> |
+| December 2026 | The blue adapter on a desk, with a program that played the controller, and a complete firmware update | <E is="bench" /> |
+
+They aren't published yet. Some frames of them are shown in these docs.
+
+## Firmware
+
+The programs of 16 files were read. [Firmware versions](/docs/en/firmware/versions/) lists them. The files and the code belong to others, so they aren't offered here.

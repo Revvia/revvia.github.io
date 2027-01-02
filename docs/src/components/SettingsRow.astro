@@ -1,0 +1,35 @@
+---
+// One setting: <SettingsRow id="byte-7">What the name doesn't say</SettingsRow>. The
+// name, the places and the sample are from votol.ts.
+import { samples, settingPlaces, settings, toHex } from '../lib/votol';
+
+interface Props {
+    id: string;
+    hasNumber?: boolean; // False for flags and ports, whose sample isn't one number.
+}
+
+const { hasNumber = true, id } = Astro.props;
+const setting = settings.find(({ first }) => id === `byte-${first}`);
+
+if (!setting) {
+    throw new Error(`No setting starts at "${id}"`);
+}
+
+const { first, last, name } = setting;
+const range = (from: number | string, to: number | string) =>
+    from === to ? from : `${from}-${to}`;
+const { canFrom, canTo, page, serialFrom, serialTo } = settingPlaces(setting);
+const { can, serial } = samples(setting);
+const number = serial.reduce((sum, byte) => sum * 256 + byte, 0);
+---
+
+<tr id={id}>
+    <td>{range(first, last)}</td>
+    <td><strong>{name}.</strong> <slot /></td>
+    <td>{page}, {range(serialFrom, serialTo)}</td>
+    <td>{range(canFrom, canTo)}</td>
+    <td>
+        <code>{toHex(serial)}</code>{hasNumber && ` = ${number}`}<br />
+        CAN <code>{toHex(can)}</code>
+    </td>
+</tr>

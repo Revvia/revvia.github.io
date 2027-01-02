@@ -1,0 +1,66 @@
+---
+title: Other vehicles
+description: CAN messages on other vehicles with a Votol controller or a similar battery, such as the Fox R, Unu, Bako and Talaria.
+---
+
+import E from '/src/components/E.astro';
+
+Nothing on this page was recorded by us. Most of it comes from programs that other people wrote for their vehicle. That shows what they believed, and they may have run it. Recordings would prove it.
+
+## Fox controller
+
+A Polytron Fox R has a Votol EM100 with another set of messages. Several projects have them, but they look copied from each other, so they count as one source. None has complete messages. <E is="code" on="Fox R" src="fox-esp32" /> <E is="code" on="Fox R" src="fox-jam" /> Firmware 94 and 30 don't have these IDs. <E is="firmware" fw="94, 30" />
+
+`0a010810`:
+
+| Byte | Meaning |
+| --- | --- |
+| 0 | Unknown |
+| 1 | Gear, like [byte 1 of `10261022`](/docs/en/can-messages/controller/#gear): `70` drive, `b0` sport, `72` and `b2` brake, `00` and `04` park, `50` reverse, `78` stand, `61` charging |
+| 2-3 | rpm, low byte first. Times 0.1033 is km/h with that wheel |
+| 4 | Temperature of the controller |
+| 5 | Temperature of the motor |
+| 6-7 | Unknown |
+
+## Fox battery
+
+23 cells. **The high byte comes first here,** other than in the messages of the controller. <E is="code" on="Fox R" src="fox-esp32" />
+
+| ID | Meaning |
+| --- | --- |
+| `0a6d0d09` | 0-1 voltage in 0.1 V. 2-3 **current** in 0.1 A with sign, plus is charging. 4-5 capacity left, 6-7 full capacity, in 0.1 Ah |
+| `0a6e0d09` | 0-1 charge by a table, 950 is 100 %. 2-3 health in 0.1 %. 4-5 charging cycles |
+| `0a6f0d09` | 0-1 highest cell in mV, 2 its number. 3-4 lowest cell, 5 its number. 6-7 average |
+| `0a700d09` | 0 highest temperature, 1 its cell. 4 lowest temperature, 5 its cell |
+| `0a730d09` | Balancing: 0 mode, 1 state, 2-5 cells |
+| `0a750d09`, `0a760d09` | Versions of hardware and firmware as text |
+| `0ab40d09` | 0: `01` while charging |
+| `0e640d09` to `0e690d09` | The cells 1 to 23, four in each, in mV |
+| `0e6c0d09` | 0-4 five temperatures |
+| `1810d0f3`, `1811d0f3` | Probably the charger: 0-1 voltage in 0.1 V, 2-3 current in 0.1 A, 4 state |
+
+The charger also sends [`10261041`](/docs/en/can-messages/battery/#charger). Without it, the controller doesn't show charging, but the battery charges anyway.
+
+## Talaria battery
+
+Greenway makes it: 16 cells, 60 V. Somebody [measured and published](/docs/en/sources/#talaria) its protocol. <E is="recorded" on="Talaria battery" src="talaria" /> There is no Votol controller in this vehicle. It is here because Greenway is said to make the [Metacycle's battery](/docs/en/can-messages/battery/#asking-for-current) too.
+
+250 kbit/s and 11-bit IDs. It is silent until it gets an empty message (0 data bytes) with the ID `202`. Then it sends about 185 messages in 5 seconds. From deep sleep it needs about 6 seconds. Low byte first:
+
+| ID | How often | Meaning |
+| --- | --- | --- |
+| `101` | 53 ms | 0-1 voltage in 0.1 V. 2-3 **current** in 0.1 A with sign. 4-5 always 1000, not the charge |
+| `201` | 106 ms | Highest and lowest cell in mV, their numbers. Byte 7: the two enable wires |
+| `301` | 212 ms | Only zeros |
+| `401` | 530 ms | Four temperatures plus 40. 4-5 capacity left in 10 mAh. 6-7 charging cycles |
+
+Its output can't be turned on through CAN: 182 different tries did nothing. It needs its two enable wires.
+
+## Unu scooter
+
+Programs for the Unu read `10261022`, `10261023`, `100955a0` and `1026105a` like [the ones here](/docs/en/can-messages/controller/), with another list of fault bits. The vehicle computer sends `10262001` to the controller every 100 ms, with unknown contents. <E is="code" on="Unu" src="librescoot" /> One project says 125 kbit/s for this scooter. <E is="code" on="Unu" src="scootie" />
+
+## Bako and an Indonesian motorcycle
+
+- **Bako Motors, Tunisia:** reads the speed number and voltage of `10261022`, the temperatures of `10261023`, and the speed in byte 5 of `1026105a`. All fit this documentation. <E is="code" on="Bako" src="bako" />
+- **An Indonesian motorcycle:** its [test program](https://github.com/ghuvrons/quectel-ec25-tester/blob/HEAD/App/_defs/general.h) names `10261022` and `10261023` motor data, and `1026105a` a message that keeps the motor awake. A battery project that looks related keeps its battery awake with the same ID. <E is="code" on="battery project" src="f103-bms" />

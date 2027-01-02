@@ -1,0 +1,76 @@
+---
+title: Firmware of Votol controllers
+description: What the firmware of a Votol controller is, what a firmware file contains, which families there are, and why a wrong file can ruin a controller.
+---
+
+import E from '/src/components/E.astro';
+import { Aside } from '@astrojs/starlight/components';
+
+The firmware is the program inside the controller. It decides what each [setting](/docs/en/settings/), [port function](/docs/en/settings/ports/) and [command](/docs/en/protocol/commands/) does. So two controllers that look the same can behave differently.
+
+- **[What each firmware supports](/docs/en/firmware/versions/)** lists the 14 programs that were read, and what they honor.
+- **[How an update works](/docs/en/firmware/update/)** has every message on the way to the controller.
+- **[Uploading firmware](/docs/en/guides/firmware-upload/)** is the guide.
+
+These docs have no firmware and no links to any.
+
+## Three parts in one chip
+
+The programs are for chips of the STM32F1 family and use 64 kB. <E is="firmware" fw="all read" />
+
+| Part | What it does | After an update |
+| --- | --- | --- |
+| Boot program | Starts the main program, stores settings for it, and receives new firmware | Stays |
+| Main program | Everything else. This is what "firmware" means here | Replaced |
+| Settings | The last 2 kB, in two pages. Every change is added at the end, and when a page is full, the newest values move to the other one <E is="firmware" fw="FD" /> | Stay <E is="vehicle" /> |
+
+So **new firmware doesn't repair wrong settings,** and it doesn't remove [hidden limits](/docs/en/settings/locked/). The new program can understand some settings [differently](/docs/en/firmware/versions/#the-same-byte-another-meaning).
+
+Older values are never used again. There is no second copy and no factory reset in any of the programs.
+
+## What is in a file
+
+| Kind | Size | Has |
+| --- | --- | --- |
+| Only the main program | 48 to 60 kB | No boot program. For an update through a cable or adapter |
+| Whole chip | 64 kB, sometimes filled up to 128 kB | Boot program, main program, and the settings of the controller it was copied from. For a programmer such as ST-Link, which is wired to the chip |
+
+People in the forum report that a controller doesn't start any more after a file without boot program was written with a programmer. <E is="claim" on="forum" src="forum-main" />
+
+None of the files is encrypted or signed. <E is="firmware" fw="all read" />
+
+## Families
+
+| | CAN | Serial |
+| --- | --- | --- |
+| Firmware | 94, 30, 260S | The other 11, also CAN_63 |
+| Settings and updates | Over the CAN bus | Over a serial connector |
+| Boot program | 8 kB, seen in 260S. 94 and 30 call the same places in it | 4 kB, seen in V5.0, EM80S, EM100, EM100GT and FD |
+| Version | None | In the settings bytes 49 and 50 |
+
+**A file of one family can't work in the other,** because the main program calls its boot program at fixed places. CAN_63 is a case of its own: its settings are serial, but it calls other places than the rest. Which boot program it needs is unknown.
+
+Even inside a family, boot programs differ. The one in FD wouldn't start GD73 or V3V4, because it looks for a mark that they have somewhere else. <E is="firmware" fw="FD, GD73, V3V4" />
+
+## Why a wrong file is dangerous
+
+<Aside type="caution" title="Nothing checks if a file is for your controller">
+The boot program only checks the size, and if the file was stored correctly, but not the model. <E is="firmware" fw="260S, FD" /> The blue adapter doesn't either. <E is="bench" /> The file, its name and the [version number](/docs/en/firmware/versions/#the-version-says-nothing-about-the-file) don't tell you.
+</Aside>
+
+What happened to others: <E is="claim" on="forum" src="forum-main" />
+
+- Several controllers didn't start any more after a wrong file or an update that broke off.
+- One got a file from its seller that was for a different type. The motor ran away, and the transistors burnt.
+- A seller sent files for CAN and for serial with the same version number.
+- One "EM-70" worked again after an update with the file EM50.
+
+## Which one is in my controller?
+
+That can't be read out through a cable or adapter. Ask the seller for the file of exactly your controller. Reading the chip with a programmer fails according to the forum, because it is locked. <E is="claim" on="forum" src="forum-main" /> The copies of whole chips show that this isn't so for every controller.
+
+Some things can be seen from outside:
+
+- With a CAN adapter for settings, it is one of the CAN family.
+- A serial connection with version 2.34 / 2.03 and only 4 pages fits EM234. 2.34 / 1.13 fits EM100GT, and 1.46 / 0.43 fits FD.
+- For the rest, compare what the controller does with the [tables](/docs/en/firmware/versions/).

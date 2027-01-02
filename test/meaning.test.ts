@@ -17,7 +17,7 @@ import { toSample } from '../src/controller/history';
 import { fieldOptions, writeField } from '../src/controller/field-values';
 
 // What the numbers of a controller mean. These tables were written by hand from
-// https://metacyclopedia.github.io/serial-protocol/ and its "Fault Codes.xlsx".
+// https://revvia.github.io/docs/en/protocol/ and its "Fault Codes.xlsx".
 // Never fill them from the output of the code: a wrong text makes somebody
 // store a wrong value.
 
@@ -114,7 +114,7 @@ const FAULTS: Record<number, string> = {
     0x80: 'Throttle error',
     0x0100: 'Runaway',
     // The original software calls it a failure. After a write, it may only mean
-    // that a restart is needed, see docs/writing.md.
+    // that a restart is needed, see /docs/en/revvia/writing/.
     0x0200: 'Writing to memory: normal after a write until a restart',
     0x0800: 'Startup check failed',
     // The manual says controller for the first and motor for the second. In firmware
@@ -426,8 +426,11 @@ test('functions that do nothing say so', () => {
     assert.equal(shownPort(9).note, '');
 });
 
-test('docs/port-functions.md has the same functions that do nothing', () => {
-    const file = new URL('../docs/port-functions.md', import.meta.url);
+test('/docs/en/settings/ports/ has the same functions that do nothing', () => {
+    const file = new URL(
+        '../docs/src/content/docs/en/settings/ports.mdx',
+        import.meta.url
+    );
     const rows = readFileSync(file, 'utf8').matchAll(
         /^\| (94 and 30|Only 94|Only 30) +\| ([^|]*?)\.? *\|$/gm
     );

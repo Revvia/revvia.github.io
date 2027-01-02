@@ -1,0 +1,55 @@
+---
+// Every firmware that was read, with the names of its file. Each line has an ID.
+import { firmwares } from '../data/firmwares';
+---
+
+<table aria-label="Every firmware that was read">
+    <thead>
+        <tr>
+            <th scope="col">Short name</th>
+            <th scope="col">Said to be for</th>
+            <th scope="col">Version it answers</th>
+            <th scope="col">Settings over</th>
+            <th scope="col">Files with this program</th>
+        </tr>
+    </thead>
+    <tbody>
+        {
+            firmwares.map((x) => (
+                <tr id={`firmware-${x.id.toLowerCase().replace(/[^a-z0-9]/g, '-')}`}>
+                    <th scope="row">{x.id}</th>
+                    <td class="controller">{x.controller}</td>
+                    <td>{x.answers}</td>
+                    <td>{x.bus}</td>
+                    <td class="files">
+                        {x.files.map((file) => (
+                            <p>
+                                {file.names.map((name) => (
+                                    <>
+                                        “{name}”
+                                        <br />
+                                    </>
+                                ))}
+                                {file.part}, {file.size.toLocaleString('en')} bytes
+                                <br />
+                                SHA-256 <code>{file.sha256}…</code>
+                            </p>
+                        ))}
+                    </td>
+                </tr>
+            ))
+        }
+    </tbody>
+</table>
+
+<style>
+    /* Without these, the long names of files leave no room for the text. */
+    .controller {
+        min-width: 11rem;
+    }
+
+    .files {
+        min-width: 15rem;
+        overflow-wrap: anywhere;
+    }
+</style>

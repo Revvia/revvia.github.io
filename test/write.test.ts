@@ -1462,7 +1462,7 @@ for (let seed = first; seed < first + seeds; seed += 1) {
                     bytes.forEach((byte, i) => {
                         const at = (page - 1) * 17 + i;
 
-                        // The calibration is sent twice, see docs/writing.md.
+                        // The calibration is sent twice, see /docs/en/revvia/writing/.
                         if ([67, 84].includes(at) || at > 111) {
                             return;
                         }

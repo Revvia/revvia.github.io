@@ -1,0 +1,120 @@
+---
+title: What each firmware supports
+description: Every Votol firmware that was read, and which commands, CAN messages, settings, faults and port functions each one supports.
+---
+
+import E from '/src/components/E.astro';
+import FirmwareList from '/src/components/FirmwareList.astro';
+import FirmwareTable from '/src/components/FirmwareTable.astro';
+
+Look up here if a firmware does what another page says. Something that works with one controller can be ignored by the next.
+
+Everything on this page was found by reading the program in the file <E is="firmware" fw="all below" />, unless marked otherwise. Only 94 was also watched on a vehicle with recordings, and none of the serial ones on a controller. "Not checked" means that nobody looked for it yet.
+
+## Every firmware
+
+14 different programs, from 16 files:
+
+<FirmwareList />
+
+- **The name of a file proves nothing.** Nearly all controllers in this table come from file names, which were given by the people who passed the files on. EM100 shows how far they can be off: one program, four models. Names of people are left out, marked with "…".
+- **The same SHA-256 means the same file.** The table has its first 12 digits.
+- **"Whole chip"** also has the boot program and the settings of the controller that it was copied from. The program inside can be the same as in a smaller file, as with EM100 and V5.0. See [what is in a file](/docs/en/firmware/#what-is-in-a-file).
+
+### The version says nothing about the file
+
+The bytes 49 and 50 of the settings are shown as software and hardware version, such as 2.33 and 1.13. They can't tell you which firmware is in a controller:
+
+- **Different programs answer the same.** GD73, V3V4, EM100, EM50 and EM80S all say 2.33 / 1.13. Some of them set fault 9 and some don't, and they use the bytes 24 to 27 for different things.
+- **Over CAN, the answer isn't from the controller.** 94, 30 and 260S don't send a version. The [blue adapter](/docs/en/adapters/blue/#reading-settings) fills in 2.32 and 1.13 for every controller. <E is="vehicle" /> <E is="bench" />
+- **So an update changes nothing in it** when the settings go over CAN.
+
+No other mark of the version was found in what a controller sends. 94 and 30 can only be told apart by what they do, such as [keeping brand 15](#settings).
+
+## Commands
+
+These are the [serial commands](/docs/en/protocol/commands/). 94, 30 and 260S don't know them as text. They have [messages on the CAN bus](/docs/en/protocol/can/) for the same jobs, and an adapter translates.
+
+### Questions and settings
+
+<FirmwareTable label="Commands for reading and writing, by firmware" table="answers" />
+
+- **4 pages:** EM234 has only the settings bytes 0 to 67. It says `PN` after page 4 and ignores the pages 5 to 7. A program that waits for 7 pages can't read it.
+- **SHE1 and SHE2, "No answer":** the program knows them, but has no answer for them.
+- **Second protocol:** it starts with `4a 01 70 01` and is answered with `5a 01`. In GD73, it can store a few settings. What it is for is unknown.
+- **Says that it started:** the controller sends `c0 14 0d fe ef 55 aa` once at every start. The blue adapter says the same [when only the adapter restarts](/docs/en/adapters/blue/#restt-looks-like-a-restart-of-the-controller).
+- **EM80S may be locked.** Its file name says "Lock after first connect". The program has a second kind of message with a secret calculation, and can refuse the normal commands until that was answered. Reading the program didn't settle if the lock is on after a normal start. A test on a controller would.
+
+### Restart, faults and update
+
+<FirmwareTable label="Commands that restart, clear or update, by firmware" table="actions" />
+
+- **RESET while turning:** most of them switch the motor output off and restart at any speed. 94, 30 and 260S refuse it above a very low speed (50 rpm with 16 pole pairs), without a sign.
+- **CLERR** clears nothing in any of them. Some have an empty function for it, the others ignore it. With the blue adapter, it does [something else and dangerous](/docs/en/protocol/commands/#clerr).
+- **BLOOD** starts the [update](/docs/en/firmware/update/). Over the serial connector, that stops the controller at once, also without a file.
+- **STFSE and RSFSE** do nothing in all 14, and no other way back to factory settings was found. `SWTCE`, `SWTCD` and `SWTUR` are ignored too.
+
+## CAN messages
+
+Four of the programs use the CAN bus. In the other ten, nothing touches the CAN hardware.
+
+| | 94 | 30 | 260S | CAN_63 |
+| --- | --- | --- | --- | --- |
+| Settings and live data, `3ff` and `3fe` | Yes | Yes | Yes | No, only serial |
+| [Other channels](/docs/en/protocol/can/#channels) with port PD15 | Yes | Yes, but only for `3ff` and `3fe` | Yes | No |
+| Sends `10261022` and `10261023` | Yes | Yes | Yes | Yes |
+| Sends `100955a0` and `100855a0` | Yes | Yes | Yes | No |
+| Obeys `105aa0a5`, `105ba0a5`, `0cff55a1`, `0cff55a2`, `100ca3a5`, `1800f905`, `10261101` and `358` | Yes | Yes | Yes | None found |
+| Obeys `100855x0` as second controller | Yes | Yes | Yes | None found |
+| Obeys `10261002` as second controller | Yes | No | Yes | None found |
+| `1026105a` | Ignored | Ignored | Ignored | Not found |
+
+What 94 sends, and its channels A and B, were also recorded <E is="vehicle" />. What it obeys is only known from the program, except for `3ff`. The meaning of each ID is in [Messages on the CAN bus](/docs/en/can-messages/).
+
+## Settings
+
+<FirmwareTable label="How settings are stored, by firmware" table="settings" />
+
+- **Factory mode** is a write that changes [hidden limits](/docs/en/settings/locked/) instead of settings. 2.1 V means the undervoltage in the bytes 11 and 12. Where it isn't named, 2.1 V is stored as a real undervoltage.
+- **Brand 15 stays:** then the controller keeps no settings until it is unlocked. For 94, the lock and the way out were tried. <E is="vehicle" />
+- **[Weak flux](/docs/en/settings/calibration/)** is written to byte 67 and read from byte 84. In the serial ones, byte 67 is a different number when reading.
+- **Leftover:** nothing fills byte 101, so it has an old byte of the message before. It can change without a reason.
+- **Checksum:** FD and EM100GT store one after page 7. If it doesn't fit at a start, they show fault 1, which normally means overcurrent. That is what a broken-off write leads to. Switching between two battery voltages and the end of self-learning change settings without a new checksum, so fault 1 may also come after those. Writing all settings again should end it. None of this was tried.
+
+### The same byte, another meaning
+
+<FirmwareTable label="Settings with different meanings, by firmware" table="meanings" />
+
+- **Bytes 24 to 27:** a settings file from one kind is nonsense in the other. A flux weakening of 0 becomes a KP or a start current of 0. See [Settings](/docs/en/settings/).
+- **Load factor:** a number for a calculated load, 200 if nothing was stored. It isn't a temperature.
+- **Automatic cruise** is cruise control that starts when the throttle is held still. In 30, the code was read. In the others, only its timers were looked for. Cruise control with a button is something else.
+
+## Faults
+
+<FirmwareTable label="Fault bits, by firmware" table="faults" />
+
+- **5:** the current sensors show a wrong zero at the start. The controller then restarts again and again. 94 and FD use this number for a wrong port function, which can't happen. EM100GT restarts without a fault.
+- **9 after a write:** where it is "No", a missing fault 9 says nothing about the write. Only reading again after a restart does.
+- **22 and 25:** no program sets them, so what they mean can't be seen here.
+- **31:** in W232, it means that the calculated battery level is 0.
+
+What the numbers mean is in [Faults](/docs/en/faults/).
+
+## Port functions
+
+<FirmwareTable label="Port functions, by firmware" table="ports" />
+
+The numbers are those that Votol's programs and Revvia show, from 1. The stored number is one less. The [meaning of each function](/docs/en/settings/ports/) is on its own page.
+
+- **Empty** means that the function does nothing when its port is used. Other parts of the program can still look for it, such as for 53, the temperature sensor.
+- **22 is something else where it doesn't learn.** In W232, EM50, V3V4 and GD73, it switches between levels that depend on the throttle. In 30, it is empty.
+- **The same number can do different things.** From about 53 on, EM80S, V5.0, EM100GT and FD have functions of their own. Only the ones in 94 and 30 were read one by one.
+
+## Corrected
+
+Read again for this page on January 1, 2027. Older notes said:
+
+- "2.1 V starts the factory mode in V5.0, EM80S, EM100GT and the 7255 file." It doesn't, only brand 15 does.
+- "EM100GT sets fault 9 after a write." It doesn't.
+- "FD doesn't say that it started." It does.
+- "The program in the 7255/7280 file is close to EM100." It is the same, byte for byte.

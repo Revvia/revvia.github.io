@@ -1,0 +1,33 @@
+---
+title: Safety
+description: What can go wrong when you send messages to a Votol controller, and how to avoid it.
+---
+
+import E from '/src/components/E.astro';
+
+Listening is harmless, with an adapter that is [really silent](/docs/en/adapters/can/#silent-mode) and at the right speed. Sending isn't always. These are the dangers that are known. Other pages name a danger only where it belongs.
+
+## For people
+
+- **The motor can turn** after a restart, a changed setting, or with [remote control](/docs/en/protocol/live-data/#remote-control). Put the vehicle on a stand, with the driven wheels off the ground.
+- **The power can fail.** A write cuts the drive, and so does a restart. Never send anything while riding. <E is="firmware" fw="30, 94" />
+- **The wires carry a dangerous voltage,** also when the vehicle is off. See [connecting](/docs/en/guides/connecting/#safety).
+
+## For the controller
+
+| Never do this | Why |
+| --- | --- |
+| Send [`CLERR` or `BLOOD`](/docs/en/protocol/commands/#clerr), or `06 55 aa aa` on CAN | It starts a firmware update. The vehicle doesn't run until a right file has arrived completely. <E is="bench" /> <E is="firmware" fw="30, 94, 260S" /> |
+| Send `01 55 aa aa` on CAN | The throttle is dead until the next restart. <E is="firmware" fw="30, 94" /> |
+| Copy somebody else's [live data request](/docs/en/protocol/live-data/#request) | It has the calibration of another controller in it, and the controller uses it at once. Then it measures a wrong voltage and current. <E is="recorded" on="93 V motorcycle" src="votol-monitor" /> |
+| Write settings without a backup | The calibration is different in every controller, and no file of somebody else has yours |
+| Write settings of another vehicle | Too much current can destroy the controller, and a wrong [undervoltage](/docs/en/settings/#dangerous-settings) the battery |
+| Write [brand 15 or an undervoltage of 2.1 V](/docs/en/settings/locked/) | The controller stores hidden limits instead of the settings. <E is="vehicle" /> <E is="firmware" fw="30, 94" /> |
+| Send at the wrong [speed](/docs/en/protocol/can/#speed) | It destroys the messages of the other devices |
+| Pretend to be the battery, the charger or the display | The real one sends with the same ID, and the messages collide |
+
+## Before you send anything
+
+1. Put the vehicle on a stand, motor standing still.
+2. [Read all settings](/docs/en/protocol/read-and-write/) and keep the file on two devices.
+3. Send one thing, look at what changed, and turn the vehicle off and on.

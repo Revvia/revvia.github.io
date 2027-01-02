@@ -8,7 +8,7 @@ import { EXAMPLE_PAGES } from './helpers';
 const hex = (text: string) =>
     Uint8Array.from(text.trim().split(/\s+/), (byte) => parseInt(byte, 16));
 
-// Samples from https://metacyclopedia.github.io/serial-protocol/
+// Samples from https://revvia.github.io/docs/en/protocol/
 const request = hex(
     'c9 14 02 4c 44 47 45 54 00 00 00 00 00 00 00 00 00 00 00 00 00 00 81 0d'
 );
@@ -233,7 +233,7 @@ test('pages of settings are only sent with an order, and once', async () => {
         await send(order);
         const bytes = [0xc9, 0x14, 2, 0x50, page, ...EXAMPLE_PAGES[page - 1]];
 
-        // The calibration for flux weakening, see docs/writing.md
+        // The calibration for flux weakening, see /docs/en/revvia/writing/
         if (page === 4) {
             bytes[21] = 0x0a;
         }
