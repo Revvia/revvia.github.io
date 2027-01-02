@@ -109,6 +109,7 @@ const setup = async (
             sendFirmware: (order) => messages.sendFirmware(order),
             sendPage: () => assert.fail('This never writes'),
             sendRemote: () => assert.fail('This controls nothing'),
+            sendAdapterChannel: () => assert.fail('Not the blue adapter'),
             sendAdapterRestart: () => assert.fail('This never restarts'),
             sendRestart: () => assert.fail('This never restarts'),
             state: transport,

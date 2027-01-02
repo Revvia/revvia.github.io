@@ -85,6 +85,12 @@ export class SimulatedController {
     // How often RESTT arrived. Only the blue adapter knows it, and the controller
     // never gets it.
     adapterRestarts = 0;
+    // The CAN channels of the controller and of the blue adapter. When they differ, the
+    // controller hears nothing. The adapter keeps its own, also without power.
+    channel = 'A';
+    adapterChannel = 'A';
+    // How long the adapter needs to change it, in ms. It hears nothing until then.
+    channelDelay = 10;
     // It only keeps what this returns.
     stores: (next: number[], now: number[]) => number[] = (next) => next;
     // Restarting forgets what was written.
@@ -97,6 +103,7 @@ export class SimulatedController {
     // What the app must never do
     wrong: string[] = [];
     private _bytes = new Subject<Uint8Array>();
+    private _deafUntil = -Infinity;
     private _draft = new Map<number, number[]>();
     private _lastPage = -Infinity;
     private _noise = 1;
@@ -154,6 +161,37 @@ export class SimulatedController {
             return;
         }
 
+        if (/^SH[O-V][W-Z]/.test(text) && text.slice(0, 4) !== 'SHOW') {
+            this._deafUntil = performance.now() + this.channelDelay;
+            this.adapterChannel = String.fromCharCode(
+                text.charCodeAt(2) - 'O'.charCodeAt(0) + 'A'.charCodeAt(0)
+            );
+
+            // Another speed would disturb the bus. The controller gets the rest as SHOW,
+            // and byte 17 says what to do with the calibration: aa is use, 55 is store.
+            if (
+                text[3] !== 'Y' ||
+                bytes[12] !== 0xaa ||
+                bytes.slice(13, 22).some(Boolean)
+            ) {
+                this.wrong.push(`Channel with something else: ${bytes}`);
+            }
+
+            if (this.adapterChannel === this.channel) {
+                setTimeout(() => this._sendLive(), this.channelDelay);
+            }
+
+            return;
+        }
+
+        if (performance.now() < this._deafUntil) {
+            return;
+        }
+
+        if (this.adapterChannel !== this.channel && text !== 'RESTT') {
+            return;
+        }
+
         if (text === 'LDGET') {
             if (bytes.slice(8, 22).some(Boolean)) {
                 this.wrong.push(`LDGET with something else: ${bytes}`);
@@ -187,16 +225,7 @@ export class SimulatedController {
                 this.wrong.push(`SHOW with other calibration: ${bytes}`);
             }
 
-            const data = new Array<number>(20).fill(0);
-            data.splice(0, 3, 0x0d, 0x59, 0x42);
-            // Bytes 10 to 13 of the frame are the faults, 14 and 15 the RPM.
-            data.splice(
-                8,
-                4,
-                ...[24, 16, 8, 0].map((x) => (this.faults >>> x) & 0xff)
-            );
-            data.splice(12, 2, (this.rpm >> 8) & 0xff, this.rpm & 0xff);
-            this._send(frame(data));
+            this._sendLive();
         } else if (text === 'RESET') {
             this.resets += 1;
 
@@ -321,6 +350,19 @@ export class SimulatedController {
                 this._send(this.answer);
             }
         }
+    }
+
+    private _sendLive() {
+        const data = new Array<number>(20).fill(0);
+        data.splice(0, 3, 0x0d, 0x59, 0x42);
+        // Bytes 10 to 13 of the frame are the faults, 14 and 15 the RPM.
+        data.splice(
+            8,
+            4,
+            ...[24, 16, 8, 0].map((x) => (this.faults >>> x) & 0xff)
+        );
+        data.splice(12, 2, (this.rpm >> 8) & 0xff, this.rpm & 0xff);
+        this._send(frame(data));
     }
 
     private _send(bytes: number[]) {

@@ -2,6 +2,7 @@ import { BehaviorSubject, Observable, Subject, Subscription } from 'rxjs';
 import { di } from 'fudgel';
 import { FirmwareOrder } from '../firmware/upload';
 import {
+    channelPayload,
     isReadRequest,
     resetAdapterPayload,
     resetPayload,
@@ -128,6 +129,17 @@ export class MessageService {
         await this._send(payload);
     }
 
+    // Sends the blue adapter back to the usual CAN channel. Only ControllerService does
+    // that, when nobody answers. Another device with the same chip could get it, too.
+    async sendAdapterChannel(
+        sending: (payload: Uint8Array) => void
+    ): Promise<void> {
+        this._checkBlueAdapter();
+        const payload = channelPayload();
+        sending(payload.slice());
+        await this._send(payload);
+    }
+
     // Restarts the controller. Only WriteService may do that, after a write, and
     // RestartService, when the user asked for it.
     async sendRestart(sending: (payload: Uint8Array) => void): Promise<void> {
@@ -143,7 +155,7 @@ export class MessageService {
 
     // Without this adapter, a firmware file would go to a controller that is connected
     // directly, and those need other firmware. The message is about that, because the
-    // button to restart the adapter is only there with this one.
+    // other messages for the adapter are only sent with this one.
     private _checkBlueAdapter() {
         const openInterface = this._checkOpen();
 

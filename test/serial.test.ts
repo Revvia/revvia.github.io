@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
+import { ControllerService } from '../src/services/controller.service';
 import { di } from 'fudgel';
 import { LogService } from '../src/services/log.service';
 import { MessageService, MessageState } from '../src/services/message.service';
 import { problemText } from '../src/controller/problem';
+import { until } from './helpers';
 import { setImmediate as settle } from 'node:timers/promises';
 import {
     SerialMethod,
@@ -516,4 +518,24 @@ test('the PIN of the blue adapter stays out of everything', async () => {
 
     assert.equal(String.fromCharCode(...received.flat()), 'AT+PIN****\r\n');
     await service.disconnect();
+});
+
+test('the app sends a silent blue adapter back to channel A', async (t) => {
+    const { port } = setup();
+    const serial = di(SerialService);
+    t.after(() => serial.disconnect());
+    const controller = new ControllerService();
+    controller.timing = {
+        ...controller.timing,
+        channel: 5,
+        readTimeout: 5,
+        settle: 1,
+    };
+    await serial.connect(SerialMethod.WEB_SERIAL);
+    di(MessageService).open(serial);
+    const sent = () =>
+        port.writes.map((x) => String.fromCharCode(...x.slice(3, 7)));
+    await until('the message', () => sent().includes('SHOY'));
+    assert.ok(!sent().includes('REST'));
+    await until('no answer', () => controller.snapshot().state === 'noAnswer');
 });

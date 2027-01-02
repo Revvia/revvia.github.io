@@ -18,7 +18,7 @@ The tests were done from December 2026 on with one adapter. Others may have a di
 
 - **The version says nothing about your controller.** 2.32 and 1.13 come from the adapter. <E is="bench" /> <E is="vehicle" />
 - **Two beeps after writing** mean that the controller confirmed it, **three** that it refused or didn't answer. <E is="bench" /> A confirmation only means that the message arrived undamaged. The controller sends it before it stores anything <E is="firmware" fw="94, 30" />, so read the settings again after a restart.
-- **When it behaves strangely,** unplug it from USB and plug it in again. That sets it back, except for the stored firmware file and the [channel](#channels-a-to-h), which stay. <E is="bench" /> You can try "Restart the Adapter" on the Connection page of Revvia first.
+- **When it behaves strangely,** unplug it from USB and plug it in again. That sets it back, except for the stored firmware file and the [channel](#channels-a-to-h), which stay. <E is="bench" /> Revvia sets the channel back by itself. You can try "Restart the Adapter" on the Connection page of Revvia first.
 - **After an update of the firmware,** two quick beeps and a green light mean that it worked <E is="vehicle" /> <E is="bench" />, three beeps and a light that blinks red that it failed <E is="bench" />. While it sends the file, it ticks and blinks green.
 
 ## `CLERR` doesn't clear faults
@@ -156,8 +156,10 @@ The last two letters of `SHOW` select the channel and the speed of the adapter. 
 - With `Y`, it used the right IDs on all eight channels, and reading the settings worked. <E is="bench" />
 - **Never send another speed than `Y` to a vehicle with 250 kbit/s.** After `W` with the channels B to H, nothing readable came at 250 kbit/s. <E is="bench" /> A wrong speed can disturb the bus.
 - **It keeps the channel, also without power.** <E is="bench" /> <E is="vehicle" /> Then a controller on channel A doesn't answer, and unplugging the adapter doesn't help. Deleting the entries of Votol's program in the Windows registry doesn't either.
-- **Back to channel A:** the normal `SHOW` doesn't change the channel, although its letters would mean channel A and 1 Mbit/s. `SHOY` brings the adapter back to channel A. <E is="bench" /> Revvia doesn't send it.
-- **Don't change the channel of your controller.** Revvia doesn't change the channel of the adapter, so it wouldn't get an answer any more.
+- **Back to channel A:** the normal `SHOW` doesn't change the channel, although its letters would mean channel A and 1 Mbit/s. `SHOY` brings the adapter back to channel A, also when nothing is connected to its CAN side, and it stays there without power. <E is="bench" />
+- **Revvia sends `SHOY` when nobody answers** after connecting or "Try Again". It doesn't when a controller already answered on the same connection, because then the channel is right. With a controller on another channel, connect while the vehicle is on. Otherwise the adapter goes back to A and doesn't reach it any more.
+- **`SHOY` is also a request for live data.** The adapter passes it on, so a controller on channel A gets it. <E is="bench" /> With `AA` at byte 17 of the message, counting from 0, the controller uses the calibration in it at once, and also gives that back when its settings are read. <E is="firmware" fw="94, 30, 260S" /> That would be wrong values until a restart. So Revvia sends 0 there. Then the controller ignores the calibration, <E is="firmware" fw="94, 30, 260S" /> and the adapter changes its channel all the same. <E is="bench" />
+- **Don't change the channel of your controller.** Revvia only brings the adapter back to channel A, so it wouldn't get an answer any more.
 
 ## Electrical
 

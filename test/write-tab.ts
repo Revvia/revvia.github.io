@@ -101,6 +101,8 @@ export const openTab = (
             sendFirmware: () => assert.fail('This uploads nothing'),
             sendPage: (order, sending) => messages.sendPage(order, sending),
             sendRemote: () => assert.fail('This controls nothing'),
+            sendAdapterChannel: (sending) =>
+                messages.sendAdapterChannel(sending),
             sendAdapterRestart: (sending) =>
                 messages.sendAdapterRestart(sending),
             sendRestart: (sending) => messages.sendRestart(sending),
@@ -122,6 +124,7 @@ export const openTab = (
         writeTimeout: 50,
         bridgeTimeout: 1000,
         remoteTimeout: 50,
+        channel: 30,
     };
     // No test waits for a silence. The clock moves instead.
     let passed = 0;

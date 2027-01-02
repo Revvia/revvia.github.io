@@ -108,6 +108,7 @@ const setup = (answer: Answer = goodAnswer) => {
             sendFirmware: () => assert.fail('This uploads nothing'),
             sendPage: () => assert.fail('This never writes'),
             sendRemote: () => assert.fail('This controls nothing'),
+            sendAdapterChannel: () => assert.fail('Not the blue adapter'),
             sendAdapterRestart: () => assert.fail('This never restarts'),
             sendRestart: () => assert.fail('This never restarts'),
             state: transport,
@@ -125,6 +126,7 @@ const setup = (answer: Answer = goodAnswer) => {
         writeTimeout: 15,
         bridgeTimeout: 15,
         remoteTimeout: 15,
+        channel: 5,
     };
     running.push(() => transport.next('closed'));
     const live: LiveData[] = [];
@@ -902,6 +904,7 @@ test('requests for live data are not faster than the interval', () => {
             sendFirmware: async () => {},
             sendPage: async () => {},
             sendRemote: async () => {},
+            sendAdapterChannel: async () => {},
             sendAdapterRestart: async () => {},
             sendRestart: async () => {},
             state: new BehaviorSubject<TransportState>('closed'),
