@@ -298,7 +298,7 @@ const NOTE_DELAY = 500;
             </p>
             <div *if="bluetoothApps && source === 'bluetooth'">
                 {{text('connect.iphone')}}
-                <docs-link page="connecting"></docs-link>
+                <docs-link page="guides/connecting"></docs-link>
             </div>
             <h2>{{text('capture.bitRate')}}</h2>
             <choice-buttons
@@ -317,7 +317,7 @@ const NOTE_DELAY = 500;
             </button>
             <i18n-html id="capture.contentsHtml"></i18n-html>
             <a class="button" href="/adapter">{{text('install.title')}}</a>
-            <docs-link page="capturing"></docs-link>
+            <docs-link page="guides/recording"></docs-link>
         </div>
         <h2 #ref="listHeading" tabindex="-1">{{text('capture.recordings')}}</h2>
         <p *if="listError" class="notice error" role="alert">{{listError}}</p>

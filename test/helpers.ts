@@ -69,7 +69,7 @@ export const fromHex = (hex: string) =>
         .map((x) => parseInt(x, 16));
 
 // The settings and live data of the example on
-// https://metacyclopedia.github.io/serial-protocol/
+// https://revvia.github.io/docs/en/protocol/
 export const EXAMPLE_PAGES = [
     '14 02 03 5c 02 3a 0a 00 78 22 60 02 26 05 d2 00 51',
     '00 dc 50 4b 64 0b b8 2e e0 17 70 04 25 08 78 1e 0a',

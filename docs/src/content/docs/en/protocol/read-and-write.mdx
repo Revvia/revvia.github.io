@@ -1,0 +1,168 @@
+---
+title: Read and write settings
+description: How to read (LDGET) and write (P) the settings of a Votol controller over serial and CAN, with the block of 136 bytes, its CRC, timing, failures, and what differs between both ways.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import E from '/src/components/E.astro';
+import Frames from '/src/components/Frames.astro';
+
+The settings are 119 bytes. On serial, they come in 7 pages of 17 bytes. On CAN, they are one block of 136 bytes. [Settings](/docs/en/settings/) says what each byte does.
+
+Three firmwares take settings over CAN: 30, 94 and 260S. All others that were read take them over serial, also CAN_63. Older ones can have fewer pages: EM234 has 4. <E is="firmware" fw="all read" />
+
+"Serial" below is what a program sees through the [blue adapter](/docs/en/adapters/blue/), unless a controller with a serial plug is named. Without other marks, it was recorded on a Metacycle, on both sides of the adapter at the same time. <E is="vehicle" />
+
+## Reading
+
+The command is `LDGET`.
+
+| Step | Serial | CAN |
+| --- | --- | --- |
+| Request | `c9 14 02 4c 44 47 45 54`, 14 zeros, `81 0d` | `0a 55 aa aa 00 00 00 00` to `3ff`. After live data was requested, the adapter sent `aa` in byte 5 |
+| Answer | 7 messages, page 7 first and page 1 last: `c0 14 05 52` ("R"), the page number, 17 settings, XOR, `0d` | The [block](#block) in 17 frames from `3fe` |
+| Afterwards | Nothing | The adapter confirms with `55 55 aa aa` and the bytes 4 to 7 of its request. The controller doesn't need that <E is="firmware" fw="30, 94" /> |
+| Time | First page after 34 to 38 ms, or about 108 ms when the settings were read shortly before. The others follow every 100 to 104 ms | Starts within 1 ms and takes 6 to 10 ms |
+
+Page 7 of a Metacycle, as an answer on serial. It is from another reading than the [samples of the settings](/docs/en/settings/#all-settings): the byte 107 is `14` here and `ff` there.
+
+<Frames label="Answer to LDGET with page 7" text="c0 14 05 52 07 3a c7 0f df 52 14 00 00 00 00 00 00 00 00 00 00 00 ef 0d" />
+
+- **When something is missing,** ask again after 1 second. No message reports an error.
+- **Read twice and compare** before you rely on it. [Only the last 7 bytes](/docs/en/files/settings/#random-numbers) may differ on serial.
+- <span id="danger-riding"></span>**Only read and write while the motor stands still.** The answer is sent from the part of the program that receives messages, with a pause of 10 ms in it. <E is="firmware" fw="94" /> Nobody knows what that does to a turning motor.
+
+<span id="danger-first-byte"></span>**On CAN, `0a` reads and `07` writes.** A document of MetaHack has them the wrong way around. <E is="claim" on="MetaHack" src="metahack" />
+
+## Writing
+
+The command is `P`. Before you write, know the [dangerous settings](/docs/en/settings/#dangerous-settings) and keep a copy of what was there.
+
+| Step | Serial | CAN |
+| --- | --- | --- |
+| Request | 7 messages, pages 1 to 7 in order: `c9 14 02 50` ("P"), the page number, 17 settings, XOR, `0d` | The [block](#block) in 17 frames to `3ff`, starting with `07 55 aa aa 00 aa 00 00` |
+| <span id="pn"></span>Answer | One `c0 14 0d 50 4e` ("PN") after all pages. The 17 bytes after it are leftovers, not live data <E is="bench" /> | 1 frame from `3fe` that starts with `55`, about 1 ms after the last frame. Its other bytes are leftovers |
+| Failure | `c0 14 0d 4e 45` ("NE") and leftovers, at once or after about 2.2 seconds <E is="bench" /> | `aa` for a wrong CRC, no answer for a missing frame <E is="firmware" fw="30, 94" /> |
+| Time | EM_V3-40 sends the pages 100 ms apart <E is="software" src="votol-software" /> | 11 to 12 ms for all frames, without a pause |
+
+Page 1 as a request on serial, and an answer after all 7 pages:
+
+<Frames
+    label="Write request with page 1, and the answer"
+    text={`c9 14 02 50 01 14 02 03 5c 02 3a 0a 00 78 26 e8 02 26 05 d2 00 51 e1 0d\nc0 14 0d 50 4e 03 4d ff f8 00 00 00 00 00 00 00 41 3e 00 00 49 00 b8 0d`}
+/>
+
+**Rules for every way:**
+
+1. Read first, and change only the bytes of the setting that you want to change.
+2. Send unknown bytes back as you read them, except for those in the [table of differences](#differences).
+3. Read again after a restart. An answer doesn't prove that something was stored.
+
+**With the blue adapter,** pauses of 20 to 200 ms between the pages work. When page 7 is late, the adapter uses an old one and still answers "PN". See [what else it does](/docs/en/adapters/blue/#writing-settings). <E is="bench" />
+
+**With a controller on serial,** each page is stored as soon as it arrives. "PN" comes after the last page, and only when the order was right. So after a write that broke off, a part of the settings is new. <E is="firmware" fw="CAN_63, GD73, V3V4, W232, EM100, EM50, FD" /> FD and EM100GT have a checksum over the settings, which only a complete write renews. So [fault bit 1](/docs/en/faults/) at the next start can mean that a write broke off. It may also come after the controller [changed a setting by itself](/docs/en/firmware/versions/#settings), which nobody has tried. <E is="firmware" fw="FD, EM100GT" /> EM234 answers "PN" after page 4 and ignores the others. <E is="firmware" fw="EM234" />
+
+**The program has to fit the controller.** On an older EM200, [writing with two newer programs](https://endless-sphere.com/sphere/goto/post?id=1888580) set the throttle settings to 0. <E is="claim" on="forum" src="forum-main" /> So compare all bytes after the first write.
+
+## What happens after a write
+
+In versions 30 and 94, unless marked otherwise. <E is="firmware" fw="30, 94" />
+
+1. **The controller answers before it stores anything.** `55` only means that the CRC was right.
+2. It uses the new values at once, except for [some that need a restart](/docs/en/settings/#what-needs-a-restart), and stores them one after the other. Nothing checks if that worked.
+3. **The power of the motor goes off,** also while driving. No version refuses a write because the motor turns. <E is="firmware" fw="30, 94, CAN_63, GD73, V3V4, W232, EM100, EM50, EM234" />
+4. **Reading gives back what was sent,** not what was stored, until the restart.
+5. **Fault bit 9 (`00 00 02 00`) is on until the restart.** It means "stored, please restart", not an error. It was in the live data after every recorded write, from about 2 seconds later. <E is="vehicle" /> V3V4, W232, EM50, FD and EM100GT never set it after a write. <E is="firmware" fw="V3V4, W232, EM50, FD, EM100GT" /> EM80S also sets it at each of its first 20 starts, without a write. <E is="firmware" fw="EM80S" />
+6. After [a restart](/docs/en/protocol/commands/#reset), reading shows what was really stored. If values are different then, see [locked settings](/docs/en/settings/locked/). If bit 9 is still on after a restart without a new write, the stored settings may be damaged. <E is="guess" />
+
+### Was it really restarted?
+
+<span id="restart-proof"></span>No message says for certain that the controller has restarted. A program can find out like this:
+
+1. After the write, ask for [live data](/docs/en/protocol/live-data/) until fault bit 9 is on. That can take about 2 seconds.
+2. At 0 rpm, send [RESET](/docs/en/protocol/commands/#reset) once, or ask the user to turn the vehicle off and on.
+3. Wait 4 seconds and ask for live data again, several times if needed.
+4. **Bit 9 was on and is gone now, and the motor stands still: it has restarted.** On a Metacycle, this was so both times, and a recording of the CAN bus showed the restart itself. <E is="vehicle" />
+5. Read the settings and compare them with what you wrote.
+
+What doesn't prove it:
+
+- **Bit 9 was never on.** Then nothing is known. Some versions never set it, and version 30 or 94 may not have got the write.
+- **Bit 9 is gone, but the motor turned in between.** The drive can clear faults when it starts again. <E is="firmware" fw="94" />
+- **An answer to RESET.** It can come before the restart. The blue adapter gives none at all, and [its "started" message](/docs/en/protocol/serial/#started) is about the adapter.
+- **Silence for a moment.** A bad connection looks the same.
+- **The right settings when you read.** Versions 30 and 94 show what was sent until they restart. Other settings than right before the restart are a proof, though: after a write in [factory mode](/docs/en/settings/locked/#factory-mode), the old ones come back.
+
+If bit 9 can't be used, turn the vehicle off until the controller is silent, and on again. On a Metacycle, that [took about 6 seconds](/docs/en/protocol/commands/#clearing-faults).
+
+### What is changed
+
+The controller changes some values when it stores them, such as currents above a [hidden limit](/docs/en/settings/locked/#hidden-limits). It checks nothing else: even 119 zeros with a right CRC would be stored.
+
+## The block on CAN
+
+<span id="block"></span>136 bytes in 17 frames, for reading and for writing. <E is="vehicle" /> A program can't read or write a part of it.
+
+| Block byte | Contents | Remark |
+| --- | --- | --- |
+| 0-3 | `07 55 aa aa` | Start |
+| 4-7 | `00 aa 00 00` | When writing. When reading, `00 00 00` and then 0, 2 or 3, perhaps a leftover of the live data |
+| 8-9 | `37 5a` | The same for both. When it is missing, the controller answers `aa` <E is="firmware" fw="30, 94" /> |
+| 10-11 | `00 00` | Unknown, always 0 |
+| 12-130 | 119 settings | Numbers of 16 bits and [ports](/docs/en/settings/ports/) have the **low byte first** |
+| 131-132 | [CRC](#crc) of the bytes 12 to 130 | Low byte first |
+| 133-135 | `00 00 00` | Fills the last frame |
+
+**These pairs are the other way around than on serial,** named by their first settings byte: 2, 4, 7, 9, 11, 17, 22, 24, 26, 34, 39, 41, 43, 52, 54, 56, 61, 63, 65, every second one from 68 to 82 and from 85 to 99, 108 and 110. Two other programs have the same list. <E is="code" on="MetaHack" src="metahack" /> <E is="code" on="votol-monitor" src="votol-monitor" />
+
+### CRC
+
+CRC-16/XMODEM: polynomial `1021`, start value 0, no reflection, no XOR at the end. The text "123456789" gives `31c3`. The CAN samples in the [table of settings](/docs/en/settings/#all-settings) give `dada`, and the last frame of a Metacycle with these settings was `00 00 00 da da 00 00 00`. <E is="vehicle" /> The block of another vehicle with values that were published has `cdc3`. <E is="recorded" on="block in MetaHack" src="metahack" />
+
+This page doesn't show a complete block, because with `07` in front it would overwrite the settings of whoever sends it.
+
+## Where serial and CAN differ
+
+<span id="differences"></span>All bytes that aren't here are at the same place, and only swapped on CAN. The serial columns are for the blue adapter. What programs write is from EM_V3-40, V3-50, EMsport-SIA-1 and sport-9. <E is="software" src="votol-software" />
+
+| Byte | Serial, read | Serial, written | CAN |
+| --- | --- | --- | --- |
+| 0, model | `14`, made up by the adapter <E is="bench" /> | As it was read | `00`. The adapter writes a number of its own, such as `2e`. It is stored and read back, but does nothing else |
+| 13-16, [calibration](/docs/en/settings/calibration/#where-it-is) | `05 d2 00 51` | Not used by the adapter <E is="bench" /> | `00 00 00 00`, ignored |
+| 46, motor rotation | Bit `80` = reverse | The same, but [two programs invert it](/docs/en/files/settings/#rotation) | As on serial |
+| 46, bits `01`, `02`, `04`, and 51, bit `80` | Always 0, also if they are on | Always 0 | As they are in the controller |
+| 51, bit `20` | Always 0 <E is="bench" /> | Like in the program | As it is in the controller |
+| 49, 50, versions | `e8 71`, made up by the adapter <E is="bench" /> | As it was read | `00 00`, ignored |
+| 52-53, walk assist | Any number | Rounded to a whole percent | As on serial |
+| 67, [weak flux](/docs/en/settings/calibration/#weak-flux) | 3, made up by the adapter <E is="bench" /> | **Weak flux value** | **Weak flux value**, 10 |
+| 68-83, 85-100, ports | First digit mostly `c` | First digit always `c` | Function first |
+| 84, [weak flux](/docs/en/settings/calibration/#weak-flux) | **Weak flux value**, 10 | As it was read, also after a change | 0, ignored |
+| 101, [CAN setting](/docs/en/settings/#can-setting) | `20`, made up by the adapter <E is="bench" /> | As it was read | `00`, ignored |
+| 112-115 | [Leftovers](/docs/en/files/settings/#random-numbers) | As they were read | `51 00 d2 05`, the [calibration](/docs/en/settings/calibration/#where-it-is). Ignored |
+| 116-118 | Leftovers | As they were read | `00 00 00`, ignored |
+
+"Ignored" is about writing. <E is="firmware" fw="30, 94" /> The published block in MetaHack has the same places. <E is="recorded" on="block in MetaHack" src="metahack" />
+
+**A controller with a serial plug** is like the serial columns, but the versions are its own, and 101 is a [leftover](/docs/en/settings/#can-setting), too. <E is="firmware" fw="CAN_63, GD73, V3V4, W232, EM100, EM50" />
+
+## Writing with your own CAN adapter
+
+It works: a CANable and the Revvia CAN Bridge have read, written and restarted the controller of a Metacycle since December 31, 2026. <E is="vehicle" />
+
+1. Listen first, and only send [at the right speed](/docs/en/protocol/can/#speed).
+2. Ask for the [live data](/docs/en/protocol/live-data/) and check that the motor stands still. This needs the calibration, so read the settings before.
+3. Read the block twice, check both CRCs, compare them, and save one.
+4. Change the bytes of one setting in the block that you read. Keep the rest, also 67 and 112 to 115. Set the bytes 0 to 11 as in [the table](#the-block-on-can), calculate the CRC, and send all 17 frames without a long pause.
+5. Wait for `55`. Then give it a few seconds to store everything.
+6. [Restart](/docs/en/protocol/commands/#reset), read, and compare.
+
+<Aside type="danger" title="What goes wrong">
+
+- <span id="danger-lost-frame"></span>**A lost frame.** The frames have no numbers. Without the next one, the controller waits 0.5 seconds and then drops the block. Until then, it takes everything on `3ff` as a part of it. So be quiet for a second after a failure. Nothing was stored, but reading shows the new settings that arrived, mixed with the old ones, until a restart. <E is="firmware" fw="30, 94" />
+- <span id="danger-swap"></span>**A pair that isn't swapped.** 86.0 V becomes 2355.5 V, and the CRC is still right.
+- **A lost first frame.** Then the controller reads the rest as commands. If a frame of the settings happens to have `55 aa aa` in its bytes 1 to 3, it could be one. Don't send such a block. <E is="firmware" fw="30, 94" />
+- **Bytes copied from serial.** What serial has at 67 isn't the weak flux value, and 13 to 16 are empty here.
+
+</Aside>
+
+<span id="write-changes"></span>The blue adapter sets settings byte 0 to a number of its own and the block bytes 4 to 7 to `00 aa 00 00`. The controller checks neither. <E is="firmware" fw="30, 94" />

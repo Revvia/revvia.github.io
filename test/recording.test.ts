@@ -1758,7 +1758,7 @@ test('nothing of a failed recording gets into the next one', async () => {
     assert.equal((await t.store.text(2)).includes('damaged 3'), false);
 });
 
-// Reads a file like somebody who only has docs/capture-format.md. Gives each frame
+// Reads a file like somebody who only has /docs/en/files/recordings/. Gives each frame
 // with its time on the adapter's clock, in seconds.
 const readFile = (file: string) => {
     const clocks = new Map<number, { add: number; times: number }>();

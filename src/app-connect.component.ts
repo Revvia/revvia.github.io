@@ -102,7 +102,7 @@ import { SerialMethod, SerialService } from './services/serial.service';
                 </button>
             </div>
         </div>
-        <docs-link page="connecting"></docs-link>
+        <docs-link page="guides/connecting"></docs-link>
     `,
 })
 export class AppConnectComponent extends BaseComponent {

@@ -1,0 +1,87 @@
+---
+title: CAN messages
+description: Every CAN ID seen on vehicles with a Votol controller, who sends it, and which messages the controller accepts.
+---
+
+import E from '/src/components/E.astro';
+import { Aside } from '@astrojs/starlight/components';
+
+On the CAN bus, several devices talk all the time without being asked: the controller, the battery, the display and the charger. Each message has an ID that says what it is. This page lists all of them. How to *ask* the controller for something is on [CAN](/docs/en/protocol/can/).
+
+The blue Votol adapter only uses `3ff` and `3fe`. To see the rest, you need a [CAN adapter](/docs/en/adapters/can/).
+
+<Aside type="danger" title="Listen, don't imitate">
+Real devices on the vehicle send these messages too. Some of them lock the motor or change its power, and two senders with the same ID disturb the bus.
+</Aside>
+
+## All IDs
+
+IDs with eight digits are extended (29-bit) IDs, the short ones are 11-bit IDs. The bus has 250 kbit/s.
+
+| ID | Sender | Contents | How often | How we know |
+| --- | --- | --- | --- | --- |
+| `3ff`, `3fe` | Program, controller | [Requests and answers](/docs/en/protocol/can/). Other [channels](/docs/en/protocol/can/#channels) have lower IDs | When asked | <E is="vehicle" /> <E is="recorded" on="EM260" src="bananu7" /> |
+| [`100955a0`](/docs/en/can-messages/controller/#100955a0) | Controller | Voltage, current, speed number, temperatures | 50 ms on a Metacycle, 61 ms on a 93 V motorcycle | <E is="vehicle" /> <E is="recorded" on="93 V motorcycle" src="votol-monitor" /> |
+| [`10261022`](/docs/en/can-messages/controller/#10261022) | Controller | Gear, speed number, voltage, current | The same | <E is="vehicle" /> <E is="recorded" on="93 V motorcycle" src="votol-monitor" /> |
+| [`10261023`](/docs/en/can-messages/controller/#10261023) | Controller | Temperatures, throttle, faults | The same | <E is="vehicle" /> <E is="recorded" on="93 V motorcycle" src="votol-monitor" /> |
+| [`100855a0`](/docs/en/can-messages/controller/#100855a0) | Controller | Gear, switches, throttle, faults | The same | <E is="vehicle" /> <E is="recorded" on="93 V motorcycle" src="votol-monitor" /> |
+| [`1026105a`](/docs/en/can-messages/display/) | Display | Odometer, trip, speed | 1 s on a Metacycle, 250 ms in two programs | <E is="vehicle" /> <E is="code" on="Unu" src="librescoot" /> |
+| [`10261051`](/docs/en/can-messages/battery/#10261051) | Battery | Charge, main relay | 101 ms | <E is="vehicle" /> |
+| [`10261101`](/docs/en/can-messages/battery/#10261101) | Battery | Perhaps allowed currents | 101 ms | <E is="vehicle" /> |
+| [`10261041`](/docs/en/can-messages/battery/#charger) | Charger | State | 50 ms on a Metacycle, about 500 ms on a Fox R | <E is="vehicle" /> <E is="code" on="Fox R" src="fox-esp32" /> |
+| `556` | Battery | Unknown. Once, when it wakes up or the charger is plugged in | Once | <E is="vehicle" /> |
+| <span id="10262001"></span>`10262001` | Vehicle computer of an Unu scooter, to the controller | Unknown, perhaps commands | 100 ms | <E is="code" on="Unu" src="librescoot" /> |
+| [`0a010810`](/docs/en/can-messages/other-vehicles/#fox-controller) | Controller of a Fox R | Gear, speed, temperatures | Unknown | <E is="code" on="Fox R" src="fox-esp32" /> |
+| [`0a6d0d09` and others](/docs/en/can-messages/other-vehicles/#fox-battery) | Battery of a Fox R | Voltage, current, cells | Unknown | <E is="code" on="Fox R" src="fox-esp32" /> |
+| [`1810d0f3`, `1811d0f3`](/docs/en/can-messages/other-vehicles/#fox-battery) | Probably the charger of a Fox R | Voltage, current | Unknown | <E is="code" on="Fox R" src="fox-esp32" /> |
+| [`101`, `201`, `301`, `401`](/docs/en/can-messages/other-vehicles/#talaria-battery) | Battery of a Talaria, when asked | Voltage, current, cells, temperatures | 53 ms and slower | <E is="recorded" on="Talaria battery" src="talaria" /> |
+
+- **The `1026…` and `100…` IDs are Votol's, not a vehicle maker's.** Two owners recorded all four of the controller, on an [EM260-SP](https://endless-sphere.com/sphere/goto/post?id=1745608) and an [EM150/2-SP](https://endless-sphere.com/sphere/goto/post?id=1752305). <E is="recorded" on="EM260-SP, EM150/2-SP" src="forum-can" /> Programs for Bako vehicles and an Indonesian motorcycle use them too. <E is="code" on="Bako" src="bako" />
+- **Which firmware sends what:** 94, 30 and 260S send all four. CAN_63 sends only `10261022` and `10261023`. Firmware for serial has no CAN. <E is="firmware" fw="94, 30, 260S, CAN_63" />
+- **They can't be turned off,** says Votol's support, according to an owner. <E is="claim" on="forum" src="forum-can" />
+- No firmware that was read contains `10261041` or `10261051`, so the controller uses neither. <E is="firmware" fw="all read" />
+
+## On a Metacycle
+
+Recorded on December 28, 2026 and January 1, 2027. <E is="vehicle" />
+
+- About 100 messages a second in total.
+- The horn, turn signals, hazard lights and headlight aren't on this bus.
+- After switching off, the display stops within a second, the controller after about 6 seconds, and the battery about 15 to 20 seconds after that.
+- While charging, the controller sends nothing, even when the vehicle is switched on. The display does when it is on.
+
+<span id="accepted"></span>
+
+## What a controller accepts
+
+Read in the programs of 94, 30 and 260S. <E is="firmware" fw="94, 30, 260S" /> **None of it was tried on a vehicle,** except `3ff`. The controller doesn't check who sends a message. Some of these probably count only with matching settings, which wasn't followed to the end.
+
+| ID | Contents | What it does |
+| --- | --- | --- |
+| `3ff` | First byte `01`, `02`, `06`, `07`, `09` or `0a` | [Requests](/docs/en/protocol/can/#first-byte) |
+| `105aa0a5` | Byte 0: `01` valid, `06` gear, `80` off means lock. Byte 1: electric braking in % | Gear, lock and braking |
+| `105ba0a5` | Byte 0: `01` off means lock | Lock |
+| `0cff55a1`, `0cff55a2` | Byte 4: battery charge. In the first, `40` in the bits `c0` of byte 6 | Charge. Those bits set [fault 31](/docs/en/faults/#bit-31) |
+| `10261101` | Bytes 0-1 and 2-3 | Limits for the current out of the battery and back into it |
+| `1800f905` | Bytes 6-7, in 0.1 A | Current limit |
+| `358` | Bytes 0-1 and 4-5, per mille | Share of the sport current and the phase current |
+| `100ca3a5` | | Starts a long timer. Its use is unknown |
+| `100855a0` and the same ID on other channels | | Only for a second controller that follows a first one, with port function 64: throttle, gear and brake |
+| `10261002` | | The speed of a second controller. Only 94 and 260S |
+| `1026105a` | | Received and ignored |
+
+- `10261041` and `10262001` aren't accepted.
+- No message sets the size of the wheel or the unit of the speed. The [display](/docs/en/can-messages/display/) decides that.
+- CAN_63 takes messages too, but which IDs wasn't found.
+- Votol's list of blink codes has "no messages on the CAN bus", so some controllers seem to expect messages. <E is="claim" on="fault sheet" src="fault-sheet" />
+
+To prove one of these, it has to be sent to a controller on a desk or a stand while recording what changes.
+
+<span id="accepted-others"></span>
+
+## What other devices accept
+
+- **Display of a Metacycle:** it uses the controller's and the battery's messages. See [Display](/docs/en/can-messages/display/). <E is="vehicle" />
+- **Battery and charger of a Metacycle:** no message that they obey is known. The [charger](/docs/en/can-messages/battery/#charger) works without communication too.
+- **Other batteries** answer requests, or stay awake as long as they see the display's message. <E is="recorded" on="Talaria battery" src="talaria" /> <E is="code" on="battery project" src="f103-bms" />
+- Wiring diagrams in some manuals connect the battery to the CAN bus only to show its data. <E is="claim" on="manuals" src="manuals" />

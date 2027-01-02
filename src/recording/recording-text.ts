@@ -1,4 +1,4 @@
-// Writes a recording as text. docs/capture-format.md describes this for people
+// Writes a recording as text. /docs/en/files/recordings/ describes this for people
 // and programs that read it, so change both together.
 
 import { ClockRelation, toHostTime } from './clock-relation';
@@ -112,7 +112,7 @@ export const headerText = (
 
     return [
         '# Revvia CAN recording, format 1',
-        '# description: https://github.com/Revvia/revvia.github.io/blob/master/docs/capture-format.md',
+        '# description: https://revvia.github.io/docs/en/files/recordings/',
         `# app: Revvia ${info.app}`,
         `# source: ${info.source}`,
         `# bit rate: ${info.bitRate} kbit/s`,

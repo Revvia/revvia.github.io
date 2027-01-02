@@ -22,6 +22,8 @@ export interface LinkTransport {
         order: RemoteOrder,
         sending: (payload: Uint8Array) => void
     ): Promise<void>;
+    // The same for the message that sends the blue adapter back to the usual channel
+    sendAdapterChannel(sending: (payload: Uint8Array) => void): Promise<void>;
     // The same for the messages that restart the blue adapter, or the controller
     sendAdapterRestart(sending: (payload: Uint8Array) => void): Promise<void>;
     sendRestart(sending: (payload: Uint8Array) => void): Promise<void>;
@@ -45,6 +47,8 @@ export interface LinkSession {
     sendPage(order: WriteOrder, timeout: number): Promise<void>;
     // The same for a message of remote control
     sendRemote(order: RemoteOrder, timeout: number): Promise<void>;
+    // The same for the message that sends the blue adapter back to the usual channel
+    sendAdapterChannel(timeout: number): Promise<void>;
     // The same for the messages that restart the blue adapter, or the controller
     sendAdapterRestart(timeout: number): Promise<void>;
     sendRestart(timeout: number): Promise<void>;
@@ -132,6 +136,10 @@ export class ControllerLink {
             quiet: (ms) => this._quiet(signal, ms),
             request: (payload, timeout, accept) =>
                 this._request(signal, payload, timeout, accept),
+            sendAdapterChannel: (timeout) =>
+                this._sendOnce(signal, timeout, () =>
+                    this._transport.sendAdapterChannel(this._sending)
+                ),
             sendAdapterRestart: (timeout) =>
                 this._sendOnce(signal, timeout, () =>
                     this._transport.sendAdapterRestart(this._sending)

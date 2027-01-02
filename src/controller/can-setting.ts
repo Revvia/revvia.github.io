@@ -26,7 +26,7 @@ export const isFromCan = (settings: Settings) =>
 
 // What the usual blue adapter puts into all settings, whatever the controller says: the
 // model, the versions, a byte without a known meaning, and the byte above. See
-// docs/blue-adapter.md.
+// /docs/en/adapters/blue/.
 export const BLUE_ADAPTER: readonly (readonly [number, number])[] = [
     [0, 20],
     [49, 232],

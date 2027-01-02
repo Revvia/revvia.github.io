@@ -1,0 +1,288 @@
+---
+title: Settings
+description: All 119 bytes of settings of a Votol motor controller, with their places on serial and CAN, what each one does, and where firmware versions differ.
+---
+
+import E from '/src/components/E.astro';
+import SettingsRow from '/src/components/SettingsRow.astro';
+import SettingsTable from '/src/components/SettingsTable.astro';
+
+A controller has 119 bytes of settings. Programs read and write all of them at once, see [read and write](/docs/en/protocol/read-and-write/). This page says what each byte does.
+
+- **[Ports](/docs/en/settings/ports/):** what each wire does
+- **[Calibration](/docs/en/settings/calibration/):** voltage, current and weak flux
+- **[Locked settings](/docs/en/settings/locked/):** settings that come back after a restart, and hidden limits
+- **[Settings files](/docs/en/files/settings/):** the `.ini` files
+
+## Two families of firmware
+
+**The bytes 22 to 27 and 61 to 66 have two meanings.** Older firmware keeps flux weakening for each gear there. Newer firmware uses them for other things. So a good value from one controller can be nonsense in another: a flux weakening of 0 in mid gear becomes a starting phase current of 0. <E is="firmware" fw="30, 94, CAN_63, GD73, EM100, FD, V3V4, W232, EM50, EM234" />
+
+| Bytes | Older: V3V4, W232, EM50, EM234 | Newer: 30, 94, CAN_63, GD73, EM100, FD |
+| --- | --- | --- |
+| 22-23 | Flux weakening, sport | Flux weakening, all gears |
+| 24-25 | Flux weakening, high gear | KP of the current regulators |
+| 26-27 | Flux weakening, mid gear | Starting phase current |
+| 61-62 | W232 and EM234: like 22-23, for the second voltage. V3V4 and EM50: probably KI | KI of the current regulators |
+| 63-64 | Continuous phase current, not in EM234. In W232 and EM234 also like 24-25, for the second voltage | Continuous phase current |
+| 65-66 | The time for that. In W232 and EM234 also like 26-27, for the second voltage | Time until the continuous phase current |
+
+- **The older meaning was real:** on an EM-50 from 2019, more in 24-25 made the motor faster, 782 rpm with 1000 and [835 rpm with 1500](https://endless-sphere.com/sphere/goto/post?id=1489699). <E is="claim" on="forum" src="forum-main" />
+- **Nothing that a controller answers tells the families apart.** The versions 2.32 and 2.33 are in both.
+- 260S, V5.0, EM80S and EM100GT are close relatives of newer ones, so they probably belong there. These bytes weren't checked in them. <E is="guess" />
+- **Votol changed the names later than the firmware.** EM_V3-37 to V3-49 still say "flux weakening" in English, V3-50 has the new names. See [other names](#names). <E is="software" src="votol-software" />
+- In published settings files, both kinds of values occur. People probably typed flux weakening numbers because of the old names, and got a wrong KP. <E is="guess" />
+
+## Dangerous settings
+
+From the manuals of Votol, unless marked otherwise. <E is="claim" on="Votol manual" src="manuals" />
+
+| Setting | What can happen |
+| --- | --- |
+| <span id="danger-self-learning"></span>A port with a [self-learning function](/docs/en/settings/ports/) | The motor turns by itself after the next restart. Put the driven wheels off the ground, and set the port back afterwards |
+| <span id="danger-encoder"></span>Remote control and lock together, with firmware for a magnetic encoder | The same |
+| Currents above the limit of the model | The controller burns |
+| Charging current (7-8) and regenerative braking (48) above what the battery accepts | The battery turns itself off, and the controller can burn. Set both to 0 before you use an unknown battery |
+| Too much flux weakening (22-23) | It damages the magnets of the motor and the controller |
+| Hill descent control with a hub motor | The axle can become loose |
+| Starting torque (108-109) too high | The vehicle can drive away when it is turned on |
+| Undervoltage too low | The battery is discharged too far |
+| [Brand 15, or an undervoltage of 2.1 V](/docs/en/settings/locked/) | The controller stores hidden limits instead of settings <E is="firmware" fw="all read" /> |
+| A port with a [CAN ID function](#can-id) | The controller seems dead, because it uses other IDs <E is="firmware" fw="94" /> |
+
+## All settings
+
+- **Byte:** 0 to 118, over all pages. A settings file has byte 0 in line 1.
+- **Serial:** page, and the bytes in the [serial message](/docs/en/protocol/read-and-write/#writing).
+- **CAN:** frame.byte in the [block](/docs/en/protocol/read-and-write/#block). Frames count from 1.
+- **Sample:** read from a Metacycle through the blue adapter, and the same on the CAN bus. <E is="vehicle" /> Other vehicles need other values.
+
+Names, units and places are from Votol's programs and manuals. <E is="software" src="votol-software" /> The marks are for what the text adds. Most of that was read in version 94. Others are only named where they were checked.
+
+### Page 1: voltage and current
+
+<SettingsTable label="Settings bytes 0 to 16">
+<SettingsRow id="byte-0">5 EM-30S, 10 EM50S, 20 EM-100S, 30 EM150S, 40 EM-200S. It changes nothing in versions 30 and 94. The blue adapter [makes up this number](/docs/en/adapters/blue/#reading-settings), and published files of a 100GTR, an EM80S and an EM150 say EM-100S too. So it doesn't tell which controller it is. <E is="firmware" fw="30, 94" /> <E is="bench" /></SettingsRow>
+<SettingsRow id="byte-1" hasNumber={false}>First digit, the brand: 0 common, 1 lvyuan, 2 lima, 3 lvjia, 4 lvjia-1, 5 guangyang, `f` [locks the settings](/docs/en/settings/locked/). Second digit, the voltage: 0 = 48 V, 1 = 60 V, 2 = 72 V, 3 = 84 V, 4 = 96 V. 5 = 108 V isn't in Votol's programs. <E is="firmware" fw="94, CAN_63, GD73, V3V4, W232, EM100, EM50, EM234" /> Number 6 [confuses the blue adapter](/docs/en/adapters/blue/#values-that-it-changes). <E is="bench" /></SettingsRow>
+<SettingsRow id="byte-2">Cut to a [hidden limit](/docs/en/settings/locked/#hidden-limits). <E is="firmware" fw="all read" /></SettingsRow>
+<SettingsRow id="byte-4">Below it, the power falls. About 3 V above the undervoltage. <E is="claim" on="Votol manual" src="manuals" /></SettingsRow>
+<SettingsRow id="byte-6">How much the voltage has to rise before the fault ends</SettingsRow>
+<SettingsRow id="byte-7">Older name: busbar current. In version 94, it limits charging while braking, and discharging only as the lasting limit when sport mode has a time limit (byte 46, bit `40`). **Used after a restart.** Cut to a [hidden limit](/docs/en/settings/locked/#hidden-limits). <E is="firmware" fw="94" /> A Metacycle with 120 here and 250 in the bytes 17-18 took up to 223 A from the battery for a short time. <E is="vehicle" /></SettingsRow>
+<SettingsRow id="byte-9">See [phase current](#phase-current). Cut to a [hidden limit](/docs/en/settings/locked/#hidden-limits)</SettingsRow>
+<SettingsRow id="byte-11">The drive stops. Exactly 2.1 V [does something else](/docs/en/settings/locked/#factory-mode) in some versions</SettingsRow>
+<SettingsRow id="byte-13">Somewhere else on CAN, and can't be written here. See [calibration](/docs/en/settings/calibration/#where-it-is)</SettingsRow>
+<SettingsRow id="byte-15">The same</SettingsRow>
+</SettingsTable>
+
+### Page 2: gears and flux
+
+<SettingsTable label="Settings bytes 17 to 33">
+<SettingsRow id="byte-17">Older name: current limit of sport mode. In version 94, it is for all gears: high and sport get all of it, mid and low the share in the bytes 59 and 58. Reverse and the speed limiter get the share of low. Cut to the hidden limit of the bytes 7-8, but not in EM234. <E is="firmware" fw="94, EM234" /></SettingsRow>
+<SettingsRow id="byte-19">Share of the [highest motor speed](#byte-56). [Only works with speed limits on](#speed-limits)</SettingsRow>
+<SettingsRow id="byte-20">The same</SettingsRow>
+<SettingsRow id="byte-21">The same</SettingsRow>
+<SettingsRow id="byte-22">Current against the magnets of the motor, so that it can turn faster. The same unit as the phase current, not a speed. **Used after a restart.** Cut to a hidden limit. Only for sport in the [older family](#two-families-of-firmware), and low gear has none there. <E is="firmware" fw="94, V3V4, W232, EM50, EM234" /> Manuals: up to 1500 for hub motors with low magnets, 3000 for V-type motors. <E is="claim" on="Votol manual" src="manuals" /></SettingsRow>
+<SettingsRow id="byte-24">[Flux weakening for high gear](#two-families-of-firmware) in the older family. A third of it is used at low speed. <E is="firmware" fw="94" /> Wrong values can make the motor noisy or rough. <E is="guess" /></SettingsRow>
+<SettingsRow id="byte-26">[Flux weakening for mid gear](#two-families-of-firmware) in the older family. Only with soft start on, and not in sport: the phase current begins here and climbs to the bytes 9-10. <E is="firmware" fw="94" /></SettingsRow>
+<SettingsRow id="byte-28" hasNumber={false}>See [flags](#flags)</SettingsRow>
+<SettingsRow id="byte-29">Share of the highest motor speed, when the speed limiter is on. Also needs [speed limits on](#speed-limits)</SettingsRow>
+<SettingsRow id="byte-30">How fast the phase current climbs. Higher is faster. <E is="firmware" fw="94" /> In W232, and probably in the rest of the older family, soft start limits the voltage of the motor instead. <E is="firmware" fw="W232" /></SettingsRow>
+<SettingsRow id="byte-31">Sport mode ends by itself after this time, when byte 46 has bit `40`</SettingsRow>
+<SettingsRow id="byte-32">Until sport mode works again</SettingsRow>
+<SettingsRow id="byte-33">More flux weakening with more torque. Only used with a V-type motor (byte 28, bit `10`). Not the same as the [weak flux calibration](/docs/en/settings/calibration/#weak-flux). <E is="firmware" fw="94" /></SettingsRow>
+</SettingsTable>
+
+### Page 3: motor and temperature
+
+<SettingsTable label="Settings bytes 34 to 50">
+<SettingsRow id="byte-34">Negative angles are two's complement: `ff 88` is -120°</SettingsRow>
+<SettingsRow id="byte-36">The limits for the current fall in a line from here to byte 38. <E is="firmware" fw="94" /></SettingsRow>
+<SettingsRow id="byte-37">The motor stops with a [fault](/docs/en/faults/), and runs again 2 °C below. <E is="firmware" fw="94" /></SettingsRow>
+<SettingsRow id="byte-38">Where the line from byte 36 reaches its end. When it is above byte 37, the motor stops before. <E is="firmware" fw="94" /></SettingsRow>
+<SettingsRow id="byte-39">See [TC1 to TC3](#tc)</SettingsRow>
+<SettingsRow id="byte-41">See [TC1 to TC3](#tc)</SettingsRow>
+<SettingsRow id="byte-43">See [TC1 to TC3](#tc)</SettingsRow>
+<SettingsRow id="byte-45">Share of the highest motor speed. At most 30 %. <E is="claim" on="Votol manual" src="manuals" /></SettingsRow>
+<SettingsRow id="byte-46" hasNumber={false}>See [flags](#flags)</SettingsRow>
+<SettingsRow id="byte-47"></SettingsRow>
+<SettingsRow id="byte-48">The strongest braking with the motor. About 74 units of phase current for each percent. <E is="firmware" fw="94" /> Two-wheelers 15 to 20, others 20 to 30. <E is="claim" on="Votol manual" src="manuals" /></SettingsRow>
+<SettingsRow id="byte-49">2.32 here. The blue adapter [makes this up](/docs/en/adapters/blue/#reading-settings). On serial, it is a real number, but [only a generation](/docs/en/firmware/versions/). <E is="bench" /> <E is="firmware" fw="30, 94, W232, GD73" /></SettingsRow>
+<SettingsRow id="byte-50">1.13 here. The same</SettingsRow>
+</SettingsTable>
+
+### Page 4: speed limits and regulators
+
+<SettingsTable label="Settings bytes 51 to 67">
+<SettingsRow id="byte-51" hasNumber={false}>See [flags](#flags)</SettingsRow>
+<SettingsRow id="byte-52">Also called moving vehicle booster. Divided by 327, it is about the percentage, here 10 %</SettingsRow>
+<SettingsRow id="byte-54"></SettingsRow>
+<SettingsRow id="byte-56">Older name: "HDC lowest speed", which is wrong. [Only works with speed limits on](#speed-limits). <E is="firmware" fw="94" /> <E is="claim" on="Votol manual" src="manuals" /></SettingsRow>
+<SettingsRow id="byte-58">Share of the [battery current](#byte-17), not of the phase current. Also for reverse. <E is="firmware" fw="94" /></SettingsRow>
+<SettingsRow id="byte-59">The same for mid gear. <E is="firmware" fw="94" /></SettingsRow>
+<SettingsRow id="byte-60">How far the motor voltage may go above the normal maximum. **Used after a restart.** <E is="firmware" fw="94" /> Manuals say 0 to 14 or 20, but 7 of 27 published files have 100. <E is="claim" on="Votol manual" src="manuals" /></SettingsRow>
+<SettingsRow id="byte-61">[Flux weakening for the second voltage](#two-families-of-firmware) in W232 and EM234. Usually 200 to 600. Too low makes the motor rumble, too high makes it nervous. <E is="claim" on="forum" src="forum-main" /></SettingsRow>
+<SettingsRow id="byte-63">After a while, the phase current falls from the bytes 9-10 towards this value. <E is="firmware" fw="30, 94, CAN_63, GD73, EM100, V3V4, W232, EM50" /> Not found in EM234</SettingsRow>
+<SettingsRow id="byte-65">Higher is longer. **0 turns this protection off.** <E is="firmware" fw="94" /></SettingsRow>
+<SettingsRow id="byte-67"><strong>Read it at 84 and write it here,</strong> see [weak flux](/docs/en/settings/calibration/#weak-flux). EM234 doesn't have it. <E is="vehicle" /> <E is="firmware" fw="EM234" /></SettingsRow>
+</SettingsTable>
+
+### Page 5: ports
+
+Each port has two bytes: [options and function](/docs/en/settings/ports/). On CAN, the function comes first. EM234 has only the pages 1 to 4, so its ports can't be set. <E is="firmware" fw="EM234" />
+
+<SettingsTable label="Settings bytes 68 to 84">
+<SettingsRow id="byte-68" hasNumber={false}></SettingsRow>
+<SettingsRow id="byte-70" hasNumber={false}></SettingsRow>
+<SettingsRow id="byte-72" hasNumber={false}></SettingsRow>
+<SettingsRow id="byte-74" hasNumber={false}></SettingsRow>
+<SettingsRow id="byte-76" hasNumber={false}></SettingsRow>
+<SettingsRow id="byte-78" hasNumber={false}></SettingsRow>
+<SettingsRow id="byte-80" hasNumber={false}></SettingsRow>
+<SettingsRow id="byte-82" hasNumber={false}>The blue adapter always makes the first digit a 5. <E is="bench" /></SettingsRow>
+<SettingsRow id="byte-84">See [weak flux](/docs/en/settings/calibration/#weak-flux)</SettingsRow>
+</SettingsTable>
+
+### Page 6: more ports
+
+<SettingsTable label="Settings bytes 85 to 101">
+<SettingsRow id="byte-85" hasNumber={false}></SettingsRow>
+<SettingsRow id="byte-87" hasNumber={false}></SettingsRow>
+<SettingsRow id="byte-89" hasNumber={false}></SettingsRow>
+<SettingsRow id="byte-91" hasNumber={false}></SettingsRow>
+<SettingsRow id="byte-93" hasNumber={false}></SettingsRow>
+<SettingsRow id="byte-95" hasNumber={false}></SettingsRow>
+<SettingsRow id="byte-97" hasNumber={false}></SettingsRow>
+<SettingsRow id="byte-99" hasNumber={false}>Its function can [move the controller to another CAN channel](#can-id)</SettingsRow>
+<SettingsRow id="byte-101" hasNumber={false}>See [CAN setting](#can-setting)</SettingsRow>
+</SettingsTable>
+
+### Page 7: throttle
+
+<SettingsTable label="Settings bytes 102 to 118">
+<SettingsRow id="byte-102">The motor starts from here. See [throttle voltages](#throttle-volts)</SettingsRow>
+<SettingsRow id="byte-103">Full power from here</SettingsRow>
+<SettingsRow id="byte-104">Below it, the controller reports a fault of the throttle</SettingsRow>
+<SettingsRow id="byte-105">Above it, the same</SettingsRow>
+<SettingsRow id="byte-106">How fast the torque falls when you release the throttle. Below 15, it is 15. <E is="firmware" fw="30, 94" /></SettingsRow>
+<SettingsRow id="byte-107">How fast the torque rises. At least 15, and doubled in sport mode. <E is="firmware" fw="94" /></SettingsRow>
+<SettingsRow id="byte-108">Torque around zero, which takes up the play of a chain or gears. Too high, and the vehicle [can drive away](#dangerous-settings). <E is="firmware" fw="94" /></SettingsRow>
+<SettingsRow id="byte-110">The same</SettingsRow>
+<SettingsRow id="byte-112" hasNumber={false}>See [what the leftovers are](/docs/en/files/settings/#random-numbers) and [calibration](/docs/en/settings/calibration/#where-it-is)</SettingsRow>
+</SettingsTable>
+
+## Flags
+
+A bit that is on turns the function on, unless the table says something else.
+
+| Bit | Byte 28 | Byte 46 | Byte 51 |
+| --- | --- | --- | --- |
+| `01` | Speed limiter. EM234 switches it by itself when a button is pressed several times after the start | No effect. In EM234: hill hold control | Walk assist |
+| `02` | Start in high gear | No effect | [Speed limits](#speed-limits), also called hill descent control (HDC) |
+| `04` | Start in mid gear | No effect | Speedometer output: off = hall, on = one-wire |
+| `08` | Start in low gear | Hill hold control. In EM234, that is `01` | Cruise control |
+| `10` | Motor type: off = surface, on = V-type | Exchange phase wires blue and green | [Double voltage detection](#double-voltage) |
+| `20` | Gear changing: off = button, on = switch | Exchange hall wires yellow and blue | Double voltage: off = low, on = high |
+| `40` | Low brake. V3-50 calls it noise reduction | Sport mode ends by itself | Secure boot |
+| `80` | Soft start | Motor rotation: off = forward, on = reverse | [Automatic cruise control](#automatic-cruise) |
+
+- **Byte 28:** without `02`, `04` and `08`, the starting gear stays as it is. <E is="firmware" fw="94" />
+- **Byte 46:** `01` to `04` are stored without an effect. <E is="firmware" fw="30, 94" /> In EM234, `01` is hill hold control. <E is="firmware" fw="EM234" />
+- **Byte 51:** `20` is only accepted together with `10` and `40`, and `80` only with `08`. <E is="firmware" fw="30, 94" /> With `10` on, the controller changes `20` by itself. <E is="firmware" fw="CAN_63, GD73, V3V4, W232, EM100, EM50, EM234" />
+- **Votol's programs turn some bits off,** and two of them [invert the motor rotation](/docs/en/files/settings/#rotation) with every write.
+
+### Speed limits
+
+**With bit `02` of byte 51 off, the controller skips every speed limit:** the percentages of the gears, the speed limiter and the highest motor speed. With it on, it also brakes above the highest speed, up to the strength in byte 48. So "hill descent control" is only a part of what it does. <E is="firmware" fw="30, 94, CAN_63, GD73, V3V4, W232, EM100, EM50, FD" /> Most people who tried it agree, one doesn't. <E is="claim" on="forum" src="forum-main" />
+
+### Automatic cruise
+
+Holding the throttle still for 8 seconds turns cruise control on, when the bits `80` and `08` of byte 51 are on. Releasing the throttle afterwards doesn't end it. <E is="firmware" fw="30" />
+
+- It is in 30, CAN_63, GD73, V3V4, W232, EM100, EM50 and EM234.
+- **94 and FD ignore bit `80`.** They only have cruise control [by a button](/docs/en/settings/ports/). <E is="firmware" fw="94, FD" />
+- **A controller with a serial plug always says that bit `80` is off** when you read it. So every program that sends back what it read turns automatic cruise off. <E is="firmware" fw="all 11 with a serial plug" />
+- EM_V3-40 and V3-50 always write bit `80` as 0. <E is="software" src="votol-software" />
+
+### Double voltage
+
+For vehicles with two kinds of batteries. **Don't turn it on with 30, 94 or 260S.** For the other voltage, they still take their values from the places of the [older family](#two-families-of-firmware): the flux weakening comes from KI, and the speed of the high gear from the overmodulation, such as 20 %. <E is="firmware" fw="30, 94, 260S" /> W232 and EM234 have a second set of values for it, in the bytes 58 to 66. All others that were read always use the first set, so turning it on gives the other voltage no values of its own. That is also so in V3V4 and EM50, although they are old. <E is="firmware" fw="W232, EM234, V3V4, EM50, CAN_63, GD73, EM100, V5.0, EM80S, EM100GT, FD" />
+
+## Phase current
+
+The bytes 9-10, 22-23, 26-27 and 63-64 have the same unit, which isn't ampere. The live data shows the axis currents in it, too. Votol's programs show the plain number.
+
+- **On a Metacycle, one unit is about 0.077 A,** the peak of the wave. So 9960 is about 770 A. It was calculated from the power of the battery in recordings of the vehicle, at steady speed and while accelerating. The results agree within about 10 %, but they depend on a formula for the voltage that was read from the code. A clamp meter on a phase wire would prove it. <E is="vehicle" />
+- **On an EM150SP, somebody measured about 500 A with 9999,** which is 0.05 A for each unit. <E is="claim" on="forum" src="forum-main" /> Other controllers probably have another scale. <E is="guess" />
+- The firmware has a highest value of its own: 14941 in 30, 94 and 260S, 9960 in EM234, and 10826 in all others. <E is="firmware" fw="all read" />
+- Every model has its own maximum, and it may only be lowered. <E is="claim" on="Votol manual" src="manuals" />
+
+## TC1 to TC3
+
+<span id="tc"></span>Votol's programs hide the bytes 39 to 44 behind the names "T.C.1" to "T.C.3". Each firmware uses them in its own way. The built-in numbers are 200, 9300 and 9428 in all of them. The sample has 105 for the first one, because it is a temperature in version 94.
+
+| Firmware | 39-40 | 41-42 | 43-44 |
+| --- | --- | --- | --- |
+| 94, 260S | Temperature of the controller from which the power falls. 23 °C above, it stops after a while, and 25 °C above at once. Outside 51 to 199, it is 120 | [Two uses](#damping) | Byte 43: factor for the speed that it sends, only [with one option of the display port](/docs/en/can-messages/controller/). Byte 44: no effect found |
+| EM100GT | Temperature, the same | The same | Byte 43 the same. Byte 44: no effect found |
+| V5.0 | Temperature, the same | The same | No effect found |
+| FD | Temperature, the same | The same | Byte 43 the same. Byte 44: limit when traction control is off |
+| 30 | No effect found. Its limits are fixed: less power from 90 °C and a stop above 114 °C | Only the correction of the [two uses](#damping) | No effect found |
+| V3V4, W232, EM50, EM234 | Factor for a calculated load, usually 200 | Load from which the power falls | Load at the end of that |
+| CAN_63 | The same factor | The same load, and also the correction of the [two uses](#damping) | The same load. Byte 44 also has a second use that is unknown |
+| GD73, EM100, EM80S | The same factor | Only the correction. The load limits are fixed, 9300 and 9428 | Byte 44 has a use that is unknown |
+
+<E is="firmware" fw="all read" /> Changes of 39-40 as a temperature, of 43, and the correction by 42 only work after a restart.
+
+<span id="damping"></span>**The two uses of 41-42:**
+
+- **Correction:** if the number isn't 9300, four times the byte 42 is subtracted from two measured values, probably the phase currents. So 9300 means no correction. 9301 would mean 4 × 85 = 340, not 1. What it is good for is unknown. <E is="firmware" fw="94, 30, 260S, CAN_63, GD73, EM100, V5.0, EM80S, EM100GT, FD" />
+- **Scale:** if the number is odd, the current regulators use another scale for KP and KI in some situations. <E is="firmware" fw="94, 260S, V5.0, EM100GT, FD" />
+
+**To correct a shown speed with byte 43,** people use 64 × real speed ÷ shown speed, so 64 changes nothing. Votol's programs show both bytes as one number, which is 256 times that. <E is="claim" on="forum" src="forum-main" /> The code of 94 fits: without a number, it calculates as if about 63 were there. <E is="firmware" fw="94" /> [Somebody saw no change at all](https://endless-sphere.com/sphere/goto/post?id=1838847), also with 0. That is normal for most firmware in this table.
+
+## CAN setting
+
+Byte 101, as Votol's programs use it: the second digit is the channel, from 0 = A to 7 = H. The bits `30` are the speed: `00` = 1 Mbit/s, `10` = 500, `20` = 250 and `30` = 125 kbit/s. Bit `80` is automatic. <E is="software" src="votol-software" />
+
+- **No controller firmware was found that uses it.** 30 and 94 send 0, and their speed is fixed at 250 kbit/s. <E is="firmware" fw="30, 94, CAN_63, GD73, V3V4, W232, EM100, EM50, FD" />
+- **The blue adapter puts its own channel there,** `20` for channel A. <E is="bench" />
+- **On serial, it is a leftover:** the last byte of the message before. In all 27 published files, it is the same as byte 118. <E is="recorded" on="files of other controllers" src="forum-main" />
+
+<span id="can-id"></span>**The real switch is the function of port PD15.** With a CAN ID function, version 94, 30 and 260S use [another channel](/docs/en/protocol/can/#channels) after the next start. Then the controller seems dead, because the program asks on channel A. <E is="firmware" fw="30, 94, 260S" /> Channel B and the way back were tried on a Metacycle. <E is="vehicle" /> That would explain reports that writing without reading first repaired a controller. <E is="guess" />
+
+## Throttle voltages
+
+<span id="throttle-volts"></span>How EM_V3-40 converts the bytes 102 to 105. It rounds down twice. <E is="software" src="votol-software" />
+
+- **Byte to volts:** times 550, divided by 255, without the decimals, plus 2, divided by 100. So 58 is 1.27 V.
+- **Volts to byte:** times 255, divided by 5.5, without the decimals. So 1.27 is 58, and 1.26 too, which is shown as 1.27 afterwards.
+- **Checked** with what EM_V3-40 showed for a Metacycle: 15 is 0.34, 58 is 1.27, 199 is 4.31 and 223 is 4.82. <E is="vehicle" />
+
+## What needs a restart
+
+Restart after every write, because only then it is clear [what was stored](/docs/en/protocol/read-and-write/#what-happens-after-a-write). In version 94, these don't even work before that: 7-8, 22-23, 39-40, the [correction by 41-42](#damping), 43, 60, and the CAN channel of PD15. <E is="firmware" fw="94" />
+
+## Other names
+
+<span id="names"></span>The same bytes in Votol's programs. People in forums use all of these names. <E is="software" src="votol-software" />
+
+| Byte | Until EM_V3-49 | EM_V3-50 and newer |
+| --- | --- | --- |
+| 7-8 | Busbar current | Regenerative |
+| 17-18 | Current-Limiting (sport) | Max Current |
+| 22-23 | Flux-Weakening Value, left | Flux-Weakening |
+| 24-25 | High Flux-Weakening, left | KP |
+| 26-27 | Mid Flux-Weakening, left | Start phase current |
+| 28, bit `40` | Low brake | Motor noise reduction |
+| 33 | Flux-Weakening compensation | MTPA |
+| 39-40 | T.C.1 | T.C.1, controller temperature protection |
+| 41-42 | T.C.2 | Damping factor |
+| 43-44 | T.C.3 | Display speed / TCS sensitivity |
+| 56-57 | HDC lowest speed | Max. limited RPM |
+| 58, 59 | Low (%), Mid (%), right | Low and mid speed current |
+| 60 | High (%), right | Over Modulation |
+| 61-62 | Flux-Weakening Value, right | KI |
+| 63-64 | High Flux-Weakening, right | Limit phase current |
+| 65-66 | Mid Flux-Weakening, right | Protect time |
+
+The temperatures of the motor and TC1 to TC3 are [hidden](/docs/en/settings/calibration/#the-hidden-panel) in most versions.

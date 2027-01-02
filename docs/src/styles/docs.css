@@ -1,0 +1,90 @@
+/* Wide tables need the room more than text does. */
+:root {
+    --sl-content-width: 56rem;
+}
+
+.evidence {
+    display: inline-block;
+    /* Keeps its hidden text inside tables that scroll. */
+    position: relative;
+    padding: 0 0.45em;
+    border: 1px solid currentColor;
+    border-radius: 0.6em;
+    font-size: 0.75em;
+    font-weight: 600;
+    line-height: 1.5;
+    text-decoration: none;
+}
+
+/* Dashed: nobody showed it. */
+.evidence.claim,
+.evidence.guess {
+    border-style: dashed;
+}
+
+.evidence.vehicle {
+    color: #0b5d1e;
+}
+
+.evidence.bench,
+.evidence.recorded {
+    color: #0b4a8f;
+}
+
+.evidence.firmware {
+    color: #00595f;
+}
+
+.evidence.software,
+.evidence.code {
+    color: #6b3a9a;
+}
+
+.evidence.claim {
+    color: #5a5a5a;
+}
+
+.evidence.guess {
+    color: #a30f24;
+}
+
+:root[data-theme='dark'] .evidence.vehicle {
+    color: #7fdc94;
+}
+
+:root[data-theme='dark'] .evidence.bench,
+:root[data-theme='dark'] .evidence.recorded {
+    color: #8cc0ff;
+}
+
+:root[data-theme='dark'] .evidence.firmware {
+    color: #6fdce4;
+}
+
+:root[data-theme='dark'] .evidence.software,
+:root[data-theme='dark'] .evidence.code {
+    color: #cfaaf5;
+}
+
+:root[data-theme='dark'] .evidence.claim {
+    color: #c4c4c4;
+}
+
+:root[data-theme='dark'] .evidence.guess {
+    color: #ff9aa8;
+}
+
+.frames {
+    overflow-x: auto;
+    padding: 0.8em;
+    background: var(--sl-color-gray-7, var(--sl-color-gray-6));
+    border: 1px solid var(--sl-color-gray-5);
+}
+
+tr:target > * {
+    background: var(--sl-color-accent-low);
+}
+
+td code {
+    white-space: nowrap;
+}

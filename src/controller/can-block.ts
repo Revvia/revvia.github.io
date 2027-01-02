@@ -6,7 +6,7 @@ import { WEAK_FLUX_BYTE, WRITTEN_WEAK_FLUX_BYTE } from './write-layout';
 
 // The CAN bus has the same settings as the serial messages, but not all in the same
 // place. The usual blue adapter translates that by itself. For adapters that only
-// pass on frames, this does it. The places are in docs/can-bus.md.
+// pass on frames, this does it. The places are in /docs/en/protocol/read-and-write/.
 
 // Numbers with 16 bits have their low byte first there. A port counts as one number.
 const swapped: readonly number[] = [
@@ -35,7 +35,7 @@ const VOLTAGE_CALIBRATION = 114;
 
 // From what the controller sends when it is read. The model, the versions and the CAN
 // bus settings aren't there. They become 0, because nobody can tell if a number there
-// is real. See docs/blue-adapter.md.
+// is real. See /docs/en/adapters/blue/.
 export const settingsFromCan = (bytes: readonly number[]): Settings => {
     const result = swap(bytes).fill(0, LEFTOVERS);
 

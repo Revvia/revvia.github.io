@@ -16,7 +16,7 @@ import { WriteService } from '../src/services/write.service';
 import { writeField } from '../src/controller/field-values';
 
 // The bytes on the wire. The frames are written by hand from the protocol page
-// and docs/writing.md, and not made by the app's code.
+// and /docs/en/revvia/writing/, and not made by the app's code.
 
 beforeEach(beginTest);
 afterEach(endTest);
@@ -233,6 +233,9 @@ test('the times that were not changed for tests', async () => {
     assert.equal(standard.reads, 6);
     assert.equal(standard.silentReads, 3);
     assert.equal(timing.writeTimeout, 2000);
+    assert.equal(timing.channel, 500);
+    // Most updates of the firmware are finished before the adapter changes its channel.
+    assert.ok(timing.readAttempts * timing.readTimeout >= 9000);
     const { device, plan, settings, write } = await start();
     // This one says when pages come faster than from the original software.
     device.gap = 100;

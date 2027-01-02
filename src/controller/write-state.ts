@@ -16,7 +16,7 @@ import { VERSIONS } from './can-setting';
 
 // What is known about a controller that was written to. Everything here is a pure
 // function, and nothing else decides what the app says about it. The rules are in
-// docs/writing.md, and the numbers below are the ones from there.
+// /docs/en/revvia/writing/, and the numbers below are the ones from there.
 //
 // There is one record for each controller, not for each write. writeVerdict()
 // compares what it should have ("wanted") with what was read last ("now"). So a

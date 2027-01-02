@@ -11,7 +11,7 @@ import { usbId, UsbSerialPort } from './usb-serial-port';
 import { usbSlcan } from './usb-slcan';
 import { within } from '../controller/async';
 
-// Votol's USB adapter for CAN bus, translucent blue. See docs/blue-adapter.md.
+// Votol's USB adapter for CAN bus, translucent blue. See /docs/en/adapters/blue/.
 const BLUE_ADAPTER = { usbProductId: 0x55d8, usbVendorId: 0x1a86 };
 
 export enum SerialState {

@@ -1,0 +1,66 @@
+---
+title: How we know
+description: What the evidence marks in these docs mean, which controllers and firmware the facts come from, and how numbers are written.
+---
+
+import E from '/src/components/E.astro';
+
+Votol controllers differ, and so do the programs inside them. A fact that is true for one can be wrong for yours. So each fact has a mark that says where it comes from. Click on a mark to get here, or to its source.
+
+## Marks
+
+From the strongest to the weakest:
+
+| Mark | Meaning | What it doesn't tell |
+| --- | --- | --- |
+| <E is="vehicle" /> | We recorded or measured it on a real vehicle, a Sondors Metacycle with a custom EM200-2/SP controller and firmware 94 | If other controllers do the same |
+| <E is="recorded" on="EM260" /> | Somebody else recorded it and published the recording. The mark names the vehicle or controller | The firmware is mostly unknown |
+| <E is="bench" /> | Seen on a desk, with a real [blue adapter](/docs/en/adapters/blue/) and a program that played the controller | What a real controller does |
+| <E is="firmware" fw="30, 94" /> | Read in the program inside the controller, in the versions that are named. See [all firmware that was read](/docs/en/firmware/versions/) | If it works like that in practice. A mistake in reading is possible |
+| <E is="software" /> | Found in Votol's own programs, such as EM_V3-40 | What a controller does with it |
+| <E is="code" /> | Somebody's program relies on it | If it ever worked |
+| <E is="claim" /> | Somebody says so without showing data. Votol's manuals count as this too | If it is true |
+| <E is="guess" /> | It fits what we know, but nobody has checked it | |
+
+Two marks next to each other mean that both support the fact. Copies of each other count as one source.
+
+Without a mark, a sentence is a general rule, or it repeats something that is marked nearby.
+
+**When sources disagree,** a recording wins against code, and code wins against a claim. The [contradictions](/docs/en/open-questions/#contradictions) say what was decided and why.
+
+**Calculated examples** were made with the described rules, by [a script of these docs](https://github.com/Revvia/revvia.github.io/blob/master/docs/src/lib/votol.ts). They were not seen on a bus.
+
+## How the facts were found
+
+- **Recordings of the vehicle:** since December 2026, with the CAN bus and the serial side of the blue adapter at the same time. What the driver did was written down or filmed.
+- **Recordings on the bench:** the blue adapter on a desk, connected to a CANable that played the controller and could answer wrongly on purpose.
+- **Firmware:** the programs of [16 files](/docs/en/firmware/versions/) were taken apart and read. Some parts were also run in a simulated processor. Neither the files nor the code are published, because they belong to others.
+- **Votol's programs:** 14 programs for Windows, and apps for WeChat and Android.
+- **Other people's work:** published code, recordings and forum posts, see [sources](/docs/en/sources/).
+
+## Firmware names
+
+Votol's firmware has no reliable version number. The [blue adapter](/docs/en/adapters/blue/) even answers 2.32 and 1.13 for every controller. So these docs use short names, mostly from the names of the files: "94" is the file for an EM150-3 with the number 94. The [list of firmware](/docs/en/firmware/versions/) has all of them.
+
+## Numbers
+
+- **Numbers in `this type` are hexadecimal,** also IDs. All others are decimal. So `10` is 16.
+- **Bytes are counted from 0, frames from 1.** CAN byte 9 of a message is byte 1 of its second frame, written 2.1.
+- **Bits in bytes are named by their value.** Bit `20` is on in `20`, `21` and `30`, but not in `10`. Fault bits also have a number, counted from 0.
+- **Fractions are sent as whole numbers.** 86.0 V is 860, which is `03 5c`.
+- **Negative numbers** are two's complement: `ff` is -1, and `ff fe` is -2. When the highest bit is on, subtract 256 (one byte) or 65536 (two bytes).
+- **Byte order** differs. "High byte first" means that 860 is `03 5c`, and "low byte first" that it is `5c 03`.
+
+## Words
+
+| Word | Meaning |
+| --- | --- |
+| CAN bus | Two wires that several devices share to talk to each other, see [Wikipedia](https://en.wikipedia.org/wiki/CAN_bus) |
+| Frame | One package on the CAN bus, with an ID and up to 8 bytes |
+| Broadcast | A message that a device sends all the time, without being asked |
+| Blue adapter | Votol's USB adapter for CAN bus. It [translates](/docs/en/adapters/blue/), so programs speak serial with it |
+| BMS | The computer in the battery |
+| Busbar current | The current between battery and controller |
+| Phase current | The current between controller and motor |
+| EBS | Braking with the motor |
+| Boot program | A small program in the controller that starts the firmware and can replace it |

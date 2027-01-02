@@ -1,0 +1,208 @@
+---
+title: Live data and remote control
+description: The SHOW message of a Votol controller, byte by byte, with voltage, current, faults, speed, temperatures, axis values, gear, state and remote control.
+---
+
+import E from '/src/components/E.astro';
+import Frames from '/src/components/Frames.astro';
+import { Aside } from '@astrojs/starlight/components';
+import { answerToCan, parseHex, showRequest, showToCan, toHex } from '/src/lib/votol.ts';
+
+export const frames = (id, bytes) =>
+    Array.from({ length: bytes.length / 8 }, (_, i) => `${id}     ${toHex(bytes.slice(i * 8, i * 8 + 8))}`).join('\n');
+export const both = (serial, id, can) => `serial  ${toHex(serial)}\n${frames(id, can)}`;
+export const request = showRequest({ weakFlux: 10, voltage: 1490, current: 81 });
+export const parked = parseHex('c0 14 0d 59 42 03 03 00 00 00 00 00 00 00 00 00 32 32 00 00 49 00 8b 0d');
+
+`SHOW` asks for the values of this moment. The same message can also turn the motor or store the calibration. Values that the controller sends without a request are on [Controller](/docs/en/can-messages/controller/).
+
+On serial, a request and an answer have [24 bytes](/docs/en/protocol/serial/#message). On [CAN](/docs/en/protocol/can/), the request has 2 frames and the answer 3.
+
+## Request
+
+<Aside type="danger" title="A request changes the controller">
+The controller measures with the calibration in this message at once. Read the settings of the controller first, and use its own [calibration](/docs/en/settings/calibration/). Never copy a request from somewhere else, also not from this page.
+</Aside>
+
+What happens with wrong values:
+
+- **With 0 as calibration,** a controller measured 0 V instead of 93.0 V, reported undervoltage, and its motor didn't turn at full throttle. <E is="recorded" on="93 V motorcycle" src="votol-monitor" /> EM_V3-40 sends 0 when its Display page is opened before Connect. <E is="software" src="votol-software" />
+- **With the values of somebody else,** an EM50-4 reported undervoltage. Many programs copied one request from a forum. <E is="claim" on="forum" src="forum-serial" />
+- **With slightly wrong values,** nothing may look wrong, but the limits for voltage and current then work at the wrong point. <E is="guess" />
+
+| Serial | CAN | Metacycle | Meaning | How we know |
+| ------ | --- | --------- | ------- | ----------- |
+| 0-4 | | `c9 14 02 53 48` | Start and "SH" | <E is="vehicle" /> |
+| 5-6 | | `4f 57` | "OW". For the blue adapter, they can select a [channel](/docs/en/protocol/can/#channel-of-the-adapter) | <E is="bench" /> |
+| | 0-3 | `09 55 aa aa` | Start on CAN | <E is="vehicle" /> |
+| 7-11 | 4 (serial 11) | `00` | Unknown, always 0 | <E is="vehicle" /> |
+| 12 | 5 | `aa` | `aa` = normal, **`55` = [remote control](#remote-control)** | <E is="vehicle" /> <E is="firmware" fw="30, 94" /> |
+| 13-14 | 6-7 | `00 00` | Throttle for remote control | <E is="vehicle" /> <E is="firmware" fw="94" /> |
+| 15 | 8 | `00` | What to show: `00` = battery, `08` = axis currents, `10` = axis voltages. The other bits are for remote control | <E is="vehicle" /> <E is="firmware" fw="94" /> |
+| 16 | 9 | `0a` | [Weak flux calibration](/docs/en/settings/#byte-84), here 10. Only used when axis values were on in the request before | <E is="firmware" fw="94" /> |
+| <span id="save-calibration"></span>17 | 10 | `aa` | `aa` = use the calibration. `55` = [store it](/docs/en/settings/calibration/). That stores what the controller uses at the moment, not what is in this message, and only at 0 rpm without a fault | <E is="firmware" fw="94" /> |
+| 18-19 | 11-12 | `05 d2` | Voltage calibration, here 1490 | <E is="vehicle" /> <E is="firmware" fw="94" /> |
+| 20-21 | 13-14 | `00 51` | Current calibration, here 81 | <E is="vehicle" /> <E is="firmware" fw="94" /> |
+| 22 | 15 | `50` | XOR of the **serial** bytes 0 to 21, also on CAN | <E is="vehicle" /> <E is="recorded" on="EM260" src="bananu7" /> |
+| 23 | | `0d` | End | <E is="vehicle" /> |
+
+- **Let your program refuse** anything but `aa` at the serial bytes 12 and 17, unless it is made for that.
+- **Check the calibration.** One program refuses a voltage calibration outside of 300 to 6000, and a current calibration outside of 5 to 3000. <E is="code" src="votol-monitor" />
+- **The XOR on CAN:** start with `dc` and go on with the CAN bytes 4 to 14. `dc` comes from the serial bytes that aren't on the bus. With `4f 59` instead of `4f 57`, it is `d2`. <E is="vehicle" /> Versions 30 and 94 don't check this byte. <E is="firmware" fw="30, 94" />
+- **One request at a time.** A new one is ignored until the last answer was sent. <E is="firmware" fw="94" /> On CAN, one every 60 ms was answered. <E is="recorded" on="93 V motorcycle" src="votol-monitor" /> The blue adapter needs more time: every 100 ms works, and at 50 ms it drops frames. <E is="bench" />
+
+An example with the calibration of one Metacycle: <E is="vehicle" />
+
+<Frames label="Request of a Metacycle, on serial and on CAN" text={both(request, '3ff', showToCan(request))} />
+
+And one of an EM260, with the voltage calibration 1500 and the current calibration 26. The first frame is from a forum, the second was recorded. <E is="recorded" on="EM260" src="bananu7" />
+
+<Frames label="Request, EM260" text={`3ff     09 55 aa aa 00 aa 00 00
+3ff     00 18 aa 05 dc 00 1a 07`} />
+
+## Answer
+
+The high byte comes first, on serial and on CAN. The sample is a Metacycle whose motor slowly turned the lifted wheel. "Here" means about 21,000 recorded answers of that controller. Unless marked otherwise: <E is="vehicle" /> <E is="recorded" on="EM260" src="bananu7" /> <E is="recorded" on="93 V motorcycle" src="votol-monitor" />
+
+| Serial | CAN (frame.byte) | Sample | Meaning |
+| ------ | ---------------- | ------ | ------- |
+| 0-1 | 0-3 (1.0 to 1.3) | `c0 14` | Start. `09 55 aa aa` on CAN |
+| 2-4 | 4-6 (1.4 to 1.6) | `0d 59 42` | Added by the adapter. Always 0 on CAN |
+| 5-6 | 7-8 (1.7 to 2.0) | `02 ff` | Battery voltage in 0.1 V: 76.7 V. Or [axis values](#axis-values) |
+| 7-8 | 9-10 (2.1 to 2.2) | `00 07` | Battery current in 0.1 A, signed: 0.7 A. `ff f8` is -0.8 A. Or [axis values](#axis-values) |
+| 9 | 11 (2.3) | `00` | Unknown. Always 0 here, `01` and `02` on other vehicles |
+| 10-13 | 12-15 (2.4 to 2.7) | `00 00 00 00` | [Faults](/docs/en/faults/), 32 bits. They [stay after the fault is over](#faults-that-stay) |
+| 14-15 | 16-17 (3.0 to 3.1) | `00 58` | Motor speed in rpm, signed: 88 |
+| 16 | 18 (3.2) | `35` | Controller temperature in °C + 50: 3 °C |
+| 17 | 19 (3.3) | `33` | Motor temperature in °C + 50: 1 °C |
+| 18-19 | 20-21 (3.4 to 3.5) | `00 00` | "Temperature coefficient". Always 0 here, and nothing in version 94 fills it <E is="firmware" fw="94" />. A forum example has `22 d6` = 8918 <E is="claim" on="forum" src="forum-serial" /> |
+| <span id="gear-flags"></span>20 | 22 (3.6) | `01` | [Gear and flags](#gear-and-flags) |
+| 21 | 23 (3.7) | `03` | [State](#state) |
+| 22-23 | | `64 0d` | XOR and end. On CAN, every frame has its own checksum |
+
+- **The answer doesn't say which values were asked for.** Battery and axis values look alike.
+- **Other lists count differently.** Some have the speed at 16-17 and the temperatures at 18-19. These are the places on CAN, two higher than on serial.
+- **No error message is known.** When something is wrong, there is no answer.
+- **The throttle isn't in it,** only in [a message that the controller sends by itself](/docs/en/can-messages/controller/). Hazard lights and headlight change nothing here. <E is="vehicle" />
+- **Time:** on CAN, the answer began about 1 ms after the request and was complete within 2 ms more. Through the blue adapter, half of 18,000 answers came within 9 ms, and 99 % within 19 ms. The first one after reading the settings can take about 0.1 seconds. <E is="vehicle" />
+
+### Gear and flags
+
+| Bits | Meaning |
+| ---- | ------- |
+| `03` | Gear: 0 low, 1 mid, 2 high, 3 sport |
+| `04` | Reverse |
+| `08` | Parked |
+| `10` | Brake. On a Metacycle, both levers and the kill switch set it |
+| `20` | Anti-theft lock |
+| `40` | Side stand is down |
+| `80` | Electric braking |
+
+All of these bits were seen in recordings of a Metacycle. <E is="vehicle" /> A forum member found the same list on another controller. <E is="claim" on="forum" src="forum-serial" />
+
+[One project](https://github.com/ther12k/esp-votol) has reverse at `40`. That is right for a [remote control request](#remote-control), but not for the answer, where all recordings have it at `04`. <E is="vehicle" />
+
+votol-studio reads the bits `04` to `80` the other way round, so that 0 means on. <E is="code" src="votol-studio" /> That doesn't fit the recordings either. With the wrong way, park, brake and side stand are all inverted.
+
+### State
+
+| Value | Meaning |
+| ----- | ------- |
+| 0 | Idle |
+| 1 | Init |
+| 2 | Start |
+| 3 | Run |
+| 4 | Stop |
+| 5 | Brake |
+| 6 | Wait |
+| 7 | Fault |
+
+The names are from Votol's programs. <E is="software" src="votol-software" /> In recordings, all appeared except 2 and 5. <E is="vehicle" />
+
+### Faults that stay
+
+The bits in this message are a copy. It is only cleared when the motor starts or when the controller restarts. So a bit can be there for hours after the fault has ended. <E is="firmware" fw="94" />
+
+**State 7 tells if a fault is active now.** While the brake is on, the state is 0 even with a fault. <E is="firmware" fw="94" /> See [how to clear faults](/docs/en/protocol/commands/#clearing-faults).
+
+### Temperatures
+
+- **Offset:** checked on a parked Metacycle. Both said 0 °C while an infrared thermometer showed 31 to 32.5 °F around it. <E is="vehicle" />
+- **190 °C or 150 °C for the motor** probably mean that it has no sensor. An EM260 without a motor sent 190 <E is="recorded" on="EM260" src="bananu7" />, and pictures in a manual show 150. <E is="claim" on="manual" src="manuals" />
+- <span id="start-temperature"></span>**96 °C right after turning on** (`92` here) isn't a real temperature. It was seen in this message <E is="recorded" on="serial" src="elead-dash" /> and in the messages that controllers send by themselves. On a Metacycle at about 0 °C it lasted for the first second <E is="vehicle" />, on another vehicle for at least 0.8 seconds. <E is="recorded" on="93 V motorcycle" src="votol-monitor" /> It is probably the value before the first measurement. <E is="guess" /> Don't raise an alarm for it.
+
+## Axis values
+
+A controller splits the motor current into two parts. The Q axis makes the torque, and the D axis works against the magnets (flux weakening). With `08` or `10` at serial byte 15, the answer has these in place of the battery's voltage and current: first Q, then D. Both are signed. <E is="vehicle" /> <E is="firmware" fw="94" />
+
+**They are plain numbers without a known unit:** not volts, not amperes, and not tenths or hundredths of them.
+
+- **Current:** sent as the program uses it. <E is="firmware" fw="94, CAN_63, GD73, V3V4, W232, EM100, EM50, FD" /> It has the same unit as the [phase current limit](/docs/en/settings/#byte-9) in the settings. <E is="firmware" fw="94, FD" />
+- **Voltage:** a share of what the controller can put out, divided by 10. In version 94, it goes up to 3270. <E is="firmware" fw="94" />
+- **EM234 has no axis values.** It always sends the battery's. <E is="firmware" fw="EM234" />
+
+A Metacycle at steady speed, wheel off the ground: <E is="vehicle" />
+
+| rpm | Q voltage | Q current |
+| --- | --------- | --------- |
+| 165 | 403 | 60 |
+| 320 | 785 | 78 |
+| 459 | 1099 | 86 |
+| 604 | 1438 | 101 |
+| 795 | 1877 | 116 |
+
+The D current was about -25 in this test. In another one, above about 1130 rpm, flux weakening took it to -1470. <E is="vehicle" />
+
+Votol's manuals use plain numbers, too: 2000 to 3000 for the Q voltage when the Hall angle is right, and 100 to 200 for the Q current at the highest speed. <E is="claim" on="manual" src="manuals" />
+
+**Open: how many amperes one unit is.** On that Metacycle, it is about 0.077 A (peak). It was calculated from the power of the battery in recordings of the vehicle. The results agree within about 10 %, but they depend on a formula for the voltage that was read from the code. <E is="vehicle" /> A clamp meter on a phase wire would prove it. Other controllers can have another factor.
+
+**Corrected:** older pages guessed that the voltages have two decimals, and some programs show the currents in tenths of an ampere. No firmware that was read supports either.
+
+## Remote control
+
+With `55` at serial byte 12, the controller takes throttle, gear and brake from this message. **The motor can turn,** so keep the driven wheels off the ground. Votol's programs have a hidden panel for it. How Revvia does it is on [Remote control](/docs/en/revvia/remote-control/).
+
+| Serial | CAN | Meaning | How we know |
+| ------ | --- | ------- | ----------- |
+| 12 | 5 | `55` | <E is="vehicle" /> <E is="firmware" fw="30, 94" /> |
+| 13-14 | 6-7 | Throttle, in place of the measured one. The unit is the one of the [throttle settings](/docs/en/settings/#byte-102) x 128, so about 5940 for each volt | <E is="vehicle" /> <E is="firmware" fw="94" /> |
+| 15 | 8 | `03` = gear (0 low, 1 mid, 2 high, 3 sport), `20` = lock, `40` = reverse, `80` = brake | <E is="firmware" fw="94" /> <E is="software" src="votol-software" /> |
+| | | `04` | Unknown |
+
+What the controller does:
+
+- **Park:** it goes from park to driving by itself, and back to park afterwards. <E is="vehicle" />
+- **Gear:** the one in the request. It stays afterwards. <E is="vehicle" />
+- **Throttle grip, brake lever and side stand are ignored.** <E is="firmware" fw="94" />
+- **It ends 0.46 to 0.51 seconds after the last request,** or at once with a normal request. <E is="vehicle" /> So losing the connection stops it.
+- **Timing:** Votol's programs repeat the request every 250 to 266 ms, in some recordings every 140 ms. <E is="vehicle" /> The adapter doesn't repeat it. <E is="bench" />
+- **Reverse is held back.** At 5 to 10 % throttle, the motor got faster and slower again and again, with 77 rpm at most. <E is="vehicle" />
+
+The Android app VotolLoli sends `10` for its brake button. <E is="code" on="VotolLoli" /> That only asks for axis voltages, so the button doesn't brake. <E is="firmware" fw="94" />
+
+### Fault 7 at each start and end
+
+The controller raises fault 7, "throttle error", by itself when remote control begins and again when it ends. It says nothing about the throttle. <E is="vehicle" /> <E is="firmware" fw="30, 94" />
+
+- The state goes to 7, and back to 0 after 0.5 to 0.8 seconds. <E is="vehicle" /> Until then, the motor has no power. <E is="firmware" fw="94" />
+- It ends when the motor stands still and the throttle in the request is released, between the lower and the upper fault voltage. <E is="firmware" fw="94" /> When a request began with 10 % throttle, the state stayed 7 until the end. <E is="vehicle" />
+- The bit [stays visible](#faults-that-stay) afterwards. Votol's programs call it "Hall Fault", with the code `00000080`. <E is="software" src="votol-software" />
+
+## Examples
+
+**Parked Metacycle:** 77.1 V, 0 A, 0 °C, mid gear, parked, side stand down. The serial message was recorded <E is="vehicle" />, and the CAN frames are calculated from it.
+
+<Frames label="Answer of a parked Metacycle, on serial and on CAN" text={both(parked, '3fe', answerToCan(parked))} />
+
+**EM260 on a workbench, without a motor:** 29.5 V, 0.1 A, faults undervoltage and throttle, 24 °C, motor 190 °C, mid gear, state 7. <E is="recorded" on="EM260" src="bananu7" />
+
+<Frames label="Recorded answer, EM260 on a workbench" text={`3fe     09 55 aa aa 00 00 00 01
+3fe     27 00 01 00 00 00 00 84
+3fe     00 00 4a f0 00 00 01 07`} />
+
+**Motor turned by hand, after requests with a wrong calibration:** 0 V, undervoltage, `ff c5` = -59 rpm, 32 °C and 25 °C, state 7. The messages that the controller sent by itself had only positive speeds during the same movement. <E is="recorded" on="93 V motorcycle" src="votol-monitor" />
+
+<Frames label="Recorded answer, motor turned by hand" text={`3fe     09 55 aa aa 00 00 00 00
+3fe     00 00 00 00 00 00 00 04
+3fe     ff c5 52 4b 00 00 00 07`} />

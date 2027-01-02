@@ -1,6 +1,6 @@
 import { WEAK_FLUX_BYTE } from './write-layout';
 
-// The messages are described at https://metacyclopedia.github.io/serial-protocol/
+// The messages are described at https://revvia.github.io/docs/en/protocol/
 
 export const PAGES = 7;
 export const PAGE_BYTES = 17;
@@ -46,12 +46,25 @@ const commandPayload = (name: string) => {
 export const ldgetPayload = () => commandPayload('LDGET');
 
 // Restarts the controller, and cuts the drive. Votol's apps send exactly this. Only
-// MessageService.sendRestart() uses it. See docs/writing.md for its answer.
+// MessageService.sendRestart() uses it. See /docs/en/revvia/writing/ for its answer.
 export const resetPayload = () => commandPayload('RESET');
 
 // Restarts only the blue adapter, and sends nothing to the controller. Only
-// MessageService.sendAdapterRestart() uses it. See docs/blue-adapter.md.
+// MessageService.sendAdapterRestart() uses it. See /docs/en/adapters/blue/.
 export const resetAdapterPayload = () => commandPayload('RESTT');
+
+// Sends the blue adapter back to channel A with 250 kbit/s: that is what "O" and "Y" are
+// in a SHOW. Never send another speed, because that could disturb the bus. The adapter
+// passes it on as a request for live data, and a controller on channel A gets it. Nobody
+// knows its calibration yet, so there is no "aa" that says to use the one in here. Only
+// MessageService.sendAdapterChannel() uses it. See /docs/en/adapters/blue/.
+export const channelPayload = () => {
+    const payload = commandPayload('SHOY');
+    // Local mode, as in showPayload()
+    payload[10] = 0xaa;
+
+    return payload;
+};
 
 // The controller uses the calibration values in this request, so they must be
 // the ones that were just read from it. The first "aa" is local mode: the

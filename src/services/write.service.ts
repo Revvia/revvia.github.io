@@ -186,7 +186,7 @@ const countAll = <T>(source: Observable<T>, size: (x: T) => number) => {
 //
 // What that means for the user is only worked out from the stored record of this
 // controller, see write-state.ts. What is known about the messages is in
-// docs/writing.md.
+// /docs/en/revvia/writing/.
 export class WriteService {
     timing = {
         // Until the controller confirms the write

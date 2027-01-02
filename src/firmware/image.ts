@@ -2,7 +2,7 @@ import { Problem } from '../controller/problem';
 import { toHex } from '../controller/protocol';
 
 // A firmware file for a controller with a CAN bus, such as the versions 30 and 94.
-// Revvia has no firmware and links to none. What is known is in docs/firmware.md.
+// Revvia has no firmware and links to none. What is known is in /docs/en/guides/firmware-upload/.
 
 // The program starts at this address, and all known files of this kind have this size.
 const START = 0x08001800;

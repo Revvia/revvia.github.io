@@ -31,7 +31,7 @@ import { until } from './helpers';
 import { SimulatedController } from './write-controller';
 
 // Ending the factory mode, with a simulated controller that has it like the firmware 94
-// or 30, see docs/read-only-settings.md.
+// or 30, see /docs/en/settings/locked/.
 
 beforeEach(beginTest);
 afterEach(() => {

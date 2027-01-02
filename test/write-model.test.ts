@@ -453,6 +453,7 @@ const makeTab = (locks: Locks) => {
             writeTimeout: 2000,
             bridgeTimeout: 2000,
             remoteTimeout: 1000,
+            channel: 5,
         };
         tab.app.write.timing = {
             answer: 3000,

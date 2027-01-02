@@ -1,0 +1,116 @@
+---
+title: Recording the CAN bus
+description: How to record everything on the CAN bus of a vehicle with a Votol controller without disturbing it, step by step, with Revvia or with Linux tools.
+---
+
+import E from '/src/components/E.astro';
+import { Aside } from '@astrojs/starlight/components';
+
+A recording shows what controller, battery, charger and display say to each other. Most facts in these docs come from recordings, and many [open questions](/docs/en/open-questions/) can only be answered by one of another vehicle.
+
+Revvia's Capture page records in the browser. [Format of recordings](/docs/en/files/recordings/) describes the file. For problems with Revvia itself, use "Save Problem Report" on the File tab instead.
+
+The file has everything from the CAN adapter, your marks, the live data of the controller when it is connected over an adapter of its own, and GPS if you turn it on. It stays on your phone or computer until you save or share it. Nothing is uploaded.
+
+## What you need
+
+- **A CAN adapter that can only listen,** see [CAN adapters](/docs/en/adapters/can/). The blue adapter and serial Bluetooth adapters can't record.
+- **Chrome or Edge on a computer.** Revvia CAN Bridge also works over Bluetooth with Chrome on Android.
+- A multimeter, and a stand for the driven wheel if you want to let the motor turn.
+- **To record what a program and the controller say,** also the adapter for the controller. Both go to the same two wires. Use a [passive splitter](#splitter) if they have to share a plug.
+
+Revvia CAN Bridge and a CANable 2 that is a serial port can do both jobs, but not at the same time. While one is connected for the settings, disconnect it on the Connection page before you record.
+
+## Connect it
+
+1. Save the settings of the controller first, and keep the file on two devices.
+2. Set the adapter to 250 kbit/s and only listening while it is connected to nothing but the computer. Accept both 11-bit and 29-bit IDs.
+3. Turn off the [terminating resistor](/docs/en/adapters/can/#termination) of the adapter.
+4. Turn the vehicle off and read [Safety](/docs/en/guides/connecting/#safety). Find the contacts with [the table](/docs/en/guides/connecting/#wiring) and a multimeter, and connect only CAN H and CAN L.
+5. If a laptop is connected by a USB cable, unplug its charger, unless the adapter is isolated.
+6. Turn the vehicle on.
+
+<Aside type="caution" title="When something unexpected happens">
+Stop and turn the vehicle off when the display freezes or a fault appears, then disconnect the adapter. Never plug an adapter in, reset or unplug it while riding.
+</Aside>
+
+## Record with Revvia
+
+1. To record live data too, connect the controller on the Connection page first.
+2. Open the Capture page, choose the adapter and the speed, and press "Start Recording". Revvia remembers the choices.
+3. Press "Mark" when something happens, such as pressing the brake. The marks are numbered, and you can write a text for each one afterwards.
+4. Press "Stop Recording", then save the file.
+
+Keep Revvia open and in front while it records. You can use its other pages. The screen stays on.
+
+For a drive, turn on "Record GPS positions" or start a ride. Positions, speed and live data show later what the vehicle did.
+
+### Scripts
+
+A script is a list of things to do. The page shows the next line in large letters, and "Mark" writes it down and goes on to the next one. There are scripts for brakes, switches and gears. "My own" takes your lines, one for each mark. "Back" takes the last mark back, "Skip" is for something that your vehicle doesn't have, and "Start Over" begins the same script again.
+
+Do what the line says, press "Mark", and wait 2 seconds before the next one.
+
+### Choosing the adapter
+
+| Choice in Revvia | Adapter |
+| --- | --- |
+| Bluetooth CAN Adapter | Revvia CAN Bridge. The first time, hold its large button for 3 seconds until it blinks in cyan, release it, start within 60 seconds, and allow pairing |
+| USB CAN Adapter as serial port | Revvia CAN Bridge from version 2.2, or a CANable 2 that is a serial port, on a computer |
+| USB CAN Adapter with candleLight | An adapter with candleLight software (gs_usb), on a computer |
+
+If the browser doesn't list your USB adapter, try the other USB choice. Revvia uses a USB adapter that you allowed before without asking. To choose another one of the same kind, unplug the first one.
+
+If the vehicle is another one and the speed isn't known, try 250, 500, 125 and 1000 kbit/s in this order, and only with an adapter that is [really silent](/docs/en/adapters/can/#silent-mode).
+
+## What to record
+
+Change one thing at a time. Without marks or notes, nobody can find out later what a message means.
+
+<ol>
+<li><span id="step-1"></span><strong>Turn on.</strong> Start to record first, then turn the vehicle on. No program uses the controller yet. Shows what is sent at the start.</li>
+<li><span id="step-2"></span><strong>Wait for one minute</strong> and touch nothing. Shows which messages come without a request, and how often.</li>
+<li><span id="step-3"></span><strong>Switches,</strong> with 5 seconds between: each brake lever, side stand, park, gears, lights. Don't touch the throttle, and end in park. Shows the meaning of the bits. Write down the battery level, temperatures and odometer of the display.</li>
+<li><span id="step-4"></span><strong>Let the motor turn the free wheel,</strong> on a stand, in low gear with a little throttle. Hold a slow, steady speed for 20 seconds, then a little faster for 20 seconds. Write down the speed on the display. Keep hands, clothes and cables away from the wheel. Shows speed, current and throttle.</li>
+<li><span id="step-5"></span><strong>Read the settings</strong> through the adapter for the controller, twice, in park. Save them as a file. Shows <a href="/docs/en/protocol/read-and-write/">the settings on the bus</a>.</li>
+<li><span id="step-6"></span><strong>Show live data</strong> through the same adapter, and let the wheel turn again as in step 4, once with the battery values and once with the axis values. Read the settings in the same program first, in EM_V3-40 with Connect. Otherwise the program sends <a href="/docs/en/protocol/live-data/#request">a wrong calibration</a>. If the voltage falls to 0, close the program and turn the vehicle off. In the debug panel of EM_V3-40, use only "Switch" for the axis values, and not throttle, gear, "Vol cal" or "Cur cal".</li>
+<li><span id="step-7"></span><strong>Connect the charger</strong> and take it off again, in park, with the program for the controller closed. Shows the messages of charger and battery.</li>
+<li><span id="step-8"></span><strong>Stop the recording and save it</strong> before you turn anything off.</li>
+</ol>
+
+Don't try out a wrong calibration, a wrong checksum or a missing frame.
+
+A Metacycle sends about 100 frames a second by itself. <E is="vehicle" /> If nothing arrives, check that the vehicle is on, that CAN H and CAN L aren't swapped, and that the adapter accepts 29-bit IDs.
+
+## Recording Votol's program
+
+The blue adapter with EM_V3-40, or Revvia, is a good teacher: its requests have the right calibration when the settings were read before. To record both sides, connect the blue adapter and a CAN adapter together.
+
+### Splitter
+
+Use a **passive splitter**: one plug, two sockets, nothing else inside. A USB hub doesn't work, because these wires don't carry USB. Many splitters carry data to only one socket, so check it with nothing plugged in:
+
+- All four contacts of the plug go straight through to the same contacts in **both** sockets. The two in the middle matter most, because they are CAN.
+- No contact is connected to another one.
+
+The splitter's plug goes only into the vehicle. Leave the red and the black wire of the blue adapter insulated.
+
+The blue adapter also talks to the controller while no program has it open. <E is="vehicle" /> Unplug it from USB when it should be quiet.
+
+## Without Revvia
+
+SavvyCAN, cangaroo and can-utils (Linux) are common programs. With candleLight on Linux:
+
+```sh
+sudo modprobe gs_usb
+sudo ip link set can0 up type can bitrate 250000 listen-only on
+candump -L can0 > recording.log
+```
+
+Some programs on Linux show 29-bit IDs with a flag on top: `90261022` is `10261022` plus `80000000`.
+
+Write down the time of everything that you do, because these files have no marks.
+
+## Sharing
+
+A recording is most useful with your notes, the settings file that you read at the same time, and the model of the controller. Remove what is private from notes and file names, and read what [the file can say about you](/docs/en/files/recordings/#privacy). Then attach it to [an issue](https://github.com/Revvia/revvia.github.io/issues).

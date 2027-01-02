@@ -161,7 +161,7 @@ describe('bindings', () => {
         ],
         'app-capture.component.ts': [
             /<adapter-link><\/adapter-link>/,
-            /<docs-link page="capturing"><\/docs-link>/,
+            /<docs-link page="guides\/recording"><\/docs-link>/,
             /\*if="error" class="notice error">\s*<span role="alert">\{\{error\}\}/,
             /@click="start\(\)"\s*>\s*\{\{text\('capture\.start'\)\}\}/,
             /@click="stop\(\)">\s*\{\{text\('capture\.stop'\)\}\}/,
@@ -349,7 +349,7 @@ describe('bindings', () => {
         ],
         'app-connect.component.ts': [
             /<adapter-link><\/adapter-link>\s*<a class="button" href="\/adapter">/,
-            /<docs-link page="connecting"><\/docs-link>/,
+            /<docs-link page="guides\/connecting"><\/docs-link>/,
         ],
         'shared/confirm-dialog.component.ts': [
             /<button #ref="keep" @click="cancel\(\)">\s*\{\{question\.cancel \|\| text\('action\.keep'\)\}\}/,

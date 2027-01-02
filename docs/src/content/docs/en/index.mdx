@@ -1,0 +1,34 @@
+---
+title: Votol controllers, documented
+description: What is known about Votol motor controllers, serial and CAN protocol, settings, faults and firmware, and how each fact is known.
+tableOfContents: false
+---
+
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+Votol makes motor controllers for electric motorcycles, scooters and other vehicles, and has published little about how to talk to them. These pages collect what people found out: in recordings of vehicles, by reading the programs inside the controllers, from Votol's own software, and from other people's projects.
+
+**Every fact says how it is known.** So you can check it, and see when something is true for one firmware but not for another. [How we know](/docs/en/how-we-know/) explains the marks.
+
+## What are you looking for?
+
+<CardGrid>
+    <LinkCard title="Talk to a controller" href="/docs/en/protocol/" description="Serial messages, CAN messages, and the adapter that translates between them." />
+    <LinkCard title="What a setting does" href="/docs/en/settings/" description="All 119 bytes, with their places on serial and on CAN." />
+    <LinkCard title="What a fault means" href="/docs/en/faults/" description="The fault bits, what sets them, and the blink codes." />
+    <LinkCard title="Functions of ports" href="/docs/en/settings/ports/" description="What each function really does, and the many that do nothing." />
+    <LinkCard title="Messages on the CAN bus" href="/docs/en/can-messages/" description="What controller, battery, charger and display send by themselves." />
+    <LinkCard title="Does my firmware do that?" href="/docs/en/firmware/versions/" description="Every firmware that was read, side by side." />
+    <LinkCard title="Clear a fault" href="/docs/en/protocol/commands/#clearing-faults" description="And why CLERR is the wrong command for it." />
+    <LinkCard title="Settings don't stay" href="/docs/en/settings/locked/" description="Factory mode and hidden limits, and the way out." />
+    <LinkCard title="Connect to a controller" href="/docs/en/guides/connecting/" description="Adapters, plugs and wires." />
+    <LinkCard title="Record the CAN bus" href="/docs/en/guides/recording/" description="Listen to your own vehicle, and help with the open questions." />
+</CardGrid>
+
+## About Revvia
+
+[Revvia](https://revvia.github.io/) is a free app for these controllers that runs in the browser. It shows and changes settings, shows live data, and records rides and the CAN bus. These docs are for everybody, also if you use or write other software.
+
+Is something wrong or missing? [Write an issue](https://github.com/Revvia/revvia.github.io/issues), or use "Edit page" below. A recording of your vehicle helps most, see [open questions](/docs/en/open-questions/).
+
+Votol has nothing to do with these pages. Firmware and Votol's programs aren't offered here.

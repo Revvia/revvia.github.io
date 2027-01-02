@@ -1,0 +1,204 @@
+---
+title: Commands
+description: All commands of a Votol controller and of the blue adapter, why CLERR can start a firmware update instead of clearing faults, and what to send instead.
+---
+
+import E from '/src/components/E.astro';
+import Frames from '/src/components/Frames.astro';
+import { Aside } from '@astrojs/starlight/components';
+
+<Aside type="danger" title="CLERR doesn't clear faults">
+No firmware that was read clears faults with it. Through the blue adapter, it sends a stored **firmware file** to the controller. To clear faults, [use RESET](#clearing-faults).
+</Aside>
+
+## All commands
+
+What a command does depends on who receives it: the blue adapter, which translates for a controller on CAN, or a controller with a serial plug.
+
+| Text | Blue adapter | Controller with a serial plug | On CAN |
+| ---- | ------------ | ----------------------------- | ------ |
+| [`SHOW`](/docs/en/protocol/live-data/) | Live data, remote control | The same | `09 55 aa aa` |
+| [`LDGET`](/docs/en/protocol/read-and-write/) | Reads all settings | The same | `0a 55 aa aa` |
+| [`P`](/docs/en/protocol/read-and-write/) | Writes settings | The same | `07 55 aa aa` |
+| [`RESET`](#reset) | Restarts the controller | Restarts it. Not in EM234 | `02 55 aa aa` |
+| [`CLERR`](#clerr) | **Sends its stored firmware file** | Nothing | `06 55 aa aa`, then the file |
+| [`CLESR`](#clesr) | Nothing | Nothing | None |
+| [`RESTT`](#restt) | Restarts the adapter | Nothing | None |
+| [`BLOOD`](#blood) | **Takes a firmware file and sends it** | **Starts a firmware update** | `06 55 aa aa`, then the file |
+| [`RSFSE`](#rsfse) | Nothing | Nothing | None |
+| [`STFSE`](#rsfse) | Not tried | Nothing | None |
+| [Others](#other-commands) | Nothing, or not tried | Mostly nothing | None |
+
+How we know:
+
+- **Blue adapter:** one adapter was tried with every text in the table except `STFSE`. <E is="bench" /> `SHOW`, `LDGET`, `P`, `RESET` and `BLOOD` were also recorded with a real controller. <E is="vehicle" />
+- **Serial plug:** read in eleven programs, not tried. <E is="firmware" fw="all 11 with a serial plug" />
+- **CAN:** versions 30, 94 and 260S know only the [first byte](/docs/en/protocol/can/#first-byte), no texts. <E is="firmware" fw="30, 94, 260S" />
+
+## Clearing faults
+
+**No command that only clears faults is known.** A restart does it:
+
+1. Look at the speed in the [live data](/docs/en/protocol/live-data/#answer). Go on only at 0 rpm.
+2. Send [RESET](#reset) once.
+3. Wait for 4 seconds, as Votol's apps do. <E is="software" src="votol-software" />
+4. Ask for live data again. A fault whose cause is still there comes back.
+
+<Frames
+    label="RESET on serial and on CAN"
+    text={`serial  c9 14 02 52 45 53 45 54 00 00 00 00 00 00 00 00 00 00 00 00 00 00 8a 0d
+3ff     02 55 aa aa 00 aa 00 00`}
+/>
+
+Where this doesn't work, such as with EM234, turn the vehicle off and on. Leave it off long enough: a Metacycle's controller was still running after 4 seconds, and went silent after about 6. <E is="vehicle" />
+
+Why a restart clears them:
+
+- **In the program:** at its start, the controller sets all faults to 0. Only [fault 19](/docs/en/faults/) stays if it is still active. <E is="firmware" fw="94" />
+- **On a Metacycle:** after RESET, fault 9 (settings were stored) was gone, two times. Turning it off and on cleared fault 7 (throttle), which had stayed after the throttle was unplugged for a moment. <E is="vehicle" />
+
+**Often, nothing has to be cleared.** The bits in live data [stay after a fault has ended](/docs/en/protocol/live-data/#faults-that-stay). When the state isn't 7 and the brake is off, no fault is active, and the bits go when the motor starts again. <E is="firmware" fw="94" />
+
+### For software with a "clear faults" button
+
+- **Send `RESET` instead of `CLERR` or `CLESR`,** with and without CAN.
+- **Call it "Restart controller",** because that is what the user will notice.
+- **Only send it at 0 rpm.** Most controllers with a serial plug restart at any speed, and the drive is gone at once.
+- **Send it once,** and don't wait for an answer: the blue adapter [gives none](#reset).
+- **Leave out a "factory reset" with `RSFSE`.** It [does nothing](#rsfse) in anything that was tried or read.
+
+## RESET
+
+Restarts the controller. Settings that were written need this, or turning the vehicle off and on.
+
+| Controller | What it does | How we know |
+| ---------- | ------------ | ----------- |
+| 94 | Answers `02 55` on CAN, is silent for about 0.7 seconds, and starts as after power-on | <E is="vehicle" /> |
+| 30, 94, 260S | Above about 50 rpm (with 16 pole pairs), it does nothing and doesn't say so | <E is="firmware" fw="30, 94, 260S" /> |
+| Most with a serial plug | Turn the motor output off and restart, **at any speed.** Afterwards, most say ["started"](/docs/en/protocol/serial/#started) | <E is="firmware" fw="CAN_63, GD73, V3V4, W232, EM100, EM50, FD, V5.0, EM80S, EM100GT" /> |
+| EM234 | Doesn't know it. Only power off and on helps | <E is="firmware" fw="EM234" /> |
+
+- **The blue adapter says nothing,** also when the controller has confirmed. <E is="bench" /> <E is="vehicle" /> Votol's apps look for "started" <E is="software" src="votol-software" />, which doesn't come there.
+- **When a port is set to self-learning, the motor can turn after the restart.** <E is="claim" on="manual" src="manuals" /> Which firmware does that is on [Ports](/docs/en/settings/ports/).
+- How to be sure of a restart after a write is on [Reading and writing](/docs/en/protocol/read-and-write/).
+
+## CLERR
+
+The letters look like "clear errors", and some programs use it for that. This is what it does:
+
+| Who receives it | What happens | How we know |
+| --------------- | ------------ | ----------- |
+| **Blue adapter with a stored file** | **It sends `06 55 aa aa` to the controller, and then the firmware file.** It doesn't ask, and doesn't know if the file fits | <E is="bench" /> |
+| Blue adapter without a stored file | Nothing. No faults are cleared either | <E is="bench" /> |
+| GD73, V3V4, W232, EM100, EM50, FD, V5.0, EM80S, EM100GT, on a serial plug | Nothing. They know the command, but its part of the program is empty | <E is="firmware" fw="GD73, V3V4, W232, EM100, EM50, FD, V5.0, EM80S, EM100GT" /> |
+| CAN_63, EM234, on a serial plug | Nothing. They don't know it | <E is="firmware" fw="CAN_63, EM234" /> |
+| 30, 94, 260S | They never see the text, only what the adapter makes of it | <E is="firmware" fw="30, 94, 260S" /> |
+| Other firmware with a serial plug | Unknown. Some may clear faults, because the place for it is there | <E is="guess" /> |
+
+<Frames
+    label="CLERR on serial, and what the blue adapter sends on CAN"
+    text={`serial  c9 14 02 43 4c 45 52 52 00 00 00 00 00 00 00 00 00 00 00 00 00 00 95 0d
+3ff     06 55 aa aa ...   then the blocks of the file`}
+/>
+
+### Why this is a firmware update
+
+1. **The adapter keeps the last firmware file** that was uploaded through it, also without power. Nothing tells you if there is one, or for which controller it is. A used adapter can have somebody else's. <E is="bench" />
+2. **`06 55 aa aa` puts the controller into update mode.** Versions 30, 94 and 260S answer `06 55`, turn the motor output off, mark themselves for an update and start their boot program. <E is="firmware" fw="30, 94, 260S" /> Version 94 did this in a recording, when it got the same message after [BLOOD](#blood). <E is="vehicle" />
+3. **It then waits for a file,** also after switching off and on. The vehicle doesn't run until a complete file has arrived. This was read in the boot program of a 260S, which 30 and 94 probably share. <E is="firmware" fw="260S" />
+4. **Nothing checks if the file is for this controller.** A complete file for another one can make it unusable. <E is="firmware" fw="260S" />
+5. **The software sees nothing of this.** The adapter sends no answer, whatever happens. <E is="bench" />
+
+If the controller doesn't answer, the adapter sends `06 55 aa aa` three times, 2 to 3 seconds apart, and stops. <E is="bench" />
+
+**How sure is it?** The adapter's part was seen with one adapter and a played controller. The controller's part was recorded with `BLOOD`, not with `CLERR`, but the message on the bus is the same. We haven't sent `CLERR` to a real controller, and what one does when no file follows is only known from the program.
+
+### Names in programs
+
+- Votol's Windows program calls one button "CLR DTC" and, in its Chinese texts, 脱机下载, "offline download". With "CAN" ticked it sends `CLERR`, without it [`CLESR`](#clesr). Its help says "CAN debug only for offline download". <E is="software" src="votol-software" />
+- Votol's WeChat tools call `CLERR` 下载到目标板, "download to target board". <E is="software" src="votol-software" />
+- votol-studio (version 3.2) sends it to clear the fault records in its CAN mode. <E is="code" src="votol-studio" />
+- votol-monitor sends it for "clear faults". It is made for the serial plug, where no firmware that was read reacts to it. <E is="code" src="votol-monitor" />
+- The Android app em150_demo sends it with its button "Clr". <E is="code" on="em150_demo" />
+
+### If it was sent by accident
+
+Nobody has tried what is best.
+
+- **You know that the stored file is right for this controller:** leave everything connected for at least two minutes. Two quick beeps and a green light of the adapter mean that the update worked <E is="vehicle" /> <E is="bench" />, three beeps and a blinking red light that it failed. <E is="bench" />
+- **You don't know that:** unplug the adapter from USB at once. An update that was cut off can be repeated with the right file <E is="firmware" fw="260S" />, but a complete wrong one can make the controller unusable.
+
+What to do next is on [Uploading firmware](/docs/en/guides/firmware-upload/).
+
+## CLESR
+
+Votol's Windows program sends this in place of `CLERR` when "CAN" isn't ticked. <E is="software" src="votol-software" /> votol-studio uses it to clear faults. <E is="code" src="votol-studio" />
+
+**It does nothing anywhere we looked.** The blue adapter ignores it. <E is="bench" /> The controllers with a serial plug that know `CLERR` expect an `R` as the fourth letter, so they ignore it, and CAN_63 and EM234 know neither. <E is="firmware" fw="all 11 with a serial plug" />
+
+<Frames
+    label="CLESR"
+    text="c9 14 02 43 4c 45 53 52 00 00 00 00 00 00 00 00 00 00 00 00 00 00 94 0d"
+/>
+
+## RESTT
+
+Restarts the blue adapter, as if it was unplugged and plugged in again. Nothing goes out on the CAN bus, so the controller doesn't notice. <E is="bench" /> Votol's WeChat tools call it "restart the debugger" <E is="software" src="votol-software" />, and votol-studio describes it in the same way. <E is="code" src="votol-studio" />
+
+<Frames
+    label="RESTT and its answer"
+    text={`request  c9 14 02 52 45 53 54 54 00 00 00 00 00 00 00 00 00 00 00 00 00 00 9b 0d
+answer   c0 14 0d fe ef 55 aa 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 37 0d`}
+/>
+
+- <span id="init"></span>**The answer comes from the adapter,** about 0.9 seconds later. It is the same ["started"](/docs/en/protocol/serial/#started) that other controllers send, so it doesn't prove that a controller has started. <E is="bench" />
+- About 2 seconds after that comes a text that starts with `AT+PIN`. <E is="bench" /> It is probably for a Bluetooth module. <E is="guess" /> It contains a PIN, so remove it before you share a log.
+- The adapter forgets the calibration that it has read. Read the settings before you write any. <E is="bench" />
+
+## BLOOD
+
+Starts a firmware update.
+
+- **Blue adapter:** it takes a new file, stores it over the old one, and then sends it to the controller as `CLERR` does. <E is="vehicle" /> <E is="bench" />
+- **Controller with a serial plug:** it turns the motor output off, marks itself for an update and waits for a file in its boot program. <E is="firmware" fw="all 11 with a serial plug" />
+
+Everything about it is on [How an update travels](/docs/en/firmware/update/).
+
+`BLOTD` is a similar text. Votol's Windows program sends it in place of `BLOOD` when the field for the voltage calibration is 32767. <E is="software" src="votol-software" /> It may be for the firmware of the adapter itself. <E is="guess" /> We haven't tried it, and have found no firmware of the adapter.
+
+## RSFSE
+
+<span id="stfse"></span>One of Votol's WeChat tools calls `STFSE` "store factory settings" and `RSFSE` "restore factory settings". EM_V3-50 has the buttons "Factory set" and "Factory reset" for them. <E is="software" src="votol-software" /> votol-studio has `RSFSE` as a factory reset. <E is="code" src="votol-studio" />
+
+**No firmware that was read has a factory reset.**
+
+| Who receives it | `RSFSE` | `STFSE` | How we know |
+| --------------- | ------- | ------- | ----------- |
+| Blue adapter | Nothing: no answer, nothing on the CAN bus, and it worked as before | Not tried | <E is="bench" /> |
+| All eleven with a serial plug | Ignored | Ignored | <E is="firmware" fw="all 11 with a serial plug" /> |
+| 30, 94, 260S | Not in them, and no CAN message does it | The same | <E is="firmware" fw="30, 94, 260S" /> |
+
+- **No second copy of the settings** was found that could be restored. <E is="firmware" fw="30, 94, CAN_63, GD73, V3V4, W232, EM100, EM50, EM234, FD" />
+- **Empty memory isn't a reset either.** When a controller with a serial plug finds no settings at a start, it stores default values. <E is="firmware" fw="CAN_63, GD73, V3V4, W232, EM100, EM50, EM234, FD" /> 30, 94 and 260S probably store zeros for most settings, because the step that should copy the defaults is empty. Nobody has tried it. <E is="firmware" fw="30, 94, 260S" />
+- **Open:** in the test, `RSFSE` was sent without an `STFSE` before it. So the adapter could be the one that stores and restores. <E is="guess" /> A bench test with `LDGET`, `STFSE`, other settings and then `RSFSE` would settle it.
+- **What to do instead:** save a [settings file](/docs/en/files/settings/) of your controller before you change anything, and write it back. Votol's official WeChat app does its factory reset in a similar way: it loads a file from a server and writes it with `P`. <E is="software" src="votol-software" />
+
+<Frames
+    label="RSFSE and STFSE"
+    text={`RSFSE  c9 14 02 52 53 46 53 45 00 00 00 00 00 00 00 00 00 00 00 00 00 00 8e 0d
+STFSE  c9 14 02 53 54 46 53 45 00 00 00 00 00 00 00 00 00 00 00 00 00 00 88 0d`}
+/>
+
+## Other commands
+
+| Text | What is known | How we know |
+| ---- | ------------- | ----------- |
+| `SHE1`, `SHE2` | Other live data, answered with `45 31` and `45 32`. CAN_63 and EM234 don't know them, FD gives no answer | <E is="firmware" fw="GD73, V3V4, W232, EM100, EM50, CAN_63, EM234, FD" /> |
+| `SHOY`, `SHOA` and others | `SHOW` with other last letters: the [channel and speed](/docs/en/protocol/can/#channel-of-the-adapter) of the adapter | <E is="bench" /> <E is="software" src="votol-software" /> |
+| `SWTCE` | "Switch debug mode" in a WeChat tool, "SW switch" in votol-studio. The adapter did nothing, and serial controllers ignore it | <E is="software" src="votol-software" /> <E is="code" src="votol-studio" /> <E is="bench" /> <E is="firmware" fw="W232, EM100, EM50" /> |
+| `SWTCD`, `SWTUR` | Meaning unknown. The adapter did nothing | <E is="bench" /> |
+| `SWVER`, `VER`, `VERSN`, `INFO`, `HELLO`, `IDENT`, `REBOT` | Tried in a test. The adapter did nothing | <E is="bench" /> |
+| `J` | Opens a [second protocol](/docs/en/protocol/serial/#not-explained-yet) | <E is="firmware" fw="CAN_63, GD73, V3V4, W232, EM100, EM50, EM234, FD, V5.0, EM80S, EM100GT" /> |
+| `AT+…` | Commands for the Bluetooth module of an adapter, not for the controller | <E is="software" src="votol-software" /> |
+
+Apart from `SHOW`, none of them has a known form on CAN. Other adapters and controllers could react differently, so don't try them on a vehicle.

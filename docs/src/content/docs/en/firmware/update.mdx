@@ -1,0 +1,129 @@
+---
+title: How a firmware update works
+description: Every step of a firmware update of a Votol controller, over serial to the blue adapter and over CAN to the controller, with times and answers from a real one.
+---
+
+import E from '/src/components/E.astro';
+import Frames from '/src/components/Frames.astro';
+import { Aside } from '@astrojs/starlight/components';
+
+An update through the [blue adapter](/docs/en/adapters/blue/) has two separate parts. First the adapter takes the whole file and stores it. Then it sends it to the controller by itself. To do it, read the [guide](/docs/en/guides/firmware-upload/).
+
+<Aside type="danger" title="BLOOD and CLERR both lead here">
+`CLERR` isn't "clear faults" with this adapter. It starts the second part with the [file that is stored in it](/docs/en/protocol/commands/#clerr). A wrong file can ruin the controller.
+</Aside>
+
+## A real update
+
+Recorded on both sides on December 31, 2026, with Votol's program. Firmware 94 was replaced by the same 94. <E is="vehicle" />
+
+| Seconds | What happened |
+| --- | --- |
+| 0 | The program sends `BLOOD`, and the adapter asks for the file with `43` |
+| 0.5 | The file goes to the adapter. It confirms each block with `06` |
+| 7.4 | The adapter has the file and says `44`. At the same moment, it sends `06 55 aa aa` to the controller. The controller confirms |
+| 8.7 | The controller restarted into its boot program, and asks with `43`, again after 0.7 seconds |
+| 9.7 | The adapter sends the file. The controller confirms every block with `06` |
+| 14.0 | The controller says `44`. The adapter doesn't pass that on |
+| 15.0 | The controller runs again. All settings are as before |
+
+It also started normally after switching it off and on. Revvia repeated the same update later that day.
+
+## Program to adapter
+
+This is YMODEM, an old protocol for sending files, at 115200 baud. The low byte of each CRC comes first, unlike in normal YMODEM. <E is="bench" /> <E is="vehicle" />
+
+| Step | Program sends | Adapter answers |
+| --- | --- | --- |
+| 1 | [`BLOOD`](/docs/en/protocol/commands/) (`42 4c 4f 4f 44`) as a normal message | The letter C (`43`), about every 0.5 seconds |
+| 2 | Header: `01 00 ff`, 128 bytes with name and size, CRC. It deletes the file that was stored before | `06 43` |
+| 3 | Blocks: `02`, number, inverted number, 1024 bytes, CRC | `06` each, about 0.1 seconds for a block |
+| 4 | `04`, twice | `06` each |
+| 5 | An empty header | `06`, then the letter D (`44`) |
+
+- **D only means that the adapter has the file,** not the controller.
+- **Cancelling:** `18 18` ends it, with the answer `06 45`. The adapter then works as before. <E is="bench" />
+- **Without data** after the header, the adapter gives up after about 3 seconds with `18 18 45`. Before the header, it keeps asking. <E is="bench" />
+- **Size:** it took 2,048 to 65,536 bytes, and refused 100, 2,047 and 131,072. <E is="bench" />
+- **The CRC of the blocks isn't checked,** only their number. A wrong number brings `15`. <E is="bench" />
+
+## The CRC-32 of the file
+
+A file for the CAN family has 57,340 bytes. The last 4 bytes, from 57336, are the CRC-32 of all bytes before them, calculated like the hardware of the STM32 does it. <E is="firmware" fw="94, 30" />
+
+- **The adapter checks it,** always at this place. When it is wrong, `44` comes anyway, and nothing goes out on the CAN bus. <E is="bench" />
+- **The boot program checks it again** after the update and at every start. <E is="firmware" fw="260S" />
+
+The last block is filled up. Votol's program adds `1a`, and the adapter replaces that with `ff`.
+
+## Adapter to controller
+
+On the CAN bus at 250 kbit/s, `3ff` to the controller and `3fe` back. Each step begins with a new frame, and the rest of its last frame means nothing. <E is="vehicle" /> <E is="bench" />
+
+| Step | Adapter sends | Controller answers |
+| --- | --- | --- |
+| 1 | `06 55 aa aa` | `06 55` at once. After its restart `43`, about every 0.7 seconds |
+| 2 | Header in 17 frames: `01 00 ff aa`, the size, zeros, CRC | `06` |
+| 3 | 56 blocks as above, in 129 frames each | `06` each |
+| 4 | `04` | `06` |
+| 5 | An empty header in 17 frames | `06` |
+| 6 | `04` | `44`, and it starts the new program |
+
+<Frames
+    label="Start of an update on the CAN bus, recorded"
+    text={`3ff  06 55 aa aa d2 00 51 c7   start the update
+3fe  06 55 3d 39 00 00 49 00   yes
+3fe  43 00 00 00 2b 04 00 08   send the file
+3ff  01 00 ff aa 00 e0 00 00   header: 57,344 bytes
+3fe  06 00 00 00 57 03 00 08   received`}
+/>
+
+What the adapter does when something goes wrong: <E is="bench" />
+
+- **No `43`:** it sends `06 55 aa aa` three times, 2 to 3 seconds apart, and stops.
+- **No answer to a block:** it sends the block again about every 7 seconds, 8 to 10 times.
+- **A refused block:** in one test, it went on with the next one, which would ruin the update. In a later test, it sent the block again. Why is unknown.
+- **The controller can't stop it.** `15`, `18` and `43` all count as "again".
+- **Nobody is told.** After D, nothing more comes on the serial side. Only the [beeps and the light](/docs/en/adapters/blue/#for-users) show how it ended.
+
+## In the controller
+
+### The way into the update
+
+`06 55 aa aa` is only obeyed when the motor nearly stands still. The controller answers, waits 1 second, turns the motor output off, stores a mark and restarts. `02 55 aa aa` ([RESET](/docs/en/protocol/commands/)) does the same without the mark. <E is="firmware" fw="94, 30, 260S" />
+
+### The boot program
+
+Of this family, only 260S has one in the file. 94 and 30 call the same places in theirs, so it is very probably the same or a close relative, and the recorded update of 94 fits. <E is="firmware" fw="260S" />
+
+- **It waits for a file in two cases:** when it finds the mark, or when the CRC-32 of the installed program is wrong. Otherwise it starts the program.
+- **It waits for ever,** also after switching off and on.
+- **It uses the channel** from port PD15, as the main program does, and tries three bit rates in turn.
+- **It takes 2 to 56 kB.** It checks the number and the CRC of each block, and reads back every word it has stored.
+- **The old program is erased** when the file comes.
+- **The mark is removed** only when a complete file with the right CRC-32 has arrived. Then it restarts.
+- **It checks no signature and no model.**
+
+## When an update breaks off
+
+By the boot program of 260S, the controller then waits for a file, and the update can be repeated. That also works when the installed program is damaged. <E is="firmware" fw="260S" />
+
+**Nobody has tried it on a real controller.** Cutting off an update of a real one and repeating it would prove it. With a played controller, the adapter gave up within about a minute, and the second try worked. <E is="bench" />
+
+## Controllers with a serial connector
+
+The 11 serial programs take `BLOOD` directly. They turn the motor output off, store a mark and start the boot program at once, without a check of the speed and before any file has come. <E is="firmware" fw="all serial" />
+
+The boot program of FD was read: <E is="firmware" fw="FD" />
+
+- YMODEM at 9600 baud. It asks with `43` until a file comes, also after switching off and on.
+- It takes 2 to about 59 kB, and reads back what it has stored.
+- It doesn't check the CRC of the blocks, nor the model.
+- The main program checks its own CRC-32 at each start. When it is wrong, it goes back to the update.
+
+V5.0, EM80S, EM100 and EM100GT have a boot program of the same kind, which wasn't read in detail. No update of a serial controller was recorded.
+
+## Other ways
+
+- **With another CAN adapter,** a program could send the file to the controller without the blue adapter, and repeat damaged blocks. The messages are above. Nobody has tried it on a controller.
+- **`BLOTD`** is in Votol's program next to `BLOOD`. <E is="software" src="votol-software" /> It may be for the firmware of the adapter itself. <E is="guess" /> It was never sent.

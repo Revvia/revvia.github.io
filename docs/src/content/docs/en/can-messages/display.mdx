@@ -1,0 +1,63 @@
+---
+title: Display
+description: The CAN message of the display of a Sondors Metacycle with odometer, trip and speed, where its values come from, and the one-wire display message.
+---
+
+import E from '/src/components/E.astro';
+
+The [display of a Metacycle](https://metacyclopedia.github.io/display-unit/) is a CAN display. It reads the messages of the controller and the battery, and sends one of its own. Other vehicles have a display on a [single wire](#one-wire-display).
+
+## 1026105a
+
+Once a second. Numbers of two bytes have the low byte first.
+
+| Byte | Metacycle | Elsewhere |
+| --- | --- | --- |
+| 0-1 | Odometer in km | Unu: the same. MetaHack's made-up data has a tenth of it in byte 0 |
+| 3 | Trip, in 0.1 km | Bako: bytes 3-4 are a distance. MetaHack's made-up data has the odometer here |
+| 5 | The speed that it shows, in mph when it is set to mph | Unu and Bako: speed in km/h |
+| Others | `00` | |
+| How we know | <E is="vehicle" /> | <E is="code" on="Unu" src="librescoot" /> <E is="code" on="Bako" src="bako" /> <E is="code" on="MetaHack" src="metahack" /> |
+
+- **Byte 5** was the same as the display in 20 of 20 pictures of a video, in mph. km/h wasn't checked.
+- **Byte 3** was a guess before. A simulated ride confirmed it: it went up by 1 for each 0.1 km. <E is="vehicle" />
+- The comments in the program for the Unu say that this message never came.
+- **The display sends it, not the controller.** It goes on while the controller is silent, and stops when the display is off. <E is="vehicle" /> No firmware that was read sends it. Programs for other vehicles treat it as coming from the controller, so that can be different there. <E is="code" on="battery project" src="f103-bms" />
+- It pauses while the settings of the display are open. The choice of mph or km/h and the wheel circumference stay in the display, and changing them changes nothing on the bus. <E is="vehicle" />
+
+## Where its values come from
+
+Tested on a Metacycle with firmware 94, with the vehicle and with simulated messages while the controller was off. <E is="vehicle" />
+
+| On the display | Source |
+| --- | --- |
+| <span id="speed"></span>Speed | The controller's [speed number](/docs/en/can-messages/controller/#speed-number), in `10261022` or `100955a0`. Which of the two isn't known. 1 mph is about 12 of that number on this vehicle (233 moments, 1 to 95 mph) |
+| Battery bars | Byte 4 of [`10261051`](/docs/en/can-messages/battery/#10261051) |
+| Scale from 0 to 11 | The battery current in bytes 6-7 of `10261022`, 20 A for each number, so 11 is 220 A. The one in `100955a0` changes nothing. Its manual says 10 A, which doesn't fit |
+| "P" | The controller's messages. It disappears when the controller is on channel B |
+| Cruise control | Isn't shown |
+
+**It doesn't use the one-wire output.** With port PB4 set from "One-wire display" to "Not used", it still showed a speed. And with only `10261022` and `100955a0` simulated, it went up to 30 mph and counted the distance. So the display calculates the speed with its own wheel circumference.
+
+Manuals say that DKD displays exist for CAN and for one wire, and that the type 061 finds out by itself when it starts. <E is="claim" on="manual" src="display-manual" />
+
+## One-wire display
+
+Controllers can also send a display message on one pin, with [port function 11](/docs/en/settings/ports/#function-11). Votol calls it one-LIN, but it isn't LIN. Others call it SIF. It only goes from the controller to the display. 0 and 1 differ in how long the line is low and high, and a USB serial adapter can't read it. A bit takes about 1.5 ms. <E is="claim" on="forum" src="forum-onelin" />
+
+12 bytes, from a sheet of a display maker and a decoder that was used on a vehicle. <E is="claim" on="manual" src="manuals" /> <E is="recorded" on="Votol with a one-wire display" src="forum-onelin" />
+
+| Byte | Meaning |
+| --- | --- |
+| 0, 1 | `08 61`, fixed |
+| 2 | `08` side stand, `02` park |
+| 3 | `80` push assist, `40` Hall fault, `20` throttle fault, `10` controller fault, `08` voltage too low, `04` cruise, `02` boost, `01` motor wire missing |
+| 4 | `80` fourth gear, `40` running, `20` brake, `10` protection, `08` charging while rolling, `04` anti-skid, `03` gear: 1 low, 2 mid, 3 high |
+| 5 | `80` 70 % current, `10` too much current, `08` blocked, `04` reverse, `02` electric brake, `01` speed limit |
+| 6 | Current |
+| 7-8 | Changes of the Hall sensors in 0.5 seconds, high byte first. rpm = 20 × changes / pole pairs |
+| 9, 10 | Battery and current in %. Votol sends 0 |
+| 11 | Check: bytes 0 to 10 combined with XOR |
+
+- **The speed on such a display can be wrong.** One owner saw 32 instead of 20 km/h, and "Speedometer correction" [changed nothing](https://endless-sphere.com/sphere/goto/post?id=1838847). <E is="claim" on="forum" src="forum-speed" /> In 94, that setting only counts with option D, and in 30 never. <E is="firmware" fw="94, 30" />
+- W232, EM50 and EM100 have two more forms of this message, with the port functions 23 and 29. <E is="firmware" fw="W232, EM50, EM100" />
