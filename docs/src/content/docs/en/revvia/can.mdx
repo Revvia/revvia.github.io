@@ -28,7 +28,7 @@ Revvia makes only these five messages, at 250 kbit/s with the ID `3ff`. The cont
 | `07 55 aa aa 00 aa 00 00`: write | 17 | 1 frame: `55` accepted, `aa` refused |
 | `02 55 aa aa 00 aa 00 00`: restart | 1 | `02 55` |
 
-All were recorded from the blue adapter. The ones for reading, live data, writing and restarting also worked with Revvia CAN Bridge on a Metacycle. <E is="vehicle" /> The blue adapter also sends `55 55 aa aa` and 4 more bytes after it got the settings. The controller ignores that, and Revvia doesn't send it.
+All were recorded from the blue adapter. The ones for reading, live data, writing and restarting also worked with Revvia CAN Bridge on a Metacycle. <E is="vehicle" /> The blue adapter can have `00 aa 00 00` at the end of the message for reading. <E is="bench" /> It also sends `55 55 aa aa` and 4 more bytes after it got the settings. The controller ignores that, and Revvia doesn't send it.
 
 [Other first bytes](/docs/en/protocol/can/#first-byte) are dangerous. Revvia never makes one for a firmware update or for storing the calibration. It only makes one for remote control from a message that [`remote-control.ts`](/docs/en/revvia/remote-control/) decided.
 

@@ -46,7 +46,7 @@ With the blue adapter, one lost request changes nothing: the gap is at most 440 
 - `MessageService.sendRemote()` only sends a `RemoteOrder`, which only the first file can make. Each can be used once, and one with throttle only right after it was made.
 - `ControllerService.whileRemote()` keeps everything else from sending, also other tabs.
 
-The page is reached from the Dangerous tab. It is the same with every adapter.
+The page is reached from the Dangerous tab. It is the same with every adapter. On a desk, every message of remote control from the blue adapter had the same bytes as the ones that Revvia makes for CAN adapters, and a CANable sent them to a simulated controller. <E is="bench" />
 
 1. The user confirms that the vehicle is on a stand, driven wheels off the ground, and chooses the highest throttle.
 2. Revvia reads the settings twice, and watches live data for a moment. The last 7 bytes of the two readings are [leftovers](/docs/en/settings/), so they aren't compared.
