@@ -1412,7 +1412,7 @@ export const viController: LanguageData = {
     'portFunction.126': 'CAN ID B',
     'portFunction.127': 'CAN ID A',
     'portFunctionHelp.6':
-        'Trong firmware 94, nhấn giữ nút này khi xe gần như đứng yên cũng bật chế độ lùi, nếu một cổng khác có chức năng có thể lùi, chẳng hạn như "Giữ tốc độ (cruise) và chạy chậm về nhà". Sau đó, nút này không tắt được chế độ lùi. Tắt xe thì tắt được.',
+        'Trong firmware 94, 260S, EM100GT và FD, nhấn giữ nút này khi xe gần như đứng yên cũng bật chế độ lùi, nếu một cổng khác có chức năng có thể lùi, chẳng hạn như "Lùi". Nút này có thể không tắt được chế độ lùi. Tắt xe thì tắt được.',
     'portFunctionHelp.18':
         'Trong firmware 94 và 30, các tùy chọn của cổng này thay đổi cách xe chạy, và chân của cổng không được dùng. "Nhấn nhả": động cơ phanh khi nhả cần ga, mạnh như "Phanh tái sinh (EBS)" quy định. "Mức tích cực ngược lại": khi cần ga mở một phần, công suất giảm khi động cơ quay nhanh hơn. Với cả hai, động cơ cũng có thể phanh trong khi cần ga đang mở. Nếu nhiều cổng có chức năng này hoặc một CAN ID, chỉ một trong số đó có hiệu lực.',
     'portFunctionHelp.30':
@@ -1424,7 +1424,7 @@ export const viController: LanguageData = {
     'portFunctionHelp.62':
         'Trong firmware 94, phanh này giữ xe khi xe đứng yên và cần ga được nhả. Nó luôn dùng cùng một chân của bộ điều khiển, không phải cổng này. Sau bất kỳ lỗi nào, phanh sẽ tác động ngay cả khi đang chạy, và giữ nguyên cho đến khi tắt xe.',
     'portFunctionHelp.70':
-        'Trong firmware 94, nhấn giữ nút khi xe gần như đứng yên sẽ bật chế độ lùi, và nhấn nhanh sẽ tắt nó. Một cổng khác cần có chức năng có thể lùi, chẳng hạn như "Giữ tốc độ (cruise) và chạy chậm về nhà".',
+        'Trong firmware 94 và 260S, nhấn giữ nút khi xe gần như đứng yên sẽ bật chế độ lùi, và nhấn nhanh sẽ tắt nó. Một cổng khác cần có chức năng có thể lùi, chẳng hạn như "Giữ tốc độ (cruise) và chạy chậm về nhà".',
     'portFunctionHelp.118':
         'Trong firmware 94, chức năng này dành cho hai bộ điều khiển được nối với nhau qua CAN. Khi chỉ có một, nó có thể giữ động cơ chạy rất chậm.',
     'portFunctionHelp.119':

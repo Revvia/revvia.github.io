@@ -1409,7 +1409,7 @@ export const trController: LanguageData = {
     'portFunction.126': 'CAN kimliği B',
     'portFunction.127': 'CAN kimliği A',
     'portFunctionHelp.6':
-        '94 numaralı yazılımda, araç neredeyse dururken bu butonu basılı tutmak, başka bir portta "Hız sabitleyici ve eve dönüş modu" gibi geri gidebilen bir işlev varsa geriyi de açar. Ondan sonra bu buton geriyi bitirmez. Aracı kapatmak bitirir.',
+        '94, 260S, EM100GT ve FD yazılımlarında, araç neredeyse dururken bu butonu basılı tutmak, başka bir portta "Geri" gibi geri gidebilen bir işlev varsa geriyi de açar. Bu buton geriyi bitirmeyebilir. Aracı kapatmak bitirir.',
     'portFunctionHelp.18':
         '94 ve 30 numaralı yazılımlarda bu portun seçenekleri aracın sürüşünü değiştirir ve pini kullanılmaz. "Yaylı buton": gaz kumandası bırakılınca motor, "Rejeneratif frenleme (EBS)" ayarındaki güçle fren yapar. "Diğer etkin seviye": gaz kumandası kısmen açıkken, motor hızlandıkça güç azalır. İkisi de seçiliyken motor, gaz kumandası açıkken de fren yapabilir. Birden fazla portta bu işlev veya bir CAN kimliği varsa, bunlardan yalnızca biri geçerlidir.',
     'portFunctionHelp.30':
@@ -1421,7 +1421,7 @@ export const trController: LanguageData = {
     'portFunctionHelp.62':
         '94 numaralı yazılımda bu fren, araç dururken ve gaz kumandası bırakılmışken tutar. Bu portu değil, her zaman motor sürücüsünün aynı pinini kullanır. Herhangi bir arızadan sonra fren, sürüş sırasında bile devreye girer ve araç kapatılana kadar devrede kalır.',
     'portFunctionHelp.70':
-        '94 numaralı yazılımda, araç neredeyse dururken butonu basılı tutmak geriyi açar, kısa bir basış bitirir. Başka bir portta "Hız sabitleyici ve eve dönüş modu" gibi geri gidebilen bir işlev gerekir.',
+        '94 ve 260S numaralı yazılımlarda, araç neredeyse dururken butonu basılı tutmak geriyi açar, kısa bir basış bitirir. Başka bir portta "Hız sabitleyici ve eve dönüş modu" gibi geri gidebilen bir işlev gerekir.',
     'portFunctionHelp.118':
         '94 numaralı yazılımda bu, CAN üzerinden birbirine bağlı iki motor sürücüsü içindir. Yalnızca bir tane varsa, motoru çok yavaş tutabilir.',
     'portFunctionHelp.119':

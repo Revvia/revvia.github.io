@@ -1409,7 +1409,7 @@ export const enUSController: LanguageData = {
     // What the programs of firmware 94 and 30 do with them, and others where the
     // text says so. Also for functions that work the same, see port-functions.ts.
     'portFunctionHelp.6':
-        'In firmware 94, holding this button while the vehicle almost stands also turns on reverse, if another port has a function that can reverse, such as "Cruise control and limp home". After that, this button does not end it. Turning the vehicle off does.',
+        'In firmware 94, 260S, EM100GT and FD, holding this button while the vehicle almost stands also turns on reverse, if another port has a function that can reverse, such as "Reverse". This button may not end it. Turning the vehicle off does.',
     'portFunctionHelp.18':
         'In firmware 94 and 30, the options of this port change how the vehicle drives, and its pin is not used. "Momentary": the motor brakes when the throttle is released, as strongly as "Regenerative braking (EBS)" says. "Other active level": with the throttle partly open, the power falls as the motor turns faster. With both, the motor may also brake while the throttle is open. If several ports have this function or a CAN ID, only one of them counts.',
     'portFunctionHelp.30':
@@ -1421,7 +1421,7 @@ export const enUSController: LanguageData = {
     'portFunctionHelp.62':
         'In firmware 94, this brake holds while the vehicle stands and the throttle is released. It always uses the same pin of the controller, not this port. After any fault, the brake comes on even while driving, and stays on until the vehicle is turned off.',
     'portFunctionHelp.70':
-        'In firmware 94, holding the button while the vehicle almost stands turns on reverse, and a short press ends it. Another port needs a function that can reverse, such as "Cruise control and limp home".',
+        'In firmware 94 and 260S, holding the button while the vehicle almost stands turns on reverse, and a short press ends it. Another port needs a function that can reverse, such as "Cruise control and limp home".',
     'portFunctionHelp.118':
         'In firmware 94, this is for two controllers that are connected with each other through CAN. With only one, it can keep the motor very slow.',
     'portFunctionHelp.119':

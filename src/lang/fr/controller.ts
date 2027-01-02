@@ -1451,7 +1451,7 @@ export const frController: LanguageData = {
     'portFunction.126': 'ID CAN B',
     'portFunction.127': 'ID CAN A',
     'portFunctionHelp.6':
-        'Dans le firmware 94, maintenir ce bouton appuyé quand le véhicule est presque à l’arrêt active aussi la marche arrière, si un autre port a une fonction qui permet la marche arrière, comme « Régulateur de vitesse et mode dégradé ». Ensuite, ce bouton ne l’arrête pas. Éteindre le véhicule l’arrête.',
+        'Dans les firmwares 94, 260S, EM100GT et FD, maintenir ce bouton appuyé quand le véhicule est presque à l’arrêt active aussi la marche arrière, si un autre port a une fonction qui permet la marche arrière, comme « Marche arrière ». Il se peut que ce bouton ne l’arrête pas. Éteindre le véhicule l’arrête.',
     'portFunctionHelp.18':
         'Dans les firmwares 94 et 30, les options de ce port changent la façon dont le véhicule roule, et sa broche n’est pas utilisée. « À impulsion » : le moteur freine quand l’accélérateur est relâché, avec la force indiquée par « Freinage régénératif (EBS) ». « Autre niveau actif » : avec l’accélérateur partiellement ouvert, la puissance baisse à mesure que le moteur tourne plus vite. Avec les deux, il se peut que le moteur freine aussi pendant que l’accélérateur est ouvert. Si plusieurs ports ont cette fonction ou un ID CAN, un seul d’entre eux compte.',
     'portFunctionHelp.30':
@@ -1463,7 +1463,7 @@ export const frController: LanguageData = {
     'portFunctionHelp.62':
         'Dans le firmware 94, ce frein retient le véhicule quand il est à l’arrêt et que l’accélérateur est relâché. Il utilise toujours la même broche du contrôleur, pas ce port. Après n’importe quel défaut, le frein s’active même pendant la conduite, et reste actif jusqu’à ce que le véhicule soit éteint.',
     'portFunctionHelp.70':
-        'Dans le firmware 94, maintenir le bouton appuyé quand le véhicule est presque à l’arrêt active la marche arrière, et un appui court l’arrête. Un autre port a besoin d’une fonction qui permet la marche arrière, comme « Régulateur de vitesse et mode dégradé ».',
+        'Dans les firmwares 94 et 260S, maintenir le bouton appuyé quand le véhicule est presque à l’arrêt active la marche arrière, et un appui court l’arrête. Un autre port a besoin d’une fonction qui permet la marche arrière, comme « Régulateur de vitesse et mode dégradé ».',
     'portFunctionHelp.118':
         'Dans le firmware 94, ceci est pour deux contrôleurs reliés entre eux par le bus CAN. Avec un seul, cela peut maintenir le moteur très lent.',
     'portFunctionHelp.119':

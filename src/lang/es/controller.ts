@@ -1438,7 +1438,7 @@ export const esController: LanguageData = {
     'portFunction.126': 'ID CAN B',
     'portFunction.127': 'ID CAN A',
     'portFunctionHelp.6':
-        'En el firmware 94, mantener pulsado este botón con el vehículo casi parado también activa la marcha atrás, si otro puerto tiene una función que permite la marcha atrás, como "Control de crucero y modo de emergencia (limp home)". Después, este botón no la termina. Apagar el vehículo sí.',
+        'En el firmware 94, 260S, EM100GT y FD, mantener pulsado este botón con el vehículo casi parado también activa la marcha atrás, si otro puerto tiene una función que permite la marcha atrás, como "Marcha atrás". Puede que este botón no la termine. Apagar el vehículo sí.',
     'portFunctionHelp.18':
         'En el firmware 94 y 30, las opciones de este puerto cambian la forma en que se mueve el vehículo, y su pin no se usa. "Momentáneo": el motor frena cuando se suelta el acelerador, con la fuerza que indica "Frenado regenerativo (EBS)". "Otro nivel activo": con el acelerador parcialmente abierto, la potencia baja a medida que el motor gira más rápido. Con ambas, el motor también puede frenar mientras el acelerador está abierto. Si varios puertos tienen esta función o un ID CAN, solo cuenta uno de ellos.',
     'portFunctionHelp.30':
@@ -1450,7 +1450,7 @@ export const esController: LanguageData = {
     'portFunctionHelp.62':
         'En el firmware 94, este freno retiene mientras el vehículo está parado y el acelerador está suelto. Siempre usa el mismo pin del controlador, no este puerto. Después de cualquier fallo, el freno se activa incluso durante la marcha, y sigue activado hasta que se apaga el vehículo.',
     'portFunctionHelp.70':
-        'En el firmware 94, mantener pulsado el botón con el vehículo casi parado activa la marcha atrás, y una pulsación corta la termina. Otro puerto necesita una función que permita la marcha atrás, como "Control de crucero y modo de emergencia (limp home)".',
+        'En el firmware 94 y 260S, mantener pulsado el botón con el vehículo casi parado activa la marcha atrás, y una pulsación corta la termina. Otro puerto necesita una función que permita la marcha atrás, como "Control de crucero y modo de emergencia (limp home)".',
     'portFunctionHelp.118':
         'En el firmware 94, esto es para dos controladores conectados entre sí por CAN. Con uno solo, puede mantener el motor muy lento.',
     'portFunctionHelp.119':

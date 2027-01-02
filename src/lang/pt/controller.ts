@@ -1430,7 +1430,7 @@ export const ptController: LanguageData = {
     'portFunction.126': 'ID CAN B',
     'portFunction.127': 'ID CAN A',
     'portFunctionHelp.6':
-        'No firmware 94, manter este botão pressionado com o veículo quase parado também ativa a ré, se outra porta tiver uma função que permite a ré, como "Piloto automático e modo de emergência (limp home)". Depois disso, este botão não a encerra. Desligar o veículo a encerra.',
+        'No firmware 94, 260S, EM100GT e FD, manter este botão pressionado com o veículo quase parado também ativa a ré, se outra porta tiver uma função que permite a ré, como "Ré". Este botão pode não a encerrar. Desligar o veículo a encerra.',
     'portFunctionHelp.18':
         'No firmware 94 e 30, as opções desta porta mudam como o veículo anda, e o pino dela não é usado. "Pulsante": o motor freia quando o acelerador é solto, com a força que "Frenagem regenerativa (EBS)" indica. "Outro nível ativo": com o acelerador parcialmente aberto, a potência diminui conforme o motor gira mais rápido. Com as duas, o motor também pode frear enquanto o acelerador está aberto. Se várias portas tiverem esta função ou um ID CAN, só uma delas vale.',
     'portFunctionHelp.30':
@@ -1442,7 +1442,7 @@ export const ptController: LanguageData = {
     'portFunctionHelp.62':
         'No firmware 94, este freio segura enquanto o veículo está parado e o acelerador está solto. Ele sempre usa o mesmo pino do controlador, não esta porta. Depois de qualquer falha, o freio é acionado até durante a condução, e continua acionado até o veículo ser desligado.',
     'portFunctionHelp.70':
-        'No firmware 94, manter o botão pressionado com o veículo quase parado ativa a ré, e um toque curto a encerra. Outra porta precisa de uma função que permita a ré, como "Piloto automático e modo de emergência (limp home)".',
+        'No firmware 94 e 260S, manter o botão pressionado com o veículo quase parado ativa a ré, e um toque curto a encerra. Outra porta precisa de uma função que permita a ré, como "Piloto automático e modo de emergência (limp home)".',
     'portFunctionHelp.118':
         'No firmware 94, isto é para dois controladores conectados entre si via CAN. Com apenas um, pode manter o motor muito lento.',
     'portFunctionHelp.119':

@@ -1421,7 +1421,7 @@ export const idController: LanguageData = {
     'portFunction.126': 'CAN ID B',
     'portFunction.127': 'CAN ID A',
     'portFunctionHelp.6':
-        'Di firmware 94, menahan tombol ini saat kendaraan hampir diam juga mengaktifkan mundur, jika port lain memiliki fungsi yang dapat mundur, seperti "Cruise control dan limp home". Setelah itu, tombol ini tidak mengakhirinya. Mematikan kendaraan mengakhirinya.',
+        'Di firmware 94, 260S, EM100GT, dan FD, menahan tombol ini saat kendaraan hampir diam juga mengaktifkan mundur, jika port lain memiliki fungsi yang dapat mundur, seperti "Mundur". Tombol ini mungkin tidak mengakhirinya. Mematikan kendaraan mengakhirinya.',
     'portFunctionHelp.18':
         'Di firmware 94 dan 30, opsi port ini mengubah cara kendaraan berjalan, dan pinnya tidak digunakan. "Momentary (kembali sendiri)": motor penggerak mengerem saat gas dilepas, sekuat yang ditentukan "Pengereman regeneratif (EBS)". "Level aktif lain": dengan gas terbuka sebagian, tenaga berkurang saat motor penggerak berputar lebih cepat. Dengan keduanya, motor penggerak mungkin juga mengerem saat gas terbuka. Jika beberapa port memiliki fungsi ini atau CAN ID, hanya satu di antaranya yang berlaku.',
     'portFunctionHelp.30':
@@ -1433,7 +1433,7 @@ export const idController: LanguageData = {
     'portFunctionHelp.62':
         'Di firmware 94, rem ini menahan selama kendaraan diam dan gas dilepas. Rem ini selalu menggunakan pin kontroler yang sama, bukan port ini. Setelah gangguan apa pun, rem aktif bahkan saat berkendara, dan tetap aktif sampai kendaraan dimatikan.',
     'portFunctionHelp.70':
-        'Di firmware 94, menahan tombol saat kendaraan hampir diam mengaktifkan mundur, dan tekan singkat mengakhirinya. Port lain memerlukan fungsi yang dapat mundur, seperti "Cruise control dan limp home".',
+        'Di firmware 94 dan 260S, menahan tombol saat kendaraan hampir diam mengaktifkan mundur, dan tekan singkat mengakhirinya. Port lain memerlukan fungsi yang dapat mundur, seperti "Cruise control dan limp home".',
     'portFunctionHelp.118':
         'Di firmware 94, ini untuk dua kontroler yang saling terhubung melalui CAN. Dengan hanya satu, ini dapat membuat motor penggerak tetap sangat lambat.',
     'portFunctionHelp.119':

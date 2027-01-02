@@ -1455,7 +1455,7 @@ export const deController: LanguageData = {
     'portFunction.126': 'CAN-ID B',
     'portFunction.127': 'CAN-ID A',
     'portFunctionHelp.6':
-        'In Firmware 94 schaltet langes Halten dieser Taste fast im Stand auch die Rückwärtsfahrt ein, wenn ein anderer Port eine Funktion hat, die rückwärts fahren kann, wie „Tempomat und Notlauf“. Danach beendet diese Taste sie nicht. Das Ausschalten des Fahrzeugs beendet sie.',
+        'In Firmware 94, 260S, EM100GT und FD schaltet langes Halten dieser Taste fast im Stand auch die Rückwärtsfahrt ein, wenn ein anderer Port eine Funktion hat, die rückwärts fahren kann, wie „Rückwärts“. Diese Taste beendet sie möglicherweise nicht. Das Ausschalten des Fahrzeugs beendet sie.',
     'portFunctionHelp.18':
         'In Firmware 94 und 30 ändern die Optionen dieses Ports, wie das Fahrzeug fährt, und sein Pin wird nicht benutzt. „Taster“: Der Motor bremst, wenn das Gas losgelassen wird, so stark, wie „Rekuperation (EBS)“ es angibt. „Anderer aktiver Pegel“: Bei teilweise geöffnetem Gas sinkt die Leistung, je schneller sich der Motor dreht. Mit beiden kann der Motor auch bremsen, während das Gas geöffnet ist. Wenn mehrere Ports diese Funktion oder eine CAN-ID haben, zählt nur einer davon.',
     'portFunctionHelp.30':
@@ -1467,7 +1467,7 @@ export const deController: LanguageData = {
     'portFunctionHelp.62':
         'In Firmware 94 hält diese Bremse, während das Fahrzeug steht und das Gas losgelassen ist. Sie benutzt immer denselben Pin des Controllers, nicht diesen Port. Nach jedem Fehler geht die Bremse an, sogar während der Fahrt, und bleibt an, bis das Fahrzeug ausgeschaltet wird.',
     'portFunctionHelp.70':
-        'In Firmware 94 schaltet langes Halten der Taste fast im Stand die Rückwärtsfahrt ein, und ein kurzer Druck beendet sie. Ein anderer Port braucht eine Funktion, die rückwärts fahren kann, wie „Tempomat und Notlauf“.',
+        'In Firmware 94 und 260S schaltet langes Halten der Taste fast im Stand die Rückwärtsfahrt ein, und ein kurzer Druck beendet sie. Ein anderer Port braucht eine Funktion, die rückwärts fahren kann, wie „Tempomat und Notlauf“.',
     'portFunctionHelp.118':
         'In Firmware 94 ist dies für zwei Controller, die über CAN miteinander verbunden sind. Mit nur einem kann es den Motor sehr langsam halten.',
     'portFunctionHelp.119':
