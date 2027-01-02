@@ -75,15 +75,15 @@ About 0.9 seconds after `RESTT`, the adapter says `c0 14 0d fe ef 55 aa` and zer
 
 The adapter fills in some bytes, whatever the controller sent. The numbers are the bytes of the 119 settings, from 0. All of this was seen on the bench and in the vehicle.
 
-| Byte     | What the software gets                                                                                                                             |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0        | Always `14` (20, shown as EM-100S), the model. The controller in the vehicle had 0 there, and later 46. On the bench, other numbers also became 20 |
-| 13 to 16 | The voltage and current calibration. It comes from the controller, but from the bytes 115, 114, 113 and 112 of its settings on the CAN bus         |
-| 49, 50   | Always `e8 71` (232 and 113), so software version 2.32 and hardware version 1.13. The controller had zeros there                                   |
-| 67       | Always `03`                                                                                                                                        |
-| 84       | The weak flux calibration, from byte 67 on the CAN bus. See [Two layouts](writing.md#two-layouts)                                                  |
-| 101      | Always `20`. As CAN bus settings, that would be channel A and 250 kbit/s                                                                           |
-| 112-118  | Leftovers without a meaning                                                                                                                        |
+| Byte     | What the software gets                                                                                                                                 |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 0        | Always `14` (20, shown as EM-100S), the model, also when the controller has another number, such as 0 or 46. See [Writing settings](#writing-settings) |
+| 13 to 16 | The voltage and current calibration. It comes from the controller, but from the bytes 115, 114, 113 and 112 of its settings on the CAN bus             |
+| 49, 50   | Always `e8 71` (232 and 113), so software version 2.32 and hardware version 1.13. The controller had zeros there                                       |
+| 67       | Always `03`                                                                                                                                            |
+| 84       | The weak flux calibration, from byte 67 on the CAN bus. See [Two layouts](writing.md#two-layouts)                                                      |
+| 101      | Always `20`. As CAN bus settings, that would be channel A and 250 kbit/s                                                                               |
+| 112-118  | Leftovers without a meaning                                                                                                                            |
 
 Numbers of two bytes have the high byte first on the USB side, and the low byte first on the CAN bus.
 
