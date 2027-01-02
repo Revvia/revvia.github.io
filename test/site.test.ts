@@ -155,3 +155,26 @@ test('a chosen color scheme is on the element that has the colors', () => {
     assert.match(html, /:root\.light\{[^}]*color-scheme:light/);
     assert.doesNotMatch(html, /body\.(dark|light)/);
 });
+
+test('the app does not answer for the other sites at the same address', async () => {
+    const worker = await readFile(join(folder, 'sw.js'), 'utf8');
+    // The list has one pattern.
+    const pattern = worker.match(/denylist:\[\/(.+?)\/\]/)?.[1];
+    assert.ok(pattern, 'a pattern for addresses');
+    const others = new RegExp(pattern);
+
+    for (const path of [
+        '/docs',
+        '/docs/',
+        '/docs/en/',
+        '/docs?a',
+        '/can-bridge',
+        '/can-bridge/',
+    ]) {
+        assert.match(path, others);
+    }
+
+    for (const path of ['/', '/connect', '/docsis', '/capture/docs/']) {
+        assert.doesNotMatch(path, others);
+    }
+});
