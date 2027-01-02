@@ -7,11 +7,14 @@ import {
     parseRide,
     rideToText,
 } from '../src/ride/ride-file';
+import { frame } from './recording-devices';
+import { FRAME_BYTES, FrameBuffer, readFrame } from '../src/recording/frames';
 import { NOTE_LENGTH, Ride } from '../src/ride/ride';
+import { packFrames, unpackFrames } from '../src/ride/packed-frames';
 import { Problem } from '../src/controller/problem';
 import { rideNumbers, rideWarnings } from '../src/ride/show-ride';
 import type { Sample } from '../src/controller/history';
-import { simulateRide, START } from './ride-simulation';
+import { randomNumbers, simulateRide, START } from './ride-simulation';
 import { SpeedUnit } from '../src/ride/units';
 import { TemperatureUnit } from '../src/controller/temperature';
 import { text } from './helpers';
@@ -79,6 +82,8 @@ test('a file has everything of the ride when positions are included', () => {
         const other = read.fixes[i];
         assert.equal(other.time, fix.time);
         assert.equal(other.derived, fix.derived);
+        assert.equal(other.heading, fix.heading);
+        assert.equal(other.measured, fix.measured);
         assert.equal(other.accuracy, fix.accuracy);
         assert.equal(other.altitudeAccuracy, fix.altitudeAccuracy);
         near(other.latitude, fix.latitude, 1e-7);
@@ -126,8 +131,9 @@ test('by itself, nothing in the file says where it was', () => {
         'accuracy',
         'speed',
         'calculated',
+        'measured',
     ]);
-    assert.doesNotMatch(contents, /latitude|longitude|"elevation"/);
+    assert.doesNotMatch(contents, /latitude|longitude|heading|"elevation"/);
     // The time zone would say it roughly.
     assert.equal(file.started, '2026-12-26T18:50:00.000Z');
     assert.equal(
@@ -140,6 +146,7 @@ test('by itself, nothing in the file says where it was', () => {
     other.fixes.forEach((x) => {
         x.latitude = -33;
         x.longitude = 151;
+        x.heading = 180;
         x.altitude = x.altitude && x.altitude + 1234.5;
     });
     assert.equal(rideToText(other, NOTHING), contents);
@@ -166,7 +173,7 @@ test('hills and positions are two choices', () => {
         ]);
         assert.deepEqual([file.hills, file.positions], [hills, positions]);
 
-        return [file.gps.columns.slice(1, -3), file.elevationFrom, file];
+        return [file.gps.columns.slice(1, -4), file.elevationFrom, file];
     };
     const [names, from, file] = columns(true, false);
     assert.deepEqual(
@@ -180,11 +187,11 @@ test('hills and positions are two choices', () => {
     assert.equal(elevations[0], 0);
     assert.ok(Math.max(...elevations) < 170);
     assert.deepEqual(columns(false, true).slice(0, 2), [
-        ['latitude', 'longitude'],
+        ['latitude', 'longitude', 'heading'],
         null,
     ]);
     assert.deepEqual(columns(true, true).slice(0, 2), [
-        ['latitude', 'longitude', 'elevation', 'elevationAccuracy'],
+        ['latitude', 'longitude', 'heading', 'elevation', 'elevationAccuracy'],
         'sea level',
     ]);
 });
@@ -449,7 +456,7 @@ test('other columns and an empty ride are fine', () => {
     const more = parseRide(
         edited((x) => {
             x.something = 'new';
-            x.gps.columns.push('heading');
+            x.gps.columns.push('weather');
             x.gps.rows.forEach((row: number[]) => row.push(5));
             x.weightKg = null;
         })
@@ -488,7 +495,7 @@ test('refuses files that no ride can have', () => {
         'an event at another time': (x) => (x.events[0].seconds = -1),
         'an unknown event': (x) => (x.events[0].kind = 'settings'),
         'half an RPM': (x) => (x.controller.rows[0][8] = 0.5),
-        'no accuracy': (x) => (x.gps.rows[0][5] = null),
+        'no accuracy': (x) => (x.gps.rows[0][6] = null),
         'no column for the time': (x) => (x.gps.columns[0] = 'x'),
         'no column for the RPM': (x) => (x.controller.columns[8] = 'x'),
         'no note': (x) => delete x.note,
@@ -528,4 +535,177 @@ test('a long note and app version are cut', () => {
     );
     assert.equal(info.note.length, NOTE_LENGTH);
     assert.equal(info.app.length, 100);
+});
+
+const withRaw = async () => {
+    const ride = makeRide();
+    const frames = new FrameBuffer();
+    frames.add({ ...frame(0x90261051, 1, 2, 3), time: 5000 }, 0);
+    frames.add({ ...frame(0x3fe), isOwn: true, time: 6000 }, 1);
+    const clock = { accuracy: null, drift: -1e-5, offset: START * 1000 };
+    ride.raw = {
+        can: {
+            clocks: [clock, { ...clock, accuracy: 1000 }],
+            count: 2,
+            packed: await packFrames((add) => add(frames.take())),
+        },
+        messages: [
+            { bytes: '0a', isSent: true, time: START + 100 },
+            { bytes: '0d5942', isSent: false, time: START + 150 },
+        ],
+    };
+    ride.events.push({ count: 7, kind: 'lost', n: 5, time: START + 2000 });
+
+    return ride;
+};
+
+test('a file has everything that was said, and what is missing', async () => {
+    const ride = await withRaw();
+    const contents = rideToText(ride, NOTHING);
+    const read = parseRide(contents);
+    assert.deepEqual(read.raw, ride.raw);
+    assert.deepEqual(read.events, ride.events);
+    assert.deepEqual(read.info.clocks, ride.raw!.can!.clocks);
+    assert.deepEqual([read.info.frames, read.info.messages], [2, 2]);
+    assert.equal(rideToText(read, NOTHING), contents);
+    const { can, events, messages } = JSON.parse(contents);
+    assert.deepEqual(messages, {
+        columns: ['seconds', 'kind', 'bytes'],
+        rows: [
+            [0.1, 'sent', '0a'],
+            [0.15, 'received', '0d5942'],
+        ],
+    });
+    assert.deepEqual(can.lost, [{ count: 7, seconds: 2 }]);
+    // What is noticed while storing the end is from the end.
+    ride.events.at(-1)!.time = ride.info.ended! + 3;
+    const late = JSON.parse(rideToText(ride, NOTHING));
+    assert.equal(late.can.lost[0].seconds, late.seconds);
+    late.can.lost[0].seconds += 1;
+    assert.equal(
+        parseRide(JSON.stringify(late)).events.at(-1)!.time,
+        ride.info.ended
+    );
+    // Older versions refuse a file with an event that they don't know.
+    assert.ok(!events.some((x: any) => x.kind === 'lost'));
+});
+
+test('refuses what was never said', async () => {
+    const contents = rideToText(await withRaw(), NOTHING);
+    const changes: Record<string, (file: any) => void> = {
+        'a clock without an offset': (x) => delete x.can.clocks[0].offset,
+        'a loss of nothing': (x) => (x.can.lost[0].count = 0),
+        'a loss before the start': (x) => (x.can.lost[0].seconds = -1),
+        'a loss in another century': (x) => (x.can.lost[0].seconds = 1e10),
+        'a message from nobody': (x) => (x.messages.rows[0][1] = 'x'),
+        'a message with half a byte': (x) => (x.messages.rows[0][2] = '0'),
+        'no list of losses': (x) => delete x.can.lost,
+        'no text': (x) => (x.can.packed = 5),
+        'too many clocks': (x) =>
+            (x.can.clocks = Array(1001).fill(x.can.clocks[0])),
+        'too many frames': (x) => (x.can.count = 1e9),
+    };
+
+    for (const [name, change] of Object.entries(changes)) {
+        const file = JSON.parse(contents);
+        change(file);
+        assert.throws(
+            () => parseRide(JSON.stringify(file)),
+            problem('rideFile'),
+            name
+        );
+    }
+});
+
+test('CAN messages are packed and come back in parts', async () => {
+    const random = randomNumbers(1);
+    const frames = new FrameBuffer();
+    const count = 12345;
+
+    for (let i = 0; i < count; i += 1) {
+        const data = Array.from({ length: i % 9 }, () => random() * 256);
+        frames.add(
+            {
+                ...frame(i % 2048, ...data),
+                // The adapter's own ones are marked next to this.
+                dlc: i % 16,
+                isOwn: i % 3 === 0,
+                time: i * 7000.5,
+            },
+            0
+        );
+    }
+
+    const all = frames.take();
+    const packed = await packFrames(async (add) => {
+        // Parts that don't fit to anything
+        for (let at = 0; at < all.length; at += 50001) {
+            await add(all.subarray(at, at + 50001));
+        }
+    });
+    const can = {
+        clocks: [{ accuracy: null, drift: 0, offset: 0 }],
+        count,
+        packed,
+    };
+    const parts: Uint8Array[] = [];
+    await unpackFrames(can, async (part) => parts.push(part));
+    assert.deepEqual(
+        parts.map((x) => x.length / FRAME_BYTES),
+        [5000, 5000, 2345]
+    );
+    assert.deepEqual(Buffer.concat(parts), Buffer.from(all));
+    assert.deepEqual(
+        [14, 15, 16].map((i) => {
+            const { dlc, isOwn } = readFrame(parts[0], i);
+
+            return [dlc, isOwn];
+        }),
+        [
+            [14, undefined],
+            [15, true],
+            [0, undefined],
+        ]
+    );
+    // The bit has this place in every file.
+    assert.equal(all[15 * FRAME_BYTES + 14], 0x8f);
+    const pack = (bytes: Uint8Array) => packFrames((add) => add(bytes));
+    const broken = (at: number, value: number) => {
+        const bytes = all.slice(0, FRAME_BYTES);
+        bytes[at] = value;
+
+        return pack(bytes);
+    };
+    const one = { ...can, count: 1 };
+
+    for (const [name, wrong] of Object.entries({
+        'another clock': { ...one, packed: await broken(13, 1) },
+        'a time that is none': { ...one, packed: await broken(0, 0xff) },
+        'half a message': { ...one, packed: await pack(all.slice(0, 12)) },
+        'more than it says': { ...can, count: count - 1 },
+        'less than it says': { ...can, count: count + 1 },
+        'not base64': { ...can, packed: '???' },
+        'not gzip': { ...can, packed: btoa('x'.repeat(100)) },
+        'only a part': { ...can, packed: packed.slice(0, 40000) },
+        'too long': { ...one, packed: await broken(15, 9) },
+        'too long for the code': { ...one, packed: await broken(14, 16) },
+    })) {
+        await assert.rejects(
+            unpackFrames(wrong, async () => {}),
+            problem('rideFile'),
+            name
+        );
+    }
+
+    // What fails while packing or storing is not a problem of the file.
+    await assert.rejects(
+        packFrames(() => Promise.reject(new Error('gone'))),
+        /gone/
+    );
+    await assert.rejects(
+        unpackFrames(can, () =>
+            Promise.reject(new Problem('storageFull', 'full'))
+        ),
+        problem('storageFull')
+    );
 });

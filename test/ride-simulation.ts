@@ -115,8 +115,10 @@ export const simulateRide = ({
                 altitude: 200 + height(distance) + wander,
                 altitudeAccuracy,
                 derived: false,
+                heading: 0,
                 latitude: 40 + distance / METERS_PER_DEGREE,
                 longitude: -90,
+                measured: time - 300,
                 speed: Math.max(0, speed(second) + normal() * 0.1),
                 time,
             });

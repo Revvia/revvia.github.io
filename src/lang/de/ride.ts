@@ -193,7 +193,7 @@ export const deRide: LanguageData = {
     'ride.includeHills': 'Hügel mit aufnehmen',
     'ride.includePositions': 'Positionen mit aufnehmen',
     'ride.placesHelp':
-        'Geschwindigkeit, Strecke und vor allem Hügel können zeigen, wo Sie wohnen, und Positionen zeigen es direkt. Die Datei enthält auch Ihre Notiz, das Gewicht, die Leistung und die Einstellungen. Nehmen Sie für ein Backup beides mit auf.',
+        'Geschwindigkeit, Strecke und vor allem Hügel können zeigen, wo Sie wohnen, und Positionen zeigen es direkt. Die Datei enthält auch Ihre Notiz, das Gewicht, die Leistung, die Einstellungen und alle CAN-Nachrichten. Nehmen Sie für ein Backup beides mit auf.',
     'ride.save': 'Fahrtdatei speichern',
 
     // Comparing

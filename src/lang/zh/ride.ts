@@ -172,7 +172,7 @@ export const zhRide: LanguageData = {
     'ride.includeHills': '包含坡道起伏',
     'ride.includePositions': '包含位置',
     'ride.placesHelp':
-        '速度、距离，尤其是坡道起伏，可能会显示您住在哪里，而位置会直接显示出来。文件还包含您的备注、重量、功率和设置。用于备份时，请两者都包含。',
+        '速度、距离，尤其是坡道起伏，可能会显示您住在哪里，而位置会直接显示出来。文件还包含您的备注、重量、功率、设置和所有 CAN 消息。用于备份时，请两者都包含。',
     'ride.save': '保存行程文件',
 
     // Comparing

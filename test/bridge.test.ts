@@ -1273,7 +1273,7 @@ test('the rest of a write goes out without a connection', async () => {
     assert.equal(write.snapshot().record!.mayBeMixed, true);
 });
 
-test('the adapter passes on every frame that was asked for', async () => {
+test('passes on what was asked for, and everything for a ride', async () => {
     const bridge = new SimBridge();
     bridge.unpaired = 0;
     const server: any = await bridge.gatt.connect();
@@ -1282,13 +1282,64 @@ test('the adapter passes on every frame that was asked for', async () => {
         250,
         [0x3fe, 0x3ff, 0x90261051].map((x) => ({ first: x, last: x }))
     );
-    const ids: number[] = [];
-    adapter.frames.subscribe((x) => ids.push(x.id));
-    bridge.receive(0x90261051, [1, 2]);
-    bridge.receive(0x3fe, [1, 2]);
-    await until('the frames', () => ids.length > 1);
-    assert.deepEqual(ids, [0x90261051, 0x3fe]);
+    let ids: number[] = [];
+    let lost = 0;
+    adapter.packets.subscribe((x) => {
+        ids.push(...x.frames.map((frame) => frame.id));
+        lost += x.lost;
+    });
+    const hear = async (...expected: number[]) => {
+        ids = [];
+        bridge.receive(0x90261051, [1, 2]);
+        bridge.receive(0x3fe, [1, 2]);
+        bridge.receive(0x9026105a, [3]);
+        await until('the frames', () => ids.length >= expected.length);
+        await wait(5);
+        assert.deepEqual(ids, expected);
+    };
+    const filters = () =>
+        bridge.commands.map(([x]) => x).filter((x) => x === 7 || x === 10);
+    await hear(0x90261051, 0x3fe);
+    adapter.hearAll(true);
+    await until('everything', () => filters().length === 2);
+    await wait(5);
+    await hear(0x90261051, 0x3fe, 0x9026105a);
+    assert.equal(lost, 0);
+    bridge.lose(3);
+    await hear(0x90261051, 0x3fe, 0x9026105a);
+    assert.equal(lost, 3);
+    // Quick changes end with the last one.
+    adapter.hearAll(false);
+    adapter.hearAll(true);
+    adapter.hearAll(false);
+    await until('the filter', () => filters().at(-1) === 10);
+    await wait(20);
+    assert.deepEqual(filters(), [10, 7, 10]);
+    await hear(0x90261051, 0x3fe);
+
+    // It tries again after a failure.
+    bridge.settingsThatFail = [7, 7];
+    adapter.hearAll(true);
+    await until('the last attempt', () => filters().length === 6);
+    await wait(20);
+    assert.equal(filters().length, 6);
+    await hear(0x90261051, 0x3fe, 0x9026105a);
+    // The adapter did half of it, so what it had before has to be sent again.
+    bridge.settingsThatFail = [9];
+    adapter.hearAll(false);
+    await until('the failure', () => !bridge.settingsThatFail.length);
+    adapter.hearAll(true);
+    await wait(50);
+    assert.equal(filters().at(-1), 7);
+    await hear(0x90261051, 0x3fe, 0x9026105a);
+    // But not forever
+    bridge.settingsThatFail = Array(20).fill(8);
+    adapter.hearAll(false);
+    await until('five attempts', () => bridge.settingsThatFail.length === 15);
+    await wait(30);
+    assert.equal(bridge.settingsThatFail.length, 15);
     assert.equal(adapter.signal.aborted, false);
     adapter.close();
     assert.equal(adapter.signal.aborted, true);
+    assert.deepEqual(bridge.wrong.filter(Boolean), []);
 });

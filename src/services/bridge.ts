@@ -17,8 +17,7 @@ import {
     IdRange,
     SENDS_FRAMES,
 } from '../controller/bridge-protocol';
-import type { BridgeHint, CanAdapter, Sending } from './can-adapter';
-import type { CanFrame } from '../recording/frames';
+import type { BridgeHint, CanAdapter, CanPacket, Sending } from './can-adapter';
 import { isBridgeElsewhere, markChanged } from '../recording/adapter-use';
 import { Problem } from '../controller/problem';
 import { restartNotifications } from './bluetooth-chooser';
@@ -30,6 +29,8 @@ const SENT_FRAME_BYTES = 12;
 // A bus at another bit rate has more errors than frames.
 const MIN_FRAMES = 50;
 const MAX_ERROR_SHARE = 0.1;
+// How often it tries to change what the adapter passes on
+const FILTER_ATTEMPTS = 5;
 
 interface Question {
     answer: Promise<DataView>;
@@ -59,7 +60,7 @@ export class Bridge implements CanAdapter {
         leave: 1000,
         // For one operation of Bluetooth or USB
         operation: 5000,
-        // Between attempts to read while pairing
+        // Between attempts to read while pairing, or to change the filter
         retry: 1000,
         // Until the status must say that Bluetooth has large packets
         packets: 5000,
@@ -74,18 +75,27 @@ export class Bridge implements CanAdapter {
         // A bus that is on has enough frames sooner than this.
         silence: 2500,
     };
-    readonly frames = new Subject<CanFrame>();
     readonly hint = new BehaviorSubject<BridgeHint | null>(null);
+    readonly packets = new Subject<CanPacket>();
     private _abort = new AbortController();
     private _answers = new Map<number, (answer: DataView) => void>();
     // Since too many errors on the bus. It says so until this disconnects.
     private _busFailed = false;
+    // One change of the filter after the other. Never fails.
+    private _filtering: Promise<unknown> = Promise.resolve();
     // Since this changes something in the adapter
     private _hasChanged = false;
+    // If the adapter passes on everything. Null while nobody knows.
+    private _hearsAll: boolean | null = null;
+    // The number of the next frame
+    private _next: number | null = null;
     // One operation at a time, because Android refuses more
     private _operations: Promise<unknown> = Promise.resolve();
     // The last operation, also when nobody waits for it anymore
     private _running: Promise<unknown> = Promise.resolve();
+    // Null before start() gets there
+    private _wanted: readonly IdRange[] | null = null;
+    private _wantsAll = false;
 
     private constructor(
         private _command: BluetoothRemoteGATTCharacteristic,
@@ -168,8 +178,8 @@ export class Bridge implements CanAdapter {
         }
     }
 
-    // Pairs, and waits until the vehicle is on. It passes on nothing else than the wanted
-    // frames, because they would only slow Bluetooth down.
+    // Pairs, and waits until the vehicle is on. Without hearAll(), it passes on nothing else
+    // than the wanted frames, because they would only slow Bluetooth down.
     async start(bitRate: number, wanted: readonly IdRange[]) {
         const status = await this._firstStatus();
         const { detecting, inUse, maySend, streaming } = status;
@@ -218,15 +228,23 @@ export class Bridge implements CanAdapter {
             await this._set(commands.bitRate(bitRate));
         }
 
-        for (const command of bridgeCommands.filter(wanted)) {
-            await this._set(command);
-        }
+        this._wanted = wanted;
+        await this._useFilter();
 
         await this._do(() => restartNotifications(this._frames));
         await this._set(commands.start(false));
         // Sending at a wrong bit rate would disturb the bus.
         await this._waitForTraffic(bitRate);
         await this._set(bridgeCommands.allowSending());
+    }
+
+    hearAll(wantsAll: boolean) {
+        this._wantsAll = wantsAll;
+
+        // Otherwise start() does it.
+        if (this._wanted) {
+            void this._changeFilter();
+        }
     }
 
     async checkSend(count: number) {
@@ -296,14 +314,63 @@ export class Bridge implements CanAdapter {
         return { reached, written };
     }
 
-    private _receive(packet: DataView) {
-        const frames = parsePacket(packet)?.frames;
+    private _receive(value: DataView) {
+        const received = steadyNow() * 1000;
+        const packet = parsePacket(value);
 
-        if (!frames) {
+        if (!packet) {
             this._log('CAN Bridge: damaged frames');
+
+            return;
         }
 
-        frames?.forEach((x) => this.frames.next(x));
+        const { frames, sequence } = packet;
+        // They start over after 32 bits. It only goes back when another program cleared
+        // the memory of the adapter.
+        const ahead = (sequence - (this._next ?? sequence)) >>> 0;
+        this._next = (sequence + frames.length) >>> 0;
+        this.packets.next({
+            frames,
+            lost: ahead < 2 ** 31 ? ahead : 0,
+            received,
+        });
+    }
+
+    // Nothing waits for this, so it has to try again by itself. Never fails.
+    private async _changeFilter() {
+        for (let left = FILTER_ATTEMPTS; left > 0; left -= 1) {
+            try {
+                return await this._useFilter();
+            } catch (error) {
+                if (this._abort.signal.aborted) {
+                    return;
+                }
+
+                this._log(`CAN Bridge, filter: ${error}`);
+                await pause(Bridge.timing.retry);
+            }
+        }
+    }
+
+    private _useFilter() {
+        const result = this._filtering.then(async () => {
+            // While this waits, what is wanted can change again.
+            while (this._hearsAll !== this._wantsAll) {
+                const all = this._wantsAll;
+                this._hearsAll = null;
+
+                for (const command of all
+                    ? [commands.recordAllIds()]
+                    : bridgeCommands.filter(this._wanted!)) {
+                    await this._set(command);
+                }
+
+                this._hearsAll = all;
+            }
+        });
+        this._filtering = result.catch(() => {});
+
+        return result;
     }
 
     private _stopSending() {

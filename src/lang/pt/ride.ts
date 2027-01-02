@@ -191,7 +191,7 @@ export const ptRide: LanguageData = {
     'ride.includeHills': 'Incluir ladeiras',
     'ride.includePositions': 'Incluir posições',
     'ride.placesHelp':
-        'Velocidade, distância e principalmente ladeiras podem mostrar onde você mora, e posições mostram isso diretamente. O arquivo também contém sua nota, peso, potência e configurações. Para um backup, inclua as duas coisas.',
+        'Velocidade, distância e principalmente ladeiras podem mostrar onde você mora, e posições mostram isso diretamente. O arquivo também contém sua nota, peso, potência, configurações e todas as mensagens CAN. Para um backup, inclua as duas coisas.',
     'ride.save': 'Salvar arquivo de trajeto',
 
     // Comparing

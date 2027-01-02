@@ -14,6 +14,9 @@ export interface ClockRelation {
     offset: number;
 }
 
+// For one log. The clock of an adapter that starts again all the time is of no use.
+export const MAX_CLOCKS = 1000;
+
 interface Point {
     // The adapter's clock
     x: number;

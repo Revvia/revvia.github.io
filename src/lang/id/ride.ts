@@ -191,7 +191,7 @@ export const idRide: LanguageData = {
     'ride.includeHills': 'Sertakan tanjakan dan turunan',
     'ride.includePositions': 'Sertakan posisi',
     'ride.placesHelp':
-        'Kecepatan, jarak, dan terutama tanjakan dan turunan dapat menunjukkan tempat tinggal Anda, dan posisi menunjukkannya secara langsung. File ini juga memuat catatan, berat, daya, dan pengaturan Anda. Untuk cadangan, sertakan keduanya.',
+        'Kecepatan, jarak, dan terutama tanjakan dan turunan dapat menunjukkan tempat tinggal Anda, dan posisi menunjukkannya secara langsung. File ini juga memuat catatan, berat, daya, dan pengaturan Anda, serta semua pesan CAN. Untuk cadangan, sertakan keduanya.',
     'ride.save': 'Simpan file perjalanan',
 
     // Comparing

@@ -17,11 +17,13 @@ const SIZES: Record<number, number> = {
     0x03: 2,
     0x04: 1,
     0x06: 2,
+    0x07: 1,
     0x08: 2,
     0x09: 10,
     0x0a: 2,
 };
-// The only IDs that the app wants
+// The only IDs that the app wants without a ride
+const WANTED = [0x3fe, 0x3ff, 0x90261051];
 const FILTER = [
     [8, 0],
     [9, 0, 0xfe, 3, 0, 0, 0xfe, 3, 0, 0],
@@ -103,6 +105,8 @@ export class SimBridge extends EventTarget {
     controller = new SimController((frames) => this._say(frames), this.wrong);
     // How long until an answer or frames arrive, as with slow Bluetooth
     delay = 0;
+    // Each of these commands says once that it failed, after it was done.
+    settingsThatFail: number[] = [];
     // For each look at the status
     framesReceived = 60;
     // A message with this first byte is sent, but this says nothing about it.
@@ -150,7 +154,8 @@ export class SimBridge extends EventTarget {
     private _busy = false;
     private _characteristics: Record<string, Characteristic>;
     private _connection = 0;
-    private _filter: number[][] = [];
+    // Empty when everything is passed on
+    private _filter: number[][] | null = null;
     private _isStarted = false;
     private _maySend = false;
     private _operating = false;
@@ -263,6 +268,11 @@ export class SimBridge extends EventTarget {
         this._stream([[0x0a, 0x55, 0xaa, 0xaa, 0, 0, 0, 0]], 0x3ff, false);
     }
 
+    // Frames that never reach the page
+    lose(count: number) {
+        this._sequence += count;
+    }
+
     // A frame that isn't from the controller
     receive(id: number, data: number[]) {
         this._stream([data], id, false);
@@ -339,10 +349,14 @@ export class SimBridge extends EventTarget {
         } else if (command === 8) {
             this._filter = [bytes];
         } else {
-            this._filter.push(bytes);
+            this._filter!.push(bytes);
         }
 
-        this._answer(command, 0);
+        const failure = this.settingsThatFail.indexOf(command);
+        this.settingsThatFail = this.settingsThatFail.filter(
+            (_x, i) => i !== failure
+        );
+        this._answer(command, failure < 0 ? 0 : 3);
     }
 
     private _say(frames: number[][]) {
@@ -447,8 +461,17 @@ export class SimBridge extends EventTarget {
             return;
         }
 
-        if (`${this._filter}` !== `${FILTER}`) {
-            this.wrong.push(`Another filter: ${this._filter.join(' ')}`);
+        const isFiltered = !!this._filter?.length;
+
+        if (
+            !this._filter ||
+            (isFiltered && `${this._filter}` !== `${FILTER}`)
+        ) {
+            this.wrong.push(`Another filter: ${this._filter?.join(' ')}`);
+        }
+
+        if (isFiltered && !isOwn && !WANTED.includes(id)) {
+            return;
         }
 
         const connection = this._connection;
@@ -461,7 +484,7 @@ export class SimBridge extends EventTarget {
                 isOwn,
                 time: 1000,
             })),
-            { filter: 1 }
+            { filter: isFiltered ? 1 : 0 }
         );
         this._sequence += frames.length;
         setTimeout(() => {

@@ -1062,11 +1062,21 @@ test('limits of what a position is good for', () => {
             accuracy: 20.1,
             altitude: 200,
             altitudeAccuracy: 3.2,
+            heading: null,
             latitude: 40.1234568,
             longitude: -90.9876543,
+            measured: null,
             speed: 10.123,
         })
     );
+    const { heading, measured } = toFix(
+        { coords: { ...fix(0), heading: 123.45 }, timestamp: 5.4 } as any,
+        0,
+        []
+    )!;
+    assert.deepEqual([heading, measured], [123.5, 5]);
+    // While standing
+    assert.equal(from({ heading: NaN }).heading, null);
 });
 
 test('less exact positions need more time for a speed', () => {

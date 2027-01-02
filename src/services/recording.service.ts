@@ -1,7 +1,11 @@
 import { BehaviorSubject, Subscription } from 'rxjs';
 import { BluetoothSource } from '../recording/bluetooth-source';
 import { CanFrame, FrameBuffer } from '../recording/frames';
-import { ClockEstimator, ClockRelation } from '../recording/clock-relation';
+import {
+    ClockEstimator,
+    ClockRelation,
+    MAX_CLOCKS,
+} from '../recording/clock-relation';
 import { ControllerService } from './controller.service';
 import { di } from 'fudgel';
 import { GetText } from '../i18n/fill-text';
@@ -112,8 +116,6 @@ const NO_RELATION: ClockRelation = { accuracy: null, drift: 0, offset: 0 };
 const LOW_SPACE = 100e6;
 // Each one is a line in the file. A broken adapter can report any number.
 const MAX_LOSSES = 20;
-// The clock of an adapter that starts again all the time is of no use.
-const MAX_CLOCKS = 1000;
 const ENDED_BY_PROBLEM = 'the recording ended because of a problem';
 
 export const isActive = ({ phase }: RecordingState) => phase !== 'idle';
@@ -938,6 +940,7 @@ export class RecordingService {
             this._clocks.push(new ClockEstimator());
         }
 
+        this._rideService.can.restart(this);
         this._addEvent('clock', reason, { clock: this._clocks.length - 1 });
 
         if (this._clocks.length > MAX_CLOCKS) {
@@ -957,6 +960,8 @@ export class RecordingService {
     private _receiveFrames(frames: CanFrame[], received: number) {
         const time = steadyNow();
         this._clock(frames[frames.length - 1].time, received);
+        // A ride has everything too, for when one of them is deleted.
+        this._rideService.can.add(this, frames, received);
 
         for (const frame of frames) {
             this._buffer.add(frame, this._clocks.length - 1);
@@ -994,6 +999,7 @@ export class RecordingService {
         this._buffer = new FrameBuffer();
         this._busErrors = 0;
         this._clocks = [new ClockEstimator()];
+        this._rideService.can.restart(this);
         this._clockSkew = steadyNow() - performance.now();
         this._confirmsFrames = false;
         this._counts = [];
@@ -1121,6 +1127,7 @@ export class RecordingService {
             }),
             lost: only((count, before) => {
                 const isUnknown = count === null;
+                this._rideService.can.lose(count ?? 1);
                 this._tally[isUnknown ? 'lostUnknown' : 'lost'] += count ?? 1;
                 this._losses.count += 1;
 

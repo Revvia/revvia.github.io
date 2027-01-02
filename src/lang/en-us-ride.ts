@@ -182,7 +182,7 @@ export const enUSRide = {
     'ride.includeHills': 'Include hills',
     'ride.includePositions': 'Include positions',
     'ride.placesHelp':
-        'Speed, distance and above all hills can show where you live, and positions show it directly. The file also has your note, weight, power and settings. For a backup, include both.',
+        'Speed, distance and above all hills can show where you live, and positions show it directly. The file also has your note, weight, power, settings and all CAN messages. For a backup, include both.',
     'ride.save': 'Save Ride File',
 
     // Comparing

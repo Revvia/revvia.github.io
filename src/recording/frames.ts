@@ -23,8 +23,10 @@ export interface StoredFrame extends CanFrame {
     segment: number;
 }
 
-// Time (8 bytes), ID (4), segment (2), length code (1), length (1), data (8)
+// Time (8 bytes), ID (4), segment (2), length code with OWN (1), length (1), data (8)
 export const FRAME_BYTES = 24;
+// Next to the length code
+export const OWN = 0x80;
 
 // Collects frames until they are stored. An hour can have millions of them, so
 // this makes no object for each.
@@ -36,7 +38,7 @@ export class FrameBuffer {
         return this._length / FRAME_BYTES;
     }
 
-    add({ data, dlc, id, time }: CanFrame, segment: number) {
+    add({ data, dlc, id, isOwn, time }: CanFrame, segment: number) {
         if (this._length === this._bytes.length) {
             const larger = new Uint8Array(this._bytes.length * 2);
             larger.set(this._bytes);
@@ -51,7 +53,7 @@ export class FrameBuffer {
         view.setFloat64(0, time);
         view.setUint32(8, id);
         view.setUint16(12, segment);
-        view.setUint8(14, dlc);
+        view.setUint8(14, isOwn ? dlc | OWN : dlc);
         view.setUint8(15, data.length);
         this._bytes.set(data, this._length + 16);
         this._length += FRAME_BYTES;
@@ -72,8 +74,9 @@ export const readFrame = (bytes: Uint8Array, index: number): StoredFrame => {
 
     return {
         data: new Uint8Array(bytes.buffer, start + 16, view.getUint8(15)),
-        dlc: view.getUint8(14),
+        dlc: view.getUint8(14) & ~OWN,
         id: view.getUint32(8),
+        ...(view.getUint8(14) & OWN && { isOwn: true }),
         segment: view.getUint16(12),
         time: view.getFloat64(0),
     };

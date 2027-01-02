@@ -186,7 +186,7 @@ export const viRide: LanguageData = {
     'ride.includeHills': 'Đưa dốc vào',
     'ride.includePositions': 'Đưa vị trí vào',
     'ride.placesHelp':
-        'Tốc độ, quãng đường và nhất là dốc có thể cho thấy nơi bạn sống, và vị trí cho thấy điều đó trực tiếp. Tệp cũng có ghi chú, trọng lượng, công suất và cài đặt của bạn. Để sao lưu, hãy đưa cả hai vào.',
+        'Tốc độ, quãng đường và nhất là dốc có thể cho thấy nơi bạn sống, và vị trí cho thấy điều đó trực tiếp. Tệp cũng có ghi chú, trọng lượng, công suất và cài đặt của bạn, cùng mọi thông điệp CAN. Để sao lưu, hãy đưa cả hai vào.',
     'ride.save': 'Lưu tệp chuyến đi',
 
     // Comparing

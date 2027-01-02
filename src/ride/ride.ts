@@ -1,3 +1,4 @@
+import type { ClockRelation } from '../recording/clock-relation';
 import type { Sample } from '../controller/history';
 import type { Settings } from '../controller/field-values';
 
@@ -21,6 +22,19 @@ export interface Fix {
     speed: number | null;
     // The device gave no speed, so it was calculated from positions.
     derived: boolean;
+    // Where it moved to, in degrees clockwise from north. Missing in older rides, like
+    // the next one.
+    heading?: number | null;
+    // When the device measured this, on its own clock. "time" is when it arrived.
+    measured?: number | null;
+}
+
+// What was sent to the controller, or arrived from it, as in the problem report
+export interface RideMessage {
+    // Two hexadecimal digits for each byte
+    bytes: string;
+    isSent: boolean;
+    time: number;
 }
 
 // What shows where somebody was. The user has to choose it for each file.
@@ -30,6 +44,28 @@ export type RidePlace = (typeof RIDE_PLACES)[number];
 export interface RideRows {
     fixes: Fix[];
     samples: Sample[];
+}
+
+// What is stored at once. Rides from before 2027-01-02 only have the rows.
+export interface RideChunk extends RideRows {
+    // CAN messages, see FrameBuffer
+    frames?: Uint8Array;
+    messages?: RideMessage[];
+}
+
+// The CAN messages in a file
+export interface RideCan {
+    clocks: ClockRelation[];
+    count: number;
+    // See packed-frames.ts.
+    packed: string;
+}
+
+// Only for a file, because it can be much more than the rest. The screen doesn't need it.
+// Missing for a ride from before 2027-01-02.
+export interface RideRaw {
+    can: RideCan | null;
+    messages: RideMessage[];
 }
 
 export type RideEvent =
@@ -43,7 +79,9 @@ export type RideEvent =
       }
     // The page was hidden or shown again. The time went on by itself, because the
     // phone slept or its clock was set.
-    | { kind: 'clock' | 'hidden' | 'shown'; n: number; time: number };
+    | { kind: 'clock' | 'hidden' | 'shown'; n: number; time: number }
+    // At least this many CAN messages are missing, not long before this.
+    | { count: number; kind: 'lost'; n: number; time: number };
 
 export interface RideTotals {
     // In m. Null when it isn't known for any time.
@@ -62,11 +100,16 @@ export interface RideInfo extends RideTotals {
     cutOffNews: boolean;
     // How often the clock was set or the phone slept
     clockJumps: number;
+    // Of the CAN adapters. Missing in rides from before 2027-01-02, like "frames" and
+    // "messages".
+    clocks?: ClockRelation[];
     // Null while recording, and when the page was closed or crashed.
     ended: number | null;
     // It was saved as a file, and nothing was changed after that.
     exported: boolean;
     fixes: number;
+    // CAN messages
+    frames?: number;
     // How often the page was hidden
     hidden: number;
     // Set by RideStore
@@ -76,8 +119,10 @@ export interface RideInfo extends RideTotals {
     // What the user who saved the file left out of it. Missing when nobody knows,
     // and for a ride that was recorded here.
     leftOut?: RidePlace[];
+    // To and from the controller
+    messages?: number;
     note: string;
-    // Of both kinds
+    // Fixes and samples
     rows: number;
     // The last time that something was stored
     saved: number;
@@ -91,6 +136,7 @@ export interface RideInfo extends RideTotals {
 export interface Ride extends RideRows {
     events: RideEvent[];
     info: RideInfo;
+    raw?: RideRaw;
 }
 
 export const NOTE_LENGTH = 500;

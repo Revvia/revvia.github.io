@@ -302,7 +302,9 @@ const typedWeight = (text: string) => {
                     />{{text('ride.includePositions')}}</label
                 >
                 <div class="buttons">
-                    <button @click="save()">{{text('ride.save')}}</button>
+                    <button .disabled="isSaving" @click="save()">
+                        {{text('ride.save')}}
+                    </button>
                     <confirm-button
                         label="ride.delete"
                         question="ride.deleteQuestion"
@@ -328,6 +330,7 @@ export class RideViewComponent extends BaseComponent {
     hasPlaces = false;
     // Set by the template
     heading?: HTMLElement;
+    isSaving = false;
     note = '';
     other = '';
     // For comparing
@@ -442,11 +445,18 @@ export class RideViewComponent extends BaseComponent {
     }
 
     async save() {
-        // It belongs into the file.
-        await this.storeNote();
-        const { places } = this;
-        this._leaveOutPlaces();
-        await this._fileService.saveRide(this.ride, places);
+        // A long ride takes some seconds.
+        this.isSaving = true;
+
+        try {
+            // It belongs into the file.
+            await this.storeNote();
+            const { places } = this;
+            this._leaveOutPlaces();
+            await this._fileService.saveRide(this.ride, places);
+        } finally {
+            this.isSaving = false;
+        }
     }
 
     async storeNote() {

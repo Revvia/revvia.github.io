@@ -1,14 +1,26 @@
 import { BehaviorSubject, Subject, Subscription } from 'rxjs';
+import { BluetoothService } from './bluetooth.service';
+import { CanCollector } from '../ride/can-collector';
 import { ControllerService } from './controller.service';
 import { di } from 'fudgel';
-import type { Fix, Ride, RideEvent, RideInfo, RideRows } from '../ride/ride';
+import type {
+    Fix,
+    Ride,
+    RideChunk,
+    RideEvent,
+    RideInfo,
+    RideMessage,
+} from '../ride/ride';
+import { FRAME_BYTES } from '../recording/frames';
 import { GetText } from '../i18n/fill-text';
 import { GpsService } from './gps.service';
 import { HistoryService } from './history.service';
 import { I18nService } from '../i18n/i18n.service';
 import { MAX_FILE_SIZE, parseRide } from '../ride/ride-file';
+import { packFrames, unpackFrames } from '../ride/packed-frames';
 import { PreferenceService } from './preference.service';
 import { Problem, problemText } from '../controller/problem';
+import { ReportedMessage, ReportService } from './report.service';
 import { RideCounter } from '../ride/counters';
 import { RideStore } from './ride-store';
 import type { Sample } from '../controller/history';
@@ -40,7 +52,11 @@ export interface RideList {
 // Rows of an opened file that are stored at once
 const IMPORT_ROWS = 5000;
 
-const newRows = (): RideRows => ({ fixes: [], samples: [] });
+const newChunk = () => ({
+    fixes: [] as Fix[],
+    messages: [] as RideMessage[],
+    samples: [] as Sample[],
+});
 
 export const cutOffNews = ({ all }: RideList) =>
     (all ?? []).filter((x) => x.cutOffNews);
@@ -48,9 +64,13 @@ export const cutOffNews = ({ all }: RideList) =>
 export const isRiding = ({ phase }: RideState) => phase !== 'idle';
 
 // Records rides: the live data of the controller, and what the GPS says. Either
-// can be missing. It only listens to both and sends nothing. It continues on
-// every page, and stores everything every few seconds.
+// can be missing. Everything that the controller, the GPS and CAN adapters said is
+// kept too, so that old rides can be read again when more is known about it. This
+// only listens and sends nothing. It continues on every page, and stores everything
+// every few seconds.
 export class RideService {
+    // RecordingService adds what its adapter hears.
+    can = new CanCollector();
     // How many places on the page show and stop the ride. The bar isn't needed
     // next to them.
     controls = new BehaviorSubject(0);
@@ -65,6 +85,8 @@ export class RideService {
         // For the last part to be stored
         write: 30000,
     };
+    private _bluetoothService = di(BluetoothService);
+    private _chunk = newChunk();
     private _clockSkew = 0;
     private _counter = new RideCounter();
     private _events: RideEvent[] = [];
@@ -84,7 +106,7 @@ export class RideService {
     private _nextEvent = 1;
     private _preferenceService = di(PreferenceService);
     private _release = () => {};
-    private _rows = newRows();
+    private _reportService = di(ReportService);
     private _settingsService = di(SettingsService);
     private _state = new BehaviorSubject<RideState>({
         error: null,
@@ -138,9 +160,9 @@ export class RideService {
         return this._list.getValue();
     }
 
-    // Everything about one ride. Null when it can't be read, and then the state
-    // says why.
-    async load(id: number): Promise<Ride | null> {
+    // One ride. Null when it can't be read, and then the state says why. "withRaw" is
+    // for a file, which has everything.
+    async load(id: number, withRaw = false): Promise<Ride | null> {
         try {
             const info = await this._store.get(id);
 
@@ -148,17 +170,43 @@ export class RideService {
                 throw new Problem('recordingDeleted', 'REV_6503 It is gone');
             }
 
-            const ride = {
-                events: await this._store.events(id),
-                info,
-                ...newRows(),
-            };
-            await this._store.forEachChunk(id, ({ fixes, samples }) => {
-                fixes.forEach((x) => ride.fixes.push(x));
-                samples.forEach((x) => ride.samples.push(x));
-            });
+            const events = await this._store.events(id);
+            const { messages, ...rows } = newChunk();
+            let count = 0;
+            const read = (add?: (frames: Uint8Array) => Promise<void>) =>
+                this._store.forEachChunk(id, async (chunk) => {
+                    chunk.fixes.forEach((x) => rows.fixes.push(x));
+                    chunk.samples.forEach((x) => rows.samples.push(x));
 
-            return ride;
+                    if (add) {
+                        chunk.messages?.forEach((x) => messages.push(x));
+                    }
+
+                    if (add && chunk.frames?.length) {
+                        count += chunk.frames.length / FRAME_BYTES;
+                        await add(chunk.frames);
+                    }
+                });
+
+            // A ride from before has nothing of it.
+            if (!withRaw || info.messages === undefined) {
+                await read();
+
+                return { ...rows, events, info };
+            }
+
+            const packed = await packFrames(read);
+            const clocks = info.clocks ?? [];
+
+            return {
+                ...rows,
+                events,
+                info,
+                raw: {
+                    can: count ? { clocks, count, packed } : null,
+                    messages,
+                },
+            };
         } catch (error) {
             this._fail(error);
 
@@ -191,29 +239,14 @@ export class RideService {
             const text = await file.text().catch(() => {
                 throw new Problem('fileRead', 'REV_6505 Reading failed');
             });
-            const { events, fixes, info, samples } = parseRide(text);
+            const { events, info, ...ride } = parseRide(text);
             const { id: _id, ...rest } = info;
             // Without its end until all of it is stored, or a part would look
             // complete after the page was closed.
             id = await this._store.create({ ...rest, ended: null });
             this._importing = id;
             release = this._store.hold(id);
-            const length = Math.max(1, samples.length, fixes.length);
-            let rows = 0;
-
-            for (let i = 0; i < length; i += IMPORT_ROWS) {
-                const part = {
-                    fixes: fixes.slice(i, i + IMPORT_ROWS),
-                    samples: samples.slice(i, i + IMPORT_ROWS),
-                };
-                rows += part.fixes.length + part.samples.length;
-                const isLast = i + IMPORT_ROWS >= length;
-                await this._store.append(
-                    { ...info, ended: isLast ? info.ended : null, id, rows },
-                    part,
-                    i ? [] : events
-                );
-            }
+            await this._import({ ...info, id }, events, ride);
         } catch (error) {
             // Nothing of it stays.
             if (id !== null) {
@@ -334,8 +367,10 @@ export class RideService {
             ended: null,
             exported: false,
             fixes: 0,
+            frames: 0,
             hidden: 0,
             imported: false,
+            messages: 0,
             negative: null,
             note: '',
             positive: null,
@@ -360,10 +395,10 @@ export class RideService {
 
         this._clockSkew = steadyNow() - performance.now();
         this._counter = new RideCounter();
+        this._chunk = newChunk();
         this._events = [];
         this._known.clear();
         this._nextEvent = 1;
-        this._rows = newRows();
         this._stored = this._info;
         this._writing = Promise.resolve();
         this._wakeLockService.request('ride');
@@ -378,6 +413,7 @@ export class RideService {
         this._subscriptions.add(
             this._gpsService.fixes().subscribe((fix) => this._addFix(fix))
         );
+        this._listenToAll();
         const timer = setInterval(() => this._save(), this.timing.store);
         this._subscriptions.add(() => clearInterval(timer));
         this._update({ info: this._info, phase: 'recording' });
@@ -401,11 +437,13 @@ export class RideService {
         const { id } = this._info;
         this._update({ phase: 'stopping' });
         this._subscriptions.unsubscribe();
+        this._bluetoothService.hearAll(false);
         this._gpsService.release('ride');
         this._wakeLockService.release('ride');
         this._checkClock();
         this._info = { ...this._info, ended: steadyNow() };
         this._save();
+        this.can.end();
         await within(this._writing, this.timing.write, () => {
             this._stored = this._cutOff(this._stored!);
 
@@ -414,19 +452,20 @@ export class RideService {
                 'REV_6507 Storing took too long'
             );
         }).catch((error) => this._fail(error));
-        const { rows } = this._stored!;
+        const { frames, rows } = this._stored!;
+        const isEmpty = !rows && !frames;
         this._finished.add(id);
         this._release();
         this._info = null;
 
-        if (!rows) {
+        if (isEmpty) {
             await this._store.remove(id).catch(() => {});
         }
 
         await this.refresh();
         this._update({ info: null, phase: 'idle' });
 
-        return rows ? id : null;
+        return isEmpty ? null : id;
     }
 
     private _addEvent(kind: 'clock' | 'hidden' | 'shown') {
@@ -435,7 +474,7 @@ export class RideService {
     }
 
     private _addFix(fix: Fix) {
-        this._rows.fixes.push(fix);
+        this._chunk.fixes.push(fix);
         this._counter.addFix(fix);
     }
 
@@ -461,8 +500,16 @@ export class RideService {
             }
         }
 
-        this._rows.samples.push(sample);
+        this._chunk.samples.push(sample);
         this._counter.addSample(sample);
+    }
+
+    private _addMessage({ bytes, kind }: ReportedMessage) {
+        this._chunk.messages.push({
+            bytes: bytes.replace(/ /g, ''),
+            isSent: kind === 'TX',
+            time: steadyNow(),
+        });
     }
 
     private async _change(id: number, changes: Partial<RideInfo>) {
@@ -500,6 +547,85 @@ export class RideService {
         this._update({ error: problemText(error, this._text) });
     }
 
+    // Stores a ride from a file in parts. It only gets its end with the last one.
+    private async _import(
+        info: RideInfo,
+        events: RideEvent[],
+        { fixes, raw, samples }: Omit<Ride, 'events' | 'info'>
+    ) {
+        const { can = null, messages = [] } = raw ?? {};
+        const length = Math.max(
+            1,
+            fixes.length,
+            messages.length,
+            samples.length
+        );
+        let rest = events;
+        let stored: RideInfo = {
+            ...info,
+            ended: null,
+            ...(raw && { frames: 0, messages: 0 }),
+            rows: 0,
+        };
+        const store = async (chunk: RideChunk, isLast: boolean) => {
+            const { frames, messages: some } = chunk;
+            stored = {
+                ...stored,
+                ...(raw && {
+                    frames:
+                        stored.frames! + (frames?.length ?? 0) / FRAME_BYTES,
+                    messages: stored.messages! + (some?.length ?? 0),
+                }),
+                rows: stored.rows + chunk.fixes.length + chunk.samples.length,
+            };
+            const first = rest;
+            rest = [];
+            await this._store.append(
+                isLast ? { ...stored, ended: info.ended } : stored,
+                chunk,
+                first
+            );
+        };
+
+        for (let i = 0; i < length; i += IMPORT_ROWS) {
+            const part = <T>(all: T[]) => all.slice(i, i + IMPORT_ROWS);
+            await store(
+                {
+                    fixes: part(fixes),
+                    messages: part(messages),
+                    samples: part(samples),
+                },
+                !can && i + IMPORT_ROWS >= length
+            );
+        }
+
+        if (can) {
+            await unpackFrames(can, (frames) =>
+                store({ fixes: [], frames, samples: [] }, false)
+            );
+            await store({ fixes: [], samples: [] }, true);
+        }
+    }
+
+    // What isn't understood now can be later.
+    private _listenToAll() {
+        this.can.begin();
+        this._subscriptions.add(
+            this._reportService
+                .messages()
+                .subscribe((message) => this._addMessage(message))
+        );
+        this._subscriptions.add(
+            this._bluetoothService
+                .canPackets()
+                .subscribe(({ frames, lost, received, source }) => {
+                    this.can.lose(lost);
+                    this.can.add(source, frames, received);
+                })
+        );
+        this._bluetoothService.hearAll(true);
+    }
+
     // Stores everything since the last time. The parts wait for each other, so
     // that nothing is missing in the middle.
     private _save() {
@@ -512,15 +638,31 @@ export class RideService {
             this._checkClock();
         }
 
+        const { clocks, frames, lost } = this.can.take();
+
+        if (lost) {
+            this._events.push({
+                count: lost,
+                kind: 'lost',
+                n: this._nextEvent,
+                time: steadyNow(),
+            });
+            this._nextEvent += 1;
+        }
+
+        const chunk = { ...this._chunk, frames };
         const events = this._events;
-        const rows = this._rows;
+        const { fixes, messages, samples } = chunk;
+        this._chunk = newChunk();
         this._events = [];
-        this._rows = newRows();
         this._info = {
             ...this._info,
             ...this._counter.totals,
-            fixes: this._info.fixes + rows.fixes.length,
-            rows: this._info.rows + rows.fixes.length + rows.samples.length,
+            clocks,
+            fixes: this._info.fixes + fixes.length,
+            frames: this._info.frames! + frames.length / FRAME_BYTES,
+            messages: this._info.messages! + messages.length,
+            rows: this._info.rows + fixes.length + samples.length,
             saved: steadyNow(),
         };
         const info = this._info;
@@ -532,7 +674,7 @@ export class RideService {
             }
 
             try {
-                await this._store.append(info, rows, events);
+                await this._store.append(info, chunk, events);
                 this._stored = info;
             } catch (error) {
                 this._stored = this._cutOff(this._stored!);

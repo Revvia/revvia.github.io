@@ -188,7 +188,7 @@ export const trRide: LanguageData = {
     'ride.includeHills': 'Yokuşları ekle',
     'ride.includePositions': 'Konumları ekle',
     'ride.placesHelp':
-        'Hız, mesafe ve özellikle yokuşlar nerede yaşadığınızı gösterebilir, konumlar ise bunu doğrudan gösterir. Dosyada notunuz, ağırlık, güç ve ayarlar da bulunur. Yedek için ikisini de ekleyin.',
+        'Hız, mesafe ve özellikle yokuşlar nerede yaşadığınızı gösterebilir, konumlar ise bunu doğrudan gösterir. Dosyada notunuz, ağırlık, güç, ayarlar ve tüm CAN mesajları da bulunur. Yedek için ikisini de ekleyin.',
     'ride.save': 'Sürüş Dosyasını Kaydet',
 
     // Comparing

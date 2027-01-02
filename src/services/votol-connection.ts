@@ -55,7 +55,9 @@ export class VotolConnection {
         private _log: (text: string) => void
     ) {
         this._talk = new VotolTalk((frames) => _adapter.send(frames));
-        _adapter.frames.subscribe((x) => this._receiveFrame(x));
+        _adapter.packets.subscribe(({ frames }) =>
+            frames.forEach((x) => this._receiveFrame(x))
+        );
     }
 
     // In %, or null when the battery doesn't send it
@@ -67,12 +69,22 @@ export class VotolConnection {
         this._adapter.close();
     }
 
+    // For a ride, which keeps everything
+    hearAll(wantsAll: boolean) {
+        this._adapter.hearAll(wantsAll);
+    }
+
     get hint() {
         return this._adapter.hint.asObservable();
     }
 
     leave() {
         return this._adapter.leave();
+    }
+
+    // Everything that the adapter passes on
+    get packets() {
+        return this._adapter.packets;
     }
 
     start() {

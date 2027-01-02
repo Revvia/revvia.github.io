@@ -14,7 +14,7 @@ import {
     unreachable,
 } from './bluetooth-chooser';
 import { Bridge } from './bridge';
-import type { BridgeHint } from './can-adapter';
+import type { BridgeHint, CanPacket } from './can-adapter';
 import { di } from 'fudgel';
 import { isUsbBridge } from './usb-bridge';
 import { LogService } from './log.service';
@@ -142,11 +142,13 @@ export class BluetoothService implements MessageInterface {
     // serial service.
     private _bridge: VotolConnection | null = null;
     private _bridgeHint = new BehaviorSubject<BridgeHint | null>(null);
+    private _canPackets = new Subject<CanPacket & { source: object }>();
     private _characteristic: BluetoothRemoteGATTCharacteristic | null = null;
     // Changes with every connection. What was started on another one must stop.
     private _connection = 0;
     private _device: BluetoothDevice | null = null;
     private _disconnectListener: (() => void) | null = null;
+    private _hearsAll = false;
     private _lastDevice: BluetoothDevice | null = null;
     private _logService = di(LogService);
     private _lost = new Subject<Error>();
@@ -165,6 +167,12 @@ export class BluetoothService implements MessageInterface {
             this._logService.event('Bluetooth not supported');
             return;
         }
+    }
+
+    // What the Revvia CAN Bridge hears on the CAN bus. It is another "source" with every
+    // connection.
+    canPackets() {
+        return this._canPackets.asObservable();
     }
 
     // Returns false when the user cancelled this. Rejects with a Problem. Can use
@@ -279,6 +287,13 @@ export class BluetoothService implements MessageInterface {
         this._device = null;
         this._state.next(BluetoothState.CLOSED);
         await adapterLeft();
+    }
+
+    // All CAN messages, or only those that the connection needs. Also for the next
+    // connections.
+    hearAll(hearsAll: boolean) {
+        this._hearsAll = hearsAll;
+        this._bridge?.hearAll(hearsAll);
     }
 
     // What the user has to do with the Revvia CAN Bridge
@@ -553,6 +568,10 @@ export class BluetoothService implements MessageInterface {
         const device = this._device!;
         const dropped = () => bridge.close();
         bridge.hint.subscribe((x) => this._bridgeHint.next(x));
+        bridge.packets.subscribe((x) =>
+            this._canPackets.next({ ...x, source: bridge })
+        );
+        bridge.hearAll(this._hearsAll);
         device.addEventListener('gattserverdisconnected', dropped);
 
         // It can have dropped before the listener was there.

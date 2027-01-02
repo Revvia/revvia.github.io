@@ -1876,3 +1876,29 @@ test('the description is enough to know the clock of each frame', async () => {
     assert.equal(pairs.length, 3);
     assert.match(file, /clock 4 the adapter started again, or the clock of/);
 });
+
+test('a ride gets everything that the adapter hears', async () => {
+    const t = setup();
+    const { can } = di(RideService);
+    const added: unknown[] = [];
+    can.add = (_source, frames) => added.push(...frames.map((x) => x.id));
+    can.lose = (count) => added.push(`lost ${count}`);
+    can.restart = () => added.push('restarted');
+    await t.service.start('usb', 250);
+    // It can be another adapter than the last time.
+    assert.equal(added[0], 'restarted');
+    added.length = 0;
+    const sink = (t.service as any)._sink((t.service as any)._attempt);
+    const received = steadyNow() * 1000;
+    sink.frames([frame(1), frame(2)], received);
+    sink.lost(3, null);
+    sink.lost(null, null);
+    sink.restarted(true);
+    sink.frames([frame(4)], received);
+    assert.deepEqual(added, [1, 2, 'lost 3', 'lost 1', 'restarted', 4]);
+    await t.service.stop();
+
+    for (const name of ['add', 'lose', 'restart'] as const) {
+        delete (can as any)[name];
+    }
+});

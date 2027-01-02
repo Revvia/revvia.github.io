@@ -188,7 +188,7 @@ export const esRide: LanguageData = {
     'ride.includeHills': 'Incluir cuestas',
     'ride.includePositions': 'Incluir posiciones',
     'ride.placesHelp':
-        'La velocidad, la distancia y sobre todo las cuestas pueden mostrar dónde vive, y las posiciones lo muestran directamente. El archivo también tiene su nota, el peso, la potencia y los ajustes. Para una copia de seguridad, incluya ambas.',
+        'La velocidad, la distancia y sobre todo las cuestas pueden mostrar dónde vive, y las posiciones lo muestran directamente. El archivo también tiene su nota, el peso, la potencia, los ajustes y todos los mensajes CAN. Para una copia de seguridad, incluya ambas.',
     'ride.save': 'Guardar archivo de recorrido',
 
     // Comparing

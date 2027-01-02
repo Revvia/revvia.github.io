@@ -194,7 +194,7 @@ export const frRide: LanguageData = {
     'ride.includeHills': 'Inclure le relief',
     'ride.includePositions': 'Inclure les positions',
     'ride.placesHelp':
-        'La vitesse, la distance et surtout le relief peuvent montrer où vous habitez, et les positions le montrent directement. Le fichier contient aussi votre note, le poids, la puissance et les réglages. Pour une sauvegarde, incluez les deux.',
+        'La vitesse, la distance et surtout le relief peuvent montrer où vous habitez, et les positions le montrent directement. Le fichier contient aussi votre note, le poids, la puissance, les réglages et tous les messages CAN. Pour une sauvegarde, incluez les deux.',
     'ride.save': 'Enregistrer le fichier de trajet',
 
     // Comparing

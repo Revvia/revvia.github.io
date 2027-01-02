@@ -156,7 +156,7 @@ export class FileService {
     // Everything about a ride. Hills and positions are only in it when the user
     // asked for them for this file.
     async saveRide(id: number, places: RidePlaces) {
-        const ride = await this._rideService.load(id);
+        const ride = await this._rideService.load(id, true);
 
         if (ride) {
             this._save(

@@ -36,11 +36,20 @@ export interface RideFormat {
 }
 
 const NONE = '-';
-// About. 1.5 MB for an hour of 14400 samples and 3600 positions in Chromium.
-const ROW_BYTES = 100;
+// About, as Chromium stores them. An hour has 14400 samples, 3600 positions, 43200
+// messages to and from the controller, and 440000 CAN messages of a Metacycle.
+const STORED_ROW_BYTES = 100;
+const STORED_MESSAGE_BYTES = 30;
+const STORED_FRAME_BYTES = 10;
 
 // Never nothing
-const rideBytes = ({ rows }: RideInfo) => Math.max(1e5, rows * ROW_BYTES);
+const rideBytes = ({ frames = 0, messages = 0, rows }: RideInfo) =>
+    Math.max(
+        1e5,
+        rows * STORED_ROW_BYTES +
+            messages * STORED_MESSAGE_BYTES +
+            frames * STORED_FRAME_BYTES
+    );
 
 const energy = (
     wh: number | null,

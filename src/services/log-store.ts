@@ -26,6 +26,9 @@ const finished = (transaction: IDBTransaction) =>
 // Everything that belongs to one log
 const range = (id: number) => IDBKeyRange.bound([id, 0], [id, Infinity]);
 
+// How many are read at once. Each has the data of some seconds.
+const READ_CHUNKS = 50;
+
 // What is stored at once
 export interface LogPart<Info, Event, Chunk> {
     chunk: Chunk | null;
@@ -74,22 +77,29 @@ export abstract class LogStore<
         return result(stores.events.getAll(range(id)));
     }
 
-    // Gives the chunks in order, so that they are never all in memory.
-    async forEachChunk(id: number, action: (chunk: Chunk) => void) {
+    // Gives the chunks in order, and waits for the action each time, so that they are
+    // never all in memory. Reading each one alone takes several times as long.
+    async forEachChunk(id: number, action: (chunk: Chunk) => unknown) {
         let last = 0;
 
         for (;;) {
             const stores = await this._stores('readonly');
-            const keys = IDBKeyRange.bound([id, last], [id, Infinity], true);
-            const request = stores[this._chunksName].openCursor(keys);
-            const cursor = await result(request);
+            const store = stores[this._chunksName];
+            const wanted = IDBKeyRange.bound([id, last], [id, Infinity], true);
+            const [keys, chunks] = await Promise.all([
+                result(store.getAllKeys(wanted, READ_CHUNKS)),
+                result<Chunk[]>(store.getAll(wanted, READ_CHUNKS)),
+            ]);
 
-            if (!cursor) {
+            for (const chunk of chunks) {
+                await action(chunk);
+            }
+
+            if (keys.length < READ_CHUNKS) {
                 return;
             }
 
-            [, last] = cursor.key as [number, number];
-            action(cursor.value);
+            [, last] = keys[keys.length - 1] as [number, number];
         }
     }
 

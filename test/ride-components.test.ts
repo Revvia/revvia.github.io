@@ -3,10 +3,14 @@ import assert from 'node:assert/strict';
 import { afterEach, mock, test } from 'node:test';
 import { BehaviorSubject } from 'rxjs';
 import { di, metadata } from 'fudgel';
+import { frame } from './recording-devices';
+import { FrameBuffer } from '../src/recording/frames';
 import type { GpsState } from '../src/services/gps.service';
 import { rideToText } from '../src/ride/ride-file';
+import { showRide } from '../src/ride/show-ride';
 import { simulateRide } from './ride-simulation';
 import { SpeedUnit } from '../src/ride/units';
+import { TemperatureUnit } from '../src/controller/temperature';
 import { text, until } from './helpers';
 
 // The classes of the Ride page, without their templates
@@ -151,7 +155,9 @@ test('one ride: note, weight, graphs and file', async () => {
 
     // The file has the note that was just typed.
     const saved: unknown[] = [];
+    let isSaving = false;
     di(FileService).saveRide = async (ride, places) => {
+        isSaving = page.isSaving;
         assert.equal((await store.get(ride))!.note, 'typed');
         saved.push(places);
         await service.markExported(ride);
@@ -161,6 +167,7 @@ test('one ride: note, weight, graphs and file', async () => {
     await page.storeNote();
     assert.ok(page.deleteDetails.includes(notInFile));
     await page.save();
+    assert.deepEqual([isSaving, page.isSaving], [true, false]);
     // The question before deleting knows it right away.
     assert.ok(!page.deleteDetails.includes(notInFile));
     // Each one is only for the next file.
@@ -243,6 +250,44 @@ test('a saved file only has hills and positions when they were asked for', async
     await files.saveRide(id, NOTHING);
     assert.equal(saved.length, 4);
     service.clearError();
+});
+
+test('a saved file has all that was said, and the list knows its size', async () => {
+    const files = new FileService() as any;
+    let contents = '';
+    files._save = (_name: string, _type: string, x: string) => (contents = x);
+    const id = await open(60, () => {});
+    const info = (await store.get(id))!;
+    const frames = new FrameBuffer();
+    frames.add(frame(0x3fe, 1), 0);
+    await store.append(
+        {
+            ...info,
+            clocks: [{ accuracy: null, drift: 0, offset: 0 }],
+            frames: 1,
+            messages: 1,
+        },
+        {
+            fixes: [],
+            frames: frames.take(),
+            messages: [{ bytes: '0a', isSent: true, time: info.started }],
+            samples: [],
+        },
+        []
+    );
+    await files.saveRide(id, NOTHING);
+    const { can, messages } = JSON.parse(contents);
+    assert.deepEqual([can.count, messages.rows], [1, [[0, 'sent', '0a']]]);
+    await store.remove(id);
+
+    // An hour with CAN messages
+    const hour = { ...info, frames: 440000, messages: 43200, rows: 18000 };
+    const { details } = showRide(hour, false, {
+        speedUnit: SpeedUnit.KMH,
+        temperatureUnit: TemperatureUnit.CELSIUS,
+        text,
+    });
+    assert.match(details, /, 7\.\d MB/);
 });
 
 test('the list has the newest first, and compares', async () => {

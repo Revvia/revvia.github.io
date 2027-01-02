@@ -5,9 +5,14 @@ import { afterEach, beforeEach, test } from 'node:test';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { di } from 'fudgel';
 import { EXAMPLE_PAGES, stopClocks, text, tick, until } from './helpers';
-import type { Fix, RideEvent, RideInfo, RideRows } from '../src/ride/ride';
+import type { Fix, RideChunk, RideEvent, RideInfo } from '../src/ride/ride';
 import { LiveData, ShowKind } from '../src/controller/protocol';
 import { parseRide, rideToText } from '../src/ride/ride-file';
+import { Bridge } from '../src/services/bridge';
+import { frame } from './recording-devices';
+import { MAX_CLOCKS } from '../src/recording/clock-relation';
+import { SimBridge } from './bridge-device';
+import { readFrame } from '../src/recording/frames';
 import { simulateRide } from './ride-simulation';
 
 Object.assign(globalThis, {
@@ -77,6 +82,7 @@ class Phone {
     }
 }
 
+const { BluetoothService } = await import('../src/services/bluetooth.service');
 const { GpsService } = await import('../src/services/gps.service');
 const { HistoryService } = await import('../src/services/history.service');
 const { PreferenceService } =
@@ -84,6 +90,7 @@ const { PreferenceService } =
 const { RecordingStore } = await import('../src/services/recording-store');
 const { cutOffNews, RideService } =
     await import('../src/services/ride.service');
+const { ReportService } = await import('../src/services/report.service');
 const { RideStore } = await import('../src/services/ride-store');
 const { SettingsService } = await import('../src/services/settings.service');
 const { WakeLockService } = await import('../src/services/wake-lock.service');
@@ -93,7 +100,11 @@ class TestStore extends RideStore {
     failsOnce = false;
     writes = 0;
 
-    override async append(info: RideInfo, rows: RideRows, events: RideEvent[]) {
+    override async append(
+        info: RideInfo,
+        rows: RideChunk,
+        events: RideEvent[]
+    ) {
         if (this.fails) {
             const error = this.fails;
             this.fails = this.failsOnce ? null : error;
@@ -904,7 +915,7 @@ test('opens a file with a long ride, or stores nothing of it', async () => {
 
     for (const [bad, problem] of [
         [file('{}'), 'rideFile'],
-        [file(contents, 50e6 + 1), 'rideFileSize'],
+        [file(contents, 200e6 + 1), 'rideFileSize'],
         [{ size: 1, text: () => Promise.reject(new Error('no')) }, 'fileRead'],
     ] as const) {
         assert.equal(await service.openFile(bad), null);
@@ -1147,4 +1158,291 @@ test('rides do not touch the recordings of the live version', async () => {
     assert.deepEqual(await store.list(), []);
     assert.deepEqual(await read(), expected);
     old.close();
+});
+
+// Everything that a ride has, as it is stored
+const storedFrames = async (id: number) => {
+    const all: string[] = [];
+    await store.forEachChunk(id, ({ frames }) => {
+        for (let i = 0; i < (frames?.length ?? 0) / 24; i += 1) {
+            const { data, id, segment, time } = readFrame(frames!, i);
+            all.push(`${segment} ${time} ${id.toString(16)} ${[...data]}`);
+        }
+    });
+
+    return all;
+};
+
+test('keeps everything that the controller and the CAN adapters say', async () => {
+    const service = makeService();
+    const bluetooth = di(BluetoothService);
+    const heard: boolean[] = [];
+    bluetooth.hearAll = (x) => heard.push(x);
+    const packets = (bluetooth as any)._canPackets as Subject<any>;
+    const report = di(ReportService);
+    const receive = (source: object, time: number, lost = 0) =>
+        packets.next({
+            frames: [{ ...frame(0x3fe, 1, 2), time }],
+            lost,
+            received: Date.now() * 1000,
+            source,
+        });
+    const [first, second] = [{}, {}];
+    receive(first, 1);
+    report.data('RX', '0a');
+    await start(service);
+    assert.deepEqual(heard, [true]);
+    report.data('TX', '02 53');
+    report.data('RX', '0d 59 42');
+    receive(first, 1000);
+    // What the Capture page records meanwhile
+    service.can.add(service, [{ ...frame(5), time: 10 }], Date.now() * 1000);
+    drive(1);
+    await storeNow(service);
+    receive(first, 2000, 3);
+    // It connected again.
+    receive(second, 50);
+    const id = (await service.stop())!;
+    assert.deepEqual(heard, [true, false]);
+    // Nothing gets in after the end.
+    receive(second, 60);
+    report.data('RX', '0b');
+    const expected = [
+        '0 1000 3fe 1,2',
+        '1 10 5 ',
+        '0 2000 3fe 1,2',
+        '2 50 3fe 1,2',
+    ];
+    assert.deepEqual(await storedFrames(id), expected);
+    const ride = (await service.load(id, true))!;
+    const { info, raw } = ride;
+    assert.deepEqual(
+        raw!.messages.map((x) => [x.bytes, x.isSent]),
+        [
+            ['0253', true],
+            ['0d5942', false],
+        ]
+    );
+    assert.deepEqual(
+        [info.frames, info.messages, info.rows, info.clocks!.length],
+        [4, 2, 2, 3]
+    );
+    assert.deepEqual(
+        ride.events.flatMap((x) => (x.kind === 'lost' ? [x.count] : [])),
+        [3]
+    );
+    // The screen doesn't need it.
+    assert.equal((await service.load(id))!.raw, undefined);
+
+    // It is all there again after it was a file.
+    const contents = rideToText(ride, { hills: true, positions: true });
+    const file = { size: 1, text: async () => contents };
+    const copy = (await service.openFile(file))!;
+    assert.notEqual(copy, id);
+    assert.deepEqual(await storedFrames(copy), expected);
+    const again = (await service.load(copy, true))!;
+    assert.deepEqual(again.raw, raw);
+    assert.deepEqual(again.fixes, ride.fixes);
+    assert.deepEqual(again.info.ended, ride.info.ended);
+    assert.deepEqual(
+        [again.info.frames, again.info.messages, again.info.rows],
+        [4, 2, 2]
+    );
+
+    // Nothing stays of a file whose messages are damaged.
+    const damaged = JSON.parse(contents);
+    damaged.can.count = 5;
+    const text_ = JSON.stringify(damaged);
+    assert.equal(
+        await service.openFile({ size: 1, text: async () => text_ }),
+        null
+    );
+    says(service, 'problem.rideFile');
+    assert.equal((await store.list()).length, 2);
+    delete (bluetooth as any).hearAll;
+});
+
+test('CAN messages alone are a ride too, and questions are none', async () => {
+    const service = makeService();
+    gps.setEnabled(false);
+    await start(service);
+    di(ReportService).data('TX', '02');
+    assert.equal(await service.stop(), null);
+    assert.deepEqual(await store.list(), []);
+    await start(service);
+    service.can.add(service, [frame(5)], Date.now() * 1000);
+    const id = (await service.stop())!;
+    assert.deepEqual(await storedFrames(id), ['0 0 5 ']);
+    assert.ok(
+        rideToText((await service.load(id, true))!, {
+            hills: true,
+            positions: true,
+        })
+    );
+});
+
+test('a clock that jumps makes new clocks for the adapters', async () => {
+    const service = makeService();
+    await start(service);
+    const add = (time: number) =>
+        service.can.add(service, [{ ...frame(1), time }], Date.now() * 1000);
+    add(10);
+    add(20);
+    clocks.pass(1000, false);
+    add(30);
+    service.can.restart(service);
+    add(5);
+    const id = (await service.stop())!;
+    assert.deepEqual(
+        (await storedFrames(id)).map((x) => x[0]),
+        ['0', '0', '1', '2']
+    );
+});
+
+test('rides from before all of this still open', async () => {
+    const service = makeService();
+    const { events, fixes, info, samples } = simulateRide({ seconds: 10 });
+    fixes.forEach((x) => {
+        delete x.heading;
+        delete x.measured;
+    });
+    const { id: _id, ...rest } = info;
+    const id = await store.create(rest);
+    await store.append({ ...info, id }, { fixes, samples }, events);
+    const ride = (await service.load(id, true))!;
+    assert.deepEqual(ride.fixes, fixes);
+    // Nobody knows what was said, which is not the same as nothing.
+    assert.equal(ride.raw, undefined);
+    const contents = rideToText(ride, { hills: true, positions: true });
+    const file = JSON.parse(contents);
+    assert.deepEqual([file.can, file.messages], [undefined, undefined]);
+    const copy = (await service.openFile({
+        size: 1,
+        text: async () => contents,
+    }))!;
+    const again = (await service.load(copy, true))!;
+    assert.equal(again.samples.length, samples.length);
+    assert.deepEqual([again.raw, again.info.messages], [undefined, undefined]);
+    assert.equal(rideToText(again, { hills: true, positions: true }), contents);
+});
+
+test('messages that are missing at the very end do not break the file', async () => {
+    const service = makeService();
+    await start(service);
+    service.can.add(service, [frame(5)], Date.now() * 1000);
+    service.can.lose(1);
+    const { can } = service;
+    const take = can.take.bind(can);
+    // Storing takes some time.
+    can.take = () => {
+        clocks.pass(5);
+
+        return take();
+    };
+    const id = (await service.stop())!;
+    const ride = (await service.load(id, true))!;
+    const contents = rideToText(ride, { hills: true, positions: true });
+    assert.deepEqual(parseRide(contents).raw, ride.raw);
+});
+
+test('an adapter whose clock starts over all the time only loses messages', async () => {
+    const service = makeService();
+    await start(service);
+
+    for (let i = 0; i < MAX_CLOCKS + 2; i += 1) {
+        service.can.restart(service);
+        service.can.add(service, [frame(5)], Date.now() * 1000);
+    }
+
+    const id = (await service.stop())!;
+    const { events, info } = (await service.load(id))!;
+    assert.deepEqual([info.clocks!.length, info.frames], [1000, 1000]);
+    assert.deepEqual(
+        events.flatMap((x) => (x.kind === 'lost' ? [x.count] : [])),
+        [2]
+    );
+});
+
+test('reads many parts of a ride in order, one after the other', async () => {
+    const service = makeService();
+    const { info } = simulateRide({ seconds: 1 });
+    const { id: _id, ...rest } = info;
+    const id = await store.create(rest);
+
+    for (let rows = 1; rows <= 120; rows += 1) {
+        await store.append(
+            { ...info, id, rows },
+            { fixes: [{ time: rows } as Fix], samples: [] },
+            []
+        );
+    }
+
+    const times: number[] = [];
+    let running = 0;
+    await store.forEachChunk(id, async ({ fixes }) => {
+        running += 1;
+        assert.equal(running, 1);
+        await tick();
+        times.push(...fixes.map((x) => x.time));
+        running -= 1;
+    });
+    assert.deepEqual(
+        times,
+        Array.from({ length: 120 }, (_x, i) => i + 1)
+    );
+    assert.equal((await service.load(id))!.fixes.length, 120);
+});
+
+test('a ride has all that the CAN Bridge hears, and then it is quiet again', async () => {
+    clocks.restore();
+    const { timing } = Bridge;
+    Bridge.timing = { ...timing, leave: 3000, retry: 2, traffic: 2 };
+    const bridge = new SimBridge();
+    bridge.unpaired = 0;
+    Object.defineProperty(globalThis.navigator, 'bluetooth', {
+        configurable: true,
+        value: { requestDevice: async () => bridge },
+    });
+    const bluetooth = di(BluetoothService);
+    const commands = () =>
+        bridge.commands.map(([x]) => x).filter((x) => x === 7 || x === 10);
+    const service = makeService();
+
+    try {
+        await start(service);
+        // It connects during the ride.
+        await bluetooth.connect();
+        assert.deepEqual(commands(), [7]);
+        bridge.receive(0x9026105a, [1, 2]);
+        bridge.lose(4);
+        bridge.receive(0x3fe, [3]);
+        await until('both', () => (service.can as any)._buffer.count === 2);
+        const id = (await service.stop())!;
+        await until('the filter', () => commands().length === 2);
+        assert.deepEqual(commands(), [7, 10]);
+        assert.deepEqual(
+            (await storedFrames(id)).map((x) => x.split(' ').slice(2)),
+            [
+                ['9026105a', '1,2'],
+                ['3fe', '3'],
+            ]
+        );
+        const { events } = (await service.load(id))!;
+        assert.deepEqual(
+            events.flatMap((x) => (x.kind === 'lost' ? [x.count] : [])),
+            [4]
+        );
+
+        // And when it was connected before
+        await start(service);
+        await until('everything', () => commands().length === 3);
+        assert.deepEqual(commands(), [7, 10, 7]);
+        await service.stop();
+    } finally {
+        await bluetooth.disconnect();
+        Bridge.timing = timing;
+        delete (globalThis.navigator as any).bluetooth;
+    }
+
+    assert.deepEqual(bridge.wrong.filter(Boolean), []);
 });

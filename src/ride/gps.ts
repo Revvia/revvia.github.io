@@ -80,7 +80,7 @@ const known = (
 
 // Null for a position that can't be right. "recent" are the ones before it.
 export const toFix = (
-    { coords }: GeolocationPosition,
+    { coords, timestamp }: GeolocationPosition,
     time: number,
     recent: Fix[]
 ): Fix | null => {
@@ -102,6 +102,9 @@ export const toFix = (
         altitudeAccuracy: known(coords.altitudeAccuracy, 0, 1e5, 1),
         speed,
         derived: false,
+        // The browser gives NaN while standing.
+        heading: known(coords.heading, 0, 360, 1),
+        measured: Number.isFinite(timestamp) ? Math.round(timestamp) : null,
     };
 
     if (speed !== null) {

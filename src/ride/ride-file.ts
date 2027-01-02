@@ -3,13 +3,16 @@ import {
     Fix,
     NOTE_LENGTH,
     Ride,
+    RideCan,
     RideEvent,
     RideInfo,
+    RideMessage,
     RIDE_PLACES,
     RidePlace,
     rideSettings,
 } from './ride';
 import { analyzeRide } from './analysis';
+import { MAX_CLOCKS } from '../recording/clock-relation';
 import { PAGE_BYTES, PAGES } from '../controller/protocol';
 import { Problem } from '../controller/problem';
 import { readField } from '../controller/field-values';
@@ -22,9 +25,15 @@ const VERSION = 1;
 const DESCRIPTION =
     'https://github.com/Revvia/revvia.github.io/blob/master/docs/ride-format.md';
 
-// More than a day of values. A file is read into memory as a whole.
-export const MAX_FILE_SIZE = 50e6;
+// More than a day of everything. A file is read into memory as a whole.
+export const MAX_FILE_SIZE = 200e6;
 const MAX_ROWS = 1e6;
+// There are about 12 in a second.
+const MAX_MESSAGES = 5e6;
+// More than a day with 200 in a second
+const MAX_FRAMES = 2e7;
+// For one delivery, which is much less
+const MAX_MESSAGE = 2000;
 const MAX_EVENTS = 1e5;
 // From 1970, where a wrong clock can begin, to 2100. When a clock is corrected
 // while riding, a ride can look as if it took years.
@@ -83,6 +92,7 @@ const SAMPLE_COLUMNS: Column<Sample>[] = [
     { ...whole('batteryLevel', 0, 100), optional: true },
 ];
 
+// Where somebody was. With the speed, the directions show the way as well.
 const PLACE_COLUMNS: Column<Fix>[] = [
     {
         decimals: 7,
@@ -99,6 +109,14 @@ const PLACE_COLUMNS: Column<Fix>[] = [
         name: 'longitude',
         optional: true,
         property: 'longitude',
+    },
+    {
+        decimals: 1,
+        max: 360,
+        min: 0,
+        name: 'heading',
+        optional: true,
+        property: 'heading',
     },
 ];
 
@@ -179,7 +197,7 @@ const table = <Row extends { time: number }>(
     rows: Row[],
     columns: Column<Row>[],
     started: number,
-    more: { name: string; value: (row: Row) => number }[] = []
+    more: { name: string; value: (row: Row) => number | string | null }[] = []
 ) => ({
     columns: [
         'seconds',
@@ -249,6 +267,7 @@ const withoutPlace = (fixes: Fix[]) => {
     return fixes.map((fix) => ({
         ...fix,
         altitude: fix.altitude === null ? null : round(fix.altitude - first, 1),
+        heading: null,
         latitude: null,
         longitude: null,
     }));
@@ -275,13 +294,15 @@ const leftOut = ({ fixes, info }: Ride, places: RidePlaces) => {
 };
 
 export const rideToText = (ride: Ride, places: RidePlaces) => {
-    const { events, info, samples } = ride;
+    const { events, info, raw, samples } = ride;
     const { started } = info;
     const isExact = places.positions && hasPositions(ride.fixes);
     const hills = places.hills && hasHills(ride.fixes);
     const relative = withoutPlace(ride.fixes);
     const seconds = (time: number) => round((time - started) / 1000, 3);
     const length = seconds(info.ended ?? info.saved);
+    // What is noticed while storing the end can be a bit later.
+    const inRide = (time: number) => Math.min(length, seconds(time));
 
     return json({
         format: FORMAT,
@@ -315,9 +336,9 @@ export const rideToText = (ride: Ride, places: RidePlaces) => {
             ),
         })),
         events: events.flatMap(({ kind, time }) =>
-            kind === 'settings'
+            kind === 'settings' || kind === 'lost'
                 ? []
-                : [{ seconds: Math.min(length, seconds(time)), kind }]
+                : [{ seconds: inRide(time), kind }]
         ),
         controller: table(samples, SAMPLE_COLUMNS, started),
         gps: table(
@@ -328,8 +349,36 @@ export const rideToText = (ride: Ride, places: RidePlaces) => {
                 ...FIX_COLUMNS,
             ],
             started,
-            [{ name: 'calculated', value: (x) => +x.derived }]
+            [
+                { name: 'calculated', value: (x) => +x.derived },
+                {
+                    name: 'measured',
+                    value: ({ measured }) =>
+                        measured == null ? null : seconds(measured),
+                },
+            ]
         ),
+        ...(raw && {
+            messages: table(raw.messages, [], started, [
+                {
+                    name: 'kind',
+                    value: (x) => (x.isSent ? 'sent' : 'received'),
+                },
+                { name: 'bytes', value: (x) => x.bytes },
+            ]),
+        }),
+        ...(raw?.can && {
+            can: {
+                clocks: raw.can.clocks,
+                count: raw.can.count,
+                lost: events.flatMap((x) =>
+                    x.kind === 'lost'
+                        ? [{ seconds: inRide(x.time), count: x.count }]
+                        : []
+                ),
+                packed: raw.can.packed,
+            },
+        }),
     });
 };
 
@@ -374,7 +423,8 @@ const readTable = <Row>(
     columns: Column<Row>[],
     started: number,
     seconds: number,
-    what: string
+    what: string,
+    limit = MAX_ROWS
 ) => {
     if (!isObject(value)) {
         throw invalid(what);
@@ -395,7 +445,7 @@ const readTable = <Row>(
     });
     let last = 0;
 
-    return checkList(value.rows, MAX_ROWS, `${what} rows`).map((x, i) => {
+    return checkList(value.rows, limit, `${what} rows`).map((x, i) => {
         const cells = checkList(x, 100, `${what} row ${i + 1}`);
         // Never back, because all calculations need that.
         last = checkNumber(
@@ -475,6 +525,84 @@ const readSettings = (value: unknown, time: number, n: number): RideEvent => {
     };
 };
 
+const readMessages = (
+    value: unknown,
+    started: number,
+    seconds: number
+): RideMessage[] | null =>
+    value === undefined
+        ? null
+        : readTable<RideMessage>(
+              value,
+              [],
+              started,
+              seconds,
+              'messages',
+              MAX_MESSAGES
+          ).map(({ cells, names, row }, i) => {
+              const where = `messages row ${i + 1}`;
+              const bytes = checkText(
+                  cells[names.indexOf('bytes')],
+                  2 * MAX_MESSAGE,
+                  where
+              );
+              const kind = cells[names.indexOf('kind')];
+
+              if (
+                  !/^([0-9a-f]{2})*$/.test(bytes) ||
+                  (kind !== 'sent' && kind !== 'received')
+              ) {
+                  throw invalid(where);
+              }
+
+              return { bytes, isSent: kind === 'sent', time: row.time };
+          });
+
+// Without looking at the CAN messages themselves, see packed-frames.ts
+const readCan = (value: unknown, maxSeconds: number) => {
+    if (value === undefined) {
+        return null;
+    }
+
+    if (!isObject(value) || typeof value.packed !== 'string') {
+        throw invalid('can');
+    }
+
+    const can: RideCan = {
+        clocks: checkList(value.clocks, MAX_CLOCKS, 'clocks').map((x) => {
+            if (!isObject(x)) {
+                throw invalid('clocks');
+            }
+
+            const number = (name: string, limit: number) =>
+                checkNumber(x[name], -limit, limit, `clocks, ${name}`);
+
+            return {
+                accuracy:
+                    x.accuracy === null
+                        ? null
+                        : number('accuracy', Number.MAX_SAFE_INTEGER),
+                drift: number('drift', 1),
+                offset: number('offset', Number.MAX_SAFE_INTEGER),
+            };
+        }),
+        count: checkNumber(value.count, 1, MAX_FRAMES, 'can count'),
+        packed: value.packed,
+    };
+    const lost = checkList(value.lost, MAX_EVENTS, 'lost').map((x) => {
+        if (!isObject(x)) {
+            throw invalid('lost');
+        }
+
+        return {
+            count: checkNumber(x.count, 1, Number.MAX_SAFE_INTEGER, 'lost'),
+            seconds: checkNumber(x.seconds, 0, maxSeconds, 'lost'),
+        };
+    });
+
+    return { can, lost };
+};
+
 const isKind = (x: unknown): x is 'clock' | 'hidden' | 'shown' =>
     ['clock', 'hidden', 'shown'].includes(x as string);
 
@@ -514,10 +642,34 @@ export const parseRide = (text: string): Ride => {
         started,
         seconds,
         'gps'
-    ).map(({ cells, names, row }) => ({
-        ...row,
-        derived: cells[names.indexOf('calculated')] === 1,
-    }));
+    ).map(({ cells, names, row }) => {
+        const measured = cells[names.indexOf('measured')] ?? null;
+
+        return {
+            ...row,
+            derived: cells[names.indexOf('calculated')] === 1,
+            // By another clock, so it can be anything.
+            measured:
+                measured === null
+                    ? null
+                    : started +
+                      Math.round(
+                          1000 *
+                              checkNumber(
+                                  measured,
+                                  -LAST_TIME,
+                                  LAST_TIME,
+                                  'measured'
+                              )
+                      ),
+        };
+    });
+    const messages = readMessages(file.messages, started, seconds);
+    const { can = null, lost = [] } = readCan(file.can, maxSeconds) ?? {};
+    // A ride from before this has neither.
+    const raw = (messages || can) && { can, messages: messages ?? [] };
+    const timeInRide = (x: number) =>
+        started + Math.round(1000 * Math.min(x, seconds));
     const settings = checkList(file.settings, 1000, 'settings').map((x, i) =>
         readSettings(x, started, i + 1)
     );
@@ -533,10 +685,16 @@ export const parseRide = (text: string): Ride => {
             return {
                 kind: x.kind,
                 n: settings.length + i + 1,
-                time: started + Math.round(1000 * Math.min(time, seconds)),
+                time: timeInRide(time),
             };
         }
     );
+    const losses = lost.map((x, i): RideEvent => ({
+        count: x.count,
+        kind: 'lost',
+        n: settings.length + events.length + i + 1,
+        time: timeInRide(x.seconds),
+    }));
     const count = (kind: RideEvent['kind']) =>
         events.filter((x) => x.kind === kind).length;
     const ended = started + Math.round(seconds * 1000);
@@ -551,6 +709,11 @@ export const parseRide = (text: string): Ride => {
         hidden: count('hidden'),
         id: 0,
         imported: true,
+        ...(raw && {
+            clocks: can?.clocks ?? [],
+            frames: can?.count ?? 0,
+            messages: raw.messages.length,
+        }),
         ...(Array.isArray(file.leftOut) && {
             leftOut: RIDE_PLACES.filter((x) =>
                 (file.leftOut as unknown[]).includes(x)
@@ -568,7 +731,13 @@ export const parseRide = (text: string): Ride => {
                 ? null
                 : checkNumber(file.weightKg, 1, 10000, 'weightKg'),
     };
-    const ride = { events: [...settings, ...events], fixes, info, samples };
+    const ride = {
+        events: [...settings, ...events, ...losses],
+        fixes,
+        info,
+        ...(raw && { raw }),
+        samples,
+    };
     const { distance, negative, positive } = analyzeRide(ride);
 
     return { ...ride, info: { ...info, distance, negative, positive } };
