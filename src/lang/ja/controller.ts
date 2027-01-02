@@ -108,7 +108,7 @@ export const jaController: LanguageData = {
     'write.offline': '先にコントローラーに接続してください。',
     'write.repairLink': 'コントローラーが設定を保持しない理由',
     'write.cannot.fromCan':
-        'これらの設定、またはこのコントローラーについてわかっていることは、Revvia CAN Bridgeで読み取ったものです。このアダプターはすべての数値を読み取れるわけではないため、これらの設定は、応答するコントローラーにしか書き込めません。',
+        'これらの設定、またはこのコントローラーについてわかっていることは、CANバス経由で読み取ったものです。CANバスではすべての数値を読み取れるわけではないため、これらの設定は、応答するコントローラーにしか書き込めません。',
     'write.cannot.mixed':
         '前回の書き込みは確認されていません。まず上の説明のとおりに、コントローラーを再起動して比較してください。',
     'write.cannot.noChanges': '書き込む変更はありません。',
@@ -196,7 +196,7 @@ export const jaController: LanguageData = {
     'write.check.unknownBackup':
         'コントローラーの内容が不明なため、Revviaは何が変わるかを表示できません。上の変更を加えた、これらの設定すべてを書き込みます。意味が不明なデータも送信されます。',
     'write.check.unknownModel':
-        'Revvia CAN Bridgeは、モデルとバージョンを読み取れません。そのためRevviaは、このファイルがこのコントローラー用かどうかを確認できません。このファイルがこのコントローラー用であることは確かです。',
+        'モデルとバージョンは、CANバス経由では読み取れません。そのためRevviaは、このファイルがこのコントローラー用かどうかを確認できません。このファイルがこのコントローラー用であることは確かです。',
     'write.check.unknownData':
         '意味が不明なデータにも違いがあります。このコントローラーは以前その内容を持っていたので、元に戻します。',
     'write.saveNow': '現在の設定をファイルに保存',
@@ -756,13 +756,11 @@ export const jaController: LanguageData = {
         'このRevvia CAN Bridgeのソフトウェアは、これには古すぎます。最新のものを入れてください。',
     'problem.bridgeUnreachable':
         'アダプターが応答しませんでした。電源を確認し、近づいて、ほかの端末との接続を切ってください。この端末のペアリング情報がアダプターから消えましたか?その場合は、この端末のBluetooth設定で「Revvia CAN Bridge」を削除し、シアン色に点滅するまでアダプターの大きいボタンを3秒間押し続け、60秒以内にもう一度接続してください。',
-    'problem.bridgeUnsupported': 'Revvia CAN Bridgeでは、これはできません。',
+    'problem.bridgeUnsupported': 'このアダプターでは、これはできません。',
     'problem.cableLost':
         'アダプターとの接続が切れました。USBプラグを確認して、もう一度接続してください。',
     'problem.cableOpen':
         'アダプターを開けませんでした。アダプターを使用しているほかのプログラムとページを閉じるか、アダプターを差し直してください。',
-    'problem.cableIsCanAdapter':
-        'そのアダプターは「キャプチャ」ページでしか使えません。コントローラー用に別のアダプターを選んでください。',
     'problem.cableUnsupported':
         'このUSB機器は、この方法では動作しません。もう一つのUSB接続方法か、別のアダプターを試してください。',
     'problem.sendStuck':
@@ -1555,7 +1553,7 @@ export const jaController: LanguageData = {
     'remote.again': 'もう一度開始',
     'remote.ended': 'あなたが停止しました。操作は車両に戻りました。',
     'remote.reason.adapter':
-        'Revvia CAN Bridgeには遠隔操作がありません。これには別のアダプターを使ってください。',
+        'このアダプターには遠隔操作がありません。これには別のアダプターを使ってください。',
     'remote.reason.answer': '停止しました:コントローラーが応答しませんでした。',
     'remote.reason.battery':
         'バッテリー電圧{voltage} Vが、コントローラーの上限と下限の範囲外です。',

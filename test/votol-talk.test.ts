@@ -23,7 +23,7 @@ import {
     WRITE_START,
     WRITTEN,
 } from './recorded-can';
-import type { FrameToSend } from '../src/controller/bridge-protocol';
+import type { FrameToSend } from '../src/recording/frames';
 import { RECORDED } from './votol-controller';
 import { until, wait } from './helpers';
 import { VotolRequest, VotolTalk } from '../src/controller/votol-talk';

@@ -40,8 +40,8 @@ export interface ControllerConnection {
     // In %, when this connection can hear the battery and it says so
     batteryLevel?(): number | null;
     cancelFirmware(order: FirmwareOrder): Promise<void>;
-    // It is the Revvia CAN Bridge. That has no remote control, and only writes after
-    // reading.
+    // It only passes on CAN frames, such as the Revvia CAN Bridge. Then there is no remote
+    // control, and it only writes after reading.
     isBridge?(): boolean;
     close(): void;
     // What happens to the connection, to add to the problem report
@@ -265,7 +265,7 @@ export class ControllerService {
         trust: 2000,
         // For sending one page of settings
         writeTimeout: 2000,
-        // The same with Revvia CAN Bridge, which waits for the controller. This is also
+        // The same with isBridge, which waits for the controller. This is also
         // for restarting it: that waits until the settings are certainly stored.
         bridgeTimeout: 15000,
         // For sending one message of remote control. The controller stops by itself
@@ -960,7 +960,7 @@ export class ControllerService {
                 this._distrust();
                 await session.sendPage(order, this._writeTimeout);
                 pages += 1;
-                // Then Revvia CAN Bridge waited for the controller, which takes seconds.
+                // Then it waited for the controller, which takes seconds.
                 const isSlow = this.isBridge && pages === PAGES;
                 checkAwake(isSlow ? this._writeTimeout : 0);
                 last = steadyNow();

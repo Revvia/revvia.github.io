@@ -2,6 +2,7 @@
 // with the parts that BluetoothService uses, so that both connect, end and come back in the
 // same way.
 
+import { isRecording } from '../recording/adapter-use';
 import { Problem } from '../controller/problem';
 import { UsbSerialPort } from './usb-serial-port';
 import { within } from '../controller/async';
@@ -42,6 +43,7 @@ export abstract class UsbDevice extends EventTarget {
         globalThis.window?.addEventListener('pagehide', () => this.end(true));
     }
 
+    abstract readonly name: string;
     protected abstract readonly timing: {
         // For each step
         close: number;
@@ -55,15 +57,15 @@ export abstract class UsbDevice extends EventTarget {
     protected abstract ended(): void;
     // What to send before closing, so that the adapter stops
     protected abstract readonly goodbye: string;
-    // For each time that the port opens. Returns what takes its bytes.
-    protected abstract newReader(): (bytes: Uint8Array) => void;
+    // The port was opened. Returns what takes its bytes.
+    protected abstract opened(): (bytes: Uint8Array) => void;
     // What connect() resolves to
     protected abstract server(): unknown;
 
     // For another port, unless this one is in use. An adapter that was unplugged has a new
     // one, and must not get a second device.
     adopt(port: Port) {
-        if (this._opened) {
+        if (this._opened || isRecording(this)) {
             return false;
         }
 
@@ -120,8 +122,6 @@ export abstract class UsbDevice extends EventTarget {
 
                 throw error;
             }
-
-            this.gatt.connected = true;
         }
 
         return this.server();
@@ -202,7 +202,7 @@ export abstract class UsbDevice extends EventTarget {
         // Reading also ends when it is unplugged.
         opened.writer.closed.catch(() => {});
         this._opened = opened;
-        opened.reading = this._read(opened, this.newReader());
+        opened.reading = this._read(opened, this.opened());
 
         return opened;
     }
@@ -274,6 +274,8 @@ export abstract class UsbDevice extends EventTarget {
             if (this._opened !== opened) {
                 throw notConnected();
             }
+
+            this.gatt.connected = true;
         } catch (error) {
             this._end(opened, true);
 
@@ -285,6 +287,8 @@ export abstract class UsbDevice extends EventTarget {
         await writer.write(Uint8Array.from(text, (x) => x.charCodeAt(0)));
     }
 }
+
+export const isUsbDevice = (device: unknown) => device instanceof UsbDevice;
 
 // Finds or makes the device for a port. It is always the same one for the same adapter, so
 // that adapter-use.ts knows when it is used twice. Nobody uses two of a kind at once, so a new

@@ -1,3 +1,4 @@
+import { claimAdapter } from '../src/recording/adapter-use';
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
 import { BehaviorSubject } from 'rxjs';
@@ -966,11 +967,16 @@ test('the port of the controller and this one do not disturb each other', async 
     assert.deepEqual(received, [0x0d, 0x59]);
     checkHarmless(can.written);
 
-    // The CAN adapter, chosen by mistake for the controller
+    // The CAN adapter, chosen for the controller. BluetoothService refuses it while it
+    // records.
     await serial.disconnect();
     browser.ports.reverse();
     const { written } = can;
-    await assert.rejects(serial.connect(), problem('cableIsCanAdapter'));
+    const device = await serial.connect();
+    assert.throws(
+        () => claimAdapter('settings', device as BluetoothDevice),
+        problem('bridgeRecords')
+    );
     assert.equal(can.written, written);
     can.firmware.receive(frame(6));
     await until('it goes on', () => frames.length === 2);

@@ -55,7 +55,7 @@ export interface Notice {
 export interface NoticeInput {
     // The adapter that is used now is a Bluetooth adapter for the serial connector.
     bluetooth: boolean;
-    // What the user has to do with the Revvia CAN Bridge
+    // What the user has to do with an adapter that only passes on CAN frames
     bridge: BridgeHint | null;
     // That is used, and only writes after reading.
     isBridge?: boolean;

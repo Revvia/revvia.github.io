@@ -100,7 +100,7 @@ export const zhController: LanguageData = {
     'write.offline': '请先连接控制器。',
     'write.repairLink': '控制器为什么不保留设置',
     'write.cannot.fromCan':
-        '这些设置，或关于此控制器的已知信息，是用 Revvia CAN Bridge 读取的。它不能读取所有数字，因此这些设置只能写入有响应的控制器。',
+        '这些设置，或关于此控制器的已知信息，是通过 CAN 总线读取的。通过它不能读取所有数字，因此这些设置只能写入有响应的控制器。',
     'write.cannot.mixed':
         '上次写入没有得到确认。请先按上面的说明重启控制器并进行比较。',
     'write.cannot.noChanges': '没有可写入的更改。',
@@ -178,7 +178,7 @@ export const zhController: LanguageData = {
     'write.check.unknownBackup':
         'Revvia 无法显示哪些会改变，因为它不知道控制器中有什么。我要写入所有这些设置，包括上面的更改。含义未知的数据也会发送。',
     'write.check.unknownModel':
-        'Revvia CAN Bridge 无法读取型号和版本。因此 Revvia 无法检查此文件是否适用于此控制器。我确定它适用。',
+        '无法通过 CAN 总线读取型号和版本。因此 Revvia 无法检查此文件是否适用于此控制器。我确定它适用。',
     'write.check.unknownData':
         '含义未知的数据也有不同。此控制器以前就是那样的，我要恢复它。',
     'write.saveNow': '保存当前设置',
@@ -668,13 +668,11 @@ export const zhController: LanguageData = {
         '此 Revvia CAN Bridge 上的软件太旧，无法用于此功能。请安装最新的软件。',
     'problem.bridgeUnreachable':
         '适配器没有响应。请检查它的供电，靠近一些，并将它与其他设备断开。它忘记了本设备吗？如果是，请在本设备的蓝牙设置中移除“Revvia CAN Bridge”，按住适配器的大按钮 3 秒，直到它闪烁青色，然后在 60 秒内重新连接。',
-    'problem.bridgeUnsupported': 'Revvia CAN Bridge 不能执行此操作。',
+    'problem.bridgeUnsupported': '此适配器不能执行此操作。',
     'problem.cableLost':
         '与适配器的连接已丢失。请检查 USB 插头，然后重新连接。',
     'problem.cableOpen':
         '适配器没有打开。请关闭使用它的其他程序和页面，或重新插入它。',
-    'problem.cableIsCanAdapter':
-        '该适配器只能在“CAN 录制”页面上使用。请为控制器选择另一个适配器。',
     'problem.cableUnsupported':
         '此 USB 设备无法以这种方式工作。请尝试另一种 USB 方式，或另一个适配器。',
     'problem.sendStuck': '适配器停止接收数据。请重新连接。',
@@ -1418,7 +1416,7 @@ export const zhController: LanguageData = {
     'remote.again': '重新开始',
     'remote.ended': '您已将其停止。车辆已重新获得控制。',
     'remote.reason.adapter':
-        'Revvia CAN Bridge 没有远程控制。请使用其他适配器来进行远程控制。',
+        '此适配器没有远程控制。请使用其他适配器来进行远程控制。',
     'remote.reason.answer': '已停止：控制器没有应答。',
     'remote.reason.battery': '电池电压 {voltage} V 超出了控制器的限值范围。',
     'remote.reason.calibration':

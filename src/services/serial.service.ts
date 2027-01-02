@@ -5,9 +5,10 @@ import { MessageInterface } from './message.service';
 import { map } from 'rxjs/operators';
 import { errorName, Problem } from '../controller/problem';
 import { PinFilter } from '../controller/pin-filter';
-import { isSlcanDevice } from '../recording/slcan';
+import { isSendingSlcanDevice } from '../recording/slcan';
 import { isBridgePort, isChipPort, usbBridge } from './usb-bridge';
 import { usbId, UsbSerialPort } from './usb-serial-port';
+import { usbSlcan } from './usb-slcan';
 import { within } from '../controller/async';
 
 // Votol's USB adapter for CAN bus, translucent blue. See docs/blue-adapter.md.
@@ -73,8 +74,9 @@ export class SerialService implements MessageInterface {
         }
     }
 
-    // Returns false when the user cancelled this. Rejects with a Problem. The Revvia CAN
-    // Bridge isn't opened but returned, because BluetoothService talks to it.
+    // Returns false when the user cancelled this. Rejects with a Problem. An adapter
+    // that passes on CAN frames isn't opened but returned, because BluetoothService talks to
+    // it: the Revvia CAN Bridge, or one with slcan.
     async connect(
         method = this.methods()[0]
     ): Promise<BluetoothDevice | boolean> {
@@ -112,10 +114,16 @@ export class SerialService implements MessageInterface {
                 );
             }
 
-            if (isBridgePort(port)) {
+            const device = isBridgePort(port)
+                ? usbBridge(port)
+                : isSendingSlcanDevice(port.getInfo())
+                  ? usbSlcan(port)
+                  : null;
+
+            if (device) {
                 this._state.next(SerialState.CLOSED);
 
-                return usbBridge(port);
+                return device;
             }
 
             this._logService.event('Opening serial port');
@@ -292,17 +300,6 @@ export class SerialService implements MessageInterface {
         }
     }
 
-    // It is in the same list. It doesn't know the controller's protocol, and may be
-    // recording.
-    private _refuseCanAdapter(info: SerialPortInfo) {
-        if (isSlcanDevice(info)) {
-            throw new Problem(
-                'cableIsCanAdapter',
-                'REV_8521 This is the CAN adapter for recording'
-            );
-        }
-    }
-
     // Returns null when the user closed the list without choosing.
     private async _requestPort(method: SerialMethod) {
         try {
@@ -325,12 +322,9 @@ export class SerialService implements MessageInterface {
 
     private async _showChooser(method: SerialMethod) {
         if (method === SerialMethod.WEB_USB) {
-            const usbPort = await UsbSerialPort.request((message) =>
+            return UsbSerialPort.request((message) =>
                 this._logService.event(message)
             );
-            this._refuseCanAdapter(usbPort.getInfo());
-
-            return usbPort;
         }
 
         const port = await navigator.serial.requestPort();
@@ -338,7 +332,6 @@ export class SerialService implements MessageInterface {
         this._logService.event(
             `Web Serial port chosen: ${usbId(info.usbVendorId, info.usbProductId)}`
         );
-        this._refuseCanAdapter(info);
 
         return port;
     }

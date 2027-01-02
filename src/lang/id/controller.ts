@@ -111,7 +111,7 @@ export const idController: LanguageData = {
     'write.offline': 'Hubungkan ke kontroler dahulu.',
     'write.repairLink': 'Mengapa kontroler tidak mempertahankan pengaturan',
     'write.cannot.fromCan':
-        'Pengaturan ini, atau apa yang diketahui tentang kontroler ini, dibaca dengan Revvia CAN Bridge. Adaptor itu tidak dapat membaca semua angka, sehingga pengaturan ini hanya dapat ditulis ke kontroler yang merespons.',
+        'Pengaturan ini, atau apa yang diketahui tentang kontroler ini, dibaca melalui CAN bus. Tidak semua angka dapat dibaca di sana, sehingga pengaturan ini hanya dapat ditulis ke kontroler yang merespons.',
     'write.cannot.mixed':
         'Penulisan terakhir tidak dikonfirmasi. Mulai ulang kontroler dan bandingkan terlebih dahulu, seperti dijelaskan di atas.',
     'write.cannot.noChanges': 'Tidak ada perubahan untuk ditulis.',
@@ -198,7 +198,7 @@ export const idController: LanguageData = {
     'write.check.unknownBackup':
         'Revvia tidak dapat menunjukkan apa yang berubah, karena Revvia tidak tahu isi kontroler. Saya menginginkan semua pengaturan ini, dengan perubahan di atas. Data yang artinya tidak diketahui juga dikirim.',
     'write.check.unknownModel':
-        'Revvia CAN Bridge tidak dapat membaca model dan versinya. Jadi Revvia tidak dapat memeriksa apakah file ini untuk kontroler ini. Saya yakin bahwa file ini untuk kontroler ini.',
+        'Model dan versinya tidak dapat dibaca melalui CAN bus. Jadi Revvia tidak dapat memeriksa apakah file ini untuk kontroler ini. Saya yakin bahwa file ini untuk kontroler ini.',
     'write.check.unknownData':
         'Data yang artinya tidak diketahui juga berbeda. Sebelumnya kontroler ini memilikinya seperti itu, dan saya ingin mengembalikannya.',
     'write.saveNow': 'Simpan pengaturan saat ini',
@@ -753,13 +753,11 @@ export const idController: LanguageData = {
         'Versi perangkat lunak di Revvia CAN Bridge ini sudah usang untuk ini. Instal yang terbaru.',
     'problem.bridgeUnreachable':
         'Adaptor tidak merespons. Periksa dayanya, mendekatlah, dan putuskan adaptor dari perangkat lain. Apakah adaptor melupakan perangkat ini? Jika ya, hapus "Revvia CAN Bridge" di pengaturan Bluetooth perangkat ini, tahan tombol besar adaptor selama 3 detik sampai berkedip dengan warna sian (cyan), dan hubungkan lagi dalam 60 detik.',
-    'problem.bridgeUnsupported': 'Revvia CAN Bridge tidak dapat melakukan ini.',
+    'problem.bridgeUnsupported': 'Adaptor ini tidak dapat melakukan ini.',
     'problem.cableLost':
         'Koneksi ke adaptor terputus. Periksa konektor USB, dan hubungkan lagi.',
     'problem.cableOpen':
         'Adaptor tidak dapat dibuka. Tutup program dan halaman lain yang menggunakannya, atau pasang lagi adaptor.',
-    'problem.cableIsCanAdapter':
-        'Adaptor itu hanya berfungsi di halaman "Rekam CAN". Pilih adaptor lain untuk kontroler.',
     'problem.cableUnsupported':
         'Perangkat USB ini tidak berfungsi dengan cara ini. Coba metode USB yang lain, atau adaptor lain.',
     'problem.sendStuck': 'Adaptor berhenti menerima data. Hubungkan lagi.',
@@ -1544,7 +1542,7 @@ export const idController: LanguageData = {
     'remote.ended':
         'Anda menghentikannya. Kendaraan memegang kendalinya kembali.',
     'remote.reason.adapter':
-        'Revvia CAN Bridge tidak memiliki kendali jarak jauh. Gunakan adaptor lain untuk ini.',
+        'Adaptor ini tidak memiliki kendali jarak jauh. Gunakan adaptor lain untuk ini.',
     'remote.reason.answer': 'Dihentikan: kontroler tidak menjawab.',
     'remote.reason.battery':
         'Tegangan baterai {voltage} V berada di luar batas kontroler.',

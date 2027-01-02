@@ -13,11 +13,10 @@ import {
 import {
     bridgeCommands,
     BridgeResult,
-    FrameToSend,
-    IdRange,
     SENDS_FRAMES,
 } from '../controller/bridge-protocol';
 import type { BridgeHint, CanAdapter, CanPacket, Sending } from './can-adapter';
+import type { FrameToSend, IdRange } from '../recording/frames';
 import { isBridgeElsewhere, markChanged } from '../recording/adapter-use';
 import { Problem } from '../controller/problem';
 import { restartNotifications } from './bluetooth-chooser';

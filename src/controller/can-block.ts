@@ -5,8 +5,8 @@ import { portIds } from './port-functions';
 import { WEAK_FLUX_BYTE, WRITTEN_WEAK_FLUX_BYTE } from './write-layout';
 
 // The CAN bus has the same settings as the serial messages, but not all in the same
-// place. The usual blue adapter translates that by itself. With the Revvia CAN Bridge
-// this does it. The places are in docs/can-bus.md.
+// place. The usual blue adapter translates that by itself. For adapters that only
+// pass on frames, this does it. The places are in docs/can-bus.md.
 
 // Numbers with 16 bits have their low byte first there. A port counts as one number.
 const swapped: readonly number[] = [

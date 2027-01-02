@@ -22,9 +22,11 @@ import {
     isChipPort,
     usbBridge,
 } from '../services/usb-bridge';
+import { claimAdapter, releaseAdapter } from './adapter-use';
 import { AskToAgree, RecordingSource, SourceSink } from './source';
 import { steadyNow } from '../controller/clock';
 import { usbId } from '../services/usb-serial-port';
+import { usbSlcan } from '../services/usb-slcan';
 import { within } from '../controller/async';
 
 // So many questions without an answer or a frame mean that the adapter hangs.
@@ -61,7 +63,7 @@ interface Waiting {
 // CANable 2 can't do that, so the user is asked before each start with it, whatever its
 // version is. All others are refused. The Revvia CAN Bridge is in the same list, but
 // BluetoothSource records from it. This has its own port and doesn't know the one of the
-// controller, which belongs to SerialService.
+// controller. adapter-use.ts sees to it that an adapter has only one use.
 export class SerialSource implements RecordingSource {
     timing = {
         // For each command
@@ -76,6 +78,8 @@ export class SerialSource implements RecordingSource {
     // When the Revvia CAN Bridge was chosen
     private _bridge: BluetoothSource | null = null;
     private _closing: Promise<void> = Promise.resolve();
+    // While this has the adapter, so that it isn't used for the settings
+    private _claimed: BluetoothDevice | null = null;
     // When something arrived last
     private _heard = 0;
     // The one that the user allowed before did not work.
@@ -164,8 +168,17 @@ export class SerialSource implements RecordingSource {
                 );
             }
 
+            // It still has the adapter until then.
             await this._closing;
-            const opened = !cancelled() && (await this._open(port, cancelled));
+
+            if (cancelled()) {
+                return null;
+            }
+
+            const device = usbSlcan(port);
+            claimAdapter('recording', device);
+            this._claimed = device;
+            const opened = await this._open(port, cancelled);
 
             if (!opened) {
                 return null;
@@ -295,13 +308,17 @@ export class SerialSource implements RecordingSource {
 
     // Can be called more than once. All wait until it is closed.
     private _close() {
+        const claimed = this._claimed;
         const opened = this._opened;
+        this._claimed = null;
 
         if (opened) {
             this._opened = null;
             this._waiting?.done(new Error('REV_6606 The port was closed'));
             this._closing = this._shut(opened);
         }
+
+        this._closing.then(() => releaseAdapter('recording', claimed));
 
         return this._closing;
     }

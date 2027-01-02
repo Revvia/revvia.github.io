@@ -14,8 +14,7 @@ import {
     writeMessage,
 } from './votol-can';
 import type { CanAdapter } from '../services/can-adapter';
-import type { CanFrame } from '../recording/frames';
-import type { FrameToSend } from './bridge-protocol';
+import type { CanFrame, FrameToSend } from '../recording/frames';
 import { pause } from './async';
 import { steadyNow } from './clock';
 

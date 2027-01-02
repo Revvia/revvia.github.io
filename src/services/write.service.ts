@@ -1134,7 +1134,7 @@ export class WriteService {
             subscription.unsubscribe();
         }
 
-        // Revvia CAN Bridge only passes on the answer of the controller, so this ends the
+        // An adapter for CAN frames only passes on the answer of the controller, so this ends the
         // mix. It is no proof that the drive restarted. The blue adapter gives the same
         // answer when only the adapter restarts.
         if (isAnswered && this._controllerService.isBridge) {

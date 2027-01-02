@@ -113,7 +113,7 @@ export const frController: LanguageData = {
     'write.offline': 'Connectez-vous d’abord au contrôleur.',
     'write.repairLink': 'Pourquoi un contrôleur ne garde aucun réglage',
     'write.cannot.fromCan':
-        'Ces réglages, ou ce que l’on sait de ce contrôleur, ont été lus avec Revvia CAN Bridge. Il ne peut pas lire tous les nombres, donc ces réglages ne peuvent être écrits que dans un contrôleur qui répond.',
+        'Ces réglages, ou ce que l’on sait de ce contrôleur, ont été lus par le bus CAN. Il ne permet pas de lire tous les nombres, donc ces réglages ne peuvent être écrits que dans un contrôleur qui répond.',
     'write.cannot.mixed':
         'La dernière écriture n’a pas été confirmée. Redémarrez d’abord le contrôleur et comparez, comme décrit ci-dessus.',
     'write.cannot.noChanges': 'Il n’y a aucune modification à écrire.',
@@ -202,7 +202,7 @@ export const frController: LanguageData = {
     'write.check.unknownBackup':
         'Revvia ne peut pas montrer ce qui change, car il ne sait pas ce que le contrôleur contient. Je veux tous ces réglages, avec les modifications ci-dessus. Les données sans signification connue sont envoyées aussi.',
     'write.check.unknownModel':
-        'Revvia CAN Bridge ne peut pas lire le modèle et les versions. Revvia ne peut donc pas vérifier si ce fichier est pour ce contrôleur. J’ai la certitude qu’il l’est.',
+        'Le modèle et les versions ne peuvent pas être lus par le bus CAN. Revvia ne peut donc pas vérifier si ce fichier est pour ce contrôleur. J’ai la certitude qu’il l’est.',
     'write.check.unknownData':
         'Des données sans signification connue sont aussi différentes. Ce contrôleur les avait ainsi auparavant, et je veux les retrouver.',
     'write.saveNow': 'Enregistrer les réglages actuels',
@@ -768,13 +768,11 @@ export const frController: LanguageData = {
         'Le logiciel de ce Revvia CAN Bridge est trop ancien pour cela. Installez le plus récent.',
     'problem.bridgeUnreachable':
         'L’adaptateur n’a pas répondu. Vérifiez son alimentation, rapprochez-vous, et déconnectez-le des autres appareils. A-t-il oublié cet appareil ? Alors supprimez « Revvia CAN Bridge » dans les réglages Bluetooth de cet appareil, maintenez le grand bouton de l’adaptateur appuyé pendant 3 secondes jusqu’à ce qu’il clignote en cyan, et connectez-vous à nouveau dans les 60 secondes.',
-    'problem.bridgeUnsupported': 'Revvia CAN Bridge ne peut pas faire cela.',
+    'problem.bridgeUnsupported': 'Cet adaptateur ne peut pas faire cela.',
     'problem.cableLost':
         'La connexion à l’adaptateur a été perdue. Vérifiez la fiche USB, et connectez-vous à nouveau.',
     'problem.cableOpen':
         'L’adaptateur ne s’est pas ouvert. Fermez les autres programmes et pages qui l’utilisent, ou rebranchez-le.',
-    'problem.cableIsCanAdapter':
-        'Cet adaptateur ne fonctionne que sur la page « Capture ». Choisissez-en un autre pour le contrôleur.',
     'problem.cableUnsupported':
         'Cet appareil USB ne fonctionne pas de cette manière. Essayez l’autre méthode USB, ou un autre adaptateur.',
     'problem.sendStuck':
@@ -1640,7 +1638,7 @@ export const frController: LanguageData = {
     'remote.again': 'Recommencer',
     'remote.ended': 'Vous l’avez arrêtée. Le véhicule a repris les commandes.',
     'remote.reason.adapter':
-        'Revvia CAN Bridge ne permet pas la commande à distance. Utilisez un autre adaptateur pour cela.',
+        'Cet adaptateur ne permet pas la commande à distance. Utilisez un autre adaptateur pour cela.',
     'remote.reason.answer': 'Arrêté : le contrôleur n’a pas répondu.',
     'remote.reason.battery':
         'La tension de la batterie de {voltage} V est hors des limites du contrôleur.',

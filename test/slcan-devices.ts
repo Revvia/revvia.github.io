@@ -272,6 +272,8 @@ export class SimPort extends EventTarget {
     isDead = false;
     // Never finishes opening until this is called
     isSlow = false;
+    // It takes nothing more, so writing never ends.
+    isStuck = false;
     finishOpening = () => {};
     opens = 0;
     options: any = null;
@@ -344,6 +346,10 @@ export class SimPort extends EventTarget {
             write: async (chunk) => {
                 if (this._isGone) {
                     throw new DOMException('Lost', 'NetworkError');
+                }
+
+                if (this.isStuck) {
+                    await new Promise(() => {});
                 }
 
                 this._queue.push(chunk);

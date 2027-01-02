@@ -16,13 +16,15 @@ import {
 import { Bridge } from './bridge';
 import type { BridgeHint, CanPacket } from './can-adapter';
 import { di } from 'fudgel';
-import { isUsbBridge } from './usb-bridge';
 import { LogService } from './log.service';
 import { MessageInterface } from './message.service';
 import { map } from 'rxjs/operators';
 import { errorName, Problem } from '../controller/problem';
 import { steadyNow } from '../controller/clock';
 import { pause, within } from '../controller/async';
+import { SlcanAdapter } from './slcan-adapter';
+import { isUsbDevice } from './usb-device';
+import { UsbSlcan } from './usb-slcan';
 import { VotolConnection } from './votol-connection';
 
 export enum BluetoothState {
@@ -138,8 +140,8 @@ export class BluetoothService implements MessageInterface {
         wake: 10000,
     };
     private _attempt = 0;
-    // The Revvia CAN Bridge, while it is connected. Otherwise it is an adapter with a
-    // serial service.
+    // The controller, while this is connected to an adapter that only passes on CAN frames.
+    // Otherwise it is an adapter with a serial service.
     private _bridge: VotolConnection | null = null;
     private _bridgeHint = new BehaviorSubject<BridgeHint | null>(null);
     private _canPackets = new Subject<CanPacket & { source: object }>();
@@ -169,15 +171,14 @@ export class BluetoothService implements MessageInterface {
         }
     }
 
-    // What the Revvia CAN Bridge hears on the CAN bus. It is another "source" with every
+    // What an adapter for CAN frames hears on the bus. It is another "source" with every
     // connection.
     canPackets() {
         return this._canPackets.asObservable();
     }
 
     // Returns false when the user cancelled this. Rejects with a Problem. Can use
-    // the last device again without asking. Or one that the user chose elsewhere: the
-    // Revvia CAN Bridge over USB.
+    // the last device again without asking. Or one that the user chose elsewhere, over USB.
     async connect(
         again = false,
         chosen: BluetoothDevice | null = null
@@ -198,7 +199,7 @@ export class BluetoothService implements MessageInterface {
         try {
             this._logService.event(
                 chosen
-                    ? 'Using the Revvia CAN Bridge over USB'
+                    ? `Using USB: ${chosen.name}`
                     : again
                       ? 'Using the last Bluetooth device'
                       : 'Requesting Bluetooth device'
@@ -296,7 +297,7 @@ export class BluetoothService implements MessageInterface {
         this._bridge?.hearAll(hearsAll);
     }
 
-    // What the user has to do with the Revvia CAN Bridge
+    // What the user has to do with an adapter for CAN frames
     hint() {
         return this._bridgeHint.asObservable();
     }
@@ -306,12 +307,12 @@ export class BluetoothService implements MessageInterface {
         await this._bridge?.checkWrite();
     }
 
-    // Only the Revvia CAN Bridge can hear the battery.
+    // Only those adapters can hear the battery.
     get batteryLevel() {
         return this._bridge?.batteryLevel ?? null;
     }
 
-    // It is on the CAN bus, and not on the serial connector.
+    // The adapter only passes on CAN frames, like the Revvia CAN Bridge.
     get isBridge() {
         return !!this._bridge;
     }
@@ -453,7 +454,7 @@ export class BluetoothService implements MessageInterface {
             checkCancelled();
 
             if (errorName(error) === 'NotFoundError') {
-                const bridge = await this._findBridge(server);
+                const bridge = await this._findBridge(device, server);
                 checkCancelled();
 
                 if (bridge) {
@@ -542,13 +543,19 @@ export class BluetoothService implements MessageInterface {
         this._writeCharacteristic = null;
     }
 
-    // The homemade adapter for the CAN bus has a service of its own.
-    private async _findBridge(server: BluetoothRemoteGATTServer) {
+    // An adapter for CAN frames. The homemade one has a service of its own.
+    private async _findBridge(
+        device: BluetoothDevice,
+        server: BluetoothRemoteGATTServer
+    ) {
         try {
             const log = (text: string) => this._logService.event(text);
+            const usb: unknown = device;
 
             return new VotolConnection(
-                await Bridge.open(server, log),
+                usb instanceof UsbSlcan
+                    ? new SlcanAdapter(usb, log)
+                    : await Bridge.open(server, log),
                 (message) => this._receive.next(message),
                 log
             );
@@ -640,7 +647,7 @@ export class BluetoothService implements MessageInterface {
                 isWaitOver(problem)
                     ? problem
                     : new Problem(
-                          isUsbBridge(device) ? 'cableLost' : 'bluetoothLost',
+                          isUsbDevice(device) ? 'cableLost' : 'bluetoothLost',
                           `REV_1009 ${problem}`
                       )
             );

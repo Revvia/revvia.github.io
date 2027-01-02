@@ -28,11 +28,10 @@ import { SimBridge } from './bridge-device';
 import { SimPort } from './slcan-devices';
 import { SourceSink } from '../src/recording/source';
 import { until, wait } from './helpers';
-import { UsbDevice } from '../src/services/usb-device';
+import { isUsbDevice, UsbDevice } from '../src/services/usb-device';
 import { VotolTalk } from '../src/controller/votol-talk';
 import {
     bridgeLine,
-    isUsbBridge,
     readBridgeLine,
     usbBridge,
     usbBridgeTiming,
@@ -171,12 +170,12 @@ test('the lines are as in the description of the firmware', () => {
 test('the same adapter is the same device', () => {
     const port = new BridgePort(new BridgeFirmware(new SimBridge()));
     const bridge = usbBridge(port as any);
-    assert.ok(isUsbBridge(bridge));
+    assert.ok(isUsbDevice(bridge));
     assert.equal(usbBridge(port as any), bridge);
     // It is a new one after it was plugged in again.
     const other = new BridgePort(new BridgeFirmware(new SimBridge()));
     assert.equal(usbBridge(other as any), bridge);
-    assert.equal(isUsbBridge(new SimBridge()), false);
+    assert.equal(isUsbDevice(new SimBridge()), false);
 });
 
 test('two adapters that are in use are different devices', async () => {
@@ -468,6 +467,7 @@ test('says so when another program took it after the status', async () => {
 test('is not connected when it ends at the last moment', async () => {
     class ShortDevice extends UsbDevice {
         isShort = true;
+        readonly name = 'short';
         protected goodbye = '';
         protected timing = { close: 1000, open: 1000 };
 
@@ -483,7 +483,7 @@ test('is not connected when it ends at the last moment', async () => {
 
         protected ended() {}
 
-        protected newReader() {
+        protected opened() {
             return () => {};
         }
 

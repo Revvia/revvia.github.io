@@ -114,7 +114,7 @@ export const ptController: LanguageData = {
     'write.repairLink':
         'Por que um controlador não mantém nenhuma configuração',
     'write.cannot.fromCan':
-        'Estas configurações, ou o que se sabe sobre este controlador, foram lidas com o Revvia CAN Bridge. Ele não consegue ler todos os números, por isso elas só podem ser gravadas em um controlador que responda.',
+        'Estas configurações, ou o que se sabe sobre este controlador, foram lidas pelo barramento CAN. Nele não é possível ler todos os números, por isso elas só podem ser gravadas em um controlador que responda.',
     'write.cannot.mixed':
         'A última gravação não foi confirmada. Primeiro reinicie o controlador e compare, como descrito acima.',
     'write.cannot.noChanges': 'Não há alterações para gravar.',
@@ -202,7 +202,7 @@ export const ptController: LanguageData = {
     'write.check.unknownBackup':
         'O Revvia não consegue mostrar o que muda, porque não sabe o que o controlador tem. Quero todas estas configurações, com as alterações acima. Dados sem significado conhecido também são enviados.',
     'write.check.unknownModel':
-        'O Revvia CAN Bridge não consegue ler o modelo e as versões. Por isso, o Revvia não consegue verificar se este arquivo é para este controlador. Tenho certeza de que é.',
+        'Não é possível ler o modelo e as versões pelo barramento CAN. Por isso, o Revvia não consegue verificar se este arquivo é para este controlador. Tenho certeza de que é.',
     'write.check.unknownData':
         'Dados sem significado conhecido também são diferentes. Este controlador os tinha assim antes, e quero isso de volta.',
     'write.saveNow': 'Salvar configurações atuais',
@@ -757,13 +757,11 @@ export const ptController: LanguageData = {
         'O software deste Revvia CAN Bridge é antigo demais para isso. Instale o mais novo.',
     'problem.bridgeUnreachable':
         'O adaptador não respondeu. Verifique a energia dele, chegue mais perto e desconecte-o de outros dispositivos. Ele esqueceu este dispositivo? Então remova "Revvia CAN Bridge" nas configurações de Bluetooth deste dispositivo, segure o botão grande do adaptador por 3 segundos até ele piscar em ciano e conecte novamente em até 60 segundos.',
-    'problem.bridgeUnsupported': 'O Revvia CAN Bridge não consegue fazer isso.',
+    'problem.bridgeUnsupported': 'Este adaptador não consegue fazer isso.',
     'problem.cableLost':
         'A conexão com o adaptador foi perdida. Verifique o plugue USB e conecte novamente.',
     'problem.cableOpen':
         'O adaptador não abriu. Feche outros programas e páginas que o usam ou conecte-o novamente.',
-    'problem.cableIsCanAdapter':
-        'Esse adaptador só funciona na página Captura. Escolha outro para o controlador.',
     'problem.cableUnsupported':
         'Este dispositivo USB não funciona desta forma. Tente o outro método USB ou outro adaptador.',
     'problem.sendStuck':
@@ -1612,7 +1610,7 @@ export const ptController: LanguageData = {
     'remote.again': 'Iniciar novamente',
     'remote.ended': 'Você parou. O veículo tem o controle de volta.',
     'remote.reason.adapter':
-        'O Revvia CAN Bridge não tem controle remoto. Use outro adaptador para isso.',
+        'Este adaptador não tem controle remoto. Use outro adaptador para isso.',
     'remote.reason.answer': 'Parado: o controlador não respondeu.',
     'remote.reason.battery':
         'A tensão da bateria de {voltage} V está fora dos limites do controlador.',

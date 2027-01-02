@@ -276,7 +276,7 @@ export const blindSettings = (
     }
 
     // What a blue adapter made up is worth less than what these settings have, or what
-    // was ever read from the controller. Nothing is known about what Revvia CAN Bridge leaves out.
+    // was ever read from the controller. Nothing is known about what isn't on the CAN bus.
     const real = [settings, ...had].find(hasVersions);
     const from =
         real && !isFromCan(had[0]) && !hasVersions(had[0])

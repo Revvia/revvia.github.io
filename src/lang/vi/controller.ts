@@ -108,7 +108,7 @@ export const viController: LanguageData = {
     'write.offline': 'Trước tiên hãy kết nối với bộ điều khiển.',
     'write.repairLink': 'Vì sao một bộ điều khiển không giữ cài đặt nào',
     'write.cannot.fromCan':
-        'Những cài đặt này, hoặc những gì đã biết về bộ điều khiển này, được đọc bằng Revvia CAN Bridge. Nó không thể đọc tất cả các số, nên chúng chỉ có thể được ghi vào một bộ điều khiển có trả lời.',
+        'Những cài đặt này, hoặc những gì đã biết về bộ điều khiển này, được đọc qua bus CAN. Ở đó không thể đọc tất cả các số, nên chúng chỉ có thể được ghi vào một bộ điều khiển có trả lời.',
     'write.cannot.mixed':
         'Lần ghi cuối chưa được xác nhận. Trước tiên hãy khởi động lại bộ điều khiển và so sánh, như mô tả ở trên.',
     'write.cannot.noChanges': 'Không có thay đổi nào để ghi.',
@@ -196,7 +196,7 @@ export const viController: LanguageData = {
     'write.check.unknownBackup':
         'Revvia không thể hiển thị những gì sẽ thay đổi, vì không biết bộ điều khiển đang có gì. Tôi muốn tất cả những cài đặt này, cùng với các thay đổi ở trên. Dữ liệu chưa rõ ý nghĩa cũng được gửi.',
     'write.check.unknownModel':
-        'Revvia CAN Bridge không thể đọc mẫu và các phiên bản. Vì vậy Revvia không thể kiểm tra xem tệp này có dành cho bộ điều khiển này không. Tôi chắc chắn là có.',
+        'Không thể đọc mẫu và các phiên bản qua bus CAN. Vì vậy Revvia không thể kiểm tra xem tệp này có dành cho bộ điều khiển này không. Tôi chắc chắn là có.',
     'write.check.unknownData':
         'Dữ liệu chưa rõ ý nghĩa cũng khác. Trước đây bộ điều khiển này có dữ liệu như vậy, và tôi muốn khôi phục lại.',
     'write.saveNow': 'Lưu cài đặt hiện tại',
@@ -745,13 +745,11 @@ export const viController: LanguageData = {
         'Phần mềm trên Revvia CAN Bridge này quá cũ cho việc này. Hãy cài phần mềm mới nhất.',
     'problem.bridgeUnreachable':
         'Bộ chuyển đổi không phản hồi. Hãy kiểm tra nguồn điện của nó, lại gần hơn, và ngắt nó khỏi các thiết bị khác. Bộ chuyển đổi đã quên thiết bị này phải không? Nếu vậy, hãy xóa "Revvia CAN Bridge" trong cài đặt Bluetooth của thiết bị này, giữ nút lớn của bộ chuyển đổi trong 3 giây cho đến khi nó nháy màu xanh lơ, và kết nối lại trong vòng 60 giây.',
-    'problem.bridgeUnsupported': 'Revvia CAN Bridge không thể làm việc này.',
+    'problem.bridgeUnsupported': 'Bộ chuyển đổi này không thể làm việc này.',
     'problem.cableLost':
         'Đã mất kết nối với bộ chuyển đổi. Hãy kiểm tra đầu cắm USB, và kết nối lại.',
     'problem.cableOpen':
         'Bộ chuyển đổi không mở được. Hãy đóng các chương trình và trang khác đang dùng nó, hoặc cắm lại.',
-    'problem.cableIsCanAdapter':
-        'Bộ chuyển đổi đó chỉ dùng được trên trang Thu CAN. Hãy chọn bộ chuyển đổi khác cho bộ điều khiển.',
     'problem.cableUnsupported':
         'Thiết bị USB này không hoạt động theo cách này. Hãy thử cách USB kia, hoặc một bộ chuyển đổi khác.',
     'problem.sendStuck': 'Bộ chuyển đổi ngừng nhận dữ liệu. Hãy kết nối lại.',
@@ -1534,7 +1532,7 @@ export const viController: LanguageData = {
     'remote.again': 'Bắt đầu lại',
     'remote.ended': 'Bạn đã dừng. Xe đã có lại quyền điều khiển.',
     'remote.reason.adapter':
-        'Revvia CAN Bridge không có điều khiển từ xa. Hãy dùng bộ chuyển đổi khác cho việc này.',
+        'Bộ chuyển đổi này không có điều khiển từ xa. Hãy dùng bộ chuyển đổi khác cho việc này.',
     'remote.reason.answer': 'Đã dừng: bộ điều khiển không trả lời.',
     'remote.reason.battery':
         'Điện áp pin {voltage} V nằm ngoài các giới hạn của bộ điều khiển.',

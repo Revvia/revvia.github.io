@@ -13,7 +13,7 @@ export const VERSIONS: FieldName[] = ['hardwareVersion', 'softwareVersion'];
 
 // The model, the versions and the byte above. The controller doesn't send real ones on the
 // CAN bus: usually 0, but the model can be one that a blue adapter wrote, such as 46. The
-// blue adapter fills in its own. For Revvia CAN Bridge, settingsFromCan() makes them 0.
+// blue adapter fills in its own. For the others, settingsFromCan() makes them 0.
 const MODEL_BYTE = 0;
 export const NOT_ON_CAN: readonly number[] = [MODEL_BYTE, 49, 50, CAN_BYTE];
 

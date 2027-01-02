@@ -106,7 +106,7 @@ export const trController: LanguageData = {
     'write.offline': 'Önce motor sürücüsüne bağlanın.',
     'write.repairLink': 'Bir motor sürücüsü neden hiçbir ayarı saklamaz',
     'write.cannot.fromCan':
-        'Bu ayarlar veya bu motor sürücüsü hakkında bilinenler, Revvia CAN Bridge ile okundu. Bu adaptör bazı sayıları okuyamaz; bu yüzden bu ayarlar yalnızca yanıt veren bir motor sürücüsüne yazılabilir.',
+        'Bu ayarlar veya bu motor sürücüsü hakkında bilinenler, CAN veri yolu üzerinden okundu. Oradan bazı sayılar okunamaz; bu yüzden bu ayarlar yalnızca yanıt veren bir motor sürücüsüne yazılabilir.',
     'write.cannot.mixed':
         'Son yazma onaylanmadı. Önce, yukarıda anlatıldığı gibi motor sürücüsünü yeniden başlatın ve karşılaştırın.',
     'write.cannot.noChanges': 'Yazılacak değişiklik yok.',
@@ -194,7 +194,7 @@ export const trController: LanguageData = {
     'write.check.unknownBackup':
         'Revvia motor sürücüsünde ne olduğunu bilmediği için neyin değişeceğini gösteremiyor. Bu ayarların hepsini, yukarıdaki değişikliklerle birlikte istiyorum. Anlamı bilinmeyen veriler de gönderilir.',
     'write.check.unknownModel':
-        'Revvia CAN Bridge modeli ve sürümleri okuyamaz. Bu yüzden Revvia, bu dosyanın bu motor sürücüsü için olup olmadığını kontrol edemez. Öyle olduğundan eminim.',
+        'Model ve sürümler CAN veri yolu üzerinden okunamaz. Bu yüzden Revvia, bu dosyanın bu motor sürücüsü için olup olmadığını kontrol edemez. Öyle olduğundan eminim.',
     'write.check.unknownData':
         'Anlamı bilinmeyen veriler de farklı. Bu motor sürücüsünde daha önce böyleydi ve onu geri istiyorum.',
     'write.saveNow': 'Şu Anki Ayarları Kaydet',
@@ -741,13 +741,11 @@ export const trController: LanguageData = {
         'Bu Revvia CAN Bridge üzerindeki yazılım bunun için çok eski. En yenisini yükleyin.',
     'problem.bridgeUnreachable':
         'Adaptör yanıt vermedi. Elektrik aldığını kontrol edin, yaklaşın ve diğer cihazlarla bağlantısını kesin. Adaptör bu cihazı unuttu mu? O zaman bu cihazın Bluetooth ayarlarında "Revvia CAN Bridge" kaydını kaldırın, adaptörün büyük düğmesini camgöbeği renkte yanıp sönene kadar 3 saniye basılı tutun ve 60 saniye içinde yeniden bağlanın.',
-    'problem.bridgeUnsupported': 'Revvia CAN Bridge bunu yapamaz.',
+    'problem.bridgeUnsupported': 'Bu adaptör bunu yapamaz.',
     'problem.cableLost':
         'Adaptörle bağlantı koptu. USB fişini kontrol edin ve yeniden bağlanın.',
     'problem.cableOpen':
         'Adaptör açılamadı. Onu kullanan diğer programları ve sayfaları kapatın veya adaptörü tekrar takın.',
-    'problem.cableIsCanAdapter':
-        'Bu adaptör yalnızca CAN Kaydı sayfasında çalışır. Motor sürücüsü için başka bir adaptör seçin.',
     'problem.cableUnsupported':
         'Bu USB cihazı bu şekilde çalışmıyor. Diğer USB yöntemini veya başka bir adaptörü deneyin.',
     'problem.sendStuck': 'Adaptör veri almayı bıraktı. Yeniden bağlanın.',
@@ -1530,7 +1528,7 @@ export const trController: LanguageData = {
     'remote.again': 'Tekrar Başlat',
     'remote.ended': 'Siz durdurdunuz. Kontrol yeniden araçta.',
     'remote.reason.adapter':
-        'Revvia CAN Bridge ile uzaktan kumanda yapılamaz. Bunun için başka bir adaptör kullanın.',
+        'Bu adaptör ile uzaktan kumanda yapılamaz. Bunun için başka bir adaptör kullanın.',
     'remote.reason.answer': 'Durduruldu: Motor sürücüsü yanıt vermedi.',
     'remote.reason.battery':
         '{voltage} V olan batarya voltajı, motor sürücüsünün sınırlarının dışında.',

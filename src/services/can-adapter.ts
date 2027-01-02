@@ -1,6 +1,5 @@
 import type { BehaviorSubject, Observable } from 'rxjs';
-import type { CanFrame } from '../recording/frames';
-import type { FrameToSend, IdRange } from '../controller/bridge-protocol';
+import type { CanFrame, FrameToSend, IdRange } from '../recording/frames';
 
 // What the user has to do before the adapter goes on. The language file has
 // "notice.bridge.<hint>".

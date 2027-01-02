@@ -31,26 +31,42 @@
 //   be one that sends a frame. So this never sends an empty line.
 // - Neither sends a time with the frames.
 
-import { CanFrame, EXTENDED, REMOTE } from './frames';
+import { CanFrame, EXTENDED, FrameToSend, REMOTE } from './frames';
 
 // Both firmwares have these. The blue cable for the controller has others, so the
 // browser doesn't offer it.
 export const SLCAN_DEVICES = [{ usbProductId: 0x117e, usbVendorId: 0x16d0 }];
 
-export const isSlcanDevice = ({ usbProductId, usbVendorId }: SerialPortInfo) =>
-    SLCAN_DEVICES.some(
+// The first CANable and the CANtact, from src/usbd_desc.c and src/slcan.c of
+// https://github.com/normaldotcom/canable-fw. Only used for the controller so far.
+const SENDING_DEVICES = [
+    ...SLCAN_DEVICES,
+    { usbProductId: 0x60c4, usbVendorId: 0xad50 },
+];
+
+const isOneOf = (
+    devices: typeof SLCAN_DEVICES,
+    { usbProductId, usbVendorId }: SerialPortInfo
+) =>
+    devices.some(
         (x) => x.usbProductId === usbProductId && x.usbVendorId === usbVendorId
     );
 
+export const isSlcanDevice = (info: SerialPortInfo) =>
+    isOneOf(SLCAN_DEVICES, info);
+
+export const isSendingSlcanDevice = (info: SerialPortInfo) =>
+    isOneOf(SENDING_DEVICES, info);
+
 export const SlcanCommand = {
-    // Both only matter for frames that it sends, and it gets none. Should one be left
-    // from another program, it is not sent again and again. It stays that way until
-    // it is turned on again, which is how it starts.
+    // Both only matter for frames that it sends, and it gets none while recording. Should
+    // one be left from another program, it is not sent again and again. It stays that way
+    // until it is turned on again, which is how it starts. SlcanAdapter needs it on.
     AUTO_RETRY_OFF: 'A0',
     AUTO_RETRY_ON: 'A1',
     // Also forgets all settings and filters
     CLOSE: 'C',
-    // Only for the first firmware, which then confirms frames
+    // It confirms frames, and can send. A recording only does this with the first firmware.
     OPEN_NORMAL: 'O',
     // Listen-only, with no regard to other settings. The first firmware would take
     // it for "O".
@@ -62,6 +78,9 @@ export const SlcanCommand = {
     SILENT: 'M1',
     VERSION: 'V',
 };
+
+const hex = (value: number, digits: number) =>
+    value.toString(16).toUpperCase().padStart(digits, '0');
 
 const SPEEDS: Record<number, string> = {
     125: 'S4',
@@ -85,7 +104,7 @@ const ALLOWED = [
     ...Object.values(SPEEDS),
 ];
 
-// Every byte for the adapter comes from here. There are only these commands, and
+// Every byte for the adapter while recording comes from here. There are only these commands, and
 // none of them sends a frame. It can only be opened after it said that it will be
 // silent, or once with the speed that the user has confirmed.
 export class SlcanCommands {
@@ -128,6 +147,17 @@ export class SlcanCommands {
         return new TextEncoder().encode(commands.map((x) => `${x}\r`).join(''));
     }
 }
+
+// For SlcanAdapter, never while recording: it is not silent when it is opened.
+export const SEND_MODE = 'M0';
+
+// Sends this frame.
+export const frameCommand = ({ data, id }: Pick<FrameToSend, 'data' | 'id'>) =>
+    [
+        id >= EXTENDED ? `T${hex(id % EXTENDED, 8)}` : `t${hex(id, 3)}`,
+        data.length,
+        ...data.map((x) => hex(x, 2)),
+    ].join('');
 
 // The code after "#" for commands that need a closed adapter
 export const ADAPTER_IS_OPEN = '4';

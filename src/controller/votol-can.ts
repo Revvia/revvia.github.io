@@ -1,7 +1,7 @@
 // The messages of a Votol controller on the CAN bus, see docs/can-bus.md.
 
 import { crc16 } from './can-block';
-import type { FrameToSend } from './bridge-protocol';
+import type { FrameToSend } from '../recording/frames';
 
 export const REQUEST_ID = 0x3ff;
 export const ANSWER_ID = 0x3fe;

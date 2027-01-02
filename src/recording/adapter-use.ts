@@ -70,6 +70,10 @@ export const isBridgeElsewhere = async (use: Use) => {
 export const leaveAdapter = (left: Promise<void>) => (leaving = left);
 export const adapterLeft = () => leaving;
 
+// A USB adapter that records can have its port open elsewhere, in SerialSource.
+export const isRecording = (device: unknown) =>
+    !!device && devices.recording === device;
+
 // Until releaseAdapter(). Throws when the device has the other use.
 export const claimAdapter = (use: Use, device: BluetoothDevice) => {
     if (use === 'settings' && devices.recording === device) {

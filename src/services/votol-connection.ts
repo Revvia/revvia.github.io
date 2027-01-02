@@ -2,8 +2,7 @@ import { ANSWER_ID, BIT_RATE, REQUEST_ID } from '../controller/votol-can';
 import { BATTERY_ID, BatteryLevel } from '../controller/battery-level';
 import type { CanAdapter } from './can-adapter';
 import { canFromPages, settingsFromCan } from '../controller/can-block';
-import type { CanFrame } from '../recording/frames';
-import type { IdRange } from '../controller/bridge-protocol';
+import type { CanFrame, IdRange } from '../recording/frames';
 import {
     isReadRequest,
     ldgetPayload,

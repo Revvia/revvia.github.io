@@ -119,7 +119,6 @@ const NAMED: [string, string[]][] = [
     ['write.after.note', ['write.after.restart', 'write.after.check']],
     ['write.step.writeAgain', ['write.button.wanted']],
     ['problem.adapterUnsupported', ['tab.file']],
-    ['problem.cableIsCanAdapter', ['menu.capture']],
     [
         'install.after.pair',
         ['capture.title', 'capture.source.bluetooth', 'capture.start'],

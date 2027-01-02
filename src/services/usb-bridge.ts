@@ -222,7 +222,7 @@ class UsbBridge extends UsbDevice {
         Object.values(this._characteristics).forEach((x) => x.reset());
     }
 
-    protected newReader() {
+    protected opened() {
         let rest = '';
         this._greeting = newGreeting();
         this._heard = steadyNow();
@@ -328,5 +328,3 @@ class UsbBridge extends UsbDevice {
 export const usbBridgeTiming = UsbBridge.timing;
 
 export const usbBridge = deviceFinder((port) => new UsbBridge(port));
-
-export const isUsbBridge = (device: unknown) => device instanceof UsbBridge;

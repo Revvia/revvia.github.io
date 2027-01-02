@@ -110,7 +110,7 @@ export const enUSController: LanguageData = {
     'write.offline': 'Connect to the controller first.',
     'write.repairLink': 'Why a controller keeps no settings',
     'write.cannot.fromCan':
-        'These settings, or what is known about this controller, were read with Revvia CAN Bridge. It can not read all numbers, so they can only be written to a controller that answers.',
+        'These settings, or what is known about this controller, were read through the CAN bus. Not all numbers can be read there, so they can only be written to a controller that answers.',
     'write.cannot.mixed':
         'The last write was not confirmed. Restart the controller and compare first, as described above.',
     'write.cannot.noChanges': 'There are no changes to write.',
@@ -196,7 +196,7 @@ export const enUSController: LanguageData = {
     'write.check.unknownBackup':
         'Revvia can not show what changes, because it does not know what the controller has. I want all of these settings, with the changes above. Data without a known meaning is sent, too.',
     'write.check.unknownModel':
-        'Revvia CAN Bridge can not read the model and the versions. So Revvia can not check if this file is for this controller. I am sure that it is.',
+        'The model and the versions can not be read through the CAN bus. So Revvia can not check if this file is for this controller. I am sure that it is.',
     'write.check.unknownData':
         'Data without a known meaning is different, too. This controller had it like that before, and I want it back.',
     'write.saveNow': 'Save Present Settings',
@@ -739,13 +739,11 @@ export const enUSController: LanguageData = {
         'The software on this Revvia CAN Bridge is too old for this. Install the newest one.',
     'problem.bridgeUnreachable':
         'The adapter did not respond. Check its power, move closer, and disconnect it from other devices. Did it forget this device? Then remove "Revvia CAN Bridge" in the Bluetooth settings of this device, hold the large button of the adapter for 3 seconds until it blinks in cyan, and connect again within 60 seconds.',
-    'problem.bridgeUnsupported': 'Revvia CAN Bridge can not do this.',
+    'problem.bridgeUnsupported': 'This adapter can not do this.',
     'problem.cableLost':
         'The connection to the adapter was lost. Check the USB plug, and connect again.',
     'problem.cableOpen':
         'The adapter did not open. Close other programs and pages that use it, or plug it in again.',
-    'problem.cableIsCanAdapter':
-        'That adapter only works on the Capture page. Choose another one for the controller.',
     'problem.cableUnsupported':
         'This USB device does not work in this way. Try the other USB method, or another adapter.',
     'problem.sendStuck': 'The adapter stopped accepting data. Connect again.',

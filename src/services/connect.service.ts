@@ -41,8 +41,8 @@ export class ConnectService {
     });
     // What the last attempt failed with
     private _problem: string | null = null;
-    // When that was the last cable
-    private _usbBridge: BluetoothDevice | null = null;
+    // The last cable, when it is an adapter for CAN frames
+    private _usbDevice: BluetoothDevice | null = null;
 
     constructor(
         private _bluetoothService = di(BluetoothService),
@@ -126,9 +126,9 @@ export class ConnectService {
             return null;
         }
 
-        // The Revvia CAN Bridge answered, so the other way would say the same.
+        // It answered, so the other way would say the same.
         if (
-            this._usbBridge &&
+            this._usbDevice &&
             !['bridgeNoUsb', 'cableOpen'].includes(`${this._problem}`)
         ) {
             return null;
@@ -138,8 +138,8 @@ export class ConnectService {
     }
 
     // Connects with the last adapter. A cable has to be chosen again, because
-    // plugging it in makes it a new one for the browser. Only the Revvia CAN Bridge finds
-    // its port again.
+    // plugging it in makes it a new one for the browser. Only adapters
+    // for CAN frames find their port again.
     async reconnect(): Promise<boolean> {
         const { way } = this.snapshot();
 
@@ -171,12 +171,12 @@ export class ConnectService {
             this._update({ waiting: false });
         }
 
-        const known = again ? this._usbBridge : null;
-        this._usbBridge = null;
+        const known = again ? this._usbDevice : null;
+        this._usbDevice = null;
         const result = known ?? (await this._serialService.connect(way));
 
         if (typeof result === 'object') {
-            this._usbBridge = result;
+            this._usbDevice = result;
 
             return (
                 attempt === this._attempt && this._openBluetooth(false, result)

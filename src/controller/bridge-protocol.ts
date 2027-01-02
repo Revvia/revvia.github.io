@@ -2,7 +2,7 @@
 // knows nothing about what it sends. What is also for recording is in
 // recording/adapter-protocol.ts.
 
-import { CanFrame, EXTENDED } from '../recording/frames';
+import { EXTENDED, FrameToSend, IdRange } from '../recording/frames';
 
 // Bit 4 of the features
 export const SENDS_FRAMES = 0x10;
@@ -29,19 +29,6 @@ export enum BridgeResult {
     BUS_FAILED = 16,
     // Another program uses it, over Bluetooth or USB.
     IN_USE = 17,
-}
-
-// An ID has the EXTENDED bit when it is one.
-export interface IdRange {
-    first: number;
-    last: number;
-}
-
-// A data frame: remote frames are not possible here.
-export interface FrameToSend extends Pick<CanFrame, 'id'> {
-    data: readonly number[];
-    // At least this many ms after the frame before it
-    pause: number;
 }
 
 const littleEndian = (value: number, size: number) =>

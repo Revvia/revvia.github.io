@@ -18,6 +18,19 @@ export interface CanFrame {
     time: number;
 }
 
+// IDs to listen to. One has the EXTENDED bit when it is extended.
+export interface IdRange {
+    first: number;
+    last: number;
+}
+
+// A data frame for the bus: remote frames are not possible here.
+export interface FrameToSend extends Pick<CanFrame, 'id'> {
+    data: readonly number[];
+    // At least this many ms after the frame before it
+    pause: number;
+}
+
 export interface StoredFrame extends CanFrame {
     // Which clock the time is from. See ClockRelation.
     segment: number;
