@@ -233,6 +233,12 @@ test('live data matches the documented example', () => {
         flags: 0x80,
         status: 3,
     });
+    // For the axes, the same bytes are the numbers that the original software
+    // shows.
+    for (const kind of [ShowKind.AXIS_CURRENT, ShowKind.AXIS_VOLTAGE]) {
+        const { first, rpm, second } = parseShowReply(payload, kind);
+        assert.deepEqual([first, second, rpm], [838, -8, 696]);
+    }
 });
 
 test('connecting reads the settings and starts live data', async () => {
@@ -685,7 +691,7 @@ test('axis replies are not mistaken for battery values', async () => {
     );
     await until('more data', () => t.live.length > 8);
     t.disconnect();
-    assert.ok(t.live.every((x) => x.first === x.kind / 10));
+    assert.ok(t.live.every((x) => x.first === x.kind));
     // Half are for the battery, and the others take turns.
     assert.deepEqual(
         t.live.slice(0, 8).map((x) => x.kind),
@@ -726,7 +732,7 @@ test('slow replies are still about the right thing', async () => {
     t.live.length = 0;
     await until('live data', () => t.live.length > 10);
     t.disconnect();
-    assert.ok(t.live.every((x) => x.first === x.kind / 10));
+    assert.ok(t.live.every((x) => x.first === x.kind));
 });
 
 test('a late reply does not count for the next request', async () => {

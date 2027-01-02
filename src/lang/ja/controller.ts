@@ -889,7 +889,7 @@ export const jaController: LanguageData = {
     // Dashboard
     'dashboard.start': '開始',
     'dashboard.pause': '一時停止',
-    'dashboard.axes': 'モーターの軸の値を表示',
+    'dashboard.axes': 'モーターの軸の値を表示（単位なし）',
     'dashboard.range': 'グラフの期間',
     'dashboard.all': 'すべて',
     'dashboard.period': '期間',

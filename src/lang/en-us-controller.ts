@@ -867,7 +867,7 @@ export const enUSController: LanguageData = {
     // Dashboard
     'dashboard.start': 'Start',
     'dashboard.pause': 'Pause',
-    'dashboard.axes': 'Show motor axis values',
+    'dashboard.axes': 'Show motor axis values (without a unit)',
     'dashboard.range': 'Period of the graphs',
     'dashboard.all': 'All',
     'dashboard.period': 'Period',

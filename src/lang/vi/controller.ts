@@ -874,7 +874,7 @@ export const viController: LanguageData = {
     // Dashboard
     'dashboard.start': 'Bắt đầu',
     'dashboard.pause': 'Tạm dừng',
-    'dashboard.axes': 'Hiện các giá trị trục động cơ',
+    'dashboard.axes': 'Hiện các giá trị trục động cơ (không có đơn vị)',
     'dashboard.range': 'Khoảng thời gian của biểu đồ',
     'dashboard.all': 'Tất cả',
     'dashboard.period': 'Khoảng thời gian',

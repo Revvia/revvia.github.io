@@ -903,7 +903,7 @@ export const frController: LanguageData = {
     // Dashboard
     'dashboard.start': 'Démarrer',
     'dashboard.pause': 'Pause',
-    'dashboard.axes': 'Afficher les valeurs des axes du moteur',
+    'dashboard.axes': 'Afficher les valeurs des axes du moteur (sans unité)',
     'dashboard.range': 'Période des graphiques',
     'dashboard.all': 'Tout',
     'dashboard.period': 'Période',

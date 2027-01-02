@@ -786,7 +786,7 @@ export const zhController: LanguageData = {
     // Dashboard
     'dashboard.start': '开始',
     'dashboard.pause': '暂停',
-    'dashboard.axes': '显示电机轴的值',
+    'dashboard.axes': '显示电机轴的值（无单位）',
     'dashboard.range': '曲线图的时间范围',
     'dashboard.all': '全部',
     'dashboard.period': '时间范围',

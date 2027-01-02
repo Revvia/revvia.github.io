@@ -898,7 +898,7 @@ export const ruController: LanguageData = {
     // Dashboard
     'dashboard.start': 'Запустить',
     'dashboard.pause': 'Пауза',
-    'dashboard.axes': 'Показать значения осей мотора',
+    'dashboard.axes': 'Показать значения осей мотора (без единиц измерения)',
     'dashboard.range': 'Период графиков',
     'dashboard.all': 'Всё',
     'dashboard.period': 'Период',

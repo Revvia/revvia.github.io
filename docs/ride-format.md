@@ -54,19 +54,21 @@ The values are made up, and lists are shortened.
 
 About 4 rows each second. A pause of more than 3 seconds is a gap.
 
-| Column                                         | Meaning                                                                                                                     |
-| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `seconds`                                      | When it arrived                                                                                                             |
-| `connection`                                   | Another number is another connection, maybe with another controller                                                         |
-| `voltage`, `current`                           | Of the battery, in V and A                                                                                                  |
-| `qCurrent`, `dCurrent`, `qVoltage`, `dVoltage` | Of the axes of the motor, in A and V                                                                                        |
-| `rpm`                                          | Speed of the motor, not of the wheel                                                                                        |
-| `controllerTemp`, `motorTemp`                  | In °C                                                                                                                       |
-| `gear`                                         | 0 low, 1 middle, 2 high, 3 sport                                                                                            |
-| `batteryLevel`                                 | How full the battery is, in %                                                                                               |
-| `flags`, `status`, `faults`                    | Bits and numbers as the controller sends them, see the [serial protocol](https://metacyclopedia.github.io/serial-protocol/) |
+| Column                                                     | Meaning                                                                                                                     |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `seconds`                                                  | When it arrived                                                                                                             |
+| `connection`                                               | Another number is another connection, maybe with another controller                                                         |
+| `voltage`, `current`                                       | Of the battery, in V and A                                                                                                  |
+| `qCurrentRaw`, `dCurrentRaw`, `qVoltageRaw`, `dVoltageRaw` | Of the axes of the motor, as the whole numbers that the controller sends. Their unit isn't known                            |
+| `rpm`                                                      | Speed of the motor, not of the wheel                                                                                        |
+| `controllerTemp`, `motorTemp`                              | In °C                                                                                                                       |
+| `gear`                                                     | 0 low, 1 middle, 2 high, 3 sport                                                                                            |
+| `batteryLevel`                                             | How full the battery is, in %                                                                                               |
+| `flags`, `status`, `faults`                                | Bits and numbers as the controller sends them, see the [serial protocol](https://metacyclopedia.github.io/serial-protocol/) |
 
 The controller sends one of three pairs at a time: battery, q or d. The others are `null`.
+
+Older files have `qCurrent`, `dCurrent`, `qVoltage` and `dVoltage` instead, with a tenth of these numbers. They were meant as A and V, but nothing says that they are. Multiply them by 10 to compare. Revvia does that when it opens or saves an older ride.
 
 `batteryLevel` is `null` when the battery didn't say it. The controller doesn't send it. Only Revvia CAN Bridge hears [the battery](can-bus.md#the-battery), and files from before 2027 don't have this column.
 

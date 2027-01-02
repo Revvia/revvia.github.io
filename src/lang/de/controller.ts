@@ -912,7 +912,7 @@ export const deController: LanguageData = {
     // Dashboard
     'dashboard.start': 'Start',
     'dashboard.pause': 'Pause',
-    'dashboard.axes': 'Achsenwerte des Motors anzeigen',
+    'dashboard.axes': 'Achsenwerte des Motors anzeigen (ohne Einheit)',
     'dashboard.range': 'Zeitraum der Diagramme',
     'dashboard.all': 'Alles',
     'dashboard.period': 'Zeitraum',

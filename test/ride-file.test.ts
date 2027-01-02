@@ -10,6 +10,7 @@ import {
 import { NOTE_LENGTH, Ride } from '../src/ride/ride';
 import { Problem } from '../src/controller/problem';
 import { rideNumbers, rideWarnings } from '../src/ride/show-ride';
+import type { Sample } from '../src/controller/history';
 import { simulateRide, START } from './ride-simulation';
 import { SpeedUnit } from '../src/ride/units';
 import { TemperatureUnit } from '../src/controller/temperature';
@@ -44,7 +45,7 @@ const makeRide = (): Ride => {
     ride.samples[5] = {
         ...ride.samples[5],
         current: null,
-        qCurrent: 12.3,
+        qCurrentRaw: 123,
         voltage: null,
     };
     // A phone without elevation for a moment
@@ -346,6 +347,45 @@ test('rides from before the battery level was known still work', () => {
     const wrong = JSON.parse(contents);
     wrong.controller.rows[0][column] = 101;
     assert.throws(() => parseRide(JSON.stringify(wrong)), /REV_6501/);
+});
+
+test('older rides have a tenth of the axis values, and show the same numbers', () => {
+    const ride = makeRide();
+    const axes = [
+        ['qCurrent', 'qCurrentRaw', 500],
+        ['dCurrent', 'dCurrentRaw', -32768],
+        ['qVoltage', 'qVoltageRaw', 32767],
+        // 1.1 * 10 isn't exactly 11.
+        ['dVoltage', 'dVoltageRaw', 11],
+    ] as const;
+    const [, , first, second] = ride.samples;
+    axes.forEach(([, raw, value]) => (second[raw] = value));
+    const expected = structuredClone(ride.samples);
+    Object.assign(expected[2], second, { time: first.time });
+    // As older versions stored it in the browser. The next one is new.
+    Object.assign(first, second, { time: first.time });
+    axes.forEach(([old, raw, value]) => {
+        delete (first as Partial<Sample>)[raw];
+        first[old] = value / 10;
+    });
+    const contents = rideToText(ride, NOTHING);
+    assert.deepEqual(parseRide(contents).samples, expected);
+    assert.doesNotMatch(contents, /"[qd](Current|Voltage)"/);
+
+    // As older versions wrote it to a file
+    const file = JSON.parse(contents);
+    const { columns, rows } = file.controller;
+    axes.forEach(([old, raw]) => {
+        const column = columns.indexOf(raw);
+        columns[column] = old;
+        rows.forEach((row: (number | null)[]) => {
+            row[column] = row[column] === null ? null : row[column]! / 10;
+        });
+    });
+    assert.deepEqual(parseRide(JSON.stringify(file)).samples, expected);
+    // More than two bytes can hold
+    rows[0][columns.indexOf('qCurrent')] = 3276.9;
+    assert.throws(() => parseRide(JSON.stringify(file)), /REV_6501/);
 });
 
 test('a phone or a clock can not make a file that does not open', () => {

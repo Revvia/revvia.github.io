@@ -8,10 +8,16 @@ export interface Sample {
     // Null when a request wasn't about these
     voltage: number | null;
     current: number | null;
-    qCurrent: number | null;
-    dCurrent: number | null;
-    qVoltage: number | null;
-    dVoltage: number | null;
+    // The numbers that the controller sent. Nobody knows their unit.
+    qCurrentRaw: number | null;
+    dCurrentRaw: number | null;
+    qVoltageRaw: number | null;
+    dVoltageRaw: number | null;
+    // A tenth of them, only in older rides and recordings that are stored
+    qCurrent?: number | null;
+    dCurrent?: number | null;
+    qVoltage?: number | null;
+    dVoltage?: number | null;
     rpm: number;
     controllerTemp: number;
     motorTemp: number;
@@ -142,8 +148,8 @@ export const toSample = (
     const pair = (kind: ShowKind) =>
         live.kind === kind ? [live.first, live.second] : [null, null];
     const [voltage, current] = pair(ShowKind.BATTERY);
-    const [qCurrent, dCurrent] = pair(ShowKind.AXIS_CURRENT);
-    const [qVoltage, dVoltage] = pair(ShowKind.AXIS_VOLTAGE);
+    const [qCurrentRaw, dCurrentRaw] = pair(ShowKind.AXIS_CURRENT);
+    const [qVoltageRaw, dVoltageRaw] = pair(ShowKind.AXIS_VOLTAGE);
     const { rpm, controllerTemp, motorTemp, gear, flags, status, faults } =
         live;
 
@@ -152,10 +158,10 @@ export const toSample = (
         connection,
         voltage,
         current,
-        qCurrent,
-        dCurrent,
-        qVoltage,
-        dVoltage,
+        qCurrentRaw,
+        dCurrentRaw,
+        qVoltageRaw,
+        dVoltageRaw,
         rpm,
         controllerTemp,
         motorTemp,

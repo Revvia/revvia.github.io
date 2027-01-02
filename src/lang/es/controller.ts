@@ -889,7 +889,7 @@ export const esController: LanguageData = {
     // Dashboard
     'dashboard.start': 'Iniciar',
     'dashboard.pause': 'Pausar',
-    'dashboard.axes': 'Mostrar los valores de los ejes del motor',
+    'dashboard.axes': 'Mostrar los valores de los ejes del motor (sin unidad)',
     'dashboard.range': 'Período de los gráficos',
     'dashboard.all': 'Todo',
     'dashboard.period': 'Período',

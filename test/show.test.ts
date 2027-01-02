@@ -166,7 +166,7 @@ test('motor axis values are the newest of each', () => {
     ];
     assert.deepEqual(
         showAxes(samples, text).map((x) => x.value),
-        ['5.0 A', '10.0 A', '-', '-']
+        ['5', '10', '-', '-']
     );
 });
 
@@ -255,9 +255,9 @@ test('axis values are found in the last 8 samples', () => {
         history.add(toSample({ ...live, kind }, i * 250, 1))
     );
     const values = () => showAxes(history.samples, text).map((x) => x.value);
-    assert.deepEqual(values(), ['80.0 A', '10.0 A', '80.0 V', '10.0 V']);
+    assert.deepEqual(values(), ['80', '10', '80', '10']);
     history.add(toSample(live, 5000, 1));
-    assert.deepEqual(values(), ['-', '-', '80.0 V', '10.0 V'], 'too old');
+    assert.deepEqual(values(), ['-', '-', '80', '10'], 'too old');
 });
 
 test('settings that are not certain any more say so', () => {

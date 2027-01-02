@@ -880,7 +880,7 @@ export const idController: LanguageData = {
     // Dashboard
     'dashboard.start': 'Mulai',
     'dashboard.pause': 'Jeda',
-    'dashboard.axes': 'Tampilkan nilai sumbu motor penggerak',
+    'dashboard.axes': 'Tampilkan nilai sumbu motor penggerak (tanpa satuan)',
     'dashboard.range': 'Periode grafik',
     'dashboard.all': 'Semua',
     'dashboard.period': 'Periode',

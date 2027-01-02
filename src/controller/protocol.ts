@@ -14,9 +14,10 @@ export enum ShowKind {
 export interface LiveData {
     // What the first two values are, from the request. The reply doesn't say.
     kind: ShowKind;
-    // Battery voltage, or the Q axis
+    // Battery voltage in V, or the Q axis as the number that was sent. Nobody
+    // knows the unit of the axes.
     first: number;
-    // Battery current, or the D axis
+    // Battery current in A, or the D axis
     second: number;
     faults: number;
     rpm: number;
@@ -160,13 +161,16 @@ export class PageCollector {
 export const isShowReply = (payload: number[]) =>
     payload[0] === 0x0d && payload[1] === 0x59 && payload[2] === 0x42;
 
+// Only the values of the battery are tenths.
+const scale = (kind: ShowKind) => (kind === ShowKind.BATTERY ? 10 : 1);
+
 export const parseShowReply = (
     payload: number[],
     kind: ShowKind
 ): LiveData => ({
     kind,
-    first: signed(payload[3], payload[4]) / 10,
-    second: signed(payload[5], payload[6]) / 10,
+    first: signed(payload[3], payload[4]) / scale(kind),
+    second: signed(payload[5], payload[6]) / scale(kind),
     // >>> 0 because the highest bit would make it negative
     faults:
         ((payload[8] << 24) |

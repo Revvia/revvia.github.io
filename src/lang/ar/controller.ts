@@ -874,7 +874,7 @@ export const arController: LanguageData = {
     // Dashboard
     'dashboard.start': 'بدء',
     'dashboard.pause': 'إيقاف مؤقت',
-    'dashboard.axes': 'عرض قيم محاور المحرك',
+    'dashboard.axes': 'عرض قيم محاور المحرك (بدون وحدة قياس)',
     'dashboard.range': 'فترة الرسوم البيانية',
     'dashboard.all': 'الكل',
     'dashboard.period': 'الفترة',

@@ -870,7 +870,7 @@ export const trController: LanguageData = {
     // Dashboard
     'dashboard.start': 'Başlat',
     'dashboard.pause': 'Duraklat',
-    'dashboard.axes': 'Motor ekseni değerlerini göster',
+    'dashboard.axes': 'Motor ekseni değerlerini göster (birimsiz)',
     'dashboard.range': 'Grafiklerin zaman aralığı',
     'dashboard.all': 'Tümü',
     'dashboard.period': 'Zaman aralığı',

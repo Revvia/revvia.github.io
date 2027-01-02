@@ -39,6 +39,8 @@ interface Column<Row> {
     // It can be null.
     optional?: boolean;
     property: keyof Row;
+    // Older rows and files have a tenth of the value here, under this name.
+    tenths?: keyof Row & string;
 }
 
 const live = (property: keyof Sample, max: number): Column<Sample> => ({
@@ -54,16 +56,23 @@ const whole = (
     min: number,
     max: number
 ): Column<Sample> => ({ decimals: 0, max, min, name: property, property });
+const axis = (
+    tenths: 'qCurrent' | 'dCurrent' | 'qVoltage' | 'dVoltage'
+): Column<Sample> => ({
+    ...whole(`${tenths}Raw`, -32768, 32767),
+    optional: true,
+    tenths,
+});
 
 // Everything that the controller can send fits.
 const SAMPLE_COLUMNS: Column<Sample>[] = [
     whole('connection', 0, 1e6),
     live('voltage', 3276.8),
     live('current', 3276.8),
-    live('qCurrent', 3276.8),
-    live('dCurrent', 3276.8),
-    live('qVoltage', 3276.8),
-    live('dVoltage', 3276.8),
+    axis('qCurrent'),
+    axis('dCurrent'),
+    axis('qVoltage'),
+    axis('dVoltage'),
     whole('rpm', -32768, 32767),
     whole('controllerTemp', -50, 205),
     whole('motorTemp', -50, 205),
@@ -127,15 +136,30 @@ const FIX_COLUMNS: Column<Fix>[] = [
 
 const round = (value: number, decimals: number) => +value.toFixed(decimals);
 
+const readCell = <Row>(
+    row: Row,
+    { decimals, property, tenths }: Column<Row>
+) => {
+    // Rides and recordings from before 2027 have samples without the battery
+    // level.
+    const value = (row[property] ?? null) as number | null;
+    const tenth = ((tenths && row[tenths]) ?? null) as number | null;
+
+    if (value !== null) {
+        return round(value, decimals);
+    }
+
+    return tenth === null ? null : round(tenth * 10, decimals);
+};
+
 // "name=value" for everything that is known, for recordings of the CAN bus. The
 // names and units are the same as in a ride file.
 const rowText = <Row>(row: Row, columns: Column<Row>[]) =>
     columns
-        .flatMap(({ decimals, name, property }) => {
-            // Recordings from before 2027 have samples without the battery level.
-            const value = (row[property] ?? null) as number | null;
+        .flatMap((column) => {
+            const value = readCell(row, column);
 
-            return value === null ? [] : [`${name}=${round(value, decimals)}`];
+            return value === null ? [] : [`${column.name}=${value}`];
         })
         .join(' ');
 
@@ -164,11 +188,7 @@ const table = <Row extends { time: number }>(
     ],
     rows: rows.map((row) => [
         round((row.time - started) / 1000, 3),
-        ...columns.map(({ decimals, property }) => {
-            const value = (row[property] ?? null) as number | null;
-
-            return value === null ? null : round(value, decimals);
-        }),
+        ...columns.map((column) => readCell(row, column)),
         ...more.map((x) => x.value(row)),
     ]),
 });
@@ -363,13 +383,15 @@ const readTable = <Row>(
     const names = checkList(value.columns, 100, `${what} columns`);
     const time = names.indexOf('seconds');
     const places = columns.map((column) => {
-        const index = names.indexOf(column.name);
+        const { name, tenths } = column;
+        const isTenth = !!tenths && !names.includes(name);
+        const index = names.indexOf(isTenth ? tenths : name);
 
         if (index < 0 && !column.optional) {
-            throw invalid(`${what} without ${column.name}`);
+            throw invalid(`${what} without ${name}`);
         }
 
-        return { ...column, index };
+        return { ...column, factor: isTenth ? 10 : 1, index };
     });
     let last = 0;
 
@@ -384,7 +406,16 @@ const readTable = <Row>(
         );
         const row = Object.fromEntries(
             places.map(
-                ({ decimals, index, max, min, name, optional, property }) => {
+                ({
+                    decimals,
+                    factor,
+                    index,
+                    max,
+                    min,
+                    name,
+                    optional,
+                    property,
+                }) => {
                     const cell = cells[index] ?? null;
                     const where = `${what} row ${i + 1}, ${name}`;
 
@@ -392,7 +423,14 @@ const readTable = <Row>(
                         return [property, null];
                     }
 
-                    const number = checkNumber(cell, min, max, where);
+                    const found = checkNumber(
+                        cell,
+                        min / factor,
+                        max / factor,
+                        where
+                    );
+                    const number =
+                        factor === 1 ? found : round(found * factor, decimals);
 
                     if (!decimals && !Number.isInteger(number)) {
                         throw invalid(where);

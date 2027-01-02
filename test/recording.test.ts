@@ -10,7 +10,7 @@ import { GpsService } from '../src/services/gps.service';
 import { I18nService } from '../src/i18n/i18n.service';
 import { frame } from './recording-devices';
 import { LiveData, ShowKind } from '../src/controller/protocol';
-import { toSample } from '../src/controller/history';
+import { Sample, toSample } from '../src/controller/history';
 import { headerText, RecordingWriter } from '../src/recording/recording-text';
 import {
     isMark,
@@ -1021,6 +1021,27 @@ test('a stored recording from before the battery level can be saved', () => {
     // As older versions stored it
     delete sample.batteryLevel;
     assert.match(line(), / faults=0\n/);
+});
+
+test('axis values are plain numbers in a recording, also in an older one', () => {
+    const line = (changes: Partial<Sample>) => {
+        const sample = { ...toSample(LIVE, 0, 1), ...changes };
+        const event = {
+            kind: 'live',
+            n: 1,
+            sample,
+            text: '',
+            time: 0,
+        } as const;
+
+        return new RecordingWriter([], [event]).end();
+    };
+    const expected = / qCurrentRaw=500 dCurrentRaw=-3 rpm=/;
+    assert.match(line({ dCurrentRaw: -3, qCurrentRaw: 500 }), expected);
+    // Older versions stored a tenth, and not the other ones.
+    const old = { dCurrent: -0.3, qCurrent: 50 };
+    const none = { dCurrentRaw: undefined, qCurrentRaw: undefined };
+    assert.match(line({ ...old, ...none } as Partial<Sample>), expected);
 });
 
 test('live data and positions are in the recording, with its clock', async () => {

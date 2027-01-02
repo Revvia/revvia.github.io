@@ -80,23 +80,20 @@ export const showFlags = (
     ...activeFlags(flags).map((id) => text(`flag.${id}`)),
 ];
 
-const AXES = [
-    { id: 'qCurrent', unit: 'A' },
-    { id: 'dCurrent', unit: 'A' },
-    { id: 'qVoltage', unit: 'V' },
-    { id: 'dVoltage', unit: 'V' },
-] as const;
+const AXES = ['qCurrent', 'dCurrent', 'qVoltage', 'dVoltage'] as const;
 
+// Plain numbers, like in the original software
 export const showAxes = (samples: Sample[], text: GetText) => {
     // Each of these is only in one of four replies.
     const recent = samples.slice(-8).reverse();
 
-    return AXES.map(({ id, unit }) => {
-        const value = recent.find((x) => x[id] !== null)?.[id];
+    return AXES.map((id) => {
+        const name = `${id}Raw` as const;
+        const value = recent.find((x) => x[name] !== null)?.[name];
 
         return {
             label: text(`metric.${id}`),
-            value: value == null ? '-' : withUnit(showDecimal(value, 1), unit),
+            value: value == null ? '-' : withUnit(showDecimal(value, 0), ''),
         };
     });
 };

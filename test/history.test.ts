@@ -91,7 +91,7 @@ test('power is calculated, and axis replies do not count for the battery', () =>
     assert.equal(history.current(metric('power'))!.last, 0.8);
     assert.equal(history.current(metric('voltage'))!.last, 80);
     assert.equal(history.current(metric('rpm'))!.last, 7);
-    assert.equal(history.samples[1].qCurrent, 999);
+    assert.equal(history.samples[1].qCurrentRaw, 999);
 });
 
 test('statistics remember samples that are no longer kept', () => {
@@ -112,7 +112,7 @@ test('csv has a header and empty values', () => {
     const history = new History();
     history.add(sample(0, 5));
     const [header, row] = history.toCsv(TemperatureUnit.CELSIUS).split('\r\n');
-    assert.match(header, /^time,connection,voltage,current,qCurrent/);
+    assert.match(header, /^time,connection,voltage,current,qCurrentRaw/);
     assert.match(row, /^1970-01-01T00:00:00.000Z,1,80,10,,,,,5,/);
     assert.equal(new History().toCsv(TemperatureUnit.CELSIUS), '\r\n');
 });
@@ -189,28 +189,34 @@ test('the 5-second average has the samples of less than 5 seconds ago', () => {
 
 test('axis values are kept apart', () => {
     const of = (kind: ShowKind) => {
-        const { connection, dCurrent, dVoltage, qCurrent, qVoltage, time } =
-            toSample({ ...live, first: 1, kind, second: 2 }, 5, 3);
+        const {
+            connection,
+            dCurrentRaw,
+            dVoltageRaw,
+            qCurrentRaw,
+            qVoltageRaw,
+            time,
+        } = toSample({ ...live, first: 1, kind, second: 2 }, 5, 3);
         assert.deepEqual([time, connection], [5, 3]);
 
-        return { dCurrent, dVoltage, qCurrent, qVoltage };
+        return { dCurrentRaw, dVoltageRaw, qCurrentRaw, qVoltageRaw };
     };
     const none = {
-        dCurrent: null,
-        dVoltage: null,
-        qCurrent: null,
-        qVoltage: null,
+        dCurrentRaw: null,
+        dVoltageRaw: null,
+        qCurrentRaw: null,
+        qVoltageRaw: null,
     };
     // The first is Q and the second is D.
     assert.deepEqual(of(ShowKind.AXIS_CURRENT), {
         ...none,
-        dCurrent: 2,
-        qCurrent: 1,
+        dCurrentRaw: 2,
+        qCurrentRaw: 1,
     });
     assert.deepEqual(of(ShowKind.AXIS_VOLTAGE), {
         ...none,
-        dVoltage: 2,
-        qVoltage: 1,
+        dVoltageRaw: 2,
+        qVoltageRaw: 1,
     });
     assert.deepEqual(of(ShowKind.BATTERY), none);
 });

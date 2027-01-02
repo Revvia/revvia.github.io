@@ -49,18 +49,18 @@ The checksum is `DC`, combined by XOR with the 11 bytes after the first `AA AA`.
 
 The answer has `09 55 AA AA` and 3 bytes without a meaning, then these 17, with the high byte first:
 
-| Offset | Size |                                                               |
-| ------ | ---- | ------------------------------------------------------------- |
-| 0      | 2    | Voltage in 0.1 V, or the first value of the axes              |
-| 2      | 2    | Current in 0.1 A with a sign, or the second value of the axes |
-| 4      | 1    | Unknown                                                       |
-| 5      | 4    | Faults, a bit for each                                        |
-| 9      | 2    | Speed in rpm, with a sign                                     |
-| 11     | 1    | Temperature of the controller in °C, plus 50                  |
-| 12     | 1    | Temperature of the motor in °C, plus 50                       |
-| 13     | 2    | Unknown                                                       |
-| 15     | 1    | Gear in the lowest 2 bits, and other states                   |
-| 16     | 1    | Status                                                        |
+| Offset | Size |                                                                              |
+| ------ | ---- | ---------------------------------------------------------------------------- |
+| 0      | 2    | Voltage in 0.1 V, or the first value of the axes, no known unit              |
+| 2      | 2    | Current in 0.1 A with a sign, or the second value of the axes, no known unit |
+| 4      | 1    | Unknown                                                                      |
+| 5      | 4    | Faults, a bit for each                                                       |
+| 9      | 2    | Speed in rpm, with a sign                                                    |
+| 11     | 1    | Temperature of the controller in °C, plus 50                                 |
+| 12     | 1    | Temperature of the motor in °C, plus 50                                      |
+| 13     | 2    | Unknown                                                                      |
+| 15     | 1    | Gear in the lowest 2 bits, and other states                                  |
+| 16     | 1    | Status                                                                       |
 
 ## The battery
 

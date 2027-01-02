@@ -888,7 +888,7 @@ export const ptController: LanguageData = {
     // Dashboard
     'dashboard.start': 'Iniciar',
     'dashboard.pause': 'Pausar',
-    'dashboard.axes': 'Mostrar valores dos eixos do motor',
+    'dashboard.axes': 'Mostrar valores dos eixos do motor (sem unidade)',
     'dashboard.range': 'Período dos gráficos',
     'dashboard.all': 'Tudo',
     'dashboard.period': 'Período',
