@@ -1,3 +1,14 @@
+import {
+    ACK,
+    Answers,
+    ASK,
+    BIG,
+    block,
+    CANCEL,
+    DONE,
+    EOT,
+    SMALL,
+} from './ymodem';
 import { FirmwareImage } from './image';
 import { Observable } from 'rxjs';
 import { Problem } from '../controller/problem';
@@ -8,18 +19,9 @@ import { Problem } from '../controller/problem';
 //
 // The messages are exactly the ones of Votol's program in a recorded update.
 
-const SOH = 0x01;
-const STX = 0x02;
-const EOT = 0x04;
-const ACK = 0x06;
-const CANCEL = 0x18;
-const ASK = 0x43;
-const DONE = 0x44;
 // What follows the last piece of the file: filler, two times EOT and an empty header
 const PARTS_AFTER_FILE = 4;
 
-const BIG = 1024;
-const SMALL = 128;
 const FILLER = 0x1a;
 // The adapter ignores it. The name of the user's file is nobody's business.
 const NAME = 'votol.bin';
@@ -35,41 +37,6 @@ const START_MESSAGE = [
     ...new Array<number>(14).fill(0),
     ...[0x95, 0x0d],
 ];
-
-// CRC-16/XMODEM
-const blockCrc = (bytes: readonly number[]) =>
-    bytes.reduce((crc, byte) => {
-        let next = crc ^ (byte << 8);
-
-        for (let i = 0; i < 8; i += 1) {
-            next = next & 0x8000 ? (next << 1) ^ 0x1021 : next << 1;
-        }
-
-        return next & 0xffff;
-    }, 0);
-
-// Like YMODEM, but with the low byte of the CRC first
-const block = (
-    number: number,
-    size: typeof BIG | typeof SMALL,
-    data: readonly number[],
-    filler: number
-) => {
-    const filled = [
-        ...data,
-        ...new Array<number>(size - data.length).fill(filler),
-    ];
-    const crc = blockCrc(filled);
-
-    return [
-        size === BIG ? STX : SOH,
-        number,
-        ~number & 0xff,
-        ...filled,
-        crc & 0xff,
-        crc >> 8,
-    ];
-};
 
 const makeParts = (file: Uint8Array) => {
     const blocks: number[][] = [];
@@ -160,33 +127,6 @@ export interface UploadOptions {
     progress(part: number): void;
     // For each answer, in milliseconds
     timeout: number;
-}
-
-// The bytes of the adapter, one after the other
-class Answers {
-    private readonly _bytes: number[] = [];
-    private _wake = () => {};
-
-    constructor(private readonly _pause: UploadPort['pause']) {}
-
-    add(bytes: Uint8Array) {
-        if (bytes.length) {
-            this._bytes.push(...bytes);
-            this._wake();
-        }
-    }
-
-    // Null when nothing came in time. Rejects when the connection ends.
-    async next(ms: number): Promise<number | null> {
-        if (!this._bytes.length) {
-            await Promise.race([
-                new Promise<void>((resolve) => (this._wake = resolve)),
-                this._pause(ms),
-            ]);
-        }
-
-        return this._bytes.shift() ?? null;
-    }
 }
 
 // Resolves to true when the adapter has the file, and to false when the user cancelled

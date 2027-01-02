@@ -16,6 +16,8 @@ import type { UsbSlcan } from './usb-slcan';
 const MIN_FRAMES = 50;
 // Longer ones don't need to be exact.
 const SHORT_PAUSE = 5;
+// An adapter keeps at least so many frames until they are on the bus, and drops the others.
+const MEMORY = 20;
 
 // A timer can take a second while the page is hidden, and then a controller forgets the
 // message that was begun. So this blocks the page for these few milliseconds.
@@ -42,6 +44,9 @@ export class SlcanAdapter implements CanAdapter {
     static timing = {
         // For what is on its way at the end. A write with 17 frames needs about 10 ms.
         drain: 50,
+        // Between frames, when there are more than an adapter can keep. Each takes half of this
+        // on the bus.
+        frame: 1,
         // How long an adapter tries the frames that it still has, each of them once. It has
         // about 30, or 64.
         forget: 100,
@@ -135,8 +140,12 @@ export class SlcanAdapter implements CanAdapter {
         const written = this._running.then(async () => {
             this.signal.throwIfAborted();
 
+            // With more than it can keep, this has to be slower than the bus.
+            const least =
+                frames.length > MEMORY ? SlcanAdapter.timing.frame : 0;
+
             for (const frame of frames) {
-                await shortPause(frame.pause);
+                await shortPause(Math.max(frame.pause, least));
                 count += 1;
                 this._reportOwn(frame);
                 this._sent = steadyNow();

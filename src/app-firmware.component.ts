@@ -106,8 +106,8 @@ const canCancel = ({ phase }: FirmwareState) =>
         </div>
         <div *if="view === 'progress'">
             <p role="status">{{status}}</p>
-            <progress *if="isStoring" max="1" value="{{progress}}"></progress>
-            <progress *if="!isStoring"></progress>
+            <progress *if="hasProgress" max="1" value="{{progress}}"></progress>
+            <progress *if="!hasProgress"></progress>
             <p *if="hasSignals">{{text('firmware.signals')}}</p>
             <p *if="canCancel">
                 <button @click="cancel()">{{text('action.cancel')}}</button>
@@ -117,7 +117,11 @@ const canCancel = ({ phase }: FirmwareState) =>
             <div role="alert" class="ended {{isBroken ? 'box problem' : ''}}">
                 <p><b>{{status}}</b></p>
                 <p *if="error">{{error}}</p>
-                <p *if="isBroken">{{text('firmware.retry')}}</p>
+                <p *if="isConfirmed">{{text('firmware.confirmed')}}</p>
+                <p *if="isBroken">
+                    {{text(isDirect ? 'firmware.retryDirect' :
+                    'firmware.retry')}}
+                </p>
             </div>
             <p *if="hasSignals">{{text('firmware.signals')}}</p>
             <button @click="again()">
@@ -137,19 +141,22 @@ export class AppFirmwareComponent extends BaseComponent {
     // What the chosen file is
     file = '';
     fileError = '';
-    // The blue adapter is connected.
+    // An adapter that can do this is connected.
     hasAdapter = false;
-    // What the beeps mean. When it is broken, firmware.retry says what to do instead.
+    hasProgress = false;
+    // What the beeps of the blue adapter mean. When it is broken, firmware.retry says what to do instead.
     hasSignals = false;
     isBroken = false;
+    isConfirmed = false;
+    isDirect = false;
     isReady = false;
     isSilent = false;
-    isStoring = false;
     [metadata]!: ControllerMetadata;
     progress = 0;
     status = '';
     view: View;
     private readonly _confirmService = di(ConfirmService);
+    private readonly _controllerService = di(ControllerService);
     private readonly _fileService = di(FileService);
     private readonly _firmwareService = di(FirmwareService);
     private _image: FirmwareImage | null = null;
@@ -166,12 +173,14 @@ export class AppFirmwareComponent extends BaseComponent {
         );
         this._watch(
             combineLatest([
-                di(ControllerService).status(),
+                this._controllerService.status(),
                 this._serialService.state(),
             ]),
             ([{ state }]) => {
                 this.hasAdapter =
-                    isConnected(state) && this._serialService.isBlueAdapter();
+                    isConnected(state) &&
+                    (this._controllerService.isBridge ||
+                        this._serialService.isBlueAdapter());
                 this.isSilent = state === 'noAnswer';
                 // Until the first answer, nobody knows if it is silent.
                 this.isReady = this.hasAdapter && state !== 'reading';
@@ -231,7 +240,9 @@ export class AppFirmwareComponent extends BaseComponent {
                 action: this.text('firmware.start'),
                 question: this.text(
                     isSilent
-                        ? 'firmware.silentQuestion'
+                        ? this._controllerService.isBridge
+                            ? 'firmware.silentQuestionDirect'
+                            : 'firmware.silentQuestion'
                         : 'firmware.unknownQuestion'
                 ),
                 title: this.text('firmware.title'),
@@ -249,18 +260,21 @@ export class AppFirmwareComponent extends BaseComponent {
     }
 
     private _show(state: FirmwareState) {
-        const { error, phase, progress, result } = state;
+        const { error, isConfirmed, isDirect, phase, progress, result } = state;
         const before = this.view;
         const couldCancel = this.canCancel;
         this.view = viewOf(state);
         this.canCancel = canCancel(state);
         this.error = error ?? '';
         this.isBroken = isBroken(result);
-        this.isStoring = phase === 'storing';
+        this.isConfirmed = isConfirmed;
+        this.isDirect = isDirect;
+        this.hasProgress = phase === 'storing' || phase === 'sending';
         this.hasSignals =
-            phase === 'installing' ||
-            phase === 'checking' ||
-            ANSWERS.includes(result);
+            !isDirect &&
+            (phase === 'installing' ||
+                phase === 'checking' ||
+                ANSWERS.includes(result));
         this.progress = progress;
         this.status = result
             ? this.text(`firmware.result.${result}`)

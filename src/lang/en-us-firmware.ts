@@ -11,7 +11,8 @@ export const enUSFirmware: LanguageData = {
         'If the upload fails, the vehicle does not run until another one works.',
     'firmware.dangerReady':
         'Charge the battery, unplug the charger, and park the vehicle.',
-    'firmware.needAdapter': 'Connect with the blue USB adapter first.',
+    'firmware.needAdapter':
+        'Connect with Revvia CAN Bridge, a USB CAN adapter or the blue USB adapter first.',
     'firmware.silent':
         'The controller does not answer. Only continue if an upload failed before.',
     'firmware.waiting': 'Waiting for an answer from the controller.',
@@ -22,11 +23,15 @@ export const enUSFirmware: LanguageData = {
         'Revvia does not know this file. Are you sure that it is for this controller?',
     'firmware.silentQuestion':
         'Revvia cannot check what is connected. Is it the blue adapter with black tape, and is the file for this controller?',
+    'firmware.silentQuestionDirect':
+        'Revvia cannot check what is connected. Is the file for this controller?',
     'firmware.start': 'Upload',
     'firmware.phase.reading': 'Reading the settings',
     'firmware.phase.storing': 'Sending the file to the adapter',
     'firmware.phase.installing':
         'The adapter updates the controller. This takes about 15 seconds. Do not unplug or switch off anything.',
+    'firmware.phase.sending':
+        'Sending the file to the controller. Do not unplug or switch off anything.',
     'firmware.phase.checking':
         'Waiting for the controller, for up to a minute. Do not unplug or switch off anything.',
     'firmware.result.cancelled': 'Cancelled. The controller was not changed.',
@@ -38,21 +43,28 @@ export const enUSFirmware: LanguageData = {
     'firmware.result.answers': 'The controller answers again.',
     'firmware.result.silent': 'The controller does not answer.',
     'firmware.result.interrupted':
-        'The connection ended during the upload. The controller may have no working firmware now.',
+        'The upload did not finish. The controller may have no working firmware now.',
+    'firmware.confirmed': 'The controller confirmed the new firmware.',
     'firmware.signals':
         'Only the adapter knows how the update ended. Two quick beeps and a green light: it worked. Three beeps and a blinking red light: it failed, so upload the file again.',
     'firmware.retry':
         'First leave everything as it is until the adapter beeps three times, or for 2 minutes. It may still be working. Then switch the vehicle off, and on again after 30 seconds. Unplug the adapter, plug it in again, and connect. If the controller does not answer, upload the same file again.',
+    'firmware.retryDirect':
+        'Connect again if the connection ended. Then upload the same file again. If the controller does not ask for it, switch the vehicle off, and on again after 30 seconds, while the adapter stays connected.',
     'firmware.again': 'Back',
 
     'problem.firmwareFile':
         'This is not firmware for a controller with CAN bus, or the file is damaged.',
     'problem.firmwareAdapter':
-        'Firmware can only be uploaded with the blue USB adapter.',
+        'This adapter can not upload firmware. Use Revvia CAN Bridge, a USB CAN adapter or the blue USB adapter.',
     'problem.firmwareRefused':
         'The adapter did not take the file. Plug it in again, connect, and try again.',
     'problem.firmwareBusy':
         'The adapter does not answer. It may still be working, so wait 2 minutes. Then plug it in again, connect, and try again.',
+    'problem.firmwareNotSent':
+        'Nothing was sent to the controller. Disconnect other adapters, connect again, and try again.',
+    'problem.firmwareNoStart': 'The controller does not ask for the file.',
+    'problem.firmwareStopped': 'The controller did not take the whole file.',
     'problem.firmwareUnsure':
         'The adapter did not confirm the whole file. Upload it again, unless the adapter gave two quick beeps.',
 };

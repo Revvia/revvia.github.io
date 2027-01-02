@@ -1,3 +1,5 @@
+import type { CanUploadOptions } from '../firmware/can-upload';
+import type { FirmwareImage } from '../firmware/image';
 import { FirmwareOrder } from '../firmware/upload';
 import { Observable } from 'rxjs';
 import { Problem } from './problem';
@@ -25,6 +27,11 @@ export interface LinkTransport {
     // The same for the messages that restart the blue adapter, or the controller
     sendAdapterRestart(sending: (payload: Uint8Array) => void): Promise<void>;
     sendRestart(sending: (payload: Uint8Array) => void): Promise<void>;
+    // As updateOverCan(). Only for an adapter that passes on CAN frames.
+    updateFirmware?(
+        image: FirmwareImage,
+        options: CanUploadOptions
+    ): Promise<boolean>;
 }
 
 export interface LinkSession {
@@ -51,6 +58,11 @@ export interface LinkSession {
     // The same for the next part of a firmware file, and for ending it early
     sendFirmware(order: FirmwareOrder, timeout: number): Promise<void>;
     cancelFirmware(order: FirmwareOrder, timeout: number): Promise<void>;
+    // As updateOverCan(). It has time limits of its own.
+    updateFirmware(
+        image: FirmwareImage,
+        options: CanUploadOptions
+    ): Promise<boolean>;
 }
 
 // Runs a task while other tabs don't send, or not at the same time when it has to
@@ -152,6 +164,19 @@ export class ControllerLink {
                 this._sendOnce(signal, timeout, () =>
                     this._transport.sendRestart(this._sending)
                 ),
+            updateFirmware: async (image, options) => {
+                if (!this._transport.updateFirmware) {
+                    throw new Problem(
+                        'firmwareAdapter',
+                        'REV_4045 No CAN frames'
+                    );
+                }
+
+                return unlessAborted(
+                    signal,
+                    this._transport.updateFirmware(image, options)
+                );
+            },
         };
     }
 

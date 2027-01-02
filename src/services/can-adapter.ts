@@ -25,8 +25,8 @@ export interface Sending {
 // One connection to an adapter that passes on any CAN frames, and knows nothing about what
 // they mean. VotolConnection talks to a controller through it.
 export interface CanAdapter {
-    // Fails when this can't send so many frames with short IDs at once, before anything is
-    // sent, and after the bus failed.
+    // Fails when this can't send so many frames with short IDs, before anything is sent, and
+    // after the bus failed.
     checkSend(count: number): Promise<void>;
     // It disconnected, or it will now.
     close(): void;
@@ -39,8 +39,9 @@ export interface CanAdapter {
     readonly packets: Observable<CanPacket>;
     // Before this disconnects, so that the adapter doesn't go on without it. Never fails.
     leave(): Promise<void>;
-    // They go out in this order, without others of this adapter between them, and also when
-    // this disconnects meanwhile. Nothing else may be sent before "reached".
+    // They go out in this order, without others of this adapter between them. Nothing else may
+    // be sent before "reached". Up to 20 also go out when this disconnects meanwhile. With
+    // more, it can end in the middle.
     send(frames: readonly FrameToSend[]): Sending;
     // Ends with close()
     readonly signal: AbortSignal;

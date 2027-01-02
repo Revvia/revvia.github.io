@@ -12,8 +12,12 @@ import {
     resetPayload,
     toHex,
 } from '../controller/protocol';
+import type { FirmwareImage } from '../firmware/image';
+import { filter, map, mergeMap } from 'rxjs/operators';
+import { pause, unlessAborted } from '../controller/async';
 import { Problem } from '../controller/problem';
 import { steadyNow } from '../controller/clock';
+import { CanUploadOptions, updateOverCan } from '../firmware/can-upload';
 import { VotolReply, VotolRequest, VotolTalk } from '../controller/votol-talk';
 
 const WANTED_IDS: readonly IdRange[] = [
@@ -22,8 +26,9 @@ const WANTED_IDS: readonly IdRange[] = [
     { first: BATTERY_ID, last: BATTERY_ID },
 ];
 
-// A whole write. That is the longest message.
+// A whole write, and one part of a firmware file
 const WRITE_FRAMES = 17;
+const FIRMWARE_FRAMES = 129;
 
 const isSame = (a: Uint8Array, b: Uint8Array) => toHex(a) === toHex(b);
 
@@ -40,7 +45,8 @@ const envelope = (payload: readonly number[]) => {
 
 // A Votol controller behind an adapter that only passes on CAN frames. Everything else in
 // this app talks like the usual blue adapter, and this translates it, so there is only one
-// way to read, check, write and compare. VotolTalk makes everything that it sends.
+// way to read, check, write and compare. VotolTalk makes everything that it sends, except for
+// an update of the firmware.
 export class VotolConnection {
     private _batteryLevel = new BatteryLevel();
     // Questions whose answer is passed on already
@@ -132,6 +138,35 @@ export class VotolConnection {
         } else {
             await this._addPage(payload);
         }
+    }
+
+    // As updateOverCan()
+    async updateFirmware(image: FirmwareImage, options: CanUploadOptions) {
+        const { packets, signal } = this._adapter;
+        await this._adapter.checkSend(FIRMWARE_FRAMES);
+        const isConfirmed = await this._talk.alone(() =>
+            updateOverCan(
+                image,
+                {
+                    answers: packets.pipe(
+                        mergeMap(({ frames }) => frames),
+                        filter((x) => x.id === ANSWER_ID && x.data.length > 0),
+                        map((x) => x.data[0])
+                    ),
+                    log: (text) => this._log(`FIRMWARE ${text}`),
+                    pause: (ms) => unlessAborted(signal, pause(ms)),
+                    send: (frames) => this._adapter.send(frames),
+                },
+                options
+            )
+        );
+
+        if (isConfirmed === null) {
+            this._adapter.hint.next('otherAdapter');
+            throw new Problem('firmwareNotSent', 'REV_6337 Another adapter');
+        }
+
+        return isConfirmed;
     }
 
     // The controller only takes all pages at once here, so nothing is sent before the last one.

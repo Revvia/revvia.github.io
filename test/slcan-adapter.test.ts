@@ -32,6 +32,10 @@ import { SlcanAdapter } from '../src/services/slcan-adapter';
 import { until, wait } from './helpers';
 import { UsbSlcan } from '../src/services/usb-slcan';
 import { VotolTalk } from '../src/controller/votol-talk';
+import { addBootProgram } from './boot-program';
+import { checkFirmware } from '../src/firmware/image';
+import { FirmwareService } from '../src/services/firmware.service';
+import { inventFirmware } from './firmware-adapter';
 
 Object.assign(globalThis, { __BUILD_DATE__: '', __REVVIA_VERSION__: 'test' });
 globalThis.addEventListener ??= () => {};
@@ -175,6 +179,8 @@ const start = async (firmware?: SimFirmware) => {
         batteryLevel: () => bluetooth.batteryLevel,
         isBridge: () => bluetooth.isBridge,
         prepareWrite: () => bluetooth.prepareWrite(),
+        updateFirmware: (image, options) =>
+            bluetooth.updateFirmware(image, options),
     });
     Object.assign(tab.controller.timing, {
         bridgeTimeout: 10000,
@@ -235,6 +241,38 @@ for (const [name, create] of [
         await until('it is off the bus', () => firmware.bus === null);
     });
 }
+
+test('updates the firmware of the controller', async () => {
+    SlcanAdapter.timing.frame = 0;
+    const { bus, tab } = await start();
+    const boot = addBootProgram(bus.controller);
+    const firmware = new FirmwareService(tab.controller);
+    (firmware as any)._fileService = { saveBackup: () => {} };
+    Object.assign(firmware.timing, { checkInterval: 10, restart: 5 });
+    const file = inventFirmware();
+    await firmware.start(await checkFirmware(new Blob([file])), false);
+    const { error, isConfirmed, result } = firmware.snapshot();
+    assert.deepEqual([error, isConfirmed, result], [null, true, 'same']);
+    assert.deepEqual(boot.installed?.slice(0, file.length), [...file]);
+});
+
+test('sends no faster than the bus when the adapter can not keep all frames', async () => {
+    const { adapter, device } = await connectAdapter();
+    await adapter.start(250);
+    const times: number[] = [];
+    device.command = async () => void times.push(performance.now());
+    const send = async (count: number) => {
+        times.length = 0;
+        await adapter.send(Array(count).fill(READ)).written;
+
+        return times.slice(1).map((x, i) => x - times[i]);
+    };
+    const pauses = await send(129);
+    assert.equal(pauses.length, 128);
+    assert.ok(Math.min(...pauses) > 0.9);
+    // A write is short enough, and the controller wants it at once.
+    assert.ok(Math.min(...(await send(17))) < 0.9);
+});
 
 test('takes the USB ID of the CANable 1', async () => {
     const { port, service } = setup(new OldFirmware());

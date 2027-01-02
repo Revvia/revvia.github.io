@@ -25,6 +25,8 @@ import { pause, unlessAborted, within } from '../controller/async';
 
 // In bridgeCommands.send(), with an ID of 11 bits and 8 bytes of data
 const SENT_FRAME_BYTES = 12;
+// The most in one command
+const SENT_FRAMES = 20;
 // A bus at another bit rate has more errors than frames.
 const MIN_FRAMES = 50;
 const MAX_ERROR_SHARE = 0.1;
@@ -259,7 +261,9 @@ export class Bridge implements CanAdapter {
         try {
             await this._ask([
                 ...commands.version(),
-                ...Array(count * SENT_FRAME_BYTES).fill(0),
+                ...Array(Math.min(count, SENT_FRAMES) * SENT_FRAME_BYTES).fill(
+                    0
+                ),
             ]).answer;
         } catch (error) {
             this.signal.throwIfAborted();
@@ -272,6 +276,39 @@ export class Bridge implements CanAdapter {
     }
 
     send(frames: readonly FrameToSend[]): Sending {
+        const first = this._sendSome(frames.slice(0, SENT_FRAMES));
+
+        if (frames.length <= SENT_FRAMES) {
+            return first;
+        }
+
+        let count = 0;
+        const written = (async () => {
+            for (let i = SENT_FRAMES, sending = first; ; i += SENT_FRAMES) {
+                await sending.written;
+                const reached = await sending.reached;
+                count += reached;
+                const isComplete = reached === SENT_FRAMES;
+
+                if (i >= frames.length || !isComplete) {
+                    return;
+                }
+
+                sending = this._sendSome(frames.slice(i, i + SENT_FRAMES));
+            }
+        })();
+
+        return {
+            reached: written.then(
+                () => count,
+                () => count
+            ),
+            written,
+        };
+    }
+
+    // In one command
+    private _sendSome(frames: readonly FrameToSend[]): Sending {
         if (this._busFailed) {
             return { reached: Promise.resolve(0), written: Promise.resolve() };
         }

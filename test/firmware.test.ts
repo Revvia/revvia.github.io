@@ -129,6 +129,7 @@ const setup = async (
         check: 2000,
         checkInterval: 10,
         install: 15000 / SPEED,
+        restart: 10,
         settle: 10,
     };
     const phases: string[] = [];

@@ -15,7 +15,9 @@ import {
 } from './bluetooth-chooser';
 import { Bridge } from './bridge';
 import type { BridgeHint, CanPacket } from './can-adapter';
+import type { CanUploadOptions } from '../firmware/can-upload';
 import { di } from 'fudgel';
+import type { FirmwareImage } from '../firmware/image';
 import { LogService } from './log.service';
 import { MessageInterface } from './message.service';
 import { map } from 'rxjs/operators';
@@ -305,6 +307,15 @@ export class BluetoothService implements MessageInterface {
     // Fails when a write is not possible with this connection.
     async prepareWrite() {
         await this._bridge?.checkWrite();
+    }
+
+    // Updates the controller through an adapter for CAN frames.
+    async updateFirmware(image: FirmwareImage, options: CanUploadOptions) {
+        if (!this._bridge) {
+            throw new Problem('firmwareAdapter', 'REV_5971 No CAN frames');
+        }
+
+        return this._bridge.updateFirmware(image, options);
     }
 
     // Only those adapters can hear the battery.

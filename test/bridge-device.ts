@@ -301,8 +301,8 @@ export class SimBridge extends EventTarget {
             return;
         }
 
-        // Revvia tries if a write fits.
-        if (command === 1 && bytes.length === 205) {
+        // Revvia tries if a write fits, or the most that one command can send.
+        if (command === 1 && [205, 241].includes(bytes.length)) {
             this._answer(command, 2);
 
             return;

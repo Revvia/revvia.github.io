@@ -23,6 +23,8 @@ const { UnsavedService } = await import('../src/services/unsaved.service');
 
 const IDLE: FirmwareState = {
     error: null,
+    isConfirmed: false,
+    isDirect: false,
     phase: 'idle',
     progress: 0,
     result: null,
@@ -42,6 +44,10 @@ const setController = (state: string) =>
     });
 let isBlue = true;
 di(SerialService).isBlueAdapter = () => isBlue;
+let isBridge = false;
+Object.defineProperty(di(ControllerService), 'isBridge', {
+    get: () => isBridge,
+});
 let file: Uint8Array<ArrayBuffer>;
 di(FileService).openFirmware = async () => new Blob([file]) as File;
 let agrees = true;
@@ -57,6 +63,7 @@ beforeEach(() => {
     agrees = true;
     file = inventFirmware();
     isBlue = true;
+    isBridge = false;
     questions = 0;
     starts.splice(0);
     setState({});
@@ -81,6 +88,42 @@ test('it needs a right file and the blue adapter', async () => {
     assert.equal(page.canStart, false);
     await page.start();
     assert.deepEqual(starts, []);
+});
+
+test('an adapter for CAN frames is enough, and has its own question', async (t) => {
+    isBlue = false;
+    isBridge = true;
+    setController('noAnswer');
+    await page.choose();
+    assert.equal(page.canStart, true);
+    const asked: string[] = [];
+    t.mock.method(di(ConfirmService), 'ask', async (x: any) => {
+        asked.push(x.question);
+
+        return true;
+    });
+    await page.start();
+    assert.deepEqual(asked, [text('firmware.silentQuestionDirect')]);
+    assert.deepEqual(starts, [true]);
+});
+
+test('only the blue adapter beeps', () => {
+    for (const phase of ['sending', 'checking'] as const) {
+        setState({ isDirect: true, phase });
+        assert.equal(page.hasSignals, false);
+        assert.equal(page.canCancel, false);
+        assert.equal(page.hasProgress, phase === 'sending');
+        assert.equal(page.status, text(`firmware.phase.${phase}`));
+    }
+
+    setState({
+        isConfirmed: true,
+        isDirect: true,
+        phase: 'done',
+        result: 'same',
+    });
+    assert.equal(page.hasSignals, false);
+    assert.equal(page.isConfirmed, true);
 });
 
 test('a wrong file replaces the one before', async () => {

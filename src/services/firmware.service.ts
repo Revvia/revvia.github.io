@@ -21,6 +21,9 @@ export type FirmwarePhase =
     // The adapter gets the end of the file, and updates the controller. Nothing can stop
     // that.
     | 'installing'
+    // To the controller itself, with an adapter for CAN frames. Stopping would leave it
+    // without firmware.
+    | 'sending'
     // Asks the controller until it answers
     | 'checking'
     | 'done';
@@ -40,14 +43,20 @@ export type FirmwareResult =
 
 export interface FirmwareState {
     error: string | null;
+    // The controller said that it has the whole file. The blue adapter never tells.
+    isConfirmed: boolean;
+    // Without the blue adapter, which would update the controller by itself
+    isDirect: boolean;
     phase: FirmwarePhase;
-    // To the adapter, from 0 to 1
+    // To the adapter or the controller, from 0 to 1
     progress: number;
     result: FirmwareResult | null;
 }
 
 const IDLE: FirmwareState = {
     error: null,
+    isConfirmed: false,
+    isDirect: false,
     phase: 'idle',
     progress: 0,
     result: null,
@@ -61,8 +70,8 @@ export const isBroken = (result: FirmwareResult | null) =>
 export const isUpdating = ({ phase }: FirmwareState) =>
     phase !== 'idle' && phase !== 'done';
 
-// Updates the firmware of the controller through the blue adapter. From top to bottom:
-// _run().
+// Updates the firmware of the controller, through the blue adapter or one that only passes
+// on CAN frames. From top to bottom: _run().
 export class FirmwareService {
     timing = {
         // For each answer of the adapter. In a recorded update, all took 0.1 seconds,
@@ -71,6 +80,9 @@ export class FirmwareService {
         // The adapter doesn't tell when it is finished. In a recorded update, the
         // controller was back after 7.6 seconds. Nothing is sent until then.
         install: 15000,
+        // After the controller confirmed the file itself. In the recorded update, it was
+        // back after one second.
+        restart: 1500,
         // How long to ask the controller after that
         check: 60000,
         checkInterval: 1000,
@@ -80,6 +92,8 @@ export class FirmwareService {
     private readonly _fileService = di(FileService);
     private readonly _i18nService = di(I18nService);
     private _isCancelled = false;
+    // The controller may have no working firmware until this ends well.
+    private _isCommitted = false;
     private readonly _reportService = di(ReportService);
     private readonly _state = new BehaviorSubject(IDLE);
     private readonly _wakeLockService = di(WakeLockService);
@@ -124,22 +138,26 @@ export class FirmwareService {
             return;
         }
 
-        const order = new FirmwareOrder(image);
         this._isCancelled = false;
-        this._state.next({ ...IDLE, phase: 'reading' });
+        this._isCommitted = false;
+        this._state.next({
+            ...IDLE,
+            isDirect: this._controllerService.isBridge,
+            phase: 'reading',
+        });
         this._note(`started with ${image.hash}`);
         this._wakeLockService.request('firmware');
 
         try {
             await this._controllerService.whileUpdating((session) =>
-                this._run(session, order, isSilent)
+                this._run(session, image, isSilent)
             );
         } catch (error) {
             this._note(`failed: ${error}`);
             this._update({
                 error: this._textOf(error),
                 phase: 'done',
-                result: order.isCommitted ? 'interrupted' : 'notStarted',
+                result: this._isCommitted ? 'interrupted' : 'notStarted',
             });
         } finally {
             this._note(`ended: ${this.snapshot().result}`);
@@ -175,7 +193,10 @@ export class FirmwareService {
             throw new Problem('writeNoRead', 'REV_4809 No settings');
         }
 
-        if (BLUE_ADAPTER.some(([i, value]) => settings[i] !== value)) {
+        if (
+            !this.snapshot().isDirect &&
+            BLUE_ADAPTER.some(([i, value]) => settings[i] !== value)
+        ) {
             throw new Problem('firmwareAdapter', 'REV_4810 Other settings');
         }
 
@@ -197,7 +218,7 @@ export class FirmwareService {
 
     private async _run(
         session: UpdateSession,
-        order: FirmwareOrder,
+        image: FirmwareImage,
         isSilent: boolean
     ) {
         const before = await this._prepare(session, isSilent);
@@ -218,15 +239,14 @@ export class FirmwareService {
             session.checkAwake();
         }
 
-        this._update({ phase: 'storing' });
-
-        if (!(await this._store(session, order))) {
+        if (this.snapshot().isDirect) {
+            await this._send(session, image);
+        } else if (!(await this._store(session, new FirmwareOrder(image)))) {
             this._end('cancelled');
 
             return;
         }
 
-        await session.pause(this.timing.install);
         this._update({ phase: 'checking' });
         const after = await this._waitForAnswer(session);
 
@@ -240,11 +260,38 @@ export class FirmwareService {
         }
     }
 
-    // Resolves to false when the user cancelled it
+    // To the controller, until it restarts
+    private async _send(session: UpdateSession, image: FirmwareImage) {
+        this._update({ phase: 'sending' });
+        const isConfirmed = await session.updateOverCan(image, {
+            progress: (progress) => this._update({ progress }),
+            started: () => (this._isCommitted = true),
+        });
+        this._note(`confirmed: ${isConfirmed}`);
+        this._update({ isConfirmed });
+        await session.pause(this.timing.restart);
+    }
+
+    // To the blue adapter, until it has updated the controller. Resolves to false when the
+    // user cancelled it.
     private async _store(session: UpdateSession, order: FirmwareOrder) {
+        this._update({ phase: 'storing' });
+        const isStored = await this._storeFile(session, order);
+
+        if (isStored) {
+            await session.pause(this.timing.install);
+        }
+
+        return isStored;
+    }
+
+    private async _storeFile(session: UpdateSession, order: FirmwareOrder) {
         try {
             const isStored = await storeInAdapter(order, session, {
-                committed: () => this._update({ phase: 'installing' }),
+                committed: () => {
+                    this._isCommitted = true;
+                    this._update({ phase: 'installing' });
+                },
                 isCancelled: () => this._isCancelled,
                 progress: (progress) => this._update({ progress }),
                 timeout: this.timing.answer,

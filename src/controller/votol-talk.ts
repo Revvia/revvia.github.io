@@ -131,6 +131,26 @@ export class VotolTalk {
         return question;
     }
 
+    // For an update of the firmware, which has messages of its own. Nothing else is asked until
+    // the task ends. Null when somebody else asks the controller, and then it doesn't begin.
+    alone<T>(task: () => Promise<T>): Promise<T | null> {
+        const result = this._queue.then(async () => {
+            if (!(await this._isQuiet(true))) {
+                return null;
+            }
+
+            try {
+                return await task();
+            } finally {
+                this._calibration = null;
+                this._quietUntil = steadyNow() + VotolTalk.timing.quiet;
+            }
+        });
+        this._queue = result.catch(() => {});
+
+        return result;
+    }
+
     // Every frame with these IDs, in the order of the bus, also the own ones
     receive({ data, id, isOwn }: CanFrame) {
         const waiting = this._waiting;
@@ -206,25 +226,32 @@ export class VotolTalk {
         }
     }
 
-    private async _talk(
-        request: VotolRequest,
-        begun: (written: Promise<void>) => void
-    ): Promise<VotolReply> {
+    // Resolves to false when somebody else asks the controller, too.
+    private async _isQuiet(isForChange: boolean) {
         // Somebody else can write meanwhile, and then it takes longer.
         for (;;) {
-            const until = isChange(request)
+            const until = isForChange
                 ? Math.max(this._quietUntil, this._storingUntil)
                 : this._quietUntil;
             await pause(Math.max(0, until - steadyNow()));
 
             // Two who ask at once would mix their frames.
             if (steadyNow() < this._otherUntil) {
-                return { data: [], result: 'otherAdapter' };
+                return false;
             }
 
-            if (!isChange(request) || steadyNow() >= this._storingUntil) {
-                break;
+            if (!isForChange || steadyNow() >= this._storingUntil) {
+                return true;
             }
+        }
+    }
+
+    private async _talk(
+        request: VotolRequest,
+        begun: (written: Promise<void>) => void
+    ): Promise<VotolReply> {
+        if (!(await this._isQuiet(isChange(request)))) {
+            return { data: [], result: 'otherAdapter' };
         }
 
         const frames = this._messageFor(request);

@@ -9,6 +9,8 @@ import { BluetoothService, BluetoothState } from './bluetooth.service';
 import { changedFields, Settings } from '../controller/field-values';
 import { ControllerLink, LinkSession } from '../controller/controller-link';
 import { di } from 'fudgel';
+import type { CanUploadOptions } from '../firmware/can-upload';
+import type { FirmwareImage } from '../firmware/image';
 import { FirmwareOrder, UploadPort } from '../firmware/upload';
 import { distinctUntilChanged, filter, map } from 'rxjs/operators';
 import { I18nService } from '../i18n/i18n.service';
@@ -76,6 +78,11 @@ export interface ControllerConnection {
     // The same for the message that restarts the controller
     sendRestart(sending: (payload: Uint8Array) => void): Promise<void>;
     state: Observable<TransportState>;
+    // As updateOverCan(). Only with isBridge.
+    updateFirmware?(
+        image: FirmwareImage,
+        options: CanUploadOptions
+    ): Promise<boolean>;
 }
 
 // The language file has "state.<state>" for each.
@@ -162,6 +169,11 @@ export interface UpdateSession extends UploadPort {
     quiet(ms: number): Promise<void>;
     // Null without a complete answer
     read(): Promise<Settings | null>;
+    // As updateOverCan(). Only with isBridge, and then nothing else of this sends firmware.
+    updateOverCan(
+        image: FirmwareImage,
+        options: CanUploadOptions
+    ): Promise<boolean>;
 }
 
 // What a write can do while nothing else uses the connection. Everything fails
@@ -237,6 +249,8 @@ const defaultConnection = (): ControllerConnection => {
             }),
             distinctUntilChanged()
         ),
+        updateFirmware: (image, options) =>
+            bluetoothService.updateFirmware(image, options),
     };
 };
 
@@ -493,6 +507,11 @@ export class ControllerService {
                     // What was read before may not be true any more.
                     this._distrust();
                     await link.sendFirmware(order, this.timing.writeTimeout);
+                },
+                updateOverCan: (image, options) => {
+                    this._distrust();
+
+                    return link.updateFirmware(image, options);
                 },
             });
         });
