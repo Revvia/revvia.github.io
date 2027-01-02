@@ -1,4 +1,4 @@
-// The messages of a Votol controller on the CAN bus, see docs/can-bus.md.
+// The messages of a Votol controller on the CAN bus, see /docs/en/revvia/can/.
 
 import { crc16 } from './can-block';
 import type { FrameToSend } from '../recording/frames';

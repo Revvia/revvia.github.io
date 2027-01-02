@@ -4,7 +4,7 @@ import { Settings } from './field-values';
 
 // Settings files of the original software have one number for each byte, in the
 // layout for writing. Revvia reads them like the original software does, so only
-// one value can be different, see docs/writing.md. Some versions write bytes above
+// one value can be different, see /docs/en/revvia/writing/. Some versions write bytes above
 // 127 with a sign, so -1 is 255.
 
 const COUNT = PAGES * PAGE_BYTES;

@@ -1,0 +1,97 @@
+---
+title: Serial protocol
+description: How a program talks to a Votol controller over a serial port or through the blue adapter, with the 24-byte messages, baud rates and check byte.
+---
+
+import E from '/src/components/E.astro';
+import Frames from '/src/components/Frames.astro';
+
+Votol's programs talk over a serial port. At the other end is one of these:
+
+- **The blue adapter.** It translates the messages for a controller on the [CAN bus](/docs/en/protocol/can/). It has a program of its own, and [changes some values](/docs/en/adapters/blue/). <E is="bench" /> <E is="vehicle" />
+- **A controller with a serial plug.** It understands the texts itself. <E is="firmware" fw="all 11 with a serial plug" />
+
+Versions 30, 94 and 260S know none of these texts. They only take [CAN messages](/docs/en/protocol/can/#first-byte), so the adapter does the rest. <E is="firmware" fw="30, 94, 260S" />
+
+## Speed
+
+| Connection | Baud | How we know |
+| ---------- | ---- | ----------- |
+| Blue adapter | 115200 | <E is="vehicle" /> <E is="bench" /> Votol's program uses it when "CAN" is ticked <E is="software" src="votol-software" /> |
+| Controller with a serial plug | 9600 | Votol's program without "CAN" <E is="software" src="votol-software" />, an ESP32 on the serial plug <E is="code" src="votol-monitor" />, the boot program of one controller <E is="firmware" fw="FD" />, and [a picture from an EM-50](https://endless-sphere.com/sphere/goto/post?id=1489567) <E is="claim" on="forum" src="forum-main" /> |
+| EM100GT | Perhaps 115200 | Only the name of its firmware file says so <E is="claim" /> |
+
+With the blue adapter: 8 data bits, no parity, 1 stop bit. <E is="vehicle" />
+
+- **Sources disagree for serial plugs.** Manuals say 9600 without CAN and 115200 with it. <E is="claim" on="manual" src="manuals" /> [One project](https://github.com/ther12k/esp-votol) calls 115200 the standard and 9600 the speed of older controllers. <E is="claim" /> If one speed gives no answer, try the other.
+- **The voltage of a serial plug isn't settled:** 5 V in that project <E is="claim" />, 3.3 V and sometimes 5 V in another. <E is="claim" src="votol-monitor" /> Measure it before you connect a chip that can't take 5 V.
+
+## Message
+
+Every message has 24 bytes, in both directions.
+
+<Frames
+    label="LDGET request"
+    text="c9 14 02 4c 44 47 45 54 00 00 00 00 00 00 00 00 00 00 00 00 00 00 81 0d"
+/>
+
+| Byte | Meaning |
+| ---- | ------- |
+| 0 | `c9` to the controller, `c0` from it |
+| 1 | `14`: 20 bytes follow before the check byte |
+| 2 | `02` in requests, `05` or `0d` in answers |
+| 3-21 | The command as text, then its data, then zeros |
+| 22 | Check byte: XOR of the bytes 0 to 21 |
+| 23 | `0d` |
+
+Numbers with 16 bits have the high byte first. All of this was seen in recordings. <E is="vehicle" /> <E is="recorded" on="EM-100S" src="votol-aio" />
+
+A firmware upload is different: after [BLOOD](/docs/en/protocol/commands/#blood) come [blocks of a file](/docs/en/firmware/update/).
+
+## Requests
+
+| Text | What it is for |
+| ---- | -------------- |
+| `LDGET` | [Read all settings](/docs/en/protocol/read-and-write/) |
+| `P` and a number, `01` to `07` | [Write settings](/docs/en/protocol/read-and-write/) |
+| `SHOW` | [Live data and remote control](/docs/en/protocol/live-data/) |
+| All others | [Commands](/docs/en/protocol/commands/), such as RESET and CLERR |
+
+## Answers
+
+The bytes 2 to 4 tell what an answer is.
+
+| Bytes 2-4 | Text | Meaning | How we know |
+| --------- | ---- | ------- | ----------- |
+| `05 52` page | `R` | A page of [settings](/docs/en/protocol/read-and-write/), number 7 first | <E is="vehicle" /> <E is="firmware" fw="CAN_63, GD73, V3V4" /> |
+| `0d 59 42` | `YB` | [Live data](/docs/en/protocol/live-data/#answer) | <E is="vehicle" /> |
+| `0d 50 4e` | `PN` | [Settings have arrived](/docs/en/protocol/read-and-write/). The rest looks like live data | <E is="vehicle" /> <E is="bench" /> |
+| `0d 4e 45` | `NE` | From the blue adapter: the controller refused the settings or didn't answer | <E is="bench" /> |
+| `0d fe ef` | | [Started](#started) | <E is="bench" /> |
+| `0d 45 31` | `E1` | Answers `SHE1`. Votol's programs take it for live data. The exact content is unknown | <E is="software" src="votol-software" /> <E is="firmware" fw="GD73, V3V4" /> |
+| `0d 45 32` | `E2` | Answers `SHE2`, otherwise the same | <E is="software" src="votol-software" /> <E is="firmware" fw="GD73, V3V4" /> |
+
+There is no error message for a command that isn't known. The sender gets no answer. <E is="bench" /> <E is="firmware" fw="GD73" />
+
+## Started
+
+<Frames
+    label="The message that says started"
+    text="c0 14 0d fe ef 55 aa 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 37 0d"
+/>
+
+**It means that something has started, but not always the controller.**
+
+| Who sends it | When | How we know |
+| ------------ | ---- | ----------- |
+| Controller with a serial plug | At every start, so also after [RESET](/docs/en/protocol/commands/#reset) | <E is="firmware" fw="CAN_63, GD73, V3V4, W232, EM100, EM50, EM234, FD, V5.0, EM80S, EM100GT" /> |
+| Versions 30, 94 and 260S | Never. They don't have it | <E is="firmware" fw="30, 94, 260S" /> |
+| Blue adapter | After [RESTT](/docs/en/protocol/commands/#restt), which restarts only the adapter | <E is="bench" /> |
+
+On a forum, this message was also once the only answer to `LDGET`. <E is="claim" on="forum" src="forum-serial" />
+
+## Not explained yet
+
+- **A second protocol.** A message with `4a 01 70 01` ("J") opens it, and the answer begins with `5a`. In GD73 it can store a few settings. What it is for is unknown. <E is="firmware" fw="CAN_63, GD73, V3V4, W232, EM100, EM50, EM234, FD, V5.0, EM80S, EM100GT" />
+- **A lock in EM80S.** It has a handshake that a program may have to pass before normal messages are answered. Reading the program didn't show if the lock is really on. A test with such a controller would. <E is="firmware" fw="EM80S" />
+- **`LDGET` with two more bytes.** Votol's WeChat apps put a random number and a check value into the bytes 10 and 11 of some requests. Why is unknown. <E is="software" src="votol-software" />

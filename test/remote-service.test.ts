@@ -43,6 +43,7 @@ const connect = async (t: TestContext, locks: LockManager | null = null) => {
             sendFirmware: () => assert.fail('This uploads nothing'),
             sendPage: () => assert.fail('This never writes'),
             sendRemote: (order, sending) => messages.sendRemote(order, sending),
+            sendAdapterChannel: () => assert.fail('Not the blue adapter'),
             sendAdapterRestart: () => assert.fail('This never restarts'),
             sendRestart: () => assert.fail('This never restarts'),
             state: transport,

@@ -1,0 +1,142 @@
+---
+title: Faults
+description: Every fault bit of a Votol controller, what sets it and in which firmware, where the names disagree, and the blink codes.
+---
+
+import E from '/src/components/E.astro';
+
+A controller reports its faults as 32 bits, in four bytes of the [live data](/docs/en/protocol/live-data/#answer). They are the same on serial and on CAN. Several can be set together: `00 00 00 84` is `80` and `04`, a throttle fault and too low a voltage.
+
+**What you see can be old.** The controller keeps a copy of the faults for showing them. It stays until the motor starts or the controller restarts. The real fault ends when its cause is gone, for many of them while standing with the throttle released. <E is="firmware" fw="94" /> So a state of IDLE with a fault means that the fault is over.
+
+Some of these bits are also in the messages that the controller [sends by itself](/docs/en/can-messages/controller/).
+
+## All faults
+
+Names are from a [fault sheet](https://metacyclopedia.github.io/Downloads/Fault%20Codes.xlsx) that also says what to check ([a PDF](https://metacyclopedia.github.io/Downloads/Controller-Fault-code.pdf) is similar). Where the firmware does something else, the table has what the firmware does. Which firmware sets a bit is also [in one table](/docs/en/firmware/versions/#faults).
+
+| Bit | Bytes | Meaning | What sets it | How we know |
+| --- | --- | --- | --- | --- |
+| <span id="bit-0"></span>0 | `00 00 00 01` | Brake is on | No place that sets it was found in 94 | <E is="claim" on="fault sheet" src="fault-sheet" /> |
+| <span id="bit-1"></span>1 | `00 00 00 02` | Too much current, found by the hardware | The signal of the power stage. In FD also settings with a wrong check value, for example after a write that was broken off | <E is="firmware" fw="all read" /> |
+| <span id="bit-2"></span>2 | `00 00 00 04` | Voltage too low | Below the limit in the settings | <E is="vehicle" /> <E is="firmware" fw="94, 30" /> |
+| <span id="bit-3"></span>3 | `00 00 00 08` | Motor Hall sensors | See [Motor Hall](#motor-hall) | <E is="firmware" fw="94, 30" /> |
+| <span id="bit-4"></span>4 | `00 00 00 10` | Voltage too high | Above the limit in the settings | <E is="firmware" fw="94, 30" /> |
+| <span id="bit-5"></span>5 | `00 00 00 20` | Controller error | The zero point of the current sensors is wrong at the start. Then the controller restarts. **Never set by 94** | <E is="firmware" fw="30, CAN_63, GD73, V3V4, W232, EM100, EM50, EM234, 94" /> |
+| <span id="bit-6"></span>6 | `00 00 00 40` | Motor blocked | Current flows for too long while the motor stands | <E is="firmware" fw="94, 30" /> |
+| <span id="bit-7"></span>7 | `00 00 00 80` | Throttle | Its voltage is outside the two protection limits, remote control was switched on or off, or in 94 and 260S the throttle was opened without "Throttle enable" ([port function 50](/docs/en/settings/ports/#function-50)). See [Throttle](#throttle) | <E is="vehicle" /> <E is="firmware" fw="94, 30, 260S" /> |
+| <span id="bit-8"></span>8 | `00 00 01 00` | Runaway | No place that sets it was found in 94 | <E is="claim" on="fault sheet" src="fault-sheet" /> |
+| <span id="bit-9"></span>9 | `00 00 02 00` | Something was stored | **Normal** after writing settings, self-learning or a calibration, until the restart. FD, EM100GT, V3V4, W232 and EM50 never set it | <E is="vehicle" /> <E is="firmware" fw="94, 30, 260S, CAN_63, GD73, EM100, EM234, FD, EM100GT, V3V4, W232, EM50" /> |
+| <span id="bit-10"></span>10 | `00 00 04 00` | Unknown | V5.0, EM100GT and FD have code for it, but it probably never runs <E is="guess" /> | <E is="firmware" fw="V5.0, EM100GT, FD" /> |
+| <span id="bit-11"></span>11 | `00 00 08 00` | Motor too fast | The motor turns faster than a fixed limit while driving. It isn't a failed self-learning | <E is="firmware" fw="94, 30, CAN_63, GD73, EM100" /> |
+| <span id="bit-12"></span>12 | `00 00 10 00` | Motor too hot, in 94 and 30 | The temperature of the motor. **The maker's list says controller.** See [Too hot](#too-hot) | <E is="firmware" fw="94, 30" /> |
+| <span id="bit-13"></span>13 | `00 00 20 00` | Too much current, found by the program | No place that sets it was found in 94 | <E is="claim" on="fault sheet" src="fault-sheet" /> |
+| <span id="bit-14"></span>14 | `00 00 40 00` | Throttle failure | No place found in 94 | <E is="claim" on="fault sheet" src="fault-sheet" /> |
+| <span id="bit-15"></span>15 | `00 00 80 00` | Current sensor 1 | No place found in 94 | <E is="claim" on="fault sheet" src="fault-sheet" /> |
+| <span id="bit-16"></span>16 | `00 01 00 00` | Current sensor 2 | No place found in 94 | <E is="claim" on="fault sheet" src="fault-sheet" /> |
+| <span id="bit-17"></span>17 | `00 02 00 00` | Brake failure | The brake was on while the controller started. It goes when the brake is released | <E is="firmware" fw="94, 30" /> |
+| <span id="bit-18"></span>18 | `00 04 00 00` | Main relay | See [Main relay](#main-relay) | <E is="firmware" fw="94, 30" /> |
+| <span id="bit-19"></span>19 | `00 08 00 00` | Power transistors or their driver | A test at the start finds a short circuit, or an output is high while standing | <E is="firmware" fw="94, 30, EM100, GD73, CAN_63, FD" /> One owner had it from loose battery terminals <E is="claim" on="forum" src="forum-main" /> |
+| <span id="bit-20"></span>20 | `00 10 00 00` | Short circuit of the power stage | A measured voltage stays too high after the main relay closed. Together with 24 when the pre-charge takes too long | <E is="firmware" fw="94, 30" /> |
+| <span id="bit-21"></span>21 | `00 20 00 00` | A motor wire isn't connected | Nothing sets it in 94, but 30 does when it can't follow the motor. One owner reported it | <E is="firmware" fw="94, 30" /> <E is="claim" on="forum" src="forum-main" /> |
+| <span id="bit-22"></span>22 | `00 40 00 00` | Unknown. Others call it a short circuit between motor wires | Nothing, in the nine programs that were searched | <E is="firmware" fw="94, 30" /> |
+| <span id="bit-23"></span>23 | `00 80 00 00` | Supply of the controller's chip | The chip's reference voltage is out of range | <E is="firmware" fw="94, 30" /> |
+| <span id="bit-24"></span>24 | `01 00 00 00` | Pre-charge failed | The capacitors didn't fill in time. Needs port function 39. Not in EM234 | <E is="firmware" fw="94, 30, W232, EM100, EM50, EM234" /> |
+| <span id="bit-25"></span>25 | `02 00 00 00` | Unknown. Votol's programs say magnetic encoder | Nothing, in the nine programs that were searched | <E is="software" src="votol-software" /> |
+| <span id="bit-26"></span>26 | `04 00 00 00` | Unknown | Only the blink codes know it | <E is="firmware" fw="94" /> |
+| <span id="bit-27"></span>27 | `08 00 00 00` | Controller too hot, in 94 and 30 | The temperature of the controller. **The maker's list says motor.** See [Too hot](#too-hot) | <E is="firmware" fw="94, 30" /> |
+| <span id="bit-28"></span>28 | `10 00 00 00` | Perhaps the heat sink | Only the blink codes know it | <E is="firmware" fw="94" /> |
+| <span id="bit-31"></span>31 | `80 00 00 00` | Battery charge is 0 | A [battery message](/docs/en/can-messages/#accepted) says so, or the calculated level is 0. W232 only calculates it. EM100, EM50 and EM234 never set it | <E is="firmware" fw="94, 30, W232, EM100, EM50, EM234" /> |
+
+The bits 29 and 30 have no known meaning.
+
+To clear faults, see [How to clear faults](/docs/en/protocol/commands/#clearing-faults). Versions 94 and 30 have no command that only clears them. <E is="firmware" fw="94, 30" />
+
+## Throttle
+
+**"Hall Fault" in Votol's program EM_V3-40 is the throttle fault,** bit 7. Its other checkbox, "Motor hall", is bit 3. When a Metacycle reported `00 00 00 80`, only "Hall Fault" was checked. <E is="vehicle" /> Newer versions say "Throttle fault". <E is="software" src="votol-software" /> The old name probably means the Hall sensor in the throttle. <E is="guess" />
+
+- **Normal with [remote control](/docs/en/revvia/remote-control/):** the controller sets it when remote control goes on or off. <E is="firmware" fw="94, 30" /> A Metacycle was ready again after 0.5 to 0.8 seconds with the throttle released. <E is="vehicle" />
+- **It can stay visible** until the motor starts. On a Metacycle, a short touch of the throttle in drive removed it. The wheel turns then. See [Metacyclopedia](https://metacyclopedia.github.io/problems/#throttle-error-after-remote-control). <E is="vehicle" />
+
+## Motor Hall
+
+The three Hall sensors tell the controller where the motor is. Together they give a number from 1 to 6. <E is="firmware" fw="94, 30" />
+
+- 0 or 7 sets the fault, also while standing. So does a motor that turns without a clear direction.
+- The motor turns off. The fault ends while standing with the throttle released.
+- Check for a loose wire, a wrong order of the motor wires, and a broken sensor. <E is="claim" on="fault sheet" src="fault-sheet" />
+- On one Metacycle, the display showed only the motor icon. It went away after plugging in the motor's [second, spare Hall connector](https://endless-sphere.com/sphere/goto/post?id=1765847). The cause isn't proven, because wiring was changed in between too. <E is="claim" on="forum" src="forum-dead-metacycle" />
+
+It never appeared in our recordings.
+
+## Main relay
+
+Bit 18 exists only with port function 40, "Main relay". 94 and 30 have it. W232, EM100, EM50 and EM234 don't. The controller sets it while standing, when the voltages before and after the relay are nearly equal (less than 0.7 V apart) before it should have closed. <E is="firmware" fw="94, 30, W232, EM100, EM50, EM234" /> So the relay probably closed early or is stuck. <E is="guess" />
+
+The fault sheet calls this bit a wrong choice of Hall sensors. Votol's programs say main contactor, which is right, and the blink code 4-3 agrees. It was never recorded. A recording from a controller with a stuck relay would prove it.
+
+## Too hot
+
+**The bits 12 and 27 are the other way around in the maker's lists.** Both are shown here, because another firmware may really work like the list.
+
+| Bit | Read in firmware 94 and 30 | Fault sheet, and the maker's manual |
+| --- | --- | --- |
+| 12 | Motor | Controller |
+| 27 | Controller | Motor |
+| How we know | <E is="firmware" fw="94, 30" /> | <E is="claim" on="fault sheet" src="fault-sheet" /> <E is="claim" on="manual" src="blink-codes" /> |
+
+Nobody has recorded one of them. A recording of a hot motor or controller, with its temperatures, would settle it for that firmware.
+
+| Firmware | Limits of the controller (27) |
+| --- | --- |
+| 94 | 23 °C above the setting in [bytes 39 and 40](/docs/en/settings/#byte-39) after a delay, 25 °C above it at once. It ends below 20 °C above it |
+| 30 | Less power from 90 °C. Fault above 114 °C after a delay, above 115 °C at once. It ends below 110 °C |
+
+A broken temperature sensor in the motor turns the motor's protection off, without a fault. <E is="firmware" fw="94, 30" />
+
+## Disputed names
+
+| Bit | Other names | Better supported |
+| --- | --- | --- |
+| 3 | Throttle Hall, in one project | Motor Hall. <E is="firmware" fw="94, 30" /> |
+| 5 | Programming, in apps | The current sensors. <E is="firmware" fw="30, EM100" /> |
+| 7 | Hall fault | Throttle. <E is="vehicle" /> |
+| 9 | Controller failure, in an old Votol program. Writing memory, in others | Something was stored. <E is="vehicle" /> |
+| 11 | Out of control, or start-up check | The motor turns too fast. <E is="firmware" fw="94, 30, CAN_63, GD73, EM100" /> |
+| 12, 27 | See [Too hot](#too-hot) | Depends on the firmware |
+| 18 | Hall selection | Main relay. <E is="firmware" fw="94, 30" /> |
+| 23 | Controller failure in the sheet, pre-charge in apps | Supply of the chip. <E is="firmware" fw="94, 30" /> |
+| 24 | SPI in apps | Pre-charge. <E is="firmware" fw="94, 30" /> |
+
+One public project lists 16 quite different names, counted from bit 0. They fit no other source and no firmware.
+
+## Blink codes
+
+Some controllers have a light that blinks a code of two digits: short blinks are the first digit, long ones the second. The sheet has the codes for the EM150-2, and [retail manuals](/docs/en/sources/#blink-codes) have the same ones. In 94, a pin of the controller blinks a code for the faults that are shown. Whether a light is connected there isn't known.
+
+If several faults are set, 94 blinks the first match from the top of this table. <E is="firmware" fw="94" />
+
+| Code | Fault bit in 94 | Name in the sheet |
+| --- | --- | --- |
+| 2-4 | 23, supply of the chip | Controller failure |
+| 1-2 | 7, throttle | Throttle |
+| 4-2 | 1, too much current | Too much current |
+| 1-3 | 3, motor Hall | Hall |
+| 2-2 | 20, short circuit. Also every fault that isn't in this table | Relay driver |
+| 1-4 | 2, voltage too low | Voltage too low |
+| 1-5 | 4, voltage too high | Not in it |
+| 2-1 | 12, **motor** too hot | **Controller** too hot |
+| 2-3 | 22, unknown | No messages on the CAN bus |
+| 2-5 | 24, pre-charge | Pre-charge |
+| 3-1 | 25, unknown | Communication with a sensor or magnetic encoder |
+| 3-2 | 26, unknown | Sensor error |
+| 3-3 | 27, **controller** too hot | **Motor** too hot |
+| 3-4 | 28, unknown | Heat sink too hot |
+| 3-5 | 6, motor blocked | Motor blocked |
+| 4-3 | 18, main relay | Relay |
+| 4-4 | 17, brake failure | Not in it |
+
+- The sheet also has 1-1, "other". <E is="claim" on="fault sheet" src="fault-sheet" />
+- FD and EM100GT can blink a code with port function [72](/docs/en/settings/ports/#function-72), V5.0 with [63](/docs/en/settings/ports/#function-63). They know fewer codes: 2-4, 1-2, 4-2, 1-3, 1-4, 1-5, 2-1, 3-5, 4-4, and 2-2 for all others. <E is="firmware" fw="FD, V5.0, EM100GT" />
+- One-wire displays get some faults too. See [One-wire display](/docs/en/can-messages/display/#one-wire-display).

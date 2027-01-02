@@ -1,0 +1,54 @@
+---
+// One table of the page firmware/versions, with a line for each firmware.
+import { firmwares, tables, type Feature, type Table, type Value } from '../data/firmwares';
+
+interface Props {
+    label: string; // What the table is about, for screen readers
+    table: Table;
+}
+
+const { label, table } = Astro.props;
+const columns = Object.entries(tables[table]) as [Feature, string][];
+
+function show(value: Value): string {
+    if (value === undefined) {
+        throw new Error(`A firmware has no value for a column of "${table}"`);
+    }
+
+    if (value === null) {
+        return 'Not checked';
+    }
+
+    return typeof value === 'string' ? value : value ? 'Yes' : 'No';
+}
+---
+
+<table aria-label={label}>
+    <thead>
+        <tr>
+            <th scope="col">Firmware</th>
+            {columns.map(([, name]) => <th scope="col">{name}</th>)}
+        </tr>
+    </thead>
+    <tbody>
+        {
+            firmwares.map(({ features, id }) => (
+                <tr>
+                    <th scope="row">{id}</th>
+                    {columns.map(([key]) => (
+                        <td class:list={{ unknown: features[key] === null }}>
+                            {show(features[key])}
+                        </td>
+                    ))}
+                </tr>
+            ))
+        }
+    </tbody>
+</table>
+
+<style>
+    .unknown {
+        font-style: italic;
+        color: var(--sl-color-gray-3);
+    }
+</style>

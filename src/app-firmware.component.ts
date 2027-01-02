@@ -131,7 +131,7 @@ const canCancel = ({ phase }: FirmwareState) =>
         <p *if="view !== 'progress'">
             <a class="button" href="/controller">{{text('changes.back')}}</a>
         </p>
-        <docs-link page="firmware"></docs-link>
+        <docs-link page="guides/firmware-upload"></docs-link>
     `,
 })
 export class AppFirmwareComponent extends BaseComponent {

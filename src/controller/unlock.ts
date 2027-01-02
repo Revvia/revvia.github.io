@@ -15,7 +15,7 @@ import { isFromBlueAdapter, isFromCan } from './can-setting';
 import { Problem } from './problem';
 import { startsLearning } from './write-plan';
 
-// Ends the factory mode of a controller that keeps it, see docs/read-only-settings.md.
+// Ends the factory mode of a controller that keeps it, see /docs/en/settings/locked/.
 // Everything here is a pure function, and WriteService does the rest. Each step is one
 // write, and then a restart, because only that shows what was stored:
 //
@@ -84,7 +84,7 @@ const HIGHEST: Partial<Record<FieldName, number>> = {
     phaseCurrentMax: 15000,
     sportCurrentLimit: 1000,
 };
-// The blue adapter cuts more than this, also when it reads. See docs/blue-adapter.md.
+// The blue adapter cuts more than this, also when it reads. See /docs/en/adapters/blue/.
 const ADAPTER_PHASE_CURRENT = 12450;
 
 const valueOf = (settings: Settings, name: FieldName) =>

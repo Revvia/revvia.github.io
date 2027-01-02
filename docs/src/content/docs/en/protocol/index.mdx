@@ -1,0 +1,48 @@
+---
+title: Protocol
+description: How programs talk to a Votol controller, with serial messages, with CAN messages, and with the blue adapter that translates between them.
+---
+
+import E from '/src/components/E.astro';
+
+There are two ways to talk to a Votol controller. Both have the same commands and the same settings, but the messages look different.
+
+- **[Serial protocol](/docs/en/protocol/serial/):** messages of 24 bytes. Votol's programs speak it. A controller with a serial plug understands it directly.
+- **[CAN protocol](/docs/en/protocol/can/):** frames of 8 bytes, for a controller on a CAN bus.
+
+**The [blue adapter](/docs/en/adapters/blue/) is between them.** The program speaks serial with it, and it speaks CAN with the controller. It isn't neutral: it changes some values and makes up others.
+
+## Serial or CAN
+
+| | Serial | CAN, commands | CAN, broadcasts |
+| --- | --- | --- | --- |
+| Used for | Live data, settings, restart, firmware | The same | Speed, voltage, temperatures, gear |
+| Who starts | The program asks | The program asks | The controller sends all the time |
+| Addresses | None | `3ff` to the controller, `3fe` back | 29 bits, such as `100955a0` |
+| Speed | 115200 baud with the blue adapter, [9600 or 115200](/docs/en/protocol/serial/#speed) without | 250 kbit/s | 250 kbit/s |
+| Check | XOR of all bytes | CRC for settings | None of its own |
+| Numbers of 16 bits | High byte first | Live data: high byte first. **Settings: low byte first** | Low byte first |
+| Through the blue adapter | Yes | It makes them | No. You need [another CAN adapter](/docs/en/adapters/can/) |
+
+<E is="vehicle" /> <E is="bench" />
+
+**Which one does a controller have?** Of the 16 firmware files that were read, three take settings over CAN and the others over serial. One of those also sends two broadcasts. See [firmware versions](/docs/en/firmware/versions/).
+
+## The commands
+
+| To do this | Page |
+| --- | --- |
+| Show voltage, current, rpm, temperatures, faults | [Live data (`SHOW`)](/docs/en/protocol/live-data/) |
+| Read and write settings | [Read and write (`LDGET`, `P`)](/docs/en/protocol/read-and-write/) |
+| Restart, and all the others | [All commands](/docs/en/protocol/commands/) |
+| Install firmware | [How an update travels](/docs/en/firmware/update/) |
+| Understand messages that nobody asked for | [Messages on the CAN bus](/docs/en/can-messages/) |
+
+## To write your own program
+
+1. Read [Safety](/docs/en/safety/). Most mistakes here have a real effect.
+2. Start with [reading the settings](/docs/en/protocol/read-and-write/). It changes nothing, and you need the calibration from there for live data.
+3. Ask for [live data](/docs/en/protocol/live-data/) with that calibration.
+4. Before you write, know [what the blue adapter changes](/docs/en/adapters/blue/#values-that-it-changes), and read again after a restart.
+
+To test without a vehicle, [`tools/pretend_controller.py`](https://github.com/Revvia/revvia.github.io/blob/master/tools/pretend_controller.py) plays a controller on a CAN bus, with a CANable.

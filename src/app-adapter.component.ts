@@ -113,7 +113,7 @@ const AFTER = ['press', 'base', 'light'];
                     {{text('install.after.' + id)}}
                 </li>
             </ol>
-            <docs-link page="capturing"></docs-link>
+            <docs-link page="guides/recording"></docs-link>
         </div>
         <div *if="!running">
             <h2>{{text('install.before')}}</h2>
@@ -134,7 +134,7 @@ const AFTER = ['press', 'base', 'light'];
             >
                 {{text(done ? 'install.again' : 'install.start')}}
             </button>
-            <docs-link *if="!done" page="capturing"></docs-link>
+            <docs-link *if="!done" page="guides/recording"></docs-link>
         </div>
     `,
 })

@@ -1,0 +1,119 @@
+---
+title: Remote control and throttle calibration in Revvia
+description: How Revvia turns the motor of a Votol controller, when it stops by itself, and how it finds better throttle voltages.
+---
+
+import E from '/src/components/E.astro';
+
+This page is for developers, and for people who want to know why Revvia behaves as it does. The bytes of remote control are in [live data](/docs/en/protocol/live-data/#remote-control).
+
+Remote control was tried with Revvia on one vehicle on December 28, 2026, with the wheel in the air: with 5 % and 30 %, forward and reverse. <E is="vehicle" /> Nobody has tried the page for the throttle calibration on a vehicle yet.
+
+## What the controller does
+
+| What | Answer | How we know |
+| --- | --- | --- |
+| Throttle | The one in the request replaces the measured one. Its unit is the byte of the throttle settings x 128, about 5940 for each volt | <E is="vehicle" /> <E is="firmware" fw="30, 94" /> |
+| Park | It goes from park to driving by itself, and back to park afterwards | <E is="vehicle" /> |
+| Throttle grip, brake lever, side stand | Ignored | <E is="firmware" fw="94" /> |
+| Gear | The one in the request. It stays afterwards | <E is="vehicle" /> |
+| End | 0.46 to 0.51 s after the last request, or at once with a normal request | <E is="vehicle" /> |
+
+### Fault 7
+
+**The controller raises fault 7, "Throttle error", by itself each time remote control begins and each time it ends.** It says nothing about the throttle. <E is="vehicle" /> <E is="firmware" fw="30, 94" />
+
+- The status of the live data goes to 7 (fault), and back to 0 after 0.5 to 0.8 s. The power stage is off until then. <E is="vehicle" />
+- The fault ends when the motor stands still, the throttle in the request is released but above the low fault voltage, and about 0.6 s are over. <E is="firmware" fw="94" /> With the throttle not released it stays: Votol's program once began with 10 %, and the status was 7 until it stopped. <E is="vehicle" />
+- **The fault bit isn't the same as the fault.** Live data has a copy of the faults, which is only cleared when the motor starts or the controller restarts. So the bit can be there for hours. The status says if the fault is still active. <E is="firmware" fw="30, 94" />
+
+Votol's program shows this bit as "Hall Fault", with the code `00000080`.
+
+So Revvia accepts fault 7 before it begins, if the status isn't 7. Votol's program does the same. After taking control, Revvia waits for up to 2 s until the status isn't 7 any more. Every other fault stops it, and so does fault 7 when it comes later.
+
+While the brake is on, the controller raises no fault 7, and its status is 0 even with a fault. So status 0 only counts without the flags for the brake (`10`) and electric braking (`80`), and 1 s after them. With the brake on at a standstill, remote control doesn't begin, and it stops when it had begun. These flags are also there while the motor is driven or slows down, with status 3. That changes nothing. <E is="vehicle" />
+
+### Timing
+
+Votol's program sends a request every 250 to 266 ms, in some recordings every 140 ms. The two CAN frames of each are 0 to 2 ms apart. <E is="vehicle" /> Revvia sends one every 200 to 220 ms, and "released" and "stop" sooner, but never less than 100 ms after the last one. With 50 ms, the blue adapter dropped frames. <E is="bench" />
+
+One lost request changes nothing: the gap is at most 440 ms, and the controller waits for at least 460. After two, it ends remote control by itself, and the next request would begin it again. So Revvia stops when its last message is more than 420 ms old. It doesn't send "released" then either, because that is a message of remote control too.
+
+## How Revvia does it
+
+- `src/controller/remote-control.ts` decides everything: messages, limits and when to stop. It has no timers and no connection.
+- `src/services/remote.service.ts` connects it with the controller, the clock and the page.
+- `MessageService.sendRemote()` only sends a `RemoteOrder`, which only the first file can make. Each can be used once, and one with throttle only right after it was made.
+- `ControllerService.whileRemote()` keeps everything else from sending, also other tabs.
+
+The page is reached from the Dangerous tab. It works with the blue adapter and with adapters for serial, not yet with Revvia CAN Bridge or a CANable.
+
+1. The user confirms that the vehicle is on a stand, driven wheels off the ground, and chooses the highest throttle.
+2. Revvia reads the settings twice, and watches live data for a moment. The last 7 bytes of the two readings are [leftovers](/docs/en/settings/), so they aren't compared.
+3. It takes control with the throttle released, and waits until fault 7 is over.
+4. Forward and Reverse work for as long as they are held. The highest throttle is reached after 5 s. It can be changed while neither is held.
+5. Stop gives the control back, and Revvia watches until the motor stands still.
+
+The controller holds reverse back by itself. The motor of the Metacycle got faster and slower again and again there, with 77 rpm at most at 5 to 10 %. <E is="vehicle" />
+
+Gear L is never sent. It is M, or H if the vehicle was in H.
+
+### When it stops
+
+| What happens | What Revvia does |
+| --- | --- |
+| Finger lifted or moved by the system, key released, another window in front | Throttle released |
+| A held key stops repeating for 1 s, because its release got lost | Throttle released |
+| Page hidden, screen off, another page, closing | Gives the control back |
+| Both directions at once, Escape | Gives the control back |
+| The brake is on while the motor stands still | Gives the control back |
+| A fault, too fast, too much current | Gives the control back |
+| No answer for 0.7 s, or the browser or the adapter paused for 0.4 s | Gives the control back |
+| A minute without a button | Gives the control back |
+| Connection lost, app crashed, a message stuck in the adapter | The controller stops by itself after half a second |
+
+There is one gap. When the release of a key gets lost before the key repeats, or the system doesn't repeat keys, nothing ends the press. It goes on, without a time limit, until STOP, Escape, another window in front, or a limit for speed or current. Fingers and the mouse don't have this gap.
+
+"Gives the control back" is one message with the throttle released and then normal requests, at least 100 ms after the last message. In a page that was just hidden, the browser can delay this. Then the controller stops by itself after half a second as well. After a pause of 2 s, such as a phone that slept, nothing is sent any more.
+
+Other tabs can't send meanwhile. Browsers without Web Locks can't do that, and there a normal request of another tab would end remote control.
+
+### Limits
+
+The limits for speed and current are guesses <E is="guess" /> from what the Metacycle did without load: 10 % was about 290 rpm and 6 A at most, and 47 % was 1320 rpm. <E is="vehicle" />
+
+| Highest throttle | Speed | Battery current |
+| --- | --- | --- |
+| 5 % | 350 rpm | 10 A |
+| 10 % | 700 rpm | 15 A |
+| 20 % | 1400 rpm | 30 A |
+| 30 % | 2000 rpm | 45 A |
+
+A new highest throttle counts from the next press on. Until then the old limits stay, because the wheel can still turn as fast as they allowed. If it is too fast for the new ones, a press does nothing until it is slower.
+
+## Throttle calibration
+
+`src/controller/throttle-calibration.ts` decides everything, and `src/app-throttle.component.ts` is the page.
+
+Live data has no throttle voltage. Two bytes of it are unknown and were 0 in all recordings, also while the throttle was used, and nothing in version 94 writes them. <E is="vehicle" /> <E is="firmware" fw="94" /> A [message on the CAN bus](/docs/en/can-messages/controller/) has the throttle in %, but that is 0 for everything below the start voltage, and the usual adapters don't pass it on. So the user measures the voltage with a multimeter and enters it.
+
+The page compares it with the four settings and suggests others. "Use the Suggested Values" changes the ones that don't fit, like the settings pages do. The normal way with its backup and reading back writes them.
+
+| Setting | Suggestion | Why |
+| --- | --- | --- |
+| Low fault voltage | 0.3 V below the lowest closed reading, at least 0.25 V | A broken wire is about 0 V |
+| Start voltage | 0.3 V above the highest closed reading, and at least 0.47 V above the low fault voltage | The motor must not creep |
+| Full throttle voltage | 0.2 V below the lowest open reading | Full power is reached |
+| High fault voltage | 0.3 V above the highest open reading, at least 0.15 V below the supply | A short circuit has the voltage of the supply, which is 4.3 to 5.3 V |
+
+What it says about the settings of the controller:
+
+- **On the wrong side of the readings:** normal use is a fault, the motor creeps, or full throttle isn't always reached.
+- **"Only just"** with less than 0.1 V to the readings, or 0.2 V for the start.
+- **Some of the travel does nothing** when the start or full throttle is more than 0.6 V from the readings.
+- **A broken wire or a short circuit isn't noticed** when the low fault voltage is below 0.2 V, or the high one less than 0.1 V below the supply.
+- **Too close to each other:** less than 20 steps (0.43 V) from the low fault voltage to the start, or 40 steps from there to full throttle. Remote control refuses these too. This looks at the settings after the change.
+
+It suggests nothing when these margins aren't possible, or with less than 1 V from the start to full throttle. When readings of one position are more than 0.3 V apart, it compares but changes nothing.
+
+These margins are guesses. <E is="guess" /> Some people suggest 0.5 V for the start, because of water in the throttle, and 0.25 V for the end. <E is="claim" />

@@ -1,4 +1,4 @@
-// A simulated Votol controller on the CAN bus, made from docs/can-bus.md. It uses nothing
+// A simulated Votol controller on the CAN bus, made from /docs/en/revvia/can/. It uses nothing
 // of the app's code for messages, so that a mistake there is noticed here.
 
 import { READ_ANSWER } from './recorded-can';

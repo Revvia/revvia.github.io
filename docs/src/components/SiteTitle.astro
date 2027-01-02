@@ -1,0 +1,23 @@
+---
+// The title leads to the start of the docs, and next to it is the app.
+import Default from '@astrojs/starlight/components/SiteTitle.astro';
+---
+
+<div>
+    <Default />
+    <a href="/">Open the app</a>
+</div>
+
+<style>
+    div {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+    }
+
+    a[href='/'] {
+        color: var(--sl-color-text-accent);
+        font-size: var(--sl-text-sm);
+        white-space: nowrap;
+    }
+</style>

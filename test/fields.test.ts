@@ -29,7 +29,7 @@ const throwsProblem = (action: () => unknown, id: string) =>
     });
 
 // Written by hand from the protocol page, not from fields.ts:
-// https://metacyclopedia.github.io/serial-protocol/
+// https://revvia.github.io/docs/en/protocol/
 // Page (1 - 7), the byte in the page (0 - 16), and the bits as on that page.
 // 0xffff is a number of two bytes that starts there.
 const POSITIONS: Record<string, [page: number, byte: number, bits: number]> = {

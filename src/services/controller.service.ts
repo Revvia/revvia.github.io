@@ -42,6 +42,8 @@ export interface ControllerConnection {
     // In %, when this connection can hear the battery and it says so
     batteryLevel?(): number | null;
     cancelFirmware(order: FirmwareOrder): Promise<void>;
+    // It looks like the blue adapter.
+    isBlueAdapter?(): boolean;
     // It only passes on CAN frames, such as the Revvia CAN Bridge. Then there is no remote
     // control, and it only writes after reading.
     isBridge?(): boolean;
@@ -60,8 +62,10 @@ export interface ControllerConnection {
     // again by itself. Returns false when that isn't possible.
     restart(): boolean;
     send(payload: Uint8Array): Promise<void>;
-    // The same as sendPage() for the message that restarts the blue adapter. Only
-    // that one gets it.
+    // The same as sendPage() for the message that sends the blue adapter back to the
+    // usual channel. Only that one gets it.
+    sendAdapterChannel(sending: (payload: Uint8Array) => void): Promise<void>;
+    // The same for the message that restarts the blue adapter
     sendAdapterRestart(sending: (payload: Uint8Array) => void): Promise<void>;
     // Sends the next part of a firmware file. Only the blue adapter gets it.
     sendFirmware(order: FirmwareOrder): Promise<void>;
@@ -206,6 +210,7 @@ const defaultConnection = (): ControllerConnection => {
     return {
         batteryLevel: () => bluetoothService.batteryLevel,
         cancelFirmware: (order) => messageService.cancelFirmware(order),
+        isBlueAdapter: () => serialService.isBlueAdapter(),
         isBridge: () => bluetoothService.isBridge,
         close: () => {
             bluetoothService.disconnect();
@@ -219,6 +224,8 @@ const defaultConnection = (): ControllerConnection => {
         // A cable that doesn't send has to be plugged in again.
         restart: () => bluetoothService.restart(),
         send: (payload) => messageService.sendMessage(payload),
+        sendAdapterChannel: (sending) =>
+            messageService.sendAdapterChannel(sending),
         sendAdapterRestart: (sending) =>
             messageService.sendAdapterRestart(sending),
         sendFirmware: (order) => messageService.sendFirmware(order),
@@ -254,7 +261,8 @@ const defaultConnection = (): ControllerConnection => {
     };
 };
 
-// Talks to the controller. By itself, it only sends LDGET and SHOW, which read.
+// Talks to the controller. By itself, it only sends LDGET and SHOW, which read, and
+// sends the blue adapter back to the usual channel when nobody answers.
 // WriteService sends settings and restarts the controller, with whileWriting(), and
 // RemoteService controls the motor, with whileRemote(). FirmwareService updates the
 // firmware, with whileUpdating(). RestartService restarts the controller or the
@@ -285,6 +293,9 @@ export class ControllerService {
         // For sending one message of remote control. The controller stops by itself
         // after half a second.
         remoteTimeout: 1000,
+        // Until the blue adapter uses the other channel, and a controller there has
+        // answered
+        channel: 500,
     };
     // Also request the values of the motor's Q and D axis
     showAxes = false;
@@ -295,6 +306,8 @@ export class ControllerService {
     private _calibration: Settings | null = null;
     private _reportService = di(ReportService);
     private _i18nService = di(I18nService);
+    // A controller sent its settings on this connection, so the channel is right.
+    private _hasAnswered = false;
     // Pages of the last read may still come, even on the next connection.
     private _incomplete = false;
     // Only WriteService, RemoteService, FirmwareService or RestartService sends
@@ -604,6 +617,7 @@ export class ControllerService {
         if (transport === 'closed') {
             // Another controller may be next, even if it has the same settings.
             this._lastRead = null;
+            this._hasAnswered = false;
             this._paused = false;
             this._update({ state: 'notConnected' });
         } else if (transport === 'open') {
@@ -666,6 +680,7 @@ export class ControllerService {
         );
 
         if (collector.settings) {
+            this._hasAnswered = true;
             this._incomplete = false;
             this._lastAnswer = steadyNow();
         } else {
@@ -695,6 +710,33 @@ export class ControllerService {
         this._distrust();
 
         return false;
+    }
+
+    // The blue adapter keeps its CAN channel, also without power. On another one than the
+    // controller, it looks as if nobody answers. Returns if something changed, so that
+    // reading again makes sense.
+    //
+    // This comes after all attempts of a read, and not earlier: when the page was loaded
+    // again during an update of the firmware, the adapter may still send the file. Most
+    // updates are finished by then, but not all. Nobody knows what the adapter does with
+    // this in the middle of one. It ignores LDGET then.
+    private async _resetChannel() {
+        if (this._hasAnswered || !this._connection.isBlueAdapter?.()) {
+            return false;
+        }
+
+        await this._link.exclusive(async (session) => {
+            // A task that waited longer, such as a restart, may have had an answer.
+            if (this._hasAnswered) {
+                return;
+            }
+
+            this._reportService.note('Blue adapter: back to channel A');
+            await session.sendAdapterChannel(this.timing.writeTimeout);
+            await session.pause(this.timing.channel);
+        });
+
+        return true;
     }
 
     // Waits, but not when there is something to do.
@@ -810,6 +852,13 @@ export class ControllerService {
             signal,
             asked ? this.timing.readAttempts : 1
         );
+        // Once for each time that the user connects or tries again
+        const readsAgain = !success && !!asked && (await this._resetChannel());
+
+        // Somebody else had an answer meanwhile, so this isn't silence.
+        if (readsAgain && this._hasAnswered) {
+            return;
+        }
 
         // The user may have asked again while this was trying by itself.
         if (this._asked === asked) {
@@ -824,7 +873,8 @@ export class ControllerService {
 
         asked?.done();
 
-        if (!success && !this._asked) {
+        // After a reset, it reads again right away.
+        if (!success && !readsAgain && !this._asked) {
             await this._rest(signal, this.timing.retryInterval);
         }
     }

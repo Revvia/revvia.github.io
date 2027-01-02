@@ -8,7 +8,7 @@ import { EXAMPLE_PAGES } from './helpers';
 const hex = (text: string) =>
     Uint8Array.from(text.trim().split(/\s+/), (byte) => parseInt(byte, 16));
 
-// Samples from https://metacyclopedia.github.io/serial-protocol/
+// Samples from https://revvia.github.io/docs/en/protocol/
 const request = hex(
     'c9 14 02 4c 44 47 45 54 00 00 00 00 00 00 00 00 00 00 00 00 00 00 81 0d'
 );
@@ -100,6 +100,9 @@ test('refuses everything that is not a request to read', async () => {
         'c9 14 02 52 45 53 45 54 00 00 00 00 00 00 00 00 00 00 00 00 00 00 8a 0d',
         'c9 14 02 43 4c 45 52 52 00 00 00 00 00 00 00 00 00 00 00 00 00 00 95 0d',
         'c9 14 02 52 45 53 54 54 00 00 00 00 00 00 00 00 00 00 00 00 00 00 9b 0d',
+        // The blue adapter to channel A, and to another speed
+        'c9 14 02 53 48 4f 59 00 00 00 00 00 aa 00 00 00 00 00 00 00 00 00 78 0d',
+        'c9 14 02 53 48 4f 58 00 00 00 00 00 aa 00 00 00 00 00 00 00 00 00 79 0d',
         // SHOW with remote control, and SHOW that saves the calibration
         'c9 14 02 53 48 4f 57 00 00 00 00 00 55 00 00 00 0a aa 05 d2 00 51 af 0d',
         'c9 14 02 53 48 4f 57 00 00 00 00 00 aa 00 00 00 0a 55 05 d2 00 51 af 0d',
@@ -233,7 +236,7 @@ test('pages of settings are only sent with an order, and once', async () => {
         await send(order);
         const bytes = [0xc9, 0x14, 2, 0x50, page, ...EXAMPLE_PAGES[page - 1]];
 
-        // The calibration for flux weakening, see docs/writing.md
+        // The calibration for flux weakening, see /docs/en/revvia/writing/
         if (page === 4) {
             bytes[21] = 0x0a;
         }
@@ -262,6 +265,26 @@ test('only the blue adapter gets the command that restarts it', async () => {
     assert.deepEqual(sent, [
         hex(
             'c9 14 02 52 45 53 54 54 00 00 00 00 00 00 00 00 00 00 00 00 00 00 9b 0d'
+        ),
+    ]);
+    assert.deepEqual(told, [sent[0].slice(2, 22)]);
+});
+
+test('only the blue adapter is sent back to channel A, without a calibration', async () => {
+    const { iface, sent, service } = setup();
+    let isBlue = false;
+    service.open({ ...iface, isBlueAdapter: () => isBlue });
+    const told: Uint8Array[] = [];
+    const reset = () => service.sendAdapterChannel((x) => void told.push(x));
+    await assert.rejects(reset(), /REV_4808/);
+    assert.deepEqual([sent.length, told.length], [0, 0]);
+    isBlue = true;
+    await reset();
+    // "SHOY" and local mode. Byte 17 is not aa, which would make the controller use the
+    // calibration after it, and give it back when its settings are read.
+    assert.deepEqual(sent, [
+        hex(
+            'c9 14 02 53 48 4f 59 00 00 00 00 00 aa 00 00 00 00 00 00 00 00 00 78 0d'
         ),
     ]);
     assert.deepEqual(told, [sent[0].slice(2, 22)]);

@@ -15,7 +15,7 @@ import { Problem } from '../controller/problem';
 
 // Gives a firmware file to the blue adapter. It stores the whole file, and then sends
 // it to the controller by itself. It checks the CRC-32 at the end of the file first, so
-// before the last piece of the file, stopping is harmless. See docs/firmware.md.
+// before the last piece of the file, stopping is harmless. See /docs/en/guides/firmware-upload/.
 //
 // The messages are exactly the ones of Votol's program in a recorded update.
 

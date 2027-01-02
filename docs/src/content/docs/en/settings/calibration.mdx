@@ -1,0 +1,83 @@
+---
+title: Calibration
+description: How a Votol controller is calibrated for voltage, current and weak flux, where these values are on serial and CAN, how they are stored, and what wrong ones do.
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+import E from '/src/components/E.astro';
+
+Three numbers adjust a controller to its own parts. They are different in every controller, so **never copy them** from another one or from a settings file of somebody else.
+
+| Value | What it does | Seen in published files |
+| --- | --- | --- |
+| Voltage calibration | Turns the measured voltage into volts | 1116 to 1490 |
+| Current calibration | The same for the current of the battery | 39 to 247 |
+| Weak flux calibration | Turns the angle of the motor control further, the faster the motor turns | 0 to 58 |
+
+<E is="recorded" on="files of other controllers" src="forum-main" />
+
+**The protections depend on the first two.** With a wrong voltage, the controller stops too early or too late, or reports a false undervoltage or overvoltage. <E is="guess" /> With zeros, a controller measured 0 V instead of 93.0 V, and its motor didn't turn. <E is="recorded" on="93 V motorcycle" src="votol-monitor" />
+
+## Where it is
+
+| | Serial, read | Serial, written | CAN, read | CAN, written |
+| --- | --- | --- | --- | --- |
+| Voltage | 13-14, high byte first | Ignored | 114-115, low byte first | Ignored |
+| Current | 15-16, high byte first | Ignored | 112-113, low byte first | Ignored |
+| Weak flux | 84 | **67** | 67 | 67 |
+| Sample | `05 d2`, `00 51`, `0a` | | `d2 05`, `51 00`, `0a` | |
+
+<E is="vehicle" /> <E is="firmware" fw="30, 94, GD73, V3V4, W232, EM100, EM50, FD" /> The numbers are [settings bytes](/docs/en/settings/#all-settings). The sample is 1490, 81 and 10. EM234 has no weak flux calibration.
+
+- **A settings write can't change voltage and current.** The blue adapter sends the values that it read last, whatever the program has. <E is="bench" /> The controller ignores them as well, but versions 30 and 94 give back what was written until the restart. So write what you read. <E is="firmware" fw="30, 94" />
+- **On CAN, don't look for them at 13 to 16.** These bytes are 0 there. <E is="vehicle" />
+
+## How it is stored
+
+The [request for live data](/docs/en/protocol/live-data/#request) has all three values in it. This is how they change:
+
+1. **A normal request (`aa`)** makes the controller use the voltage and current calibration of the message at once. It is not stored, and a restart brings back the old ones. Weak flux is only taken when the request before it asked for axis values.
+2. **A request with `55`** stores what the controller uses at that moment, not what is in this message. It waits until the motor stands still and there is no fault. Weak flux is only stored while axis values are shown.
+3. Afterwards, fault bit 9 is on [until a restart](/docs/en/protocol/read-and-write/#what-happens-after-a-write).
+
+<E is="firmware" fw="30, 94" /> EM_V3-40 sends the `55` twice with its "Calibration" button. <E is="software" src="votol-software" /> We haven't stored a calibration on a real controller this way. A recording of it, with the settings read after a restart, would prove it.
+
+<Aside type="caution" title="Programs that bring their own calibration">
+Until the settings were read, some programs send zeros or fixed numbers of their author. The controller uses them at once. So read the settings first in every program, and restart the controller when the voltage looks wrong. Never press "Calibration" in that state, because that stores the wrong numbers.
+</Aside>
+
+## Voltage
+
+Only needed when the shown voltage isn't the one that a multimeter measures at the battery. <E is="claim" on="Votol manual" src="manuals" />
+
+<Steps>
+
+1. Read the settings and save them. Write down the voltage calibration.
+2. Measure the voltage at the battery, with the motor standing still.
+3. Change the calibration in a program that can do this, and compare the shown voltage again. A first try is the old number, times the measured voltage, divided by the shown one. <E is="guess" />
+4. When it fits, store it ("Calibration" in Votol's programs).
+5. Restart the controller, read the settings, and compare.
+
+</Steps>
+
+## Current
+
+The same with the current. It needs a clamp meter for direct current on a battery wire, and a steady load. Somebody had 35 A on the screen and 10 A in the wire. <E is="claim" on="forum" src="forum-main" />
+
+**Zero sets itself.** At every start, the controller measures what its current sensors say without a current, and stores that. <E is="firmware" fw="94" /> When the result makes no sense, [fault bit 5](/docs/en/faults/) is set in many versions, but not in 94 and FD.
+
+## Weak flux
+
+The name is from Votol (弱磁系数值). It isn't the same as [flux weakening](/docs/en/settings/#byte-22), which is a current. This one turns the angle further with the speed: about rpm × pole pairs × value ÷ 46600 degrees. <E is="firmware" fw="94" />
+
+**On serial, read it at 84 and write it at 67. On CAN, it is always at 67,** and the blue adapter moves it. This was tried on a Metacycle on December 28, 2026: 11 was written to 67. After a restart, 84 was 11, and 67 still 3. Then 10 was written back. <E is="vehicle" />
+
+- **A program that sends back exactly what it read on serial changes this value,** because 67 has something else when it is read. Through the blue adapter, that is always 3. <E is="bench" /> Serial controllers have a number of their own there, which every write sets to 3. <E is="firmware" fw="CAN_63, GD73, V3V4, W232, EM100, EM50, FD" />
+- **Don't take byte 84 of a CAN reading.** It is 0. <E is="vehicle" />
+- **Too much is bad:** 255 held an EM150-2 near 3200 rpm, and 15 from the maker cured it. <E is="claim" on="forum" src="forum-main" />
+
+**How to find it:** let the motor turn fast with the driven wheel off the ground, and look at the [axis values](/docs/en/protocol/live-data/#axis-values). Change the number until the Q current is about 100 to 200 and the D voltage 0 to -300. <E is="claim" on="Votol manual" src="manuals" /> Another document says -200, and its text and pictures don't agree on which value that is. Normally there is no need to change it.
+
+## The hidden panel
+
+Votol's programs for Windows hide the calibration, the remote control and the temperatures. Empty the box "error_count" and type `~` in it while holding Shift, in some versions twice. Both Shift keys and F12 show the same in at least three of them. <E is="software" src="votol-software" /> The "CLR DTC" button that can appear there is [dangerous with the blue adapter](/docs/en/protocol/commands/#clerr).

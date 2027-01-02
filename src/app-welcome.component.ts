@@ -45,7 +45,7 @@ import { TermsService } from './services/terms.service';
         </p>
         <div *if="bluetoothApps">
             {{text('connect.iphone')}}
-            <docs-link page="connecting"></docs-link>
+            <docs-link page="guides/connecting"></docs-link>
         </div>
         <h2>{{text('welcome.terms')}}</h2>
         <terms-text></terms-text>

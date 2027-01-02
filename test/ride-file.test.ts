@@ -19,7 +19,7 @@ import { SpeedUnit } from '../src/ride/units';
 import { TemperatureUnit } from '../src/controller/temperature';
 import { text } from './helpers';
 
-// The format is in docs/ride-format.md.
+// The format is in /docs/en/files/rides/.
 
 const ALL = { hills: true, positions: true };
 const NOTHING = { hills: false, positions: false };

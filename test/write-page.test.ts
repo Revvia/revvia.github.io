@@ -229,7 +229,7 @@ test('what may start the factory mode has its own question, with a wait', async 
         assert.equal(question, text('write.factory.question'));
         assert.equal(
             link!.url,
-            'https://github.com/Revvia/revvia.github.io/blob/master/docs/read-only-settings.md'
+            'https://revvia.github.io/docs/en/settings/locked/'
         );
         // Only the value that is the reason
         assert.match(

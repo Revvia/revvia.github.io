@@ -1,0 +1,97 @@
+---
+title: Locked settings
+description: Why a Votol controller forgets written settings after a restart, what brand 15 and the hidden limits do, which firmware does it, and how to unlock it without other firmware.
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+import E from '/src/components/E.astro';
+
+You write settings, everything looks right, and after a restart the old values are back. Or one value, often the battery current, always stops at the same number. Nothing is broken then. The controller has a factory mode and hidden limits, with which the maker of a vehicle can protect controller, battery and motor.
+
+## Which of the two is it?
+
+Turn the vehicle off and on, and read the settings. Before the restart, versions 30 and 94 show what was sent, not what they stored.
+
+| After the restart | Reason |
+| --- | --- |
+| The brand is number 15, and the last changes are gone | [Factory mode](#factory-mode) |
+| Most values are kept, but a current or voltage limit is lower than you wrote | [A hidden limit](#hidden-limits) |
+
+Votol's programs show brand 15 as `??-12`. In LD-EM, its box is hidden until you type `~~` into the error count field. <E is="software" src="votol-software" />
+
+## Factory mode
+
+Brand 15 is no brand. **A write with it stores none of the settings.** It stores only the model, and hidden upper limits that it takes from that write: overvoltage (2-3), charging current (7-8), phase current (9-10), and in most versions flux weakening (22-23). The controller still confirms the write.
+
+Some versions also **keep the 15**, and a normal write can't replace it. After every start, they report brand 15 again, programs send that back with the next write, and so that write stores nothing either. This is the known "read-only" problem. A write with another brand is stored, but the 15 stays.
+
+The same versions have a second way in: **an undervoltage of exactly 2.1 V.** That write stores the limits and its own brand, but not the 2.1 V. So it can replace the 15.
+
+| Firmware | Brand 15 starts it | 2.1 V starts it | Keeps the 15 |
+| --- | --- | --- | --- |
+| 94, 260S, FD | Yes | Yes | **Yes** |
+| 30, CAN_63, GD73, V3V4, W232, EM100, EM50, EM234, V5.0, EM80S, EM100GT | Yes | No. **They store 2.1 V as the real limit,** which hardly protects the battery | No |
+
+<E is="firmware" fw="all in the table" /> On a Metacycle with 94, this was tried on January 1, 2027: one write with brand 15 locked it. The lock survived turning it off, and a changed battery current was gone after the restart. <E is="vehicle" />
+
+The lock doesn't touch driving, restarting or a firmware update. <E is="firmware" fw="94" />
+
+## Hidden limits
+
+**Every normal write is cut to the limits of the last factory mode write.** The battery current while driving (17-18) is cut to the limit of 7-8, except in EM234. Without a factory mode write, the limits are 200.0 V, 1000 A, 15000 and 5000. <E is="firmware" fw="30, 94, CAN_63, GD73, V3V4, W232, EM100, EM50, EM234" />
+
+- **No message returns them,** so no program can show them.
+- **They can be found.** Store the highest values with a normal write, restart, read, and put the old values back. In between, the controller really has these high values, so don't drive. On an unlocked Metacycle, this gave 86.0 V, 550 A, 9960 and 3000. <E is="vehicle" />
+- **Only another factory mode write changes them,** up or down. It overwrites all of them, so a value that is too low becomes a limit too.
+- Installing firmware changes neither the limits nor the brand, because they are stored with the settings. <E is="firmware" fw="30, 94" />
+
+## Unlocking
+
+One write is enough for 94, and no other firmware is needed: everything as it was read, but brand 0, an undervoltage of 2.1 V, and the wanted limits in 2-3, 7-8, 9-10 and 22-23. Then restart. The settings are as before, with brand 0. <E is="vehicle" />
+
+**The problem is to know that it is like 94.** Any other firmware would really store the 2.1 V and the high limits. The version number [says nothing](/docs/en/adapters/blue/#reading-settings) on CAN, and a 15 that version 94 stored stays when 30 is installed over it. So find out with harmless writes first:
+
+<Steps>
+
+1. Save the settings. Restart the controller, so that it shows what it has stored.
+2. Write everything as read, with brand 15, but the new highest current in 7-8. This only stores the limits. Without it, the next step would cut the settings to the old limits. Restart.
+3. Write everything as it was, with brand 0. Restart and read. **If the brand is 0 now, it is a firmware like 30, and you are done.**
+4. If it is 15 again, do step 3 once more, in case the first write wasn't stored.
+5. If it is 15 both times, it is like 94. Write the same with the new highest current and 2.1 V. Restart and read: brand 0, and the old undervoltage.
+
+</Steps>
+
+If the undervoltage reads 2.1 V after the last step, write the right one back at once.
+
+- **Tested:** on January 1, 2027, a locked Metacycle with 94 was unlocked through the blue adapter in this way, with 4 writes in about 55 seconds. Another program then wrote a new current, which stayed after a restart. <E is="vehicle" />
+- **Not tested on a controller:** firmware 30, a higher limit than before, and a write that gets lost in between. Firmware 30 and 94 were only simulated with their own code.
+- **Revvia has a button for it,** see [how it does this](/docs/en/revvia/writing/#unlocking).
+
+<Aside type="caution" title="Higher limits stay">
+After that, nothing in the controller stops a current that is too high for it, the battery or the wires. Choose limits only as high as you need them.
+</Aside>
+
+## The repair with other firmware
+
+A video of a repair installs firmware 30 and then 94. This is what its steps do, read from both programs and played in a simulation. <E is="firmware" fw="30, 94" /> <E is="claim" on="video" src="unlock-video" />
+
+| Step in the video | What happens in the controller |
+| --- | --- |
+| High battery and sport current, brand `??-12`, write | A factory mode write. The battery current becomes the new limit, also for the sport current |
+| Brand "common", write, and again with brand 0 | Probably nothing useful: with firmware like 94, the stored 15 stays |
+| Install firmware 30 | Settings, limits and the 15 stay |
+| Write, then `??-12`, then "common" | **This is the repair.** 30 stores the brand of every normal write, so "common" replaces the 15 |
+| Install firmware 94 | Back to a newer program. It doesn't lock the controller again by itself |
+| Write with "common", restart, read | The settings are stored, up to the new limits |
+
+In the video, 700 A was written for the sport current, and 550 A came back. That is the new limit.
+
+**This way has more risks.** Wrong firmware can make the controller unusable: 30 and 94 only run with the boot program of controllers with CAN. People report an EM100 that no longer answered after it. The limits for overvoltage and phase current also become whatever was on the screen. See [firmware update](/docs/en/firmware/update/).
+
+## Another lock in EM80S
+
+The firmware EM80S has a lock of a different kind, which its file name calls "lock after first connect". It can ignore normal programs until a secret exchange of messages took place. Whether it is active after turning on couldn't be seen in the code. It has nothing to do with brand 15. <E is="firmware" fw="EM80S" />
+
+## When it isn't brand 15
+
+If a value is cut with another brand, only a hidden limit is in the way. If nothing at all is stored, something else is wrong. Save the settings from before and after, and ask the seller of the vehicle or the controller.

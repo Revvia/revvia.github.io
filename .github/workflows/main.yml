@@ -30,6 +30,9 @@ jobs:
               with:
                   node-version: lts/*
                   cache: npm
+                  cache-dependency-path: |
+                      package-lock.json
+                      docs/package-lock.json
 
             - run: npm ci
 
@@ -37,6 +40,14 @@ jobs:
 
             # Type-checks before building
             - run: npm run build
+
+            # After the app, which empties the folder and stores everything in it
+            # for offline use
+            - run: npm --prefix docs ci
+
+            - run: npm run build:docs
+
+            - run: npm --prefix docs test
 
             - run: npm test
 

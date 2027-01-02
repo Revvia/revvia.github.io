@@ -3,8 +3,9 @@
     "private": true,
     "scripts": {
         "build": "npm run typecheck && vite build",
-        "format": "prettier --ignore-unknown --write src test site \"*.ts\"",
-        "format:check": "prettier --ignore-unknown --check src test site \"*.ts\"",
+        "build:docs": "npm --prefix docs run build",
+        "format": "prettier --ignore-unknown --write src test site \"*.ts\" \"docs/**/*.{ts,mjs,css}\"",
+        "format:check": "prettier --ignore-unknown --check src test site \"*.ts\" \"docs/**/*.{ts,mjs,css}\"",
         "generate-pwa-assets": "pwa-assets-generator",
         "reinstall": "rm -rf node_modules package-lock.json && npm install",
         "start": "vite",

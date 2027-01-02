@@ -1,0 +1,128 @@
+---
+title: Messages of the controller
+description: The four CAN messages that a Votol controller sends by itself, byte by byte, with voltage, current, speed, gear, temperatures and faults.
+---
+
+import E from '/src/components/E.astro';
+import Frames from '/src/components/Frames.astro';
+
+A Votol controller with CAN sends four messages by itself, about 20 times a second. They have most of what the [live data](/docs/en/protocol/live-data/) has, without asking. Only the complete fault bits and the state need a request.
+
+Unless marked otherwise, it was recorded on a Metacycle <E is="vehicle" /> and a 93 V motorcycle <E is="recorded" on="93 V motorcycle" src="votol-monitor" />, and read in the programs <E is="firmware" fw="94, 30" />. 260S sends them too, CAN_63 only `10261022` and `10261023`.
+
+- **Numbers of two bytes have the low byte first:** `a2 03` is `03a2`, or 930.
+- **How often:** every 50 ms on the Metacycle. On the 93 V motorcycle 61 ms on average, mostly 49 to 72, and the four come 5 to 10 ms after each other.
+- **On another [channel](/docs/en/protocol/can/#channels), the IDs change too.** Each channel after A takes hexadecimal `10` off. On channel B they were `10261012`, `10261013`, `10085590` and `10095590`, and the display no longer showed "P".
+
+## 100955a0
+
+| Byte | Meaning |
+| --- | --- |
+| 0-1 | Voltage in 0.1 V |
+| 2-3 | Current in 0.1 A, with sign. Negative is back into the battery |
+| 4-5 | [Speed number](#speed-number), without direction |
+| 6 | Temperature of the controller in °C, plus 40 |
+| 7 | Temperature of the motor in °C, plus 40 |
+
+<Frames label="100955a0 from a 93 V motorcycle, a Metacycle and an EM150/2-SP" text={`100955a0  a2 03 00 00 00 00 88 41\n100955a0  00 00 00 00 49 00 4c 41\n100955a0  f6 01 fb ff 00 00 42 e6`} />
+
+1. 93.0 V, 0 A, standing, 96 °C and 25 °C. 96 °C is probably only a [start value](/docs/en/protocol/live-data/#start-temperature).
+2. 0 V because the voltage calibration was wrong, speed number 73, 36 °C and 25 °C.
+3. 50.2 V, −0.5 A, 26 °C, and 190 °C for a motor without a sensor. <E is="recorded" on="EM150/2-SP" src="forum-can" />
+
+**The temperatures don't always match.** On a Metacycle, the controller's was 12 to 17 °C higher here than in the live data, and the motor's was the same. The reason is unknown. The numbers also have different offsets: 50 in the live data, 40 here, and none in `10261023`.
+
+## 10261022
+
+| Byte | Meaning |
+| --- | --- |
+| 0 | Some [faults](#faults-in-them) |
+| 1 | [Gear and switches](#gear) |
+| 2-3 | [Speed number](#speed-number) |
+| 4-5 | Voltage in 0.1 V |
+| 6-7 | Current in 0.1 A, with sign |
+
+<Frames label="10261022 from a Metacycle" text={`10261022  00 30 49 00 00 00 00 00\n10261022  00 00 00 00 00 00 03 00`} />
+
+The first is low gear, forward, speed number 73. The second is park with 0.3 A.
+
+### Gear
+
+| Bits | Meaning |
+| --- | --- |
+| `c0` | `00` low, `40` mid, `80` high, `c0` sport |
+| `30` | `00` park, `10` reverse, `20` neutral, `30` forward |
+| `08` | The side stand is down |
+| `04` | Cruise control is on |
+| `02` | Brake. The kill switch of a Metacycle sets it too |
+| `01` | Locked |
+
+Seen on a Metacycle: `30` drive in low gear, `40` park, `48` with the stand down, `70` drive, `72` with brake, `74` with cruise, `f0` sport, `50` reverse, `60` neutral, `61` neutral and locked. <E is="vehicle" /> High comes from the programs and from other vehicles.
+
+- **Corrected:** programs for a Fox R call `01` charging. <E is="code" on="Fox R" src="fox-esp32" /> On the Metacycle it was the anti-theft lock. It can be both if that vehicle locks while it charges. <E is="guess" />
+- These aren't the [gear bits of the live data](/docs/en/protocol/live-data/#gear-flags).
+
+## 10261023
+
+| Byte | Meaning |
+| --- | --- |
+| 0 | Temperature of the controller in °C, no offset |
+| 1 | Temperature of the motor in °C, no offset |
+| 2 | Always 0 |
+| 3 | The three Hall sensors as a number, 1 to 6 |
+| 4 | Throttle, 0 to 100 %. The live data doesn't have this |
+| 5 | Always 0 |
+| 6-7 | Some [faults](#faults-in-them) |
+
+<Frames label="10261023 from a Metacycle" text={`10261023  22 19 00 01 64 00 04 00`} />
+
+34 °C, 25 °C, full throttle, and too low a voltage. A program for the Unu scooter has another list of faults. <E is="code" on="Unu" src="librescoot" />
+
+## 100855a0
+
+It was decoded by reading the programs and comparing recordings with `10261022`. <E is="firmware" fw="94, 30" /> <E is="vehicle" />
+
+| Byte | Bits | Meaning |
+| --- | --- | --- |
+| 0 | `06` | Gear: `00` low, `02` mid, `04` high |
+| 0 | `01` | Remote control is on |
+| 0 | `c0` | Always set in recordings. The program uses them for the lock, but no change was seen |
+| 1 | `20` | Not in park |
+| 1 | `10` | Off while the side stand is down |
+| 1 | `08` | Off while braking |
+| 1 | `03` | Direction, together with the bits above, see below |
+| 2 | `80` | Ready |
+| 2 | `03` | State |
+| 3 | | Always `64`, 100. Probably a share in % |
+| 4-5 | | Throttle, 0 to 200 |
+| 6-7 | | Some faults. What each bit means is open |
+
+Byte 1 was `3a` forward, `39` reverse, `3b` neutral, `1b` park, `0b` stand down, `32` drive and brake, and `13` park and brake. <E is="vehicle" />
+
+<Frames label="100855a0 from a 93 V motorcycle" text={`100855a0  c0 3a 08 64 c8 00 01 40`} />
+
+Low gear, forward, full throttle. This motorcycle always had `01 40` in the last bytes, with a fault for too low a voltage.
+
+## Speed number
+
+**The number isn't always the rpm of the motor.** It depends on the firmware and, in 94, on the option of the port with [function 11](/docs/en/settings/ports/#function-11), "One-wire display". <E is="firmware" fw="94, 30" />
+
+| Firmware | Option | Number |
+| --- | --- | --- |
+| 30 | Any | The rpm of the motor |
+| 94 | U | The rpm of the motor |
+| 94 | F, or no such port | The rpm divided by about 1.19, with 16 pole pairs |
+| 94 | D | As F. If "Speedometer correction" ([byte 43](/docs/en/settings/#byte-43)) isn't 0, it is used instead |
+
+On a Metacycle with F, the live data had 1.18 to 1.21 times this number. <E is="vehicle" /> What a [display](/docs/en/can-messages/display/#speed) makes of it is its own matter.
+
+## Faults in them
+
+Each message has only some of the [fault bits](/docs/en/faults/), in its own order. <E is="firmware" fw="94, 30" />
+
+| Message | Byte | Bits |
+| --- | --- | --- |
+| `10261022` | 0 | `01` and `08`: 1, too much current. `02`: 3, motor Hall. `04`: 7, throttle. `10`: 17, brake failure |
+| `10261023` | 6 | `01`: 1, too much current. `02`: 4, voltage too high. `04`: 2, voltage too low. `08`: 12, motor too hot. `10`: 27, controller too hot |
+
+Recordings of a Metacycle have only the throttle fault in the first (185,900 messages) and the low voltage in the second. <E is="vehicle" /> The throttle fault isn't in `10261023`. The other bits come only from the programs. A recording with such a fault would prove them.

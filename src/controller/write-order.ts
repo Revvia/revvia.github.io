@@ -23,7 +23,7 @@ import { toWriteLayout, WRITTEN_WEAK_FLUX_BYTE } from './write-layout';
 // Decides what may be written to a controller. Everything here is a pure
 // function, except that a WriteOrder can only be used once.
 //
-// What is known about writing, and what is only assumed, is in docs/writing.md.
+// What is known about writing, and what is only assumed, is in /docs/en/revvia/writing/.
 
 const COUNT = PAGES * PAGE_BYTES;
 // These don't count when settings are compared. The last bytes of page 7 are
@@ -44,13 +44,13 @@ export const forbiddenFaults = (faults: readonly number[]) =>
     faults.filter((x) => FORBIDDEN_FAULTS.includes(x));
 
 // Writing to the memory. After a write, that may only mean that the controller has
-// to be restarted, see docs/writing.md.
+// to be restarted, see /docs/en/revvia/writing/.
 export const MEMORY_FAULT = 9;
 
 // This brand is none, but the factory mode of the firmware. Then a write stores no
 // settings, only the model and hidden upper limits, and after a restart the old
 // ones are back. A controller that keeps this brand does that with every write that
-// has it. See docs/writing.md.
+// has it. See /docs/en/revvia/writing/.
 export const isLocked = (settings: Settings) =>
     readField(settings, fields.brand) === 15;
 

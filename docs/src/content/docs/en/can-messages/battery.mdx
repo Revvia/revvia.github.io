@@ -1,0 +1,84 @@
+---
+title: Battery and charger
+description: CAN messages of the battery and charger of a Sondors Metacycle, what wakes the battery, and whether it reports its current when asked.
+---
+
+import E from '/src/components/E.astro';
+
+What is on this page comes from recordings of one Sondors Metacycle. <E is="vehicle" /> The batteries of a Fox R and a Talaria are on [Other vehicles](/docs/en/can-messages/other-vehicles/).
+
+## Turning it on
+
+- **It needs 12 V at the charging port, not a CAN message.** A [battery activator](https://metacyclopedia.github.io/battery-activator/) or the charger does that. <E is="vehicle" />
+- After it was disconnected and connected again, it stayed silent until the activator or the charger was used. <E is="vehicle" />
+- **It turns off about 15 to 20 seconds after the last message of the controller or the charger.** Switching the vehicle on wakes it again. <E is="vehicle" /> So a silent bus doesn't mean that the battery is disconnected.
+- **Pairing with the vehicle:** nothing was found that checks it. One owner reports that a Metacycle with another battery, without CAN, does nothing. <E is="claim" on="forum" src="forum-metahack" />
+
+See Metacyclopedia for the [battery](https://metacyclopedia.github.io/battery/) and the [charger](https://metacyclopedia.github.io/charger/) themselves.
+
+## 10261051
+
+Every 101 ms, also while the controller is off. So the battery sends it.
+
+| Byte | Value | Meaning | How we know |
+| --- | --- | --- | --- |
+| 0 | `01`, `02` while charging. Before the afternoon of December 28, 2026 it was `ff`, also while charging | State. Why it changed is unknown | <E is="vehicle" /> |
+| 1 | `02` on, `01` off | Main relay of the battery | <E is="vehicle" /> |
+| 2 | Always `54` | Unknown | |
+| 3 | `00`, later `0f` | Unknown. It changed on the same afternoon | |
+| 4 | 0 to 100 | **Charge in %.** The bars of the display follow it, also when only this byte was changed in a simulation: one bar for each 10 % that was started. It rose 1 % in about 125 seconds of charging | <E is="vehicle" /> |
+| 5 | 3 to 28 | Perhaps a temperature in °C. It rose slowly during each day of use and charging, and is the same as byte 1 of `10261101` | <E is="guess" /> |
+| 6 | Always `05` | Unknown | |
+| 7 | `00` | Unknown | |
+
+To prove byte 5, compare it with a thermometer on a cold and on a warm battery.
+
+## 10261101
+
+Every 101 ms, with the other one.
+
+| Byte | Value | Meaning | How we know |
+| --- | --- | --- | --- |
+| 0 | `fa` (250). `00` and `32` for a moment when it wakes up | Perhaps 250 A allowed out of the battery | <E is="guess" /> |
+| 1 | As byte 5 of `10261051` | Perhaps a temperature | <E is="guess" /> |
+| 2 | `00`, from December 28, 2026 on `24` (36) | Perhaps 36 A allowed back into it | <E is="guess" /> |
+| 3 to 7 | `00` | Unknown | |
+
+- **For the guess:** the controller reads the bytes 0-1 and 2-3 as [current limits](/docs/en/can-messages/#accepted). <E is="firmware" fw="94, 30, 260S" /> Strong electric braking stopped at −36.0 A in two recordings. <E is="vehicle" />
+- **Against it:** −34.1 A was also recorded while byte 2 was still 0. And the controller reads two bytes as one number, which gives more than 1000 with the temperature in it, so it wouldn't limit anything.
+- **It isn't the current itself.** Neither message changed while the current went from 223 A to −36 A. <E is="vehicle" />
+
+## Asking for current
+
+**Does the battery report its current when it is asked? No result for the Metacycle.** No document has a request for this battery, and none was tried.
+
+- **By itself, it doesn't.** The current on the bus comes from the controller, in [`100955a0`](/docs/en/can-messages/controller/#100955a0) and [`10261022`](/docs/en/can-messages/controller/#10261022). While the vehicle charges, the controller is silent and no message has a voltage or a current. <E is="vehicle" />
+- **One candidate:** an empty message (0 data bytes) with the 11-bit ID `202`. Somebody measured that the [battery of a Talaria](/docs/en/can-messages/other-vehicles/#talaria-battery) answers it with its voltage and current. <E is="recorded" on="Talaria battery" src="talaria" /> Greenway makes that battery, and [is said](https://www.reddit.com/r/metacycle/comments/ztytv7/metacycle_general_information_oem_parts_mods_etc/) to make the Metacycle's too. <E is="claim" on="Reddit" />
+- **Against it:** the Talaria's battery is silent until asked and has only 11-bit IDs. The Metacycle's talks by itself with 29-bit IDs, so its program is a different one.
+- **Searched** on January 1, 2027: the saved forum threads about Votol and the Metacycle, other projects on GitHub, all firmware that was read, and the web for Greenway, the Metacycle and its IDs.
+- **What would settle it:** a recording of that one request on a Metacycle, repeated a few times because a sleeping battery can miss it. New IDs `101`, `201` and `401` with a current that matches the controller's would be a yes. Silence wouldn't be a sure no. What else the vehicle does with such a message is unknown.
+
+## Charger
+
+`10261041`, every 50 ms, only while charging. <E is="vehicle" />
+
+| Byte | Value |
+| --- | --- |
+| 0 | `02`, `03` after 0.2 seconds, `02` after 2 seconds, `05` after about 30 seconds |
+| 1 | `12` |
+| 2 | First `71`, later `0f` to `32`, rising slowly. Perhaps its temperature <E is="guess" /> |
+| 3 to 7 | `00` |
+
+What happens after plugging it in: `556` comes about 0.5 seconds before the rest, the battery opens its main relay, and the controller loses power. Its messages stop 1 to 2 seconds later.
+
+- The charger also charges when the communication fails. <E is="vehicle" />
+- No firmware that was read knows `10261041`. <E is="firmware" fw="all read" />
+- A project for the Fox R can imitate this message. <E is="code" on="Fox R" src="fox-esp32" /> That defeats a check of the maker, so it isn't a good idea.
+
+## After charging
+
+Seen once, on January 1, 2027, with the vehicle still switched on. <E is="vehicle" />
+
+- After unplugging, the main relay stayed off. About every 33 seconds, the controller started with about 62 V and stopped within 5 seconds.
+- Switching off for 11 seconds didn't help. **22 seconds did:** the battery went silent after 19, and then the relay closed and the controller had 77 V.
+- Without charging before, switching off for 5 seconds is enough.

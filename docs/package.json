@@ -1,0 +1,15 @@
+{
+    "name": "revvia-docs",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "build": "astro build --outDir ../dist/docs",
+        "start": "astro dev",
+        "test": "node --test \"test/*.test.ts\""
+    },
+    "dependencies": {
+        "@astrojs/starlight": "0.43.4",
+        "astro": "7.5.8",
+        "starlight-links-validator": "0.28.1"
+    }
+}

@@ -1,0 +1,87 @@
+---
+title: Settings files (.ini)
+description: The .ini files of Votol's programs line by line, what the random numbers at their end are, what each program changes when it saves or writes, and how a file differs from the controller.
+---
+
+import E from '/src/components/E.astro';
+
+Votol's programs for Windows save the settings in a file with the ending `.ini`. Many other programs read and write the same format. <E is="software" src="votol-software" />
+
+## Lines
+
+- **119 lines with one decimal number each,** from 0 to 255, and nothing else. No names, no sections, although the ending suggests it.
+- **Line 1 is byte 0.** So line = [settings byte](/docs/en/settings/#all-settings) + 1.
+- The lines end like on Windows, with a carriage return and a line feed.
+- **Some versions write a sign:** -1 is 255, and -128 is 128.
+- Numbers of two bytes have the high byte first, like on [serial](/docs/en/protocol/read-and-write/#where-serial-and-can-differ).
+- There is no checksum, no date, and no name of the controller.
+
+For example, the lines 3 and 4 with 3 and 92 are 3 × 256 + 92 = 860, an overvoltage of 86.0 V.
+
+All 27 different files from other people that were checked have exactly 119 numbers. <E is="recorded" on="files of other controllers" src="forum-main" />
+
+## Random numbers
+
+**The last 7 lines (bytes 112 to 118) aren't settings.** On serial, they are leftovers: the last bytes of the message that was sent before. So two files that were saved right after each other can differ there. Ignore them when you compare.
+
+| What was sent before | What is in the last 7 lines |
+| --- | --- |
+| Settings | The bytes 10 to 16: end of the phase current, undervoltage, voltage and current calibration. A Metacycle has `e8 02 26 05 d2 00 51` |
+| Live data | Live values: the end of the speed, temperature of the controller and of the motor (each plus 50), 2 unknown bytes, gear and status |
+| Nothing yet | Zeros |
+
+- On a Metacycle, two files that were saved 33 seconds apart had zeros and then `00 33 32 00 00 09 00`. That is 1 °C and 0 °C, and the live data showed the same temperatures. <E is="vehicle" />
+- Of the 27 files of others, 14 have exactly their own bytes 10 to 16 there, 5 have zeros, and 2 have live values. In the others, the settings were probably edited afterwards, and the last lines still show the old ones. <E is="recorded" on="files of other controllers" src="forum-main" />
+- No firmware was found that fills these bytes on serial. <E is="firmware" fw="CAN_63, GD73, V3V4, W232, EM100, EM50, FD" />
+- **Line 102 (byte 101)** is such a leftover too, on controllers with a serial plug. It is the same as line 119 then. See [CAN setting](/docs/en/settings/#can-setting).
+
+On CAN, the calibration is at 112 to 115. Votol's programs never see that.
+
+## What a file doesn't tell
+
+**A file saved by EM_V3-40 shows what the program would write, not what the controller had.** <E is="software" src="votol-software" />
+
+| Line | Byte | What is different |
+| --- | --- | --- |
+| 1 | 0 | A model that the program doesn't know becomes 5 (EM-30S). Through the blue adapter, it is always 20 |
+| 14-17 | 13-16 | The calibration of the controller that was read. [Writing doesn't change it](/docs/en/settings/calibration/#where-it-is) |
+| 47, 52 | 46, 51 | Some bits are always 0 |
+| 50, 51 | 49, 50 | Through the blue adapter, the version of the adapter |
+| 53-54 | 52-53 | Rounded to a whole percent |
+| 68 | 67 | The [weak flux calibration](/docs/en/settings/calibration/#weak-flux). The controller sends something else there |
+| 69-84, 86-101 | Ports | The first digit is always `c`. On a Metacycle, line 83 (PC15) is 200 instead of 88 |
+| 85 | 84 | The weak flux calibration as it was read. After a change, it is still the old value |
+
+- **When it opens a file, EM_V3-40 takes line 85 and ignores line 68.** So a weak flux value that was changed and then saved is lost.
+- Only a file of a program that saves what it read, or a recording, shows what the controller had.
+- **A file without a controller is worthless as a backup.** Some published files were saved before everything was read: the throttle voltages and all ports are 0. Writing one would turn off throttle and brakes. <E is="recorded" on="files of other controllers" src="forum-main" />
+
+## What programs change
+
+With **every** write, also when only one setting was changed:
+
+| Program | What it changes |
+| --- | --- |
+| EM_V3-40, V3-50 and all other Votol programs that were checked | Everything in the table above. Byte 67 gets the weak flux value, which is right. It sends all pages a second time without an answer, says that it was successful in any case, and doesn't read back |
+| <span id="rotation"></span>**EM_V3-EMsport-SIA-1, EM_V3-sport-9** | The same, and they **invert the motor rotation** (byte 46, bit `80`). They show it correctly, but write the opposite. They don't use byte 101 |
+| Some apps of other people | They send back byte 67 as they read it, so the weak flux calibration becomes 3. One sets the brand to 0 and puts a calibration byte at 101 <E is="code" /> |
+| Revvia | Nothing but the chosen settings, see [how it writes](/docs/en/revvia/writing/) |
+
+<E is="software" src="votol-software" />
+
+- **With the two programs that invert the rotation,** read again after every write, check "Motor rotation changing", and keep the driven wheel off the ground for the first test. The motor may turn the other way.
+- What the first digit of a port does isn't known. So neither is what changes when PC15 goes from `58` to `c8` or back. The blue adapter [makes a 5 of it](/docs/en/adapters/blue/#values-that-it-changes) anyway. <E is="bench" />
+
+## What Revvia saves
+
+Revvia saves what it read, in the same format, and opens all files like EM_V3-40 does: it takes line 85, not line 68. With Revvia CAN Bridge or a CANable, the lines 1, 50, 51, 68, 102 and 113 to 119 are 0, because the CAN bus has nothing for them.
+
+## Before you use a file of somebody else
+
+- The file doesn't say for which firmware it is. The numbers of [two families](/docs/en/settings/#two-families-of-firmware) don't fit each other.
+- The model and the version in it say little. All 27 files have the model 10, 20 or 30, also those of a 100GTR and an EM80S.
+- Compare it with your own settings, and only take single values from it.
+
+## VLP1
+
+The Android app VotolLoli shares settings in another format with 124 bytes: the text "VLP1", the 119 bytes, and the XOR of them. <E is="code" on="VotolLoli" />

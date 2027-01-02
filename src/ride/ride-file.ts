@@ -18,12 +18,11 @@ import { Problem } from '../controller/problem';
 import { readField } from '../controller/field-values';
 import type { Sample } from '../controller/history';
 
-// The format is described in docs/ride-format.md. Change both together.
+// The format is described in /docs/en/files/rides/. Change both together.
 
 const FORMAT = 'revvia-ride';
 const VERSION = 1;
-const DESCRIPTION =
-    'https://github.com/Revvia/revvia.github.io/blob/master/docs/ride-format.md';
+const DESCRIPTION = 'https://revvia.github.io/docs/en/files/rides/';
 
 // More than a day of everything. A file is read into memory as a whole.
 export const MAX_FILE_SIZE = 200e6;
