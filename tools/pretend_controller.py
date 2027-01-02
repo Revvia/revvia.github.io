@@ -3,8 +3,8 @@
 
 usage: tools/pretend_controller.py [--port /dev/ttyACM0]
 
-Needs a CANable 2 with its serial (slcan) firmware, on Linux or macOS. Connect its H
-and L with those of the adapter to try, for example Revvia CAN Bridge, and nothing else. NEVER USE THIS ON A VEHICLE. It listens
+Needs a CANable 2 with its serial (slcan) firmware or Revvia CAN Bridge, on Linux or macOS.
+Connect its H and L with those of the other adapter, the one to try, and nothing else. NEVER USE THIS ON A VEHICLE. It listens
 first, and stops when anything is there. End it with Ctrl+C.
 
 It has the settings of a Sondors Metacycle that were recorded on 2026-12-31. It keeps
@@ -187,7 +187,8 @@ class Controller:
 
 
 # Frames also have such digits, but not at the beginning.
-VERSION = re.compile(rb"(^|\r)[0-9a-f]{7}[^\r]*\r")
+# Of the CANable 2, or of Revvia CAN Bridge
+VERSION = re.compile(rb"(^|[\r\x07])([0-9a-f]{7}[^\r]*|V[0-9]{4})\r")
 
 
 class Canable:
@@ -228,11 +229,13 @@ class Canable:
         self.write(f"t{frame_id:03x}{len(data)}{data.hex()}\r")
 
     def lines(self, seconds):
-        """Returns what arrived, without waiting for more."""
+        """Returns what arrived, without waiting for more. Errors of commands are left out."""
         if not select.select([self.file], [], [], seconds)[0]:
             return []
 
-        *lines, self.text = (self.text + os.read(self.file, 4096)).split(b"\r")
+        *lines, self.text = (
+            (self.text + os.read(self.file, 4096)).replace(b"\x07", b"").split(b"\r")
+        )
 
         return lines
 
@@ -257,6 +260,7 @@ def parse(line):
 def find_port():
     ports = [
         *glob.glob("/dev/serial/by-id/*CANable*"),
+        *glob.glob("/dev/serial/by-id/*Revvia_CAN_Bridge*"),
         *glob.glob("/dev/tty.usbmodem*"),
     ]
 
@@ -315,7 +319,7 @@ class Player:
                 self.alone = 0
 
             self.alone += 0 if is_asked else 1
-            self.next_at = now + (0.05 if is_asked else 2)
+            self.next_at = now + (0.05 if is_asked else 0.2)
             self.canable.send(0x100, bytes(8))
 
 
@@ -339,7 +343,7 @@ def main():
     except KeyboardInterrupt:
         pass
     except OSError:
-        sys.exit("The CANable is gone or hangs. Unplug it from the computer, and plug it in again.")
+        sys.exit("The adapter is gone or hangs. Unplug it from the computer, and plug it in again.")
     finally:
         with contextlib.suppress(OSError):
             canable.close()
