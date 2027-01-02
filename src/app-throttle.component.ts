@@ -111,10 +111,7 @@ const volts = (value: number) => withUnit(showDecimal(value, 2), 'V');
             <h2>{{text('throttle.measure')}}</h2>
             <div class="body">
                 <div class="notice">
-                    <p>
-                        <b>⚠ {{text('throttle.untested')}}</b>
-                    </p>
-                    <p>{{text('throttle.safety')}}</p>
+                    <p>⚠ {{text('throttle.safety')}}</p>
                     <p>{{text('throttle.wires')}}</p>
                 </div>
                 <details>

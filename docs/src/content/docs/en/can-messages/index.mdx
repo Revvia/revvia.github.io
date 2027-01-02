@@ -62,17 +62,18 @@ Read in the programs of 94, 30 and 260S. <E is="firmware" fw="94, 30, 260S" /> *
 | `105aa0a5` | Byte 0: `01` valid, `06` gear, `80` off means lock. Byte 1: electric braking in % | Gear, lock and braking |
 | `105ba0a5` | Byte 0: `01` off means lock | Lock |
 | `0cff55a1`, `0cff55a2` | Byte 4: battery charge. In the first, `40` in the bits `c0` of byte 6 | Charge. Those bits set [fault 31](/docs/en/faults/#bit-31) |
-| `10261101` | Bytes 0-1 and 2-3 | Limits for the current out of the battery and back into it |
+| `10261101` | Bytes 0-1 and 2-3. In 30 only byte 0 | Limits for the current out of the battery and back into it. 30 has only the first |
 | `1800f905` | Bytes 6-7, in 0.1 A | Current limit |
 | `358` | Bytes 0-1 and 4-5, per mille | Share of the sport current and the phase current |
-| `100ca3a5` | | Starts a long timer. Its use is unknown |
-| `100855a0` and the same ID on other channels | | Only for a second controller that follows a first one, with port function 64: throttle, gear and brake |
-| `10261002` | | The speed of a second controller. Only 94 and 260S |
+| `100ca3a5` | | Received, but without an effect |
+| `100855a0` and the same ID on other channels | | Only for a second controller that follows a first one, with port function 64: throttle, gear and brake. Only 94 and 260S |
+| `102610x2`, the `10261022` of another channel | Speed and current | The other controller, for limited slip with port function 119. Only 94 and 260S |
 | `1026105a` | | Received and ignored |
 
 - `10261041` and `10262001` aren't accepted.
 - No message sets the size of the wheel or the unit of the speed. The [display](/docs/en/can-messages/display/) decides that.
-- CAN_63 takes messages too, but which IDs wasn't found.
+- **CAN_63 obeys none.** Any message only tells it that somebody is there. Without one in the first 3 seconds after a start, it stops sending. <E is="firmware" fw="CAN_63" />
+- **There is no time limit for the battery's messages.** When they stop, the last limit stays until the restart. <E is="firmware" fw="94, 30, 260S" />
 - Votol's list of blink codes has "no messages on the CAN bus", so some controllers seem to expect messages. <E is="claim" on="fault sheet" src="fault-sheet" />
 
 To prove one of these, it has to be sent to a controller on a desk or a stand while recording what changes.

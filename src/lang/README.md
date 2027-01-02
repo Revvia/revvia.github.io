@@ -11,6 +11,8 @@ The English texts are in `en-us*.ts` in this folder. Every other language has a 
 | `check.ts`                                                         | For the tests: the words for "not", and texts that are the same as in English on purpose                |
 | `english.json`                                                     | For the tests: which English text each translation belongs to. Only `npm run translated` writes it      |
 
+The English texts are short, and don't say how sure a claim is or who tried it. The [documentation](https://revvia.github.io/docs/) does that.
+
 ## Translating a language
 
 1. Read "Rules" and "Plurals" below. Then fill in the glossary in the `README.md` of your language, and use those words everywhere.

@@ -165,6 +165,8 @@ test('functions of ports that are a risk', () => {
     const table: [string, 'any' | 'gets' | 'loses', number[]][] = [
         // The motor turns by itself.
         ['selfLearning', 'gets', [21]],
+        // Drives backward without the throttle
+        ['reversePort', 'gets', [30]],
         // Motor temperature sensors
         ['temperaturePort', 'loses', [37, 51, 52]],
         // Side stand, brakes, emergency stop
@@ -289,8 +291,10 @@ test('a port warns about the function that it has', () => {
     assert.deepEqual(risks('portPd0Program', 51), ['temperaturePort']);
     assert.deepEqual(risks('portPd0Program', 16), ['interlockPort']);
     assert.deepEqual(risks('portPd0Program', 21), ['selfLearning']);
+    assert.deepEqual(risks('portPd0Program', 30), ['reversePort']);
     assert.deepEqual(risks('portPd0Program', 120), ['canId']);
     assert.deepEqual(risks('portPd0La', 15), ['safetyPort']);
+    assert.deepEqual(risks('portPd0La', 30), ['reversePort']);
     assert.deepEqual(risks('portPd0La', 2), []);
     assert.deepEqual(risks('portPd0La', 51), []);
     // The function above says it already.

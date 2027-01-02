@@ -224,10 +224,10 @@ export const trController: LanguageData = {
     'write.everything': 'Tüm ayarlar değiştirilir',
     'write.factory.title': 'Saklanmayabileceği hâlde yazılsın mı?',
     'write.factory.question':
-        'Marka olarak 15 sayısı, 30 ve 94 yazılımlarında olduğu gibi, bir fabrika modu olabilir. 94 sürümünde tam 2,1 V olan bir düşük voltaj sınırı da öyledir. 30 sürümünde bu gerçek sınırdır ve bataryayı neredeyse hiç korumaz. Fabrika modunda bir yazma, ayarların hiçbirini saklamaz; yalnızca modeli ve kimsenin okuyamadığı gizli üst sınırları saklar. Yeniden başlatmadan sonra eski ayarlar geri gelir. Motor sürücüsü 15 sayısını korursa salt okunur gibi görünür. Bunu önlemek için iptal edin ve o değeri değiştirin.',
+        'Marka olarak 15 sayısı bir fabrika modudur. 94 numaralı yazılımda ve bazı başka sürümlerde tam 2,1 V olan bir düşük voltaj sınırı da öyledir. Çoğu sürümde bu gerçek sınırdır ve bataryayı neredeyse hiç korumaz.\n\nFabrika modunda bir yazma, ayarların hiçbirini saklamaz; yalnızca modeli ve kimsenin okuyamadığı gizli üst sınırları saklar. Yeniden başlatmadan sonra eski ayarlar geri gelir. Motor sürücüsü 15 sayısını korursa salt okunur gibi görünür.\n\nBunu önlemek için iptal edin ve o değeri değiştirin.',
     'write.factory.action': 'Yine de Yaz',
     'write.factory.sent':
-        'Marka olarak 15 sayısı, ayarların hiçbirini saklamayan bir fabrika modu olabilir. Bazı sürümlerde tam 2,1 V olan bir düşük voltaj sınırı da aynıdır. Diğerlerinde bu, bataryayı neredeyse hiç korumayan gerçek sınırdır. Hangisi olduğunu yalnızca yeniden başlatma gösterir.',
+        'Marka olarak 15 sayısı, ayarların hiçbirini saklamayan bir fabrika modudur. Bazı sürümlerde tam 2,1 V olan bir düşük voltaj sınırı da aynıdır. Diğerlerinde bu, bataryayı neredeyse hiç korumayan gerçek sınırdır. Hangisi olduğunu yalnızca yeniden başlatma gösterir.',
     'write.learningNote':
         '⚠ Kendi kendine öğrenme açık. Motor bir sonraki açılışta kendiliğinden dönebilir.',
     'write.phase.reading': 'Motor sürücüsü okunuyor ve kontrol ediliyor',
@@ -325,7 +325,7 @@ export const trController: LanguageData = {
     'write.otherData.details':
         'İki kez geri okundu. Anlamı bilinen her ayar olması gerektiği gibi, ama başka bir şey farklı:',
     'write.otherData.meaning':
-        'Bunun ne yaptığı bilinmiyor. Başkaları bunu başarılı olan bir yazmadan sonra gördü, bu yüzden normal olabilir. Bunu kimse garanti edemez.',
+        'Bunun ne yaptığı bilinmiyor. Başkaları bunu başarılı olan bir yazmadan sonra gördü, bu yüzden normal olabilir.',
     'write.accepted.details':
         'Gönderileni değil, motor sürücüsünde olanı korumayı seçtiniz: {fields}.',
     'write.left.details': 'Yazılmadı. Motor sürücüsünde hâlâ olan: {fields}.',
@@ -499,6 +499,8 @@ export const trController: LanguageData = {
         'Ana röle veya onun ön şarjı için. Yanlışsa araç açılmayabilir, sürüş sırasında gücü kesilebilir veya röle zarar görebilir.',
     'risk.regeneration':
         'Bu, bataryayı şarj eder. Fazla olursa bataryanın koruması bataryayı kapatabilir ve motor sürücüsü yanabilir.',
+    'risk.reversePort':
+        'Bu açıkken araç, gaz kumandası olmadan kendiliğinden geri gidebilir. Fren aracı tutar. Bazı sürümlerde bu, tekrar kapalı olduğunda bitmeyebilir, yalnızca araç kapatıldığında biter. Yalnızca tahrik tekerlekleri yerden kesilmişken deneyin.',
     'risk.reverseSpeed':
         'Bir kılavuz, kaza tehlikesi nedeniyle geri viteste %30’dan fazlasının kullanılmamasını söylüyor.',
     'risk.safetyPort':
@@ -528,7 +530,7 @@ export const trController: LanguageData = {
     'risk.weakFlux':
         'Yanlış bir sayı ile motor yüksek hızda sarsılabilir, güç kaybedebilir veya çok ısınabilir. Bir kılavuz bunun değiştirilmemesini söylüyor. Küçük adımlarla ilerleyin ve motor ekseni değerlerine bakın.',
     'risk.brand':
-        '15 bir marka değildir. Okuyabildiğimiz tüm yazılımlarda o zaman bir yazma, ayarların hiçbirini saklamaz, yalnızca modeli ve gizli üst sınırları saklar ve motor sürücüsü salt okunur gibi görünür.',
+        '15 bir marka değildir. O zaman bir yazma, ayarların hiçbirini saklamaz, yalnızca modeli ve gizli üst sınırları saklar ve motor sürücüsü salt okunur gibi görünür.',
     'risk.currentTimeOff':
         'Bir yazılım sürümünde spor modu akım sınırı o zaman, "Şarj akımı sınırı" değerine düşmek yerine, her viteste sürekli geçerli olur.',
     'risk.hillDescent':
@@ -536,11 +538,11 @@ export const trController: LanguageData = {
     'risk.hillHold':
         'Motor sürücüsü çok ısındığında tutmayı bırakır ve araç kayıp gidebilir.',
     'risk.phaseTime':
-        'Çok uzun süren aşırı akım motor sürücüsünü aşırı ısıtır ve yakar. Okuduğumuz yazılımda 0 bu korumayı kapatır.',
+        'Çok uzun süren aşırı akım motor sürücüsünü aşırı ısıtır ve yakar. 0 bu korumayı kapatır.',
     'risk.rateOfDecline':
         'Gaz kumandasını kapattıktan sonra motor beklediğinizden daha uzun süre çekmeye devam edebilir.',
     'risk.speedLimitsOff':
-        'Okuduğumuz yazılımda vitesler, hız sınırlayıcı, geri vites ve itme desteği için olan sınırlar yalnızca bu açıkken çalışır. Araç, geri viteste de, beklenenden çok daha hızlı gidebilir. Bunu kimse denemedi.',
+        'Vitesler, hız sınırlayıcı, geri vites ve itme desteği için olan sınırlar yalnızca bu açıkken çalışır. Araç, geri viteste de, beklenenden çok daha hızlı gidebilir.',
     'risk.startingTorque':
         '0’dan büyük bir değerle araç, açıldığında kendiliğinden hareket edebilir.',
     'safety.highVoltage':
@@ -890,7 +892,7 @@ export const trController: LanguageData = {
     'dashboard.historyNote':
         'Uygulama kapatılana kadar tutulur. Daha uzun süre saklamak için Sürüş sayfasında bir sürüş kaydedin veya Dosya sekmesinde kaydedin.',
     'dashboard.batteryLevelNote':
-        'Batarya seviyesi, bataryanın kendisinin CAN veri yolunda gönderdiği değerdir. Bu yalnızca Sondors Metacycle için biliniyor, bu yüzden başka bir araçta yanlış olabilir.',
+        'Batarya seviyesini bataryanın kendisi CAN hattında gönderir. Bazı araçlarda yanlış olabilir.',
     'chart.danger': 'kırmızı alan',
     'chart.dangerReached': 'Kırmızı alana ulaştı.',
     'chart.warning': 'sarı alan',
@@ -950,7 +952,7 @@ export const trController: LanguageData = {
     'fault.8': 'Motor kontrolden çıktı',
     'fault.9':
         'Belleğe yazma: bir yazmadan sonra yeniden başlatmaya kadar normal',
-    'fault.11': 'Açılış kontrolü başarısız',
+    'fault.11': 'Motor çok hızlı',
     'fault.12': 'Motor çok sıcak',
     'fault.13': 'Aşırı akım (yazılım)',
     'fault.14': 'Gaz kumandası arızası',
@@ -978,17 +980,17 @@ export const trController: LanguageData = {
     'faultHelp.4':
         'Dolu bataryayla frenlerken olabilir. Değilse şarj cihazını ve aşırı voltaj sınırını kontrol edin.',
     'faultHelp.5':
-        'Okuduğumuz yazılımların çoğunda: Akım sensörleri açılışta sıfırda değil. Aracı kapatıp açın. Arıza geri gelirse motor sürücüsünün onarılması gerekebilir.',
+        'Akım sensörleri açılışta sıfırda değildi. Aracı kapatıp açın. Arıza geri gelirse motor sürücüsünün onarılması gerekebilir.',
     'faultHelp.6':
         'Motoru veya döndürdüğü parçaları hiçbir şeyin engellemediğini ve frenlerin takılı kalmadığını kontrol edin.',
     'faultHelp.7':
-        'Gaz kumandası voltajı sınırlarının dışında. Gaz kumandasını bırakın, aracı kapatıp açın. Arıza geri gelirse aracı kapatın ve gaz kumandasının fişine bakın.',
+        'Uzaktan kumandadan sonra normaldir. Aksi halde gaz kumandası voltajı sınırlarının dışında. Gaz kumandasını bırakın, aracı kapatıp açın. Arıza geri gelirse aracı kapatın ve gaz kumandasının fişine bakın.',
     'faultHelp.8':
         'Motor dönmemesi gerekirken döndü. Gaz kumandasını ve motor ayarlarını kontrol edin.',
     'faultHelp.9':
         'Bir yazmadan veya kendi kendine öğrenmeden sonra, yeniden başlatmaya kadar normaldir. Kalırsa belki saklanan ayarlarda bir sorun vardır. Aracı kapatıp açın ve ayarları karşılaştırın.',
     'faultHelp.11':
-        'Aracı kapatın ve gaz kumandasına ve frenlere dokunmadan açın. Arıza geri gelirse aracı kapatın ve bunların fişlerine bakın. Arıza listesi bunu açıklamıyor.',
+        'Motor, motor sürücüsünün izin verdiğinden daha hızlı döndü. Gaz kumandasını bırakın, fren yapın ve aracın durmasını bekleyin. Arıza kalırsa aracı kapatıp açın. Arıza geri gelirse daha yavaş sürün. Bazı sürümlerde, motor akımının yanlış olduğu anlamına da gelebilir. Düşük hızda da ortaya çıkarsa sürmeyin.',
     'faultHelp.12':
         'Durun ve motorun soğumasını bekleyin. 94 ve 30 numaralı yazılımlarda bu, motorla ilgilidir. Diğer sürümler motor sürücüsünü kastedebilir, bu yüzden iki sıcaklığa da bakın.',
     'faultHelp.13':
@@ -1000,9 +1002,9 @@ export const trController: LanguageData = {
     'faultHelp.16':
         'Motor sürücüsü akımı ölçemiyor. Aracı kapatıp açın. Arıza geri gelirse motor sürücüsünün onarılması gerekebilir.',
     'faultHelp.17':
-        'Fren anahtarlarının çalıştığını ve frenin sürekli basılı olmadığını kontrol edin.',
+        'Motor sürücüsü açılırken fren basılıydı. Freni bırakın ve aracı kapatıp açın. Arıza geri gelirse fren anahtarlarının çalıştığını ve frenin sürekli basılı olmadığını kontrol edin.',
     'faultHelp.18':
-        'Okuduğumuz yazılımda: Ana rölenin arkasında, röle kontağının kapanması gerekenden önce voltaj var. Aracı kapatın ve rölenin fişlerine bakın. Rölenin değiştirilmesi gerekebilir.',
+        'Ana rölenin arkasında, röle kontağının kapanması gerekenden önce voltaj vardı. Aracı kapatın ve rölenin fişlerine bakın. Rölenin değiştirilmesi gerekebilir.',
     'faultHelp.19':
         'Motor sürücüsünün motoru besleyen bölümü ya da motor veya kabloları arızalandı. Aracı kapatın ve kalın motor kablolarına bakın. İyi görünüyorlarsa motoru ve motor sürücüsünü kontrol ettirin.',
     'faultHelp.20':
@@ -1010,7 +1012,7 @@ export const trController: LanguageData = {
     'faultHelp.21':
         'Üç kalın motor kablosundan biri temas etmiyor. Aracı kapatın ve kablolara bakın.',
     'faultHelp.22':
-        'Kalın motor kabloları birbirine veya başka bir metale değiyor ya da motor sürücüsü arızalandı. Aracı kapatın ve kablolara bakın. Okuduğumuz yazılımda bu arızayı hiçbir şey bildirmiyor.',
+        'Kalın motor kabloları birbirine veya başka bir metale değiyor ya da motor sürücüsü arızalandı. Aracı kapatın ve kablolara bakın.',
     'faultHelp.23':
         'Motor sürücüsünün içinde bir arıza. Aracı kapatıp açın. Arıza geri gelirse motor sürücüsünün onarılması gerekir.',
     'faultHelp.24':
@@ -1102,7 +1104,7 @@ export const trController: LanguageData = {
         'Ölçülen batarya voltajını düzeltir. Yanlış bir değer, gerçek olmayan düşük voltaj veya aşırı voltaj arızalarına neden olabilir. Birimi yok.',
     'field.doubleVoltageDetection': 'Çift voltaj algılama',
     'fieldHelp.doubleVoltageDetection':
-        'Bir üst veya bir alt voltaj sınıfından bataryaya da izin verir. Bir kılavuz, bunun için bir portun da bu işleve ayarlanması gerektiğini söylüyor.',
+        'Bir üst veya bir alt voltaj sınıfından bataryaya da izin verir. Bir kılavuz, bunun için bir portun da bu işleve ayarlanması gerektiğini söylüyor. 94, 30 ve 260S numaralı yazılımlarda diğer voltaj o zaman yanlış değerler alır, örneğin hız için. Bu yüzden bunu kapalı bırakın.',
     'field.doubleVoltageDetectHigh': 'Çift voltaj varsayılanı',
     'fieldHelp.doubleVoltageDetectHigh':
         'Nominal voltajın ikisinden düşük olanı mı yüksek olanı mı olduğu.',
@@ -1153,19 +1155,21 @@ export const trController: LanguageData = {
     'field.brand': 'Marka',
     'fieldHelp.brand': 'Araç üreticisi. Çoğu sayının etkisi bilinmiyor.',
     'field.softwareVersion': 'Yazılım sürümü',
-    'fieldHelp.softwareVersion': 'Farklı sürümler aynı sayıyı bildirebilir.',
+    'fieldHelp.softwareVersion':
+        'Farklı sürümler aynı sayıyı bildirebilir. Mavi USB-CAN adaptörü her motor sürücüsü için 2.32 gösterir.',
     'field.hardwareVersion': 'Donanım sürümü',
 
-    'fieldHelp.hardwareVersion': 'Kesin olmayabilir.',
+    'fieldHelp.hardwareVersion':
+        'Kesin olmayabilir. Mavi USB-CAN adaptörü her motor sürücüsü için 1.13 gösterir.',
     'field.maxRpmGear1': 'Düşük vites hızı',
     'fieldHelp.maxRpmGear1':
-        'Düşük viteste en yüksek motor devri, "Yokuş iniş hızı" değerinin yüzdesi olarak. Muhtemelen yalnızca yokuş iniş kontrolü açıkken çalışır.',
+        'Düşük viteste en yüksek motor devri, "Yokuş iniş hızı" değerinin yüzdesi olarak. Yalnızca yokuş iniş kontrolü açıkken çalışır.',
     'field.maxRpmGear2': 'Orta vites hızı',
     'fieldHelp.maxRpmGear2':
-        'Orta viteste en yüksek motor devri, "Yokuş iniş hızı" değerinin yüzdesi olarak. Muhtemelen yalnızca yokuş iniş kontrolü açıkken çalışır.',
+        'Orta viteste en yüksek motor devri, "Yokuş iniş hızı" değerinin yüzdesi olarak. Yalnızca yokuş iniş kontrolü açıkken çalışır.',
     'field.maxRpmGear3': 'Yüksek vites hızı',
     'fieldHelp.maxRpmGear3':
-        'Yüksek viteste en yüksek motor devri, "Yokuş iniş hızı" değerinin yüzdesi olarak. Muhtemelen yalnızca yokuş iniş kontrolü açıkken çalışır.',
+        'Yüksek viteste en yüksek motor devri, "Yokuş iniş hızı" değerinin yüzdesi olarak. Yalnızca yokuş iniş kontrolü açıkken çalışır.',
     'field.gear1AmpMax': 'Düşük vites akımı',
     'fieldHelp.gear1AmpMax':
         'En yüksek batarya akımının yüzdesi olarak. Daha düşüğü daha az güçtür.',
@@ -1183,7 +1187,7 @@ export const trController: LanguageData = {
         'Tüm viteslerde en yüksek batarya akımı. Düşük ve orta vites bunun bir yüzdesini alır. Daha yükseği daha fazla güç ve ısı verir.',
     'field.fluxWeakening': 'Spor modu akı zayıflatma',
     'fieldHelp.fluxWeakening':
-        'Motoru daha az torkla daha hızlı döndürür. Kılavuzlar en yüksek değer olarak 3000, 4000 ve 5000 veriyor. Neyin güvenli olduğu motora bağlıdır.',
+        'Motoru daha az torkla daha hızlı döndürür. Eski sürümler bunu yalnızca spor modunda, yeniler her viteste kullanır. Kılavuzlar en yüksek değer olarak 3000, 4000 ve 5000 veriyor. Neyin güvenli olduğu motora bağlıdır.',
     'field.sportModeTimeLimit': 'Spor modunun süre sınırı var',
     'fieldHelp.sportModeTimeLimit':
         'Aşırı ısınmaya karşı, spor modunun yüksek akımına yalnızca aşağıdaki süre boyunca izin verir. Orijinal yazılım buna "Automatic logout" diyor.',
@@ -1205,7 +1209,7 @@ export const trController: LanguageData = {
         'Gaz kumandası olmadan hızı korur. Frenlemek veya yaptığınız başka herhangi bir şey bunu sonlandırır. Hız sabitleyici işlevi olan bir port gerekir.',
     'field.hillDescentControlHDC': 'Yokuş iniş kontrolü (HDC)',
     'fieldHelp.hillDescentControlHDC':
-        'Motoru aşağıdaki hızla sınırlar ve bunun üstünde fren yapar. Okuduğumuz yazılımda diğer hız sınırları yalnızca bu açıkken çalışır. Daha yeni Votol programları buna "Constant speed" diyor.',
+        'Motoru aşağıdaki hızla sınırlar ve bunun üstünde fren yapar. Diğer hız sınırları yalnızca bu açıkken çalışır. Daha yeni Votol programları buna "Constant speed" diyor.',
     'field.hillDescentControlSpeed': 'Yokuş iniş hızı',
     'fieldHelp.hillDescentControlSpeed':
         'En yüksek motor devri. Yokuş iniş kontrolü bunun üstünde fren yapar. Vitesler, hız sınırlayıcı, geri vites ve itme desteği sınırları bunun yüzdeleridir.',
@@ -1244,7 +1248,7 @@ export const trController: LanguageData = {
         'İleri giderken motorun hangi yöne döndüğü. Motorun nasıl monte edildiğine bağlıdır.',
     'field.motorKP': 'Akım kontrolü KP',
     'fieldHelp.motorKP':
-        'Motor sürücüsünün motor akımını ne kadar güçlü düzelttiği. Motor gürültülüyse düşürün. Bir kılavuz bunun değiştirilmemesini söylüyor.',
+        'Motor sürücüsünün motor akımını ne kadar güçlü düzelttiği. Motor gürültülüyse düşürün. Bir kılavuz bunun değiştirilmemesini söylüyor. Eski sürümlerde bu, yüksek vitesteki akı zayıflatmadır.',
     'field.fluxWeakeningKI': 'Akım kontrolü KI',
     'fieldHelp.fluxWeakeningKI':
         'Motor akımında kalan hataları düzeltir. Motor yüksek hızda sarsılıyorsa bunu her seferinde yalnızca 50 değiştirin: İki kılavuz artırıyor, biri azaltıyor. Orijinal yazılım buna "Flux-Weakening Value" diyor.',
@@ -1262,7 +1266,7 @@ export const trController: LanguageData = {
         'Motorun kendiliğinden dönmesini önler. Çok yüksekse motor çok çabuk durur ve dururken gürültülü olur. Kılavuz 10 ile 30 arasını söylüyor. Diğer sürümler bunu çok daha büyük sayılarla çekiş kontrolü için kullanır.',
     'field.startPhaseCurrent': 'Kalkış faz akımı',
     'fieldHelp.startPhaseCurrent':
-        'Hızlanmanın başındaki faz akımı sınırı. Daha yükseği daha güçlü kalkış yapar.',
+        'Hızlanmanın başındaki faz akımı sınırı. Daha yükseği daha güçlü kalkış yapar. Eski sürümlerde bu, orta vitesteki akı zayıflatmadır.',
     'field.phaseLimitCurrent': 'Azaltılmış faz akımı',
     'fieldHelp.phaseLimitCurrent':
         'Sürekli izin verilen faz akımı. Daha fazlasına yalnızca aşağıdaki koruma süresi boyunca izin verilir.',
@@ -1406,6 +1410,8 @@ export const trController: LanguageData = {
         '94 numaralı yazılımda, araç neredeyse dururken bu butonu basılı tutmak, başka bir portta "Hız sabitleyici ve eve dönüş modu" gibi geri gidebilen bir işlev varsa geriyi de açar. Ondan sonra bu buton geriyi bitirmez. Aracı kapatmak bitirir.',
     'portFunctionHelp.18':
         '94 ve 30 numaralı yazılımlarda bu portun seçenekleri aracın sürüşünü değiştirir ve pini kullanılmaz. "Yaylı buton": gaz kumandası bırakılınca motor, "Rejeneratif frenleme (EBS)" ayarındaki güçle fren yapar. "Diğer etkin seviye": gaz kumandası kısmen açıkken, motor hızlandıkça güç azalır. İkisi de seçiliyken motor, gaz kumandası açıkken de fren yapabilir. Birden fazla portta bu işlev veya bir CAN kimliği varsa, bunlardan yalnızca biri geçerlidir.',
+    'portFunctionHelp.30':
+        '30 numaralı yazılımda ve diğer birçok sürümde, bu açıkken araç gaz kumandası olmadan kendiliğinden geri gider. 94 ve 260S numaralı yazılımlarda ve diğer bazı sürümlerde, bu açıkken gaz kumandasının etkisi yoktur, belki sonrasında da araç kapatılana kadar. Araç orada da kendiliğinden gidebilir.',
     'portFunctionHelp.43':
         '94 ve 30 numaralı yazılımlarda: yalnızca bu açıkken düşük hız, yalnızca başka bir porttaki "Yüksek hız anahtarı" açıkken spor modu, diğer durumlarda orta hız.',
     'portFunctionHelp.52':
@@ -1559,7 +1565,6 @@ export const trController: LanguageData = {
     'throttle.open': 'Gerçek Gaz Kumandasıyla Karşılaştır',
     'throttle.how': 'Nasıl ölçülür',
     'throttle.measure': 'Ölçüm',
-    'throttle.untested': 'Bu yeni: Henüz kimse gerçek bir araçta denemedi.',
     'throttle.safety':
         'Aracı, tahrik tekerlekleri yerden kaldırılmış durumda sehpaya alın. Park olmadan, gaz kumandasını açtığınızda motor tam hızda döner.',
     'throttle.wires':
@@ -1619,8 +1624,6 @@ export const trController: LanguageData = {
         'Bu motor sürücüsü, marka olarak 15 sayısıyla fabrika modunda. Birçok kişi buna kilitli bara sınırı (busbar limit) diyor. Yazdığınız ayarların hiçbirini saklamaz, bu yüzden yeniden başlatmadan sonra eskileri geri gelir.',
     'unlock.what':
         'Kilidi açmak buna son verir. Marka "Genel" olur ve diğer ayarlar okundukları gibi geri yazılır. Revvia birkaç kez yazar ve her seferinden sonra motor sürücüsünü yeniden başlatır. Bu yaklaşık bir dakika sürer.',
-    'unlock.tested':
-        'Bu, 94 yazılımlı bir motor sürücüsünde işe yaradı. Başkalarında kimse denemedi.',
     'unlock.limitRisk':
         'Motor sürücüsü ayrıca "Spor modu akım sınırı" ve "Şarj akımı sınırı" için ayarlanabilecek yeni bir en yüksek değer alır. Aşırı akım bataryaya, kablolara ve motor sürücüsüne zarar verebilir veya yangın çıkarabilir.',
     'unlock.others':

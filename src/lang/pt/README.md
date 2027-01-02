@@ -1,7 +1,7 @@
 # Portuguese (`pt`)
 
 - **Made by:** Claude (AI), 2026-12-28
-- **Checked by a second translator:** Yes, all texts, by an AI (Claude) and not by a native speaker, on 2026-12-28, and the ones about Revvia CAN Bridge on 2026-12-31. The texts about unlocking and about functions of ports: on 2027-01-01, by another AI and not by a native speaker
+- **Checked by a second translator:** Yes, all texts, by an AI (Claude) and not by a native speaker, on 2026-12-28, and the ones about Revvia CAN Bridge on 2026-12-31. The texts about unlocking, functions of ports and fault 11: on 2027-01-01, by another AI and not by a native speaker
 - **Checked by a native speaker:** No
 - **Terms translated back by a second translator:** Version 3: yes, by an AI (Claude) and not by a native speaker, on 2026-12-31 (the clause about firmware; the rest on 2026-12-28)
 - **`adapter.ts`:** Made and checked by two different AIs (Claude), not by a native speaker, on 2026-12-31

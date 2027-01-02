@@ -155,7 +155,7 @@ export const enUSRide = {
     'ride.range': '{low} to {high} {unit}',
     'ride.tooRough': 'Too rough to tell',
     'ride.help.energy':
-        'Battery voltage times battery current, added up. Negative current probably charges the battery, but nobody has confirmed that yet. Values for each {distance} need at least 500 m (0.3 mi) with GPS and controller.',
+        'Battery voltage times battery current, added up. Negative current charges the battery. Values for each {distance} need at least 500 m (0.3 mi) with GPS and controller.',
     'ride.help.heat':
         'Limits: where the controller starts to reduce power. None here means that the settings were not read.',
     'ride.help.rpm':

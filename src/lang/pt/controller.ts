@@ -233,10 +233,10 @@ export const ptController: LanguageData = {
     'write.everything': 'Todas as configurações são substituídas',
     'write.factory.title': 'Gravar, embora talvez não seja armazenado?',
     'write.factory.question':
-        'O número 15 como marca pode ser um modo de fábrica, como no firmware 30 e 94. Na versão 94, uma subtensão de exatamente 2,1 V também. Na versão 30, esse é o limite real, que quase não protege a bateria. No modo de fábrica, uma gravação não armazena nenhuma das configurações, só o modelo e limites superiores ocultos que ninguém consegue ler. Após um reinício, as configurações antigas estão de volta. Se o controlador mantiver o 15, ele parece ser somente leitura. Para evitar isso, cancele e altere esse valor.',
+        'O número 15 como marca é um modo de fábrica. No firmware 94 e em alguns outros, uma subtensão de exatamente 2,1 V também. Na maioria das versões, esse é o limite real, que quase não protege a bateria.\n\nNo modo de fábrica, uma gravação não armazena nenhuma das configurações, só o modelo e limites superiores ocultos que ninguém consegue ler. Após um reinício, as configurações antigas estão de volta. Se o controlador mantiver o 15, ele parece ser somente leitura.\n\nPara evitar isso, cancele e altere esse valor.',
     'write.factory.action': 'Gravar mesmo assim',
     'write.factory.sent':
-        'O número 15 como marca pode ser um modo de fábrica que não armazena nenhuma das configurações. Em algumas versões, uma subtensão de exatamente 2,1 V tem o mesmo efeito. Em outras, é o limite real, que quase não protege a bateria. Só um reinício mostra qual é o caso.',
+        'O número 15 como marca é um modo de fábrica que não armazena nenhuma das configurações. Em algumas versões, uma subtensão de exatamente 2,1 V tem o mesmo efeito. Em outras, é o limite real, que quase não protege a bateria. Só um reinício mostra qual é o caso.',
     'write.learningNote':
         '⚠ O autoaprendizado está ativado. O motor pode girar sozinho na próxima partida.',
     'write.phase.reading': 'Lendo e verificando o controlador',
@@ -342,7 +342,7 @@ export const ptController: LanguageData = {
     'write.otherData.details':
         'Relidas duas vezes. Todas as configurações com significado conhecido estão como deveriam, mas outra coisa está diferente:',
     'write.otherData.meaning':
-        'Não se sabe o que isto faz. Outras pessoas viram isto após uma gravação que funcionou, então pode ser normal. Ninguém pode garantir isso.',
+        'Não se sabe o que isto faz. Outras pessoas viram isto após uma gravação que funcionou, então pode ser normal.',
     'write.accepted.details':
         'Você escolheu manter o que o controlador tem, não o que foi enviado: {fields}.',
     'write.left.details': 'Não gravado. O controlador ainda tem: {fields}.',
@@ -515,6 +515,8 @@ export const ptController: LanguageData = {
         'Para o relé principal ou a sua pré-carga. Se estiver errado, o veículo pode não ligar, ficar sem energia durante a condução ou danificar o relé.',
     'risk.regeneration':
         'Isto carrega a bateria. Se for demais, a proteção da bateria pode desligá-la, e o controlador pode queimar.',
+    'risk.reversePort':
+        'O veículo pode andar de ré sozinho, sem o acelerador, enquanto isto está ativado. O freio o segura. Em algumas versões, isso pode não terminar quando isto é desativado, só quando o veículo é desligado. Só experimente com as rodas motrizes fora do chão.',
     'risk.reverseSpeed':
         'Um manual diz para não usar mais de 30 % em ré, por causa de acidentes.',
     'risk.safetyPort':
@@ -542,7 +544,7 @@ export const ptController: LanguageData = {
     'risk.weakFlux':
         'Com um número errado, o motor pode trepidar, perder potência ou ficar quente demais em alta velocidade. Um manual diz para não alterar isto. Use passos pequenos e olhe os valores dos eixos do motor.',
     'risk.brand':
-        '15 não é uma marca. Em todo firmware que conseguimos ler, uma gravação então não armazena nenhuma das configurações, só o modelo e limites superiores ocultos, e o controlador parece ser somente leitura.',
+        '15 não é uma marca. Uma gravação então não armazena nenhuma das configurações, só o modelo e limites superiores ocultos, e o controlador parece ser somente leitura.',
     'risk.currentTimeOff':
         'Em uma versão do firmware, o limite de corrente do modo sport então vale o tempo todo, em todas as marchas, em vez de cair para "Limite da corrente de recarga".',
     'risk.hillDescent':
@@ -550,11 +552,11 @@ export const ptController: LanguageData = {
     'risk.hillHold':
         'Ele para de segurar quando o controlador fica quente demais, e o veículo pode sair rolando.',
     'risk.phaseTime':
-        'Corrente demais por tempo demais superaquece e queima o controlador. No firmware que lemos, 0 desativa esta proteção.',
+        'Corrente demais por tempo demais superaquece e queima o controlador. 0 desativa esta proteção.',
     'risk.rateOfDecline':
         'O motor pode continuar puxando por mais tempo do que você espera depois que você solta o acelerador.',
     'risk.speedLimitsOff':
-        'No firmware que lemos, os limites das marchas, do limitador de velocidade, da ré e do auxílio para empurrar só funcionam enquanto isto está ativado. O veículo pode andar muito mais rápido do que o esperado, também em ré. Ninguém testou isso.',
+        'Os limites das marchas, do limitador de velocidade, da ré e do auxílio para empurrar só funcionam enquanto isto está ativado. O veículo pode andar muito mais rápido do que o esperado, também em ré.',
     'risk.startingTorque':
         'Com mais de 0, o veículo pode sair andando sozinho quando é ligado.',
 
@@ -908,7 +910,7 @@ export const ptController: LanguageData = {
     'dashboard.historyNote':
         'Mantido até o app ser fechado. Para guardar mais, registre um trajeto na página Trajeto ou salve na aba Arquivo.',
     'dashboard.batteryLevelNote':
-        'O nível da bateria é o que a própria bateria envia no barramento CAN. Isso só é conhecido da Sondors Metacycle, então pode estar errado em outro veículo.',
+        'O nível da bateria é enviado pela própria bateria no barramento CAN. Pode estar errado em alguns veículos.',
     'chart.danger': 'área vermelha',
     'chart.dangerReached': 'Chegou à área vermelha.',
     'chart.warning': 'área amarela',
@@ -967,7 +969,7 @@ export const ptController: LanguageData = {
     'fault.7': 'Erro do acelerador',
     'fault.8': 'Motor disparado (girou sem controle)',
     'fault.9': 'Gravando na memória: normal após uma gravação até um reinício',
-    'fault.11': 'A verificação de partida falhou',
+    'fault.11': 'Motor rápido demais',
     'fault.12': 'Motor quente demais',
     'fault.13': 'Sobrecorrente (software)',
     'fault.14': 'Defeito do acelerador',
@@ -995,17 +997,17 @@ export const ptController: LanguageData = {
     'faultHelp.4':
         'Isto pode acontecer ao frear com a bateria cheia. Caso contrário, verifique o carregador e o limite de sobretensão.',
     'faultHelp.5':
-        'Na maioria dos firmwares que lemos: os sensores de corrente não estão em zero na partida. Desligue e ligue o veículo. Se voltar, o controlador pode precisar de conserto.',
+        'Os sensores de corrente não estavam em zero na partida. Desligue e ligue o veículo. Se voltar, o controlador pode precisar de conserto.',
     'faultHelp.6':
         'Verifique se nada bloqueia o motor ou o que ele move, e se os freios não estão travados.',
     'faultHelp.7':
-        'A tensão do acelerador está fora dos limites. Solte o acelerador e desligue e ligue o veículo. Se voltar, desligue-o e olhe o conector do acelerador.',
+        'Normal após o controle remoto. Caso contrário, a tensão do acelerador está fora dos limites. Solte o acelerador e desligue e ligue o veículo. Se voltar, desligue-o e olhe o conector do acelerador.',
     'faultHelp.8':
         'O motor girou quando não deveria. Verifique o acelerador e as configurações do motor.',
     'faultHelp.9':
         'Normal após uma gravação ou o autoaprendizado, até um reinício. Se permanecer, talvez haja algo errado com as configurações armazenadas. Desligue e ligue o veículo e compare as configurações.',
     'faultHelp.11':
-        'Desligue o veículo e ligue-o sem tocar no acelerador nem nos freios. Se voltar, desligue-o e olhe os conectores deles. A lista de falhas não explica esta.',
+        'O motor girou mais rápido do que o controlador permite. Solte o acelerador, freie e deixe o veículo parar. Se a falha continuar, desligue e ligue o veículo. Se voltar, ande mais devagar. Em algumas versões, também pode significar que a corrente do motor está errada. Se a falha também aparecer em baixa velocidade, não ande com o veículo.',
     'faultHelp.12':
         'Pare e deixe o motor esfriar. No firmware 94 e 30, isto é sobre o motor. Outras versões podem se referir ao controlador, então olhe as duas temperaturas.',
     'faultHelp.13':
@@ -1017,9 +1019,9 @@ export const ptController: LanguageData = {
     'faultHelp.16':
         'O controlador não consegue medir a corrente. Desligue e ligue o veículo. Se voltar, o controlador pode precisar de conserto.',
     'faultHelp.17':
-        'Verifique se os interruptores do freio funcionam e se o freio não está acionado o tempo todo.',
+        'O freio estava acionado enquanto o controlador iniciava. Solte-o, e desligue e ligue o veículo. Se voltar, verifique se os interruptores do freio funcionam e se o freio não está acionado o tempo todo.',
     'faultHelp.18':
-        'No firmware que lemos: tensão depois do relé principal antes do momento em que ele deveria fechar. Desligue o veículo e olhe os conectores do relé. Ele pode precisar ser substituído.',
+        'Havia tensão depois do relé principal antes do momento em que ele deveria fechar. Desligue o veículo e olhe os conectores do relé. Ele pode precisar ser substituído.',
     'faultHelp.19':
         'A parte do controlador que aciona o motor falhou, ou o motor ou os fios dele. Desligue o veículo e olhe os fios grossos do motor. Se eles parecerem bons, mande verificar o motor e o controlador.',
     'faultHelp.20':
@@ -1027,7 +1029,7 @@ export const ptController: LanguageData = {
     'faultHelp.21':
         'Um dos três fios grossos do motor não tem contato. Desligue o veículo e olhe-os.',
     'faultHelp.22':
-        'Os fios grossos do motor encostam uns nos outros ou em outro metal, ou o controlador falhou. Desligue o veículo e olhe os fios. No firmware que lemos, nada informa esta falha.',
+        'Os fios grossos do motor encostam uns nos outros ou em outro metal, ou o controlador falhou. Desligue o veículo e olhe os fios.',
     'faultHelp.23':
         'Um defeito dentro do controlador. Desligue e ligue o veículo. Se voltar, o controlador precisa de conserto.',
     'faultHelp.24':
@@ -1119,7 +1121,7 @@ export const ptController: LanguageData = {
         'Corrige a tensão medida da bateria. Um valor errado pode causar falsas falhas de subtensão ou sobretensão. Sem unidade.',
     'field.doubleVoltageDetection': 'Detecção de tensão dupla',
     'fieldHelp.doubleVoltageDetection':
-        'Também permite uma bateria de uma categoria de tensão acima ou abaixo. Um manual diz que uma porta também precisa da função para isto.',
+        'Também permite uma bateria de uma categoria de tensão acima ou abaixo. Um manual diz que uma porta também precisa da função para isto. No firmware 94, 30 e 260S, a outra tensão recebe então valores errados, por exemplo para a velocidade, então deixe isto desativado.',
     'field.doubleVoltageDetectHigh': 'Padrão da tensão dupla',
     'fieldHelp.doubleVoltageDetectHigh':
         'Se a tensão nominal é a mais baixa ou a mais alta das duas.',
@@ -1172,19 +1174,20 @@ export const ptController: LanguageData = {
         'O fabricante do veículo. O efeito da maioria dos números é desconhecido.',
     'field.softwareVersion': 'Versão do firmware',
     'fieldHelp.softwareVersion':
-        'Versões diferentes podem informar o mesmo número.',
+        'Versões diferentes podem informar o mesmo número. O adaptador azul de USB para CAN mostra 2.32 para qualquer controlador.',
     'field.hardwareVersion': 'Versão do hardware',
 
-    'fieldHelp.hardwareVersion': 'Pode não ser exata.',
+    'fieldHelp.hardwareVersion':
+        'Pode não ser exata. O adaptador azul de USB para CAN mostra 1.13 para qualquer controlador.',
     'field.maxRpmGear1': 'Velocidade da marcha baixa',
     'fieldHelp.maxRpmGear1':
-        'A rotação mais alta do motor na marcha baixa, em porcentagem de "Velocidade do controle de descida". Provavelmente só funciona enquanto o controle de descida está ativado.',
+        'A rotação mais alta do motor na marcha baixa, em porcentagem de "Velocidade do controle de descida". Só funciona enquanto o controle de descida está ativado.',
     'field.maxRpmGear2': 'Velocidade da marcha média',
     'fieldHelp.maxRpmGear2':
-        'A rotação mais alta do motor na marcha média, em porcentagem de "Velocidade do controle de descida". Provavelmente só funciona enquanto o controle de descida está ativado.',
+        'A rotação mais alta do motor na marcha média, em porcentagem de "Velocidade do controle de descida". Só funciona enquanto o controle de descida está ativado.',
     'field.maxRpmGear3': 'Velocidade da marcha alta',
     'fieldHelp.maxRpmGear3':
-        'A rotação mais alta do motor na marcha alta, em porcentagem de "Velocidade do controle de descida". Provavelmente só funciona enquanto o controle de descida está ativado.',
+        'A rotação mais alta do motor na marcha alta, em porcentagem de "Velocidade do controle de descida". Só funciona enquanto o controle de descida está ativado.',
     'field.gear1AmpMax': 'Corrente da marcha baixa',
     'fieldHelp.gear1AmpMax':
         'Em porcentagem da corrente mais alta da bateria. Mais baixo é menos potência.',
@@ -1202,7 +1205,7 @@ export const ptController: LanguageData = {
         'A corrente mais alta da bateria em todas as marchas. As marchas baixa e média recebem uma porcentagem dela. Um valor mais alto dá mais potência e calor.',
     'field.fluxWeakening': 'Enfraquecimento de campo do modo sport',
     'fieldHelp.fluxWeakening':
-        'Faz o motor girar mais rápido, com menos torque. Os manuais citam 3000, 4000 e 5000 como valor mais alto. O que é seguro depende do motor.',
+        'Faz o motor girar mais rápido, com menos torque. Versões mais antigas só usam isto no modo sport, as mais novas em todas as marchas. Os manuais citam 3000, 4000 e 5000 como valor mais alto. O que é seguro depende do motor.',
     'field.sportModeTimeLimit': 'O modo sport tem limite de tempo',
     'fieldHelp.sportModeTimeLimit':
         'Permite a corrente alta do modo sport só durante o tempo abaixo, contra superaquecimento. O original chama isto de "Automatic logout".',
@@ -1224,7 +1227,7 @@ export const ptController: LanguageData = {
         'Mantém a velocidade sem o acelerador. Frear ou qualquer outra ação sua o encerra. Precisa de uma porta com uma função de piloto automático.',
     'field.hillDescentControlHDC': 'Controle de descida (HDC)',
     'fieldHelp.hillDescentControlHDC':
-        'Limita o motor à velocidade abaixo e freia acima dela. No firmware que lemos, os outros limites de velocidade só funcionam enquanto isto está ativado. Programas mais novos da Votol chamam isto de "Constant speed".',
+        'Limita o motor à velocidade abaixo e freia acima dela. Os outros limites de velocidade só funcionam enquanto isto está ativado. Programas mais novos da Votol chamam isto de "Constant speed".',
     'field.hillDescentControlSpeed': 'Velocidade do controle de descida',
     'fieldHelp.hillDescentControlSpeed':
         'A rotação mais alta do motor. O controle de descida freia acima dela. Os limites das marchas, do limitador de velocidade, da ré e do auxílio para empurrar são porcentagens dela.',
@@ -1261,7 +1264,7 @@ export const ptController: LanguageData = {
         'Para que lado o motor gira ao andar para a frente. Depende de como ele está montado.',
     'field.motorKP': 'Controle de corrente KP',
     'fieldHelp.motorKP':
-        'A força com que o controlador corrige a corrente do motor. Reduza para um motor barulhento. Um manual diz para não alterar isto.',
+        'A força com que o controlador corrige a corrente do motor. Reduza para um motor barulhento. Um manual diz para não alterar isto. Em versões mais antigas, este é o enfraquecimento de campo na marcha alta.',
     'field.fluxWeakeningKI': 'Controle de corrente KI',
     'fieldHelp.fluxWeakeningKI':
         'Corrige erros da corrente do motor que permanecem. Se o motor trepidar em alta velocidade, altere só 50 por vez: dois manuais aumentam, um reduz. O original chama isto de "Flux-Weakening Value".',
@@ -1279,7 +1282,7 @@ export const ptController: LanguageData = {
         'Impede o motor de girar sozinho. Se for alto demais, ele para rápido demais e faz barulho quando parado. O manual diz 10 a 30. Outras versões usam isto para o controle de tração, com números muito mais altos.',
     'field.startPhaseCurrent': 'Corrente de fase de partida',
     'fieldHelp.startPhaseCurrent':
-        'O limite da corrente de fase no início da aceleração. Um valor mais alto arranca com mais força.',
+        'O limite da corrente de fase no início da aceleração. Um valor mais alto arranca com mais força. Em versões mais antigas, este é o enfraquecimento de campo na marcha média.',
     'field.phaseLimitCurrent': 'Corrente de fase reduzida',
     'fieldHelp.phaseLimitCurrent':
         'A corrente de fase que é permitida o tempo todo. Mais só é permitido durante o tempo de proteção abaixo.',
@@ -1428,6 +1431,8 @@ export const ptController: LanguageData = {
         'No firmware 94, manter este botão pressionado com o veículo quase parado também ativa a ré, se outra porta tiver uma função que permite a ré, como "Piloto automático e modo de emergência (limp home)". Depois disso, este botão não a encerra. Desligar o veículo a encerra.',
     'portFunctionHelp.18':
         'No firmware 94 e 30, as opções desta porta mudam como o veículo anda, e o pino dela não é usado. "Pulsante": o motor freia quando o acelerador é solto, com a força que "Frenagem regenerativa (EBS)" indica. "Outro nível ativo": com o acelerador parcialmente aberto, a potência diminui conforme o motor gira mais rápido. Com as duas, o motor também pode frear enquanto o acelerador está aberto. Se várias portas tiverem esta função ou um ID CAN, só uma delas vale.',
+    'portFunctionHelp.30':
+        'No firmware 30 e em muitas outras versões, o veículo anda de ré sozinho, sem o acelerador, enquanto isto está ativado. No firmware 94, 260S e algumas outras versões, o acelerador não tem efeito enquanto isto está ativado, e talvez também depois, até o veículo ser desligado. Ali, o veículo também pode andar sozinho.',
     'portFunctionHelp.43':
         'No firmware 94 e 30: velocidade baixa quando só isto está ativado, modo sport quando só "Chave de velocidade alta" em outra porta está ativado, e velocidade média nos outros casos.',
     'portFunctionHelp.52':
@@ -1520,8 +1525,6 @@ export const ptController: LanguageData = {
         'Este controlador está no modo de fábrica, com o número 15 como marca. Muitos chamam isso de "busbar limit" bloqueado. Ele não armazena nenhuma das configurações que você grava, então, após um reinício, as antigas estão de volta.',
     'unlock.what':
         'O desbloqueio acaba com isso. A marca passa a ser "Comum", e as outras configurações são gravadas de volta como foram lidas. O Revvia grava algumas vezes e reinicia o controlador depois de cada uma. Isso leva cerca de um minuto.',
-    'unlock.tested':
-        'Isso funcionou em um controlador com firmware 94. Ninguém testou em outros.',
     'unlock.limitRisk':
         'O controlador também recebe um novo valor máximo que pode ser configurado para "Limite de corrente do modo sport" e "Limite da corrente de recarga". Corrente demais pode danificar a bateria, os fios e o controlador, ou causar um incêndio.',
     'unlock.others':
@@ -1637,8 +1640,6 @@ export const ptController: LanguageData = {
     'throttle.open': 'Comparar com o acelerador real',
     'throttle.how': 'Como medir',
     'throttle.measure': 'Medir',
-    'throttle.untested':
-        'Isto é novo: ninguém testou em um veículo real ainda.',
     'throttle.safety':
         'Coloque o veículo em um cavalete, com as rodas motrizes fora do chão. Sem estacionamento (P), o motor gira em velocidade máxima quando você acelera.',
     'throttle.wires':

@@ -3,7 +3,7 @@
 - **Made by:** Machine
 - **Checked by a native speaker:** No
 - **Terms translated back by a second translator:** Version 3: yes, by machine, on 2026-12-31 (the clause about firmware; the rest on 2026-12-28)
-- **All texts compared with the English by a second translator:** Yes, by machine (an AI, not a native speaker), on 2026-12-28. The texts about unlocking and about functions of ports: on 2027-01-01, by another AI and not by a native speaker
+- **All texts compared with the English by a second translator:** Yes, by machine (an AI, not a native speaker), on 2026-12-28. The texts about unlocking, functions of ports and fault 11: on 2027-01-01, by another AI and not by a native speaker
 - **`adapter.ts`:** Made and checked by two different AIs (Claude), not by a native speaker, on 2026-12-31
 
 Texts with a number need only one form.

@@ -11,7 +11,7 @@ A port is a pin of the controller. 16 of them can get a function, for example "R
 Numbers on this page count from 1, like in Votol's program and Revvia. The stored byte is one lower: function 19 is `12`.
 
 <Aside type="danger" title="Functions that can move the vehicle or stop it">
-Limp home (9, and 26, 27 and 30) drives without the throttle. 26 drives **backward** from a stop in 94, 260S and 30. **31 can drive backward by itself, without the throttle, while it is held.** 59, 60, 65, 67, 69 and 76 also select reverse when standing or slow. **Nobody may rely on the emergency stop (20): nothing that was read or tried shows that it stops a motor.** Self-learning (22) can turn the motor at the next start, so put the driven wheels off the ground and set the port back afterwards. The magnetic brake (63) can come on while driving. A CAN ID (121 to 128) on PD15 moves the controller to another channel, where a program may no longer find it.
+Limp home (9, and 26, 27 and 30) drives without the throttle. 26 drives **backward** from a stop in 94, 260S and 30. **31 can drive backward by itself, without the throttle, and may not end when it is off again.** 59, 60, 65, 67, 69 and 76 also select reverse when standing or slow. **Nobody may rely on the emergency stop (20): nothing that was read or tried shows that it stops a motor.** Self-learning (22) can turn the motor at the next start, so put the driven wheels off the ground and set the port back afterwards. The magnetic brake (63) can come on while driving. A CAN ID (121 to 128) on PD15 moves the controller to another channel, where a program may no longer find it.
 </Aside>
 
 ## Bytes of a port
@@ -39,19 +39,20 @@ The ports are in this order, which also decides which one wins when [only the la
 
 - A change works after writing and a restart. <E is="vehicle" />
 - Two ports with the same function can disturb each other. <E is="claim" on="forum" src="forum-main" />
+- **The names don't always fit the pin.** In EM100GT, the line PD0 is for pin PB2, PB2 for PD0, PA11 for PA0, PA0 for PA11, SWD for PD1 and PD1 for PC13. In V5.0 and FD, SWD is for PC13. <E is="firmware" fw="EM100GT, V5.0, FD" /> In 94, 30 and 260S, only PB9, PC14 and PD15 are named right, and JTCK and PB5 read the same pin as PD15. In EM80S, PA11 is for PC13. <E is="firmware" fw="94, 30, 260S, EM80S" /> So the settings line counts, not the name on the chip.
 - EM234 has no ports page, and no table of functions was found in it. <E is="firmware" fw="EM234" />
 
 ## Functions that do nothing
 
-These end before they do anything in the two versions that were read most closely. <E is="firmware" fw="94, 30" />
+These have no effect in the two versions that were read most closely. <E is="firmware" fw="94, 30" />
 
 | Firmware | Functions |
 | --- | --- |
-| 94 and 30 | 3 to 5, 14, 20, 21, 23, 25, 29, 32 to 34, 48, 49, 51, 53, 57 to 60, 65 to 70, 72 to 118 |
+| 94 and 30 | 3 to 5, 14, 20, 21, 23, 25, 29, 32 to 34, 37, 48, 49, 51, 53, 57 to 60, 65 to 70, 72 to 118 |
 | Only 94 | 43, 45, 46 (the direction of the motor). Firmware 30 only uses them while the controller starts |
 | Only 30 | 22 (self-learning), 24, 61, 63, 64, 71, 119, 120 |
 
-So the emergency stop, the gear lights and "Traction control off" have no effect in both. **The brake output (37) has no effect there either.** It isn't in the table because it has code, but that only remembers the port, and nothing uses it. The same list for every other firmware is on [What each firmware supports](/docs/en/firmware/versions/#port-functions).
+So the emergency stop, the gear lights and "Traction control off" have no effect in both. The brake output (37) has code, but that only remembers the port, and nothing uses it. The list for every other firmware is on [What each firmware supports](/docs/en/firmware/versions/#port-functions).
 
 ## All functions
 
@@ -66,7 +67,7 @@ So the emergency stop, the gear lights and "Traction control off" have no effect
 | <span id="function-2"></span>2 | Low speed switch | Selects the low gear. <E is="firmware" fw="94, 30" /> | All |
 | <span id="function-6"></span>6 | High speed switch | Selects sport. Together with 44 it gives three speeds. <E is="firmware" fw="94, 30" /> | All |
 | <span id="function-44"></span>44 | Low speed switch, for use with 6 | Only 44 on is low, only 6 on is sport, otherwise mid. <E is="firmware" fw="94, 30" /> | All |
-| <span id="function-7"></span>7 | Gear button | Each press selects the next gear. In 94 a long press can also [turn on reverse](#gear-button-and-reverse). <E is="firmware" fw="94, 30" /> | All |
+| <span id="function-7"></span>7 | Gear button | Each press selects the next gear. In 94, 260S, EM100GT and FD a long press can also [turn on reverse](#gear-button-and-reverse). <E is="firmware" fw="all read" /> | All |
 | <span id="function-47"></span>47 | Two gears | **Two meanings.** In EM100 a button that switches between low and mid. In 94 an output for a gearbox with two gears: it switches with the speed of the motor, after delays. <E is="firmware" fw="EM100, 94" /> Don't combine that output with [40, 62 or 63](#outputs-and-display) | All |
 | <span id="function-48"></span>48 | Four gears | Each press selects the next of four gears. <E is="firmware" fw="EM100" /> | All but 30, 94, 260S |
 | <span id="function-49"></span>49 | Gears with two currents | Three gears, the top one with another current. <E is="firmware" fw="EM100" /> | All but 30, 94, 260S |
@@ -85,8 +86,8 @@ So the emergency stop, the gear lights and "Traction control off" have no effect
 | <span id="function-56"></span>56 | Park that may turn on by itself | A press turns park on. With SW it also comes on by itself after standing for 30 seconds in 94 and CAN_63, or 10 seconds in EM100 and GD73. It ends when the button is pressed with the throttle closed. Only with SW and U together, that needs the brake too. In CAN_63 it ends at once. <E is="firmware" fw="94, CAN_63, EM100, GD73" /> One user saw park 5 seconds after stopping. <E is="claim" on="VotolAIO" src="votol-aio" /> | All but V3V4, W232, EM50 |
 | <span id="function-58"></span>58 | Park hold detection | **No effect.** It sets a mark in the program that nothing uses. <E is="firmware" fw="EM100, GD73, EM80S, V5.0, EM100GT, FD" /> | GD73, EM100, V5.0, EM80S, EM100GT, FD |
 | <span id="function-10"></span>10 | Reverse | Selects reverse. With option U or D, 94 probably does that at any speed once the throttle is closed. <E is="guess" /> <E is="firmware" fw="94" /> <E is="vehicle" /> | All |
-| <span id="function-31"></span>31 | Reverse while pressed | **Drives backward by itself, without the throttle,** while it is held. <E is="firmware" fw="30, CAN_63, EM100, GD73, EM80S, V5.0, EM100GT, FD, W232, EM50, V3V4" /> The brake holds it back. In 94 and 260S it doesn't drive by itself, but the throttle has no effect. <E is="firmware" fw="94, 260S" /> Together with function 9 on another port, it probably does there too. <E is="guess" /> | All |
-| <span id="function-71"></span>71 | Reverse with a long press | Holding it while almost standing turns on reverse and goes one gear down, or from low to high. A short press ends it. Needs 10, 26, 31 or 36 on another port. <E is="firmware" fw="94" /> The Chinese name in V3-50 is a warning above 15 km/h. <E is="software" src="votol-software" /> | 94, 260S, V5.0 |
+| <span id="function-31"></span>31 | Reverse while pressed | **Drives backward by itself, without the throttle,** while it is on. <E is="firmware" fw="30, CAN_63, EM100, GD73, EM80S, W232, EM50, V3V4" /> The brake holds it back. In 94, 260S, V5.0, EM100GT and FD it doesn't drive by itself at first, but the throttle has no effect. This can last until a restart. It can drive by itself later, after the button was let go while the direction was still reverse. <E is="firmware" fw="94, 260S, V5.0, EM100GT, FD" /> | All |
+| <span id="function-71"></span>71 | Reverse with a long press | Holding it while almost standing turns on reverse and goes one gear down, or from low to high. A short press ends it. Needs 10, 26, 31 or 36 on another port. <E is="firmware" fw="94" /> The Chinese name in V3-50 is a warning above 15 km/h. <E is="software" src="votol-software" /> **Not in V5.0:** there, holding it for about 5 seconds from the start stores the gear, and no use of that was found. It also sets fault 9 and turns the motor power off. <E is="firmware" fw="V5.0" /> | 94, 260S, V5.0 |
 | <span id="function-35"></span>35 | Drive button | Selects drive, like the D in a car. <E is="firmware" fw="94" /> | All |
 | <span id="function-36"></span>36 | Reverse button | Selects reverse, like the R in a car. <E is="firmware" fw="94" /> One user reports that 35 is needed on another port. <E is="claim" on="VotolAIO" src="votol-aio" /> | All |
 | <span id="function-12"></span>12 | Side stand | The motor stays off while the stand is down. <E is="vehicle" /> **It acts only at speed 0:** a stand that comes down while driving doesn't stop the motor. <E is="firmware" fw="94, CAN_63" /> | All |
@@ -100,7 +101,7 @@ So the emergency stop, the gear lights and "Traction control off" have no effect
 | <span id="function-9"></span>9 | Limp home | Drives without the throttle after a throttle or brake fault. Without such a fault, 94 does nothing. See [Limp home](/docs/en/guides/limp-home/). <E is="firmware" fw="94" /> <E is="vehicle" /> **Another controller drove at about half speed as soon as this function was on**, without a fault. <E is="claim" on="VotolAIO" src="votol-aio" /> | All |
 | <span id="function-26"></span>26 | Cruise control and limp home | In 94: above about 1200 rpm divided by the pole pairs (about 5 mph on a Metacycle) it turns cruise on and off, below that it is **reverse while held**. With a throttle or brake fault it is limp home. For cruise control alone, 15 has no reverse. 260S and 30 do the same, and the others have no reverse here. <E is="firmware" fw="94, 260S, 30" /> <E is="vehicle" /> | All |
 | <span id="function-27"></span>27 | Gear button and limp home | As 7. With a throttle or brake fault it is limp home. <E is="firmware" fw="94" /> | All |
-| <span id="function-34"></span>34 | Automatic cruise | Turns automatic cruise on, read only at start. <E is="firmware" fw="EM100" /> | All but 30, 94, 260S |
+| <span id="function-34"></span>34 | Automatic cruise | Turns automatic cruise on, read only at start. <E is="firmware" fw="EM100" /> **No effect in V5.0, EM100GT and FD.** <E is="firmware" fw="V5.0, EM100GT, FD" /> | All but 30, 94, 260S |
 | <span id="function-59"></span>59 | Cruise and reverse | Cruise while driving, **reverse while almost standing** as long as it is held. The border is about 400 rpm divided by the pole pairs, in EM80S about 100 rpm of the motor. <E is="firmware" fw="EM100, GD73, EM80S" /> | GD73, EM100, EM80S |
 | <span id="function-65"></span>65 | Park, reverse, cruise and limp home | In EM80S a gear button: a short press selects the next gear. Holding it for about 2 seconds while almost standing is **reverse** until it is released. <E is="firmware" fw="EM80S" /> In FD it probably leaves park, then is reverse when slow and cruise when fast, and limp home after a fault. <E is="guess" /> | EM80S, FD |
 | <span id="function-67"></span>67 | Park, reverse, gears and limp home | Probably leaves park, then is a gear button, and **reverse** when it is held while slow. Limp home after a fault. <E is="guess" /> | FD |
@@ -122,10 +123,10 @@ So the emergency stop, the gear lights and "Traction control off" have no effect
 | <span id="function-120"></span>120 | Gentle throttle | Small movements of the throttle act more gently, except in sport. <E is="firmware" fw="94" /> | 94, 260S, V5.0, EM100GT, FD |
 | <span id="function-51"></span>51 | Coasting | The pin takes away the falling power of option LA of [function 19](#options-without-a-pin). So it is that option the other way around. <E is="firmware" fw="EM100" /> | All but 30, 94, 260S |
 | <span id="function-14"></span>14 | Soft start | Selects soft start, read only at start. <E is="firmware" fw="EM100" /> | All but 30, 94, 260S |
-| <span id="function-20"></span>20 | Emergency stop, or safe start | **Don't rely on it: nothing shows that it stops a motor.** It only sets a mark, which has no effect in CAN_63, EM100, GD73 and EM80S. <E is="firmware" fw="CAN_63, EM100, GD73, EM80S" /> In others it probably changes at most one bit for a display. <E is="guess" /> One user saw no effect. <E is="claim" on="VotolAIO" src="votol-aio" /> | All but 30, 94, 260S |
-| <span id="function-21"></span>21 | No clear name | Works together with 20. Nothing uses its result in CAN_63, EM100, GD73 and EM80S. <E is="firmware" fw="CAN_63, EM100, GD73, EM80S" /> | All but 30, 94, 260S |
+| <span id="function-20"></span>20 | Emergency stop, or safe start | **Don't rely on it: nothing shows that it stops a motor.** It only sets a mark. In V5.0, EM100GT, EM50 and V3V4 that changes one bit for a display, in the others nothing. <E is="firmware" fw="all read" /> One user saw no effect. <E is="claim" on="VotolAIO" src="votol-aio" /> | All but 30, 94, 260S |
+| <span id="function-21"></span>21 | No clear name | Works together with 20. At most one bit for a display depends on it. <E is="firmware" fw="all read" /> | All but 30, 94, 260S |
 | <span id="function-32"></span>32 | Hill descent off | **The name is the wrong way around.** When the pin is active at the start, it turns hill descent control **on**, otherwise off. <E is="firmware" fw="EM100, GD73, EM80S" /> CAN_63 is probably the same. <E is="guess" /> | All but 30, 94, 260S |
-| <span id="function-66"></span>66 | Traction control off | Turns traction control off. <E is="firmware" fw="FD" /> | FD |
+| <span id="function-66"></span>66 | Traction control off | **The name is the wrong way around.** When the pin is active, traction control is **on**, otherwise off. Without such a port it is off too. It only acts when the bytes [43 and 44](/docs/en/settings/#byte-43) aren't at their default. <E is="firmware" fw="FD" /> | FD |
 | <span id="function-119"></span>119 | Limited slip | For two controllers connected through CAN. When their speeds differ too much it limits the motor to a very low speed. **With only one controller that can happen all the time.** <E is="firmware" fw="94" /> | 94, 260S |
 
 ### Locks and power
@@ -145,7 +146,7 @@ So the emergency stop, the gear lights and "Traction control off" have no effect
 
 | Number | Name | What it does, and how we know | Firmware with code for it |
 | --- | --- | --- | --- |
-| <span id="function-11"></span>11 | One-wire display | Sends the [message for a one-wire display](/docs/en/can-messages/display/#one-wire-display). In 94 the option U, D or F also selects the [speed number on CAN](/docs/en/can-messages/controller/#speed-number). <E is="firmware" fw="94" /> | All |
+| <span id="function-11"></span>11 | One-wire display | Sends the [message for a one-wire display](/docs/en/can-messages/display/#one-wire-display). In 94 and 260S the option U, D or F also selects the [speed number on CAN](/docs/en/can-messages/controller/#speed-number). <E is="firmware" fw="94, 260S" /> | All |
 | <span id="function-23"></span>23 | One-wire display, LY | Another form of the message. <E is="firmware" fw="W232, EM50, EM100" /> | All but 30, 94, 260S |
 | <span id="function-29"></span>29 | One-wire display, half | A third form of the message. <E is="firmware" fw="W232, EM50, EM100" /> | All but 30, 94, 260S |
 | <span id="function-13"></span>13 | Hall speedometer output | Repeats the signal of a Hall sensor for a speedometer. <E is="firmware" fw="94" /> | All |
@@ -161,7 +162,7 @@ So the emergency stop, the gear lights and "Traction control off" have no effect
 | --- | --- | --- | --- |
 | <span id="function-38"></span>38 | Motor sensor KTY83-122 | The motor has this temperature sensor. <E is="firmware" fw="94, 30" /> **EM80S does nothing for it.** It doesn't measure the temperature of the motor, so nothing protects the motor from heat. <E is="firmware" fw="EM80S" /> | All |
 | <span id="function-52"></span>52 | Motor sensor KTY84-150 | The same for this type. <E is="firmware" fw="94, 30" /> | All but EM80S |
-| <span id="function-53"></span>53 | Motor sensor MF52-103 (B3380) | The same for this type. **94 and 30 have no code for it: the motor always reads 25 °C** and nothing protects it from heat. <E is="firmware" fw="94, 30" /> | All but 30, 94, 260S, EM80S |
+| <span id="function-53"></span>53 | Motor sensor MF52-103 (B3380) | The same for this type. In V5.0 it is for another sensor, and would show far too much with this one. <E is="firmware" fw="V5.0" /> **94 and 30 have no code for it: the motor always reads 25 °C** and nothing protects it from heat. <E is="firmware" fw="94, 30" /> | All but 30, 94, 260S, EM80S |
 | <span id="function-22"></span>22 | Self-learning | **Two meanings**, see [Self-learning](#self-learning) | All but 30 |
 | <span id="function-43"></span>43 | Motor direction | See [Direction](#direction-of-the-motor) | All but 94, 260S |
 | <span id="function-45"></span>45 | Motor direction, 120° | See [Direction](#direction-of-the-motor) | All but 94, 260S |
@@ -212,7 +213,7 @@ Owners report braking with a released throttle after they turned SW on. <E is="c
 
 ## Gear button and reverse
 
-In 94, the gear button (7, and 27) has the same long press as 71: holding it while almost standing turns on reverse, with the same change of the gear. This happens only if another port has 10, 26, 31 or 36. **The gear button can't end reverse again.** Only 71 or turning the vehicle off does. Version 30 has no long press. <E is="firmware" fw="94, 30" />
+In 94, 260S, EM100GT and FD, the gear button (7, and 27) has the same long press as 71. Holding it while almost standing turns on reverse, with the same change of the gear. This happens only if another port has 10, 31 or 36, or in 94 and 260S also 26. **In 94, the gear button can't end reverse again.** Only 71 or turning the vehicle off does. The others have no long press. <E is="firmware" fw="all read" />
 
 After brake or throttle ended cruise control, a button with SW needs two presses to start it again, because the first one only turns the button off. <E is="firmware" fw="94" />
 
@@ -223,8 +224,7 @@ With function 22, some versions learn the order of the motor's Hall sensors. Thi
 | Firmware | What function 22 does | How we know |
 | --- | --- | --- |
 | 94, EM100, EM80S, FD | Self-learning | <E is="firmware" fw="94, EM100, EM80S, FD" /> |
-| 260S | Probably self-learning: an automatic comparison found the same code as in 94 | <E is="guess" /> |
-| V5.0, EM100GT | Probably self-learning: the same comparison found the code of EM100 | <E is="guess" /> |
+| 260S, V5.0, EM100GT | Self-learning, the same code | <E is="firmware" fw="260S, V5.0, EM100GT" /> |
 | CAN_63 | No learning. A gear switch: low or mid, and high after 5 seconds of throttle | <E is="firmware" fw="CAN_63" /> |
 | GD73, W232, EM50, V3V4 | No learning. It depends on the throttle, <E is="firmware" fw="W232, EM50, V3V4, GD73" /> probably as in CAN_63 | <E is="guess" /> |
 | 30 | Nothing | <E is="firmware" fw="30" /> |
@@ -239,10 +239,10 @@ One user marks it as the wire for learning. <E is="claim" on="VotolAIO" src="vot
 | --- | --- | --- | --- |
 | EM100, GD73, EM80S | 0° | 120°: U plus, D minus, F none | 60°, the same |
 | 30, CAN_63 | 0° | −120° | +120° |
-| FD | 0° | −120° | +120° |
+| V5.0, EM100GT, FD, W232, EM50, V3V4 | 0° | −120° | +120° |
 | 94 and 260S | Nothing | Nothing | Nothing |
 
-How we know: <E is="firmware" fw="EM100, GD73, EM80S, 30, CAN_63, FD, 94, 260S" />
+How we know: <E is="firmware" fw="all read" />
 
 ## Older numbers
 
