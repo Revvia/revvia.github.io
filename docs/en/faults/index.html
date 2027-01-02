@@ -1,0 +1,542 @@
+<!DOCTYPE html><html lang="en" dir="ltr" data-theme="dark" data-has-toc data-has-sidebar data-astro-cid-g5ptsecz><head><meta charset="utf-8"/><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-CucRf0bf0xYD/oKdMuRRn1yhi9AJeUlkP4LSbkp47Ls=' 'sha256-f/zAUE74ucc3JYp4r4QQvkJofoQdkOIhHYK+jeZ6eko=' 'sha256-yiTapURQAzVYqJIJXL03Gepg/022hHZUVvS4f8isCN8=' 'sha256-ouQU14NtEb8CeI9AWOob7LOC+0guh4HHNPUznftIIRg=' 'sha256-hP48sUywTAXyg22qvpdOC/cYIA8MfPdKEbPC/mvGk4M=' 'sha256-ucPfdYc9FPIvbmnn9ECv3eLKYLt8/heMPFQ+hNTn6jY=' 'sha256-wX2yOADeV+NMngflD5uYi3vl50SHC4sfM1EmylVjlX4=' 'sha256-7eCV4jtsr4t4knb3c4FCRPeu7GGZeOUGE3XvWix0XOQ=' 'sha256-VgrgcKBvIM3XpiLJ6fEv1Vy6YHBwlKLkYtFdfBMouTo='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Faults | Revvia Docs</title><link rel="canonical" href="https://revvia.github.io/docs/en/faults/"/><link rel="sitemap" href="/docs/sitemap-index.xml"/><link rel="shortcut icon" href="/docs/favicon.ico" type="image/x-icon"/><meta name="generator" content="Astro v7.5.8"/><meta name="generator" content="Starlight v0.43.4"/><meta property="og:title" content="Faults"/><meta property="og:type" content="article"/><meta property="og:url" content="https://revvia.github.io/docs/en/faults/"/><meta property="og:locale" content="en"/><meta property="og:description" content="Every fault bit of a Votol controller, what sets it and in which firmware, where the names disagree, and the blink codes."/><meta property="og:site_name" content="Revvia Docs"/><meta name="twitter:card" content="summary_large_image"/><meta name="description" content="Every fault bit of a Votol controller, what sets it and in which firmware, where the names disagree, and the blink codes."/><script>
+	(() => {
+		const storedTheme =
+			typeof localStorage !== 'undefined' && localStorage.getItem('starlight-theme');
+		const theme =
+			storedTheme ||
+			(window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+		document.documentElement.dataset.theme = theme === 'light' ? 'light' : 'dark';
+	})();
+</script><link rel="stylesheet" href="/docs/_astro/print.C9eyqPGL.css" media="print"><link rel="stylesheet" href="/docs/_astro/common.Dhl8sKVR.css"><style>@layer starlight.components.icon{svg[data-astro-cid-hkc32dio]{color:var(--sl-icon-color);font-size:var(--sl-icon-size,1em);width:1em;height:1em;overflow:visible}}
+</style><script type="module" src="/docs/_astro/page.Bqi_3Aqh.js"></script></head><body data-astro-cid-g5ptsecz><a class="sl-skip-link" href="#_top" data-astro-cid-qb7clj6f>Skip to content</a><div class="page sl-flex" data-astro-cid-yntsjkba><header class="header" data-astro-cid-yntsjkba><div class="header" data-astro-cid-by6fddyj><div class="title-wrapper sl-flex" data-astro-cid-by6fddyj><div data-astro-cid-hen6hmfb><a href="/docs/en/" class="site-title sl-flex" data-astro-cid-6rvad3va><span translate="no" data-astro-cid-6rvad3va>Revvia Docs</span></a><a href="/" data-astro-cid-hen6hmfb>Open the app</a></div></div><div class="sl-flex print:hidden" data-astro-cid-by6fddyj><site-search data-translations="{&quot;placeholder&quot;:&quot;Search&quot;}" data-astro-cid-b5kgnn7o="true"><button data-open-modal disabled aria-label="Search" aria-keyshortcuts="Control+K" data-astro-cid-b5kgnn7o><svg data-astro-cid-b5kgnn7o="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-hkc32dio><path d="M21.71 20.29 18 16.61A9 9 0 1 0 16.61 18l3.68 3.68a.999.999 0 0 0 1.42 0 1 1 0 0 0 0-1.39ZM11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14Z"/></svg><span class="sl-hidden md:sl-block" aria-hidden="true" data-astro-cid-b5kgnn7o>Search</span><kbd class="sl-hidden md:sl-flex" style="display: none" data-astro-cid-b5kgnn7o><kbd data-astro-cid-b5kgnn7o>Ctrl</kbd><kbd data-astro-cid-b5kgnn7o>K</kbd></kbd></button><dialog style="padding: 0" aria-label="Search" data-astro-cid-b5kgnn7o><div class="dialog-frame sl-flex" data-astro-cid-b5kgnn7o><button data-close-modal class="sl-flex md:sl-hidden" data-astro-cid-b5kgnn7o>Cancel</button><div class="search-container" data-astro-cid-b5kgnn7o><div id="starlight__search" data-astro-cid-b5kgnn7o></div></div></div></dialog></site-search><script>
+	(() => {
+		const openBtn = document.querySelector('button[data-open-modal]');
+		const shortcut = openBtn?.querySelector('kbd');
+		if (!openBtn || !(shortcut instanceof HTMLElement)) return;
+		const platformKey = shortcut.querySelector('kbd');
+		if (platformKey && /(Mac|iPhone|iPod|iPad)/i.test(navigator.platform)) {
+			platformKey.textContent = '⌘';
+			openBtn.setAttribute('aria-keyshortcuts', 'Meta+K');
+		}
+		shortcut.style.display = '';
+	})();
+</script><script type="module" src="/docs/_astro/Search.astro_astro_type_script_index_0_lang.DtR5Y0zB.js"></script></div><div class="sl-hidden md:sl-flex print:hidden right-group" data-astro-cid-by6fddyj><div class="sl-flex social-icons" data-astro-cid-by6fddyj><a href="https://github.com/Revvia/revvia.github.io" rel="me" class="sl-flex" data-astro-cid-n2mnl6yq><span class="sr-only" data-astro-cid-n2mnl6yq>GitHub</span><svg data-astro-cid-n2mnl6yq="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-hkc32dio><path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57L9 21.07c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.83 1.24 1.83 1.24 1.08 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .31.2.69.82.57A12 12 0 0 0 12 .3Z"/></svg></a></div><starlight-theme-select data-astro-cid-smhvfpqh="true"><label style="--sl-select-width: 6.25em" data-astro-cid-2z5xp7gb><span class="sr-only" data-astro-cid-2z5xp7gb>Select theme</span><span class="icon label-icon" data-astro-cid-2z5xp7gb><svg class="sl-theme-icon-dark" data-astro-cid-smhvfpqh="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-hkc32dio><path d="M21.64 13a1 1 0 0 0-1.05-.14 8.049 8.049 0 0 1-3.37.73 8.15 8.15 0 0 1-8.14-8.1 8.59 8.59 0 0 1 .25-2A1 1 0 0 0 8 2.36a10.14 10.14 0 1 0 14 11.69 1 1 0 0 0-.36-1.05Zm-9.5 6.69A8.14 8.14 0 0 1 7.08 5.22v.27a10.15 10.15 0 0 0 10.14 10.14 9.784 9.784 0 0 0 2.1-.22 8.11 8.11 0 0 1-7.18 4.32v-.04Z"/></svg><svg class="sl-theme-icon-light" data-astro-cid-smhvfpqh="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-hkc32dio><path d="M5 12a1 1 0 0 0-1-1H3a1 1 0 0 0 0 2h1a1 1 0 0 0 1-1Zm.64 5-.71.71a1 1 0 0 0 0 1.41 1 1 0 0 0 1.41 0l.71-.71A1 1 0 0 0 5.64 17ZM12 5a1 1 0 0 0 1-1V3a1 1 0 0 0-2 0v1a1 1 0 0 0 1 1Zm5.66 2.34a1 1 0 0 0 .7-.29l.71-.71a1 1 0 1 0-1.41-1.41l-.66.71a1 1 0 0 0 0 1.41 1 1 0 0 0 .66.29Zm-12-.29a1 1 0 0 0 1.41 0 1 1 0 0 0 0-1.41l-.71-.71a1.004 1.004 0 1 0-1.43 1.41l.73.71ZM21 11h-1a1 1 0 0 0 0 2h1a1 1 0 0 0 0-2Zm-2.64 6A1 1 0 0 0 17 18.36l.71.71a1 1 0 0 0 1.41 0 1 1 0 0 0 0-1.41l-.76-.66ZM12 6.5a5.5 5.5 0 1 0 5.5 5.5A5.51 5.51 0 0 0 12 6.5Zm0 9a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Zm0 3.5a1 1 0 0 0-1 1v1a1 1 0 0 0 2 0v-1a1 1 0 0 0-1-1Z"/></svg><svg class="sl-theme-icon-auto" data-astro-cid-smhvfpqh="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-hkc32dio><path d="M21 14h-1V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v7H3a1 1 0 0 0-1 1v2a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3v-2a1 1 0 0 0-1-1ZM6 7a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v7H6V7Zm14 10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-1h16v1Z"/></svg></span><select autocomplete="off" data-astro-cid-2z5xp7gb><option value="dark" data-astro-cid-2z5xp7gb>Dark</option><option value="light" data-astro-cid-2z5xp7gb>Light</option><option value="auto" selected data-astro-cid-2z5xp7gb>Auto</option></select><svg class="icon caret" data-astro-cid-2z5xp7gb="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-hkc32dio><path d="M17 9.17a1 1 0 0 0-1.41 0L12 12.71 8.46 9.17a1 1 0 1 0-1.41 1.42l4.24 4.24a1.002 1.002 0 0 0 1.42 0L17 10.59a1.002 1.002 0 0 0 0-1.42Z"/></svg></label></starlight-theme-select><script>(() => {
+		const theme = (typeof localStorage !== 'undefined' && localStorage.getItem('starlight-theme'));
+		if (theme) document.querySelectorAll('starlight-theme-select select').forEach((s) => { s.value = theme; });
+	})();</script><script type="module">var e=`starlight-theme`,t=e=>e===`auto`||e===`dark`||e===`light`?e:`auto`,n=()=>t(typeof localStorage<`u`&&localStorage.getItem(e)),r=()=>matchMedia(`(prefers-color-scheme: light)`).matches?`light`:`dark`;function i(t){document.querySelectorAll(`starlight-theme-select select`).forEach(e=>{e.value=t}),document.documentElement.dataset.theme=t===`auto`?r():t,function(t){typeof localStorage<`u`&&localStorage.setItem(e,t===`light`||t===`dark`?t:``)}(t)}matchMedia(`(prefers-color-scheme: light)`).addEventListener(`change`,()=>{n()===`auto`&&i(`auto`)});var a=class extends HTMLElement{constructor(){super(),i(n()),this.querySelector(`select`)?.addEventListener(`change`,e=>{e.currentTarget instanceof HTMLSelectElement&&i(t(e.currentTarget.value))})}};customElements.define(`starlight-theme-select`,a);</script><script type="module">var e=class extends HTMLElement{constructor(){super();let e=this.querySelector(`select`);e&&(e.addEventListener(`change`,e=>{e.currentTarget instanceof HTMLSelectElement&&(window.location.pathname=e.currentTarget.value)}),window.addEventListener(`pageshow`,t=>{if(!t.persisted)return;let n=e.querySelector(`option[selected]`)?.index;n!==e.selectedIndex&&(e.selectedIndex=n??0)}))}};customElements.define(`starlight-lang-select`,e);</script></div></div></header><nav class="sidebar print:hidden" aria-label="Main" data-astro-cid-yntsjkba><button popovertarget="starlight__sidebar" class="sl-menu-button sl-flex md:sl-hidden print:hidden" data-astro-cid-r2osgdlg><svg class="open-menu" data-astro-cid-r2osgdlg="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-hkc32dio><path d="M3 8h18a1 1 0 1 0 0-2H3a1 1 0 0 0 0 2Zm18 8H3a1 1 0 0 0 0 2h18a1 1 0 0 0 0-2Zm0-5H3a1 1 0 0 0 0 2h18a1 1 0 0 0 0-2Z"/></svg><svg class="close-menu" data-astro-cid-r2osgdlg="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-hkc32dio><path d="m13.41 12 6.3-6.29a1.004 1.004 0 1 0-1.42-1.42L12 10.59l-6.29-6.3a1.004 1.004 0 0 0-1.42 1.42l6.3 6.29-6.3 6.29a1 1 0 0 0 0 1.42.998.998 0 0 0 1.42 0l6.29-6.3 6.29 6.3a.999.999 0 0 0 1.42 0 1 1 0 0 0 0-1.42L13.41 12Z"/></svg><span class="sr-only" data-astro-cid-r2osgdlg>Menu</span></button><script type="module">var e=class extends HTMLElement{constructor(){super();let e=matchMedia(`(min-width: 50em)`),t=()=>{this.popover=e.matches?null:`auto`};t(),e.addEventListener(`change`,()=>t()),this.addEventListener(`toggle`,({newState:e})=>this.trapFocus(e===`open`))}trapFocus(e){document.querySelectorAll(`.main-frame, .sl-skip-link`).forEach(t=>{t.toggleAttribute(`inert`,e)})}};customElements.define(`sl-sidebar-pane`,e);</script><sl-sidebar-pane popover id="starlight__sidebar" class="sidebar-pane" data-astro-cid-yntsjkba="true"><div class="sidebar-content sl-flex" data-astro-cid-yntsjkba><sl-sidebar-state-persist data-hash="04p2v79" data-astro-cid-ipdry5cl="true"><script aria-hidden="true">
+		(() => {
+			try {
+				if (!matchMedia('(min-width: 50em)').matches) return;
+				/** @type {HTMLElement | null} */
+				const target = document.querySelector('sl-sidebar-state-persist');
+				const state = JSON.parse(sessionStorage.getItem('sl-sidebar-state') || '0');
+				if (!target || !state || target.dataset.hash !== state.hash) return;
+				window._starlightScrollRestore = state.scroll;
+				customElements.define(
+					'sl-sidebar-restore',
+					class SidebarRestore extends HTMLElement {
+						connectedCallback() {
+							try {
+								const idx = parseInt(this.dataset.index || '');
+								const details = this.closest('details');
+								if (details && typeof state.open[idx] === 'boolean') details.open = state.open[idx];
+							} catch {}
+						}
+					}
+				);
+			} catch {}
+		})();
+	</script><ul class="top-level" data-astro-cid-rmhv4bp6><li data-astro-cid-rmhv4bp6><details open data-astro-cid-rmhv4bp6><summary data-astro-cid-rmhv4bp6><span class="group-label" data-astro-cid-rmhv4bp6><span class="large" data-astro-cid-rmhv4bp6>Start here</span></span><svg class="caret" data-astro-cid-rmhv4bp6="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-hkc32dio><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="0"></sl-sidebar-restore><ul data-astro-cid-rmhv4bp6><li data-astro-cid-rmhv4bp6><a href="/docs/en/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Votol controllers, documented</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/how-we-know/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>How we know</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/safety/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Safety</span></a></li></ul></details></li><li data-astro-cid-rmhv4bp6><details open data-astro-cid-rmhv4bp6><summary data-astro-cid-rmhv4bp6><span class="group-label" data-astro-cid-rmhv4bp6><span class="large" data-astro-cid-rmhv4bp6>Protocol</span></span><svg class="caret" data-astro-cid-rmhv4bp6="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-hkc32dio><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="1"></sl-sidebar-restore><ul data-astro-cid-rmhv4bp6><li data-astro-cid-rmhv4bp6><a href="/docs/en/protocol/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Protocol</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/protocol/serial/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Serial protocol</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/protocol/can/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>CAN protocol</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/protocol/live-data/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Live data and remote control</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/protocol/read-and-write/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Read and write settings</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/protocol/commands/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Commands</span></a></li></ul></details></li><li data-astro-cid-rmhv4bp6><details open data-astro-cid-rmhv4bp6><summary data-astro-cid-rmhv4bp6><span class="group-label" data-astro-cid-rmhv4bp6><span class="large" data-astro-cid-rmhv4bp6>Settings</span></span><svg class="caret" data-astro-cid-rmhv4bp6="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-hkc32dio><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="2"></sl-sidebar-restore><ul data-astro-cid-rmhv4bp6><li data-astro-cid-rmhv4bp6><a href="/docs/en/settings/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Settings</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/settings/ports/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Ports and port functions</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/settings/calibration/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Calibration</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/settings/locked/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Locked settings</span></a></li></ul></details></li><li data-astro-cid-rmhv4bp6><details open data-astro-cid-rmhv4bp6><summary data-astro-cid-rmhv4bp6><span class="group-label" data-astro-cid-rmhv4bp6><span class="large" data-astro-cid-rmhv4bp6>Faults</span></span><svg class="caret" data-astro-cid-rmhv4bp6="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-hkc32dio><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="3"></sl-sidebar-restore><ul data-astro-cid-rmhv4bp6><li data-astro-cid-rmhv4bp6><a href="/docs/en/faults/" aria-current="page" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Faults</span></a></li></ul></details></li><li data-astro-cid-rmhv4bp6><details open data-astro-cid-rmhv4bp6><summary data-astro-cid-rmhv4bp6><span class="group-label" data-astro-cid-rmhv4bp6><span class="large" data-astro-cid-rmhv4bp6>Messages on the CAN bus</span></span><svg class="caret" data-astro-cid-rmhv4bp6="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-hkc32dio><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="4"></sl-sidebar-restore><ul data-astro-cid-rmhv4bp6><li data-astro-cid-rmhv4bp6><a href="/docs/en/can-messages/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>CAN messages</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/can-messages/controller/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Messages of the controller</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/can-messages/battery/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Battery and charger</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/can-messages/display/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Display</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/can-messages/other-vehicles/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Other vehicles</span></a></li></ul></details></li><li data-astro-cid-rmhv4bp6><details open data-astro-cid-rmhv4bp6><summary data-astro-cid-rmhv4bp6><span class="group-label" data-astro-cid-rmhv4bp6><span class="large" data-astro-cid-rmhv4bp6>Firmware</span></span><svg class="caret" data-astro-cid-rmhv4bp6="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-hkc32dio><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="5"></sl-sidebar-restore><ul data-astro-cid-rmhv4bp6><li data-astro-cid-rmhv4bp6><a href="/docs/en/firmware/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Firmware of Votol controllers</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/firmware/versions/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>What each firmware supports</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/firmware/update/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>How a firmware update works</span></a></li></ul></details></li><li data-astro-cid-rmhv4bp6><details open data-astro-cid-rmhv4bp6><summary data-astro-cid-rmhv4bp6><span class="group-label" data-astro-cid-rmhv4bp6><span class="large" data-astro-cid-rmhv4bp6>Adapters</span></span><svg class="caret" data-astro-cid-rmhv4bp6="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-hkc32dio><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="6"></sl-sidebar-restore><ul data-astro-cid-rmhv4bp6><li data-astro-cid-rmhv4bp6><a href="/docs/en/adapters/blue/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>How the blue adapter behaves</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/adapters/can/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>CAN adapters</span></a></li></ul></details></li><li data-astro-cid-rmhv4bp6><details open data-astro-cid-rmhv4bp6><summary data-astro-cid-rmhv4bp6><span class="group-label" data-astro-cid-rmhv4bp6><span class="large" data-astro-cid-rmhv4bp6>Guides</span></span><svg class="caret" data-astro-cid-rmhv4bp6="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-hkc32dio><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="7"></sl-sidebar-restore><ul data-astro-cid-rmhv4bp6><li data-astro-cid-rmhv4bp6><a href="/docs/en/guides/connecting/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Connecting to the controller</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/guides/recording/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Recording the CAN bus</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/guides/firmware-upload/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Uploading firmware</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/guides/limp-home/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Limp home: driving with a broken throttle</span></a></li></ul></details></li><li data-astro-cid-rmhv4bp6><details open data-astro-cid-rmhv4bp6><summary data-astro-cid-rmhv4bp6><span class="group-label" data-astro-cid-rmhv4bp6><span class="large" data-astro-cid-rmhv4bp6>File formats</span></span><svg class="caret" data-astro-cid-rmhv4bp6="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-hkc32dio><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="8"></sl-sidebar-restore><ul data-astro-cid-rmhv4bp6><li data-astro-cid-rmhv4bp6><a href="/docs/en/files/settings/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Settings files (.ini)</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/files/recordings/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Format of CAN recordings</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/files/rides/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Format of ride files</span></a></li></ul></details></li><li data-astro-cid-rmhv4bp6><details open data-astro-cid-rmhv4bp6><summary data-astro-cid-rmhv4bp6><span class="group-label" data-astro-cid-rmhv4bp6><span class="large" data-astro-cid-rmhv4bp6>How Revvia works</span></span><svg class="caret" data-astro-cid-rmhv4bp6="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-hkc32dio><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="9"></sl-sidebar-restore><ul data-astro-cid-rmhv4bp6><li data-astro-cid-rmhv4bp6><a href="/docs/en/revvia/writing/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>How Revvia writes settings</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/revvia/remote-control/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Remote control and throttle calibration in Revvia</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/revvia/can/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>How Revvia uses the CAN bus</span></a></li></ul></details></li><li data-astro-cid-rmhv4bp6><details open data-astro-cid-rmhv4bp6><summary data-astro-cid-rmhv4bp6><span class="group-label" data-astro-cid-rmhv4bp6><span class="large" data-astro-cid-rmhv4bp6>Background</span></span><svg class="caret" data-astro-cid-rmhv4bp6="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-hkc32dio><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="10"></sl-sidebar-restore><ul data-astro-cid-rmhv4bp6><li data-astro-cid-rmhv4bp6><a href="/docs/en/sources/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Sources</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/open-questions/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Open questions</span></a></li></ul></details></li></ul><script aria-hidden="true">
+		(() => {
+			const scroller = document.getElementById('starlight__sidebar');
+			if (!window._starlightScrollRestore || !scroller) return;
+			scroller.scrollTop = window._starlightScrollRestore;
+			delete window._starlightScrollRestore;
+		})();
+	</script></sl-sidebar-state-persist><div class="md:sl-hidden"><div class="mobile-preferences sl-flex" data-astro-cid-p4azlveh><div class="social-icons" data-astro-cid-p4azlveh><a href="https://github.com/Revvia/revvia.github.io" rel="me" class="sl-flex" data-astro-cid-n2mnl6yq><span class="sr-only" data-astro-cid-n2mnl6yq>GitHub</span><svg data-astro-cid-n2mnl6yq="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-hkc32dio><path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57L9 21.07c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.83 1.24 1.83 1.24 1.08 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .31.2.69.82.57A12 12 0 0 0 12 .3Z"/></svg></a></div><starlight-theme-select data-astro-cid-smhvfpqh="true"><label style="--sl-select-width: 6.25em" data-astro-cid-2z5xp7gb><span class="sr-only" data-astro-cid-2z5xp7gb>Select theme</span><span class="icon label-icon" data-astro-cid-2z5xp7gb><svg class="sl-theme-icon-dark" data-astro-cid-smhvfpqh="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-hkc32dio><path d="M21.64 13a1 1 0 0 0-1.05-.14 8.049 8.049 0 0 1-3.37.73 8.15 8.15 0 0 1-8.14-8.1 8.59 8.59 0 0 1 .25-2A1 1 0 0 0 8 2.36a10.14 10.14 0 1 0 14 11.69 1 1 0 0 0-.36-1.05Zm-9.5 6.69A8.14 8.14 0 0 1 7.08 5.22v.27a10.15 10.15 0 0 0 10.14 10.14 9.784 9.784 0 0 0 2.1-.22 8.11 8.11 0 0 1-7.18 4.32v-.04Z"/></svg><svg class="sl-theme-icon-light" data-astro-cid-smhvfpqh="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-hkc32dio><path d="M5 12a1 1 0 0 0-1-1H3a1 1 0 0 0 0 2h1a1 1 0 0 0 1-1Zm.64 5-.71.71a1 1 0 0 0 0 1.41 1 1 0 0 0 1.41 0l.71-.71A1 1 0 0 0 5.64 17ZM12 5a1 1 0 0 0 1-1V3a1 1 0 0 0-2 0v1a1 1 0 0 0 1 1Zm5.66 2.34a1 1 0 0 0 .7-.29l.71-.71a1 1 0 1 0-1.41-1.41l-.66.71a1 1 0 0 0 0 1.41 1 1 0 0 0 .66.29Zm-12-.29a1 1 0 0 0 1.41 0 1 1 0 0 0 0-1.41l-.71-.71a1.004 1.004 0 1 0-1.43 1.41l.73.71ZM21 11h-1a1 1 0 0 0 0 2h1a1 1 0 0 0 0-2Zm-2.64 6A1 1 0 0 0 17 18.36l.71.71a1 1 0 0 0 1.41 0 1 1 0 0 0 0-1.41l-.76-.66ZM12 6.5a5.5 5.5 0 1 0 5.5 5.5A5.51 5.51 0 0 0 12 6.5Zm0 9a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Zm0 3.5a1 1 0 0 0-1 1v1a1 1 0 0 0 2 0v-1a1 1 0 0 0-1-1Z"/></svg><svg class="sl-theme-icon-auto" data-astro-cid-smhvfpqh="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-hkc32dio><path d="M21 14h-1V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v7H3a1 1 0 0 0-1 1v2a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3v-2a1 1 0 0 0-1-1ZM6 7a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v7H6V7Zm14 10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-1h16v1Z"/></svg></span><select autocomplete="off" data-astro-cid-2z5xp7gb><option value="dark" data-astro-cid-2z5xp7gb>Dark</option><option value="light" data-astro-cid-2z5xp7gb>Light</option><option value="auto" selected data-astro-cid-2z5xp7gb>Auto</option></select><svg class="icon caret" data-astro-cid-2z5xp7gb="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-hkc32dio><path d="M17 9.17a1 1 0 0 0-1.41 0L12 12.71 8.46 9.17a1 1 0 1 0-1.41 1.42l4.24 4.24a1.002 1.002 0 0 0 1.42 0L17 10.59a1.002 1.002 0 0 0 0-1.42Z"/></svg></label></starlight-theme-select><script>(() => {
+		const theme = (typeof localStorage !== 'undefined' && localStorage.getItem('starlight-theme'));
+		if (theme) document.querySelectorAll('starlight-theme-select select').forEach((s) => { s.value = theme; });
+	})();</script></div></div></div></sl-sidebar-pane></nav><div class="main-frame" data-astro-cid-yntsjkba><script type="module">var e=document.getElementById(`starlight__sidebar`),t=e?.querySelector(`sl-sidebar-state-persist`),n=`sl-sidebar-state`,r=()=>{let r=[],i=t?.dataset.hash||``;try{let e=sessionStorage.getItem(n),t=JSON.parse(e||`{}`);Array.isArray(t.open)&&t.hash===i&&(r=t.open)}catch{}return{hash:i,open:r,scroll:e?.scrollTop||0}},i=e=>{try{sessionStorage.setItem(n,JSON.stringify(e))}catch{}},a=()=>i(r()),o=(e,t)=>{let n=r();n.open[t]=e,i(n)};t?.addEventListener(`click`,e=>{if(!(e.target instanceof Element))return;let t=e.target.closest(`summary`)?.closest(`details`);if(!t)return;let n=t.querySelector(`sl-sidebar-restore`),r=parseInt(n?.dataset.index||``);isNaN(r)||o(!t.open,r)}),addEventListener(`visibilitychange`,()=>{document.visibilityState===`hidden`&&a()});</script><div class="lg:sl-flex" data-astro-cid-lrzkfocr><aside class="right-sidebar-container print:hidden" data-astro-cid-lrzkfocr><div class="right-sidebar" data-astro-cid-lrzkfocr><div class="lg:sl-hidden" data-astro-cid-qok35upx><mobile-starlight-toc data-min-h="2" data-max-h="3" data-astro-cid-66cqc7ze="true"><nav aria-labelledby="starlight__on-this-page--mobile" data-astro-cid-66cqc7ze><details id="starlight__mobile-toc" data-astro-cid-66cqc7ze><summary id="starlight__on-this-page--mobile" class="sl-flex" data-astro-cid-66cqc7ze><span class="toggle sl-flex" data-astro-cid-66cqc7ze>On this page<svg class="caret" data-astro-cid-66cqc7ze="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1rem;" data-astro-cid-hkc32dio><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></span><span class="display-current" data-astro-cid-66cqc7ze></span></summary><div class="dropdown" data-astro-cid-66cqc7ze><ul class="isMobile" style="--depth: 0;" data-astro-cid-jugkfwgx><li style="--depth: 0;" data-astro-cid-jugkfwgx><a href="#_top" style="--depth: 0;" data-astro-cid-jugkfwgx><span style="--depth: 0;" data-astro-cid-jugkfwgx>Overview</span></a></li><li style="--depth: 0;" data-astro-cid-jugkfwgx><a href="#all-faults" style="--depth: 0;" data-astro-cid-jugkfwgx><span style="--depth: 0;" data-astro-cid-jugkfwgx>All faults</span></a></li><li style="--depth: 0;" data-astro-cid-jugkfwgx><a href="#throttle" style="--depth: 0;" data-astro-cid-jugkfwgx><span style="--depth: 0;" data-astro-cid-jugkfwgx>Throttle</span></a></li><li style="--depth: 0;" data-astro-cid-jugkfwgx><a href="#motor-hall" style="--depth: 0;" data-astro-cid-jugkfwgx><span style="--depth: 0;" data-astro-cid-jugkfwgx>Motor Hall</span></a></li><li style="--depth: 0;" data-astro-cid-jugkfwgx><a href="#main-relay" style="--depth: 0;" data-astro-cid-jugkfwgx><span style="--depth: 0;" data-astro-cid-jugkfwgx>Main relay</span></a></li><li style="--depth: 0;" data-astro-cid-jugkfwgx><a href="#too-hot" style="--depth: 0;" data-astro-cid-jugkfwgx><span style="--depth: 0;" data-astro-cid-jugkfwgx>Too hot</span></a></li><li style="--depth: 0;" data-astro-cid-jugkfwgx><a href="#disputed-names" style="--depth: 0;" data-astro-cid-jugkfwgx><span style="--depth: 0;" data-astro-cid-jugkfwgx>Disputed names</span></a></li><li style="--depth: 0;" data-astro-cid-jugkfwgx><a href="#blink-codes" style="--depth: 0;" data-astro-cid-jugkfwgx><span style="--depth: 0;" data-astro-cid-jugkfwgx>Blink codes</span></a></li></ul></div></details></nav></mobile-starlight-toc><script type="module" src="/docs/_astro/MobileTableOfContents.astro_astro_type_script_index_0_lang.Dzdv2VBQ.js"></script></div><div class="right-sidebar-panel sl-hidden lg:sl-block" data-astro-cid-qok35upx><div class="sl-container" data-astro-cid-qok35upx><starlight-toc data-min-h="2" data-max-h="3"><nav aria-labelledby="starlight__on-this-page"><h2 id="starlight__on-this-page">On this page</h2><ul style="--depth: 0;" data-astro-cid-jugkfwgx><li style="--depth: 0;" data-astro-cid-jugkfwgx><a href="#_top" style="--depth: 0;" data-astro-cid-jugkfwgx><span style="--depth: 0;" data-astro-cid-jugkfwgx>Overview</span></a></li><li style="--depth: 0;" data-astro-cid-jugkfwgx><a href="#all-faults" style="--depth: 0;" data-astro-cid-jugkfwgx><span style="--depth: 0;" data-astro-cid-jugkfwgx>All faults</span></a></li><li style="--depth: 0;" data-astro-cid-jugkfwgx><a href="#throttle" style="--depth: 0;" data-astro-cid-jugkfwgx><span style="--depth: 0;" data-astro-cid-jugkfwgx>Throttle</span></a></li><li style="--depth: 0;" data-astro-cid-jugkfwgx><a href="#motor-hall" style="--depth: 0;" data-astro-cid-jugkfwgx><span style="--depth: 0;" data-astro-cid-jugkfwgx>Motor Hall</span></a></li><li style="--depth: 0;" data-astro-cid-jugkfwgx><a href="#main-relay" style="--depth: 0;" data-astro-cid-jugkfwgx><span style="--depth: 0;" data-astro-cid-jugkfwgx>Main relay</span></a></li><li style="--depth: 0;" data-astro-cid-jugkfwgx><a href="#too-hot" style="--depth: 0;" data-astro-cid-jugkfwgx><span style="--depth: 0;" data-astro-cid-jugkfwgx>Too hot</span></a></li><li style="--depth: 0;" data-astro-cid-jugkfwgx><a href="#disputed-names" style="--depth: 0;" data-astro-cid-jugkfwgx><span style="--depth: 0;" data-astro-cid-jugkfwgx>Disputed names</span></a></li><li style="--depth: 0;" data-astro-cid-jugkfwgx><a href="#blink-codes" style="--depth: 0;" data-astro-cid-jugkfwgx><span style="--depth: 0;" data-astro-cid-jugkfwgx>Blink codes</span></a></li></ul></nav></starlight-toc><script type="module" src="/docs/_astro/TableOfContents.astro_astro_type_script_index_0_lang.BpJaGz7G.js"></script></div></div></div></aside><div class="main-pane" data-astro-cid-lrzkfocr><main data-pagefind-body lang="en" dir="ltr" data-astro-cid-g5ptsecz><div class="content-panel" data-astro-cid-a7po4psb><div class="sl-container" data-astro-cid-a7po4psb><h1 id="_top" data-astro-cid-bebwqqxs>Faults</h1></div></div><div class="content-panel" data-astro-cid-a7po4psb><div class="sl-container" data-astro-cid-a7po4psb><div class="sl-markdown-content">
+<p>A controller reports its faults as 32 bits, in four bytes of the <a href="/docs/en/protocol/live-data/#answer">live data</a>. They are the same on serial and on CAN. Several can be set together: <code dir="auto">00 00 00 84</code> is <code dir="auto">80</code> and <code dir="auto">04</code>, a throttle fault and too low a voltage.</p>
+<p><strong>What you see can be old.</strong> The controller keeps a copy of the faults for showing them. It stays until the motor starts or the controller restarts. The real fault ends when its cause is gone, for many of them while standing with the throttle released. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94</a> So a state of IDLE with a fault means that the fault is over.</p>
+<p>Some of these bits are also in the messages that the controller <a href="/docs/en/can-messages/controller/">sends by itself</a>.</p>
+<div class="sl-heading-wrapper level-h2"><h2 id="all-faults">All faults</h2><a class="sl-anchor-link" href="#all-faults"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “All faults”</span></a></div>
+<p>Names are from a <a href="https://metacyclopedia.github.io/Downloads/Fault%20Codes.xlsx">fault sheet</a> that also says what to check (<a href="https://metacyclopedia.github.io/Downloads/Controller-Fault-code.pdf">a PDF</a> is similar). Where the firmware does something else, the table has what the firmware does. Which firmware sets a bit is also <a href="/docs/en/firmware/versions/#faults">in one table</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Bit</th>
+<th>Bytes</th>
+<th>Meaning</th>
+<th>What sets it</th>
+<th>How we know</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span id="bit-0"></span>0</td>
+<td><code dir="auto">00 00 00 01</code></td>
+<td>Brake is on</td>
+<td>Nothing, in any firmware that was read</td>
+<td><a class="evidence claim" href="/docs/en/sources/#fault-sheet"><span class="sr-only">Evidence: </span>Claim: fault sheet</a> <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware all read</a></td>
+</tr>
+<tr>
+<td><span id="bit-1"></span>1</td>
+<td><code dir="auto">00 00 00 02</code></td>
+<td>Too much current, found by the hardware</td>
+<td>The signal of the power stage. In FD and EM100GT also settings with a wrong check value, for example after a write that was broken off</td>
+<td><a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware all read</a></td>
+</tr>
+<tr>
+<td><span id="bit-2"></span>2</td>
+<td><code dir="auto">00 00 00 04</code></td>
+<td>Voltage too low</td>
+<td>Below the limit in the settings</td>
+<td><a class="evidence vehicle" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Recorded on a vehicle</a> <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94, 30</a></td>
+</tr>
+<tr>
+<td><span id="bit-3"></span>3</td>
+<td><code dir="auto">00 00 00 08</code></td>
+<td>Motor Hall sensors</td>
+<td>See <a href="#motor-hall">Motor Hall</a></td>
+<td><a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94, 30</a></td>
+</tr>
+<tr>
+<td><span id="bit-4"></span>4</td>
+<td><code dir="auto">00 00 00 10</code></td>
+<td>Voltage too high</td>
+<td>Above the limit in the settings when the motor starts. V5.0, EM100GT and FD also check while braking electrically. In CAN_63, W232, EM50, V3V4 and EM234 the motor doesn’t start either, but <strong>without any fault</strong></td>
+<td><a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware all read</a></td>
+</tr>
+<tr>
+<td><span id="bit-5"></span>5</td>
+<td><code dir="auto">00 00 00 20</code></td>
+<td>Controller error</td>
+<td>The zero point of the current sensors is wrong at the start. Then the controller restarts. <strong>Never set by 94, EM100GT and FD</strong></td>
+<td><a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware all read</a></td>
+</tr>
+<tr>
+<td><span id="bit-6"></span>6</td>
+<td><code dir="auto">00 00 00 40</code></td>
+<td>Motor blocked</td>
+<td>Current flows for too long while the motor stands</td>
+<td><a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94, 30</a></td>
+</tr>
+<tr>
+<td><span id="bit-7"></span>7</td>
+<td><code dir="auto">00 00 00 80</code></td>
+<td>Throttle</td>
+<td>Its voltage is outside the two protection limits, remote control was switched on or off, or in 94 and 260S the throttle was opened without “Throttle enable” (<a href="/docs/en/settings/ports/#function-50">port function 50</a>). See <a href="#throttle">Throttle</a></td>
+<td><a class="evidence vehicle" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Recorded on a vehicle</a> <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94, 30, 260S</a></td>
+</tr>
+<tr>
+<td><span id="bit-8"></span>8</td>
+<td><code dir="auto">00 00 01 00</code></td>
+<td>Runaway</td>
+<td>Nothing, in any firmware that was read</td>
+<td><a class="evidence claim" href="/docs/en/sources/#fault-sheet"><span class="sr-only">Evidence: </span>Claim: fault sheet</a> <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware all read</a></td>
+</tr>
+<tr>
+<td><span id="bit-9"></span>9</td>
+<td><code dir="auto">00 00 02 00</code></td>
+<td>Something was stored</td>
+<td><strong>Normal</strong> after writing settings, self-learning or a calibration, until the restart. FD, EM100GT, V3V4, W232 and EM50 never set it</td>
+<td><a class="evidence vehicle" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Recorded on a vehicle</a> <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94, 30, 260S, CAN_63, GD73, EM100, EM234, FD, EM100GT, V3V4, W232, EM50</a></td>
+</tr>
+<tr>
+<td><span id="bit-10"></span>10</td>
+<td><code dir="auto">00 00 04 00</code></td>
+<td>Unknown</td>
+<td>V5.0, EM100GT and FD have code for it, but it probably never runs <a class="evidence guess" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Guess</a></td>
+<td><a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware V5.0, EM100GT, FD</a></td>
+</tr>
+<tr>
+<td><span id="bit-11"></span>11</td>
+<td><code dir="auto">00 00 08 00</code></td>
+<td>Motor too fast</td>
+<td>The motor turns faster than a fixed limit while driving. It isn’t a failed self-learning. In FD, W232 and EM234, perhaps also a motor current that doesn’t follow its target</td>
+<td><a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware all read</a></td>
+</tr>
+<tr>
+<td><span id="bit-12"></span>12</td>
+<td><code dir="auto">00 00 10 00</code></td>
+<td>Motor or controller too hot</td>
+<td><strong>It depends on the firmware.</strong> In 94 and 30 it is the motor. See <a href="#too-hot">Too hot</a></td>
+<td><a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware all read</a></td>
+</tr>
+<tr>
+<td><span id="bit-13"></span>13</td>
+<td><code dir="auto">00 00 20 00</code></td>
+<td>Too much current, found by the program</td>
+<td>Nothing, in any firmware that was read</td>
+<td><a class="evidence claim" href="/docs/en/sources/#fault-sheet"><span class="sr-only">Evidence: </span>Claim: fault sheet</a> <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware all read</a></td>
+</tr>
+<tr>
+<td><span id="bit-14"></span>14</td>
+<td><code dir="auto">00 00 40 00</code></td>
+<td>Throttle failure</td>
+<td>Nothing, in any firmware that was read</td>
+<td><a class="evidence claim" href="/docs/en/sources/#fault-sheet"><span class="sr-only">Evidence: </span>Claim: fault sheet</a> <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware all read</a></td>
+</tr>
+<tr>
+<td><span id="bit-15"></span>15</td>
+<td><code dir="auto">00 00 80 00</code></td>
+<td>Current sensor 1</td>
+<td>Nothing, in any firmware that was read</td>
+<td><a class="evidence claim" href="/docs/en/sources/#fault-sheet"><span class="sr-only">Evidence: </span>Claim: fault sheet</a> <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware all read</a></td>
+</tr>
+<tr>
+<td><span id="bit-16"></span>16</td>
+<td><code dir="auto">00 01 00 00</code></td>
+<td>Current sensor 2</td>
+<td>Nothing, in any firmware that was read</td>
+<td><a class="evidence claim" href="/docs/en/sources/#fault-sheet"><span class="sr-only">Evidence: </span>Claim: fault sheet</a> <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware all read</a></td>
+</tr>
+<tr>
+<td><span id="bit-17"></span>17</td>
+<td><code dir="auto">00 02 00 00</code></td>
+<td>Brake failure</td>
+<td>The brake was on while the controller started. It goes when the brake is released. Never in EM100GT and FD</td>
+<td><a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware all read</a></td>
+</tr>
+<tr>
+<td><span id="bit-18"></span>18</td>
+<td><code dir="auto">00 04 00 00</code></td>
+<td>Main relay</td>
+<td>See <a href="#main-relay">Main relay</a></td>
+<td><a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94, 30</a></td>
+</tr>
+<tr>
+<td><span id="bit-19"></span>19</td>
+<td><code dir="auto">00 08 00 00</code></td>
+<td>Power transistors or their driver</td>
+<td>A test at the start finds a short circuit, or an output is high while standing. Never in W232, EM50, V3V4 and EM234</td>
+<td><a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware all read</a> One owner had it from loose battery terminals <a class="evidence claim" href="/docs/en/sources/#forum-main"><span class="sr-only">Evidence: </span>Claim: forum</a></td>
+</tr>
+<tr>
+<td><span id="bit-20"></span>20</td>
+<td><code dir="auto">00 10 00 00</code></td>
+<td>Short circuit of the power stage</td>
+<td>A measured voltage stays too high after the main relay closed. Together with 24 when the pre-charge takes too long</td>
+<td><a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94, 30</a></td>
+</tr>
+<tr>
+<td><span id="bit-21"></span>21</td>
+<td><code dir="auto">00 20 00 00</code></td>
+<td>A motor wire isn’t connected</td>
+<td>Only 30 sets it, when it can’t follow the motor. One owner reported it</td>
+<td><a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware all read</a> <a class="evidence claim" href="/docs/en/sources/#forum-main"><span class="sr-only">Evidence: </span>Claim: forum</a></td>
+</tr>
+<tr>
+<td><span id="bit-22"></span>22</td>
+<td><code dir="auto">00 40 00 00</code></td>
+<td>Unknown. Others call it a short circuit between motor wires</td>
+<td>Nothing, in any firmware that was read</td>
+<td><a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware all read</a></td>
+</tr>
+<tr>
+<td><span id="bit-23"></span>23</td>
+<td><code dir="auto">00 80 00 00</code></td>
+<td>Supply of the controller’s chip</td>
+<td>The chip’s reference voltage is out of range</td>
+<td><a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware all read</a></td>
+</tr>
+<tr>
+<td><span id="bit-24"></span>24</td>
+<td><code dir="auto">01 00 00 00</code></td>
+<td>Pre-charge failed</td>
+<td>The capacitors didn’t fill in time. Needs port function 39. Not in EM234, V5.0, EM100GT and FD</td>
+<td><a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware all read</a></td>
+</tr>
+<tr>
+<td><span id="bit-25"></span>25</td>
+<td><code dir="auto">02 00 00 00</code></td>
+<td>Unknown. Votol’s programs say magnetic encoder</td>
+<td>Nothing, in any firmware that was read</td>
+<td><a class="evidence software" href="/docs/en/sources/#votol-software"><span class="sr-only">Evidence: </span>Votol software</a> <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware all read</a></td>
+</tr>
+<tr>
+<td><span id="bit-26"></span>26</td>
+<td><code dir="auto">04 00 00 00</code></td>
+<td>Unknown</td>
+<td>Only the blink codes know it</td>
+<td><a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94</a></td>
+</tr>
+<tr>
+<td><span id="bit-27"></span>27</td>
+<td><code dir="auto">08 00 00 00</code></td>
+<td>Controller or motor too hot</td>
+<td><strong>It depends on the firmware.</strong> In 94 and 30 it is the controller. See <a href="#too-hot">Too hot</a></td>
+<td><a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware all read</a></td>
+</tr>
+<tr>
+<td><span id="bit-28"></span>28</td>
+<td><code dir="auto">10 00 00 00</code></td>
+<td>Perhaps the heat sink</td>
+<td>Only the blink codes know it</td>
+<td><a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94</a></td>
+</tr>
+<tr>
+<td><span id="bit-31"></span>31</td>
+<td><code dir="auto">80 00 00 00</code></td>
+<td>Battery charge is 0</td>
+<td>A <a href="/docs/en/can-messages/#accepted">battery message</a> says so, or the calculated level is 0. W232 only calculates it. The others with a serial plug never set it</td>
+<td><a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware all read</a></td>
+</tr>
+</tbody>
+</table>
+<p>The bits 29 and 30 have no known meaning.</p>
+<p>To clear faults, see <a href="/docs/en/protocol/commands/#clearing-faults">How to clear faults</a>. Versions 94 and 30 have no command that only clears them. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94, 30</a></p>
+<div class="sl-heading-wrapper level-h2"><h2 id="throttle">Throttle</h2><a class="sl-anchor-link" href="#throttle"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Throttle”</span></a></div>
+<p><strong>“Hall Fault” in Votol’s program EM_V3-40 is the throttle fault,</strong> bit 7. Its other checkbox, “Motor hall”, is bit 3. When a Metacycle reported <code dir="auto">00 00 00 80</code>, only “Hall Fault” was checked. <a class="evidence vehicle" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Recorded on a vehicle</a> Newer versions say “Throttle fault”. <a class="evidence software" href="/docs/en/sources/#votol-software"><span class="sr-only">Evidence: </span>Votol software</a> The old name probably means the Hall sensor in the throttle. <a class="evidence guess" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Guess</a></p>
+<ul>
+<li><strong>Normal with <a href="/docs/en/revvia/remote-control/">remote control</a>:</strong> the controller sets it when remote control goes on or off. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94, 30</a> A Metacycle was ready again after 0.5 to 0.8 seconds with the throttle released. <a class="evidence vehicle" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Recorded on a vehicle</a></li>
+<li><strong>It can stay visible</strong> until the motor starts. On a Metacycle, a short touch of the throttle in drive removed it. The wheel turns then. See <a href="https://metacyclopedia.github.io/problems/#throttle-error-after-remote-control">Metacyclopedia</a>. <a class="evidence vehicle" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Recorded on a vehicle</a></li>
+</ul>
+<div class="sl-heading-wrapper level-h2"><h2 id="motor-hall">Motor Hall</h2><a class="sl-anchor-link" href="#motor-hall"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Motor Hall”</span></a></div>
+<p>The three Hall sensors tell the controller where the motor is. Together they give a number from 1 to 6. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94, 30</a></p>
+<ul>
+<li>0 or 7 sets the fault, also while standing. So does a motor that turns without a clear direction.</li>
+<li>The motor turns off. The fault ends while standing with the throttle released. In EM100GT and FD, a single wrong number only shows the fault, and the motor runs on. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware EM100GT, FD</a></li>
+<li>Check for a loose wire, a wrong order of the motor wires, and a broken sensor. <a class="evidence claim" href="/docs/en/sources/#fault-sheet"><span class="sr-only">Evidence: </span>Claim: fault sheet</a></li>
+<li>On one Metacycle, the display showed only the motor icon. It went away after plugging in the motor’s <a href="https://endless-sphere.com/sphere/goto/post?id=1765847">second, spare Hall connector</a>. The cause isn’t proven, because wiring was changed in between too. <a class="evidence claim" href="/docs/en/sources/#forum-dead-metacycle"><span class="sr-only">Evidence: </span>Claim: forum</a></li>
+</ul>
+<p>It never appeared in our recordings.</p>
+<div class="sl-heading-wrapper level-h2"><h2 id="main-relay">Main relay</h2><a class="sl-anchor-link" href="#main-relay"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Main relay”</span></a></div>
+<p>Bit 18 exists only with port function 40, “Main relay”. Only 94, 30 and 260S have it. The controller sets it while standing, when the voltages before and after the relay are nearly equal (less than 0.7 V apart) before it should have closed. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware all read</a> So the relay probably closed early or is stuck. <a class="evidence guess" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Guess</a></p>
+<p>The fault sheet calls this bit a wrong choice of Hall sensors. Votol’s programs say main contactor, which is right, and the blink code 4-3 agrees. It was never recorded. A recording from a controller with a stuck relay would prove it.</p>
+<div class="sl-heading-wrapper level-h2"><h2 id="too-hot">Too hot</h2><a class="sl-anchor-link" href="#too-hot"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Too hot”</span></a></div>
+<p><strong>What the bits 12 and 27 mean depends on the firmware.</strong> The maker’s lists are right for CAN_63 and FD, and the other way around for 94, 30 and 260S. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware all read</a></p>
+<table>
+<thead>
+<tr>
+<th>Who says it</th>
+<th>12</th>
+<th>27</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fault sheet <a class="evidence claim" href="/docs/en/sources/#fault-sheet"><span class="sr-only">Evidence: </span>Claim: fault sheet</a>, and the maker’s manual <a class="evidence claim" href="/docs/en/sources/#blink-codes"><span class="sr-only">Evidence: </span>Claim: manual</a></td>
+<td>Controller</td>
+<td>Motor</td>
+</tr>
+<tr>
+<td>CAN_63, FD</td>
+<td>Controller</td>
+<td>Motor</td>
+</tr>
+<tr>
+<td>94, 30, 260S</td>
+<td>Motor</td>
+<td>Controller</td>
+</tr>
+<tr>
+<td>EM100, GD73</td>
+<td>Motor, but only if <a href="/docs/en/settings/#byte-37">byte 37</a> is below byte 38. They aren’t by default, so the power only stops without a fault</td>
+<td>Never. A hot controller sets no fault</td>
+</tr>
+<tr>
+<td>V5.0, EM100GT</td>
+<td>Never</td>
+<td>Motor or controller</td>
+</tr>
+<tr>
+<td>W232, EM50, V3V4</td>
+<td>Motor or controller</td>
+<td>Never</td>
+</tr>
+<tr>
+<td>EM234</td>
+<td>Controller</td>
+<td>Never. A hot motor sets no fault</td>
+</tr>
+<tr>
+<td>EM80S</td>
+<td>Never, because it doesn’t measure the motor</td>
+<td>Never</td>
+</tr>
+</tbody>
+</table>
+<p>Nobody has recorded one of them. A recording of a hot motor or controller, with its temperatures, would settle it for that firmware.</p>
+<table>
+<thead>
+<tr>
+<th>Firmware</th>
+<th>Limits of the controller</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>94</td>
+<td>23 °C above the setting in <a href="/docs/en/settings/#byte-39">bytes 39 and 40</a> after a delay, 25 °C above it at once. It ends below 20 °C above it</td>
+</tr>
+<tr>
+<td>30</td>
+<td>Less power from 90 °C. Fault above 114 °C after a delay, above 115 °C at once. It ends below 110 °C</td>
+</tr>
+</tbody>
+</table>
+<p>A broken temperature sensor in the motor turns the motor’s protection off, without a fault. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94, 30</a></p>
+<div class="sl-heading-wrapper level-h2"><h2 id="disputed-names">Disputed names</h2><a class="sl-anchor-link" href="#disputed-names"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Disputed names”</span></a></div>
+<table>
+<thead>
+<tr>
+<th>Bit</th>
+<th>Other names</th>
+<th>Better supported</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3</td>
+<td>Throttle Hall, in one project</td>
+<td>Motor Hall. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94, 30</a></td>
+</tr>
+<tr>
+<td>5</td>
+<td>Programming, in apps</td>
+<td>The current sensors. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 30, EM100</a></td>
+</tr>
+<tr>
+<td>7</td>
+<td>Hall fault</td>
+<td>Throttle. <a class="evidence vehicle" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Recorded on a vehicle</a></td>
+</tr>
+<tr>
+<td>9</td>
+<td>Controller failure, in an old Votol program. Writing memory, in others</td>
+<td>Something was stored. <a class="evidence vehicle" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Recorded on a vehicle</a></td>
+</tr>
+<tr>
+<td>11</td>
+<td>Out of control, or start-up check</td>
+<td>The motor turns too fast. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware all read</a></td>
+</tr>
+<tr>
+<td>12, 27</td>
+<td>Controller and motor in the sheet, the other way around in 94 and 30</td>
+<td>It <a href="#too-hot">depends on the firmware</a></td>
+</tr>
+<tr>
+<td>18</td>
+<td>Hall selection</td>
+<td>Main relay. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94, 30</a></td>
+</tr>
+<tr>
+<td>23</td>
+<td>Controller failure in the sheet, pre-charge in apps</td>
+<td>Supply of the chip. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94, 30</a></td>
+</tr>
+<tr>
+<td>24</td>
+<td>SPI in apps</td>
+<td>Pre-charge. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94, 30</a></td>
+</tr>
+</tbody>
+</table>
+<p>One public project lists 16 quite different names, counted from bit 0. They fit no other source and no firmware.</p>
+<div class="sl-heading-wrapper level-h2"><h2 id="blink-codes">Blink codes</h2><a class="sl-anchor-link" href="#blink-codes"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Blink codes”</span></a></div>
+<p>Some controllers have a light that blinks a code of two digits: short blinks are the first digit, long ones the second. The sheet has the codes for the EM150-2, and <a href="/docs/en/sources/#blink-codes">retail manuals</a> have the same ones. In 94, a pin of the controller blinks a code for the faults that are shown. Whether a light is connected there isn’t known.</p>
+<p>If several faults are set, 94 blinks the first match from the top of this table. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94</a></p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Fault bit in 94</th>
+<th>Name in the sheet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2-4</td>
+<td>23, supply of the chip</td>
+<td>Controller failure</td>
+</tr>
+<tr>
+<td>1-2</td>
+<td>7, throttle</td>
+<td>Throttle</td>
+</tr>
+<tr>
+<td>4-2</td>
+<td>1, too much current</td>
+<td>Too much current</td>
+</tr>
+<tr>
+<td>1-3</td>
+<td>3, motor Hall</td>
+<td>Hall</td>
+</tr>
+<tr>
+<td>2-2</td>
+<td>20, short circuit. Also every fault that isn’t in this table</td>
+<td>Relay driver</td>
+</tr>
+<tr>
+<td>1-4</td>
+<td>2, voltage too low</td>
+<td>Voltage too low</td>
+</tr>
+<tr>
+<td>1-5</td>
+<td>4, voltage too high</td>
+<td>Not in it</td>
+</tr>
+<tr>
+<td>2-1</td>
+<td>12, <strong>motor</strong> too hot</td>
+<td><strong>Controller</strong> too hot</td>
+</tr>
+<tr>
+<td>2-3</td>
+<td>22, unknown</td>
+<td>No messages on the CAN bus</td>
+</tr>
+<tr>
+<td>2-5</td>
+<td>24, pre-charge</td>
+<td>Pre-charge</td>
+</tr>
+<tr>
+<td>3-1</td>
+<td>25, unknown</td>
+<td>Communication with a sensor or magnetic encoder</td>
+</tr>
+<tr>
+<td>3-2</td>
+<td>26, unknown</td>
+<td>Sensor error</td>
+</tr>
+<tr>
+<td>3-3</td>
+<td>27, <strong>controller</strong> too hot</td>
+<td><strong>Motor</strong> too hot</td>
+</tr>
+<tr>
+<td>3-4</td>
+<td>28, unknown</td>
+<td>Heat sink too hot</td>
+</tr>
+<tr>
+<td>3-5</td>
+<td>6, motor blocked</td>
+<td>Motor blocked</td>
+</tr>
+<tr>
+<td>4-3</td>
+<td>18, main relay</td>
+<td>Relay</td>
+</tr>
+<tr>
+<td>4-4</td>
+<td>17, brake failure</td>
+<td>Not in it</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>The sheet also has 1-1, “other”. <a class="evidence claim" href="/docs/en/sources/#fault-sheet"><span class="sr-only">Evidence: </span>Claim: fault sheet</a></li>
+<li>FD and EM100GT can blink a code with port function <a href="/docs/en/settings/ports/#function-72">72</a>, V5.0 with <a href="/docs/en/settings/ports/#function-63">63</a>. They know fewer codes: 2-4, 1-2, 4-2, 1-3, 1-4, 1-5, 2-1, 3-5, 4-4, and 2-2 for all others. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware FD, V5.0, EM100GT</a></li>
+<li>One-wire displays get some faults too. See <a href="/docs/en/can-messages/display/#one-wire-display">One-wire display</a>.</li>
+</ul></div><footer class="sl-flex" data-astro-cid-ddtxxk7k><div class="meta sl-flex" data-astro-cid-ddtxxk7k><a href="https://github.com/Revvia/revvia.github.io/edit/master/docs/src/content/docs/en/faults/index.mdx" class="sl-flex print:hidden" data-astro-cid-qlekgd3o><svg data-astro-cid-qlekgd3o="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.2em;" data-astro-cid-hkc32dio><path d="M22 7.24a1 1 0 0 0-.29-.71l-4.24-4.24a1 1 0 0 0-1.1-.22 1 1 0 0 0-.32.22l-2.83 2.83L2.29 16.05a1 1 0 0 0-.29.71V21a1 1 0 0 0 1 1h4.24a1 1 0 0 0 .76-.29l10.87-10.93L21.71 8c.1-.1.17-.2.22-.33a1 1 0 0 0 0-.24v-.14l.07-.05ZM6.83 20H4v-2.83l9.93-9.93 2.83 2.83L6.83 20ZM18.17 8.66l-2.83-2.83 1.42-1.41 2.82 2.82-1.41 1.42Z"/></svg>Edit page</a></div><div class="pagination-links print:hidden" dir="ltr" data-astro-cid-b5raizh3><a href="/docs/en/settings/locked/" rel="prev" data-astro-cid-b5raizh3><svg data-astro-cid-b5raizh3="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.5rem;" data-astro-cid-hkc32dio><path d="M17 11H9.41l3.3-3.29a1.004 1.004 0 1 0-1.42-1.42l-5 5a1 1 0 0 0-.21.33 1 1 0 0 0 0 .76 1 1 0 0 0 .21.33l5 5a1.002 1.002 0 0 0 1.639-.325 1 1 0 0 0-.219-1.095L9.41 13H17a1 1 0 0 0 0-2Z"/></svg><span data-astro-cid-b5raizh3>Previous<br data-astro-cid-b5raizh3><span class="link-title" data-astro-cid-b5raizh3>Locked settings</span></span></a><a href="/docs/en/can-messages/" rel="next" data-astro-cid-b5raizh3><svg data-astro-cid-b5raizh3="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.5rem;" data-astro-cid-hkc32dio><path d="M17.92 11.62a1.001 1.001 0 0 0-.21-.33l-5-5a1.003 1.003 0 1 0-1.42 1.42l3.3 3.29H7a1 1 0 0 0 0 2h7.59l-3.3 3.29a1.002 1.002 0 0 0 .325 1.639 1 1 0 0 0 1.095-.219l5-5a1 1 0 0 0 .21-.33 1 1 0 0 0 0-.76Z"/></svg><span data-astro-cid-b5raizh3>Next<br data-astro-cid-b5raizh3><span class="link-title" data-astro-cid-b5raizh3>CAN messages</span></span></a></div></footer></div></div></main></div></div></div></div></body></html>

@@ -1,0 +1,502 @@
+<!DOCTYPE html><html lang="en" dir="ltr" data-theme="dark" data-has-toc data-has-sidebar data-astro-cid-g5ptsecz><head><meta charset="utf-8"/><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-CucRf0bf0xYD/oKdMuRRn1yhi9AJeUlkP4LSbkp47Ls=' 'sha256-f/zAUE74ucc3JYp4r4QQvkJofoQdkOIhHYK+jeZ6eko=' 'sha256-yiTapURQAzVYqJIJXL03Gepg/022hHZUVvS4f8isCN8=' 'sha256-ouQU14NtEb8CeI9AWOob7LOC+0guh4HHNPUznftIIRg=' 'sha256-hP48sUywTAXyg22qvpdOC/cYIA8MfPdKEbPC/mvGk4M=' 'sha256-ucPfdYc9FPIvbmnn9ECv3eLKYLt8/heMPFQ+hNTn6jY=' 'sha256-wX2yOADeV+NMngflD5uYi3vl50SHC4sfM1EmylVjlX4=' 'sha256-7eCV4jtsr4t4knb3c4FCRPeu7GGZeOUGE3XvWix0XOQ=' 'sha256-VgrgcKBvIM3XpiLJ6fEv1Vy6YHBwlKLkYtFdfBMouTo='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Live data and remote control | Revvia Docs</title><link rel="canonical" href="https://revvia.github.io/docs/en/protocol/live-data/"/><link rel="sitemap" href="/docs/sitemap-index.xml"/><link rel="shortcut icon" href="/docs/favicon.ico" type="image/x-icon"/><meta name="generator" content="Astro v7.5.8"/><meta name="generator" content="Starlight v0.43.4"/><meta property="og:title" content="Live data and remote control"/><meta property="og:type" content="article"/><meta property="og:url" content="https://revvia.github.io/docs/en/protocol/live-data/"/><meta property="og:locale" content="en"/><meta property="og:description" content="The SHOW message of a Votol controller, byte by byte, with voltage, current, faults, speed, temperatures, axis values, gear, state and remote control."/><meta property="og:site_name" content="Revvia Docs"/><meta name="twitter:card" content="summary_large_image"/><meta name="description" content="The SHOW message of a Votol controller, byte by byte, with voltage, current, faults, speed, temperatures, axis values, gear, state and remote control."/><script>
+	(() => {
+		const storedTheme =
+			typeof localStorage !== 'undefined' && localStorage.getItem('starlight-theme');
+		const theme =
+			storedTheme ||
+			(window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+		document.documentElement.dataset.theme = theme === 'light' ? 'light' : 'dark';
+	})();
+</script><link rel="stylesheet" href="/docs/_astro/print.C9eyqPGL.css" media="print"><link rel="stylesheet" href="/docs/_astro/common.Dhl8sKVR.css"><style>@layer starlight.components.icon{svg[data-astro-cid-hkc32dio]{color:var(--sl-icon-color);font-size:var(--sl-icon-size,1em);width:1em;height:1em;overflow:visible}}
+</style><script type="module" src="/docs/_astro/page.Bqi_3Aqh.js"></script><style>@layer starlight.components{.sl-steps{--bullet-size:calc(var(--sl-line-height) * 1rem);--bullet-margin:.375rem;counter-reset:steps-counter var(--sl-steps-start,0);padding-inline-start:0;list-style:none}.sl-steps>li{counter-increment:steps-counter;padding-inline-start:calc(var(--bullet-size) + 1rem);min-height:calc(var(--bullet-size) + var(--bullet-margin));padding-bottom:1px;position:relative}.sl-steps>li+li{margin-top:0}.sl-steps>li:before{content:counter(steps-counter);top:0;width:var(--bullet-size);height:var(--bullet-size);line-height:var(--bullet-size);font-size:var(--sl-text-xs);text-align:center;color:var(--sl-color-white);background-color:var(--sl-color-gray-6);box-shadow:inset 0 0 0 1px var(--sl-color-gray-5);border-radius:99rem;font-weight:600;position:absolute;inset-inline-start:0}.sl-steps>li:after{--guide-width:1px;content:"";top:calc(var(--bullet-size) + var(--bullet-margin));bottom:var(--bullet-margin);width:var(--guide-width);background-color:var(--sl-color-hairline-light);position:absolute;inset-inline-start:calc((var(--bullet-size) - var(--guide-width)) / 2)}}@layer starlight.content{.sl-steps>li>:first-child{--lh:calc(1em * var(--sl-line-height));--shift-y:calc(.5 * (var(--bullet-size) - var(--lh)));transform:translateY(var(--shift-y));margin-bottom:var(--shift-y)}.sl-steps>li>:first-child:where(h1,h2,h3,h4,h5,h6){--lh:calc(1em * var(--sl-line-height-headings))}@supports (--prop:1lh){.sl-steps>li>:first-child{--lh:1lh}}}
+</style><style>@layer starlight.components{.card-grid[data-astro-cid-7qmvx3iy]{grid-template-columns:100%;gap:1rem;display:grid}.card-grid[data-astro-cid-7qmvx3iy]>*{margin-top:0!important}@media (width>=50rem){.card-grid[data-astro-cid-7qmvx3iy]{grid-template-columns:1fr 1fr;gap:1.5rem}.stagger[data-astro-cid-7qmvx3iy]{--stagger-height:5rem;padding-bottom:var(--stagger-height)}.stagger[data-astro-cid-7qmvx3iy]>:nth-child(2n){transform:translateY(var(--stagger-height))}}.sl-link-card[data-astro-cid-zaaezwya]{border:1px solid var(--sl-color-gray-5);box-shadow:var(--sl-shadow-sm);border-radius:.5rem;grid-template-columns:1fr auto;gap:.5rem;padding:1rem;display:grid;position:relative}a[data-astro-cid-zaaezwya]{line-height:var(--sl-line-height-headings);text-decoration:none}a[data-astro-cid-zaaezwya]:before{content:"";position:absolute;inset:0}.stack[data-astro-cid-zaaezwya]{flex-direction:column;gap:.5rem}.title[data-astro-cid-zaaezwya]{color:var(--sl-color-white);font-weight:600;font-size:var(--sl-text-lg)}.description[data-astro-cid-zaaezwya]{color:var(--sl-color-gray-3);line-height:1.5}.icon[data-astro-cid-zaaezwya]{color:var(--sl-color-gray-3)}.sl-link-card[data-astro-cid-zaaezwya]:hover{background:var(--sl-color-gray-7,var(--sl-color-gray-6));border-color:var(--sl-color-gray-2)}.sl-link-card[data-astro-cid-zaaezwya]:hover .icon[data-astro-cid-zaaezwya]{color:var(--sl-color-white)}}
+</style></head><body data-astro-cid-g5ptsecz><a class="sl-skip-link" href="#_top" data-astro-cid-qb7clj6f>Skip to content</a><div class="page sl-flex" data-astro-cid-yntsjkba><header class="header" data-astro-cid-yntsjkba><div class="header" data-astro-cid-by6fddyj><div class="title-wrapper sl-flex" data-astro-cid-by6fddyj><div data-astro-cid-hen6hmfb><a href="/docs/en/" class="site-title sl-flex" data-astro-cid-6rvad3va><span translate="no" data-astro-cid-6rvad3va>Revvia Docs</span></a><a href="/" data-astro-cid-hen6hmfb>Open the app</a></div></div><div class="sl-flex print:hidden" data-astro-cid-by6fddyj><site-search data-translations="{&quot;placeholder&quot;:&quot;Search&quot;}" data-astro-cid-b5kgnn7o="true"><button data-open-modal disabled aria-label="Search" aria-keyshortcuts="Control+K" data-astro-cid-b5kgnn7o><svg data-astro-cid-b5kgnn7o="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-hkc32dio><path d="M21.71 20.29 18 16.61A9 9 0 1 0 16.61 18l3.68 3.68a.999.999 0 0 0 1.42 0 1 1 0 0 0 0-1.39ZM11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14Z"/></svg><span class="sl-hidden md:sl-block" aria-hidden="true" data-astro-cid-b5kgnn7o>Search</span><kbd class="sl-hidden md:sl-flex" style="display: none" data-astro-cid-b5kgnn7o><kbd data-astro-cid-b5kgnn7o>Ctrl</kbd><kbd data-astro-cid-b5kgnn7o>K</kbd></kbd></button><dialog style="padding: 0" aria-label="Search" data-astro-cid-b5kgnn7o><div class="dialog-frame sl-flex" data-astro-cid-b5kgnn7o><button data-close-modal class="sl-flex md:sl-hidden" data-astro-cid-b5kgnn7o>Cancel</button><div class="search-container" data-astro-cid-b5kgnn7o><div id="starlight__search" data-astro-cid-b5kgnn7o></div></div></div></dialog></site-search><script>
+	(() => {
+		const openBtn = document.querySelector('button[data-open-modal]');
+		const shortcut = openBtn?.querySelector('kbd');
+		if (!openBtn || !(shortcut instanceof HTMLElement)) return;
+		const platformKey = shortcut.querySelector('kbd');
+		if (platformKey && /(Mac|iPhone|iPod|iPad)/i.test(navigator.platform)) {
+			platformKey.textContent = '⌘';
+			openBtn.setAttribute('aria-keyshortcuts', 'Meta+K');
+		}
+		shortcut.style.display = '';
+	})();
+</script><script type="module" src="/docs/_astro/Search.astro_astro_type_script_index_0_lang.DtR5Y0zB.js"></script></div><div class="sl-hidden md:sl-flex print:hidden right-group" data-astro-cid-by6fddyj><div class="sl-flex social-icons" data-astro-cid-by6fddyj><a href="https://github.com/Revvia/revvia.github.io" rel="me" class="sl-flex" data-astro-cid-n2mnl6yq><span class="sr-only" data-astro-cid-n2mnl6yq>GitHub</span><svg data-astro-cid-n2mnl6yq="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-hkc32dio><path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57L9 21.07c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.83 1.24 1.83 1.24 1.08 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .31.2.69.82.57A12 12 0 0 0 12 .3Z"/></svg></a></div><starlight-theme-select data-astro-cid-smhvfpqh="true"><label style="--sl-select-width: 6.25em" data-astro-cid-2z5xp7gb><span class="sr-only" data-astro-cid-2z5xp7gb>Select theme</span><span class="icon label-icon" data-astro-cid-2z5xp7gb><svg class="sl-theme-icon-dark" data-astro-cid-smhvfpqh="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-hkc32dio><path d="M21.64 13a1 1 0 0 0-1.05-.14 8.049 8.049 0 0 1-3.37.73 8.15 8.15 0 0 1-8.14-8.1 8.59 8.59 0 0 1 .25-2A1 1 0 0 0 8 2.36a10.14 10.14 0 1 0 14 11.69 1 1 0 0 0-.36-1.05Zm-9.5 6.69A8.14 8.14 0 0 1 7.08 5.22v.27a10.15 10.15 0 0 0 10.14 10.14 9.784 9.784 0 0 0 2.1-.22 8.11 8.11 0 0 1-7.18 4.32v-.04Z"/></svg><svg class="sl-theme-icon-light" data-astro-cid-smhvfpqh="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-hkc32dio><path d="M5 12a1 1 0 0 0-1-1H3a1 1 0 0 0 0 2h1a1 1 0 0 0 1-1Zm.64 5-.71.71a1 1 0 0 0 0 1.41 1 1 0 0 0 1.41 0l.71-.71A1 1 0 0 0 5.64 17ZM12 5a1 1 0 0 0 1-1V3a1 1 0 0 0-2 0v1a1 1 0 0 0 1 1Zm5.66 2.34a1 1 0 0 0 .7-.29l.71-.71a1 1 0 1 0-1.41-1.41l-.66.71a1 1 0 0 0 0 1.41 1 1 0 0 0 .66.29Zm-12-.29a1 1 0 0 0 1.41 0 1 1 0 0 0 0-1.41l-.71-.71a1.004 1.004 0 1 0-1.43 1.41l.73.71ZM21 11h-1a1 1 0 0 0 0 2h1a1 1 0 0 0 0-2Zm-2.64 6A1 1 0 0 0 17 18.36l.71.71a1 1 0 0 0 1.41 0 1 1 0 0 0 0-1.41l-.76-.66ZM12 6.5a5.5 5.5 0 1 0 5.5 5.5A5.51 5.51 0 0 0 12 6.5Zm0 9a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Zm0 3.5a1 1 0 0 0-1 1v1a1 1 0 0 0 2 0v-1a1 1 0 0 0-1-1Z"/></svg><svg class="sl-theme-icon-auto" data-astro-cid-smhvfpqh="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-hkc32dio><path d="M21 14h-1V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v7H3a1 1 0 0 0-1 1v2a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3v-2a1 1 0 0 0-1-1ZM6 7a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v7H6V7Zm14 10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-1h16v1Z"/></svg></span><select autocomplete="off" data-astro-cid-2z5xp7gb><option value="dark" data-astro-cid-2z5xp7gb>Dark</option><option value="light" data-astro-cid-2z5xp7gb>Light</option><option value="auto" selected data-astro-cid-2z5xp7gb>Auto</option></select><svg class="icon caret" data-astro-cid-2z5xp7gb="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-hkc32dio><path d="M17 9.17a1 1 0 0 0-1.41 0L12 12.71 8.46 9.17a1 1 0 1 0-1.41 1.42l4.24 4.24a1.002 1.002 0 0 0 1.42 0L17 10.59a1.002 1.002 0 0 0 0-1.42Z"/></svg></label></starlight-theme-select><script>(() => {
+		const theme = (typeof localStorage !== 'undefined' && localStorage.getItem('starlight-theme'));
+		if (theme) document.querySelectorAll('starlight-theme-select select').forEach((s) => { s.value = theme; });
+	})();</script><script type="module">var e=`starlight-theme`,t=e=>e===`auto`||e===`dark`||e===`light`?e:`auto`,n=()=>t(typeof localStorage<`u`&&localStorage.getItem(e)),r=()=>matchMedia(`(prefers-color-scheme: light)`).matches?`light`:`dark`;function i(t){document.querySelectorAll(`starlight-theme-select select`).forEach(e=>{e.value=t}),document.documentElement.dataset.theme=t===`auto`?r():t,function(t){typeof localStorage<`u`&&localStorage.setItem(e,t===`light`||t===`dark`?t:``)}(t)}matchMedia(`(prefers-color-scheme: light)`).addEventListener(`change`,()=>{n()===`auto`&&i(`auto`)});var a=class extends HTMLElement{constructor(){super(),i(n()),this.querySelector(`select`)?.addEventListener(`change`,e=>{e.currentTarget instanceof HTMLSelectElement&&i(t(e.currentTarget.value))})}};customElements.define(`starlight-theme-select`,a);</script><script type="module">var e=class extends HTMLElement{constructor(){super();let e=this.querySelector(`select`);e&&(e.addEventListener(`change`,e=>{e.currentTarget instanceof HTMLSelectElement&&(window.location.pathname=e.currentTarget.value)}),window.addEventListener(`pageshow`,t=>{if(!t.persisted)return;let n=e.querySelector(`option[selected]`)?.index;n!==e.selectedIndex&&(e.selectedIndex=n??0)}))}};customElements.define(`starlight-lang-select`,e);</script></div></div></header><nav class="sidebar print:hidden" aria-label="Main" data-astro-cid-yntsjkba><button popovertarget="starlight__sidebar" class="sl-menu-button sl-flex md:sl-hidden print:hidden" data-astro-cid-r2osgdlg><svg class="open-menu" data-astro-cid-r2osgdlg="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-hkc32dio><path d="M3 8h18a1 1 0 1 0 0-2H3a1 1 0 0 0 0 2Zm18 8H3a1 1 0 0 0 0 2h18a1 1 0 0 0 0-2Zm0-5H3a1 1 0 0 0 0 2h18a1 1 0 0 0 0-2Z"/></svg><svg class="close-menu" data-astro-cid-r2osgdlg="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-hkc32dio><path d="m13.41 12 6.3-6.29a1.004 1.004 0 1 0-1.42-1.42L12 10.59l-6.29-6.3a1.004 1.004 0 0 0-1.42 1.42l6.3 6.29-6.3 6.29a1 1 0 0 0 0 1.42.998.998 0 0 0 1.42 0l6.29-6.3 6.29 6.3a.999.999 0 0 0 1.42 0 1 1 0 0 0 0-1.42L13.41 12Z"/></svg><span class="sr-only" data-astro-cid-r2osgdlg>Menu</span></button><script type="module">var e=class extends HTMLElement{constructor(){super();let e=matchMedia(`(min-width: 50em)`),t=()=>{this.popover=e.matches?null:`auto`};t(),e.addEventListener(`change`,()=>t()),this.addEventListener(`toggle`,({newState:e})=>this.trapFocus(e===`open`))}trapFocus(e){document.querySelectorAll(`.main-frame, .sl-skip-link`).forEach(t=>{t.toggleAttribute(`inert`,e)})}};customElements.define(`sl-sidebar-pane`,e);</script><sl-sidebar-pane popover id="starlight__sidebar" class="sidebar-pane" data-astro-cid-yntsjkba="true"><div class="sidebar-content sl-flex" data-astro-cid-yntsjkba><sl-sidebar-state-persist data-hash="04p2v79" data-astro-cid-ipdry5cl="true"><script aria-hidden="true">
+		(() => {
+			try {
+				if (!matchMedia('(min-width: 50em)').matches) return;
+				/** @type {HTMLElement | null} */
+				const target = document.querySelector('sl-sidebar-state-persist');
+				const state = JSON.parse(sessionStorage.getItem('sl-sidebar-state') || '0');
+				if (!target || !state || target.dataset.hash !== state.hash) return;
+				window._starlightScrollRestore = state.scroll;
+				customElements.define(
+					'sl-sidebar-restore',
+					class SidebarRestore extends HTMLElement {
+						connectedCallback() {
+							try {
+								const idx = parseInt(this.dataset.index || '');
+								const details = this.closest('details');
+								if (details && typeof state.open[idx] === 'boolean') details.open = state.open[idx];
+							} catch {}
+						}
+					}
+				);
+			} catch {}
+		})();
+	</script><ul class="top-level" data-astro-cid-rmhv4bp6><li data-astro-cid-rmhv4bp6><details open data-astro-cid-rmhv4bp6><summary data-astro-cid-rmhv4bp6><span class="group-label" data-astro-cid-rmhv4bp6><span class="large" data-astro-cid-rmhv4bp6>Start here</span></span><svg class="caret" data-astro-cid-rmhv4bp6="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-hkc32dio><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="0"></sl-sidebar-restore><ul data-astro-cid-rmhv4bp6><li data-astro-cid-rmhv4bp6><a href="/docs/en/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Votol controllers, documented</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/how-we-know/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>How we know</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/safety/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Safety</span></a></li></ul></details></li><li data-astro-cid-rmhv4bp6><details open data-astro-cid-rmhv4bp6><summary data-astro-cid-rmhv4bp6><span class="group-label" data-astro-cid-rmhv4bp6><span class="large" data-astro-cid-rmhv4bp6>Protocol</span></span><svg class="caret" data-astro-cid-rmhv4bp6="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-hkc32dio><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="1"></sl-sidebar-restore><ul data-astro-cid-rmhv4bp6><li data-astro-cid-rmhv4bp6><a href="/docs/en/protocol/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Protocol</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/protocol/serial/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Serial protocol</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/protocol/can/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>CAN protocol</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/protocol/live-data/" aria-current="page" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Live data and remote control</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/protocol/read-and-write/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Read and write settings</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/protocol/commands/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Commands</span></a></li></ul></details></li><li data-astro-cid-rmhv4bp6><details open data-astro-cid-rmhv4bp6><summary data-astro-cid-rmhv4bp6><span class="group-label" data-astro-cid-rmhv4bp6><span class="large" data-astro-cid-rmhv4bp6>Settings</span></span><svg class="caret" data-astro-cid-rmhv4bp6="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-hkc32dio><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="2"></sl-sidebar-restore><ul data-astro-cid-rmhv4bp6><li data-astro-cid-rmhv4bp6><a href="/docs/en/settings/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Settings</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/settings/ports/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Ports and port functions</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/settings/calibration/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Calibration</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/settings/locked/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Locked settings</span></a></li></ul></details></li><li data-astro-cid-rmhv4bp6><details open data-astro-cid-rmhv4bp6><summary data-astro-cid-rmhv4bp6><span class="group-label" data-astro-cid-rmhv4bp6><span class="large" data-astro-cid-rmhv4bp6>Faults</span></span><svg class="caret" data-astro-cid-rmhv4bp6="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-hkc32dio><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="3"></sl-sidebar-restore><ul data-astro-cid-rmhv4bp6><li data-astro-cid-rmhv4bp6><a href="/docs/en/faults/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Faults</span></a></li></ul></details></li><li data-astro-cid-rmhv4bp6><details open data-astro-cid-rmhv4bp6><summary data-astro-cid-rmhv4bp6><span class="group-label" data-astro-cid-rmhv4bp6><span class="large" data-astro-cid-rmhv4bp6>Messages on the CAN bus</span></span><svg class="caret" data-astro-cid-rmhv4bp6="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-hkc32dio><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="4"></sl-sidebar-restore><ul data-astro-cid-rmhv4bp6><li data-astro-cid-rmhv4bp6><a href="/docs/en/can-messages/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>CAN messages</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/can-messages/controller/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Messages of the controller</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/can-messages/battery/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Battery and charger</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/can-messages/display/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Display</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/can-messages/other-vehicles/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Other vehicles</span></a></li></ul></details></li><li data-astro-cid-rmhv4bp6><details open data-astro-cid-rmhv4bp6><summary data-astro-cid-rmhv4bp6><span class="group-label" data-astro-cid-rmhv4bp6><span class="large" data-astro-cid-rmhv4bp6>Firmware</span></span><svg class="caret" data-astro-cid-rmhv4bp6="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-hkc32dio><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="5"></sl-sidebar-restore><ul data-astro-cid-rmhv4bp6><li data-astro-cid-rmhv4bp6><a href="/docs/en/firmware/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Firmware of Votol controllers</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/firmware/versions/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>What each firmware supports</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/firmware/update/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>How a firmware update works</span></a></li></ul></details></li><li data-astro-cid-rmhv4bp6><details open data-astro-cid-rmhv4bp6><summary data-astro-cid-rmhv4bp6><span class="group-label" data-astro-cid-rmhv4bp6><span class="large" data-astro-cid-rmhv4bp6>Adapters</span></span><svg class="caret" data-astro-cid-rmhv4bp6="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-hkc32dio><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="6"></sl-sidebar-restore><ul data-astro-cid-rmhv4bp6><li data-astro-cid-rmhv4bp6><a href="/docs/en/adapters/blue/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>How the blue adapter behaves</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/adapters/can/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>CAN adapters</span></a></li></ul></details></li><li data-astro-cid-rmhv4bp6><details open data-astro-cid-rmhv4bp6><summary data-astro-cid-rmhv4bp6><span class="group-label" data-astro-cid-rmhv4bp6><span class="large" data-astro-cid-rmhv4bp6>Guides</span></span><svg class="caret" data-astro-cid-rmhv4bp6="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-hkc32dio><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="7"></sl-sidebar-restore><ul data-astro-cid-rmhv4bp6><li data-astro-cid-rmhv4bp6><a href="/docs/en/guides/connecting/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Connecting to the controller</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/guides/recording/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Recording the CAN bus</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/guides/firmware-upload/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Uploading firmware</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/guides/limp-home/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Limp home: driving with a broken throttle</span></a></li></ul></details></li><li data-astro-cid-rmhv4bp6><details open data-astro-cid-rmhv4bp6><summary data-astro-cid-rmhv4bp6><span class="group-label" data-astro-cid-rmhv4bp6><span class="large" data-astro-cid-rmhv4bp6>File formats</span></span><svg class="caret" data-astro-cid-rmhv4bp6="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-hkc32dio><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="8"></sl-sidebar-restore><ul data-astro-cid-rmhv4bp6><li data-astro-cid-rmhv4bp6><a href="/docs/en/files/settings/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Settings files (.ini)</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/files/recordings/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Format of CAN recordings</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/files/rides/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Format of ride files</span></a></li></ul></details></li><li data-astro-cid-rmhv4bp6><details open data-astro-cid-rmhv4bp6><summary data-astro-cid-rmhv4bp6><span class="group-label" data-astro-cid-rmhv4bp6><span class="large" data-astro-cid-rmhv4bp6>How Revvia works</span></span><svg class="caret" data-astro-cid-rmhv4bp6="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-hkc32dio><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="9"></sl-sidebar-restore><ul data-astro-cid-rmhv4bp6><li data-astro-cid-rmhv4bp6><a href="/docs/en/revvia/writing/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>How Revvia writes settings</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/revvia/remote-control/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Remote control and throttle calibration in Revvia</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/revvia/can/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>How Revvia uses the CAN bus</span></a></li></ul></details></li><li data-astro-cid-rmhv4bp6><details open data-astro-cid-rmhv4bp6><summary data-astro-cid-rmhv4bp6><span class="group-label" data-astro-cid-rmhv4bp6><span class="large" data-astro-cid-rmhv4bp6>Background</span></span><svg class="caret" data-astro-cid-rmhv4bp6="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-hkc32dio><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="10"></sl-sidebar-restore><ul data-astro-cid-rmhv4bp6><li data-astro-cid-rmhv4bp6><a href="/docs/en/sources/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Sources</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/open-questions/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Open questions</span></a></li></ul></details></li></ul><script aria-hidden="true">
+		(() => {
+			const scroller = document.getElementById('starlight__sidebar');
+			if (!window._starlightScrollRestore || !scroller) return;
+			scroller.scrollTop = window._starlightScrollRestore;
+			delete window._starlightScrollRestore;
+		})();
+	</script></sl-sidebar-state-persist><div class="md:sl-hidden"><div class="mobile-preferences sl-flex" data-astro-cid-p4azlveh><div class="social-icons" data-astro-cid-p4azlveh><a href="https://github.com/Revvia/revvia.github.io" rel="me" class="sl-flex" data-astro-cid-n2mnl6yq><span class="sr-only" data-astro-cid-n2mnl6yq>GitHub</span><svg data-astro-cid-n2mnl6yq="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-hkc32dio><path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57L9 21.07c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.83 1.24 1.83 1.24 1.08 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .31.2.69.82.57A12 12 0 0 0 12 .3Z"/></svg></a></div><starlight-theme-select data-astro-cid-smhvfpqh="true"><label style="--sl-select-width: 6.25em" data-astro-cid-2z5xp7gb><span class="sr-only" data-astro-cid-2z5xp7gb>Select theme</span><span class="icon label-icon" data-astro-cid-2z5xp7gb><svg class="sl-theme-icon-dark" data-astro-cid-smhvfpqh="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-hkc32dio><path d="M21.64 13a1 1 0 0 0-1.05-.14 8.049 8.049 0 0 1-3.37.73 8.15 8.15 0 0 1-8.14-8.1 8.59 8.59 0 0 1 .25-2A1 1 0 0 0 8 2.36a10.14 10.14 0 1 0 14 11.69 1 1 0 0 0-.36-1.05Zm-9.5 6.69A8.14 8.14 0 0 1 7.08 5.22v.27a10.15 10.15 0 0 0 10.14 10.14 9.784 9.784 0 0 0 2.1-.22 8.11 8.11 0 0 1-7.18 4.32v-.04Z"/></svg><svg class="sl-theme-icon-light" data-astro-cid-smhvfpqh="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-hkc32dio><path d="M5 12a1 1 0 0 0-1-1H3a1 1 0 0 0 0 2h1a1 1 0 0 0 1-1Zm.64 5-.71.71a1 1 0 0 0 0 1.41 1 1 0 0 0 1.41 0l.71-.71A1 1 0 0 0 5.64 17ZM12 5a1 1 0 0 0 1-1V3a1 1 0 0 0-2 0v1a1 1 0 0 0 1 1Zm5.66 2.34a1 1 0 0 0 .7-.29l.71-.71a1 1 0 1 0-1.41-1.41l-.66.71a1 1 0 0 0 0 1.41 1 1 0 0 0 .66.29Zm-12-.29a1 1 0 0 0 1.41 0 1 1 0 0 0 0-1.41l-.71-.71a1.004 1.004 0 1 0-1.43 1.41l.73.71ZM21 11h-1a1 1 0 0 0 0 2h1a1 1 0 0 0 0-2Zm-2.64 6A1 1 0 0 0 17 18.36l.71.71a1 1 0 0 0 1.41 0 1 1 0 0 0 0-1.41l-.76-.66ZM12 6.5a5.5 5.5 0 1 0 5.5 5.5A5.51 5.51 0 0 0 12 6.5Zm0 9a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Zm0 3.5a1 1 0 0 0-1 1v1a1 1 0 0 0 2 0v-1a1 1 0 0 0-1-1Z"/></svg><svg class="sl-theme-icon-auto" data-astro-cid-smhvfpqh="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-hkc32dio><path d="M21 14h-1V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v7H3a1 1 0 0 0-1 1v2a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3v-2a1 1 0 0 0-1-1ZM6 7a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v7H6V7Zm14 10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-1h16v1Z"/></svg></span><select autocomplete="off" data-astro-cid-2z5xp7gb><option value="dark" data-astro-cid-2z5xp7gb>Dark</option><option value="light" data-astro-cid-2z5xp7gb>Light</option><option value="auto" selected data-astro-cid-2z5xp7gb>Auto</option></select><svg class="icon caret" data-astro-cid-2z5xp7gb="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-hkc32dio><path d="M17 9.17a1 1 0 0 0-1.41 0L12 12.71 8.46 9.17a1 1 0 1 0-1.41 1.42l4.24 4.24a1.002 1.002 0 0 0 1.42 0L17 10.59a1.002 1.002 0 0 0 0-1.42Z"/></svg></label></starlight-theme-select><script>(() => {
+		const theme = (typeof localStorage !== 'undefined' && localStorage.getItem('starlight-theme'));
+		if (theme) document.querySelectorAll('starlight-theme-select select').forEach((s) => { s.value = theme; });
+	})();</script></div></div></div></sl-sidebar-pane></nav><div class="main-frame" data-astro-cid-yntsjkba><script type="module">var e=document.getElementById(`starlight__sidebar`),t=e?.querySelector(`sl-sidebar-state-persist`),n=`sl-sidebar-state`,r=()=>{let r=[],i=t?.dataset.hash||``;try{let e=sessionStorage.getItem(n),t=JSON.parse(e||`{}`);Array.isArray(t.open)&&t.hash===i&&(r=t.open)}catch{}return{hash:i,open:r,scroll:e?.scrollTop||0}},i=e=>{try{sessionStorage.setItem(n,JSON.stringify(e))}catch{}},a=()=>i(r()),o=(e,t)=>{let n=r();n.open[t]=e,i(n)};t?.addEventListener(`click`,e=>{if(!(e.target instanceof Element))return;let t=e.target.closest(`summary`)?.closest(`details`);if(!t)return;let n=t.querySelector(`sl-sidebar-restore`),r=parseInt(n?.dataset.index||``);isNaN(r)||o(!t.open,r)}),addEventListener(`visibilitychange`,()=>{document.visibilityState===`hidden`&&a()});</script><div class="lg:sl-flex" data-astro-cid-lrzkfocr><aside class="right-sidebar-container print:hidden" data-astro-cid-lrzkfocr><div class="right-sidebar" data-astro-cid-lrzkfocr><div class="lg:sl-hidden" data-astro-cid-qok35upx><mobile-starlight-toc data-min-h="2" data-max-h="3" data-astro-cid-66cqc7ze="true"><nav aria-labelledby="starlight__on-this-page--mobile" data-astro-cid-66cqc7ze><details id="starlight__mobile-toc" data-astro-cid-66cqc7ze><summary id="starlight__on-this-page--mobile" class="sl-flex" data-astro-cid-66cqc7ze><span class="toggle sl-flex" data-astro-cid-66cqc7ze>On this page<svg class="caret" data-astro-cid-66cqc7ze="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1rem;" data-astro-cid-hkc32dio><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></span><span class="display-current" data-astro-cid-66cqc7ze></span></summary><div class="dropdown" data-astro-cid-66cqc7ze><ul class="isMobile" style="--depth: 0;" data-astro-cid-jugkfwgx><li style="--depth: 0;" data-astro-cid-jugkfwgx><a href="#_top" style="--depth: 0;" data-astro-cid-jugkfwgx><span style="--depth: 0;" data-astro-cid-jugkfwgx>Overview</span></a></li><li style="--depth: 0;" data-astro-cid-jugkfwgx><a href="#request" style="--depth: 0;" data-astro-cid-jugkfwgx><span style="--depth: 0;" data-astro-cid-jugkfwgx>Request</span></a></li><li style="--depth: 0;" data-astro-cid-jugkfwgx><a href="#answer" style="--depth: 0;" data-astro-cid-jugkfwgx><span style="--depth: 0;" data-astro-cid-jugkfwgx>Answer</span></a><ul class="isMobile" style="--depth: 1;" data-astro-cid-jugkfwgx><li style="--depth: 1;" data-astro-cid-jugkfwgx><a href="#gear-and-flags" style="--depth: 1;" data-astro-cid-jugkfwgx><span style="--depth: 1;" data-astro-cid-jugkfwgx>Gear and flags</span></a></li><li style="--depth: 1;" data-astro-cid-jugkfwgx><a href="#state" style="--depth: 1;" data-astro-cid-jugkfwgx><span style="--depth: 1;" data-astro-cid-jugkfwgx>State</span></a></li><li style="--depth: 1;" data-astro-cid-jugkfwgx><a href="#faults-that-stay" style="--depth: 1;" data-astro-cid-jugkfwgx><span style="--depth: 1;" data-astro-cid-jugkfwgx>Faults that stay</span></a></li><li style="--depth: 1;" data-astro-cid-jugkfwgx><a href="#temperatures" style="--depth: 1;" data-astro-cid-jugkfwgx><span style="--depth: 1;" data-astro-cid-jugkfwgx>Temperatures</span></a></li></ul></li><li style="--depth: 0;" data-astro-cid-jugkfwgx><a href="#axis-values" style="--depth: 0;" data-astro-cid-jugkfwgx><span style="--depth: 0;" data-astro-cid-jugkfwgx>Axis values</span></a></li><li style="--depth: 0;" data-astro-cid-jugkfwgx><a href="#remote-control" style="--depth: 0;" data-astro-cid-jugkfwgx><span style="--depth: 0;" data-astro-cid-jugkfwgx>Remote control</span></a><ul class="isMobile" style="--depth: 1;" data-astro-cid-jugkfwgx><li style="--depth: 1;" data-astro-cid-jugkfwgx><a href="#fault-7-at-each-start-and-end" style="--depth: 1;" data-astro-cid-jugkfwgx><span style="--depth: 1;" data-astro-cid-jugkfwgx>Fault 7 at each start and end</span></a></li></ul></li><li style="--depth: 0;" data-astro-cid-jugkfwgx><a href="#examples" style="--depth: 0;" data-astro-cid-jugkfwgx><span style="--depth: 0;" data-astro-cid-jugkfwgx>Examples</span></a></li></ul></div></details></nav></mobile-starlight-toc><script type="module" src="/docs/_astro/MobileTableOfContents.astro_astro_type_script_index_0_lang.Dzdv2VBQ.js"></script></div><div class="right-sidebar-panel sl-hidden lg:sl-block" data-astro-cid-qok35upx><div class="sl-container" data-astro-cid-qok35upx><starlight-toc data-min-h="2" data-max-h="3"><nav aria-labelledby="starlight__on-this-page"><h2 id="starlight__on-this-page">On this page</h2><ul style="--depth: 0;" data-astro-cid-jugkfwgx><li style="--depth: 0;" data-astro-cid-jugkfwgx><a href="#_top" style="--depth: 0;" data-astro-cid-jugkfwgx><span style="--depth: 0;" data-astro-cid-jugkfwgx>Overview</span></a></li><li style="--depth: 0;" data-astro-cid-jugkfwgx><a href="#request" style="--depth: 0;" data-astro-cid-jugkfwgx><span style="--depth: 0;" data-astro-cid-jugkfwgx>Request</span></a></li><li style="--depth: 0;" data-astro-cid-jugkfwgx><a href="#answer" style="--depth: 0;" data-astro-cid-jugkfwgx><span style="--depth: 0;" data-astro-cid-jugkfwgx>Answer</span></a><ul style="--depth: 1;" data-astro-cid-jugkfwgx><li style="--depth: 1;" data-astro-cid-jugkfwgx><a href="#gear-and-flags" style="--depth: 1;" data-astro-cid-jugkfwgx><span style="--depth: 1;" data-astro-cid-jugkfwgx>Gear and flags</span></a></li><li style="--depth: 1;" data-astro-cid-jugkfwgx><a href="#state" style="--depth: 1;" data-astro-cid-jugkfwgx><span style="--depth: 1;" data-astro-cid-jugkfwgx>State</span></a></li><li style="--depth: 1;" data-astro-cid-jugkfwgx><a href="#faults-that-stay" style="--depth: 1;" data-astro-cid-jugkfwgx><span style="--depth: 1;" data-astro-cid-jugkfwgx>Faults that stay</span></a></li><li style="--depth: 1;" data-astro-cid-jugkfwgx><a href="#temperatures" style="--depth: 1;" data-astro-cid-jugkfwgx><span style="--depth: 1;" data-astro-cid-jugkfwgx>Temperatures</span></a></li></ul></li><li style="--depth: 0;" data-astro-cid-jugkfwgx><a href="#axis-values" style="--depth: 0;" data-astro-cid-jugkfwgx><span style="--depth: 0;" data-astro-cid-jugkfwgx>Axis values</span></a></li><li style="--depth: 0;" data-astro-cid-jugkfwgx><a href="#remote-control" style="--depth: 0;" data-astro-cid-jugkfwgx><span style="--depth: 0;" data-astro-cid-jugkfwgx>Remote control</span></a><ul style="--depth: 1;" data-astro-cid-jugkfwgx><li style="--depth: 1;" data-astro-cid-jugkfwgx><a href="#fault-7-at-each-start-and-end" style="--depth: 1;" data-astro-cid-jugkfwgx><span style="--depth: 1;" data-astro-cid-jugkfwgx>Fault 7 at each start and end</span></a></li></ul></li><li style="--depth: 0;" data-astro-cid-jugkfwgx><a href="#examples" style="--depth: 0;" data-astro-cid-jugkfwgx><span style="--depth: 0;" data-astro-cid-jugkfwgx>Examples</span></a></li></ul></nav></starlight-toc><script type="module" src="/docs/_astro/TableOfContents.astro_astro_type_script_index_0_lang.BpJaGz7G.js"></script></div></div></div></aside><div class="main-pane" data-astro-cid-lrzkfocr><main data-pagefind-body lang="en" dir="ltr" data-astro-cid-g5ptsecz><div class="content-panel" data-astro-cid-a7po4psb><div class="sl-container" data-astro-cid-a7po4psb><h1 id="_top" data-astro-cid-bebwqqxs>Live data and remote control</h1></div></div><div class="content-panel" data-astro-cid-a7po4psb><div class="sl-container" data-astro-cid-a7po4psb><div class="sl-markdown-content">
+<p><code dir="auto">SHOW</code> asks for the values of this moment. The same message can also turn the motor or store the calibration. Values that the controller sends without a request are on <a href="/docs/en/can-messages/controller/">Controller</a>.</p>
+<p>On serial, a request and an answer have <a href="/docs/en/protocol/serial/#message">24 bytes</a>. On <a href="/docs/en/protocol/can/">CAN</a>, the request has 2 frames and the answer 3.</p>
+<div class="sl-heading-wrapper level-h2"><h2 id="request">Request</h2><a class="sl-anchor-link" href="#request"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Request”</span></a></div>
+<aside aria-label="A request changes the controller" class="starlight-aside starlight-aside--danger"><p class="starlight-aside__title" aria-hidden="true"><svg class="starlight-aside__icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-hkc32dio><path d="M12 7a1 1 0 0 0-1 1v4a1 1 0 0 0 2 0V8a1 1 0 0 0-1-1Zm0 8a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm9.71-7.44-5.27-5.27a1.05 1.05 0 0 0-.71-.29H8.27a1.05 1.05 0 0 0-.71.29L2.29 7.56a1.05 1.05 0 0 0-.29.71v7.46c.004.265.107.518.29.71l5.27 5.27c.192.183.445.286.71.29h7.46a1.05 1.05 0 0 0 .71-.29l5.27-5.27a1.05 1.05 0 0 0 .29-.71V8.27a1.05 1.05 0 0 0-.29-.71ZM20 15.31 15.31 20H8.69L4 15.31V8.69L8.69 4h6.62L20 8.69v6.62Z"/></svg>A request changes the controller</p><div class="starlight-aside__content"><p>The controller measures with the calibration in this message at once. Read the settings of the controller first, and use its own <a href="/docs/en/settings/calibration/">calibration</a>. Never copy a request from somewhere else, also not from this page.</p></div></aside>
+<p>What happens with wrong values:</p>
+<ul>
+<li><strong>With 0 as calibration,</strong> a controller measured 0 V instead of 93.0 V, reported undervoltage, and its motor didn’t turn at full throttle. <a class="evidence recorded" href="/docs/en/sources/#votol-monitor"><span class="sr-only">Evidence: </span>Recorded by others: 93 V motorcycle</a> EM_V3-40 sends 0 when its Display page is opened before Connect. <a class="evidence software" href="/docs/en/sources/#votol-software"><span class="sr-only">Evidence: </span>Votol software</a></li>
+<li><strong>With the values of somebody else,</strong> an EM50-4 reported undervoltage. Many programs copied one request from a forum. <a class="evidence claim" href="/docs/en/sources/#forum-serial"><span class="sr-only">Evidence: </span>Claim: forum</a></li>
+<li><strong>With slightly wrong values,</strong> nothing may look wrong, but the limits for voltage and current then work at the wrong point. <a class="evidence guess" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Guess</a></li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Serial</th>
+<th>CAN</th>
+<th>Metacycle</th>
+<th>Meaning</th>
+<th>How we know</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0-4</td>
+<td></td>
+<td><code dir="auto">c9 14 02 53 48</code></td>
+<td>Start and “SH”</td>
+<td><a class="evidence vehicle" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Recorded on a vehicle</a></td>
+</tr>
+<tr>
+<td>5-6</td>
+<td></td>
+<td><code dir="auto">4f 57</code></td>
+<td>“OW”. For the blue adapter, they can select a <a href="/docs/en/protocol/can/#channel-of-the-adapter">channel</a></td>
+<td><a class="evidence bench" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Bench</a></td>
+</tr>
+<tr>
+<td></td>
+<td>0-3</td>
+<td><code dir="auto">09 55 aa aa</code></td>
+<td>Start on CAN</td>
+<td><a class="evidence vehicle" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Recorded on a vehicle</a></td>
+</tr>
+<tr>
+<td>7-11</td>
+<td>4 (serial 11)</td>
+<td><code dir="auto">00</code></td>
+<td>Unknown, always 0</td>
+<td><a class="evidence vehicle" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Recorded on a vehicle</a></td>
+</tr>
+<tr>
+<td>12</td>
+<td>5</td>
+<td><code dir="auto">aa</code></td>
+<td><code dir="auto">aa</code> = normal, <strong><code dir="auto">55</code> = <a href="#remote-control">remote control</a></strong></td>
+<td><a class="evidence vehicle" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Recorded on a vehicle</a> <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 30, 94</a></td>
+</tr>
+<tr>
+<td>13-14</td>
+<td>6-7</td>
+<td><code dir="auto">00 00</code></td>
+<td>Throttle for remote control</td>
+<td><a class="evidence vehicle" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Recorded on a vehicle</a> <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94</a></td>
+</tr>
+<tr>
+<td>15</td>
+<td>8</td>
+<td><code dir="auto">00</code></td>
+<td>What to show: <code dir="auto">00</code> = battery, <code dir="auto">08</code> = axis currents, <code dir="auto">10</code> = axis voltages. The other bits are for remote control</td>
+<td><a class="evidence vehicle" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Recorded on a vehicle</a> <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94</a></td>
+</tr>
+<tr>
+<td>16</td>
+<td>9</td>
+<td><code dir="auto">0a</code></td>
+<td><a href="/docs/en/settings/#byte-84">Weak flux calibration</a>, here 10. Only used when axis values were on in the request before</td>
+<td><a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94</a></td>
+</tr>
+<tr>
+<td><span id="save-calibration"></span>17</td>
+<td>10</td>
+<td><code dir="auto">aa</code></td>
+<td><code dir="auto">aa</code> = use the calibration. <code dir="auto">55</code> = <a href="/docs/en/settings/calibration/">store it</a>. That stores what the controller uses at the moment, not what is in this message, and only at 0 rpm without a fault</td>
+<td><a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94</a></td>
+</tr>
+<tr>
+<td>18-19</td>
+<td>11-12</td>
+<td><code dir="auto">05 d2</code></td>
+<td>Voltage calibration, here 1490</td>
+<td><a class="evidence vehicle" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Recorded on a vehicle</a> <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94</a></td>
+</tr>
+<tr>
+<td>20-21</td>
+<td>13-14</td>
+<td><code dir="auto">00 51</code></td>
+<td>Current calibration, here 81</td>
+<td><a class="evidence vehicle" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Recorded on a vehicle</a> <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94</a></td>
+</tr>
+<tr>
+<td>22</td>
+<td>15</td>
+<td><code dir="auto">50</code></td>
+<td>XOR of the <strong>serial</strong> bytes 0 to 21, also on CAN</td>
+<td><a class="evidence vehicle" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Recorded on a vehicle</a> <a class="evidence recorded" href="/docs/en/sources/#bananu7"><span class="sr-only">Evidence: </span>Recorded by others: EM260</a></td>
+</tr>
+<tr>
+<td>23</td>
+<td></td>
+<td><code dir="auto">0d</code></td>
+<td>End</td>
+<td><a class="evidence vehicle" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Recorded on a vehicle</a></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Let your program refuse</strong> anything but <code dir="auto">aa</code> at the serial bytes 12 and 17, unless it is made for that.</li>
+<li><strong>Check the calibration.</strong> One program refuses a voltage calibration outside of 300 to 6000, and a current calibration outside of 5 to 3000. <a class="evidence code" href="/docs/en/sources/#votol-monitor"><span class="sr-only">Evidence: </span>Others&#39; code</a></li>
+<li><strong>The XOR on CAN:</strong> start with <code dir="auto">dc</code> and go on with the CAN bytes 4 to 14. <code dir="auto">dc</code> comes from the serial bytes that aren’t on the bus. With <code dir="auto">4f 59</code> instead of <code dir="auto">4f 57</code>, it is <code dir="auto">d2</code>. <a class="evidence vehicle" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Recorded on a vehicle</a> Versions 30 and 94 don’t check this byte. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 30, 94</a></li>
+<li><strong>One request at a time.</strong> A new one is ignored until the last answer was sent. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94</a> On CAN, one every 60 ms was answered. <a class="evidence recorded" href="/docs/en/sources/#votol-monitor"><span class="sr-only">Evidence: </span>Recorded by others: 93 V motorcycle</a> The blue adapter needs more time: every 100 ms works, and at 50 ms it drops frames. <a class="evidence bench" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Bench</a></li>
+</ul>
+<p>An example with the calibration of one Metacycle: <a class="evidence vehicle" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Recorded on a vehicle</a></p>
+<pre class="frames" role="group" aria-label="Request of a Metacycle, on serial and on CAN" tabindex="0"><code>serial  c9 14 02 53 48 4f 57 00 00 00 00 00 aa 00 00 00 0a aa 05 d2 00 51 50 0d
+3ff     09 55 aa aa 00 aa 00 00
+3ff     00 0a aa 05 d2 00 51 50</code></pre>
+<p>And one of an EM260, with the voltage calibration 1500 and the current calibration 26. The first frame is from a forum, the second was recorded. <a class="evidence recorded" href="/docs/en/sources/#bananu7"><span class="sr-only">Evidence: </span>Recorded by others: EM260</a></p>
+<pre class="frames" role="group" aria-label="Request, EM260" tabindex="0"><code>3ff     09 55 aa aa 00 aa 00 00
+3ff     00 18 aa 05 dc 00 1a 07</code></pre>
+<div class="sl-heading-wrapper level-h2"><h2 id="answer">Answer</h2><a class="sl-anchor-link" href="#answer"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Answer”</span></a></div>
+<p>The high byte comes first, on serial and on CAN. The sample is a Metacycle whose motor slowly turned the lifted wheel. “Here” means about 21,000 recorded answers of that controller. Unless marked otherwise: <a class="evidence vehicle" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Recorded on a vehicle</a> <a class="evidence recorded" href="/docs/en/sources/#bananu7"><span class="sr-only">Evidence: </span>Recorded by others: EM260</a> <a class="evidence recorded" href="/docs/en/sources/#votol-monitor"><span class="sr-only">Evidence: </span>Recorded by others: 93 V motorcycle</a></p>
+<table>
+<thead>
+<tr>
+<th>Serial</th>
+<th>CAN (frame.byte)</th>
+<th>Sample</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0-1</td>
+<td>0-3 (1.0 to 1.3)</td>
+<td><code dir="auto">c0 14</code></td>
+<td>Start. <code dir="auto">09 55 aa aa</code> on CAN</td>
+</tr>
+<tr>
+<td>2-4</td>
+<td>4-6 (1.4 to 1.6)</td>
+<td><code dir="auto">0d 59 42</code></td>
+<td>Added by the adapter. Always 0 on CAN</td>
+</tr>
+<tr>
+<td>5-6</td>
+<td>7-8 (1.7 to 2.0)</td>
+<td><code dir="auto">02 ff</code></td>
+<td>Battery voltage in 0.1 V: 76.7 V. Or <a href="#axis-values">axis values</a></td>
+</tr>
+<tr>
+<td>7-8</td>
+<td>9-10 (2.1 to 2.2)</td>
+<td><code dir="auto">00 07</code></td>
+<td>Battery current in 0.1 A, signed: 0.7 A. <code dir="auto">ff f8</code> is -0.8 A. Or <a href="#axis-values">axis values</a></td>
+</tr>
+<tr>
+<td>9</td>
+<td>11 (2.3)</td>
+<td><code dir="auto">00</code></td>
+<td>Unknown. Always 0 here, <code dir="auto">01</code> and <code dir="auto">02</code> on other vehicles</td>
+</tr>
+<tr>
+<td>10-13</td>
+<td>12-15 (2.4 to 2.7)</td>
+<td><code dir="auto">00 00 00 00</code></td>
+<td><a href="/docs/en/faults/">Faults</a>, 32 bits. They <a href="#faults-that-stay">stay after the fault is over</a></td>
+</tr>
+<tr>
+<td>14-15</td>
+<td>16-17 (3.0 to 3.1)</td>
+<td><code dir="auto">00 58</code></td>
+<td>Motor speed in rpm, signed: 88</td>
+</tr>
+<tr>
+<td>16</td>
+<td>18 (3.2)</td>
+<td><code dir="auto">35</code></td>
+<td>Controller temperature in °C + 50: 3 °C</td>
+</tr>
+<tr>
+<td>17</td>
+<td>19 (3.3)</td>
+<td><code dir="auto">33</code></td>
+<td>Motor temperature in °C + 50: 1 °C</td>
+</tr>
+<tr>
+<td>18-19</td>
+<td>20-21 (3.4 to 3.5)</td>
+<td><code dir="auto">00 00</code></td>
+<td>“Temperature coefficient”. Always 0 here, and nothing in version 94 fills it <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94</a>. A forum example has <code dir="auto">22 d6</code> = 8918 <a class="evidence claim" href="/docs/en/sources/#forum-serial"><span class="sr-only">Evidence: </span>Claim: forum</a></td>
+</tr>
+<tr>
+<td><span id="gear-flags"></span>20</td>
+<td>22 (3.6)</td>
+<td><code dir="auto">01</code></td>
+<td><a href="#gear-and-flags">Gear and flags</a></td>
+</tr>
+<tr>
+<td>21</td>
+<td>23 (3.7)</td>
+<td><code dir="auto">03</code></td>
+<td><a href="#state">State</a></td>
+</tr>
+<tr>
+<td>22-23</td>
+<td></td>
+<td><code dir="auto">64 0d</code></td>
+<td>XOR and end. On CAN, every frame has its own checksum</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>The answer doesn’t say which values were asked for.</strong> Battery and axis values look alike.</li>
+<li><strong>Other lists count differently.</strong> Some have the speed at 16-17 and the temperatures at 18-19. These are the places on CAN, two higher than on serial.</li>
+<li><strong>No error message is known.</strong> When something is wrong, there is no answer.</li>
+<li><strong>The throttle isn’t in it,</strong> only in <a href="/docs/en/can-messages/controller/">a message that the controller sends by itself</a>. Hazard lights and headlight change nothing here. <a class="evidence vehicle" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Recorded on a vehicle</a></li>
+<li><strong>Time:</strong> on CAN, the answer began about 1 ms after the request and was complete within 2 ms more. Through the blue adapter, half of 18,000 answers came within 9 ms, and 99 % within 19 ms. The first one after reading the settings can take about 0.1 seconds. <a class="evidence vehicle" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Recorded on a vehicle</a></li>
+</ul>
+<div class="sl-heading-wrapper level-h3"><h3 id="gear-and-flags">Gear and flags</h3><a class="sl-anchor-link" href="#gear-and-flags"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Gear and flags”</span></a></div>
+<table>
+<thead>
+<tr>
+<th>Bits</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code dir="auto">03</code></td>
+<td>Gear: 0 low, 1 mid, 2 high, 3 sport</td>
+</tr>
+<tr>
+<td><code dir="auto">04</code></td>
+<td>Reverse</td>
+</tr>
+<tr>
+<td><code dir="auto">08</code></td>
+<td>Parked</td>
+</tr>
+<tr>
+<td><code dir="auto">10</code></td>
+<td>Brake. On a Metacycle, both levers and the kill switch set it</td>
+</tr>
+<tr>
+<td><code dir="auto">20</code></td>
+<td>Anti-theft lock</td>
+</tr>
+<tr>
+<td><code dir="auto">40</code></td>
+<td>Side stand is down</td>
+</tr>
+<tr>
+<td><code dir="auto">80</code></td>
+<td>Electric braking</td>
+</tr>
+</tbody>
+</table>
+<p>All of these bits were seen in recordings of a Metacycle. <a class="evidence vehicle" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Recorded on a vehicle</a> A forum member found the same list on another controller. <a class="evidence claim" href="/docs/en/sources/#forum-serial"><span class="sr-only">Evidence: </span>Claim: forum</a></p>
+<p><a href="https://github.com/ther12k/esp-votol">One project</a> has reverse at <code dir="auto">40</code>. That is right for a <a href="#remote-control">remote control request</a>, but not for the answer, where all recordings have it at <code dir="auto">04</code>. <a class="evidence vehicle" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Recorded on a vehicle</a></p>
+<p>votol-studio reads the bits <code dir="auto">04</code> to <code dir="auto">80</code> the other way round, so that 0 means on. <a class="evidence code" href="/docs/en/sources/#votol-studio"><span class="sr-only">Evidence: </span>Others&#39; code</a> That doesn’t fit the recordings either. With the wrong way, park, brake and side stand are all inverted.</p>
+<div class="sl-heading-wrapper level-h3"><h3 id="state">State</h3><a class="sl-anchor-link" href="#state"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “State”</span></a></div>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>Idle</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Init</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Start</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Run</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Stop</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Brake</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Wait</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Fault</td>
+</tr>
+</tbody>
+</table>
+<p>The names are from Votol’s programs. <a class="evidence software" href="/docs/en/sources/#votol-software"><span class="sr-only">Evidence: </span>Votol software</a> In recordings, all appeared except 2 and 5. <a class="evidence vehicle" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Recorded on a vehicle</a></p>
+<div class="sl-heading-wrapper level-h3"><h3 id="faults-that-stay">Faults that stay</h3><a class="sl-anchor-link" href="#faults-that-stay"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Faults that stay”</span></a></div>
+<p>The bits in this message are a copy. It is only cleared when the motor starts or when the controller restarts. So a bit can be there for hours after the fault has ended. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94</a></p>
+<p><strong>State 7 tells if a fault is active now.</strong> While the brake is on, the state is 0 even with a fault. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94</a> See <a href="/docs/en/protocol/commands/#clearing-faults">how to clear faults</a>.</p>
+<div class="sl-heading-wrapper level-h3"><h3 id="temperatures">Temperatures</h3><a class="sl-anchor-link" href="#temperatures"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Temperatures”</span></a></div>
+<ul>
+<li><strong>Offset:</strong> checked on a parked Metacycle. Both said 0 °C while an infrared thermometer showed 31 to 32.5 °F around it. <a class="evidence vehicle" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Recorded on a vehicle</a></li>
+<li><strong>Both can be the battery level instead,</strong> in %. That is so in CAN_63, GD73, W232, EM50 and V3V4 when port PD15 has the option U. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware CAN_63, GD73, W232, EM50, V3V4</a></li>
+<li><strong>EM80S doesn’t measure the motor.</strong> It always says 25 °C. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware EM80S</a></li>
+<li><strong>190 °C or 150 °C for the motor</strong> probably mean that it has no sensor. An EM260 without a motor sent 190 <a class="evidence recorded" href="/docs/en/sources/#bananu7"><span class="sr-only">Evidence: </span>Recorded by others: EM260</a>, and pictures in a manual show 150. <a class="evidence claim" href="/docs/en/sources/#manuals"><span class="sr-only">Evidence: </span>Claim: manual</a></li>
+<li><span id="start-temperature"></span><strong>96 °C right after turning on</strong> (<code dir="auto">92</code> here) isn’t a real temperature. It was seen in this message <a class="evidence recorded" href="/docs/en/sources/#elead-dash"><span class="sr-only">Evidence: </span>Recorded by others: serial</a> and in the messages that controllers send by themselves. On a Metacycle at about 0 °C it lasted for the first second <a class="evidence vehicle" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Recorded on a vehicle</a>, on another vehicle for at least 0.8 seconds. <a class="evidence recorded" href="/docs/en/sources/#votol-monitor"><span class="sr-only">Evidence: </span>Recorded by others: 93 V motorcycle</a> It is probably the value before the first measurement. <a class="evidence guess" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Guess</a> Don’t raise an alarm for it.</li>
+</ul>
+<div class="sl-heading-wrapper level-h2"><h2 id="axis-values">Axis values</h2><a class="sl-anchor-link" href="#axis-values"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Axis values”</span></a></div>
+<p>A controller splits the motor current into two parts. The Q axis makes the torque, and the D axis works against the magnets (flux weakening). With <code dir="auto">08</code> or <code dir="auto">10</code> at serial byte 15, the answer has these in place of the battery’s voltage and current: first Q, then D. Both are signed. <a class="evidence vehicle" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Recorded on a vehicle</a> <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94</a></p>
+<p><strong>They are plain numbers without a known unit:</strong> not volts, not amperes, and not tenths or hundredths of them.</p>
+<ul>
+<li><strong>Current:</strong> sent as the program uses it. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94, CAN_63, GD73, V3V4, W232, EM100, EM50, FD</a> It has the same unit as the <a href="/docs/en/settings/#byte-9">phase current limit</a> in the settings. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94, FD</a></li>
+<li><strong>Voltage:</strong> a share of what the controller can put out, divided by 10. In version 94, it goes up to 3270. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94</a></li>
+<li><strong>EM234 has no axis values.</strong> It always sends the battery’s. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware EM234</a></li>
+</ul>
+<p>A Metacycle at steady speed, wheel off the ground: <a class="evidence vehicle" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Recorded on a vehicle</a></p>
+<table>
+<thead>
+<tr>
+<th>rpm</th>
+<th>Q voltage</th>
+<th>Q current</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>165</td>
+<td>403</td>
+<td>60</td>
+</tr>
+<tr>
+<td>320</td>
+<td>785</td>
+<td>78</td>
+</tr>
+<tr>
+<td>459</td>
+<td>1099</td>
+<td>86</td>
+</tr>
+<tr>
+<td>604</td>
+<td>1438</td>
+<td>101</td>
+</tr>
+<tr>
+<td>795</td>
+<td>1877</td>
+<td>116</td>
+</tr>
+</tbody>
+</table>
+<p>The D current was about -25 in this test. In another one, above about 1130 rpm, flux weakening took it to -1470. <a class="evidence vehicle" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Recorded on a vehicle</a></p>
+<p>Votol’s manuals use plain numbers, too: 2000 to 3000 for the Q voltage when the Hall angle is right, and 100 to 200 for the Q current at the highest speed. <a class="evidence claim" href="/docs/en/sources/#manuals"><span class="sr-only">Evidence: </span>Claim: manual</a></p>
+<p><strong>Open: how many amperes one unit is.</strong> On that Metacycle, it is about 0.077 A (peak). It was calculated from the power of the battery in recordings of the vehicle. The results agree within about 10 %, but they depend on a formula for the voltage that was read from the code. <a class="evidence vehicle" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Recorded on a vehicle</a> A clamp meter on a phase wire would prove it. Other controllers can have another factor.</p>
+<p><strong>Corrected:</strong> older pages guessed that the voltages have two decimals, and some programs show the currents in tenths of an ampere. No firmware that was read supports either.</p>
+<div class="sl-heading-wrapper level-h2"><h2 id="remote-control">Remote control</h2><a class="sl-anchor-link" href="#remote-control"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Remote control”</span></a></div>
+<p>With <code dir="auto">55</code> at serial byte 12, the controller takes throttle, gear and brake from this message. <strong>The motor can turn,</strong> so keep the driven wheels off the ground. Votol’s programs have a hidden panel for it. How Revvia does it is on <a href="/docs/en/revvia/remote-control/">Remote control</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Serial</th>
+<th>CAN</th>
+<th>Meaning</th>
+<th>How we know</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>12</td>
+<td>5</td>
+<td><code dir="auto">55</code></td>
+<td><a class="evidence vehicle" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Recorded on a vehicle</a> <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 30, 94</a></td>
+</tr>
+<tr>
+<td>13-14</td>
+<td>6-7</td>
+<td>Throttle, in place of the measured one. The unit is the one of the <a href="/docs/en/settings/#byte-102">throttle settings</a> x 128, so about 5940 for each volt</td>
+<td><a class="evidence vehicle" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Recorded on a vehicle</a> <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94</a></td>
+</tr>
+<tr>
+<td>15</td>
+<td>8</td>
+<td><code dir="auto">03</code> = gear (0 low, 1 mid, 2 high, 3 sport), <code dir="auto">20</code> = lock, <code dir="auto">40</code> = reverse, <code dir="auto">80</code> = brake</td>
+<td><a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94</a> <a class="evidence software" href="/docs/en/sources/#votol-software"><span class="sr-only">Evidence: </span>Votol software</a></td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td><code dir="auto">04</code></td>
+<td>Unknown</td>
+</tr>
+</tbody>
+</table>
+<p>What the controller does:</p>
+<ul>
+<li><strong>Park:</strong> it goes from park to driving by itself, and back to park afterwards. <a class="evidence vehicle" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Recorded on a vehicle</a></li>
+<li><strong>Gear:</strong> the one in the request. It stays afterwards. <a class="evidence vehicle" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Recorded on a vehicle</a></li>
+<li><strong>Throttle grip, brake lever and side stand are ignored.</strong> <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94</a></li>
+<li><strong>It ends 0.46 to 0.51 seconds after the last request,</strong> or at once with a normal request. <a class="evidence vehicle" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Recorded on a vehicle</a> So losing the connection stops it.</li>
+<li><strong>Timing:</strong> Votol’s programs repeat the request every 250 to 266 ms, in some recordings every 140 ms. <a class="evidence vehicle" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Recorded on a vehicle</a> The adapter doesn’t repeat it. <a class="evidence bench" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Bench</a></li>
+<li><strong>Reverse is held back.</strong> At 5 to 10 % throttle, the motor got faster and slower again and again, with 77 rpm at most. <a class="evidence vehicle" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Recorded on a vehicle</a></li>
+</ul>
+<p>The Android app VotolLoli sends <code dir="auto">10</code> for its brake button. <a class="evidence code" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Others&#39; code: VotolLoli</a> That only asks for axis voltages, so the button doesn’t brake. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94</a></p>
+<div class="sl-heading-wrapper level-h3"><h3 id="fault-7-at-each-start-and-end">Fault 7 at each start and end</h3><a class="sl-anchor-link" href="#fault-7-at-each-start-and-end"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Fault 7 at each start and end”</span></a></div>
+<p>The controller raises fault 7, “throttle error”, by itself when remote control begins and again when it ends. It says nothing about the throttle. <a class="evidence vehicle" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Recorded on a vehicle</a> <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 30, 94</a></p>
+<ul>
+<li>The state goes to 7, and back to 0 after 0.5 to 0.8 seconds. <a class="evidence vehicle" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Recorded on a vehicle</a> Until then, the motor has no power. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94</a></li>
+<li>It ends when the motor stands still and the throttle in the request is released, between the lower and the upper fault voltage. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94</a> When a request began with 10 % throttle, the state stayed 7 until the end. <a class="evidence vehicle" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Recorded on a vehicle</a></li>
+<li>The bit <a href="#faults-that-stay">stays visible</a> afterwards. Votol’s programs call it “Hall Fault”, with the code <code dir="auto">00000080</code>. <a class="evidence software" href="/docs/en/sources/#votol-software"><span class="sr-only">Evidence: </span>Votol software</a></li>
+</ul>
+<div class="sl-heading-wrapper level-h2"><h2 id="examples">Examples</h2><a class="sl-anchor-link" href="#examples"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Examples”</span></a></div>
+<p><strong>Parked Metacycle:</strong> 77.1 V, 0 A, 0 °C, mid gear, parked, side stand down. The serial message was recorded <a class="evidence vehicle" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Recorded on a vehicle</a>, and the CAN frames are calculated from it.</p>
+<pre class="frames" role="group" aria-label="Answer of a parked Metacycle, on serial and on CAN" tabindex="0"><code>serial  c0 14 0d 59 42 03 03 00 00 00 00 00 00 00 00 00 32 32 00 00 49 00 8b 0d
+3fe     09 55 aa aa 00 00 00 03
+3fe     03 00 00 00 00 00 00 00
+3fe     00 00 32 32 00 00 49 00</code></pre>
+<p><strong>EM260 on a workbench, without a motor:</strong> 29.5 V, 0.1 A, faults undervoltage and throttle, 24 °C, motor 190 °C, mid gear, state 7. <a class="evidence recorded" href="/docs/en/sources/#bananu7"><span class="sr-only">Evidence: </span>Recorded by others: EM260</a></p>
+<pre class="frames" role="group" aria-label="Recorded answer, EM260 on a workbench" tabindex="0"><code>3fe     09 55 aa aa 00 00 00 01
+3fe     27 00 01 00 00 00 00 84
+3fe     00 00 4a f0 00 00 01 07</code></pre>
+<p><strong>Motor turned by hand, after requests with a wrong calibration:</strong> 0 V, undervoltage, <code dir="auto">ff c5</code> = -59 rpm, 32 °C and 25 °C, state 7. The messages that the controller sent by itself had only positive speeds during the same movement. <a class="evidence recorded" href="/docs/en/sources/#votol-monitor"><span class="sr-only">Evidence: </span>Recorded by others: 93 V motorcycle</a></p>
+<pre class="frames" role="group" aria-label="Recorded answer, motor turned by hand" tabindex="0"><code>3fe     09 55 aa aa 00 00 00 00
+3fe     00 00 00 00 00 00 00 04
+3fe     ff c5 52 4b 00 00 00 07</code></pre></div><footer class="sl-flex" data-astro-cid-ddtxxk7k><div class="meta sl-flex" data-astro-cid-ddtxxk7k><a href="https://github.com/Revvia/revvia.github.io/edit/master/docs/src/content/docs/en/protocol/live-data.mdx" class="sl-flex print:hidden" data-astro-cid-qlekgd3o><svg data-astro-cid-qlekgd3o="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.2em;" data-astro-cid-hkc32dio><path d="M22 7.24a1 1 0 0 0-.29-.71l-4.24-4.24a1 1 0 0 0-1.1-.22 1 1 0 0 0-.32.22l-2.83 2.83L2.29 16.05a1 1 0 0 0-.29.71V21a1 1 0 0 0 1 1h4.24a1 1 0 0 0 .76-.29l10.87-10.93L21.71 8c.1-.1.17-.2.22-.33a1 1 0 0 0 0-.24v-.14l.07-.05ZM6.83 20H4v-2.83l9.93-9.93 2.83 2.83L6.83 20ZM18.17 8.66l-2.83-2.83 1.42-1.41 2.82 2.82-1.41 1.42Z"/></svg>Edit page</a></div><div class="pagination-links print:hidden" dir="ltr" data-astro-cid-b5raizh3><a href="/docs/en/protocol/can/" rel="prev" data-astro-cid-b5raizh3><svg data-astro-cid-b5raizh3="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.5rem;" data-astro-cid-hkc32dio><path d="M17 11H9.41l3.3-3.29a1.004 1.004 0 1 0-1.42-1.42l-5 5a1 1 0 0 0-.21.33 1 1 0 0 0 0 .76 1 1 0 0 0 .21.33l5 5a1.002 1.002 0 0 0 1.639-.325 1 1 0 0 0-.219-1.095L9.41 13H17a1 1 0 0 0 0-2Z"/></svg><span data-astro-cid-b5raizh3>Previous<br data-astro-cid-b5raizh3><span class="link-title" data-astro-cid-b5raizh3>CAN protocol</span></span></a><a href="/docs/en/protocol/read-and-write/" rel="next" data-astro-cid-b5raizh3><svg data-astro-cid-b5raizh3="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.5rem;" data-astro-cid-hkc32dio><path d="M17.92 11.62a1.001 1.001 0 0 0-.21-.33l-5-5a1.003 1.003 0 1 0-1.42 1.42l3.3 3.29H7a1 1 0 0 0 0 2h7.59l-3.3 3.29a1.002 1.002 0 0 0 .325 1.639 1 1 0 0 0 1.095-.219l5-5a1 1 0 0 0 .21-.33 1 1 0 0 0 0-.76Z"/></svg><span data-astro-cid-b5raizh3>Next<br data-astro-cid-b5raizh3><span class="link-title" data-astro-cid-b5raizh3>Read and write settings</span></span></a></div></footer></div></div></main></div></div></div></div></body></html>

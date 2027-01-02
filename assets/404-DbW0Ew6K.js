@@ -1,0 +1,1 @@
+import"./modulepreload-polyfill-CWIbYaaI.js";if(/^\/docs(?:\/|$)/.test(location.pathname))location.replace("/docs/en/");else{try{sessionStorage.setItem("redirect",location.href)}catch{}location.replace("/")}

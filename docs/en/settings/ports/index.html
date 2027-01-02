@@ -1,0 +1,1060 @@
+<!DOCTYPE html><html lang="en" dir="ltr" data-theme="dark" data-has-toc data-has-sidebar data-astro-cid-g5ptsecz><head><meta charset="utf-8"/><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-CucRf0bf0xYD/oKdMuRRn1yhi9AJeUlkP4LSbkp47Ls=' 'sha256-f/zAUE74ucc3JYp4r4QQvkJofoQdkOIhHYK+jeZ6eko=' 'sha256-yiTapURQAzVYqJIJXL03Gepg/022hHZUVvS4f8isCN8=' 'sha256-ouQU14NtEb8CeI9AWOob7LOC+0guh4HHNPUznftIIRg=' 'sha256-hP48sUywTAXyg22qvpdOC/cYIA8MfPdKEbPC/mvGk4M=' 'sha256-ucPfdYc9FPIvbmnn9ECv3eLKYLt8/heMPFQ+hNTn6jY=' 'sha256-wX2yOADeV+NMngflD5uYi3vl50SHC4sfM1EmylVjlX4=' 'sha256-7eCV4jtsr4t4knb3c4FCRPeu7GGZeOUGE3XvWix0XOQ=' 'sha256-VgrgcKBvIM3XpiLJ6fEv1Vy6YHBwlKLkYtFdfBMouTo='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Ports and port functions | Revvia Docs</title><link rel="canonical" href="https://revvia.github.io/docs/en/settings/ports/"/><link rel="sitemap" href="/docs/sitemap-index.xml"/><link rel="shortcut icon" href="/docs/favicon.ico" type="image/x-icon"/><meta name="generator" content="Astro v7.5.8"/><meta name="generator" content="Starlight v0.43.4"/><meta property="og:title" content="Ports and port functions"/><meta property="og:type" content="article"/><meta property="og:url" content="https://revvia.github.io/docs/en/settings/ports/"/><meta property="og:locale" content="en"/><meta property="og:description" content="The two bytes of each port of a Votol controller, all 128 port functions, what they do, and which firmware has code for them."/><meta property="og:site_name" content="Revvia Docs"/><meta name="twitter:card" content="summary_large_image"/><meta name="description" content="The two bytes of each port of a Votol controller, all 128 port functions, what they do, and which firmware has code for them."/><script>
+	(() => {
+		const storedTheme =
+			typeof localStorage !== 'undefined' && localStorage.getItem('starlight-theme');
+		const theme =
+			storedTheme ||
+			(window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+		document.documentElement.dataset.theme = theme === 'light' ? 'light' : 'dark';
+	})();
+</script><link rel="stylesheet" href="/docs/_astro/print.C9eyqPGL.css" media="print"><link rel="stylesheet" href="/docs/_astro/common.Dhl8sKVR.css"><style>@layer starlight.components.icon{svg[data-astro-cid-hkc32dio]{color:var(--sl-icon-color);font-size:var(--sl-icon-size,1em);width:1em;height:1em;overflow:visible}}
+</style><script type="module" src="/docs/_astro/page.Bqi_3Aqh.js"></script><style>@layer starlight.components{.sl-steps{--bullet-size:calc(var(--sl-line-height) * 1rem);--bullet-margin:.375rem;counter-reset:steps-counter var(--sl-steps-start,0);padding-inline-start:0;list-style:none}.sl-steps>li{counter-increment:steps-counter;padding-inline-start:calc(var(--bullet-size) + 1rem);min-height:calc(var(--bullet-size) + var(--bullet-margin));padding-bottom:1px;position:relative}.sl-steps>li+li{margin-top:0}.sl-steps>li:before{content:counter(steps-counter);top:0;width:var(--bullet-size);height:var(--bullet-size);line-height:var(--bullet-size);font-size:var(--sl-text-xs);text-align:center;color:var(--sl-color-white);background-color:var(--sl-color-gray-6);box-shadow:inset 0 0 0 1px var(--sl-color-gray-5);border-radius:99rem;font-weight:600;position:absolute;inset-inline-start:0}.sl-steps>li:after{--guide-width:1px;content:"";top:calc(var(--bullet-size) + var(--bullet-margin));bottom:var(--bullet-margin);width:var(--guide-width);background-color:var(--sl-color-hairline-light);position:absolute;inset-inline-start:calc((var(--bullet-size) - var(--guide-width)) / 2)}}@layer starlight.content{.sl-steps>li>:first-child{--lh:calc(1em * var(--sl-line-height));--shift-y:calc(.5 * (var(--bullet-size) - var(--lh)));transform:translateY(var(--shift-y));margin-bottom:var(--shift-y)}.sl-steps>li>:first-child:where(h1,h2,h3,h4,h5,h6){--lh:calc(1em * var(--sl-line-height-headings))}@supports (--prop:1lh){.sl-steps>li>:first-child{--lh:1lh}}}
+</style><style>@layer starlight.components{.card-grid[data-astro-cid-7qmvx3iy]{grid-template-columns:100%;gap:1rem;display:grid}.card-grid[data-astro-cid-7qmvx3iy]>*{margin-top:0!important}@media (width>=50rem){.card-grid[data-astro-cid-7qmvx3iy]{grid-template-columns:1fr 1fr;gap:1.5rem}.stagger[data-astro-cid-7qmvx3iy]{--stagger-height:5rem;padding-bottom:var(--stagger-height)}.stagger[data-astro-cid-7qmvx3iy]>:nth-child(2n){transform:translateY(var(--stagger-height))}}.sl-link-card[data-astro-cid-zaaezwya]{border:1px solid var(--sl-color-gray-5);box-shadow:var(--sl-shadow-sm);border-radius:.5rem;grid-template-columns:1fr auto;gap:.5rem;padding:1rem;display:grid;position:relative}a[data-astro-cid-zaaezwya]{line-height:var(--sl-line-height-headings);text-decoration:none}a[data-astro-cid-zaaezwya]:before{content:"";position:absolute;inset:0}.stack[data-astro-cid-zaaezwya]{flex-direction:column;gap:.5rem}.title[data-astro-cid-zaaezwya]{color:var(--sl-color-white);font-weight:600;font-size:var(--sl-text-lg)}.description[data-astro-cid-zaaezwya]{color:var(--sl-color-gray-3);line-height:1.5}.icon[data-astro-cid-zaaezwya]{color:var(--sl-color-gray-3)}.sl-link-card[data-astro-cid-zaaezwya]:hover{background:var(--sl-color-gray-7,var(--sl-color-gray-6));border-color:var(--sl-color-gray-2)}.sl-link-card[data-astro-cid-zaaezwya]:hover .icon[data-astro-cid-zaaezwya]{color:var(--sl-color-white)}}
+</style></head><body data-astro-cid-g5ptsecz><a class="sl-skip-link" href="#_top" data-astro-cid-qb7clj6f>Skip to content</a><div class="page sl-flex" data-astro-cid-yntsjkba><header class="header" data-astro-cid-yntsjkba><div class="header" data-astro-cid-by6fddyj><div class="title-wrapper sl-flex" data-astro-cid-by6fddyj><div data-astro-cid-hen6hmfb><a href="/docs/en/" class="site-title sl-flex" data-astro-cid-6rvad3va><span translate="no" data-astro-cid-6rvad3va>Revvia Docs</span></a><a href="/" data-astro-cid-hen6hmfb>Open the app</a></div></div><div class="sl-flex print:hidden" data-astro-cid-by6fddyj><site-search data-translations="{&quot;placeholder&quot;:&quot;Search&quot;}" data-astro-cid-b5kgnn7o="true"><button data-open-modal disabled aria-label="Search" aria-keyshortcuts="Control+K" data-astro-cid-b5kgnn7o><svg data-astro-cid-b5kgnn7o="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-hkc32dio><path d="M21.71 20.29 18 16.61A9 9 0 1 0 16.61 18l3.68 3.68a.999.999 0 0 0 1.42 0 1 1 0 0 0 0-1.39ZM11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14Z"/></svg><span class="sl-hidden md:sl-block" aria-hidden="true" data-astro-cid-b5kgnn7o>Search</span><kbd class="sl-hidden md:sl-flex" style="display: none" data-astro-cid-b5kgnn7o><kbd data-astro-cid-b5kgnn7o>Ctrl</kbd><kbd data-astro-cid-b5kgnn7o>K</kbd></kbd></button><dialog style="padding: 0" aria-label="Search" data-astro-cid-b5kgnn7o><div class="dialog-frame sl-flex" data-astro-cid-b5kgnn7o><button data-close-modal class="sl-flex md:sl-hidden" data-astro-cid-b5kgnn7o>Cancel</button><div class="search-container" data-astro-cid-b5kgnn7o><div id="starlight__search" data-astro-cid-b5kgnn7o></div></div></div></dialog></site-search><script>
+	(() => {
+		const openBtn = document.querySelector('button[data-open-modal]');
+		const shortcut = openBtn?.querySelector('kbd');
+		if (!openBtn || !(shortcut instanceof HTMLElement)) return;
+		const platformKey = shortcut.querySelector('kbd');
+		if (platformKey && /(Mac|iPhone|iPod|iPad)/i.test(navigator.platform)) {
+			platformKey.textContent = '⌘';
+			openBtn.setAttribute('aria-keyshortcuts', 'Meta+K');
+		}
+		shortcut.style.display = '';
+	})();
+</script><script type="module" src="/docs/_astro/Search.astro_astro_type_script_index_0_lang.DtR5Y0zB.js"></script></div><div class="sl-hidden md:sl-flex print:hidden right-group" data-astro-cid-by6fddyj><div class="sl-flex social-icons" data-astro-cid-by6fddyj><a href="https://github.com/Revvia/revvia.github.io" rel="me" class="sl-flex" data-astro-cid-n2mnl6yq><span class="sr-only" data-astro-cid-n2mnl6yq>GitHub</span><svg data-astro-cid-n2mnl6yq="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-hkc32dio><path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57L9 21.07c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.83 1.24 1.83 1.24 1.08 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .31.2.69.82.57A12 12 0 0 0 12 .3Z"/></svg></a></div><starlight-theme-select data-astro-cid-smhvfpqh="true"><label style="--sl-select-width: 6.25em" data-astro-cid-2z5xp7gb><span class="sr-only" data-astro-cid-2z5xp7gb>Select theme</span><span class="icon label-icon" data-astro-cid-2z5xp7gb><svg class="sl-theme-icon-dark" data-astro-cid-smhvfpqh="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-hkc32dio><path d="M21.64 13a1 1 0 0 0-1.05-.14 8.049 8.049 0 0 1-3.37.73 8.15 8.15 0 0 1-8.14-8.1 8.59 8.59 0 0 1 .25-2A1 1 0 0 0 8 2.36a10.14 10.14 0 1 0 14 11.69 1 1 0 0 0-.36-1.05Zm-9.5 6.69A8.14 8.14 0 0 1 7.08 5.22v.27a10.15 10.15 0 0 0 10.14 10.14 9.784 9.784 0 0 0 2.1-.22 8.11 8.11 0 0 1-7.18 4.32v-.04Z"/></svg><svg class="sl-theme-icon-light" data-astro-cid-smhvfpqh="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-hkc32dio><path d="M5 12a1 1 0 0 0-1-1H3a1 1 0 0 0 0 2h1a1 1 0 0 0 1-1Zm.64 5-.71.71a1 1 0 0 0 0 1.41 1 1 0 0 0 1.41 0l.71-.71A1 1 0 0 0 5.64 17ZM12 5a1 1 0 0 0 1-1V3a1 1 0 0 0-2 0v1a1 1 0 0 0 1 1Zm5.66 2.34a1 1 0 0 0 .7-.29l.71-.71a1 1 0 1 0-1.41-1.41l-.66.71a1 1 0 0 0 0 1.41 1 1 0 0 0 .66.29Zm-12-.29a1 1 0 0 0 1.41 0 1 1 0 0 0 0-1.41l-.71-.71a1.004 1.004 0 1 0-1.43 1.41l.73.71ZM21 11h-1a1 1 0 0 0 0 2h1a1 1 0 0 0 0-2Zm-2.64 6A1 1 0 0 0 17 18.36l.71.71a1 1 0 0 0 1.41 0 1 1 0 0 0 0-1.41l-.76-.66ZM12 6.5a5.5 5.5 0 1 0 5.5 5.5A5.51 5.51 0 0 0 12 6.5Zm0 9a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Zm0 3.5a1 1 0 0 0-1 1v1a1 1 0 0 0 2 0v-1a1 1 0 0 0-1-1Z"/></svg><svg class="sl-theme-icon-auto" data-astro-cid-smhvfpqh="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-hkc32dio><path d="M21 14h-1V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v7H3a1 1 0 0 0-1 1v2a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3v-2a1 1 0 0 0-1-1ZM6 7a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v7H6V7Zm14 10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-1h16v1Z"/></svg></span><select autocomplete="off" data-astro-cid-2z5xp7gb><option value="dark" data-astro-cid-2z5xp7gb>Dark</option><option value="light" data-astro-cid-2z5xp7gb>Light</option><option value="auto" selected data-astro-cid-2z5xp7gb>Auto</option></select><svg class="icon caret" data-astro-cid-2z5xp7gb="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-hkc32dio><path d="M17 9.17a1 1 0 0 0-1.41 0L12 12.71 8.46 9.17a1 1 0 1 0-1.41 1.42l4.24 4.24a1.002 1.002 0 0 0 1.42 0L17 10.59a1.002 1.002 0 0 0 0-1.42Z"/></svg></label></starlight-theme-select><script>(() => {
+		const theme = (typeof localStorage !== 'undefined' && localStorage.getItem('starlight-theme'));
+		if (theme) document.querySelectorAll('starlight-theme-select select').forEach((s) => { s.value = theme; });
+	})();</script><script type="module">var e=`starlight-theme`,t=e=>e===`auto`||e===`dark`||e===`light`?e:`auto`,n=()=>t(typeof localStorage<`u`&&localStorage.getItem(e)),r=()=>matchMedia(`(prefers-color-scheme: light)`).matches?`light`:`dark`;function i(t){document.querySelectorAll(`starlight-theme-select select`).forEach(e=>{e.value=t}),document.documentElement.dataset.theme=t===`auto`?r():t,function(t){typeof localStorage<`u`&&localStorage.setItem(e,t===`light`||t===`dark`?t:``)}(t)}matchMedia(`(prefers-color-scheme: light)`).addEventListener(`change`,()=>{n()===`auto`&&i(`auto`)});var a=class extends HTMLElement{constructor(){super(),i(n()),this.querySelector(`select`)?.addEventListener(`change`,e=>{e.currentTarget instanceof HTMLSelectElement&&i(t(e.currentTarget.value))})}};customElements.define(`starlight-theme-select`,a);</script><script type="module">var e=class extends HTMLElement{constructor(){super();let e=this.querySelector(`select`);e&&(e.addEventListener(`change`,e=>{e.currentTarget instanceof HTMLSelectElement&&(window.location.pathname=e.currentTarget.value)}),window.addEventListener(`pageshow`,t=>{if(!t.persisted)return;let n=e.querySelector(`option[selected]`)?.index;n!==e.selectedIndex&&(e.selectedIndex=n??0)}))}};customElements.define(`starlight-lang-select`,e);</script></div></div></header><nav class="sidebar print:hidden" aria-label="Main" data-astro-cid-yntsjkba><button popovertarget="starlight__sidebar" class="sl-menu-button sl-flex md:sl-hidden print:hidden" data-astro-cid-r2osgdlg><svg class="open-menu" data-astro-cid-r2osgdlg="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-hkc32dio><path d="M3 8h18a1 1 0 1 0 0-2H3a1 1 0 0 0 0 2Zm18 8H3a1 1 0 0 0 0 2h18a1 1 0 0 0 0-2Zm0-5H3a1 1 0 0 0 0 2h18a1 1 0 0 0 0-2Z"/></svg><svg class="close-menu" data-astro-cid-r2osgdlg="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-hkc32dio><path d="m13.41 12 6.3-6.29a1.004 1.004 0 1 0-1.42-1.42L12 10.59l-6.29-6.3a1.004 1.004 0 0 0-1.42 1.42l6.3 6.29-6.3 6.29a1 1 0 0 0 0 1.42.998.998 0 0 0 1.42 0l6.29-6.3 6.29 6.3a.999.999 0 0 0 1.42 0 1 1 0 0 0 0-1.42L13.41 12Z"/></svg><span class="sr-only" data-astro-cid-r2osgdlg>Menu</span></button><script type="module">var e=class extends HTMLElement{constructor(){super();let e=matchMedia(`(min-width: 50em)`),t=()=>{this.popover=e.matches?null:`auto`};t(),e.addEventListener(`change`,()=>t()),this.addEventListener(`toggle`,({newState:e})=>this.trapFocus(e===`open`))}trapFocus(e){document.querySelectorAll(`.main-frame, .sl-skip-link`).forEach(t=>{t.toggleAttribute(`inert`,e)})}};customElements.define(`sl-sidebar-pane`,e);</script><sl-sidebar-pane popover id="starlight__sidebar" class="sidebar-pane" data-astro-cid-yntsjkba="true"><div class="sidebar-content sl-flex" data-astro-cid-yntsjkba><sl-sidebar-state-persist data-hash="04p2v79" data-astro-cid-ipdry5cl="true"><script aria-hidden="true">
+		(() => {
+			try {
+				if (!matchMedia('(min-width: 50em)').matches) return;
+				/** @type {HTMLElement | null} */
+				const target = document.querySelector('sl-sidebar-state-persist');
+				const state = JSON.parse(sessionStorage.getItem('sl-sidebar-state') || '0');
+				if (!target || !state || target.dataset.hash !== state.hash) return;
+				window._starlightScrollRestore = state.scroll;
+				customElements.define(
+					'sl-sidebar-restore',
+					class SidebarRestore extends HTMLElement {
+						connectedCallback() {
+							try {
+								const idx = parseInt(this.dataset.index || '');
+								const details = this.closest('details');
+								if (details && typeof state.open[idx] === 'boolean') details.open = state.open[idx];
+							} catch {}
+						}
+					}
+				);
+			} catch {}
+		})();
+	</script><ul class="top-level" data-astro-cid-rmhv4bp6><li data-astro-cid-rmhv4bp6><details open data-astro-cid-rmhv4bp6><summary data-astro-cid-rmhv4bp6><span class="group-label" data-astro-cid-rmhv4bp6><span class="large" data-astro-cid-rmhv4bp6>Start here</span></span><svg class="caret" data-astro-cid-rmhv4bp6="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-hkc32dio><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="0"></sl-sidebar-restore><ul data-astro-cid-rmhv4bp6><li data-astro-cid-rmhv4bp6><a href="/docs/en/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Votol controllers, documented</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/how-we-know/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>How we know</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/safety/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Safety</span></a></li></ul></details></li><li data-astro-cid-rmhv4bp6><details open data-astro-cid-rmhv4bp6><summary data-astro-cid-rmhv4bp6><span class="group-label" data-astro-cid-rmhv4bp6><span class="large" data-astro-cid-rmhv4bp6>Protocol</span></span><svg class="caret" data-astro-cid-rmhv4bp6="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-hkc32dio><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="1"></sl-sidebar-restore><ul data-astro-cid-rmhv4bp6><li data-astro-cid-rmhv4bp6><a href="/docs/en/protocol/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Protocol</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/protocol/serial/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Serial protocol</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/protocol/can/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>CAN protocol</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/protocol/live-data/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Live data and remote control</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/protocol/read-and-write/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Read and write settings</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/protocol/commands/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Commands</span></a></li></ul></details></li><li data-astro-cid-rmhv4bp6><details open data-astro-cid-rmhv4bp6><summary data-astro-cid-rmhv4bp6><span class="group-label" data-astro-cid-rmhv4bp6><span class="large" data-astro-cid-rmhv4bp6>Settings</span></span><svg class="caret" data-astro-cid-rmhv4bp6="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-hkc32dio><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="2"></sl-sidebar-restore><ul data-astro-cid-rmhv4bp6><li data-astro-cid-rmhv4bp6><a href="/docs/en/settings/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Settings</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/settings/ports/" aria-current="page" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Ports and port functions</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/settings/calibration/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Calibration</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/settings/locked/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Locked settings</span></a></li></ul></details></li><li data-astro-cid-rmhv4bp6><details open data-astro-cid-rmhv4bp6><summary data-astro-cid-rmhv4bp6><span class="group-label" data-astro-cid-rmhv4bp6><span class="large" data-astro-cid-rmhv4bp6>Faults</span></span><svg class="caret" data-astro-cid-rmhv4bp6="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-hkc32dio><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="3"></sl-sidebar-restore><ul data-astro-cid-rmhv4bp6><li data-astro-cid-rmhv4bp6><a href="/docs/en/faults/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Faults</span></a></li></ul></details></li><li data-astro-cid-rmhv4bp6><details open data-astro-cid-rmhv4bp6><summary data-astro-cid-rmhv4bp6><span class="group-label" data-astro-cid-rmhv4bp6><span class="large" data-astro-cid-rmhv4bp6>Messages on the CAN bus</span></span><svg class="caret" data-astro-cid-rmhv4bp6="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-hkc32dio><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="4"></sl-sidebar-restore><ul data-astro-cid-rmhv4bp6><li data-astro-cid-rmhv4bp6><a href="/docs/en/can-messages/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>CAN messages</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/can-messages/controller/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Messages of the controller</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/can-messages/battery/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Battery and charger</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/can-messages/display/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Display</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/can-messages/other-vehicles/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Other vehicles</span></a></li></ul></details></li><li data-astro-cid-rmhv4bp6><details open data-astro-cid-rmhv4bp6><summary data-astro-cid-rmhv4bp6><span class="group-label" data-astro-cid-rmhv4bp6><span class="large" data-astro-cid-rmhv4bp6>Firmware</span></span><svg class="caret" data-astro-cid-rmhv4bp6="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-hkc32dio><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="5"></sl-sidebar-restore><ul data-astro-cid-rmhv4bp6><li data-astro-cid-rmhv4bp6><a href="/docs/en/firmware/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Firmware of Votol controllers</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/firmware/versions/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>What each firmware supports</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/firmware/update/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>How a firmware update works</span></a></li></ul></details></li><li data-astro-cid-rmhv4bp6><details open data-astro-cid-rmhv4bp6><summary data-astro-cid-rmhv4bp6><span class="group-label" data-astro-cid-rmhv4bp6><span class="large" data-astro-cid-rmhv4bp6>Adapters</span></span><svg class="caret" data-astro-cid-rmhv4bp6="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-hkc32dio><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="6"></sl-sidebar-restore><ul data-astro-cid-rmhv4bp6><li data-astro-cid-rmhv4bp6><a href="/docs/en/adapters/blue/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>How the blue adapter behaves</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/adapters/can/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>CAN adapters</span></a></li></ul></details></li><li data-astro-cid-rmhv4bp6><details open data-astro-cid-rmhv4bp6><summary data-astro-cid-rmhv4bp6><span class="group-label" data-astro-cid-rmhv4bp6><span class="large" data-astro-cid-rmhv4bp6>Guides</span></span><svg class="caret" data-astro-cid-rmhv4bp6="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-hkc32dio><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="7"></sl-sidebar-restore><ul data-astro-cid-rmhv4bp6><li data-astro-cid-rmhv4bp6><a href="/docs/en/guides/connecting/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Connecting to the controller</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/guides/recording/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Recording the CAN bus</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/guides/firmware-upload/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Uploading firmware</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/guides/limp-home/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Limp home: driving with a broken throttle</span></a></li></ul></details></li><li data-astro-cid-rmhv4bp6><details open data-astro-cid-rmhv4bp6><summary data-astro-cid-rmhv4bp6><span class="group-label" data-astro-cid-rmhv4bp6><span class="large" data-astro-cid-rmhv4bp6>File formats</span></span><svg class="caret" data-astro-cid-rmhv4bp6="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-hkc32dio><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="8"></sl-sidebar-restore><ul data-astro-cid-rmhv4bp6><li data-astro-cid-rmhv4bp6><a href="/docs/en/files/settings/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Settings files (.ini)</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/files/recordings/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Format of CAN recordings</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/files/rides/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Format of ride files</span></a></li></ul></details></li><li data-astro-cid-rmhv4bp6><details open data-astro-cid-rmhv4bp6><summary data-astro-cid-rmhv4bp6><span class="group-label" data-astro-cid-rmhv4bp6><span class="large" data-astro-cid-rmhv4bp6>How Revvia works</span></span><svg class="caret" data-astro-cid-rmhv4bp6="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-hkc32dio><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="9"></sl-sidebar-restore><ul data-astro-cid-rmhv4bp6><li data-astro-cid-rmhv4bp6><a href="/docs/en/revvia/writing/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>How Revvia writes settings</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/revvia/remote-control/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Remote control and throttle calibration in Revvia</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/revvia/can/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>How Revvia uses the CAN bus</span></a></li></ul></details></li><li data-astro-cid-rmhv4bp6><details open data-astro-cid-rmhv4bp6><summary data-astro-cid-rmhv4bp6><span class="group-label" data-astro-cid-rmhv4bp6><span class="large" data-astro-cid-rmhv4bp6>Background</span></span><svg class="caret" data-astro-cid-rmhv4bp6="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;" data-astro-cid-hkc32dio><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></summary><sl-sidebar-restore data-index="10"></sl-sidebar-restore><ul data-astro-cid-rmhv4bp6><li data-astro-cid-rmhv4bp6><a href="/docs/en/sources/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Sources</span></a></li><li data-astro-cid-rmhv4bp6><a href="/docs/en/open-questions/" data-astro-cid-rmhv4bp6><span data-astro-cid-rmhv4bp6>Open questions</span></a></li></ul></details></li></ul><script aria-hidden="true">
+		(() => {
+			const scroller = document.getElementById('starlight__sidebar');
+			if (!window._starlightScrollRestore || !scroller) return;
+			scroller.scrollTop = window._starlightScrollRestore;
+			delete window._starlightScrollRestore;
+		})();
+	</script></sl-sidebar-state-persist><div class="md:sl-hidden"><div class="mobile-preferences sl-flex" data-astro-cid-p4azlveh><div class="social-icons" data-astro-cid-p4azlveh><a href="https://github.com/Revvia/revvia.github.io" rel="me" class="sl-flex" data-astro-cid-n2mnl6yq><span class="sr-only" data-astro-cid-n2mnl6yq>GitHub</span><svg data-astro-cid-n2mnl6yq="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-hkc32dio><path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57L9 21.07c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.83 1.24 1.83 1.24 1.08 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .31.2.69.82.57A12 12 0 0 0 12 .3Z"/></svg></a></div><starlight-theme-select data-astro-cid-smhvfpqh="true"><label style="--sl-select-width: 6.25em" data-astro-cid-2z5xp7gb><span class="sr-only" data-astro-cid-2z5xp7gb>Select theme</span><span class="icon label-icon" data-astro-cid-2z5xp7gb><svg class="sl-theme-icon-dark" data-astro-cid-smhvfpqh="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-hkc32dio><path d="M21.64 13a1 1 0 0 0-1.05-.14 8.049 8.049 0 0 1-3.37.73 8.15 8.15 0 0 1-8.14-8.1 8.59 8.59 0 0 1 .25-2A1 1 0 0 0 8 2.36a10.14 10.14 0 1 0 14 11.69 1 1 0 0 0-.36-1.05Zm-9.5 6.69A8.14 8.14 0 0 1 7.08 5.22v.27a10.15 10.15 0 0 0 10.14 10.14 9.784 9.784 0 0 0 2.1-.22 8.11 8.11 0 0 1-7.18 4.32v-.04Z"/></svg><svg class="sl-theme-icon-light" data-astro-cid-smhvfpqh="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-hkc32dio><path d="M5 12a1 1 0 0 0-1-1H3a1 1 0 0 0 0 2h1a1 1 0 0 0 1-1Zm.64 5-.71.71a1 1 0 0 0 0 1.41 1 1 0 0 0 1.41 0l.71-.71A1 1 0 0 0 5.64 17ZM12 5a1 1 0 0 0 1-1V3a1 1 0 0 0-2 0v1a1 1 0 0 0 1 1Zm5.66 2.34a1 1 0 0 0 .7-.29l.71-.71a1 1 0 1 0-1.41-1.41l-.66.71a1 1 0 0 0 0 1.41 1 1 0 0 0 .66.29Zm-12-.29a1 1 0 0 0 1.41 0 1 1 0 0 0 0-1.41l-.71-.71a1.004 1.004 0 1 0-1.43 1.41l.73.71ZM21 11h-1a1 1 0 0 0 0 2h1a1 1 0 0 0 0-2Zm-2.64 6A1 1 0 0 0 17 18.36l.71.71a1 1 0 0 0 1.41 0 1 1 0 0 0 0-1.41l-.76-.66ZM12 6.5a5.5 5.5 0 1 0 5.5 5.5A5.51 5.51 0 0 0 12 6.5Zm0 9a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Zm0 3.5a1 1 0 0 0-1 1v1a1 1 0 0 0 2 0v-1a1 1 0 0 0-1-1Z"/></svg><svg class="sl-theme-icon-auto" data-astro-cid-smhvfpqh="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-hkc32dio><path d="M21 14h-1V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v7H3a1 1 0 0 0-1 1v2a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3v-2a1 1 0 0 0-1-1ZM6 7a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v7H6V7Zm14 10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-1h16v1Z"/></svg></span><select autocomplete="off" data-astro-cid-2z5xp7gb><option value="dark" data-astro-cid-2z5xp7gb>Dark</option><option value="light" data-astro-cid-2z5xp7gb>Light</option><option value="auto" selected data-astro-cid-2z5xp7gb>Auto</option></select><svg class="icon caret" data-astro-cid-2z5xp7gb="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-hkc32dio><path d="M17 9.17a1 1 0 0 0-1.41 0L12 12.71 8.46 9.17a1 1 0 1 0-1.41 1.42l4.24 4.24a1.002 1.002 0 0 0 1.42 0L17 10.59a1.002 1.002 0 0 0 0-1.42Z"/></svg></label></starlight-theme-select><script>(() => {
+		const theme = (typeof localStorage !== 'undefined' && localStorage.getItem('starlight-theme'));
+		if (theme) document.querySelectorAll('starlight-theme-select select').forEach((s) => { s.value = theme; });
+	})();</script></div></div></div></sl-sidebar-pane></nav><div class="main-frame" data-astro-cid-yntsjkba><script type="module">var e=document.getElementById(`starlight__sidebar`),t=e?.querySelector(`sl-sidebar-state-persist`),n=`sl-sidebar-state`,r=()=>{let r=[],i=t?.dataset.hash||``;try{let e=sessionStorage.getItem(n),t=JSON.parse(e||`{}`);Array.isArray(t.open)&&t.hash===i&&(r=t.open)}catch{}return{hash:i,open:r,scroll:e?.scrollTop||0}},i=e=>{try{sessionStorage.setItem(n,JSON.stringify(e))}catch{}},a=()=>i(r()),o=(e,t)=>{let n=r();n.open[t]=e,i(n)};t?.addEventListener(`click`,e=>{if(!(e.target instanceof Element))return;let t=e.target.closest(`summary`)?.closest(`details`);if(!t)return;let n=t.querySelector(`sl-sidebar-restore`),r=parseInt(n?.dataset.index||``);isNaN(r)||o(!t.open,r)}),addEventListener(`visibilitychange`,()=>{document.visibilityState===`hidden`&&a()});</script><div class="lg:sl-flex" data-astro-cid-lrzkfocr><aside class="right-sidebar-container print:hidden" data-astro-cid-lrzkfocr><div class="right-sidebar" data-astro-cid-lrzkfocr><div class="lg:sl-hidden" data-astro-cid-qok35upx><mobile-starlight-toc data-min-h="2" data-max-h="3" data-astro-cid-66cqc7ze="true"><nav aria-labelledby="starlight__on-this-page--mobile" data-astro-cid-66cqc7ze><details id="starlight__mobile-toc" data-astro-cid-66cqc7ze><summary id="starlight__on-this-page--mobile" class="sl-flex" data-astro-cid-66cqc7ze><span class="toggle sl-flex" data-astro-cid-66cqc7ze>On this page<svg class="caret" data-astro-cid-66cqc7ze="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1rem;" data-astro-cid-hkc32dio><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></span><span class="display-current" data-astro-cid-66cqc7ze></span></summary><div class="dropdown" data-astro-cid-66cqc7ze><ul class="isMobile" style="--depth: 0;" data-astro-cid-jugkfwgx><li style="--depth: 0;" data-astro-cid-jugkfwgx><a href="#_top" style="--depth: 0;" data-astro-cid-jugkfwgx><span style="--depth: 0;" data-astro-cid-jugkfwgx>Overview</span></a></li><li style="--depth: 0;" data-astro-cid-jugkfwgx><a href="#bytes-of-a-port" style="--depth: 0;" data-astro-cid-jugkfwgx><span style="--depth: 0;" data-astro-cid-jugkfwgx>Bytes of a port</span></a></li><li style="--depth: 0;" data-astro-cid-jugkfwgx><a href="#functions-that-do-nothing" style="--depth: 0;" data-astro-cid-jugkfwgx><span style="--depth: 0;" data-astro-cid-jugkfwgx>Functions that do nothing</span></a></li><li style="--depth: 0;" data-astro-cid-jugkfwgx><a href="#all-functions" style="--depth: 0;" data-astro-cid-jugkfwgx><span style="--depth: 0;" data-astro-cid-jugkfwgx>All functions</span></a><ul class="isMobile" style="--depth: 1;" data-astro-cid-jugkfwgx><li style="--depth: 1;" data-astro-cid-jugkfwgx><a href="#speed-and-gears" style="--depth: 1;" data-astro-cid-jugkfwgx><span style="--depth: 1;" data-astro-cid-jugkfwgx>Speed and gears</span></a></li><li style="--depth: 1;" data-astro-cid-jugkfwgx><a href="#park-reverse-and-side-stand" style="--depth: 1;" data-astro-cid-jugkfwgx><span style="--depth: 1;" data-astro-cid-jugkfwgx>Park, reverse and side stand</span></a></li><li style="--depth: 1;" data-astro-cid-jugkfwgx><a href="#cruise-control-and-limp-home" style="--depth: 1;" data-astro-cid-jugkfwgx><span style="--depth: 1;" data-astro-cid-jugkfwgx>Cruise control and limp home</span></a></li><li style="--depth: 1;" data-astro-cid-jugkfwgx><a href="#brake-and-throttle" style="--depth: 1;" data-astro-cid-jugkfwgx><span style="--depth: 1;" data-astro-cid-jugkfwgx>Brake and throttle</span></a></li><li style="--depth: 1;" data-astro-cid-jugkfwgx><a href="#locks-and-power" style="--depth: 1;" data-astro-cid-jugkfwgx><span style="--depth: 1;" data-astro-cid-jugkfwgx>Locks and power</span></a></li><li style="--depth: 1;" data-astro-cid-jugkfwgx><a href="#outputs-and-display" style="--depth: 1;" data-astro-cid-jugkfwgx><span style="--depth: 1;" data-astro-cid-jugkfwgx>Outputs and display</span></a></li><li style="--depth: 1;" data-astro-cid-jugkfwgx><a href="#motor-and-its-sensors" style="--depth: 1;" data-astro-cid-jugkfwgx><span style="--depth: 1;" data-astro-cid-jugkfwgx>Motor and its sensors</span></a></li><li style="--depth: 1;" data-astro-cid-jugkfwgx><a href="#can-channel" style="--depth: 1;" data-astro-cid-jugkfwgx><span style="--depth: 1;" data-astro-cid-jugkfwgx>CAN channel</span></a></li><li style="--depth: 1;" data-astro-cid-jugkfwgx><a href="#little-or-nothing-known" style="--depth: 1;" data-astro-cid-jugkfwgx><span style="--depth: 1;" data-astro-cid-jugkfwgx>Little or nothing known</span></a></li><li style="--depth: 1;" data-astro-cid-jugkfwgx><a href="#what-stays-open" style="--depth: 1;" data-astro-cid-jugkfwgx><span style="--depth: 1;" data-astro-cid-jugkfwgx>What stays open</span></a></li></ul></li><li style="--depth: 0;" data-astro-cid-jugkfwgx><a href="#options-without-a-pin" style="--depth: 0;" data-astro-cid-jugkfwgx><span style="--depth: 0;" data-astro-cid-jugkfwgx>Options without a pin</span></a></li><li style="--depth: 0;" data-astro-cid-jugkfwgx><a href="#gear-button-and-reverse" style="--depth: 0;" data-astro-cid-jugkfwgx><span style="--depth: 0;" data-astro-cid-jugkfwgx>Gear button and reverse</span></a></li><li style="--depth: 0;" data-astro-cid-jugkfwgx><a href="#self-learning" style="--depth: 0;" data-astro-cid-jugkfwgx><span style="--depth: 0;" data-astro-cid-jugkfwgx>Self-learning</span></a></li><li style="--depth: 0;" data-astro-cid-jugkfwgx><a href="#direction-of-the-motor" style="--depth: 0;" data-astro-cid-jugkfwgx><span style="--depth: 0;" data-astro-cid-jugkfwgx>Direction of the motor</span></a></li><li style="--depth: 0;" data-astro-cid-jugkfwgx><a href="#older-numbers" style="--depth: 0;" data-astro-cid-jugkfwgx><span style="--depth: 0;" data-astro-cid-jugkfwgx>Older numbers</span></a></li><li style="--depth: 0;" data-astro-cid-jugkfwgx><a href="#factory-settings-of-the-ports" style="--depth: 0;" data-astro-cid-jugkfwgx><span style="--depth: 0;" data-astro-cid-jugkfwgx>Factory settings of the ports</span></a></li></ul></div></details></nav></mobile-starlight-toc><script type="module" src="/docs/_astro/MobileTableOfContents.astro_astro_type_script_index_0_lang.Dzdv2VBQ.js"></script></div><div class="right-sidebar-panel sl-hidden lg:sl-block" data-astro-cid-qok35upx><div class="sl-container" data-astro-cid-qok35upx><starlight-toc data-min-h="2" data-max-h="3"><nav aria-labelledby="starlight__on-this-page"><h2 id="starlight__on-this-page">On this page</h2><ul style="--depth: 0;" data-astro-cid-jugkfwgx><li style="--depth: 0;" data-astro-cid-jugkfwgx><a href="#_top" style="--depth: 0;" data-astro-cid-jugkfwgx><span style="--depth: 0;" data-astro-cid-jugkfwgx>Overview</span></a></li><li style="--depth: 0;" data-astro-cid-jugkfwgx><a href="#bytes-of-a-port" style="--depth: 0;" data-astro-cid-jugkfwgx><span style="--depth: 0;" data-astro-cid-jugkfwgx>Bytes of a port</span></a></li><li style="--depth: 0;" data-astro-cid-jugkfwgx><a href="#functions-that-do-nothing" style="--depth: 0;" data-astro-cid-jugkfwgx><span style="--depth: 0;" data-astro-cid-jugkfwgx>Functions that do nothing</span></a></li><li style="--depth: 0;" data-astro-cid-jugkfwgx><a href="#all-functions" style="--depth: 0;" data-astro-cid-jugkfwgx><span style="--depth: 0;" data-astro-cid-jugkfwgx>All functions</span></a><ul style="--depth: 1;" data-astro-cid-jugkfwgx><li style="--depth: 1;" data-astro-cid-jugkfwgx><a href="#speed-and-gears" style="--depth: 1;" data-astro-cid-jugkfwgx><span style="--depth: 1;" data-astro-cid-jugkfwgx>Speed and gears</span></a></li><li style="--depth: 1;" data-astro-cid-jugkfwgx><a href="#park-reverse-and-side-stand" style="--depth: 1;" data-astro-cid-jugkfwgx><span style="--depth: 1;" data-astro-cid-jugkfwgx>Park, reverse and side stand</span></a></li><li style="--depth: 1;" data-astro-cid-jugkfwgx><a href="#cruise-control-and-limp-home" style="--depth: 1;" data-astro-cid-jugkfwgx><span style="--depth: 1;" data-astro-cid-jugkfwgx>Cruise control and limp home</span></a></li><li style="--depth: 1;" data-astro-cid-jugkfwgx><a href="#brake-and-throttle" style="--depth: 1;" data-astro-cid-jugkfwgx><span style="--depth: 1;" data-astro-cid-jugkfwgx>Brake and throttle</span></a></li><li style="--depth: 1;" data-astro-cid-jugkfwgx><a href="#locks-and-power" style="--depth: 1;" data-astro-cid-jugkfwgx><span style="--depth: 1;" data-astro-cid-jugkfwgx>Locks and power</span></a></li><li style="--depth: 1;" data-astro-cid-jugkfwgx><a href="#outputs-and-display" style="--depth: 1;" data-astro-cid-jugkfwgx><span style="--depth: 1;" data-astro-cid-jugkfwgx>Outputs and display</span></a></li><li style="--depth: 1;" data-astro-cid-jugkfwgx><a href="#motor-and-its-sensors" style="--depth: 1;" data-astro-cid-jugkfwgx><span style="--depth: 1;" data-astro-cid-jugkfwgx>Motor and its sensors</span></a></li><li style="--depth: 1;" data-astro-cid-jugkfwgx><a href="#can-channel" style="--depth: 1;" data-astro-cid-jugkfwgx><span style="--depth: 1;" data-astro-cid-jugkfwgx>CAN channel</span></a></li><li style="--depth: 1;" data-astro-cid-jugkfwgx><a href="#little-or-nothing-known" style="--depth: 1;" data-astro-cid-jugkfwgx><span style="--depth: 1;" data-astro-cid-jugkfwgx>Little or nothing known</span></a></li><li style="--depth: 1;" data-astro-cid-jugkfwgx><a href="#what-stays-open" style="--depth: 1;" data-astro-cid-jugkfwgx><span style="--depth: 1;" data-astro-cid-jugkfwgx>What stays open</span></a></li></ul></li><li style="--depth: 0;" data-astro-cid-jugkfwgx><a href="#options-without-a-pin" style="--depth: 0;" data-astro-cid-jugkfwgx><span style="--depth: 0;" data-astro-cid-jugkfwgx>Options without a pin</span></a></li><li style="--depth: 0;" data-astro-cid-jugkfwgx><a href="#gear-button-and-reverse" style="--depth: 0;" data-astro-cid-jugkfwgx><span style="--depth: 0;" data-astro-cid-jugkfwgx>Gear button and reverse</span></a></li><li style="--depth: 0;" data-astro-cid-jugkfwgx><a href="#self-learning" style="--depth: 0;" data-astro-cid-jugkfwgx><span style="--depth: 0;" data-astro-cid-jugkfwgx>Self-learning</span></a></li><li style="--depth: 0;" data-astro-cid-jugkfwgx><a href="#direction-of-the-motor" style="--depth: 0;" data-astro-cid-jugkfwgx><span style="--depth: 0;" data-astro-cid-jugkfwgx>Direction of the motor</span></a></li><li style="--depth: 0;" data-astro-cid-jugkfwgx><a href="#older-numbers" style="--depth: 0;" data-astro-cid-jugkfwgx><span style="--depth: 0;" data-astro-cid-jugkfwgx>Older numbers</span></a></li><li style="--depth: 0;" data-astro-cid-jugkfwgx><a href="#factory-settings-of-the-ports" style="--depth: 0;" data-astro-cid-jugkfwgx><span style="--depth: 0;" data-astro-cid-jugkfwgx>Factory settings of the ports</span></a></li></ul></nav></starlight-toc><script type="module" src="/docs/_astro/TableOfContents.astro_astro_type_script_index_0_lang.BpJaGz7G.js"></script></div></div></div></aside><div class="main-pane" data-astro-cid-lrzkfocr><main data-pagefind-body lang="en" dir="ltr" data-astro-cid-g5ptsecz><div class="content-panel" data-astro-cid-a7po4psb><div class="sl-container" data-astro-cid-a7po4psb><h1 id="_top" data-astro-cid-bebwqqxs>Ports and port functions</h1></div></div><div class="content-panel" data-astro-cid-a7po4psb><div class="sl-container" data-astro-cid-a7po4psb><div class="sl-markdown-content">
+<p>A port is a pin of the controller. 16 of them can get a function, for example “Reverse” or “Brake”. The function is a number, and <strong>a number doesn’t do the same in every firmware.</strong> Some do nothing, although Votol’s program offers them.</p>
+<p>Numbers on this page count from 1, like in Votol’s program and Revvia. The stored byte is one lower: function 19 is <code dir="auto">12</code>.</p>
+<aside aria-label="Functions that can move the vehicle or stop it" class="starlight-aside starlight-aside--danger"><p class="starlight-aside__title" aria-hidden="true"><svg class="starlight-aside__icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-hkc32dio><path d="M12 7a1 1 0 0 0-1 1v4a1 1 0 0 0 2 0V8a1 1 0 0 0-1-1Zm0 8a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm9.71-7.44-5.27-5.27a1.05 1.05 0 0 0-.71-.29H8.27a1.05 1.05 0 0 0-.71.29L2.29 7.56a1.05 1.05 0 0 0-.29.71v7.46c.004.265.107.518.29.71l5.27 5.27c.192.183.445.286.71.29h7.46a1.05 1.05 0 0 0 .71-.29l5.27-5.27a1.05 1.05 0 0 0 .29-.71V8.27a1.05 1.05 0 0 0-.29-.71ZM20 15.31 15.31 20H8.69L4 15.31V8.69L8.69 4h6.62L20 8.69v6.62Z"/></svg>Functions that can move the vehicle or stop it</p><div class="starlight-aside__content"><p>Limp home (9, and 26, 27 and 30) drives without the throttle. 26 drives <strong>backward</strong> from a stop in 94, 260S and 30. <strong>31 can drive backward by itself, without the throttle, and may not end when it is off again.</strong> 59, 60, 65, 67, 69 and 76 also select reverse when standing or slow. <strong>Nobody may rely on the emergency stop (20): nothing that was read or tried shows that it stops a motor.</strong> Self-learning (22) can turn the motor at the next start, so put the driven wheels off the ground and set the port back afterwards. The magnetic brake (63) can come on while driving. A CAN ID (121 to 128) on PD15 moves the controller to another channel, where a program may no longer find it.</p></div></aside>
+<div class="sl-heading-wrapper level-h2"><h2 id="bytes-of-a-port">Bytes of a port</h2><a class="sl-anchor-link" href="#bytes-of-a-port"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Bytes of a port”</span></a></div>
+<p>Each port has two bytes in the <a href="/docs/en/settings/">settings</a>. On serial, <code dir="auto">c3 11</code> is sport mode (18) with SW and U. On CAN the two bytes <a href="/docs/en/protocol/read-and-write/">change places</a>. <a class="evidence vehicle" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Recorded on a vehicle</a> <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94, 30</a></p>
+<table>
+<thead>
+<tr>
+<th>Byte</th>
+<th>Bits</th>
+<th>Name</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>First</td>
+<td><code dir="auto">01</code></td>
+<td>SW</td>
+<td>“Momentary”: the pin has a push button. One press turns the function on, the next one off. Without it, the function is on while the switch is</td>
+</tr>
+<tr>
+<td>First</td>
+<td><code dir="auto">02</code></td>
+<td>U</td>
+<td>A variant. What it means depends on the function. On an input it is probably a pull-up, so an open pin counts as high <a class="evidence guess" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Guess</a></td>
+</tr>
+<tr>
+<td>First</td>
+<td><code dir="auto">04</code></td>
+<td>D</td>
+<td>Another variant, on an input probably a pull-down. <a class="evidence guess" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Guess</a> Neither U nor D is F</td>
+</tr>
+<tr>
+<td>First</td>
+<td><code dir="auto">08</code></td>
+<td>LA</td>
+<td>The other active level, so the pin works the other way around</td>
+</tr>
+<tr>
+<td>First</td>
+<td><code dir="auto">f0</code></td>
+<td>None</td>
+<td>Unknown. Mostly <code dir="auto">c</code>. PC15 on a Metacycle has <code dir="auto">5</code>. Votol’s programs always set <code dir="auto">c0</code></td>
+</tr>
+<tr>
+<td>Second</td>
+<td><code dir="auto">80</code></td>
+<td>IO</td>
+<td>The pin is an output</td>
+</tr>
+<tr>
+<td>Second</td>
+<td><code dir="auto">7f</code></td>
+<td>None</td>
+<td>The function, <code dir="auto">00</code> to <code dir="auto">7f</code></td>
+</tr>
+</tbody>
+</table>
+<p>For some functions, the options mean something else. The tables say so.</p>
+<p>The ports are in this order, which also decides which one wins when <a href="#options-without-a-pin">only the last one counts</a>:</p>
+<table>
+<thead>
+<tr>
+<th>Settings bytes</th>
+<th>Ports</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>68 to 83</td>
+<td>PD0, JTCK, SWD, PA11, PB3, PD1, PA12, PC15</td>
+</tr>
+<tr>
+<td>85 to 100</td>
+<td>PA0, PB9, PB4, PA15, PB2, PC14, PB5, PD15</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>A change works after writing and a restart. <a class="evidence vehicle" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Recorded on a vehicle</a></li>
+<li>Two ports with the same function can disturb each other. <a class="evidence claim" href="/docs/en/sources/#forum-main"><span class="sr-only">Evidence: </span>Claim: forum</a></li>
+<li><strong>The names don’t always fit the pin.</strong> In EM100GT, the line PD0 is for pin PB2, PB2 for PD0, PA11 for PA0, PA0 for PA11, SWD for PD1 and PD1 for PC13. In V5.0 and FD, SWD is for PC13. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware EM100GT, V5.0, FD</a> In 94, 30 and 260S, only PB9, PC14 and PD15 are named right, and JTCK and PB5 read the same pin as PD15. In EM80S, PA11 is for PC13. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94, 30, 260S, EM80S</a> So the settings line counts, not the name on the chip.</li>
+<li>EM234 has no ports page, and no table of functions was found in it. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware EM234</a></li>
+</ul>
+<div class="sl-heading-wrapper level-h2"><h2 id="functions-that-do-nothing">Functions that do nothing</h2><a class="sl-anchor-link" href="#functions-that-do-nothing"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Functions that do nothing”</span></a></div>
+<p>These have no effect in the two versions that were read most closely. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94, 30</a></p>
+<table>
+<thead>
+<tr>
+<th>Firmware</th>
+<th>Functions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>94 and 30</td>
+<td>3 to 5, 14, 20, 21, 23, 25, 29, 32 to 34, 37, 48, 49, 51, 53, 57 to 60, 65 to 70, 72 to 118</td>
+</tr>
+<tr>
+<td>Only 94</td>
+<td>43, 45, 46 (the direction of the motor). Firmware 30 only uses them while the controller starts</td>
+</tr>
+<tr>
+<td>Only 30</td>
+<td>22 (self-learning), 24, 61, 63, 64, 71, 119, 120</td>
+</tr>
+</tbody>
+</table>
+<p>So the emergency stop, the gear lights and “Traction control off” have no effect in both. The brake output (37) has code, but that only remembers the port, and nothing uses it. The list for every other firmware is on <a href="/docs/en/firmware/versions/#port-functions">What each firmware supports</a>.</p>
+<div class="sl-heading-wrapper level-h2"><h2 id="all-functions">All functions</h2><a class="sl-anchor-link" href="#all-functions"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “All functions”</span></a></div>
+<ul>
+<li><strong>The last column comes from the program.</strong> Every firmware has a table with 128 entries, one for each function. The column lists the firmware where the entry isn’t empty. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware all read</a> “All” means the 13 programs that have this table: every one on <a href="/docs/en/firmware/versions/">that page</a> except EM234.</li>
+<li><strong>Having code doesn’t mean that it works.</strong> Some functions only store something that nothing uses. What a function does was read only in the firmware that its row names. Others can differ.</li>
+<li><strong>Names</strong> are ours, based on Votol’s program. Votol’s own names are often unclear. <a class="evidence software" href="/docs/en/sources/#votol-software"><span class="sr-only">Evidence: </span>Votol software</a></li>
+</ul>
+<div class="sl-heading-wrapper level-h3"><h3 id="speed-and-gears">Speed and gears</h3><a class="sl-anchor-link" href="#speed-and-gears"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Speed and gears”</span></a></div>
+<table>
+<thead>
+<tr>
+<th>Number</th>
+<th>Name</th>
+<th>What it does, and how we know</th>
+<th>Firmware with code for it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span id="function-2"></span>2</td>
+<td>Low speed switch</td>
+<td>Selects the low gear. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94, 30</a></td>
+<td>All</td>
+</tr>
+<tr>
+<td><span id="function-6"></span>6</td>
+<td>High speed switch</td>
+<td>Selects sport. Together with 44 it gives three speeds. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94, 30</a></td>
+<td>All</td>
+</tr>
+<tr>
+<td><span id="function-44"></span>44</td>
+<td>Low speed switch, for use with 6</td>
+<td>Only 44 on is low, only 6 on is sport, otherwise mid. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94, 30</a></td>
+<td>All</td>
+</tr>
+<tr>
+<td><span id="function-7"></span>7</td>
+<td>Gear button</td>
+<td>Each press selects the next gear. In 94, 260S, EM100GT and FD a long press can also <a href="#gear-button-and-reverse">turn on reverse</a>. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware all read</a></td>
+<td>All</td>
+</tr>
+<tr>
+<td><span id="function-47"></span>47</td>
+<td>Two gears</td>
+<td><strong>Two meanings.</strong> In EM100 a button that switches between low and mid. In 94 an output for a gearbox with two gears: it switches with the speed of the motor, after delays. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware EM100, 94</a> Don’t combine that output with <a href="#outputs-and-display">40, 62 or 63</a></td>
+<td>All</td>
+</tr>
+<tr>
+<td><span id="function-48"></span>48</td>
+<td>Four gears</td>
+<td>Each press selects the next of four gears. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware EM100</a></td>
+<td>All but 30, 94, 260S</td>
+</tr>
+<tr>
+<td><span id="function-49"></span>49</td>
+<td>Gears with two currents</td>
+<td>Three gears, the top one with another current. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware EM100</a></td>
+<td>All but 30, 94, 260S</td>
+</tr>
+<tr>
+<td><span id="function-54"></span>54</td>
+<td>Gear up</td>
+<td>One gear higher. In 94 it can also reach sport with option U or D, but not with F. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94, EM100</a></td>
+<td>All but V3V4, W232, EM50</td>
+</tr>
+<tr>
+<td><span id="function-55"></span>55</td>
+<td>Gear down</td>
+<td>One gear lower. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware EM100, 94</a></td>
+<td>All but V3V4, W232, EM50</td>
+</tr>
+<tr>
+<td><span id="function-18"></span>18</td>
+<td>Sport mode</td>
+<td>Sport while it is on. The setting for the sport time can limit it. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94</a> <a class="evidence vehicle" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Recorded on a vehicle</a></td>
+<td>All</td>
+</tr>
+<tr>
+<td><span id="function-24"></span>24</td>
+<td>Speed limiter</td>
+<td>Limits the speed while it is on. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94</a></td>
+<td>All but 30</td>
+</tr>
+<tr>
+<td><span id="function-60"></span>60</td>
+<td>Remove the speed limit</td>
+<td><strong>Cruise, and reverse when slow.</strong> With the speed limit on, the first press removes the limit. From then on it works like 59, so while almost standing it drives <strong>backward</strong> as long as it is held. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware EM100, GD73, EM80S</a></td>
+<td>GD73, EM100, EM80S</td>
+</tr>
+</tbody>
+</table>
+<div class="sl-heading-wrapper level-h3"><h3 id="park-reverse-and-side-stand">Park, reverse and side stand</h3><a class="sl-anchor-link" href="#park-reverse-and-side-stand"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Park, reverse and side stand”</span></a></div>
+<table>
+<thead>
+<tr>
+<th>Number</th>
+<th>Name</th>
+<th>What it does, and how we know</th>
+<th>Firmware with code for it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span id="function-17"></span>17</td>
+<td>Park</td>
+<td>Park on and off. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94, 30</a> <a class="evidence vehicle" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Recorded on a vehicle</a></td>
+<td>All</td>
+</tr>
+<tr>
+<td><span id="function-30"></span>30</td>
+<td>Park and limp home</td>
+<td>As 17. With a throttle or brake fault it is <a href="/docs/en/guides/limp-home/">limp home</a>. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94</a></td>
+<td>All</td>
+</tr>
+<tr>
+<td><span id="function-56"></span>56</td>
+<td>Park that may turn on by itself</td>
+<td>A press turns park on. With SW it also comes on by itself after standing for 30 seconds in 94 and CAN_63, or 10 seconds in EM100 and GD73. It ends when the button is pressed with the throttle closed. Only with SW and U together, that needs the brake too. In CAN_63 it ends at once. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94, CAN_63, EM100, GD73</a> One user saw park 5 seconds after stopping. <a class="evidence claim" href="/docs/en/sources/#votol-aio"><span class="sr-only">Evidence: </span>Claim: VotolAIO</a></td>
+<td>All but V3V4, W232, EM50</td>
+</tr>
+<tr>
+<td><span id="function-58"></span>58</td>
+<td>Park hold detection</td>
+<td><strong>No effect.</strong> It sets a mark in the program that nothing uses. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware EM100, GD73, EM80S, V5.0, EM100GT, FD</a></td>
+<td>GD73, EM100, V5.0, EM80S, EM100GT, FD</td>
+</tr>
+<tr>
+<td><span id="function-10"></span>10</td>
+<td>Reverse</td>
+<td>Selects reverse. With option U or D, 94 probably does that at any speed once the throttle is closed. <a class="evidence guess" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Guess</a> <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94</a> <a class="evidence vehicle" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Recorded on a vehicle</a></td>
+<td>All</td>
+</tr>
+<tr>
+<td><span id="function-31"></span>31</td>
+<td>Reverse while pressed</td>
+<td><strong>Drives backward by itself, without the throttle,</strong> while it is on. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 30, CAN_63, EM100, GD73, EM80S, W232, EM50, V3V4</a> The brake holds it back. In 94, 260S, V5.0, EM100GT and FD it doesn’t drive by itself at first, but the throttle has no effect. This can last until a restart. It can drive by itself later, after the button was let go while the direction was still reverse. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94, 260S, V5.0, EM100GT, FD</a></td>
+<td>All</td>
+</tr>
+<tr>
+<td><span id="function-71"></span>71</td>
+<td>Reverse with a long press</td>
+<td>Holding it while almost standing turns on reverse and goes one gear down, or from low to high. A short press ends it. Needs 10, 26, 31 or 36 on another port. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94</a> The Chinese name in V3-50 is a warning above 15 km/h. <a class="evidence software" href="/docs/en/sources/#votol-software"><span class="sr-only">Evidence: </span>Votol software</a> <strong>Not in V5.0:</strong> there, holding it for about 5 seconds from the start stores the gear, and no use of that was found. It also sets fault 9 and turns the motor power off. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware V5.0</a></td>
+<td>94, 260S, V5.0</td>
+</tr>
+<tr>
+<td><span id="function-35"></span>35</td>
+<td>Drive button</td>
+<td>Selects drive, like the D in a car. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94</a></td>
+<td>All</td>
+</tr>
+<tr>
+<td><span id="function-36"></span>36</td>
+<td>Reverse button</td>
+<td>Selects reverse, like the R in a car. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94</a> One user reports that 35 is needed on another port. <a class="evidence claim" href="/docs/en/sources/#votol-aio"><span class="sr-only">Evidence: </span>Claim: VotolAIO</a></td>
+<td>All</td>
+</tr>
+<tr>
+<td><span id="function-12"></span>12</td>
+<td>Side stand</td>
+<td>The motor stays off while the stand is down. <a class="evidence vehicle" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Recorded on a vehicle</a> <strong>It acts only at speed 0:</strong> a stand that comes down while driving doesn’t stop the motor. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94, CAN_63</a></td>
+<td>All</td>
+</tr>
+<tr>
+<td><span id="function-61"></span>61</td>
+<td>Seat switch</td>
+<td><strong>It doesn’t lock the vehicle.</strong> In 94, an empty seat turns the drive off after about 2 seconds, or at once while standing. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94</a> In EM100, GD73 and EM80S it only sets a mark after 8 seconds. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware EM100, GD73, EM80S</a> For parking, they probably also need 17 or 56 on another port. <a class="evidence guess" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Guess</a></td>
+<td>94, GD73, EM100, EM80S</td>
+</tr>
+</tbody>
+</table>
+<div class="sl-heading-wrapper level-h3"><h3 id="cruise-control-and-limp-home">Cruise control and limp home</h3><a class="sl-anchor-link" href="#cruise-control-and-limp-home"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Cruise control and limp home”</span></a></div>
+<table>
+<thead>
+<tr>
+<th>Number</th>
+<th>Name</th>
+<th>What it does, and how we know</th>
+<th>Firmware with code for it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span id="function-15"></span>15</td>
+<td>Cruise control button</td>
+<td>Needs the setting “Cruise control” too. SW on: press for on and off. SW off: on while held. Brake, throttle or the button end it. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94</a> <a class="evidence vehicle" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Recorded on a vehicle</a></td>
+<td>All</td>
+</tr>
+<tr>
+<td><span id="function-9"></span>9</td>
+<td>Limp home</td>
+<td>Drives without the throttle after a throttle or brake fault. Without such a fault, 94 does nothing. See <a href="/docs/en/guides/limp-home/">Limp home</a>. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94</a> <a class="evidence vehicle" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Recorded on a vehicle</a> <strong>Another controller drove at about half speed as soon as this function was on</strong>, without a fault. <a class="evidence claim" href="/docs/en/sources/#votol-aio"><span class="sr-only">Evidence: </span>Claim: VotolAIO</a></td>
+<td>All</td>
+</tr>
+<tr>
+<td><span id="function-26"></span>26</td>
+<td>Cruise control and limp home</td>
+<td>In 94: above about 1200 rpm divided by the pole pairs (about 5 mph on a Metacycle) it turns cruise on and off, below that it is <strong>reverse while held</strong>. With a throttle or brake fault it is limp home. For cruise control alone, 15 has no reverse. 260S and 30 do the same, and the others have no reverse here. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94, 260S, 30</a> <a class="evidence vehicle" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Recorded on a vehicle</a></td>
+<td>All</td>
+</tr>
+<tr>
+<td><span id="function-27"></span>27</td>
+<td>Gear button and limp home</td>
+<td>As 7. With a throttle or brake fault it is limp home. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94</a></td>
+<td>All</td>
+</tr>
+<tr>
+<td><span id="function-34"></span>34</td>
+<td>Automatic cruise</td>
+<td>Turns automatic cruise on, read only at start. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware EM100</a> <strong>No effect in V5.0, EM100GT and FD.</strong> <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware V5.0, EM100GT, FD</a></td>
+<td>All but 30, 94, 260S</td>
+</tr>
+<tr>
+<td><span id="function-59"></span>59</td>
+<td>Cruise and reverse</td>
+<td>Cruise while driving, <strong>reverse while almost standing</strong> as long as it is held. The border is about 400 rpm divided by the pole pairs, in EM80S about 100 rpm of the motor. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware EM100, GD73, EM80S</a></td>
+<td>GD73, EM100, EM80S</td>
+</tr>
+<tr>
+<td><span id="function-65"></span>65</td>
+<td>Park, reverse, cruise and limp home</td>
+<td>In EM80S a gear button: a short press selects the next gear. Holding it for about 2 seconds while almost standing is <strong>reverse</strong> until it is released. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware EM80S</a> In FD it probably leaves park, then is reverse when slow and cruise when fast, and limp home after a fault. <a class="evidence guess" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Guess</a></td>
+<td>EM80S, FD</td>
+</tr>
+<tr>
+<td><span id="function-67"></span>67</td>
+<td>Park, reverse, gears and limp home</td>
+<td>Probably leaves park, then is a gear button, and <strong>reverse</strong> when it is held while slow. Limp home after a fault. <a class="evidence guess" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Guess</a></td>
+<td>FD</td>
+</tr>
+</tbody>
+</table>
+<div class="sl-heading-wrapper level-h3"><h3 id="brake-and-throttle">Brake and throttle</h3><a class="sl-anchor-link" href="#brake-and-throttle"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Brake and throttle”</span></a></div>
+<table>
+<thead>
+<tr>
+<th>Number</th>
+<th>Name</th>
+<th>What it does, and how we know</th>
+<th>Firmware with code for it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span id="function-16"></span>16</td>
+<td>Brake, active high</td>
+<td>The brake switch when it gives a voltage. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94, 30</a> <a class="evidence vehicle" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Recorded on a vehicle</a></td>
+<td>All</td>
+</tr>
+<tr>
+<td><span id="function-28"></span>28</td>
+<td>Brake, active low</td>
+<td>The brake switch when it connects to ground. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94, 30</a></td>
+<td>All</td>
+</tr>
+<tr>
+<td><span id="function-41"></span>41</td>
+<td>Brake, active high (plus)</td>
+<td>As 16, but the vehicle can probably start off with the brake held. <a class="evidence guess" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Guess</a></td>
+<td>All</td>
+</tr>
+<tr>
+<td><span id="function-42"></span>42</td>
+<td>Brake, active low (plus)</td>
+<td>As 28, but the vehicle can probably start off with the brake held. <a class="evidence guess" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Guess</a></td>
+<td>All</td>
+</tr>
+<tr>
+<td><span id="function-19"></span>19</td>
+<td>Braking and throttle options</td>
+<td>Ignores the pin, <a href="#options-without-a-pin">only its options count</a>. Votol calls it “undefined”. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94, 30</a></td>
+<td>All</td>
+</tr>
+<tr>
+<td><span id="function-25"></span>25</td>
+<td>Electronic braking on or off</td>
+<td>Can set the strength of electronic braking to 0, read only at start. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware EM100</a></td>
+<td>All but 30, 94, 260S</td>
+</tr>
+<tr>
+<td><span id="function-37"></span>37</td>
+<td>Electronic brake control</td>
+<td><strong>No effect in most firmware:</strong> it remembers the port, and nothing uses that. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94, 260S, 30, EM100, GD73, EM80S, V5.0, EM100GT, FD, V3V4</a> In CAN_63, W232 and EM50 the output is always on, whatever brake, throttle and speed do. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware CAN_63, W232, EM50</a></td>
+<td>All</td>
+</tr>
+<tr>
+<td><span id="function-63"></span>63</td>
+<td>Magnetic brake</td>
+<td><strong>Different meanings.</strong> In 94 a brake that holds while standing with the throttle released. It uses a fixed pin, not this port, and <strong>after any fault it comes on even while driving</strong>, until the vehicle is turned off. In V5.0 a light that blinks the <a href="/docs/en/faults/#blink-codes">fault code</a>. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94, V5.0</a> Don’t combine it with <a href="#outputs-and-display">40, 47 or 62</a>. Votol’s program V3-40 calls it an error light, V3-49 the throttle, V3-50 a brake. <a class="evidence software" href="/docs/en/sources/#votol-software"><span class="sr-only">Evidence: </span>Votol software</a></td>
+<td>94, 260S, V5.0</td>
+</tr>
+<tr>
+<td><span id="function-50"></span>50</td>
+<td>Throttle enable</td>
+<td>The throttle works only while it is on, for example with a switch under a foot plate. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94, 30, 260S</a> In 94 and 260S, opening the throttle without it sets fault 7 after 0.8 seconds. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94, 260S</a> Version 30 probably sets no fault. <a class="evidence guess" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Guess</a></td>
+<td>30, 94, 260S</td>
+</tr>
+<tr>
+<td><span id="function-64"></span>64</td>
+<td>Throttle through CAN</td>
+<td>Sets the role of this controller with a second one on the CAN bus. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94, FD</a></td>
+<td>94, 260S, FD</td>
+</tr>
+<tr>
+<td><span id="function-120"></span>120</td>
+<td>Gentle throttle</td>
+<td>Small movements of the throttle act more gently, except in sport. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94</a></td>
+<td>94, 260S, V5.0, EM100GT, FD</td>
+</tr>
+<tr>
+<td><span id="function-51"></span>51</td>
+<td>Coasting</td>
+<td>The pin takes away the falling power of option LA of <a href="#options-without-a-pin">function 19</a>. So it is that option the other way around. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware EM100</a></td>
+<td>All but 30, 94, 260S</td>
+</tr>
+<tr>
+<td><span id="function-14"></span>14</td>
+<td>Soft start</td>
+<td>Selects soft start, read only at start. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware EM100</a></td>
+<td>All but 30, 94, 260S</td>
+</tr>
+<tr>
+<td><span id="function-20"></span>20</td>
+<td>Emergency stop, or safe start</td>
+<td><strong>Don’t rely on it: nothing shows that it stops a motor.</strong> It only sets a mark. In V5.0, EM100GT, EM50 and V3V4 that changes one bit for a display, in the others nothing. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware all read</a> One user saw no effect. <a class="evidence claim" href="/docs/en/sources/#votol-aio"><span class="sr-only">Evidence: </span>Claim: VotolAIO</a></td>
+<td>All but 30, 94, 260S</td>
+</tr>
+<tr>
+<td><span id="function-21"></span>21</td>
+<td>No clear name</td>
+<td>Works together with 20. At most one bit for a display depends on it. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware all read</a></td>
+<td>All but 30, 94, 260S</td>
+</tr>
+<tr>
+<td><span id="function-32"></span>32</td>
+<td>Hill descent off</td>
+<td><strong>The name is the wrong way around.</strong> When the pin is active at the start, it turns hill descent control <strong>on</strong>, otherwise off. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware EM100, GD73, EM80S</a> CAN_63 is probably the same. <a class="evidence guess" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Guess</a></td>
+<td>All but 30, 94, 260S</td>
+</tr>
+<tr>
+<td><span id="function-66"></span>66</td>
+<td>Traction control off</td>
+<td><strong>The name is the wrong way around.</strong> When the pin is active, traction control is <strong>on</strong>, otherwise off. Without such a port it is off too. It only acts when the bytes <a href="/docs/en/settings/#byte-43">43 and 44</a> aren’t at their default. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware FD</a></td>
+<td>FD</td>
+</tr>
+<tr>
+<td><span id="function-119"></span>119</td>
+<td>Limited slip</td>
+<td>For two controllers connected through CAN. When their speeds differ too much it limits the motor to a very low speed. <strong>With only one controller that can happen all the time.</strong> <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94</a></td>
+<td>94, 260S</td>
+</tr>
+</tbody>
+</table>
+<div class="sl-heading-wrapper level-h3"><h3 id="locks-and-power">Locks and power</h3><a class="sl-anchor-link" href="#locks-and-power"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Locks and power”</span></a></div>
+<table>
+<thead>
+<tr>
+<th>Number</th>
+<th>Name</th>
+<th>What it does, and how we know</th>
+<th>Firmware with code for it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span id="function-8"></span>8</td>
+<td>Anti-theft</td>
+<td>Locks the motor. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94, 30</a> <a class="evidence vehicle" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Recorded on a vehicle</a></td>
+<td>All</td>
+</tr>
+<tr>
+<td><span id="function-39"></span>39</td>
+<td>Pre-charge</td>
+<td>Controls the pre-charge: the capacitors are filled slowly before the main relay closes. A failure gives <a href="/docs/en/faults/#bit-24">fault 24</a>. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94, 30</a></td>
+<td>All but V5.0, EM100GT, FD</td>
+</tr>
+<tr>
+<td><span id="function-40"></span>40</td>
+<td>Main relay</td>
+<td>Closes the main relay, and turns on the checks for <a href="/docs/en/faults/#main-relay">faults 18</a> and 20. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94, 30</a> In 94 the relay isn’t on the pin of this port but on a fixed output, which <a href="#outputs-and-display">47, 62 and 63</a> switch too. The option selects its voltage: F pulls in with 24 V and holds with 14 V, U has 48 V and 32 V, D the full voltage. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94</a> CAN_63, EM100, GD73 and EM80S probably use the pin of the port, always fully on and without fault 18. <a class="evidence guess" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Guess</a></td>
+<td>All but V5.0, EM100GT, FD</td>
+</tr>
+<tr>
+<td><span id="function-33"></span>33</td>
+<td>Voltage selection</td>
+<td>Chooses the voltage class, read only at start. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware EM100</a></td>
+<td>All but 30, 94, 260S</td>
+</tr>
+<tr>
+<td><span id="function-57"></span>57</td>
+<td>Lead-acid or lithium</td>
+<td>Chooses the type of battery, read only at start. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware EM100</a></td>
+<td>GD73, EM100, EM80S</td>
+</tr>
+<tr>
+<td><span id="function-68"></span>68</td>
+<td>Key interlock</td>
+<td>Known only by its name. <a class="evidence software" href="/docs/en/sources/#votol-software"><span class="sr-only">Evidence: </span>Votol software</a></td>
+<td>FD</td>
+</tr>
+</tbody>
+</table>
+<div class="sl-heading-wrapper level-h3"><h3 id="outputs-and-display">Outputs and display</h3><a class="sl-anchor-link" href="#outputs-and-display"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Outputs and display”</span></a></div>
+<p><strong>Don’t combine 40, 47, 62 and 63.</strong> In 94, 260S and 30, all of them switch the same fixed output, the one of the main relay, and not only the pin of their port. (30 has no 63, and 47 is only probably the same there.) The last of them in the <a href="#bytes-of-a-port">order of the ports</a> wins. So a fan, gear or brake function could open the main relay, or keep it closed. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94, 260S, 30</a></p>
+<table>
+<thead>
+<tr>
+<th>Number</th>
+<th>Name</th>
+<th>What it does, and how we know</th>
+<th>Firmware with code for it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span id="function-11"></span>11</td>
+<td>One-wire display</td>
+<td>Sends the <a href="/docs/en/can-messages/display/#one-wire-display">message for a one-wire display</a>. In 94 and 260S the option U, D or F also selects the <a href="/docs/en/can-messages/controller/#speed-number">speed number on CAN</a>. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94, 260S</a></td>
+<td>All</td>
+</tr>
+<tr>
+<td><span id="function-23"></span>23</td>
+<td>One-wire display, LY</td>
+<td>Another form of the message. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware W232, EM50, EM100</a></td>
+<td>All but 30, 94, 260S</td>
+</tr>
+<tr>
+<td><span id="function-29"></span>29</td>
+<td>One-wire display, half</td>
+<td>A third form of the message. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware W232, EM50, EM100</a></td>
+<td>All but 30, 94, 260S</td>
+</tr>
+<tr>
+<td><span id="function-13"></span>13</td>
+<td>Hall speedometer output</td>
+<td>Repeats the signal of a Hall sensor for a speedometer. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94</a></td>
+<td>All</td>
+</tr>
+<tr>
+<td><span id="function-3"></span>3</td>
+<td>Low gear light</td>
+<td>Nothing. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware all read</a></td>
+<td>None</td>
+</tr>
+<tr>
+<td><span id="function-4"></span>4</td>
+<td>Mid gear light</td>
+<td>Nothing. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware all read</a></td>
+<td>None</td>
+</tr>
+<tr>
+<td><span id="function-5"></span>5</td>
+<td>High gear light</td>
+<td>On in the high gear. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware EM100</a> One user saw no effect of 3, 4 and 5. <a class="evidence claim" href="/docs/en/sources/#votol-aio"><span class="sr-only">Evidence: </span>Claim: VotolAIO</a></td>
+<td>All but 30, 94, 260S</td>
+</tr>
+<tr>
+<td><span id="function-62"></span>62</td>
+<td>Fan</td>
+<td>On from a temperature that the option selects: 45, 50 or 55 °C in 94, 260S and 30, or 45, 55 or 65 °C in EM100GT and V5.0. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94, 260S, 30, EM100GT, V5.0</a> Don’t combine it with <a href="#outputs-and-display">40, 47 or 63</a></td>
+<td>30, 94, 260S, V5.0, EM100GT, FD</td>
+</tr>
+<tr>
+<td><span id="function-72"></span>72</td>
+<td>Fault light</td>
+<td>Blinks the <a href="/docs/en/faults/#blink-codes">fault code</a>. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware FD, EM100GT</a></td>
+<td>EM100GT, FD</td>
+</tr>
+</tbody>
+</table>
+<div class="sl-heading-wrapper level-h3"><h3 id="motor-and-its-sensors">Motor and its sensors</h3><a class="sl-anchor-link" href="#motor-and-its-sensors"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Motor and its sensors”</span></a></div>
+<table>
+<thead>
+<tr>
+<th>Number</th>
+<th>Name</th>
+<th>What it does, and how we know</th>
+<th>Firmware with code for it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span id="function-38"></span>38</td>
+<td>Motor sensor KTY83-122</td>
+<td>The motor has this temperature sensor. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94, 30</a> <strong>EM80S does nothing for it.</strong> It doesn’t measure the temperature of the motor, so nothing protects the motor from heat. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware EM80S</a></td>
+<td>All</td>
+</tr>
+<tr>
+<td><span id="function-52"></span>52</td>
+<td>Motor sensor KTY84-150</td>
+<td>The same for this type. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94, 30</a></td>
+<td>All but EM80S</td>
+</tr>
+<tr>
+<td><span id="function-53"></span>53</td>
+<td>Motor sensor MF52-103 (B3380)</td>
+<td>The same for this type. In V5.0 it is for another sensor, and would show far too much with this one. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware V5.0</a> <strong>94 and 30 have no code for it: the motor always reads 25 °C</strong> and nothing protects it from heat. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94, 30</a></td>
+<td>All but 30, 94, 260S, EM80S</td>
+</tr>
+<tr>
+<td><span id="function-22"></span>22</td>
+<td>Self-learning</td>
+<td><strong>Two meanings</strong>, see <a href="#self-learning">Self-learning</a></td>
+<td>All but 30</td>
+</tr>
+<tr>
+<td><span id="function-43"></span>43</td>
+<td>Motor direction</td>
+<td>See <a href="#direction-of-the-motor">Direction</a></td>
+<td>All but 94, 260S</td>
+</tr>
+<tr>
+<td><span id="function-45"></span>45</td>
+<td>Motor direction, 120°</td>
+<td>See <a href="#direction-of-the-motor">Direction</a></td>
+<td>All but 94, 260S</td>
+</tr>
+<tr>
+<td><span id="function-46"></span>46</td>
+<td>Motor direction, 60°</td>
+<td>See <a href="#direction-of-the-motor">Direction</a></td>
+<td>All but 94, 260S</td>
+</tr>
+</tbody>
+</table>
+<div class="sl-heading-wrapper level-h3"><h3 id="can-channel">CAN channel</h3><a class="sl-anchor-link" href="#can-channel"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “CAN channel”</span></a></div>
+<table>
+<thead>
+<tr>
+<th>Number</th>
+<th>Name</th>
+<th>What it does, and how we know</th>
+<th>Firmware with code for it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span id="function-121"></span>121 to 128</td>
+<td>CAN ID H, G, F, E, D, C, B, A</td>
+<td>Selects the <a href="/docs/en/protocol/can/#channels">CAN channel</a>. Counts only on port PD15, from the next start, and only in 94, 260S and 30. The options work <a href="#options-without-a-pin">as in 19</a>. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94, 260S, 30</a> In 30, only the IDs of requests and answers move. The messages that it sends by itself probably keep theirs. <a class="evidence guess" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Guess</a></td>
+<td>30, 94, 260S, V5.0, EM100GT, FD</td>
+</tr>
+</tbody>
+</table>
+<div class="sl-heading-wrapper level-h3"><h3 id="little-or-nothing-known">Little or nothing known</h3><a class="sl-anchor-link" href="#little-or-nothing-known"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Little or nothing known”</span></a></div>
+<table>
+<thead>
+<tr>
+<th>Number</th>
+<th>Name</th>
+<th>What it does, and how we know</th>
+<th>Firmware with code for it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span id="function-1"></span>1</td>
+<td>Not used</td>
+<td>Nothing. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware all read</a></td>
+<td>None</td>
+</tr>
+<tr>
+<td><span id="function-69"></span>69</td>
+<td>None</td>
+<td>Starts in park. Driving forward it is cruise, in park the park button, and otherwise <strong>reverse</strong>. Park comes back after standing for 30 seconds. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware EM80S</a></td>
+<td>EM80S</td>
+</tr>
+<tr>
+<td><span id="function-70"></span>70</td>
+<td>None</td>
+<td>In EM80S its pin is read after the start, and becomes one bit of the display message of 82. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware EM80S</a> In V5.0 something else, probably a hidden way to turn the speed limit off and on. <a class="evidence guess" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Guess</a></td>
+<td>V5.0, EM80S</td>
+</tr>
+<tr>
+<td><span id="function-73"></span>73</td>
+<td>Output by a variable resistor</td>
+<td>Nothing. Known only by its name. <a class="evidence software" href="/docs/en/sources/#votol-software"><span class="sr-only">Evidence: </span>Votol software</a></td>
+<td>None</td>
+</tr>
+<tr>
+<td><span id="function-74"></span>74</td>
+<td>Lead or lithium switch</td>
+<td>Nothing. Known only by its name. <a class="evidence software" href="/docs/en/sources/#votol-software"><span class="sr-only">Evidence: </span>Votol software</a></td>
+<td>None</td>
+</tr>
+<tr>
+<td><span id="function-75"></span>75</td>
+<td>Voltage switch</td>
+<td>In EM80S something else than its name: it starts in park, and is the park button there. Otherwise it is a gear button. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware EM80S</a> The name is from Votol’s program. <a class="evidence software" href="/docs/en/sources/#votol-software"><span class="sr-only">Evidence: </span>Votol software</a></td>
+<td>EM80S</td>
+</tr>
+<tr>
+<td><span id="function-76"></span>76</td>
+<td>None</td>
+<td>The same as <a href="#function-59">59</a>: cruise, and <strong>reverse</strong> while almost standing. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware EM80S</a></td>
+<td>EM80S</td>
+</tr>
+<tr>
+<td><span id="function-77"></span>77 to 79</td>
+<td>None</td>
+<td>Nothing. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware all read</a></td>
+<td>None</td>
+</tr>
+<tr>
+<td><span id="function-80"></span>80, 81</td>
+<td>None</td>
+<td>Probably two messages for a one-wire display, of 15 and 12 bytes. <a class="evidence guess" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Guess</a></td>
+<td>EM100GT</td>
+</tr>
+<tr>
+<td><span id="function-82"></span>82, 84, 88</td>
+<td>None</td>
+<td>Probably three messages for a one-wire display, of 14, 15 and 13 bytes. <a class="evidence guess" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Guess</a></td>
+<td>EM80S</td>
+</tr>
+<tr>
+<td><span id="function-83"></span>83, 85 to 87, 89 to 118</td>
+<td>None</td>
+<td>Nothing. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware all read</a></td>
+<td>None</td>
+</tr>
+</tbody>
+</table>
+<div class="sl-heading-wrapper level-h3"><h3 id="what-stays-open">What stays open</h3><a class="sl-anchor-link" href="#what-stays-open"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “What stays open”</span></a></div>
+<p><strong>No public source names the functions 69, 70 and 76 to 118.</strong> Searched on January 1, 2027: 69 projects on GitHub that mention Votol, a code search for the unusual names, and the web in English and Chinese. Only the lists of <a href="/docs/en/sources/#votol-aio">VotolAIO</a> and <a href="/docs/en/sources/#votol-configurator">votol-configurator</a> repeat names, both from Votol’s program.</p>
+<p>Most of them do nothing in all 13 programs. Eight have code in EM80S, V5.0 or EM100GT, and the tables above say what it does. Versions 94 and 30 do nothing for them. What the display messages of 80, 81, 82, 84 and 88 contain, and for which displays they are, is open.</p>
+<p>One user marks 33, 45, 48 and 53 as working, with Votol’s program 2.33. <a class="evidence claim" href="/docs/en/sources/#votol-aio"><span class="sr-only">Evidence: </span>Claim: VotolAIO</a> That doesn’t contradict the tables: they are empty in 94, but have code in most other versions.</p>
+<div class="sl-heading-wrapper level-h2"><h2 id="options-without-a-pin">Options without a pin</h2><a class="sl-anchor-link" href="#options-without-a-pin"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Options without a pin”</span></a></div>
+<p>Function 19, and the CAN IDs 121 to 128, don’t use the pin. Their options change how the vehicle drives: <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94, 30</a></p>
+<ul>
+<li><strong>SW:</strong> the motor brakes when the throttle is released, as strongly as “Regenerative braking (EBS)” in byte 48 says. It fades when almost standing.</li>
+<li><strong>LA:</strong> with the throttle partly open, the power falls as the motor turns faster. Version 30 calculates this differently.</li>
+<li><strong>Both:</strong> the motor can also brake while the throttle is open.</li>
+</ul>
+<p>If several ports have one of these functions, the last one in the order above counts in 94, 260S, 30 and FD. In the others, one port with an option is enough. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware all read</a> PD15 is the last in that order, so it wins there. It has function 19 in most factory tables. <a class="evidence claim" href="/docs/en/sources/#manuals"><span class="sr-only">Evidence: </span>Claim: manuals</a></p>
+<p>Owners report braking with a released throttle after they turned SW on. <a class="evidence claim" href="/docs/en/sources/#forum-main"><span class="sr-only">Evidence: </span>Claim: forum</a> On a Metacycle, 159 of 1203 moments with a released throttle had current flowing back into the battery. <a class="evidence vehicle" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Recorded on a vehicle</a> That fits, but doesn’t prove that this option did it.</p>
+<div class="sl-heading-wrapper level-h2"><h2 id="gear-button-and-reverse">Gear button and reverse</h2><a class="sl-anchor-link" href="#gear-button-and-reverse"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Gear button and reverse”</span></a></div>
+<p>In 94, 260S, EM100GT and FD, the gear button (7, and 27) has the same long press as 71. Holding it while almost standing turns on reverse, with the same change of the gear. This happens only if another port has 10, 31 or 36, or in 94 and 260S also 26. <strong>In 94 and 260S, the gear button can’t end reverse again.</strong> Only 71 or turning the vehicle off does. In EM100GT and FD, pressing it again ends reverse. The others have no long press. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware all read</a></p>
+<p>After brake or throttle ended cruise control, a button with SW needs two presses to start it again, because the first one only turns the button off. <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94</a></p>
+<div class="sl-heading-wrapper level-h2"><h2 id="self-learning">Self-learning</h2><a class="sl-anchor-link" href="#self-learning"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Self-learning”</span></a></div>
+<p>With function 22, some versions learn the order of the motor’s Hall sensors. This runs only while the controller starts, and the motor can turn by itself. Set the port back afterwards, or it can happen again at the next start.</p>
+<table>
+<thead>
+<tr>
+<th>Firmware</th>
+<th>What function 22 does</th>
+<th>How we know</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>94, EM100, EM80S, FD</td>
+<td>Self-learning</td>
+<td><a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 94, EM100, EM80S, FD</a></td>
+</tr>
+<tr>
+<td>260S, V5.0, EM100GT</td>
+<td>Self-learning, the same code</td>
+<td><a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 260S, V5.0, EM100GT</a></td>
+</tr>
+<tr>
+<td>CAN_63</td>
+<td>No learning. A gear switch: low or mid, and high after 5 seconds of throttle</td>
+<td><a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware CAN_63</a></td>
+</tr>
+<tr>
+<td>GD73, W232, EM50, V3V4</td>
+<td>No learning. It depends on the throttle, <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware W232, EM50, V3V4, GD73</a> probably as in CAN_63</td>
+<td><a class="evidence guess" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Guess</a></td>
+</tr>
+<tr>
+<td>30</td>
+<td>Nothing</td>
+<td><a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware 30</a></td>
+</tr>
+</tbody>
+</table>
+<p>One user marks it as the wire for learning. <a class="evidence claim" href="/docs/en/sources/#votol-aio"><span class="sr-only">Evidence: </span>Claim: VotolAIO</a> Another reports that LA is enough, without any wire. <a class="evidence claim" href="/docs/en/sources/#forum-main"><span class="sr-only">Evidence: </span>Claim: forum</a> It wasn’t tried on our vehicle.</p>
+<div class="sl-heading-wrapper level-h2"><h2 id="direction-of-the-motor">Direction of the motor</h2><a class="sl-anchor-link" href="#direction-of-the-motor"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Direction of the motor”</span></a></div>
+<p>43, 45 and 46 work only while the controller starts. They swap two wires of the motor in the program, and turn the angle of the Hall sensors. By how much depends on the firmware, which explains why Votol’s programs have different names for them:</p>
+<table>
+<thead>
+<tr>
+<th>Firmware</th>
+<th>43</th>
+<th>45</th>
+<th>46</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>EM100, GD73, EM80S</td>
+<td>0°</td>
+<td>120°: U plus, D minus, F none</td>
+<td>60°, the same</td>
+</tr>
+<tr>
+<td>30, CAN_63</td>
+<td>0°</td>
+<td>−120°</td>
+<td>+120°</td>
+</tr>
+<tr>
+<td>V5.0, EM100GT, FD, W232, EM50, V3V4</td>
+<td>0°</td>
+<td>−120°</td>
+<td>+120°</td>
+</tr>
+<tr>
+<td>94 and 260S</td>
+<td>Nothing</td>
+<td>Nothing</td>
+<td>Nothing</td>
+</tr>
+</tbody>
+</table>
+<p>How we know: <a class="evidence firmware" href="/docs/en/firmware/versions/"><span class="sr-only">Evidence: </span>Firmware all read</a></p>
+<div class="sl-heading-wrapper level-h2"><h2 id="older-numbers">Older numbers</h2><a class="sl-anchor-link" href="#older-numbers"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Older numbers”</span></a></div>
+<p>Votol’s programs from 2018 have other functions from number 35 up, so a settings file from then can mean something else. The firmware of that time wasn’t read. <a class="evidence software" href="/docs/en/sources/#votol-software"><span class="sr-only">Evidence: </span>Votol software</a></p>
+<table>
+<thead>
+<tr>
+<th>Number</th>
+<th>Meaning in 2018</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 to 34</td>
+<td>As today. 20 was called safe start</td>
+</tr>
+<tr>
+<td>35, 36</td>
+<td>Current plus, gears with two currents</td>
+</tr>
+<tr>
+<td>37, 38</td>
+<td>KTY83 sensor, one-wire display for AMD</td>
+</tr>
+<tr>
+<td>39, 40</td>
+<td>Park and pre-charge for ANERDA</td>
+</tr>
+<tr>
+<td>41, 42</td>
+<td>Main relay, four gears</td>
+</tr>
+<tr>
+<td>43, 44</td>
+<td>Gear up, gear down</td>
+</tr>
+<tr>
+<td>45 to 48</td>
+<td>Park, brake high plus, brake low plus, two gears</td>
+</tr>
+<tr>
+<td>49, 50</td>
+<td>Speed button with sport current, gears for ANERDA</td>
+</tr>
+</tbody>
+</table>
+<div class="sl-heading-wrapper level-h2"><h2 id="factory-settings-of-the-ports">Factory settings of the ports</h2><a class="sl-anchor-link" href="#factory-settings-of-the-ports"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Factory settings of the ports”</span></a></div>
+<p>From the tables in manuals. <a class="evidence claim" href="/docs/en/sources/#manuals"><span class="sr-only">Evidence: </span>Claim: manuals</a> A controller made for one vehicle can differ, as the Metacycle shows. An empty cell means that we have nothing for it.</p>
+<table>
+<thead>
+<tr>
+<th>Port</th>
+<th>EM30S to EM150S</th>
+<th>EM100 with anti-theft</th>
+<th>EM150SP, from March 2020</th>
+<th>EM150-2, 200-2, 260-2</th>
+<th>Metacycle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PD0</td>
+<td>2</td>
+<td></td>
+<td>12</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>PA11</td>
+<td></td>
+<td></td>
+<td></td>
+<td>2</td>
+<td>12</td>
+</tr>
+<tr>
+<td>PB3</td>
+<td>18</td>
+<td></td>
+<td>18 SW</td>
+<td>38</td>
+<td>38</td>
+</tr>
+<tr>
+<td>PD1</td>
+<td>6</td>
+<td></td>
+<td>6</td>
+<td>17 SW</td>
+<td>18</td>
+</tr>
+<tr>
+<td>PA12</td>
+<td>8</td>
+<td></td>
+<td>8</td>
+<td>6</td>
+<td></td>
+</tr>
+<tr>
+<td>PC15</td>
+<td>9, or 17 SW</td>
+<td>8</td>
+<td>17 SW</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>PA0</td>
+<td>10 or 38</td>
+<td></td>
+<td>38</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>PB9</td>
+<td>11</td>
+<td></td>
+<td>11</td>
+<td>16</td>
+<td>16</td>
+</tr>
+<tr>
+<td>PB4</td>
+<td>12</td>
+<td>17 SW</td>
+<td>6 SW</td>
+<td>11</td>
+<td>11</td>
+</tr>
+<tr>
+<td>PA15</td>
+<td></td>
+<td>2</td>
+<td></td>
+<td>10</td>
+<td>10</td>
+</tr>
+<tr>
+<td>PB2</td>
+<td></td>
+<td>6</td>
+<td>2</td>
+<td>18 SW</td>
+<td>17</td>
+</tr>
+<tr>
+<td>PC14</td>
+<td>10</td>
+<td>10</td>
+<td>10</td>
+<td></td>
+<td>8</td>
+</tr>
+<tr>
+<td>PB5</td>
+<td>16</td>
+<td></td>
+<td>16</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>PD15</td>
+<td>19 IO and LA</td>
+<td></td>
+<td></td>
+<td>19</td>
+<td>19 SW and LA</td>
+</tr>
+</tbody>
+</table>
+<p>The Metacycle column was read from one. <a class="evidence vehicle" href="/docs/en/how-we-know/#marks"><span class="sr-only">Evidence: </span>Recorded on a vehicle</a> An EM-50 from 2019 matches the first column, except for function 7 with SW on PD1 (<a href="https://endless-sphere.com/sphere/goto/post?id=1489712">pictures</a>). <a class="evidence claim" href="/docs/en/sources/#forum-main"><span class="sr-only">Evidence: </span>Claim: forum</a></p></div><footer class="sl-flex" data-astro-cid-ddtxxk7k><div class="meta sl-flex" data-astro-cid-ddtxxk7k><a href="https://github.com/Revvia/revvia.github.io/edit/master/docs/src/content/docs/en/settings/ports.mdx" class="sl-flex print:hidden" data-astro-cid-qlekgd3o><svg data-astro-cid-qlekgd3o="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.2em;" data-astro-cid-hkc32dio><path d="M22 7.24a1 1 0 0 0-.29-.71l-4.24-4.24a1 1 0 0 0-1.1-.22 1 1 0 0 0-.32.22l-2.83 2.83L2.29 16.05a1 1 0 0 0-.29.71V21a1 1 0 0 0 1 1h4.24a1 1 0 0 0 .76-.29l10.87-10.93L21.71 8c.1-.1.17-.2.22-.33a1 1 0 0 0 0-.24v-.14l.07-.05ZM6.83 20H4v-2.83l9.93-9.93 2.83 2.83L6.83 20ZM18.17 8.66l-2.83-2.83 1.42-1.41 2.82 2.82-1.41 1.42Z"/></svg>Edit page</a></div><div class="pagination-links print:hidden" dir="ltr" data-astro-cid-b5raizh3><a href="/docs/en/settings/" rel="prev" data-astro-cid-b5raizh3><svg data-astro-cid-b5raizh3="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.5rem;" data-astro-cid-hkc32dio><path d="M17 11H9.41l3.3-3.29a1.004 1.004 0 1 0-1.42-1.42l-5 5a1 1 0 0 0-.21.33 1 1 0 0 0 0 .76 1 1 0 0 0 .21.33l5 5a1.002 1.002 0 0 0 1.639-.325 1 1 0 0 0-.219-1.095L9.41 13H17a1 1 0 0 0 0-2Z"/></svg><span data-astro-cid-b5raizh3>Previous<br data-astro-cid-b5raizh3><span class="link-title" data-astro-cid-b5raizh3>Settings</span></span></a><a href="/docs/en/settings/calibration/" rel="next" data-astro-cid-b5raizh3><svg data-astro-cid-b5raizh3="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.5rem;" data-astro-cid-hkc32dio><path d="M17.92 11.62a1.001 1.001 0 0 0-.21-.33l-5-5a1.003 1.003 0 1 0-1.42 1.42l3.3 3.29H7a1 1 0 0 0 0 2h7.59l-3.3 3.29a1.002 1.002 0 0 0 .325 1.639 1 1 0 0 0 1.095-.219l5-5a1 1 0 0 0 .21-.33 1 1 0 0 0 0-.76Z"/></svg><span data-astro-cid-b5raizh3>Next<br data-astro-cid-b5raizh3><span class="link-title" data-astro-cid-b5raizh3>Calibration</span></span></a></div></footer></div></div></main></div></div></div></div></body></html>
