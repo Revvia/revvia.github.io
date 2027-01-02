@@ -140,8 +140,8 @@ const readCell = <Row>(
     row: Row,
     { decimals, property, tenths }: Column<Row>
 ) => {
-    // Rides and recordings from before 2027 have samples without the battery
-    // level.
+    // Older rides and recordings have samples without the battery level, and with
+    // a tenth of the axis values.
     const value = (row[property] ?? null) as number | null;
     const tenth = ((tenths && row[tenths]) ?? null) as number | null;
 

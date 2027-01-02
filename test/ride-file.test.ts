@@ -355,7 +355,6 @@ test('older rides have a tenth of the axis values, and show the same numbers', (
         ['qCurrent', 'qCurrentRaw', 500],
         ['dCurrent', 'dCurrentRaw', -32768],
         ['qVoltage', 'qVoltageRaw', 32767],
-        // 1.1 * 10 isn't exactly 11.
         ['dVoltage', 'dVoltageRaw', 11],
     ] as const;
     const [, , first, second] = ride.samples;
@@ -383,9 +382,16 @@ test('older rides have a tenth of the axis values, and show the same numbers', (
         });
     });
     assert.deepEqual(parseRide(JSON.stringify(file)).samples, expected);
+    // Somebody edited it. The controller only sends whole numbers.
+    const cell = columns.indexOf('qCurrent');
+    rows[0][cell] = 1.14;
+    assert.equal(parseRide(JSON.stringify(file)).samples[0].qCurrentRaw, 11);
+
     // More than two bytes can hold
-    rows[0][columns.indexOf('qCurrent')] = 3276.9;
-    assert.throws(() => parseRide(JSON.stringify(file)), /REV_6501/);
+    for (const wrong of [3276.9, -3276.9]) {
+        rows[0][cell] = wrong;
+        assert.throws(() => parseRide(JSON.stringify(file)), /REV_6501/);
+    }
 });
 
 test('a phone or a clock can not make a file that does not open', () => {
