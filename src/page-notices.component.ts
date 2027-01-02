@@ -7,6 +7,7 @@ import { ControllerService } from './services/controller.service';
 import { faultName } from './controller/show';
 import { HistoryService } from './services/history.service';
 import { Notice, NoticeAction, NoticeId, notices } from './controller/notices';
+import { RestartService } from './services/restart.service';
 import { SettingsService } from './services/settings.service';
 import { TabService } from './services/tab.service';
 import { WriteService } from './services/write.service';
@@ -65,6 +66,9 @@ import { WriteService } from './services/write.service';
             <button *if="notice.action" @click="act(notice.action)">
                 {{text('action.' + notice.action)}}
             </button>
+            <button *if="notice.other" @click="act(notice.other)">
+                {{text('action.' + notice.other)}}
+            </button>
             <button
                 *if="notice.closable"
                 class="close"
@@ -86,6 +90,7 @@ export class PageNoticesComponent extends BaseComponent {
     private readonly _bluetoothService = di(BluetoothService);
     private readonly _connectService = di(ConnectService);
     private readonly _controllerService = di(ControllerService);
+    private readonly _restartService = di(RestartService);
     private readonly _settingsService = di(SettingsService);
     private readonly _tabService = di(TabService);
     private readonly _writeService = di(WriteService);
@@ -100,6 +105,7 @@ export class PageNoticesComponent extends BaseComponent {
                 this._tabService.selected(),
                 this._writeService.state(),
                 this._bluetoothService.hint(),
+                this._restartService.error(),
             ]),
             ([
                 { cancelled, error, waiting, way },
@@ -109,6 +115,7 @@ export class PageNoticesComponent extends BaseComponent {
                 tab,
                 { phase, task, unreadable },
                 bridge,
+                restartError,
             ]) => {
                 const all = notices(
                     {
@@ -118,10 +125,14 @@ export class PageNoticesComponent extends BaseComponent {
                         bridge,
                         isBridge: this._bluetoothService.isBridge,
                         canReconnect: !!way,
+                        canRestartAdapter:
+                            this.page !== 'connect' &&
+                            this._restartService.hasAdapter,
                         cancelled,
                         closing: waiting,
                         connectError: error,
                         faults: faults.map((bit) => faultName(bit, this._text)),
+                        restartError,
                         settings,
                         showsLocked:
                             this.page === 'write' ||
@@ -158,8 +169,9 @@ export class PageNoticesComponent extends BaseComponent {
                         // These two say more about silence.
                         case 'firmware':
                             return notice.id !== 'noAnswer' && isUrgent(notice);
+                        // This one also says why it didn't restart.
                         case 'write':
-                            return notice.id !== 'noAnswer';
+                            return !['noAnswer', 'restart'].includes(notice.id);
                         default:
                             return true;
                     }
@@ -175,6 +187,7 @@ export class PageNoticesComponent extends BaseComponent {
             closeFile: () => this._settingsService.closeFile(),
             connect: () => history.pushState({}, '', '/connect'),
             reconnect: () => this._connectService.reconnect(),
+            restartAdapter: () => this._restartService.restartAdapter(),
             showFaults: () => this._tabService.select('dashboard'),
             showUnlock: () => history.pushState({}, '', '/unlock'),
             showWrite: () => history.pushState({}, '', '/write'),
@@ -187,6 +200,8 @@ export class PageNoticesComponent extends BaseComponent {
     close(id: NoticeId) {
         if (id === 'error') {
             this._controllerService.clearError();
+        } else if (id === 'restart') {
+            this._restartService.clearError();
         } else if (id === 'edits') {
             this._settingsService.clearEditsNews();
         } else if (id === 'keptEdits') {

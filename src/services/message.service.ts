@@ -1,7 +1,12 @@
 import { BehaviorSubject, Observable, Subject, Subscription } from 'rxjs';
 import { di } from 'fudgel';
 import { FirmwareOrder } from '../firmware/upload';
-import { isReadRequest, resetPayload, toHex } from '../controller/protocol';
+import {
+    isReadRequest,
+    resetAdapterPayload,
+    resetPayload,
+    toHex,
+} from '../controller/protocol';
 import { LogService } from './log.service';
 import { Problem } from '../controller/problem';
 import { RemoteOrder } from '../controller/remote-control';
@@ -113,7 +118,18 @@ export class MessageService {
         await adapter.sendBytes(FirmwareOrder.cancel(order));
     }
 
-    // Restarts the controller. Only WriteService may do that, after a write.
+    // Restarts the blue adapter. Another one could do anything with this.
+    async sendAdapterRestart(
+        sending: (payload: Uint8Array) => void
+    ): Promise<void> {
+        this._checkBlueAdapter();
+        const payload = resetAdapterPayload();
+        sending(payload.slice());
+        await this._send(payload);
+    }
+
+    // Restarts the controller. Only WriteService may do that, after a write, and
+    // RestartService, when the user asked for it.
     async sendRestart(sending: (payload: Uint8Array) => void): Promise<void> {
         this._checkOpen();
         const payload = resetPayload();
@@ -125,8 +141,9 @@ export class MessageService {
         return this._state.asObservable();
     }
 
-    // Without this adapter, the file would go to a controller that is connected
-    // directly, and those need other firmware.
+    // Without this adapter, a firmware file would go to a controller that is connected
+    // directly, and those need other firmware. The message is about that, because the
+    // button to restart the adapter is only there with this one.
     private _checkBlueAdapter() {
         const openInterface = this._checkOpen();
 

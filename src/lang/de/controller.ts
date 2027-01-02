@@ -19,6 +19,7 @@ export const deController: LanguageData = {
     'state.comparing': 'Vergleicht…',
     'state.remote': 'Fernsteuerung…',
     'state.updating': 'Update läuft…',
+    'state.restarting': 'Neustart…',
     'header.connection': 'Verbindung:',
     'header.fault': 'Fehler. Auf dem Dashboard anzeigen.',
 
@@ -38,6 +39,7 @@ export const deController: LanguageData = {
         'Die Schaltfläche zum Fortfahren kann jetzt benutzt werden.',
     'action.keep': 'Abbrechen',
     'action.reconnect': 'Neu verbinden',
+    'action.restartAdapter': 'Adapter neu starten',
     'action.showFaults': 'Anzeigen',
     'action.showUnlock': 'Entsperren',
     'action.showVehicle': 'Einstellungen des Controllers anzeigen',
@@ -1475,6 +1477,13 @@ export const deController: LanguageData = {
     'dangerous.canIdNone':
         'Kein Port wählt eine aus, daher ist es wahrscheinlich die Standard-ID (A).',
     'dangerous.canIdPort': 'ausgewählt von Port {name}',
+    'dangerous.restart': 'Neustart',
+    'dangerous.restartHelp':
+        'Das unterbricht den Antrieb für ein paar Sekunden. Es löscht auch Fehler, die vorbei sind.',
+    'dangerous.restartLearning':
+        '⚠ Selbstlernen kann eingeschaltet sein. Dann kann sich der Motor beim nächsten Start von selbst drehen.',
+    'dangerous.restartSilent':
+        'Der Controller antwortet nicht, deshalb kann Revvia nicht sehen, ob sich der Motor dreht. Ein Neustart unterbricht den Antrieb.',
     'dangerous.remote': 'Fernsteuerung',
     'dangerous.firmware': 'Firmware aufspielen',
 

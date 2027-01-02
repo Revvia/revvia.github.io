@@ -22,7 +22,8 @@ export interface LinkTransport {
         order: RemoteOrder,
         sending: (payload: Uint8Array) => void
     ): Promise<void>;
-    // The same for the message that restarts the controller
+    // The same for the messages that restart the blue adapter, or the controller
+    sendAdapterRestart(sending: (payload: Uint8Array) => void): Promise<void>;
     sendRestart(sending: (payload: Uint8Array) => void): Promise<void>;
 }
 
@@ -44,7 +45,8 @@ export interface LinkSession {
     sendPage(order: WriteOrder, timeout: number): Promise<void>;
     // The same for a message of remote control
     sendRemote(order: RemoteOrder, timeout: number): Promise<void>;
-    // The same for the message that restarts the controller
+    // The same for the messages that restart the blue adapter, or the controller
+    sendAdapterRestart(timeout: number): Promise<void>;
     sendRestart(timeout: number): Promise<void>;
     // The same for the next part of a firmware file, and for ending it early
     sendFirmware(order: FirmwareOrder, timeout: number): Promise<void>;
@@ -130,6 +132,10 @@ export class ControllerLink {
             quiet: (ms) => this._quiet(signal, ms),
             request: (payload, timeout, accept) =>
                 this._request(signal, payload, timeout, accept),
+            sendAdapterRestart: (timeout) =>
+                this._sendOnce(signal, timeout, () =>
+                    this._transport.sendAdapterRestart(this._sending)
+                ),
             sendFirmware: (order, timeout) =>
                 this._sendOnce(signal, timeout, () =>
                     this._transport.sendFirmware(order)

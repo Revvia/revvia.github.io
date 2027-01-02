@@ -19,6 +19,7 @@ export const jaController: LanguageData = {
     'state.comparing': '比較中…',
     'state.remote': '遠隔操作…',
     'state.updating': '更新中…',
+    'state.restarting': '再起動中…',
     'header.connection': '接続:',
     'header.fault': '異常があります。ダッシュボードに表示します。',
 
@@ -33,6 +34,7 @@ export const jaController: LanguageData = {
     'confirm.ready': '続行ボタンが使えるようになりました。',
     'action.keep': 'キャンセル',
     'action.reconnect': '再接続',
+    'action.restartAdapter': 'アダプターを再起動',
     'action.showFaults': '表示',
     'action.showUnlock': 'ロック解除',
     'action.showVehicle': 'コントローラーの設定を表示',
@@ -1449,6 +1451,13 @@ export const jaController: LanguageData = {
     'dangerous.canIdNone':
         'どのポートも選択していないため、既定値(A)の可能性が高いです。',
     'dangerous.canIdPort': 'ポート{name}で選択',
+    'dangerous.restart': '再起動',
+    'dangerous.restartHelp':
+        'これによって駆動が数秒間切れます。すでに解消した異常も消去されます。',
+    'dangerous.restartLearning':
+        '⚠ 自己学習がオンになっている可能性があります。その場合、次の起動時に、モーターがひとりでに回転するおそれがあります。',
+    'dangerous.restartSilent':
+        'コントローラーが応答しないため、Revviaはモーターが回転しているかどうかを確認できません。再起動すると駆動が切れます。',
     'dangerous.remote': '遠隔操作',
     'dangerous.firmware': 'ファームウェアの書き込み',
 

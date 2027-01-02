@@ -22,6 +22,7 @@ const setup = () => {
             sendFirmware: async () => {},
             sendPage: async () => {},
             sendRemote: async () => {},
+            sendAdapterRestart: async () => {},
             sendRestart: async () => {},
         },
         () => {}

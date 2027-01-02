@@ -19,6 +19,7 @@ export const idController: LanguageData = {
     'state.comparing': 'Membandingkan…',
     'state.remote': 'Kendali jarak jauh…',
     'state.updating': 'Memperbarui…',
+    'state.restarting': 'Memulai ulang…',
     'header.connection': 'Koneksi:',
     'header.fault': 'Gangguan. Tampilkan di dasbor.',
 
@@ -35,6 +36,7 @@ export const idController: LanguageData = {
     'confirm.ready': 'Tombol untuk melanjutkan dapat digunakan sekarang.',
     'action.keep': 'Batal',
     'action.reconnect': 'Hubungkan lagi',
+    'action.restartAdapter': 'Mulai ulang adaptor',
     'action.showFaults': 'Tampilkan',
     'action.showUnlock': 'Buka kunci',
     'action.showVehicle': 'Tampilkan pengaturan kontroler',
@@ -1441,6 +1443,13 @@ export const idController: LanguageData = {
     'dangerous.canIdNone':
         'Tidak ada port yang memilihnya, jadi kemungkinan yang berlaku adalah standarnya (A).',
     'dangerous.canIdPort': 'dipilih oleh port {name}',
+    'dangerous.restart': 'Mulai ulang',
+    'dangerous.restartHelp':
+        'Ini memutus tenaga penggerak selama beberapa detik. Ini juga menghapus gangguan yang sudah berlalu.',
+    'dangerous.restartLearning':
+        '⚠ Self-learning mungkin aktif. Jika demikian, motor penggerak mungkin berputar sendiri saat kontroler mulai berikutnya.',
+    'dangerous.restartSilent':
+        'Kontroler tidak menjawab, jadi Revvia tidak dapat melihat apakah motor penggerak sedang berputar. Memulai ulang memutus tenaga penggerak.',
     'dangerous.remote': 'Kendali jarak jauh',
     'dangerous.firmware': 'Pemasangan firmware',
 

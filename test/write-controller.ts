@@ -80,6 +80,11 @@ export class SimulatedController {
     obeysReset = true;
     // How often RESET arrived
     resets = 0;
+    // The user can also restart it without a write before.
+    mayReset = false;
+    // How often RESTT arrived. Only the blue adapter knows it, and the controller
+    // never gets it.
+    adapterRestarts = 0;
     // It only keeps what this returns.
     stores: (next: number[], now: number[]) => number[] = (next) => next;
     // Restarting forgets what was written.
@@ -202,7 +207,7 @@ export class SimulatedController {
             // Also pages that got lost on the way
             const last = this.received.findLast((x) => x[3] === 0x50);
 
-            if (this.rpm || last?.[4] !== 7) {
+            if (this.rpm || (last?.[4] !== 7 && !this.mayReset)) {
                 this.wrong.push('RESET at the wrong time');
             }
 
@@ -215,6 +220,12 @@ export class SimulatedController {
                 }
 
                 setTimeout(() => this.rebooted(), this.rebootDelay);
+            }
+        } else if (text === 'RESTT') {
+            this.adapterRestarts += 1;
+
+            if (bytes.slice(8, 22).some(Boolean)) {
+                this.wrong.push(`RESTT with something else: ${bytes}`);
             }
         } else if (bytes[3] === 0x50 && bytes[4] >= 1 && bytes[4] <= 7) {
             this._program(bytes[4], bytes.slice(5, 22));

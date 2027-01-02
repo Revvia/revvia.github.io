@@ -4,6 +4,7 @@ import { LogService } from './log.service';
 import { MessageInterface } from './message.service';
 import { map } from 'rxjs/operators';
 import { errorName, Problem } from '../controller/problem';
+import { PinFilter } from '../controller/pin-filter';
 import { isSlcanDevice } from '../recording/slcan';
 import { isBridgePort, isChipPort, usbBridge } from './usb-bridge';
 import { usbId, UsbSerialPort } from './usb-serial-port';
@@ -355,6 +356,7 @@ export class SerialService implements MessageInterface {
         cancelled: () => boolean
     ) {
         this._logService.event('Setting up reader');
+        const filter = new PinFilter();
         let ended = false;
 
         while (!cancelled() && port.readable && !ended) {
@@ -369,7 +371,7 @@ export class SerialService implements MessageInterface {
                         break;
                     }
 
-                    this._receive.next(value);
+                    this._receive.next(filter.hide(value));
                 }
             } catch (error) {
                 this._logService.event(`Error reading from port: ${error}`);

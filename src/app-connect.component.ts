@@ -5,7 +5,9 @@ import {
     ControllerService,
     ControllerState,
     isConnected,
+    isFree,
 } from './services/controller.service';
+import { RestartService } from './services/restart.service';
 import { SerialMethod, SerialService } from './services/serial.service';
 
 @Component('app-connect', {
@@ -91,6 +93,13 @@ import { SerialMethod, SerialService } from './services/serial.service';
                 <button .disabled="isBusy" @click="cancel()">
                     {{text(connected ? 'action.disconnect' : 'action.cancel')}}
                 </button>
+                <button
+                    *if="hasRestart"
+                    .disabled="!canRestart"
+                    @click="restartAdapter()"
+                >
+                    {{text('action.restartAdapter')}}
+                </button>
             </div>
         </div>
         <docs-link page="connecting"></docs-link>
@@ -100,13 +109,17 @@ export class AppConnectComponent extends BaseComponent {
     bluetoothApps: boolean;
     bluetoothSupported: boolean;
     cable: SerialMethod | null;
+    canRestart = false;
     connected = false;
+    // The adapter can be restarted.
+    hasRestart = false;
     // The connection must not end now.
     isBusy = false;
     otherCable: SerialMethod | null = null;
     state: ControllerState = 'notConnected';
     waiting = false;
     private readonly _connectService = di(ConnectService);
+    private readonly _restartService = di(RestartService);
 
     constructor() {
         super();
@@ -114,7 +127,9 @@ export class AppConnectComponent extends BaseComponent {
         this.bluetoothSupported = this._connectService.bluetoothSupported;
         this.cable = di(SerialService).methods()[0] ?? null;
         this._watch(di(ControllerService).status(), ({ state }) => {
+            this.canRestart = isFree(state);
             this.connected = isConnected(state);
+            this.hasRestart = this.connected && this._restartService.hasAdapter;
             this.isBusy = state === 'updating' || state === 'writing';
             this.state = state;
             this.waiting = state === 'connecting';
@@ -135,5 +150,9 @@ export class AppConnectComponent extends BaseComponent {
         if (connected && location.pathname === '/connect') {
             history.pushState({}, '', '/controller');
         }
+    }
+
+    restartAdapter() {
+        this._restartService.restartAdapter();
     }
 }

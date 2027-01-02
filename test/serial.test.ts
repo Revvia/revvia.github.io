@@ -502,3 +502,18 @@ test('only the blue adapter counts as one', async () => {
     await service.disconnect();
     assert.equal(service.isBlueAdapter(), false);
 });
+
+test('the PIN of the blue adapter stays out of everything', async () => {
+    const { port, received, service } = setup();
+    await service.connect();
+
+    for (const part of ['AT+P', 'IN75', '39\r\n']) {
+        port.controller.enqueue(
+            Uint8Array.from([...part].map((x) => x.charCodeAt(0)))
+        );
+        await settle();
+    }
+
+    assert.equal(String.fromCharCode(...received.flat()), 'AT+PIN****\r\n');
+    await service.disconnect();
+});

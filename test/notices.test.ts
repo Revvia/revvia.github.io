@@ -372,3 +372,28 @@ test('what is open after a write is an error, and the rest a warning', () => {
         assert.equal(notice.level, level, write);
     }
 });
+
+test('silence offers to restart the adapter, when it can do that', () => {
+    const input = { isBridge: true, status: status('noAnswer') };
+    assert.equal(show(input)[0].other, undefined);
+    const [notice] = show({ ...input, canRestartAdapter: true });
+    assert.deepEqual(
+        [notice.action, notice.other],
+        ['tryAgain', 'restartAdapter']
+    );
+    assert.deepEqual(
+        show({ canRestartAdapter: true, status: status('live') }),
+        []
+    );
+});
+
+test('why nothing was restarted can be dismissed', () => {
+    const [notice] = show({
+        restartError: 'It turns.',
+        status: status('live'),
+    });
+    assert.deepEqual(
+        [notice.id, notice.text, notice.closable],
+        ['restart', 'It turns.', true]
+    );
+});

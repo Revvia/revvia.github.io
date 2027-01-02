@@ -58,6 +58,9 @@ export interface ControllerConnection {
     // again by itself. Returns false when that isn't possible.
     restart(): boolean;
     send(payload: Uint8Array): Promise<void>;
+    // The same as sendPage() for the message that restarts the blue adapter. Only
+    // that one gets it.
+    sendAdapterRestart(sending: (payload: Uint8Array) => void): Promise<void>;
     // Sends the next part of a firmware file. Only the blue adapter gets it.
     sendFirmware(order: FirmwareOrder): Promise<void>;
     // Sends the next page of settings. "sending" gets it right before that.
@@ -90,6 +93,8 @@ export type ControllerState =
     | 'comparing'
     // The app controls the motor.
     | 'remote'
+    // The controller or the adapter restarts, without a write before it.
+    | 'restarting'
     // The adapter gets firmware, or the controller does.
     | 'updating'
     // Like comparing, before, during and after writing them
@@ -106,13 +111,18 @@ export interface ControllerStatus {
     state: ControllerState;
 }
 
-export const isConnected = (state: ControllerState) =>
+// Connected, and nothing else uses the connection
+export const isFree = (state: ControllerState) =>
     state === 'reading' ||
     state === 'noAnswer' ||
     state === 'live' ||
-    state === 'paused' ||
+    state === 'paused';
+
+export const isConnected = (state: ControllerState) =>
+    isFree(state) ||
     state === 'comparing' ||
     state === 'remote' ||
+    state === 'restarting' ||
     state === 'updating' ||
     state === 'writing';
 
@@ -125,6 +135,20 @@ export interface RemoteSession {
     read(): Promise<Settings | null>;
     // Resolves when it was sent, and doesn't wait for the answer
     send(order: RemoteOrder): Promise<void>;
+}
+
+// What a restart can do while nothing else uses the connection. Everything fails after
+// the connection ended.
+export interface RestartSession {
+    // Null without an answer. Only right after read().
+    live(): Promise<LiveData | null>;
+    pause(ms: number): Promise<void>;
+    // Null without a complete answer
+    read(): Promise<Settings | null>;
+    sendAdapterRestart(): Promise<void>;
+    // Only right after live(), unless the controller is silent. There is no way to know
+    // if it does it.
+    sendRestart(isSilent: boolean): Promise<void>;
 }
 
 // What an update of the firmware can do while nothing else uses the connection.
@@ -183,6 +207,8 @@ const defaultConnection = (): ControllerConnection => {
         // A cable that doesn't send has to be plugged in again.
         restart: () => bluetoothService.restart(),
         send: (payload) => messageService.sendMessage(payload),
+        sendAdapterRestart: (sending) =>
+            messageService.sendAdapterRestart(sending),
         sendFirmware: (order) => messageService.sendFirmware(order),
         sendPage: (order, sending) => messageService.sendPage(order, sending),
         sendRemote: (order, sending) =>
@@ -217,7 +243,8 @@ const defaultConnection = (): ControllerConnection => {
 // Talks to the controller. By itself, it only sends LDGET and SHOW, which read.
 // WriteService sends settings and restarts the controller, with whileWriting(), and
 // RemoteService controls the motor, with whileRemote(). FirmwareService updates the
-// firmware, with whileUpdating(). Nothing ever sends anything else that changes the
+// firmware, with whileUpdating(). RestartService restarts the controller or the
+// adapter, with whileRestarting(). Nothing ever sends anything else that changes the
 // controller.
 //
 // One loop runs for as long as there is a connection. It reads the settings and
@@ -256,8 +283,10 @@ export class ControllerService {
     private _i18nService = di(I18nService);
     // Pages of the last read may still come, even on the next connection.
     private _incomplete = false;
-    // Only WriteService, RemoteService or FirmwareService sends something.
-    private _reserved: 'comparing' | 'remote' | 'updating' | 'writing' | null =
+    // Only WriteService, RemoteService, FirmwareService or RestartService sends
+    // something.
+    private _reserved:
+        'comparing' | 'remote' | 'restarting' | 'updating' | 'writing' | null =
         null;
     private _lastAnswer = 0;
     // To notice another controller. Survives reconnecting.
@@ -412,6 +441,35 @@ export class ControllerService {
                     session.sendRemote(order, this.timing.remoteTimeout),
             })
         );
+    }
+
+    // Only for RestartService. The same as whileWriting(). The settings are read again
+    // after it.
+    async whileRestarting(
+        task: (session: RestartSession) => Promise<void>
+    ): Promise<void> {
+        await this._whileReserved('restarting', (link) => {
+            const session = this._writeSession(link, () => {});
+
+            return task({
+                live: session.live,
+                pause: session.pause,
+                read: session.read,
+                sendAdapterRestart: async () => {
+                    // It makes up some of the settings, and starts over.
+                    this._distrust();
+                    await link.sendAdapterRestart(this.timing.writeTimeout);
+                },
+                sendRestart: async (isSilent) => {
+                    if (isSilent) {
+                        this._distrust();
+                        await link.sendRestart(this._writeTimeout);
+                    } else {
+                        await session.sendRestart();
+                    }
+                },
+            });
+        });
     }
 
     // Only for FirmwareService. The same as whileWriting(). The settings are read again

@@ -1,5 +1,11 @@
 import { BaseComponent } from './shared/base-component';
 import { Component, css, di, html } from 'fudgel';
+import {
+    ControllerService,
+    isConnected,
+    isFree,
+} from './services/controller.service';
+import { RestartService } from './services/restart.service';
 import { SettingsService } from './services/settings.service';
 import { showCanId } from './controller/show';
 
@@ -33,6 +39,13 @@ import { showCanId } from './controller/show';
             <div class="value">{{canId}}</div>
             <div>{{text('dangerous.canIdHelp')}}</div>
         </section>
+        <section *if="connected">
+            <h2>{{text('dangerous.restart')}}</h2>
+            <div>{{text('dangerous.restartHelp')}}</div>
+            <button .disabled="!canRestart" @click="restart()">
+                {{text('write.button.restart')}}
+            </button>
+        </section>
         <section>
             <h2>{{text('dangerous.remote')}}</h2>
             <a class="button" href="/remote">{{text('remote.open')}}</a>
@@ -45,11 +58,22 @@ import { showCanId } from './controller/show';
 })
 export class ControllerDangerousComponent extends BaseComponent {
     canId = '';
+    canRestart = false;
+    connected = false;
+    private readonly _restartService = di(RestartService);
 
     constructor() {
         super();
+        this._watch(di(ControllerService).status(), ({ state }) => {
+            this.canRestart = isFree(state);
+            this.connected = isConnected(state);
+        });
         this._watch(di(SettingsService).state(), ({ viewed }) => {
             this.canId = viewed ? showCanId(viewed.current, this._text) : '';
         });
+    }
+
+    restart() {
+        this._restartService.restartController();
     }
 }

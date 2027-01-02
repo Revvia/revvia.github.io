@@ -21,6 +21,7 @@ globalThis.localStorage = {
     setItem: (key: string, value: string) => void storage.set(key, value),
 } as any;
 const { AppChangesComponent } = await import('../src/app-changes.component');
+const { AppConnectComponent } = await import('../src/app-connect.component');
 const { AppControllerComponent } =
     await import('../src/app-controller.component');
 const { AppRootComponent } = await import('../src/app-root.component');
@@ -35,6 +36,8 @@ const { ConfirmDialogComponent } =
     await import('../src/shared/confirm-dialog.component');
 const { ConfirmService } = await import('../src/services/confirm.service');
 const { ConnectService } = await import('../src/services/connect.service');
+const { ControllerDangerousComponent } =
+    await import('../src/controller-dangerous.component');
 const { ControllerDashboardComponent } =
     await import('../src/controller-dashboard.component');
 const { ControllerFileComponent } =
@@ -58,6 +61,8 @@ const { PreferenceService } =
 const { settingsTabs } = await import('../src/controller/layout');
 const { SettingFieldComponent } =
     await import('../src/setting-field.component');
+const { RestartService } = await import('../src/services/restart.service');
+const { SerialService } = await import('../src/services/serial.service');
 const { SettingsService } = await import('../src/services/settings.service');
 const { TabService } = await import('../src/services/tab.service');
 const { TemperatureUnit } = await import('../src/controller/temperature');
@@ -305,7 +310,8 @@ test('the buttons of messages', () => {
             paths.push(path),
     };
     restore.push(() => delete (globalThis as any).history);
-    const calls = [connect, controller, settings, paths];
+    const restart = spy(di(RestartService), ['clearError', 'restartAdapter']);
+    const calls = [connect, controller, settings, restart, paths];
     const called = (action: () => void) => {
         action();
 
@@ -317,6 +323,7 @@ test('the buttons of messages', () => {
         ['closeFile', 'closeFile'],
         ['connect', '/connect'],
         ['reconnect', 'reconnect'],
+        ['restartAdapter', 'restartAdapter'],
         ['showVehicle', 'showVehicle'],
         ['tryAgain', 'read'],
     ] as const) {
@@ -329,6 +336,7 @@ test('the buttons of messages', () => {
     for (const [id, expected] of [
         ['cancelled', 'clear'],
         ['connectError', 'clear'],
+        ['restart', 'clearError'],
         ['edits', 'clearEditsNews'],
         ['error', 'clearError'],
         ['fileError', 'clearFileError'],
@@ -1179,5 +1187,102 @@ test('every page says what to press on the adapter', () => {
             page
         );
         hint.next(null);
+    }
+});
+
+test('the buttons to restart are only there when something can', () => {
+    const serial = di(SerialService);
+    const { isBlueAdapter } = serial;
+    let isBlue = true;
+    serial.isBlueAdapter = () => isBlue;
+    restore.push(() => {
+        serial.isBlueAdapter = isBlueAdapter;
+        say('notConnected');
+    });
+    const connect = make(AppConnectComponent);
+    const dangerous = make(ControllerDangerousComponent);
+
+    for (const [state, isThere, canUse] of [
+        ['notConnected', false, false],
+        ['connecting', false, false],
+        ['reading', true, true],
+        ['noAnswer', true, true],
+        ['live', true, true],
+        ['paused', true, true],
+        ['restarting', true, false],
+        ['writing', true, false],
+        ['remote', true, false],
+    ] as const) {
+        say(state);
+        assert.deepEqual(
+            [connect.hasRestart, connect.canRestart],
+            [isThere, canUse],
+            state
+        );
+        assert.deepEqual(
+            [dangerous.connected, dangerous.canRestart],
+            [isThere, canUse],
+            state
+        );
+    }
+
+    const calls = spy(di(RestartService), [
+        'restartAdapter',
+        'restartController',
+    ]);
+    connect.restartAdapter();
+    dangerous.restart();
+    assert.deepEqual(calls, ['restartAdapter', 'restartController']);
+
+    // Every controller has the command, but only one adapter.
+    isBlue = false;
+    say('live');
+    assert.equal(connect.hasRestart, false);
+    assert.equal(dangerous.connected, true);
+});
+
+test('only pages without the button offer it with the message', () => {
+    const serial = di(SerialService);
+    const { isBlueAdapter } = serial;
+    serial.isBlueAdapter = () => true;
+    restore.push(() => {
+        serial.isBlueAdapter = isBlueAdapter;
+        say('notConnected');
+    });
+    say('noAnswer');
+
+    for (const [name, other] of [
+        ['', 'restartAdapter'],
+        ['connect', undefined],
+    ] as const) {
+        const page = make(PageNoticesComponent);
+        page.page = name;
+        page.onInit();
+        assert.equal(page.notices[0].other, other, name);
+    }
+});
+
+test('the page for writing says by itself why nothing was restarted', () => {
+    const errors = (di(RestartService) as any)._error;
+    say('live');
+    errors.next('It turns.');
+    restore.push(() => {
+        errors.next(null);
+        say('notConnected');
+    });
+
+    for (const [name, isShown] of [
+        ['', true],
+        ['connect', true],
+        ['write', false],
+    ] as const) {
+        const page = make(PageNoticesComponent);
+        page.page = name;
+        page.onInit();
+        assert.equal(
+            page.notices.some((x) => x.text === 'It turns.'),
+            isShown,
+            name
+        );
     }
 });

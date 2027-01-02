@@ -36,21 +36,22 @@ const signed = (high: number, low: number) => ((high << 24) >> 16) | low;
 export const toHex = (bytes: Iterable<number>) =>
     Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join(' ');
 
-export const ldgetPayload = () => {
+const commandPayload = (name: string) => {
     const payload = new Uint8Array(20);
-    payload.set([0x02, ...ascii('LDGET')]);
+    payload.set([0x02, ...ascii(name)]);
 
     return payload;
 };
+
+export const ldgetPayload = () => commandPayload('LDGET');
 
 // Restarts the controller, and cuts the drive. Votol's apps send exactly this. Only
 // MessageService.sendRestart() uses it. See docs/writing.md for its answer.
-export const resetPayload = () => {
-    const payload = new Uint8Array(20);
-    payload.set([0x02, ...ascii('RESET')]);
+export const resetPayload = () => commandPayload('RESET');
 
-    return payload;
-};
+// Restarts only the blue adapter, and sends nothing to the controller. Only
+// MessageService.sendAdapterRestart() uses it. See docs/blue-adapter.md.
+export const resetAdapterPayload = () => commandPayload('RESTT');
 
 // The controller uses the calibration values in this request, so they must be
 // the ones that were just read from it. The first "aa" is local mode: the

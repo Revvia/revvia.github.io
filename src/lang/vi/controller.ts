@@ -19,6 +19,7 @@ export const viController: LanguageData = {
     'state.comparing': 'Đang so sánh…',
     'state.remote': 'Điều khiển từ xa…',
     'state.updating': 'Đang cập nhật…',
+    'state.restarting': 'Đang khởi động lại…',
     'header.connection': 'Kết nối:',
     'header.fault': 'Có lỗi. Xem trong tab Tổng quan.',
 
@@ -33,6 +34,7 @@ export const viController: LanguageData = {
     'confirm.ready': 'Bây giờ có thể dùng nút tiếp tục.',
     'action.keep': 'Hủy',
     'action.reconnect': 'Kết nối lại',
+    'action.restartAdapter': 'Khởi động lại bộ chuyển đổi',
     'action.showFaults': 'Xem',
     'action.showUnlock': 'Mở khóa',
     'action.showVehicle': 'Xem cài đặt của bộ điều khiển',
@@ -1432,6 +1434,13 @@ export const viController: LanguageData = {
     'dangerous.canIdNone':
         'Không có cổng nào chọn CAN ID, nên có khả năng là mặc định (A).',
     'dangerous.canIdPort': 'được chọn bởi cổng {name}',
+    'dangerous.restart': 'Khởi động lại',
+    'dangerous.restartHelp':
+        'Việc này làm ngắt truyền động trong vài giây. Nó cũng xóa các lỗi đã hết.',
+    'dangerous.restartLearning':
+        '⚠ Chế độ tự học có thể đang bật. Khi đó, động cơ có thể tự quay vào lần khởi động tiếp theo.',
+    'dangerous.restartSilent':
+        'Bộ điều khiển không trả lời, nên Revvia không thể biết động cơ có đang quay hay không. Việc khởi động lại làm ngắt truyền động.',
     'dangerous.remote': 'Điều khiển từ xa',
     'dangerous.firmware': 'Nạp firmware',
 

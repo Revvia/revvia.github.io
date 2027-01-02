@@ -19,6 +19,7 @@ export const frController: LanguageData = {
     'state.comparing': 'Comparaison…',
     'state.remote': 'Télécommande…',
     'state.updating': 'Mise à jour…',
+    'state.restarting': 'Redémarrage…',
     'header.connection': 'Connexion :',
     'header.fault': 'Défaut. L’afficher sur le tableau de bord.',
 
@@ -36,6 +37,7 @@ export const frController: LanguageData = {
     'confirm.ready': 'Le bouton pour continuer est utilisable maintenant.',
     'action.keep': 'Annuler',
     'action.reconnect': 'Reconnecter',
+    'action.restartAdapter': 'Redémarrer l’adaptateur',
     'action.showFaults': 'Afficher',
     'action.showUnlock': 'Déverrouiller',
     'action.showVehicle': 'Afficher les réglages du contrôleur',
@@ -1471,6 +1473,13 @@ export const frController: LanguageData = {
     'dangerous.canIdNone':
         'Aucun port n’en sélectionne un, donc la valeur par défaut (A) est probable.',
     'dangerous.canIdPort': 'sélectionné par le port {name}',
+    'dangerous.restart': 'Redémarrage',
+    'dangerous.restartHelp':
+        'Cela coupe l’entraînement pendant quelques secondes. Cela efface aussi les défauts qui ont disparu.',
+    'dangerous.restartLearning':
+        '⚠ L’auto-apprentissage est peut-être activé. Dans ce cas, le moteur peut se mettre à tourner tout seul au prochain démarrage.',
+    'dangerous.restartSilent':
+        'Le contrôleur ne répond pas, donc Revvia ne peut pas voir si le moteur tourne. Un redémarrage coupe l’entraînement.',
     'dangerous.remote': 'Commande à distance',
     'dangerous.firmware': 'Téléversement du firmware',
 

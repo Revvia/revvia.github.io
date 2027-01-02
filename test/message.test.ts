@@ -248,3 +248,21 @@ test('pages of settings are only sent with an order, and once', async () => {
     await assert.rejects(send(order), /REV_4710/);
     assert.equal(sent.length, 7);
 });
+
+test('only the blue adapter gets the command that restarts it', async () => {
+    const { iface, sent, service } = setup();
+    let isBlue = false;
+    service.open({ ...iface, isBlueAdapter: () => isBlue });
+    const told: Uint8Array[] = [];
+    const restart = () => service.sendAdapterRestart((x) => void told.push(x));
+    await assert.rejects(restart(), /REV_4808/);
+    assert.deepEqual([sent.length, told.length], [0, 0]);
+    isBlue = true;
+    await restart();
+    assert.deepEqual(sent, [
+        hex(
+            'c9 14 02 52 45 53 54 54 00 00 00 00 00 00 00 00 00 00 00 00 00 00 9b 0d'
+        ),
+    ]);
+    assert.deepEqual(told, [sent[0].slice(2, 22)]);
+});

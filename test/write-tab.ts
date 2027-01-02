@@ -101,6 +101,8 @@ export const openTab = (
             sendFirmware: () => assert.fail('This uploads nothing'),
             sendPage: (order, sending) => messages.sendPage(order, sending),
             sendRemote: () => assert.fail('This controls nothing'),
+            sendAdapterRestart: (sending) =>
+                messages.sendAdapterRestart(sending),
             sendRestart: (sending) => messages.sendRestart(sending),
             state: transport,
             ...adapter,

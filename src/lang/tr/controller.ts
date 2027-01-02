@@ -19,6 +19,7 @@ export const trController: LanguageData = {
     'state.comparing': 'Karşılaştırılıyor…',
     'state.remote': 'Uzaktan kumanda…',
     'state.updating': 'Güncelleniyor…',
+    'state.restarting': 'Yeniden başlatılıyor…',
     'header.connection': 'Bağlantı:',
     'header.fault': 'Arıza var. Gösterge panelinde göster.',
 
@@ -34,6 +35,7 @@ export const trController: LanguageData = {
     'confirm.ready': 'Devam etme düğmesi artık kullanılabilir.',
     'action.keep': 'İptal',
     'action.reconnect': 'Yeniden Bağlan',
+    'action.restartAdapter': 'Adaptörü Yeniden Başlat',
     'action.showFaults': 'Göster',
     'action.showUnlock': 'Kilidi Aç',
     'action.showVehicle': 'Motor Sürücüsünün Ayarlarını Göster',
@@ -1428,6 +1430,13 @@ export const trController: LanguageData = {
     'dangerous.canIdNone':
         'Hiçbir port seçim yapmıyor, bu yüzden büyük olasılıkla varsayılan (A) geçerlidir.',
     'dangerous.canIdPort': 'seçen port: {name}',
+    'dangerous.restart': 'Yeniden başlatma',
+    'dangerous.restartHelp':
+        'Bu, tahriki birkaç saniyeliğine keser. Sona ermiş arızaları da siler.',
+    'dangerous.restartLearning':
+        '⚠ Kendi kendine öğrenme açık olabilir. Bu durumda motor bir sonraki açılışta kendiliğinden dönebilir.',
+    'dangerous.restartSilent':
+        'Motor sürücüsü yanıt vermiyor, bu yüzden Revvia motorun dönüp dönmediğini göremiyor. Yeniden başlatma tahriki keser.',
     'dangerous.remote': 'Uzaktan kumanda',
     'dangerous.firmware': 'Motor sürücüsüne yazılım yükleme',
 

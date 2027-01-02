@@ -19,6 +19,7 @@ export const enUSController: LanguageData = {
     'state.comparing': 'Comparing…',
     'state.remote': 'Remote control…',
     'state.updating': 'Updating…',
+    'state.restarting': 'Restarting…',
     'header.connection': 'Connection:',
     'header.fault': 'Fault. Show it on the dashboard.',
 
@@ -33,6 +34,7 @@ export const enUSController: LanguageData = {
     'confirm.ready': 'The button to go on can be used now.',
     'action.keep': 'Cancel',
     'action.reconnect': 'Reconnect',
+    'action.restartAdapter': 'Restart the Adapter',
     'action.showFaults': 'Show',
     'action.showUnlock': 'Unlock',
     'action.showVehicle': "Show the Controller's Settings",
@@ -1428,6 +1430,13 @@ export const enUSController: LanguageData = {
         'Probably selected on the Ports tab, with "CAN ID A" to "CAN ID H". After a change, programs with the old ID may not reach the controller any more.',
     'dangerous.canIdNone': 'No port selects one, so the default (A) is likely.',
     'dangerous.canIdPort': 'selected by port {name}',
+    'dangerous.restart': 'Restart',
+    'dangerous.restartHelp':
+        'This cuts the drive for a few seconds. It also clears faults that are over.',
+    'dangerous.restartLearning':
+        '⚠ Self-learning may be on. Then the motor may turn by itself at the next start.',
+    'dangerous.restartSilent':
+        'The controller does not answer, so Revvia can not see if the motor is turning. A restart cuts the drive.',
     'dangerous.remote': 'Remote control',
     'dangerous.firmware': 'Firmware',
 };

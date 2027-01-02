@@ -15,6 +15,7 @@ export type NoticeAction =
     | 'closeFile'
     | 'connect'
     | 'reconnect'
+    | 'restartAdapter'
     | 'showFaults'
     | 'showUnlock'
     | 'showVehicle'
@@ -34,6 +35,7 @@ export type NoticeId =
     | 'last'
     | 'locked'
     | 'noAnswer'
+    | 'restart'
     | 'silent'
     | 'waiting'
     | 'write';
@@ -45,6 +47,8 @@ export interface Notice {
     closable: boolean;
     id: NoticeId;
     level: 'error' | 'info' | 'warning';
+    // Another way, with a second button
+    other?: NoticeAction;
     text: string;
 }
 
@@ -57,6 +61,8 @@ export interface NoticeInput {
     isBridge?: boolean;
     // An adapter was used before, so it can be used again without choosing.
     canReconnect: boolean;
+    // The adapter can be restarted, and this page has no button for it.
+    canRestartAdapter?: boolean;
     // The list of adapters was closed without choosing one.
     cancelled: boolean;
     connectError: string | null;
@@ -64,6 +70,8 @@ export interface NoticeInput {
     closing: boolean;
     // Names of the faults that are active now
     faults: string[];
+    // Why the controller or the adapter was not restarted
+    restartError?: string | null;
     settings: SettingsState;
     // The page is about settings, so a controller that keeps none matters there.
     showsLocked?: boolean;
@@ -91,11 +99,13 @@ export const notices = (
         bluetooth,
         bridge,
         canReconnect,
+        canRestartAdapter = false,
         cancelled,
         closing,
         connectError,
         faults,
         isBridge = false,
+        restartError = null,
         settings,
         showsLocked = false,
         showsSettings,
@@ -117,8 +127,17 @@ export const notices = (
         level: Notice['level'],
         message: string,
         action: NoticeAction | null = null,
-        closable = false
-    ) => result.push({ action, closable, id, level, text: message });
+        closable = false,
+        other?: NoticeAction
+    ) =>
+        result.push({
+            action,
+            closable,
+            id,
+            level,
+            text: message,
+            ...(other && { other }),
+        });
 
     if (bridge) {
         add(
@@ -173,13 +192,19 @@ export const notices = (
         add('cancelled', 'info', text('notice.cancelled'), null, true);
     }
 
+    if (restartError) {
+        add('restart', 'error', restartError, null, true);
+    }
+
     if (state === 'noAnswer') {
         const hint = bluetooth ? ` ${text('notice.noAnswerBluetooth')}` : '';
         add(
             'noAnswer',
             'warning',
             `${text('notice.noAnswer')}${hint}`,
-            'tryAgain'
+            'tryAgain',
+            false,
+            canRestartAdapter ? 'restartAdapter' : undefined
         );
 
         // It never answered on this connection.
@@ -272,6 +297,7 @@ export const emptyText = (state: ControllerStatus['state']) =>
         reading: 'empty.waiting',
         reconnecting: 'empty.waiting',
         remote: 'empty.waiting',
+        restarting: 'empty.waiting',
         updating: 'empty.waiting',
         writing: 'empty.waiting',
     })[state];

@@ -19,6 +19,7 @@ export const arController: LanguageData = {
     'state.comparing': 'مقارنة…',
     'state.remote': 'التحكم عن بُعد…',
     'state.updating': 'تحديث…',
+    'state.restarting': 'إعادة التشغيل…',
     'header.connection': 'الاتصال:',
     'header.fault': 'يوجد عطل. اعرضه في لوحة المعلومات.',
 
@@ -37,6 +38,7 @@ export const arController: LanguageData = {
     'confirm.ready': 'يمكن استخدام زر المتابعة الآن.',
     'action.keep': 'إلغاء',
     'action.reconnect': 'إعادة الاتصال',
+    'action.restartAdapter': 'إعادة تشغيل المحوّل',
     'action.showFaults': 'عرض',
     'action.showUnlock': 'إلغاء القفل',
     'action.showVehicle': 'عرض إعدادات وحدة التحكم',
@@ -1427,6 +1429,13 @@ export const arController: LanguageData = {
     'dangerous.canIdNone':
         'لا يختار أي منفذ معرّفًا، لذلك من المرجح أنه الافتراضي (A).',
     'dangerous.canIdPort': 'اختاره المنفذ {name}',
+    'dangerous.restart': 'إعادة التشغيل',
+    'dangerous.restartHelp':
+        'هذا يقطع دفع المحرك لبضع ثوانٍ. كما يمسح الأعطال التي انتهت.',
+    'dangerous.restartLearning':
+        '⚠ قد يكون التعلّم الذاتي مفعّلًا. عندها قد يدور المحرك من تلقاء نفسه عند التشغيل التالي.',
+    'dangerous.restartSilent':
+        'وحدة التحكم لا تستجيب، لذلك لا يستطيع Revvia أن يرى ما إذا كان المحرك يدور. إعادة التشغيل تقطع دفع المحرك.',
     'dangerous.remote': 'التحكم عن بُعد',
     'dangerous.firmware': 'تحميل البرنامج الثابت',
 

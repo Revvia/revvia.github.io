@@ -19,6 +19,7 @@ export const ptController: LanguageData = {
     'state.comparing': 'Comparando…',
     'state.remote': 'Controle remoto…',
     'state.updating': 'Atualizando…',
+    'state.restarting': 'Reiniciando…',
     'header.connection': 'Conexão:',
     'header.fault': 'Falha. Mostrar no painel.',
 
@@ -36,6 +37,7 @@ export const ptController: LanguageData = {
     'confirm.ready': 'O botão para continuar já pode ser usado.',
     'action.keep': 'Cancelar',
     'action.reconnect': 'Reconectar',
+    'action.restartAdapter': 'Reiniciar o adaptador',
     'action.showFaults': 'Mostrar',
     'action.showUnlock': 'Desbloquear',
     'action.showVehicle': 'Mostrar as configurações do controlador',
@@ -1450,6 +1452,13 @@ export const ptController: LanguageData = {
     'dangerous.canIdNone':
         'Nenhuma porta seleciona um, então o padrão (A) é provável.',
     'dangerous.canIdPort': 'selecionado pela porta {name}',
+    'dangerous.restart': 'Reinício',
+    'dangerous.restartHelp':
+        'Isso corta a tração por alguns segundos. Também apaga as falhas que já passaram.',
+    'dangerous.restartLearning':
+        '⚠ O autoaprendizado pode estar ativado. Nesse caso, o motor pode girar sozinho na próxima partida.',
+    'dangerous.restartSilent':
+        'O controlador não responde, então o Revvia não consegue ver se o motor está girando. Um reinício corta a tração.',
     'dangerous.remote': 'Controle remoto',
     'dangerous.firmware': 'Carregamento de firmware',
 

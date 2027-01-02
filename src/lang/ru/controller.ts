@@ -19,6 +19,7 @@ export const ruController: LanguageData = {
     'state.comparing': 'Сравнение…',
     'state.remote': 'Дистанционно…',
     'state.updating': 'Обновление…',
+    'state.restarting': 'Перезапуск…',
     'header.connection': 'Связь:',
     'header.fault': 'Неисправность. Показать её на вкладке «Приборы».',
 
@@ -39,6 +40,7 @@ export const ruController: LanguageData = {
     'confirm.ready': 'Теперь можно воспользоваться кнопкой продолжения.',
     'action.keep': 'Отмена',
     'action.reconnect': 'Подключить снова',
+    'action.restartAdapter': 'Перезапустить адаптер',
     'action.showFaults': 'Показать',
     'action.showUnlock': 'Разблокировать',
     'action.showVehicle': 'Показать настройки контроллера',
@@ -1464,6 +1466,13 @@ export const ruController: LanguageData = {
     'dangerous.canIdNone':
         'Ни один порт его не выбирает, поэтому, скорее всего, используется стандартный (A).',
     'dangerous.canIdPort': 'выбран портом {name}',
+    'dangerous.restart': 'Перезапуск',
+    'dangerous.restartHelp':
+        'При этом на несколько секунд отключается тяга. Также стираются неисправности, которые уже прошли.',
+    'dangerous.restartLearning':
+        '⚠ Возможно, самообучение включено. Тогда мотор может начать вращаться сам при следующем запуске.',
+    'dangerous.restartSilent':
+        'Контроллер не отвечает, поэтому Revvia не видит, вращается ли мотор. Перезапуск отключает тягу.',
     'dangerous.remote': 'Дистанционное управление',
     'dangerous.firmware': 'Загрузка прошивки',
 

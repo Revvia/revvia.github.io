@@ -19,6 +19,7 @@ export const zhController: LanguageData = {
     'state.comparing': '比较中…',
     'state.remote': '远程控制…',
     'state.updating': '更新中…',
+    'state.restarting': '重启中…',
     'header.connection': '连接：',
     'header.fault': '有故障。在数据面板上查看。',
 
@@ -33,6 +34,7 @@ export const zhController: LanguageData = {
     'confirm.ready': '继续按钮现在可用。',
     'action.keep': '取消',
     'action.reconnect': '重新连接',
+    'action.restartAdapter': '重启适配器',
     'action.showFaults': '查看',
     'action.showUnlock': '解锁',
     'action.showVehicle': '显示控制器的设置',
@@ -1328,6 +1330,12 @@ export const zhController: LanguageData = {
         '很可能在“端口”标签页上用“CAN ID A”到“CAN ID H”选择。更改之后，使用旧 ID 的程序可能无法再连接到控制器。',
     'dangerous.canIdNone': '没有端口选择 CAN ID，因此很可能是默认值 (A)。',
     'dangerous.canIdPort': '由端口 {name} 选择',
+    'dangerous.restart': '重启',
+    'dangerous.restartHelp': '这会切断驱动几秒钟。它也会清除已经消失的故障。',
+    'dangerous.restartLearning':
+        '⚠ 自学习可能已开启。这样的话，下次启动时，电机可能会自行转动。',
+    'dangerous.restartSilent':
+        '控制器没有应答，所以 Revvia 看不到电机是否在转动。重启会切断驱动。',
     'dangerous.remote': '远程控制',
     'dangerous.firmware': '固件刷写',
 
