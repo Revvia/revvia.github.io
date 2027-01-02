@@ -18,8 +18,8 @@ before(() => {
     Object.assign(canUploadTiming, {
         answer: 300,
         quiet: 30,
-        recover: 600,
-        start: 400,
+        recover: 1000,
+        start: 1000,
     });
 });
 after(() => void Object.assign(canUploadTiming, timing));
@@ -80,8 +80,9 @@ const setup = (t: { after(run: () => void): void }) => {
 };
 
 const installed = async ({ boot }: ReturnType<typeof setup>) => {
-    await pause(BootProgram.restart + 20);
-    assert.deepEqual(boot.installed, FLASH);
+    await until('it runs again', () => !!boot.installed);
+    // Without the difference, which takes half a minute to find
+    assert.ok(Buffer.from(boot.installed!).equals(Buffer.from(FLASH)));
 };
 
 const fails = (upload: Promise<unknown>, id: string, code: string) =>
@@ -108,16 +109,19 @@ test('the frames are those of the recorded update', async (t) => {
     assert.equal(all.started, 1);
     assert.deepEqual(all.logged, []);
     const sent = all.boot.received.map((x) => Buffer.from(x).toString('hex'));
-    // The start, the header, 56 blocks, the end of the file, and no other file
-    assert.equal(sent.length, 1 + 17 + 56 * 129 + 1 + 17);
+    // The start, the header, 56 blocks, the end of the file, no other file, and the end again
+    assert.equal(sent.length, 1 + 17 + 56 * 129 + 1 + 17 + 1);
     assert.equal(sent[0].slice(0, 8), '0655aaaa');
     assert.equal(sent[1], '0100ffaa00e00000');
+    assert.equal(sent[9], '001a1a1a1a1a1a1a');
+    assert.equal(sent[17].slice(0, 10), '1a1a1ae468');
     assert.equal(sent[18].slice(0, 6), '0201fe');
     assert.equal(sent[18 + 55 * 129].slice(0, 6), '0238c7');
     // The file is 4 bytes shorter than its flash memory.
     assert.match(sent[17 + 56 * 129], /^ffffff.{4}000000/);
     assert.equal(sent[18 + 56 * 129].slice(0, 2), '04');
     assert.equal(sent[19 + 56 * 129], '0100ff0000000000');
+    assert.equal(sent.at(-1)!.slice(0, 2), '04');
     assert.equal(all.progress[0], 0);
     assert.equal(all.progress.at(-1), 1);
     assert.deepEqual(
@@ -185,7 +189,7 @@ describe('the file arrives in spite of', { concurrency: 8 }, () => {
         };
         assert.equal(await all.start(), true);
         // Nothing was sent twice.
-        assert.equal(all.boot.received.length, 36 + 56 * 129);
+        assert.equal(all.boot.received.length, 37 + 56 * 129);
     });
 
     test('a moment without power', async (t) => {

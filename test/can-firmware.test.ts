@@ -119,7 +119,11 @@ const start = async (isWaiting = false) => {
         }
     };
     const checkInstalled = () =>
-        assert.deepEqual(boot.installed?.slice(0, FILE.length), [...FILE]);
+        // Without the difference, which takes half a minute to find
+        assert.ok(
+            boot.installed &&
+                Buffer.from(boot.installed.slice(0, FILE.length)).equals(FILE)
+        );
 
     return {
         ...{ backups, bluetooth, boot, bridge, check, checkInstalled },

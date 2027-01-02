@@ -1,12 +1,12 @@
 ---
 title: Uploading firmware
-description: How to upload a firmware file to a Votol controller with CAN bus, with Revvia and the blue adapter, and what to do when it was interrupted.
+description: How to upload a firmware file to a Votol controller with CAN bus, with Revvia and a CAN adapter, and what to do when it was interrupted.
 ---
 
 import E from '/src/components/E.astro';
 import { Aside, Steps } from '@astrojs/starlight/components';
 
-Revvia can upload a firmware file to a controller with CAN bus, through Votol's [blue adapter](/docs/en/guides/connecting/). Few people need this. New firmware changes no settings, and a problem with settings doesn't go away with it.
+Revvia can upload a firmware file to a controller with CAN bus, through [Revvia CAN Bridge](/docs/en/guides/connecting/#revvia-can-bridge), a USB CAN adapter such as the [CANable](/docs/en/guides/connecting/#canable), or Votol's [blue adapter](/docs/en/guides/connecting/#usb-to-can-adapter). Few people need this. New firmware changes no settings, and a problem with settings doesn't go away with it.
 
 <Aside type="danger" title="Wrong firmware can make a controller unusable">
 Nobody can tell from a file if it fits yours. Neither the file, the adapter nor the controller says or checks [which model it is for](/docs/en/firmware/#why-a-wrong-file-is-dangerous). The name of a file proves nothing.
@@ -25,15 +25,28 @@ Revvia has no firmware and links to none. You open your own file.
 
 <Steps>
 
-1. Turn the vehicle on, and connect with the blue adapter.
+1. Turn the vehicle on, and connect.
 2. Open "Dangerous", then "Open Firmware", and choose the file.
 3. Press "Upload". Revvia saves the settings to a file first.
-4. The file goes to the adapter, for about 7 seconds. You can cancel this, and the controller isn't changed.
-5. The adapter gets the end of the file, and updates the controller, for about 8 seconds. **Now nothing may be unplugged or switched off, and nothing can stop it.** Revvia waits longer than that, and then asks for the settings.
+4. Revvia sends the file. **Now nothing may be unplugged or switched off,** and nothing can stop it. This takes about 15 to 30 seconds, and the page shows how far it is.
+5. The controller says if it has the whole file, restarts, and Revvia reads the settings again.
 
 </Steps>
 
-**Listen to the adapter.** Revvia can't hear how it ended, because the adapter doesn't tell the software.
+Revvia shows "The controller confirmed the new firmware" when the controller checked the file and found it right.
+
+### With the blue adapter
+
+The blue adapter takes the file first, and then updates the controller by itself. So the last two steps are different:
+
+<Steps>
+
+1. The file goes to the adapter, for about 7 seconds. You can cancel this, and the controller isn't changed.
+2. The adapter gets the end of the file, and updates the controller, for about 8 seconds. **Now nothing may be unplugged or switched off, and nothing can stop it.** Revvia waits longer than that, and then asks for the settings.
+
+</Steps>
+
+**Listen to this adapter.** Revvia can't hear how it ended, because the adapter doesn't tell the software.
 
 | Adapter | Meaning |
 | --- | --- |
@@ -45,7 +58,17 @@ This was seen with one adapter. The same settings as before don't prove that the
 
 ## If it was interrupted
 
-This is also for a controller that doesn't answer after an upload. It probably waits for a file now, and the vehicle doesn't run until it gets one. By the program of a [very similar controller](/docs/en/firmware/update/#when-an-update-breaks-off), the upload can be repeated. Nobody has tried this on a real one yet, only with a simulated controller that lost its power in the middle. <E is="bench" />
+This is also for a controller that doesn't answer after an upload. It probably waits for a file now, and the vehicle doesn't run until it gets one. By the program of a [very similar controller](/docs/en/firmware/update/#when-an-update-breaks-off), the upload can be repeated. Nobody has tried this on a real one yet, only with a simulated controller. <E is="bench" />
+
+<Steps>
+
+1. Leave the adapter connected to the vehicle. Connect again if the connection ended. Without an answer from the controller, Revvia says "No answer". That is normal now.
+2. Open the same file and upload it again. This works without an answer from the controller.
+3. If the controller doesn't ask for the file, switch the vehicle off, and on again after 30 seconds. The adapter stays connected meanwhile. Then upload again.
+
+</Steps>
+
+### With the blue adapter
 
 <Steps>
 
@@ -59,13 +82,19 @@ This is also for a controller that doesn't answer after an upload. It probably w
 
 ## What Revvia checks
 
-Revvia uploaded 94 to a controller with 94 on December 31, 2026: two quick beeps, the same settings, and the vehicle ran after switching it off and on. <E is="vehicle" /> It sends exactly [the same messages](/docs/en/firmware/update/) as Votol's program.
+Revvia uploaded 94 to a controller with 94 on December 31, 2026: two quick beeps, the same settings, and the vehicle ran after switching it off and on. <E is="vehicle" /> That was through the blue adapter, with exactly [the same messages](/docs/en/firmware/update/) as Votol's program.
+
+Through the other adapters, Revvia sends [the same frames](/docs/en/firmware/update/#adapter-to-controller) to the controller as the blue adapter did in the recorded update. Only the leftover bytes after a message are different, and the controller doesn't look at them. A CANable uploaded an invented file to a simulated controller without losing a frame, also after an interrupted upload. <E is="bench" />
 
 - **The file** must have 57,340 bytes and the right CRC-32 in the last 4. Revvia refuses everything else, also files for controllers with a serial connector, which are built differently.
+- **The controller's answers:** it confirms each of the 56 blocks. Revvia repeats a block that arrived damaged, and starts the file again when that isn't enough. At the end, the controller checks the CRC-32 of the whole file.
+
+Only with the blue adapter:
+
 - **The adapter** must have the USB ID `1a86:55d8`. That is the ID of its USB chip, so another cable could have the same. When the controller answers, its settings must also have the bytes that [this adapter always fills in](/docs/en/adapters/blue/#reading-settings). Without an answer, Revvia asks you if it is the right one.
 - **Until the last piece of the file,** the adapter doesn't touch the controller, because the CRC-32 is missing. When anything is unexpected, Revvia ends the upload with `18 18`.
 - **From the last piece on,** nobody can be sure of that, so it can't be cancelled any more. When the adapter doesn't confirm the rest, Revvia stops and says so at the end.
 - **After the last message,** Revvia sends nothing for 15 seconds, whatever the adapter says.
 - **`CLERR`** would send the stored file once more. Revvia never sends it.
 
-For developers: the code is in `src/firmware` and `src/services/firmware.service.ts`. `test/firmware-adapter.ts` is a simulated adapter with a controller.
+For developers: the code is in `src/firmware` and `src/services/firmware.service.ts`. `src/firmware/can-upload.ts` is for adapters that only pass on frames. `test/firmware-adapter.ts` is a simulated blue adapter with a controller, and `test/boot-program.ts` the boot program of a controller.

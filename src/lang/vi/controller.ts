@@ -1452,7 +1452,7 @@ export const viController: LanguageData = {
         'Nếu nạp thất bại, xe không chạy cho đến khi một lần nạp khác thành công.',
     'firmware.dangerReady': 'Hãy sạc pin, rút bộ sạc ra và đỗ xe.',
     'firmware.needAdapter':
-        'Trước tiên hãy kết nối bằng bộ chuyển đổi USB màu xanh dương.',
+        'Trước tiên hãy kết nối bằng Revvia CAN Bridge, bộ chuyển đổi USB CAN hoặc bộ chuyển đổi USB màu xanh dương.',
     'firmware.silent':
         'Bộ điều khiển không trả lời. Chỉ tiếp tục nếu trước đó đã có một lần nạp thất bại.',
     'firmware.waiting': 'Đang chờ bộ điều khiển trả lời.',
@@ -1463,11 +1463,15 @@ export const viController: LanguageData = {
         'Revvia không biết tệp này. Bạn có chắc nó dành cho bộ điều khiển này không?',
     'firmware.silentQuestion':
         'Revvia không thể kiểm tra thứ gì đang được kết nối. Đó có phải là bộ chuyển đổi màu xanh dương có băng dính đen không, và tệp có dành cho bộ điều khiển này không?',
+    'firmware.silentQuestionDirect':
+        'Revvia không thể kiểm tra thứ gì đang được kết nối. Tệp có dành cho bộ điều khiển này không?',
     'firmware.start': 'Nạp',
     'firmware.phase.reading': 'Đang đọc cài đặt',
     'firmware.phase.storing': 'Đang gửi tệp đến bộ chuyển đổi',
     'firmware.phase.installing':
         'Bộ chuyển đổi đang cập nhật bộ điều khiển. Việc này mất khoảng 15 giây. Đừng rút hoặc tắt bất cứ thứ gì.',
+    'firmware.phase.sending':
+        'Đang gửi tệp đến bộ điều khiển. Đừng rút hoặc tắt bất cứ thứ gì.',
     'firmware.phase.checking':
         'Đang chờ bộ điều khiển, tối đa một phút. Đừng rút hoặc tắt bất cứ thứ gì.',
     'firmware.result.cancelled': 'Đã hủy. Bộ điều khiển không bị thay đổi.',
@@ -1479,20 +1483,27 @@ export const viController: LanguageData = {
     'firmware.result.answers': 'Bộ điều khiển đã trả lời lại.',
     'firmware.result.silent': 'Bộ điều khiển không trả lời.',
     'firmware.result.interrupted':
-        'Kết nối đã kết thúc trong khi nạp. Bộ điều khiển hiện có thể không có firmware hoạt động được.',
+        'Việc nạp đã không hoàn tất. Bộ điều khiển hiện có thể không có firmware hoạt động được.',
+    'firmware.confirmed': 'Bộ điều khiển đã xác nhận firmware mới.',
     'firmware.signals':
         'Chỉ bộ chuyển đổi biết việc cập nhật kết thúc thế nào. Hai tiếng bíp nhanh và đèn xanh lá: đã thành công. Ba tiếng bíp và đèn đỏ nhấp nháy: đã thất bại, vì vậy hãy nạp lại tệp.',
     'firmware.retry':
         'Trước tiên hãy để nguyên mọi thứ cho đến khi bộ chuyển đổi kêu bíp ba lần, hoặc trong 2 phút. Có thể nó vẫn đang làm việc. Sau đó tắt xe, và bật lại sau 30 giây. Rút bộ chuyển đổi, cắm lại, và kết nối. Nếu bộ điều khiển không trả lời, hãy nạp lại đúng tệp đó.',
+    'firmware.retryDirect':
+        'Hãy kết nối lại nếu kết nối đã kết thúc. Sau đó nạp lại đúng tệp đó. Nếu bộ điều khiển không yêu cầu tệp, hãy để bộ chuyển đổi vẫn cắm, tắt xe, và bật lại sau 30 giây. Sau đó nạp lại tệp.',
     'firmware.again': 'Quay lại',
     'problem.firmwareFile':
         'Đây không phải là firmware cho bộ điều khiển có bus CAN, hoặc tệp bị hỏng.',
     'problem.firmwareAdapter':
-        'Chỉ có thể nạp firmware bằng bộ chuyển đổi USB màu xanh dương.',
+        'Bộ chuyển đổi này không thể nạp firmware. Hãy dùng Revvia CAN Bridge, bộ chuyển đổi USB CAN hoặc bộ chuyển đổi USB màu xanh dương.',
     'problem.firmwareRefused':
         'Bộ chuyển đổi không nhận tệp. Hãy cắm lại, kết nối, và thử lại.',
     'problem.firmwareBusy':
         'Bộ chuyển đổi không trả lời. Có thể nó vẫn đang làm việc, nên hãy chờ 2 phút. Sau đó cắm lại, kết nối, và thử lại.',
+    'problem.firmwareNotSent':
+        'Không có gì được gửi đến bộ điều khiển. Hãy ngắt kết nối các bộ chuyển đổi khác, kết nối lại, và thử lại.',
+    'problem.firmwareNoStart': 'Bộ điều khiển không yêu cầu tệp.',
+    'problem.firmwareStopped': 'Bộ điều khiển không nhận hết tệp.',
     'problem.firmwareUnsure':
         'Bộ chuyển đổi không xác nhận toàn bộ tệp. Hãy nạp lại, trừ khi bộ chuyển đổi đã kêu hai tiếng bíp nhanh.',
 

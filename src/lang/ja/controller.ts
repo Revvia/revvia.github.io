@@ -1469,7 +1469,8 @@ export const jaController: LanguageData = {
         '書き込みに失敗すると、次の書き込みが成功するまで車両は動きません。',
     'firmware.dangerReady':
         'バッテリーを充電し、充電器を外して、車両を駐車してください。',
-    'firmware.needAdapter': '先に青いUSBアダプターで接続してください。',
+    'firmware.needAdapter':
+        '先にRevvia CAN Bridge、USB CANアダプター、または青いUSBアダプターで接続してください。',
     'firmware.silent':
         'コントローラーが応答しません。以前にファームウェアの書き込みが失敗した場合にだけ続けてください。',
     'firmware.waiting': 'コントローラーの応答を待っています。',
@@ -1481,11 +1482,15 @@ export const jaController: LanguageData = {
         'Revviaはこのファイルを知りません。このコントローラー用のファイルで間違いありませんか?',
     'firmware.silentQuestion':
         'Revviaは何が接続されているかを確認できません。接続されているのは黒いテープが付いた青いアダプターですか? また、ファイルはこのコントローラー用ですか?',
+    'firmware.silentQuestionDirect':
+        'Revviaは何が接続されているかを確認できません。ファイルはこのコントローラー用ですか?',
     'firmware.start': '書き込む',
     'firmware.phase.reading': '設定を読み取っています',
     'firmware.phase.storing': 'ファイルをアダプターに送信しています',
     'firmware.phase.installing':
         'アダプターがコントローラーを更新しています。約15秒かかります。何も抜かず、何も電源を切らないでください。',
+    'firmware.phase.sending':
+        'ファイルをコントローラーに送信しています。何も抜かず、何も電源を切らないでください。',
     'firmware.phase.checking':
         'コントローラーを待っています。最長で一分かかります。何も抜かず、何も電源を切らないでください。',
     'firmware.result.cancelled':
@@ -1498,20 +1503,29 @@ export const jaController: LanguageData = {
     'firmware.result.answers': 'コントローラーが再び応答しています。',
     'firmware.result.silent': 'コントローラーが応答しません。',
     'firmware.result.interrupted':
-        '書き込み中に接続が終了しました。コントローラーには現在、動作するファームウェアがない可能性があります。',
+        '書き込みが完了しませんでした。コントローラーには現在、動作するファームウェアがない可能性があります。',
+    'firmware.confirmed':
+        'コントローラーから、新しいファームウェアの確認応答がありました。',
     'firmware.signals':
         '更新の結果がわかるのはアダプターだけです。短いビープ音が二回鳴って緑のランプが点灯: 成功。ビープ音が三回鳴って赤いランプが点滅: 失敗。その場合は、ファイルをもう一度書き込んでください。',
     'firmware.retry':
         'まず、アダプターのビープ音が三回鳴るまで、または2分間、すべてをそのままにしてください。アダプターがまだ動作している可能性があります。次に車両の電源を切り、30秒後に再び入れてください。アダプターを抜いて差し直し、接続してください。コントローラーが応答しない場合は、同じファイルをもう一度書き込んでください。',
+    'firmware.retryDirect':
+        '接続が終了した場合は、もう一度接続してください。次に、同じファイルをもう一度書き込んでください。コントローラーがファイルを要求しない場合は、アダプターを差し込んだまま車両の電源を切り、30秒後に再び入れてください。その後、ファイルをもう一度書き込んでください。',
     'firmware.again': '戻る',
     'problem.firmwareFile':
         'これはCANバス付きコントローラー用のファームウェアではないか、ファイルが破損しています。',
     'problem.firmwareAdapter':
-        'ファームウェアは、青いUSBアダプターでのみ書き込めます。',
+        'このアダプターではファームウェアを書き込めません。Revvia CAN Bridge、USB CANアダプター、または青いUSBアダプターを使用してください。',
     'problem.firmwareRefused':
         'アダプターがファイルを受け付けませんでした。差し直して接続し、もう一度試してください。',
     'problem.firmwareBusy':
         'アダプターが応答しません。まだ動作している可能性があるので、2分待ってください。その後、差し直して接続し、もう一度試してください。',
+    'problem.firmwareNotSent':
+        'コントローラーには何も送信されていません。ほかのアダプターの接続を切り、もう一度接続してから、再度試してください。',
+    'problem.firmwareNoStart': 'コントローラーがファイルを要求しません。',
+    'problem.firmwareStopped':
+        'コントローラーはファイル全体を受け取りませんでした。',
     'problem.firmwareUnsure':
         'ファイル全体を受け取ったという確認が、アダプターからありませんでした。アダプターの短いビープ音が二回鳴った場合を除き、もう一度書き込んでください。',
 

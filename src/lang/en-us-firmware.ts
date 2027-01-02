@@ -50,7 +50,7 @@ export const enUSFirmware: LanguageData = {
     'firmware.retry':
         'First leave everything as it is until the adapter beeps three times, or for 2 minutes. It may still be working. Then switch the vehicle off, and on again after 30 seconds. Unplug the adapter, plug it in again, and connect. If the controller does not answer, upload the same file again.',
     'firmware.retryDirect':
-        'Connect again if the connection ended. Then upload the same file again. If the controller does not ask for it, switch the vehicle off, and on again after 30 seconds, while the adapter stays connected.',
+        'Connect again if the connection ended. Then upload the same file again. If the controller does not ask for it, leave the adapter connected, switch the vehicle off, and on again after 30 seconds. Then upload the file again.',
     'firmware.again': 'Back',
 
     'problem.firmwareFile':

@@ -9,7 +9,8 @@ NEVER USE THIS ON A VEHICLE. It listens first, and stops when anything is there.
 Ctrl+C.
 
 It has the settings of a Sondors Metacycle that were recorded on 2026-12-31. It keeps
-what is written, checks the checksum like the real one, and shows every request.
+what is written, checks the checksum like the real one, and shows every request. It also takes
+firmware, and only checks it. Nothing is installed.
 """
 
 import argparse
@@ -18,6 +19,7 @@ import glob
 import os
 import re
 import select
+import struct
 import sys
 import termios
 import time
@@ -36,6 +38,14 @@ SETTINGS = bytes.fromhex(
 IGNORED = [0, 13, 14, 15, 16, 49, 50, 84, 101, *range(112, 119)]
 # After this long without the next frame, it forgets what was begun.
 UNFINISHED = 0.5
+# After a restart for new firmware, and how long the boot program waits for each frame
+BOOTING = 1.33
+PATIENCE = 0.74
+# The firmware is this long, with its CRC-32 at the end. A whole number of blocks is sent.
+PROGRAM = 57340
+# What the boot program understands and answers
+SMALL_BLOCK, BIG_BLOCK, END, TAKEN, WRONG_BLOCK, CANCEL = 0x01, 0x02, 0x04, 0x06, 0x15, 0x18
+ASK, DONE, FAILED = 0x43, 0x44, 0x45
 # Without any frame after a restart. Until it drives again, it takes about 4 seconds.
 RESTARTING = 1.8
 
@@ -54,8 +64,164 @@ def crc16(data):
     return crc
 
 
+def crc32(data):
+    """As the hardware of the STM32 calculates it, word by word. 0 with a right one at the end"""
+    crc = 0xFFFFFFFF
+
+    for (word,) in struct.iter_unpack("<I", data):
+        crc ^= word
+
+        for _ in range(32):
+            crc = (crc << 1) ^ 0x04C11DB7 if crc & 0x80000000 else crc << 1
+            crc &= 0xFFFFFFFF
+
+    return crc
+
+
 def frames_of(message):
     return [message[i : i + 8] for i in range(0, len(message), 8)]
+
+
+class BootProgram:
+    """Takes a firmware file like the boot program of a controller with CAN bus.
+
+    This follows what was read in the program of a very similar controller, and a recorded
+    update. Never make it accept something because Revvia sends it.
+    """
+
+    def __init__(self, say, now):
+        self.say = say
+        self.answers = []
+        self.is_done = False
+        # Each "yield" waits for the next frame, or for None when it takes too long.
+        self.steps = self.run()
+        next(self.steps)
+        self.wait_until = now + PATIENCE
+
+    def go_on(self, frame, now):
+        """Goes on with a frame, or without one. Returns the answers."""
+        if frame is None and now < self.wait_until:
+            return []
+
+        self.wait_until = now + PATIENCE
+
+        try:
+            self.steps.send(frame)
+        except StopIteration:
+            self.is_done = True
+
+        answers, self.answers = self.answers, []
+
+        return answers
+
+    def answer(self, code):
+        # The rest is what was in its memory.
+        self.answers.append(bytes([code]) + bytes.fromhex("0000002b040008"))
+
+    def run(self):
+        while True:
+            file = yield from self.receive()
+
+            if file and not crc32(file[:PROGRAM]):
+                self.say(f"FIRMWARE: the whole file is right, {crc32(file[: PROGRAM - 4]):08x}")
+                self.answer(DONE)
+                return
+
+            self.say("  firmware: no right file, so it waits for one again")
+            self.answer(FAILED)
+
+    def item(self):
+        """Returns what came, and for a block its number and its data. None is a mistake."""
+        first = yield
+
+        if not first or first[0] not in (SMALL_BLOCK, BIG_BLOCK, END, CANCEL):
+            return None, 0, b""
+
+        if first[0] == END:
+            return END, 0, b""
+
+        if first[0] == CANCEL:
+            second = yield
+            return CANCEL if second and second[0] == CANCEL else None, 0, b""
+
+        size = 128 if first[0] == SMALL_BLOCK else 1024
+        block = first
+
+        while len(block) < size + 5:
+            frame = yield
+
+            if frame is None:
+                return None, 0, b""
+
+            block += frame
+
+        data = block[3 : size + 3]
+        is_right = block[1] ^ block[2] == 0xFF and crc16(data) == int.from_bytes(
+            block[size + 3 : size + 5], "little"
+        )
+
+        return first[0] if is_right else None, block[1], data
+
+    def receive(self):
+        """Returns the file, or nothing when it was given up."""
+        file = None
+        size = expected = mistakes = 0
+
+        while True:
+            kind, number, data = yield from self.item()
+
+            if kind is None:
+                mistakes += file is not None
+
+                if mistakes > 5:
+                    self.say("  firmware: too many mistakes")
+                    self.answer(CANCEL)
+                    self.answer(CANCEL)
+                    return b""
+
+                if mistakes:
+                    self.say("  firmware: a mistake, or nothing came")
+
+                self.answer(ASK)
+                continue
+
+            mistakes = 0
+
+            if kind == CANCEL:
+                self.say("  firmware: cancelled")
+                self.answer(TAKEN)
+                return b""
+
+            if kind == END:
+                self.answer(TAKEN)
+                expected = 0
+                continue
+
+            if number != expected & 0xFF:
+                self.say(f"  firmware: block {number} instead of {expected}")
+                self.answer(WRONG_BLOCK)
+                continue
+
+            if expected == 0 and not data[0]:
+                self.answer(TAKEN)
+                return file
+
+            if expected == 0:
+                size = int.from_bytes(data[1:5], "little")
+
+                if not 0x800 <= size <= 0xE000:
+                    self.say(f"  firmware: wrong size {size}")
+                    self.answer(CANCEL)
+                    self.answer(CANCEL)
+                    return b""
+
+                self.say("!!! A real controller erases its firmware now")
+                file = b""
+            elif len(file) < size:
+                file += data
+
+            self.answer(TAKEN)
+            expected += 1
 
 
 class Controller:
@@ -70,11 +236,32 @@ class Controller:
         self.is_live = False
         self.last = 0.0
         self.off_until = 0.0
+        self.boot = None
+
+    def tick(self, now):
+        """Returns what it sends by itself. Call this again and again."""
+        if not self.boot or now < self.off_until:
+            return []
+
+        return self.update(None, now)
+
+    def update(self, frame, now):
+        answers = self.boot.go_on(frame, now)
+
+        if self.boot.is_done:
+            self.boot = None
+            self.shown = self.stored
+            self.off_until = now + RESTARTING
+
+        return answers
 
     def hear(self, data, now):
         """Returns the answers to a frame with the ID for requests."""
         if now < self.off_until:
             return []
+
+        if self.boot:
+            return self.update(data, now)
 
         if self.block is not None and now - self.last > UNFINISHED:
             self.say("  a write was not finished, so nothing is stored")
@@ -113,6 +300,11 @@ class Controller:
             self.shown = self.stored
             self.off_until = now + RESTARTING
             return [bytes.fromhex("0255333200000900")]
+        elif data[0] == 0x06:
+            self.say("!!! FIRMWARE UPDATE: it waits for a file, until it has a right one")
+            self.off_until = now + BOOTING
+            self.boot = BootProgram(self.say, self.off_until)
+            return [bytes.fromhex("0655333200000900")]
         else:
             self.say(f"!!! DANGEROUS on a real controller: {data.hex()}")
 
@@ -309,6 +501,14 @@ class Player:
                 self.canable.send(ANSWER, answer)
 
         now = time.monotonic()
+
+        for answer in self.controller.tick(now):
+            self.canable.send(ANSWER, answer)
+
+        # Then it sends nothing else.
+        if self.controller.boot:
+            return
+
         is_asked = self.asked_at is not None and now - self.asked_at < 10
 
         # While the adapter only listens, nobody confirms frames. Then the first one is

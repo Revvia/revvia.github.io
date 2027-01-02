@@ -27,7 +27,7 @@ Recorded on both sides on December 31, 2026, with Votol's program. Firmware 94 w
 | 14.0 | The controller says `44`. The adapter doesn't pass that on |
 | 15.0 | The controller runs again. All settings are as before |
 
-It also started normally after switching it off and on. Revvia repeated the same update later that day.
+It also started normally after switching it off and on. Revvia repeated the same update later that day, also through the blue adapter.
 
 ## Program to adapter
 
@@ -78,7 +78,15 @@ On the CAN bus at 250 kbit/s, `3ff` to the controller and `3fe` back. Each step 
 3fe  06 00 00 00 57 03 00 08   received`}
 />
 
-What the adapter does when something goes wrong: <E is="bench" />
+What the boot program does when something goes wrong: <E is="firmware" fw="260S" />
+
+- **A damaged block, or a frame that is missing:** `43`, and it waits for the same block again.
+- **The first frame of a block is missing:** `43` for each frame of the rest.
+- **A block that it already has,** or any other wrong number: `15`. It still waits for the right one.
+- **More than 5 mistakes in a row:** `18 18`, then `45`, and it starts over.
+- **`18`, twice,** each in its own frame: it answers `06` and `45`, and starts over.
+
+What the blue adapter does when something goes wrong: <E is="bench" />
 
 - **No `43`:** it sends `06 55 aa aa` three times, 2 to 3 seconds apart, and stops.
 - **No answer to a block:** it sends the block again about every 7 seconds, 8 to 10 times.
@@ -125,5 +133,5 @@ V5.0, EM80S, EM100 and EM100GT have a boot program of the same kind, which wasn'
 
 ## Other ways
 
-- **With another CAN adapter,** a program could send the file to the controller without the blue adapter, and repeat damaged blocks. The messages are above. Nobody has tried it on a controller.
+- **With another CAN adapter,** a program can send the file to the controller without the blue adapter, and repeat damaged blocks. The messages are [above](#adapter-to-controller). Revvia [does that](/docs/en/guides/firmware-upload/). Nobody has tried it on a real controller yet, only on a simulated one. <E is="bench" />
 - **`BLOTD`** is in Votol's program next to `BLOOD`. <E is="software" src="votol-software" /> It may be for the firmware of the adapter itself. <E is="guess" /> It was never sent.

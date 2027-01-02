@@ -1345,7 +1345,8 @@ export const zhController: LanguageData = {
         '只能使用专门用于此控制器的文件。错误的文件可能会使控制器无法再使用。',
     'firmware.dangerFail': '如果刷写失败，在另一次刷写成功之前，车辆无法行驶。',
     'firmware.dangerReady': '请给电池充好电，拔下充电器，并停好车辆。',
-    'firmware.needAdapter': '请先用蓝色 USB 适配器连接。',
+    'firmware.needAdapter':
+        '请先用 Revvia CAN Bridge、USB CAN 适配器或蓝色 USB 适配器连接。',
     'firmware.silent': '控制器没有应答。只有在之前刷写失败过的情况下才继续。',
     'firmware.waiting': '正在等待控制器应答。',
     'firmware.choose': '选择文件',
@@ -1354,11 +1355,15 @@ export const zhController: LanguageData = {
     'firmware.unknownQuestion': 'Revvia 不认识此文件。您确定它用于此控制器吗？',
     'firmware.silentQuestion':
         'Revvia 无法检查连接的是什么。它是带黑色胶带的蓝色适配器吗？文件是用于此控制器的吗？',
+    'firmware.silentQuestionDirect':
+        'Revvia 无法检查连接的是什么。文件是用于此控制器的吗？',
     'firmware.start': '刷写到控制器',
     'firmware.phase.reading': '正在读取设置',
     'firmware.phase.storing': '正在将文件发送到适配器',
     'firmware.phase.installing':
         '适配器正在更新控制器。大约需要 15 秒。不要拔下或关闭任何东西。',
+    'firmware.phase.sending':
+        '正在将文件发送到控制器。不要拔下或关闭任何东西。',
     'firmware.phase.checking':
         '正在等待控制器，最多一分钟。不要拔下或关闭任何东西。',
     'firmware.result.cancelled': '已取消。控制器没有被更改。',
@@ -1369,19 +1374,27 @@ export const zhController: LanguageData = {
     'firmware.result.answers': '控制器又有应答了。',
     'firmware.result.silent': '控制器没有应答。',
     'firmware.result.interrupted':
-        '连接在刷写过程中断开。控制器现在可能没有可用的固件。',
+        '刷写没有完成。控制器现在可能没有可用的固件。',
+    'firmware.confirmed': '控制器已确认新固件。',
     'firmware.signals':
         '只有适配器知道更新的结果。两声短促的蜂鸣和绿灯：成功。三声蜂鸣和闪烁的红灯：失败，请再次刷写该文件。',
     'firmware.retry':
         '首先让一切保持原样，直到适配器蜂鸣三声，或等待 2 分钟。它可能还在工作。然后关闭车辆电源，30 秒后再打开。拔下适配器，重新插入，然后连接。如果控制器没有应答，请再次刷写同一个文件。',
+    'firmware.retryDirect':
+        '如果连接已断开，请重新连接。然后再次刷写同一个文件。如果控制器没有请求该文件，请让适配器保持插入状态，关闭车辆电源，30 秒后再打开。然后再次刷写该文件。',
     'firmware.again': '返回',
     'problem.firmwareFile':
         '这不是用于带 CAN 总线的控制器的固件，或者文件已损坏。',
-    'problem.firmwareAdapter': '只能用蓝色 USB 适配器刷写固件。',
+    'problem.firmwareAdapter':
+        '此适配器不能刷写固件。请使用 Revvia CAN Bridge、USB CAN 适配器或蓝色 USB 适配器。',
     'problem.firmwareRefused':
         '适配器没有接受文件。请重新插入它，连接，然后重试。',
     'problem.firmwareBusy':
         '适配器没有应答。它可能还在工作，所以请等待 2 分钟。然后重新插入它，连接，再重试。',
+    'problem.firmwareNotSent':
+        '没有向控制器发送任何内容。请断开其他适配器，重新连接，然后重试。',
+    'problem.firmwareNoStart': '控制器没有请求文件。',
+    'problem.firmwareStopped': '控制器没有完整接收文件。',
     'problem.firmwareUnsure':
         '适配器没有确认整个文件。除非适配器发出了两声短促的蜂鸣，否则请再次刷写。',
 

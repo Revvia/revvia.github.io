@@ -1492,7 +1492,7 @@ export const frController: LanguageData = {
     'firmware.dangerReady':
         'Chargez la batterie, débranchez le chargeur et stationnez le véhicule.',
     'firmware.needAdapter':
-        'Connectez-vous d’abord avec l’adaptateur USB bleu.',
+        'Connectez-vous d’abord avec Revvia CAN Bridge, un adaptateur USB CAN ou l’adaptateur USB bleu.',
     'firmware.silent':
         'Le contrôleur ne répond pas. Continuez uniquement si un téléversement a échoué auparavant.',
     'firmware.waiting': 'En attente d’une réponse du contrôleur.',
@@ -1503,11 +1503,15 @@ export const frController: LanguageData = {
         'Revvia ne connaît pas ce fichier. Êtes-vous sûr qu’il est prévu pour ce contrôleur ?',
     'firmware.silentQuestion':
         'Revvia ne peut pas vérifier ce qui est branché. Est-ce l’adaptateur bleu avec du ruban noir, et le fichier est-il prévu pour ce contrôleur ?',
+    'firmware.silentQuestionDirect':
+        'Revvia ne peut pas vérifier ce qui est branché. Le fichier est-il prévu pour ce contrôleur ?',
     'firmware.start': 'Téléverser',
     'firmware.phase.reading': 'Lecture des réglages',
     'firmware.phase.storing': 'Envoi du fichier à l’adaptateur',
     'firmware.phase.installing':
         'L’adaptateur met à jour le contrôleur. Cela prend environ 15 secondes. Ne débranchez rien et n’éteignez rien.',
+    'firmware.phase.sending':
+        'Envoi du fichier au contrôleur. Ne débranchez rien et n’éteignez rien.',
     'firmware.phase.checking':
         'En attente du contrôleur, pendant une minute au plus. Ne débranchez rien et n’éteignez rien.',
     'firmware.result.cancelled': 'Annulé. Le contrôleur n’a pas été modifié.',
@@ -1519,20 +1523,28 @@ export const frController: LanguageData = {
     'firmware.result.answers': 'Le contrôleur répond à nouveau.',
     'firmware.result.silent': 'Le contrôleur ne répond pas.',
     'firmware.result.interrupted':
-        'La connexion s’est terminée pendant le téléversement. Le contrôleur n’a peut-être plus de firmware qui fonctionne.',
+        'Le téléversement n’est pas allé jusqu’au bout. Le contrôleur n’a peut-être plus de firmware qui fonctionne.',
+    'firmware.confirmed': 'Le contrôleur a confirmé le nouveau firmware.',
     'firmware.signals':
         'Seul l’adaptateur sait comment la mise à jour s’est terminée. Deux bips rapides et une lumière verte : elle a réussi. Trois bips et une lumière rouge qui clignote : elle a échoué, alors téléversez à nouveau le fichier.',
     'firmware.retry':
         'Laissez d’abord tout en l’état jusqu’à ce que l’adaptateur émette trois bips, ou pendant 2 minutes. Il travaille peut-être encore. Ensuite, éteignez le véhicule, et rallumez-le après 30 secondes. Débranchez l’adaptateur, rebranchez-le et connectez-vous. Si le contrôleur ne répond pas, téléversez à nouveau le même fichier.',
+    'firmware.retryDirect':
+        'Reconnectez-vous si la connexion s’est terminée. Ensuite, téléversez à nouveau le même fichier. Si le contrôleur ne le demande pas, laissez l’adaptateur branché, éteignez le véhicule, et rallumez-le après 30 secondes. Ensuite, téléversez à nouveau le fichier.',
     'firmware.again': 'Retour',
     'problem.firmwareFile':
         'Ce n’est pas un firmware pour un contrôleur avec bus CAN, ou le fichier est endommagé.',
     'problem.firmwareAdapter':
-        'Le firmware peut être téléversé uniquement avec l’adaptateur USB bleu.',
+        'Cet adaptateur ne peut pas téléverser de firmware. Utilisez Revvia CAN Bridge, un adaptateur USB CAN ou l’adaptateur USB bleu.',
     'problem.firmwareRefused':
         'L’adaptateur n’a pas accepté le fichier. Rebranchez-le, connectez-vous et réessayez.',
     'problem.firmwareBusy':
         'L’adaptateur ne répond pas. Il travaille peut-être encore, alors attendez 2 minutes. Ensuite, rebranchez-le, connectez-vous et réessayez.',
+    'problem.firmwareNotSent':
+        'Rien n’a été envoyé au contrôleur. Déconnectez les autres adaptateurs, reconnectez-vous et réessayez.',
+    'problem.firmwareNoStart': 'Le contrôleur ne demande pas le fichier.',
+    'problem.firmwareStopped':
+        'Le contrôleur n’a pas accepté le fichier entier.',
     'problem.firmwareUnsure':
         'L’adaptateur n’a pas confirmé le fichier entier. Téléversez-le à nouveau, sauf si l’adaptateur a émis deux bips rapides.',
 

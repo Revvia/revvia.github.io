@@ -6,7 +6,7 @@ description: CAN adapters for Votol controllers compared, candleLight, slcan, CA
 import E from '/src/components/E.astro';
 import { Aside } from '@astrojs/starlight/components';
 
-A CAN adapter hears every message on the bus. Votol's [blue adapter](/docs/en/adapters/blue/) doesn't: it only passes on what belongs to its own requests. For recording, you need one of the adapters on this page. For reading and writing settings in Revvia, you can use the blue adapter, Revvia CAN Bridge, or a CANable or CANtact that is a serial port (slcan).
+A CAN adapter hears every message on the bus. Votol's [blue adapter](/docs/en/adapters/blue/) doesn't: it only passes on what belongs to its own requests. For recording, you need one of the adapters on this page. For reading and writing settings and for [uploading firmware](/docs/en/guides/firmware-upload/) in Revvia, you can use the blue adapter, Revvia CAN Bridge, or a CANable or CANtact that is a serial port (slcan).
 
 ## Comparison
 
@@ -61,7 +61,7 @@ Many CANable 2 are sold with the slcan firmware of `normaldotcom/canable2`. In `
 
 - **It can't listen silently.** It accepts the command for it (`M1`), but sets normal mode again when the channel opens, in [line 92 of `can.c`](https://github.com/normaldotcom/canable2-fw/blob/b158aa7ab106bc018715cd4d5f02f544f9de1830/src/can.c#L92). <E is="code" src="canable2" />
 - **Its clock isn't very exact,** so a bad one can disturb the bus at the right speed, too. <E is="code" src="canable2" />
-- **It answers no command and reports no errors or losses.** <E is="code" src="canable2" />
+- **It confirms no command, and reports no errors or losses by itself.** <E is="code" src="canable2" />
 - **It can stay active** when the program crashes or the page is reloaded. Then unplug it from the computer.
 
 It sends no messages of its own. For reading and writing settings, see [connecting a CANable](/docs/en/guides/connecting/#canable). Set 250 kbit/s before you connect it to the bus, and don't try other speeds. Most recordings in these docs were made with one in this way, and the Metacycle showed no trouble. <E is="vehicle" /> Before Revvia records with one, it asks, once for each speed.

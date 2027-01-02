@@ -1478,7 +1478,8 @@ export const esController: LanguageData = {
         'Si la carga del firmware falla, el vehículo no funciona hasta que otra salga bien.',
     'firmware.dangerReady':
         'Cargue la batería, desenchufe el cargador y estacione el vehículo.',
-    'firmware.needAdapter': 'Conéctese primero con el adaptador USB azul.',
+    'firmware.needAdapter':
+        'Conéctese primero con Revvia CAN Bridge, un adaptador USB CAN o el adaptador USB azul.',
     'firmware.silent':
         'El controlador no responde. Continúe solo si antes falló una carga de firmware.',
     'firmware.waiting': 'Esperando una respuesta del controlador.',
@@ -1489,11 +1490,15 @@ export const esController: LanguageData = {
         'Revvia no conoce este archivo. ¿Está seguro de que es para este controlador?',
     'firmware.silentQuestion':
         'Revvia no puede comprobar qué está conectado. ¿Es el adaptador azul con cinta negra, y es el archivo para este controlador?',
+    'firmware.silentQuestionDirect':
+        'Revvia no puede comprobar qué está conectado. ¿El archivo es para este controlador?',
     'firmware.start': 'Cargar',
     'firmware.phase.reading': 'Leyendo los ajustes',
     'firmware.phase.storing': 'Enviando el archivo al adaptador',
     'firmware.phase.installing':
         'El adaptador actualiza el controlador. Esto tarda unos 15 segundos. No desenchufe ni apague nada.',
+    'firmware.phase.sending':
+        'Enviando el archivo al controlador. No desenchufe ni apague nada.',
     'firmware.phase.checking':
         'Esperando al controlador, hasta un minuto. No desenchufe ni apague nada.',
     'firmware.result.cancelled': 'Cancelado. El controlador no se modificó.',
@@ -1505,20 +1510,27 @@ export const esController: LanguageData = {
     'firmware.result.answers': 'El controlador vuelve a responder.',
     'firmware.result.silent': 'El controlador no responde.',
     'firmware.result.interrupted':
-        'La conexión terminó durante la carga del firmware. Es posible que el controlador ahora no tenga un firmware que funcione.',
+        'La carga del firmware no se completó. Es posible que el controlador ahora no tenga un firmware que funcione.',
+    'firmware.confirmed': 'El controlador confirmó el nuevo firmware.',
     'firmware.signals':
         'Solo el adaptador sabe cómo terminó la actualización. Dos pitidos rápidos y una luz verde: funcionó. Tres pitidos y una luz roja que parpadea: falló, así que cargue el archivo otra vez.',
     'firmware.retry':
         'Primero déjelo todo como está hasta que el adaptador pite tres veces, o durante 2 minutos. Puede que siga trabajando. Después apague el vehículo, y vuelva a encenderlo pasados 30 segundos. Desenchufe el adaptador, vuelva a enchufarlo y conéctese. Si el controlador no responde, cargue otra vez el mismo archivo.',
+    'firmware.retryDirect':
+        'Vuelva a conectarse si la conexión terminó. Después cargue otra vez el mismo archivo. Si el controlador no lo pide, deje el adaptador enchufado, apague el vehículo y vuelva a encenderlo pasados 30 segundos. Después cargue el archivo otra vez.',
     'firmware.again': 'Volver',
     'problem.firmwareFile':
         'Esto no es firmware para un controlador con bus CAN, o el archivo está dañado.',
     'problem.firmwareAdapter':
-        'El firmware solo se puede cargar con el adaptador USB azul.',
+        'Este adaptador no puede cargar firmware. Use Revvia CAN Bridge, un adaptador USB CAN o el adaptador USB azul.',
     'problem.firmwareRefused':
         'El adaptador no aceptó el archivo. Vuelva a enchufarlo, conéctese e inténtelo de nuevo.',
     'problem.firmwareBusy':
         'El adaptador no responde. Puede que siga trabajando, así que espere 2 minutos. Después vuelva a enchufarlo, conéctese e inténtelo de nuevo.',
+    'problem.firmwareNotSent':
+        'No se envió nada al controlador. Desconecte los demás adaptadores, vuelva a conectarse e inténtelo de nuevo.',
+    'problem.firmwareNoStart': 'El controlador no pide el archivo.',
+    'problem.firmwareStopped': 'El controlador no aceptó el archivo completo.',
     'problem.firmwareUnsure':
         'El adaptador no confirmó el archivo completo. Cárguelo otra vez, a menos que el adaptador haya dado dos pitidos rápidos.',
 

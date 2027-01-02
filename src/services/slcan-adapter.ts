@@ -14,6 +14,9 @@ import type { UsbSlcan } from './usb-slcan';
 
 // At a wrong bit rate, not one arrives.
 const MIN_FRAMES = 50;
+// Enough when nothing else is on the bus than a controller that waits for its firmware. It
+// only asks about every 0.7 seconds.
+const FEW_FRAMES = 3;
 // Longer ones don't need to be exact.
 const SHORT_PAUSE = 5;
 // An adapter keeps at least so many frames until they are on the bus, and drops the others.
@@ -221,6 +224,10 @@ export class SlcanAdapter implements CanAdapter {
                 }
 
                 if (steadyNow() > begin + silence) {
+                    if (this._heard >= FEW_FRAMES) {
+                        return;
+                    }
+
                     this.hint.next('vehicle');
                 }
 

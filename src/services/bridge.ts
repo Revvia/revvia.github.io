@@ -29,6 +29,9 @@ const SENT_FRAME_BYTES = 12;
 const SENT_FRAMES = 20;
 // A bus at another bit rate has more errors than frames.
 const MIN_FRAMES = 50;
+// Enough when nothing else is on the bus than a controller that waits for its firmware. It
+// only asks about every 0.7 seconds.
+const FEW_FRAMES = 3;
 const MAX_ERROR_SHARE = 0.1;
 // How often it tries to change what the adapter passes on
 const FILTER_ATTEMPTS = 5;
@@ -456,7 +459,12 @@ export class Bridge implements CanAdapter {
                     const frames = status.received - from.received;
                     const errors = status.busErrors - from.busErrors;
 
-                    if (frames >= MIN_FRAMES) {
+                    const enough =
+                        now > begin + Bridge.timing.silence
+                            ? FEW_FRAMES
+                            : MIN_FRAMES;
+
+                    if (frames >= enough) {
                         if (errors <= frames * MAX_ERROR_SHARE) {
                             return;
                         }

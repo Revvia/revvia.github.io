@@ -91,7 +91,7 @@ class ControllerTest(unittest.TestCase):
         self.assertIn("WRONG CALIBRATION", " ".join(self.said))
 
     def test_dangerous_requests_are_shown(self):
-        self.send([bytes.fromhex("0655aaaa00000000")])
+        self.send([bytes.fromhex("0155aaaa00000000")])
         self.send([bytes.fromhex("0955aaaa00550000"), bytes.fromhex("000a550000000000")])
         self.assertEqual(
             {"DANGEROUS", "REMOTE", "STORES"},
@@ -117,6 +117,121 @@ class ControllerTest(unittest.TestCase):
 
         for damaged in [b"", b"t3f", b"t3ff201", b"t3ff2010", b"t3ff9", b"#", b"tzzz0"]:
             self.assertIsNone(pretend.parse(damaged), damaged)
+
+
+def block(number, data):
+    crc = pretend.crc16(data).to_bytes(2, "little")
+    size = {128: 1, 1024: 2}[len(data)]
+
+    return pretend.frames_of(
+        (bytes([size, number & 0xFF, ~number & 0xFF]) + data + crc).ljust((len(data) + 12) // 8 * 8, b"\0")
+    )
+
+
+class FirmwareTest(unittest.TestCase):
+    START = [bytes.fromhex("0655aaaa00000000")]
+    STOP = [b"\x18" + bytes(7)] * 2
+
+    def setUp(self):
+        self.said = []
+        self.controller = pretend.Controller(self.said.append)
+        self.now = 100.0
+        program = bytes(i * 7 & 0xFF for i in range(57336))
+        self.file = program + pretend.crc32(program).to_bytes(4, "little")
+
+    def parts(self, size=0xE000):
+        header = b"\xaa" + size.to_bytes(4, "little") + bytes(123)
+        padded = self.file.ljust(0xE000, b"\xff")
+        blocks = [padded[i : i + 1024] for i in range(0, len(padded), 1024)]
+
+        return [
+            block(0, header),
+            *(block(i, x) for i, x in enumerate(blocks, 1)),
+            [b"\x04" + bytes(7)],
+            block(0, bytes(128)),
+        ]
+
+    def send(self, frames):
+        """Returns the first byte of every answer."""
+        answers = b""
+
+        for frame in frames:
+            self.now += 0.001
+            answers += b"".join(x[:1] for x in self.controller.hear(frame, self.now))
+
+        return answers
+
+    def wait(self, seconds):
+        answers = b""
+
+        for _ in range(round(seconds * 100)):
+            self.now += 0.01
+            answers += b"".join(x[:1] for x in self.controller.tick(self.now))
+
+        return answers
+
+    def start(self):
+        self.assertEqual(self.send(self.START), b"\x06")
+        self.assertEqual(self.wait(1.3), b"")
+        self.assertEqual(self.wait(1), b"C")
+
+    def upload(self):
+        return b"".join(self.send(part) for part in self.parts())
+
+    def runs(self):
+        self.now += 2
+
+        return self.send([bytes.fromhex("0a55aaaa00000000")]) == b"".join(
+            x[:1] for x in recorded("READ_ANSWER")
+        )
+
+    def test_takes_a_file(self):
+        self.start()
+        self.assertEqual(self.upload(), b"\x06" * 59 + b"D")
+        self.assertIn("FIRMWARE: the whole file is right", self.said[-1])
+        self.assertTrue(self.runs())
+
+    def test_checksum_like_the_hardware(self):
+        # The result of an STM32 for this word, which is in many public examples
+        self.assertEqual(pretend.crc32(bytes.fromhex("78563412")), 0xDF8A8A2B)
+        self.assertEqual(pretend.crc32(self.file), 0)
+
+    def test_waits_for_ever(self):
+        self.start()
+        self.assertEqual(self.wait(7.4), b"C" * 10)
+        self.assertFalse(self.runs())
+
+    def test_a_wrong_file_is_refused(self):
+        self.file = self.file[:100] + b"\x01" + self.file[101:]
+        self.start()
+        self.assertEqual(self.upload(), b"\x06" * 59 + b"E")
+        self.assertFalse(self.runs())
+
+    def test_a_damaged_block_is_asked_for_again(self):
+        self.start()
+        header, first, *_ = self.parts()
+        self.send(header)
+        self.assertEqual(self.send([*first[:5], bytes(8), *first[6:]]), b"C")
+        self.assertEqual(self.send(first[:5] + first[6:]), b"")
+        self.assertEqual(self.wait(0.8), b"C")
+        self.assertEqual(self.send(first), b"\x06")
+        self.assertEqual(self.send(first), b"\x15")
+
+    def test_gives_up_after_6_mistakes(self):
+        self.start()
+        self.send(self.parts()[0])
+        self.assertEqual(self.wait(6 * 0.75), b"CCCCC\x18\x18E")
+        self.assertEqual(self.upload()[-1:], b"D")
+
+    def test_starts_over_when_cancelled(self):
+        self.start()
+        self.send(self.parts()[0])
+        self.assertEqual(self.send(self.STOP), b"\x06E")
+        self.assertEqual(self.upload()[-1:], b"D")
+
+    def test_refuses_a_wrong_size(self):
+        self.start()
+        self.assertEqual(self.send(self.parts(0xE001)[0]), b"\x18\x18E")
 
 
 class VersionTest(unittest.TestCase):

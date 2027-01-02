@@ -429,6 +429,13 @@ test('looks long enough to know that the bit rate is right', async () => {
     assert.ok(bridge.looks - looks <= 4, `${bridge.looks - looks}`);
 });
 
+test('a controller that waits for firmware is enough, when it is alone', async () => {
+    const { bluetooth, bridge } = setup();
+    bridge.framesReceived = 1;
+    await bluetooth.connect();
+    assert.ok(bridge.looks >= 4 && bridge.looks < 40, `${bridge.looks}`);
+});
+
 test('a write that nobody heard of may have arrived', async () => {
     Bridge.timing.answer = 50;
     const { write } = await failWrite((x) => (x.keepsQuietAbout = 7));

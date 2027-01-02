@@ -1496,7 +1496,7 @@ export const deController: LanguageData = {
     'firmware.dangerReady':
         'Laden Sie den Akku, stecken Sie das Ladegerät aus, und parken Sie das Fahrzeug.',
     'firmware.needAdapter':
-        'Verbinden Sie sich zuerst mit dem blauen USB-Adapter.',
+        'Verbinden Sie sich zuerst mit Revvia CAN Bridge, einem USB-CAN-Adapter oder dem blauen USB-Adapter.',
     'firmware.silent':
         'Der Controller antwortet nicht. Machen Sie nur weiter, wenn zuvor ein Aufspielen fehlgeschlagen ist.',
     'firmware.waiting': 'Wartet auf eine Antwort vom Controller.',
@@ -1507,11 +1507,15 @@ export const deController: LanguageData = {
         'Revvia kennt diese Datei nicht. Sind Sie sicher, dass sie für diesen Controller ist?',
     'firmware.silentQuestion':
         'Revvia kann nicht prüfen, was angeschlossen ist. Ist es der blaue Adapter mit schwarzem Klebeband, und ist die Datei für diesen Controller?',
+    'firmware.silentQuestionDirect':
+        'Revvia kann nicht prüfen, was angeschlossen ist. Ist die Datei für diesen Controller?',
     'firmware.start': 'Aufspielen',
     'firmware.phase.reading': 'Liest die Einstellungen',
     'firmware.phase.storing': 'Sendet die Datei an den Adapter',
     'firmware.phase.installing':
         'Der Adapter aktualisiert den Controller. Das dauert etwa 15 Sekunden. Stecken Sie nichts aus und schalten Sie nichts ab.',
+    'firmware.phase.sending':
+        'Sendet die Datei an den Controller. Stecken Sie nichts aus und schalten Sie nichts ab.',
     'firmware.phase.checking':
         'Wartet auf den Controller, höchstens etwa eine Minute. Stecken Sie nichts aus und schalten Sie nichts ab.',
     'firmware.result.cancelled':
@@ -1525,20 +1529,28 @@ export const deController: LanguageData = {
     'firmware.result.answers': 'Der Controller antwortet wieder.',
     'firmware.result.silent': 'Der Controller antwortet nicht.',
     'firmware.result.interrupted':
-        'Die Verbindung wurde während des Aufspielens beendet. Der Controller hat jetzt vielleicht keine funktionierende Firmware.',
+        'Das Aufspielen wurde nicht abgeschlossen. Der Controller hat jetzt vielleicht keine funktionierende Firmware.',
+    'firmware.confirmed': 'Der Controller hat die neue Firmware bestätigt.',
     'firmware.signals':
         'Nur der Adapter weiß, wie die Aktualisierung ausging. Zwei kurze Pieptöne und ein grünes Licht: Es hat geklappt. Drei Pieptöne und ein rot blinkendes Licht: Es ist fehlgeschlagen, also spielen Sie die Datei noch einmal auf.',
     'firmware.retry':
         'Lassen Sie zuerst alles so, wie es ist, bis der Adapter dreimal piept, oder 2 Minuten lang. Er arbeitet vielleicht noch. Schalten Sie dann das Fahrzeug aus und nach 30 Sekunden wieder ein. Stecken Sie den Adapter aus und wieder ein, und verbinden Sie sich. Wenn der Controller nicht antwortet, spielen Sie dieselbe Datei noch einmal auf.',
+    'firmware.retryDirect':
+        'Verbinden Sie sich wieder, falls die Verbindung beendet wurde. Spielen Sie dann dieselbe Datei noch einmal auf. Wenn der Controller sie nicht anfordert, lassen Sie den Adapter eingesteckt, und schalten Sie das Fahrzeug aus und nach 30 Sekunden wieder ein. Spielen Sie die Datei danach noch einmal auf.',
     'firmware.again': 'Zurück',
     'problem.firmwareFile':
         'Das ist keine Firmware für einen Controller mit CAN-Bus, oder die Datei ist beschädigt.',
     'problem.firmwareAdapter':
-        'Firmware kann nur mit dem blauen USB-Adapter aufgespielt werden.',
+        'Dieser Adapter kann keine Firmware aufspielen. Benutzen Sie Revvia CAN Bridge, einen USB-CAN-Adapter oder den blauen USB-Adapter.',
     'problem.firmwareRefused':
         'Der Adapter hat die Datei nicht angenommen. Stecken Sie ihn neu ein, verbinden Sie sich, und versuchen Sie es noch einmal.',
     'problem.firmwareBusy':
         'Der Adapter antwortet nicht. Er arbeitet vielleicht noch, also warten Sie 2 Minuten. Stecken Sie ihn dann neu ein, verbinden Sie sich, und versuchen Sie es noch einmal.',
+    'problem.firmwareNotSent':
+        'Es wurde nichts an den Controller gesendet. Trennen Sie andere Adapter, verbinden Sie sich neu, und versuchen Sie es noch einmal.',
+    'problem.firmwareNoStart': 'Der Controller fordert die Datei nicht an.',
+    'problem.firmwareStopped':
+        'Der Controller hat nicht die ganze Datei angenommen.',
     'problem.firmwareUnsure':
         'Der Adapter hat nicht die ganze Datei bestätigt. Spielen Sie sie noch einmal auf, außer wenn der Adapter zweimal kurz gepiept hat.',
 

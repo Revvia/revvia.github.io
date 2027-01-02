@@ -1461,7 +1461,8 @@ export const idController: LanguageData = {
         'Jika pengunggahan gagal, kendaraan tidak berjalan sampai pengunggahan lain berhasil.',
     'firmware.dangerReady':
         'Isi baterai, cabut pengisi daya, dan parkirkan kendaraan.',
-    'firmware.needAdapter': 'Hubungkan dahulu dengan adaptor USB biru.',
+    'firmware.needAdapter':
+        'Hubungkan dahulu dengan Revvia CAN Bridge, adaptor CAN USB, atau adaptor USB biru.',
     'firmware.silent':
         'Kontroler tidak menjawab. Lanjutkan hanya jika sebelumnya ada pengunggahan yang gagal.',
     'firmware.waiting': 'Menunggu jawaban dari kontroler.',
@@ -1472,11 +1473,15 @@ export const idController: LanguageData = {
         'Revvia tidak mengenal file ini. Apakah Anda yakin bahwa file ini untuk kontroler ini?',
     'firmware.silentQuestion':
         'Revvia tidak dapat memeriksa apa yang terhubung. Apakah itu adaptor biru dengan selotip hitam, dan apakah file ini untuk kontroler ini?',
+    'firmware.silentQuestionDirect':
+        'Revvia tidak dapat memeriksa apa yang terhubung. Apakah file ini untuk kontroler ini?',
     'firmware.start': 'Unggah',
     'firmware.phase.reading': 'Membaca pengaturan',
     'firmware.phase.storing': 'Mengirim file ke adaptor',
     'firmware.phase.installing':
         'Adaptor memperbarui kontroler. Ini memerlukan waktu sekitar 15 detik. Jangan cabut atau matikan apa pun.',
+    'firmware.phase.sending':
+        'Mengirim file ke kontroler. Jangan cabut atau matikan apa pun.',
     'firmware.phase.checking':
         'Menunggu kontroler, paling lama satu menit. Jangan cabut atau matikan apa pun.',
     'firmware.result.cancelled': 'Dibatalkan. Kontroler tidak diubah.',
@@ -1487,20 +1492,27 @@ export const idController: LanguageData = {
     'firmware.result.answers': 'Kontroler menjawab lagi.',
     'firmware.result.silent': 'Kontroler tidak menjawab.',
     'firmware.result.interrupted':
-        'Koneksi berakhir saat pengunggahan. Kontroler sekarang mungkin tidak memiliki firmware yang berfungsi.',
+        'Pengunggahan tidak selesai. Kontroler sekarang mungkin tidak memiliki firmware yang berfungsi.',
+    'firmware.confirmed': 'Kontroler telah mengonfirmasi firmware baru.',
     'firmware.signals':
         'Hanya adaptor yang tahu bagaimana pembaruan berakhir. Dua bip cepat dan lampu hijau: berhasil. Tiga bip dan lampu merah berkedip: gagal, jadi unggah lagi file itu.',
     'firmware.retry':
         'Pertama, biarkan semuanya apa adanya sampai adaptor berbunyi bip tiga kali, atau selama 2 menit. Adaptor mungkin masih bekerja. Lalu matikan kendaraan, dan hidupkan lagi setelah 30 detik. Cabut adaptor, pasang lagi, dan hubungkan. Jika kontroler tidak menjawab, unggah lagi file yang sama.',
+    'firmware.retryDirect':
+        'Hubungkan lagi jika koneksi berakhir. Lalu unggah lagi file yang sama. Jika kontroler tidak meminta file itu, biarkan adaptor tetap terpasang, matikan kendaraan, dan hidupkan lagi setelah 30 detik. Lalu unggah lagi file itu.',
     'firmware.again': 'Kembali',
     'problem.firmwareFile':
         'Ini bukan firmware untuk kontroler dengan CAN bus, atau file rusak.',
     'problem.firmwareAdapter':
-        'Firmware hanya dapat diunggah dengan adaptor USB biru.',
+        'Adaptor ini tidak dapat mengunggah firmware. Gunakan Revvia CAN Bridge, adaptor CAN USB, atau adaptor USB biru.',
     'problem.firmwareRefused':
         'Adaptor tidak menerima file. Pasang lagi adaptor, hubungkan, dan coba lagi.',
     'problem.firmwareBusy':
         'Adaptor tidak menjawab. Adaptor mungkin masih bekerja, jadi tunggu 2 menit. Lalu pasang lagi adaptor, hubungkan, dan coba lagi.',
+    'problem.firmwareNotSent':
+        'Tidak ada yang dikirim ke kontroler. Putuskan koneksi adaptor lain, hubungkan lagi, dan coba lagi.',
+    'problem.firmwareNoStart': 'Kontroler tidak meminta file.',
+    'problem.firmwareStopped': 'Kontroler tidak menerima seluruh file.',
     'problem.firmwareUnsure':
         'Adaptor tidak mengonfirmasi seluruh file. Unggah lagi, kecuali jika adaptor berbunyi dua bip cepat.',
 

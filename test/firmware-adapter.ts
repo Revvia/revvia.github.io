@@ -26,22 +26,21 @@ const crc16 = (bytes: number[]) => {
 
 // As the hardware of the STM32 does it, word by word
 export const crc32 = (bytes: number[]) => {
-    let crc = 0xffffffffn;
+    let crc = 0xffffffff;
 
     for (let i = 0; i < bytes.length; i += 4) {
-        const word =
-            BigInt(bytes[i]) |
-            (BigInt(bytes[i + 1]) << 8n) |
-            (BigInt(bytes[i + 2]) << 16n) |
-            (BigInt(bytes[i + 3]) << 24n);
+        crc ^=
+            bytes[i] |
+            (bytes[i + 1] << 8) |
+            (bytes[i + 2] << 16) |
+            (bytes[i + 3] << 24);
 
-        for (let bit = 31n; bit >= 0n; bit -= 1n) {
-            const isSet = ((crc >> 31n) & 1n) !== ((word >> bit) & 1n);
-            crc = ((crc << 1n) & 0xffffffffn) ^ (isSet ? 0x04c11db7n : 0n);
+        for (let bit = 0; bit < 32; bit += 1) {
+            crc = (crc << 1) ^ (crc < 0 ? 0x04c11db7 : 0);
         }
     }
 
-    return Number(crc);
+    return crc >>> 0;
 };
 
 const littleEndian = (x: number) => [0, 8, 16, 24].map((n) => (x >>> n) & 0xff);

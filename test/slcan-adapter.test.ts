@@ -253,7 +253,7 @@ test('updates the firmware of the controller', async () => {
     await firmware.start(await checkFirmware(new Blob([file])), false);
     const { error, isConfirmed, result } = firmware.snapshot();
     assert.deepEqual([error, isConfirmed, result], [null, true, 'same']);
-    assert.deepEqual(boot.installed?.slice(0, file.length), [...file]);
+    assert.ok(Buffer.from(boot.installed!.slice(0, file.length)).equals(file));
 });
 
 test('sends no faster than the bus when the adapter can not keep all frames', async () => {
@@ -374,6 +374,7 @@ test('short pauses do not wait for a timer, which is slow on a hidden page', asy
 });
 
 test('waits for enough frames, and not only for one', async () => {
+    SlcanAdapter.timing.silence = 1000;
     const { adapter, bus, firmware } = await connectAdapter();
     bus.isOn = false;
     let isDone = false;
@@ -381,6 +382,20 @@ test('waits for enough frames, and not only for one', async () => {
     await until('it is open', () => !!firmware.bus);
     firmware.receive(...Array(49).fill(frame(5)));
     await wait(30);
+    assert.equal(isDone, false);
+    firmware.receive(frame(5));
+    await starting;
+});
+
+test('a controller that waits for firmware is enough, when it is alone', async () => {
+    SlcanAdapter.timing.silence = 20;
+    const { adapter, bus, firmware } = await connectAdapter();
+    bus.isOn = false;
+    let isDone = false;
+    const starting = adapter.start(250).then(() => (isDone = true));
+    await until('it is open', () => !!firmware.bus);
+    firmware.receive(frame(5), frame(5));
+    await wait(40);
     assert.equal(isDone, false);
     firmware.receive(frame(5));
     await starting;

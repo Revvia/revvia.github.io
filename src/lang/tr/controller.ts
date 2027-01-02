@@ -1448,7 +1448,8 @@ export const trController: LanguageData = {
         'Yükleme başarısız olursa araç, başka bir yükleme başarılı olana kadar çalışmaz.',
     'firmware.dangerReady':
         'Bataryayı şarj edin, şarj cihazını çıkarın ve aracı park edin.',
-    'firmware.needAdapter': 'Önce mavi USB adaptörüyle bağlanın.',
+    'firmware.needAdapter':
+        'Önce Revvia CAN Bridge, bir USB CAN adaptörü veya mavi USB adaptörüyle bağlanın.',
     'firmware.silent':
         'Motor sürücüsü yanıt vermiyor. Yalnızca daha önce bir yükleme başarısız olduysa devam edin.',
     'firmware.waiting': 'Motor sürücüsünden yanıt bekleniyor.',
@@ -1459,11 +1460,15 @@ export const trController: LanguageData = {
         'Revvia bu dosyayı tanımıyor. Bu motor sürücüsü için olduğundan emin misiniz?',
     'firmware.silentQuestion':
         'Revvia neyin bağlı olduğunu kontrol edemez. Bu, siyah bantlı mavi adaptör mü ve dosya bu motor sürücüsü için mi?',
+    'firmware.silentQuestionDirect':
+        'Revvia neyin bağlı olduğunu kontrol edemez. Dosya bu motor sürücüsü için mi?',
     'firmware.start': 'Yükle',
     'firmware.phase.reading': 'Ayarlar okunuyor',
     'firmware.phase.storing': 'Dosya adaptöre gönderiliyor',
     'firmware.phase.installing':
         'Adaptör motor sürücüsünü güncelliyor. Bu yaklaşık 15 saniye sürer. Hiçbir şeyi çıkarmayın veya kapatmayın.',
+    'firmware.phase.sending':
+        'Dosya motor sürücüsüne gönderiliyor. Hiçbir şeyi çıkarmayın veya kapatmayın.',
     'firmware.phase.checking':
         'Motor sürücüsü bekleniyor, en fazla bir dakika. Hiçbir şeyi çıkarmayın veya kapatmayın.',
     'firmware.result.cancelled': 'İptal edildi. Motor sürücüsü değiştirilmedi.',
@@ -1474,20 +1479,27 @@ export const trController: LanguageData = {
     'firmware.result.answers': 'Motor sürücüsü yeniden yanıt veriyor.',
     'firmware.result.silent': 'Motor sürücüsü yanıt vermiyor.',
     'firmware.result.interrupted':
-        'Bağlantı yükleme sırasında sona erdi. Motor sürücüsünde şu anda çalışan bir yazılım olmayabilir.',
+        'Yükleme tamamlanmadı. Motor sürücüsünde şu anda çalışan bir yazılım olmayabilir.',
+    'firmware.confirmed': 'Motor sürücüsü yeni yazılımı onayladı.',
     'firmware.signals':
         'Güncellemenin nasıl bittiğini yalnızca adaptör bilir. İki kısa bip ve yeşil ışık: başarılı oldu. Üç bip ve yanıp sönen kırmızı ışık: başarısız oldu, bu yüzden dosyayı tekrar yükleyin.',
     'firmware.retry':
         'Önce adaptör üç kez bipleyene kadar veya 2 dakika boyunca her şeyi olduğu gibi bırakın. Hâlâ çalışıyor olabilir. Sonra aracı kapatın ve 30 saniye sonra tekrar açın. Adaptörü çıkarıp tekrar takın ve bağlanın. Motor sürücüsü yanıt vermezse aynı dosyayı tekrar yükleyin.',
+    'firmware.retryDirect':
+        'Bağlantı sona erdiyse yeniden bağlanın. Sonra aynı dosyayı tekrar yükleyin. Motor sürücüsü dosyayı istemezse adaptörü takılı bırakın, aracı kapatın ve 30 saniye sonra tekrar açın. Sonra dosyayı tekrar yükleyin.',
     'firmware.again': 'Geri',
     'problem.firmwareFile':
         'Bu, CAN hattı olan bir motor sürücüsü için yazılım değil veya dosya bozuk.',
     'problem.firmwareAdapter':
-        'Yazılım yalnızca mavi USB adaptörüyle yüklenebilir.',
+        'Bu adaptör yazılım yükleyemez. Revvia CAN Bridge, bir USB CAN adaptörü veya mavi USB adaptörünü kullanın.',
     'problem.firmwareRefused':
         'Adaptör dosyayı kabul etmedi. Tekrar takın, bağlanın ve yeniden deneyin.',
     'problem.firmwareBusy':
         'Adaptör yanıt vermiyor. Hâlâ çalışıyor olabilir, bu yüzden 2 dakika bekleyin. Sonra tekrar takın, bağlanın ve yeniden deneyin.',
+    'problem.firmwareNotSent':
+        'Motor sürücüsüne hiçbir şey gönderilmedi. Diğer adaptörlerin bağlantısını kesin, yeniden bağlanın ve tekrar deneyin.',
+    'problem.firmwareNoStart': 'Motor sürücüsü dosyayı istemiyor.',
+    'problem.firmwareStopped': 'Motor sürücüsü dosyanın tamamını almadı.',
     'problem.firmwareUnsure':
         'Adaptör dosyanın tamamını onaylamadı. Adaptör iki kısa bip sesi çıkarmadıysa dosyayı tekrar yükleyin.',
 

@@ -51,21 +51,35 @@ const START = inFrames([0x06, 0x55, 0xaa, 0xaa]);
 // Each one begins a new frame.
 const STOP = [...inFrames([CANCEL]), ...inFrames([CANCEL])];
 // The first byte stands for a name. Then comes the size, with its low byte first. The old
-// firmware is erased after this.
-const HEADER = block(0, SMALL, [0xaa, SIZE & 0xff, SIZE >> 8, 0, 0], 0);
+// firmware is erased after this. The rest means nothing, and is the same as in the recorded
+// update.
+const HEADER = block(
+    0,
+    SMALL,
+    [0xaa, SIZE & 0xff, SIZE >> 8, ...Array(59).fill(0)],
+    0x1a
+);
+const END = inFrames([EOT]);
 
 const partsOf = (image: FirmwareImage) => {
     const file = image.bytes();
 
     return [
-        HEADER,
+        inFrames(HEADER),
         ...Array.from({ length: SIZE / BIG }, (_, i) =>
-            block(i + 1, BIG, [...file.slice(i * BIG, (i + 1) * BIG)], FILLER)
+            inFrames(
+                block(
+                    i + 1,
+                    BIG,
+                    [...file.slice(i * BIG, (i + 1) * BIG)],
+                    FILLER
+                )
+            )
         ),
-        [EOT],
+        END,
         // No other file
-        block(0, SMALL, [], 0),
-    ].map(inFrames);
+        inFrames(block(0, SMALL, [], 0)),
+    ];
 };
 
 export interface CanUploadPort {
@@ -173,7 +187,11 @@ class CanUpload {
 
             if (i === this._parts.length - 1) {
                 // After this, it checks the file. The answer to the part itself can be lost.
-                answer = answer === ACK ? await this._answer() : answer;
+                // In the recorded update, the end is sent once more, so this does that, too.
+                if (answer === ACK) {
+                    await this._send(END);
+                    answer = await this._answer();
+                }
 
                 if (answer === null || answer === DONE) {
                     this._options.progress(1);

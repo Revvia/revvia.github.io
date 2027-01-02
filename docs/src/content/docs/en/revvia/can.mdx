@@ -18,7 +18,7 @@ Through the blue adapter, Revvia speaks [serial](/docs/en/protocol/serial/), and
 
 ## What it sends
 
-Revvia makes only these four messages, at 250 kbit/s with the ID `3ff`. The controller answers with `3fe`.
+Except for a firmware update, Revvia makes only these four messages, at 250 kbit/s with the ID `3ff`. The controller answers with `3fe`.
 
 | First frame | Frames | Answer |
 | --- | --- | --- |
@@ -29,11 +29,11 @@ Revvia makes only these four messages, at 250 kbit/s with the ID `3ff`. The cont
 
 All were recorded from the blue adapter, and worked with Revvia CAN Bridge on a Metacycle. <E is="vehicle" /> The blue adapter also sends `55 55 aa aa` and 4 more bytes after it got the settings. The controller ignores that, and Revvia doesn't send it.
 
-[Other first bytes](/docs/en/protocol/can/#first-byte) are dangerous. Revvia never makes one for a firmware update, for remote control or for storing the calibration.
+[Other first bytes](/docs/en/protocol/can/#first-byte) are dangerous. Revvia makes `06` only for [a firmware update](#firmware-update), and never one for remote control or for storing the calibration.
 
 ## When it refuses or waits
 
-- **It only sends after the adapter heard at least 50 frames with few errors,** because sending at a wrong speed would disturb the bus. A CANable reports no errors, so only the 50 frames count there. So it can't be used with a controller that never sends anything by itself.
+- **It only sends after the adapter heard at least 50 frames with few errors,** because sending at a wrong speed would disturb the bus. A CANable reports no errors, so only the 50 frames count there. After 2.5 seconds, 3 frames are enough, because a controller that waits for firmware only asks about every 0.7 seconds. So it can't be used with a controller that never sends anything by itself.
 - **Live data and writing need settings that were read before,** from the same controller on the same connection. The request for live data contains [the calibration](/docs/en/protocol/live-data/#request), and the controller uses it at once. With zeros it would measure 0 V.
 - **It is quiet for 0.8 seconds after connecting, and after a message of several frames failed.** After the first frame of `07` or `09`, the controller takes everything on `3ff` as the rest of it, for half a second. When it missed the second frame of `09`, it would use the next message as its calibration. <E is="firmware" fw="30, 94" />
 - **After a write it waits 3.5 seconds** before the next write or restart. The controller confirms a write before it stores it. <E is="firmware" fw="30, 94" />
@@ -42,6 +42,15 @@ All were recorded from the blue adapter, and worked with Revvia CAN Bridge on a 
 - **The calibration in a write is always the one that was read.** The controller ignores it there, but gives it back until it is restarted.
 
 All frames of a message go to Revvia CAN Bridge in one command, so that Bluetooth doesn't delay them in the middle. The adapter sends what it has, also when the connection ends meanwhile. A CANable gets them one by one. When nothing is heard after sending, Revvia makes it forget what is left.
+
+## Firmware update
+
+`src/firmware/can-upload.ts` talks to the boot program of the controller, with [the messages of the blue adapter](/docs/en/firmware/update/#adapter-to-controller). Nothing else is sent meanwhile.
+
+- **It waits for the answer to every part.** It sends a part up to 3 times, and the whole file up to 3 times.
+- **After a part without its first frame,** it waits until the controller has been silent for 0.3 seconds, because the controller asks after every frame of the rest.
+- **A CANable gets at most one frame per millisecond.** It keeps 64 frames that aren't on the bus yet, drops all others, and a block has 129.
+- **Revvia CAN Bridge gets 20 frames at a time,** and the next ones after it has confirmed them.
 
 ## What it doesn't show
 
