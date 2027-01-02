@@ -520,6 +520,8 @@ export const deController: LanguageData = {
         'Zu viel kann die Magnete des Motors dauerhaft schwächen und den Controller durchbrennen lassen.',
     'risk.interlockPort':
         'Dem Namen nach hält das den Motor zu bestimmten Zeiten an, zum Beispiel im Parkmodus oder bei leerem Sitz. Ohne das oder mit einem falschen Signal kann der Motor unerwartet laufen.',
+    'risk.limpHomePort':
+        'Solange dies eingeschaltet ist, kann das Fahrzeug ohne den Gasgeber fahren, vorwärts oder rückwärts. Meist ist dafür zuerst ein Fehler am Gasgeber oder an der Bremse nötig, aber nicht in jeder Version. Das Fahrzeug fährt möglicherweise weiter, wenn dies wieder aus ist. Halten Sie dann die Bremse gedrückt und schalten Sie das Fahrzeug aus. Probieren Sie den Notlauf nur mit vom Boden abgehobenen Antriebsrädern aus.',
     'risk.motorMatch':
         'Wenn das nicht zum Motor passt, kann er rütteln, sich in die falsche Richtung drehen oder durchgehen.',
     'risk.outputPort':
@@ -532,6 +534,8 @@ export const deController: LanguageData = {
         'Für das Hauptrelais oder seine Vorladung. Wenn das falsch ist, lässt sich das Fahrzeug möglicherweise nicht einschalten, verliert während der Fahrt die Stromversorgung oder beschädigt das Relais.',
     'risk.regeneration':
         'Das lädt den Akku. Wenn es zu viel ist, kann die Schutzschaltung des Akkus ihn abschalten, und der Controller kann durchbrennen.',
+    'risk.reversePort':
+        'Das Fahrzeug kann ohne den Gasgeber von selbst rückwärts fahren, solange dies eingeschaltet ist. Die Bremse hält es zurück. In manchen Versionen endet das möglicherweise nicht, wenn dies wieder aus ist, sondern erst, wenn das Fahrzeug ausgeschaltet wird. Probieren Sie es nur mit vom Boden abgehobenen Antriebsrädern aus.',
     'risk.reverseSpeed':
         'Ein Handbuch sagt, dass man wegen der Unfallgefahr rückwärts nicht mehr als 30 % verwenden soll.',
     'risk.safetyPort':
@@ -992,7 +996,7 @@ export const deController: LanguageData = {
     'fault.8': 'Motor geht durch',
     'fault.9':
         'Schreiben in den Speicher: normal nach einem Schreibvorgang bis zu einem Neustart',
-    'fault.11': 'Startprüfung fehlgeschlagen',
+    'fault.11': 'Motor zu schnell',
     'fault.12': 'Motor zu heiß',
     'fault.13': 'Überstrom (Software)',
     'fault.14': 'Gasgeber ausgefallen',
@@ -1030,7 +1034,7 @@ export const deController: LanguageData = {
     'faultHelp.9':
         'Nach einem Schreibvorgang oder dem Selbstlernen bis zu einem Neustart normal. Wenn der Fehler bleibt, stimmt vielleicht etwas mit den gespeicherten Einstellungen nicht. Schalten Sie das Fahrzeug aus und wieder ein, und vergleichen Sie die Einstellungen.',
     'faultHelp.11':
-        'Schalten Sie das Fahrzeug aus und wieder ein, ohne Gasgeber und Bremsen zu berühren. Wenn der Fehler wiederkommt, schalten Sie es aus und sehen Sie sich deren Stecker an. Die Fehlerliste erklärt diesen nicht.',
+        'Der Motor hat sich schneller gedreht, als der Controller erlaubt. Lassen Sie den Gasgeber los, bremsen Sie und lassen Sie das Fahrzeug anhalten. Wenn der Fehler bleibt, schalten Sie das Fahrzeug aus und wieder ein. Wenn er wiederkommt, fahren Sie langsamer. In manchen Versionen kann er auch bedeuten, dass der Strom des Motors falsch ist. Wenn der Fehler auch bei niedriger Geschwindigkeit auftritt, fahren Sie nicht mit dem Fahrzeug.',
     'faultHelp.12':
         'Halten Sie an und lassen Sie den Motor abkühlen. In Firmware 94 und 30 geht es hier um den Motor. Andere Versionen können den Controller meinen, sehen Sie sich also beide Temperaturen an.',
     'faultHelp.13':
@@ -1451,9 +1455,11 @@ export const deController: LanguageData = {
     'portFunction.126': 'CAN-ID B',
     'portFunction.127': 'CAN-ID A',
     'portFunctionHelp.6':
-        'In Firmware 94 schaltet langes Halten dieser Taste fast im Stand auch die Rückwärtsfahrt ein, wenn ein anderer Port eine Funktion hat, die rückwärts fahren kann, wie „Tempomat und Notlauf“. Danach beendet diese Taste sie nicht. Das Ausschalten des Fahrzeugs beendet sie.',
+        'In Firmware 94, 260S, EM100GT und FD schaltet langes Halten dieser Taste fast im Stand auch die Rückwärtsfahrt ein, wenn ein anderer Port eine Funktion hat, die rückwärts fahren kann, wie „Rückwärts“. Diese Taste beendet sie möglicherweise nicht. Das Ausschalten des Fahrzeugs beendet sie.',
     'portFunctionHelp.18':
         'In Firmware 94 und 30 ändern die Optionen dieses Ports, wie das Fahrzeug fährt, und sein Pin wird nicht benutzt. „Taster“: Der Motor bremst, wenn das Gas losgelassen wird, so stark, wie „Rekuperation (EBS)“ es angibt. „Anderer aktiver Pegel“: Bei teilweise geöffnetem Gas sinkt die Leistung, je schneller sich der Motor dreht. Mit beiden kann der Motor auch bremsen, während das Gas geöffnet ist. Wenn mehrere Ports diese Funktion oder eine CAN-ID haben, zählt nur einer davon.',
+    'portFunctionHelp.30':
+        'In Firmware 30 und vielen anderen Versionen fährt das Fahrzeug ohne den Gasgeber von selbst rückwärts, solange dies eingeschaltet ist. In Firmware 94, 260S und einigen anderen Versionen hat der Gasgeber keine Wirkung, solange dies eingeschaltet ist, vielleicht auch danach, bis das Fahrzeug ausgeschaltet wird. Auch dort kann das Fahrzeug von selbst fahren.',
     'portFunctionHelp.43':
         'In Firmware 94 und 30: niedrige Geschwindigkeit, wenn nur dies an ist, Sportmodus, wenn nur „Schalter für hohe Geschwindigkeit“ an einem anderen Port an ist, und sonst mittlere Geschwindigkeit.',
     'portFunctionHelp.52':
@@ -1461,7 +1467,7 @@ export const deController: LanguageData = {
     'portFunctionHelp.62':
         'In Firmware 94 hält diese Bremse, während das Fahrzeug steht und das Gas losgelassen ist. Sie benutzt immer denselben Pin des Controllers, nicht diesen Port. Nach jedem Fehler geht die Bremse an, sogar während der Fahrt, und bleibt an, bis das Fahrzeug ausgeschaltet wird.',
     'portFunctionHelp.70':
-        'In Firmware 94 schaltet langes Halten der Taste fast im Stand die Rückwärtsfahrt ein, und ein kurzer Druck beendet sie. Ein anderer Port braucht eine Funktion, die rückwärts fahren kann, wie „Tempomat und Notlauf“.',
+        'In Firmware 94 und 260S schaltet langes Halten der Taste fast im Stand die Rückwärtsfahrt ein, und ein kurzer Druck beendet sie. Ein anderer Port braucht eine Funktion, die rückwärts fahren kann, wie „Tempomat und Notlauf“.',
     'portFunctionHelp.118':
         'In Firmware 94 ist dies für zwei Controller, die über CAN miteinander verbunden sind. Mit nur einem kann es den Motor sehr langsam halten.',
     'portFunctionHelp.119':
@@ -1537,7 +1543,7 @@ export const deController: LanguageData = {
     'firmware.retry':
         'Lassen Sie zuerst alles so, wie es ist, bis der Adapter dreimal piept, oder 2 Minuten lang. Er arbeitet vielleicht noch. Schalten Sie dann das Fahrzeug aus und nach 30 Sekunden wieder ein. Stecken Sie den Adapter aus und wieder ein, und verbinden Sie sich. Wenn der Controller nicht antwortet, spielen Sie dieselbe Datei noch einmal auf.',
     'firmware.retryDirect':
-        'Verbinden Sie sich wieder, falls die Verbindung beendet wurde. Spielen Sie dann dieselbe Datei noch einmal auf. Wenn der Controller sie nicht anfordert, lassen Sie den Adapter eingesteckt, und schalten Sie das Fahrzeug aus und nach 30 Sekunden wieder ein. Spielen Sie die Datei danach noch einmal auf.',
+        'Verbinden Sie sich wieder, falls die Verbindung beendet wurde. Spielen Sie dann dieselbe Datei noch einmal auf. Wenn der Controller sie nicht anfordert, lassen Sie den Adapter eingesteckt, und schalten Sie das Fahrzeug aus und nach 30 Sekunden wieder ein. Spielen Sie die Datei danach noch einmal auf. Wenn Revvia sich nicht verbinden kann, schalten Sie das Fahrzeug aus, beginnen Sie die Verbindung, und schalten Sie es ein, wenn Revvia dazu auffordert.',
     'firmware.again': 'Zurück',
     'problem.firmwareFile':
         'Das ist keine Firmware für einen Controller mit CAN-Bus, oder die Datei ist beschädigt.',
@@ -1596,8 +1602,6 @@ export const deController: LanguageData = {
     'unlock.showWrite': 'Seite zum Schreiben öffnen',
     'unlock.cannot.notLocked':
         'Dieser Controller ist nicht gesperrt. Die Nummer seiner Marke ist nicht 15.',
-    'unlock.cannot.adapter':
-        'Dieser Adapter kann keinen Controller entsperren. Benutzen Sie einen anderen Adapter.',
     'unlock.cannot.fault':
         'Der Controller meldet einen Fehler bei sich selbst oder seinem Speicher, oder dass sich der Motor gedreht hat, als er es nicht sollte. Revvia entsperrt ihn mit diesem Fehler nicht.',
     'unlock.cannot.edits': 'Machen Sie zuerst Ihre Änderungen rückgängig.',
@@ -1653,8 +1657,6 @@ export const deController: LanguageData = {
     'remote.again': 'Noch einmal starten',
     'remote.ended':
         'Sie haben gestoppt. Das Fahrzeug hat seine Steuerung zurück.',
-    'remote.reason.adapter':
-        'Dieser Adapter hat keine Fernsteuerung. Verwenden Sie dafür einen anderen Adapter.',
     'remote.reason.answer': 'Gestoppt: Der Controller hat nicht geantwortet.',
     'remote.reason.battery':
         'Die Akkuspannung von {voltage} V liegt außerhalb der Grenzwerte des Controllers.',

@@ -4,7 +4,7 @@ import { wait } from './helpers';
 
 // The boot program of a controller with a CAN bus, which takes new firmware. It follows
 // step by step what was read in the program of a very similar controller, and the recorded
-// update of 2026-12-31, see docs/firmware.md. It uses nothing of the app's code. Never make
+// update of 2026-12-31, see /docs/en/firmware/update/. It uses nothing of the app's code. Never make
 // it accept something because the app sends it.
 
 const PROGRAM = 57340;
@@ -114,7 +114,6 @@ export class BootProgram {
         }
     }
 
-    // 0130
     private async _frame(power: number) {
         if (!this._frames.length) {
             let timer: ReturnType<typeof setTimeout> | undefined;
@@ -132,7 +131,6 @@ export class BootProgram {
         return this._frames.shift() ?? null;
     }
 
-    // 015e
     private async _item(power: number): Promise<Item> {
         const first = await this._frame(power);
         const head = first?.[0];
@@ -178,7 +176,6 @@ export class BootProgram {
             : only('failed');
     }
 
-    // 0544 and 0ae8
     private async _run(power: number) {
         try {
             while (!(await this._receive(power)) || !this._isRight()) {
@@ -199,7 +196,7 @@ export class BootProgram {
         return !!this._memory && !crc32(this._memory.slice(0, PROGRAM));
     }
 
-    // 0260. If a whole file came
+    // If a whole file came
     private async _receive(power: number) {
         let size = 0;
         let hasBegun = false;

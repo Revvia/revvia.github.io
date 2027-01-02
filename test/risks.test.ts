@@ -8,6 +8,7 @@ import {
     unknownRisks,
 } from '../src/controller/risks';
 import { EXAMPLE_PAGES, zeros } from './helpers';
+import { enUS } from '../src/lang/en-us';
 import { FieldName, fieldNames, fields } from '../src/fields';
 import { portFunctionNames } from '../src/controller/port-functions';
 import { writeField } from '../src/controller/field-values';
@@ -165,6 +166,10 @@ test('functions of ports that are a risk', () => {
     const table: [string, 'any' | 'gets' | 'loses', number[]][] = [
         // The motor turns by itself.
         ['selfLearning', 'gets', [21]],
+        // Drives backward without the throttle
+        ['reversePort', 'gets', [30]],
+        // Drives without the throttle, mostly after a fault
+        ['limpHomePort', 'gets', [8, 25, 26, 29, 64, 66]],
         // Motor temperature sensors
         ['temperaturePort', 'loses', [37, 51, 52]],
         // Side stand, brakes, emergency stop
@@ -278,6 +283,17 @@ test('the warning triangle is only at settings that need it', () => {
     assert.deepEqual(standingRisks(set(EXAMPLE, { brand: 5 }), 'brand'), []);
 });
 
+test('every function named limp home asks', () => {
+    const limpHome = Object.keys(portFunctionNames).filter((x) =>
+        /limp home/i.test(enUS[`portFunction.${x}`] ?? '')
+    );
+    assert.ok(limpHome.length > 1);
+
+    for (const program of limpHome) {
+        assert.match(risk('portPd0Program', +program), /limpHomePort/);
+    }
+});
+
 test('a port warns about the function that it has', () => {
     const risks = (name: FieldName, program: number): RiskId[] =>
         standingRisks(
@@ -289,8 +305,12 @@ test('a port warns about the function that it has', () => {
     assert.deepEqual(risks('portPd0Program', 51), ['temperaturePort']);
     assert.deepEqual(risks('portPd0Program', 16), ['interlockPort']);
     assert.deepEqual(risks('portPd0Program', 21), ['selfLearning']);
+    assert.deepEqual(risks('portPd0Program', 30), ['reversePort']);
     assert.deepEqual(risks('portPd0Program', 120), ['canId']);
     assert.deepEqual(risks('portPd0La', 15), ['safetyPort']);
+    assert.deepEqual(risks('portPd0La', 30), ['reversePort']);
+    assert.deepEqual(risks('portPd0Program', 8), ['limpHomePort']);
+    assert.deepEqual(risks('portPd0La', 8), ['limpHomePort']);
     assert.deepEqual(risks('portPd0La', 2), []);
     assert.deepEqual(risks('portPd0La', 51), []);
     // The function above says it already.

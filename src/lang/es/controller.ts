@@ -500,6 +500,8 @@ export const esController: LanguageData = {
         'Demasiado puede debilitar de forma permanente los imanes del motor y quemar el controlador.',
     'risk.interlockPort':
         'Por su nombre, esto detiene el motor en ciertos momentos, por ejemplo en estacionamiento o con el asiento vacío. Sin ello, o con una señal equivocada, el motor puede funcionar de forma inesperada.',
+    'risk.limpHomePort':
+        'Mientras esto está activado, el vehículo puede moverse sin el acelerador, hacia delante o marcha atrás. Normalmente hace falta antes un fallo del acelerador o del freno, pero no en todas las versiones. Puede que el vehículo siga moviéndose después de que esto se desactive. En ese caso, mantenga pulsado el freno y apague el vehículo. Pruebe el modo de emergencia solo con las ruedas motrices levantadas del suelo.',
     'risk.motorMatch':
         'Si esto no coincide con el motor, este puede vibrar, girar en sentido contrario o girar sin control.',
     'risk.outputPort':
@@ -512,6 +514,8 @@ export const esController: LanguageData = {
         'Para el relé principal o su precarga. Si es equivocado, puede que el vehículo no encienda, que se quede sin energía durante la marcha o que el relé se dañe.',
     'risk.regeneration':
         'Esto carga la batería. Si es demasiado, la protección de la batería puede desconectarla, y el controlador puede quemarse.',
+    'risk.reversePort':
+        'El vehículo puede ir marcha atrás por sí solo, sin el acelerador, mientras esto está activado. El freno lo retiene. En algunas versiones, puede que esto no termine al desactivarlo, sino solo al apagar el vehículo. Pruébelo solo con las ruedas motrices levantadas del suelo.',
     'risk.reverseSpeed':
         'Un manual dice que no se use más del 30 % en marcha atrás, por los accidentes.',
     'risk.safetyPort':
@@ -969,7 +973,7 @@ export const esController: LanguageData = {
     'fault.8': 'El motor gira sin control',
     'fault.9':
         'Escritura en memoria: normal después de una escritura hasta que se reinicia',
-    'fault.11': 'La comprobación de arranque falló',
+    'fault.11': 'Motor demasiado rápido',
     'fault.12': 'Motor demasiado caliente',
     'fault.13': 'Sobrecorriente (software)',
     'fault.14': 'Avería del acelerador',
@@ -1007,7 +1011,7 @@ export const esController: LanguageData = {
     'faultHelp.9':
         'Es normal después de una escritura o del autoaprendizaje, hasta que se reinicia. Si se mantiene, quizás haya algo mal en los ajustes almacenados. Apague y encienda el vehículo, y compare los ajustes.',
     'faultHelp.11':
-        'Apague el vehículo, y enciéndalo sin tocar el acelerador ni los frenos. Si vuelve a aparecer, apáguelo y mire sus conectores. La lista de fallos no explica este.',
+        'El motor giró más rápido de lo que permite el controlador. Suelte el acelerador, frene y deje que el vehículo se detenga. Si el fallo continúa, apague y encienda el vehículo. Si vuelve a aparecer, conduzca más despacio. En algunas versiones, también puede significar que la corriente del motor es incorrecta. Si también aparece a baja velocidad, no conduzca el vehículo.',
     'faultHelp.12':
         'Deténgase y deje que el motor se enfríe. En el firmware 94 y 30, esto se refiere al motor. Otras versiones pueden referirse al controlador, así que mire ambas temperaturas.',
     'faultHelp.13':
@@ -1434,9 +1438,11 @@ export const esController: LanguageData = {
     'portFunction.126': 'ID CAN B',
     'portFunction.127': 'ID CAN A',
     'portFunctionHelp.6':
-        'En el firmware 94, mantener pulsado este botón con el vehículo casi parado también activa la marcha atrás, si otro puerto tiene una función que permite la marcha atrás, como "Control de crucero y modo de emergencia (limp home)". Después, este botón no la termina. Apagar el vehículo sí.',
+        'En el firmware 94, 260S, EM100GT y FD, mantener pulsado este botón con el vehículo casi parado también activa la marcha atrás, si otro puerto tiene una función que permite la marcha atrás, como "Marcha atrás". Puede que este botón no la termine. Apagar el vehículo sí.',
     'portFunctionHelp.18':
         'En el firmware 94 y 30, las opciones de este puerto cambian la forma en que se mueve el vehículo, y su pin no se usa. "Momentáneo": el motor frena cuando se suelta el acelerador, con la fuerza que indica "Frenado regenerativo (EBS)". "Otro nivel activo": con el acelerador parcialmente abierto, la potencia baja a medida que el motor gira más rápido. Con ambas, el motor también puede frenar mientras el acelerador está abierto. Si varios puertos tienen esta función o un ID CAN, solo cuenta uno de ellos.',
+    'portFunctionHelp.30':
+        'En el firmware 30 y en muchas otras versiones, el vehículo va marcha atrás por sí solo, sin el acelerador, mientras esto está activado. En el firmware 94, 260S y algunas otras versiones, el acelerador no tiene efecto mientras esto está activado, y quizás tampoco después, hasta que se apague el vehículo. Allí, el vehículo también puede moverse por sí solo.',
     'portFunctionHelp.43':
         'En el firmware 94 y 30: velocidad baja cuando solo esto está activado, modo sport cuando solo "Interruptor de velocidad alta" en otro puerto está activado, y velocidad media en los demás casos.',
     'portFunctionHelp.52':
@@ -1444,7 +1450,7 @@ export const esController: LanguageData = {
     'portFunctionHelp.62':
         'En el firmware 94, este freno retiene mientras el vehículo está parado y el acelerador está suelto. Siempre usa el mismo pin del controlador, no este puerto. Después de cualquier fallo, el freno se activa incluso durante la marcha, y sigue activado hasta que se apaga el vehículo.',
     'portFunctionHelp.70':
-        'En el firmware 94, mantener pulsado el botón con el vehículo casi parado activa la marcha atrás, y una pulsación corta la termina. Otro puerto necesita una función que permita la marcha atrás, como "Control de crucero y modo de emergencia (limp home)".',
+        'En el firmware 94 y 260S, mantener pulsado el botón con el vehículo casi parado activa la marcha atrás, y una pulsación corta la termina. Otro puerto necesita una función que permita la marcha atrás, como "Control de crucero y modo de emergencia (limp home)".',
     'portFunctionHelp.118':
         'En el firmware 94, esto es para dos controladores conectados entre sí por CAN. Con uno solo, puede mantener el motor muy lento.',
     'portFunctionHelp.119':
@@ -1518,7 +1524,7 @@ export const esController: LanguageData = {
     'firmware.retry':
         'Primero déjelo todo como está hasta que el adaptador pite tres veces, o durante 2 minutos. Puede que siga trabajando. Después apague el vehículo, y vuelva a encenderlo pasados 30 segundos. Desenchufe el adaptador, vuelva a enchufarlo y conéctese. Si el controlador no responde, cargue otra vez el mismo archivo.',
     'firmware.retryDirect':
-        'Vuelva a conectarse si la conexión terminó. Después cargue otra vez el mismo archivo. Si el controlador no lo pide, deje el adaptador enchufado, apague el vehículo y vuelva a encenderlo pasados 30 segundos. Después cargue el archivo otra vez.',
+        'Vuelva a conectarse si la conexión terminó. Después cargue otra vez el mismo archivo. Si el controlador no lo pide, deje el adaptador enchufado, apague el vehículo y vuelva a encenderlo pasados 30 segundos. Después cargue el archivo otra vez. Si Revvia no puede conectarse, apague el vehículo, inicie la conexión y encienda el vehículo cuando Revvia se lo pida.',
     'firmware.again': 'Volver',
     'problem.firmwareFile':
         'Esto no es firmware para un controlador con bus CAN, o el archivo está dañado.',
@@ -1576,8 +1582,6 @@ export const esController: LanguageData = {
     'unlock.showWrite': 'Abrir la página para escribir',
     'unlock.cannot.notLocked':
         'Este controlador no está bloqueado. Su número de marca del vehículo no es 15.',
-    'unlock.cannot.adapter':
-        'Este adaptador no puede desbloquear un controlador. Use otro adaptador.',
     'unlock.cannot.fault':
         'El controlador informa de un fallo en sí mismo o en su memoria, o de que el motor giró cuando no debía. Revvia no lo desbloquea con ese fallo.',
     'unlock.cannot.edits': 'Primero deshaga sus cambios.',
@@ -1632,8 +1636,6 @@ export const esController: LanguageData = {
         'La marcha es ahora Media. Vuelva a elegir la suya antes de circular.',
     'remote.again': 'Empezar de nuevo',
     'remote.ended': 'Usted lo detuvo. El vehículo vuelve a tener el control.',
-    'remote.reason.adapter':
-        'Este adaptador no tiene control remoto. Use otro adaptador para esto.',
     'remote.reason.answer': 'Detenido: el controlador no respondió.',
     'remote.reason.battery':
         'El voltaje de la batería de {voltage} V está fuera de los límites del controlador.',

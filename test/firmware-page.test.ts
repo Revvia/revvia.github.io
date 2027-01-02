@@ -35,9 +35,9 @@ service.start = async (_image: unknown, isSilent: boolean) =>
     void starts.push(isSilent);
 const setState = (changes: Partial<FirmwareState>) =>
     service._state.next({ ...IDLE, ...changes });
-const setController = (state: string) =>
+const setController = (state: string, connection = 1) =>
     (di(ControllerService) as any)._status.next({
-        connection: 1,
+        connection,
         error: null,
         errorTime: null,
         state,
@@ -124,6 +124,13 @@ test('only the blue adapter beeps', () => {
     });
     assert.equal(page.hasSignals, false);
     assert.equal(page.isConfirmed, true);
+
+    // Each adapter has its own advice after that.
+    for (const isDirect of [true, false]) {
+        setState({ isDirect, phase: 'done', result: 'interrupted' });
+        assert.equal(page.isDirect, isDirect);
+        assert.equal(page.isBroken, true);
+    }
 });
 
 test('a wrong file replaces the one before', async () => {
@@ -166,6 +173,7 @@ test('the answer does not count when something changed meanwhile', async (t) => 
 
     for (const change of [
         async () => setController('noAnswer'),
+        async () => setController('live', 2),
         () => page.choose(),
     ]) {
         setController('live');

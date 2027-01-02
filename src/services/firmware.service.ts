@@ -91,6 +91,7 @@ export class FirmwareService {
     };
     private readonly _fileService = di(FileService);
     private readonly _i18nService = di(I18nService);
+    private _hasNotBegun = false;
     private _isCancelled = false;
     // The controller may have no working firmware until this ends well.
     private _isCommitted = false;
@@ -106,6 +107,14 @@ export class FirmwareService {
 
             if ((state === 'live' || state === 'paused') && isBroken(result)) {
                 this._note('it answers again');
+
+                // It never asked for the file, so it still has its firmware.
+                if (this._hasNotBegun) {
+                    this._end('notStarted');
+
+                    return;
+                }
+
                 this._update({
                     // That the adapter didn't confirm the file is still true.
                     error: result === 'silent' ? error : null,
@@ -115,7 +124,8 @@ export class FirmwareService {
         });
     }
 
-    // Only until the last piece of the file
+    // Only until the last piece of the file for the blue adapter, or the first message to the
+    // controller
     cancel() {
         this._isCancelled = true;
     }
@@ -138,6 +148,7 @@ export class FirmwareService {
             return;
         }
 
+        this._hasNotBegun = false;
         this._isCancelled = false;
         this._isCommitted = false;
         this._state.next({
@@ -154,10 +165,15 @@ export class FirmwareService {
             );
         } catch (error) {
             this._note(`failed: ${error}`);
+            const id = error instanceof Problem ? error.id : null;
+            this._hasNotBegun = id === 'firmwareNoStart';
             this._update({
                 error: this._textOf(error),
                 phase: 'done',
-                result: this._isCommitted ? 'interrupted' : 'notStarted',
+                result:
+                    this._isCommitted && id !== 'firmwareNotSent'
+                        ? 'interrupted'
+                        : 'notStarted',
             });
         } finally {
             this._note(`ended: ${this.snapshot().result}`);
@@ -240,6 +256,13 @@ export class FirmwareService {
         }
 
         if (this.snapshot().isDirect) {
+            // The page has the button until now.
+            if (this._isCancelled) {
+                this._end('cancelled');
+
+                return;
+            }
+
             await this._send(session, image);
         } else if (!(await this._store(session, new FirmwareOrder(image)))) {
             this._end('cancelled');

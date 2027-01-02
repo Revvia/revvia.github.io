@@ -33,7 +33,9 @@ beforeEach(() => {
     VotolTalk.timing = {
         answer: 40,
         other: 60,
+        late: 100,
         quiet: 50,
+        remote: 300,
         storing: 120,
         write: 60,
     };

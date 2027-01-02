@@ -159,6 +159,7 @@ export class AppFirmwareComponent extends BaseComponent {
     private readonly _controllerService = di(ControllerService);
     private readonly _fileService = di(FileService);
     private readonly _firmwareService = di(FirmwareService);
+    private _connection = 0;
     private _image: FirmwareImage | null = null;
     private readonly _serialService = di(SerialService);
 
@@ -176,7 +177,8 @@ export class AppFirmwareComponent extends BaseComponent {
                 this._controllerService.status(),
                 this._serialService.state(),
             ]),
-            ([{ state }]) => {
+            ([{ connection, state }]) => {
+                this._connection = connection;
                 this.hasAdapter =
                     isConnected(state) &&
                     (this._controllerService.isBridge ||
@@ -227,7 +229,7 @@ export class AppFirmwareComponent extends BaseComponent {
     }
 
     async start() {
-        const { _image: image, isSilent } = this;
+        const { _connection: connection, _image: image, isSilent } = this;
 
         if (!image || !this.canStart) {
             return;
@@ -252,6 +254,7 @@ export class AppFirmwareComponent extends BaseComponent {
         if (
             isSure &&
             this.canStart &&
+            this._connection === connection &&
             this._image === image &&
             this.isSilent === isSilent
         ) {

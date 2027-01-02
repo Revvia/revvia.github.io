@@ -59,6 +59,10 @@ export class Answers {
         this._bytes = [];
     }
 
+    get isEmpty() {
+        return !this._bytes.length;
+    }
+
     // Null when nothing came in time. Rejects when the connection ends.
     async next(ms: number): Promise<number | null> {
         if (!this._bytes.length) {

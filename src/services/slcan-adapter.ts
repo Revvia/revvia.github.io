@@ -9,21 +9,18 @@ import {
 } from '../recording/slcan';
 import { pause } from '../controller/async';
 import { Problem } from '../controller/problem';
+import { FEW_FRAMES, MIN_FRAMES } from './can-adapter';
 import { steadyNow } from '../controller/clock';
 import type { UsbSlcan } from './usb-slcan';
 
-// At a wrong bit rate, not one arrives.
-const MIN_FRAMES = 50;
-// Enough when nothing else is on the bus than a controller that waits for its firmware. It
-// only asks about every 0.7 seconds.
-const FEW_FRAMES = 3;
 // Longer ones don't need to be exact.
 const SHORT_PAUSE = 5;
 // An adapter keeps at least so many frames until they are on the bus, and drops the others.
 const MEMORY = 20;
 
 // A timer can take a second while the page is hidden, and then a controller forgets the
-// message that was begun. So this blocks the page for these few milliseconds.
+// message that was begun. So this blocks the page for these few milliseconds. In an upload of
+// firmware, that is about 1 ms before each frame, and 7 seconds together.
 const shortPause = async (ms: number) => {
     if (ms > SHORT_PAUSE) {
         // A timer can be a little early.
@@ -138,7 +135,7 @@ export class SlcanAdapter implements CanAdapter {
         await this._waitForTraffic();
     }
 
-    send(frames: readonly FrameToSend[]): Sending {
+    send(frames: readonly FrameToSend[], goesOn = () => true): Sending {
         let count = 0;
         const written = this._running.then(async () => {
             this.signal.throwIfAborted();
@@ -148,6 +145,10 @@ export class SlcanAdapter implements CanAdapter {
                 frames.length > MEMORY ? SlcanAdapter.timing.frame : 0;
 
             for (const frame of frames) {
+                if (count && !goesOn()) {
+                    break;
+                }
+
                 await shortPause(Math.max(frame.pause, least));
                 count += 1;
                 this._reportOwn(frame);

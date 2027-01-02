@@ -511,6 +511,8 @@ export const frController: LanguageData = {
         'Une valeur trop élevée peut affaiblir définitivement les aimants du moteur et griller le contrôleur.',
     'risk.interlockPort':
         'D’après son nom, cette fonction arrête le moteur à certains moments, par exemple en mode parking ou avec un siège vide. Sans elle, ou avec un mauvais signal, le moteur peut tourner de façon inattendue.',
+    'risk.limpHomePort':
+        'Tant que ceci est activé, le véhicule peut rouler sans l’accélérateur, en marche avant ou en marche arrière. En général, il faut d’abord un défaut de l’accélérateur ou du frein, mais certaines versions n’en ont pas besoin. Le véhicule peut continuer à rouler quand ceci est désactivé. Dans ce cas, maintenez le frein serré et éteignez le véhicule. Essayez le mode dégradé uniquement avec les roues motrices décollées du sol.',
     'risk.motorMatch':
         'Si cela ne correspond pas au moteur, il peut trembler, tourner dans le mauvais sens ou s’emballer.',
     'risk.outputPort':
@@ -523,6 +525,8 @@ export const frController: LanguageData = {
         'Pour le relais principal ou sa précharge. Avec un mauvais réglage, il se peut que le véhicule ne s’allume pas, perde sa puissance pendant la conduite, ou endommage le relais.',
     'risk.regeneration':
         'Cela charge la batterie. Si c’est trop, la protection de la batterie peut la couper, et le contrôleur peut griller.',
+    'risk.reversePort':
+        'Le véhicule peut rouler tout seul en marche arrière, sans l’accélérateur, tant que ceci est activé. Le frein le retient. Dans certaines versions, il se peut que cela ne s’arrête pas quand ceci est désactivé, mais seulement quand le véhicule est éteint. Essayez-le uniquement avec les roues motrices décollées du sol.',
     'risk.reverseSpeed':
         'Un manuel dit de ne pas utiliser plus de 30 % en marche arrière, à cause des accidents.',
     'risk.safetyPort':
@@ -984,7 +988,7 @@ export const frController: LanguageData = {
     'fault.8': 'Emballement',
     'fault.9':
         'Écriture en mémoire : normal après une écriture jusqu’à un redémarrage',
-    'fault.11': 'Échec du contrôle au démarrage',
+    'fault.11': 'Moteur trop rapide',
     'fault.12': 'Moteur trop chaud',
     'fault.13': 'Surintensité (logiciel)',
     'fault.14': 'Panne de l’accélérateur',
@@ -1022,7 +1026,7 @@ export const frController: LanguageData = {
     'faultHelp.9':
         'Normal après une écriture ou l’auto-apprentissage, jusqu’à un redémarrage. Si le défaut reste, il y a peut-être un problème avec les réglages mémorisés. Éteignez et rallumez le véhicule, et comparez les réglages.',
     'faultHelp.11':
-        'Éteignez le véhicule, et rallumez-le sans toucher à l’accélérateur ni aux freins. Si le défaut revient, éteignez-le et regardez leurs connecteurs. La liste des défauts n’explique pas celui-ci.',
+        'Le moteur a tourné plus vite que le contrôleur ne le permet. Relâchez l’accélérateur, freinez et laissez le véhicule s’arrêter. Si le défaut reste, éteignez et rallumez le véhicule. S’il revient, roulez moins vite. Dans certaines versions, il peut aussi signifier que le courant du moteur est incorrect. S’il apparaît aussi à basse vitesse, ne roulez plus.',
     'faultHelp.12':
         'Arrêtez-vous et laissez refroidir le moteur. Dans les firmwares 94 et 30, il s’agit du moteur. D’autres versions peuvent désigner le contrôleur, regardez donc les deux températures.',
     'faultHelp.13':
@@ -1447,9 +1451,11 @@ export const frController: LanguageData = {
     'portFunction.126': 'ID CAN B',
     'portFunction.127': 'ID CAN A',
     'portFunctionHelp.6':
-        'Dans le firmware 94, maintenir ce bouton appuyé quand le véhicule est presque à l’arrêt active aussi la marche arrière, si un autre port a une fonction qui permet la marche arrière, comme « Régulateur de vitesse et mode dégradé ». Ensuite, ce bouton ne l’arrête pas. Éteindre le véhicule l’arrête.',
+        'Dans les firmwares 94, 260S, EM100GT et FD, maintenir ce bouton appuyé quand le véhicule est presque à l’arrêt active aussi la marche arrière, si un autre port a une fonction qui permet la marche arrière, comme « Marche arrière ». Il se peut que ce bouton ne l’arrête pas. Éteindre le véhicule l’arrête.',
     'portFunctionHelp.18':
         'Dans les firmwares 94 et 30, les options de ce port changent la façon dont le véhicule roule, et sa broche n’est pas utilisée. « À impulsion » : le moteur freine quand l’accélérateur est relâché, avec la force indiquée par « Freinage régénératif (EBS) ». « Autre niveau actif » : avec l’accélérateur partiellement ouvert, la puissance baisse à mesure que le moteur tourne plus vite. Avec les deux, il se peut que le moteur freine aussi pendant que l’accélérateur est ouvert. Si plusieurs ports ont cette fonction ou un ID CAN, un seul d’entre eux compte.',
+    'portFunctionHelp.30':
+        'Dans le firmware 30 et beaucoup d’autres versions, le véhicule roule tout seul en marche arrière, sans l’accélérateur, tant que ceci est activé. Dans les firmwares 94, 260S et quelques autres versions, l’accélérateur n’a aucun effet tant que ceci est activé, et peut-être aussi ensuite, jusqu’à ce que le véhicule soit éteint. Avec ces versions aussi, le véhicule peut rouler tout seul.',
     'portFunctionHelp.43':
         'Dans les firmwares 94 et 30 : vitesse basse quand seule cette fonction est active, mode sport quand seul « Interrupteur de vitesse haute » sur un autre port est actif, et vitesse moyenne sinon.',
     'portFunctionHelp.52':
@@ -1457,7 +1463,7 @@ export const frController: LanguageData = {
     'portFunctionHelp.62':
         'Dans le firmware 94, ce frein retient le véhicule quand il est à l’arrêt et que l’accélérateur est relâché. Il utilise toujours la même broche du contrôleur, pas ce port. Après n’importe quel défaut, le frein s’active même pendant la conduite, et reste actif jusqu’à ce que le véhicule soit éteint.',
     'portFunctionHelp.70':
-        'Dans le firmware 94, maintenir le bouton appuyé quand le véhicule est presque à l’arrêt active la marche arrière, et un appui court l’arrête. Un autre port a besoin d’une fonction qui permet la marche arrière, comme « Régulateur de vitesse et mode dégradé ».',
+        'Dans les firmwares 94 et 260S, maintenir le bouton appuyé quand le véhicule est presque à l’arrêt active la marche arrière, et un appui court l’arrête. Un autre port a besoin d’une fonction qui permet la marche arrière, comme « Régulateur de vitesse et mode dégradé ».',
     'portFunctionHelp.118':
         'Dans le firmware 94, ceci est pour deux contrôleurs reliés entre eux par le bus CAN. Avec un seul, cela peut maintenir le moteur très lent.',
     'portFunctionHelp.119':
@@ -1531,7 +1537,7 @@ export const frController: LanguageData = {
     'firmware.retry':
         'Laissez d’abord tout en l’état jusqu’à ce que l’adaptateur émette trois bips, ou pendant 2 minutes. Il travaille peut-être encore. Ensuite, éteignez le véhicule, et rallumez-le après 30 secondes. Débranchez l’adaptateur, rebranchez-le et connectez-vous. Si le contrôleur ne répond pas, téléversez à nouveau le même fichier.',
     'firmware.retryDirect':
-        'Reconnectez-vous si la connexion s’est terminée. Ensuite, téléversez à nouveau le même fichier. Si le contrôleur ne le demande pas, laissez l’adaptateur branché, éteignez le véhicule, et rallumez-le après 30 secondes. Ensuite, téléversez à nouveau le fichier.',
+        'Reconnectez-vous si la connexion s’est terminée. Ensuite, téléversez à nouveau le même fichier. Si le contrôleur ne le demande pas, laissez l’adaptateur branché, éteignez le véhicule, et rallumez-le après 30 secondes. Ensuite, téléversez à nouveau le fichier. Si Revvia n’arrive pas à se connecter, éteignez le véhicule, lancez la connexion, et allumez-le quand Revvia le demande.',
     'firmware.again': 'Retour',
     'problem.firmwareFile':
         'Ce n’est pas un firmware pour un contrôleur avec bus CAN, ou le fichier est endommagé.',
@@ -1591,8 +1597,6 @@ export const frController: LanguageData = {
     'unlock.showWrite': 'Ouvrir la page d’écriture',
     'unlock.cannot.notLocked':
         'Ce contrôleur n’est pas verrouillé. Son numéro de marque n’est pas 15.',
-    'unlock.cannot.adapter':
-        'Cet adaptateur ne peut pas déverrouiller un contrôleur. Utilisez un autre adaptateur.',
     'unlock.cannot.fault':
         'Le contrôleur signale un défaut concernant lui-même ou sa mémoire, ou que le moteur a tourné alors qu’il ne devait pas. Revvia ne le déverrouille pas avec ce défaut.',
     'unlock.cannot.edits': 'Annulez d’abord vos modifications.',
@@ -1648,8 +1652,6 @@ export const frController: LanguageData = {
         'Le niveau de vitesse est maintenant « Moyen ». Choisissez à nouveau le vôtre avant de rouler.',
     'remote.again': 'Recommencer',
     'remote.ended': 'Vous l’avez arrêtée. Le véhicule a repris les commandes.',
-    'remote.reason.adapter':
-        'Cet adaptateur ne permet pas la commande à distance. Utilisez un autre adaptateur pour cela.',
     'remote.reason.answer': 'Arrêté : le contrôleur n’a pas répondu.',
     'remote.reason.battery':
         'La tension de la batterie de {voltage} V est hors des limites du contrôleur.',

@@ -28,7 +28,7 @@ Revvia has no firmware and links to none. You open your own file.
 1. Turn the vehicle on, and connect.
 2. Open "Dangerous", then "Open Firmware", and choose the file.
 3. Press "Upload". Revvia saves the settings to a file first.
-4. Revvia sends the file. **Now nothing may be unplugged or switched off,** and nothing can stop it. This takes about 15 to 30 seconds, and the page shows how far it is.
+4. Revvia sends the file. **Now nothing may be unplugged or switched off,** and nothing can stop it. This takes about 15 seconds with a CANable, and longer over Bluetooth. The page shows how far it is.
 5. The controller says if it has the whole file, restarts, and Revvia reads the settings again.
 
 </Steps>
@@ -65,8 +65,11 @@ This is also for a controller that doesn't answer after an upload. It probably w
 1. Leave the adapter connected to the vehicle. Connect again if the connection ended. Without an answer from the controller, Revvia says "No answer". That is normal now.
 2. Open the same file and upload it again. This works without an answer from the controller.
 3. If the controller doesn't ask for the file, switch the vehicle off, and on again after 30 seconds. The adapter stays connected meanwhile. Then upload again.
+4. If Revvia can't connect, switch the vehicle off, begin to connect, and switch the vehicle on when Revvia asks for it. Then the controller can [find the speed of the adapter](/docs/en/firmware/update/#the-boot-program).
 
 </Steps>
+
+"Nothing was uploaded to the controller" means that it still has the firmware from before.
 
 ### With the blue adapter
 
@@ -87,7 +90,8 @@ Revvia uploaded 94 to a controller with 94 on December 31, 2026: two quick beeps
 Through the other adapters, Revvia sends [the same frames](/docs/en/firmware/update/#adapter-to-controller) to the controller as the blue adapter did in the recorded update. Only the leftover bytes after a message are different, and the controller doesn't look at them. A CANable uploaded an invented file to a simulated controller without losing a frame, also after an interrupted upload. <E is="bench" />
 
 - **The file** must have 57,340 bytes and the right CRC-32 in the last 4. Revvia refuses everything else, also files for controllers with a serial connector, which are built differently.
-- **The controller's answers:** it confirms each of the 56 blocks. Revvia repeats a block that arrived damaged, and starts the file again when that isn't enough. At the end, the controller checks the CRC-32 of the whole file.
+- **A [saved ride](/docs/en/revvia/can/#firmware-update)** that runs meanwhile doesn't get the file.
+- **The controller's answers:** it confirms each of the 56 blocks. Revvia repeats a block that arrived damaged, and starts the file again when that isn't enough, up to 10 times. At the end, the controller checks the CRC-32 of the whole file.
 
 Only with the blue adapter:
 

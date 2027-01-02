@@ -7,6 +7,8 @@ import {
     liveMessage,
     liveValuesOf,
     readMessage,
+    remoteMessage,
+    RemoteValues,
     REQUEST_ID,
     restartMessage,
     settingsOf,
@@ -21,6 +23,7 @@ import { steadyNow } from './clock';
 export type VotolRequest =
     | { kind: 'live'; value: number }
     | { kind: 'read' }
+    | ({ kind: 'remote' } & RemoteValues)
     | { kind: 'restart' }
     // As in writeMessage()
     | { kind: 'write'; settings: readonly number[] };
@@ -65,27 +68,35 @@ interface Waiting {
     seen: number;
 }
 
+const LIVE_ANSWER = { first: First.LIVE, frames: 3 };
 const ANSWERS = {
-    live: { first: First.LIVE, frames: 3 },
+    live: LIVE_ANSWER,
     read: { first: First.SETTINGS, frames: 17 },
+    remote: LIVE_ANSWER,
 };
 
 const isChange = ({ kind }: VotolRequest) =>
     kind === 'restart' || kind === 'write';
 
 // Talks to a Votol controller with frames, one question at a time. /docs/en/revvia/can/ has
-// the messages, and why it waits. It never makes one for remote control, for storing a
-// calibration or for a firmware update.
+// the messages, and why it waits. It never makes one for storing a calibration. For a
+// firmware update it only waits, see alone(), and can-upload.ts makes the messages. Remote control is only for what remote-control.ts decided just now.
 export class VotolTalk {
     static timing = {
         // After the last frame that was sent or received. The controller needs up to 0.3 s,
         // and Bluetooth some time.
         answer: 1500,
+        // A message of remote control that waited for longer is not sent any more. The
+        // controller may have ended it by itself, and would begin it again.
+        late: 100,
         // How long somebody else who asks the controller is remembered
         other: 1500,
         // The controller takes everything within 0.5 s as the rest of an unfinished message,
         // even as its calibration.
         quiet: 800,
+        // For an answer to remote control. The controller needs 5 ms, and Bluetooth more. Later
+        // than this, the next message would come too late, see MAX_GAP.
+        remote: 300,
         // It confirms a write before it stores it. A restart must not interrupt that.
         storing: 3500,
         // For an answer to a write
@@ -118,8 +129,9 @@ export class VotolTalk {
 
         let begun = (_written: Promise<void>) => {};
         const sending = new Promise<void>((resolve) => (begun = resolve));
+        const asked = steadyNow();
         const answer = this._queue
-            .then(() => this._talk(request, begun))
+            .then(() => this._talk(request, begun, asked))
             .finally(() => this._pending.delete(key));
         const written = Promise.race([sending, answer.then(() => {})]);
         const question = { answer, written };
@@ -199,10 +211,15 @@ export class VotolTalk {
             isAsked &&
             (received.length || isStart(data, ANSWERS[kind].first))
         ) {
-            received.push(...data);
-            waiting.progress();
+            const length = ANSWERS[kind].frames * 8;
 
-            if (received.length === ANSWERS[kind].frames * 8) {
+            // The bus can repeat the last frame.
+            if (received.length < length) {
+                received.push(...data);
+                waiting.progress();
+            }
+
+            if (received.length === length) {
                 finish('ok');
             }
         }
@@ -217,6 +234,8 @@ export class VotolTalk {
                 return calibration && liveMessage(request.value, calibration);
             case 'read':
                 return readMessage();
+            case 'remote':
+                return calibration && remoteMessage(request, calibration);
             case 'restart':
                 return restartMessage();
             case 'write':
@@ -224,6 +243,15 @@ export class VotolTalk {
                     calibration && writeMessage(request.settings, calibration)
                 );
         }
+    }
+
+    private _isTooLate({ kind }: VotolRequest, asked: number) {
+        const now = steadyNow();
+
+        return (
+            kind === 'remote' &&
+            (now < this._quietUntil || now > asked + VotolTalk.timing.late)
+        );
     }
 
     // Resolves to false when somebody else asks the controller, too.
@@ -248,10 +276,20 @@ export class VotolTalk {
 
     private async _talk(
         request: VotolRequest,
-        begun: (written: Promise<void>) => void
+        begun: (written: Promise<void>) => void,
+        asked: number
     ): Promise<VotolReply> {
+        if (this._isTooLate(request, asked)) {
+            return { data: [], result: 'notSent' };
+        }
+
         if (!(await this._isQuiet(isChange(request)))) {
             return { data: [], result: 'otherAdapter' };
+        }
+
+        // The page may have been asleep meanwhile.
+        if (this._isTooLate(request, asked)) {
+            return { data: [], result: 'notSent' };
         }
 
         const frames = this._messageFor(request);
@@ -281,7 +319,14 @@ export class VotolTalk {
         frames: readonly FrameToSend[],
         begun: (written: Promise<void>) => void
     ) {
-        const { answer, write } = VotolTalk.timing;
+        const { answer, remote, write } = VotolTalk.timing;
+        const limit = {
+            live: answer,
+            read: answer,
+            restart: answer,
+            remote,
+            write,
+        };
         let timer: ReturnType<typeof setTimeout> | undefined;
         // Only after all frames were sent
         let isTimed = false;
@@ -301,7 +346,7 @@ export class VotolTalk {
                                     ? 'damaged'
                                     : 'notAnswered'
                             ),
-                        request.kind === 'write' ? write : answer
+                        limit[request.kind]
                     );
                 }
             },
@@ -346,7 +391,7 @@ export class VotolTalk {
             return { data: [], result };
         }
 
-        if (request.kind === 'live') {
+        if (request.kind === 'live' || request.kind === 'remote') {
             return { data: liveValuesOf(received), result };
         }
 

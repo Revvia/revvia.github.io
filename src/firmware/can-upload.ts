@@ -7,6 +7,7 @@ import {
     CANCEL,
     DONE,
     EOT,
+    FAILED,
     NAK,
     SMALL,
 } from './ymodem';
@@ -20,7 +21,7 @@ import { steadyNow } from '../controller/clock';
 
 // Updates the firmware of a controller through an adapter that only passes on CAN frames.
 // This does what the blue adapter does by itself after it has the file, and talks to the
-// boot program of the controller. See docs/firmware.md.
+// boot program of the controller. See /docs/en/firmware/update/.
 //
 // The boot program asks with ASK about every 0.7 seconds while nothing arrives. It keeps
 // waiting for a file, also without power in between, until it has a complete one. So
@@ -33,8 +34,9 @@ const SIZE = 56 * BIG;
 const FILLER = 0xff;
 // How often one part is sent. After 6 mistakes in a row, the boot program starts over.
 const TRIES = 3;
-// How often the whole file is sent
-const TRANSFERS = 3;
+// How often the whole file is sent. A pause of Bluetooth in the middle of a block costs one of
+// these, and the controller has no firmware until one of them works.
+const TRANSFERS = 10;
 
 const inFrames = (bytes: readonly number[]): FrameToSend[] =>
     Array.from({ length: Math.ceil(bytes.length / FRAME) }, (_, i) => ({
@@ -60,7 +62,9 @@ const HEADER = block(
     0x1a
 );
 const END = inFrames([EOT]);
+const NO_OTHER_FILE = inFrames(block(0, SMALL, [], 0));
 
+// Without the empty header after them
 const partsOf = (image: FirmwareImage) => {
     const file = image.bytes();
 
@@ -77,24 +81,26 @@ const partsOf = (image: FirmwareImage) => {
             )
         ),
         END,
-        // No other file
-        inFrames(block(0, SMALL, [], 0)),
     ];
 };
 
 export interface CanUploadPort {
     // The first byte of every message from the controller
     answers: Observable<number>;
+    // Rejects when nothing can be sent any more.
+    check(): Promise<void>;
     log(text: string): void;
     // Rejects when the connection ends.
     pause(ms: number): Promise<void>;
-    send(frames: readonly FrameToSend[]): Sending;
+    // As in CanAdapter
+    send(frames: readonly FrameToSend[], goesOn?: () => boolean): Sending;
 }
 
 export interface CanUploadOptions {
     // After each part, from 0 to 1. It starts over when the file has to be sent again.
     progress(part: number): void;
-    // The controller may have got the first message, so it may wait for a file now.
+    // Before the first message. Unless this rejects with "firmwareNotSent", the controller may
+    // wait for a file now.
     started(): void;
 }
 
@@ -102,9 +108,11 @@ export interface CanUploadOptions {
 export const canUploadTiming = {
     // For each answer. In the recorded update, the longest one took 0.1 seconds.
     answer: 3000,
-    // Without the beginning of a part, it asks after each frame of the rest. It is over when it
-    // says nothing for this long, which is less than it usually waits.
+    // It asks after each frame that it doesn't expect. It is over when it says nothing for this
+    // long, which is less than it usually waits.
     quiet: 300,
+    // The most to wait for that, such as when somebody else sends all the time
+    noise: 5000,
     // Until the controller asks for the file. In the recorded update, 1.3 seconds.
     start: 10000,
     // The same after it became silent, such as when it has no power for a moment
@@ -156,24 +164,40 @@ class CanUpload {
     }
 
     private async _start() {
+        // When the connection ends from here on, nobody knows.
+        this._options.started();
         const { reached, written } = this._port.send(START);
-        // When this fails, nobody knows.
-        await written.catch((error) => {
-            this._options.started();
-            throw error;
-        });
+        await written;
 
         if (!(await reached)) {
             throw new Problem('firmwareNotSent', 'REV_4820 Nothing was sent');
         }
 
-        this._options.started();
-
-        if (!(await this._waitForAsk(canUploadTiming.start))) {
+        if (!(await this._hasBegun())) {
             throw new Problem(
                 'firmwareNoStart',
                 'REV_4821 It asks for no file'
             );
+        }
+    }
+
+    // The program that runs the motor can also send a frame that looks like ASK. But that one
+    // doesn't confirm the start as well, or send it twice. A boot program that runs already only
+    // asks.
+    private async _hasBegun() {
+        const end = steadyNow() + canUploadTiming.start;
+        let isSure = false;
+
+        for (;;) {
+            const answer = await this._answers.next(
+                Math.max(0, end - steadyNow())
+            );
+
+            if (answer === null || (answer === ASK && isSure)) {
+                return answer !== null;
+            }
+
+            isSure ||= answer === ACK || answer === ASK;
         }
     }
 
@@ -183,22 +207,7 @@ class CanUpload {
         this._options.progress(0);
 
         for (const [i, part] of this._parts.entries()) {
-            let answer = await this._give(part);
-
-            if (i === this._parts.length - 1) {
-                // After this, it checks the file. The answer to the part itself can be lost.
-                // In the recorded update, the end is sent once more, so this does that, too.
-                if (answer === ACK) {
-                    await this._send(END);
-                    answer = await this._answer();
-                }
-
-                if (answer === null || answer === DONE) {
-                    this._options.progress(1);
-
-                    return answer === DONE;
-                }
-            }
+            const answer = await this._give(part);
 
             if (answer !== ACK) {
                 this._port.log(`part ${i}: answer ${answer}`);
@@ -206,8 +215,30 @@ class CanUpload {
                 return null;
             }
 
-            this._options.progress((i + 1) / this._parts.length);
+            this._options.progress((i + 1) / (this._parts.length + 1));
         }
+
+        return this._finish();
+    }
+
+    // The controller checks the file after this. As _transfer()
+    private async _finish() {
+        let answer = await this._give(NO_OTHER_FILE);
+
+        // In the recorded update, the end is sent once more, so this does that, too.
+        if (answer === ACK) {
+            await this._send(END);
+            answer = await this._answer();
+        }
+
+        // The answer can be lost.
+        if (answer === null || answer === DONE) {
+            this._options.progress(1);
+
+            return answer === DONE;
+        }
+
+        this._port.log(`the end: answer ${answer}`);
 
         return null;
     }
@@ -216,7 +247,9 @@ class CanUpload {
     private async _give(part: readonly FrameToSend[]) {
         for (let i = 1; ; i += 1) {
             this._answers.clear();
-            await this._send(part);
+            // An answer before the end means that something is missing. It counts each further
+            // frame as a mistake.
+            await this._send(part, () => this._answers.isEmpty);
             const answer = await this._answer();
 
             // It had it already, and only its answer was lost.
@@ -228,25 +261,47 @@ class CanUpload {
                 return answer;
             }
 
+            // After too many mistakes, it waits for the header again.
+            if (!(await this._quiet())) {
+                return FAILED;
+            }
+
             this._port.log('sending a part again');
-            await this._quiet();
         }
     }
 
-    // A timer can be late on a hidden page, so this looks at the time, too.
+    // False when it gave up meanwhile. A timer can be late on a hidden page, so this looks at
+    // the time, too.
     private async _quiet() {
-        for (let isOver = false; !isOver;) {
+        const end = steadyNow() + canUploadTiming.noise;
+        let goesOn = true;
+
+        for (;;) {
             const begin = steadyNow();
             const answer = await this._answers.next(canUploadTiming.quiet);
-            isOver =
-                answer === null || steadyNow() - begin >= canUploadTiming.quiet;
+            const now = steadyNow();
+            goesOn &&= answer !== CANCEL && answer !== FAILED;
+
+            if (
+                answer === null ||
+                now - begin >= canUploadTiming.quiet ||
+                now > end
+            ) {
+                return goesOn;
+            }
         }
     }
 
-    private async _send(frames: readonly FrameToSend[]) {
-        const { reached, written } = this._port.send(frames);
+    private async _send(
+        frames: readonly FrameToSend[],
+        goesOn?: () => boolean
+    ) {
+        const { reached, written } = this._port.send(frames, goesOn);
         await written;
-        await reached;
+
+        if (!(await reached)) {
+            await this._port.check();
+        }
     }
 
     // Null without one. The first ASK can be from before the part arrived. The controller

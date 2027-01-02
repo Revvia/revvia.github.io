@@ -140,7 +140,7 @@ A wrong CAN ID can keep the controller from answering. For that, the user can se
 
 ## Unlocking
 
-[Locked settings](/docs/en/settings/locked/#unlocking) says why this order. The user only chooses the new highest current. The other limits become the values that are set now, so raising those later needs another factory mode write. After each write, Revvia restarts the controller, and goes on only when everything is as expected.
+[Locked settings](/docs/en/settings/locked/#unlocking) says why this order. The user only chooses the new highest current. The other limits become the values that are set now, so raising those later needs another factory mode write. After each write, Revvia restarts the controller, and goes on only when everything is as expected. Neither the blue adapter nor one for CAN frames tells the real version, so the steps are the same with all of them.
 
 | Step in `unlock.ts` | What is written | Firmware like 94 | Firmware like 30 |
 | --- | --- | --- | --- |
@@ -150,12 +150,12 @@ A wrong CAN ID can keep the controller from answering. For that, the user can se
 | `undervoltage` | The same with the new limit and 2.1 V | Stores the limits and the brand. **Done** | Should never get this |
 | `restore` | The same with the right undervoltage | Not needed | Only when it has 2.1 V now |
 
-- **Before `undervoltage`,** the controller must have shown the brand "common" until the restart, and the 15 after it, both times. Only then is it like 94.
+- **Before `undervoltage`,** the controller must have shown the brand "common" until the restart, and the 15 after it, both times. Only then is it like 94. With an adapter for CAN frames, it must also have confirmed the second write, because it only does that when it got everything.
 - **Before it starts,** the controller must have been restarted since the last write, because until then it can show settings that it didn't store. It also doesn't start with a port on self-learning, an undervoltage of 2.1 V, or a fault that stops a normal write.
-- **What is left:** if version 30 doesn't store both times, it gets the 2.1 V. If `limits` isn't stored, nothing shows that, and `brand` cuts the settings to the old limits. Then Revvia stops and says that the settings are different. The backup has the old ones, but the old limits still cut them. Nobody has tried a way back from there. Don't unlock again before the settings are right, because the lower ones would become the new limits.
+- **What is left:** if version 30 doesn't store both times, it gets the 2.1 V. With an adapter for CAN frames, only when it confirmed the second write all the same. If `limits` isn't stored, nothing shows that, and `brand` cuts the settings to the old limits. Then Revvia stops and says that the settings are different. The backup has the old ones, but the old limits still cut them. Nobody has tried a way back from there. Don't unlock again before the settings are right, because the lower ones would become the new limits.
 - **If `restore` fails,** because the connection ends right there or the motor turns, the page for writing says that the undervoltage is wrong and offers the right one.
 - **If it ends early otherwise,** the settings are the same as before, except when `limits` was lost. After a restart and a comparison, it can be done again.
-- **Only with an adapter that passes on everything:** the blue adapter, or one for the serial connector. With the blue one, a phase current of 12450 or more is refused, because it cuts higher values, and nobody can see then what the controller really has.
+- **With the blue adapter,** a phase current of 12450 or more is refused, because it cuts higher values, and nobody can see then what the controller really has.
 
 <E is="vehicle" /> The result is on [locked settings](/docs/en/settings/locked/#unlocking).
 

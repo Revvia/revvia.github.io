@@ -22,6 +22,12 @@ export interface Sending {
     written: Promise<void>;
 }
 
+// A bus at another bit rate has more errors than frames, or not one frame arrives.
+export const MIN_FRAMES = 50;
+// Enough after a while, when nothing else is on the bus than a controller that waits for its
+// firmware. It only asks about every 0.7 seconds.
+export const FEW_FRAMES = 3;
+
 // One connection to an adapter that passes on any CAN frames, and knows nothing about what
 // they mean. VotolConnection talks to a controller through it.
 export interface CanAdapter {
@@ -41,8 +47,9 @@ export interface CanAdapter {
     leave(): Promise<void>;
     // They go out in this order, without others of this adapter between them. Nothing else may
     // be sent before "reached". Up to 20 also go out when this disconnects meanwhile. With
-    // more, it can end in the middle.
-    send(frames: readonly FrameToSend[]): Sending;
+    // more, it can end in the middle. This also ends when "goesOn" says false, which it asks
+    // from time to time.
+    send(frames: readonly FrameToSend[], goesOn?: () => boolean): Sending;
     // Ends with close()
     readonly signal: AbortSignal;
     // With a bit rate in kbit/s. Resolves when it may send. Before that, it has heard the bus

@@ -15,7 +15,14 @@ import {
     BridgeResult,
     SENDS_FRAMES,
 } from '../controller/bridge-protocol';
-import type { BridgeHint, CanAdapter, CanPacket, Sending } from './can-adapter';
+import {
+    BridgeHint,
+    CanAdapter,
+    CanPacket,
+    FEW_FRAMES,
+    MIN_FRAMES,
+    Sending,
+} from './can-adapter';
 import type { FrameToSend, IdRange } from '../recording/frames';
 import { isBridgeElsewhere, markChanged } from '../recording/adapter-use';
 import { Problem } from '../controller/problem';
@@ -27,11 +34,6 @@ import { pause, unlessAborted, within } from '../controller/async';
 const SENT_FRAME_BYTES = 12;
 // The most in one command
 const SENT_FRAMES = 20;
-// A bus at another bit rate has more errors than frames.
-const MIN_FRAMES = 50;
-// Enough when nothing else is on the bus than a controller that waits for its firmware. It
-// only asks about every 0.7 seconds.
-const FEW_FRAMES = 3;
 const MAX_ERROR_SHARE = 0.1;
 // How often it tries to change what the adapter passes on
 const FILTER_ATTEMPTS = 5;
@@ -84,6 +86,14 @@ export class Bridge implements CanAdapter {
     private _abort = new AbortController();
     private _answers = new Map<number, (answer: DataView) => void>();
     // Since too many errors on the bus. It says so until this disconnects.
+    // While start() waits for frames
+    private _bus: {
+        // When something was heard, right or wrong
+        changed: number;
+        // Since when there are more errors than frames
+        failing: number | null;
+        status: AdapterStatus;
+    } | null = null;
     private _busFailed = false;
     // One change of the filter after the other. Never fails.
     private _filtering: Promise<unknown> = Promise.resolve();
@@ -98,6 +108,8 @@ export class Bridge implements CanAdapter {
     // The last operation, also when nobody waits for it anymore
     private _running: Promise<unknown> = Promise.resolve();
     // Null before start() gets there
+    // It can send, and confirms the frames of others.
+    private _takesPart = false;
     private _wanted: readonly IdRange[] | null = null;
     private _wantsAll = false;
 
@@ -239,7 +251,10 @@ export class Bridge implements CanAdapter {
         await this._set(commands.start(false));
         // Sending at a wrong bit rate would disturb the bus.
         await this._waitForTraffic(bitRate);
-        await this._set(bridgeCommands.allowSending());
+
+        if (!this._takesPart) {
+            await this._takePart(true);
+        }
     }
 
     hearAll(wantsAll: boolean) {
@@ -278,7 +293,7 @@ export class Bridge implements CanAdapter {
         }
     }
 
-    send(frames: readonly FrameToSend[]): Sending {
+    send(frames: readonly FrameToSend[], goesOn = () => true): Sending {
         const first = this._sendSome(frames.slice(0, SENT_FRAMES));
 
         if (frames.length <= SENT_FRAMES) {
@@ -293,7 +308,7 @@ export class Bridge implements CanAdapter {
                 count += reached;
                 const isComplete = reached === SENT_FRAMES;
 
-                if (i >= frames.length || !isComplete) {
+                if (i >= frames.length || !isComplete || !goesOn()) {
                     return;
                 }
 
@@ -456,6 +471,11 @@ export class Bridge implements CanAdapter {
                     }
                 } else if (status?.running && status.bitRate === bitRate) {
                     from ??= status;
+
+                    if (await this._watchSilence(status, now)) {
+                        from = status;
+                    }
+
                     const frames = status.received - from.received;
                     const errors = status.busErrors - from.busErrors;
 
@@ -486,6 +506,45 @@ export class Bridge implements CanAdapter {
         } finally {
             this.hint.next(null);
         }
+    }
+
+    private async _takePart(takesPart: boolean) {
+        await this._set(
+            takesPart ? bridgeCommands.allowSending() : commands.onlyListen()
+        );
+        this._takesPart = takesPart;
+    }
+
+    // A controller that waits for its firmware looks for the bit rate when it gets power, and
+    // uses one where somebody confirms its frames. When it is alone, that must be this adapter.
+    // So this takes part in the bus while nobody is there, as other CAN adapters always do. With
+    // errors, it only listens again. Resolves to true when it changed that.
+    private async _watchSilence(status: AdapterStatus, now: number) {
+        const bus = (this._bus ??= { changed: now, failing: null, status });
+        const frames = status.received - bus.status.received;
+        const errors = status.busErrors - bus.status.busErrors;
+        bus.status = status;
+
+        if (frames || errors) {
+            bus.changed = now;
+        }
+
+        if (errors > frames) {
+            bus.failing ??= now;
+        } else if (frames) {
+            bus.failing = null;
+        }
+
+        const since = this._takesPart ? bus.failing : bus.changed;
+
+        if (since === null || now <= since + Bridge.timing.silence) {
+            return false;
+        }
+
+        this._bus = null;
+        await this._takePart(!this._takesPart);
+
+        return true;
     }
 
     // Writes a command. Nobody asks the same again before the answer to the first, because

@@ -9,7 +9,15 @@
 import { activeFlags, alarmBits } from './faults';
 import { isSettings, Settings } from './field-values';
 import { isLowFarFromStart, isStartFarFromEnd } from './throttle-calibration';
-import { LiveData, ShowKind, showPayload, toHex } from './protocol';
+import {
+    isReadRequest,
+    LiveData,
+    ShowKind,
+    showPayload,
+    toHex,
+} from './protocol';
+import { Problem } from './problem';
+import type { RemoteValues } from './votol-can';
 
 export type Direction = 'forward' | 'reverse';
 
@@ -83,8 +91,6 @@ const word = (settings: Settings, at: number) =>
     settings[at] * 0x100 + settings[at + 1];
 
 export type RemoteReasonId =
-    // This one has no remote control.
-    | 'adapter'
     | 'answer'
     | 'battery'
     | 'brake'
@@ -175,6 +181,8 @@ const localPayload = (settings: Settings) =>
 // that it should never be in L. Sport becomes M for the same reason.
 const remoteGear = ({ gear }: LiveData) => (gear === 2 ? 2 : 1);
 
+const isRemoteBits = (bits: number) => [1, 2].includes(bits & ~REVERSE);
+
 const remotePayload = (
     settings: Settings,
     gear: number,
@@ -213,11 +221,36 @@ export const isAllowed = (
     return (
         toHex(rest) === toHex(local) &&
         payload[MODE_BYTE] === REMOTE &&
-        [1, 2].includes(bits & ~REVERSE) &&
+        isRemoteBits(bits) &&
         value > settings[LOW] * UNIT &&
         value <= throttleWord(settings, limits.throttle)
     );
 };
+
+// For adapters that only pass on CAN frames. Null when it is no message of remote control.
+export const remoteValuesOf = (payload: Uint8Array): RemoteValues | null => {
+    const bits = payload[BITS_BYTE];
+    const local = Uint8Array.from(payload);
+    local.set([0xaa, 0, 0, ShowKind.BATTERY], MODE_BYTE);
+
+    return payload[MODE_BYTE] === REMOTE &&
+        isRemoteBits(bits) &&
+        isReadRequest(local)
+        ? {
+              bits,
+              throttle:
+                  payload[THROTTLE_BYTE] * 0x100 + payload[THROTTLE_BYTE + 1],
+          }
+        : null;
+};
+
+// The controller did not answer a message of remote control. RemoteService stops then, and
+// the text is only in the problem report.
+export class Unanswered extends Problem {
+    constructor(message: string) {
+        super('unanswered', message);
+    }
+}
 
 const KEY = Symbol('remote');
 

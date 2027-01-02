@@ -355,3 +355,14 @@ export const fields: Record<FieldName, FieldDef> = {
 };
 
 export const fieldNames = Object.keys(fields) as FieldName[];
+
+// The setting with the function of a port, for every setting of that port
+export const portProgram = (name: FieldName): FieldName | null => {
+    const [, port] = /^(port.+?)(?:Fud|Io|La|Program|Sw)$/.exec(name) ?? [];
+
+    return port ? (`${port}Program` as FieldName) : null;
+};
+
+// The other settings of a port, when this is its function
+export const portOptions = (name: FieldName): FieldName[] =>
+    fieldNames.filter((x) => x !== name && portProgram(x) === name);

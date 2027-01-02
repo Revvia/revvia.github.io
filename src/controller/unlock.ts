@@ -11,7 +11,7 @@ import {
 import { changedFields, readField, Settings, writeField } from './field-values';
 import { ControllerRecord, isAsRead } from './write-state';
 import { FieldName, fields } from '../fields';
-import { isFromBlueAdapter, isFromCan } from './can-setting';
+import { isFromBlueAdapter } from './can-setting';
 import { Problem } from './problem';
 import { startsLearning } from './write-plan';
 
@@ -52,8 +52,6 @@ export type UnlockResult =
 
 // The language file has "unlock.cannot.<id>".
 export type CannotUnlock =
-    // Not through an adapter that doesn't pass on everything
-    | 'adapter'
     // One that Revvia doesn't write with, unless the user wants that
     | 'fault'
     // A port is set to self-learning, so the motor may turn at a restart.
@@ -71,7 +69,6 @@ export interface UnlockContext {
     // The ones that are active now
     faults: readonly number[];
     isAsked: boolean;
-    isBridge: boolean;
     known: ControllerRecord | null;
 }
 
@@ -127,14 +124,10 @@ const isUnusual = (settings: Settings) => {
 
 export const cannotUnlock = (
     settings: Settings,
-    { faults, isAsked, isBridge, known }: UnlockContext
+    { faults, isAsked, known }: UnlockContext
 ): CannotUnlock | null => {
     if (!isLocked(settings)) {
         return 'notLocked';
-    }
-
-    if (isBridge || isFromCan(settings)) {
-        return 'adapter';
     }
 
     if (isAsked) {
@@ -219,6 +212,9 @@ export const unlockPlan = (
 
 export interface StepOutcome {
     before: Settings;
+    // The controller should have confirmed the write, and didn't. So it may have stored
+    // nothing. The blue adapter's word proves nothing, so there this is never known.
+    isUnconfirmed: boolean;
     // There is a proof of the restart.
     isRestarted: boolean;
     limit: number;
@@ -232,7 +228,7 @@ export interface StepOutcome {
 // What comes after a step: the next one, or the result
 export const afterStep = (
     step: UnlockStep,
-    { before, isRestarted, limit, now, shown }: StepOutcome
+    { before, isRestarted, isUnconfirmed, limit, now, shown }: StepOutcome
 ): UnlockResult | UnlockStep => {
     if (step === 'undervoltage' && hasMagicUndervoltage(now)) {
         return 'restore';
@@ -263,7 +259,8 @@ export const afterStep = (
         case 'brand':
             return 'brandAgain';
         case 'brandAgain':
-            return 'undervoltage';
+            // One like 30 would store the 2.1 V.
+            return isUnconfirmed ? 'locked' : 'undervoltage';
         default:
             return 'locked';
     }

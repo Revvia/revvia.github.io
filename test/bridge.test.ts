@@ -19,7 +19,6 @@ import { fields } from '../src/fields';
 import { di } from 'fudgel';
 import { ADAPTER_SERVICE } from '../src/recording/adapter-protocol';
 import { PreferenceService } from '../src/services/preference.service';
-import { RemoteService } from '../src/services/remote.service';
 import {
     programPayload,
     ShowKind,
@@ -67,7 +66,9 @@ beforeEach(() => {
     VotolTalk.timing = {
         answer: 150,
         other: 30,
+        late: 100,
         quiet: 110,
+        remote: 300,
         storing: 15,
         write: 1500,
     };
@@ -323,10 +324,10 @@ test('ends the search for a bit rate that another program left', async () => {
 });
 
 test('sends nothing when the bit rate changes meanwhile', async () => {
-    const { bluetooth, bridge, hints } = setup();
+    const { bluetooth, bridge } = setup();
     bridge.traffic = false;
     const connecting = bluetooth.connect();
-    await until('the hint', () => hints.at(-1) === 'vehicle');
+    await until('it looks', () => bridge.isStarted);
     bridge.bitRate = 500;
     bridge.traffic = true;
     await wait(60);
@@ -410,10 +411,13 @@ test('sends nothing at a wrong bit rate', async () => {
 
 test('looks long enough to know that the bit rate is right', async () => {
     const few = setup();
+    // Until then, a few frames are not enough.
+    Bridge.timing.silence = 5000;
     few.bridge.framesReceived = 10;
     await few.bluetooth.connect();
     assert.ok(few.bridge.looks >= 6, `${few.bridge.looks}`);
     await few.bluetooth.disconnect();
+    Bridge.timing.silence = 20;
 
     const { bluetooth, bridge } = setup();
     bridge.errorsReceived = 7;
@@ -434,6 +438,43 @@ test('a controller that waits for firmware is enough, when it is alone', async (
     bridge.framesReceived = 1;
     await bluetooth.connect();
     assert.ok(bridge.looks >= 4 && bridge.looks < 40, `${bridge.looks}`);
+});
+
+test('takes part in a silent bus, so that a controller alone finds its bit rate', async () => {
+    const { bluetooth, bridge } = setup();
+    // It waits for firmware, at a bit rate that it took because nobody confirmed any.
+    bridge.framesReceived = 0;
+    bridge.errorsReceived = 5;
+    const connecting = bluetooth.connect();
+    await wait(100);
+    assert.equal(bridge.maySend, false, 'it would disturb the others');
+    // The vehicle is switched off,
+    bridge.errorsReceived = 0;
+    await until('it takes part', () => bridge.maySend);
+    // and on again. It tries others first.
+    bridge.errorsReceived = 2;
+    await wait(5);
+    bridge.errorsReceived = 0;
+    bridge.framesReceived = 1;
+    await connecting;
+    assert.equal(bridge.maySend, true);
+    assert.equal(
+        bridge.commands.filter((x) => `${x}` === '6,1').length,
+        1,
+        'it stayed'
+    );
+});
+
+test('only listens again when a silent bus gets another bit rate', async () => {
+    const { bluetooth, bridge } = setup();
+    bridge.traffic = false;
+    const connecting = bluetooth.connect();
+    connecting.catch(() => {});
+    await until('it takes part', () => bridge.maySend);
+    bridge.errorsReceived = 5;
+    await until('it only listens', () => !bridge.maySend);
+    await wait(60);
+    assert.equal(bridge.maySend, false);
 });
 
 test('a write that nobody heard of may have arrived', async () => {
@@ -842,17 +883,6 @@ test('live values that are cut do not say that the motor stands still', async ()
     assert.ok(write.snapshot().failure);
 });
 
-test('there is no remote control', async () => {
-    const { controller } = await start();
-    await assert.rejects(
-        controller.whileRemote(async () => {}),
-        /REV_4738/
-    );
-    const remote = new RemoteService(controller);
-    await remote.start({ throttle: 10 } as any);
-    assert.equal(remote.snapshot().reason?.id, 'adapter');
-});
-
 test('a restart waits until the settings are stored', async () => {
     const { bridge, plan, settings, write } = await start();
     bridge.controller.storingTime = 400;
@@ -1074,6 +1104,7 @@ test('says how to pair when the adapter disconnects an unknown phone', async () 
     bridge.unpaired = 1000;
     const connecting = bluetooth.connect();
     connecting.catch(() => {});
+    await until('connected', () => bridge.gatt.connected);
     await wait(20);
     bridge.drop();
     await assert.rejects(connecting, /REV_6329/);

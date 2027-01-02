@@ -17,6 +17,7 @@ const timing = { ...canUploadTiming };
 before(() => {
     Object.assign(canUploadTiming, {
         answer: 300,
+        noise: 200,
         quiet: 30,
         recover: 1000,
         start: 1000,
@@ -35,7 +36,10 @@ const setup = (t: { after(run: () => void): void }) => {
     const all = {
         answers,
         boot,
-        isOver: false,
+        // The adapter can't send any more.
+        hasFailed: false,
+        // Before the next 20 frames
+        gap: 0,
         logged,
         progress,
         reaches: true,
@@ -45,13 +49,32 @@ const setup = (t: { after(run: () => void): void }) => {
                 IMAGE,
                 {
                     answers,
+                    check: async () => {
+                        if (all.hasFailed) {
+                            throw new Problem('bridgeBusFailed', 'failed');
+                        }
+                    },
                     log: (text) => logged.push(text),
                     pause,
-                    send: (frames) => {
+                    send: (frames, goesOn = () => true) => {
                         const written = (async () => {
-                            for (const { data, id } of all.reaches
-                                ? frames
-                                : []) {
+                            for (const [i, { data, id }] of frames.entries()) {
+                                if (!all.reaches) {
+                                    return;
+                                }
+
+                                // As Revvia CAN Bridge
+                                if (i && i % 20 === 0) {
+                                    await (all.gap
+                                        ? pause(all.gap)
+                                        : new Promise(setImmediate));
+                                    all.gap = 0;
+
+                                    if (!goesOn()) {
+                                        return;
+                                    }
+                                }
+
                                 assert.equal(id, 0x3ff);
                                 assert.equal(data.length, 8);
                                 boot.hear([...data], () =>
@@ -149,6 +172,11 @@ describe('the file arrives in spite of', { concurrency: 8 }, () => {
                 all.boot.disturb = (_frame, i) => i === at + lost;
                 assert.equal(await all.start(), true);
                 await installed(all);
+                // The rest without its beginning is more than it takes.
+                assert.equal(
+                    all.logged.includes('sending the file again'),
+                    lost === 0 && frames > 1 && name !== 'header'
+                );
             });
         }
 
@@ -175,8 +203,41 @@ describe('the file arrives in spite of', { concurrency: 8 }, () => {
             };
             assert.equal(await all.start(), true);
             await installed(all);
+            assert.ok(!all.logged.includes('sending the file again'));
         });
     }
+
+    test('a pause in the middle of a block', async (t) => {
+        const all = setup(t);
+        all.boot.disturb = (_frame, i) => {
+            if (i === 18 + 129 * 3 + 30) {
+                all.gap = BootProgram.patience * 1.5;
+            }
+
+            return false;
+        };
+        assert.equal(await all.start(), true);
+        await installed(all);
+        // Only 40 frames of it were sent before, and 41 if it asked at the last moment.
+        assert.deepEqual(all.logged, ['sending a part again']);
+        assert.ok(all.boot.received.length <= 37 + 56 * 129 + 40);
+    });
+
+    test('somebody who sends all the time after the start', async (t) => {
+        const all = setup(t);
+        let timer: ReturnType<typeof setInterval> | undefined;
+        t.after(() => clearInterval(timer));
+        all.boot.disturb = (_frame, i) => {
+            if (i === 18 + 129 * 3) {
+                timer = setInterval(() => all.answers.next(0x43), 10);
+                setTimeout(() => clearInterval(timer), 1000);
+            }
+
+            return false;
+        };
+        assert.equal(await all.start(), true);
+        await installed(all);
+    });
 
     test('a question that comes while a part is on its way', async (t) => {
         const all = setup(t);
@@ -188,8 +249,9 @@ describe('the file arrives in spite of', { concurrency: 8 }, () => {
             return false;
         };
         assert.equal(await all.start(), true);
-        // Nothing was sent twice.
-        assert.equal(all.boot.received.length, 37 + 56 * 129);
+        // At most this block was sent twice.
+        assert.ok(all.boot.received.length <= 37 + 57 * 129);
+        assert.ok(!all.logged.includes('sending the file again'));
     });
 
     test('a moment without power', async (t) => {
@@ -229,7 +291,27 @@ describe('it ends', { concurrency: true }, () => {
         const all = setup(t);
         all.reaches = false;
         await fails(all.start(), 'firmwareNotSent', 'REV_4820');
-        assert.equal(all.started, 0);
+        assert.deepEqual(all.boot.received, []);
+    });
+
+    test('when the adapter can not send any more', async (t) => {
+        const all = setup(t);
+        all.boot.disturb = (_frame, i) => {
+            all.reaches = i < 2000;
+            all.hasFailed = i >= 2000;
+
+            return false;
+        };
+        await fails(all.start(), 'bridgeBusFailed', 'failed');
+        assert.ok(all.boot.received.length < 2100);
+    });
+
+    test('when only something that looks like a question came', async (t) => {
+        const all = setup(t);
+        all.boot.refuses = true;
+        setTimeout(() => all.answers.next(0x43), 20);
+        await fails(all.start(), 'firmwareNoStart', 'REV_4821');
+        assert.equal(all.boot.received.length, 1);
     });
 
     test('when the controller does not ask for a file', async (t) => {
@@ -256,8 +338,7 @@ describe('it ends', { concurrency: true }, () => {
         const all = setup(t);
         all.boot.disturb = ([a, b]) => a === 2 && b === 2;
         await fails(all.start(), 'firmwareStopped', 'REV_4822');
-        // Three times each
-        assert.equal(all.progress.filter((x) => x === 0).length, 3);
+        assert.equal(all.progress.filter((x) => x === 0).length, 10);
     });
 
     test('unconfirmed, when the last answers are lost', async (t) => {

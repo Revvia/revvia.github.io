@@ -4,7 +4,6 @@ import {
     beginTest,
     EXAMPLE,
     endTest,
-    openTab,
     outcomeOf,
     start,
     storage,
@@ -518,18 +517,16 @@ test('it refuses what it can not keep or what is dangerous', () => {
         cannotUnlock(settings, {
             faults: [],
             isAsked: false,
-            isBridge: false,
             known: null,
             ...changes,
         });
     assert.equal(cannot(LOCKED), null);
     assert.equal(cannot(OPEN), 'notLocked');
-    assert.equal(cannot(LOCKED, { isBridge: true }), 'adapter');
     assert.equal(cannot(LOCKED, { isAsked: true }), 'which');
     // As from the CAN bus
     assert.equal(
         cannot(LOCKED.with(0, 0).with(49, 0).with(50, 0).with(101, 0)),
-        'adapter'
+        null
     );
     const port = fieldNames.find((x) => x.endsWith('Program'))!;
     assert.equal(cannot(set(LOCKED, port, SELF_LEARNING)), 'learning');
@@ -587,13 +584,6 @@ test('it refuses what it can not keep or what is dangerous', () => {
     assert.equal(cannot(LOCKED, { faults: [0] }), null);
 });
 
-test('not through Revvia CAN Bridge', () => {
-    const tab = (isBridge: boolean) =>
-        openTab(navigator.locks, { isBridge: () => isBridge });
-    assert.equal(tab(true).write.cannotUnlock(LOCKED), 'adapter');
-    assert.equal(tab(false).write.cannotUnlock(LOCKED), null);
-});
-
 test('what comes after each step', () => {
     const sent = (step: UnlockStep) =>
         unlockPlan(step, LOCKED, LOCKED, LIMIT).desired;
@@ -601,6 +591,7 @@ test('what comes after each step', () => {
         afterStep(step, {
             before: LOCKED,
             isRestarted: true,
+            isUnconfirmed: false,
             limit: LIMIT,
             now: LOCKED,
             shown: sent(step),
@@ -611,6 +602,8 @@ test('what comes after each step', () => {
     assert.equal(after('limits'), 'brand');
     assert.equal(after('brand'), 'brandAgain');
     assert.equal(after('brandAgain'), 'undervoltage');
+    assert.equal(after('brandAgain', { isUnconfirmed: true }), 'locked');
+    assert.equal(after('brand', { isUnconfirmed: true }), 'brandAgain');
     assert.equal(after('undervoltage'), 'locked');
     assert.equal(after('restore'), 'locked');
 

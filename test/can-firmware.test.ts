@@ -46,10 +46,13 @@ afterEach(() => {
     VotolTalk.timing = talkTiming;
 });
 
-const start = async (isWaiting = false) => {
-    const bridge = new SimBridge();
+const start = async (
+    isWaiting = false,
+    before?: { boot: BootProgram; bridge: SimBridge }
+) => {
+    const bridge = before?.bridge ?? new SimBridge();
     bridge.unpaired = 0;
-    const boot = addBootProgram(bridge.controller);
+    const boot = before?.boot ?? addBootProgram(bridge.controller);
     Object.defineProperty(globalThis, 'navigator', {
         configurable: true,
         value: {
@@ -73,7 +76,7 @@ const start = async (isWaiting = false) => {
         trust: 5000,
     });
 
-    if (isWaiting) {
+    if (isWaiting && !before) {
         await boot.begin();
     }
 
@@ -186,6 +189,79 @@ test('it can only be cancelled before it begins', async () => {
     all.check('same', true, null);
 });
 
+test('it can be cancelled until the first message', async () => {
+    const all = await start();
+    all.firmware.timing.settle = 100;
+    const upload = all.firmware.start(IMAGE, false);
+    await until('the settings are saved', () => all.backups.length === 1);
+    assert.equal(all.firmware.snapshot().phase, 'reading');
+    all.firmware.cancel();
+    await upload;
+    all.check('cancelled', false, null);
+    assert.ok(all.boot.received.every((x) => x[0] !== 0x06));
+});
+
+test('a connection that ends right after the first message leaves no firmware', async () => {
+    const all = await start();
+    all.boot.disturb = ([first]) => {
+        if (first === 0x06) {
+            all.bridge.delay = 30;
+            setTimeout(() => all.bridge.drop(), 5);
+        }
+
+        return false;
+    };
+    await all.firmware.start(IMAGE, false);
+    all.check('interrupted', false, /REV_/);
+    assert.equal(all.boot.installed, null);
+    // Only the last upload counts.
+    all.firmware.close();
+    await all.firmware.start(IMAGE, false);
+    assert.equal(all.firmware.snapshot().result, 'notStarted');
+});
+
+test('a controller that never asked for the file still has its firmware', async () => {
+    const all = await start();
+    all.boot.refuses = true;
+    await all.firmware.start(IMAGE, false);
+    await until('live', () => all.tab.controller.snapshot().state === 'live');
+    all.check('notStarted', false, /REV_4821/);
+});
+
+test('a bus that fails during the upload is named', async () => {
+    const all = await start();
+    all.boot.disturb = (_frame, i) => {
+        if (i === 2000) {
+            all.bridge.refuses = { first: 2, result: 16 };
+        }
+
+        return false;
+    };
+    await all.firmware.start(IMAGE, false);
+    all.check('interrupted', false, /REV_6330/);
+});
+
+test('a ride does not get the file', async () => {
+    const all = await start();
+    const own: number[] = [];
+    let others = 0;
+    all.bluetooth.canPackets().subscribe(({ frames }) =>
+        frames.forEach(({ data, id, isOwn }) => {
+            if (isOwn) {
+                own.push(data[0]);
+            } else {
+                others += id === 0x3fe ? 1 : 0;
+            }
+        })
+    );
+    await all.firmware.start(IMAGE, false);
+    all.check('same', true, null);
+    assert.ok(others > 50);
+    // Settings, live data and their calibration, before and after it
+    assert.ok(own.length > 0 && own.length < 200, `${own.length}`);
+    assert.ok(!own.includes(0x06));
+});
+
 test('nothing is sent while somebody else asks the controller', async () => {
     const all = await start();
     const { firmware } = all;
@@ -198,7 +274,7 @@ test('nothing is sent while somebody else asks the controller', async () => {
         return settings;
     };
     await firmware.start(IMAGE, false);
-    all.check('notStarted', false, /REV_6337/);
+    all.check('notStarted', false, /REV_6338/);
     assert.ok(all.boot.received.every((x) => x[0] !== 0x06));
 });
 
@@ -218,6 +294,12 @@ test('after the connection ended, the same file can be sent again', async () => 
     // What was on its way at most, and then questions
     const late = all.boot.received.slice(sent + 20);
     assert.ok(late.every((x) => x[0] === 0x0a));
+    // With a new tab, and the same adapter and controller
+    await all.bluetooth.disconnect();
+    const again = await start(true, all);
+    await again.firmware.start(IMAGE, true);
+    again.check('answers', true, null);
+    again.checkInstalled();
 });
 
 test('a controller that never takes the file is said to be without firmware', async () => {

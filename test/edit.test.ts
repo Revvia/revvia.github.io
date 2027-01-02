@@ -5,13 +5,14 @@ import { di } from 'fudgel';
 import { EditService } from '../src/services/edit.service';
 import { editedFields, unusedFields } from '../src/controller/edits';
 import { EXAMPLE_PAGES, until, valueOf } from './helpers';
-import { FieldName } from '../src/fields';
+import { FieldName, fields } from '../src/fields';
 import {
     hasEdits,
     hiddenEdits,
     SettingsService,
 } from '../src/services/settings.service';
 import { toIni } from '../src/controller/ini';
+import { writeField } from '../src/controller/field-values';
 
 // What happens to what the user types and chooses. The example settings are
 // from the protocol page.
@@ -40,6 +41,8 @@ beforeEach(() => {
 
         return answer(question, isNeeded);
     };
+    // A yes lasts as long as the page.
+    (edits as any)._confirmed.clear();
     settings.closeFile();
     load();
     settings.revert();
@@ -168,6 +171,115 @@ test('a CAN ID is only changed after a yes', async () => {
     answer = () => true;
     await enter('portPd0Program', '126');
     assert.equal(valueOf(settings, 'portPd0Program'), 126);
+});
+
+const withValue = (field: FieldName, value: number) => [
+    ...writeField(EXAMPLE, fields[field], value),
+];
+const isConfirmed = (field: FieldName) => {
+    const { current, original } = viewed();
+
+    return edits.isConfirmed(original, current, field);
+};
+
+test('options chosen before the function of a port ask nothing more', async () => {
+    await enter('portPd1Fud', '2');
+    await enter('portPd1La', '1');
+    await enter('portPd1Sw', '0');
+    answer = () => false;
+    await enter('portPd1Program', '8');
+    // A no doesn't count, also when the function gets there without a question.
+    settings.setText('portPd1Program', '8');
+
+    for (const part of ['Fud', 'La', 'Program', 'Sw'] as const) {
+        assert.equal(isConfirmed(`portPd1${part}`), false, part);
+    }
+
+    settings.revert('portPd1Program');
+    // The name of this port starts the same, and nobody is asked about it.
+    settings.setText('portPd15La', '0');
+    settings.setText('portPd15Program', '8');
+    answer = () => true;
+    await enter('portPd1Program', '8');
+    assert.equal(questions.length, 2);
+
+    for (const part of ['Fud', 'La', 'Program', 'Sw'] as const) {
+        assert.equal(isConfirmed(`portPd1${part}`), true, part);
+    }
+
+    assert.equal(isConfirmed('portPd15La'), false);
+    // Another function has other dangers.
+    settings.setText('portPd1Program', '15');
+    assert.equal(isConfirmed('portPd1La'), false);
+});
+
+test('an option that changes after the function needs its own yes', async () => {
+    answer = () => true;
+    await enter('portPd1Program', '8');
+    settings.setText('portPd1Sw', '0');
+    assert.equal(isConfirmed('portPd1Sw'), false);
+    await enter('portPd1Sw', '1');
+    await enter('portPd1Sw', '0');
+    assert.equal(isConfirmed('portPd1Sw'), true);
+});
+
+test('an output is its own danger of a port', async () => {
+    settings.setText('portPd1Io', '1');
+    answer = () => true;
+    await enter('portPd1Program', '8');
+    // Nobody was asked about the output.
+    assert.equal(isConfirmed('portPd1Io'), false);
+    await enter('portPd1Io', '0');
+    await enter('portPd1Io', '1');
+    assert.equal(isConfirmed('portPd1Io'), true);
+    // Going back to the old function asks nothing, and nothing is forgotten.
+    settings.revert('portPd1Program');
+    assert.equal(isConfirmed('portPd1Io'), true);
+});
+
+test('trying another function forgets no yes', async () => {
+    load(withValue('portPd1Program', 15));
+    answer = () => true;
+    await enter('portPd1La', '1');
+    await enter('portPd1Io', '1');
+    await enter('portPd1Program', '8');
+    assert.equal(isConfirmed('portPd1Io'), true);
+    settings.revert('portPd1Program');
+    assert.equal(isConfirmed('portPd1La'), true);
+    assert.equal(isConfirmed('portPd1Io'), true);
+});
+
+test('a yes to a new function is none for a port that had it before', async () => {
+    await enter('portPd1La', '1');
+    answer = () => true;
+    await enter('portPd1Program', '11');
+    assert.equal(isConfirmed('portPd1La'), true);
+    settings.revert();
+    // Another controller, which has the side stand already
+    load(withValue('portPd1Program', 11));
+    settings.setText('portPd1La', '1');
+    assert.equal(isConfirmed('portPd1La'), false);
+});
+
+test('a yes only counts for the same setting and the same old value', async () => {
+    // The same function as the other port
+    load(withValue('portPd1Program', 0));
+    answer = () => true;
+    await enter('portPd1La', '1');
+    await enter('portPd1Program', '8');
+    settings.setText('portPd0La', '1');
+    settings.setText('portPd0Program', '8');
+    assert.equal(isConfirmed('portPd1Program'), true);
+    assert.equal(isConfirmed('portPd0La'), false);
+    assert.equal(isConfirmed('portPd0Program'), false);
+    settings.revert();
+    load();
+    await enter('overvoltage', '90');
+    assert.equal(isConfirmed('overvoltage'), true);
+    settings.revert();
+    load(withValue('overvoltage', 80));
+    settings.setText('overvoltage', '90');
+    assert.equal(isConfirmed('overvoltage'), false);
 });
 
 test('a port that loses a brake and becomes a CAN ID says both', async () => {

@@ -152,7 +152,7 @@ const NAMED: [string, string[]][] = [
         ['portPart.Sw', 'portPart.La', 'field.regenerativeBrakingEBS'],
     ],
     ['portFunctionHelp.43', ['portFunction.5']],
-    ['portFunctionHelp.6', ['portFunction.25']],
+    ['portFunctionHelp.6', ['portFunction.9']],
     ['portFunctionHelp.70', ['portFunction.25']],
     ...['checkAgain', 'checkMemory', 'checkOld', 'compareAfter'].map(
         (id): [string, string[]] => [

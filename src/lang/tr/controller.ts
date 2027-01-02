@@ -487,6 +487,8 @@ export const trController: LanguageData = {
         'Fazlası, motorun mıknatıslarını kalıcı olarak zayıflatabilir ve motor sürücüsünü yakabilir.',
     'risk.interlockPort':
         'Adına göre bu, park durumunda veya sele boşken olduğu gibi belirli durumlarda motoru durdurur. O olmadan veya yanlış bir sinyalle motor beklenmedik şekilde çalışabilir.',
+    'risk.limpHomePort':
+        'Bu açıkken araç, gaz kumandası olmadan ileri veya geri gidebilir. Bunun için genellikle önce gaz kumandasında veya frende bir arıza olması gerekir, ancak her sürümde değil. Bu tekrar kapatıldıktan sonra da araç gitmeye devam edebilir. O zaman freni basılı tutun ve aracı kapatın. Eve dönüş modunu yalnızca tahrik tekerlekleri yerden kesilmişken deneyin.',
     'risk.motorMatch':
         'Bu, motorla uyuşmazsa motor sarsılabilir, yanlış yöne dönebilir veya kontrolden çıkabilir.',
     'risk.outputPort':
@@ -499,6 +501,8 @@ export const trController: LanguageData = {
         'Ana röle veya onun ön şarjı için. Yanlışsa araç açılmayabilir, sürüş sırasında gücü kesilebilir veya röle zarar görebilir.',
     'risk.regeneration':
         'Bu, bataryayı şarj eder. Fazla olursa bataryanın koruması bataryayı kapatabilir ve motor sürücüsü yanabilir.',
+    'risk.reversePort':
+        'Bu açıkken araç, gaz kumandası olmadan kendiliğinden geri gidebilir. Fren aracı tutar. Bazı sürümlerde bu, tekrar kapalı olduğunda bitmeyebilir, yalnızca araç kapatıldığında biter. Yalnızca tahrik tekerlekleri yerden kesilmişken deneyin.',
     'risk.reverseSpeed':
         'Bir kılavuz, kaza tehlikesi nedeniyle geri viteste %30’dan fazlasının kullanılmamasını söylüyor.',
     'risk.safetyPort':
@@ -950,7 +954,7 @@ export const trController: LanguageData = {
     'fault.8': 'Motor kontrolden çıktı',
     'fault.9':
         'Belleğe yazma: bir yazmadan sonra yeniden başlatmaya kadar normal',
-    'fault.11': 'Açılış kontrolü başarısız',
+    'fault.11': 'Motor çok hızlı',
     'fault.12': 'Motor çok sıcak',
     'fault.13': 'Aşırı akım (yazılım)',
     'fault.14': 'Gaz kumandası arızası',
@@ -988,7 +992,7 @@ export const trController: LanguageData = {
     'faultHelp.9':
         'Bir yazmadan veya kendi kendine öğrenmeden sonra, yeniden başlatmaya kadar normaldir. Kalırsa belki saklanan ayarlarda bir sorun vardır. Aracı kapatıp açın ve ayarları karşılaştırın.',
     'faultHelp.11':
-        'Aracı kapatın ve gaz kumandasına ve frenlere dokunmadan açın. Arıza geri gelirse aracı kapatın ve bunların fişlerine bakın. Arıza listesi bunu açıklamıyor.',
+        'Motor, motor sürücüsünün izin verdiğinden daha hızlı döndü. Gaz kumandasını bırakın, fren yapın ve aracın durmasını bekleyin. Arıza kalırsa aracı kapatıp açın. Arıza geri gelirse daha yavaş sürün. Bazı sürümlerde, motor akımının yanlış olduğu anlamına da gelebilir. Düşük hızda da ortaya çıkarsa sürmeyin.',
     'faultHelp.12':
         'Durun ve motorun soğumasını bekleyin. 94 ve 30 numaralı yazılımlarda bu, motorla ilgilidir. Diğer sürümler motor sürücüsünü kastedebilir, bu yüzden iki sıcaklığa da bakın.',
     'faultHelp.13':
@@ -1405,9 +1409,11 @@ export const trController: LanguageData = {
     'portFunction.126': 'CAN kimliği B',
     'portFunction.127': 'CAN kimliği A',
     'portFunctionHelp.6':
-        '94 numaralı yazılımda, araç neredeyse dururken bu butonu basılı tutmak, başka bir portta "Hız sabitleyici ve eve dönüş modu" gibi geri gidebilen bir işlev varsa geriyi de açar. Ondan sonra bu buton geriyi bitirmez. Aracı kapatmak bitirir.',
+        '94, 260S, EM100GT ve FD yazılımlarında, araç neredeyse dururken bu butonu basılı tutmak, başka bir portta "Geri" gibi geri gidebilen bir işlev varsa geriyi de açar. Bu buton geriyi bitirmeyebilir. Aracı kapatmak bitirir.',
     'portFunctionHelp.18':
         '94 ve 30 numaralı yazılımlarda bu portun seçenekleri aracın sürüşünü değiştirir ve pini kullanılmaz. "Yaylı buton": gaz kumandası bırakılınca motor, "Rejeneratif frenleme (EBS)" ayarındaki güçle fren yapar. "Diğer etkin seviye": gaz kumandası kısmen açıkken, motor hızlandıkça güç azalır. İkisi de seçiliyken motor, gaz kumandası açıkken de fren yapabilir. Birden fazla portta bu işlev veya bir CAN kimliği varsa, bunlardan yalnızca biri geçerlidir.',
+    'portFunctionHelp.30':
+        '30 numaralı yazılımda ve diğer birçok sürümde, bu açıkken araç gaz kumandası olmadan kendiliğinden geri gider. 94 ve 260S numaralı yazılımlarda ve diğer bazı sürümlerde, bu açıkken gaz kumandasının etkisi yoktur, belki sonrasında da araç kapatılana kadar. Araç orada da kendiliğinden gidebilir.',
     'portFunctionHelp.43':
         '94 ve 30 numaralı yazılımlarda: yalnızca bu açıkken düşük hız, yalnızca başka bir porttaki "Yüksek hız anahtarı" açıkken spor modu, diğer durumlarda orta hız.',
     'portFunctionHelp.52':
@@ -1415,7 +1421,7 @@ export const trController: LanguageData = {
     'portFunctionHelp.62':
         '94 numaralı yazılımda bu fren, araç dururken ve gaz kumandası bırakılmışken tutar. Bu portu değil, her zaman motor sürücüsünün aynı pinini kullanır. Herhangi bir arızadan sonra fren, sürüş sırasında bile devreye girer ve araç kapatılana kadar devrede kalır.',
     'portFunctionHelp.70':
-        '94 numaralı yazılımda, araç neredeyse dururken butonu basılı tutmak geriyi açar, kısa bir basış bitirir. Başka bir portta "Hız sabitleyici ve eve dönüş modu" gibi geri gidebilen bir işlev gerekir.',
+        '94 ve 260S numaralı yazılımlarda, araç neredeyse dururken butonu basılı tutmak geriyi açar, kısa bir basış bitirir. Başka bir portta "Hız sabitleyici ve eve dönüş modu" gibi geri gidebilen bir işlev gerekir.',
     'portFunctionHelp.118':
         '94 numaralı yazılımda bu, CAN üzerinden birbirine bağlı iki motor sürücüsü içindir. Yalnızca bir tane varsa, motoru çok yavaş tutabilir.',
     'portFunctionHelp.119':
@@ -1488,7 +1494,7 @@ export const trController: LanguageData = {
     'firmware.retry':
         'Önce adaptör üç kez bipleyene kadar veya 2 dakika boyunca her şeyi olduğu gibi bırakın. Hâlâ çalışıyor olabilir. Sonra aracı kapatın ve 30 saniye sonra tekrar açın. Adaptörü çıkarıp tekrar takın ve bağlanın. Motor sürücüsü yanıt vermezse aynı dosyayı tekrar yükleyin.',
     'firmware.retryDirect':
-        'Bağlantı sona erdiyse yeniden bağlanın. Sonra aynı dosyayı tekrar yükleyin. Motor sürücüsü dosyayı istemezse adaptörü takılı bırakın, aracı kapatın ve 30 saniye sonra tekrar açın. Sonra dosyayı tekrar yükleyin.',
+        'Bağlantı sona erdiyse yeniden bağlanın. Sonra aynı dosyayı tekrar yükleyin. Motor sürücüsü dosyayı istemezse adaptörü takılı bırakın, aracı kapatın ve 30 saniye sonra tekrar açın. Sonra dosyayı tekrar yükleyin. Revvia bağlanamazsa aracı kapatın, bağlanmayı başlatın ve Revvia istediğinde aracı açın.',
     'firmware.again': 'Geri',
     'problem.firmwareFile':
         'Bu, CAN hattı olan bir motor sürücüsü için yazılım değil veya dosya bozuk.',
@@ -1541,8 +1547,6 @@ export const trController: LanguageData = {
         'Vites şimdi Orta. Sürmeden önce kendi vitesinizi tekrar seçin.',
     'remote.again': 'Tekrar Başlat',
     'remote.ended': 'Siz durdurdunuz. Kontrol yeniden araçta.',
-    'remote.reason.adapter':
-        'Bu adaptör ile uzaktan kumanda yapılamaz. Bunun için başka bir adaptör kullanın.',
     'remote.reason.answer': 'Durduruldu: Motor sürücüsü yanıt vermedi.',
     'remote.reason.battery':
         '{voltage} V olan batarya voltajı, motor sürücüsünün sınırlarının dışında.',
@@ -1668,8 +1672,6 @@ export const trController: LanguageData = {
     'unlock.showWrite': 'Yazma Sayfasını Aç',
     'unlock.cannot.notLocked':
         'Bu motor sürücüsü kilitli değil. Marka sayısı 15 değil.',
-    'unlock.cannot.adapter':
-        'Bu adaptör bir motor sürücüsünün kilidini açamaz. Başka bir adaptör kullanın.',
     'unlock.cannot.fault':
         'Motor sürücüsü kendisiyle veya belleğiyle ilgili bir arıza ya da motorun dönmemesi gerekirken döndüğünü bildiriyor. Revvia bu arızayla onun kilidini açmaz.',
     'unlock.cannot.edits': 'Önce değişikliklerinizi geri alın.',

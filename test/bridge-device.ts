@@ -341,7 +341,10 @@ export class SimBridge extends EventTarget {
         } else if (command === 6) {
             this._maySend = values[0] === 1;
 
-            if (this._maySend && (this.bitRate !== 250 || !this.traffic)) {
+            if (
+                this._maySend &&
+                (this.bitRate !== 250 || this.errorsReceived > 6)
+            ) {
                 this.wrong.push('Sending on a bus that it does not know');
             }
         } else if (command === 7) {

@@ -1,4 +1,9 @@
-import { ANSWER_ID, BIT_RATE, REQUEST_ID } from '../controller/votol-can';
+import {
+    ANSWER_ID,
+    BIT_RATE,
+    RemoteValues,
+    REQUEST_ID,
+} from '../controller/votol-can';
 import { BATTERY_ID, BatteryLevel } from '../controller/battery-level';
 import type { CanAdapter } from './can-adapter';
 import { canFromPages, settingsFromCan } from '../controller/can-block';
@@ -14,8 +19,9 @@ import {
 } from '../controller/protocol';
 import type { FirmwareImage } from '../firmware/image';
 import { filter, map, mergeMap } from 'rxjs/operators';
-import { pause, unlessAborted } from '../controller/async';
+import { pause, unlessAborted, within } from '../controller/async';
 import { Problem } from '../controller/problem';
+import { remoteValuesOf, Unanswered } from '../controller/remote-control';
 import { steadyNow } from '../controller/clock';
 import { CanUploadOptions, updateOverCan } from '../firmware/can-upload';
 import { VotolReply, VotolRequest, VotolTalk } from '../controller/votol-talk';
@@ -31,6 +37,11 @@ const WRITE_FRAMES = 17;
 const FIRMWARE_FRAMES = 129;
 
 const isSame = (a: Uint8Array, b: Uint8Array) => toHex(a) === toHex(b);
+
+const LIVE_REPLY = [0x0d, 0x59, 0x42];
+
+const unanswered = (why: string) =>
+    new Unanswered(`REV_6337 Remote control: ${why}`);
 
 // With the envelope that MessageService expects
 const envelope = (payload: readonly number[]) => {
@@ -52,6 +63,7 @@ export class VotolConnection {
     // Questions whose answer is passed on already
     private _forwarded = new WeakSet<Promise<VotolReply>>();
     private _pages: number[] = [];
+    private _sendsFirmware = false;
     private _talk: VotolTalk;
 
     constructor(
@@ -87,9 +99,21 @@ export class VotolConnection {
         return this._adapter.leave();
     }
 
-    // Everything that the adapter passes on
+    // Everything that the adapter passes on, for a ride. The firmware that this sends isn't part
+    // of it, because a ride can be shared, and the file could be made again from it.
     get packets() {
-        return this._adapter.packets;
+        return this._adapter.packets.pipe(
+            map((packet) =>
+                this._sendsFirmware
+                    ? {
+                          ...packet,
+                          frames: packet.frames.filter(
+                              (x) => !x.isOwn || x.id !== REQUEST_ID
+                          ),
+                      }
+                    : packet
+            )
+        );
     }
 
     start() {
@@ -114,6 +138,7 @@ export class VotolConnection {
     // more about them.
     async send(message: Uint8Array<ArrayBuffer>) {
         const payload = message.slice(2, 22);
+        const remote = remoteValuesOf(payload);
 
         if (isSame(payload, ldgetPayload())) {
             await this._forward({ kind: 'read' }, (answer) => {
@@ -131,8 +156,10 @@ export class VotolConnection {
             // VotolTalk has its own calibration for this, from the same settings.
             await this._forward(
                 { kind: 'live', value: payload[13] },
-                (answer) => this._reply([0x0d, 0x59, 0x42, ...answer])
+                (answer) => this._reply([...LIVE_REPLY, ...answer])
             );
+        } else if (remote) {
+            await this._control(remote);
         } else if (isSame(payload, resetPayload())) {
             await this._restart();
         } else {
@@ -144,8 +171,10 @@ export class VotolConnection {
     async updateFirmware(image: FirmwareImage, options: CanUploadOptions) {
         const { packets, signal } = this._adapter;
         await this._adapter.checkSend(FIRMWARE_FRAMES);
-        const isConfirmed = await this._talk.alone(() =>
-            updateOverCan(
+        const isConfirmed = await this._talk.alone(() => {
+            this._sendsFirmware = true;
+
+            return updateOverCan(
                 image,
                 {
                     answers: packets.pipe(
@@ -153,20 +182,42 @@ export class VotolConnection {
                         filter((x) => x.id === ANSWER_ID && x.data.length > 0),
                         map((x) => x.data[0])
                     ),
+                    check: () => this._adapter.checkSend(1),
                     log: (text) => this._log(`FIRMWARE ${text}`),
                     pause: (ms) => unlessAborted(signal, pause(ms)),
-                    send: (frames) => this._adapter.send(frames),
+                    send: (frames, goesOn) =>
+                        this._adapter.send(frames, goesOn),
                 },
                 options
-            )
-        );
+            ).finally(() => (this._sendsFirmware = false));
+        });
 
         if (isConfirmed === null) {
-            this._adapter.hint.next('otherAdapter');
-            throw new Problem('firmwareNotSent', 'REV_6337 Another adapter');
+            this._hintAt('otherAdapter');
+            throw new Problem('firmwareNotSent', 'REV_6338 Another adapter');
         }
 
         return isConfirmed;
+    }
+
+    // This waits for the answer, so that there is never more than one on its way. Without an
+    // answer, nobody may go on: the controller could take the next message as the rest of
+    // this one. It ends remote control by itself then. The limit here includes the time until
+    // the adapter has sent it. VotolTalk has its own one, to get ready for the next message.
+    private async _control(values: RemoteValues) {
+        const request: VotolRequest = { kind: 'remote', ...values };
+        const { data, result } = await within(
+            this._talk.ask(request).answer,
+            VotolTalk.timing.remote,
+            () => unanswered('too late')
+        );
+        this._notice(request, result);
+
+        if (result !== 'ok') {
+            throw unanswered(result);
+        }
+
+        this._reply([...LIVE_REPLY, ...data]);
     }
 
     // The controller only takes all pages at once here, so nothing is sent before the last one.
@@ -267,17 +318,20 @@ export class VotolConnection {
             this._log(`CAN, ${kind}: ${result}`);
         }
 
-        if (
-            this._adapter.hint.getValue() === 'busFailed' ||
-            this._adapter.signal.aborted
-        ) {
-            return;
-        }
-
         if (result === 'otherAdapter') {
-            this._adapter.hint.next('otherAdapter');
+            this._hintAt('otherAdapter');
         } else if (result === 'ok') {
-            this._adapter.hint.next(null);
+            this._hintAt(null);
+        }
+    }
+
+    private _hintAt(hint: 'otherAdapter' | null) {
+        // That one stays.
+        if (
+            this._adapter.hint.getValue() !== 'busFailed' &&
+            !this._adapter.signal.aborted
+        ) {
+            this._adapter.hint.next(hint);
         }
     }
 
