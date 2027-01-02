@@ -308,9 +308,11 @@ describe('bindings', () => {
             /\.disabled="!canStart" @click="start\(\)"/,
             /\*if="hasAdapter && isSilent"[^>]*>\s*⚠ \{\{text\('firmware\.silent'\)\}\}/,
             /\*if="canCancel">\s*<button @click="cancel\(\)"/,
-            /\*if="isBroken">\{\{text\('firmware\.retry'\)\}\}/,
+            /\*if="isBroken">\s*\{\{text\(isDirect \? 'firmware\.retryDirect' :\s*'firmware\.retry'\)\}\}/,
+            /\*if="isConfirmed">\{\{text\('firmware\.confirmed'\)\}\}/,
+            /<progress \*if="hasProgress" max="1" value="\{\{progress\}\}">/,
             // While it updates, and after that
-            /<progress \*if="!isStoring"><\/progress>\s*<p \*if="hasSignals">\{\{text\('firmware\.signals'\)\}\}/,
+            /<progress \*if="!hasProgress"><\/progress>\s*<p \*if="hasSignals">\{\{text\('firmware\.signals'\)\}\}/,
             /<p \*if="hasSignals">\{\{text\('firmware\.signals'\)\}\}<\/p>\s*<button @click="again\(\)"/,
         ],
         'app-unlock.component.ts': [
