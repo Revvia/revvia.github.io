@@ -46,7 +46,7 @@ To restart a controller, software has to use `RESET`. It was recorded twice with
 
 ## What becomes of each command
 
-Commands are messages of 24 bytes on the USB side, at 115200 baud, see [Messages](writing.md#messages). On the CAN bus, the adapter uses 250 kbit/s, sends with the ID `3FF`, and listens to `3FE` (bench, vehicle).
+Commands are messages of 24 bytes on the USB side, at 115200 baud, see [Messages](writing.md#messages). On the CAN bus, the adapter uses 250 kbit/s, and on channel A it sends with the ID `3FF` and listens to `3FE` (bench, vehicle).
 
 | Command      | What the adapter does                                                                                                                                                     | Source         |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
@@ -82,7 +82,7 @@ The adapter fills in some bytes, whatever the controller sent. The numbers are t
 | 49, 50   | Always `e8 71` (232 and 113), so software version 2.32 and hardware version 1.13. The controller had zeros there                                       |
 | 67       | Always `03`                                                                                                                                            |
 | 84       | The weak flux calibration, from byte 67 on the CAN bus. See [Two layouts](writing.md#two-layouts)                                                      |
-| 101      | `20`: the adapter itself uses channel A and 250 kbit/s. On [another channel](#channels-a-to-h), it has that one                                        |
+| 101      | `20`: the adapter itself uses channel A and 250 kbit/s. On [another channel](#channels-a-to-h), it has that one (bench)                                |
 | 112-118  | Leftovers without a meaning                                                                                                                            |
 
 Numbers of two bytes have the high byte first on the USB side, and the low byte first on the CAN bus.
@@ -145,7 +145,7 @@ All of this was seen on the bench, and the three steps also on a vehicle:
 
 A controller can be moved to another CAN channel with the function of port PD15. Then it uses other IDs. In version 94, channel A is `3FF` to the controller and `3FE` from it, and each further channel is 2 lower, down to `3F1` and `3F0` for H. Version 30 always uses A (code).
 
-The last two letters of `SHOW` select the channel and the speed (code). The adapter obeys them (bench):
+The last two letters of `SHOW` select the channel and the speed. The adapter obeys the channel letters and `Y` (bench). The other speeds are from Votol's program (code).
 
 | Letter | Meaning                                                                           |
 | ------ | --------------------------------------------------------------------------------- |
@@ -155,8 +155,8 @@ The last two letters of `SHOW` select the channel and the speed (code). The adap
 - With `Y`, it used the right IDs on all eight channels, and reading the settings worked (bench).
 - **Never send another speed than `Y` to a vehicle with 250 kbit/s.** After `W` with the channels B to H, nothing readable came at 250 kbit/s (bench). A wrong speed can disturb the bus.
 - **It keeps the channel, also without power** (bench, vehicle). Then a controller on channel A doesn't answer, and unplugging the adapter doesn't help.
-- The normal `SHOW` doesn't change the channel, although its letters would mean channel A and 1 Mbit/s. `SHOY` brings the adapter back to channel A (bench).
-- **Don't change the channel of your controller.** Revvia only uses channel A, so it wouldn't get an answer any more.
+- The normal `SHOW` doesn't change the channel, although its letters would mean channel A and 1 Mbit/s. `SHOY` brings the adapter back to channel A (bench). Revvia doesn't send it.
+- **Don't change the channel of your controller.** Revvia doesn't change the channel of the adapter, so it wouldn't get an answer any more.
 
 ## Electrical
 

@@ -74,7 +74,7 @@ A recording on a Sondors Metacycle with variant F fits: the live values had 1.19
 
 No message in firmware 94 or 30 sets the size of the wheel or the unit of the speed. The display decides that, see [below](#the-display).
 
-Byte 1 of `10261022` has the gear and some switches. The table is from the program of firmware 94, and everything but low, high, neutral and locked was also seen on a Sondors Metacycle:
+Byte 1 of `10261022` has the gear and some switches. The table is from the program of firmware 94, and everything but low and high was also seen on a Sondors Metacycle:
 
 | Bits | Meaning                                             |
 | ---- | --------------------------------------------------- |
@@ -104,7 +104,7 @@ The wheel circumference and the choice of mph or km/h stay in the display. Chang
 
 On the Sondors Metacycle, something sends the extended ID `10261051` every 0.1 seconds, even while the vehicle charges and the controller is silent. So it is probably the battery. Its byte 4, counting from 0, is a whole number that fell from 66 to 62 during a day of use while the resting voltage fell too, and rose while charging. The bars of the vehicle's display follow it. So Revvia shows it as the battery level in %. What the other bytes mean is mostly unknown.
 
-**A silent CAN bus doesn't mean that the battery is disconnected.** That battery stops sending about 15 seconds after the last message of the controller or the charger. Turning the vehicle on or plugging in the charger wakes it. After it was disconnected, it stayed silent until the button of a battery activator was pressed.
+**A silent CAN bus doesn't mean that the battery is disconnected.** That battery stops sending about 15 seconds after the last message of the controller or the charger. Turning the vehicle on or plugging in the charger wakes it. After it was disconnected and connected again, it stayed silent until the button of a battery activator was pressed or the charger was plugged in.
 
 Revvia only uses a message with 8 bytes and a value up to 100, and shows nothing when the last one is older than 3 seconds. Another vehicle may use this ID for something else. Revvia never calculates a level from the voltage.
 
