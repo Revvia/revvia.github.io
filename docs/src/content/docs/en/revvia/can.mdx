@@ -18,18 +18,19 @@ Through the blue adapter, Revvia speaks [serial](/docs/en/protocol/serial/), and
 
 ## What it sends
 
-Revvia makes only these four messages, at 250 kbit/s with the ID `3ff`. The controller answers with `3fe`.
+Revvia makes only these five messages, at 250 kbit/s with the ID `3ff`. The controller answers with `3fe`.
 
 | First frame | Frames | Answer |
 | --- | --- | --- |
 | `0a 55 aa aa 00 00 00 00`: read | 1 | 17 frames with the settings |
 | `09 55 aa aa 00 aa 00 00`: live data | 2 | 3 frames |
+| `09 55 aa aa 00 55` and the throttle: [remote control](/docs/en/protocol/live-data/#remote-control) | 2 | The same 3 frames |
 | `07 55 aa aa 00 aa 00 00`: write | 17 | 1 frame: `55` accepted, `aa` refused |
 | `02 55 aa aa 00 aa 00 00`: restart | 1 | `02 55` |
 
-All were recorded from the blue adapter, and worked with Revvia CAN Bridge on a Metacycle. <E is="vehicle" /> The blue adapter also sends `55 55 aa aa` and 4 more bytes after it got the settings. The controller ignores that, and Revvia doesn't send it.
+All were recorded from the blue adapter. The ones for reading, live data, writing and restarting also worked with Revvia CAN Bridge on a Metacycle. <E is="vehicle" /> The blue adapter also sends `55 55 aa aa` and 4 more bytes after it got the settings. The controller ignores that, and Revvia doesn't send it.
 
-[Other first bytes](/docs/en/protocol/can/#first-byte) are dangerous. Revvia never makes one for a firmware update, for remote control or for storing the calibration.
+[Other first bytes](/docs/en/protocol/can/#first-byte) are dangerous. Revvia never makes one for a firmware update or for storing the calibration. It only makes one for remote control from a message that [`remote-control.ts`](/docs/en/revvia/remote-control/) decided.
 
 ## When it refuses or waits
 
@@ -38,6 +39,7 @@ All were recorded from the blue adapter, and worked with Revvia CAN Bridge on a 
 - **It is quiet for 0.8 seconds after connecting, and after a message of several frames failed.** After the first frame of `07` or `09`, the controller takes everything on `3ff` as the rest of it, for half a second. When it missed the second frame of `09`, it would use the next message as its calibration. <E is="firmware" fw="30, 94" />
 - **After a write it waits 3.5 seconds** before the next write or restart. The controller confirms a write before it stores it. <E is="firmware" fw="30, 94" />
 - **It refuses settings that have `55 aa aa` where a command would have it,** in case the controller misses the first frame.
+- **A message of remote control is never late.** When it had to wait for more than 0.1 seconds, it isn't sent. Without an answer within 0.3 seconds, remote control ends.
 - **It stops when somebody else asks the controller,** because the answers would be mixed. That can be the blue adapter on the same bus.
 - **The calibration in a write is always the one that was read.** The controller ignores it there, but gives it back until it is restarted.
 
@@ -55,7 +57,7 @@ Revvia shows byte 4 of `10261051` as the battery level in %. [The battery's mess
 
 ## Trying it on a desk
 
-`tools/pretend_controller.py` plays a controller through a CANable 2 with its serial (slcan) firmware, or through Revvia CAN Bridge over USB, to try the other one. It says what it hears, and warns about messages that must never come. It needs Linux or macOS with Python, and a small bus: H to H, L to L, and 120 ohms at each end.
+`tools/pretend_controller.py` plays a controller through a CANable 2 with its serial (slcan) firmware, or through Revvia CAN Bridge over USB, to try the other one. It says what it hears, and warns about messages that must never come. It has no motor, so remote control only shows its messages. It needs Linux or macOS with Python, and a small bus: H to H, L to L, and 120 ohms at each end.
 
 <Aside type="caution" title="Only on a desk">
 Nothing else may be on this bus, and never a vehicle.

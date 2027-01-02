@@ -67,7 +67,8 @@ class Controller:
         # What reading gives, until the next restart
         self.shown = SETTINGS
         self.block = None
-        self.is_live = False
+        # The first frame of a request for live values, until the second one comes
+        self.live_start = None
         self.last = 0.0
         self.off_until = 0.0
 
@@ -87,11 +88,11 @@ class Controller:
         if self.block is not None:
             return self.take_block(data)
 
-        if self.is_live:
-            self.is_live = False
+        if self.live_start is not None:
+            start, self.live_start = self.live_start, None
 
             if not is_late:
-                return self.live(data)
+                return self.live(start, data)
 
             self.say("  a request for live values was not finished")
 
@@ -103,9 +104,7 @@ class Controller:
             head = bytes.fromhex("0755aaaa00000000375a0000")
             return frames_of(head + self.shown + crc + bytes(3))
         elif data[0] == 0x09:
-            if data[5] != 0xAA:
-                self.say(f"!!! REMOTE CONTROL: {data.hex()}")
-            self.is_live = True
+            self.live_start = data
         elif data[0] == 0x07:
             self.block = b""
         elif data[0] == 0x02:
@@ -118,11 +117,10 @@ class Controller:
 
         return []
 
-    def live(self, data):
-        # The rest of the first frame counts too. It is always 00 AA 00 00.
-        checksum = 0xDC ^ 0xAA
+    def live(self, start, data):
+        checksum = 0xDC
 
-        for byte in data[:7]:
+        for byte in start[4:] + data[:7]:
             checksum ^= byte
 
         if checksum != data[7]:
@@ -130,6 +128,12 @@ class Controller:
 
         if data[2] == 0x55:
             self.say(f"!!! STORES THE CALIBRATION: {data.hex()}")
+
+        if start[5] == 0x55:
+            throttle = int.from_bytes(start[6:8], "big")
+            self.say(f"REMOTE CONTROL: throttle {throttle}, bits {data[0]:02x}")
+        elif start[4:] != bytes.fromhex("00aa0000"):
+            self.say(f"!!! UNKNOWN request for live values: {start.hex()}")
 
         voltage = int.from_bytes(data[3:5], "big")
         current = int.from_bytes(data[5:7], "big")

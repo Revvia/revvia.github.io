@@ -46,7 +46,7 @@ One lost request changes nothing: the gap is at most 440 ms, and the controller 
 - `MessageService.sendRemote()` only sends a `RemoteOrder`, which only the first file can make. Each can be used once, and one with throttle only right after it was made.
 - `ControllerService.whileRemote()` keeps everything else from sending, also other tabs.
 
-The page is reached from the Dangerous tab. It works with the blue adapter and with adapters for serial, not yet with Revvia CAN Bridge or a CANable.
+The page is reached from the Dangerous tab. It is the same with every adapter.
 
 1. The user confirms that the vehicle is on a stand, driven wheels off the ground, and chooses the highest throttle.
 2. Revvia reads the settings twice, and watches live data for a moment. The last 7 bytes of the two readings are [leftovers](/docs/en/settings/), so they aren't compared.
@@ -69,6 +69,7 @@ Gear L is never sent. It is M, or H if the vehicle was in H.
 | The brake is on while the motor stands still | Gives the control back |
 | A fault, too fast, too much current | Gives the control back |
 | No answer for 0.7 s, or the browser or the adapter paused for 0.4 s | Gives the control back |
+| With an adapter for CAN frames: no answer to one message for 0.3 s | Sends no remote control any more, so the controller stops by itself. After 0.8 s, normal requests begin |
 | A minute without a button | Gives the control back |
 | Connection lost, app crashed, a message stuck in the adapter | The controller stops by itself after half a second |
 
