@@ -515,6 +515,8 @@ export const ptController: LanguageData = {
         'Para o relé principal ou a sua pré-carga. Se estiver errado, o veículo pode não ligar, ficar sem energia durante a condução ou danificar o relé.',
     'risk.regeneration':
         'Isto carrega a bateria. Se for demais, a proteção da bateria pode desligá-la, e o controlador pode queimar.',
+    'risk.reversePort':
+        'O veículo pode andar de ré sozinho, sem o acelerador, enquanto isto está ativado. O freio o segura. Em algumas versões, isso pode não terminar quando isto é desativado, só quando o veículo é desligado. Só experimente com as rodas motrizes fora do chão.',
     'risk.reverseSpeed':
         'Um manual diz para não usar mais de 30 % em ré, por causa de acidentes.',
     'risk.safetyPort':
@@ -967,7 +969,7 @@ export const ptController: LanguageData = {
     'fault.7': 'Erro do acelerador',
     'fault.8': 'Motor disparado (girou sem controle)',
     'fault.9': 'Gravando na memória: normal após uma gravação até um reinício',
-    'fault.11': 'A verificação de partida falhou',
+    'fault.11': 'Motor rápido demais',
     'fault.12': 'Motor quente demais',
     'fault.13': 'Sobrecorrente (software)',
     'fault.14': 'Defeito do acelerador',
@@ -1005,7 +1007,7 @@ export const ptController: LanguageData = {
     'faultHelp.9':
         'Normal após uma gravação ou o autoaprendizado, até um reinício. Se permanecer, talvez haja algo errado com as configurações armazenadas. Desligue e ligue o veículo e compare as configurações.',
     'faultHelp.11':
-        'Desligue o veículo e ligue-o sem tocar no acelerador nem nos freios. Se voltar, desligue-o e olhe os conectores deles. A lista de falhas não explica esta.',
+        'O motor girou mais rápido do que o controlador permite. Solte o acelerador, freie e deixe o veículo parar. Se a falha continuar, desligue e ligue o veículo. Se voltar, ande mais devagar. Em algumas versões, também pode significar que a corrente do motor está errada. Se a falha também aparecer em baixa velocidade, não ande com o veículo.',
     'faultHelp.12':
         'Pare e deixe o motor esfriar. No firmware 94 e 30, isto é sobre o motor. Outras versões podem se referir ao controlador, então olhe as duas temperaturas.',
     'faultHelp.13':
@@ -1429,6 +1431,8 @@ export const ptController: LanguageData = {
         'No firmware 94, manter este botão pressionado com o veículo quase parado também ativa a ré, se outra porta tiver uma função que permite a ré, como "Piloto automático e modo de emergência (limp home)". Depois disso, este botão não a encerra. Desligar o veículo a encerra.',
     'portFunctionHelp.18':
         'No firmware 94 e 30, as opções desta porta mudam como o veículo anda, e o pino dela não é usado. "Pulsante": o motor freia quando o acelerador é solto, com a força que "Frenagem regenerativa (EBS)" indica. "Outro nível ativo": com o acelerador parcialmente aberto, a potência diminui conforme o motor gira mais rápido. Com as duas, o motor também pode frear enquanto o acelerador está aberto. Se várias portas tiverem esta função ou um ID CAN, só uma delas vale.',
+    'portFunctionHelp.30':
+        'No firmware 30 e em muitas outras versões, o veículo anda de ré sozinho, sem o acelerador, enquanto isto está ativado. No firmware 94, 260S e algumas outras versões, o acelerador não tem efeito enquanto isto está ativado, e talvez também depois, até o veículo ser desligado. Ali, o veículo também pode andar sozinho.',
     'portFunctionHelp.43':
         'No firmware 94 e 30: velocidade baixa quando só isto está ativado, modo sport quando só "Chave de velocidade alta" em outra porta está ativado, e velocidade média nos outros casos.',
     'portFunctionHelp.52':

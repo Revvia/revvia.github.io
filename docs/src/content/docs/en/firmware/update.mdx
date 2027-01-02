@@ -90,7 +90,7 @@ What the adapter does when something goes wrong: <E is="bench" />
 
 ### The way into the update
 
-`06 55 aa aa` is only obeyed when the motor nearly stands still. The controller answers, waits 1 second, turns the motor output off, stores a mark and restarts. `02 55 aa aa` ([RESET](/docs/en/protocol/commands/)) does the same without the mark. <E is="firmware" fw="94, 30, 260S" />
+`06 55 aa aa` is only obeyed when the motor nearly stands still. The controller answers, waits a moment, turns the motor output off, stores a mark and restarts. `02 55 aa aa` ([RESET](/docs/en/protocol/commands/)) does the same without the mark. <E is="firmware" fw="94, 30, 260S" />
 
 ### The boot program
 
@@ -98,7 +98,7 @@ Of this family, only 260S has one in the file. 94 and 30 call the same places in
 
 - **It waits for a file in two cases:** when it finds the mark, or when the CRC-32 of the installed program is wrong. Otherwise it starts the program.
 - **It waits for ever,** also after switching off and on.
-- **It uses the channel** from port PD15, as the main program does, and tries three bit rates in turn.
+- **It uses the channel** from port PD15, as the main program does, and tries 1 Mbit/s, 500 and 250 kbit/s in turn. It keeps the first one at which another device confirms a message, and stays at 125 kbit/s if none does. So another device has to be awake on the bus.
 - **It takes 2 to 56 kB.** It checks the number and the CRC of each block, and reads back every word it has stored.
 - **The old program is erased** when the file comes.
 - **The mark is removed** only when a complete file with the right CRC-32 has arrived. Then it restarts.
@@ -114,14 +114,14 @@ By the boot program of 260S, the controller then waits for a file, and the updat
 
 The 11 serial programs take `BLOOD` directly. They turn the motor output off, store a mark and start the boot program at once, without a check of the speed and before any file has come. <E is="firmware" fw="all serial" />
 
-The boot program of FD was read: <E is="firmware" fw="FD" />
+The boot programs of EM100 and FD were read. Those of V5.0, EM80S and EM100GT are the same, except for 11 bytes at most: <E is="firmware" fw="EM100, FD, V5.0, EM80S, EM100GT" />
 
-- YMODEM at 9600 baud. It asks with `43` until a file comes, also after switching off and on.
+- YMODEM at 9600 baud, also in EM100GT, which otherwise uses 115200. It asks with `43` until a file comes, also after switching off and on.
 - It takes 2 to about 59 kB, and reads back what it has stored.
 - It doesn't check the CRC of the blocks, nor the model.
 - The main program checks its own CRC-32 at each start. When it is wrong, it goes back to the update.
 
-V5.0, EM80S, EM100 and EM100GT have a boot program of the same kind, which wasn't read in detail. No update of a serial controller was recorded.
+The files of the others have no boot program in them. No update of a serial controller was recorded.
 
 ## Other ways
 

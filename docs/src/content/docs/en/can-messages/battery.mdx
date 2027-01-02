@@ -43,8 +43,8 @@ Every 101 ms, with the other one.
 | 2 | `00`, from December 28, 2026 on `24` (36) | Perhaps 36 A allowed back into it | <E is="guess" /> |
 | 3 to 7 | `00` | Unknown | |
 
-- **For the guess:** the controller reads the bytes 0-1 and 2-3 as [current limits](/docs/en/can-messages/#accepted). <E is="firmware" fw="94, 30, 260S" /> Strong electric braking stopped at −36.0 A in two recordings. <E is="vehicle" />
-- **Against it:** −34.1 A was also recorded while byte 2 was still 0. And the controller reads two bytes as one number, which gives more than 1000 with the temperature in it, so it wouldn't limit anything.
+- **For the guess:** the controller reads the bytes 0-1 and 2-3 as [current limits](/docs/en/can-messages/#accepted). <E is="firmware" fw="94, 260S" /> Firmware 30 reads only byte 0, which gives 250 A. <E is="firmware" fw="30" /> Strong electric braking stopped at −36.0 A in two recordings. <E is="vehicle" />
+- **Against it:** −34.1 A was also recorded while byte 2 was still 0. And 94 and 260S read two bytes as one number, which gives more than 1000 with the temperature in it, so it wouldn't limit anything.
 - **It isn't the current itself.** Neither message changed while the current went from 223 A to −36 A. <E is="vehicle" />
 
 ## Asking for current

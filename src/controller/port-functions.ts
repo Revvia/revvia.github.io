@@ -134,9 +134,10 @@ const range = (from: number, to: number) =>
     Array.from({ length: to - from + 1 }, (_ignore, index) => from + index);
 
 // What the programs of firmware 94 and 30 don't do anything with. Read in the
-// programs, where these functions end before they do something.
+// programs, where these functions end before they do something. Only 36 stores
+// something, but nothing uses that.
 const NOTHING_IN_BOTH = [
-    ...[2, 3, 4, 13, 19, 20, 22, 24, 28, 31, 32, 33, 47, 48, 50, 52],
+    ...[2, 3, 4, 13, 19, 20, 22, 24, 28, 31, 32, 33, 36, 47, 48, 50, 52],
     ...range(56, 59),
     ...range(64, 69),
     ...range(71, 117),
@@ -161,6 +162,7 @@ export const DRIVING_OPTIONS = 18;
 export const explainedFunctions = [
     6,
     DRIVING_OPTIONS,
+    30,
     43,
     52,
     62,

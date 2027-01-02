@@ -523,6 +523,8 @@ export const frController: LanguageData = {
         'Pour le relais principal ou sa précharge. Avec un mauvais réglage, il se peut que le véhicule ne s’allume pas, perde sa puissance pendant la conduite, ou endommage le relais.',
     'risk.regeneration':
         'Cela charge la batterie. Si c’est trop, la protection de la batterie peut la couper, et le contrôleur peut griller.',
+    'risk.reversePort':
+        'Le véhicule peut rouler tout seul en marche arrière, sans l’accélérateur, tant que ceci est activé. Le frein le retient. Dans certaines versions, il se peut que cela ne s’arrête pas quand ceci est désactivé, mais seulement quand le véhicule est éteint. Essayez-le uniquement avec les roues motrices décollées du sol.',
     'risk.reverseSpeed':
         'Un manuel dit de ne pas utiliser plus de 30 % en marche arrière, à cause des accidents.',
     'risk.safetyPort':
@@ -984,7 +986,7 @@ export const frController: LanguageData = {
     'fault.8': 'Emballement',
     'fault.9':
         'Écriture en mémoire : normal après une écriture jusqu’à un redémarrage',
-    'fault.11': 'Échec du contrôle au démarrage',
+    'fault.11': 'Moteur trop rapide',
     'fault.12': 'Moteur trop chaud',
     'fault.13': 'Surintensité (logiciel)',
     'fault.14': 'Panne de l’accélérateur',
@@ -1022,7 +1024,7 @@ export const frController: LanguageData = {
     'faultHelp.9':
         'Normal après une écriture ou l’auto-apprentissage, jusqu’à un redémarrage. Si le défaut reste, il y a peut-être un problème avec les réglages mémorisés. Éteignez et rallumez le véhicule, et comparez les réglages.',
     'faultHelp.11':
-        'Éteignez le véhicule, et rallumez-le sans toucher à l’accélérateur ni aux freins. Si le défaut revient, éteignez-le et regardez leurs connecteurs. La liste des défauts n’explique pas celui-ci.',
+        'Le moteur a tourné plus vite que le contrôleur ne le permet. Relâchez l’accélérateur, freinez et laissez le véhicule s’arrêter. Si le défaut reste, éteignez et rallumez le véhicule. S’il revient, roulez moins vite. Dans certaines versions, il peut aussi signifier que le courant du moteur est incorrect. S’il apparaît aussi à basse vitesse, ne roulez plus.',
     'faultHelp.12':
         'Arrêtez-vous et laissez refroidir le moteur. Dans les firmwares 94 et 30, il s’agit du moteur. D’autres versions peuvent désigner le contrôleur, regardez donc les deux températures.',
     'faultHelp.13':
@@ -1450,6 +1452,8 @@ export const frController: LanguageData = {
         'Dans le firmware 94, maintenir ce bouton appuyé quand le véhicule est presque à l’arrêt active aussi la marche arrière, si un autre port a une fonction qui permet la marche arrière, comme « Régulateur de vitesse et mode dégradé ». Ensuite, ce bouton ne l’arrête pas. Éteindre le véhicule l’arrête.',
     'portFunctionHelp.18':
         'Dans les firmwares 94 et 30, les options de ce port changent la façon dont le véhicule roule, et sa broche n’est pas utilisée. « À impulsion » : le moteur freine quand l’accélérateur est relâché, avec la force indiquée par « Freinage régénératif (EBS) ». « Autre niveau actif » : avec l’accélérateur partiellement ouvert, la puissance baisse à mesure que le moteur tourne plus vite. Avec les deux, il se peut que le moteur freine aussi pendant que l’accélérateur est ouvert. Si plusieurs ports ont cette fonction ou un ID CAN, un seul d’entre eux compte.',
+    'portFunctionHelp.30':
+        'Dans le firmware 30 et beaucoup d’autres versions, le véhicule roule tout seul en marche arrière, sans l’accélérateur, tant que ceci est activé. Dans les firmwares 94, 260S et quelques autres versions, l’accélérateur n’a aucun effet tant que ceci est activé, et peut-être aussi ensuite, jusqu’à ce que le véhicule soit éteint. Avec ces versions aussi, le véhicule peut rouler tout seul.',
     'portFunctionHelp.43':
         'Dans les firmwares 94 et 30 : vitesse basse quand seule cette fonction est active, mode sport quand seul « Interrupteur de vitesse haute » sur un autre port est actif, et vitesse moyenne sinon.',
     'portFunctionHelp.52':

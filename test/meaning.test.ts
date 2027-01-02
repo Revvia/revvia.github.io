@@ -7,6 +7,7 @@ import {
     knownFaultBits,
 } from '../src/controller/faults';
 import { enUS } from '../src/lang/en-us';
+import { firmwares } from '../docs/src/data/firmwares';
 import { FieldName, fieldNames, fields } from '../src/fields';
 import { nothingIn, portFunctionNames } from '../src/controller/port-functions';
 import { showFaults, showFlags } from '../src/controller/show';
@@ -116,7 +117,9 @@ const FAULTS: Record<number, string> = {
     // The original software calls it a failure. After a write, it may only mean
     // that a restart is needed, see /docs/en/revvia/writing/.
     0x0200: 'Writing to memory: normal after a write until a restart',
-    0x0800: 'Startup check failed',
+    // The sheet says out of control. All firmware that was read sets it when the
+    // motor turns faster than a fixed limit.
+    0x0800: 'Motor too fast',
     // The manual says controller for the first and motor for the second. In firmware
     // 30 and 94, it is the other way round.
     0x1000: 'Motor too hot',
@@ -402,10 +405,11 @@ const shownPort = (id: number) => {
 const numbers = (from: number, to: number) =>
     Array.from({ length: to - from + 1 }, (_ignore, x) => from + x);
 
-// Read in the programs of firmware 94 and 30: these end before they do something.
+// Read in the programs of firmware 94 and 30: these end before they do something,
+// or only store what nothing uses (36).
 const NOTHING: Record<'both' | '30' | '94', number[]> = {
     both: [
-        ...[2, 3, 4, 13, 19, 20, 22, 24, 28, 31, 32, 33, 47, 48, 50, 52],
+        ...[2, 3, 4, 13, 19, 20, 22, 24, 28, 31, 32, 33, 36, 47, 48, 50, 52],
         ...[56, 57, 58, 59, 64, 65, 66, 67, 68, 69],
         ...numbers(71, 117),
     ],
@@ -454,6 +458,21 @@ test('/docs/en/settings/ports/ has the same functions that do nothing', () => {
     });
 });
 
+test('/docs/en/firmware/versions/ has the same functions without effect', () => {
+    for (const id of ['94', '30'] as const) {
+        const { emptyPorts } = firmwares.find((x) => x.id === id)!.features;
+        // The page counts from 1.
+        const ids = [
+            ...String(emptyPorts).matchAll(/(\d+)(?: to (\d+))?/g),
+        ].flatMap(([, from, to]) => numbers(+from - 1, +(to ?? from) - 1));
+        assert.deepEqual(
+            ids,
+            [...NOTHING.both, ...NOTHING[id]].sort((a, b) => a - b),
+            id
+        );
+    }
+});
+
 test('some functions have an explanation of their own', () => {
     const general = enUS['portPartHelp.Program'];
     const reverse = /holding this button .* turns on reverse/;
@@ -463,6 +482,10 @@ test('some functions have an explanation of their own', () => {
         [26, reverse],
         [18, options],
         ...numbers(120, 127).map((x) => [x, options] as const),
+        [
+            30,
+            /30 .* drives backward by itself .* 94, 260S, and some others, the throttle has no effect .* may also drive by itself/,
+        ],
         [43, /low speed when only this is on/],
         [52, /does not protect the motor from heat/],
         [62, /comes on even while driving/],

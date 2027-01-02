@@ -511,6 +511,8 @@ export const idController: LanguageData = {
         'Untuk relai utama atau pre-charge-nya. Jika salah, kendaraan mungkin tidak dapat hidup, kehilangan daya saat berkendara, atau merusak relai.',
     'risk.regeneration':
         'Ini mengisi baterai. Jika terlalu besar, proteksi baterai dapat memutus baterai, dan kontroler dapat rusak terbakar.',
+    'risk.reversePort':
+        'Kendaraan mungkin berjalan mundur sendiri tanpa gas selama fungsi ini aktif. Rem menahannya. Di beberapa versi, hal ini mungkin tidak berakhir saat fungsi ini nonaktif lagi, tetapi hanya saat kendaraan dimatikan. Cobalah hanya dengan roda-roda penggerak terangkat dari tanah.',
     'risk.reverseSpeed':
         'Sebuah manual menyebutkan agar tidak menggunakan lebih dari 30 % saat mundur, karena adanya kecelakaan.',
     'risk.safetyPort':
@@ -959,7 +961,7 @@ export const idController: LanguageData = {
     'fault.7': 'Kesalahan gas',
     'fault.8': 'Putaran tak terkendali',
     'fault.9': 'Menulis ke memori: normal setelah penulisan sampai mulai ulang',
-    'fault.11': 'Pemeriksaan awal gagal',
+    'fault.11': 'Motor penggerak terlalu cepat',
     'fault.12': 'Motor penggerak terlalu panas',
     'fault.13': 'Arus lebih (perangkat lunak)',
     'fault.14': 'Kegagalan gas',
@@ -997,7 +999,7 @@ export const idController: LanguageData = {
     'faultHelp.9':
         'Normal setelah penulisan atau self-learning, sampai mulai ulang. Jika tetap ada, mungkin ada yang salah dengan pengaturan yang disimpan. Matikan lalu hidupkan kendaraan, dan bandingkan pengaturan.',
     'faultHelp.11':
-        'Matikan kendaraan, dan hidupkan tanpa menyentuh gas dan rem. Jika muncul lagi, matikan kendaraan dan lihat konektor keduanya. Daftar gangguan tidak menjelaskan yang satu ini.',
+        'Motor penggerak berputar lebih cepat daripada yang diizinkan kontroler. Lepaskan gas, tekan rem, dan biarkan kendaraan berhenti. Jika gangguan tetap ada, matikan dan hidupkan kendaraan. Jika muncul lagi, berkendaralah lebih pelan. Di beberapa versi, ini mungkin juga berarti bahwa arus motor penggerak salah. Jika ini juga muncul pada kecepatan rendah, jangan berkendara.',
     'faultHelp.12':
         'Berhentilah dan biarkan motor penggerak mendingin. Di firmware 94 dan 30, ini tentang motor penggerak. Versi lain mungkin memaksudkan kontroler, jadi lihat kedua suhu.',
     'faultHelp.13':
@@ -1420,6 +1422,8 @@ export const idController: LanguageData = {
         'Di firmware 94, menahan tombol ini saat kendaraan hampir diam juga mengaktifkan mundur, jika port lain memiliki fungsi yang dapat mundur, seperti "Cruise control dan limp home". Setelah itu, tombol ini tidak mengakhirinya. Mematikan kendaraan mengakhirinya.',
     'portFunctionHelp.18':
         'Di firmware 94 dan 30, opsi port ini mengubah cara kendaraan berjalan, dan pinnya tidak digunakan. "Momentary (kembali sendiri)": motor penggerak mengerem saat gas dilepas, sekuat yang ditentukan "Pengereman regeneratif (EBS)". "Level aktif lain": dengan gas terbuka sebagian, tenaga berkurang saat motor penggerak berputar lebih cepat. Dengan keduanya, motor penggerak mungkin juga mengerem saat gas terbuka. Jika beberapa port memiliki fungsi ini atau CAN ID, hanya satu di antaranya yang berlaku.',
+    'portFunctionHelp.30':
+        'Di firmware 30 dan banyak versi lain, kendaraan berjalan mundur sendiri tanpa gas selama fungsi ini aktif. Di firmware 94, 260S, dan beberapa versi lain, gas tidak berpengaruh selama fungsi ini aktif, mungkin juga setelah itu sampai kendaraan dimatikan. Di sana, kendaraan mungkin juga berjalan sendiri.',
     'portFunctionHelp.43':
         'Di firmware 94 dan 30: kecepatan rendah saat hanya ini yang aktif, mode sport saat hanya "Sakelar kecepatan tinggi" di port lain yang aktif, dan kecepatan sedang selain itu.',
     'portFunctionHelp.52':

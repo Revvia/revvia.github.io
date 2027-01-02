@@ -34,6 +34,7 @@ export type RiskId =
     | 'weakFlux'
     // From the firmware. For the speed limits, most people who tried it agree.
     | 'phaseTime'
+    | 'reversePort'
     | 'speedLimitsOff'
     // Reasoned from what the setting does, or from the name of the function
     | 'directionPort'
@@ -156,6 +157,8 @@ const PORT_RISKS: [RiskId, 'any' | 'gets' | 'loses', number[]][] = [
     // "The motor starts self-learning by rotating", from the manual about
     // self-learning. It shows this function as "22:LY_e_gear".
     ['selfLearning', 'gets', [SELF_LEARNING]],
+    // In most firmware that was read, it drives without the throttle, like limp home.
+    ['reversePort', 'gets', [30]],
     // "Temperature control port cannot be changed"
     ['temperaturePort', 'loses', [37, 51, 52]],
     // The side stand, the emergency stop, and brakes. With the wrong level, a
@@ -294,6 +297,7 @@ const LEVEL_RISKS: RiskId[] = [
     'directionPort',
     'interlockPort',
     'powerPort',
+    'reversePort',
     'safetyPort',
 ];
 

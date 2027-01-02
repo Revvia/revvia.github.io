@@ -503,6 +503,8 @@ export const viController: LanguageData = {
         'Dành cho rơ-le chính hoặc mạch sạc trước (pre-charge) của nó. Nếu sai, xe có thể không bật được, mất điện khi đang chạy, hoặc làm hỏng rơ-le.',
     'risk.regeneration':
         'Việc này sạc pin. Nếu quá mức, mạch bảo vệ của pin có thể ngắt pin, và bộ điều khiển có thể bị cháy.',
+    'risk.reversePort':
+        'Xe có thể tự chạy lùi khi chức năng này đang bật, không cần đến cần ga. Phanh giữ xe lại. Trong một số phiên bản, việc này có thể không kết thúc khi chức năng này tắt, mà chỉ kết thúc khi tắt xe. Chỉ thử khi các bánh chủ động được nhấc khỏi mặt đất.',
     'risk.reverseSpeed':
         'Một tài liệu hướng dẫn nói rằng đừng dùng quá 30 % khi lùi, vì có thể xảy ra tai nạn.',
     'risk.safetyPort':
@@ -954,7 +956,7 @@ export const viController: LanguageData = {
     'fault.8': 'Động cơ quay mất kiểm soát',
     'fault.9':
         'Đang ghi vào bộ nhớ: bình thường sau một lần ghi cho đến khi khởi động lại',
-    'fault.11': 'Kiểm tra khi khởi động không đạt',
+    'fault.11': 'Động cơ quay quá nhanh',
     'fault.12': 'Động cơ quá nóng',
     'fault.13': 'Quá dòng (phần mềm)',
     'fault.14': 'Cần ga hỏng',
@@ -992,7 +994,7 @@ export const viController: LanguageData = {
     'faultHelp.9':
         'Bình thường sau một lần ghi hoặc sau khi tự học, cho đến khi khởi động lại. Nếu lỗi vẫn còn, có thể có gì đó không ổn với các cài đặt đã lưu. Hãy tắt xe rồi bật lại, và so sánh các cài đặt.',
     'faultHelp.11':
-        'Hãy tắt xe, rồi bật lại mà không chạm vào cần ga và phanh. Nếu lỗi trở lại, hãy tắt xe và quan sát các đầu cắm của chúng. Danh sách lỗi không giải thích lỗi này.',
+        'Động cơ đã quay nhanh hơn mức bộ điều khiển cho phép. Hãy nhả cần ga, nhấn phanh và để xe dừng lại. Nếu lỗi vẫn còn, hãy tắt xe rồi bật lại. Nếu lỗi trở lại, hãy chạy chậm hơn. Trong một số phiên bản, lỗi này cũng có thể có nghĩa là dòng điện của động cơ bị sai. Nếu lỗi cũng xuất hiện ở tốc độ thấp, đừng chạy xe.',
     'faultHelp.12':
         'Hãy dừng lại và để động cơ nguội đi. Trong firmware 94 và 30, lỗi này là về động cơ. Các phiên bản khác có thể muốn nói bộ điều khiển, nên hãy xem cả hai nhiệt độ.',
     'faultHelp.13':
@@ -1411,6 +1413,8 @@ export const viController: LanguageData = {
         'Trong firmware 94, nhấn giữ nút này khi xe gần như đứng yên cũng bật chế độ lùi, nếu một cổng khác có chức năng có thể lùi, chẳng hạn như "Giữ tốc độ (cruise) và chạy chậm về nhà". Sau đó, nút này không tắt được chế độ lùi. Tắt xe thì tắt được.',
     'portFunctionHelp.18':
         'Trong firmware 94 và 30, các tùy chọn của cổng này thay đổi cách xe chạy, và chân của cổng không được dùng. "Nhấn nhả": động cơ phanh khi nhả cần ga, mạnh như "Phanh tái sinh (EBS)" quy định. "Mức tích cực ngược lại": khi cần ga mở một phần, công suất giảm khi động cơ quay nhanh hơn. Với cả hai, động cơ cũng có thể phanh trong khi cần ga đang mở. Nếu nhiều cổng có chức năng này hoặc một CAN ID, chỉ một trong số đó có hiệu lực.',
+    'portFunctionHelp.30':
+        'Trong firmware 30 và nhiều phiên bản khác, xe tự chạy lùi khi chức năng này đang bật, không cần đến cần ga. Trong firmware 94, 260S và một số phiên bản khác, cần ga không có tác dụng khi chức năng này đang bật, có thể cả sau đó cho đến khi tắt xe. Ở đó, xe cũng có thể tự chạy.',
     'portFunctionHelp.43':
         'Trong firmware 94 và 30: tốc độ thấp khi chỉ chức năng này bật, chế độ thể thao khi chỉ "Công tắc tốc độ cao" ở một cổng khác bật, và tốc độ trung bình trong các trường hợp còn lại.',
     'portFunctionHelp.52':

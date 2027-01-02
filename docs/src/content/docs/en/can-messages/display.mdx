@@ -60,4 +60,6 @@ Controllers can also send a display message on one pin, with [port function 11](
 | 11 | Check: bytes 0 to 10 combined with XOR |
 
 - **The speed on such a display can be wrong.** One owner saw 32 instead of 20 km/h, and "Speedometer correction" [changed nothing](https://endless-sphere.com/sphere/goto/post?id=1838847). <E is="claim" on="forum" src="forum-speed" /> In 94, that setting only counts with option D, and in 30 never. <E is="firmware" fw="94, 30" />
-- W232, EM50 and EM100 have two more forms of this message, with the port functions 23 and 29. <E is="firmware" fw="W232, EM50, EM100" />
+- **The firmware fills some bits differently:** in byte 2 `08`, and in byte 3 `80`, it puts park. The side stand is byte 5, `40`. <E is="firmware" fw="all read" />
+- All but 94, 30 and 260S have two more forms of this message, with the port functions 23 and 29. EM234 has no port functions. It chooses between the three forms by itself. <E is="firmware" fw="all read" />
+- **The pin matters in CAN_63, V5.0, EM100GT and FD.** They always send on a pin of the PB group, so only a port on such a pin works, such as PB9. The option LA does nothing there. <E is="firmware" fw="CAN_63, V5.0, EM100GT, FD" />

@@ -532,6 +532,8 @@ export const deController: LanguageData = {
         'Für das Hauptrelais oder seine Vorladung. Wenn das falsch ist, lässt sich das Fahrzeug möglicherweise nicht einschalten, verliert während der Fahrt die Stromversorgung oder beschädigt das Relais.',
     'risk.regeneration':
         'Das lädt den Akku. Wenn es zu viel ist, kann die Schutzschaltung des Akkus ihn abschalten, und der Controller kann durchbrennen.',
+    'risk.reversePort':
+        'Das Fahrzeug kann ohne den Gasgeber von selbst rückwärts fahren, solange dies eingeschaltet ist. Die Bremse hält es zurück. In manchen Versionen endet das möglicherweise nicht, wenn dies wieder aus ist, sondern erst, wenn das Fahrzeug ausgeschaltet wird. Probieren Sie es nur mit vom Boden abgehobenen Antriebsrädern aus.',
     'risk.reverseSpeed':
         'Ein Handbuch sagt, dass man wegen der Unfallgefahr rückwärts nicht mehr als 30 % verwenden soll.',
     'risk.safetyPort':
@@ -992,7 +994,7 @@ export const deController: LanguageData = {
     'fault.8': 'Motor geht durch',
     'fault.9':
         'Schreiben in den Speicher: normal nach einem Schreibvorgang bis zu einem Neustart',
-    'fault.11': 'Startprüfung fehlgeschlagen',
+    'fault.11': 'Motor zu schnell',
     'fault.12': 'Motor zu heiß',
     'fault.13': 'Überstrom (Software)',
     'fault.14': 'Gasgeber ausgefallen',
@@ -1030,7 +1032,7 @@ export const deController: LanguageData = {
     'faultHelp.9':
         'Nach einem Schreibvorgang oder dem Selbstlernen bis zu einem Neustart normal. Wenn der Fehler bleibt, stimmt vielleicht etwas mit den gespeicherten Einstellungen nicht. Schalten Sie das Fahrzeug aus und wieder ein, und vergleichen Sie die Einstellungen.',
     'faultHelp.11':
-        'Schalten Sie das Fahrzeug aus und wieder ein, ohne Gasgeber und Bremsen zu berühren. Wenn der Fehler wiederkommt, schalten Sie es aus und sehen Sie sich deren Stecker an. Die Fehlerliste erklärt diesen nicht.',
+        'Der Motor hat sich schneller gedreht, als der Controller erlaubt. Lassen Sie den Gasgeber los, bremsen Sie und lassen Sie das Fahrzeug anhalten. Wenn der Fehler bleibt, schalten Sie das Fahrzeug aus und wieder ein. Wenn er wiederkommt, fahren Sie langsamer. In manchen Versionen kann er auch bedeuten, dass der Strom des Motors falsch ist. Wenn der Fehler auch bei niedriger Geschwindigkeit auftritt, fahren Sie nicht mit dem Fahrzeug.',
     'faultHelp.12':
         'Halten Sie an und lassen Sie den Motor abkühlen. In Firmware 94 und 30 geht es hier um den Motor. Andere Versionen können den Controller meinen, sehen Sie sich also beide Temperaturen an.',
     'faultHelp.13':
@@ -1454,6 +1456,8 @@ export const deController: LanguageData = {
         'In Firmware 94 schaltet langes Halten dieser Taste fast im Stand auch die Rückwärtsfahrt ein, wenn ein anderer Port eine Funktion hat, die rückwärts fahren kann, wie „Tempomat und Notlauf“. Danach beendet diese Taste sie nicht. Das Ausschalten des Fahrzeugs beendet sie.',
     'portFunctionHelp.18':
         'In Firmware 94 und 30 ändern die Optionen dieses Ports, wie das Fahrzeug fährt, und sein Pin wird nicht benutzt. „Taster“: Der Motor bremst, wenn das Gas losgelassen wird, so stark, wie „Rekuperation (EBS)“ es angibt. „Anderer aktiver Pegel“: Bei teilweise geöffnetem Gas sinkt die Leistung, je schneller sich der Motor dreht. Mit beiden kann der Motor auch bremsen, während das Gas geöffnet ist. Wenn mehrere Ports diese Funktion oder eine CAN-ID haben, zählt nur einer davon.',
+    'portFunctionHelp.30':
+        'In Firmware 30 und vielen anderen Versionen fährt das Fahrzeug ohne den Gasgeber von selbst rückwärts, solange dies eingeschaltet ist. In Firmware 94, 260S und einigen anderen Versionen hat der Gasgeber keine Wirkung, solange dies eingeschaltet ist, vielleicht auch danach, bis das Fahrzeug ausgeschaltet wird. Auch dort kann das Fahrzeug von selbst fahren.',
     'portFunctionHelp.43':
         'In Firmware 94 und 30: niedrige Geschwindigkeit, wenn nur dies an ist, Sportmodus, wenn nur „Schalter für hohe Geschwindigkeit“ an einem anderen Port an ist, und sonst mittlere Geschwindigkeit.',
     'portFunctionHelp.52':

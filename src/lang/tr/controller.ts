@@ -499,6 +499,8 @@ export const trController: LanguageData = {
         'Ana röle veya onun ön şarjı için. Yanlışsa araç açılmayabilir, sürüş sırasında gücü kesilebilir veya röle zarar görebilir.',
     'risk.regeneration':
         'Bu, bataryayı şarj eder. Fazla olursa bataryanın koruması bataryayı kapatabilir ve motor sürücüsü yanabilir.',
+    'risk.reversePort':
+        'Bu açıkken araç, gaz kumandası olmadan kendiliğinden geri gidebilir. Fren aracı tutar. Bazı sürümlerde bu, tekrar kapalı olduğunda bitmeyebilir, yalnızca araç kapatıldığında biter. Yalnızca tahrik tekerlekleri yerden kesilmişken deneyin.',
     'risk.reverseSpeed':
         'Bir kılavuz, kaza tehlikesi nedeniyle geri viteste %30’dan fazlasının kullanılmamasını söylüyor.',
     'risk.safetyPort':
@@ -950,7 +952,7 @@ export const trController: LanguageData = {
     'fault.8': 'Motor kontrolden çıktı',
     'fault.9':
         'Belleğe yazma: bir yazmadan sonra yeniden başlatmaya kadar normal',
-    'fault.11': 'Açılış kontrolü başarısız',
+    'fault.11': 'Motor çok hızlı',
     'fault.12': 'Motor çok sıcak',
     'fault.13': 'Aşırı akım (yazılım)',
     'fault.14': 'Gaz kumandası arızası',
@@ -988,7 +990,7 @@ export const trController: LanguageData = {
     'faultHelp.9':
         'Bir yazmadan veya kendi kendine öğrenmeden sonra, yeniden başlatmaya kadar normaldir. Kalırsa belki saklanan ayarlarda bir sorun vardır. Aracı kapatıp açın ve ayarları karşılaştırın.',
     'faultHelp.11':
-        'Aracı kapatın ve gaz kumandasına ve frenlere dokunmadan açın. Arıza geri gelirse aracı kapatın ve bunların fişlerine bakın. Arıza listesi bunu açıklamıyor.',
+        'Motor, motor sürücüsünün izin verdiğinden daha hızlı döndü. Gaz kumandasını bırakın, fren yapın ve aracın durmasını bekleyin. Arıza kalırsa aracı kapatıp açın. Arıza geri gelirse daha yavaş sürün. Bazı sürümlerde, motor akımının yanlış olduğu anlamına da gelebilir. Düşük hızda da ortaya çıkarsa sürmeyin.',
     'faultHelp.12':
         'Durun ve motorun soğumasını bekleyin. 94 ve 30 numaralı yazılımlarda bu, motorla ilgilidir. Diğer sürümler motor sürücüsünü kastedebilir, bu yüzden iki sıcaklığa da bakın.',
     'faultHelp.13':
@@ -1408,6 +1410,8 @@ export const trController: LanguageData = {
         '94 numaralı yazılımda, araç neredeyse dururken bu butonu basılı tutmak, başka bir portta "Hız sabitleyici ve eve dönüş modu" gibi geri gidebilen bir işlev varsa geriyi de açar. Ondan sonra bu buton geriyi bitirmez. Aracı kapatmak bitirir.',
     'portFunctionHelp.18':
         '94 ve 30 numaralı yazılımlarda bu portun seçenekleri aracın sürüşünü değiştirir ve pini kullanılmaz. "Yaylı buton": gaz kumandası bırakılınca motor, "Rejeneratif frenleme (EBS)" ayarındaki güçle fren yapar. "Diğer etkin seviye": gaz kumandası kısmen açıkken, motor hızlandıkça güç azalır. İkisi de seçiliyken motor, gaz kumandası açıkken de fren yapabilir. Birden fazla portta bu işlev veya bir CAN kimliği varsa, bunlardan yalnızca biri geçerlidir.',
+    'portFunctionHelp.30':
+        '30 numaralı yazılımda ve diğer birçok sürümde, bu açıkken araç gaz kumandası olmadan kendiliğinden geri gider. 94 ve 260S numaralı yazılımlarda ve diğer bazı sürümlerde, bu açıkken gaz kumandasının etkisi yoktur, belki sonrasında da araç kapatılana kadar. Araç orada da kendiliğinden gidebilir.',
     'portFunctionHelp.43':
         '94 ve 30 numaralı yazılımlarda: yalnızca bu açıkken düşük hız, yalnızca başka bir porttaki "Yüksek hız anahtarı" açıkken spor modu, diğer durumlarda orta hız.',
     'portFunctionHelp.52':

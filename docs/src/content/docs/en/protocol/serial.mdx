@@ -18,8 +18,8 @@ Versions 30, 94 and 260S know none of these texts. They only take [CAN messages]
 | Connection | Baud | How we know |
 | ---------- | ---- | ----------- |
 | Blue adapter | 115200 | <E is="vehicle" /> <E is="bench" /> Votol's program uses it when "CAN" is ticked <E is="software" src="votol-software" /> |
-| Controller with a serial plug | 9600 | Votol's program without "CAN" <E is="software" src="votol-software" />, an ESP32 on the serial plug <E is="code" src="votol-monitor" />, the boot program of one controller <E is="firmware" fw="FD" />, and [a picture from an EM-50](https://endless-sphere.com/sphere/goto/post?id=1489567) <E is="claim" on="forum" src="forum-main" /> |
-| EM100GT | Perhaps 115200 | Only the name of its firmware file says so <E is="claim" /> |
+| Controller with a serial plug | 9600 | Votol's program without "CAN" <E is="software" src="votol-software" />, an ESP32 on the serial plug <E is="code" src="votol-monitor" />, the firmware <E is="firmware" fw="FD, V5.0, EM80S, EM100" />, and [a picture from an EM-50](https://endless-sphere.com/sphere/goto/post?id=1489567) <E is="claim" on="forum" src="forum-main" /> |
+| EM100GT and CAN_63 | 115200, but 9600 for a firmware update of EM100GT | <E is="firmware" fw="EM100GT, CAN_63" /> |
 
 With the blue adapter: 8 data bits, no parity, 1 stop bit. <E is="vehicle" />
 
@@ -93,5 +93,5 @@ On a forum, this message was also once the only answer to `LDGET`. <E is="claim"
 ## Not explained yet
 
 - **A second protocol.** A message with `4a 01 70 01` ("J") opens it, and the answer begins with `5a`. In GD73 it can store a few settings. What it is for is unknown. <E is="firmware" fw="CAN_63, GD73, V3V4, W232, EM100, EM50, EM234, FD, V5.0, EM80S, EM100GT" />
-- **A lock in EM80S.** It has a handshake that a program may have to pass before normal messages are answered. Reading the program didn't show if the lock is really on. A test with such a controller would. <E is="firmware" fw="EM80S" />
+- **A lock in EM80S.** After its first 20 starts, it wants a handshake before it answers normal messages. See [the lock](/docs/en/settings/locked/#em80s). <E is="firmware" fw="EM80S" />
 - **`LDGET` with two more bytes.** Votol's WeChat apps put a random number and a check value into the bytes 10 and 11 of some requests. Why is unknown. <E is="software" src="votol-software" />

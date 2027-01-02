@@ -46,7 +46,7 @@ export const tables = {
     },
     ports: {
         learning: 'Self-learning (22)',
-        emptyPorts: 'Functions that are empty',
+        emptyPorts: 'Functions without effect',
     },
 } as const;
 
@@ -154,7 +154,7 @@ export const firmwares: Firmware[] = [
             fault5: 'Never',
             learning: true,
             emptyPorts:
-                '3 to 5, 14, 20, 21, 23, 25, 29, 32 to 34, 43, 45, 46, 48, 49, 51, 53, 57 to 60, 65 to 70, 72 to 118',
+                '3 to 5, 14, 20, 21, 23, 25, 29, 32 to 34, 37, 43, 45, 46, 48, 49, 51, 53, 57 to 60, 65 to 70, 72 to 118',
         },
     },
     {
@@ -183,7 +183,7 @@ export const firmwares: Firmware[] = [
             fault5: 'Current sensors',
             learning: false,
             emptyPorts:
-                '3 to 5, 14, 20 to 25, 29, 32 to 34, 48, 49, 51, 53, 57 to 61, 63 to 120',
+                '3 to 5, 14, 20 to 25, 29, 32 to 34, 37, 48, 49, 51, 53, 57 to 61, 63 to 120',
         },
     },
     {
@@ -203,15 +203,15 @@ export const firmwares: Firmware[] = [
             ...can,
             factoryMode: 'Brand 15, or 2.1 V',
             brandStays: true,
-            byte101: null,
-            flux: null,
+            byte101: '0, the adapter fills it',
+            flux: newerFlux,
             temperature: controllerTemperature,
-            load: '43: speed number',
+            load: '43: speed number. 44: no effect found',
             cruise: false,
             fault5: 'Current sensors',
-            learning: 'Probably',
+            learning: true,
             emptyPorts:
-                '3 to 5, 14, 20, 21, 23, 25, 29, 32 to 34, 43, 45, 46, 48, 49, 51, 53, 57 to 61, 65 to 70, 72 to 118',
+                '3 to 5, 14, 20, 21, 23, 25, 29, 32 to 34, 37, 43, 45, 46, 48, 49, 51, 53, 57 to 61, 65 to 70, 72 to 118',
         },
     },
     {
@@ -226,7 +226,7 @@ export const firmwares: Firmware[] = [
         ],
         controller: 'Unknown. 63 is probably the version',
         answers: '2.32 / 1.13',
-        bus: 'Serial, and two CAN broadcasts',
+        bus: 'Serial, 115200 baud, and two CAN broadcasts',
         features: {
             ...serial,
             she: false,
@@ -236,7 +236,7 @@ export const firmwares: Firmware[] = [
             load: 'One load limit',
             fault9: true,
             learning: false,
-            emptyPorts: '3, 4, 50, 57 to 128',
+            emptyPorts: '3, 4, 20, 21, 50, 57 to 128',
         },
     },
     {
@@ -259,7 +259,7 @@ export const firmwares: Firmware[] = [
             load: 'The load limits are fixed',
             fault9: true,
             learning: false,
-            emptyPorts: '3, 4, 50, 62 to 128',
+            emptyPorts: '3, 4, 20, 21, 37, 50, 58, 62 to 128',
         },
     },
     {
@@ -282,7 +282,7 @@ export const firmwares: Firmware[] = [
             load: 'One load limit',
             fault9: false,
             learning: false,
-            emptyPorts: '3, 4, 50, 54 to 128',
+            emptyPorts: '3, 4, 37, 50, 54 to 128',
         },
     },
     {
@@ -305,7 +305,7 @@ export const firmwares: Firmware[] = [
             load: 'One load limit',
             fault9: false,
             learning: false,
-            emptyPorts: '3, 4, 50, 54 to 128',
+            emptyPorts: '3, 4, 20, 21, 50, 54 to 128',
         },
     },
     {
@@ -341,7 +341,7 @@ export const firmwares: Firmware[] = [
             load: 'The load limits are fixed',
             fault9: true,
             learning: true,
-            emptyPorts: '3, 4, 50, 62 to 128',
+            emptyPorts: '3, 4, 20, 21, 37, 50, 58, 62 to 128',
         },
     },
     {
@@ -423,14 +423,15 @@ export const firmwares: Firmware[] = [
         features: {
             ...serial,
             she: 'No answer',
-            byte101: null,
-            flux: null,
+            flux: newerFlux,
             temperature: controllerTemperature,
+            load: '43: speed number. 44: no effect found',
             cruise: false,
             fault9: true,
             fault24: false,
-            learning: 'Probably',
-            emptyPorts: '3, 4, 39, 40, 50, 57, 59 to 61, 64 to 69, 72 to 119',
+            learning: true,
+            emptyPorts:
+                '3, 4, 34, 37, 39, 40, 50, 57 to 61, 64 to 69, 72 to 119',
         },
     },
     {
@@ -445,17 +446,16 @@ export const firmwares: Firmware[] = [
         ],
         controller: 'EM80S by its name, 2025',
         answers: '2.33 / 1.13',
-        bus: 'Serial, perhaps locked',
+        bus: 'Serial, after 20 starts only with a handshake',
         features: {
             ...serial,
-            byte101: null,
-            flux: null,
+            flux: newerFlux,
             temperature: loadFactor,
             load: 'The load limits are fixed',
             fault9: true,
-            learning: 'Probably',
+            learning: true,
             emptyPorts:
-                '3, 4, 50, 52, 53, 62 to 64, 66 to 68, 71 to 74, 77 to 81, 83, 85 to 87, 89 to 128',
+                '3, 4, 20, 21, 37, 38, 50, 52, 53, 58, 62 to 64, 66 to 68, 71 to 74, 77 to 81, 83, 85 to 87, 89 to 128',
         },
     },
     {
@@ -472,22 +472,21 @@ export const firmwares: Firmware[] = [
         ],
         controller: 'EM100GT and GTi by its name',
         answers: '2.34 / 1.13',
-        bus: 'Serial, 115200 baud by its name',
+        bus: 'Serial, 115200 baud',
         features: {
             ...serial,
             she: 'No answer',
-            byte101: null,
             checksum: true,
-            flux: null,
+            flux: newerFlux,
             temperature: controllerTemperature,
-            load: '43: speed number',
+            load: '43: speed number. 44: no effect found',
             cruise: false,
             fault5: 'Never',
             fault9: false,
             fault24: false,
-            learning: 'Probably',
+            learning: true,
             emptyPorts:
-                '3, 4, 39, 40, 50, 57, 59 to 61, 63 to 71, 73 to 79, 82 to 119',
+                '3, 4, 34, 37, 39, 40, 50, 57 to 61, 63 to 71, 73 to 79, 82 to 119',
         },
     },
     {
@@ -511,14 +510,14 @@ export const firmwares: Firmware[] = [
             checksum: true,
             flux: newerFlux,
             temperature: controllerTemperature,
-            load: '43: speed number. 44: limit when traction control is off',
+            load: '43: speed number. 44: limits how fast the motor speeds up while traction control is on',
             cruise: false,
             fault5: 'Never',
             fault9: false,
             fault24: false,
             learning: true,
             emptyPorts:
-                '3, 4, 39, 40, 50, 57, 59 to 61, 63, 69 to 71, 73 to 119',
+                '3, 4, 20, 21, 34, 37, 39, 40, 50, 57 to 61, 63, 69 to 71, 73 to 119',
         },
     },
 ];

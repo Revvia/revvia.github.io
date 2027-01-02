@@ -512,6 +512,8 @@ export const esController: LanguageData = {
         'Para el relé principal o su precarga. Si es equivocado, puede que el vehículo no encienda, que se quede sin energía durante la marcha o que el relé se dañe.',
     'risk.regeneration':
         'Esto carga la batería. Si es demasiado, la protección de la batería puede desconectarla, y el controlador puede quemarse.',
+    'risk.reversePort':
+        'El vehículo puede ir marcha atrás por sí solo, sin el acelerador, mientras esto está activado. El freno lo retiene. En algunas versiones, puede que esto no termine al desactivarlo, sino solo al apagar el vehículo. Pruébelo solo con las ruedas motrices levantadas del suelo.',
     'risk.reverseSpeed':
         'Un manual dice que no se use más del 30 % en marcha atrás, por los accidentes.',
     'risk.safetyPort':
@@ -969,7 +971,7 @@ export const esController: LanguageData = {
     'fault.8': 'El motor gira sin control',
     'fault.9':
         'Escritura en memoria: normal después de una escritura hasta que se reinicia',
-    'fault.11': 'La comprobación de arranque falló',
+    'fault.11': 'Motor demasiado rápido',
     'fault.12': 'Motor demasiado caliente',
     'fault.13': 'Sobrecorriente (software)',
     'fault.14': 'Avería del acelerador',
@@ -1007,7 +1009,7 @@ export const esController: LanguageData = {
     'faultHelp.9':
         'Es normal después de una escritura o del autoaprendizaje, hasta que se reinicia. Si se mantiene, quizás haya algo mal en los ajustes almacenados. Apague y encienda el vehículo, y compare los ajustes.',
     'faultHelp.11':
-        'Apague el vehículo, y enciéndalo sin tocar el acelerador ni los frenos. Si vuelve a aparecer, apáguelo y mire sus conectores. La lista de fallos no explica este.',
+        'El motor giró más rápido de lo que permite el controlador. Suelte el acelerador, frene y deje que el vehículo se detenga. Si el fallo continúa, apague y encienda el vehículo. Si vuelve a aparecer, conduzca más despacio. En algunas versiones, también puede significar que la corriente del motor es incorrecta. Si también aparece a baja velocidad, no conduzca el vehículo.',
     'faultHelp.12':
         'Deténgase y deje que el motor se enfríe. En el firmware 94 y 30, esto se refiere al motor. Otras versiones pueden referirse al controlador, así que mire ambas temperaturas.',
     'faultHelp.13':
@@ -1437,6 +1439,8 @@ export const esController: LanguageData = {
         'En el firmware 94, mantener pulsado este botón con el vehículo casi parado también activa la marcha atrás, si otro puerto tiene una función que permite la marcha atrás, como "Control de crucero y modo de emergencia (limp home)". Después, este botón no la termina. Apagar el vehículo sí.',
     'portFunctionHelp.18':
         'En el firmware 94 y 30, las opciones de este puerto cambian la forma en que se mueve el vehículo, y su pin no se usa. "Momentáneo": el motor frena cuando se suelta el acelerador, con la fuerza que indica "Frenado regenerativo (EBS)". "Otro nivel activo": con el acelerador parcialmente abierto, la potencia baja a medida que el motor gira más rápido. Con ambas, el motor también puede frenar mientras el acelerador está abierto. Si varios puertos tienen esta función o un ID CAN, solo cuenta uno de ellos.',
+    'portFunctionHelp.30':
+        'En el firmware 30 y en muchas otras versiones, el vehículo va marcha atrás por sí solo, sin el acelerador, mientras esto está activado. En el firmware 94, 260S y algunas otras versiones, el acelerador no tiene efecto mientras esto está activado, y quizás tampoco después, hasta que se apague el vehículo. Allí, el vehículo también puede moverse por sí solo.',
     'portFunctionHelp.43':
         'En el firmware 94 y 30: velocidad baja cuando solo esto está activado, modo sport cuando solo "Interruptor de velocidad alta" en otro puerto está activado, y velocidad media en los demás casos.',
     'portFunctionHelp.52':
