@@ -591,6 +591,7 @@ test('what comes after each step', () => {
         afterStep(step, {
             before: LOCKED,
             isRestarted: true,
+            isUnconfirmed: false,
             limit: LIMIT,
             now: LOCKED,
             shown: sent(step),
@@ -601,6 +602,8 @@ test('what comes after each step', () => {
     assert.equal(after('limits'), 'brand');
     assert.equal(after('brand'), 'brandAgain');
     assert.equal(after('brandAgain'), 'undervoltage');
+    assert.equal(after('brandAgain', { isUnconfirmed: true }), 'locked');
+    assert.equal(after('brand', { isUnconfirmed: true }), 'brandAgain');
     assert.equal(after('undervoltage'), 'locked');
     assert.equal(after('restore'), 'locked');
 

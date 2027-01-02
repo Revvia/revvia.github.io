@@ -212,6 +212,9 @@ export const unlockPlan = (
 
 export interface StepOutcome {
     before: Settings;
+    // The controller should have confirmed the write, and didn't. So it may have stored
+    // nothing. The blue adapter's word proves nothing, so there this is never known.
+    isUnconfirmed: boolean;
     // There is a proof of the restart.
     isRestarted: boolean;
     limit: number;
@@ -225,7 +228,7 @@ export interface StepOutcome {
 // What comes after a step: the next one, or the result
 export const afterStep = (
     step: UnlockStep,
-    { before, isRestarted, limit, now, shown }: StepOutcome
+    { before, isRestarted, isUnconfirmed, limit, now, shown }: StepOutcome
 ): UnlockResult | UnlockStep => {
     if (step === 'undervoltage' && hasMagicUndervoltage(now)) {
         return 'restore';
@@ -256,7 +259,8 @@ export const afterStep = (
         case 'brand':
             return 'brandAgain';
         case 'brandAgain':
-            return 'undervoltage';
+            // One like 30 would store the 2.1 V.
+            return isUnconfirmed ? 'locked' : 'undervoltage';
         default:
             return 'locked';
     }

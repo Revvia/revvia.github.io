@@ -40,6 +40,8 @@ export class SimController {
     motor: RemoteController | null = null;
     // How often the undervoltage of 2.1 V arrived
     magics = 0;
+    // How often the last frame of live values comes again
+    liveRepeats = 0;
     // How many frames of live values it sends
     liveFrames = 3;
     // The settings that stay without power, and the ones that it uses
@@ -308,9 +310,14 @@ export class SimController {
             );
 
             if (answer) {
-                this._say(0x09, [
+                const bytes = [
                     ...[0x09, 0x55, 0xaa, 0xaa, 1, 2, 3],
                     ...answer.slice(3),
+                ];
+                const last = bytes.slice(16);
+                this._say(0x09, [
+                    ...bytes,
+                    ...Array(this.liveRepeats).fill(last).flat(),
                 ]);
             }
 

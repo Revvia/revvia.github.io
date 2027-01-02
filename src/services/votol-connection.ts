@@ -1,4 +1,9 @@
-import { ANSWER_ID, BIT_RATE, REQUEST_ID } from '../controller/votol-can';
+import {
+    ANSWER_ID,
+    BIT_RATE,
+    RemoteValues,
+    REQUEST_ID,
+} from '../controller/votol-can';
 import { BATTERY_ID, BatteryLevel } from '../controller/battery-level';
 import type { CanAdapter } from './can-adapter';
 import { canFromPages, settingsFromCan } from '../controller/can-block';
@@ -13,7 +18,6 @@ import {
     toHex,
 } from '../controller/protocol';
 import { Problem } from '../controller/problem';
-import type { RemoteValues } from '../controller/votol-can';
 import { remoteValuesOf, Unanswered } from '../controller/remote-control';
 import { steadyNow } from '../controller/clock';
 import { within } from '../controller/async';
@@ -147,7 +151,8 @@ export class VotolConnection {
 
     // This waits for the answer, so that there is never more than one on its way. Without an
     // answer, nobody may go on: the controller could take the next message as the rest of
-    // this one. It ends remote control by itself then.
+    // this one. It ends remote control by itself then. The limit here includes the time until
+    // the adapter has sent it. VotolTalk has its own one, to get ready for the next message.
     private async _control(values: RemoteValues) {
         const request: VotolRequest = { kind: 'remote', ...values };
         const { data, result } = await within(

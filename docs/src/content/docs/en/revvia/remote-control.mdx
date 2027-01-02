@@ -7,7 +7,7 @@ import E from '/src/components/E.astro';
 
 This page is for developers, and for people who want to know why Revvia behaves as it does. The bytes of remote control are in [live data](/docs/en/protocol/live-data/#remote-control).
 
-Remote control was tried with Revvia on one vehicle on December 28, 2026, with the wheel in the air: with 5 % and 30 %, forward and reverse. <E is="vehicle" /> Nobody has tried the page for the throttle calibration on a vehicle yet.
+Remote control was tried with Revvia and the blue adapter on one vehicle on December 28, 2026, with the wheel in the air: with 5 % and 30 %, forward and reverse. <E is="vehicle" /> Nobody has tried the page for the throttle calibration on a vehicle yet.
 
 ## What the controller does
 
@@ -35,9 +35,9 @@ While the brake is on, the controller raises no fault 7, and its status is 0 eve
 
 ### Timing
 
-Votol's program sends a request every 250 to 266 ms, in some recordings every 140 ms. The two CAN frames of each are 0 to 2 ms apart. <E is="vehicle" /> Revvia sends one every 200 to 220 ms, and "released" and "stop" sooner, but never less than 100 ms after the last one. With 50 ms, the blue adapter dropped frames. <E is="bench" />
+Votol's program sends a request every 250 to 266 ms, in some recordings every 140 ms. The two CAN frames of each are 0 to 2 ms apart. <E is="vehicle" /> Revvia sends one every 200 to 220 ms, and "released" and "stop" sooner, but never less than 100 ms after the last one. With 50 ms, the blue adapter dropped frames. <E is="bench" /> With an adapter for CAN frames, it waits for each answer first, so with slow Bluetooth it can be up to 400 ms.
 
-One lost request changes nothing: the gap is at most 440 ms, and the controller waits for at least 460. After two, it ends remote control by itself, and the next request would begin it again. So Revvia stops when its last message is more than 420 ms old. It doesn't send "released" then either, because that is a message of remote control too.
+With the blue adapter, one lost request changes nothing: the gap is at most 440 ms, and the controller waits for at least 460. After two, it ends remote control by itself, and the next request would begin it again. So Revvia stops when its last message is more than 420 ms old. It doesn't send "released" then either, because that is a message of remote control too.
 
 ## How Revvia does it
 

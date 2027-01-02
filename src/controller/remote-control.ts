@@ -244,8 +244,8 @@ export const remoteValuesOf = (payload: Uint8Array): RemoteValues | null => {
         : null;
 };
 
-// The controller did not answer a message of remote control. Nobody sees the text, because
-// RemoteService stops then.
+// The controller did not answer a message of remote control. RemoteService stops then, and
+// the text is only in the problem report.
 export class Unanswered extends Problem {
     constructor(message: string) {
         super('unanswered', message);

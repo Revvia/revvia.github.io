@@ -191,10 +191,15 @@ export class VotolTalk {
             isAsked &&
             (received.length || isStart(data, ANSWERS[kind].first))
         ) {
-            received.push(...data);
-            waiting.progress();
+            const length = ANSWERS[kind].frames * 8;
 
-            if (received.length === ANSWERS[kind].frames * 8) {
+            // The bus can repeat the last frame.
+            if (received.length < length) {
+                received.push(...data);
+                waiting.progress();
+            }
+
+            if (received.length === length) {
                 finish('ok');
             }
         }
@@ -253,6 +258,11 @@ export class VotolTalk {
             if (!isChange(request) || steadyNow() >= this._storingUntil) {
                 break;
             }
+        }
+
+        // The page may have been asleep meanwhile.
+        if (this._isTooLate(request, asked)) {
+            return { data: [], result: 'notSent' };
         }
 
         const frames = this._messageFor(request);

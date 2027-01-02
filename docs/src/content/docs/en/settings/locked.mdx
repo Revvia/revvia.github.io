@@ -64,7 +64,7 @@ One write is enough for 94, and no other firmware is needed: everything as it wa
 If the undervoltage reads 2.1 V after the last step, write the right one back at once.
 
 - **Tested:** on January 1, 2027, a locked Metacycle with 94 was unlocked through the blue adapter in this way, with 4 writes in about 55 seconds. Another program then wrote a new current, which stayed after a restart. <E is="vehicle" />
-- **Not tested on a controller:** firmware 30, a higher limit than before, and a write that gets lost in between. Firmware 30 and 94 were only simulated with their own code.
+- **Not tested on a controller:** firmware 30, an adapter for CAN frames, a higher limit than before, and a write that gets lost in between. Firmware 30 and 94 were only simulated with their own code.
 - **Revvia has a button for it,** see [how it does this](/docs/en/revvia/writing/#unlocking).
 
 <Aside type="caution" title="Higher limits stay">

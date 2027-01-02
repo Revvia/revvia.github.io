@@ -274,6 +274,7 @@ export class RemoteService {
                 (error) => {
                     if (error instanceof Unanswered) {
                         this._isSending = false;
+                        this._reportService.note(error.message);
                         // Then it still watches until the motor stands still.
                         control.stop({ id: 'answer' }, performance.now());
                         this._show(control);

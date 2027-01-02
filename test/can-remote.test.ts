@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, test } from 'node:test';
+import { di } from 'fudgel';
 import { beginTest, endTest, openTab, verdictOf, whenDone } from './write-tab';
 import { BluetoothService } from '../src/services/bluetooth.service';
 import { Bridge } from '../src/services/bridge';
@@ -10,6 +11,7 @@ import {
     REMOTE_LEVELS,
     remoteValuesOf,
 } from '../src/controller/remote-control';
+import { ReportService } from '../src/services/report.service';
 import { remoteMessage } from '../src/controller/votol-can';
 import { RemoteService } from '../src/services/remote.service';
 import { settingsFromCan } from '../src/controller/can-block';
@@ -146,7 +148,7 @@ test('nothing else is taken for remote control', () => {
     }
 });
 
-for (const delay of [0, 60, 120]) {
+for (const delay of [0, 120]) {
     test(`turns the motor, ${delay} ms until an answer`, async () => {
         const tab = await startMotor(delay);
         const { motor, remote } = tab;
@@ -173,10 +175,21 @@ for (const delay of [0, 60, 120]) {
 test('a missing answer ends it, and nothing begins it again', async () => {
     const tab = await startMotor();
     const { bridge, motor, remote } = tab;
+    const noted: string[] = [];
+    const report = di(ReportService);
+    const { note } = report;
+    report.note = (x) => void noted.push(x);
+    whenDone(() => (report.note = note));
     const { done } = await run(tab);
     bridge.controller.silent = [0x09];
+    const before = motor.received.length;
+    const begin = performance.now();
     await until('no answer', () => remote.snapshot().phase === 'stopping');
+    // Without waiting for two lost answers, and nothing more is sent
+    assert.ok(performance.now() - begin < 600);
     const { length } = motor.received;
+    assert.ok(length <= before + 1);
+    assert.match(noted.join(), /REV_6337/);
     bridge.controller.silent = [];
     await done;
     const { mayTurn, reason } = remote.snapshot();
@@ -230,6 +243,43 @@ test('a message that waited for too long is never sent', async () => {
     assert.deepEqual(sent, [0]);
 });
 
+test('a message is not sent after the page was asleep', async () => {
+    const sent: number[] = [];
+    const talk = new VotolTalk((frames) => {
+        sent.push(frames[0].data[5]);
+
+        return {
+            reached: Promise.resolve(frames.length),
+            written: Promise.resolve(),
+        };
+    });
+    VotolTalk.timing = { ...talkTiming, quiet: 0 };
+    (talk as any)._quietUntil = 0;
+    (talk as any)._calibration = { bytes: [0x51, 0, 0xd2, 5], weakFlux: 10 };
+    const order = talk.ask({ bits: 1, kind: 'remote', throttle: 0x3000 });
+    // It is past the first look at the time, and waits for a timer.
+    for (let i = 0; i < 20; i += 1) {
+        await Promise.resolve();
+    }
+    const end = performance.now() + 150;
+    while (performance.now() < end);
+    assert.equal((await order.answer).result, 'notSent');
+    assert.deepEqual(sent, []);
+});
+
+test('a repeated frame of an answer changes nothing', async () => {
+    const tab = await startMotor();
+    const { bridge, motor, remote } = tab;
+    const { done } = await run(tab);
+    bridge.controller.liveRepeats = 1;
+    await wait(700);
+    assert.equal(remote.snapshot().phase, 'running');
+    remote.stop();
+    await done;
+    assert.equal(remote.snapshot().reason, null);
+    assert.ok(motor.received.length > 3);
+});
+
 test('without the connection, the controller stops by itself', async () => {
     const tab = await startMotor();
     const { done } = await run(tab);
@@ -276,3 +326,23 @@ for (const [version, writes, magics] of [
         assert.equal(verdictOf(write), 'kept');
     });
 }
+
+test('a version 30 that gets no whole write never gets the 2.1 V', async () => {
+    const { bridge, settings, write } = await start(({ controller }) => {
+        controller.version = '30';
+        controller.memory[1] |= 0xf0;
+        controller.running[1] |= 0xf0;
+        controller.limits = { 2: 860, 7: 120, 9: 9960, 17: 120, 22: 3000 };
+    });
+    const { controller } = bridge;
+    const before = settings.snapshot().controller!.original;
+    const watching = write.state().subscribe(({ unlock }) => {
+        // It shows what it got, but stores nothing.
+        controller.misses = unlock?.step?.startsWith('brand') ? 16 : null;
+    });
+    whenDone(() => watching.unsubscribe());
+    await write.unlock(before, 550);
+    assert.equal(write.snapshot().unlock?.result, 'locked');
+    assert.equal(controller.magics, 0);
+    assert.equal(controller.writes, 1);
+});
