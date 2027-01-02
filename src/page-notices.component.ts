@@ -4,6 +4,7 @@ import { combineLatest } from 'rxjs';
 import { Component, css, di, html } from 'fudgel';
 import { ConnectService } from './services/connect.service';
 import { ControllerService } from './services/controller.service';
+import { EditService } from './services/edit.service';
 import { faultName } from './controller/show';
 import { HistoryService } from './services/history.service';
 import { Notice, NoticeAction, NoticeId, notices } from './controller/notices';
@@ -90,6 +91,7 @@ export class PageNoticesComponent extends BaseComponent {
     private readonly _bluetoothService = di(BluetoothService);
     private readonly _connectService = di(ConnectService);
     private readonly _controllerService = di(ControllerService);
+    private readonly _editService = di(EditService);
     private readonly _restartService = di(RestartService);
     private readonly _settingsService = di(SettingsService);
     private readonly _tabService = di(TabService);
@@ -166,12 +168,12 @@ export class PageNoticesComponent extends BaseComponent {
                         case 'remote':
                         case 'unlock':
                             return isUrgent(notice);
-                        // These two say more about silence.
+                        // This one says more about silence.
                         case 'firmware':
                             return notice.id !== 'noAnswer' && isUrgent(notice);
                         // This one also says why it didn't restart.
                         case 'write':
-                            return !['noAnswer', 'restart'].includes(notice.id);
+                            return notice.id !== 'restart';
                         default:
                             return true;
                     }
@@ -186,13 +188,19 @@ export class PageNoticesComponent extends BaseComponent {
             cancel: () => this._connectService.cancel(),
             closeFile: () => this._settingsService.closeFile(),
             connect: () => history.pushState({}, '', '/connect'),
+            moveChannel: () => {
+                this._editService.selectUsualChannel(
+                    this._writeService.source().had
+                );
+                history.pushState({}, '', '/write');
+            },
             reconnect: () => this._connectService.reconnect(),
             restartAdapter: () => this._restartService.restartAdapter(),
             showFaults: () => this._tabService.select('dashboard'),
             showUnlock: () => history.pushState({}, '', '/unlock'),
             showWrite: () => history.pushState({}, '', '/write'),
             showVehicle: () => this._settingsService.showVehicle(),
-            tryAgain: () => this._controllerService.read(),
+            tryAgain: () => this._controllerService.search(),
         };
         actions[action]();
     }

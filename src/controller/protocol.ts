@@ -1,3 +1,4 @@
+import { CHANNELS } from './channels';
 import { WEAK_FLUX_BYTE } from './write-layout';
 
 // The messages are described at https://revvia.github.io/docs/en/protocol/
@@ -53,13 +54,20 @@ export const resetPayload = () => commandPayload('RESET');
 // MessageService.sendAdapterRestart() uses it. See /docs/en/adapters/blue/.
 export const resetAdapterPayload = () => commandPayload('RESTT');
 
-// Sends the blue adapter back to channel A with 250 kbit/s: that is what "O" and "Y" are
-// in a SHOW. Never send another speed, because that could disturb the bus. The adapter
-// passes it on as a request for live data, and a controller on channel A gets it. Nobody
-// knows its calibration yet, so there is no "aa" that says to use the one in here. Only
-// MessageService.sendAdapterChannel() uses it. See /docs/en/adapters/blue/.
-export const channelPayload = () => {
-    const payload = commandPayload('SHOY');
+// Moves the blue adapter to a CAN channel with 250 kbit/s: in a SHOW, "O" is channel A,
+// "V" is H, and "Y" is the speed. Never send another speed, because that could disturb the
+// bus. The adapter passes it on as a request for live data, and a controller on that
+// channel gets it. Nobody knows its calibration yet, so there is no "aa" that says to use
+// the one in here. Only MessageService.sendAdapterChannel() uses it. See
+// /docs/en/adapters/blue/.
+export const channelPayload = (channel: string) => {
+    const index = CHANNELS.indexOf(channel);
+
+    if (channel.length !== 1 || index < 0) {
+        throw new Error(`REV_4745 No channel: ${channel}`);
+    }
+
+    const payload = commandPayload(`SH${'OPQRSTUV'[index]}Y`);
     // Local mode, as in showPayload()
     payload[10] = 0xaa;
 

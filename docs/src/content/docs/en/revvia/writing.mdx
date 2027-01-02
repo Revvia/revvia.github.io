@@ -129,7 +129,7 @@ The code names them by their numbers.
 
 ## Writing without reading
 
-A wrong CAN ID can keep the controller from answering. For that, the user can send all settings of a file, or the last known ones, without reading. This also replaces the CAN bus settings and the model number, and there is no backup.
+With another CAN ID, "Try Again" [finds the controller](/docs/en/guides/connecting/#another-channel). Wrong CAN bus settings can also keep it from answering. For that, the user can send all settings of a file, or the last known ones, without reading. This also replaces the CAN bus settings and the model number, and there is no backup.
 
 - **Only for a controller that says nothing.** It is offered while the controller is connected and doesn't answer. On the next connection it has to be chosen again. Right before sending, Revvia tries to read three times, and asks for live data. When anything arrives, nothing is sent.
     - A message: the controller answers, so the normal way works and stores a backup. When the live data says that the motor turns, that is the reason that is shown.

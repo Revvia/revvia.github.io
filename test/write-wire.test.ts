@@ -198,7 +198,8 @@ test('CAN bus settings only when they are wanted', async () => {
 test('CAN bus settings that change by themselves are noticed', async () => {
     const { device, plan, settings, write } = await start();
     settings.setText('polePairs', '17');
-    device.stores = (next) => next.with(101, 0x21);
+    // Not only another channel, because that one is of the blue adapter.
+    device.stores = (next) => next.with(101, 0x10);
     await write.write(plan());
     assert.equal(verdictOf(write), 'memory');
     await write.check(true);

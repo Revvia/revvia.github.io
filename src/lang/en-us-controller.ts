@@ -12,6 +12,7 @@ export const enUSController: LanguageData = {
     'state.connecting': 'Connecting…',
     'state.reconnecting': 'Reconnecting…',
     'state.reading': 'Reading…',
+    'state.searching': 'Searching…',
     'state.noAnswer': 'No answer?',
     'state.live': 'Live',
     'state.paused': 'Paused',
@@ -34,6 +35,7 @@ export const enUSController: LanguageData = {
     'confirm.ready': 'The button to go on can be used now.',
     'action.keep': 'Cancel',
     'action.reconnect': 'Reconnect',
+    'action.moveChannel': 'Move to Channel A',
     'action.restartAdapter': 'Restart the Adapter',
     'action.showFaults': 'Show',
     'action.showUnlock': 'Unlock',
@@ -173,7 +175,7 @@ export const enUSController: LanguageData = {
     'write.check.backup':
         'There is no new backup. What the controller has now can be lost for good.',
     'write.check.canId':
-        'A port selects a CAN ID. This adapter may not reach the controller after that.',
+        'A port selects another CAN ID. Other programs and the display may not reach the controller after that.',
     'write.check.learning':
         'Self-learning is on, so the motor may turn by itself at the next start. The motor is mounted firmly and can turn freely.',
     'write.check.sameInFile':
@@ -212,9 +214,9 @@ export const enUSController: LanguageData = {
     'write.notBlind': 'Do Not Do That',
     'write.silentTitle': 'The controller does not answer',
     'write.silent':
-        'Turn the vehicle on, and check the plugs. If it never answers, such as after a wrong CAN ID, you can write without reading first.',
+        'If "Try Again" does not help, you can write without reading first.',
     'write.silentRestart':
-        'Normal while the vehicle is off. Turn it on again, and Revvia goes on by itself. Only if it never answers, write without reading first.',
+        'Normal while the vehicle is off. Turn it on again, and Revvia goes on by itself. If it does not, press "Try Again". Only if that does not help either, write without reading first.',
     'write.unreadable.title': 'Something stored here can not be read',
     'write.unreadable.some':
         'Some stored data about a write or a backup can not be read. It may be damaged, and may be about an unsolved problem. It stays as it is.',
@@ -398,7 +400,7 @@ export const enUSController: LanguageData = {
     'write.step.checkOld':
         'When Revvia asks, choose "The Same One, It Was Off". If it does not ask, use "It Was Off and On, Compare". Only this shows that the old settings stay.',
     'write.step.canId':
-        'No answer after the start? The CAN ID or CAN bus settings may be different now. Use the serial connector, or write the old settings without reading first.',
+        'No answer after the start? The CAN ID or CAN bus settings may be different now. Press "Try Again", then Revvia also looks for other CAN IDs. If that does not help, use the serial connector, or write the old settings without reading first.',
     'write.step.power':
         'If it does not answer, turn the vehicle off, wait 10 seconds, turn it on, and connect again.',
     'write.step.oldAgain':
@@ -478,7 +480,7 @@ export const enUSController: LanguageData = {
     'risk.calibration':
         'With a wrong number, the voltage and current limits may not protect the battery and the controller. The manuals see no need to change it.',
     'risk.canId':
-        'This probably changes the CAN ID of the controller. Revvia, other programs and the display may not reach it any more.',
+        'This probably changes the CAN ID of the controller. Other programs and the display may not reach it any more.',
     'risk.directionPort':
         'By its name, this changes the direction of the motor, maybe by an angle. If it does not match, the motor may shake, turn the wrong way or run away, maybe also while driving.',
     'risk.fluxWeakening':
@@ -575,6 +577,8 @@ export const enUSController: LanguageData = {
         'Read at {time}, not live. The controller may be different now.',
     'notice.locked':
         'This controller is locked. With brand number 15, it stores none of the settings that you write.',
+    'notice.channel':
+        'This controller uses CAN channel {channel}, so other devices may not hear it. Leave the vehicle on until it is back on channel A.',
     'notice.noAnswer':
         'No answer from the controller. Turn the vehicle on, and check the adapter.',
     'notice.noAnswerBluetooth':
@@ -1432,7 +1436,7 @@ export const enUSController: LanguageData = {
         'These can make a vehicle move, or make a controller stop working.',
     'dangerous.canId': 'CAN ID',
     'dangerous.canIdHelp':
-        'Probably selected on the Ports tab, with "CAN ID A" to "CAN ID H". After a change, programs with the old ID may not reach the controller any more.',
+        'Selected by port PD15 on the Ports tab, with "CAN ID A" to "CAN ID H". Most programs only reach a controller on A. Revvia finds the others with "Try Again".',
     'dangerous.canIdNone': 'No port selects one, so the default (A) is likely.',
     'dangerous.canIdPort': 'selected by port {name}',
     'dangerous.restart': 'Restart',

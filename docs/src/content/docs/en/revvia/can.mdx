@@ -18,7 +18,7 @@ Through the blue adapter, Revvia speaks [serial](/docs/en/protocol/serial/), and
 
 ## What it sends
 
-Except for a firmware update, Revvia makes only these five messages, at 250 kbit/s with the ID `3ff`. The controller answers with `3fe`.
+Except for a firmware update, Revvia makes only these five messages, at 250 kbit/s with the ID `3ff`. The controller answers with `3fe`. On [another channel](#other-channels), both are lower.
 
 | First frame | Frames | Answer |
 | --- | --- | --- |
@@ -57,6 +57,18 @@ All frames of a message go to Revvia CAN Bridge in one command, so that Bluetoot
 - **Revvia CAN Bridge gets 20 frames at a time,** and the next ones after it has confirmed them.
 - **A ride doesn't save the frames with the file,** because a ride can be shared. Everything else is in it. A recording with a second adapter has them.
 
+## Other channels
+
+The connection follows the controller to its [CAN channel](/docs/en/protocol/can/#channels). `VotolTalk` and everything above it only know the IDs of channel A, and `VotolConnection` changes them.
+
+- **After connecting,** Revvia asks on channel A. The blue adapter keeps its channel without power, so Revvia brings it back to A when nobody answers.
+- **"Try Again" asks on all channels,** one after the other, and only reads. Revvia stays where the controller answers, or goes back to A.
+- **After a restart,** Revvia goes to the channel that the function of port PD15 selects, in the settings that the controller has then. Without an answer, it goes back, because some firmware stores the function but [doesn't use it](/docs/en/firmware/versions/).
+- **"Move to Channel A" writes nothing by itself.** It selects the function that PD15 had before, when Revvia knows it, or `CAN ID A`. The user checks and writes it like any other change.
+- **No firmware upload on another channel,** also when it is only selected for the next start. Nobody has tried it there, and the program that receives the file [uses that channel](/docs/en/firmware/update/).
+
+`src/controller/channels.ts` and `src/controller/can-channel.ts` have the rules, and `ControllerService` does the steps.
+
 ## What it doesn't show
 
 - **The model,** because byte 0 is usually 0 on CAN, or a number that [the blue adapter](/docs/en/adapters/blue/) wrote there.
@@ -75,7 +87,7 @@ Revvia shows byte 4 of `10261051` as the battery level in %. [The battery's mess
 Nothing else may be on this bus, and never a vehicle.
 </Aside>
 
-1. Start it: `python3 tools/pretend_controller.py`
+1. Start it: `python3 tools/pretend_controller.py`. With `--channel C`, it starts on that channel.
 2. Connect with Revvia through the other adapter. It shows the settings and live data.
 3. Change one setting and write it. The program shows exactly this change, and Revvia says that it was stored.
 4. Restart the controller when Revvia offers it. The setting is still there.

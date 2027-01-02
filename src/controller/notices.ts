@@ -1,4 +1,6 @@
 import { shortTime } from '../i18n/format';
+import { selectedChannel } from './can-channel';
+import { USUAL_CHANNEL } from './channels';
 import type { BridgeHint } from '../services/can-adapter';
 import { ControllerStatus } from '../services/controller.service';
 import { editedFields } from './edits';
@@ -14,6 +16,7 @@ export type NoticeAction =
     | 'cancel'
     | 'closeFile'
     | 'connect'
+    | 'moveChannel'
     | 'reconnect'
     | 'restartAdapter'
     | 'showFaults'
@@ -25,6 +28,7 @@ export type NoticeAction =
 export type NoticeId =
     | 'cancelled'
     | 'bridge'
+    | 'channel'
     | 'connectError'
     | 'edits'
     | 'error'
@@ -115,7 +119,7 @@ export const notices = (
     }: NoticeInput,
     text: GetText
 ): Notice[] => {
-    const { error, errorTime, state } = status;
+    const { channel, error, errorTime, state } = status;
     const { current, editsNews, file, fileError, last, view, viewed } =
         settings;
     const offline = state === 'notConnected';
@@ -174,6 +178,23 @@ export const notices = (
         isLocked(settings.controller!.original)
     ) {
         add('locked', 'warning', text('notice.locked'), 'showUnlock');
+    }
+
+    // When the settings select the usual one already, it only has to restart.
+    if (
+        channel &&
+        channel !== USUAL_CHANNEL &&
+        showsSettings &&
+        write !== 'running' &&
+        current &&
+        selectedChannel(settings.controller!.original) !== USUAL_CHANNEL
+    ) {
+        add(
+            'channel',
+            'warning',
+            text('notice.channel', { channel }),
+            'moveChannel'
+        );
     }
 
     if (error) {
@@ -296,6 +317,7 @@ export const emptyText = (state: ControllerStatus['state']) =>
         paused: 'empty.waiting',
         reading: 'empty.waiting',
         reconnecting: 'empty.waiting',
+        searching: 'empty.waiting',
         remote: 'empty.waiting',
         restarting: 'empty.waiting',
         updating: 'empty.waiting',

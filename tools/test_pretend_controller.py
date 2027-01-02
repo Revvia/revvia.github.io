@@ -122,6 +122,24 @@ class ControllerTest(unittest.TestCase):
         self.now += 0.6
         self.assertEqual(len(self.read()), 17)
 
+    def test_port_pd15_selects_the_channel_from_the_next_restart(self):
+        self.assertEqual(self.controller.request, 0x3FF)
+        self.controller.stored = pretend.with_channel(self.controller.stored, "C")
+        self.assertEqual(self.controller.request, 0x3FF)
+        self.send([bytes.fromhex("0255aaaa00aa0000")])
+        self.assertEqual(self.controller.request, 0x3FB)
+        self.assertEqual(self.said[-1].split()[-1], "C")
+
+    def test_starts_on_the_channel_of_its_settings(self):
+        for name, request in [("A", 0x3FF), ("B", 0x3FD), ("H", 0x3F1)]:
+            settings = pretend.with_channel(pretend.SETTINGS, name)
+            self.assertEqual(pretend.Controller(print, settings).request, request)
+
+        # Every other function of the port leaves it on A.
+        for function in [0x00, 0x77, 0x80]:
+            settings = pretend.SETTINGS[:99] + bytes([function]) + pretend.SETTINGS[100:]
+            self.assertEqual(pretend.Controller(print, settings).request, 0x3FF)
+
     def test_parse(self):
         self.assertEqual(pretend.parse(b"t3ff20102"), (0x3FF, b"\x01\x02"))
         self.assertEqual(pretend.parse(b"T1026102220102"), (None, b""))

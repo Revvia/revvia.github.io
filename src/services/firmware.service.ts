@@ -1,3 +1,5 @@
+import { selectedChannel } from '../controller/can-channel';
+import { USUAL_CHANNEL } from '../controller/channels';
 import { BehaviorSubject } from 'rxjs';
 import { BLUE_ADAPTER } from '../controller/can-setting';
 import { ControllerService, UpdateSession } from './controller.service';
@@ -207,6 +209,12 @@ export class FirmwareService {
             }
 
             throw new Problem('writeNoRead', 'REV_4809 No settings');
+        }
+
+        // The program that receives the firmware starts on this channel, and the adapter
+        // would send the file on the one that the controller still uses.
+        if (selectedChannel(settings) !== USUAL_CHANNEL) {
+            throw new Problem('firmwareChannel', 'REV_4747 Selected channel');
         }
 
         if (

@@ -330,6 +330,7 @@ export const writeOutcome = (
     const mayMoveCanId =
         selectsCanId(record.wanted) ||
         !base ||
+        selectsCanId(base) ||
         differentBytes(base, record.wanted).includes(CAN_BYTE);
     const isWritable = canWriteAgain(record);
     // It is no way back when it is there already, or when going back is what was

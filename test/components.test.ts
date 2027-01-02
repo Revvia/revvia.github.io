@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, test } from 'node:test';
 import { di, metadata } from 'fudgel';
+import { EditService } from '../src/services/edit.service';
 import { EXAMPLE_PAGES, tick, valueOf } from './helpers';
 import { type FieldName, fields } from '../src/fields';
 import { readField, writeField } from '../src/controller/field-values';
@@ -295,8 +296,9 @@ test('the buttons of messages', () => {
     const controller = spy(di(ControllerService), [
         'clearError',
         'disconnect',
-        'read',
+        'search',
     ]);
+    const edit = spy(di(EditService), ['selectUsualChannel']);
     const settings = spy(di(SettingsService), [
         'clearEditsNews',
         'clearFileError',
@@ -311,7 +313,7 @@ test('the buttons of messages', () => {
     };
     restore.push(() => delete (globalThis as any).history);
     const restart = spy(di(RestartService), ['clearError', 'restartAdapter']);
-    const calls = [connect, controller, settings, restart, paths];
+    const calls = [connect, controller, edit, settings, restart, paths];
     const called = (action: () => void) => {
         action();
 
@@ -325,13 +327,18 @@ test('the buttons of messages', () => {
         ['reconnect', 'reconnect'],
         ['restartAdapter', 'restartAdapter'],
         ['showVehicle', 'showVehicle'],
-        ['tryAgain', 'read'],
+        ['tryAgain', 'search'],
     ] as const) {
         assert.deepEqual(
             called(() => page.act(action)),
             [expected]
         );
     }
+
+    assert.deepEqual(
+        called(() => page.act('moveChannel')),
+        ['selectUsualChannel', '/write']
+    );
 
     for (const [id, expected] of [
         ['cancelled', 'clear'],
@@ -443,6 +450,8 @@ test('the page for connecting says nothing about settings', () => {
     };
     assert.deepEqual(ids(''), ['noAnswer', 'silent', 'last']);
     assert.deepEqual(ids('connect'), ['noAnswer']);
+    // It tells people to press "Try Again".
+    assert.ok(ids('write').includes('noAnswer'));
 });
 
 test('the dashboard can only be paused while it is live', () => {

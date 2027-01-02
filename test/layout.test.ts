@@ -8,7 +8,7 @@ import {
     FaultHistory,
     flags,
 } from '../src/controller/faults';
-import { canIdPorts, readPorts } from '../src/controller/ports';
+import { canIdPort, readPorts } from '../src/controller/ports';
 import { enUS } from '../src/lang/en-us';
 import { fillText, GetText } from '../src/i18n/fill-text';
 import { layoutProblems } from '../src/controller/layout';
@@ -166,18 +166,16 @@ test('reads ports and the CAN ID', () => {
     assert.deepEqual(describe('PD1'), [17, 'U', true, false, false, null]);
     assert.deepEqual(describe('PD0'), [15, 'D', false, true, true, null]);
     assert.deepEqual(describe('PA0'), [0, 'F', false, false, false, null]);
-    assert.deepEqual(canIdPorts(settings), []);
+    assert.equal(canIdPort(settings), undefined);
     settings[99] = 0xc0;
     settings[100] = 0x7e;
-    assert.deepEqual(
-        canIdPorts(settings).map((x) => [x.name, x.channel]),
-        [['PD15', 'B']]
-    );
+    const { channel, name } = canIdPort(settings)!;
+    assert.deepEqual([name, channel], ['PD15', 'B']);
     // H is the lowest and A the highest.
     settings[100] = 0x78;
-    assert.equal(canIdPorts(settings)[0].channel, 'H');
+    assert.equal(canIdPort(settings)!.channel, 'H');
     settings[100] = 0x7f;
-    assert.equal(canIdPorts(settings)[0].channel, 'A');
+    assert.equal(canIdPort(settings)!.channel, 'A');
     settings[100] = 0x77;
-    assert.deepEqual(canIdPorts(settings), []);
+    assert.equal(canIdPort(settings), undefined);
 });

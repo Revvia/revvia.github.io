@@ -6,7 +6,7 @@ import { ControllerState } from '../src/services/controller.service';
 import { emptyText, NoticeInput, notices } from '../src/controller/notices';
 import { enUS } from '../src/lang/en-us';
 import { TabService } from '../src/services/tab.service';
-import { text, zeros } from './helpers';
+import { SERIAL, text, zeros } from './helpers';
 
 const loaded = (file: string | null) => ({
     current: [],
@@ -33,6 +33,7 @@ const base: NoticeInput = {
         viewed: null,
     },
     status: {
+        channel: null,
         connection: 0,
         error: null,
         errorTime: null,
@@ -396,4 +397,28 @@ test('why nothing was restarted can be dismissed', () => {
         [notice.id, notice.text, notice.closable],
         ['restart', 'It turns.', true]
     );
+});
+
+test('a controller on another CAN channel can be moved back', () => {
+    const on = (channel: string | null, program: number, more = {}) =>
+        show({
+            settings: {
+                ...base.settings,
+                controller: {
+                    ...loaded(null),
+                    original: SERIAL.with(100, program),
+                },
+                current: true,
+                view: 'controller' as const,
+            },
+            status: { ...status('live'), channel },
+            ...more,
+        }).find((x) => x.id === 'channel');
+    assert.equal(on('C', 125)?.action, 'moveChannel');
+    assert.match(on('C', 125)!.text, /channel C/);
+    assert.equal(on('A', 18), undefined);
+    assert.equal(on(null, 125), undefined);
+    // It only has to restart.
+    assert.equal(on('C', 18), undefined);
+    assert.equal(on('C', 125, { write: 'running' }), undefined);
 });

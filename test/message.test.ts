@@ -270,16 +270,17 @@ test('only the blue adapter gets the command that restarts it', async () => {
     assert.deepEqual(told, [sent[0].slice(2, 22)]);
 });
 
-test('only the blue adapter is sent back to channel A, without a calibration', async () => {
+test('only the blue adapter is moved to a CAN channel, without a calibration', async () => {
     const { iface, sent, service } = setup();
     let isBlue = false;
     service.open({ ...iface, isBlueAdapter: () => isBlue });
     const told: Uint8Array[] = [];
-    const reset = () => service.sendAdapterChannel((x) => void told.push(x));
-    await assert.rejects(reset(), /REV_4808/);
+    const move = (channel = 'A') =>
+        service.sendAdapterChannel(channel, (x) => void told.push(x));
+    await assert.rejects(move(), /REV_4808/);
     assert.deepEqual([sent.length, told.length], [0, 0]);
     isBlue = true;
-    await reset();
+    await move();
     // "SHOY" and local mode. Byte 17 is not aa, which would make the controller use the
     // calibration after it, and give it back when its settings are read.
     assert.deepEqual(sent, [
@@ -288,4 +289,18 @@ test('only the blue adapter is sent back to channel A, without a calibration', a
         ),
     ]);
     assert.deepEqual(told, [sent[0].slice(2, 22)]);
+    // Only the letter of the channel and the checksum are different.
+    await move('H');
+    assert.deepEqual(
+        sent[1],
+        hex(
+            'c9 14 02 53 48 56 59 00 00 00 00 00 aa 00 00 00 00 00 00 00 00 00 61 0d'
+        )
+    );
+
+    for (const channel of ['', 'I', 'AB']) {
+        await assert.rejects(move(channel), /REV_4745/);
+    }
+
+    assert.equal(sent.length, 2);
 });

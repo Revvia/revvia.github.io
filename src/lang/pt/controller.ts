@@ -12,6 +12,7 @@ export const ptController: LanguageData = {
     'state.connecting': 'Conectando…',
     'state.reconnecting': 'Reconectando…',
     'state.reading': 'Lendo…',
+    'state.searching': 'Procurando…',
     'state.noAnswer': 'Sem resposta?',
     'state.live': 'Ao vivo',
     'state.paused': 'Pausado',
@@ -37,6 +38,7 @@ export const ptController: LanguageData = {
     'confirm.ready': 'O botão para continuar já pode ser usado.',
     'action.keep': 'Cancelar',
     'action.reconnect': 'Reconectar',
+    'action.moveChannel': 'Mover para o canal A',
     'action.restartAdapter': 'Reiniciar o adaptador',
     'action.showFaults': 'Mostrar',
     'action.showUnlock': 'Desbloquear',
@@ -179,7 +181,7 @@ export const ptController: LanguageData = {
     'write.check.backup':
         'Não há um novo backup. O que o controlador tem agora pode ser perdido para sempre.',
     'write.check.canId':
-        'Uma porta seleciona um ID CAN. Depois disso, este adaptador pode não conseguir acessar o controlador.',
+        'Uma porta seleciona outro ID CAN. Depois disso, outros programas e o display podem não conseguir acessar o controlador.',
     'write.check.learning':
         'O autoaprendizado está ativado, então o motor pode girar sozinho na próxima partida. O motor está montado com firmeza e pode girar livremente.',
     'write.check.sameInFile':
@@ -219,9 +221,9 @@ export const ptController: LanguageData = {
     'write.notBlind': 'Não fazer isso',
     'write.silentTitle': 'O controlador não responde',
     'write.silent':
-        'Ligue o veículo e verifique os conectores. Se ele nunca responder, por exemplo depois de um ID CAN errado, você pode gravar sem ler antes.',
+        'Se "Tentar de novo" não ajudar, você pode gravar sem ler antes.',
     'write.silentRestart':
-        'Normal enquanto o veículo está desligado. Ligue-o novamente, e o Revvia continua sozinho. Só se ele nunca responder, grave sem ler antes.',
+        'Normal enquanto o veículo está desligado. Ligue-o novamente, e o Revvia continua sozinho. Se não continuar, pressione "Tentar de novo". Só se isso também não ajudar, grave sem ler antes.',
     'write.unreadable.title': 'Algo armazenado aqui não pode ser lido',
     'write.unreadable.some':
         'Alguns dados armazenados sobre uma gravação ou um backup não podem ser lidos. Eles podem estar danificados e podem ser sobre um problema não resolvido. Eles ficam como estão.',
@@ -416,7 +418,7 @@ export const ptController: LanguageData = {
     'write.step.checkOld':
         'Quando o Revvia perguntar, escolha "É o mesmo, foi desligado". Se ele não perguntar, use "Foi desligado e ligado, comparar". Só isso mostra que as configurações antigas permanecem.',
     'write.step.canId':
-        'Sem resposta após a partida? O ID CAN ou as configurações do barramento CAN podem estar diferentes agora. Use o conector serial ou grave as configurações antigas sem ler antes.',
+        'Sem resposta após a partida? O ID CAN ou as configurações do barramento CAN podem estar diferentes agora. Pressione "Tentar de novo"; então o Revvia também procura outros IDs CAN. Se isso não ajudar, use o conector serial ou grave as configurações antigas sem ler antes.',
     'write.step.power':
         'Se ele não responder, desligue o veículo, espere 10 segundos, ligue-o e conecte novamente.',
     'write.step.oldAgain':
@@ -496,7 +498,7 @@ export const ptController: LanguageData = {
     'risk.calibration':
         'Com um número errado, os limites de tensão e corrente podem não proteger a bateria e o controlador. Os manuais não veem necessidade de alterar isto.',
     'risk.canId':
-        'Isto provavelmente altera o ID CAN do controlador. O Revvia, outros programas e o display podem não conseguir mais acessá-lo.',
+        'Isto provavelmente altera o ID CAN do controlador. Outros programas e o display podem não conseguir mais acessá-lo.',
     'risk.directionPort':
         'Pelo nome, isto altera o sentido de giro do motor, talvez por um ângulo. Se não corresponder, o motor pode trepidar, girar no sentido errado ou disparar (girar sem controle), talvez também durante a condução.',
     'risk.fluxWeakening':
@@ -591,6 +593,8 @@ export const ptController: LanguageData = {
         'Lido antes ({time}), não ao vivo. O controlador pode estar diferente agora.',
     'notice.locked':
         'Este controlador está bloqueado. Com o número 15 como marca, ele não armazena nenhuma das configurações que você grava.',
+    'notice.channel':
+        'Este controlador usa o canal CAN {channel}, então outros dispositivos podem não ouvi-lo. Deixe o veículo ligado até que ele esteja de volta no canal A.',
     'notice.noAnswer':
         'Sem resposta do controlador. Ligue o veículo e verifique o adaptador.',
     'notice.noAnswerBluetooth':
@@ -1453,7 +1457,7 @@ export const ptController: LanguageData = {
         'Estes itens podem fazer um veículo se mover ou fazer um controlador parar de funcionar.',
     'dangerous.canId': 'ID CAN',
     'dangerous.canIdHelp':
-        'Provavelmente selecionado na aba Portas, com "ID CAN A" a "ID CAN H". Após uma alteração, programas com o ID antigo podem não conseguir mais acessar o controlador.',
+        'Selecionado pela porta PD15 na aba Portas, com "ID CAN A" a "ID CAN H". A maioria dos programas só consegue acessar um controlador em A. O Revvia encontra os outros com "Tentar de novo".',
     'dangerous.canIdNone':
         'Nenhuma porta seleciona um, então o padrão (A) é provável.',
     'dangerous.canIdPort': 'selecionado pela porta {name}',
@@ -1520,6 +1524,8 @@ export const ptController: LanguageData = {
     'firmware.again': 'Voltar',
     'problem.firmwareFile':
         'Isto não é um firmware para um controlador com barramento CAN, ou o arquivo está danificado.',
+    'problem.firmwareChannel':
+        'O controlador usa outro canal CAN. Mova-o primeiro para o canal A.',
     'problem.firmwareAdapter':
         'Este adaptador não consegue carregar firmware. Use o Revvia CAN Bridge, um adaptador USB CAN ou o adaptador USB azul.',
     'problem.firmwareRefused':

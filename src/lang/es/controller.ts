@@ -12,6 +12,7 @@ export const esController: LanguageData = {
     'state.connecting': 'Conectando…',
     'state.reconnecting': 'Reconectando…',
     'state.reading': 'Leyendo…',
+    'state.searching': 'Buscando…',
     'state.noAnswer': '¿Sin respuesta?',
     'state.live': 'En vivo',
     'state.paused': 'En pausa',
@@ -37,6 +38,7 @@ export const esController: LanguageData = {
     'confirm.ready': 'El botón para continuar ya se puede usar.',
     'action.keep': 'Cancelar',
     'action.reconnect': 'Reconectar',
+    'action.moveChannel': 'Mover al canal A',
     'action.restartAdapter': 'Reiniciar el adaptador',
     'action.showFaults': 'Mostrar',
     'action.showUnlock': 'Desbloquear',
@@ -176,7 +178,7 @@ export const esController: LanguageData = {
     'write.check.backup':
         'No hay ninguna copia de seguridad nueva. Lo que el controlador tiene ahora se puede perder para siempre.',
     'write.check.canId':
-        'Un puerto selecciona un ID CAN. Después de eso, puede que este adaptador no pueda comunicarse con el controlador.',
+        'Un puerto selecciona otro ID CAN. Después de eso, puede que otros programas y la pantalla no puedan comunicarse con el controlador.',
     'write.check.learning':
         'El autoaprendizaje está activado, así que el motor puede girar por sí solo en el próximo arranque. El motor está montado firmemente y puede girar libremente.',
     'write.check.sameInFile':
@@ -215,9 +217,9 @@ export const esController: LanguageData = {
     'write.notBlind': 'No hacerlo',
     'write.silentTitle': 'El controlador no responde',
     'write.silent':
-        'Encienda el vehículo, y compruebe los conectores. Si nunca responde, por ejemplo después de un ID CAN equivocado, puede escribir sin leer antes.',
+        'Si "Intentar de nuevo" no ayuda, puede escribir sin leer antes.',
     'write.silentRestart':
-        'Es normal mientras el vehículo está apagado. Vuelva a encenderlo, y Revvia continúa por sí sola. Solo si nunca responde, escriba sin leer antes.',
+        'Es normal mientras el vehículo está apagado. Vuelva a encenderlo, y Revvia continúa por sí sola. Si no lo hace, pulse "Intentar de nuevo". Solo si eso tampoco ayuda, escriba sin leer antes.',
     'write.unreadable.title': 'Algo almacenado aquí no se puede leer',
     'write.unreadable.some':
         'Algunos datos almacenados sobre una escritura o una copia de seguridad no se pueden leer. Pueden estar dañados, y pueden tratar de un problema sin resolver. Se quedan como están.',
@@ -413,7 +415,7 @@ export const esController: LanguageData = {
     'write.step.checkOld':
         'Cuando Revvia pregunte, elija "Es el mismo, estuvo apagado". Si no pregunta, use "Se apagó y encendió, comparar". Solo esto muestra que los ajustes antiguos se mantienen.',
     'write.step.canId':
-        '¿No responde después del arranque? Puede que ahora el ID CAN o los ajustes del bus CAN sean diferentes. Use el conector serie, o escriba los ajustes antiguos sin leer antes.',
+        '¿No responde después del arranque? Puede que ahora el ID CAN o los ajustes del bus CAN sean diferentes. Pulse "Intentar de nuevo"; entonces Revvia también busca otros ID CAN. Si eso no ayuda, use el conector serie, o escriba los ajustes antiguos sin leer antes.',
     'write.step.power':
         'Si no responde, apague el vehículo, espere 10 segundos, enciéndalo y vuelva a conectar.',
     'write.step.oldAgain':
@@ -493,7 +495,7 @@ export const esController: LanguageData = {
     'risk.calibration':
         'Con un número equivocado, puede que los límites de voltaje y corriente no protejan la batería ni el controlador. Los manuales no ven necesidad de cambiarlo.',
     'risk.canId':
-        'Esto probablemente cambia el ID CAN del controlador. Puede que Revvia, otros programas y la pantalla ya no puedan comunicarse con él.',
+        'Esto probablemente cambia el ID CAN del controlador. Puede que otros programas y la pantalla ya no puedan comunicarse con él.',
     'risk.directionPort':
         'Por su nombre, esto cambia el sentido de giro del motor, quizás en un ángulo. Si no coincide, el motor puede vibrar, girar en sentido contrario o girar sin control, quizás también durante la marcha.',
     'risk.fluxWeakening':
@@ -588,6 +590,8 @@ export const esController: LanguageData = {
         'Se leyó antes ({time}), no es en vivo. El controlador puede ser diferente ahora.',
     'notice.locked':
         'Este controlador está bloqueado. Con el número 15 como marca del vehículo, no almacena ninguno de los ajustes que usted escribe.',
+    'notice.channel':
+        'Este controlador usa el canal CAN {channel}, así que puede que otros dispositivos no lo oigan. Deje el vehículo encendido hasta que vuelva a estar en el canal A.',
     'notice.noAnswer':
         'El controlador no responde. Encienda el vehículo, y compruebe el adaptador.',
     'notice.noAnswerBluetooth':
@@ -1461,7 +1465,7 @@ export const esController: LanguageData = {
         'Esto puede hacer que un vehículo se mueva, o que un controlador deje de funcionar.',
     'dangerous.canId': 'ID CAN',
     'dangerous.canIdHelp':
-        'Probablemente se selecciona en la pestaña "Puertos", con "ID CAN A" a "ID CAN H". Después de un cambio, puede que los programas con el ID antiguo ya no puedan comunicarse con el controlador.',
+        'Se selecciona con el puerto PD15 en la pestaña "Puertos", con "ID CAN A" a "ID CAN H". La mayoría de los programas solo pueden comunicarse con un controlador en A. Revvia encuentra los demás con "Intentar de nuevo".',
     'dangerous.canIdNone':
         'Ningún puerto selecciona uno, así que probablemente es el predeterminado (A).',
     'dangerous.canIdPort': 'seleccionado por el puerto {name}',
@@ -1528,6 +1532,8 @@ export const esController: LanguageData = {
     'firmware.again': 'Volver',
     'problem.firmwareFile':
         'Esto no es firmware para un controlador con bus CAN, o el archivo está dañado.',
+    'problem.firmwareChannel':
+        'El controlador usa otro canal CAN. Muévalo primero al canal A.',
     'problem.firmwareAdapter':
         'Este adaptador no puede cargar firmware. Use Revvia CAN Bridge, un adaptador USB CAN o el adaptador USB azul.',
     'problem.firmwareRefused':

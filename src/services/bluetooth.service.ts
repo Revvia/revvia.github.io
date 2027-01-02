@@ -328,6 +328,11 @@ export class BluetoothService implements MessageInterface {
         return !!this._bridge;
     }
 
+    // Only for an adapter that passes on CAN frames
+    async useChannel(channel: string) {
+        await this._bridge?.useChannel(channel);
+    }
+
     // Why a connection ended without being asked to
     lost() {
         return this._lost.asObservable();

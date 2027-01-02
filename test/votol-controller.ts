@@ -52,6 +52,10 @@ export class SimController {
     // It misses the frame with this number in the next write, counted from 0.
     misses: number | null = null;
     rebootTime = 10;
+    // Port PD15 selects it, from the next start: 7f is 3ff, and 78 is 3f1. Some versions
+    // only store it.
+    requestId = 0x3ff;
+    usesChannel = true;
     restarts = 0;
     // It never answers to these first bytes.
     silent: number[] = [];
@@ -202,6 +206,11 @@ export class SimController {
         this._offUntil = performance.now() + this.rebootTime;
         this.running = [...this.memory];
         this._say(0x02, [0x02, 0x55, 0, 0, 0, 0, 0, 0]);
+        const number = this.memory[99] & 0x7f;
+
+        if (this.usesChannel) {
+            this.requestId = 0x3ff - 2 * (number >= 0x78 ? 0x7f - number : 0);
+        }
     }
 
     private _store() {

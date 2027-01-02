@@ -302,7 +302,7 @@ test('the review has every change once, by tab', () => {
                 hallShiftAngle: '-60',
                 motorMaxTemp: '185',
                 overvoltage: '80',
-                portPd0Program: '127',
+                portPd0Program: '126',
                 portPd0Sw: '1',
                 softStart: '1',
             },
@@ -331,7 +331,7 @@ test('the review has every change once, by tab', () => {
             [
                 'Ports',
                 'PD0: Momentary: Off → On',
-                'PD0: Function: 1: Not used → 128: CAN ID A',
+                'PD0: Function: 1: Not used → 127: CAN ID B',
             ],
         ]
     );

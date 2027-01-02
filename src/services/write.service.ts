@@ -1126,6 +1126,8 @@ export class WriteService {
             await session.sendRestart();
             this._changeWrite(id, { isReset: true });
             await session.pause(this.timing.start);
+            this.presence.waiting();
+            await session.followChannel(sent);
             hasRestarted =
                 // What was sent in the factory mode is gone. Only a restart does that.
                 (isUnlock && (await this._isGone(session, sent))) ||

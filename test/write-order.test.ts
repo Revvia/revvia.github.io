@@ -440,7 +440,10 @@ test('dangerous and strange values have to be ticked', () => {
 
 test('self-learning and CAN IDs are noticed', () => {
     const learning = change(EXAMPLE, program, 21);
-    const canId = change(EXAMPLE, program, 120);
+    const canId = change(EXAMPLE, 'portPd15Program', 120);
+    // The usual one, and a port that selects nothing
+    assert.equal(selectsCanId(change(EXAMPLE, 'portPd15Program', 127)), false);
+    assert.equal(selectsCanId(change(EXAMPLE, 'portPd0Program', 120)), false);
     assert.deepEqual([EXAMPLE, learning, canId].map(startsLearning), [
         false,
         true,

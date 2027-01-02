@@ -125,7 +125,7 @@ export class ControllerFileComponent extends BaseComponent {
         });
         this._watch(this._controllerService.status(), ({ state }) => {
             this.connected = isConnected(state);
-            this.reading = state === 'reading';
+            this.reading = state === 'reading' || state === 'searching';
         });
         this._watch(this._settingsService.state(), (state) => {
             this.canShowFile = !!state.file && state.view !== 'file';

@@ -12,6 +12,7 @@ export const viController: LanguageData = {
     'state.connecting': 'Đang kết nối…',
     'state.reconnecting': 'Đang nối lại…',
     'state.reading': 'Đang đọc…',
+    'state.searching': 'Đang tìm…',
     'state.noAnswer': 'Không trả lời?',
     'state.live': 'Trực tiếp',
     'state.paused': 'Tạm dừng',
@@ -34,6 +35,7 @@ export const viController: LanguageData = {
     'confirm.ready': 'Bây giờ có thể dùng nút tiếp tục.',
     'action.keep': 'Hủy',
     'action.reconnect': 'Kết nối lại',
+    'action.moveChannel': 'Chuyển sang kênh A',
     'action.restartAdapter': 'Khởi động lại bộ chuyển đổi',
     'action.showFaults': 'Xem',
     'action.showUnlock': 'Mở khóa',
@@ -173,7 +175,7 @@ export const viController: LanguageData = {
     'write.check.backup':
         'Không có bản sao lưu mới. Những gì hiện có trong bộ điều khiển có thể mất vĩnh viễn.',
     'write.check.canId':
-        'Có một cổng chọn CAN ID. Sau đó, bộ chuyển đổi này có thể không liên lạc được với bộ điều khiển.',
+        'Có một cổng chọn CAN ID khác. Sau đó, các chương trình khác và màn hình của xe có thể không liên lạc được với bộ điều khiển.',
     'write.check.learning':
         'Chế độ tự học đang bật, nên động cơ có thể tự quay vào lần khởi động tiếp theo. Động cơ đã được gắn chắc chắn và có thể quay tự do.',
     'write.check.sameInFile':
@@ -212,9 +214,9 @@ export const viController: LanguageData = {
     'write.notBlind': 'Không làm vậy',
     'write.silentTitle': 'Bộ điều khiển không trả lời',
     'write.silent':
-        'Hãy bật xe, và kiểm tra các đầu cắm. Nếu nó không bao giờ trả lời, chẳng hạn sau khi ghi sai CAN ID, bạn có thể ghi mà không đọc trước.',
+        'Nếu "Thử lại" không giúp được, bạn có thể ghi mà không đọc trước.',
     'write.silentRestart':
-        'Bình thường khi xe đang tắt. Hãy bật xe lại, và Revvia sẽ tự tiếp tục. Chỉ khi nó không bao giờ trả lời thì mới ghi mà không đọc trước.',
+        'Bình thường khi xe đang tắt. Hãy bật xe lại, và Revvia sẽ tự tiếp tục. Nếu không, hãy nhấn "Thử lại". Chỉ khi cách đó cũng không giúp được thì mới ghi mà không đọc trước.',
     'write.unreadable.title': 'Có dữ liệu lưu ở đây không đọc được',
     'write.unreadable.some':
         'Không đọc được một số dữ liệu đã lưu về một lần ghi hoặc một bản sao lưu. Dữ liệu đó có thể bị hỏng, và có thể nói về một sự cố chưa được giải quyết. Nó được giữ nguyên.',
@@ -404,7 +406,7 @@ export const viController: LanguageData = {
     'write.step.checkOld':
         'Khi Revvia hỏi, hãy chọn "Cùng một bộ, đã được tắt". Nếu Revvia không hỏi, hãy dùng "Đã tắt và bật lại, so sánh". Chỉ việc này mới cho thấy cài đặt cũ được giữ.',
     'write.step.canId':
-        'Không trả lời sau khi khởi động? CAN ID hoặc cài đặt bus CAN có thể đã khác. Hãy dùng giắc nối tiếp, hoặc ghi cài đặt cũ mà không đọc trước.',
+        'Không trả lời sau khi khởi động? CAN ID hoặc cài đặt bus CAN có thể đã khác. Hãy nhấn "Thử lại", khi đó Revvia cũng tìm các CAN ID khác. Nếu không được, hãy dùng giắc nối tiếp, hoặc ghi cài đặt cũ mà không đọc trước.',
     'write.step.power':
         'Nếu nó không trả lời, hãy tắt xe, chờ 10 giây, bật lại, rồi kết nối lại.',
     'write.step.oldAgain':
@@ -485,7 +487,7 @@ export const viController: LanguageData = {
     'risk.calibration':
         'Nếu số này sai, các giới hạn điện áp và dòng điện có thể không bảo vệ được pin và bộ điều khiển. Các tài liệu hướng dẫn cho rằng không cần thay đổi giá trị này.',
     'risk.canId':
-        'Việc này nhiều khả năng thay đổi CAN ID của bộ điều khiển. Revvia, các chương trình khác và màn hình của xe có thể không còn liên lạc được với nó nữa.',
+        'Việc này nhiều khả năng thay đổi CAN ID của bộ điều khiển. Các chương trình khác và màn hình của xe có thể không còn liên lạc được với nó nữa.',
     'risk.directionPort':
         'Theo tên gọi, chức năng này thay đổi chiều quay của động cơ, có thể theo một góc. Nếu không khớp, động cơ có thể rung giật, quay sai chiều hoặc quay mất kiểm soát, có thể cả khi đang chạy.',
     'risk.fluxWeakening':
@@ -579,6 +581,8 @@ export const viController: LanguageData = {
         'Đọc lúc {time}, không phải trực tiếp. Bộ điều khiển bây giờ có thể đã khác.',
     'notice.locked':
         'Bộ điều khiển này đang bị khóa. Với số 15 ở mục hãng, nó không lưu cài đặt nào mà bạn ghi.',
+    'notice.channel':
+        'Bộ điều khiển này dùng kênh CAN {channel}, nên các thiết bị khác có thể không nghe thấy nó. Hãy để xe bật cho đến khi bộ điều khiển trở lại kênh A.',
     'notice.noAnswer':
         'Bộ điều khiển không trả lời. Hãy bật xe, và kiểm tra bộ chuyển đổi.',
     'notice.noAnswerBluetooth':
@@ -1435,7 +1439,7 @@ export const viController: LanguageData = {
         'Những mục này có thể làm xe di chuyển, hoặc làm bộ điều khiển ngừng hoạt động.',
     'dangerous.canId': 'CAN ID',
     'dangerous.canIdHelp':
-        'Nhiều khả năng được chọn trong tab Cổng, bằng "CAN ID A" đến "CAN ID H". Sau khi thay đổi, các chương trình dùng ID cũ có thể không còn liên lạc được với bộ điều khiển nữa.',
+        'Được chọn bằng cổng PD15 trong tab Cổng, với "CAN ID A" đến "CAN ID H". Hầu hết các chương trình chỉ liên lạc được với bộ điều khiển ở A. Revvia tìm các bộ điều khiển khác bằng "Thử lại".',
     'dangerous.canIdNone':
         'Không có cổng nào chọn CAN ID, nên có khả năng là mặc định (A).',
     'dangerous.canIdPort': 'được chọn bởi cổng {name}',
@@ -1501,6 +1505,8 @@ export const viController: LanguageData = {
     'firmware.again': 'Quay lại',
     'problem.firmwareFile':
         'Đây không phải là firmware cho bộ điều khiển có bus CAN, hoặc tệp bị hỏng.',
+    'problem.firmwareChannel':
+        'Bộ điều khiển dùng kênh CAN khác. Trước tiên hãy chuyển nó sang kênh A.',
     'problem.firmwareAdapter':
         'Bộ chuyển đổi này không thể nạp firmware. Hãy dùng Revvia CAN Bridge, bộ chuyển đổi USB CAN hoặc bộ chuyển đổi USB màu xanh dương.',
     'problem.firmwareRefused':

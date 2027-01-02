@@ -6,7 +6,9 @@ import {
     Subject,
 } from 'rxjs';
 import { BluetoothService, BluetoothState } from './bluetooth.service';
+import { adapterChannel, selectedChannel } from '../controller/can-channel';
 import { changedFields, Settings } from '../controller/field-values';
+import { CHANNELS, USUAL_CHANNEL } from '../controller/channels';
 import { ControllerLink, LinkSession } from '../controller/controller-link';
 import { di } from 'fudgel';
 import type { CanUploadOptions } from '../firmware/can-upload';
@@ -42,7 +44,7 @@ export interface ControllerConnection {
     // In %, when this connection can hear the battery and it says so
     batteryLevel?(): number | null;
     cancelFirmware(order: FirmwareOrder): Promise<void>;
-    // It looks like the blue adapter.
+    // It looks like the blue adapter. This one and isBridge can use other CAN channels.
     isBlueAdapter?(): boolean;
     // It only passes on CAN frames, such as the Revvia CAN Bridge. Then it only writes after
     // reading.
@@ -62,10 +64,14 @@ export interface ControllerConnection {
     // again by itself. Returns false when that isn't possible.
     restart(): boolean;
     send(payload: Uint8Array): Promise<void>;
-    // The same as sendPage() for the message that sends the blue adapter back to the
-    // usual channel. Only that one gets it.
-    sendAdapterChannel(sending: (payload: Uint8Array) => void): Promise<void>;
-    // The same for the message that restarts the blue adapter
+    // Moves the adapter to another CAN channel. "sending" gets the message for that, if
+    // there is one.
+    sendAdapterChannel(
+        channel: string,
+        sending: (payload: Uint8Array) => void
+    ): Promise<void>;
+    // The same as sendPage() for the message that restarts the blue adapter. Only that
+    // one gets it.
     sendAdapterRestart(sending: (payload: Uint8Array) => void): Promise<void>;
     // Sends the next part of a firmware file. Only the blue adapter gets it.
     sendFirmware(order: FirmwareOrder): Promise<void>;
@@ -98,6 +104,8 @@ export type ControllerState =
     | 'reading'
     // Connected to the adapter, but the vehicle is silent. This keeps trying.
     | 'noAnswer'
+    // Asks on the other CAN channels
+    | 'searching'
     | 'live'
     | 'paused'
     // Settings are read to compare them. Nothing else is sent meanwhile.
@@ -112,6 +120,9 @@ export type ControllerState =
     | 'writing';
 
 export interface ControllerStatus {
+    // The CAN channel where the controller answered last. Null when that isn't known, such
+    // as on the serial connector.
+    channel: string | null;
     // Counts controllers. It changes when another one may be answering.
     connection: number;
     // Why the connection ended, in plain language. The next connection clears
@@ -126,6 +137,7 @@ export interface ControllerStatus {
 export const isFree = (state: ControllerState) =>
     state === 'reading' ||
     state === 'noAnswer' ||
+    state === 'searching' ||
     state === 'live' ||
     state === 'paused';
 
@@ -152,6 +164,8 @@ export interface RemoteSession {
 // What a restart can do while nothing else uses the connection. Everything fails after
 // the connection ended.
 export interface RestartSession {
+    // The same as in WriteSession
+    followChannel(settings: Settings): Promise<void>;
     // Null without an answer. Only right after read().
     live(): Promise<LiveData | null>;
     pause(ms: number): Promise<void>;
@@ -184,6 +198,8 @@ export interface UpdateSession extends UploadPort {
 // What a write can do while nothing else uses the connection. Everything fails
 // after the connection ended.
 export interface WriteSession {
+    // After a restart with these settings, the controller can be on another CAN channel.
+    followChannel(settings: Settings): Promise<void>;
     // The controller has these now, because of a write or not.
     finish(settings: Settings, isWritten: boolean): void;
     // Null without an answer. Only right after read().
@@ -225,8 +241,10 @@ const defaultConnection = (): ControllerConnection => {
         // A cable that doesn't send has to be plugged in again.
         restart: () => bluetoothService.restart(),
         send: (payload) => messageService.sendMessage(payload),
-        sendAdapterChannel: (sending) =>
-            messageService.sendAdapterChannel(sending),
+        sendAdapterChannel: (channel, sending) =>
+            bluetoothService.isBridge
+                ? bluetoothService.useChannel(channel)
+                : messageService.sendAdapterChannel(channel, sending),
         sendAdapterRestart: (sending) =>
             messageService.sendAdapterRestart(sending),
         sendFirmware: (order) => messageService.sendFirmware(order),
@@ -263,7 +281,8 @@ const defaultConnection = (): ControllerConnection => {
 };
 
 // Talks to the controller. By itself, it only sends LDGET and SHOW, which read, and
-// sends the blue adapter back to the usual channel when nobody answers.
+// moves the adapter to another CAN channel: when nobody answers, and after a restart that
+// changed the one of the controller.
 // WriteService sends settings and restarts the controller, with whileWriting(), and
 // RemoteService controls the motor, with whileRemote(). FirmwareService updates the
 // firmware, with whileUpdating(). RestartService restarts the controller or the
@@ -298,11 +317,18 @@ export class ControllerService {
         // Until the blue adapter uses the other channel, and a controller there has
         // answered
         channel: 500,
+        // For reading on one of many channels
+        searchTimeout: 1500,
     };
     // Also request the values of the motor's Q and D axis
     showAxes = false;
     // The user asked to read the settings.
-    private _asked: { done: () => void; promise: Promise<void> } | null = null;
+    private _asked: {
+        done: () => void;
+        promise: Promise<void>;
+        // Also on the other CAN channels
+        searches: boolean;
+    } | null = null;
     // The settings that the connected controller sent. Null when that isn't
     // certain. Never from a file, and without the changes of the user.
     private _calibration: Settings | null = null;
@@ -326,6 +352,7 @@ export class ControllerService {
     // Replies are late. Then only ask for one kind, and wait for longer.
     private _slow = false;
     private _status = new BehaviorSubject<ControllerStatus>({
+        channel: null,
         connection: 0,
         error: null,
         errorTime: null,
@@ -380,17 +407,24 @@ export class ControllerService {
         this._wake();
     }
 
-    // Reads the settings now. This is also "Try Again" when there is no answer.
-    // Resolves when reading succeeded or failed. The status says which.
-    read(): Promise<void> {
+    // "Try Again" when there is no answer
+    search() {
+        return this.read(true);
+    }
+
+    // Reads the settings now. Resolves when reading succeeded or failed. The status says
+    // which.
+    read(searches = false): Promise<void> {
         if (!isConnected(this.snapshot().state) || this._reserved) {
             return Promise.resolve();
         }
 
-        if (!this._asked) {
+        if (this._asked) {
+            this._asked.searches ||= searches;
+        } else {
             let done = () => {};
             const promise = new Promise<void>((resolve) => (done = resolve));
-            this._asked = { done, promise };
+            this._asked = { done, promise, searches };
             this._update({ state: 'reading' });
             this._wake();
         }
@@ -479,6 +513,7 @@ export class ControllerService {
             const session = this._writeSession(link, () => {});
 
             return task({
+                followChannel: session.followChannel,
                 live: session.live,
                 pause: session.pause,
                 read: session.read,
@@ -504,6 +539,12 @@ export class ControllerService {
     async whileUpdating(
         task: (session: UpdateSession) => Promise<void>
     ): Promise<void> {
+        // The program that receives the firmware is on that channel, too, and nobody has
+        // tried an update there.
+        if ((this.snapshot().channel ?? USUAL_CHANNEL) !== USUAL_CHANNEL) {
+            throw new Problem('firmwareChannel', 'REV_4746 Another channel');
+        }
+
         await this._whileReserved('updating', (link) => {
             const session = this._writeSession(link, () => {});
 
@@ -626,7 +667,12 @@ export class ControllerService {
             this._unanswered = false;
             const signal = this._link.begin();
             // This makes read() possible.
-            this._update({ error: null, state: 'reading' });
+            this._update({
+                // The blue adapter keeps the channel that it had.
+                channel: this.isBridge ? USUAL_CHANNEL : null,
+                error: null,
+                state: 'reading',
+            });
             this.read();
             this._run(signal);
         } else {
@@ -668,14 +714,17 @@ export class ControllerService {
     // pages don't say to which request they belong, so late ones of the last
     // request must be gone. A read that checks what was written has to wait for
     // quiet too, whatever happened before it.
-    private async _readPages({ quiet, request }: LinkSession) {
+    private async _readPages(
+        { quiet, request }: LinkSession,
+        timeout = this.timing.readTimeout
+    ) {
         if (this._incomplete) {
             await quiet(this.timing.settle);
         }
 
         const collector = new PageCollector();
         this._incomplete = true;
-        await request(ldgetPayload(), this.timing.readTimeout, (payload) =>
+        await request(ldgetPayload(), timeout, (payload) =>
             collector.add(payload)
         );
 
@@ -683,6 +732,11 @@ export class ControllerService {
             this._hasAnswered = true;
             this._incomplete = false;
             this._lastAnswer = steadyNow();
+            const channel = adapterChannel(collector.settings);
+
+            if (channel) {
+                this._update({ channel });
+            }
         } else {
             this._reportService.note(
                 `Reading failed: got pages ${collector.seen.join(', ') || 'none'}`
@@ -712,31 +766,93 @@ export class ControllerService {
         return false;
     }
 
-    // The blue adapter keeps its CAN channel, also without power. On another one than the
-    // controller, it looks as if nobody answers. Returns if something changed, so that
-    // reading again makes sense.
+    private get _hasChannels() {
+        return this.isBridge || !!this._connection.isBlueAdapter?.();
+    }
+
+    private async _useChannel(session: LinkSession, channel: string) {
+        this._reportService.note(`Adapter: CAN channel ${channel}`);
+        // Another controller may be there.
+        this._distrust();
+        await session.sendAdapterChannel(channel, this._writeTimeout);
+        this._update({ channel });
+
+        if (!this.isBridge) {
+            await session.pause(this.timing.channel);
+        }
+    }
+
+    // Nobody answered where the adapter is. The blue adapter keeps its channel, also
+    // without power, so it can be on the wrong one. That is repaired after connecting. When
+    // the user tries again, this looks for the controller on all channels. Without an
+    // answer, the adapter is on the usual one after that. Returns the settings.
     //
     // This comes after all attempts of a read, and not earlier: when the page was loaded
     // again during an update of the firmware, the adapter may still send the file. Most
     // updates are finished by then, but not all. Nobody knows what the adapter does with
     // this in the middle of one. It ignores LDGET then.
-    private async _resetChannel() {
-        if (this._hasAnswered || !this._connection.isBlueAdapter?.()) {
-            return false;
+    private async _search(searches: boolean, lastAnswer: number) {
+        if (
+            !this._hasChannels ||
+            (!searches && (this._hasAnswered || this.isBridge))
+        ) {
+            return null;
         }
 
-        await this._link.exclusive(async (session) => {
+        return this._link.exclusive(async (session) => {
             // A task that waited longer, such as a restart, may have had an answer.
-            if (this._hasAnswered) {
-                return;
+            if (this._lastAnswer !== lastAnswer) {
+                return null;
             }
 
-            this._reportService.note('Blue adapter: back to channel A');
-            await session.sendAdapterChannel(this.timing.writeTimeout);
-            await session.pause(this.timing.channel);
-        });
+            const tried = this.snapshot().channel;
+            let channels = [USUAL_CHANNEL];
 
-        return true;
+            if (searches) {
+                this._update({ state: 'searching' });
+                channels = [...CHANNELS].filter((x) => x !== tried);
+            }
+
+            for (const channel of channels) {
+                await this._useChannel(session, channel);
+                const settings = await this._readPages(
+                    session,
+                    this.timing.searchTimeout
+                );
+
+                if (settings) {
+                    return settings;
+                }
+            }
+
+            if (searches) {
+                await this._useChannel(session, USUAL_CHANNEL);
+            }
+
+            return null;
+        });
+    }
+
+    // Some versions only store the channel, and don't use it. So without an answer, this
+    // goes back to the last one.
+    private async _followChannel(session: LinkSession, settings: Settings) {
+        // Null when a blue adapter says something else in its settings than the known one.
+        const last = this.snapshot().channel ?? USUAL_CHANNEL;
+        const next = selectedChannel(settings);
+
+        if (!this._hasChannels || last === next) {
+            return;
+        }
+
+        await this._useChannel(session, next);
+
+        for (let i = 0; i < this.timing.readAttempts; i += 1) {
+            if (await this._readPages(session)) {
+                return;
+            }
+        }
+
+        await this._useChannel(session, last);
     }
 
     // Waits, but not when there is something to do.
@@ -848,16 +964,24 @@ export class ControllerService {
             }
         }
 
-        const success = await this._readSettings(
+        const lastAnswer = this._lastAnswer;
+        let success = await this._readSettings(
             signal,
             asked ? this.timing.readAttempts : 1
         );
-        // Once for each time that the user connects or tries again
-        const readsAgain = !success && !!asked && (await this._resetChannel());
 
-        // Somebody else had an answer meanwhile, so this isn't silence.
-        if (readsAgain && this._hasAnswered) {
-            return;
+        // Once for each time that the user connects or tries again
+        if (!success && asked) {
+            const settings = await this._search(asked.searches, lastAnswer);
+            signal.throwIfAborted();
+
+            if (settings) {
+                this._useSettings(settings);
+                success = true;
+            } else if (this._lastAnswer !== lastAnswer) {
+                // Somebody else had an answer meanwhile, so this isn't silence.
+                return;
+            }
         }
 
         // The user may have asked again while this was trying by itself.
@@ -873,8 +997,7 @@ export class ControllerService {
 
         asked?.done();
 
-        // After a reset, it reads again right away.
-        if (!success && !readsAgain && !this._asked) {
+        if (!success && !this._asked) {
             await this._rest(signal, this.timing.retryInterval);
         }
     }
@@ -939,6 +1062,7 @@ export class ControllerService {
         };
 
         if (
+            after.channel !== before.channel ||
             after.connection !== before.connection ||
             after.error !== before.error ||
             after.state !== before.state
@@ -987,6 +1111,7 @@ export class ControllerService {
 
         return {
             checkAwake,
+            followChannel: (settings) => this._followChannel(session, settings),
             finish,
             live: async () => {
                 const reply = await this._show(session, ShowKind.BATTERY);

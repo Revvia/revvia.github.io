@@ -127,6 +127,7 @@ const setup = (answer: Answer = goodAnswer) => {
         bridgeTimeout: 15,
         remoteTimeout: 15,
         channel: 5,
+        searchTimeout: 200,
     };
     running.push(() => transport.next('closed'));
     const live: LiveData[] = [];

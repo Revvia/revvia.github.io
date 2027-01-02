@@ -416,3 +416,22 @@ test('zeros are no settings, although their checksum is right', () => {
     const block = [...READ_ANSWER].fill(0, 12);
     assert.equal(settingsOf(block), null);
 });
+
+test('nothing of one controller is used for the next', async () => {
+    const { ask, pass, reached, read, say, talk } = setup();
+    await wait(VotolTalk.timing.quiet);
+    await read();
+    assert.equal(talk.canWrite, true);
+    const question = await ask({ kind: 'read' });
+    let isForgotten = false;
+    const forgetting = talk.forget().then(() => (isForgotten = true));
+    await wait(10);
+    // The last controller can still answer.
+    assert.equal(isForgotten, false);
+    pass();
+    reached(1);
+    say(READ_ANSWER);
+    await question.answer;
+    await forgetting;
+    assert.equal(talk.canWrite, false);
+});

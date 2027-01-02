@@ -12,6 +12,7 @@ export const idController: LanguageData = {
     'state.connecting': 'Menghubungkan…',
     'state.reconnecting': 'Menyambung ulang…',
     'state.reading': 'Membaca…',
+    'state.searching': 'Mencari…',
     'state.noAnswer': 'Tidak menjawab?',
     'state.live': 'Langsung',
     'state.paused': 'Dijeda',
@@ -36,6 +37,7 @@ export const idController: LanguageData = {
     'confirm.ready': 'Tombol untuk melanjutkan dapat digunakan sekarang.',
     'action.keep': 'Batal',
     'action.reconnect': 'Hubungkan lagi',
+    'action.moveChannel': 'Pindah ke kanal A',
     'action.restartAdapter': 'Mulai ulang adaptor',
     'action.showFaults': 'Tampilkan',
     'action.showUnlock': 'Buka kunci',
@@ -175,7 +177,7 @@ export const idController: LanguageData = {
     'write.check.backup':
         'Tidak ada cadangan baru. Isi kontroler saat ini dapat hilang selamanya.',
     'write.check.canId':
-        'Sebuah port memilih CAN ID. Setelah itu, adaptor ini mungkin tidak dapat menjangkau kontroler.',
+        'Sebuah port memilih CAN ID lain. Setelah itu, program lain dan layar kendaraan mungkin tidak dapat menjangkau kontroler.',
     'write.check.learning':
         'Self-learning aktif, sehingga motor penggerak mungkin berputar sendiri saat dihidupkan berikutnya. Motor penggerak terpasang dengan kuat dan dapat berputar bebas.',
     'write.check.sameInFile':
@@ -215,9 +217,9 @@ export const idController: LanguageData = {
     'write.notBlind': 'Jangan lakukan itu',
     'write.silentTitle': 'Kontroler tidak menjawab',
     'write.silent':
-        'Hidupkan kendaraan, dan periksa konektornya. Jika kontroler tidak pernah menjawab, misalnya setelah CAN ID yang salah, Anda dapat menulis tanpa membaca dahulu.',
+        'Jika "Coba lagi" tidak membantu, Anda dapat menulis tanpa membaca dahulu.',
     'write.silentRestart':
-        'Normal selama kendaraan mati. Hidupkan lagi, dan Revvia melanjutkan dengan sendirinya. Hanya jika kontroler tidak pernah menjawab, tulis tanpa membaca dahulu.',
+        'Normal selama kendaraan mati. Hidupkan lagi, dan Revvia melanjutkan dengan sendirinya. Jika tidak, tekan "Coba lagi". Hanya jika itu juga tidak membantu, tulis tanpa membaca dahulu.',
     'write.unreadable.title':
         'Sesuatu yang disimpan di sini tidak dapat dibaca',
     'write.unreadable.some':
@@ -411,7 +413,7 @@ export const idController: LanguageData = {
     'write.step.checkOld':
         'Ketika Revvia bertanya, pilih "Yang sama, sudah dimatikan". Jika Revvia tidak bertanya, gunakan "Sudah dimatikan dan dihidupkan, bandingkan". Hanya ini yang menunjukkan bahwa pengaturan lama bertahan.',
     'write.step.canId':
-        'Tidak ada jawaban setelah dihidupkan? CAN ID atau pengaturan CAN bus mungkin berbeda sekarang. Gunakan konektor serial, atau tulis pengaturan lama tanpa membaca dahulu.',
+        'Tidak ada jawaban setelah dihidupkan? CAN ID atau pengaturan CAN bus mungkin berbeda sekarang. Tekan "Coba lagi", lalu Revvia juga mencari CAN ID lain. Jika itu tidak membantu, gunakan konektor serial, atau tulis pengaturan lama tanpa membaca dahulu.',
     'write.step.power':
         'Jika kontroler tidak menjawab, matikan kendaraan, tunggu 10 detik, hidupkan, lalu hubungkan lagi.',
     'write.step.oldAgain':
@@ -492,7 +494,7 @@ export const idController: LanguageData = {
     'risk.calibration':
         'Dengan angka yang salah, batas tegangan dan arus mungkin tidak melindungi baterai dan kontroler. Manual-manual menganggap ini tidak perlu diubah.',
     'risk.canId':
-        'Ini kemungkinan mengubah CAN ID kontroler. Revvia, program lain, dan layar kendaraan mungkin tidak dapat menjangkaunya lagi.',
+        'Ini kemungkinan mengubah CAN ID kontroler. Program lain dan layar kendaraan mungkin tidak dapat menjangkaunya lagi.',
     'risk.directionPort':
         'Menurut namanya, ini mengubah arah putaran motor penggerak, mungkin sebesar suatu sudut. Jika tidak cocok, motor penggerak mungkin bergetar, berputar ke arah yang salah, atau berputar tak terkendali, mungkin juga saat berkendara.',
     'risk.fluxWeakening':
@@ -587,6 +589,8 @@ export const idController: LanguageData = {
         'Dibaca pada {time}, bukan data langsung. Kontroler mungkin berbeda sekarang.',
     'notice.locked':
         'Kontroler ini terkunci. Dengan angka 15 sebagai merek, kontroler tidak menyimpan satu pun pengaturan yang Anda tulis.',
+    'notice.channel':
+        'Kontroler ini memakai kanal CAN {channel}, jadi perangkat lain mungkin tidak mendengarnya. Biarkan kendaraan tetap hidup sampai kontroler kembali ke kanal A.',
     'notice.noAnswer':
         'Tidak ada jawaban dari kontroler. Hidupkan kendaraan, dan periksa adaptor.',
     'notice.noAnswerBluetooth':
@@ -1444,7 +1448,7 @@ export const idController: LanguageData = {
         'Ini dapat membuat kendaraan bergerak, atau membuat kontroler berhenti berfungsi.',
     'dangerous.canId': 'CAN ID',
     'dangerous.canIdHelp':
-        'Kemungkinan dipilih di tab Port, dengan "CAN ID A" sampai "CAN ID H". Setelah perubahan, program dengan ID lama mungkin tidak dapat menjangkau kontroler lagi.',
+        'Dipilih dengan port PD15 di tab Port, dengan "CAN ID A" sampai "CAN ID H". Kebanyakan program hanya dapat menjangkau kontroler di A. Revvia menemukan yang lain dengan "Coba lagi".',
     'dangerous.canIdNone':
         'Tidak ada port yang memilihnya, jadi kemungkinan yang berlaku adalah standarnya (A).',
     'dangerous.canIdPort': 'dipilih oleh port {name}',
@@ -1510,6 +1514,8 @@ export const idController: LanguageData = {
     'firmware.again': 'Kembali',
     'problem.firmwareFile':
         'Ini bukan firmware untuk kontroler dengan CAN bus, atau file rusak.',
+    'problem.firmwareChannel':
+        'Kontroler memakai kanal CAN lain. Pindahkan dahulu ke kanal A.',
     'problem.firmwareAdapter':
         'Adaptor ini tidak dapat mengunggah firmware. Gunakan Revvia CAN Bridge, adaptor CAN USB, atau adaptor USB biru.',
     'problem.firmwareRefused':

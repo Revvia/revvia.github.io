@@ -55,6 +55,8 @@ export const enUSFirmware: LanguageData = {
 
     'problem.firmwareFile':
         'This is not firmware for a controller with CAN bus, or the file is damaged.',
+    'problem.firmwareChannel':
+        'The controller uses another CAN channel. Move it to channel A first.',
     'problem.firmwareAdapter':
         'This adapter can not upload firmware. Use Revvia CAN Bridge, a USB CAN adapter or the blue USB adapter.',
     'problem.firmwareRefused':

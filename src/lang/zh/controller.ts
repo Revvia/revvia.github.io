@@ -12,6 +12,7 @@ export const zhController: LanguageData = {
     'state.connecting': '连接中…',
     'state.reconnecting': '重新连接中…',
     'state.reading': '读取中…',
+    'state.searching': '搜索中…',
     'state.noAnswer': '无应答？',
     'state.live': '实时',
     'state.paused': '已暂停',
@@ -34,6 +35,7 @@ export const zhController: LanguageData = {
     'confirm.ready': '继续按钮现在可用。',
     'action.keep': '取消',
     'action.reconnect': '重新连接',
+    'action.moveChannel': '移到通道 A',
     'action.restartAdapter': '重启适配器',
     'action.showFaults': '查看',
     'action.showUnlock': '解锁',
@@ -157,7 +159,7 @@ export const zhController: LanguageData = {
         '控制器报告：{faults}。它可能会错误地存储设置或根本不存储，或者电机可能会意外转动。（写入之后，“写入存储器”属于正常现象。请先重启。）我仍然要写入。',
     'write.check.backup': '没有新的备份。控制器中现有的内容可能会永久丢失。',
     'write.check.canId':
-        '有一个端口用于选择 CAN ID。之后此适配器可能无法连接到控制器。',
+        '有一个端口选择了另一个 CAN ID。之后其他程序和仪表可能无法连接到控制器。',
     'write.check.learning':
         '自学习已开启，因此下次启动时电机可能会自行转动。电机已牢固安装，并且可以自由转动。',
     'write.check.sameInFile': '{values} 文件中的内容与控制器相同。我要保留它。',
@@ -192,10 +194,9 @@ export const zhController: LanguageData = {
     'write.blindList': '如果您不打开任何内容，将发送下面的设置。',
     'write.notBlind': '不要这样做',
     'write.silentTitle': '控制器没有应答',
-    'write.silent':
-        '请打开车辆电源并检查插头。如果控制器始终没有应答，例如在写入了错误的 CAN ID 之后，您可以不先读取就写入。',
+    'write.silent': '如果“重试”没有帮助，您可以不先读取就写入。',
     'write.silentRestart':
-        '车辆电源关闭时，这是正常的。重新打开后，Revvia 会自动继续。只有当控制器始终没有应答时，才不先读取就写入。',
+        '车辆电源关闭时，这是正常的。重新打开后，Revvia 会自动继续。如果没有继续，请按“重试”。只有当这样也没有帮助时，才不先读取就写入。',
     'write.unreadable.title': '此处存储的某些内容无法读取',
     'write.unreadable.some':
         '存储的有关某次写入或备份的部分数据无法读取。它可能已损坏，也可能涉及尚未解决的问题。它会保持原样。',
@@ -361,7 +362,7 @@ export const zhController: LanguageData = {
     'write.step.checkOld':
         '当 Revvia 询问时，请选择“是同一个，曾关闭过”。如果没有询问，请使用“已关闭并重新打开，比较”。只有这样才能知道旧的设置是否会保留。',
     'write.step.canId':
-        '启动后没有应答？CAN ID 或 CAN 总线设置现在可能已经不同。请使用串口接头，或者不先读取，直接写入旧的设置。',
+        '启动后没有应答？CAN ID 或 CAN 总线设置现在可能已经不同。请按“重试”，Revvia 就会同时查找其他 CAN ID。如果没有帮助，请使用串口接头，或者不先读取，直接写入旧的设置。',
     'write.step.power':
         '如果控制器没有应答，请关闭车辆电源，等待 10 秒，再打开，然后重新连接。',
     'write.step.oldAgain':
@@ -437,7 +438,7 @@ export const zhController: LanguageData = {
     'risk.calibration':
         '如果数值错误，电压和电流的限值可能无法保护电池和控制器。各手册认为没有必要更改此项。',
     'risk.canId':
-        '这很可能会更改控制器的 CAN ID。Revvia、其他程序和仪表可能都无法再连接到它。',
+        '这很可能会更改控制器的 CAN ID。其他程序和仪表可能都无法再连接到它。',
     'risk.directionPort':
         '从名称来看，此功能会改变电机的方向，也许是改变一个角度。如果不匹配，电机可能会抖动、反转或飞车，也许在行驶中也会发生。',
     'risk.fluxWeakening': '过大可能会使电机磁铁的磁性永久减弱，并烧毁控制器。',
@@ -522,6 +523,8 @@ export const zhController: LanguageData = {
     'notice.last': '读取时间 {time}，不是实时的。控制器现在可能已不同。',
     'notice.locked':
         '此控制器已被锁定。品牌编号为 15 时，它不会存储您写入的任何设置。',
+    'notice.channel':
+        '此控制器使用 CAN 通道 {channel}，因此其他设备可能收不到它的消息。在它回到通道 A 之前，请让车辆电源保持打开。',
     'notice.noAnswer': '控制器没有应答。请打开车辆电源，并检查适配器。',
     'notice.noAnswerBluetooth':
         '常见的蓝牙适配器没有 CAN 总线。它只能在控制器的串口接头上工作。',
@@ -1333,7 +1336,7 @@ export const zhController: LanguageData = {
     'dangerous.intro': '这些功能可能会使车辆移动，或使控制器停止工作。',
     'dangerous.canId': 'CAN ID',
     'dangerous.canIdHelp':
-        '很可能在“端口”标签页上用“CAN ID A”到“CAN ID H”选择。更改之后，使用旧 ID 的程序可能无法再连接到控制器。',
+        '由“端口”标签页上的端口 PD15 选择，用“CAN ID A”到“CAN ID H”。大多数程序只能连接到使用 A 的控制器。Revvia 用“重试”可以找到其他的。',
     'dangerous.canIdNone': '没有端口选择 CAN ID，因此很可能是默认值 (A)。',
     'dangerous.canIdPort': '由端口 {name} 选择',
     'dangerous.restart': '重启',
@@ -1393,6 +1396,8 @@ export const zhController: LanguageData = {
     'firmware.again': '返回',
     'problem.firmwareFile':
         '这不是用于带 CAN 总线的控制器的固件，或者文件已损坏。',
+    'problem.firmwareChannel':
+        '控制器使用了另一个 CAN 通道。请先把它移到通道 A。',
     'problem.firmwareAdapter':
         '此适配器不能刷写固件。请使用 Revvia CAN Bridge、USB CAN 适配器或蓝色 USB 适配器。',
     'problem.firmwareRefused':

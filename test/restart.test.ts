@@ -41,8 +41,12 @@ beforeEach(() => {
 });
 afterEach(endTest);
 
-const setup = (settings: readonly number[] = EXAMPLE, isBlue = true) => {
-    const tab = openTab();
+const setup = (
+    settings: readonly number[] = EXAMPLE,
+    isBlue = true,
+    adapter = {}
+) => {
+    const tab = openTab(navigator.locks, adapter);
     const device = new SimulatedController(settings);
     device.mayReset = true;
     const service = new RestartService(
@@ -99,6 +103,21 @@ test('the controller restarts once, and is read again', async () => {
     // Before anything that needs the calibration
     assert.equal(sent[at + 1], 'LDGET');
     assert.deepEqual(t.device.wrong, []);
+});
+
+test('the adapter follows the controller to another channel', async () => {
+    // Port PD15 selects channel C, but the controller didn't start again since.
+    const t = setup(EXAMPLE.with(100, 125), true, {
+        isBlueAdapter: () => true,
+    });
+    await t.connect();
+    await t.live();
+    assert.equal(t.device.adapterChannel, 'A');
+    await t.service.restartController();
+    await t.live();
+    assert.equal(t.device.channel, 'C');
+    assert.equal(t.device.adapterChannel, 'C');
+    assert.equal(t.error(), null);
 });
 
 test('nothing is said when the controller ignores it', async () => {

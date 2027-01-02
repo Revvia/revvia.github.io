@@ -12,6 +12,7 @@ export const jaController: LanguageData = {
     'state.connecting': '接続処理中…',
     'state.reconnecting': '再接続中…',
     'state.reading': '読み取り中…',
+    'state.searching': '検索中…',
     'state.noAnswer': '応答なし？',
     'state.live': 'ライブ',
     'state.paused': '一時停止',
@@ -34,6 +35,7 @@ export const jaController: LanguageData = {
     'confirm.ready': '続行ボタンが使えるようになりました。',
     'action.keep': 'キャンセル',
     'action.reconnect': '再接続',
+    'action.moveChannel': 'チャンネルAに移す',
     'action.restartAdapter': 'アダプターを再起動',
     'action.showFaults': '表示',
     'action.showUnlock': 'ロック解除',
@@ -173,7 +175,7 @@ export const jaController: LanguageData = {
     'write.check.backup':
         '新しいバックアップがありません。コントローラーの現在の内容が永久に失われることがあります。',
     'write.check.canId':
-        'ポートでCAN IDが選択されています。その後は、このアダプターでコントローラーに接続できなくなるおそれがあります。',
+        'ポートで別のCAN IDが選択されています。その後は、ほかのプログラムやディスプレイからコントローラーに接続できなくなるおそれがあります。',
     'write.check.learning':
         '自己学習がオンなので、次の起動時にモーターがひとりでに回転するおそれがあります。モーターはしっかり固定されており、自由に回転できます。',
     'write.check.sameInFile':
@@ -212,9 +214,9 @@ export const jaController: LanguageData = {
     'write.notBlind': 'この方法は使わない',
     'write.silentTitle': 'コントローラーが応答しません',
     'write.silent':
-        '車両の電源を入れ、プラグを確認してください。誤ったCAN IDを書き込んだ後などで、まったく応答しない場合は、先に読み取らずに書き込めます。',
+        '「再試行」で解決しない場合は、先に読み取らずに書き込めます。',
     'write.silentRestart':
-        '車両の電源が切れている間は、これが正常です。もう一度電源を入れると、Revviaは自動的に続行します。まったく応答しない場合にだけ、先に読み取らずに書き込んでください。',
+        '車両の電源が切れている間は、これが正常です。もう一度電源を入れると、Revviaは自動的に続行します。続行しない場合は、「再試行」を押してください。それでも解決しない場合にだけ、先に読み取らずに書き込んでください。',
     'write.unreadable.title': '保存されている内容の一部を読み取れません',
     'write.unreadable.some':
         '書き込みまたはバックアップについて保存されているデータの一部を読み取れません。破損している可能性があり、未解決の問題に関するものである可能性もあります。データはそのまま残ります。',
@@ -410,7 +412,7 @@ export const jaController: LanguageData = {
     'write.step.checkOld':
         'Revviaから質問されたら、「同じもの、電源を切った」を選んでください。質問がなければ、「電源を入れ直したので比較」を使ってください。古い設定が残ることは、これでしかわかりません。',
     'write.step.canId':
-        '起動した後に応答がありませんか?CAN IDまたはCANバスの設定が変わっている可能性があります。シリアルコネクターを使うか、先に読み取らずに古い設定を書き込んでください。',
+        '起動した後に応答がありませんか?CAN IDまたはCANバスの設定が変わっている可能性があります。「再試行」を押すと、RevviaはほかのCAN IDも探します。それでも解決しない場合は、シリアルコネクターを使うか、先に読み取らずに古い設定を書き込んでください。',
     'write.step.power':
         '応答しない場合は、車両の電源を切り、10秒待ってから電源を入れ、もう一度接続してください。',
     'write.step.oldAgain':
@@ -492,7 +494,7 @@ export const jaController: LanguageData = {
     'risk.calibration':
         '数値を誤ると、電圧と電流の制限がバッテリーとコントローラーを保護しないおそれがあります。各マニュアルでは、変更する必要はないとされています。',
     'risk.canId':
-        'おそらく、コントローラーのCAN IDが変わります。Revvia、ほかのプログラム、ディスプレイからコントローラーに接続できなくなるおそれがあります。',
+        'おそらく、コントローラーのCAN IDが変わります。ほかのプログラムやディスプレイからコントローラーに接続できなくなるおそれがあります。',
     'risk.directionPort':
         '名前からすると、モーターの回転方向を変えます。角度で変えるのかもしれません。合っていないと、モーターが振動する、逆に回転する、または暴走するおそれがあり、走行中に起こる可能性もあります。',
     'risk.fluxWeakening':
@@ -587,6 +589,8 @@ export const jaController: LanguageData = {
         '{time}に読み取ったもので、ライブではありません。コントローラーの内容は、現在は違っている可能性があります。',
     'notice.locked':
         'このコントローラーはロックされています。ブランドの番号が15の場合、書き込んだ設定は一つも保存されません。',
+    'notice.channel':
+        'このコントローラーはCANチャンネル{channel}を使っているため、ほかの機器が受信できない可能性があります。チャンネルAに戻るまで、車両の電源を入れたままにしてください。',
     'notice.noAnswer':
         'コントローラーが応答しません。車両の電源を入れ、アダプターを確認してください。',
     'notice.noAnswerBluetooth':
@@ -1452,7 +1456,7 @@ export const jaController: LanguageData = {
         'これらは、車両を動かしたり、コントローラーを動作しなくしたりすることがあります。',
     'dangerous.canId': 'CAN ID',
     'dangerous.canIdHelp':
-        'おそらく、「ポート」タブの「CAN ID A」から「CAN ID H」までで選択されています。変更した後は、古いIDを使うプログラムからコントローラーに接続できなくなるおそれがあります。',
+        '「ポート」タブのポートPD15で、「CAN ID A」から「CAN ID H」までの中から選択されます。ほとんどのプログラムは、Aのコントローラーにしか接続できません。Revviaは「再試行」でほかのチャンネルのコントローラーも見つけます。',
     'dangerous.canIdNone':
         'どのポートも選択していないため、既定値(A)の可能性が高いです。',
     'dangerous.canIdPort': 'ポート{name}で選択',
@@ -1522,6 +1526,8 @@ export const jaController: LanguageData = {
     'firmware.again': '戻る',
     'problem.firmwareFile':
         'これはCANバス付きコントローラー用のファームウェアではないか、ファイルが破損しています。',
+    'problem.firmwareChannel':
+        'コントローラーは別のCANチャンネルを使っています。先にチャンネルAに移してください。',
     'problem.firmwareAdapter':
         'このアダプターではファームウェアを書き込めません。Revvia CAN Bridge、USB CANアダプター、または青いUSBアダプターを使用してください。',
     'problem.firmwareRefused':
