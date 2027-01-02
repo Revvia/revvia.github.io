@@ -3,7 +3,7 @@
 How Revvia turns the motor, what is known about it, and why it does it in this way.
 
 - **Recording**: seen in a recording of the CAN bus of a vehicle with a Votol controller on 2026-12-28, mostly while the original software (EM_V3-40 and V3-50) controlled it.
-- **Code**: read in the program of the EM150-3, version 94, and where it says so also in version 30. The one in that vehicle is close to them, but not the same.
+- **Code**: read in the program of firmware version 94, and where it says so also in version 30. The controller of that vehicle has version 94.
 - **Guess**: nobody checked it.
 
 Remote control was tried with Revvia on one vehicle on 2026-12-28, with the wheel in the air: with 5 % and 30 %, forward and reverse. Nobody has tried the throttle calibration on a vehicle yet.

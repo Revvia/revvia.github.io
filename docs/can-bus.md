@@ -72,11 +72,39 @@ The controller also sends its live values all the time, with extended IDs such a
 
 A recording on a Sondors Metacycle with variant F fits: the live values had 1.19 times the rpm of these messages.
 
-No message in firmware 94 or 30 sets the size of the wheel or the unit of the speed. The display decides that.
+No message in firmware 94 or 30 sets the size of the wheel or the unit of the speed. The display decides that, see [below](#the-display).
+
+Byte 1 of `10261022` has the gear and some switches. The table is from the program of firmware 94, and everything but low, high, neutral and locked was also seen on a Sondors Metacycle:
+
+| Bits | Meaning                                             |
+| ---- | --------------------------------------------------- |
+| `c0` | Gear: `00` low, `40` mid, `80` high, `c0` sport     |
+| `30` | `00` park, `30` forward, `10` reverse, `20` neutral |
+| `08` | The side stand is down                              |
+| `04` | Cruise control is on                                |
+| `02` | Brake                                               |
+| `01` | Locked                                              |
+
+**On another channel, these IDs move too.** In firmware 94, the function of port PD15 selects the [channel](blue-adapter.md#channels-a-to-h). Each channel after A takes 2 off `3FF` and `3FE`, and 16 (hexadecimal `10`) off the four IDs that the controller sends by itself. Channel B was tried on a Sondors Metacycle:
+
+| Channel | Request and answer | By itself                                      |
+| ------- | ------------------ | ---------------------------------------------- |
+| A       | `3FF`, `3FE`       | `10261022`, `10261023`, `100855A0`, `100955A0` |
+| B       | `3FD`, `3FC`       | `10261012`, `10261013`, `10085590`, `10095590` |
+
+Reading, writing and restarting worked there as on channel A. The display no longer showed "P".
+
+## The display
+
+The display of the Sondors Metacycle sends the extended ID `1026105A` once a second. Bytes 0 and 1 are the odometer in km, with the low byte first, and byte 5 is the speed that it shows, in mph when it is set to mph. The message pauses while the settings of the display are open.
+
+The wheel circumference and the choice of mph or km/h stay in the display. Changing them there changed nothing on the CAN bus.
 
 ## The battery
 
-On the Sondors Metacycle, something sends the extended ID `10261051` every 0.1 seconds, even while the vehicle charges and the controller is silent. So it is probably the battery. Its byte 4, counting from 0, is a whole number that fell from 66 to 62 during a day of use while the resting voltage fell too, and rose while charging. The bars of the vehicle's display follow it. So Revvia shows it as the battery level in %. What the other bytes mean is unknown.
+On the Sondors Metacycle, something sends the extended ID `10261051` every 0.1 seconds, even while the vehicle charges and the controller is silent. So it is probably the battery. Its byte 4, counting from 0, is a whole number that fell from 66 to 62 during a day of use while the resting voltage fell too, and rose while charging. The bars of the vehicle's display follow it. So Revvia shows it as the battery level in %. What the other bytes mean is mostly unknown.
+
+**A silent CAN bus doesn't mean that the battery is disconnected.** That battery stops sending about 15 seconds after the last message of the controller or the charger. Turning the vehicle on or plugging in the charger wakes it. After it was disconnected, it stayed silent until the button of a battery activator was pressed.
 
 Revvia only uses a message with 8 bytes and a value up to 100, and shows nothing when the last one is older than 3 seconds. Another vehicle may use this ID for something else. Revvia never calculates a level from the voltage.
 

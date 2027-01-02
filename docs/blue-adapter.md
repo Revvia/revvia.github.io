@@ -20,7 +20,7 @@ All tests were done in December 2026 with one adapter. Others may have a differe
 - **Don't press "CLR DTC" or "offline"** in Votol's Windows program with this adapter. With the box for CAN ticked, that button sends `CLERR` (code). Other programs may use the same command to clear faults. Revvia doesn't send it.
 - **The version says nothing about your controller.** 2.32 and 1.13 come from the adapter (bench, vehicle).
 - **Two beeps after writing** mean that the controller confirmed it, **three** that it refused or didn't answer (bench). A confirmation only means that the message arrived undamaged. The controller sends it before it stores anything (code), so read the settings again after a restart.
-- **When it behaves strangely,** unplug it from USB and plug it in again. That sets it back (bench), except for the stored firmware file, which stays.
+- **When it behaves strangely,** unplug it from USB and plug it in again. That sets it back (bench), except for the stored firmware file and the [channel](#channels-a-to-h), which stay.
 - **After an update of the firmware,** two quick beeps and a green light mean that it worked (vehicle, bench), three beeps and a light that blinks red that it failed (bench). While it sends the file, it ticks and blinks green.
 
 ## `CLERR` doesn't clear faults
@@ -82,7 +82,7 @@ The adapter fills in some bytes, whatever the controller sent. The numbers are t
 | 49, 50   | Always `e8 71` (232 and 113), so software version 2.32 and hardware version 1.13. The controller had zeros there                                       |
 | 67       | Always `03`                                                                                                                                            |
 | 84       | The weak flux calibration, from byte 67 on the CAN bus. See [Two layouts](writing.md#two-layouts)                                                      |
-| 101      | Always `20`. As CAN bus settings, that would be channel A and 250 kbit/s                                                                               |
+| 101      | `20`: the adapter itself uses channel A and 250 kbit/s. On [another channel](#channels-a-to-h), it has that one                                        |
 | 112-118  | Leftovers without a meaning                                                                                                                            |
 
 Numbers of two bytes have the high byte first on the USB side, and the low byte first on the CAN bus.
@@ -145,9 +145,18 @@ All of this was seen on the bench, and the three steps also on a vehicle:
 
 A controller can be moved to another CAN channel with the function of port PD15. Then it uses other IDs. In version 94, channel A is `3FF` to the controller and `3FE` from it, and each further channel is 2 lower, down to `3F1` and `3F0` for H. Version 30 always uses A (code).
 
-- Used in the normal way, the adapter only takes answers with the ID `3FE`, so channel A (bench).
-- In Votol's program, the last two letters of `SHOW` select the channel (`O` is A, up to `V` for H) and the speed (code). If the adapter obeys that is not known.
-- **So don't change the channel of your controller.** With this adapter, you may not be able to reach it any more, also not to change it back.
+The last two letters of `SHOW` select the channel and the speed (code). The adapter obeys them (bench):
+
+| Letter | Meaning                                                                           |
+| ------ | --------------------------------------------------------------------------------- |
+| Third  | The channel: `O` is A, `P` is B, up to `V` for H                                  |
+| Fourth | The speed: `W` is 1 Mbit/s, `X` 500, `Y` 250 and `Z` 125 kbit/s, `A` is automatic |
+
+- With `Y`, it used the right IDs on all eight channels, and reading the settings worked (bench).
+- **Never send another speed than `Y` to a vehicle with 250 kbit/s.** After `W` with the channels B to H, nothing readable came at 250 kbit/s (bench). A wrong speed can disturb the bus.
+- **It keeps the channel, also without power** (bench, vehicle). Then a controller on channel A doesn't answer, and unplugging the adapter doesn't help.
+- The normal `SHOW` doesn't change the channel, although its letters would mean channel A and 1 Mbit/s. `SHOY` brings the adapter back to channel A (bench).
+- **Don't change the channel of your controller.** Revvia only uses channel A, so it wouldn't get an answer any more.
 
 ## Electrical
 
