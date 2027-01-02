@@ -2,10 +2,13 @@ import assert from 'node:assert/strict';
 import { afterEach, beforeEach, test } from 'node:test';
 import { beginTest, endTest, EXAMPLE, openTab, whenDone } from './write-tab';
 import { SimulatedController } from './write-controller';
+import { EditService } from '../src/services/edit.service';
+import { Problem } from '../src/controller/problem';
 import { until, wait } from './helpers';
 
 // The blue adapter keeps its CAN channel, also without power. On another one than the
-// controller, nobody answers, and then it is sent back to channel A.
+// controller, nobody answers, and then it is sent back to channel A. The controller can
+// be on another one, too. "Try Again" finds it, and the next write can move it back.
 
 beforeEach(beginTest);
 afterEach(endTest);
@@ -125,4 +128,179 @@ test('an answer to somebody else meanwhile is no silence', async () => {
     assert.equal(t.tab.controller.snapshot().state, 'live');
     assert.equal(t.resets(), 0);
     assert.equal(t.device.adapterChannel, 'C');
+});
+
+const PD15 = 100;
+const withPort = (value: number) => EXAMPLE.with(PD15, value);
+
+// As the settings arrive through the blue adapter: with its own channel
+const throughAdapter = (t: ReturnType<typeof setup>) => {
+    t.device.before = () => {
+        t.device.running[0] = 20;
+        t.device.running[49] = 232;
+        t.device.running[50] = 113;
+        t.device.running[101] =
+            0x20 + 'ABCDEFGH'.indexOf(t.device.adapterChannel);
+    };
+};
+
+test('trying again finds a controller on every channel', async () => {
+    for (const channel of 'BCDEFGH') {
+        const t = setup();
+        t.device.channel = channel;
+        await t.connect();
+        await t.silence();
+        assert.equal(t.device.adapterChannel, 'A');
+        const states: string[] = [];
+        t.tab.controller.status().subscribe((x) => states.push(x.state));
+        await t.tab.controller.search();
+        await t.live();
+        assert.equal(t.device.adapterChannel, channel);
+        assert.equal(t.tab.controller.snapshot().channel, channel);
+        assert.ok(states.includes('searching'));
+        endTest();
+        beginTest();
+    }
+});
+
+test('without a controller, the search ends on channel A', async () => {
+    const t = setup();
+    t.device.silent = true;
+    await t.connect();
+    await t.silence();
+    const before = t.device.received.length;
+    await t.tab.controller.search();
+    await t.silence();
+    assert.equal(t.device.adapterChannel, 'A');
+    const moves = t
+        .sent()
+        .slice(before)
+        .filter((x) => x !== 'LDGE');
+    // A was tried right before.
+    assert.deepEqual(
+        moves,
+        [...'PQRSTUVO'].map((x) => `SH${x}Y`)
+    );
+    t.device.silent = false;
+    await t.live();
+});
+
+test('trying again also finds one that moved after it answered', async () => {
+    const t = setup();
+    await t.connect();
+    await t.live();
+    t.device.channel = 'D';
+    await t.silence();
+    await t.tab.controller.search();
+    await t.live();
+    assert.equal(t.device.adapterChannel, 'D');
+});
+
+test('a serial adapter never searches', async () => {
+    const t = setup(false);
+    t.device.silent = true;
+    await t.connect();
+    await t.silence();
+    await t.tab.controller.search();
+    assert.deepEqual(new Set(t.sent()), new Set(['LDGE']));
+    assert.equal(t.tab.controller.snapshot().channel, null);
+});
+
+test('the settings say on which channel the blue adapter is', async () => {
+    const t = setup();
+    throughAdapter(t);
+    t.device.channel = 'F';
+    t.device.adapterChannel = 'F';
+    await t.connect();
+    await t.live();
+    assert.equal(t.tab.controller.snapshot().channel, 'F');
+});
+
+const moveBack = async (t: ReturnType<typeof setup>) => {
+    const { settings, write } = t.tab;
+    const edit = new EditService();
+    Object.assign(edit, { _settingsService: settings });
+    edit.selectUsualChannel(write.source().had);
+    await write.write(t.tab.plan(), undefined, true);
+    assert.equal(write.snapshot().failure, null);
+    await t.live();
+};
+
+test('a write moves the controller away and back, with what the port had', async () => {
+    const before = withPort(18);
+    const t = setup();
+    throughAdapter(t);
+    t.device.memory = [...before];
+    t.device.running = [...before];
+    await t.connect();
+    t.tab.settings.setText('portPd15Program', '125');
+    await t.tab.write.write(t.tab.plan(), undefined, true);
+    await t.live();
+    assert.equal(t.device.channel, 'C');
+    assert.equal(t.device.adapterChannel, 'C');
+    assert.equal(t.tab.write.snapshot().failure, null);
+
+    await moveBack(t);
+    assert.equal(t.device.channel, 'A');
+    assert.equal(t.device.adapterChannel, 'A');
+    assert.equal(t.tab.controller.snapshot().channel, 'A');
+    assert.equal(t.device.memory[PD15], 18);
+});
+
+test('without older settings, the port selects channel A', async () => {
+    const t = setup();
+    // With a pull-up, which stays
+    t.device.memory = [...withPort(0x80 | 120)];
+    t.device.running = [...t.device.memory];
+    t.device.channel = 'H';
+    await t.connect();
+    await t.silence();
+    await t.tab.controller.search();
+    await t.live();
+    await moveBack(t);
+    assert.equal(t.device.memory[PD15], 0xff);
+    assert.equal(t.device.adapterChannel, 'A');
+});
+
+test('the adapter goes back when the controller only stores the channel', async () => {
+    const t = setup();
+    t.device.usesChannel = false;
+    await t.connect();
+    // Then it is known where the adapter is.
+    t.device.silent = true;
+    await t.silence();
+    await t.tab.controller.search();
+    t.device.silent = false;
+    await t.live();
+    t.tab.settings.setText('portPd15Program', '126');
+    await t.tab.write.write(t.tab.plan(), undefined, true);
+    await t.live();
+    assert.equal(t.device.adapterChannel, 'A');
+    assert.equal(t.device.memory[PD15] & 0x7f, 126);
+});
+
+test('a write that changes no channel never moves the adapter', async () => {
+    const t = setup();
+    throughAdapter(t);
+    await t.connect();
+    t.tab.settings.setText('busCurrentLimit', '50');
+    await t.tab.write.write(t.tab.plan(), undefined, true);
+    await t.live();
+    assert.deepEqual(
+        t.sent().filter((x) => /^SH.Y/.test(x)),
+        []
+    );
+});
+
+test('there is no update of the firmware on another channel', async () => {
+    const t = setup();
+    t.device.channel = 'B';
+    await t.connect();
+    await t.silence();
+    await t.tab.controller.search();
+    await t.live();
+    await assert.rejects(
+        t.tab.controller.whileUpdating(async () => assert.fail('It began')),
+        (error: Problem) => error.id === 'firmwareChannel'
+    );
 });

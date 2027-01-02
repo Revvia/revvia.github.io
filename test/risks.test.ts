@@ -147,16 +147,18 @@ test('some values are only dangerous above a limit', () => {
 const port = (program: number) => set(zeros(), { portSwdProgram: program });
 const PARTS = ['portSwdFud', 'portSwdLa', 'portSwdSw'] as const;
 
-test('every CAN ID is a risk, to it and away from it', () => {
-    for (let program = 120; program < 128; program += 1) {
+test('every CAN ID is a risk, but not the usual one, or away from it', () => {
+    for (let program = 120; program < 127; program += 1) {
         assert.equal(risk('portPd0Program', program), 'canId');
-        assert.equal(risk('portSwdProgram', 0, port(program)), 'canId');
+        assert.equal(risk('portSwdProgram', 0, port(program)), '');
+        assert.equal(risk('portSwdProgram', 127, port(program)), '');
         // The other parts don't select it.
         assert.equal(risk('portSwdLa', 1, port(program)), '');
         // Also when a brake is lost with it
         assert.equal(risk('portPb9Program', program), 'safetyPort,canId');
     }
 
+    assert.equal(risk('portPd0Program', 127), '');
     assert.equal(risk('portPd0Program', 2), '');
     assert.equal(risk('portPd0Program', 119), '');
 });

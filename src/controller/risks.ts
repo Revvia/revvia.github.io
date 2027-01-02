@@ -170,8 +170,9 @@ const PORT_RISKS: [RiskId, 'any' | 'gets' | 'loses', number[]][] = [
     // Park, throttle enable, the seat switch, and the key interlock
     ['interlockPort', 'loses', [16, 29, 49, 55, 57, 60, 64, 66, 67]],
 ];
-// CAN IDs are 120 and up.
+// CAN IDs are 120 and up. The last one is the usual one.
 export const FIRST_CAN_ID = 120;
+export const USUAL_CAN_ID = 127;
 
 const portRisks = (from: Settings, to: Settings, name: FieldName): RiskId[] => {
     const [, id, part] = /^port(.*)(Fud|Io|La|Program|Sw)$/.exec(name)!;
@@ -184,8 +185,9 @@ const portRisks = (from: Settings, to: Settings, name: FieldName): RiskId[] => {
             (when !== 'loses' && functions.includes(after))
     ).map(([risk]) => risk);
 
-    // The other settings of a port don't select an ID.
-    if (part === 'Program' && Math.max(before, after) >= FIRST_CAN_ID) {
+    // The other settings of a port don't select an ID. Going back to the usual one is a
+    // repair.
+    if (part === 'Program' && after >= FIRST_CAN_ID && after !== USUAL_CAN_ID) {
         risks.push('canId');
     }
 

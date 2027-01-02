@@ -23,13 +23,14 @@ const SIZES: Record<number, number> = {
     0x0a: 2,
 };
 // The only IDs that the app wants without a ride
-const WANTED = [0x3fe, 0x3ff, 0x90261051];
+const isWanted = (id: number) =>
+    (id >= 0x3f0 && id <= 0x3ff) || id === 0x90261051;
 const FILTER = [
     [8, 0],
-    [9, 0, 0xfe, 3, 0, 0, 0xfe, 3, 0, 0],
-    [9, 0, 0xff, 3, 0, 0, 0xff, 3, 0, 0],
+    // Of all CAN channels
+    [9, 0, 0xf0, 3, 0, 0, 0xff, 3, 0, 0],
     [9, 1, 0x51, 0x10, 0x26, 0x10, 0x51, 0x10, 0x26, 0x10],
-    [10, 3],
+    [10, 2],
 ];
 
 const later = (ms = 0) => new Promise<void>((done) => setTimeout(done, ms));
@@ -360,7 +361,7 @@ export class SimBridge extends EventTarget {
     }
 
     private _say(frames: number[][]) {
-        this._stream(frames, 0x3fe, false);
+        this._stream(frames, this.controller.requestId - 1, false);
     }
 
     private async _send(bytes: number[]) {
@@ -398,7 +399,9 @@ export class SimBridge extends EventTarget {
         for (let at = 0; at < bytes.length; at += 12) {
             const [pause, flags, low, high] = bytes.slice(at);
 
-            if (flags !== 8 || low !== 0xff || high !== 3) {
+            const id = low + high * 256;
+
+            if (flags !== 8 || !(id & 1) || id < 0x3f1 || id > 0x3ff) {
                 this.wrong.push(`Not for the controller: ${bytes.slice(at)}`);
             }
 
@@ -417,8 +420,12 @@ export class SimBridge extends EventTarget {
             }
 
             const data = bytes.slice(at + 4, at + 12);
-            this._stream([data], 0x3ff, true);
-            this.controller.receive(data);
+            this._stream([data], id, true);
+
+            if (id === this.controller.requestId) {
+                this.controller.receive(data);
+            }
+
             count += 1;
         }
 
@@ -470,7 +477,7 @@ export class SimBridge extends EventTarget {
             this.wrong.push(`Another filter: ${this._filter?.join(' ')}`);
         }
 
-        if (isFiltered && !isOwn && !WANTED.includes(id)) {
+        if (isFiltered && !isOwn && !isWanted(id)) {
             return;
         }
 

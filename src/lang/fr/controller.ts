@@ -12,6 +12,7 @@ export const frController: LanguageData = {
     'state.connecting': 'Connexion…',
     'state.reconnecting': 'Reconnexion…',
     'state.reading': 'Lecture…',
+    'state.searching': 'Recherche…',
     'state.noAnswer': 'Sans réponse ?',
     'state.live': 'En direct',
     'state.paused': 'En pause',
@@ -37,6 +38,7 @@ export const frController: LanguageData = {
     'confirm.ready': 'Le bouton pour continuer est utilisable maintenant.',
     'action.keep': 'Annuler',
     'action.reconnect': 'Reconnecter',
+    'action.moveChannel': 'Passer au canal A',
     'action.restartAdapter': 'Redémarrer l’adaptateur',
     'action.showFaults': 'Afficher',
     'action.showUnlock': 'Déverrouiller',
@@ -422,7 +424,7 @@ export const frController: LanguageData = {
     'write.step.checkOld':
         'Quand Revvia pose la question, choisissez « Le même, il a été éteint ». S’il ne la pose pas, utilisez « Éteint et rallumé, comparer ». Cela seul montre que les anciens réglages restent.',
     'write.step.canId':
-        'Le contrôleur ne répond pas après le démarrage ? L’ID CAN ou les réglages du bus CAN sont peut-être différents maintenant. Utilisez le connecteur série, ou écrivez les anciens réglages sans lire d’abord.',
+        'Le contrôleur ne répond pas après le démarrage ? L’ID CAN ou les réglages du bus CAN sont peut-être différents maintenant. Appuyez sur « Réessayer », et Revvia cherche aussi d’autres ID CAN. Si cela n’aide pas, utilisez le connecteur série, ou écrivez les anciens réglages sans lire d’abord.',
     'write.step.power':
         'S’il ne répond pas, éteignez le véhicule, attendez 10 secondes, rallumez-le, et connectez-vous à nouveau.',
     'write.step.oldAgain':
@@ -504,7 +506,7 @@ export const frController: LanguageData = {
     'risk.calibration':
         'Avec un nombre faux, il se peut que les limites de tension et de courant ne protègent pas la batterie et le contrôleur. Les manuels ne voient pas de raison de le modifier.',
     'risk.canId':
-        'Cela change probablement l’ID CAN du contrôleur. Il se peut que Revvia, d’autres programmes et l’écran du véhicule ne puissent plus le joindre.',
+        'Cela change probablement l’ID CAN du contrôleur. Il se peut que d’autres programmes et l’écran du véhicule ne puissent plus le joindre.',
     'risk.directionPort':
         'D’après son nom, cette fonction change le sens de rotation du moteur, peut-être d’un certain angle. Si cela ne correspond pas, le moteur peut trembler, tourner dans le mauvais sens ou s’emballer, peut-être aussi pendant la conduite.',
     'risk.fluxWeakening':
@@ -595,6 +597,8 @@ export const frController: LanguageData = {
         'Lu à {time}, pas en direct. Le contrôleur est peut-être différent maintenant.',
     'notice.locked':
         'Ce contrôleur est verrouillé. Avec le numéro 15 comme marque, il ne mémorise aucun des réglages que vous écrivez.',
+    'notice.channel':
+        'Ce contrôleur utilise le canal CAN {channel}, donc il se peut que d’autres appareils ne l’entendent pas. Laissez le véhicule allumé jusqu’à ce que le contrôleur soit de nouveau sur le canal A.',
     'notice.noAnswer':
         'Pas de réponse du contrôleur. Allumez le véhicule, et vérifiez l’adaptateur.',
     'notice.noAnswerBluetooth':
@@ -1467,7 +1471,7 @@ export const frController: LanguageData = {
         'Ces réglages peuvent faire bouger un véhicule, ou empêcher un contrôleur de fonctionner.',
     'dangerous.canId': 'ID CAN',
     'dangerous.canIdHelp':
-        'Probablement sélectionné dans l’onglet « Ports », avec « ID CAN A » à « ID CAN H ». Après une modification, il se peut que les programmes avec l’ancien ID ne puissent plus joindre le contrôleur.',
+        'Sélectionné par le port PD15 dans l’onglet « Ports », avec « ID CAN A » à « ID CAN H ». La plupart des programmes ne peuvent joindre qu’un contrôleur sur A. Revvia trouve les autres avec « Réessayer ».',
     'dangerous.canIdNone':
         'Aucun port n’en sélectionne un, donc la valeur par défaut (A) est probable.',
     'dangerous.canIdPort': 'sélectionné par le port {name}',
@@ -1527,6 +1531,8 @@ export const frController: LanguageData = {
     'firmware.again': 'Retour',
     'problem.firmwareFile':
         'Ce n’est pas un firmware pour un contrôleur avec bus CAN, ou le fichier est endommagé.',
+    'problem.firmwareChannel':
+        'Le contrôleur utilise un autre canal CAN. Passez-le d’abord au canal A.',
     'problem.firmwareAdapter':
         'Le firmware peut être téléversé uniquement avec l’adaptateur USB bleu.',
     'problem.firmwareRefused':

@@ -39,7 +39,12 @@ export const BLUE_ADAPTER: readonly (readonly [number, number])[] = [
 // enough, because controllers on the serial connector had the same. Byte 67 doesn't
 // count, because the original software puts something else there when it saves a file.
 export const isFromBlueAdapter = (settings: Settings) =>
-    BLUE_ADAPTER.every(([i, x]) => i === 67 || settings[i] === x);
+    BLUE_ADAPTER.every(
+        ([i, x]) =>
+            i === 67 ||
+            // The last three bits are its channel.
+            (i === CAN_BYTE ? settings[i] & ~0x07 : settings[i]) === x
+    );
 
 // If the versions are from the controller, and not from a CAN adapter or nowhere
 export const hasVersions = (settings: Settings) =>

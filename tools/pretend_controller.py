@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Plays a Votol controller on a desk, to try reading and writing without a vehicle.
 
-usage: tools/pretend_controller.py [--port /dev/ttyACM0]
+usage: tools/pretend_controller.py [--port /dev/ttyACM0] [--channel C]
 
 Needs a CANable 2 with its serial (slcan) firmware or Revvia CAN Bridge, on Linux or macOS.
 Connect its H and L with those of the other adapter, the one to try, and nothing else.
@@ -9,7 +9,8 @@ NEVER USE THIS ON A VEHICLE. It listens first, and stops when anything is there.
 Ctrl+C.
 
 It has the settings of a Sondors Metacycle that were recorded on 2026-12-31. It keeps
-what is written, checks the checksum like the real one, and shows every request.
+what is written, checks the checksum like the real one, and shows every request. Like
+version 94, it uses the CAN channel that port PD15 selects, from the next restart.
 """
 
 import argparse
@@ -23,8 +24,13 @@ import termios
 import time
 import tty
 
+# On channel A. Each channel after it has 2 less. The answer has the ID below it.
 REQUEST = 0x3FF
-ANSWER = 0x3FE
+CHANNELS = "ABCDEFGH"
+REQUESTS = {REQUEST - 2 * i: name for i, name in enumerate(CHANNELS)}
+# The function of port PD15. In its lower 7 bits, 7f is channel A, and 78 is H.
+PORT = 99
+CHANNEL_A = 0x7F
 MARK = bytes.fromhex("55aaaa")
 SETTINGS = bytes.fromhex(
     "00025c033a020a7800e826260200000000fa00506464b80be02e7017042508781e0a7800"
@@ -58,18 +64,29 @@ def frames_of(message):
     return [message[i : i + 8] for i in range(0, len(message), 8)]
 
 
+def with_channel(settings, channel):
+    function = CHANNEL_A - CHANNELS.index(channel)
+
+    return settings[:PORT] + bytes([settings[PORT] & 0x80 | function]) + settings[PORT + 1 :]
+
+
 class Controller:
     """Understands the frames that are sent to a controller, and answers them."""
 
-    def __init__(self, say=print):
+    def __init__(self, say=print, settings=SETTINGS):
         self.say = say
-        self.stored = SETTINGS
+        self.stored = settings
         # What reading gives, until the next restart
-        self.shown = SETTINGS
+        self.shown = settings
+        self.select_channel()
         self.block = None
         self.is_live = False
         self.last = 0.0
         self.off_until = 0.0
+
+    def select_channel(self):
+        below = CHANNEL_A - (self.stored[PORT] & 0x7F)
+        self.request = REQUEST - 2 * (below if below < len(CHANNELS) else 0)
 
     def hear(self, data, now):
         """Returns the answers to a frame with the ID for requests."""
@@ -111,6 +128,8 @@ class Controller:
         elif data[0] == 0x02:
             self.say("restart")
             self.shown = self.stored
+            self.select_channel()
+            self.say(f"  it starts on channel {REQUESTS[self.request]}")
             self.off_until = now + RESTARTING
             return [bytes.fromhex("0255333200000900")]
         else:
@@ -298,15 +317,20 @@ class Player:
         for frame_id, data in self.canable.read(seconds):
             now = time.monotonic()
 
-            if frame_id != REQUEST or len(data) != 8:
+            if frame_id not in REQUESTS or len(data) != 8:
                 self.controller.say(f"!!! NOT FOR A CONTROLLER: {frame_id} {data.hex()}")
                 continue
 
             self.asked_at = now
             self.alone = 0
 
+            if frame_id != self.controller.request:
+                self.controller.say(f"channel {REQUESTS[frame_id]}: {data.hex()}, not for this one")
+                continue
+
+            # A restart can change the channel, but not where it is answered.
             for answer in self.controller.hear(data, now):
-                self.canable.send(ANSWER, answer)
+                self.canable.send(frame_id - 1, answer)
 
         now = time.monotonic()
         is_asked = self.asked_at is not None and now - self.asked_at < 10
@@ -336,11 +360,14 @@ def play(canable, controller):
 def main():
     parser = argparse.ArgumentParser(description="Plays a Votol controller on a desk")
     parser.add_argument("--port")
-    canable = Canable(parser.parse_args().port or find_port())
+    parser.add_argument("--channel", choices=CHANNELS, help="instead of A")
+    options = parser.parse_args()
+    settings = with_channel(SETTINGS, options.channel) if options.channel else SETTINGS
+    canable = Canable(options.port or find_port())
 
     try:
         canable.open()
-        play(canable, Controller(lambda text: print(text, flush=True)))
+        play(canable, Controller(lambda text: print(text, flush=True), settings))
     except KeyboardInterrupt:
         pass
     except OSError:

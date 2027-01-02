@@ -248,7 +248,7 @@ Byte 101, as Votol's programs use it: the second digit is the channel, from 0 = 
 - **The blue adapter puts its own channel there,** `20` for channel A. <E is="bench" />
 - **On serial, it is a leftover:** the last byte of the message before. In all 27 published files, it is the same as byte 118. <E is="recorded" on="files of other controllers" src="forum-main" />
 
-<span id="can-id"></span>**The real switch is the function of port PD15.** With a CAN ID function, version 94, 30 and 260S use [another channel](/docs/en/protocol/can/#channels) after the next start. Then the controller seems dead, because the program asks on channel A. <E is="firmware" fw="30, 94, 260S" /> Channel B and the way back were tried on a Metacycle. <E is="vehicle" /> That would explain reports that writing without reading first repaired a controller. <E is="guess" />
+<span id="can-id"></span>**The real switch is the function of port PD15.** With a CAN ID function, version 94, 30 and 260S use [another channel](/docs/en/protocol/can/#channels) after the next start. Then the controller seems dead for programs that only ask on channel A. <E is="firmware" fw="30, 94, 260S" /> Revvia can [find it and move it back](/docs/en/guides/connecting/#another-channel). Channel B and the way back were tried on a Metacycle. <E is="vehicle" /> That would explain reports that writing without reading first repaired a controller. <E is="guess" />
 
 ## Throttle voltages
 

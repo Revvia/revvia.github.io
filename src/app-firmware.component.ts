@@ -174,7 +174,9 @@ export class AppFirmwareComponent extends BaseComponent {
                     isConnected(state) && this._serialService.isBlueAdapter();
                 this.isSilent = state === 'noAnswer';
                 // Until the first answer, nobody knows if it is silent.
-                this.isReady = this.hasAdapter && state !== 'reading';
+                this.isReady =
+                    this.hasAdapter &&
+                    !['reading', 'searching'].includes(state);
                 this._showStart();
             }
         );

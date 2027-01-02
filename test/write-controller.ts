@@ -89,6 +89,8 @@ export class SimulatedController {
     // controller hears nothing. The adapter keeps its own, also without power.
     channel = 'A';
     adapterChannel = 'A';
+    // Port PD15 selects it, from the next start. Some versions only store it.
+    usesChannel = true;
     // How long the adapter needs to change it, in ms. It hears nothing until then.
     channelDelay = 10;
     // It only keeps what this returns.
@@ -129,6 +131,10 @@ export class SimulatedController {
     restart() {
         this._draft.clear();
         this.running = [...this.memory];
+
+        if (this.usesChannel) {
+            this.channel = 'HGFEDCBA'[(this.memory[100] & 0x7f) - 120] ?? 'A';
+        }
 
         if (this.setsFault) {
             this.faults &= ~(1 << 9);

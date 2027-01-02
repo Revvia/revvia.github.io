@@ -1,6 +1,7 @@
 import { ANSWER_ID, BIT_RATE, REQUEST_ID } from '../controller/votol-can';
 import { BATTERY_ID, BatteryLevel } from '../controller/battery-level';
 import type { CanAdapter } from './can-adapter';
+import { CHANNELS, idOffset, USUAL_CHANNEL } from '../controller/channels';
 import { canFromPages, settingsFromCan } from '../controller/can-block';
 import type { CanFrame, IdRange } from '../recording/frames';
 import {
@@ -16,9 +17,12 @@ import { Problem } from '../controller/problem';
 import { steadyNow } from '../controller/clock';
 import { VotolReply, VotolRequest, VotolTalk } from '../controller/votol-talk';
 
+// The IDs of all channels
 const WANTED_IDS: readonly IdRange[] = [
-    { first: ANSWER_ID, last: ANSWER_ID },
-    { first: REQUEST_ID, last: REQUEST_ID },
+    {
+        first: ANSWER_ID - Math.max(...[...CHANNELS].map(idOffset)),
+        last: REQUEST_ID,
+    },
     { first: BATTERY_ID, last: BATTERY_ID },
 ];
 
@@ -45,6 +49,8 @@ export class VotolConnection {
     private _batteryLevel = new BatteryLevel();
     // Questions whose answer is passed on already
     private _forwarded = new WeakSet<Promise<VotolReply>>();
+    // VotolTalk only knows the IDs of channel A.
+    private _offset = idOffset(USUAL_CHANNEL);
     private _pages: number[] = [];
     private _talk: VotolTalk;
 
@@ -53,7 +59,11 @@ export class VotolConnection {
         private _receive: (message: Uint8Array) => void,
         private _log: (text: string) => void
     ) {
-        this._talk = new VotolTalk((frames) => _adapter.send(frames));
+        this._talk = new VotolTalk((frames) =>
+            _adapter.send(
+                frames.map((x) => ({ ...x, id: x.id - this._offset }))
+            )
+        );
         _adapter.packets.subscribe(({ frames }) =>
             frames.forEach((x) => this._receiveFrame(x))
         );
@@ -88,6 +98,13 @@ export class VotolConnection {
 
     start() {
         return this._adapter.start(BIT_RATE, WANTED_IDS);
+    }
+
+    // For a controller on another CAN channel. Nothing is sent for that.
+    async useChannel(channel: string) {
+        await this._talk.forget();
+        this._pages = [];
+        this._offset = idOffset(channel);
     }
 
     // Before a write, while nothing has changed yet
@@ -247,8 +264,10 @@ export class VotolConnection {
     }
 
     private _receiveFrame(frame: CanFrame) {
-        if (frame.id === ANSWER_ID || frame.id === REQUEST_ID) {
-            this._talk.receive(frame);
+        const id = frame.id + this._offset;
+
+        if (id === ANSWER_ID || id === REQUEST_ID) {
+            this._talk.receive({ ...frame, id });
         } else {
             this._batteryLevel.receive(frame, steadyNow());
         }

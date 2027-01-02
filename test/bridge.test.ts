@@ -112,6 +112,7 @@ const start = async () => {
         batteryLevel: () => bluetooth.batteryLevel,
         isBridge: () => bluetooth.isBridge,
         prepareWrite: () => bluetooth.prepareWrite(),
+        sendAdapterChannel: (channel) => bluetooth.useChannel(channel),
     });
     let isUsed = false;
     const ready = {
@@ -1278,10 +1279,10 @@ test('passes on what was asked for, and everything for a ride', async () => {
     bridge.unpaired = 0;
     const server: any = await bridge.gatt.connect();
     const adapter = await Bridge.open(server, () => {});
-    await adapter.start(
-        250,
-        [0x3fe, 0x3ff, 0x90261051].map((x) => ({ first: x, last: x }))
-    );
+    await adapter.start(250, [
+        { first: 0x3f0, last: 0x3ff },
+        { first: 0x90261051, last: 0x90261051 },
+    ]);
     let ids: number[] = [];
     let lost = 0;
     adapter.packets.subscribe((x) => {
@@ -1342,4 +1343,34 @@ test('passes on what was asked for, and everything for a ride', async () => {
     adapter.close();
     assert.equal(adapter.signal.aborted, true);
     assert.deepEqual(bridge.wrong.filter(Boolean), []);
+});
+
+test('finds a controller on another CAN channel, and moves it back', async () => {
+    const t = await start();
+    const { bluetooth, bridge, controller, settings, write } = t;
+    settings.setText('portPd15Program', '122');
+    await write.write(t.plan(), undefined, true);
+    assert.equal(write.snapshot().failure, null);
+    await until('live', () => controller.snapshot().state === 'live');
+    assert.equal(bridge.controller.requestId, 0x3f5);
+    assert.equal(controller.snapshot().channel, 'F');
+
+    // The next connection begins on channel A again.
+    controller.timing.readTimeout = 300;
+    t.disconnect();
+    await bluetooth.connect();
+    await t.connect({ ready: { next: () => {} } } as any, bluetooth as any);
+    assert.equal(controller.snapshot().state, 'noAnswer');
+    controller.timing.searchTimeout = 1000;
+    await controller.search();
+    await until('live', () => controller.snapshot().state === 'live');
+    assert.equal(controller.snapshot().channel, 'F');
+
+    await t.isSame();
+    settings.setText('portPd15Program', '127');
+    await write.write(t.plan(), undefined, true);
+    assert.equal(write.snapshot().failure, null);
+    await until('live', () => controller.snapshot().state === 'live');
+    assert.equal(bridge.controller.requestId, 0x3ff);
+    assert.equal(controller.snapshot().channel, 'A');
 });

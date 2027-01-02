@@ -47,6 +47,8 @@ export const enUSFirmware: LanguageData = {
 
     'problem.firmwareFile':
         'This is not firmware for a controller with CAN bus, or the file is damaged.',
+    'problem.firmwareChannel':
+        'The controller uses another CAN channel. Move it to channel A first.',
     'problem.firmwareAdapter':
         'Firmware can only be uploaded with the blue USB adapter.',
     'problem.firmwareRefused':

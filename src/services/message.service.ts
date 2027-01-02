@@ -129,13 +129,14 @@ export class MessageService {
         await this._send(payload);
     }
 
-    // Sends the blue adapter back to the usual CAN channel. Only ControllerService does
-    // that, when nobody answers. Another device with the same chip could get it, too.
+    // Moves the blue adapter to another CAN channel. Only ControllerService does that.
+    // Another device with the same chip could get it, too.
     async sendAdapterChannel(
+        channel: string,
         sending: (payload: Uint8Array) => void
     ): Promise<void> {
         this._checkBlueAdapter();
-        const payload = channelPayload();
+        const payload = channelPayload(channel);
         sending(payload.slice());
         await this._send(payload);
     }

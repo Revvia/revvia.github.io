@@ -492,6 +492,13 @@ describe('nothing reaches the controller', () => {
         assert.deepEqual(tab.uploaded(), []);
     });
 
+    test('when the controller is on another channel', async (t) => {
+        const tab = await setup(t, (x) => (x.settings[101] += 1));
+        await tab.firmware.start(IMAGE, false);
+        assert.match(tab.firmware.snapshot().error!, /REV_4746/);
+        assert.deepEqual(tab.uploaded(), []);
+    });
+
     test('when it is another adapter', async (t) => {
         const other = await setup(t, (x) => (x.isBlue = false));
         await other.firmware.start(IMAGE, false);
@@ -500,7 +507,7 @@ describe('nothing reaches the controller', () => {
 
         // The blue one always says the same in these bytes.
         for (const at of [0, 49, 50, 67, 101]) {
-            const tab = await setup(t, (x) => (x.settings[at] += 1));
+            const tab = await setup(t, (x) => (x.settings[at] += 8));
             await tab.firmware.start(IMAGE, false);
             assert.match(tab.firmware.snapshot().error!, /REV_4810/);
             assert.deepEqual(tab.uploaded(), []);

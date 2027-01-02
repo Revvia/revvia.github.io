@@ -12,6 +12,7 @@ export const trController: LanguageData = {
     'state.connecting': 'Bağlanıyor…',
     'state.reconnecting': 'Yeniden bağlanıyor…',
     'state.reading': 'Okunuyor…',
+    'state.searching': 'Aranıyor…',
     'state.noAnswer': 'Yanıt yok?',
     'state.live': 'Canlı',
     'state.paused': 'Duraklatıldı',
@@ -35,6 +36,7 @@ export const trController: LanguageData = {
     'confirm.ready': 'Devam etme düğmesi artık kullanılabilir.',
     'action.keep': 'İptal',
     'action.reconnect': 'Yeniden Bağlan',
+    'action.moveChannel': 'A Kanalına Taşı',
     'action.restartAdapter': 'Adaptörü Yeniden Başlat',
     'action.showFaults': 'Göster',
     'action.showUnlock': 'Kilidi Aç',
@@ -399,7 +401,7 @@ export const trController: LanguageData = {
     'write.step.checkOld':
         'Revvia sorduğunda "Aynısı, Kapatıldı" seçeneğini seçin. Sormazsa "Kapatılıp Açıldı, Karşılaştır" düğmesini kullanın. Eski ayarların kaldığını yalnızca bu gösterir.',
     'write.step.canId':
-        'Açılıştan sonra yanıt yok mu? CAN kimliği veya CAN hattı ayarları artık farklı olabilir. Seri bağlantı soketini kullanın veya eski ayarları önce okumadan yazın.',
+        'Açılıştan sonra yanıt yok mu? CAN kimliği veya CAN hattı ayarları artık farklı olabilir. "Tekrar Dene" düğmesine basın; Revvia o zaman diğer CAN kimliklerini de arar. Bu yardımcı olmazsa seri bağlantı soketini kullanın veya eski ayarları önce okumadan yazın.',
     'write.step.power':
         'Yanıt vermezse aracı kapatın, 10 saniye bekleyin, açın ve tekrar bağlanın.',
     'write.step.oldAgain':
@@ -480,7 +482,7 @@ export const trController: LanguageData = {
     'risk.calibration':
         'Yanlış bir sayı ile voltaj ve akım sınırları bataryayı ve motor sürücüsünü korumayabilir. Kılavuzlar bunu değiştirmeye gerek görmüyor.',
     'risk.canId':
-        'Bu, muhtemelen motor sürücüsünün CAN kimliğini değiştirir. Revvia, diğer programlar ve gösterge ona artık ulaşamayabilir.',
+        'Bu, muhtemelen motor sürücüsünün CAN kimliğini değiştirir. Diğer programlar ve gösterge ona artık ulaşamayabilir.',
     'risk.directionPort':
         'Adına göre bu, motorun yönünü, belki de bir açı kadar, değiştirir. Uyuşmazsa motor sarsılabilir, yanlış yöne dönebilir veya kontrolden çıkabilir; belki sürüş sırasında da.',
     'risk.fluxWeakening':
@@ -570,6 +572,8 @@ export const trController: LanguageData = {
         'Okunma zamanı: {time}, canlı değil. Motor sürücüsündekiler şu anda farklı olabilir.',
     'notice.locked':
         'Bu motor sürücüsü kilitli. Marka olarak 15 sayısıyla, yazdığınız ayarların hiçbirini saklamaz.',
+    'notice.channel':
+        'Bu motor sürücüsü şu CAN kanalını kullanıyor: {channel}. Bu yüzden diğer cihazlar onu duymayabilir. Motor sürücüsü A kanalına dönene kadar aracı açık bırakın.',
     'notice.noAnswer':
         'Motor sürücüsünden yanıt yok. Aracı açın ve adaptörü kontrol edin.',
     'notice.noAnswerBluetooth':
@@ -1424,7 +1428,7 @@ export const trController: LanguageData = {
         'Bunlar bir aracı hareket ettirebilir veya bir motor sürücüsünü çalışmaz hâle getirebilir.',
     'dangerous.canId': 'CAN kimliği',
     'dangerous.canIdHelp':
-        'Muhtemelen Portlar sekmesinde "CAN kimliği A" ile "CAN kimliği H" arasındaki işlevlerle seçilir. Bir değişiklikten sonra eski kimliği kullanan programlar motor sürücüsüne artık ulaşamayabilir.',
+        'Portlar sekmesindeki PD15 portuyla, "CAN kimliği A" ile "CAN kimliği H" arasındaki işlevlerle seçilir. Çoğu program yalnızca A üzerindeki bir motor sürücüsüne ulaşır. Revvia diğerlerini "Tekrar Dene" ile bulur.',
     'dangerous.canIdNone':
         'Hiçbir port seçim yapmıyor, bu yüzden büyük olasılıkla varsayılan (A) geçerlidir.',
     'dangerous.canIdPort': 'seçen port: {name}',
@@ -1482,6 +1486,8 @@ export const trController: LanguageData = {
     'firmware.again': 'Geri',
     'problem.firmwareFile':
         'Bu, CAN hattı olan bir motor sürücüsü için yazılım değil veya dosya bozuk.',
+    'problem.firmwareChannel':
+        'Motor sürücüsü başka bir CAN kanalı kullanıyor. Önce onu A kanalına taşıyın.',
     'problem.firmwareAdapter':
         'Yazılım yalnızca mavi USB adaptörüyle yüklenebilir.',
     'problem.firmwareRefused':

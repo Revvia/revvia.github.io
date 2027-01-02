@@ -192,6 +192,10 @@ export class RestartService {
 
             await session.sendRestart(!live);
             await session.pause(this.timing.controller);
+
+            if (settings) {
+                await session.followChannel(settings);
+            }
         });
 
         return mayEnd;

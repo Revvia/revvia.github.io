@@ -102,6 +102,13 @@ export class VotolTalk {
 
     constructor(private _send: Send) {}
 
+    // Before another controller may answer. Resolves when nothing waits for the last one
+    // any more.
+    async forget() {
+        await this._queue;
+        this._calibration = null;
+    }
+
     // Everything except reading needs settings that were read before.
     get canWrite() {
         return !!this._calibration;

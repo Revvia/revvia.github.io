@@ -12,6 +12,7 @@ export const zhController: LanguageData = {
     'state.connecting': '连接中…',
     'state.reconnecting': '重新连接中…',
     'state.reading': '读取中…',
+    'state.searching': '搜索中…',
     'state.noAnswer': '无应答？',
     'state.live': '实时',
     'state.paused': '已暂停',
@@ -34,6 +35,7 @@ export const zhController: LanguageData = {
     'confirm.ready': '继续按钮现在可用。',
     'action.keep': '取消',
     'action.reconnect': '重新连接',
+    'action.moveChannel': '移到通道 A',
     'action.restartAdapter': '重启适配器',
     'action.showFaults': '查看',
     'action.showUnlock': '解锁',
@@ -361,7 +363,7 @@ export const zhController: LanguageData = {
     'write.step.checkOld':
         '当 Revvia 询问时，请选择“是同一个，曾关闭过”。如果没有询问，请使用“已关闭并重新打开，比较”。只有这样才能知道旧的设置是否会保留。',
     'write.step.canId':
-        '启动后没有应答？CAN ID 或 CAN 总线设置现在可能已经不同。请使用串口接头，或者不先读取，直接写入旧的设置。',
+        '启动后没有应答？CAN ID 或 CAN 总线设置现在可能已经不同。请按“重试”，Revvia 就会同时查找其他 CAN ID。如果没有帮助，请使用串口接头，或者不先读取，直接写入旧的设置。',
     'write.step.power':
         '如果控制器没有应答，请关闭车辆电源，等待 10 秒，再打开，然后重新连接。',
     'write.step.oldAgain':
@@ -437,7 +439,7 @@ export const zhController: LanguageData = {
     'risk.calibration':
         '如果数值错误，电压和电流的限值可能无法保护电池和控制器。各手册认为没有必要更改此项。',
     'risk.canId':
-        '这很可能会更改控制器的 CAN ID。Revvia、其他程序和仪表可能都无法再连接到它。',
+        '这很可能会更改控制器的 CAN ID。其他程序和仪表可能都无法再连接到它。',
     'risk.directionPort':
         '从名称来看，此功能会改变电机的方向，也许是改变一个角度。如果不匹配，电机可能会抖动、反转或飞车，也许在行驶中也会发生。',
     'risk.fluxWeakening': '过大可能会使电机磁铁的磁性永久减弱，并烧毁控制器。',
@@ -518,6 +520,8 @@ export const zhController: LanguageData = {
     'notice.last': '读取时间 {time}，不是实时的。控制器现在可能已不同。',
     'notice.locked':
         '此控制器已被锁定。品牌编号为 15 时，它不会存储您写入的任何设置。',
+    'notice.channel':
+        '此控制器使用 CAN 通道 {channel}，因此其他设备可能收不到它的消息。在它回到通道 A 之前，请让车辆电源保持打开。',
     'notice.noAnswer': '控制器没有应答。请打开车辆电源，并检查适配器。',
     'notice.noAnswerBluetooth':
         '常见的蓝牙适配器没有 CAN 总线。它只能在控制器的串口接头上工作。',
@@ -1325,7 +1329,7 @@ export const zhController: LanguageData = {
     'dangerous.intro': '这些功能可能会使车辆移动，或使控制器停止工作。',
     'dangerous.canId': 'CAN ID',
     'dangerous.canIdHelp':
-        '很可能在“端口”标签页上用“CAN ID A”到“CAN ID H”选择。更改之后，使用旧 ID 的程序可能无法再连接到控制器。',
+        '由“端口”标签页上的端口 PD15 选择，用“CAN ID A”到“CAN ID H”。大多数程序只能连接到使用 A 的控制器。Revvia 用“重试”可以找到其他的。',
     'dangerous.canIdNone': '没有端口选择 CAN ID，因此很可能是默认值 (A)。',
     'dangerous.canIdPort': '由端口 {name} 选择',
     'dangerous.restart': '重启',
@@ -1377,6 +1381,8 @@ export const zhController: LanguageData = {
     'firmware.again': '返回',
     'problem.firmwareFile':
         '这不是用于带 CAN 总线的控制器的固件，或者文件已损坏。',
+    'problem.firmwareChannel':
+        '控制器使用了另一个 CAN 通道。请先把它移到通道 A。',
     'problem.firmwareAdapter': '只能用蓝色 USB 适配器刷写固件。',
     'problem.firmwareRefused':
         '适配器没有接受文件。请重新插入它，连接，然后重试。',

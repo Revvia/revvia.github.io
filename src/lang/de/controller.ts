@@ -12,6 +12,7 @@ export const deController: LanguageData = {
     'state.connecting': 'Verbindet…',
     'state.reconnecting': 'Verbindet neu…',
     'state.reading': 'Liest…',
+    'state.searching': 'Sucht…',
     'state.noAnswer': 'Keine Antwort?',
     'state.live': 'Live',
     'state.paused': 'Pausiert',
@@ -39,6 +40,7 @@ export const deController: LanguageData = {
         'Die Schaltfläche zum Fortfahren kann jetzt benutzt werden.',
     'action.keep': 'Abbrechen',
     'action.reconnect': 'Neu verbinden',
+    'action.moveChannel': 'Auf Kanal A umstellen',
     'action.restartAdapter': 'Adapter neu starten',
     'action.showFaults': 'Anzeigen',
     'action.showUnlock': 'Entsperren',
@@ -431,7 +433,7 @@ export const deController: LanguageData = {
     'write.step.checkOld':
         'Wenn Revvia fragt, wählen Sie „Derselbe, er war aus“. Wenn es nicht fragt, benutzen Sie „War aus und an, vergleichen“. Nur das zeigt, dass die alten Einstellungen bleiben.',
     'write.step.canId':
-        'Keine Antwort nach dem Start? Die CAN-ID oder die CAN-Bus-Einstellungen sind jetzt möglicherweise anders. Benutzen Sie den seriellen Anschluss, oder schreiben Sie die alten Einstellungen, ohne vorher zu lesen.',
+        'Keine Antwort nach dem Start? Die CAN-ID oder die CAN-Bus-Einstellungen sind jetzt möglicherweise anders. Drücken Sie „Erneut versuchen“, dann sucht Revvia auch nach anderen CAN-IDs. Wenn das nicht hilft, benutzen Sie den seriellen Anschluss, oder schreiben Sie die alten Einstellungen, ohne vorher zu lesen.',
     'write.step.power':
         'Wenn der Controller nicht antwortet, schalten Sie das Fahrzeug aus, warten Sie 10 Sekunden, schalten Sie es ein und verbinden Sie sich noch einmal.',
     'write.step.oldAgain':
@@ -513,7 +515,7 @@ export const deController: LanguageData = {
     'risk.calibration':
         'Mit einer falschen Zahl schützen die Grenzwerte für Spannung und Strom den Akku und den Controller möglicherweise nicht. Die Handbücher sehen keinen Grund, das zu ändern.',
     'risk.canId':
-        'Das ändert wahrscheinlich die CAN-ID des Controllers. Revvia, andere Programme und das Display erreichen ihn dann möglicherweise nicht mehr.',
+        'Das ändert wahrscheinlich die CAN-ID des Controllers. Andere Programme und das Display erreichen ihn dann möglicherweise nicht mehr.',
     'risk.directionPort':
         'Dem Namen nach ändert das die Drehrichtung des Motors, vielleicht um einen Winkel. Wenn es nicht passt, kann der Motor rütteln, sich in die falsche Richtung drehen oder durchgehen, vielleicht auch während der Fahrt.',
     'risk.fluxWeakening':
@@ -604,6 +606,8 @@ export const deController: LanguageData = {
         'Um {time} gelesen, nicht live. Der Controller kann jetzt anders sein.',
     'notice.locked':
         'Dieser Controller ist gesperrt. Mit der Nummer 15 als Marke speichert er keine der Einstellungen, die Sie schreiben.',
+    'notice.channel':
+        'Dieser Controller benutzt den CAN-Kanal {channel}, daher hören andere Geräte ihn möglicherweise nicht. Lassen Sie das Fahrzeug eingeschaltet, bis er wieder auf Kanal A ist.',
     'notice.noAnswer':
         'Keine Antwort vom Controller. Schalten Sie das Fahrzeug ein und prüfen Sie den Adapter.',
     'notice.noAnswerBluetooth':
@@ -1471,7 +1475,7 @@ export const deController: LanguageData = {
         'Diese können ein Fahrzeug in Bewegung setzen oder dazu führen, dass ein Controller nicht mehr funktioniert.',
     'dangerous.canId': 'CAN-ID',
     'dangerous.canIdHelp':
-        'Wahrscheinlich auf dem Tab „Ports“ ausgewählt, mit „CAN-ID A“ bis „CAN-ID H“. Nach einer Änderung erreichen Programme mit der alten ID den Controller möglicherweise nicht mehr.',
+        'Mit dem Port PD15 auf dem Tab „Ports“ ausgewählt, mit „CAN-ID A“ bis „CAN-ID H“. Die meisten Programme erreichen nur einen Controller auf A. Revvia findet die anderen mit „Erneut versuchen“.',
     'dangerous.canIdNone':
         'Kein Port wählt eine aus, daher ist es wahrscheinlich die Standard-ID (A).',
     'dangerous.canIdPort': 'ausgewählt von Port {name}',
@@ -1533,6 +1537,8 @@ export const deController: LanguageData = {
     'firmware.again': 'Zurück',
     'problem.firmwareFile':
         'Das ist keine Firmware für einen Controller mit CAN-Bus, oder die Datei ist beschädigt.',
+    'problem.firmwareChannel':
+        'Der Controller benutzt einen anderen CAN-Kanal. Stellen Sie ihn zuerst auf Kanal A um.',
     'problem.firmwareAdapter':
         'Firmware kann nur mit dem blauen USB-Adapter aufgespielt werden.',
     'problem.firmwareRefused':

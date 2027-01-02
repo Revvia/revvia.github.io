@@ -14,6 +14,7 @@ import { PreferenceService } from './preference.service';
 import { Problem } from '../controller/problem';
 import { readField, Settings } from '../controller/field-values';
 import { SettingsService } from './settings.service';
+import { CHANNEL_FIELD, usualFunction } from '../controller/can-channel';
 
 // What a warning is about also depends on other settings, such as a limit.
 const changeText = (from: Settings, to: Settings, field: FieldName) =>
@@ -139,6 +140,17 @@ export class EditService {
     // The user was asked about exactly this change already.
     isConfirmed(from: Settings, to: Settings, field: FieldName) {
         return this._confirmed.get(field) === changeText(from, to, field);
+    }
+
+    // So that the controller uses the usual CAN channel again after the next write.
+    // "earlier" are settings that it had, with the newest first. Going back there has no
+    // risk to ask about.
+    selectUsualChannel(earlier: readonly Settings[]) {
+        this._settingsService.showVehicle();
+        this._settingsService.setText(
+            CHANNEL_FIELD,
+            `${usualFunction(earlier)}`
+        );
     }
 
     undo(field: FieldName) {
