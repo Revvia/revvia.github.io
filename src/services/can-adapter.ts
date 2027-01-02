@@ -16,13 +16,14 @@ export interface Sending {
 // One connection to an adapter that passes on any CAN frames, and knows nothing about what
 // they mean. VotolConnection talks to a controller through it.
 export interface CanAdapter {
-    // Fails when this can't send so many frames at once, before anything is sent.
+    // Fails when this can't send so many frames with short IDs at once, before anything is
+    // sent, and after the bus failed.
     checkSend(count: number): Promise<void>;
     // It disconnected, or it will now.
     close(): void;
     // What start() asked for, in the order of the bus. The own ones have "isOwn".
     readonly frames: Observable<CanFrame>;
-    // Null after close()
+    // Null after close(). "busFailed" stays until then, and nothing is sent any more.
     readonly hint: BehaviorSubject<BridgeHint | null>;
     // Before this disconnects, so that the adapter doesn't go on without it. Never fails.
     leave(): Promise<void>;
@@ -31,7 +32,7 @@ export interface CanAdapter {
     send(frames: readonly FrameToSend[]): Sending;
     // Ends with close()
     readonly signal: AbortSignal;
-    // With a bit rate in kbit/s. Resolves when it may send. Before that, it has heard the bus without many errors. Other
-    // frames than the wanted ones can arrive, too.
+    // With a bit rate in kbit/s. Resolves when it may send. Before that, it has heard the bus
+    // without many errors. Other frames than the wanted ones can arrive, too.
     start(bitRate: number, wanted: readonly IdRange[]): Promise<void>;
 }

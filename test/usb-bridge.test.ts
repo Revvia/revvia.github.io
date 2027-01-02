@@ -28,6 +28,7 @@ import { SimBridge } from './bridge-device';
 import { SimPort } from './slcan-devices';
 import { SourceSink } from '../src/recording/source';
 import { until, wait } from './helpers';
+import { UsbDevice } from '../src/services/usb-device';
 import { VotolTalk } from '../src/controller/votol-talk';
 import {
     bridgeLine,
@@ -462,6 +463,44 @@ test('says so when another program took it after the status', async () => {
     };
     assert.equal(await service.connect(SerialMethod.WEB_SERIAL), false);
     assert.equal(service.snapshot().error, 'problem.bridgeInUse (REV_6334)');
+});
+
+test('is not connected when it ends at the last moment', async () => {
+    class ShortDevice extends UsbDevice {
+        isShort = true;
+        protected goodbye = '';
+        protected timing = { close: 1000, open: 1000 };
+
+        protected accepts() {
+            return true;
+        }
+
+        protected async begin() {
+            if (this.isShort) {
+                this.end();
+            }
+        }
+
+        protected ended() {}
+
+        protected newReader() {
+            return () => {};
+        }
+
+        protected server() {
+            return {};
+        }
+    }
+
+    const port = new SimPort();
+    plug(port);
+    const device = new ShortDevice(port as any);
+    await assert.rejects(device.gatt.connect(), /REV_6701/);
+    assert.equal(device.gatt.connected, false);
+    device.isShort = false;
+    await device.gatt.connect();
+    assert.deepEqual([device.gatt.connected, port.isOpen], [true, true]);
+    device.gatt.disconnect();
 });
 
 test('notices when the adapter ended the connection', async () => {

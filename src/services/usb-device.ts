@@ -269,6 +269,11 @@ export abstract class UsbDevice extends EventTarget {
         try {
             await this.begin();
             check();
+
+            // It can end at the same moment, such as when it is unplugged.
+            if (this._opened !== opened) {
+                throw notConnected();
+            }
         } catch (error) {
             this._end(opened, true);
 

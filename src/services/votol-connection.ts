@@ -81,7 +81,8 @@ export class VotolConnection {
 
     // Before a write, while nothing has changed yet
     async checkWrite() {
-        if (!this._talk.canWrite) {
+        // Reading can't help after the bus failed, and checkSend() says so.
+        if (!this._talk.canWrite && this._adapter.hint.value !== 'busFailed') {
             throw new Problem(
                 'bridgeReadFirst',
                 'REV_6313 Nothing was read on this connection'

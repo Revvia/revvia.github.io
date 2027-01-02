@@ -367,6 +367,16 @@ test('stops waiting for the vehicle when Bluetooth disconnects', async () => {
     assert.equal(bridge.commands.length, length);
 });
 
+test('says that the bus failed, also when nothing was read before', async () => {
+    const { bluetooth, bridge, hints } = setup();
+    bridge.refuses = { first: 0x0a, result: 16 };
+    await bluetooth.connect();
+    await bluetooth.sendBytes(Uint8Array.from(READ_MESSAGE)).catch(() => {});
+    await until('the hint', () => hints.at(-1) === 'busFailed');
+    await assert.rejects(bluetooth.prepareWrite(), /REV_6330/);
+    assert.equal(bridge.controller.writes, 0);
+});
+
 test('after too many errors on the CAN bus, it does not go on by itself', async () => {
     const { bluetooth, bridge, controller, hints } = await start();
     await bluetooth.prepareWrite();
