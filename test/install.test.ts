@@ -159,6 +159,7 @@ test('knows every published program', () => {
         { bytes: 506192, md5: '81a2998226a38b71526dfc95585efe69' },
         { bytes: 544608, md5: '3e07aaecd5d47fd68e8b10fe68c7bd69' },
         { bytes: 540496, md5: '692aaf2517391b275a60f7daa7fd2034' },
+        { bytes: 540496, md5: '1f6169b45eb9e8e4dae763b76bef335b' },
     ]);
 });
 
@@ -187,6 +188,7 @@ test('never opens another device', async () => {
         [0x16d0, 0x117e],
         [0x303a, 0x0009],
         [0x303a, 0x4001],
+        [0x303a, 0x8478],
         [undefined, undefined],
     ]) {
         const device = new Esp32Device();

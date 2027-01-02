@@ -15,13 +15,7 @@ import {
     speedCommand,
 } from './slcan';
 import { BluetoothSource } from './bluetooth-source';
-import {
-    BRIDGE_DEVICE,
-    CHIP_DEVICE,
-    isBridgePort,
-    isChipPort,
-    usbBridge,
-} from '../services/usb-bridge';
+import { BRIDGE_DEVICE, isBridgePort, usbBridge } from '../services/usb-bridge';
 import { claimAdapter, releaseAdapter } from './adapter-use';
 import { AskToAgree, RecordingSource, SourceSink } from './source';
 import { steadyNow } from '../controller/clock';
@@ -153,13 +147,6 @@ export class SerialSource implements RecordingSource {
                 return await this._bridge.start(bitRate, sink);
             }
 
-            if (isChipPort(port)) {
-                throw new Problem(
-                    'bridgeNoUsb',
-                    'REV_6621 The chip without our firmware for USB'
-                );
-            }
-
             // Nothing is sent to another device, whatever the browser offers.
             if (!isSlcanDevice(port.getInfo())) {
                 throw new Problem(
@@ -281,7 +268,7 @@ export class SerialSource implements RecordingSource {
 
         try {
             return await navigator.serial.requestPort({
-                filters: [...SLCAN_DEVICES, BRIDGE_DEVICE, CHIP_DEVICE],
+                filters: [...SLCAN_DEVICES, BRIDGE_DEVICE],
             });
         } catch (error) {
             if (errorName(error) === 'NotFoundError') {

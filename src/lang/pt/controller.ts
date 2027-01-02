@@ -746,7 +746,7 @@ export const ptController: LanguageData = {
     'problem.bridgeIncomplete':
         'Nem todas as configurações chegaram ao controlador, por isso ele não armazenou nada.',
     'problem.bridgeNoUsb':
-        'Sem resposta por USB. Isso precisa de um Revvia CAN Bridge com a versão 2.2 do software ou uma mais nova. Se ele tiver uma mais antiga, instale a mais nova ou conecte-o por Bluetooth.',
+        'Sem resposta por USB. Isso precisa de um Revvia CAN Bridge com a versão 3.1 do software ou uma mais nova. Se ele tiver uma mais antiga, instale a mais nova ou conecte-o por Bluetooth.',
     'problem.bridgeNotRestarted':
         'O adaptador não reiniciou o controlador. Desligue e ligue o veículo.',
     'problem.bridgeNotSent':

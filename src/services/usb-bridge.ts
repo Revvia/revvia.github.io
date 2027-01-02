@@ -15,9 +15,8 @@ import { Problem } from '../controller/problem';
 import { steadyNow } from '../controller/clock';
 import { deviceFinder, notConnected, Port, UsbDevice } from './usb-device';
 
-// The same as in src/usb_serial.cpp of its firmware. Other devices with an Espressif chip
-// can have them too, so only its answer shows that it is the adapter.
-export const BRIDGE_DEVICE = { usbProductId: 0x4001, usbVendorId: 0x303a };
+// Its own, since version 3.1. The same as in src/usb_serial.cpp of its firmware.
+export const BRIDGE_DEVICE = { usbProductId: 0x8478, usbVendorId: 0x303a };
 // The USB port that is built into every ESP32-S3. The adapter has it while it waits for a
 // new firmware, and always with a firmware before 2.2.
 export const CHIP_DEVICE = { usbProductId: 0x1001, usbVendorId: 0x303a };

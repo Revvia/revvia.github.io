@@ -596,13 +596,17 @@ test('gets what is still on its way at the end', async () => {
     assert.deepEqual(events, ['1', '2']);
 });
 
-test('explains for a recording what a firmware without USB needs', async () => {
+test('records with no other device that has an Espressif chip', async () => {
     const { plugged, sink, source } = newRecorder();
-    const port = new BridgePort(new BridgeFirmware(new SimBridge()));
-    port.usbProductId = 0x1001;
-    plugged.ports = [port];
-    await assert.rejects(source.start(250, sink), problem('bridgeNoUsb'));
-    assert.equal(port.options, null);
+
+    // The one of the chip, and the one that the adapter had before version 3.1
+    for (const id of [0x1001, 0x4001]) {
+        const port = new BridgePort(new BridgeFirmware(new SimBridge()));
+        port.usbProductId = id;
+        plugged.ports = [port];
+        await assert.rejects(source.start(250, sink), problem('serialUnknown'));
+        assert.equal(port.options, null);
+    }
 });
 
 test('shows the list again after a failure', async () => {

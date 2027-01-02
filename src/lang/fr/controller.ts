@@ -757,7 +757,7 @@ export const frController: LanguageData = {
     'problem.bridgeIncomplete':
         'Tous les réglages ne sont pas arrivés au contrôleur, donc il n’a rien mémorisé.',
     'problem.bridgeNoUsb':
-        'Pas de réponse par USB. Il faut pour cela un Revvia CAN Bridge avec la version 2.2 du logiciel ou une version plus récente. S’il en a une plus ancienne, installez la plus récente, ou connectez-le par Bluetooth.',
+        'Pas de réponse par USB. Il faut pour cela un Revvia CAN Bridge avec la version 3.1 du logiciel ou une version plus récente. S’il en a une plus ancienne, installez la plus récente, ou connectez-le par Bluetooth.',
     'problem.bridgeNotRestarted':
         'L’adaptateur n’a pas redémarré le contrôleur. Éteignez et rallumez le véhicule.',
     'problem.bridgeNotSent':

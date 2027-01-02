@@ -767,7 +767,7 @@ export const deController: LanguageData = {
     'problem.bridgeIncomplete':
         'Nicht alle Einstellungen haben den Controller erreicht, daher hat er nichts gespeichert.',
     'problem.bridgeNoUsb':
-        'Keine Antwort über USB. Dafür ist eine Revvia CAN Bridge mit Software ab Version 2.2 nötig. Hat sie eine ältere, installieren Sie die neueste, oder verbinden Sie sie über Bluetooth.',
+        'Keine Antwort über USB. Dafür ist eine Revvia CAN Bridge mit Software ab Version 3.1 nötig. Hat sie eine ältere, installieren Sie die neueste, oder verbinden Sie sie über Bluetooth.',
     'problem.bridgeNotRestarted':
         'Der Adapter hat den Controller nicht neu gestartet. Schalten Sie das Fahrzeug aus und wieder ein.',
     'problem.bridgeNotSent':

@@ -175,7 +175,7 @@ export class BridgeFirmware extends SimFirmware {
 }
 
 export class BridgePort extends SimPort {
-    override usbProductId = 0x4001;
+    override usbProductId = 0x8478;
     override usbVendorId = 0x303a;
 
     constructor(readonly bridge: BridgeFirmware) {
@@ -209,7 +209,7 @@ export class BridgeUsbDevice {
             },
         ].map((x, interfaceNumber) => ({ ...x, interfaceNumber })),
     };
-    productId = 0x4001;
+    productId = 0x8478;
     vendorId = 0x303a;
     private _reader: ReadableStreamDefaultReader<Uint8Array> | null = null;
     private _writer: WritableStreamDefaultWriter<Uint8Array> | null = null;

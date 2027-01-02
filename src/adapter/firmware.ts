@@ -8,8 +8,8 @@ import { Problem } from '../controller/problem';
 // "License".
 export const FIRMWARE = {
     bytes: 606032,
-    path: '/firmware/can-bridge-atoms3-lite-1748ae6c.bin',
-    sha256: '1748ae6c82d49c12e8e8517ecb2e5deb8de3411fdf72b47f782c8a99d3fe9f92',
+    path: '/firmware/can-bridge-atoms3-lite-6ed4bc3c.bin',
+    sha256: '6ed4bc3ca8647527f22ae34be01e5115d6f4f3e45e3073e33814dcf7539d9050',
 };
 
 // Where the adapter stores its pairings. The file is empty there.
@@ -33,6 +33,8 @@ export const PROGRAMS: Program[] = [
     { bytes: 544608, md5: '3e07aaecd5d47fd68e8b10fe68c7bd69' },
     // Version 3, which sends any frames
     { bytes: 540496, md5: '692aaf2517391b275a60f7daa7fd2034' },
+    // Version 3.1, with its own USB ID
+    { bytes: 540496, md5: '1f6169b45eb9e8e4dae763b76bef335b' },
 ];
 
 const toHex = (bytes: Uint8Array) =>
