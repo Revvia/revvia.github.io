@@ -1527,8 +1527,6 @@ export const trController: LanguageData = {
         'Vites şimdi Orta. Sürmeden önce kendi vitesinizi tekrar seçin.',
     'remote.again': 'Tekrar Başlat',
     'remote.ended': 'Siz durdurdunuz. Kontrol yeniden araçta.',
-    'remote.reason.adapter':
-        'Bu adaptör ile uzaktan kumanda yapılamaz. Bunun için başka bir adaptör kullanın.',
     'remote.reason.answer': 'Durduruldu: Motor sürücüsü yanıt vermedi.',
     'remote.reason.battery':
         '{voltage} V olan batarya voltajı, motor sürücüsünün sınırlarının dışında.',
@@ -1657,8 +1655,6 @@ export const trController: LanguageData = {
     'unlock.showWrite': 'Yazma Sayfasını Aç',
     'unlock.cannot.notLocked':
         'Bu motor sürücüsü kilitli değil. Marka sayısı 15 değil.',
-    'unlock.cannot.adapter':
-        'Bu adaptör bir motor sürücüsünün kilidini açamaz. Başka bir adaptör kullanın.',
     'unlock.cannot.fault':
         'Motor sürücüsü kendisiyle veya belleğiyle ilgili bir arıza ya da motorun dönmemesi gerekirken döndüğünü bildiriyor. Revvia bu arızayla onun kilidini açmaz.',
     'unlock.cannot.edits': 'Önce değişikliklerinizi geri alın.',

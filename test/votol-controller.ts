@@ -2,6 +2,7 @@
 // of the app's code for messages, so that a mistake there is noticed here.
 
 import { READ_ANSWER } from './recorded-can';
+import type { RemoteController } from './remote-controller';
 
 // The settings of a Sondors Metacycle as they were on the CAN bus, without the start and
 // the checksum
@@ -30,6 +31,15 @@ export class SimController {
     damaged = 0;
     // Fault 9 is in the live values.
     hasMemoryFault = false;
+    // Hidden upper limits, for the first byte of a number, and which firmware its factory
+    // mode is like. See test/write-controller.ts, which has the same for the serial
+    // connector.
+    limits: Record<number, number> = {};
+    version: '30' | '94' | null = null;
+    // With a motor, it also has remote control, and this answers the live values.
+    motor: RemoteController | null = null;
+    // How often the undervoltage of 2.1 V arrived
+    magics = 0;
     // How many frames of live values it sends
     liveFrames = 3;
     // The settings that stay without power, and the ones that it uses
@@ -105,6 +115,14 @@ export class SimController {
                 this._message = [frame];
                 break;
             default:
+                if (
+                    this.motor &&
+                    hex(frame.slice(0, 6)) === '09 55 aa aa 00 55'
+                ) {
+                    this._message = [frame];
+                    break;
+                }
+
                 this._wrong.push(`Not a message: ${hex(frame)}`);
         }
     }
@@ -165,11 +183,7 @@ export class SimController {
 
         this.writes += 1;
         this._storingUntil = performance.now() + this.storingTime;
-        // It keeps its own calibration.
-        this.memory = [
-            ...this.running.slice(0, 112),
-            ...this.memory.slice(112),
-        ];
+        this._store();
         setTimeout(
             () => this._say(0x07, [0x55, 0, 0, 0, 0, 0, 0, 0]),
             this.writingTime
@@ -186,6 +200,52 @@ export class SimController {
         this._offUntil = performance.now() + this.rebootTime;
         this.running = [...this.memory];
         this._say(0x02, [0x02, 0x55, 0, 0, 0, 0, 0, 0]);
+    }
+
+    private _store() {
+        const next = this.running;
+        // Every write sets it until a restart.
+        this.hasMemoryFault ||= !!this.version;
+        // The low byte is first.
+        const at = (i: number) => next[i] + next[i + 1] * 256;
+        const isMagic = at(11) === 21;
+        this.magics += isMagic ? 1 : 0;
+
+        // The brand 15, or 2.1 V in version 94: no settings are stored.
+        if (
+            this.version &&
+            (next[1] >> 4 === 15 || (isMagic && this.version === '94'))
+        ) {
+            // The sport mode current has the limit of the battery current.
+            this.limits = {
+                2: at(2),
+                7: at(7),
+                9: at(9),
+                17: at(7),
+                22: at(22),
+            };
+
+            if (this.version === '94') {
+                this.memory[1] = (this.memory[1] & 15) | (next[1] & 0xf0);
+            }
+
+            return;
+        }
+
+        // A brand of 15 that is stored stays in version 94.
+        const brand =
+            this.version === '94' && this.memory[1] >> 4 === 15 ? 0xf0 : 0;
+        // It keeps its own calibration.
+        this.memory = [...next.slice(0, 112), ...this.memory.slice(112)];
+        this.memory[1] |= brand;
+
+        for (const [place, limit] of Object.entries(this.limits)) {
+            const i = Number(place);
+
+            if (this.memory[i] + this.memory[i + 1] * 256 > limit) {
+                this.memory.splice(i, 2, limit & 0xff, limit >> 8);
+            }
+        }
     }
 
     private _say(first: number, bytes: number[]) {
@@ -227,6 +287,34 @@ export class SimController {
 
         if (hex(second) !== hex(expected)) {
             this._wrong.push(`Live: ${hex(second)}, not ${hex(expected)}`);
+        }
+
+        if (this.motor) {
+            // The same request and the same answer as on the serial connector
+            const [answer] = this.motor.receive(
+                [
+                    2,
+                    0x53,
+                    0x48,
+                    0x4f,
+                    0x57,
+                    0,
+                    0,
+                    0,
+                    0,
+                    ...message.slice(4, 15),
+                ],
+                performance.now()
+            );
+
+            if (answer) {
+                this._say(0x09, [
+                    ...[0x09, 0x55, 0xaa, 0xaa, 1, 2, 3],
+                    ...answer.slice(3),
+                ]);
+            }
+
+            return;
         }
 
         this._say(

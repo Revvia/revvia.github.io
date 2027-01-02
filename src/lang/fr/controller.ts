@@ -1580,8 +1580,6 @@ export const frController: LanguageData = {
     'unlock.showWrite': 'Ouvrir la page d’écriture',
     'unlock.cannot.notLocked':
         'Ce contrôleur n’est pas verrouillé. Son numéro de marque n’est pas 15.',
-    'unlock.cannot.adapter':
-        'Cet adaptateur ne peut pas déverrouiller un contrôleur. Utilisez un autre adaptateur.',
     'unlock.cannot.fault':
         'Le contrôleur signale un défaut concernant lui-même ou sa mémoire, ou que le moteur a tourné alors qu’il ne devait pas. Revvia ne le déverrouille pas avec ce défaut.',
     'unlock.cannot.edits': 'Annulez d’abord vos modifications.',
@@ -1637,8 +1635,6 @@ export const frController: LanguageData = {
         'Le niveau de vitesse est maintenant « Moyen ». Choisissez à nouveau le vôtre avant de rouler.',
     'remote.again': 'Recommencer',
     'remote.ended': 'Vous l’avez arrêtée. Le véhicule a repris les commandes.',
-    'remote.reason.adapter':
-        'Cet adaptateur ne permet pas la commande à distance. Utilisez un autre adaptateur pour cela.',
     'remote.reason.answer': 'Arrêté : le contrôleur n’a pas répondu.',
     'remote.reason.battery':
         'La tension de la batterie de {voltage} V est hors des limites du contrôleur.',

@@ -8,9 +8,9 @@ import {
     RemoteLimits,
     RemotePhase,
     RemoteReason,
+    Unanswered,
 } from '../controller/remote-control';
 import { isSameSettings } from '../controller/write-order';
-import { Problem } from '../controller/problem';
 import { LiveData } from '../controller/protocol';
 import { ReportService } from './report.service';
 import { Settings } from '../controller/field-values';
@@ -126,13 +126,7 @@ export class RemoteService {
                 mayTurn: wasInControl,
                 phase: 'done',
                 // Why it stopped before that is more important.
-                reason: reason ?? {
-                    id:
-                        error instanceof Problem &&
-                        error.id === 'bridgeUnsupported'
-                            ? 'adapter'
-                            : 'lost',
-                },
+                reason: reason ?? { id: 'lost' },
             });
         } finally {
             const { mayTurn, reason } = this.snapshot();
@@ -272,10 +266,22 @@ export class RemoteService {
 
         if (order) {
             this._isSending = true;
-            session.send(order).then(() => {
-                this._isSending = false;
-                control.sent(performance.now());
-            }, fail);
+            session.send(order).then(
+                () => {
+                    this._isSending = false;
+                    control.sent(performance.now());
+                },
+                (error) => {
+                    if (error instanceof Unanswered) {
+                        this._isSending = false;
+                        // Then it still watches until the motor stands still.
+                        control.stop({ id: 'answer' }, performance.now());
+                        this._show(control);
+                    } else {
+                        fail(error);
+                    }
+                }
+            );
         }
     }
 

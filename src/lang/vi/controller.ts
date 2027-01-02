@@ -1531,8 +1531,6 @@ export const viController: LanguageData = {
         'Cấp tốc độ hiện là Trung bình. Hãy chọn lại cấp của bạn trước khi chạy xe.',
     'remote.again': 'Bắt đầu lại',
     'remote.ended': 'Bạn đã dừng. Xe đã có lại quyền điều khiển.',
-    'remote.reason.adapter':
-        'Bộ chuyển đổi này không có điều khiển từ xa. Hãy dùng bộ chuyển đổi khác cho việc này.',
     'remote.reason.answer': 'Đã dừng: bộ điều khiển không trả lời.',
     'remote.reason.battery':
         'Điện áp pin {voltage} V nằm ngoài các giới hạn của bộ điều khiển.',
@@ -1659,8 +1657,6 @@ export const viController: LanguageData = {
     'unlock.showWrite': 'Mở trang "Ghi vào bộ điều khiển"',
     'unlock.cannot.notLocked':
         'Bộ điều khiển này không bị khóa. Số ở mục hãng của nó không phải là 15.',
-    'unlock.cannot.adapter':
-        'Bộ chuyển đổi này không thể mở khóa bộ điều khiển. Hãy dùng bộ chuyển đổi khác.',
     'unlock.cannot.fault':
         'Bộ điều khiển báo một lỗi của chính nó hoặc của bộ nhớ, hoặc báo rằng động cơ đã quay khi không được phép quay. Revvia không mở khóa nó khi có lỗi đó.',
     'unlock.cannot.edits': 'Trước tiên hãy hoàn tác các thay đổi của bạn.',

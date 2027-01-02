@@ -35,6 +35,13 @@ export interface Calibration {
     weakFlux: number;
 }
 
+// What a message of remote control changes, see remote-control.ts
+export interface RemoteValues {
+    // The gear and the direction
+    bits: number;
+    throttle: number;
+}
+
 export const isStart = (frame: readonly number[], first: First) =>
     frame[0] === first && MARK.every((x, i) => frame[i + 1] === x);
 
@@ -51,11 +58,13 @@ export const readMessage = () =>
 export const restartMessage = () =>
     inFrames([First.RESTART, ...MARK, 0, 0xaa, 0, 0], [0]);
 
-export const liveMessage = (kind: number, { bytes, weakFlux }: Calibration) => {
+const showMessage = (
+    control: readonly number[],
+    { bytes, weakFlux }: Calibration
+) => {
     const content = [
-        // In place of the first AA, 55 would be remote control. In place of the second
-        // one, it would store the calibration.
-        ...[0, 0xaa, 0, 0, kind, weakFlux, 0xaa],
+        // In place of the last AA, 55 would store the calibration.
+        ...[0, ...control, weakFlux, 0xaa],
         // The voltage is first here, with its high byte.
         ...[bytes[3], bytes[2], bytes[1], bytes[0]],
     ];
@@ -70,6 +79,15 @@ export const liveMessage = (kind: number, { bytes, weakFlux }: Calibration) => {
         [0]
     );
 };
+
+export const liveMessage = (kind: number, calibration: Calibration) =>
+    showMessage([0xaa, 0, 0, kind], calibration);
+
+// Controls the motor, and has the same answer
+export const remoteMessage = (
+    { bits, throttle }: RemoteValues,
+    calibration: Calibration
+) => showMessage([0x55, throttle >> 8, throttle & 0xff, bits], calibration);
 
 // Null for settings that can't be written. The calibration at their end is replaced with
 // the one that the controller has: it ignores that, but gives it back until a restart.

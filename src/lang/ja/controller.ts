@@ -1552,8 +1552,6 @@ export const jaController: LanguageData = {
         'ギアは今、ミドルになっています。走行する前に、使うギアを選び直してください。',
     'remote.again': 'もう一度開始',
     'remote.ended': 'あなたが停止しました。操作は車両に戻りました。',
-    'remote.reason.adapter':
-        'このアダプターには遠隔操作がありません。これには別のアダプターを使ってください。',
     'remote.reason.answer': '停止しました:コントローラーが応答しませんでした。',
     'remote.reason.battery':
         'バッテリー電圧{voltage} Vが、コントローラーの上限と下限の範囲外です。',
@@ -1684,8 +1682,6 @@ export const jaController: LanguageData = {
     'unlock.showWrite': '「コントローラーへの書き込み」を開く',
     'unlock.cannot.notLocked':
         'このコントローラーはロックされていません。ブランドの番号は15ではありません。',
-    'unlock.cannot.adapter':
-        'このアダプターでは、コントローラーのロックを解除できません。別のアダプターを使ってください。',
     'unlock.cannot.fault':
         'コントローラーが、コントローラー自体かメモリーの異常、または回転してはならないときにモーターが回転したことを報告しています。この異常がある状態では、Revviaはロックを解除しません。',
     'unlock.cannot.edits': '先に、変更を元に戻してください。',

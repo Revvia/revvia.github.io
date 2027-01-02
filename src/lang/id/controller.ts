@@ -1541,8 +1541,6 @@ export const idController: LanguageData = {
     'remote.again': 'Mulai lagi',
     'remote.ended':
         'Anda menghentikannya. Kendaraan memegang kendalinya kembali.',
-    'remote.reason.adapter':
-        'Adaptor ini tidak memiliki kendali jarak jauh. Gunakan adaptor lain untuk ini.',
     'remote.reason.answer': 'Dihentikan: kontroler tidak menjawab.',
     'remote.reason.battery':
         'Tegangan baterai {voltage} V berada di luar batas kontroler.',
@@ -1677,8 +1675,6 @@ export const idController: LanguageData = {
     'unlock.showWrite': 'Buka halaman penulisan',
     'unlock.cannot.notLocked':
         'Kontroler ini tidak terkunci. Angka mereknya bukan 15.',
-    'unlock.cannot.adapter':
-        'Adaptor ini tidak dapat membuka kunci kontroler. Gunakan adaptor lain.',
     'unlock.cannot.fault':
         'Kontroler melaporkan gangguan pada dirinya sendiri atau memorinya, atau bahwa motor penggerak berputar saat tidak seharusnya. Revvia tidak membuka kuncinya dengan gangguan itu.',
     'unlock.cannot.edits': 'Urungkan perubahan Anda dahulu.',

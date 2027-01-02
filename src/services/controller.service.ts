@@ -40,8 +40,8 @@ export interface ControllerConnection {
     // In %, when this connection can hear the battery and it says so
     batteryLevel?(): number | null;
     cancelFirmware(order: FirmwareOrder): Promise<void>;
-    // It only passes on CAN frames, such as the Revvia CAN Bridge. Then there is no remote
-    // control, and it only writes after reading.
+    // It only passes on CAN frames, such as the Revvia CAN Bridge. Then it only writes after
+    // reading.
     isBridge?(): boolean;
     close(): void;
     // What happens to the connection, to add to the problem report
@@ -133,7 +133,8 @@ export interface RemoteSession {
     answers: Observable<LiveData>;
     // Null without a complete answer
     read(): Promise<Settings | null>;
-    // Resolves when it was sent, and doesn't wait for the answer
+    // Resolves when the next one can be sent. Fails with Unanswered when the
+    // controller did not answer this one, and then it ends remote control by itself.
     send(order: RemoteOrder): Promise<void>;
 }
 
@@ -269,7 +270,8 @@ export class ControllerService {
         // for restarting it: that waits until the settings are certainly stored.
         bridgeTimeout: 15000,
         // For sending one message of remote control. The controller stops by itself
-        // after half a second.
+        // after half a second. With isBridge, writeTimeout: each message has a shorter limit
+        // there, and the normal requests at the end have to wait after a failed one.
         remoteTimeout: 1000,
     };
     // Also request the values of the motor's Q and D axis
@@ -418,13 +420,6 @@ export class ControllerService {
     async whileRemote(
         task: (session: RemoteSession) => Promise<void>
     ): Promise<void> {
-        if (this.isBridge) {
-            throw new Problem(
-                'bridgeUnsupported',
-                'REV_4738 No remote control'
-            );
-        }
-
         await this._whileReserved('remote', (session) =>
             task({
                 answers: this._connection.messages.pipe(
@@ -438,7 +433,12 @@ export class ControllerService {
                     return this._readPages(session);
                 },
                 send: (order) =>
-                    session.sendRemote(order, this.timing.remoteTimeout),
+                    session.sendRemote(
+                        order,
+                        this.isBridge
+                            ? this.timing.writeTimeout
+                            : this.timing.remoteTimeout
+                    ),
             })
         );
     }

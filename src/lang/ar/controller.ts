@@ -1522,8 +1522,6 @@ export const arController: LanguageData = {
     'remote.gear': 'الغيار الآن متوسط. اختر غيارك مرة أخرى قبل أن تقود.',
     'remote.again': 'البدء من جديد',
     'remote.ended': 'لقد أوقفته. استعادت المركبة التحكم.',
-    'remote.reason.adapter':
-        'ليس في هذا المحوّل تحكم عن بُعد. استخدم محوّلًا آخر لذلك.',
     'remote.reason.answer': 'توقف: لم تستجب وحدة التحكم.',
     'remote.reason.battery': 'جهد البطارية {voltage} V خارج حدود وحدة التحكم.',
     'remote.reason.calibration':
@@ -1644,8 +1642,6 @@ export const arController: LanguageData = {
     'unlock.showWrite': 'فتح صفحة الكتابة',
     'unlock.cannot.notLocked':
         'وحدة التحكم هذه غير مقفلة. رقم علامتها التجارية ليس 15.',
-    'unlock.cannot.adapter':
-        'لا يستطيع هذا المحوّل إلغاء قفل وحدة تحكم. استخدم محوّلًا آخر.',
     'unlock.cannot.fault':
         'تُبلغ وحدة التحكم عن عطل فيها أو في ذاكرتها، أو عن أن المحرك دار حين لا ينبغي له ذلك. لا يلغي Revvia قفلها مع وجود هذا العطل.',
     'unlock.cannot.edits': 'تراجع عن تغييراتك أولًا.',

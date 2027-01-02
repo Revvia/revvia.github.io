@@ -1415,8 +1415,6 @@ export const zhController: LanguageData = {
     'remote.gear': '现在的档位是中速。行驶之前，请重新选择您的档位。',
     'remote.again': '重新开始',
     'remote.ended': '您已将其停止。车辆已重新获得控制。',
-    'remote.reason.adapter':
-        '此适配器没有远程控制。请使用其他适配器来进行远程控制。',
     'remote.reason.answer': '已停止：控制器没有应答。',
     'remote.reason.battery': '电池电压 {voltage} V 超出了控制器的限值范围。',
     'remote.reason.calibration':
@@ -1528,7 +1526,6 @@ export const zhController: LanguageData = {
         '在进行比较之前，不要使用车辆。欠压限值可能是 2.1 V，这几乎无法保护电池。',
     'unlock.showWrite': '打开“写入控制器”页面',
     'unlock.cannot.notLocked': '此控制器没有被锁定。它的品牌编号不是 15。',
-    'unlock.cannot.adapter': '此适配器无法解锁控制器。请使用其他适配器。',
     'unlock.cannot.fault':
         '控制器报告了自身或其存储器的故障，或报告电机在不该转动时转动了。有这种故障时，Revvia 不会将其解锁。',
     'unlock.cannot.edits': '请先撤销您的更改。',

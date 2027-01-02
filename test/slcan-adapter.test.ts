@@ -23,6 +23,9 @@ import { frame } from './recording-devices';
 import { I18nService } from '../src/i18n/i18n.service';
 import { LogService } from '../src/services/log.service';
 import { MessageService } from '../src/services/message.service';
+import { REMOTE_LEVELS } from '../src/controller/remote-control';
+import { RemoteController } from './remote-controller';
+import { RemoteService } from '../src/services/remote.service';
 import { Problem } from '../src/controller/problem';
 import { RECORDED, SimController } from './votol-controller';
 import { SerialMethod, SerialService } from '../src/services/serial.service';
@@ -682,4 +685,33 @@ test('gives everything on the bus the time of this computer, for a ride', async 
     }
 
     assert.ok(bus.isOn);
+});
+
+test('remote control: after the vehicle was turned off, no old message is left', async () => {
+    Object.assign(SlcanAdapter.timing, { drain: 50, forget: 20, unsent: 600 });
+    VotolTalk.timing = { ...talkTiming, storing: 15 };
+    const { bus, tab } = await start();
+    tab.controller.timing.writeTimeout = 2000;
+    const motor = new RemoteController();
+    motor.settings.splice(0, 119, ...settingsFromCan(RECORDED));
+    bus.controller.motor = motor;
+    bus.controller.unfinishedTime = 500;
+    const remote = new RemoteService(tab.controller);
+    const done = remote.start(REMOTE_LEVELS[1]);
+    await until('ready', () => remote.snapshot().phase === 'ready');
+    remote.press('forward');
+    await until('it turns', () => motor.rpm > 5);
+    bus.isOn = false;
+    await until('it stops', () => remote.snapshot().phase === 'stopping');
+    const { length } = motor.received;
+    // At most the one that nobody answered
+    assert.ok(
+        bus.waiting.filter((x) => x.startsWith('t3FF80955AAAA0055')).length < 2
+    );
+    await wait(1200);
+    bus.isOn = true;
+    await done;
+    assert.equal(remote.snapshot().reason?.id, 'answer');
+    assert.ok(motor.received.slice(length).every((x) => !x.isRemote));
+    assert.deepEqual(motor.wrong, []);
 });

@@ -1555,8 +1555,6 @@ export const ptController: LanguageData = {
     'unlock.showWrite': 'Abrir a página de gravação',
     'unlock.cannot.notLocked':
         'Este controlador não está bloqueado. O número da marca dele não é 15.',
-    'unlock.cannot.adapter':
-        'Este adaptador não pode desbloquear um controlador. Use outro adaptador.',
     'unlock.cannot.fault':
         'O controlador informa uma falha nele mesmo ou na sua memória, ou que o motor girou quando não deveria. O Revvia não o desbloqueia com essa falha.',
     'unlock.cannot.edits': 'Primeiro, desfaça suas alterações.',
@@ -1609,8 +1607,6 @@ export const ptController: LanguageData = {
         'A marcha agora é Média. Escolha a sua novamente antes de andar com o veículo.',
     'remote.again': 'Iniciar novamente',
     'remote.ended': 'Você parou. O veículo tem o controle de volta.',
-    'remote.reason.adapter':
-        'Este adaptador não tem controle remoto. Use outro adaptador para isso.',
     'remote.reason.answer': 'Parado: o controlador não respondeu.',
     'remote.reason.battery':
         'A tensão da bateria de {voltage} V está fora dos limites do controlador.',

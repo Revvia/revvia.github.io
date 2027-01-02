@@ -1585,8 +1585,6 @@ export const deController: LanguageData = {
     'unlock.showWrite': 'Seite zum Schreiben öffnen',
     'unlock.cannot.notLocked':
         'Dieser Controller ist nicht gesperrt. Die Nummer seiner Marke ist nicht 15.',
-    'unlock.cannot.adapter':
-        'Dieser Adapter kann keinen Controller entsperren. Benutzen Sie einen anderen Adapter.',
     'unlock.cannot.fault':
         'Der Controller meldet einen Fehler bei sich selbst oder seinem Speicher, oder dass sich der Motor gedreht hat, als er es nicht sollte. Revvia entsperrt ihn mit diesem Fehler nicht.',
     'unlock.cannot.edits': 'Machen Sie zuerst Ihre Änderungen rückgängig.',
@@ -1642,8 +1640,6 @@ export const deController: LanguageData = {
     'remote.again': 'Noch einmal starten',
     'remote.ended':
         'Sie haben gestoppt. Das Fahrzeug hat seine Steuerung zurück.',
-    'remote.reason.adapter':
-        'Dieser Adapter hat keine Fernsteuerung. Verwenden Sie dafür einen anderen Adapter.',
     'remote.reason.answer': 'Gestoppt: Der Controller hat nicht geantwortet.',
     'remote.reason.battery':
         'Die Akkuspannung von {voltage} V liegt außerhalb der Grenzwerte des Controllers.',

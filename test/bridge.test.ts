@@ -19,7 +19,6 @@ import { fields } from '../src/fields';
 import { di } from 'fudgel';
 import { ADAPTER_SERVICE } from '../src/recording/adapter-protocol';
 import { PreferenceService } from '../src/services/preference.service';
-import { RemoteService } from '../src/services/remote.service';
 import {
     programPayload,
     ShowKind,
@@ -67,7 +66,9 @@ beforeEach(() => {
     VotolTalk.timing = {
         answer: 150,
         other: 30,
+        late: 100,
         quiet: 110,
+        remote: 300,
         storing: 15,
         write: 1500,
     };
@@ -833,17 +834,6 @@ test('live values that are cut do not say that the motor stands still', async ()
     await write.write(plan());
     assert.equal(bridge.controller.writes, 0);
     assert.ok(write.snapshot().failure);
-});
-
-test('there is no remote control', async () => {
-    const { controller } = await start();
-    await assert.rejects(
-        controller.whileRemote(async () => {}),
-        /REV_4738/
-    );
-    const remote = new RemoteService(controller);
-    await remote.start({ throttle: 10 } as any);
-    assert.equal(remote.snapshot().reason?.id, 'adapter');
 });
 
 test('a restart waits until the settings are stored', async () => {

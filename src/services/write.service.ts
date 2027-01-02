@@ -484,7 +484,6 @@ export class WriteService {
         return cannotUnlock(settings, {
             faults,
             isAsked: !!askAbout(contact, records, true, settings),
-            isBridge: this._controllerService.isBridge,
             known: this._sourceOf(null, settings).known,
         });
     }
