@@ -165,7 +165,7 @@ export const deRide: LanguageData = {
     'ride.range': '{low} bis {high} {unit}',
     'ride.tooRough': 'Zu ungenau für eine Angabe',
     'ride.help.energy':
-        'Akkuspannung mal Akkustrom, aufsummiert. Negativer Strom lädt wahrscheinlich den Akku, aber das hat noch niemand bestätigt. Die Werte je {distance} brauchen mindestens 500 m (0,3 mi) mit GPS und Controller.',
+        'Akkuspannung mal Akkustrom, aufsummiert. Negativer Strom lädt den Akku. Die Werte je {distance} brauchen mindestens 500 m (0,3 mi) mit GPS und Controller.',
     'ride.help.heat':
         'Grenzwerte: wo der Controller beginnt, die Leistung zu verringern. Wenn hier keine stehen, wurden die Einstellungen nicht gelesen.',
     'ride.help.rpm':

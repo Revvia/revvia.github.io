@@ -84,7 +84,6 @@ const viewOf = ({ unlock }: WriteState): View =>
                 <div class="box">
                     <p>⚠ {{text('unlock.limitRisk')}}</p>
                     <p>{{text('unlock.others')}}</p>
-                    <p>{{text('unlock.tested')}}</p>
                 </div>
                 <label
                     >{{text('unlock.limit')}}<br />

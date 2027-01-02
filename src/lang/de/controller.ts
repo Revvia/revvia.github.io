@@ -238,10 +238,10 @@ export const deController: LanguageData = {
     'write.factory.title':
         'Schreiben, obwohl es möglicherweise nicht gespeichert wird?',
     'write.factory.question':
-        'Die Nummer 15 als Marke kann ein Werksmodus sein, wie in den Firmwareversionen 30 und 94. In Version 94 gilt das auch für eine Unterspannung von genau 2,1 V. In Version 30 ist das der echte Grenzwert, der den Akku kaum schützt. Im Werksmodus speichert ein Schreibvorgang keine der Einstellungen, nur das Modell und verborgene Obergrenzen, die niemand lesen kann. Nach einem Neustart sind die alten Einstellungen wieder da. Wenn der Controller die 15 behält, scheint er schreibgeschützt zu sein. Um das zu vermeiden, brechen Sie ab und ändern Sie diesen Wert.',
+        'Die Nummer 15 als Marke ist ein Werksmodus. In Firmware 94 und manchen anderen gilt das auch für eine Unterspannung von genau 2,1 V. In den meisten Versionen ist das der echte Grenzwert, der den Akku kaum schützt.\n\nIm Werksmodus speichert ein Schreibvorgang keine der Einstellungen, nur das Modell und verborgene Obergrenzen, die niemand lesen kann. Nach einem Neustart sind die alten Einstellungen wieder da. Wenn der Controller die 15 behält, scheint er schreibgeschützt zu sein.\n\nUm das zu vermeiden, brechen Sie ab und ändern Sie diesen Wert.',
     'write.factory.action': 'Trotzdem schreiben',
     'write.factory.sent':
-        'Die Nummer 15 als Marke kann ein Werksmodus sein, der keine der Einstellungen speichert. In manchen Versionen bewirkt eine Unterspannung von genau 2,1 V dasselbe. In anderen ist sie der echte Grenzwert, der den Akku kaum schützt. Nur ein Neustart zeigt, was davon zutrifft.',
+        'Die Nummer 15 als Marke ist ein Werksmodus, der keine der Einstellungen speichert. In manchen Versionen bewirkt eine Unterspannung von genau 2,1 V dasselbe. In anderen ist sie der echte Grenzwert, der den Akku kaum schützt. Nur ein Neustart zeigt, was davon zutrifft.',
     'write.learningNote':
         '⚠ Selbstlernen ist eingeschaltet. Der Motor kann sich beim nächsten Start von selbst drehen.',
     'write.phase.reading': 'Controller wird gelesen und geprüft',
@@ -350,7 +350,7 @@ export const deController: LanguageData = {
     'write.otherData.details':
         'Zweimal zurückgelesen. Jede Einstellung mit bekannter Bedeutung ist, wie sie sein sollte, aber etwas anderes weicht ab:',
     'write.otherData.meaning':
-        'Es ist nicht bekannt, was das bewirkt. Andere haben das nach einem Schreibvorgang gesehen, der funktioniert hat, es kann also normal sein. Das kann niemand versprechen.',
+        'Es ist nicht bekannt, was das bewirkt. Andere haben das nach einem Schreibvorgang gesehen, der funktioniert hat, es kann also normal sein.',
     'write.accepted.details':
         'Sie haben gewählt, das zu behalten, was der Controller hat, nicht das, was gesendet wurde: {fields}.',
     'write.left.details':
@@ -559,7 +559,7 @@ export const deController: LanguageData = {
     'risk.weakFlux':
         'Mit einer falschen Zahl kann der Motor bei hoher Geschwindigkeit rütteln, Leistung verlieren oder zu heiß werden. Ein Handbuch sagt, dass man das nicht ändern soll. Gehen Sie in kleinen Schritten vor, und sehen Sie sich die Achsenwerte des Motors an.',
     'risk.brand':
-        '15 ist keine Marke. In jeder Firmware, die wir lesen konnten, speichert ein Schreibvorgang dann keine der Einstellungen, nur das Modell und verborgene Obergrenzen, und der Controller scheint schreibgeschützt zu sein.',
+        '15 ist keine Marke. Ein Schreibvorgang speichert dann keine der Einstellungen, nur das Modell und verborgene Obergrenzen, und der Controller scheint schreibgeschützt zu sein.',
     'risk.currentTimeOff':
         'In einer Firmwareversion gilt der Strom-Grenzwert des Sportmodus dann die ganze Zeit, in jeder Fahrstufe, statt auf den „Ladestrom-Grenzwert“ zu sinken.',
     'risk.hillDescent':
@@ -567,11 +567,11 @@ export const deController: LanguageData = {
     'risk.hillHold':
         'Sie hält nicht mehr, wenn der Controller zu heiß wird, und das Fahrzeug kann wegrollen.',
     'risk.phaseTime':
-        'Zu viel Strom über zu lange Zeit überhitzt den Controller und lässt ihn durchbrennen. In der Firmware, die wir gelesen haben, schaltet 0 diesen Schutz aus.',
+        'Zu viel Strom über zu lange Zeit überhitzt den Controller und lässt ihn durchbrennen. 0 schaltet diesen Schutz aus.',
     'risk.rateOfDecline':
         'Der Motor zieht möglicherweise länger weiter, als Sie erwarten, nachdem Sie das Gas weggenommen haben.',
     'risk.speedLimitsOff':
-        'In der Firmware, die wir gelesen haben, wirken die Grenzen für Fahrstufen, Geschwindigkeitsbegrenzer, Rückwärtsfahrt und Schiebehilfe nur, solange das eingeschaltet ist. Das Fahrzeug fährt möglicherweise viel schneller als erwartet, auch rückwärts. Niemand hat es ausprobiert.',
+        'Die Grenzen für Fahrstufen, Geschwindigkeitsbegrenzer, Rückwärtsfahrt und Schiebehilfe wirken nur, solange das eingeschaltet ist. Das Fahrzeug fährt möglicherweise viel schneller als erwartet, auch rückwärts.',
     'risk.startingTorque':
         'Mit mehr als 0 könnte das Fahrzeug beim Einschalten von selbst losfahren.',
 
@@ -932,7 +932,7 @@ export const deController: LanguageData = {
     'dashboard.historyNote':
         'Bleibt erhalten, bis die App geschlossen wird. Um mehr zu behalten, zeichnen Sie auf der Seite „Fahrt“ eine Fahrt auf, oder speichern Sie es auf dem Tab „Datei“.',
     'dashboard.batteryLevelNote':
-        'Den Akkustand sendet der Akku selbst auf dem CAN-Bus. Das ist nur von der Sondors Metacycle bekannt, also kann er bei einem anderen Fahrzeug falsch sein.',
+        'Den Akkustand sendet der Akku selbst auf dem CAN-Bus. Bei manchen Fahrzeugen kann er falsch sein.',
     'chart.danger': 'roter Bereich',
     'chart.dangerReached': 'Der rote Bereich wurde erreicht.',
     'chart.warning': 'gelber Bereich',
@@ -1020,11 +1020,11 @@ export const deController: LanguageData = {
     'faultHelp.4':
         'Das kann beim Bremsen mit vollem Akku passieren. Prüfen Sie sonst das Ladegerät und den Überspannungs-Grenzwert.',
     'faultHelp.5':
-        'In den meisten Firmwareversionen, die wir gelesen haben: Die Stromsensoren sind beim Start nicht auf null. Schalten Sie das Fahrzeug aus und wieder ein. Wenn der Fehler wiederkommt, muss der Controller möglicherweise repariert werden.',
+        'Die Stromsensoren waren beim Start nicht auf null. Schalten Sie das Fahrzeug aus und wieder ein. Wenn der Fehler wiederkommt, muss der Controller möglicherweise repariert werden.',
     'faultHelp.6':
         'Prüfen Sie, dass nichts den Motor oder das, was er antreibt, blockiert und dass die Bremsen nicht festsitzen.',
     'faultHelp.7':
-        'Die Spannung des Gasgebers liegt außerhalb ihrer Grenzwerte. Lassen Sie den Gasgeber los und schalten Sie das Fahrzeug aus und wieder ein. Wenn der Fehler wiederkommt, schalten Sie es aus und sehen Sie sich den Stecker des Gasgebers an.',
+        'Nach der Fernsteuerung normal. Sonst liegt die Spannung des Gasgebers außerhalb ihrer Grenzwerte. Lassen Sie den Gasgeber los und schalten Sie das Fahrzeug aus und wieder ein. Wenn der Fehler wiederkommt, schalten Sie es aus und sehen Sie sich den Stecker des Gasgebers an.',
     'faultHelp.8':
         'Der Motor hat sich gedreht, als er es nicht sollte. Prüfen Sie den Gasgeber und die Motoreinstellungen.',
     'faultHelp.9':
@@ -1042,9 +1042,9 @@ export const deController: LanguageData = {
     'faultHelp.16':
         'Der Controller kann den Strom nicht messen. Schalten Sie das Fahrzeug aus und wieder ein. Wenn der Fehler wiederkommt, muss der Controller möglicherweise repariert werden.',
     'faultHelp.17':
-        'Prüfen Sie, dass die Bremsschalter funktionieren und dass die Bremse nicht die ganze Zeit betätigt ist.',
+        'Die Bremse war betätigt, während der Controller startete. Lassen Sie sie los, und schalten Sie das Fahrzeug aus und wieder ein. Wenn der Fehler wiederkommt, prüfen Sie, dass die Bremsschalter funktionieren und dass die Bremse nicht die ganze Zeit betätigt ist.',
     'faultHelp.18':
-        'In der Firmware, die wir gelesen haben: Spannung hinter dem Hauptrelais, bevor es schließen sollte. Schalten Sie das Fahrzeug aus und sehen Sie sich die Stecker des Relais an. Es muss möglicherweise ersetzt werden.',
+        'Hinter dem Hauptrelais war Spannung, bevor es schließen sollte. Schalten Sie das Fahrzeug aus und sehen Sie sich die Stecker des Relais an. Es muss möglicherweise ersetzt werden.',
     'faultHelp.19':
         'Der Teil des Controllers, der den Motor ansteuert, ist ausgefallen, oder der Motor oder seine Leitungen. Schalten Sie das Fahrzeug aus und sehen Sie sich die dicken Motorleitungen an. Wenn sie gut aussehen, lassen Sie Motor und Controller prüfen.',
     'faultHelp.20':
@@ -1052,7 +1052,7 @@ export const deController: LanguageData = {
     'faultHelp.21':
         'Eine der drei dicken Motorleitungen hat keinen Kontakt. Schalten Sie das Fahrzeug aus und sehen Sie sie sich an.',
     'faultHelp.22':
-        'Die dicken Motorleitungen berühren sich oder anderes Metall, oder der Controller ist ausgefallen. Schalten Sie das Fahrzeug aus und sehen Sie sich die Leitungen an. In der Firmware, die wir gelesen haben, meldet nichts diesen Fehler.',
+        'Die dicken Motorleitungen berühren sich oder anderes Metall, oder der Controller ist ausgefallen. Schalten Sie das Fahrzeug aus und sehen Sie sich die Leitungen an.',
     'faultHelp.23':
         'Ein Defekt im Controller. Schalten Sie das Fahrzeug aus und wieder ein. Wenn der Fehler wiederkommt, muss der Controller repariert werden.',
     'faultHelp.24':
@@ -1144,7 +1144,7 @@ export const deController: LanguageData = {
         'Korrigiert die gemessene Akkuspannung. Ein falscher Wert kann falsche Unter- oder Überspannungsfehler verursachen. Keine Einheit.',
     'field.doubleVoltageDetection': 'Doppelspannungs-Erkennung',
     'fieldHelp.doubleVoltageDetection':
-        'Erlaubt auch einen Akku, der eine Spannungsklasse darüber oder darunter liegt. Ein Handbuch sagt, dass dafür auch ein Port die Funktion braucht.',
+        'Erlaubt auch einen Akku, der eine Spannungsklasse darüber oder darunter liegt. Ein Handbuch sagt, dass dafür auch ein Port die Funktion braucht. In Firmware 94, 30 und 260S bekommt die andere Spannung dann falsche Werte, zum Beispiel für die Geschwindigkeit. Lassen Sie das daher ausgeschaltet.',
     'field.doubleVoltageDetectHigh': 'Doppelspannung, Standard',
     'fieldHelp.doubleVoltageDetectHigh':
         'Ob die Nennspannung die niedrigere oder die höhere der beiden ist.',
@@ -1197,19 +1197,20 @@ export const deController: LanguageData = {
         'Der Hersteller des Fahrzeugs. Was die meisten Nummern bewirken, ist nicht bekannt.',
     'field.softwareVersion': 'Firmwareversion',
     'fieldHelp.softwareVersion':
-        'Verschiedene Versionen können dieselbe Nummer melden.',
+        'Verschiedene Versionen können dieselbe Nummer melden. Der blaue USB-zu-CAN-Adapter zeigt 2.32 für jeden Controller.',
     'field.hardwareVersion': 'Hardwareversion',
 
-    'fieldHelp.hardwareVersion': 'Möglicherweise nicht genau.',
+    'fieldHelp.hardwareVersion':
+        'Möglicherweise nicht genau. Der blaue USB-zu-CAN-Adapter zeigt 1.13 für jeden Controller.',
     'field.maxRpmGear1': 'Drehzahl in Stufe Niedrig',
     'fieldHelp.maxRpmGear1':
-        'Die höchste Motordrehzahl in Stufe Niedrig, in Prozent von „Drehzahl der Bergabfahrhilfe“. Wirkt wahrscheinlich nur, solange die Bergabfahrhilfe eingeschaltet ist.',
+        'Die höchste Motordrehzahl in Stufe Niedrig, in Prozent von „Drehzahl der Bergabfahrhilfe“. Wirkt nur, solange die Bergabfahrhilfe eingeschaltet ist.',
     'field.maxRpmGear2': 'Drehzahl in Stufe Mittel',
     'fieldHelp.maxRpmGear2':
-        'Die höchste Motordrehzahl in Stufe Mittel, in Prozent von „Drehzahl der Bergabfahrhilfe“. Wirkt wahrscheinlich nur, solange die Bergabfahrhilfe eingeschaltet ist.',
+        'Die höchste Motordrehzahl in Stufe Mittel, in Prozent von „Drehzahl der Bergabfahrhilfe“. Wirkt nur, solange die Bergabfahrhilfe eingeschaltet ist.',
     'field.maxRpmGear3': 'Drehzahl in Stufe Hoch',
     'fieldHelp.maxRpmGear3':
-        'Die höchste Motordrehzahl in Stufe Hoch, in Prozent von „Drehzahl der Bergabfahrhilfe“. Wirkt wahrscheinlich nur, solange die Bergabfahrhilfe eingeschaltet ist.',
+        'Die höchste Motordrehzahl in Stufe Hoch, in Prozent von „Drehzahl der Bergabfahrhilfe“. Wirkt nur, solange die Bergabfahrhilfe eingeschaltet ist.',
     'field.gear1AmpMax': 'Strom in Stufe Niedrig',
     'fieldHelp.gear1AmpMax':
         'In Prozent des höchsten Akkustroms. Niedriger ist weniger Leistung.',
@@ -1227,7 +1228,7 @@ export const deController: LanguageData = {
         'Der höchste Akkustrom in allen Fahrstufen. Niedrig und Mittel bekommen einen Prozentsatz davon. Höher gibt mehr Leistung und Wärme.',
     'field.fluxWeakening': 'Feldschwächung im Sportmodus',
     'fieldHelp.fluxWeakening':
-        'Dreht den Motor schneller, mit weniger Drehmoment. Die Handbücher nennen 3000, 4000 und 5000 als höchsten Wert. Was sicher ist, hängt vom Motor ab.',
+        'Dreht den Motor schneller, mit weniger Drehmoment. Ältere Versionen benutzen das nur im Sportmodus, neuere in jeder Fahrstufe. Die Handbücher nennen 3000, 4000 und 5000 als höchsten Wert. Was sicher ist, hängt vom Motor ab.',
     'field.sportModeTimeLimit': 'Sportmodus ist zeitlich begrenzt',
     'fieldHelp.sportModeTimeLimit':
         'Erlaubt den hohen Strom des Sportmodus nur für die Zeit unten, gegen Überhitzung. Im Original heißt das „Automatic logout“.',
@@ -1249,7 +1250,7 @@ export const deController: LanguageData = {
         'Hält die Geschwindigkeit ohne Gasgeber. Bremsen oder alles andere, was Sie tun, beendet das. Braucht einen Port mit einer Tempomat-Funktion.',
     'field.hillDescentControlHDC': 'Bergabfahrhilfe (HDC)',
     'fieldHelp.hillDescentControlHDC':
-        'Begrenzt den Motor auf die Drehzahl unten und bremst darüber. In der Firmware, die wir gelesen haben, wirken die anderen Geschwindigkeitsgrenzen nur, solange das eingeschaltet ist. Neuere Votol-Programme nennen es „Constant speed“.',
+        'Begrenzt den Motor auf die Drehzahl unten und bremst darüber. Die anderen Geschwindigkeitsgrenzen wirken nur, solange das eingeschaltet ist. Neuere Votol-Programme nennen es „Constant speed“.',
     'field.hillDescentControlSpeed': 'Drehzahl der Bergabfahrhilfe',
     'fieldHelp.hillDescentControlSpeed':
         'Die höchste Motordrehzahl. Die Bergabfahrhilfe bremst darüber. Die Grenzen für Fahrstufen, Geschwindigkeitsbegrenzer, Rückwärtsfahrt und Schiebehilfe sind Prozentsätze davon.',
@@ -1286,7 +1287,7 @@ export const deController: LanguageData = {
         'In welche Richtung sich der Motor beim Vorwärtsfahren dreht. Hängt davon ab, wie er montiert ist.',
     'field.motorKP': 'Stromregelung KP',
     'fieldHelp.motorKP':
-        'Wie stark der Controller den Motorstrom korrigiert. Senken Sie es bei einem lauten Motor. Ein Handbuch sagt, dass man es nicht ändern soll.',
+        'Wie stark der Controller den Motorstrom korrigiert. Senken Sie es bei einem lauten Motor. Ein Handbuch sagt, dass man es nicht ändern soll. In älteren Versionen ist das die Feldschwächung in Stufe Hoch.',
     'field.fluxWeakeningKI': 'Stromregelung KI',
     'fieldHelp.fluxWeakeningKI':
         'Korrigiert bleibende Abweichungen des Motorstroms. Wenn der Motor bei hoher Geschwindigkeit rüttelt, ändern Sie es nur um jeweils 50: Zwei Handbücher erhöhen es, eines senkt es. Im Original heißt es „Flux-Weakening Value“.',
@@ -1304,7 +1305,7 @@ export const deController: LanguageData = {
         'Verhindert, dass sich der Motor von selbst dreht. Wenn sie zu hoch ist, stoppt er zu schnell und ist im Stand laut. Das Handbuch sagt 10 bis 30. Andere Versionen benutzen das für die Traktionskontrolle, mit viel höheren Zahlen.',
     'field.startPhaseCurrent': 'Anfahr-Phasenstrom',
     'fieldHelp.startPhaseCurrent':
-        'Der Phasenstrom-Grenzwert am Anfang des Beschleunigens. Höher fährt stärker an.',
+        'Der Phasenstrom-Grenzwert am Anfang des Beschleunigens. Höher fährt stärker an. In älteren Versionen ist das die Feldschwächung in Stufe Mittel.',
     'field.phaseLimitCurrent': 'Verringerter Phasenstrom',
     'fieldHelp.phaseLimitCurrent':
         'Der Phasenstrom, der die ganze Zeit erlaubt ist. Mehr ist nur für die Schutzzeit unten erlaubt.',
@@ -1560,8 +1561,6 @@ export const deController: LanguageData = {
         'Dieser Controller ist im Werksmodus, mit der Nummer 15 als Marke. Viele nennen das ein gesperrtes „busbar limit“. Er speichert keine der Einstellungen, die Sie schreiben, daher sind nach einem Neustart die alten wieder da.',
     'unlock.what':
         'Das Entsperren beendet das. Die Marke wird zu „Allgemein“, und die anderen Einstellungen werden so zurückgeschrieben, wie sie gelesen wurden. Revvia schreibt ein paar Mal und startet den Controller jedes Mal danach neu. Das dauert ungefähr eine Minute.',
-    'unlock.tested':
-        'Das hat bei einem Controller mit Firmware 94 funktioniert. Niemand hat es bei anderen ausprobiert.',
     'unlock.limitRisk':
         'Der Controller bekommt auch einen neuen höchsten einstellbaren Wert für „Strom-Grenzwert im Sportmodus“ und „Ladestrom-Grenzwert“. Zu viel Strom kann den Akku, die Leitungen und den Controller beschädigen oder einen Brand auslösen.',
     'unlock.others':
@@ -1690,8 +1689,6 @@ export const deController: LanguageData = {
     'throttle.open': 'Mit dem echten Gasgeber vergleichen',
     'throttle.how': 'So messen Sie',
     'throttle.measure': 'Messen',
-    'throttle.untested':
-        'Das ist neu: Noch niemand hat es an einem echten Fahrzeug ausprobiert.',
     'throttle.safety':
         'Stellen Sie das Fahrzeug auf einen Ständer, mit den Antriebsrädern vom Boden abgehoben. Ohne Parkmodus dreht sich der Motor mit voller Geschwindigkeit, wenn Sie Gas geben.',
     'throttle.wires':

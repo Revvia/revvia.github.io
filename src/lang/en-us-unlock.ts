@@ -7,8 +7,6 @@ export const enUSUnlock: LanguageData = {
         'This controller is in the factory mode, with brand number 15. Many call this a locked busbar limit. It stores none of the settings that you write, so after a restart the old ones are back.',
     'unlock.what':
         'Unlocking ends that. The brand becomes "Common", and the other settings are written back as they were read. Revvia writes a few times, and restarts the controller after each time. This takes about a minute.',
-    'unlock.tested':
-        'This worked on one controller with firmware 94. Nobody has tried it on others.',
     'unlock.limitRisk':
         'The controller also gets a new highest value that can be set for "Sport mode current limit" and "Charging current limit". Too much current can damage the battery, the wires and the controller, or start a fire.',
     'unlock.others':

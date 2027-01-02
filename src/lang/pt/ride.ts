@@ -164,7 +164,7 @@ export const ptRide: LanguageData = {
     'ride.range': '{low} a {high} {unit}',
     'ride.tooRough': 'Impreciso demais para dizer',
     'ride.help.energy':
-        'Tensão da bateria vezes corrente da bateria, somadas ao longo do tempo. A corrente negativa provavelmente carrega a bateria, mas ninguém confirmou isso ainda. Os valores a cada {distance} precisam de pelo menos 500 m (0,3 mi) com GPS e controlador.',
+        'Tensão da bateria vezes corrente da bateria, somadas ao longo do tempo. A corrente negativa carrega a bateria. Os valores a cada {distance} precisam de pelo menos 500 m (0,3 mi) com GPS e controlador.',
     'ride.help.heat':
         'Limites: onde o controlador começa a reduzir a potência. Se não há nenhum aqui, as configurações não foram lidas.',
     'ride.help.rpm':

@@ -159,7 +159,7 @@ export const viRide: LanguageData = {
     'ride.range': '{low} đến {high} {unit}',
     'ride.tooRough': 'Quá thô để xác định',
     'ride.help.energy':
-        'Điện áp pin nhân với dòng pin, cộng dồn lại. Dòng âm nhiều khả năng là đang sạc pin, nhưng chưa ai xác nhận điều đó. Các giá trị cho mỗi {distance} cần ít nhất 500 m (0,3 mi) có GPS và bộ điều khiển.',
+        'Điện áp pin nhân với dòng pin, cộng dồn lại. Dòng âm sạc pin. Các giá trị cho mỗi {distance} cần ít nhất 500 m (0,3 mi) có GPS và bộ điều khiển.',
     'ride.help.heat':
         'Giới hạn: nơi bộ điều khiển bắt đầu giảm công suất. Nếu ở đây không có giới hạn thì cài đặt chưa được đọc.',
     'ride.help.rpm':

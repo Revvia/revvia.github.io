@@ -290,7 +290,7 @@ describe('bindings', () => {
             /\.details="deleteDetails"/,
         ],
         'app-throttle.component.ts': [
-            /⚠ \{\{text\('throttle\.untested'\)\}\}[^]*text\('throttle\.safety'\)[^]*text\('throttle\.wires'\)/,
+            /⚠ \{\{text\('throttle\.safety'\)\}\}[^]*text\('throttle\.wires'\)/,
             /@input="type\('supply', 1, \$event\.target\.value\)"\s+@change="finish\(\)"/,
             /role="group"\s+aria-label="\{\{column\.label\}\}"/,
             /@input="type\(column\.id, row, \$event\.target\.value\)"\s+@change="finish\(\)"/,
@@ -314,7 +314,7 @@ describe('bindings', () => {
             /<p \*if="hasSignals">\{\{text\('firmware\.signals'\)\}\}<\/p>\s*<button @click="again\(\)"/,
         ],
         'app-unlock.component.ts': [
-            /⚠ \{\{text\('unlock\.limitRisk'\)\}\}[^]*text\('unlock\.others'\)[^]*text\('unlock\.tested'\)/,
+            /⚠ \{\{text\('unlock\.limitRisk'\)\}\}[^]*text\('unlock\.others'\)/,
             /\.disabled="limit === null"\s+@click="start\(\)"/,
             /@input="type\(\$event\.target\.value\)"\s+@change="finish\(\)"/,
             /<progress><\/progress>\s*<p>\{\{text\('unlock\.keep'\)\}\}/,

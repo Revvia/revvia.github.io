@@ -164,7 +164,7 @@ export const idRide: LanguageData = {
     'ride.range': '{low} sampai {high} {unit}',
     'ride.tooRough': 'Terlalu kasar untuk dipastikan',
     'ride.help.energy':
-        'Tegangan baterai dikali arus baterai, dijumlahkan. Arus negatif kemungkinan mengisi baterai, tetapi belum ada yang memastikannya. Nilai untuk tiap {distance} memerlukan sedikitnya 500 m (0,3 mi) dengan GPS dan kontroler.',
+        'Tegangan baterai dikali arus baterai, dijumlahkan. Arus negatif mengisi baterai. Nilai untuk tiap {distance} memerlukan sedikitnya 500 m (0,3 mi) dengan GPS dan kontroler.',
     'ride.help.heat':
         'Batas: saat kontroler mulai mengurangi tenaga. Jika tidak ada di sini, pengaturan tidak dibaca.',
     'ride.help.rpm':

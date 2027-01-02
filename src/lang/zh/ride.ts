@@ -145,7 +145,7 @@ export const zhRide: LanguageData = {
     'ride.range': '{low} 到 {high} {unit}',
     'ride.tooRough': '太粗略，无法判断',
     'ride.help.energy':
-        '电池电压乘以电池电流，再累加。负电流很可能是在给电池充电，但还没有人证实这一点。每 {distance} 的数值需要至少 500 m (0.3 mi) 具有 GPS 和控制器的数据。',
+        '电池电压乘以电池电流，再累加。负电流是在给电池充电。每 {distance} 的数值需要至少 500 m (0.3 mi) 具有 GPS 和控制器的数据。',
     'ride.help.heat':
         '限值：达到此温度时，控制器开始降低功率。如果这里没有限值，说明没有读取设置。',
     'ride.help.rpm':

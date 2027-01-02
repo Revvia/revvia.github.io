@@ -230,10 +230,10 @@ export const idController: LanguageData = {
     'write.everything': 'Semua pengaturan diganti',
     'write.factory.title': 'Tulis, meskipun mungkin tidak disimpan?',
     'write.factory.question':
-        'Angka 15 sebagai merek dapat berupa mode pabrik, seperti di firmware 30 dan 94. Di versi 94, begitu juga tegangan kurang sebesar tepat 2,1 V. Di versi 30, itu adalah batas yang sebenarnya, yang hampir tidak melindungi baterai. Dalam mode pabrik, penulisan tidak menyimpan satu pun pengaturan, hanya model dan batas atas tersembunyi yang tidak dapat dibaca siapa pun. Setelah mulai ulang, pengaturan lama kembali. Jika kontroler mempertahankan angka 15, kontroler tampak hanya dapat dibaca. Untuk menghindari ini, batalkan dan ubah nilai itu.',
+        'Angka 15 sebagai merek adalah mode pabrik. Di firmware 94 dan beberapa versi lain, begitu juga tegangan kurang sebesar tepat 2,1 V. Di sebagian besar versi, itu adalah batas yang sebenarnya, yang hampir tidak melindungi baterai.\n\nDalam mode pabrik, penulisan tidak menyimpan satu pun pengaturan, hanya model dan batas atas tersembunyi yang tidak dapat dibaca siapa pun. Setelah mulai ulang, pengaturan lama kembali. Jika kontroler mempertahankan angka 15, kontroler tampak hanya dapat dibaca.\n\nUntuk menghindari ini, batalkan dan ubah nilai itu.',
     'write.factory.action': 'Tetap tulis',
     'write.factory.sent':
-        'Angka 15 sebagai merek dapat berupa mode pabrik yang tidak menyimpan satu pun pengaturan. Di sebagian versi, tegangan kurang sebesar tepat 2,1 V sama artinya. Di versi lain, itu adalah batas yang sebenarnya, yang hampir tidak melindungi baterai. Hanya mulai ulang yang menunjukkan yang mana.',
+        'Angka 15 sebagai merek adalah mode pabrik yang tidak menyimpan satu pun pengaturan. Di sebagian versi, tegangan kurang sebesar tepat 2,1 V sama artinya. Di versi lain, itu adalah batas yang sebenarnya, yang hampir tidak melindungi baterai. Hanya mulai ulang yang menunjukkan yang mana.',
     'write.learningNote':
         '⚠ Self-learning aktif. Motor penggerak mungkin berputar sendiri saat dihidupkan berikutnya.',
     'write.phase.reading': 'Membaca dan memeriksa kontroler',
@@ -334,7 +334,7 @@ export const idController: LanguageData = {
     'write.otherData.details':
         'Dibaca kembali dua kali. Setiap pengaturan yang artinya diketahui seperti yang seharusnya, tetapi sesuatu yang lain berbeda:',
     'write.otherData.meaning':
-        'Tidak diketahui apa fungsinya. Orang lain pernah melihat ini setelah penulisan yang berhasil, jadi ini mungkin normal. Tidak ada yang dapat menjaminnya.',
+        'Tidak diketahui apa fungsinya. Orang lain pernah melihat ini setelah penulisan yang berhasil, jadi ini mungkin normal.',
     'write.accepted.details':
         'Anda memilih untuk mempertahankan isi kontroler, bukan yang dikirim: {fields}.',
     'write.left.details': 'Tidak ditulis. Kontroler masih memiliki: {fields}.',
@@ -538,7 +538,7 @@ export const idController: LanguageData = {
     'risk.weakFlux':
         'Dengan angka yang salah, motor penggerak mungkin bergetar, kehilangan tenaga, atau menjadi terlalu panas pada kecepatan tinggi. Satu manual menyebutkan agar ini tidak diubah. Gunakan langkah kecil, dan lihat nilai sumbu motor penggerak.',
     'risk.brand':
-        '15 bukan merek. Di semua firmware yang dapat kami baca, penulisan kemudian tidak menyimpan satu pun pengaturan, hanya model dan batas atas tersembunyi, dan kontroler tampak hanya dapat dibaca.',
+        '15 bukan merek. Dengan nilai ini, penulisan tidak menyimpan satu pun pengaturan, hanya model dan batas atas tersembunyi, dan kontroler tampak hanya dapat dibaca.',
     'risk.currentTimeOff':
         'Di satu versi firmware, batas arus mode sport kemudian berlaku sepanjang waktu, di setiap gigi, dan tidak turun ke "Batas arus pengisian".',
     'risk.hillDescent':
@@ -546,11 +546,11 @@ export const idController: LanguageData = {
     'risk.hillHold':
         'Ini berhenti menahan ketika kontroler terlalu panas, dan kendaraan dapat menggelinding.',
     'risk.phaseTime':
-        'Arus yang terlalu besar terlalu lama membuat kontroler terlalu panas dan rusak terbakar. Di firmware yang kami baca, 0 menonaktifkan proteksi ini.',
+        'Arus yang terlalu besar terlalu lama membuat kontroler terlalu panas dan rusak terbakar. 0 menonaktifkan proteksi ini.',
     'risk.rateOfDecline':
         'Motor penggerak mungkin terus menarik lebih lama dari yang Anda duga setelah Anda menutup gas.',
     'risk.speedLimitsOff':
-        'Di firmware yang kami baca, batas untuk gigi, pembatas kecepatan, mundur, dan bantuan dorong hanya berfungsi selama ini aktif. Kendaraan mungkin berjalan jauh lebih cepat dari yang diduga, juga saat mundur. Belum ada yang mencobanya.',
+        'Batas untuk gigi, pembatas kecepatan, mundur, dan bantuan dorong hanya berfungsi selama ini aktif. Kendaraan mungkin berjalan jauh lebih cepat dari yang diduga, juga saat mundur.',
     'risk.startingTorque':
         'Dengan nilai lebih dari 0, kendaraan mungkin berjalan sendiri saat dihidupkan.',
 
@@ -900,7 +900,7 @@ export const idController: LanguageData = {
     'dashboard.historyNote':
         'Disimpan sampai aplikasi ditutup. Untuk menyimpan lebih banyak, rekam perjalanan di halaman Perjalanan, atau simpan di tab File.',
     'dashboard.batteryLevelNote':
-        'Tingkat baterai adalah yang dikirim baterai itu sendiri di bus CAN. Ini hanya diketahui dari Sondors Metacycle, jadi bisa salah pada kendaraan lain.',
+        'Tingkat baterai dikirim oleh baterai itu sendiri di CAN bus. Pada sebagian kendaraan, nilainya bisa salah.',
     'chart.danger': 'area merah',
     'chart.dangerReached': 'Nilainya mencapai area merah.',
     'chart.warning': 'area kuning',
@@ -987,11 +987,11 @@ export const idController: LanguageData = {
     'faultHelp.4':
         'Ini dapat terjadi saat mengerem dengan baterai penuh. Jika bukan itu, periksa pengisi daya dan batas tegangan lebih.',
     'faultHelp.5':
-        'Di sebagian besar firmware yang kami baca: sensor arus tidak berada di nol saat dihidupkan. Matikan lalu hidupkan kendaraan. Jika muncul lagi, kontroler mungkin perlu diperbaiki.',
+        'Sensor arus tidak berada di nol saat dihidupkan. Matikan lalu hidupkan kendaraan. Jika muncul lagi, kontroler mungkin perlu diperbaiki.',
     'faultHelp.6':
         'Periksa bahwa tidak ada yang menghalangi motor penggerak atau bagian yang digerakkannya, dan bahwa rem tidak macet.',
     'faultHelp.7':
-        'Tegangan gas berada di luar batasnya. Lepaskan gas, lalu matikan dan hidupkan kendaraan. Jika muncul lagi, matikan kendaraan dan lihat konektor gas.',
+        'Normal setelah kendali jarak jauh. Jika bukan karena itu, tegangan gas berada di luar batasnya. Lepaskan gas, lalu matikan dan hidupkan kendaraan. Jika muncul lagi, matikan kendaraan dan lihat konektor gas.',
     'faultHelp.8':
         'Motor penggerak berputar saat tidak seharusnya. Periksa gas dan pengaturan motor penggerak.',
     'faultHelp.9':
@@ -1009,9 +1009,9 @@ export const idController: LanguageData = {
     'faultHelp.16':
         'Kontroler tidak dapat mengukur arus. Matikan lalu hidupkan kendaraan. Jika muncul lagi, kontroler mungkin perlu diperbaiki.',
     'faultHelp.17':
-        'Periksa bahwa sakelar rem berfungsi dan bahwa rem tidak aktif terus-menerus.',
+        'Rem aktif saat kontroler mulai bekerja. Lepaskan rem, lalu matikan dan hidupkan kendaraan. Jika muncul lagi, periksa bahwa sakelar rem berfungsi dan bahwa rem tidak aktif terus-menerus.',
     'faultHelp.18':
-        'Di firmware yang kami baca: ada tegangan di belakang relai utama sebelum relai itu seharusnya menutup. Matikan kendaraan, dan lihat konektor relai. Relai mungkin perlu diganti.',
+        'Ada tegangan di belakang relai utama sebelum relai itu seharusnya menutup. Matikan kendaraan, dan lihat konektor relai. Relai mungkin perlu diganti.',
     'faultHelp.19':
         'Bagian kontroler yang menggerakkan motor penggerak gagal, atau motor penggerak atau kabelnya. Matikan kendaraan, dan lihat kabel motor penggerak yang tebal. Jika kabel terlihat baik, mintalah motor penggerak dan kontroler diperiksa.',
     'faultHelp.20':
@@ -1019,7 +1019,7 @@ export const idController: LanguageData = {
     'faultHelp.21':
         'Salah satu dari tiga kabel motor penggerak yang tebal tidak memiliki kontak. Matikan kendaraan dan lihat kabel-kabel itu.',
     'faultHelp.22':
-        'Kabel motor penggerak yang tebal saling bersentuhan atau menyentuh logam lain, atau kontroler gagal. Matikan kendaraan dan lihat kabelnya. Di firmware yang kami baca, tidak ada yang melaporkan gangguan ini.',
+        'Kabel motor penggerak yang tebal saling bersentuhan atau menyentuh logam lain, atau kontroler gagal. Matikan kendaraan dan lihat kabelnya.',
     'faultHelp.23':
         'Kerusakan di dalam kontroler. Matikan lalu hidupkan kendaraan. Jika muncul lagi, kontroler perlu diperbaiki.',
     'faultHelp.24':
@@ -1111,7 +1111,7 @@ export const idController: LanguageData = {
         'Mengoreksi tegangan baterai yang diukur. Nilai yang salah dapat menyebabkan gangguan tegangan kurang atau tegangan lebih yang palsu. Tanpa satuan.',
     'field.doubleVoltageDetection': 'Deteksi tegangan ganda',
     'fieldHelp.doubleVoltageDetection':
-        'Juga mengizinkan baterai satu kategori tegangan di atas atau di bawah. Sebuah manual menyebutkan bahwa sebuah port juga memerlukan fungsi untuk ini.',
+        'Juga mengizinkan baterai satu kategori tegangan di atas atau di bawah. Sebuah manual menyebutkan bahwa sebuah port juga memerlukan fungsi untuk ini. Di firmware 94, 30, dan 260S, tegangan yang lain mendapat nilai yang salah jika ini aktif, misalnya untuk kecepatan, jadi biarkan ini nonaktif.',
     'field.doubleVoltageDetectHigh': 'Standar tegangan ganda',
     'fieldHelp.doubleVoltageDetectHigh':
         'Apakah tegangan nominal adalah yang lebih rendah atau yang lebih tinggi dari keduanya.',
@@ -1164,19 +1164,20 @@ export const idController: LanguageData = {
         'Produsen kendaraan. Pengaruh sebagian besar angka tidak diketahui.',
     'field.softwareVersion': 'Versi firmware',
     'fieldHelp.softwareVersion':
-        'Versi yang berbeda dapat melaporkan nomor yang sama.',
+        'Versi yang berbeda dapat melaporkan nomor yang sama. Adaptor biru USB ke CAN menampilkan 2.32 untuk setiap kontroler.',
     'field.hardwareVersion': 'Versi perangkat keras',
 
-    'fieldHelp.hardwareVersion': 'Mungkin tidak tepat.',
+    'fieldHelp.hardwareVersion':
+        'Mungkin tidak tepat. Adaptor biru USB ke CAN menampilkan 1.13 untuk setiap kontroler.',
     'field.maxRpmGear1': 'Kecepatan gigi rendah',
     'fieldHelp.maxRpmGear1':
-        'Putaran tertinggi motor penggerak di gigi rendah, dalam persen dari "Kecepatan kontrol turunan". Kemungkinan hanya berfungsi selama kontrol turunan aktif.',
+        'Putaran tertinggi motor penggerak di gigi rendah, dalam persen dari "Kecepatan kontrol turunan". Hanya berfungsi selama kontrol turunan aktif.',
     'field.maxRpmGear2': 'Kecepatan gigi sedang',
     'fieldHelp.maxRpmGear2':
-        'Putaran tertinggi motor penggerak di gigi sedang, dalam persen dari "Kecepatan kontrol turunan". Kemungkinan hanya berfungsi selama kontrol turunan aktif.',
+        'Putaran tertinggi motor penggerak di gigi sedang, dalam persen dari "Kecepatan kontrol turunan". Hanya berfungsi selama kontrol turunan aktif.',
     'field.maxRpmGear3': 'Kecepatan gigi tinggi',
     'fieldHelp.maxRpmGear3':
-        'Putaran tertinggi motor penggerak di gigi tinggi, dalam persen dari "Kecepatan kontrol turunan". Kemungkinan hanya berfungsi selama kontrol turunan aktif.',
+        'Putaran tertinggi motor penggerak di gigi tinggi, dalam persen dari "Kecepatan kontrol turunan". Hanya berfungsi selama kontrol turunan aktif.',
     'field.gear1AmpMax': 'Arus gigi rendah',
     'fieldHelp.gear1AmpMax':
         'Dalam persen dari arus baterai tertinggi. Nilai lebih rendah berarti lebih sedikit tenaga.',
@@ -1194,7 +1195,7 @@ export const idController: LanguageData = {
         'Arus baterai tertinggi di semua gigi. Gigi rendah dan sedang mendapat persentase darinya. Nilai lebih tinggi memberi lebih banyak tenaga dan panas.',
     'field.fluxWeakening': 'Pelemahan fluks mode sport',
     'fieldHelp.fluxWeakening':
-        'Memutar motor penggerak lebih cepat, dengan torsi lebih kecil. Manual-manual menyebutkan 3000, 4000, dan 5000 sebagai nilai tertinggi. Yang aman tergantung motor penggerak.',
+        'Memutar motor penggerak lebih cepat, dengan torsi lebih kecil. Versi lama hanya menggunakan ini dalam mode sport, versi baru di setiap gigi. Manual-manual menyebutkan 3000, 4000, dan 5000 sebagai nilai tertinggi. Yang aman tergantung motor penggerak.',
     'field.sportModeTimeLimit': 'Mode sport memiliki batas waktu',
     'fieldHelp.sportModeTimeLimit':
         'Mengizinkan arus tinggi mode sport hanya selama waktu di bawah, untuk mencegah panas berlebih. Perangkat lunak asli menyebutnya "Automatic logout".',
@@ -1216,7 +1217,7 @@ export const idController: LanguageData = {
         'Menjaga kecepatan tanpa gas. Mengerem atau hal lain apa pun yang Anda lakukan mengakhirinya. Memerlukan port dengan fungsi cruise.',
     'field.hillDescentControlHDC': 'Kontrol turunan (HDC)',
     'fieldHelp.hillDescentControlHDC':
-        'Membatasi motor penggerak ke kecepatan di bawah, dan mengerem di atasnya. Di firmware yang kami baca, batas kecepatan lainnya hanya berfungsi selama ini aktif. Program Votol yang lebih baru menyebutnya "Constant speed".',
+        'Membatasi motor penggerak ke kecepatan di bawah, dan mengerem di atasnya. Batas kecepatan lainnya hanya berfungsi selama ini aktif. Program Votol yang lebih baru menyebutnya "Constant speed".',
     'field.hillDescentControlSpeed': 'Kecepatan kontrol turunan',
     'fieldHelp.hillDescentControlSpeed':
         'Putaran tertinggi motor penggerak. Kontrol turunan mengerem di atasnya. Batas untuk gigi, pembatas kecepatan, mundur, dan bantuan dorong adalah persentase darinya.',
@@ -1253,7 +1254,7 @@ export const idController: LanguageData = {
         'Ke arah mana motor penggerak berputar saat berjalan maju. Tergantung cara pemasangannya.',
     'field.motorKP': 'KP kontrol arus',
     'fieldHelp.motorKP':
-        'Seberapa kuat kontroler mengoreksi arus motor penggerak. Turunkan jika motor penggerak berisik. Satu manual menyebutkan agar ini tidak diubah.',
+        'Seberapa kuat kontroler mengoreksi arus motor penggerak. Turunkan jika motor penggerak berisik. Satu manual menyebutkan agar ini tidak diubah. Di versi lama, ini adalah pelemahan fluks di gigi tinggi.',
     'field.fluxWeakeningKI': 'KI kontrol arus',
     'fieldHelp.fluxWeakeningKI':
         'Mengoreksi kesalahan arus motor penggerak yang menetap. Jika motor penggerak bergetar pada kecepatan tinggi, ubah hanya 50 setiap kali: dua manual menaikkannya, satu menurunkannya. Perangkat lunak asli menyebutnya "Flux-Weakening Value".',
@@ -1271,7 +1272,7 @@ export const idController: LanguageData = {
         'Mencegah motor penggerak berputar sendiri. Jika terlalu tinggi, motor penggerak berhenti terlalu cepat dan berisik saat diam. Manual menyebutkan 10 sampai 30. Versi lain menggunakan ini untuk kontrol traksi, dengan angka yang jauh lebih tinggi.',
     'field.startPhaseCurrent': 'Arus fase awal',
     'fieldHelp.startPhaseCurrent':
-        'Batas arus fase di awal akselerasi. Nilai lebih tinggi membuat awal lebih kuat.',
+        'Batas arus fase di awal akselerasi. Nilai lebih tinggi membuat awal lebih kuat. Di versi lama, ini adalah pelemahan fluks di gigi sedang.',
     'field.phaseLimitCurrent': 'Arus fase yang dikurangi',
     'fieldHelp.phaseLimitCurrent':
         'Arus fase yang diizinkan sepanjang waktu. Lebih dari itu hanya diizinkan selama waktu proteksi di bawah.',
@@ -1587,8 +1588,6 @@ export const idController: LanguageData = {
     'throttle.open': 'Bandingkan dengan gas yang sebenarnya',
     'throttle.how': 'Cara mengukur',
     'throttle.measure': 'Ukur',
-    'throttle.untested':
-        'Ini baru: belum ada yang mencobanya pada kendaraan sungguhan.',
     'throttle.safety':
         'Letakkan kendaraan pada penyangga, dengan roda-roda penggerak terangkat dari tanah. Tanpa parkir, motor penggerak berputar dengan kecepatan penuh saat Anda membuka gas.',
     'throttle.wires':
@@ -1652,8 +1651,6 @@ export const idController: LanguageData = {
         'Kontroler ini dalam mode pabrik, dengan angka 15 sebagai merek. Banyak orang menyebut ini batas busbar yang terkunci (busbar limit). Kontroler tidak menyimpan satu pun pengaturan yang Anda tulis, sehingga setelah mulai ulang pengaturan lama kembali.',
     'unlock.what':
         'Membuka kunci mengakhiri itu. Merek menjadi "Umum", dan pengaturan lainnya ditulis kembali seperti saat dibaca. Revvia menulis beberapa kali, dan memulai ulang kontroler setiap kali selesai menulis. Ini memakan waktu sekitar satu menit.',
-    'unlock.tested':
-        'Ini berhasil pada satu kontroler dengan firmware 94. Belum ada yang mencobanya pada kontroler lain.',
     'unlock.limitRisk':
         'Kontroler juga mendapat nilai tertinggi baru yang dapat diatur untuk "Batas arus mode sport" dan "Batas arus pengisian". Arus yang terlalu besar dapat merusak baterai, kabel, dan kontroler, atau menimbulkan kebakaran.',
     'unlock.others':
