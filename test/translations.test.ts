@@ -58,7 +58,7 @@ const quotedNumbers = (text: string) =>
 
 // What can hurt somebody or damage something when it is wrong
 const isSafety = (id: string) =>
-    /^(safety|risk|faultHelp|dangerous|firmware|remote|throttle|unlock|write|notice\.write)\./.test(
+    /^(safety|risk|faultHelp|portFunctionHelp|dangerous|firmware|remote|throttle|unlock|write|notice\.write)\./.test(
         id
     ) ||
     /^problem\.(firmware|install|unlock|write)/.test(id) ||
@@ -148,6 +148,13 @@ const NAMED: [string, string[]][] = [
     ['fieldHelp.busCurrentLimit', ['field.sportModeTimeLimit']],
     ['fieldHelp.lowBrake', ['field.weakFluxCalibration']],
     ['ports.outputRisk', ['option.output']],
+    [
+        'portFunctionHelp.18',
+        ['portPart.Sw', 'portPart.La', 'field.regenerativeBrakingEBS'],
+    ],
+    ['portFunctionHelp.43', ['portFunction.5']],
+    ['portFunctionHelp.6', ['portFunction.25']],
+    ['portFunctionHelp.70', ['portFunction.25']],
     ...['checkAgain', 'checkMemory', 'checkOld', 'compareAfter'].map(
         (id): [string, string[]] => [
             `write.step.${id}`,

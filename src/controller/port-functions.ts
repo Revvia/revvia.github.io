@@ -29,6 +29,11 @@ export type PortId = (typeof portIds)[number];
 //   EM_V3-50 and Dongwei. The last two are "120N" and "120P" in EMsport-SIA-1
 //   and sport-9.
 // - 55 is "leave park automatically" in Chinese.
+// - 62 is an error light in EM_V3-40, the throttle in EM_V3-49, and a brake in
+//   EM_V3-50 and in firmware 94.
+// - 70 is "15 km/h overspeed alarm" in Chinese in EM_V3-50. Firmware 94 does
+//   what its English name says.
+// The labels of 18, 43, 62, 70, 118 and 119 are what firmware 94 does.
 export const portFunctionNames: Record<number, string> = {
     0: 'empty_func',
     1: 'low_speed_switch',
@@ -116,13 +121,60 @@ export const portFunctionNames: Record<number, string> = {
     127: 'A_CAN_ID',
 };
 
-// Nobody knows what these do, not even from their name. For 62, that is because
-// versions of the original software have different functions there. EM_V3-50 has
-// two names for 70 that don't agree: "15 km/h overspeed alarm" in Chinese, and
-// the English one above.
-const unknownFunctions = [
-    18, 20, 22, 28, 43, 48, 59, 62, 70, 71, 72, 73, 74, 118, 119,
-];
+// Nobody knows what these are for. The programs of firmware 94 and 30 do nothing
+// with them.
+const unknownFunctions = [20, 22, 28, 48, 59, 71, 72, 73, 74];
 
 export const isUnknownFunction = (number: number) =>
     !portFunctionNames[number] || unknownFunctions.includes(number);
+
+const range = (from: number, to: number) =>
+    Array.from({ length: to - from + 1 }, (_ignore, index) => from + index);
+
+// What the programs of firmware 94 and 30 don't do anything with. Read in the
+// programs, where these functions end before they do something.
+const NOTHING_IN_BOTH = [
+    ...[2, 3, 4, 13, 19, 20, 22, 24, 28, 31, 32, 33, 47, 48, 50, 52],
+    ...range(56, 59),
+    ...range(64, 69),
+    ...range(71, 117),
+];
+const NOTHING_IN_94 = [42, 44, 45];
+const NOTHING_IN_30 = [21, 23, 60, 62, 63, 70, 118, 119];
+
+// The firmware versions that do nothing with a function. The language file has
+// "ports.nothing.<this>". "Not used" has none, because that says it already.
+export const nothingIn = (number: number) =>
+    NOTHING_IN_BOTH.includes(number)
+        ? 'both'
+        : NOTHING_IN_94.includes(number)
+          ? '94'
+          : NOTHING_IN_30.includes(number)
+            ? '30'
+            : null;
+
+// The options of a port with 18 mean something else, and its text says what.
+export const DRIVING_OPTIONS = 18;
+// The language file has "portFunctionHelp.<number>" for these.
+export const explainedFunctions = [
+    6,
+    DRIVING_OPTIONS,
+    43,
+    52,
+    62,
+    70,
+    118,
+    119,
+] as const;
+// Firmware 94 and 30 do the same with these as with another one.
+const SAME_AS: Record<number, number> = {
+    26: 6,
+    ...Object.fromEntries(range(120, 127).map((x) => [x, DRIVING_OPTIONS])),
+};
+
+// The one of explainedFunctions that explains this function
+export const explainedBy = (number: number) => {
+    const same = SAME_AS[number] ?? number;
+
+    return explainedFunctions.find((x) => x === same);
+};

@@ -467,7 +467,7 @@ export const zhController: LanguageData = {
     'risk.throttleEnd':
         '从这个电压起输出全部功率。如果它较低，稍微打开油门可能就已经输出全部功率。',
     'risk.throttlePort':
-        '从名称来看，此功能从 CAN 总线获取油门信号。电机可能会在未操作油门时转动，或不跟随油门。',
+        '在某些版本中，此功能从 CAN 总线获取油门信号。电机可能会在未操作油门时转动，或不跟随油门。',
     'risk.throttleProtect':
         '控制器可能检测不到油门断线。电机可能会在未操作油门时运转。',
     'risk.throttleStart':
@@ -866,7 +866,7 @@ export const zhController: LanguageData = {
     'fault.8': '飞车',
     'fault.9': '写入存储器：写入后到重启前属于正常现象',
     'fault.11': '启动自检失败',
-    'fault.12': '控制器或电机过热（故障 12）',
+    'fault.12': '电机过热',
     'fault.13': '过流（软件）',
     'fault.14': '油门失效',
     'fault.15': '电流传感器错误 1',
@@ -879,7 +879,7 @@ export const zhController: LanguageData = {
     'fault.22': '相线短路',
     'fault.23': '控制器芯片失效',
     'fault.24': '预充电失败',
-    'fault.27': '控制器或电机过热（故障 27）',
+    'fault.27': '控制器过热',
     'fault.31': '电池电量为 0',
     'fault.unknown': '未知故障 {bit}',
 
@@ -903,7 +903,7 @@ export const zhController: LanguageData = {
     'faultHelp.11':
         '请关闭车辆电源，然后在不触碰油门和刹车的情况下打开。如果故障再次出现，请关闭车辆电源并查看它们的插头。故障列表没有解释此故障。',
     'faultHelp.12':
-        '请停车，让电机和控制器冷却。哪一个过热取决于固件，所以请查看两者的温度。请确认空气能到达控制器。',
+        '请停车，让电机冷却。在固件 94 和 30 中，这是指电机。其他版本可能是指控制器，所以请查看两者的温度。',
     'faultHelp.13':
         '请更平缓地加速。如果故障再次出现，请关闭车辆电源并查看电机线。',
     'faultHelp.14':
@@ -929,7 +929,7 @@ export const zhController: LanguageData = {
     'faultHelp.24':
         '通电时，控制器无法给其电容充电。请关闭车辆电源，查看电池和主继电器的插头。',
     'faultHelp.27':
-        '请停车，让电机和控制器冷却。哪一个过热取决于固件，所以请查看两者的温度。请确认空气能到达控制器。',
+        '请停车，让控制器冷却。在固件 94 和 30 中，这是指控制器。其他版本可能是指电机，所以请查看两者的温度。请确认空气能到达控制器。',
     'faultHelp.31':
         '电池报告电量已耗尽。请充电。如果电池已充满，请关闭车辆电源并查看它的插头。',
     'faultHelp.unknown':
@@ -1218,6 +1218,9 @@ export const zhController: LanguageData = {
     'ports.activeLevel': '另一种有效电平 (LA)',
     'ports.input': '输入',
     'ports.momentary': '点动 (SW)',
+    'ports.nothing.94': '在固件 94 中不起任何作用。',
+    'ports.nothing.30': '在固件 30 中不起任何作用。',
+    'ports.nothing.both': '在固件 94 和 30 中不起任何作用。',
     'ports.output': '输出 (IO)',
     'ports.unknown': '未知功能 ({number})',
     'ports.unknownGroup': '未知功能',
@@ -1285,23 +1288,24 @@ export const zhController: LanguageData = {
     'portFunction.64': '驻车、倒车、巡航和跛行模式',
     'portFunction.66': '驻车、倒车、换档和跛行模式',
     'portFunction.67': '钥匙联锁',
+    // Their names say little. These are what firmware 94 does.
+    'portFunction.18': '制动和油门选项',
+    'portFunction.43': '低速开关，与高速开关配合',
+    'portFunction.62': '电磁刹车（某些版本中为指示灯或油门）',
+    'portFunction.70': '长按进入倒车',
+    'portFunction.118': '两个控制器的限滑',
+    'portFunction.119': '柔和油门',
     // It isn't known what these do. The number is the one in the original
     // software, which counts from 1. Its name is shown below this.
-    'portFunction.18': '未知功能 (19)',
     'portFunction.20': '未知功能 (21)',
     'portFunction.22': '未知功能 (23)',
     'portFunction.28': '未知功能 (29)',
-    'portFunction.43': '未知功能 (44)',
     'portFunction.48': '未知功能 (49)',
     'portFunction.59': '未知功能 (60)',
-    'portFunction.62': '未知功能 (63)',
-    'portFunction.70': '未知功能 (71)',
     'portFunction.71': '未知功能 (72)',
     'portFunction.72': '未知功能 (73)',
     'portFunction.73': '未知功能 (74)',
     'portFunction.74': '未知功能 (75)',
-    'portFunction.118': '未知功能 (119)',
-    'portFunction.119': '未知功能 (120)',
     // The CAN ID of the controller
     'portFunction.120': 'CAN ID H',
     'portFunction.121': 'CAN ID G',
@@ -1311,6 +1315,22 @@ export const zhController: LanguageData = {
     'portFunction.125': 'CAN ID C',
     'portFunction.126': 'CAN ID B',
     'portFunction.127': 'CAN ID A',
+    'portFunctionHelp.6':
+        '在固件 94 中，如果另一个端口有可以倒车的功能，例如“巡航和跛行模式”，在车辆几乎静止时按住此按钮也会开启倒车。之后，此按钮不能结束倒车。关闭车辆电源可以结束倒车。',
+    'portFunctionHelp.18':
+        '在固件 94 和 30 中，此端口的选项会改变车辆的行驶方式，其引脚不被使用。“点动”：松开油门时电机制动，强度由“再生制动 (EBS)”决定。“另一种有效电平”：油门部分打开时，电机转得越快，动力越小。两者都开启时，电机在油门打开时也可能制动。如果多个端口有此功能或 CAN ID，则只有其中一个有效。',
+    'portFunctionHelp.43':
+        '在固件 94 和 30 中：仅此项开启时为低速，仅另一个端口的“高速开关”开启时为运动模式，其他情况为中速。',
+    'portFunctionHelp.52':
+        '在固件 94 和 30 中，控制器不会用此功能测量电机温度。它始终显示 25 °C，并且不会保护电机免于过热。其他版本可能会使用此功能。',
+    'portFunctionHelp.62':
+        '在固件 94 中，车辆静止且油门松开时，此刹车保持制动。它始终使用控制器的同一个引脚，而不是此端口。发生任何故障后，即使在行驶中刹车也会启动，并一直保持到车辆电源关闭。',
+    'portFunctionHelp.70':
+        '在固件 94 中，在车辆几乎静止时按住按钮会开启倒车，短按会结束倒车。另一个端口需要有可以倒车的功能，例如“巡航和跛行模式”。',
+    'portFunctionHelp.118':
+        '在固件 94 中，此功能用于通过 CAN 相互连接的两个控制器。只有一个时，它可能会使电机保持很低的转速。',
+    'portFunctionHelp.119':
+        '在固件 94 中，除运动模式外，油门小幅动作的响应会更柔和。',
 
     // Dangerous
     'dangerous.intro': '这些功能可能会使车辆移动，或使控制器停止工作。',

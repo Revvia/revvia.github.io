@@ -106,7 +106,7 @@ test('ports that are used come first, in plain words', () => {
     assert.deepEqual(
         ports.slice(0, 3).map((x) => [x.name, x.label, x.used]),
         [
-            ['PA0', 'Unknown function (19)', true],
+            ['PA0', 'Braking and throttle options', true],
             ['PD15', 'Park', true],
             ['PD0', 'Not used', false],
         ]
@@ -120,7 +120,9 @@ test('ports that are used come first, in plain words', () => {
     // One that this program doesn't have a name for
     const odd = [...EMPTY];
     odd[69] = 100;
-    assert.equal(showPorts(odd)[0].label, 'Unknown function (101)');
+    const [port] = showPorts(odd);
+    assert.equal(port.label, 'Unknown function (101)');
+    assert.equal(port.function.note, 'Does nothing in firmware 94 and 30.');
 });
 
 test('the port that selects the CAN ID', () => {

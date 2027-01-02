@@ -168,7 +168,7 @@ test('functions of ports that are a risk', () => {
         // Motor temperature sensors
         ['temperaturePort', 'loses', [37, 51, 52]],
         // Side stand, brakes, emergency stop
-        ['safetyPort', 'any', [11, 15, 19, 27, 40, 41]],
+        ['safetyPort', 'any', [11, 15, 19, 27, 40, 41, 62]],
         // Pre-charge and main relay
         ['powerPort', 'any', [38, 39]],
         // The direction of the motor
@@ -178,26 +178,27 @@ test('functions of ports that are a risk', () => {
         // Park, throttle enable, seat switch, key interlock
         ['interlockPort', 'loses', [16, 29, 49, 55, 57, 60, 64, 66, 67]],
     ];
-    const known = new Map(
-        table.flatMap(([id, when, functions]) =>
-            functions.map((x) => [x, { id, when }] as const)
-        )
-    );
+    // 62 has more than one.
+    const risksOf = (program: number, except?: string) =>
+        table
+            .filter((x) => x[1] !== except && x[2].includes(program))
+            .map(([id]) => id)
+            .join();
 
     for (let program = 1; program < 120; program += 1) {
         if (!portFunctionNames[program]) {
             continue;
         }
 
-        const { id = '', when = '' } = known.get(program) ?? {};
-        const gets = when === 'loses' ? '' : id;
-        const loses = when === 'gets' ? '' : id;
+        const all = risksOf(program);
+        const gets = risksOf(program, 'loses');
+        const loses = risksOf(program, 'gets');
         assert.equal(risk('portSwdProgram', program, port(0)), gets);
         assert.equal(risk('portSwdProgram', 0, port(program)), loses);
 
         // Another signal for a function that it has already
         for (const part of PARTS) {
-            assert.equal(risk(part, 1, port(program)), id, part);
+            assert.equal(risk(part, 1, port(program)), all, part);
         }
 
         // And for one that it only gets with the changes

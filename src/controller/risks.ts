@@ -150,7 +150,7 @@ const EXPLAINED: Partial<Record<FieldName, [RiskId, Direction][]>> = {
 // another signal is needed for it.
 export const SELF_LEARNING = 21;
 // 62 is the throttle in EM_V3-49, but an error light in EM_V3-40 and a brake in
-// EM_V3-50. 63 is the throttle in EM_V3-50.
+// EM_V3-50 and firmware 94. 63 is the throttle in EM_V3-50.
 const REMOTE_THROTTLES = [62, 63];
 const PORT_RISKS: [RiskId, 'any' | 'gets' | 'loses', number[]][] = [
     // "The motor starts self-learning by rotating", from the manual about
@@ -160,7 +160,7 @@ const PORT_RISKS: [RiskId, 'any' | 'gets' | 'loses', number[]][] = [
     ['temperaturePort', 'loses', [37, 51, 52]],
     // The side stand, the emergency stop, and brakes. With the wrong level, a
     // brake can be on all the time, or come on while driving.
-    ['safetyPort', 'any', [11, 15, 19, 27, 40, 41]],
+    ['safetyPort', 'any', [11, 15, 19, 27, 40, 41, 62]],
     // Pre-charge and the main relay
     ['powerPort', 'any', [38, 39]],
     // Like motorRotationReversed and hallShiftAngle, but with a switch

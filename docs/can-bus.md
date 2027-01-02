@@ -63,6 +63,17 @@ The answer has `09 55 AA AA` and 3 bytes without a meaning, then these 17, with 
 | 15     | 1    | Gear in the lowest 2 bits, and other states                                  |
 | 16     | 1    | Status                                                                       |
 
+## What it sends by itself
+
+The controller also sends its live values all the time, with extended IDs such as `10261022`. Revvia doesn't show these as the speed, because **the speed in them isn't always the one of the motor.** `10261022` has it in the bytes 2 and 3, and `100955A0` in 4 and 5, counting from 0. This comes from the programs:
+
+- **Firmware 30:** always the rpm of the motor.
+- **Firmware 94:** it depends on the port with the function "One-wire display". With variant U, it is the rpm. Without such a port, or with variant F, it is calculated for a motor with 16 pole pairs as rpm divided by about 1.19. Variant D does the same, but when the setting "Speedometer correction" isn't 0, it uses that instead.
+
+A recording on a Sondors Metacycle with variant F fits: the live values had 1.19 times the rpm of these messages.
+
+No message in firmware 94 or 30 sets the size of the wheel or the unit of the speed. The display decides that.
+
 ## The battery
 
 On the Sondors Metacycle, something sends the extended ID `10261051` every 0.1 seconds, even while the vehicle charges and the controller is silent. So it is probably the battery. Its byte 4, counting from 0, is a whole number that fell from 66 to 62 during a day of use while the resting voltage fell too, and rose while charging. The bars of the vehicle's display follow it. So Revvia shows it as the battery level in %. What the other bytes mean is unknown.

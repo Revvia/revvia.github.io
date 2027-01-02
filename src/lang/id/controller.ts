@@ -526,7 +526,7 @@ export const idController: LanguageData = {
     'risk.throttleEnd':
         'Tenaga penuh mulai dari tegangan ini. Jika lebih rendah, membuka gas sedikit saja mungkin sudah memberi tenaga penuh.',
     'risk.throttlePort':
-        'Menurut namanya, ini mengambil gas dari CAN bus. Motor penggerak mungkin berputar meskipun gas tidak digunakan, atau tidak mengikutinya.',
+        'Di sebagian versi, ini mengambil gas dari CAN bus. Motor penggerak mungkin berputar meskipun gas tidak digunakan, atau tidak mengikutinya.',
     'risk.throttleProtect':
         'Kontroler mungkin tidak mendeteksi kabel gas yang putus. Motor penggerak dapat bekerja meskipun gas tidak digunakan.',
     'risk.throttleStart':
@@ -960,7 +960,7 @@ export const idController: LanguageData = {
     'fault.8': 'Putaran tak terkendali',
     'fault.9': 'Menulis ke memori: normal setelah penulisan sampai mulai ulang',
     'fault.11': 'Pemeriksaan awal gagal',
-    'fault.12': 'Kontroler atau motor terlalu panas (gangguan 12)',
+    'fault.12': 'Motor penggerak terlalu panas',
     'fault.13': 'Arus lebih (perangkat lunak)',
     'fault.14': 'Kegagalan gas',
     'fault.15': 'Kesalahan sensor arus 1',
@@ -973,7 +973,7 @@ export const idController: LanguageData = {
     'fault.22': 'Korsleting kabel fase',
     'fault.23': 'Kegagalan chip kontroler',
     'fault.24': 'Kegagalan pre-charge',
-    'fault.27': 'Kontroler atau motor terlalu panas (gangguan 27)',
+    'fault.27': 'Kontroler terlalu panas',
     'fault.31': 'Tingkat pengisian baterai 0',
     'fault.unknown': 'Gangguan tidak dikenal {bit}',
 
@@ -999,7 +999,7 @@ export const idController: LanguageData = {
     'faultHelp.11':
         'Matikan kendaraan, dan hidupkan tanpa menyentuh gas dan rem. Jika muncul lagi, matikan kendaraan dan lihat konektor keduanya. Daftar gangguan tidak menjelaskan yang satu ini.',
     'faultHelp.12':
-        'Berhentilah dan biarkan motor penggerak dan kontroler mendingin. Yang mana yang terlalu panas tergantung firmware, jadi lihat kedua suhu. Periksa bahwa udara dapat mencapai kontroler.',
+        'Berhentilah dan biarkan motor penggerak mendingin. Di firmware 94 dan 30, ini tentang motor penggerak. Versi lain mungkin memaksudkan kontroler, jadi lihat kedua suhu.',
     'faultHelp.13':
         'Berakselerasilah lebih halus. Jika muncul lagi, matikan kendaraan dan lihat kabel motor penggerak.',
     'faultHelp.14':
@@ -1025,7 +1025,7 @@ export const idController: LanguageData = {
     'faultHelp.24':
         'Kontroler tidak dapat mengisi kapasitornya saat dihidupkan. Matikan kendaraan, dan lihat konektor baterai dan relai utama.',
     'faultHelp.27':
-        'Berhentilah dan biarkan motor penggerak dan kontroler mendingin. Yang mana yang terlalu panas tergantung firmware, jadi lihat kedua suhu. Periksa bahwa udara dapat mencapai kontroler.',
+        'Berhentilah dan biarkan kontroler mendingin. Di firmware 94 dan 30, ini tentang kontroler. Versi lain mungkin memaksudkan motor penggerak, jadi lihat kedua suhu. Periksa bahwa udara dapat mencapai kontroler.',
     'faultHelp.31':
         'Baterai melaporkan bahwa baterai kosong. Isi baterai. Jika baterai penuh, matikan kendaraan dan lihat konektornya.',
     'faultHelp.unknown':
@@ -1327,6 +1327,9 @@ export const idController: LanguageData = {
     'ports.activeLevel': 'level aktif lain (LA)',
     'ports.input': 'Masukan',
     'ports.momentary': 'momentary (SW)',
+    'ports.nothing.94': 'Tidak melakukan apa-apa di firmware 94.',
+    'ports.nothing.30': 'Tidak melakukan apa-apa di firmware 30.',
+    'ports.nothing.both': 'Tidak melakukan apa-apa di firmware 94 dan 30.',
     'ports.output': 'Keluaran (IO)',
     'ports.unknown': 'Fungsi tidak dikenal ({number})',
     'ports.unknownGroup': 'Fungsi tidak dikenal',
@@ -1395,23 +1398,25 @@ export const idController: LanguageData = {
     'portFunction.64': 'Parkir, mundur, cruise control, dan limp home',
     'portFunction.66': 'Parkir, mundur, gigi, dan limp home',
     'portFunction.67': 'Interlock kunci kontak',
+    // Their names say little. These are what firmware 94 does.
+    'portFunction.18': 'Opsi pengereman dan gas',
+    'portFunction.43':
+        'Sakelar kecepatan rendah, bersama sakelar kecepatan tinggi',
+    'portFunction.62': 'Rem magnetik (lampu atau gas di sebagian versi)',
+    'portFunction.70': 'Mundur dengan tekan lama',
+    'portFunction.118': 'Limited slip untuk dua kontroler',
+    'portFunction.119': 'Gas halus',
     // It isn't known what these do. The number is the one in the original
     // software, which counts from 1. Its name is shown below this.
-    'portFunction.18': 'Fungsi tidak dikenal (19)',
     'portFunction.20': 'Fungsi tidak dikenal (21)',
     'portFunction.22': 'Fungsi tidak dikenal (23)',
     'portFunction.28': 'Fungsi tidak dikenal (29)',
-    'portFunction.43': 'Fungsi tidak dikenal (44)',
     'portFunction.48': 'Fungsi tidak dikenal (49)',
     'portFunction.59': 'Fungsi tidak dikenal (60)',
-    'portFunction.62': 'Fungsi tidak dikenal (63)',
-    'portFunction.70': 'Fungsi tidak dikenal (71)',
     'portFunction.71': 'Fungsi tidak dikenal (72)',
     'portFunction.72': 'Fungsi tidak dikenal (73)',
     'portFunction.73': 'Fungsi tidak dikenal (74)',
     'portFunction.74': 'Fungsi tidak dikenal (75)',
-    'portFunction.118': 'Fungsi tidak dikenal (119)',
-    'portFunction.119': 'Fungsi tidak dikenal (120)',
     // The CAN ID of the controller
     'portFunction.120': 'CAN ID H',
     'portFunction.121': 'CAN ID G',
@@ -1421,6 +1426,22 @@ export const idController: LanguageData = {
     'portFunction.125': 'CAN ID C',
     'portFunction.126': 'CAN ID B',
     'portFunction.127': 'CAN ID A',
+    'portFunctionHelp.6':
+        'Di firmware 94, menahan tombol ini saat kendaraan hampir diam juga mengaktifkan mundur, jika port lain memiliki fungsi yang dapat mundur, seperti "Cruise control dan limp home". Setelah itu, tombol ini tidak mengakhirinya. Mematikan kendaraan mengakhirinya.',
+    'portFunctionHelp.18':
+        'Di firmware 94 dan 30, opsi port ini mengubah cara kendaraan berjalan, dan pinnya tidak digunakan. "Momentary (kembali sendiri)": motor penggerak mengerem saat gas dilepas, sekuat yang ditentukan "Pengereman regeneratif (EBS)". "Level aktif lain": dengan gas terbuka sebagian, tenaga berkurang saat motor penggerak berputar lebih cepat. Dengan keduanya, motor penggerak mungkin juga mengerem saat gas terbuka. Jika beberapa port memiliki fungsi ini atau CAN ID, hanya satu di antaranya yang berlaku.',
+    'portFunctionHelp.43':
+        'Di firmware 94 dan 30: kecepatan rendah saat hanya ini yang aktif, mode sport saat hanya "Sakelar kecepatan tinggi" di port lain yang aktif, dan kecepatan sedang selain itu.',
+    'portFunctionHelp.52':
+        'Di firmware 94 dan 30, kontroler tidak mengukur suhu motor penggerak dengan ini. Kontroler selalu menampilkan 25 °C, dan tidak melindungi motor penggerak dari panas. Versi lain mungkin menggunakannya.',
+    'portFunctionHelp.62':
+        'Di firmware 94, rem ini menahan selama kendaraan diam dan gas dilepas. Rem ini selalu menggunakan pin kontroler yang sama, bukan port ini. Setelah gangguan apa pun, rem aktif bahkan saat berkendara, dan tetap aktif sampai kendaraan dimatikan.',
+    'portFunctionHelp.70':
+        'Di firmware 94, menahan tombol saat kendaraan hampir diam mengaktifkan mundur, dan tekan singkat mengakhirinya. Port lain memerlukan fungsi yang dapat mundur, seperti "Cruise control dan limp home".',
+    'portFunctionHelp.118':
+        'Di firmware 94, ini untuk dua kontroler yang saling terhubung melalui CAN. Dengan hanya satu, ini dapat membuat motor penggerak tetap sangat lambat.',
+    'portFunctionHelp.119':
+        'Di firmware 94, gerakan gas yang kecil bekerja lebih halus, kecuali dalam mode sport.',
 
     // Dangerous
     'dangerous.intro':

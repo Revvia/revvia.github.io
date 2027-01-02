@@ -514,7 +514,7 @@ export const trController: LanguageData = {
     'risk.throttleEnd':
         'Tam güç bu voltajda başlar. Daha düşükse gaz kumandasını biraz açmak bile tam güç verebilir.',
     'risk.throttlePort':
-        'Adına göre bu, gaz bilgisini CAN hattından alır. Motor, gaz kumandası kullanılmadan dönebilir veya gaz kumandasına uymayabilir.',
+        'Bazı sürümlerde bu, gaz bilgisini CAN hattından alır. Motor, gaz kumandası kullanılmadan dönebilir veya gaz kumandasına uymayabilir.',
     'risk.throttleProtect':
         'Motor sürücüsü, gaz kumandasının kopuk bir kablosunu fark etmeyebilir. Motor, gaz kumandası kullanılmadan çalışabilir.',
     'risk.throttleStart':
@@ -951,7 +951,7 @@ export const trController: LanguageData = {
     'fault.9':
         'Belleğe yazma: bir yazmadan sonra yeniden başlatmaya kadar normal',
     'fault.11': 'Açılış kontrolü başarısız',
-    'fault.12': 'Motor sürücüsü veya motor çok sıcak (arıza 12)',
+    'fault.12': 'Motor çok sıcak',
     'fault.13': 'Aşırı akım (yazılım)',
     'fault.14': 'Gaz kumandası arızası',
     'fault.15': 'Akım sensörü hatası 1',
@@ -964,7 +964,7 @@ export const trController: LanguageData = {
     'fault.22': 'Faz kablosu kısa devresi',
     'fault.23': 'Motor sürücüsü işlemci arızası',
     'fault.24': 'Ön şarj arızası',
-    'fault.27': 'Motor sürücüsü veya motor çok sıcak (arıza 27)',
+    'fault.27': 'Motor sürücüsü çok sıcak',
     'fault.31': 'Şarj durumu 0',
     'fault.unknown': 'Bilinmeyen arıza {bit}',
 
@@ -990,7 +990,7 @@ export const trController: LanguageData = {
     'faultHelp.11':
         'Aracı kapatın ve gaz kumandasına ve frenlere dokunmadan açın. Arıza geri gelirse aracı kapatın ve bunların fişlerine bakın. Arıza listesi bunu açıklamıyor.',
     'faultHelp.12':
-        'Durun, motorun ve motor sürücüsünün soğumasını bekleyin. Hangisinin çok sıcak olduğu yazılıma bağlıdır, bu yüzden iki sıcaklığa da bakın. Motor sürücüsüne hava ulaşabildiğini kontrol edin.',
+        'Durun ve motorun soğumasını bekleyin. 94 ve 30 numaralı yazılımlarda bu, motorla ilgilidir. Diğer sürümler motor sürücüsünü kastedebilir, bu yüzden iki sıcaklığa da bakın.',
     'faultHelp.13':
         'Daha yumuşak hızlanın. Arıza geri gelirse aracı kapatın ve motor kablolarına bakın.',
     'faultHelp.14':
@@ -1016,7 +1016,7 @@ export const trController: LanguageData = {
     'faultHelp.24':
         'Motor sürücüsü açılırken kondansatörlerini şarj edemedi. Aracı kapatın ve bataryanın ve ana rölenin fişlerine bakın.',
     'faultHelp.27':
-        'Durun, motorun ve motor sürücüsünün soğumasını bekleyin. Hangisinin çok sıcak olduğu yazılıma bağlıdır, bu yüzden iki sıcaklığa da bakın. Motor sürücüsüne hava ulaşabildiğini kontrol edin.',
+        'Durun ve motor sürücüsünün soğumasını bekleyin. 94 ve 30 numaralı yazılımlarda bu, motor sürücüsüyle ilgilidir. Diğer sürümler motoru kastedebilir, bu yüzden iki sıcaklığa da bakın. Motor sürücüsüne hava ulaşabildiğini kontrol edin.',
     'faultHelp.31':
         'Batarya boş olduğunu bildiriyor. Şarj edin. Doluysa aracı kapatın ve bataryanın fişlerine bakın.',
     'faultHelp.unknown':
@@ -1318,6 +1318,9 @@ export const trController: LanguageData = {
     'ports.activeLevel': 'diğer etkin seviye (LA)',
     'ports.input': 'Giriş',
     'ports.momentary': 'yaylı buton (SW)',
+    'ports.nothing.94': '94 numaralı yazılımda hiçbir şey yapmaz.',
+    'ports.nothing.30': '30 numaralı yazılımda hiçbir şey yapmaz.',
+    'ports.nothing.both': '94 ve 30 numaralı yazılımlarda hiçbir şey yapmaz.',
     'ports.output': 'Çıkış (IO)',
     'ports.unknown': 'Bilinmeyen işlev ({number})',
     'ports.unknownGroup': 'Bilinmeyen işlevler',
@@ -1383,22 +1386,23 @@ export const trController: LanguageData = {
     'portFunction.64': 'Park, geri, hız sabitleyici ve eve dönüş modu',
     'portFunction.66': 'Park, geri, vitesler ve eve dönüş modu',
     'portFunction.67': 'Kontak blokajı (key interlock)',
+    // Their names say little. These are what firmware 94 does.
+    'portFunction.18': 'Fren ve gaz seçenekleri',
+    'portFunction.43': 'Düşük hız anahtarı, yüksek hız anahtarıyla',
+    'portFunction.62': 'Manyetik fren (bazı sürümlerde ışık veya gaz)',
+    'portFunction.70': 'Uzun basışla geri',
+    'portFunction.118': 'İki motor sürücüsü için sınırlı kayma',
+    'portFunction.119': 'Yumuşak gaz',
     // The number is the one in the original software, which counts from 1.
-    'portFunction.18': 'Bilinmeyen işlev (19)',
     'portFunction.20': 'Bilinmeyen işlev (21)',
     'portFunction.22': 'Bilinmeyen işlev (23)',
     'portFunction.28': 'Bilinmeyen işlev (29)',
-    'portFunction.43': 'Bilinmeyen işlev (44)',
     'portFunction.48': 'Bilinmeyen işlev (49)',
     'portFunction.59': 'Bilinmeyen işlev (60)',
-    'portFunction.62': 'Bilinmeyen işlev (63)',
-    'portFunction.70': 'Bilinmeyen işlev (71)',
     'portFunction.71': 'Bilinmeyen işlev (72)',
     'portFunction.72': 'Bilinmeyen işlev (73)',
     'portFunction.73': 'Bilinmeyen işlev (74)',
     'portFunction.74': 'Bilinmeyen işlev (75)',
-    'portFunction.118': 'Bilinmeyen işlev (119)',
-    'portFunction.119': 'Bilinmeyen işlev (120)',
     // The CAN ID of the controller
     'portFunction.120': 'CAN kimliği H',
     'portFunction.121': 'CAN kimliği G',
@@ -1408,6 +1412,22 @@ export const trController: LanguageData = {
     'portFunction.125': 'CAN kimliği C',
     'portFunction.126': 'CAN kimliği B',
     'portFunction.127': 'CAN kimliği A',
+    'portFunctionHelp.6':
+        '94 numaralı yazılımda, araç neredeyse dururken bu butonu basılı tutmak, başka bir portta "Hız sabitleyici ve eve dönüş modu" gibi geri gidebilen bir işlev varsa geriyi de açar. Ondan sonra bu buton geriyi bitirmez. Aracı kapatmak bitirir.',
+    'portFunctionHelp.18':
+        '94 ve 30 numaralı yazılımlarda bu portun seçenekleri aracın sürüşünü değiştirir ve pini kullanılmaz. "Yaylı buton": gaz kumandası bırakılınca motor, "Rejeneratif frenleme (EBS)" ayarındaki güçle fren yapar. "Diğer etkin seviye": gaz kumandası kısmen açıkken, motor hızlandıkça güç azalır. İkisi de seçiliyken motor, gaz kumandası açıkken de fren yapabilir. Birden fazla portta bu işlev veya bir CAN kimliği varsa, bunlardan yalnızca biri geçerlidir.',
+    'portFunctionHelp.43':
+        '94 ve 30 numaralı yazılımlarda: yalnızca bu açıkken düşük hız, yalnızca başka bir porttaki "Yüksek hız anahtarı" açıkken spor modu, diğer durumlarda orta hız.',
+    'portFunctionHelp.52':
+        '94 ve 30 numaralı yazılımlarda motor sürücüsü bununla motor sıcaklığını ölçmez. Her zaman 25 °C gösterir ve motoru ısıdan korumaz. Diğer sürümler bunu kullanıyor olabilir.',
+    'portFunctionHelp.62':
+        '94 numaralı yazılımda bu fren, araç dururken ve gaz kumandası bırakılmışken tutar. Bu portu değil, her zaman motor sürücüsünün aynı pinini kullanır. Herhangi bir arızadan sonra fren, sürüş sırasında bile devreye girer ve araç kapatılana kadar devrede kalır.',
+    'portFunctionHelp.70':
+        '94 numaralı yazılımda, araç neredeyse dururken butonu basılı tutmak geriyi açar, kısa bir basış bitirir. Başka bir portta "Hız sabitleyici ve eve dönüş modu" gibi geri gidebilen bir işlev gerekir.',
+    'portFunctionHelp.118':
+        '94 numaralı yazılımda bu, CAN üzerinden birbirine bağlı iki motor sürücüsü içindir. Yalnızca bir tane varsa, motoru çok yavaş tutabilir.',
+    'portFunctionHelp.119':
+        '94 numaralı yazılımda gaz kumandasının küçük hareketleri, spor modu dışında daha yumuşak etki eder.',
 
     // Dangerous
     'dangerous.intro':

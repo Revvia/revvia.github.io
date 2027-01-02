@@ -512,7 +512,7 @@ export const enUSController: LanguageData = {
     'risk.throttleEnd':
         'Full power starts at this voltage. If it is lower, opening the throttle a little may already give full power.',
     'risk.throttlePort':
-        'By its name, this takes the throttle from the CAN bus. The motor may turn without using the throttle, or not follow it.',
+        'In some versions, this takes the throttle from the CAN bus. The motor may turn without using the throttle, or not follow it.',
     'risk.throttleProtect':
         'The controller may not notice a broken wire of the throttle. The motor could run without using the throttle.',
     'risk.throttleStart':
@@ -947,7 +947,7 @@ export const enUSController: LanguageData = {
     'fault.8': 'Runaway',
     'fault.9': 'Writing to memory: normal after a write until a restart',
     'fault.11': 'Startup check failed',
-    'fault.12': 'Controller or motor too hot (fault 12)',
+    'fault.12': 'Motor too hot',
     'fault.13': 'Overcurrent (software)',
     'fault.14': 'Throttle failure',
     'fault.15': 'Current sensor error 1',
@@ -960,7 +960,7 @@ export const enUSController: LanguageData = {
     'fault.22': 'Phase wire short circuit',
     'fault.23': 'Controller chip failure',
     'fault.24': 'Pre-charge failure',
-    'fault.27': 'Controller or motor too hot (fault 27)',
+    'fault.27': 'Controller too hot',
     'fault.31': 'State of charge is 0',
     'fault.unknown': 'Unknown fault {bit}',
 
@@ -986,7 +986,7 @@ export const enUSController: LanguageData = {
     'faultHelp.11':
         'Turn the vehicle off, and on without touching throttle and brakes. If it comes back, turn it off and look at their plugs. The list of faults does not explain this one.',
     'faultHelp.12':
-        'Stop and let the motor and the controller cool down. Which one is too hot depends on the firmware, so look at both temperatures. Check that air can reach the controller.',
+        'Stop and let the motor cool down. In firmware 94 and 30, this is about the motor. Other versions may mean the controller, so look at both temperatures.',
     'faultHelp.13':
         'Accelerate more gently. If it comes back, turn the vehicle off and look at the motor wires.',
     'faultHelp.14':
@@ -1012,7 +1012,7 @@ export const enUSController: LanguageData = {
     'faultHelp.24':
         'The controller could not charge its capacitors when turning on. Turn the vehicle off, and look at the plugs of the battery and the main relay.',
     'faultHelp.27':
-        'Stop and let the motor and the controller cool down. Which one is too hot depends on the firmware, so look at both temperatures. Check that air can reach the controller.',
+        'Stop and let the controller cool down. In firmware 94 and 30, this is about the controller. Other versions may mean the motor, so look at both temperatures. Check that air can reach the controller.',
     'faultHelp.31':
         'The battery reports that it is empty. Charge it. If it is full, turn the vehicle off and look at its plugs.',
     'faultHelp.unknown':
@@ -1313,6 +1313,9 @@ export const enUSController: LanguageData = {
     'ports.activeLevel': 'other active level (LA)',
     'ports.input': 'Input',
     'ports.momentary': 'momentary (SW)',
+    'ports.nothing.94': 'Does nothing in firmware 94.',
+    'ports.nothing.30': 'Does nothing in firmware 30.',
+    'ports.nothing.both': 'Does nothing in firmware 94 and 30.',
     'ports.output': 'Output (IO)',
     'ports.unknown': 'Unknown function ({number})',
     'ports.unknownGroup': 'Unknown functions',
@@ -1380,23 +1383,24 @@ export const enUSController: LanguageData = {
     'portFunction.64': 'Park, reverse, cruise control and limp home',
     'portFunction.66': 'Park, reverse, gears and limp home',
     'portFunction.67': 'Key interlock',
+    // Their names say little. These are what firmware 94 does.
+    'portFunction.18': 'Braking and throttle options',
+    'portFunction.43': 'Low speed switch, with high speed switch',
+    'portFunction.62': 'Magnetic brake (light or throttle in some versions)',
+    'portFunction.70': 'Reverse with a long press',
+    'portFunction.118': 'Limited slip for two controllers',
+    'portFunction.119': 'Gentle throttle',
     // It isn't known what these do. The number is the one in the original
     // software, which counts from 1. Its name is shown below this.
-    'portFunction.18': 'Unknown function (19)',
     'portFunction.20': 'Unknown function (21)',
     'portFunction.22': 'Unknown function (23)',
     'portFunction.28': 'Unknown function (29)',
-    'portFunction.43': 'Unknown function (44)',
     'portFunction.48': 'Unknown function (49)',
     'portFunction.59': 'Unknown function (60)',
-    'portFunction.62': 'Unknown function (63)',
-    'portFunction.70': 'Unknown function (71)',
     'portFunction.71': 'Unknown function (72)',
     'portFunction.72': 'Unknown function (73)',
     'portFunction.73': 'Unknown function (74)',
     'portFunction.74': 'Unknown function (75)',
-    'portFunction.118': 'Unknown function (119)',
-    'portFunction.119': 'Unknown function (120)',
     // The CAN ID of the controller
     'portFunction.120': 'CAN ID H',
     'portFunction.121': 'CAN ID G',
@@ -1406,6 +1410,25 @@ export const enUSController: LanguageData = {
     'portFunction.125': 'CAN ID C',
     'portFunction.126': 'CAN ID B',
     'portFunction.127': 'CAN ID A',
+
+    // What the programs of firmware 94 and 30 do with them. Also for functions
+    // that work the same, see port-functions.ts.
+    'portFunctionHelp.6':
+        'In firmware 94, holding this button while the vehicle almost stands also turns on reverse, if another port has a function that can reverse, such as "Cruise control and limp home". After that, this button does not end it. Turning the vehicle off does.',
+    'portFunctionHelp.18':
+        'In firmware 94 and 30, the options of this port change how the vehicle drives, and its pin is not used. "Momentary": the motor brakes when the throttle is released, as strongly as "Regenerative braking (EBS)" says. "Other active level": with the throttle partly open, the power falls as the motor turns faster. With both, the motor may also brake while the throttle is open. If several ports have this function or a CAN ID, only one of them counts.',
+    'portFunctionHelp.43':
+        'In firmware 94 and 30: low speed when only this is on, sport mode when only "High speed switch" on another port is on, and mid speed otherwise.',
+    'portFunctionHelp.52':
+        'In firmware 94 and 30, the controller does not measure the motor temperature with this. It always shows 25 °C, and does not protect the motor from heat. Other versions may use it.',
+    'portFunctionHelp.62':
+        'In firmware 94, this brake holds while the vehicle stands and the throttle is released. It always uses the same pin of the controller, not this port. After any fault, the brake comes on even while driving, and stays on until the vehicle is turned off.',
+    'portFunctionHelp.70':
+        'In firmware 94, holding the button while the vehicle almost stands turns on reverse, and a short press ends it. Another port needs a function that can reverse, such as "Cruise control and limp home".',
+    'portFunctionHelp.118':
+        'In firmware 94, this is for two controllers that are connected with each other through CAN. With only one, it can keep the motor very slow.',
+    'portFunctionHelp.119':
+        'In firmware 94, small movements of the throttle act more gently, except in sport mode.',
 
     // Dangerous
     'dangerous.intro':

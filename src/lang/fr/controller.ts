@@ -538,7 +538,7 @@ export const frController: LanguageData = {
     'risk.throttleEnd':
         'La pleine puissance commence à cette tension. Si elle est plus basse, ouvrir un peu l’accélérateur peut déjà donner la pleine puissance.',
     'risk.throttlePort':
-        'D’après son nom, cette fonction prend l’accélérateur sur le bus CAN. Il se peut que le moteur tourne sans que l’on utilise l’accélérateur, ou qu’il ne le suive pas.',
+        'Dans certaines versions, cette fonction prend l’accélérateur sur le bus CAN. Il se peut que le moteur tourne sans que l’on utilise l’accélérateur, ou qu’il ne le suive pas.',
     'risk.throttleProtect':
         'Il se peut que le contrôleur ne remarque pas un fil d’accélérateur coupé. Le moteur pourrait tourner sans que l’on utilise l’accélérateur.',
     'risk.throttleStart':
@@ -985,7 +985,7 @@ export const frController: LanguageData = {
     'fault.9':
         'Écriture en mémoire : normal après une écriture jusqu’à un redémarrage',
     'fault.11': 'Échec du contrôle au démarrage',
-    'fault.12': 'Contrôleur ou moteur trop chaud (défaut 12)',
+    'fault.12': 'Moteur trop chaud',
     'fault.13': 'Surintensité (logiciel)',
     'fault.14': 'Panne de l’accélérateur',
     'fault.15': 'Erreur du capteur de courant 1',
@@ -998,7 +998,7 @@ export const frController: LanguageData = {
     'fault.22': 'Court-circuit d’un fil de phase',
     'fault.23': 'Panne d’une puce du contrôleur',
     'fault.24': 'Échec de la précharge',
-    'fault.27': 'Contrôleur ou moteur trop chaud (défaut 27)',
+    'fault.27': 'Contrôleur trop chaud',
     'fault.31': 'L’état de charge est 0',
     'fault.unknown': 'Défaut inconnu {bit}',
 
@@ -1024,7 +1024,7 @@ export const frController: LanguageData = {
     'faultHelp.11':
         'Éteignez le véhicule, et rallumez-le sans toucher à l’accélérateur ni aux freins. Si le défaut revient, éteignez-le et regardez leurs connecteurs. La liste des défauts n’explique pas celui-ci.',
     'faultHelp.12':
-        'Arrêtez-vous et laissez refroidir le moteur et le contrôleur. Lequel des deux est trop chaud dépend du firmware, regardez donc les deux températures. Vérifiez que l’air peut atteindre le contrôleur.',
+        'Arrêtez-vous et laissez refroidir le moteur. Dans les firmwares 94 et 30, il s’agit du moteur. D’autres versions peuvent désigner le contrôleur, regardez donc les deux températures.',
     'faultHelp.13':
         'Accélérez plus doucement. Si le défaut revient, éteignez le véhicule et regardez les fils du moteur.',
     'faultHelp.14':
@@ -1050,7 +1050,7 @@ export const frController: LanguageData = {
     'faultHelp.24':
         'Le contrôleur n’a pas pu charger ses condensateurs à l’allumage. Éteignez le véhicule, et regardez les connecteurs de la batterie et le relais principal.',
     'faultHelp.27':
-        'Arrêtez-vous et laissez refroidir le moteur et le contrôleur. Lequel des deux est trop chaud dépend du firmware, regardez donc les deux températures. Vérifiez que l’air peut atteindre le contrôleur.',
+        'Arrêtez-vous et laissez refroidir le contrôleur. Dans les firmwares 94 et 30, il s’agit du contrôleur. D’autres versions peuvent désigner le moteur, regardez donc les deux températures. Vérifiez que l’air peut atteindre le contrôleur.',
     'faultHelp.31':
         'La batterie signale qu’elle est vide. Chargez-la. Si elle est pleine, éteignez le véhicule et regardez les connecteurs de la batterie.',
     'faultHelp.unknown':
@@ -1352,6 +1352,9 @@ export const frController: LanguageData = {
     'ports.activeLevel': 'autre niveau actif (LA)',
     'ports.input': 'Entrée',
     'ports.momentary': 'à impulsion (SW)',
+    'ports.nothing.94': 'Ne fait rien dans le firmware 94.',
+    'ports.nothing.30': 'Ne fait rien dans le firmware 30.',
+    'ports.nothing.both': 'Ne fait rien dans les firmwares 94 et 30.',
     'ports.output': 'Sortie (IO)',
     'ports.unknown': 'Fonction inconnue ({number})',
     'ports.unknownGroup': 'Fonctions inconnues',
@@ -1424,23 +1427,26 @@ export const frController: LanguageData = {
         'Parking, marche arrière, régulateur de vitesse et mode dégradé',
     'portFunction.66': 'Parking, marche arrière, niveaux et mode dégradé',
     'portFunction.67': 'Verrouillage par clé (Key interlock)',
+    // Their names say little. These are what firmware 94 does.
+    'portFunction.18': 'Options de freinage et d’accélérateur',
+    'portFunction.43':
+        'Interrupteur de vitesse basse, avec celui de vitesse haute',
+    'portFunction.62':
+        'Frein magnétique (témoin ou accélérateur dans certaines versions)',
+    'portFunction.70': 'Marche arrière par appui long',
+    'portFunction.118': 'Glissement limité pour deux contrôleurs',
+    'portFunction.119': 'Accélérateur doux',
     // It isn't known what these do. The number is the one in the original
     // software, which counts from 1. Its name is shown below this.
-    'portFunction.18': 'Fonction inconnue (19)',
     'portFunction.20': 'Fonction inconnue (21)',
     'portFunction.22': 'Fonction inconnue (23)',
     'portFunction.28': 'Fonction inconnue (29)',
-    'portFunction.43': 'Fonction inconnue (44)',
     'portFunction.48': 'Fonction inconnue (49)',
     'portFunction.59': 'Fonction inconnue (60)',
-    'portFunction.62': 'Fonction inconnue (63)',
-    'portFunction.70': 'Fonction inconnue (71)',
     'portFunction.71': 'Fonction inconnue (72)',
     'portFunction.72': 'Fonction inconnue (73)',
     'portFunction.73': 'Fonction inconnue (74)',
     'portFunction.74': 'Fonction inconnue (75)',
-    'portFunction.118': 'Fonction inconnue (119)',
-    'portFunction.119': 'Fonction inconnue (120)',
     // The CAN ID of the controller
     'portFunction.120': 'ID CAN H',
     'portFunction.121': 'ID CAN G',
@@ -1450,6 +1456,22 @@ export const frController: LanguageData = {
     'portFunction.125': 'ID CAN C',
     'portFunction.126': 'ID CAN B',
     'portFunction.127': 'ID CAN A',
+    'portFunctionHelp.6':
+        'Dans le firmware 94, maintenir ce bouton appuyé quand le véhicule est presque à l’arrêt active aussi la marche arrière, si un autre port a une fonction qui permet la marche arrière, comme « Régulateur de vitesse et mode dégradé ». Ensuite, ce bouton ne l’arrête pas. Éteindre le véhicule l’arrête.',
+    'portFunctionHelp.18':
+        'Dans les firmwares 94 et 30, les options de ce port changent la façon dont le véhicule roule, et sa broche n’est pas utilisée. « À impulsion » : le moteur freine quand l’accélérateur est relâché, avec la force indiquée par « Freinage régénératif (EBS) ». « Autre niveau actif » : avec l’accélérateur partiellement ouvert, la puissance baisse à mesure que le moteur tourne plus vite. Avec les deux, il se peut que le moteur freine aussi pendant que l’accélérateur est ouvert. Si plusieurs ports ont cette fonction ou un ID CAN, un seul d’entre eux compte.',
+    'portFunctionHelp.43':
+        'Dans les firmwares 94 et 30 : vitesse basse quand seule cette fonction est active, mode sport quand seul « Interrupteur de vitesse haute » sur un autre port est actif, et vitesse moyenne sinon.',
+    'portFunctionHelp.52':
+        'Dans les firmwares 94 et 30, le contrôleur ne mesure pas la température du moteur avec ceci. Il affiche toujours 25 °C, et ne protège pas le moteur de la chaleur. Il se peut que d’autres versions l’utilisent.',
+    'portFunctionHelp.62':
+        'Dans le firmware 94, ce frein retient le véhicule quand il est à l’arrêt et que l’accélérateur est relâché. Il utilise toujours la même broche du contrôleur, pas ce port. Après n’importe quel défaut, le frein s’active même pendant la conduite, et reste actif jusqu’à ce que le véhicule soit éteint.',
+    'portFunctionHelp.70':
+        'Dans le firmware 94, maintenir le bouton appuyé quand le véhicule est presque à l’arrêt active la marche arrière, et un appui court l’arrête. Un autre port a besoin d’une fonction qui permet la marche arrière, comme « Régulateur de vitesse et mode dégradé ».',
+    'portFunctionHelp.118':
+        'Dans le firmware 94, ceci est pour deux contrôleurs reliés entre eux par le bus CAN. Avec un seul, cela peut maintenir le moteur très lent.',
+    'portFunctionHelp.119':
+        'Dans le firmware 94, les petits mouvements de l’accélérateur agissent plus doucement, sauf en mode sport.',
 
     // Dangerous
     'dangerous.intro':

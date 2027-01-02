@@ -518,7 +518,7 @@ export const viController: LanguageData = {
     'risk.throttleEnd':
         'Toàn bộ công suất bắt đầu từ điện áp này. Nếu nó thấp hơn, chỉ mở nhẹ cần ga cũng có thể đã cho toàn bộ công suất.',
     'risk.throttlePort':
-        'Theo tên gọi, chức năng này lấy tín hiệu cần ga từ bus CAN. Động cơ có thể quay dù không dùng cần ga, hoặc không theo cần ga.',
+        'Ở một số phiên bản, chức năng này lấy tín hiệu cần ga từ bus CAN. Động cơ có thể quay dù không dùng cần ga, hoặc không theo cần ga.',
     'risk.throttleProtect':
         'Bộ điều khiển có thể không nhận biết dây cần ga bị đứt. Động cơ có thể chạy dù không dùng cần ga.',
     'risk.throttleStart':
@@ -955,7 +955,7 @@ export const viController: LanguageData = {
     'fault.9':
         'Đang ghi vào bộ nhớ: bình thường sau một lần ghi cho đến khi khởi động lại',
     'fault.11': 'Kiểm tra khi khởi động không đạt',
-    'fault.12': 'Bộ điều khiển hoặc động cơ quá nóng (lỗi 12)',
+    'fault.12': 'Động cơ quá nóng',
     'fault.13': 'Quá dòng (phần mềm)',
     'fault.14': 'Cần ga hỏng',
     'fault.15': 'Lỗi cảm biến dòng điện 1',
@@ -968,7 +968,7 @@ export const viController: LanguageData = {
     'fault.22': 'Chập dây pha',
     'fault.23': 'Hỏng chip bộ điều khiển',
     'fault.24': 'Sạc trước (pre-charge) không thành công',
-    'fault.27': 'Bộ điều khiển hoặc động cơ quá nóng (lỗi 27)',
+    'fault.27': 'Bộ điều khiển quá nóng',
     'fault.31': 'Mức pin là 0',
     'fault.unknown': 'Lỗi không rõ {bit}',
 
@@ -994,7 +994,7 @@ export const viController: LanguageData = {
     'faultHelp.11':
         'Hãy tắt xe, rồi bật lại mà không chạm vào cần ga và phanh. Nếu lỗi trở lại, hãy tắt xe và quan sát các đầu cắm của chúng. Danh sách lỗi không giải thích lỗi này.',
     'faultHelp.12':
-        'Hãy dừng lại và để động cơ và bộ điều khiển nguội đi. Bộ phận nào quá nóng tùy thuộc vào firmware, nên hãy xem cả hai nhiệt độ. Hãy kiểm tra xem không khí có đến được bộ điều khiển không.',
+        'Hãy dừng lại và để động cơ nguội đi. Trong firmware 94 và 30, lỗi này là về động cơ. Các phiên bản khác có thể muốn nói bộ điều khiển, nên hãy xem cả hai nhiệt độ.',
     'faultHelp.13':
         'Hãy tăng tốc nhẹ nhàng hơn. Nếu lỗi trở lại, hãy tắt xe và quan sát các dây động cơ.',
     'faultHelp.14':
@@ -1020,7 +1020,7 @@ export const viController: LanguageData = {
     'faultHelp.24':
         'Bộ điều khiển không thể sạc các tụ điện của nó khi bật. Hãy tắt xe, và quan sát các đầu cắm của pin và rơ-le chính.',
     'faultHelp.27':
-        'Hãy dừng lại và để động cơ và bộ điều khiển nguội đi. Bộ phận nào quá nóng tùy thuộc vào firmware, nên hãy xem cả hai nhiệt độ. Hãy kiểm tra xem không khí có đến được bộ điều khiển không.',
+        'Hãy dừng lại và để bộ điều khiển nguội đi. Trong firmware 94 và 30, lỗi này là về bộ điều khiển. Các phiên bản khác có thể muốn nói động cơ, nên hãy xem cả hai nhiệt độ. Hãy kiểm tra xem không khí có đến được bộ điều khiển không.',
     'faultHelp.31':
         'Pin báo rằng nó đã cạn. Hãy sạc pin. Nếu pin đầy, hãy tắt xe và quan sát các đầu cắm của nó.',
     'faultHelp.unknown':
@@ -1320,6 +1320,9 @@ export const viController: LanguageData = {
     'ports.activeLevel': 'mức tích cực ngược lại (LA)',
     'ports.input': 'Đầu vào',
     'ports.momentary': 'nhấn nhả (SW)',
+    'ports.nothing.94': 'Không làm gì trong firmware 94.',
+    'ports.nothing.30': 'Không làm gì trong firmware 30.',
+    'ports.nothing.both': 'Không làm gì trong firmware 94 và 30.',
     'ports.output': 'Đầu ra (IO)',
     'ports.unknown': 'Chức năng không rõ ({number})',
     'ports.unknownGroup': 'Các chức năng không rõ',
@@ -1387,23 +1390,24 @@ export const viController: LanguageData = {
     'portFunction.64': 'Đỗ (P), lùi, giữ tốc độ (cruise) và chạy chậm về nhà',
     'portFunction.66': 'Đỗ (P), lùi, cấp tốc độ và chạy chậm về nhà',
     'portFunction.67': 'Khóa liên động (key interlock)',
+    // Their names say little. These are what firmware 94 does.
+    'portFunction.18': 'Tùy chọn phanh và cần ga',
+    'portFunction.43': 'Công tắc tốc độ thấp, dùng cùng công tắc tốc độ cao',
+    'portFunction.62': 'Phanh từ (đèn hoặc cần ga ở một số phiên bản)',
+    'portFunction.70': 'Lùi bằng cách nhấn giữ lâu',
+    'portFunction.118': 'Chống trượt giới hạn cho hai bộ điều khiển',
+    'portFunction.119': 'Cần ga êm',
     // It isn't known what these do. The number is the one in the original
     // software, which counts from 1. Its name is shown below this.
-    'portFunction.18': 'Chức năng không rõ (19)',
     'portFunction.20': 'Chức năng không rõ (21)',
     'portFunction.22': 'Chức năng không rõ (23)',
     'portFunction.28': 'Chức năng không rõ (29)',
-    'portFunction.43': 'Chức năng không rõ (44)',
     'portFunction.48': 'Chức năng không rõ (49)',
     'portFunction.59': 'Chức năng không rõ (60)',
-    'portFunction.62': 'Chức năng không rõ (63)',
-    'portFunction.70': 'Chức năng không rõ (71)',
     'portFunction.71': 'Chức năng không rõ (72)',
     'portFunction.72': 'Chức năng không rõ (73)',
     'portFunction.73': 'Chức năng không rõ (74)',
     'portFunction.74': 'Chức năng không rõ (75)',
-    'portFunction.118': 'Chức năng không rõ (119)',
-    'portFunction.119': 'Chức năng không rõ (120)',
     // The CAN ID of the controller
     'portFunction.120': 'CAN ID H',
     'portFunction.121': 'CAN ID G',
@@ -1413,6 +1417,22 @@ export const viController: LanguageData = {
     'portFunction.125': 'CAN ID C',
     'portFunction.126': 'CAN ID B',
     'portFunction.127': 'CAN ID A',
+    'portFunctionHelp.6':
+        'Trong firmware 94, nhấn giữ nút này khi xe gần như đứng yên cũng bật chế độ lùi, nếu một cổng khác có chức năng có thể lùi, chẳng hạn như "Giữ tốc độ (cruise) và chạy chậm về nhà". Sau đó, nút này không tắt được chế độ lùi. Tắt xe thì tắt được.',
+    'portFunctionHelp.18':
+        'Trong firmware 94 và 30, các tùy chọn của cổng này thay đổi cách xe chạy, và chân của cổng không được dùng. "Nhấn nhả": động cơ phanh khi nhả cần ga, mạnh như "Phanh tái sinh (EBS)" quy định. "Mức tích cực ngược lại": khi cần ga mở một phần, công suất giảm khi động cơ quay nhanh hơn. Với cả hai, động cơ cũng có thể phanh trong khi cần ga đang mở. Nếu nhiều cổng có chức năng này hoặc một CAN ID, chỉ một trong số đó có hiệu lực.',
+    'portFunctionHelp.43':
+        'Trong firmware 94 và 30: tốc độ thấp khi chỉ chức năng này bật, chế độ thể thao khi chỉ "Công tắc tốc độ cao" ở một cổng khác bật, và tốc độ trung bình trong các trường hợp còn lại.',
+    'portFunctionHelp.52':
+        'Trong firmware 94 và 30, bộ điều khiển không đo nhiệt độ động cơ bằng chức năng này. Nó luôn hiển thị 25 °C, và không bảo vệ động cơ khỏi quá nhiệt. Các phiên bản khác có thể sử dụng chức năng này.',
+    'portFunctionHelp.62':
+        'Trong firmware 94, phanh này giữ xe khi xe đứng yên và cần ga được nhả. Nó luôn dùng cùng một chân của bộ điều khiển, không phải cổng này. Sau bất kỳ lỗi nào, phanh sẽ tác động ngay cả khi đang chạy, và giữ nguyên cho đến khi tắt xe.',
+    'portFunctionHelp.70':
+        'Trong firmware 94, nhấn giữ nút khi xe gần như đứng yên sẽ bật chế độ lùi, và nhấn nhanh sẽ tắt nó. Một cổng khác cần có chức năng có thể lùi, chẳng hạn như "Giữ tốc độ (cruise) và chạy chậm về nhà".',
+    'portFunctionHelp.118':
+        'Trong firmware 94, chức năng này dành cho hai bộ điều khiển được nối với nhau qua CAN. Khi chỉ có một, nó có thể giữ động cơ chạy rất chậm.',
+    'portFunctionHelp.119':
+        'Trong firmware 94, các chuyển động nhỏ của cần ga tác động êm hơn, trừ chế độ thể thao.',
 
     // Dangerous
     'dangerous.intro':

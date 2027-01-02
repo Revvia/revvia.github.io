@@ -547,7 +547,7 @@ export const deController: LanguageData = {
     'risk.throttleEnd':
         'Volle Leistung beginnt bei dieser Spannung. Wenn sie niedriger ist, gibt schon ein leichtes Öffnen des Gasgebers möglicherweise volle Leistung.',
     'risk.throttlePort':
-        'Dem Namen nach kommt das Gas damit vom CAN-Bus. Der Motor kann sich drehen, ohne dass der Gasgeber benutzt wird, oder ihm nicht folgen.',
+        'In manchen Versionen kommt das Gas damit vom CAN-Bus. Der Motor kann sich drehen, ohne dass der Gasgeber benutzt wird, oder ihm nicht folgen.',
     'risk.throttleProtect':
         'Der Controller bemerkt eine gebrochene Leitung des Gasgebers möglicherweise nicht. Der Motor könnte laufen, ohne dass der Gasgeber benutzt wird.',
     'risk.throttleStart':
@@ -993,7 +993,7 @@ export const deController: LanguageData = {
     'fault.9':
         'Schreiben in den Speicher: normal nach einem Schreibvorgang bis zu einem Neustart',
     'fault.11': 'Startprüfung fehlgeschlagen',
-    'fault.12': 'Controller oder Motor zu heiß (Fehler 12)',
+    'fault.12': 'Motor zu heiß',
     'fault.13': 'Überstrom (Software)',
     'fault.14': 'Gasgeber ausgefallen',
     'fault.15': 'Stromsensor-Fehler 1',
@@ -1006,7 +1006,7 @@ export const deController: LanguageData = {
     'fault.22': 'Kurzschluss der Phasenleitung',
     'fault.23': 'Controller-Chip ausgefallen',
     'fault.24': 'Vorladung fehlgeschlagen',
-    'fault.27': 'Controller oder Motor zu heiß (Fehler 27)',
+    'fault.27': 'Controller zu heiß',
     'fault.31': 'Ladezustand ist 0',
     'fault.unknown': 'Unbekannter Fehler {bit}',
 
@@ -1032,7 +1032,7 @@ export const deController: LanguageData = {
     'faultHelp.11':
         'Schalten Sie das Fahrzeug aus und wieder ein, ohne Gasgeber und Bremsen zu berühren. Wenn der Fehler wiederkommt, schalten Sie es aus und sehen Sie sich deren Stecker an. Die Fehlerliste erklärt diesen nicht.',
     'faultHelp.12':
-        'Halten Sie an und lassen Sie den Motor und den Controller abkühlen. Was davon zu heiß ist, hängt von der Firmware ab, sehen Sie sich also beide Temperaturen an. Prüfen Sie, dass Luft an den Controller kommt.',
+        'Halten Sie an und lassen Sie den Motor abkühlen. In Firmware 94 und 30 geht es hier um den Motor. Andere Versionen können den Controller meinen, sehen Sie sich also beide Temperaturen an.',
     'faultHelp.13':
         'Beschleunigen Sie sanfter. Wenn der Fehler wiederkommt, schalten Sie das Fahrzeug aus und sehen Sie sich die Motorleitungen an.',
     'faultHelp.14':
@@ -1058,7 +1058,7 @@ export const deController: LanguageData = {
     'faultHelp.24':
         'Der Controller konnte beim Einschalten seine Kondensatoren nicht laden. Schalten Sie das Fahrzeug aus und sehen Sie sich die Stecker des Akkus und des Hauptrelais an.',
     'faultHelp.27':
-        'Halten Sie an und lassen Sie den Motor und den Controller abkühlen. Was davon zu heiß ist, hängt von der Firmware ab, sehen Sie sich also beide Temperaturen an. Prüfen Sie, dass Luft an den Controller kommt.',
+        'Halten Sie an und lassen Sie den Controller abkühlen. In Firmware 94 und 30 geht es hier um den Controller. Andere Versionen können den Motor meinen, sehen Sie sich also beide Temperaturen an. Prüfen Sie, dass Luft an den Controller kommt.',
     'faultHelp.31':
         'Der Akku meldet, dass er leer ist. Laden Sie ihn. Wenn er voll ist, schalten Sie das Fahrzeug aus und sehen Sie sich seine Stecker an.',
     'faultHelp.unknown':
@@ -1360,6 +1360,9 @@ export const deController: LanguageData = {
     'ports.activeLevel': 'anderer aktiver Pegel (LA)',
     'ports.input': 'Eingang',
     'ports.momentary': 'Taster (SW)',
+    'ports.nothing.94': 'Bewirkt nichts in Firmware 94.',
+    'ports.nothing.30': 'Bewirkt nichts in Firmware 30.',
+    'ports.nothing.both': 'Bewirkt nichts in Firmware 94 und 30.',
     'ports.output': 'Ausgang (IO)',
     'ports.unknown': 'Unbekannte Funktion ({number})',
     'ports.unknownGroup': 'Unbekannte Funktionen',
@@ -1429,23 +1432,25 @@ export const deController: LanguageData = {
     'portFunction.64': 'Parken, Rückwärts, Tempomat und Notlauf',
     'portFunction.66': 'Parken, Rückwärts, Fahrstufen und Notlauf',
     'portFunction.67': 'Schlüsselverriegelung',
+    // Their names say little. These are what firmware 94 does.
+    'portFunction.18': 'Brems- und Gasoptionen',
+    'portFunction.43':
+        'Schalter für niedrige Geschwindigkeit, mit dem für hohe',
+    'portFunction.62': 'Magnetbremse (Leuchte oder Gas in manchen Versionen)',
+    'portFunction.70': 'Rückwärts durch langes Drücken',
+    'portFunction.118': 'Schlupfbegrenzung für zwei Controller',
+    'portFunction.119': 'Sanftes Gas',
     // It isn't known what these do. The number is the one in the original
     // software, which counts from 1. Its name is shown below this.
-    'portFunction.18': 'Unbekannte Funktion (19)',
     'portFunction.20': 'Unbekannte Funktion (21)',
     'portFunction.22': 'Unbekannte Funktion (23)',
     'portFunction.28': 'Unbekannte Funktion (29)',
-    'portFunction.43': 'Unbekannte Funktion (44)',
     'portFunction.48': 'Unbekannte Funktion (49)',
     'portFunction.59': 'Unbekannte Funktion (60)',
-    'portFunction.62': 'Unbekannte Funktion (63)',
-    'portFunction.70': 'Unbekannte Funktion (71)',
     'portFunction.71': 'Unbekannte Funktion (72)',
     'portFunction.72': 'Unbekannte Funktion (73)',
     'portFunction.73': 'Unbekannte Funktion (74)',
     'portFunction.74': 'Unbekannte Funktion (75)',
-    'portFunction.118': 'Unbekannte Funktion (119)',
-    'portFunction.119': 'Unbekannte Funktion (120)',
     // The CAN ID of the controller
     'portFunction.120': 'CAN-ID H',
     'portFunction.121': 'CAN-ID G',
@@ -1455,6 +1460,22 @@ export const deController: LanguageData = {
     'portFunction.125': 'CAN-ID C',
     'portFunction.126': 'CAN-ID B',
     'portFunction.127': 'CAN-ID A',
+    'portFunctionHelp.6':
+        'In Firmware 94 schaltet langes Halten dieser Taste fast im Stand auch die Rückwärtsfahrt ein, wenn ein anderer Port eine Funktion hat, die rückwärts fahren kann, wie „Tempomat und Notlauf“. Danach beendet diese Taste sie nicht. Das Ausschalten des Fahrzeugs beendet sie.',
+    'portFunctionHelp.18':
+        'In Firmware 94 und 30 ändern die Optionen dieses Ports, wie das Fahrzeug fährt, und sein Pin wird nicht benutzt. „Taster“: Der Motor bremst, wenn das Gas losgelassen wird, so stark, wie „Rekuperation (EBS)“ es angibt. „Anderer aktiver Pegel“: Bei teilweise geöffnetem Gas sinkt die Leistung, je schneller sich der Motor dreht. Mit beiden kann der Motor auch bremsen, während das Gas geöffnet ist. Wenn mehrere Ports diese Funktion oder eine CAN-ID haben, zählt nur einer davon.',
+    'portFunctionHelp.43':
+        'In Firmware 94 und 30: niedrige Geschwindigkeit, wenn nur dies an ist, Sportmodus, wenn nur „Schalter für hohe Geschwindigkeit“ an einem anderen Port an ist, und sonst mittlere Geschwindigkeit.',
+    'portFunctionHelp.52':
+        'In Firmware 94 und 30 misst der Controller die Motortemperatur damit nicht. Er zeigt immer 25 °C an und schützt den Motor nicht vor Hitze. Andere Versionen benutzen diese Funktion möglicherweise.',
+    'portFunctionHelp.62':
+        'In Firmware 94 hält diese Bremse, während das Fahrzeug steht und das Gas losgelassen ist. Sie benutzt immer denselben Pin des Controllers, nicht diesen Port. Nach jedem Fehler geht die Bremse an, sogar während der Fahrt, und bleibt an, bis das Fahrzeug ausgeschaltet wird.',
+    'portFunctionHelp.70':
+        'In Firmware 94 schaltet langes Halten der Taste fast im Stand die Rückwärtsfahrt ein, und ein kurzer Druck beendet sie. Ein anderer Port braucht eine Funktion, die rückwärts fahren kann, wie „Tempomat und Notlauf“.',
+    'portFunctionHelp.118':
+        'In Firmware 94 ist dies für zwei Controller, die über CAN miteinander verbunden sind. Mit nur einem kann es den Motor sehr langsam halten.',
+    'portFunctionHelp.119':
+        'In Firmware 94 wirken kleine Bewegungen des Gasgebers sanfter, außer im Sportmodus.',
 
     // Dangerous
     'dangerous.intro':

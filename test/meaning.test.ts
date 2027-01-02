@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
@@ -7,7 +8,7 @@ import {
 } from '../src/controller/faults';
 import { enUS } from '../src/lang/en-us';
 import { FieldName, fieldNames, fields } from '../src/fields';
-import { portFunctionNames } from '../src/controller/port-functions';
+import { nothingIn, portFunctionNames } from '../src/controller/port-functions';
 import { showFaults, showFlags } from '../src/controller/show';
 import { showPorts } from '../src/controller/show-fields';
 import { ShowKind } from '../src/controller/protocol';
@@ -118,7 +119,7 @@ const FAULTS: Record<number, string> = {
     0x0800: 'Startup check failed',
     // The manual says controller for the first and motor for the second. In firmware
     // 30 and 94, it is the other way round.
-    0x1000: 'Controller or motor too hot (fault 12)',
+    0x1000: 'Motor too hot',
     0x2000: 'Overcurrent (software)',
     0x4000: 'Throttle failure',
     0x8000: 'Current sensor error 1',
@@ -133,7 +134,7 @@ const FAULTS: Record<number, string> = {
     0x400000: 'Phase wire short circuit',
     0x800000: 'Controller chip failure',
     0x01000000: 'Pre-charge failure',
-    0x08000000: 'Controller or motor too hot (fault 27)',
+    0x08000000: 'Controller too hot',
     0x80000000: 'State of charge is 0',
 };
 
@@ -159,7 +160,7 @@ const PORT_FUNCTIONS: [number, string, string][] = [
     [0x0f, 'high_brake', 'Brake, active high'],
     [0x10, 'park_input', 'Park'],
     [0x11, 'sport_input', 'Sport mode'],
-    [0x12, 'undef_IO_option', 'Unknown function (19)'],
+    [0x12, 'undef_IO_option', 'Braking and throttle options'],
     [0x13, 'emergency_stop', 'Emergency stop (safe start in some versions)'],
     [0x14, 'LY_undef_IO_option', 'Unknown function (21)'],
     // "self-learning / LY_e_gear", and "22:LY_e_gear" in the manual about it
@@ -185,7 +186,11 @@ const PORT_FUNCTIONS: [number, string, string][] = [
     [0x28, 'high_brake_plus_deal', 'Brake, active high (plus)'],
     [0x29, 'low_brake_plus_deal', 'Brake, active low (plus)'],
     [0x2a, 'change_motor_direct', 'Motor direction (+180° in some versions)'],
-    [0x2b, 'low_speed_switch_button', 'Unknown function (44)'],
+    [
+        0x2b,
+        'low_speed_switch_button',
+        'Low speed switch, with high speed switch',
+    ],
     [
         0x2c,
         '120_change_motor_direct',
@@ -216,7 +221,11 @@ const PORT_FUNCTIONS: [number, string, string][] = [
     [0x3b, 'remove_speed_limit_with_58', 'Unknown function (60)'],
     [0x3c, 'seat_switch_detect', 'Seat switch'],
     [0x3d, 'fan_ctrl', 'Fan'],
-    [0x3e, 'e_brake_ctl', 'Unknown function (63)'],
+    [
+        0x3e,
+        'e_brake_ctl',
+        'Magnetic brake (light or throttle in some versions)',
+    ],
     [0x3f, 'footplate_through_CAN', 'Throttle through CAN'],
     [
         0x40,
@@ -226,13 +235,13 @@ const PORT_FUNCTIONS: [number, string, string][] = [
     [0x41, 'TCS_off', 'Traction control off'],
     [0x42, 'park_R_egear_lamehome', 'Park, reverse, gears and limp home'],
     [0x43, 'Key_power_InterLock', 'Key interlock'],
-    [0x46, 'long_press_enter_Reverse', 'Unknown function (71)'],
+    [0x46, 'long_press_enter_Reverse', 'Reverse with a long press'],
     [0x47, 'LED_ERR_flash', 'Unknown function (72)'],
     [0x48, 'Res_VOL_ctl_output', 'Unknown function (73)'],
     [0x49, 'Pb_Li_switch', 'Unknown function (74)'],
     [0x4a, 'Vol_switch', 'Unknown function (75)'],
-    [0x76, 'Limited_Slip_Differential', 'Unknown function (119)'],
-    [0x77, 'accelerator_moden_select', 'Unknown function (120)'],
+    [0x76, 'Limited_Slip_Differential', 'Limited slip for two controllers'],
+    [0x77, 'accelerator_moden_select', 'Gentle throttle'],
     [0x78, 'H_CAN_ID', 'CAN ID H'],
     [0x79, 'G_CAN_ID', 'CAN ID G'],
     [0x7a, 'F_CAN_ID', 'CAN ID F'],
@@ -376,6 +385,115 @@ test('advice about wires has a warning, and starts with turning it off', () => {
         /can kill, also when the vehicle is off/,
     ]) {
         assert.match(warning, part);
+    }
+});
+
+// Port PD0 with a function, as it is shown
+const shownPort = (id: number) => {
+    const settings = writeField(zeros(), fields.portPd0Program, id);
+
+    return showPorts(
+        { current: settings, entries: {}, original: settings },
+        ['Pd0'],
+        text
+    )[0].function;
+};
+
+const numbers = (from: number, to: number) =>
+    Array.from({ length: to - from + 1 }, (_ignore, x) => from + x);
+
+// Read in the programs of firmware 94 and 30: these end before they do something.
+const NOTHING: Record<'both' | '30' | '94', number[]> = {
+    both: [
+        ...[2, 3, 4, 13, 19, 20, 22, 24, 28, 31, 32, 33, 47, 48, 50, 52],
+        ...[56, 57, 58, 59, 64, 65, 66, 67, 68, 69],
+        ...numbers(71, 117),
+    ],
+    30: [21, 23, 60, 62, 63, 70, 118, 119],
+    94: [42, 44, 45],
+};
+
+test('functions that do nothing say so', () => {
+    for (const id of numbers(0, 127)) {
+        const [where] =
+            Object.entries(NOTHING).find(([, x]) => x.includes(id)) ?? [];
+        assert.equal(nothingIn(id), where ?? null, `${id}`);
+    }
+
+    assert.equal(shownPort(19).note, 'Does nothing in firmware 94 and 30.');
+    assert.equal(shownPort(42).note, 'Does nothing in firmware 94.');
+    assert.equal(shownPort(21).note, 'Does nothing in firmware 30.');
+    assert.equal(shownPort(9).note, '');
+});
+
+test('docs/port-functions.md has the same functions that do nothing', () => {
+    const file = new URL('../docs/port-functions.md', import.meta.url);
+    const rows = readFileSync(file, 'utf8').matchAll(
+        /^\| (94 and 30|Only 94|Only 30) +\| ([^|]*?)\.? *\|$/gm
+    );
+    const found = Object.fromEntries(
+        [...rows].map(([, where, text]) => [
+            where,
+            // The page counts from 1. What is in brackets, or after it, is text.
+            [
+                ...text
+                    .replace(/\(.*?\)|\..*/g, '')
+                    .matchAll(/(\d+)(?: to (\d+))?/g),
+            ]
+                .flatMap(([, from, to]) => numbers(+from, +(to ?? from)))
+                .map((x) => x - 1),
+        ])
+    );
+    assert.deepEqual(found, {
+        '94 and 30': NOTHING.both,
+        'Only 30': NOTHING[30],
+        'Only 94': NOTHING[94],
+    });
+});
+
+test('some functions have an explanation of their own', () => {
+    const general = enUS['portPartHelp.Program'];
+    const reverse = /holding this button .* turns on reverse/;
+    const options = /the motor brakes when the throttle is released/;
+    const explained = new Map([
+        [6, reverse],
+        [26, reverse],
+        [18, options],
+        ...numbers(120, 127).map((x) => [x, options] as const),
+        [43, /low speed when only this is on/],
+        [52, /does not protect the motor from heat/],
+        [62, /comes on even while driving/],
+        [70, /a short press ends it/],
+        [118, /for two controllers/],
+        [119, /act more gently/],
+    ]);
+
+    for (const [id, name] of PORT_FUNCTIONS) {
+        const { help } = shownPort(id);
+        const part = explained.get(id);
+
+        if (part) {
+            assert.ok(help.startsWith(`${general} `), name);
+            assert.match(help, part, name);
+        } else {
+            assert.equal(help, general, name);
+        }
+    }
+});
+
+test('SW and LA are explained by a function that uses them otherwise', () => {
+    for (const id of [1, 18, 127]) {
+        const settings = writeField(zeros(), fields.portPd0Program, id);
+        const [{ details }] = showPorts(
+            { current: settings, entries: {}, original: settings },
+            ['Pd0'],
+            text
+        );
+        const own = enUS['portFunctionHelp.18'];
+        assert.deepEqual(
+            details.map((x) => x.help === own),
+            id === 1 ? [false, false, false, false] : [false, true, true, false]
+        );
     }
 });
 

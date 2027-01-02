@@ -63,7 +63,7 @@ const isChoosing = (key: string) =>
             min-width: 0;
         }
 
-        .range {
+        .below {
             display: block;
             font-size: 0.85em;
         }
@@ -225,8 +225,13 @@ const isChoosing = (key: string) =>
                         ><span
                             *if="field.range"
                             id="{{field.id}}-range"
-                            class="range note"
+                            class="below note"
                             >{{field.range}}</span
+                        ><span
+                            *if="field.note"
+                            id="{{field.id}}-note"
+                            class="below note"
+                            >{{field.note}}</span
                         ></span
                     >
                     <span class="visually-hidden"
@@ -371,7 +376,7 @@ export class SettingFieldComponent extends BaseComponent {
     private _remarkFor = '';
 
     onInit() {
-        this.described = ['range', 'error', 'remark', 'was', 'help']
+        this.described = ['range', 'note', 'error', 'remark', 'was', 'help']
             .map((x) => `${this.field.id}-${x}`)
             .join(' ');
         this._show();

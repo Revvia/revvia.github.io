@@ -9,7 +9,10 @@ import { arrow, isolate, leftToRight, withUnit } from '../i18n/format';
 import { GetText } from '../i18n/fill-text';
 import { LayoutTab, settingsTabs } from './layout';
 import {
+    DRIVING_OPTIONS,
+    explainedBy,
     isUnknownFunction,
+    nothingIn,
     portFunctionNames,
     PortId,
     portIds,
@@ -43,6 +46,8 @@ export interface ShownField {
     keyboard: 'decimal' | 'numeric' | 'text';
     kind: 'choice' | 'number' | 'readOnly' | 'switch';
     label: string;
+    // A fact about the chosen value, shown all the time
+    note: string;
     // Where it is in the original software
     original: string;
     // Only when there are known limits
@@ -217,13 +222,14 @@ const errorText = (edited: Edited, name: FieldName, text: GetText) => {
 interface FieldTexts {
     help: string;
     label: string;
+    note?: string;
     original: string;
 }
 
 const showField = (
     edited: Edited,
     name: FieldName,
-    { help, label, original }: FieldTexts,
+    { help, label, note = '', original }: FieldTexts,
     temperatureUnit: TemperatureUnit,
     text: GetText
 ): ShownField => {
@@ -251,6 +257,7 @@ const showField = (
         keyboard: fieldKeyboard(field),
         kind,
         label,
+        note,
         original: `${text('controller.original')} ${leftToRight(original)}`,
         range: rangeText(field, text),
         raw:
@@ -364,8 +371,16 @@ export const showPorts = (
 
     return order.map((id) => {
         const port = ports.get(id)!;
+        const explained = explainedBy(port.function);
+        const nothing = nothingIn(port.function);
         const details = (['Io', 'Sw', 'La', 'Fud'] as const).map((x) =>
-            part(id, x)
+            part(
+                id,
+                x,
+                explained === DRIVING_OPTIONS && (x === 'Sw' || x === 'La')
+                    ? { help: text(`portFunctionHelp.${explained}`) }
+                    : {}
+            )
         );
 
         return {
@@ -374,7 +389,14 @@ export const showPorts = (
             // The function is what a port is about, so it has the name of the
             // port. The original software counts from 1.
             function: part(id, 'Program', {
+                help: [
+                    text('portPartHelp.Program'),
+                    explained && text(`portFunctionHelp.${explained}`),
+                ]
+                    .filter(Boolean)
+                    .join(' '),
                 label: port.name,
+                note: nothing ? text(`ports.nothing.${nothing}`) : '',
                 original: text('portPartOriginal.Program', {
                     name: portFunctionNames[port.function] || '?',
                     number: port.function + 1,

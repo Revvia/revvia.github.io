@@ -7,7 +7,10 @@ import { fieldNames, fields } from '../src/fields';
 import { fieldOptions } from '../src/controller/field-values';
 import { flags, knownFaultBits } from '../src/controller/faults';
 import { metrics } from '../src/controller/history';
-import { portFunctionNames } from '../src/controller/port-functions';
+import {
+    explainedFunctions,
+    portFunctionNames,
+} from '../src/controller/port-functions';
 import { settingsTabs } from '../src/controller/layout';
 import { drawRide, rideNumbers } from '../src/ride/show-ride';
 import { simulateRide } from './ride-simulation';
@@ -99,6 +102,8 @@ const composed = [
     ...settingFields.flatMap((x) => [`field.${x}`, `fieldHelp.${x}`]),
     ...fieldNames.flatMap((x) => Object.values(fieldOptions(fields[x]) || {})),
     ...Object.keys(portFunctionNames).map((x) => `portFunction.${x}`),
+    ...explainedFunctions.map((x) => `portFunctionHelp.${x}`),
+    ...['94', '30', 'both'].map((x) => `ports.nothing.${x}`),
     ...knownFaultBits.map((x) => `fault.${x}`),
     // The brake isn't a problem, so there is nothing to check.
     ...knownFaultBits.filter(Boolean).map((x) => `faultHelp.${x}`),

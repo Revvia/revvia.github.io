@@ -530,7 +530,7 @@ export const ptController: LanguageData = {
     'risk.throttleEnd':
         'A potência total começa nesta tensão. Se ela for mais baixa, abrir um pouco o acelerador já pode dar potência total.',
     'risk.throttlePort':
-        'Pelo nome, isto recebe o sinal do acelerador pelo barramento CAN. O motor pode girar sem que o acelerador seja usado, ou não segui-lo.',
+        'Em algumas versões, isto recebe o sinal do acelerador pelo barramento CAN. O motor pode girar sem que o acelerador seja usado, ou não segui-lo.',
     'risk.throttleProtect':
         'O controlador pode não perceber um fio rompido do acelerador. O motor poderia funcionar sem que o acelerador seja usado.',
     'risk.throttleStart':
@@ -968,7 +968,7 @@ export const ptController: LanguageData = {
     'fault.8': 'Motor disparado (girou sem controle)',
     'fault.9': 'Gravando na memória: normal após uma gravação até um reinício',
     'fault.11': 'A verificação de partida falhou',
-    'fault.12': 'Controlador ou motor quente demais (falha 12)',
+    'fault.12': 'Motor quente demais',
     'fault.13': 'Sobrecorrente (software)',
     'fault.14': 'Defeito do acelerador',
     'fault.15': 'Erro do sensor de corrente 1',
@@ -981,7 +981,7 @@ export const ptController: LanguageData = {
     'fault.22': 'Curto-circuito nos fios de fase',
     'fault.23': 'Defeito do chip do controlador',
     'fault.24': 'Defeito da pré-carga',
-    'fault.27': 'Controlador ou motor quente demais (falha 27)',
+    'fault.27': 'Controlador quente demais',
     'fault.31': 'O estado de carga é 0',
     'fault.unknown': 'Falha desconhecida {bit}',
 
@@ -1007,7 +1007,7 @@ export const ptController: LanguageData = {
     'faultHelp.11':
         'Desligue o veículo e ligue-o sem tocar no acelerador nem nos freios. Se voltar, desligue-o e olhe os conectores deles. A lista de falhas não explica esta.',
     'faultHelp.12':
-        'Pare e deixe o motor e o controlador esfriarem. Qual deles está quente demais depende do firmware, então olhe as duas temperaturas. Verifique se o ar consegue chegar ao controlador.',
+        'Pare e deixe o motor esfriar. No firmware 94 e 30, isto é sobre o motor. Outras versões podem se referir ao controlador, então olhe as duas temperaturas.',
     'faultHelp.13':
         'Acelere com mais suavidade. Se voltar, desligue o veículo e olhe os fios do motor.',
     'faultHelp.14':
@@ -1033,7 +1033,7 @@ export const ptController: LanguageData = {
     'faultHelp.24':
         'O controlador não conseguiu carregar seus capacitores ao ligar. Desligue o veículo e olhe os conectores da bateria e o relé principal.',
     'faultHelp.27':
-        'Pare e deixe o motor e o controlador esfriarem. Qual deles está quente demais depende do firmware, então olhe as duas temperaturas. Verifique se o ar consegue chegar ao controlador.',
+        'Pare e deixe o controlador esfriar. No firmware 94 e 30, isto é sobre o controlador. Outras versões podem se referir ao motor, então olhe as duas temperaturas. Verifique se o ar consegue chegar ao controlador.',
     'faultHelp.31':
         'A bateria informa que está vazia. Carregue-a. Se ela estiver cheia, desligue o veículo e olhe os conectores dela.',
     'faultHelp.unknown':
@@ -1335,6 +1335,9 @@ export const ptController: LanguageData = {
     'ports.activeLevel': 'outro nível ativo (LA)',
     'ports.input': 'Entrada',
     'ports.momentary': 'pulsante (SW)',
+    'ports.nothing.94': 'Não faz nada no firmware 94.',
+    'ports.nothing.30': 'Não faz nada no firmware 30.',
+    'ports.nothing.both': 'Não faz nada no firmware 94 e 30.',
     'ports.output': 'Saída (IO)',
     'ports.unknown': 'Função desconhecida ({number})',
     'ports.unknownGroup': 'Funções desconhecidas',
@@ -1405,23 +1408,24 @@ export const ptController: LanguageData = {
     'portFunction.66':
         'Estacionamento (P), ré, marchas e modo de emergência (limp home)',
     'portFunction.67': 'Intertravamento por chave (key interlock)',
+    // Their names say little. These are what firmware 94 does.
+    'portFunction.18': 'Opções de frenagem e acelerador',
+    'portFunction.43': 'Chave de velocidade baixa, junto com a de alta',
+    'portFunction.62': 'Freio magnético (luz ou acelerador em algumas versões)',
+    'portFunction.70': 'Ré com toque longo',
+    'portFunction.118': 'Deslizamento limitado para dois controladores',
+    'portFunction.119': 'Acelerador suave',
     // It isn't known what these do. The number is the one in the original
     // software, which counts from 1. Its name is shown below this.
-    'portFunction.18': 'Função desconhecida (19)',
     'portFunction.20': 'Função desconhecida (21)',
     'portFunction.22': 'Função desconhecida (23)',
     'portFunction.28': 'Função desconhecida (29)',
-    'portFunction.43': 'Função desconhecida (44)',
     'portFunction.48': 'Função desconhecida (49)',
     'portFunction.59': 'Função desconhecida (60)',
-    'portFunction.62': 'Função desconhecida (63)',
-    'portFunction.70': 'Função desconhecida (71)',
     'portFunction.71': 'Função desconhecida (72)',
     'portFunction.72': 'Função desconhecida (73)',
     'portFunction.73': 'Função desconhecida (74)',
     'portFunction.74': 'Função desconhecida (75)',
-    'portFunction.118': 'Função desconhecida (119)',
-    'portFunction.119': 'Função desconhecida (120)',
     // The CAN ID of the controller
     'portFunction.120': 'ID CAN H',
     'portFunction.121': 'ID CAN G',
@@ -1431,6 +1435,22 @@ export const ptController: LanguageData = {
     'portFunction.125': 'ID CAN C',
     'portFunction.126': 'ID CAN B',
     'portFunction.127': 'ID CAN A',
+    'portFunctionHelp.6':
+        'No firmware 94, manter este botão pressionado com o veículo quase parado também ativa a ré, se outra porta tiver uma função que permite a ré, como "Piloto automático e modo de emergência (limp home)". Depois disso, este botão não a encerra. Desligar o veículo a encerra.',
+    'portFunctionHelp.18':
+        'No firmware 94 e 30, as opções desta porta mudam como o veículo anda, e o pino dela não é usado. "Pulsante": o motor freia quando o acelerador é solto, com a força que "Frenagem regenerativa (EBS)" indica. "Outro nível ativo": com o acelerador parcialmente aberto, a potência diminui conforme o motor gira mais rápido. Com as duas, o motor também pode frear enquanto o acelerador está aberto. Se várias portas tiverem esta função ou um ID CAN, só uma delas vale.',
+    'portFunctionHelp.43':
+        'No firmware 94 e 30: velocidade baixa quando só isto está ativado, modo sport quando só "Chave de velocidade alta" em outra porta está ativado, e velocidade média nos outros casos.',
+    'portFunctionHelp.52':
+        'No firmware 94 e 30, o controlador não mede a temperatura do motor com isto. Ele sempre mostra 25 °C, e não protege o motor do calor. Outras versões podem usar esta função.',
+    'portFunctionHelp.62':
+        'No firmware 94, este freio segura enquanto o veículo está parado e o acelerador está solto. Ele sempre usa o mesmo pino do controlador, não esta porta. Depois de qualquer falha, o freio é acionado até durante a condução, e continua acionado até o veículo ser desligado.',
+    'portFunctionHelp.70':
+        'No firmware 94, manter o botão pressionado com o veículo quase parado ativa a ré, e um toque curto a encerra. Outra porta precisa de uma função que permita a ré, como "Piloto automático e modo de emergência (limp home)".',
+    'portFunctionHelp.118':
+        'No firmware 94, isto é para dois controladores conectados entre si via CAN. Com apenas um, pode manter o motor muito lento.',
+    'portFunctionHelp.119':
+        'No firmware 94, movimentos pequenos do acelerador agem com mais suavidade, exceto no modo sport.',
 
     // Dangerous
     'dangerous.intro':
