@@ -1,4 +1,4 @@
-import { changeRisks } from '../controller/risks';
+import { changeRisks, RiskId } from '../controller/risks';
 import { ConfirmService } from './confirm.service';
 import {
     countText,
@@ -7,7 +7,7 @@ import {
 } from '../controller/show-fields';
 import { di } from 'fudgel';
 import { editedFields, enterText } from '../controller/edits';
-import { FieldName, fields } from '../fields';
+import { FieldName, fields, portOptions, portProgram } from '../fields';
 import { GetText } from '../i18n/fill-text';
 import { I18nService } from '../i18n/i18n.service';
 import { PreferenceService } from './preference.service';
@@ -15,20 +15,26 @@ import { Problem } from '../controller/problem';
 import { readField, Settings } from '../controller/field-values';
 import { SettingsService } from './settings.service';
 
-// What a warning is about also depends on other settings, such as a limit.
-const changeText = (from: Settings, to: Settings, field: FieldName) =>
-    JSON.stringify([
+// For a port, this also has the function that it had before. Without it, a yes
+// would also count for another controller whose port has that function already.
+const changeText = (from: Settings, to: Settings, field: FieldName) => {
+    const program = portProgram(field);
+
+    return JSON.stringify([
+        field,
         readField(from, fields[field]),
         readField(to, fields[field]),
-        changeRisks(from, to, field),
+        program && readField(from, fields[program]),
     ]);
+};
 
 // What the user does with the settings on the screens. This asks before a
 // dangerous change. SettingsService has the settings, and doesn't ask.
 export class EditService {
     private readonly _asking = new Set<FieldName>();
-    // The dangerous changes that the user wants, from what to what
-    private readonly _confirmed = new Map<FieldName, string>();
+    // What the user agreed to, for every change. What a warning is about also
+    // depends on other settings, such as a limit.
+    private readonly _confirmed = new Map<string, Set<RiskId>>();
     private readonly _confirmService = di(ConfirmService);
     private readonly _i18nService = di(I18nService);
     private readonly _preferenceService = di(PreferenceService);
@@ -93,10 +99,11 @@ export class EditService {
                     return null;
                 }
 
-                this._confirmed.set(
-                    field,
-                    changeText(viewed.original, next, field)
-                );
+                // Options that were changed before the function of a port have
+                // the same dangers now, and the user just read about them.
+                for (const name of [field, ...portOptions(field)]) {
+                    this._confirm(viewed.original, next, name, risks);
+                }
             } finally {
                 this._asking.delete(field);
             }
@@ -136,13 +143,26 @@ export class EditService {
         this._settingsService.setEntry(field, text);
     }
 
-    // The user was asked about exactly this change already.
+    // The user agreed to everything that is dangerous about this change.
     isConfirmed(from: Settings, to: Settings, field: FieldName) {
-        return this._confirmed.get(field) === changeText(from, to, field);
+        const known = this._confirmed.get(changeText(from, to, field));
+
+        return changeRisks(from, to, field).every((x) => known?.has(x));
     }
 
     undo(field: FieldName) {
         this._settingsService.revert(field);
+    }
+
+    private _confirm(
+        from: Settings,
+        to: Settings,
+        field: FieldName,
+        risks: RiskId[]
+    ) {
+        const change = changeText(from, to, field);
+        const known = this._confirmed.get(change) ?? [];
+        this._confirmed.set(change, new Set([...known, ...risks]));
     }
 
     private readonly _text: GetText = (id, values) =>
