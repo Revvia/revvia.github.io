@@ -15,7 +15,7 @@ The pages are in `src/content/docs/en`, one file for each address. `npm run buil
 - **Each fact is on one page,** and the others link to it.
 - **Nothing that belongs to others:** no firmware, no code from it, no files of other people. Facts in our own words are fine.
 - **Nothing private from recordings,** such as positions, names or numbers of a vehicle.
-- Say "controller" or "vehicle". A certain vehicle is only an example, and is named.
+- Say "controller" or "vehicle". A certain vehicle is only an example, and is named. What is only about the Sondors Metacycle, and not about its messages or settings, belongs on [Metacyclopedia](https://metacyclopedia.github.io/).
 - Links start with `/docs/en/` and end with `/`.
 - Don't rename a page or a heading without need, because other sites, the app and saved files link to them. `redirects` in `astro.config.mjs` can forward an old address.
 

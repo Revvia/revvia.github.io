@@ -73,8 +73,6 @@ export const enUSRemote: LanguageData = {
     'throttle.open': 'Compare with the Real Throttle',
     'throttle.how': 'How to measure',
     'throttle.measure': 'Measure',
-    'throttle.untested':
-        'This is new: nobody has tried it on a real vehicle yet.',
     'throttle.safety':
         'Put the vehicle on a stand, driven wheels off the ground. Without park, the motor turns at full speed when you open the throttle.',
     'throttle.wires':

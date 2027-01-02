@@ -76,7 +76,6 @@ Can you answer one of these? A [recording of your vehicle](/docs/en/guides/recor
 | What do `STFSE` and `BLOTD` do in the blue adapter? | Unknown. `BLOTD` may be for the firmware of the adapter itself, <E is="guess" /> so don't try it | The program inside the adapter |
 | Do adapters with candleLight and CANable 2.5 really stay silent? | By their manuals. <E is="claim" /> | [The check on a desk](/docs/en/adapters/can/#silent-mode) |
 | Does Revvia CAN Bridge disturb the bus when it gets its power? | It may, for less than a tenth of a millisecond. <E is="guess" /> | An oscilloscope |
-| Who made the battery of the Metacycle, and what is different in its controller? | Greenway, by a post of an owner. <E is="claim" /> The controller is a custom EM200-2/SP | Labels |
 
 ## Contradictions
 
@@ -105,7 +104,6 @@ A recording wins against code, and code against a claim. When both sides can be 
 | Port functions 33, 45, 48 and 53 (Votol's numbers) | They work <E is="claim" src="votol-aio" /> | Empty. Only 45 works in 30 <E is="firmware" fw="30, 94" /> | Depends on the firmware |
 | Hill descent | The lowest speed | The highest speed of the motor <E is="firmware" fw="94" /> | The highest |
 | Firmware of another model | "Any EM100 file works on any EM100" <E is="claim" on="forum" src="forum-firmware" /> | Nothing checks the model <E is="firmware" fw="30, 94, 260S" /> | Don't rely on it. A wrong file can make the controller unusable |
-| Name of the Metacycle's controller | EM-100, EM150-3 or EM300S | A custom EM200-2/SP | The last one. The others come from a program, a file name and a guess |
 
 ## What was corrected
 
@@ -129,5 +127,4 @@ These claims were published before, on Metacyclopedia, in Revvia or in its docs,
 | In firmware 94 and 30, fault 12 is the controller's temperature, and 27 the motor's | The other way around in these two. Votol's manual may be right for [other firmware](/docs/en/faults/#bit-12) | January 1, 2027 |
 | The display of a Metacycle uses the one-wire line (One-LIN) | It uses only the CAN bus | January 1, 2027 |
 | `1026105a` comes from the controller | It comes from the display | January 1, 2027 |
-| The Metacycle has an EM-100 or EM150-3 | It has a custom EM200-2/SP. "EM-100" is from the blue adapter, and EM150-3 from a file name | January 1, 2027 |
 | A silent CAN bus means that the battery was disconnected | The battery goes to sleep about 15 to 20 seconds after the last message of the controller or the charger | January 1, 2027 |

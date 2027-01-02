@@ -228,10 +228,10 @@ export const enUSController: LanguageData = {
     'write.everything': 'All settings are replaced',
     'write.factory.title': 'Write, although it may not be stored?',
     'write.factory.question':
-        'Brand number 15 can be a factory mode, as in firmware 30 and 94. In version 94, so is an undervoltage of exactly 2.1 V. In version 30, that is the real limit, which hardly protects the battery.\n\nIn factory mode, a write stores none of the settings, only the model and hidden upper limits that nobody can read. After a restart, the old settings are back. If the controller keeps the 15, it seems to be read-only.\n\nTo avoid this, cancel and change that value.',
+        'Brand number 15 is a factory mode. In firmware 94 and some others, so is an undervoltage of exactly 2.1 V. In most versions, that is the real limit, which hardly protects the battery.\n\nIn factory mode, a write stores none of the settings, only the model and hidden upper limits that nobody can read. After a restart, the old settings are back. If the controller keeps the 15, it seems to be read-only.\n\nTo avoid this, cancel and change that value.',
     'write.factory.action': 'Write Anyway',
     'write.factory.sent':
-        'Brand number 15 can be a factory mode that stores none of the settings. In some versions, an undervoltage of exactly 2.1 V is the same. In others, it is the real limit, which hardly protects the battery. Only a restart shows which.',
+        'Brand number 15 is a factory mode that stores none of the settings. In some versions, an undervoltage of exactly 2.1 V is the same. In others, it is the real limit, which hardly protects the battery. Only a restart shows which.',
     'write.learningNote':
         '⚠ Self-learning is on. The motor may turn by itself at the next start.',
     'write.phase.reading': 'Reading and checking the controller',
@@ -326,7 +326,7 @@ export const enUSController: LanguageData = {
     'write.otherData.details':
         'Read back twice. Every setting with a known meaning is as it should be, but something else is different:',
     'write.otherData.meaning':
-        'It is not known what this does. Others saw this after a write that worked, so it may be normal. Nobody can promise that.',
+        'It is not known what this does. Others saw this after a write that worked, so it may be normal.',
     'write.accepted.details':
         'You chose to keep what the controller has, not what was sent: {fields}.',
     'write.left.details': 'Not written. The controller still has: {fields}.',
@@ -528,7 +528,7 @@ export const enUSController: LanguageData = {
         'With a wrong number, the motor may shake, lose power or get too hot at high speed. One manual says not to change it. Use small steps, and look at the motor axis values.',
     // Only in the explanations of settings
     'risk.brand':
-        '15 is no brand. In all firmware that we could read, a write then stores none of the settings, only the model and hidden upper limits, and the controller seems to be read-only.',
+        '15 is no brand. A write then stores none of the settings, only the model and hidden upper limits, and the controller seems to be read-only.',
     'risk.currentTimeOff':
         'In one firmware version, the sport mode current limit then applies all the time, in every gear, instead of falling to "Charging current limit".',
     'risk.hillDescent':
@@ -536,11 +536,11 @@ export const enUSController: LanguageData = {
     'risk.hillHold':
         'It stops holding when the controller gets too hot, and the vehicle can roll away.',
     'risk.phaseTime':
-        'Too much current for too long overheats and burns out the controller. In the firmware that we read, 0 turns this protection off.',
+        'Too much current for too long overheats and burns out the controller. 0 turns this protection off.',
     'risk.rateOfDecline':
         'The motor may keep pulling longer than you expect after you close the throttle.',
     'risk.speedLimitsOff':
-        'In the firmware that we read, the limits for gears, speed limiter, reverse and walk assist only work while this is on. The vehicle may go much faster than expected, also in reverse. Nobody has tried it.',
+        'The limits for gears, speed limiter, reverse and walk assist only work while this is on. The vehicle may go much faster than expected, also in reverse.',
     'risk.startingTorque':
         'With more than 0, the vehicle might drive away by itself when it is turned on.',
 
@@ -891,7 +891,7 @@ export const enUSController: LanguageData = {
     'dashboard.historyNote':
         'Kept until the app is closed. To keep more, record a ride on the Ride page, or save it on the File tab.',
     'dashboard.batteryLevelNote':
-        'The battery level is what the battery itself sends on the CAN bus. This is only known from the Sondors Metacycle, so it can be wrong on another vehicle.',
+        'The battery itself sends this level on the CAN bus. It can be wrong on some vehicles.',
     'chart.danger': 'red area',
     'chart.dangerReached': 'It reached the red area.',
     'chart.warning': 'yellow area',
@@ -978,11 +978,11 @@ export const enUSController: LanguageData = {
     'faultHelp.4':
         'This can happen when braking with a full battery. Otherwise check the charger and the overvoltage limit.',
     'faultHelp.5':
-        'In most firmware that we read: the current sensors are not at zero at the start. Turn the vehicle off and on. If it comes back, the controller may need repair.',
+        'The current sensors were not at zero at the start. Turn the vehicle off and on. If it comes back, the controller may need repair.',
     'faultHelp.6':
         'Check that nothing blocks the motor or what it drives, and that the brakes are not stuck.',
     'faultHelp.7':
-        'The throttle voltage is outside of its limits. Release the throttle, and turn the vehicle off and on. If it comes back, turn it off and look at the plug of the throttle.',
+        'Normal after remote control. Otherwise, the throttle voltage is outside of its limits. Release the throttle, and turn the vehicle off and on. If it comes back, turn it off and look at the plug of the throttle.',
     'faultHelp.8':
         'The motor turned when it should not. Check the throttle and the motor settings.',
     'faultHelp.9':
@@ -1000,9 +1000,9 @@ export const enUSController: LanguageData = {
     'faultHelp.16':
         'The controller can not measure the current. Turn the vehicle off and on. If it comes back, the controller may need repair.',
     'faultHelp.17':
-        'Check that the brake switches work and that the brake is not on all the time.',
+        'The brake was on while the controller started. Release it, and turn the vehicle off and on. If it comes back, check that the brake switches work and that the brake is not on all the time.',
     'faultHelp.18':
-        'In the firmware that we read: voltage behind the main relay before it should close. Turn the vehicle off, and look at the plugs of the relay. It may need to be replaced.',
+        'There was voltage behind the main relay before it should close. Turn the vehicle off, and look at the plugs of the relay. It may need to be replaced.',
     'faultHelp.19':
         'The part of the controller that drives the motor failed, or the motor or its wires. Turn the vehicle off, and look at the thick motor wires. If they look good, have motor and controller checked.',
     'faultHelp.20':
@@ -1010,7 +1010,7 @@ export const enUSController: LanguageData = {
     'faultHelp.21':
         'One of the three thick motor wires has no contact. Turn the vehicle off and look at them.',
     'faultHelp.22':
-        'The thick motor wires touch each other or other metal, or the controller failed. Turn the vehicle off and look at the wires. In the firmware that we read, nothing reports this fault.',
+        'The thick motor wires touch each other or other metal, or the controller failed. Turn the vehicle off and look at the wires.',
     'faultHelp.23':
         'A defect inside the controller. Turn the vehicle off and on. If it comes back, the controller needs repair.',
     'faultHelp.24':
@@ -1102,7 +1102,7 @@ export const enUSController: LanguageData = {
         'Corrects the measured battery voltage. A wrong value can cause false undervoltage or overvoltage faults. No unit.',
     'field.doubleVoltageDetection': 'Dual voltage detection',
     'fieldHelp.doubleVoltageDetection':
-        'Also allows a battery one voltage category above or below. A manual says that a port needs the function for this, too.',
+        'Also allows a battery one voltage category above or below. A manual says that a port needs the function for this, too. In firmware 94, 30 and 260S, the other voltage then gets wrong values, such as for the speed, so leave this off.',
     'field.doubleVoltageDetectHigh': 'Dual voltage default',
     'fieldHelp.doubleVoltageDetectHigh':
         'Whether the rated voltage is the lower or the higher of the two.',
@@ -1155,19 +1155,20 @@ export const enUSController: LanguageData = {
         'The vehicle manufacturer. The effect of most numbers is unknown.',
     'field.softwareVersion': 'Firmware version',
     'fieldHelp.softwareVersion':
-        'Different versions can report the same number.',
+        'Different versions can report the same number. The blue USB to CAN adapter shows 2.32 for every controller.',
     'field.hardwareVersion': 'Hardware version',
-    'fieldHelp.hardwareVersion': 'May not be exact.',
+    'fieldHelp.hardwareVersion':
+        'May not be exact. The blue USB to CAN adapter shows 1.13 for every controller.',
 
     'field.maxRpmGear1': 'Low gear speed',
     'fieldHelp.maxRpmGear1':
-        'The highest motor speed in low gear, in percent of "Hill descent speed". Probably only works while hill descent control is on.',
+        'The highest motor speed in low gear, in percent of "Hill descent speed". Only works while hill descent control is on.',
     'field.maxRpmGear2': 'Mid gear speed',
     'fieldHelp.maxRpmGear2':
-        'The highest motor speed in mid gear, in percent of "Hill descent speed". Probably only works while hill descent control is on.',
+        'The highest motor speed in mid gear, in percent of "Hill descent speed". Only works while hill descent control is on.',
     'field.maxRpmGear3': 'High gear speed',
     'fieldHelp.maxRpmGear3':
-        'The highest motor speed in high gear, in percent of "Hill descent speed". Probably only works while hill descent control is on.',
+        'The highest motor speed in high gear, in percent of "Hill descent speed". Only works while hill descent control is on.',
     'field.gear1AmpMax': 'Low gear current',
     'fieldHelp.gear1AmpMax':
         'In percent of the highest battery current. Lower is less power.',
@@ -1184,7 +1185,7 @@ export const enUSController: LanguageData = {
         'The highest battery current in all gears. Low and mid gear get a percentage of it. Higher gives more power and heat.',
     'field.fluxWeakening': 'Sport mode flux weakening',
     'fieldHelp.fluxWeakening':
-        'Spins the motor faster, with less torque. The manuals name 3000, 4000 and 5000 as the highest value. What is safe depends on the motor.',
+        'Spins the motor faster, with less torque. Older versions only use this in sport mode, newer ones in every gear. The manuals name 3000, 4000 and 5000 as the highest value. What is safe depends on the motor.',
     'field.sportModeTimeLimit': 'Sport mode has a time limit',
     'fieldHelp.sportModeTimeLimit':
         'Allows the high current of sport mode only for the time below, against overheating. The original calls this "Automatic logout".',
@@ -1206,7 +1207,7 @@ export const enUSController: LanguageData = {
         'Keeps the speed without the throttle. Braking or anything else you do ends it. Needs a port with a cruise function.',
     'field.hillDescentControlHDC': 'Hill descent control (HDC)',
     'fieldHelp.hillDescentControlHDC':
-        'Limits the motor to the speed below, and brakes above it. In the firmware that we read, the other speed limits only work while this is on. Newer Votol programs call it "Constant speed".',
+        'Limits the motor to the speed below, and brakes above it. The other speed limits only work while this is on. Newer Votol programs call it "Constant speed".',
     'field.hillDescentControlSpeed': 'Hill descent speed',
     'fieldHelp.hillDescentControlSpeed':
         'The highest motor speed. Hill descent control brakes above it. The limits for gears, speed limiter, reverse and walk assist are percentages of it.',
@@ -1243,7 +1244,7 @@ export const enUSController: LanguageData = {
         'Which way the motor turns when driving forward. Depends on how it is mounted.',
     'field.motorKP': 'Current control KP',
     'fieldHelp.motorKP':
-        'How strongly the controller corrects the motor current. Lower it for a loud motor. One manual says not to change it.',
+        'How strongly the controller corrects the motor current. Lower it for a loud motor. One manual says not to change it. In older versions, this is the flux weakening in high gear.',
     'field.fluxWeakeningKI': 'Current control KI',
     'fieldHelp.fluxWeakeningKI':
         'Corrects errors in the motor current that stay. If the motor shakes at high speed, change it by only 50 at a time: two manuals raise it, one lowers it. The original calls it "Flux-Weakening Value".',
@@ -1261,7 +1262,7 @@ export const enUSController: LanguageData = {
         'Prevents the motor from turning by itself. Too high, and it stops too quickly and is loud while standing. The manual says 10 to 30. Other versions use this for traction control, with much higher numbers.',
     'field.startPhaseCurrent': 'Starting phase current',
     'fieldHelp.startPhaseCurrent':
-        'The phase current limit at the start of accelerating. Higher starts more strongly.',
+        'The phase current limit at the start of accelerating. Higher starts more strongly. In older versions, this is the flux weakening in mid gear.',
     'field.phaseLimitCurrent': 'Reduced phase current',
     'fieldHelp.phaseLimitCurrent':
         'The phase current that is allowed all the time. More is only allowed for the protection time below.',

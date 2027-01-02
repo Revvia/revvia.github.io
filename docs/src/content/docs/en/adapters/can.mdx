@@ -41,7 +41,7 @@ An M5Stack AtomS3-Lite on an Atomic CAN Base, put together without soldering. [I
 
 - After each start and each new connection it only listens, until a program turns sending on.
 - It numbers the frames, so a program knows how many got lost.
-- Over USB it also speaks slcan, so other CAN programs can use it. Nobody has tried it yet with python-can, SavvyCAN or `slcand`.
+- Over USB it also speaks slcan, so other CAN programs, such as python-can, SavvyCAN and `slcand`, [can use it](https://revvia.github.io/can-bridge/). Its firmware is tested with python-can and an imitated bus.
 - When it gets its power, it may disturb the bus for a moment, which wasn't measured. So connect it while the vehicle is parked.
 
 ### Installing its firmware
