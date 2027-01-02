@@ -1153,7 +1153,7 @@ export const viController: LanguageData = {
         'Phải dùng công tắc an toàn trước thì xe mới chạy. Nếu không có công tắc như vậy, xe có thể hoàn toàn không chạy. Phần mềm gốc gọi đây là "Secure boot".',
     'field.model': 'Mẫu',
     'fieldHelp.model':
-        'Theo báo cáo của bộ điều khiển. EM-200/2SP báo là EM-100S. Bộ chuyển đổi USB sang CAN màu xanh dương báo 20 cho mọi bộ điều khiển.',
+        'Theo báo cáo của bộ điều khiển. Có thể không khớp với nhãn. Bộ chuyển đổi USB sang CAN màu xanh dương hiện EM-100S (20) cho mọi bộ điều khiển.',
     'field.brand': 'Hãng',
     'fieldHelp.brand': 'Nhà sản xuất xe. Chưa rõ tác dụng của phần lớn các số.',
     'field.softwareVersion': 'Phiên bản firmware',

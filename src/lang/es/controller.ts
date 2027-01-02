@@ -1168,7 +1168,7 @@ export const esController: LanguageData = {
         'Hay que usar el interruptor de seguridad antes de que el vehículo funcione. Sin un interruptor así, puede que no funcione en absoluto. El original llama a esto "Secure boot".',
     'field.model': 'Modelo',
     'fieldHelp.model':
-        'Según informa el controlador. Un EM-200/2SP informa de EM-100S. El adaptador azul de USB a CAN informa de 20 para cualquier controlador.',
+        'Según informa el controlador. Puede no coincidir con la etiqueta. El adaptador azul de USB a CAN muestra EM-100S (20) para cualquier controlador.',
     'field.brand': 'Marca del vehículo',
     'fieldHelp.brand':
         'El fabricante del vehículo. El efecto de la mayoría de los números es desconocido.',

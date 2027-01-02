@@ -1158,7 +1158,7 @@ export const idController: LanguageData = {
         'Sakelar pengaman harus digunakan sebelum kendaraan berjalan. Tanpa sakelar seperti itu, kendaraan mungkin tidak berjalan sama sekali. Perangkat lunak asli menyebutnya "Secure boot".',
     'field.model': 'Model',
     'fieldHelp.model':
-        'Seperti yang dilaporkan kontroler. EM-200/2SP melaporkan EM-100S. Adaptor biru USB ke CAN melaporkan 20 untuk setiap kontroler.',
+        'Seperti yang dilaporkan kontroler. Mungkin tidak sama dengan label. Adaptor biru USB ke CAN menampilkan EM-100S (20) untuk setiap kontroler.',
     'field.brand': 'Merek',
     'fieldHelp.brand':
         'Produsen kendaraan. Pengaruh sebagian besar angka tidak diketahui.',

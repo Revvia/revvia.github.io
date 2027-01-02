@@ -1183,7 +1183,7 @@ export const frController: LanguageData = {
         'L’interrupteur de sécurité doit être utilisé avant que le véhicule fonctionne. Sans un tel interrupteur, il se peut qu’il ne fonctionne pas du tout. Le logiciel d’origine appelle cela « Secure boot ».',
     'field.model': 'Modèle',
     'fieldHelp.model':
-        'Tel que signalé par le contrôleur. Un EM-200/2SP signale EM-100S. L’adaptateur bleu USB vers CAN signale 20 pour chaque contrôleur.',
+        'Tel que signalé par le contrôleur. Il peut différer de l’étiquette. L’adaptateur bleu USB vers CAN affiche EM-100S (20) pour chaque contrôleur.',
     'field.brand': 'Marque',
     'fieldHelp.brand':
         'Le fabricant du véhicule. L’effet de la plupart des numéros est inconnu.',

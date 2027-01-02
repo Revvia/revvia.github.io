@@ -1057,7 +1057,7 @@ export const zhController: LanguageData = {
         '必须先操作安全开关，车辆才能运转。如果没有这样的开关，车辆可能完全无法运转。原版软件称之为“Secure boot”（安全启动）。',
     'field.model': '产品型号',
     'fieldHelp.model':
-        '由控制器报告。EM-200/2SP 会报告为 EM-100S。蓝色 USB 转 CAN 适配器对每个控制器都报告 20。',
+        '由控制器报告，可能与标签不一致。蓝色 USB 转 CAN 适配器对每个控制器都显示 EM-100S (20)。',
     'field.brand': '厂家品牌',
     'fieldHelp.brand': '车辆制造商。大多数编号的作用未知。',
     'field.softwareVersion': '固件版本',

@@ -1191,7 +1191,7 @@ export const deController: LanguageData = {
         'Der Sicherheitsschalter muss benutzt werden, bevor das Fahrzeug läuft. Ohne einen solchen Schalter läuft es möglicherweise gar nicht. Im Original heißt das „Secure boot“.',
     'field.model': 'Modell',
     'fieldHelp.model':
-        'Wie vom Controller gemeldet. Ein EM-200/2SP meldet EM-100S. Der blaue USB-zu-CAN-Adapter meldet 20 für jeden Controller.',
+        'Wie vom Controller gemeldet. Es kann vom Etikett abweichen. Der blaue USB-zu-CAN-Adapter zeigt EM-100S (20) für jeden Controller.',
     'field.brand': 'Marke',
     'fieldHelp.brand':
         'Der Hersteller des Fahrzeugs. Was die meisten Nummern bewirken, ist nicht bekannt.',

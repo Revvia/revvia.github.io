@@ -1149,7 +1149,7 @@ export const trController: LanguageData = {
         'Araç çalışmadan önce emniyet anahtarı kullanılmalıdır. Böyle bir anahtar yoksa araç hiç çalışmayabilir. Orijinal yazılım buna "Secure boot" diyor.',
     'field.model': 'Model',
     'fieldHelp.model':
-        'Motor sürücüsünün bildirdiği. Bir EM-200/2SP, EM-100S bildirir. Mavi USB-CAN adaptörü her motor sürücüsü için 20 bildirir.',
+        'Motor sürücüsünün bildirdiği. Etiketteki modelle aynı olmayabilir. Mavi USB-CAN adaptörü her motor sürücüsü için EM-100S (20) gösterir.',
     'field.brand': 'Marka',
     'fieldHelp.brand': 'Araç üreticisi. Çoğu sayının etkisi bilinmiyor.',
     'field.softwareVersion': 'Yazılım sürümü',

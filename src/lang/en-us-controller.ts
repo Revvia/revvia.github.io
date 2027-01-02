@@ -1145,7 +1145,7 @@ export const enUSController: LanguageData = {
         'The safety switch must be used before the vehicle runs. Without such a switch, it may not run at all. The original calls this "Secure boot".',
     'field.model': 'Model',
     'fieldHelp.model':
-        'As reported by the controller. An EM-200/2SP reports EM-100S. The blue USB to CAN adapter reports 20 for every controller.',
+        'As reported by the controller. It may not match the label. The blue USB to CAN adapter shows EM-100S (20) for every controller.',
     'field.brand': 'Brand',
     'fieldHelp.brand':
         'The vehicle manufacturer. The effect of most numbers is unknown.',
